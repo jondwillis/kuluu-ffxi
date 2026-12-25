@@ -153,7 +153,19 @@ fn the_server_status_picks_the_state_box() {
             z_min: -1.0,
         })
         .into();
-    for (status, ratio) in [(0, 1.0), (1, 2.0), (2, 3.0), (3, 3.0), (33, 1.0)] {
+    for (status, ratio) in [
+        (0, 1.0),
+        (1, 2.0),
+        (2, 3.0),
+        (3, 3.0),
+        (33, 1.0),
+        (38, 2.0),
+        (43, 2.0),
+        (50, 2.0),
+        (56, 2.0),
+        (62, 2.0),
+        (63, 1.0),
+    ] {
         assert_eq!(status_box(&boxes, status).and_then(box_ratio), Some(ratio));
     }
     assert!(status_box(&boxes[..1], 3).is_none());

@@ -20,6 +20,11 @@ const LONG_IN_X_RATIO: f32 = 1.4;
 
 const STATUS_ENGAGED: u8 = 1;
 const STATUSES_DEAD: [u8; 2] = [2, 3];
+/// The fishing server statuses: the states of the old minigame, its start, and
+/// the states of the present one (`ffxi_proto::decode::animation`).
+const STATUSES_FISHING_OLD: std::ops::RangeInclusive<u8> = 38..=43;
+const STATUS_FISHING_START_OLD: u8 = 50;
+const STATUSES_FISHING: std::ops::RangeInclusive<u8> = 56..=62;
 
 /// Whether an actor with this model and server status follows the floor. Held actors are the
 /// caller's to exclude.
@@ -35,10 +40,15 @@ pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
 pub const STATUS_BOXES: usize = 3;
 
 /// The index of the skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
+/// The fishing states take box 1: the reference's box table lists them
+/// (docs/monster-model-draws-implement-c399-w66-20261224.json), and status 56
+/// widened another player's blob about 1.7 times
+/// (docs/observation-readings-reference-implement-084c-w468-20261225.json).
 pub fn status_box_index(server_status: u8) -> usize {
     match server_status {
         status if STATUSES_DEAD.contains(&status) => 2,
-        STATUS_ENGAGED => 1,
+        STATUS_ENGAGED | STATUS_FISHING_START_OLD => 1,
+        status if STATUSES_FISHING_OLD.contains(&status) || STATUSES_FISHING.contains(&status) => 1,
         _ => 0,
     }
 }

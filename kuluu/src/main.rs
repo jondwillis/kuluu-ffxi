@@ -450,6 +450,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
                 casting_time: Default::default(),
                 event_ground: Default::default(),
                 style_lock: Default::default(),
+                job_mastery: Default::default(),
                 chocobo_race_data: Some(Default::default()),
                 dat_root: dat_root.clone(),
             };

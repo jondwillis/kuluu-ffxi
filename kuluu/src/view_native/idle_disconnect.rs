@@ -9,8 +9,10 @@
 //! and only on OK: the reference process waits for it
 //! (docs/config-autodisconnect-ending-dialog-implement-1462-w83-20261223.json).
 //!
-//! The count holds while the character is KO: the reference showed no warning
-//! while its K.O. menu stayed open (docs/config-autodisconnect-langfilter-w101-20261203.json).
+//! A K.O. turns the timer off until the next zone entry, which arms a full
+//! period. An accepted raise does not arm it
+//! (docs/observation-readings-reference-implement-084c-w468-20261225.json). A
+//! change of the field after a raise was not observed; it arms the timer.
 //!
 //! Activity is a keyboard press or release (not a repeat), a left, right or
 //! middle mouse button press, or a gamepad button or axis event. Cursor
@@ -74,6 +76,14 @@ enum Phase {
     Ending,
 }
 
+/// The zone visit and field value of the last K.O. frame. While it is held, the
+/// timer is off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct KoHold {
+    zone_generation: u64,
+    value: u16,
+}
+
 /// The idle timer. Times are seconds of `Time<Real>`.
 #[derive(Resource, Debug)]
 pub struct IdleDisconnect {
@@ -84,6 +94,7 @@ pub struct IdleDisconnect {
     acknowledged: bool,
     /// An event session is open. The count holds until it closes.
     in_event: bool,
+    ko_hold: Option<KoHold>,
 }
 
 impl IdleDisconnect {
@@ -94,14 +105,18 @@ impl IdleDisconnect {
             phase: Phase::Counting,
             acknowledged: false,
             in_event: false,
+            ko_hold: None,
         }
     }
 
-    /// Starts a fresh period. An open event session stays open.
+    /// Starts a fresh period. An open event session and a K.O. hold stay.
     fn restart(&mut self, now: f64) {
-        let in_event = self.in_event;
+        let Self {
+            in_event, ko_hold, ..
+        } = *self;
         *self = Self::new(now);
         self.in_event = in_event;
+        self.ko_hold = ko_hold;
     }
 
     /// Seconds until the limit, or `None` when the field is OFF.
@@ -188,11 +203,30 @@ fn evaluate(
     let knocked_out = scene
         .as_ref()
         .is_some_and(|s| kuluu_render::hud::death_prompt::is_dead(s));
-    if activity.read().count() > 0 || !in_zone || idle.in_event || knocked_out {
+    let zone_generation = scene.as_ref().map_or(0, |s| s.snapshot.zone_generation);
+    let value = values.get(ConfigKey::AUTO_DISCONNECT);
+    // The generation also catches a zone change whose Zoning stage no frame saw.
+    let new_zone = idle
+        .ko_hold
+        .is_some_and(|hold| hold.zone_generation != zone_generation);
+    if !in_zone || new_zone {
+        idle.ko_hold = None;
+    }
+    if knocked_out {
+        idle.ko_hold = Some(KoHold {
+            zone_generation,
+            value,
+        });
+    }
+    if activity.read().count() > 0 || !in_zone || new_zone || idle.in_event || knocked_out {
         idle.restart(now);
         return;
     }
-    let Some(remaining) = idle.remaining(now, values.get(ConfigKey::AUTO_DISCONNECT)) else {
+    if idle.ko_hold.is_some_and(|hold| hold.value == value) {
+        return;
+    }
+    idle.ko_hold = None;
+    let Some(remaining) = idle.remaining(now, value) else {
         idle.warned = false;
         return;
     };
@@ -273,6 +307,7 @@ fn end_session(
 /// Starts a fresh count when a session starts and drops an unfinished one when it ends.
 fn restart_on_enter(time: Res<Time<Real>>, mut idle: ResMut<IdleDisconnect>) {
     if idle.phase == Phase::Counting {
+        idle.ko_hold = None;
         idle.restart(time.elapsed_secs_f64());
     }
 }
@@ -280,6 +315,7 @@ fn restart_on_enter(time: Res<Time<Real>>, mut idle: ResMut<IdleDisconnect>) {
 fn clear_on_exit(time: Res<Time<Real>>, mut idle: ResMut<IdleDisconnect>) {
     // An ending dialog outlives the session it closed.
     if idle.phase == Phase::Counting {
+        idle.ko_hold = None;
         idle.restart(time.elapsed_secs_f64());
     }
 }
@@ -397,9 +433,8 @@ mod tests {
         assert!(lines(&mut app).is_empty(), "the warning prints once");
     }
 
-    #[test]
-    fn a_knocked_out_character_is_not_counted_as_idle() {
-        let mut app = app(0);
+    /// Puts the own character in the party list with `hp_pct`.
+    fn set_hp(app: &mut App, hp_pct: u8) {
         let mut scene = app.world_mut().resource_mut::<SceneState>();
         scene.snapshot.self_char_id = Some(1);
         scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
@@ -409,7 +444,7 @@ mod tests {
             hp: 0,
             mp: 0,
             tp: 0,
-            hp_pct: 0,
+            hp_pct,
             mp_pct: 0,
             zone_no: 0,
             main_job: 0,
@@ -422,10 +457,67 @@ mod tests {
             in_mog_house: false,
             is_level_sync: false,
         }];
+    }
+
+    /// A K.O. of 640 s and an accepted raise.
+    fn knocked_out_then_raised() -> App {
+        let mut app = app(0);
+        set_hp(&mut app, 0);
         step(&mut app, 640);
+        assert!(lines(&mut app).is_empty(), "no warning while K.O.");
+        set_hp(&mut app, 100);
+        app
+    }
+
+    #[test]
+    fn a_raise_does_not_arm_the_timer_again() {
+        let mut app = knocked_out_then_raised();
+        step(&mut app, 720);
+        app.world_mut().write_message(IdleActivity);
+        step(&mut app, 1);
+        step(&mut app, 720);
         assert!(lines(&mut app).is_empty());
-        app.world_mut().resource_mut::<SceneState>().snapshot.party[0].hp_pct = 100;
+        let world = app.world_mut();
+        assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 0);
+    }
+
+    #[test]
+    fn a_zone_entry_after_a_ko_arms_a_full_period() {
+        let mut app = knocked_out_then_raised();
+        step(&mut app, 100);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::Zoning;
+        step(&mut app, 10);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::InZone;
         step(&mut app, 539);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 2);
+        assert_eq!(lines(&mut app).len(), 1);
+    }
+
+    #[test]
+    fn a_new_zone_generation_arms_the_timer_without_a_seen_zoning_frame() {
+        let mut app = knocked_out_then_raised();
+        step(&mut app, 100);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        step(&mut app, 1);
+        step(&mut app, 539);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 2);
+        assert_eq!(lines(&mut app).len(), 1);
+    }
+
+    #[test]
+    fn a_config_change_after_a_raise_counts_from_the_raise() {
+        let mut app = knocked_out_then_raised();
+        step(&mut app, 100);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::AUTO_DISCONNECT, 1);
+        step(&mut app, 1);
+        step(&mut app, 1038);
         assert!(lines(&mut app).is_empty());
         step(&mut app, 2);
         assert_eq!(lines(&mut app).len(), 1);

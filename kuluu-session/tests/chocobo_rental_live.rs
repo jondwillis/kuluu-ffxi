@@ -340,6 +340,7 @@ async fn chocobo_rental_npc_completes_server_handoff() {
         casting_time: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
+        job_mastery: Default::default(),
         chocobo_race_data: None,
     };
 

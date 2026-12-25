@@ -147,6 +147,7 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::SetJobMasteryDisplay { shown } => {
+                self.ctx.job_mastery.set(self.self_char_id, shown);
                 let payload = build_subpacket_job_mastery_display(self.sub_seq, shown);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
