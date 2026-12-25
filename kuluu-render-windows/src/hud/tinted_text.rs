@@ -232,6 +232,28 @@ mod tests {
             .starts_with("Ice "));
     }
 
+    /// Layout reads letter spacing from each span, so a split line keeps the
+    /// root's tracking only when its spans carry it.
+    #[test]
+    fn the_spans_keep_the_roots_letter_spacing() {
+        let mut app = app();
+        let water = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + 5).unwrap();
+        let tracking = bevy::text::LetterSpacing::Px(0.5);
+        let root = app
+            .world_mut()
+            .spawn((TintedText(format!("<{water} STG:1>")), tracking))
+            .id();
+        app.update();
+        let children = app.world().get::<Children>(root).unwrap();
+        assert_eq!(children.len(), 2);
+        for child in children.iter() {
+            assert_eq!(
+                app.world().get::<bevy::text::LetterSpacing>(child),
+                Some(&tracking)
+            );
+        }
+    }
+
     #[test]
     fn a_rewrite_replaces_the_spans_and_a_plain_text_stays_in_the_root() {
         let mut app = app();

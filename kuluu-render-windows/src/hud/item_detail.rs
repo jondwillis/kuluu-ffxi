@@ -1376,10 +1376,16 @@ mod tests {
             }),
             ..Default::default()
         });
+        // The mark is the element's icon cell, so the card draws it as an
+        // icon and not as a letter of the line.
+        let water = kuluu_render_ui::ui_font::ElementIcon::Water;
+        let footer = format!("<{} STG:5>", water.cell());
         assert_eq!(
             card.rows,
-            ["Furnishing:", "A sturdy wooden box.", "<♒ STG:5>"]
+            ["Furnishing:", "A sturdy wooden box.", footer.as_str()]
         );
+        assert!(kuluu_render_ui::ui_font::tint_runs(&card.rows[2])
+            .contains(&kuluu_render_ui::ui_font::TextRun::Element(water)));
         assert_eq!(card.footer, Some(2));
         let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
         assert_eq!(page.right_aligned, Some(2));

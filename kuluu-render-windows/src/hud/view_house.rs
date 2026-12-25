@@ -1759,6 +1759,23 @@ mod tests {
         );
     }
 
+    /// A furnishing's storage line holds an element icon, which only a tinted
+    /// line draws.
+    #[test]
+    fn every_detail_line_draws_game_icons() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<Time>()
+            .add_plugins(ViewHousePresentationPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let mut lines =
+            world.query_filtered::<Has<crate::hud::tinted_text::TintedText>, With<DetailText>>();
+        assert_eq!(lines.iter(world).count(), DETAIL_LINES);
+        assert!(lines.iter(world).all(|tinted| tinted));
+        assert!(app.is_plugin_added::<crate::hud::tinted_text::TintedTextPlugin>());
+    }
+
     #[test]
     fn omitted_mode_draws_no_surface_or_empty_item_prompt() {
         let mut app = App::new();
