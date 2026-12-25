@@ -206,6 +206,18 @@ def record_pacing(env, fps):
         pass
 
 
+def record_client_process(port, pid):
+    """Tell `stop_client.py` which process has this key-drive port. A failure never blocks the launch."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import client_pacing
+        # On a busy port the new client cannot listen, so the record of the one that does stays.
+        if client_pacing.port_free(port):
+            client_pacing.record_process(port, 'kuluu', pid)
+    except Exception:
+        pass
+
+
 def parse_ports(parser, text, count):
     ports = text.split(',')
     if len(ports) != count or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -332,6 +344,7 @@ def main():
         env['KULUU_TRIAL_TITLE_TAG'] = TITLE_TAG
         with hold(f'run-client --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
             child = subprocess.Popen(command, env=env)
+            record_client_process(env['FFXI_KEY_DRIVE'], child.pid)
             try:
                 raise SystemExit(child.wait())
             finally:
@@ -339,6 +352,8 @@ def main():
                     child.terminate()
                     child.wait()
     keep_user_focus()
+    # `execve` keeps this PID and its start time.
+    record_client_process(env['FFXI_KEY_DRIVE'], os.getpid())
     os.execve(exe, command, env)
 
 if __name__ == '__main__':
