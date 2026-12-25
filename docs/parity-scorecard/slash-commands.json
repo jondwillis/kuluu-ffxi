@@ -445,7 +445,7 @@
    "family": "slash-commands",
    "scenario": "/keyitem with no argument, outdoors",
    "status": "matched",
-   "evidence": "docs/slash-command-november-retrial-observations.json row /keyitem (reference r25.png: menu evitem, empty log) ; Kuluu re-trial 2026-11-30 scratchpad kicmd/01-keyitem.png and 04-back-root.png at 63301945",
+   "evidence": "docs/slash-command-november-retrial-observations.json row /keyitem (reference r25.png: menu evitem, empty log) ; Kuluu re-trial 2026-11-30 scratchpad kicmd/01-keyitem.png and 04-back-root.png at 63301945; docs/slash-command-windows-reference-observations-implement-0e8f-w45-20261224.json",
    "reason": "Paired re-trial 2026-11-30 by mini-implement-6c30: reference half reused (pin 4cb22de, game 30261102_0, launcher baseline; same as the current pin). Kuluu main 63301945, target/debug, baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk standing outdoors in Southern San d'Oria (reference fixture: South Gustaberg; the command does not depend on the zone). /keyitem opens the Key Items window on Temporary Key Items with no chat line, as the reference evitem with an empty log; one Escape returns to the world (October trial result). Opening from Commands keeps its caller stack.",
    "identity": "november"
   },
@@ -454,7 +454,7 @@
    "scenario": "/quest with no argument, outdoors",
    "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/quest_open1_kuluu.png; artifacts/implement-0e8f-w40/quest_open2_kuluu.png",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/quest_open1_kuluu.png; artifacts/implement-0e8f-w40/quest_open2_kuluu.png; docs/slash-command-windows-reference-observations-implement-0e8f-w45-20261224.json",
    "reason": "Both open the Quests root with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23. implement-0e8f-w40 2026-12-24 (Kuluu ba4aa9e7f, stored reference half): reopen is populated with one Escape to world; a zone change closes the window and the command opens it again.",
    "identity": "november"
   },
@@ -463,7 +463,7 @@
    "scenario": "/mission with no argument, outdoors",
    "status": "matched",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/mission_open1_kuluu.png; artifacts/implement-0e8f-w40/mission_open2_kuluu.png",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; docs/slash-command-windows-kuluu-checks-implement-0e8f-w40-20261224.json; artifacts/implement-0e8f-w40/mission_open1_kuluu.png; artifacts/implement-0e8f-w40/mission_open2_kuluu.png; docs/slash-command-windows-reference-observations-implement-0e8f-w45-20261224.json",
    "reason": "Both open the own nation mission page with no chat line; one Escape returns to the world. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23. implement-0e8f-w40 2026-12-24 (Kuluu ba4aa9e7f, stored reference half): reopen is populated with one Escape to world; a zone change closes the window and the command opens it again.",
    "identity": "november"
   },
@@ -480,7 +480,7 @@
    "scenario": "/regionmap with no argument, outdoors",
    "status": "matched",
    "bead": "kuluu-next-zdd.109",
-   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/regionmap-0.56s.png; artifacts/implement-b978-w58/ref/regionmap-1.78s.png; artifacts/implement-b978-w58/kuluu/krm.png",
+   "evidence": "docs/implement-b978-w58-observations-20261223.json; artifacts/implement-b978-w58/ref/regionmap-0.56s.png; artifacts/implement-b978-w58/ref/regionmap-1.78s.png; artifacts/implement-b978-w58/kuluu/krm.png; docs/slash-command-windows-reference-observations-implement-0e8f-w45-20261224.json",
    "reason": "Both show the nation ranking without markers first, then Regional Control for the current region. Kuluu af59dd276, reference 4cb22de baseline, game 30261102_0, implement-b978-w58 2026-12-23.",
    "identity": "november"
   },
