@@ -1030,6 +1030,32 @@ mod tests {
         assert!(state.chat_hidden.is_empty());
     }
 
+    /// The Emotes row hides canned emote lines that arrive while it is ON, and
+    /// leaves Say lines and the lines already in the log.
+    #[test]
+    fn the_emotes_row_hides_canned_emote_lines_and_leaves_say() {
+        use crate::chat_filter::ChatFilterPolicy;
+        let emote = |sender: &str, text: &str| ChatLine {
+            sender: sender.into(),
+            text: text.into(),
+            ..on(ChatChannel::Emote)
+        };
+        let emotes_on = ChatFilterPolicy {
+            words: Some([1 << 3, 0]),
+        };
+        let mut state = SceneState::default();
+        state.snapshot.chat = vec![emote("", "Lobbykone waves.")];
+        state.admit_server_chat(&Default::default(), Default::default());
+        state.snapshot.chat.extend([
+            emote("", "Lobbykone bows."),
+            on(ChatChannel::Say),
+            emote("", "Trialmk waves."),
+            emote("Trialmk", "stretches."),
+        ]);
+        state.admit_server_chat(&emotes_on, Default::default());
+        assert_eq!(texts(&state), ["Lobbykone waves.", "hello", "stretches."]);
+    }
+
     #[test]
     fn ingest_without_a_policy_resource_admits_every_line() {
         let mut state = SceneState::default();
