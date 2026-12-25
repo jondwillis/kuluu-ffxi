@@ -144,11 +144,10 @@
   {
    "family": "ui",
    "scenario": "Region Info map pages: chat log over the page",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps the chat log (idle hide, new lines) over the Besieged, Conquest, Campaign and Colonization pages; Kuluu hides it.",
+   "status": "matched",
+   "reason": "All four pages keep the chat log with idle hide.",
    "bead": "kuluu-next-zdd.23.22",
-   "evidence": "artifacts/implement-c399-w65/log/observations.json; artifacts/implement-c399-w65/log/b_fresh/pair_ref.png; artifacts/implement-c399-w65/log/b_fresh/pair_kuluu.png; reference 4cb22de baseline, Kuluu 56bde294f, Mac mini",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
    "identity": "november"
   },
   {
