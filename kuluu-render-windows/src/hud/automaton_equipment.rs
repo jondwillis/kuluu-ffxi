@@ -834,6 +834,44 @@ mod tests {
     }
 
     #[test]
+    fn list_rows_take_the_proportional_list_face() {
+        let mut app = App::new();
+        app.add_systems(Update, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|row| list_label(row, "Heat Capacitor", theme::TEXT));
+        });
+        app.update();
+        let mut rows = app.world_mut().query::<(
+            &TextFont,
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let (font, spacing, proportional) = rows.single(app.world()).unwrap();
+        assert_eq!(font.font_size, text_size::LIST.into());
+        assert_eq!(*spacing, LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX));
+        assert!(proportional);
+    }
+
+    /// Row widths measured in the reference at 1280x720
+    /// (artifacts/cf72-w28/ref/s3.png).
+    #[test]
+    fn attachment_rows_lay_out_near_the_reference_width() {
+        for (name, reference) in [
+            ("Tension Spring II", 132.0),
+            ("Reactive Shield", 119.0),
+            ("Heat Capacitor", 114.0),
+        ] {
+            let width = kuluu_render_ui::ui_font::list_text_width_px(name, text_size::LIST.pt())
+                + text_size::LIST_ROW_TRACKING_PX * name.chars().count() as f32;
+            assert!(
+                (0.9..=1.1).contains(&(width / reference)),
+                "{name}: {width}"
+            );
+        }
+    }
+
+    #[test]
     fn the_element_picker_uses_shared_plates_with_one_pointer() {
         let mut app = App::new();
         app.add_systems(Update, |mut commands: Commands| {

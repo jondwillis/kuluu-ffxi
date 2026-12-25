@@ -769,6 +769,54 @@ mod tests {
     }
 
     #[test]
+    fn slot_and_spell_rows_take_the_proportional_list_face() {
+        let mut view = data(Cursor::default());
+        view.slots[0] = Some("Maelstrom".to_owned());
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut rows = app.world_mut().query::<(
+            &Text,
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        for name in ["Maelstrom", "Venom Shell", "(Remove All)"] {
+            let (_, spacing, proportional) = rows
+                .iter(app.world())
+                .find(|(text, ..)| text.0 == name)
+                .expect(name);
+            assert_eq!(
+                *spacing,
+                LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+                "{name}"
+            );
+            assert!(proportional, "{name}");
+        }
+    }
+
+    /// Row widths measured in the reference at 1280x720
+    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    #[test]
+    fn spell_rows_lay_out_near_the_reference_width() {
+        for (name, reference) in [
+            ("Venom Shell", 94.0),
+            ("Metallic Body", 104.0),
+            ("Smite of Rage", 109.0),
+        ] {
+            let width = kuluu_render_ui::ui_font::list_text_width_px(name, text_size::LIST.pt())
+                + text_size::LIST_ROW_TRACKING_PX * name.chars().count() as f32;
+            assert!(
+                (0.9..=1.1).contains(&(width / reference)),
+                "{name}: {width}"
+            );
+        }
+    }
+
+    #[test]
     fn a_spell_above_the_job_level_is_drawn_muted() {
         let mut view = data(Cursor::default());
         view.choices[2].above_level = true;
