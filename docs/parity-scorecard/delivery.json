@@ -340,11 +340,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery send: item count prompt placement and title",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Count box sits below the detail box without +/- arrows; reference draws it over Current Gil with 'No. of Items' title",
+   "reason": "2026-12-25 implement-084c-w251, Kuluu d40dabfad against the stored reference frames: the count prompt reads 'No. of Items / Set the number of items.' with All, arrows and +/- over Current Gil. Not covered here: which keys step which digit (reference reading by implement-084c-w248 pending).",
    "bead": "kuluu-next-zqlo.31.50",
-   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
+   "evidence": "docs/ui-check-batch13c-record-implement-084c-w251-20261225.json; artifacts/implement-084c-w251/delivery_count_pair.png",
    "identity": "november"
   },
   {
