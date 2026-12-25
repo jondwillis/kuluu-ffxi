@@ -215,9 +215,11 @@ impl InputMode {
     }
 
     /// The Abilities category page the reference keeps drawn, unfocused,
-    /// while a Pet Command waits for its target. A Job Abil. or spell target
-    /// step draws no menu window, so every other list returns `None`. See
-    /// `docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md`.
+    /// while a Pet Command or a monster skill waits for its target. A Job Abil.
+    /// or spell target step draws no menu window, so every other list returns
+    /// `None`. See
+    /// `docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md`
+    /// and `docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json`.
     pub fn ability_target_parent(&self) -> Option<MenuStack> {
         use crate::menu_nav::AbilityCategory;
         use crate::menu_nav::MenuRoute;
@@ -231,11 +233,15 @@ impl InputMode {
         let Self::Menu(list) = &*state.return_to else {
             return None;
         };
-        let pet_list = MenuKind::Provided {
+        let list_of = |category: AbilityCategory| MenuKind::Provided {
             route: MenuRoute::Abilities,
-            page: AbilityCategory::Pet.page(),
+            page: category.page(),
         };
-        if list.current()?.kind != pet_list {
+        let kind = list.current()?.kind;
+        // A monipulator's Monster Skills take the weapon skill page.
+        let monster_skill = matches!(state.action, SubTargetAction::MonsterSkill(_))
+            && kind == list_of(AbilityCategory::Weapon);
+        if kind != list_of(AbilityCategory::Pet) && !monster_skill {
             return None;
         }
         let mut parent = list.clone();
