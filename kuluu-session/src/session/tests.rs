@@ -2154,7 +2154,7 @@ fn test_dat_root() -> Option<ffxi_dat::DatRoot> {
     ffxi_dat::archive::open_test_install()
 }
 
-/// Full 0x02A chat composition against the retail DAT: the zone string's
+/// Full 0x02A chat composition against the installed game DAT: the zone string's
 /// inline key-item tag must decode to `{KeyItem:0}` and resolve through
 /// `num[0]` (pre-fix this line rendered "Obtained key item: {Auto:128}3\u{FFFD}.").
 /// Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
@@ -4226,7 +4226,8 @@ fn a_trust_party_message_prints_the_speakers_own_line() {
     assert!(decode(100, 1, None).is_empty());
 }
 
-/// A two-clause entry is two retail log lines, not one wrapped one.
+/// A two-clause entry is two log lines, not one wrapped one. Unverified lead:
+/// does the reference split it so?
 /// Self-skips without game files.
 #[test]
 fn a_two_clause_entry_becomes_two_chat_lines() {
@@ -7333,8 +7334,9 @@ fn chat_std_body(kind: u8, sender: &str, message: &str) -> Vec<u8> {
 
 #[test]
 fn ns_chat_kind_blanks_sender() {
-    // NS_SAY carries a sender name in the packet, but retail shows the text
-    // unattributed — the decoder must drop it so the HUD omits the prefix.
+    // NS_SAY carries a sender name in the packet (server contract). The decoder
+    // drops it so the HUD omits the prefix. Unverified lead: does the reference
+    // show the text unattributed?
     let body = chat_std_body(
         ffxi_proto::map::chat_kind::NS_SAY,
         "Oldman",
@@ -8374,8 +8376,9 @@ fn item_max_publishes_storage_facts_without_replacing_normalized_capacities() {
 }
 
 /// A frame with a speaker resolves to that entity's name; a speakerless frame
-/// gets a blank header (retail's no-speaker lines); an unresolvable index
-/// prints retail's missing-entity marker rather than guessing the trigger NPC.
+/// gets a blank header; an unresolvable index prints the missing-entity marker
+/// rather than guessing the trigger NPC. Unverified lead: do the blank header
+/// and the marker match the reference?
 #[test]
 fn a_speaker_the_server_never_sent_takes_its_name_from_the_zone_list() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {

@@ -206,8 +206,9 @@ const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
 const WIDESCAN_CURSOR_COLOR: Color = Color::srgb_u8(223, 93, 24);
 const WIDESCAN_CURSOR_END_COLOR: Color = Color::srgb_u8(86, 44, 15);
 
-/// The Map screen's four sub-modes. Retail opens on a floating command submenu
+/// The Map screen's four sub-modes. It opens on a floating command submenu
 /// (Markers / Wide Scan / Change Map); selecting a row drills into that mode.
+/// Unverified lead: does the reference open on that submenu?
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MapSubMode {
     #[default]

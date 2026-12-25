@@ -177,8 +177,8 @@ use target_action::handle_world_key;
 /// bazaar quantity, delivery quantity and gil. The delivery item count takes
 /// its own Left/Right. Up/Down step the active digit,
 /// Left/Right move the column. Taking the whole amount is the All column at the
-/// left end of that walk, not a separate key: retail draws it as a column
-/// (.agents/skills/retail-observe/references/auction-house.md "Price Set").
+/// left end of that walk, not a separate key. Unverified lead (untracked note
+/// auction-house.md, "Price Set"): does the reference draw All as a column?
 pub(super) fn spinner_nav(
     spinner: &mut kuluu_render::hud::digit_spinner::DigitSpinner,
     key: &Key,
@@ -347,7 +347,7 @@ pub struct SlashWriters<'w, 's> {
     pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
     /// Absent without FocusTargetPlugin; `/focustarget` then cannot enable.
     pub focus_target: Option<ResMut<'w, crate::view_native::focus_target::FocusTarget>>,
-    /// The `<pos>` grid source. Absent until the retail map backend runs.
+    /// The `<pos>` grid source. Absent until the `minimap::retail` backend runs.
     pub map_cell: Option<Res<'w, kuluu_render::minimap::retail::CurrentMapCell>>,
     /// The view `/targetnpc` tests actors against, as F8 does.
     pub operator_camera:
@@ -843,8 +843,9 @@ mod death_menu_tests {
 /// Dialog mode stays active (the Mog Menu's Delivery Box row, the delivery
 /// grid), so without this the cursor keeps the parent row's index — which is
 /// why "Delivery Box" (row 2) opened onto "Send" (row 2) instead of "Receive".
-/// Retail opens each menu on its first row and restores the row a menu was left
-/// on when Esc backs out (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+/// Unverified private-server lead (untracked note
+/// 2026-07-17-moghouse-menu.md): does the reference open each menu on its first
+/// row and restore the row a menu was left on when Esc backs out?
 #[derive(Resource, Default)]
 pub struct DialogCursors {
     open: Option<u64>,
@@ -882,9 +883,9 @@ impl DialogCursors {
         Some(authored.unwrap_or_else(|| self.seen.get(&frame).copied().unwrap_or(first_row)))
     }
 
-    /// `seen` outlives the close: retail reopens the Mog Menu on the row it was
-    /// left on (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
-    /// "How the menu opens").
+    /// `seen` outlives the close, so the Mog Menu reopens on the row it was left
+    /// on (unverified private-server lead, untracked note
+    /// 2026-07-17-moghouse-menu.md).
     fn closed(&mut self, cursor: u32) {
         if let Some(left) = self.open.take() {
             if self.seen.len() >= CURSOR_MEMORY_FRAMES && !self.seen.contains_key(&left) {
@@ -1249,9 +1250,11 @@ fn refuse_spell_where_restricted(outcome: &mut SlashOutcome, scene_state: &Scene
     }
 }
 
-/// The retail command words the reference refused when typed while K.O.
-/// Chat to the party, a tell, either linkshell, Unity and `/shutdown` ran; other
-/// words are not observed (artifacts/implement-b978-w38/chat/ko_commands.txt).
+/// The command words the reference refused when typed while K.O. Reference
+/// observation: docs/parity-scorecard/combat.json K.O. rows, evidence
+/// artifacts/implement-b978-w38/chat/ko_commands.txt. Chat to the party, a
+/// tell, either linkshell, Unity and `/shutdown` ran; other words are not
+/// observed.
 const REFUSED_WHILE_UNCONSCIOUS: [&str; 24] = [
     "anon",
     "attack",
@@ -2040,12 +2043,13 @@ fn close_settled_sub_target(
     }
 }
 
-/// Menu actions that take retail's sub-target confirm step before firing:
+/// Menu actions that take the sub-target confirm step before firing:
 /// every spell, ability, weapon skill, ranged attack and usable item, SELF-only
 /// ones included (the cursor lands on the player and waits for Enter). Move,
 /// equip, emote and the mount/dig toggles act without a target and dispatch
-/// immediately. (.agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
-/// "Menu actions always confirm through the sub-target cursor".)
+/// immediately. Unverified lead (untracked note
+/// 2026-09-21-action-confirm-and-locks.md): does the reference confirm the same
+/// set?
 fn sub_target_action_for(
     action: kuluu_render::hud::menu::DynamicMenuAction,
 ) -> Option<kuluu_render::input_mode::SubTargetAction> {
@@ -3185,7 +3189,8 @@ fn handle_list_window(
 /// referenced by grid cells are navigated as a 2D grid (nearest-column rule on
 /// row changes), while choices before/after the grid's range (recipient row,
 /// Cancel) behave as flat rows above/below it. Returns the new choice index
-/// (unchanged when the move has nowhere to go, like retail).
+/// (unchanged when the move has nowhere to go; unverified lead for the
+/// reference's behaviour).
 fn grid_nav_choice(
     grid: &kuluu_snapshot::DialogGrid,
     max_index: u32,
@@ -3278,9 +3283,10 @@ fn grid_nav_choice(
 
 const CHAT_SCROLL_PAGE_ROWS: usize = 8;
 
-/// Drives the "active window" cursor (retail's Select-active-window / F key).
+/// Drives the "active window" cursor (the Select-active-window / F key).
 /// F steps focus across the on-screen windows; within the focused window the
-/// Nav keys scroll/select and confirm/cancel act on it.
+/// Nav keys scroll/select and confirm/cancel act on it. Unverified lead: does
+/// the reference's key do the same?
 /// Routes one key to the focused log window over the shown chat tab.
 fn focused_log_key(
     key: &Key,
@@ -4024,9 +4030,9 @@ mod dialog_cursor_tests {
         );
     }
 
-    /// Retail reopens a menu on the row it was left on, including across a
-    /// close (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
-    /// "How the menu opens").
+    /// A menu reopens on the row it was left on, including across a close
+    /// (unverified private-server lead, untracked note
+    /// 2026-07-17-moghouse-menu.md).
     #[test]
     fn the_row_a_menu_was_left_on_survives_a_close() {
         let mut cursors = DialogCursors::default();

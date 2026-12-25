@@ -33,8 +33,8 @@ pub const SEARCH_TIMEOUT: Duration = Duration::from_secs(5);
 // connections' key splices distinct without any time-derived entropy. The key
 // is per CONNECTION, not per request: SearchHandler::key evolves in place, and
 // a second request that splices a different key makes the server's response
-// undecryptable (server contract, observed against a private server 2026-08-05;
-// notes in .agents/skills/retail-observe/references/auction-house.md).
+// undecryptable (server contract, observed against a private server
+// 2026-08-05; untracked note auction-house.md).
 static NEXT_CLIENT_KEY: AtomicU32 = AtomicU32::new(1);
 
 fn next_client_key() -> u32 {

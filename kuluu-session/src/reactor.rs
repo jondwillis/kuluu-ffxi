@@ -1529,11 +1529,10 @@ fn to_native(p: Vec3) -> [f32; 3] {
 }
 
 /// The LSB-scraped fallback box, used only when no retail install is configured.
-/// It is not the volume retail tests: `zone.yaml`'s `at[3]` is the arrival facing
+/// Unverified lead (untracked note 2026-09-18-zone-line-crossing.md): it is not
+/// the volume the reference tests. `zone.yaml`'s `at[3]` is the arrival facing
 /// at the destination rather than the rect's yaw, and its 2-component `scale`
-/// undersizes the real gate and carries no vertical extent at all. See
-/// .agents/skills/retail-observe/references/2026-09-18-zone-line-crossing.md
-/// "What LSB's zonelines table is worth".
+/// undersizes the real gate and carries no vertical extent at all.
 fn is_inside_lsb_trigger_box(player: Vec3, line: &ffxi_zone::ZoneLine) -> bool {
     let dx = player.x - line.from_pos[0];
     let dy = player.y - line.from_pos[1];
