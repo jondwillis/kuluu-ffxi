@@ -487,6 +487,26 @@
    "bead": "kuluu-next-f6s0.18.113",
    "evidence": "docs/sandoria-m1-1-mission-cutscene-paired-observations-20261221.json; docs/trial-goldens/sandoria-m1-1-repeat-offer-2009.json; artifacts/implement-846d-r37/mission-15-2009-repeat-query, mission-16-2009-page1, mission-17-2002-page1, mission-20-2020-page1 .. mission-20-2020-page18",
    "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence list windows keep the Commands column",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 1c157d340, stored reference half. Kuluu hides the Commands column on the RoE list windows; the reference keeps it at the right.",
+   "bead": "kuluu-next-zqlo.31.81",
+   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/roe_current.png",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests area list header: page arrows and heading alignment",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 1c157d340, stored reference half. Kuluu draws thin chevrons at the window edges and centres the heading; the reference draws red triangles about 10 px inside and a left aligned heading.",
+   "bead": "kuluu-next-zqlo.31.82",
+   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/quests_current_compare.png",
+   "identity": "november"
   }
  ]
 }
