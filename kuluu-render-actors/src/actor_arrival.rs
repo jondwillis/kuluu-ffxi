@@ -1838,7 +1838,9 @@ mod tests {
             }
         }
         let unrelated = app.world_mut().spawn_empty().id();
-        draws.push((unrelated, Vec3::new(0.0, 0.0, -15.0), Draw::Unrelated));
+        // Between the two actors' composite keys.
+        let between = Vec3::new(0.0, 0.0, -15.0 + ACTOR_COMPOSITE_SORT_BIAS);
+        draws.push((unrelated, between, Draw::Unrelated));
         let camera = app.world_mut().spawn_empty().id();
 
         let render = app.sub_app_mut(RenderApp).world_mut();
