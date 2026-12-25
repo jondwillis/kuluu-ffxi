@@ -1,6 +1,7 @@
 use bevy::prelude::*;
-use bevy::text::{Font, FontSource};
+use bevy::text::{Font, FontSource, LetterSpacing};
 
+use super::style::text_size;
 use super::{
     equipment_screen, gil_panel, menu_help_bar, network_status, party_frame, status_panel,
 };
@@ -34,6 +35,15 @@ pub struct MenuLabelFace;
 /// with it.
 #[derive(Component)]
 pub struct ProportionalFace;
+
+/// The face and letter spacing of a list row or heading line in the proportional list face at
+/// [`text_size::LIST_ROW_TRACKING_PX`]'s row size.
+pub(super) fn list_row_face() -> (ProportionalFace, LetterSpacing) {
+    (
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+    )
+}
 
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);

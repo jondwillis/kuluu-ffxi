@@ -25,6 +25,7 @@ use super::menu_navigation::{
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
+use super::typography::list_row_face;
 use super::vanabout_list::{spawn_header, CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -365,6 +366,7 @@ fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
         style::text_font(text_size::BODY),
         style::text_outline(),
         TextColor(colour),
+        list_row_face(),
     )
 }
 
