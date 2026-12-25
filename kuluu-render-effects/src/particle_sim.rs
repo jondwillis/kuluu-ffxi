@@ -1116,16 +1116,10 @@ impl OrdinaryEmission {
         })
     }
 
-    /// The source window is zero, so the authored duration gives the window. An item task
-    /// graph stage adds one clock unit (docs/item-use-pie-generator-window-observations.json);
-    /// another routine stage does not (docs/routine-stage-emission-window-observations-20261222.json).
-    fn window(duration_frames: u16, item_stage: bool) -> f32 {
-        f32::from(duration_frames) + if item_stage { 1.0 } else { 0.0 }
-    }
-
     // A positive rate sample sets the interval and count, and clamps a larger countdown to the
-    // new interval. A missing track or a nonpositive sample blocks emission.
-    fn sample_rate(&mut self, progress: f32) {
+    // new interval, counted from `tick_offset`. A missing track or a nonpositive sample blocks
+    // emission.
+    fn sample_rate(&mut self, progress: f32, tick_offset: f32) {
         let Some(rate) = &self.rate else {
             return;
         };
@@ -1148,9 +1142,19 @@ impl OrdinaryEmission {
             ((sampled * (1.0 / RATE_FRAMES_PER_SECOND)).trunc() as i64 as u32) & RATE_COUNT_MASK;
         // The reference counts whole frames, so a fraction above the interval is not a longer wait.
         if self.countdown.floor() > interval as f32 {
-            self.countdown = interval as f32;
+            self.countdown = interval as f32 + tick_offset;
         }
     }
+}
+
+// Whether a live update is close enough to whole reference ticks to stand for them.
+fn stands_for_ticks(frames: f32) -> bool {
+    let ticks = nearest_tick(frames);
+    ticks > 0.0 && (frames - ticks).abs() <= ORDINARY_TICK_JITTER_FRAMES
+}
+
+fn nearest_tick(age: f32) -> f32 {
+    (age / REFERENCE_TICK_FRAMES).round() * REFERENCE_TICK_FRAMES
 }
 
 // The countdown value below which a burst is due. The reference steps whole ticks, so a burst
@@ -1158,13 +1162,11 @@ impl OrdinaryEmission {
 // one update early; judge it at the nearest tick instead. An update that ends before its
 // nearest tick keeps the plain rule, so a burst never fires before its countdown runs out.
 fn ordinary_due_threshold(pre_age: f32, frames: f32) -> f32 {
-    let ticks = (frames / REFERENCE_TICK_FRAMES).round();
-    if ticks < 1.0 || (frames - ticks * REFERENCE_TICK_FRAMES).abs() > ORDINARY_TICK_JITTER_FRAMES {
+    if !stands_for_ticks(frames) {
         return 0.0;
     }
     let end = pre_age + frames;
-    let tick_end = (end / REFERENCE_TICK_FRAMES).round() * REFERENCE_TICK_FRAMES;
-    (tick_end - end).min(0.0) - ORDINARY_DUE_EPSILON_FRAMES
+    (nearest_tick(end) - end).min(0.0) - ORDINARY_DUE_EPSILON_FRAMES
 }
 
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
@@ -1182,7 +1184,14 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     else {
         return;
     };
-    clock.sample_rate((pre_age / window).min(1.0));
+    // The reference samples at a whole tick, so a wait clamped to the interval runs from there
+    // (docs/burst-count-hos2-pik3-implement-084c-w525-20261225.json).
+    let tick_offset = if stands_for_ticks(frames) {
+        nearest_tick(pre_age) - pre_age
+    } else {
+        0.0
+    };
+    clock.sample_rate((pre_age / window).min(1.0), tick_offset);
     let tick = frames.round().clamp(1.0, ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut due = pre_age + clock.countdown;
     clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
@@ -2715,25 +2724,16 @@ pub fn spawn_particle_generators(
             &mut mats,
         );
 
-        // Scheduled stages select the original ordinary clock; an item task graph stage has a
-        // longer window.
-        let item_tier = local_assets.filter(|local| {
-            std::ptr::eq(*local, assets)
-                && q_scheds
-                    .get(ev.actor)
-                    .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
-        });
+        // Scheduled stages select the original ordinary clock. Its window is the authored
+        // duration for an item stage too
+        // (docs/burst-count-hos2-pik3-implement-084c-w525-20261225.json).
         let duration = ev.stage.stage.duration_u16();
         let ordinary =
             OrdinaryEmission::for_scheduled_stage(&def, gen_id, def_dir, duration, assets);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
-            emit_window_frames: if ordinary.is_some() {
-                OrdinaryEmission::window(duration, item_tier.is_some())
-            } else {
-                routine_emit_window(&def, duration)
-            },
+            emit_window_frames: routine_emit_window(&def, duration),
             emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
                 owner: ev.actor,
@@ -2888,7 +2888,7 @@ fn spawn_immediate_links(
     }
 }
 
-/// The emit window a routine Particle stage gives a generator that is not on an item clock.
+/// The emit window a routine Particle stage gives a generator.
 /// A continuous template or one whose elements have no life limit keeps its own source
 /// window instead of the stage duration (docs/routine-auto-run-generator-observations-20261129.json
 /// rule 1). With the shipped source window of 0, a life-0 element stands until a dampen or
@@ -11500,15 +11500,14 @@ mod tests {
     }
 
     // docs/item-use-pie-generator-window-observations.json: Apple Pie `kir3` has stage duration 24,
-    // period 12, one particle per burst and lives of 36..41 frames. At 30 fps updates of two clock
-    // units the ordinary clock bursts at three ages, and the last particle expires within
-    // 26 + 41 units of the generator start, so the Pie sparkle tail runs to finish + 5.9 s.
+    // period 12, one particle per burst and lives of 36..41 frames. The ordinary clock bursts at
+    // two ages, and the last particle expires within 14 + 41 units of the generator start.
     #[test]
-    fn pie_sparkle_generator_bursts_three_times_and_expires_on_the_dat_timeline() {
+    fn pie_sparkle_generator_bursts_twice_and_expires_on_the_dat_timeline() {
         for step in [2.0f32, 1.0] {
             let mut d = def(36.0, 12.0, 0);
             d.life_variance_frames = 6;
-            let mut g = live(d, OrdinaryEmission::window(24, true));
+            let mut g = live(d, routine_emit_window(&d, 24));
             g.emission = EmissionClock::Ordinary(OrdinaryEmission {
                 countdown: 0.0,
                 period: 12.0,
@@ -11533,12 +11532,12 @@ mod tests {
             }
             assert_eq!(
                 births,
-                vec![step, 12.0 + step, 24.0 + step],
-                "bursts at pre-update ages 0, 12 and 24 (step {step})"
+                vec![step, 12.0 + step],
+                "bursts at pre-update ages 0 and 12 (step {step})"
             );
             let emptied = emptied.expect("every particle expires");
             assert!(
-                (24.0 + 36.0..=26.0 + 41.0 + 1.0 + step).contains(&emptied),
+                (12.0 + 36.0..=14.0 + 41.0 + 1.0 + step).contains(&emptied),
                 "last expiry {emptied} outside the authored life window (step {step})"
             );
         }

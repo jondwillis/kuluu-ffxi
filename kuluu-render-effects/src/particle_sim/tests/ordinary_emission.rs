@@ -1,6 +1,7 @@
 //! The original ordinary countdown, lifetime draw and expiry for qualified scheduled generators
 //! (docs/item-use-particle-lifetime-observations.json, item-use-pie-generator-window-observations.json,
-//! item-use-rate-track-observations.json and routine-stage-emission-window-observations-20261222.json).
+//! item-use-rate-track-observations.json, routine-stage-emission-window-observations-20261222.json
+//! and burst-count-hos2-pik3-implement-084c-w525-20261225.json).
 
 use super::*;
 use crate::scheduler_runtime::parse_action_bytes;
@@ -243,11 +244,11 @@ fn installed(file_id: u32) -> Option<ActionAssets> {
 const APPLE_PIE_EFFECT_FILE: u32 = 4938;
 const POTION_EFFECT_FILE: u32 = 4942;
 
-// item-use-pie-generator-window-observations.json: kir3's 24-frame stage becomes window 25, so
-// regular two-frame updates burst at pre-update ages 0, 12 and 24.
+// kir3's 24-frame stage gives window 24, so regular two-frame updates burst at pre-update ages 0
+// and 12.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn installed_pie_kir3_bursts_at_the_window_boundary() {
+fn installed_pie_kir3_stops_at_the_window_boundary() {
     let Some(assets) = installed(APPLE_PIE_EFFECT_FILE) else {
         eprintln!("SKIP: needs a registered install");
         return;
@@ -259,7 +260,7 @@ fn installed_pie_kir3_bursts_at_the_window_boundary() {
     assert_eq!(def.rate_track, None);
     let clock =
         OrdinaryEmission::for_scheduled_stage(def, *b"kir3", *b"up_i", 24, &assets).unwrap();
-    let mut g = live(*def, OrdinaryEmission::window(24, true));
+    let mut g = live(*def, routine_emit_window(def, 24));
     g.emission = EmissionClock::Ordinary(clock);
     let burst_ages: Vec<usize> = bursts(&mut g, 2.0, 20)
         .iter()
@@ -267,7 +268,7 @@ fn installed_pie_kir3_bursts_at_the_window_boundary() {
         .filter(|(_, &n)| n > 0)
         .map(|(i, _)| i * 2)
         .collect();
-    assert_eq!(burst_ages, [0, 12, 24]);
+    assert_eq!(burst_ages, [0, 12]);
     assert!(g
         .particles
         .iter()
@@ -294,8 +295,8 @@ fn installed_potion_kir0_samples_its_rate_track() {
     let rate = clock.rate.as_ref().unwrap();
     assert!(rate.curve.is_some(), "k0gn resolves in kir0's directory");
     assert_eq!(rate.initial, 0.0, "the clone uses the encoded count");
-    let mut g = live(*def, OrdinaryEmission::window(140, true));
-    assert_eq!(g.emit_window_frames, 141.0);
+    let mut g = live(*def, routine_emit_window(def, 140));
+    assert_eq!(g.emit_window_frames, 140.0);
     g.emission = EmissionClock::Ordinary(clock);
     assert_eq!(bursts(&mut g, 2.0, 1), [1]);
     let EmissionClock::Ordinary(clock) = &g.emission else {
@@ -307,14 +308,68 @@ fn installed_potion_kir0_samples_its_rate_track() {
         unreachable!()
     };
     assert_eq!((clock.period, clock.count), (4.0, 0));
-    // No burst at or after pre-update age 141.
+    // No burst at or after pre-update age 140.
     let late = bursts(&mut g, 2.0, 100);
     let last_burst_age = late
         .iter()
         .rposition(|&n| n > 0)
         .map(|i| 4 + i * 2)
         .unwrap();
-    assert!(last_burst_age < 141, "last burst at age {last_burst_age}");
+    assert!(last_burst_age < 140, "last burst at age {last_burst_age}");
+}
+
+/// The index of the update of each burst over live updates of `steps` frames.
+fn burst_updates(g: &mut LiveGenerator, steps: &[f32]) -> Vec<usize> {
+    let mut updates = Vec::new();
+    for (i, &step) in steps.iter().enumerate() {
+        if bursts(g, step, 1)[0] > 0 {
+            updates.push(i);
+        }
+    }
+    updates
+}
+
+// Falling Star `hos2` (ROM/263/44.DAT, an item stage): duration 4, period 1, three per burst. The
+// reference creates six elements in each of its first two updates and no more. The steps are the
+// first live updates of recorded Kuluu casts, which held 15 elements with a window of 5.
+#[test]
+fn falling_star_hos2_stops_at_its_authored_duration() {
+    let def = ParticleGeneratorDef {
+        particles_per_emission: 2,
+        life_variance_frames: 16,
+        ..ordinary_def(58.0, 1.0)
+    };
+    for steps in [
+        [2.0f32, 2.0, 2.0, 2.0],
+        [2.0, 1.91, 2.08, 2.04],
+        [2.0, 2.1, 1.89, 2.1],
+        [1.9, 1.95, 2.06, 1.93],
+    ] {
+        let clock =
+            OrdinaryEmission::for_scheduled_stage(&def, *b"hos2", *b"shoo", 4, &item_tier())
+                .expect("hos2 qualifies");
+        let mut g = live(def, routine_emit_window(&def, 4));
+        g.emission = EmissionClock::Ordinary(clock);
+        let per_update: Vec<u32> = steps
+            .iter()
+            .map(|&step| bursts(&mut g, step, 1)[0])
+            .collect();
+        assert_eq!(per_update, [6, 6, 0, 0], "steps {steps:?}");
+    }
+}
+
+// Shell `yur1`: duration 10, period 150. One element is the parent of every `yur0` birth.
+#[test]
+fn shell_yur1_bursts_once() {
+    let def = ordinary_def(140.0, 150.0);
+    for delta in [1.9f32, 2.0, 2.1] {
+        let clock =
+            OrdinaryEmission::for_scheduled_stage(&def, *b"yur1", *b"shel", 10, &item_tier())
+                .expect("yur1 qualifies");
+        let mut g = live(def, routine_emit_window(&def, 10));
+        g.emission = EmissionClock::Ordinary(clock);
+        assert_eq!(bursts(&mut g, delta, 6), [1, 0, 0, 0, 0, 0]);
+    }
 }
 
 // Clarion Call (DAT 4692) stages outside an item task graph, as
@@ -327,7 +382,7 @@ fn a_routine_stage_window_ends_at_its_authored_duration() {
         let clock =
             OrdinaryEmission::for_scheduled_stage(&def, *b"ahy0", *b"brd_", duration, &item_tier())
                 .expect("a routine stage without a rate track qualifies");
-        let mut g = live(def, OrdinaryEmission::window(duration, false));
+        let mut g = live(def, routine_emit_window(&def, duration));
         g.emission = EmissionClock::Ordinary(clock);
         assert_eq!(
             bursts(&mut g, 2.0, 16).iter().sum::<u32>(),
@@ -370,13 +425,49 @@ fn a_scheduled_rate_track_sets_the_period_at_every_frame_step() {
     for delta in [0.5f32, 0.99, 1.01, 1.9, 1.999, 2.0, 2.001, 2.1, 4.0] {
         let clock =
             OrdinaryEmission::for_scheduled_stage(&def, *b"pik3", *b"prot", 90, &tier).unwrap();
-        let mut g = live(def, OrdinaryEmission::window(90, false));
+        let mut g = live(def, routine_emit_window(&def, 90));
         g.emission = EmissionClock::Ordinary(clock);
         let early = bursts(&mut g, delta, (18.0 / delta).round() as usize);
         let early: u32 = early.iter().sum();
         assert!(
             (6..=7).contains(&early),
             "delta {delta}: {early} bursts in 18 frames"
+        );
+    }
+}
+
+// Protect III `pik3` (ROM/11/7.DAT): the reference bursts at pre-update ages 0, 4, 6, 10, 12, 16, 18,
+// 22, 24 and 28. The rate clamps the first authored wait at age 2. The steps after the first are
+// those of recorded Kuluu casts, where a first step under 2 frames moved each later burst one
+// update early.
+#[test]
+fn protect_iii_pik3_keeps_the_reference_birth_ticks_after_a_short_first_step() {
+    let mut tier = item_tier();
+    tier.keyframes.insert(*b"p3gn", pik3_curve(30.0, 12.0));
+    let def = ParticleGeneratorDef {
+        rate_track: Some(ParticleRateTrack {
+            track: *b"p3gn",
+            selector: 0,
+            authored_initial_value: 7.0,
+            qualified: true,
+        }),
+        ..ordinary_def(1000.0, 8.0)
+    };
+    let tail = [2.03f32; 6];
+    for head in [
+        [2.0f32; 9],
+        [1.95, 2.094, 1.985, 2.093, 1.92, 2.09, 1.96, 2.11, 1.96],
+        [1.9, 2.031, 2.083, 1.955, 2.06, 1.98, 2.1, 2.02, 2.12],
+    ] {
+        let clock =
+            OrdinaryEmission::for_scheduled_stage(&def, *b"pik3", *b"prot", 90, &tier).unwrap();
+        let mut g = live(def, routine_emit_window(&def, 90));
+        g.emission = EmissionClock::Ordinary(clock);
+        let steps = [&head[..], &tail[..]].concat();
+        assert_eq!(
+            burst_updates(&mut g, &steps),
+            [0, 2, 3, 5, 6, 8, 9, 11, 12, 14],
+            "steps {steps:?}"
         );
     }
 }
@@ -389,7 +480,7 @@ fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
     for delta in [1.9f32, 1.999, 2.0, 2.001, 2.1] {
         for (duration, period, expected) in [(50, 10.0, 5), (15, 15.0, 2)] {
             let def = ordinary_def(85.0, period);
-            let mut g = live(def, OrdinaryEmission::window(duration, false));
+            let mut g = live(def, routine_emit_window(&def, duration));
             g.emission = EmissionClock::Ordinary(
                 OrdinaryEmission::for_scheduled_stage(
                     &def,
