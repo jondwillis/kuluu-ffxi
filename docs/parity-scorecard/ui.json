@@ -371,11 +371,11 @@
   {
    "family": "ui",
    "scenario": "UI style: Maze type filter pill strip (colour states, size, pointer)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-084c-w227, Kuluu ff6675e15 against stored reference frames: colour states and pointer match; pills are wider at pitch 21 against 16.",
+   "reason": "2026-12-24 implement-084c-w234, Kuluu 6078dbc7d against the stored reference frame: eleven pills about 30 x 13 at pitch 16 (reference pitch 16, same x span within 1), brown cursor pill, hand pointer on the cursor pill and not clipped. Colour states matched in the batch 11 check (implement-084c-w227).",
    "bead": "kuluu-next-zqlo.31.37",
-   "evidence": "docs/ui-check-batch11a-record-implement-084c-w227-20261224.json; artifacts/implement-084c-w227/filt_kuluu.png",
+   "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; artifacts/implement-084c-w234/maze_filter_kuluu.png; artifacts/implement-b978-w39/maze/filt_ref.png",
    "identity": "november"
   },
   {
