@@ -3512,6 +3512,19 @@
    "bead": "kuluu-next-vxne.85",
    "evidence": "artifacts/implement-0e8f-w79/a1_kuluu.png, artifacts/implement-0e8f-w79/a2_kuluu.png, artifacts/implement-0e8f-w79/a4_kuluu.png, artifacts/implement-0e8f-w79/a5_kuluu.png, artifacts/implement-0e8f-w79/d1_kuluu.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
    "identity": "0e8f-w79-8b5af1cf7"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters Emotes ON hides own and other players' emote lines",
+   "needs": [
+    "kuluu-next-1yjl.115"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Emotes ON (chatfilters_1 = 8 on both): the reference adds no line for another player's /wave or /bow or for its own /wave; Kuluu draws every one.",
+   "bead": "kuluu-next-1yjl.115",
+   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
+   "identity": "november"
   }
  ]
 }

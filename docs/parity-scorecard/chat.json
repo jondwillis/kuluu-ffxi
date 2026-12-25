@@ -1530,6 +1530,15 @@
    "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Emote line colour, own and other player's emote",
+   "status": "matched",
+   "reason": "Both draw own and other emote lines in the same lavender; Kuluu is about 14 percent dimmer (regular weight). The reference logs the other player's line as mode 15 and its own as 7; Kuluu reports 7 for both, with no drawn effect.",
+   "bead": "kuluu-next-1yjl.113",
+   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
+   "identity": "november"
   }
  ]
 }

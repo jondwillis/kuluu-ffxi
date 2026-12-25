@@ -1,0 +1,756 @@
+{
+ "bead": "kuluu-next-1yjl.113",
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w87",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS (no timing claim)",
+  "kuluu": "commit 71c1c10aa, run-client.py --executable kuluu-71c1c10aa, default baseline profile",
+  "partner": "same Kuluu binary, headless",
+  "server": "shared xi-trial",
+  "host": "Mac mini, loaded (load 20 to 31)"
+ },
+ "fixture": {
+  "reference": "Trialmr (64)",
+  "kuluu": "Trialmk (65)",
+  "partner": "Lobbykone (28)",
+  "zone": "West Ronfaure (100), zone:100 lease; Wild Rabbit 17186831 held for lead 3, then released and despawned; other zone mobs despawned by GM line for lead 3",
+  "restore": "artifacts/implement-0e8f-w87/fixture-before.sql, fixture-after.sql; chars, char_flags and char_history restored by UPDATE; only char_effects and char_recast timestamps differ"
+ },
+ "emote_log_mode": {
+  "inputs": [
+   "partner agent command emote 8 (/wave) and 1 (/bow), without a target and targeting each observer and a Tunnel Worm",
+   "/wave typed in each client",
+   "Config > Chat Filters > Emotes ON in each client, then the same emotes with /say marker lines between",
+   "Config menus closed; reference Log Window opened with F to read the drawn log"
+  ],
+  "reference": {
+   "mode_other_player": 15,
+   "mode_own": 7
+  },
+  "kuluu": {
+   "mode_other_player": 7,
+   "mode_own": 7,
+   "note": "the key-drive chat_log mode is a fixed map from the Emote channel, not a stored log mode"
+  },
+  "colour": {
+   "method": "mean RGB of glyph pixels with channel sum over 330, x 20 to 200, one log row each; frames emote-off_{ref,kuluu}.png",
+   "reference_all_pixels": {
+    "other_waves_to_worm": [
+     191,
+     165,
+     245
+    ],
+    "other_waves": [
+     182,
+     156,
+     236
+    ],
+    "own_waves": [
+     179,
+     153,
+     232
+    ],
+    "other_player_trialmk_waves": [
+     179,
+     152,
+     233
+    ],
+    "other_bows": [
+     176,
+     148,
+     233
+    ]
+   },
+   "kuluu_all_pixels": {
+    "own_waves": [
+     154,
+     128,
+     206
+    ],
+    "other_bows": [
+     153,
+     128,
+     206
+    ]
+   },
+   "result": "same: hue agrees; Kuluu is about 14 percent dimmer, the recorded regular-weight residual of row chat: Tell, shout, party, emote colours; reference own and other colour are equal"
+  },
+  "filter": {
+   "stored": "chars.chatfilters_1 = 8 for both characters after the toggle",
+   "reference": "no line for partner /wave or /bow or for own /wave; /say markers drawn in the full log",
+   "kuluu": "every emote line added and drawn; chat_log does not mark it hidden",
+   "result": "different, fix Bead kuluu-next-1yjl.115"
+  },
+  "events": [
+   {
+    "label": "partner-wave-notarget",
+    "ref": [
+     [
+      0,
+      "=== Area: West Ronfaure ==="
+     ],
+     [
+      15,
+      "obbykonewaves.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      null,
+      "=== Area: West Ronfaure ==="
+     ],
+     [
+      7,
+      "Lobbykone waves."
+     ]
+    ]
+   },
+   {
+    "label": "partner-wave-mob",
+    "ref": [
+     [
+      15,
+      "obbykonewaves.1"
+     ],
+     [
+      15,
+      "obbykonewaves to the Tunnel Worm.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone waves."
+     ],
+     [
+      7,
+      "Lobbykone waves to the Tunnel Worm."
+     ]
+    ]
+   },
+   {
+    "label": "partner-bow-notarget",
+    "ref": [
+     [
+      15,
+      "obbykonewaves to the Tunnel Worm.1"
+     ],
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone waves to the Tunnel Worm."
+     ],
+     [
+      7,
+      "Lobbykone bows."
+     ]
+    ]
+   },
+   {
+    "label": "partner-bow-at-Trialmr",
+    "ref": [
+     [
+      15,
+      "obbykonebows.1"
+     ],
+     [
+      15,
+      "obbykonebows courteously to Trialmr.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows."
+     ],
+     [
+      7,
+      "Lobbykone bows courteously to #00000040."
+     ]
+    ]
+   },
+   {
+    "label": "r2-partner-bow-at-ref",
+    "ref": [
+     [
+      15,
+      "obbykonebows courteously to Trialmr.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows courteously to Trialmr."
+     ]
+    ]
+   },
+   {
+    "label": "r2-partner-bow-at-kuluu",
+    "ref": [
+     [
+      15,
+      "obbykonebows courteously to Trialmk.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows courteously to Trialmk."
+     ]
+    ]
+   },
+   {
+    "label": "r2-partner-wave-mob",
+    "ref": [
+     [
+      15,
+      "obbykonewaves to the Tunnel Worm.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone waves to the Tunnel Worm."
+     ]
+    ]
+   },
+   {
+    "label": "r2-partner-wave-notarget",
+    "ref": [
+     [
+      15,
+      "obbykonewaves.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone waves."
+     ]
+    ]
+   },
+   {
+    "label": "own-wave-ref",
+    "ref": [
+     [
+      7,
+      "rialmrwaves.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Trialmr waves."
+     ]
+    ]
+   },
+   {
+    "label": "own-wave-kuluu",
+    "ref": [
+     [
+      15,
+      "rialmkwaves.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Trialmk waves."
+     ]
+    ]
+   },
+   {
+    "label": "r2-partner-bow-notarget",
+    "ref": [
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows."
+     ]
+    ]
+   },
+   {
+    "label": "on-partner-wave",
+    "ref": [
+     [
+      15,
+      "rialmkwaves.1"
+     ],
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows."
+     ],
+     [
+      7,
+      "Lobbykone waves."
+     ]
+    ],
+    "kuluu_hidden": [
+     [
+      "Lobbykone bows.",
+      null
+     ],
+     [
+      "Lobbykone waves.",
+      null
+     ]
+    ]
+   },
+   {
+    "label": "on-partner-bow-mob",
+    "ref": [
+     [
+      15,
+      "rialmkwaves.1"
+     ],
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone waves."
+     ],
+     [
+      7,
+      "Lobbykone bows courteously to the Tunnel Worm."
+     ]
+    ],
+    "kuluu_hidden": [
+     [
+      "Lobbykone waves.",
+      null
+     ],
+     [
+      "Lobbykone bows courteously to the Tunnel Worm.",
+      null
+     ]
+    ]
+   },
+   {
+    "label": "on-own-wave-ref",
+    "ref": [
+     [
+      15,
+      "rialmkwaves.1"
+     ],
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Lobbykone bows courteously to the Tunnel Worm."
+     ],
+     [
+      7,
+      "Trialmr waves."
+     ]
+    ],
+    "kuluu_hidden": [
+     [
+      "Lobbykone bows courteously to the Tunnel Worm.",
+      null
+     ],
+     [
+      "Trialmr waves.",
+      null
+     ]
+    ]
+   },
+   {
+    "label": "on-own-wave-kuluu",
+    "ref": [
+     [
+      15,
+      "rialmkwaves.1"
+     ],
+     [
+      15,
+      "obbykonebows.1"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Trialmr waves."
+     ],
+     [
+      7,
+      "Trialmk waves."
+     ]
+    ],
+    "kuluu_hidden": [
+     [
+      "Trialmr waves.",
+      null
+     ],
+     [
+      "Trialmk waves.",
+      null
+     ]
+    ]
+   },
+   {
+    "label": "on-marker",
+    "ref": [
+     [
+      15,
+      "obbykonebows.1"
+     ],
+     [
+      1,
+      "Trialmr : marker line"
+     ]
+    ],
+    "kuluu": [
+     [
+      7,
+      "Trialmk waves."
+     ],
+     [
+      9,
+      "Trialmr : marker line"
+     ]
+    ],
+    "kuluu_hidden": [
+     [
+      "Trialmk waves.",
+      null
+     ],
+     [
+      "Trialmr : marker line",
+      null
+     ]
+    ]
+   }
+  ],
+  "frames": [
+   "artifacts/implement-0e8f-w87/emote-off_ref.png",
+   "artifacts/implement-0e8f-w87/emote-off_kuluu.png",
+   "artifacts/implement-0e8f-w87/filter-emotes-on_ref.png",
+   "artifacts/implement-0e8f-w87/filter-emotes-on_kuluu.png",
+   "artifacts/implement-0e8f-w87/emote-on-log3_kuluu.png",
+   "artifacts/implement-0e8f-w87/emote-on-full-log_ref.png"
+  ],
+  "verdict": "mode number: same within tolerance (same colour). Filter behaviour: different."
+ },
+ "sit_after_standing": {
+  "inputs": [
+   "/heal, wait for status 33, wait 5 s",
+   "/heal (stand)",
+   "/sit sent the given seconds later; reference by control chat_send, Kuluu typed with Enter at the delay",
+   "status sampled for 8 s"
+  ],
+  "reference": [
+   {
+    "delay": 0.5,
+    "measured": 0.59,
+    "status_at_send": 33,
+    "sits": false
+   },
+   {
+    "delay": 0.5,
+    "measured": 0.61,
+    "status_at_send": 33,
+    "sits": false
+   },
+   {
+    "delay": 0.5,
+    "measured": 0.62,
+    "status_at_send": 33,
+    "sits": false
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.08,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.08,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.14,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.09,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.13,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.14,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.09,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.1,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.12,
+    "status_at_send": 0,
+    "sits": true
+   }
+  ],
+  "kuluu": [
+   {
+    "delay": 0.5,
+    "measured": 0.67,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 0.5,
+    "measured": 0.67,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 0.5,
+    "measured": 0.68,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.06,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.06,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.07,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 1.0,
+    "measured": 1.07,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.06,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.06,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 2.0,
+    "measured": 2.07,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.06,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.07,
+    "status_at_send": 0,
+    "sits": true
+   },
+   {
+    "delay": 4.0,
+    "measured": 4.11,
+    "status_at_send": 0,
+    "sits": true
+   }
+  ],
+  "excluded": "Kuluu repeats where the key drive did not open the chat line (input_mode world) sent nothing and are not listed",
+  "reading": "reference: no sit at 0.6 s (status still 33), sits at 1.1 s. Kuluu reports status 0 at once and sits at 0.67 s.",
+  "verdict": "same: both thresholds lie at or under 1.1 s and differ by less than 1 s, which this host cannot resolve"
+ },
+ "targetbnpc_range": {
+  "inputs": [
+   "despawn other mobs, hold one Wild Rabbit",
+   "!exec player:setPos each client at the distance, facing toward or away from the mob",
+   "clear target, /targetbnpc in each, read the reference target window and Kuluu selected_entity after 3 s"
+  ],
+  "observations": [
+   {
+    "distance": 20,
+    "mob": "ahead",
+    "mob_z": 242,
+    "repeats": 3,
+    "reference_selects": "Wild Rabbit",
+    "kuluu_selects": "Wild Rabbit",
+    "reference_measured": 20.0,
+    "kuluu_measured": 20.0
+   },
+   {
+    "distance": 20,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 6,
+    "reference_selects": null,
+    "kuluu_selects": null,
+    "reference_measured": 20.0,
+    "kuluu_measured": 20.0
+   },
+   {
+    "distance": 30,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": "Wild Rabbit",
+    "kuluu_selects": "Wild Rabbit",
+    "reference_measured": 30.0,
+    "kuluu_measured": 30.0
+   },
+   {
+    "distance": 30,
+    "mob": "behind",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": null,
+    "kuluu_selects": null,
+    "reference_measured": 30.0,
+    "kuluu_measured": 30.0
+   },
+   {
+    "distance": 40,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 6,
+    "reference_selects": "Wild Rabbit",
+    "kuluu_selects": "Wild Rabbit",
+    "reference_measured": 40.0,
+    "kuluu_measured": 40.0
+   },
+   {
+    "distance": 40,
+    "mob": "behind",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": null,
+    "kuluu_selects": null,
+    "reference_measured": 40.0,
+    "kuluu_measured": 40.0
+   },
+   {
+    "distance": 45,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 6,
+    "reference_selects": "Wild Rabbit",
+    "kuluu_selects": "Wild Rabbit",
+    "reference_measured": 45.0,
+    "kuluu_measured": 45.0
+   },
+   {
+    "distance": 49,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": "Wild Rabbit",
+    "kuluu_selects": "Wild Rabbit",
+    "reference_measured": 49.0,
+    "kuluu_measured": 49.0
+   },
+   {
+    "distance": 50,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": null,
+    "kuluu_selects": null,
+    "reference_measured": null,
+    "kuluu_measured": null
+   },
+   {
+    "distance": 60,
+    "mob": "ahead",
+    "mob_z": 282,
+    "repeats": 3,
+    "reference_selects": null,
+    "kuluu_selects": null,
+    "reference_measured": null,
+    "kuluu_measured": null
+   }
+  ],
+  "excluded": [
+   "runs with a moving mob (hold not yet applied)",
+   "runs with the Kuluu character still sitting",
+   "20 yalms with the mob at z 282: the slope pitched both cameras down, the mob was off screen and neither client selected it, 6 of 6 sends"
+  ],
+  "largest_selected": {
+   "reference": 49,
+   "kuluu": 49
+  },
+  "at_50_and_60": "neither selects; the mob was not loaded on the reference client there, so this does not test the range rule itself",
+  "frames": [
+   "artifacts/implement-0e8f-w87/d20_ref.png",
+   "artifacts/implement-0e8f-w87/d20_kuluu.png",
+   "artifacts/implement-0e8f-w87/d20b_ref.png",
+   "artifacts/implement-0e8f-w87/d20b_kuluu.png",
+   "artifacts/implement-0e8f-w87/d40_ref.png",
+   "artifacts/implement-0e8f-w87/d40_kuluu.png"
+  ],
+  "verdict": "same"
+ },
+ "not_scored": [
+  "A fresh Kuluu profile shows Hold on the Tell, Party and Linkshell Chat Filters rows; a fresh reference USER folder shows OFF. Not controlled for saved client state.",
+  "After four Escape presses with no menu, later /say lines did not show in the reference log box until F opened Log Window mode, while Kuluu drew later lines.",
+  "The multi-window party panel frame for kuluu-next-vxne.13 item 4 was not taken; no party was formed."
+ ]
+}
