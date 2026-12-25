@@ -226,17 +226,26 @@ pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle)
             ])),
         ))
         .with_children(|strip| {
-            // The reference draws page titles bold oblique, as the menu face does.
-            style::spawn_outlined_tracked(
-                strip,
-                Node::default(),
-                (title, HeadingTitle, MenuLabelFace),
-                "",
-                TITLE_SIZE,
-                theme::TEXT,
-                text_size::RULE_TITLE_TRACKING_PX,
-            );
+            spawn_title_text(strip, Node::default(), (title, HeadingTitle));
         });
+}
+
+/// The text of a title strip, also for a strip with its own layout. The
+/// reference draws page titles bold oblique, as the menu face does.
+pub(in crate::hud) fn spawn_title_text(
+    strip: &mut ChildSpawnerCommands,
+    container: Node,
+    marks: impl Bundle,
+) {
+    style::spawn_outlined_tracked(
+        strip,
+        container,
+        (marks, MenuLabelFace),
+        "",
+        TITLE_SIZE,
+        theme::TEXT,
+        text_size::RULE_TITLE_TRACKING_PX,
+    );
 }
 
 fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {

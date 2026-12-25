@@ -101,6 +101,8 @@ const SHELL_ICON_SIZE: crate::hud::style::Length = crate::hud::style::Length::po
 /// Stand-in while the checked entity is not (or no longer) in the scene.
 const UNKNOWN_NAME: &str = "???";
 const GRID_COL_PX: f32 = 176.0;
+/// The four equipment cells of a row with the gaps between them.
+const GRID_WIDTH_PX: f32 = 4.0 * CELL_PX + 3.0 * GAP_PX;
 /// The focused item card under the window, as wide as the reference frame.
 const CARD_PX: f32 = 360.0;
 /// The Ballista team words that show chevrons, for the checked player and for
@@ -290,51 +292,66 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             let (mut n, bg, bd) = menu_frame();
             n.width = pt(GRID_COL_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
+                // One grid-wide column in the middle of the card: View Wares
+                // centres under the grid and the linkshell line starts at its
+                // left edge.
                 p.spawn(Node {
                     flex_direction: FlexDirection::Column,
+                    align_self: AlignSelf::Center,
+                    width: pt(GRID_WIDTH_PX),
                     row_gap: pt(GAP_PX),
                     ..default()
                 })
-                .with_children(|grid| {
-                    for row in EQUIP_GRID.iter() {
-                        grid.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            column_gap: pt(GAP_PX),
-                            ..default()
-                        })
-                        .with_children(|line| {
-                            for &slot in row.iter() {
-                                spawn_check_cell(line, slot, placeholder.clone());
-                            }
-                        });
-                    }
-                });
-                p.spawn((
-                    CheckWaresButton,
-                    view_wares_button(false),
-                    menu_list::fitted_pill_node(),
-                ))
-                .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
-                p.spawn(Node {
-                    align_items: AlignItems::Center,
-                    column_gap: crate::hud::style::space::GUTTER.val(),
-                    ..default()
-                })
-                .with_children(|row| {
-                    row.spawn((
-                        CheckIcon(IconSlot::Linkshell),
+                .with_children(|p| {
+                    p.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        row_gap: pt(GAP_PX),
+                        ..default()
+                    })
+                    .with_children(|grid| {
+                        for row in EQUIP_GRID.iter() {
+                            grid.spawn(Node {
+                                flex_direction: FlexDirection::Row,
+                                column_gap: pt(GAP_PX),
+                                ..default()
+                            })
+                            .with_children(|line| {
+                                for &slot in row.iter() {
+                                    spawn_check_cell(line, slot, placeholder.clone());
+                                }
+                            });
+                        }
+                    });
+                    p.spawn((
+                        CheckWaresButton,
+                        view_wares_button(false),
                         Node {
-                            width: SHELL_ICON_SIZE.val(),
-                            height: SHELL_ICON_SIZE.val(),
-                            display: Display::None,
-                            ..default()
+                            align_self: AlignSelf::Center,
+                            ..menu_list::fitted_pill_node()
                         },
-                        ImageNode::new(placeholder.clone()),
-                    ));
-                    spawn_text(row, CheckRole::Linkshell, 13.0, theme::TEXT);
-                    spawn_mark(row, IconSlot::Chevron, images.add(Mark::Chevron.image()));
-                    spawn_text(row, CheckRole::Chevrons, 13.0, theme::TEXT);
-                    spawn_mark(row, IconSlot::ChevronMark, images.add(Mark::Star.image()));
+                    ))
+                    .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
+                    p.spawn(Node {
+                        align_items: AlignItems::Center,
+                        column_gap: crate::hud::style::space::GUTTER.val(),
+                        ..default()
+                    })
+                    .with_children(|row| {
+                        row.spawn((
+                            CheckIcon(IconSlot::Linkshell),
+                            Node {
+                                width: SHELL_ICON_SIZE.val(),
+                                height: SHELL_ICON_SIZE.val(),
+                                display: Display::None,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                        spawn_text(row, CheckRole::Linkshell, 13.0, theme::TEXT);
+                        spawn_mark(row, IconSlot::Chevron, images.add(Mark::Chevron.image()));
+                        spawn_text(row, CheckRole::Chevrons, 13.0, theme::TEXT);
+                        spawn_mark(row, IconSlot::ChevronMark, images.add(Mark::Star.image()));
+                    });
                 });
             });
 
@@ -850,22 +867,31 @@ mod tests {
     }
 
     #[test]
-    fn view_wares_is_sized_from_its_label() {
+    fn view_wares_is_sized_from_its_label_and_centred_under_the_grid() {
         assert!(view_wares_button(false).rows[0].centered);
-        assert_eq!(
-            menu_list::fitted_pill_node().align_self,
-            AlignSelf::FlexStart
-        );
         let mut app = App::new();
         app.init_resource::<Assets<Image>>()
             .add_systems(Startup, spawn_check_view);
         app.update();
         let world = app.world_mut();
-        let mut wares = world.query_filtered::<&Node, With<CheckWaresButton>>();
+        let mut wares = world.query_filtered::<(&Node, &ChildOf), With<CheckWaresButton>>();
+        let (node, parent) = wares.single(world).unwrap();
+        assert_eq!(node.align_self, AlignSelf::Center);
+        assert_eq!(node.width, Val::Auto);
+        let column = parent.parent();
+        let column_node = world.get::<Node>(column).unwrap();
         assert_eq!(
-            wares.single(world).unwrap().align_self,
-            AlignSelf::FlexStart
+            (column_node.width, column_node.align_self),
+            (pt(GRID_WIDTH_PX), AlignSelf::Center)
         );
+        // The grid sits in the same column, so it is centred with the pill.
+        let mut cells = world.query_filtered::<Entity, With<CheckCellFrame>>();
+        let cells: Vec<Entity> = cells.iter(world).collect();
+        for cell in cells {
+            let line = world.get::<ChildOf>(cell).unwrap().parent();
+            let grid = world.get::<ChildOf>(line).unwrap().parent();
+            assert_eq!(world.get::<ChildOf>(grid).unwrap().parent(), column);
+        }
     }
 
     #[test]
