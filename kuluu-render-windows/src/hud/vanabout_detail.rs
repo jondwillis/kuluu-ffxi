@@ -6,8 +6,8 @@
 //! the objective title after a round mark, the indented description,
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
-//! description clips above them. A down triangle beside the last description
-//! line marks a second page; the owner passes whichever page is shown, and the
+//! description clips above them. A down triangle after the last description
+//! line's text marks a second page; the owner passes whichever page is shown, and the
 //! triangle stays on both. The question stands in a second box under the pane,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
@@ -76,10 +76,10 @@ const TITLE_GAP: Length = space::MARGIN;
 const MARK_LEFT: Length = space::GUTTER.times(6.0);
 const TITLE_INDENT: Length = space::GUTTER.times(14.0);
 const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
-// The next-page triangle, sized and inset as the reference draws it.
+// The next-page triangle, sized and spaced as the reference draws it.
 const NEXT_ARROW_WIDTH: f32 = 13.0;
 const NEXT_ARROW_ROWS: u8 = 12;
-const NEXT_ARROW_RIGHT: Length = space::GUTTER.times(2.0);
+const NEXT_ARROW_GAP: Length = space::GUTTER.times(4.0);
 const NEXT_ARROW_BOTTOM: Length = space::GUTTER;
 
 /// The question over the Yes | No row.
@@ -366,9 +366,8 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         });
 }
 
-/// The description, with the next-page triangle beside its last line. The
-/// triangle takes no room from the text, so the text wraps as it does without
-/// one.
+/// The description. With a second page, its last line shares a row with the
+/// next-page triangle, so the triangle follows that line's text.
 fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
     viewport
         .spawn(Node {
@@ -377,30 +376,50 @@ fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetai
             ..default()
         })
         .with_children(|block| {
-            block.spawn(line(detail.description.clone(), theme::TEXT));
             if !detail.has_next_page {
+                block.spawn(line(detail.description.clone(), theme::TEXT));
                 return;
             }
+            let text = detail.description.trim_end();
+            let (head, last) = match text.rsplit_once('\n') {
+                Some((head, last)) => (Some(head), last),
+                None => (None, text),
+            };
+            if let Some(head) = head {
+                block.spawn(line(head.to_owned(), theme::TEXT));
+            }
             block
-                .spawn((
-                    NextPageArrow,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: NEXT_ARROW_RIGHT.val(),
-                        bottom: NEXT_ARROW_BOTTOM.val(),
-                        ..default()
-                    },
-                ))
-                .with_children(|slot| {
-                    spawn_shape(
-                        slot,
-                        NEXT_ARROW_WIDTH,
-                        f32::from(NEXT_ARROW_ROWS),
-                        &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
-                        theme::TEXT,
-                    );
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexEnd,
+                    column_gap: NEXT_ARROW_GAP.val(),
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn(line(last.to_owned(), theme::TEXT));
+                    spawn_next_page_arrow(row);
                 });
         });
+}
+
+fn spawn_next_page_arrow(row: &mut ChildSpawnerCommands) {
+    row.spawn((
+        NextPageArrow,
+        Node {
+            flex_shrink: 0.0,
+            margin: UiRect::bottom(NEXT_ARROW_BOTTOM.val()),
+            ..default()
+        },
+    ))
+    .with_children(|slot| {
+        spawn_shape(
+            slot,
+            NEXT_ARROW_WIDTH,
+            f32::from(NEXT_ARROW_ROWS),
+            &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
+            theme::TEXT,
+        );
+    });
 }
 
 /// The title line: the round objective mark, then the title.
