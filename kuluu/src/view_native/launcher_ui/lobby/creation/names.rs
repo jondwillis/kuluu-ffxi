@@ -167,14 +167,20 @@ mod tests {
 
     #[test]
     fn hume_and_galka_names_come_from_their_lists() {
-        assert_eq!(drawn(1), ["Adal", "Borin"].map(String::from).into());
-        assert_eq!(drawn(2), ["Cela", "Dina"].map(String::from).into());
+        assert_eq!(
+            drawn(1),
+            std::collections::BTreeSet::from(["Adal", "Borin"].map(String::from))
+        );
+        assert_eq!(
+            drawn(2),
+            std::collections::BTreeSet::from(["Cela", "Dina"].map(String::from))
+        );
         // "remarkableporcupine" is past the field's 15 letters.
         assert_eq!(
             drawn(8),
-            ["Barepunch", "Bareporcupine", "Remarkablepunch"]
-                .map(String::from)
-                .into()
+            std::collections::BTreeSet::from(
+                ["Barepunch", "Bareporcupine", "Remarkablepunch"].map(String::from)
+            )
         );
     }
 

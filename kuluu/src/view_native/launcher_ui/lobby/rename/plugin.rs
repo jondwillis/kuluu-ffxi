@@ -133,7 +133,7 @@ fn random_name_key(
     let seed = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos() as u64);
-    let root = dat.as_deref().and_then(DatRootRes::get);
+    let root = dat.as_deref().and_then(DatRootRes::get).map(|root| &**root);
     let name = random_name(rename.character.race, root, seed);
     for mut field in &mut fields {
         field.cursor = name.len();
