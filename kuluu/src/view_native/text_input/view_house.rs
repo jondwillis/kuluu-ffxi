@@ -1669,6 +1669,50 @@ mod tests {
             .collect()
     }
 
+    fn moogle_line() -> CommandFeedback {
+        CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        }
+    }
+
+    #[test]
+    fn storage_commands_print_the_moogle_line_in_the_own_mog_house_only() {
+        for (container, line, inside, expected) in [
+            (1, "/bank", true, true),
+            (2, "/storage", true, true),
+            (6, "/sack", true, true),
+            (7, "/case", true, true),
+            (8, "/wardrobe", true, true),
+            (10, "/wardrobe2", true, true),
+            (11, "/wardrobe3", true, true),
+            (12, "/wardrobe4", true, true),
+            (13, "/wardrobe5", true, true),
+            (14, "/wardrobe6", true, true),
+            (15, "/wardrobe7", true, true),
+            (16, "/wardrobe8", true, true),
+            (17, "/recycle", true, false),
+            (6, "/sack", false, false),
+            (7, "/case", false, false),
+            (8, "/wardrobe", false, false),
+        ] {
+            let mut data = snapshot(inside, true);
+            data.mh_guest = inside.then_some(false);
+            let (mut app, path) = command_app(data);
+            let want = if expected {
+                vec![moogle_line()]
+            } else {
+                Vec::new()
+            };
+            assert_eq!(
+                issue(&mut app, container, line),
+                want,
+                "{line} inside {inside}"
+            );
+            assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
     fn press(app: &mut App, logical_key: Key, key_code: KeyCode) {
         app.world_mut().write_message(KeyboardInput {
             key_code,
@@ -1913,7 +1957,7 @@ mod tests {
         let mut data = snapshot(true, false);
         data.mh_guest = Some(false);
         let (mut app, path) = command_app(data);
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         assert_eq!(
             app.world()
                 .resource::<ViewHouseScreen>()
@@ -1953,7 +1997,7 @@ mod tests {
         let (mut app, path) = command_app(safe_with_items());
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
 
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert_eq!(
@@ -2002,7 +2046,7 @@ mod tests {
         let (mut app, path) = command_app(safe_with_items());
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
         press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
         press(&mut app, Key::Enter, KeyCode::Enter);
@@ -2060,7 +2104,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert!(count(&app).is_none(), "no count control opens");
         press(&mut app, Key::Enter, KeyCode::Enter);
@@ -2076,7 +2120,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
         press(&mut app, Key::Enter, KeyCode::Enter);
         assert!(moves(&mut rx).is_empty());
@@ -2088,7 +2132,7 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
         assert_eq!(
             app.world()
                 .resource::<ViewHouseScreen>()
