@@ -218,4 +218,44 @@ mod tests {
         assert_eq!(slots.switch_from_gain, Some(0.0));
         assert_eq!(slots.slot_gain[0], UNITY_SLOT_GAIN);
     }
+
+    fn live_volume_app(volume: u8, fade_frames: u16) -> App {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<BgmSlots>()
+            .add_systems(Update, drain_music_events_system);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::MusicVolumeChanged {
+                slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+                volume,
+                fade_frames,
+            });
+        app.update();
+        app
+    }
+
+    #[test]
+    fn a_live_stream_volume_fades_over_the_given_frames() {
+        let app = live_volume_app(32, 120);
+        let slots = app.world().resource::<BgmSlots>();
+        assert_eq!(slots.slot_gain, [UNITY_SLOT_GAIN; SLOT_COUNT]);
+        assert_eq!(slots.live_gain, UNITY_SLOT_GAIN, "no jump at the event");
+        let mut ramp = slots.live_ramp.expect("ramp started");
+        let (mid, done) = ramp.step(1.0);
+        assert!(!done && mid < 1.0 && mid > 32.0 / 127.0);
+        let (end, done) = ramp.step(1.0);
+        assert!(done);
+        assert!((end - 32.0 / 127.0).abs() < 1e-3, "{end}");
+    }
+
+    #[test]
+    fn a_live_stream_volume_with_no_time_steps_at_once() {
+        let app = live_volume_app(0, 0);
+        let slots = app.world().resource::<BgmSlots>();
+        assert_eq!(slots.live_gain, 0.0);
+        assert_eq!(slots.live_ramp, None);
+        assert_eq!(slots.slot_gain, [UNITY_SLOT_GAIN; SLOT_COUNT]);
+        assert_eq!(active_slot_gain(slots), 0.0);
+    }
 }

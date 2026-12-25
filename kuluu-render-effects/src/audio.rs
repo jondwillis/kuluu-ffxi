@@ -2264,6 +2264,31 @@ mod tests {
     }
 
     #[test]
+    fn a_new_track_drops_the_live_stream_volume() {
+        let mut app = App::new();
+        app.add_plugins((bevy::MinimalPlugins, bevy::asset::AssetPlugin::default()));
+        app.init_asset::<PcmAudio>()
+            .add_message::<kuluu_render_core::snapshot::ToastEvent>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<AudioMuteState>()
+            .add_systems(Update, apply_bgm_system);
+        let voice = app.world_mut().spawn_empty().id();
+        let mut slots = BgmSlots {
+            install_root: Some(PathBuf::from("unused")),
+            active: Some((0, 107)),
+            active_entity: Some(voice),
+            live_gain: 0.5,
+            ..Default::default()
+        };
+        slots.tracks[0] = Some(108);
+        app.insert_resource(slots);
+        app.update();
+        let slots = app.world().resource::<BgmSlots>();
+        assert_eq!(slots.active, Some((0, 108)));
+        assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+    }
+
+    #[test]
     fn a_mute_keeps_the_playing_track_and_its_voice() {
         let mut app = App::new();
         app.add_plugins((bevy::MinimalPlugins, bevy::asset::AssetPlugin::default()));
