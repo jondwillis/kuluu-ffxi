@@ -624,11 +624,10 @@
   {
    "family": "party",
    "scenario": "Party menu Focus: picking a member toggles focus targeting with a chat line and a name by the compass",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Chat lines, toggle, switch and compass name match; Kuluu draws the Rearrange job column in the Focus pick and the reference does not.",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12: no job column in the Focus pick (Rearrange keeps it); enable and disable chat lines, return to Party rows on Focus and <Name> by the compass match w261 frames c2, c4.",
    "bead": "kuluu-next-zdd.6.12",
-   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
+   "evidence": "docs/kuluu-check-focus-search-tints-implement-084c-w369-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {
