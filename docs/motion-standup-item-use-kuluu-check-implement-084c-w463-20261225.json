@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "actor": "implement-084c-w463",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-f6s0.67.86.4", "kuluu-next-f6s0.38.1", "kuluu-next-f6s0.38.12"],
+ "identity": {
+  "kuluu": "commit 9219f51ea, build/implement-084c-stage5/bin/kuluu-9219f51ea, --timing, baseline profile",
+  "reference": "not launched. Stored halves: implement-084c-w422 traces (pin 4cb22de1, game 30261102_0) and the implement-b978-w68 item times recorded on kuluu-next-f6s0.38.1",
+  "host": "MacBook (10 CPUs), shared trial server, character Surveynat (Hume male, RDM)",
+  "capture": "scripts/motion_trace.py kuluu per frame; median frame 33.6 to 34.7 ms in the analysed windows; a quiet hold covered each capture"
+ },
+ "stand_up_by_movement_key": {
+  "input": "!pos, /heal, 6 s, numpad8 held 3 s; two sets of 10 runs",
+  "kuluu_blocked_spot": {"pos": "60 -62 262 zone 101 (no translation, see note)", "runs": 10, "runs_with_idl0_before_run0": 0, "rx20_to_run0_s": [0.976, 0.988]},
+  "kuluu_walkable_spot": {"pos": "108 -60 263 zone 101, 3.6 to 7.8 yalms per run", "runs": 10, "runs_with_idl0_before_run0": 0, "rx20_to_run0_s": [0.968, 0.999]},
+  "reference_w422": {"runs": 10, "runs_with_idl0_before_run0": 0, "rx20_to_run0_s": [0.989, 0.995]},
+  "stand_up_with_no_key": "one run: rx00, rx10, rx20, then idl0 0.95 s after rx20"
+ },
+ "item_use_finish_motion": {
+  "clip_order": "mi00, mi10, mi20, mi30, idl0 (5 of 5 unmoved uses); no idl0 between mi10 and mi20",
+  "potion_kuluu": {"runs": 3, "mi10_after_mi00_s": 0.44, "mi30_after_mi20_s": [0.63, 0.64], "idl0_after_mi20_s": [2.12, 2.12, 2.13]},
+  "hatchling_shield_kuluu": {"runs": 2, "mi10_after_mi00_s": 0.44, "mi20_after_mi00_s": [3.09, 2.55], "mi30_after_mi20_s": [0.63, 0.64], "idl0_after_mi20_s": [1.31, 1.31], "mi30_removed_after_idl0_start_s": 0.31},
+  "reference_b978_w68": {"potion_idl0_after_mi20_s": 2.02, "shield_idl0_after_mi20_s": 1.37, "mi30_after_mi20_s": [0.64, 0.65], "note": "raw traces are in an archive on the Kuluu share, not mounted during this check; values are the ones recorded on the Bead"},
+  "headless": "an_item_start_then_finish_leaves_no_held_pose and an_item_start_then_interrupt_leaves_no_held_pose pass in build/implement-084c/stage5-test-512c3121c.log"
+ },
+ "item_use_move_during_ready_pose": {
+  "input": "!pos 108 -60 263 101, !additem 4112, !hp 100, /item \"Potion\" <me>, 0.95 s, numpad8 held 1 s; 10 runs",
+  "completed": 8,
+  "interrupted": 2,
+  "kuluu_idl0_after_mi20_s": [1.01, 0.99, 0.99, 1.02, 1.01, 0.99, 1.00, 1.00],
+  "kuluu_stop_after_mi20_s": [0.05, 0.02, 0.02, 0.01, 0.02, 0.01, 0.02, 0.04],
+  "kuluu_distance_yalms": [1.53, 1.05, 1.28, 2.84, 2.03, 2.03, 1.50, 1.39],
+  "reference_w422": {"idl0_after_mi20_s": [1.02, 1.03], "stop_after_mi20_s": [0.17, 0.21], "distance_yalms": [0.85, 2.9]},
+  "residual": "Kuluu stops 0.12 to 0.20 s sooner after mi20 than the reference",
+  "not_observed": "key still held when the lock lapses; key first pressed during the lock; Hatchling Shield completed while moving; a remote user"
+ },
+ "note_blocked_spot": "At 60 262 in East Ronfaure Kuluu logs 'holding self placement until collision support is available' (GroundingFailed) for wire height -62 and -60 and the character turns but does not move. Reference behaviour there is not observed.",
+ "artifacts": "artifacts/implement-084c-w463/ (local to the MacBook, not published). potionmove-blocked-* used the blocked spot and are not counted."
+}
