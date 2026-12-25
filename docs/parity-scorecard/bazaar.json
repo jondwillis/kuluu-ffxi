@@ -239,6 +239,19 @@
    "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08) Re-trial 2026-12-18 implement-ac78-w1, commit ff71ae850: packet tap build/implement-ac78-w1/tap-0x108-leave.json confirms s2c 0x108 State=1 (Exit) carries the leave; Kuluu seller chat tail shows the leaves line in mode 121; golden docs/trial-goldens/bazaar-buyer-leaves-seller-log-w1.json, Kuluu-only --require-match exit 0. Re-check implement-846d-w2 2026-12-20: docs/trial-goldens/bazaar-seller-end-line-w2.json; Kuluu seller Bazaark injected s2c 0x108 State=2 (synthetic/bazaar-shopping-0x108-end.bin) printed 'Surveyfoun leaves your bazaar.' in mode 121; Kuluu-only golden check exit 0.",
    "reason": "Fixed in ff71ae850: s2c 0x108 State 1 prints the leaves line in mode 121. Paired golden check exit 0 on 2026-12-18. State 2 (End) and state 3 print the same mode 121 leaves line in the reference and in Kuluu (decode_bazaar_shopping_line).",
    "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Check window on a player with a bazaar comment and no priced items: View Wares and comment",
+   "needs": [
+    "kuluu-next-1yjl.98"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens on View Wares with the comment bar; Kuluu opens on Main with View Wares dimmed and no comment. Different targets in the two checks.",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
+   "identity": "november"
   }
  ]
 }
