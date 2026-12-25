@@ -190,6 +190,9 @@ Record unresolved reference comparisons separately. Kuluu success does not estab
 
 ## Compare against the observed specification
 
+A stored record with no golden: run `pair_drive.py golden NAME --from-record SPEC`. It needs no reference.
+See [golden steps](references/trial-driving.md#golden-steps-and-scene-state).
+
 Apply these checks to reference-derived behavior and reference-fidelity acceptance, including extractions that require that baseline.
 Apply them even when the implementation Bead omits comparison or asks only for tests.
 Before implementation, follow [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
