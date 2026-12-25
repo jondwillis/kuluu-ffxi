@@ -212,6 +212,7 @@ impl Plugin for DeliveryPresentationPlugin {
                     (
                         rebuild_delivery_inventory,
                         update_delivery_screen,
+                        update_list_scrollbar,
                         update_price_panel,
                         update_return_veil,
                     )
@@ -863,6 +864,13 @@ pub(crate) struct DeliveryDetailCard;
 #[derive(Component)]
 pub(crate) struct DeliveryPricePanel;
 
+/// The item list's scrollbar.
+#[derive(Component)]
+pub(crate) struct DeliveryScrollTrack;
+
+#[derive(Component)]
+pub(crate) struct DeliveryScrollThumb;
+
 /// The cursor bar behind list row `i`.
 #[derive(Component)]
 pub(crate) struct DeliveryRowBar(usize);
@@ -968,6 +976,14 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     for i in 0..LIST_ROWS {
                         spawn_inv_row(list, i, placeholder.clone());
                     }
+                    list.spawn((list_view::scrollbar_dock(), ZIndex(1)))
+                        .with_children(|dock| {
+                            list_view::spawn_scrollbar(
+                                dock,
+                                DeliveryScrollTrack,
+                                DeliveryScrollThumb,
+                            );
+                        });
                 },
             );
 
@@ -1104,6 +1120,20 @@ pub fn return_dimmed(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> bool
             DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn
         )
         && auction_house_sender(focused_sender(d, screen))
+}
+
+/// Draws the list's scrollbar while the bag overflows the page.
+fn update_list_scrollbar(
+    screen: Res<DeliveryScreenState>,
+    inv: Res<DeliveryInventory>,
+    mut tracks: Query<&mut Node, (With<DeliveryScrollTrack>, Without<DeliveryScrollThumb>)>,
+    mut thumbs: Query<&mut Node, (With<DeliveryScrollThumb>, Without<DeliveryScrollTrack>)>,
+) {
+    let total = inv.rows.len();
+    let (Ok(mut track), Ok(mut thumb)) = (tracks.single_mut(), thumbs.single_mut()) else {
+        return;
+    };
+    list_view::apply_scrollbar(&mut track, &mut thumb, list_start(&screen, total), total);
 }
 
 /// Swaps the item card for the gil amount control while it is open, and draws
@@ -1427,7 +1457,7 @@ pub(crate) fn update_delivery_screen(
         DeliveryFocus::InvRow(i) => i,
         _ => screen.last_inv_row.min(total.saturating_sub(1)),
     };
-    let inv_start = screen.viewport.start.min(ListViewport::max_start(total));
+    let inv_start = list_start(&screen, total);
 
     // Text nodes.
     for (tag, parent, mut text, mut ti, mut color, mut node, background) in text_q.iter_mut() {
@@ -1558,6 +1588,11 @@ pub(crate) fn update_delivery_screen(
             *visibility = want;
         }
     }
+}
+
+/// The first list row drawn.
+fn list_start(screen: &DeliveryScreenState, total: usize) -> usize {
+    screen.viewport.start.min(ListViewport::max_start(total))
 }
 
 #[allow(clippy::too_many_arguments)]

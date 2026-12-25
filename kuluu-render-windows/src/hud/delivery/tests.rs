@@ -1322,3 +1322,33 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
     assert_eq!(inv_row_color(&rows[1], false), theme::FAINT);
     assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
 }
+
+fn list_rows(len: u8) -> Vec<InvRow> {
+    (1..=len)
+        .map(|inv_slot| InvRow {
+            inv_slot,
+            item_no: 100 + u16::from(inv_slot),
+            quantity: 1,
+            dim: false,
+            name: format!("i{inv_slot}"),
+        })
+        .collect()
+}
+
+#[test]
+fn the_list_scrollbar_shows_only_when_the_bag_overflows_the_page() {
+    let mut app = delivery_app();
+    app.world_mut().run_schedule(EnterGame);
+    let track = |app: &mut App| {
+        app.world_mut()
+            .run_system_cached(update_list_scrollbar)
+            .unwrap();
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&Node, With<DeliveryScrollTrack>>();
+        q.single(world).unwrap().display
+    };
+    app.world_mut().resource_mut::<DeliveryInventory>().rows = list_rows(LIST_ROWS as u8);
+    assert_eq!(track(&mut app), Display::None);
+    app.world_mut().resource_mut::<DeliveryInventory>().rows = list_rows(40);
+    assert_eq!(track(&mut app), Display::Flex);
+}
