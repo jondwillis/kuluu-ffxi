@@ -14,8 +14,6 @@ pub const VISIBLE_ROWS: usize = 10;
 pub const TYPE_ROW: usize = 0;
 /// The choice row of "(Remove All)".
 pub const REMOVE_ALL_ROW: usize = 1;
-/// Choice rows under the header, which stays put while they scroll.
-pub const CHOICE_PAGE_ROWS: usize = VISIBLE_ROWS - 1;
 /// Spell id of relative index zero.
 pub const SPELL_ID_BASE: u16 = 512;
 
@@ -38,7 +36,9 @@ pub fn relative_index(spell_id: u16) -> Option<u8> {
 }
 
 /// A learned Blue Magic spell the choice list offers. `cost` is its set-point cost, or
-/// `None` while the cost resource is unavailable.
+/// `None` while the cost resource is unavailable. A cost of zero marks a spell that takes
+/// no slot; the list leaves it out, as the reference did
+/// (docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Choice {
     pub id: u16,
@@ -77,7 +77,7 @@ pub struct Data {
     pub slots: usize,
     pub max_points: u16,
     pub selected: [u8; SLOT_MAX],
-    /// Learned spells in ascending id order.
+    /// Learned spells that can take a slot, in the retained Magic list order.
     pub learned: Vec<Choice>,
     /// The applied Type filter: only spells of this family are listed.
     pub filter: Option<u8>,
@@ -274,7 +274,7 @@ impl Cursor {
             .unwrap_or(0);
         self.focus = Focus::Choices;
         self.row = row;
-        self.row_offset = row.saturating_sub(1);
+        self.row_offset = row.min(data.rows().len().saturating_sub(VISIBLE_ROWS));
         self.prompt = None;
     }
 
@@ -315,20 +315,32 @@ impl Cursor {
         self.scroll_rows();
     }
 
+    /// Moves the window of rows a page and the cursor with it, so the cursor keeps its
+    /// screen row. With the window already at an end, the cursor goes to that end's row.
+    /// The reference showed the forward direction
+    /// (docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json);
+    /// the backward direction mirrors it and was not observed.
     pub fn page_rows(&mut self, forward: bool, rows: usize) {
-        self.row = if forward {
-            (self.row + VISIBLE_ROWS).min(rows.saturating_sub(1))
+        let last_start = rows.saturating_sub(VISIBLE_ROWS);
+        if forward && self.row_offset < last_start {
+            let start = (self.row_offset + VISIBLE_ROWS).min(last_start);
+            self.row += start - self.row_offset;
+            self.row_offset = start;
+        } else if forward {
+            self.row = rows.saturating_sub(1);
+        } else if self.row_offset > 0 {
+            let start = self.row_offset.saturating_sub(VISIBLE_ROWS);
+            self.row -= self.row_offset - start;
+            self.row_offset = start;
         } else {
-            self.row.saturating_sub(VISIBLE_ROWS)
-        };
-        self.scroll_rows();
+            self.row = 0;
+        }
     }
 
-    /// `row_offset` counts the rows scrolled away under the header, so the
-    /// page shows the [`CHOICE_PAGE_ROWS`] rows after it.
+    /// `row_offset` is the first row of the window, the Type header included.
     fn scroll_rows(&mut self) {
-        if self.row <= self.row_offset {
-            self.row_offset = self.row.saturating_sub(1);
+        if self.row < self.row_offset {
+            self.row_offset = self.row;
         } else if self.row >= self.row_offset + VISIBLE_ROWS {
             self.row_offset = self.row + 1 - VISIBLE_ROWS;
         }
@@ -339,6 +351,7 @@ impl Cursor {
         self.slot = self.slot.min(slots.saturating_sub(1));
         self.scroll_slots();
         self.row = self.row.min(rows.saturating_sub(1));
+        self.row_offset = self.row_offset.min(rows.saturating_sub(VISIBLE_ROWS));
         self.scroll_rows();
     }
 
@@ -441,19 +454,45 @@ mod tests {
         );
         cursor.slot = 2;
         cursor.open_choices(&data);
-        assert_eq!((cursor.row, cursor.row_offset), (8, 7));
+        assert_eq!((cursor.row, cursor.row_offset), (8, 8));
     }
 
     #[test]
-    fn the_choice_cursor_stays_on_the_page_under_the_type_header() {
-        let mut cursor = Cursor::default();
-        let shown = |c: &Cursor| {
-            c.row == TYPE_ROW
-                || (c.row_offset + 1..=c.row_offset + CHOICE_PAGE_ROWS).contains(&c.row)
+    fn a_page_step_moves_the_window_and_the_cursor_keeps_its_screen_row() {
+        let rows = 151;
+        let mut cursor = Cursor {
+            row: 1,
+            ..Cursor::default()
         };
+        let mut at = |forward| {
+            cursor.page_rows(forward, rows);
+            (cursor.row, cursor.row_offset)
+        };
+        assert_eq!(at(true), (11, 10));
+        for _ in 0..13 {
+            at(true);
+        }
+        assert_eq!(at(true), (142, 141), "the window stops at the end");
+        assert_eq!(at(true), (150, 141), "then the cursor takes the last row");
+        assert_eq!(at(true), (150, 141));
+        assert_eq!(at(false), (140, 131));
+        for _ in 0..13 {
+            at(false);
+        }
+        assert_eq!(at(false), (9, 0));
+        assert_eq!(at(false), (0, 0));
+    }
+
+    #[test]
+    fn the_choice_cursor_stays_inside_the_window_that_scrolls_the_type_header() {
+        let mut cursor = Cursor::default();
+        let shown = |c: &Cursor| (c.row_offset..c.row_offset + VISIBLE_ROWS).contains(&c.row);
         for dy in std::iter::repeat_n(1, 31).chain(std::iter::repeat_n(-1, 31)) {
             cursor.move_row(dy, 32);
             assert!(shown(&cursor), "{} at {}", cursor.row, cursor.row_offset);
+            if cursor.row == 10 && dy == 1 {
+                assert_eq!(cursor.row_offset, 1, "the header left the window");
+            }
         }
         assert_eq!((cursor.row, cursor.row_offset), (0, 0));
     }
