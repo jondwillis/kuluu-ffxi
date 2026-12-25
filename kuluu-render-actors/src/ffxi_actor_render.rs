@@ -2995,6 +2995,19 @@ impl FfxiRenderActor {
         self.action.is_some_and(|a| a.cast_pose)
     }
 
+    /// Ends the local player's cast pose when the player moves. The server's interrupt arrives
+    /// later and ends the cast's effects
+    /// (docs/cast-effect-interrupt-census-implement-b978-w65-20261223.json `rule`).
+    ///
+    /// The Casting Time gauge does not own this pose. Its state reaches the renderer after the
+    /// cast start does, and the gauge of a short cast ends before the finish.
+    fn end_cast_pose_on_move(&mut self) {
+        if self.cast_posing() {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
     /// The weapon is mid draw or mid sheathe: retail holds the player in
     /// place for the transition (record:
     /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
@@ -9030,11 +9043,6 @@ pub fn tick_live_ffxi_actors(
         .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
         .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
         .or_else(|| crate::fishing_rod::predicted_phase(&state.snapshot));
-    let self_casting = state
-        .snapshot
-        .self_casting
-        .as_ref()
-        .is_some_and(|c| !c.interrupted);
     let self_walking = self_move.walking(walk_mode.walking);
     // The input-driven player's clip and rate follow its packet speed (actor_motion::self_motion_speed).
     // Scripted walks and mounts keep their own gait owners.
@@ -9427,9 +9435,8 @@ pub fn tick_live_ffxi_actors(
             // closed ⇒ Suppressed, otherwise Aiming.
             let look_state = look_at_gates::look_state_of(look_gates_open, look.is_some());
 
-            if is_self && actor.action.map(|a| a.cast_pose).unwrap_or(false) && !self_casting {
-                actor.action = None;
-                actor.action_clips.clear();
+            if is_self && moving_flag {
+                actor.end_cast_pose_on_move();
             }
 
             let mount_attach = mount_attach_by_rider.get(&world_id).copied();
