@@ -47,6 +47,13 @@ const COLOR_LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
     - LIST_INDENT.pt()
     - INDENT.pt()
     - space::SCROLL_BAR_WIDTH.pt();
+/// The width a Log row leaves its label: the pane less the frame border, the
+/// row indent and the chip with its gap.
+const LOG_LABEL_ROOM_PT: f32 = space::LIST_PANE_WIDTH.pt()
+    - 2.0 * HAIRLINE.pt()
+    - LIST_INDENT.pt()
+    - CHIP_WIDTH.pt()
+    - CHIP_GAP.pt();
 /// The reference spaces Font Colors rows wider than menu rows.
 const COLOR_ROW_HEIGHT: Length = ROW_HEIGHT.plus(space::GUTTER);
 const SAMPLE_HEIGHT: Length = ROW_HEIGHT.times(3.0);
@@ -340,7 +347,7 @@ fn spawn_log_panel(panel: &mut ChildSpawnerCommands) {
                         bevy::picking::Pickable::IGNORE,
                     ));
                 });
-                line.spawn((LogLabelText { row }, label("", theme::TEXT)));
+                line.spawn((LogLabelText { row }, row_label("", theme::TEXT)));
             });
     }
 }
@@ -660,7 +667,15 @@ type ListTexts<'w, 's> = ParamSet<
                 &'static mut LetterSpacing,
             ),
         >,
-        Query<'static, 'static, (&'static LogLabelText, &'static mut Text)>,
+        Query<
+            'static,
+            'static,
+            (
+                &'static LogLabelText,
+                &'static mut Text,
+                &'static mut LetterSpacing,
+            ),
+        >,
     ),
 >;
 
@@ -772,9 +787,10 @@ fn style_list_window(
                 .is_some_and(|row| values.get(row.log[window.index()]) != 0);
             set!(text.0, if on { "ON" } else { "OFF" }.to_string());
         }
-        for (line, mut text) in &mut texts.p4() {
+        for (line, mut text, mut spacing) in &mut texts.p4() {
             let want = rows.get(line.row).map_or("", |row| row.log_label);
             set!(text.0, want.to_string());
+            spacing.set_if_neq(LetterSpacing::Px(row_tracking_px(want, LOG_LABEL_ROOM_PT)));
         }
     }
     let Some((colors, rows)) = colors else {
