@@ -46,10 +46,12 @@
   {
    "family": "lobby",
    "scenario": "Title menu: Select / Create / Delete Character, Config, Back with help bar",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 01-title_ref vs 31-title-v4_kuluu: same five rows in order, cursor on Select Character, help \"Select a character to log on with.\"; the reference expansion banners are a separate row",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.109",
+   "evidence": "2026-12-25 MacBookPro, Kuluu e00492145, docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json surface 'title menu'; artifacts/implement-084c-w394/title_kuluu.png against artifacts/survey-568a-lobby-title/title-start-ref.png (title_ref_vs_kuluu_4x.png)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same five rows in order with the same help text, but placement and two widths are outside tolerance: menu centre x 640 and first row y 325 against x 531 and y 421; Config 0.71 and Back 0.74 of the reference width; lettering shadow about 1 px against about 2; unselected pills absent (kuluu-next-zqlo.31.108). A fix is written on branch implement-084c-w401, not yet compiled."
   },
   {
    "family": "lobby",
