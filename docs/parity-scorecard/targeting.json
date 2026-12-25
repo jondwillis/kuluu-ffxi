@@ -921,6 +921,16 @@
    "bead": "kuluu-next-f6s0.100",
    "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
    "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "targeting",
+   "scenario": "No-target Tab on an actor exactly beside the player (Symphonic Curator, Mog House 1F)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At the same pose the reference targets the Curator and Kuluu targets nothing. One sample.",
+   "bead": "kuluu-next-p8spi",
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
   }
  ]
 }
