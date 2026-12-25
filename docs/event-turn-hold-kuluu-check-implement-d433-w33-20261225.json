@@ -1,0 +1,26 @@
+{
+ "schema": "kuluu.landed-check.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w33",
+ "beads": [
+  "kuluu-next-yxn4.24"
+ ],
+ "identities": {
+  "kuluu": "2cf850dc3 (build/implement-d433-w25/kuluu-2cf850dc3 in worktree implement-d433-w25), baseline menu, minimal-ui, --timing (30 FPS), Surveyfivn (charid 18)",
+  "server": "shared xi-trial",
+  "reference": "none launched"
+ },
+ "not_a_timing_run": "The host was loaded by another build. No time value here is evidence.",
+ "evidence_root": "artifacts/implement-d433-w33/",
+ "result": "pass for run-to-end, ease and guard; pause re-measure not done",
+ "events": {
+  "758": "Zone 230, two runs, both ran to CutsceneEnded (ScriptEnded). Run 2 (event_trace=trace): the VM parked at 0x76 (exec_pointer 2285, park Hold) until the renderer reported 'turn' for server id 17719554, then went on.",
+  "955": "Zone 230, ran to the end; 15 'turn' renderer reports.",
+  "70": "Zone 231, ran to the end; 'turn' reports for 17723442, 17723443 and the player; no hold released on its deadline."
+ },
+ "ease": "758, Meransarget (17719554), KULUU_TRACE_YAW: the 0x4B turn goes to 2.1414 rad (heading 2700 of 4096) in decreasing steps, for example (run 1) 0.976, 1.371, 1.869, 2.003, 2.053, 2.086, then asymptotically to 2.1414. No single-frame snap. At the run 2 release the drawn yaw was between 2.008 and 2.123 rad (0x76 window 16/4096 = 0.0245 rad).",
+ "turn_guard_firings": "0 in 758 (both runs), 955 and 70. No deadline release has an age near 3 s.",
+ "other_deadline_releases": "12 per 758 run and 9 in 955, ages 5.8 to 22 s. In traced 758 all 12 are camera routines lc01 to lc23 on the player, not turns.",
+ "next_check": "On a quiet host: fresh zone-in to 230, !cs 758, three runs, both clients at 30 FPS --timing; updates held at 1124, 1170, 1533, 2285 and the three pauses against docs/event-dialogue-pacing-observations.json.",
+ "restore": "Charid 18 rows dumped before (before18.sql), restored after logout; restored18.sql identical (md5 ebf821772233d0f943de9feacb121e9e)."
+}

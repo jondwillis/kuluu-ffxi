@@ -1,0 +1,25 @@
+{
+ "schema": "kuluu.landed-check.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w33",
+ "beads": [
+  "kuluu-next-fk50.196"
+ ],
+ "identities": {
+  "kuluu": "2cf850dc3 (build/implement-d433-w25/kuluu-2cf850dc3 in worktree implement-d433-w25), baseline menu, minimal-ui, 15 FPS, Surveyfoun (charid 16)",
+  "reference": "4cb22de1, game 30261102_0, baseline, 15 FPS, Surveyfour (charid 15), drove the second character",
+  "server": "shared xi-trial"
+ },
+ "evidence_root": "artifacts/implement-d433-w33/",
+ "compared_with": "artifacts/implement-d433-w14/ reference frames c0, i7, h1, j2",
+ "result": "pass",
+ "observed": {
+  "before_monstrosity": "Own plate red '?' and the character name (c0, b1).",
+  "in_feretory": "Own plate Monstrosity icon and 'Rabbit' (f2, i7).",
+  "after_passage_exit": "Red '?' and the character name (h1).",
+  "after_changejob_out_of_mon_without_zoning": "!changejob 1 99 and !changesjob 3 49: red '?' and the character name, also 25 s later; the blank name of the old j2_kuluu frame is gone (j1, j2).",
+  "after_changejob_back_to_mon": "!changejob 23 99: icon and 'Rabbit' return (j3)."
+ },
+ "golden": "docs/trial-goldens/monstrosity-changejob-self-model-fk50-4.json: match (Kuluu only).",
+ "restore": "All charid rows of 15 and 16 dumped before (before.sql), restored after logout; restored.sql identical (md5 5ba763557548b372e860215512ff68fe)."
+}
