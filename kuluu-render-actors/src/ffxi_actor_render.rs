@@ -5047,6 +5047,7 @@ fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
 fn advance_rest_phase(
     phase: &mut RestPlayback,
     desired: RestKind,
+    routines: &HashMap<DatId, Scheduler>,
     animations: &[SkeletonAnimation],
     elapsed_frames: f32,
 ) -> Option<DatId> {
@@ -5056,7 +5057,7 @@ fn advance_rest_phase(
         let id = actor_state::rest_animation_id_phase(kind, RestPhase::In).unwrap();
         *phase = RestPlayback::Starting {
             kind,
-            remaining: rest_clip_len_frames(animations, id),
+            remaining: rest_window(routines, animations, id),
         };
         Some(id)
     };
@@ -5065,7 +5066,7 @@ fn advance_rest_phase(
         let id = actor_state::rest_animation_id_phase(kind, RestPhase::Out).unwrap();
         *phase = RestPlayback::Stopping {
             kind,
-            remaining: rest_clip_len_frames(animations, id),
+            remaining: rest_window(routines, animations, id),
         };
         Some(id)
     };
@@ -15138,7 +15139,7 @@ mod pose_resolution_tests {
         let anims: Vec<SkeletonAnimation> = Vec::new();
         let mut phase = RestPlayback::Inactive;
         let step = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &anims, 1.0).map(|d| d.as_str())
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0).map(|d| d.as_str())
         };
 
         assert_eq!(step(&mut phase, RestKind::Kneel).as_deref(), Some("rx0?"));
@@ -15155,7 +15156,7 @@ mod pose_resolution_tests {
         let anims = vec![synth_anim(b"rx00", 4), synth_anim(b"rx20", 4)];
         let mut phase = RestPlayback::Inactive;
         let looping = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &anims, 1.0)
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0)
                 .map(|_| matches!(phase, RestPlayback::Looping { .. }))
         };
 
@@ -20495,7 +20496,9 @@ mod cast_pose_tests;
 mod motion_playback;
 #[path = "ffxi_actor_render/stage_motion.rs"]
 mod stage_motion;
-use stage_motion::{first_motion_stage, linked_motion_stage, settle_motion_stage, StageMotion};
+use stage_motion::{
+    first_motion_stage, linked_motion_stage, rest_window, settle_motion_stage, StageMotion,
+};
 #[path = "ffxi_actor_render/motion_selection.rs"]
 mod motion_selection;
 use motion_selection::{select_motion, step_weapon_holds, ClipSets, MotionSelection};

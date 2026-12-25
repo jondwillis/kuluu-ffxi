@@ -29,6 +29,16 @@ impl StageMotion {
             },
         }
     }
+
+    /// The rate that fits one pass of this stage's clip into its duration ([`fitted_loop_rate`]),
+    /// measured on the clip's lowest layer in `clips`. Every layer shares it.
+    pub(super) fn fitted_rate(&self, clips: &[SkeletonAnimation]) -> Option<f32> {
+        clips
+            .iter()
+            .filter(|clip| clip.id.parameterized_match(&self.clip))
+            .min_by_key(|clip| clip.id.final_digit().unwrap_or(0))
+            .and_then(|clip| fitted_loop_rate(clip, self.duration))
+    }
 }
 
 /// The Motion stages of the routine `name`, in stage order.
@@ -116,4 +126,15 @@ pub(super) fn rest_stage(routines: &HashMap<DatId, Scheduler>, clip: DatId) -> O
         let name = DatId::from_name(&[family[0], family[1], family[2], digit]);
         motion_stages(routines, name).find(|stage| stage.clip == clip)
     })
+}
+
+/// How long a rest or sit clip owns the pose, in skeleton frames: its longest layer at the rate
+/// its stage sets.
+pub(super) fn rest_window(
+    routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
+    clip: DatId,
+) -> f32 {
+    let rate = rest_stage(routines, clip).and_then(|stage| stage.fitted_rate(animations));
+    rest_clip_len_frames(animations, clip) / rate.unwrap_or(1.0)
 }

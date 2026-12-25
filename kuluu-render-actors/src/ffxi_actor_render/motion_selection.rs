@@ -923,7 +923,13 @@ pub(super) fn select_motion(
             // only once selection reaches the Rest tier; a higher-priority override that
             // resolved above leaves it untouched.
             let standing_up = matches!(rest_phase, RestPlayback::Stopping { .. });
-            let clip = advance_rest_phase(rest_phase, inputs.rest, animations, elapsed_frames);
+            let clip = advance_rest_phase(
+                rest_phase,
+                inputs.rest,
+                routines,
+                animations,
+                elapsed_frames,
+            );
             one_pass_ended |= standing_up && clip.is_none();
             let id = clip?;
             let looping = matches!(rest_phase, RestPlayback::Looping { .. });
