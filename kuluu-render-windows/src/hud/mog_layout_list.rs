@@ -472,6 +472,33 @@ mod tests {
         assert_eq!(covers.iter(world).count(), 2);
     }
 
+    /// The reference lists its furnishings at the item lists' row pitch, so the
+    /// rows touch, and draws the card in the proportional face at the item
+    /// card's size (artifacts/implement-084c-w315/l-full.png).
+    #[test]
+    fn the_rows_keep_the_item_list_pitch_and_the_card_its_face() {
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .add_systems(Startup, spawn_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let mut windows = world.query_filtered::<&Node, With<MogLayoutListWindow>>();
+        assert_eq!(windows.single(world).unwrap().row_gap, pt(0.0));
+        let mut lines = world.query::<(
+            &CardLine,
+            &TextFont,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let size = text_font(style::text_size::LIST).font_size;
+        let mut seen = 0;
+        for (_, font, proportional) in lines.iter(world) {
+            assert_eq!(font.font_size, size);
+            assert!(proportional);
+            seen += 1;
+        }
+        assert_eq!(seen, DETAIL_LINES + 1);
+    }
+
     #[test]
     fn the_page_follows_the_cursor_one_row_at_a_time() {
         assert_eq!(page_top(0, 3, 3), 0);
