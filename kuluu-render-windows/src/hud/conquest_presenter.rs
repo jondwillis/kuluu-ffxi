@@ -477,14 +477,17 @@ pub(super) struct MarkerStyle {
 /// vector art, matched to the reference's colour and shape class: a winged
 /// figure on red, a ring on the beastmen's pale square, an inverted wedge on
 /// Jeuno's white one, a blue disc on Bastok's white frame, a green tree on
-/// Windurst's yellow one (artifacts/w35-pair/ref3/bas.png) and a gold-headed
+/// Windurst's yellow one (artifacts/w35-pair/ref3/bas.png), a gold-headed
 /// silver shield between two wings on Adoulin's blue
-/// (artifacts/implement-d433-w15/ref_city.png).
+/// (artifacts/implement-d433-w15/ref_city.png) and grey horns over a ring on
+/// the Empire's black, orange-rimmed square
+/// (artifacts/implement-c399-w39/bes/n1_ref.png).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Crest {
     Nation(ConquestControl),
     Jeuno,
     Adoulin,
+    AhtUrhgan,
     /// An area whose controller has not been received.
     Unknown,
     /// A region of the Besieged map whose data the server marks unavailable:
@@ -541,6 +544,10 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
         Crest::Adoulin => (
             control_color(Some(ConquestControl::Bastok)).darker(0.2),
             style::theme::COIN_EDGE,
+        ),
+        Crest::AhtUrhgan => (
+            Color::BLACK.with_alpha(0.9),
+            style::theme::DANGER.rotate_hue(20.0),
         ),
         Crest::Unknown => (Color::BLACK.with_alpha(0.8), style::theme::MUTED),
         Crest::Unavailable => (Color::BLACK.with_alpha(0.8), Color::BLACK.with_alpha(0.9)),
@@ -660,6 +667,36 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
                             ));
                         });
                     wings.spawn(crest_bar(14.0, 80.0, silver));
+                });
+            }
+            Crest::AhtUrhgan => {
+                let grey = style::theme::TEXT.darker(0.4);
+                face.spawn(Node {
+                    width: Val::Percent(80.0),
+                    height: Val::Percent(26.0),
+                    flex_shrink: 0.0,
+                    justify_content: JustifyContent::SpaceBetween,
+                    ..default()
+                })
+                .with_children(|horns| {
+                    horns.spawn(crest_bar(34.0, 100.0, grey));
+                    horns.spawn(crest_bar(34.0, 100.0, grey));
+                });
+                face.spawn((
+                    Node {
+                        width: Val::Percent(84.0),
+                        height: Val::Percent(52.0),
+                        flex_shrink: 0.0,
+                        border: UiRect::all(Length::points(2.0).val()),
+                        border_radius: BorderRadius::MAX,
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    },
+                    BorderColor::all(grey),
+                ))
+                .with_children(|ring| {
+                    ring.spawn(crest_bar(24.0, 50.0, grey));
                 });
             }
             Crest::Unknown | Crest::Unavailable => {
