@@ -402,6 +402,23 @@ mod tests {
     }
 
     #[test]
+    fn the_equipment_storage_title_takes_the_bold_oblique_face() {
+        use crate::hud::equipment_screen::{EquipRole, EquipText};
+        let mut app = app(Some(HudFace::Oblique), None);
+        let title = app
+            .world_mut()
+            .spawn((
+                EquipText(EquipRole::StorageTitle),
+                Text::new("Storage Options"),
+                TextFont::from_font_size(11.0),
+            ))
+            .id();
+        app.update();
+        let bold = FontSource::Handle(app.world().resource::<MenuFont>().0.clone());
+        assert_eq!(font(&app, title), bold);
+    }
+
+    #[test]
     fn list_rows_take_the_proportional_list_face() {
         let mut app = app(Some(HudFace::Oblique), None);
         let row = app

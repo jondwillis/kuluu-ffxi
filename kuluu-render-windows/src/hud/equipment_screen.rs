@@ -1443,6 +1443,32 @@ fn equipment_storage_rows(
 mod tests {
     use super::*;
 
+    /// The reference draws "Storage Options" bold italic and spaced to about 110 px at
+    /// 1280x720 (artifacts/implement-084c-w115/equipment_ref.png).
+    #[test]
+    fn the_storage_header_takes_the_shared_heading_style() {
+        use crate::hud::typography::MenuLabelFace;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|parent| {
+                    spawn_text(parent, EquipRole::StorageTitle, 11.0, theme::TITLE);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let mut titles = world.query::<(&EquipText, Has<MenuLabelFace>, Option<&LetterSpacing>)>();
+        let (_, menu, spacing) = titles.single(&world).unwrap();
+        assert!(menu);
+        assert_eq!(
+            spacing,
+            Some(&LetterSpacing::Px(style::text_size::FORM_TRACKING_PX))
+        );
+    }
+
     #[test]
     fn a_cell_takes_the_shared_grid_colours_until_a_plate_lies_under_it() {
         for focused in [false, true] {

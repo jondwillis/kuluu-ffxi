@@ -1655,6 +1655,33 @@ pub(crate) fn update_trade_scrollbar(
 mod tests {
     use super::*;
 
+    #[test]
+    fn trade_item_rows_take_the_item_list_text_style() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::text::LetterSpacing;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        let mut names =
+            world.query::<(&TradeText, Has<ProportionalFace>, Option<&LetterSpacing>)>();
+        let mut rows = 0;
+        for (tag, proportional, spacing) in names.iter(&world) {
+            if !matches!(tag.0, TradeRole::RowName(_)) {
+                continue;
+            }
+            rows += 1;
+            assert!(proportional);
+            assert_eq!(
+                spacing,
+                Some(&LetterSpacing::Px(style::text_size::ITEM_TRACKING_PX))
+            );
+        }
+        assert_eq!(rows, TRADE_LIST_ROWS);
+    }
+
     /// Gated on an identified retail-2026 install (self-skips): the trade pane's menu DAT
     /// groups resolve with the sizes the menu definition places them at.
     #[test]
