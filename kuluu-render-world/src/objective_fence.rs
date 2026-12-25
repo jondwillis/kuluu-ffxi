@@ -1,6 +1,8 @@
 //! The s2c 0x075 objective area fence: a ring of vertical light pillars, red or
-//! blue, around the packet's centre. Only the arc beyond the centre draws.
-//! Spacing, size, arc and colour are screen estimates from reference frames
+//! blue, around the packet's centre. Eight neighbouring pillars draw, chosen by
+//! the camera's horizontal forward direction
+//! (docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
+//! `rule`). Spacing, size and colour are screen estimates from reference frames
 //! (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
 //!
 //! [`ObjectiveFencePlugin`] owns the ring entity and its cleanup. It only reads
@@ -19,17 +21,13 @@ use kuluu_render_core::coords::ffxi_to_bevy;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
-use kuluu_snapshot::{ObjectiveFenceView, Vec3 as WireVec3};
+use kuluu_snapshot::ObjectiveFenceView;
 
 const PILLAR_COUNT: usize = 24;
+const DRAWN_PILLAR_COUNT: usize = 8;
 const PILLAR_HEIGHT: f32 = 3.8;
 /// The full glow; the opaque core is the middle seventh of it.
 const PILLAR_WIDTH: f32 = 0.7;
-/// How far the drawn arc runs from the far point of the ring, to screen left
-/// and right. The reference showed about 75 degrees on the left and 45 to 60 on
-/// the right; these bounds are a fit to that range, not a known formula.
-const FAR_ARC_LEFT_DEG: f32 = 80.0;
-const FAR_ARC_RIGHT_DEG: f32 = 50.0;
 const PROFILE_TEXELS: u32 = 128;
 const CURTAIN_RGBA: [u8; 4] = [45, 35, 130, 26];
 
@@ -142,13 +140,10 @@ impl FenceArt {
     }
 }
 
-fn ring_centre(fence: &ObjectiveFenceView) -> Vec2 {
-    let centre = ffxi_to_bevy(WireVec3 {
-        x: fence.x,
-        y: fence.z,
-        z: 0.0,
-    });
-    Vec2::new(centre.x, centre.z)
+/// Carries a ground-plane vector between the game's (x, z) and render (x, z):
+/// the two share x and mirror each other on the second axis. Its own inverse.
+fn swap_game_and_render_ground(v: Vec2) -> Vec2 {
+    Vec2::new(v.x, -v.y)
 }
 
 /// Where pillar `index` stands, in render space. The floor under it is the one
@@ -159,8 +154,11 @@ fn pillar_translation(
     player_y: f32,
     geometry: Option<&MzbCollisionGeometry>,
 ) -> Vec3 {
+    // The angle runs from game +x toward game +z.
     let angle = index as f32 / PILLAR_COUNT as f32 * TAU;
-    let at = ring_centre(fence) + Vec2::from_angle(angle) * fence.radius;
+    let at = swap_game_and_render_ground(
+        Vec2::new(fence.x, fence.z) + Vec2::from_angle(angle) * fence.radius,
+    );
     let floor = geometry
         .and_then(|geometry| geometry.ground_nearest(at, player_y))
         .unwrap_or(player_y);
@@ -175,15 +173,18 @@ fn curtain_transform(from: Vec3, to: Vec3) -> Transform {
         .with_scale(Vec3::new(length, 1.0, 1.0))
 }
 
-/// Whether the pillar at `at` draws for a camera at `eye`, all on the
-/// render-space ground plane. Bearings run from the far point of the ring, as
-/// seen from `eye`, so no pillar of the near half ever draws.
-fn pillar_in_far_arc(eye: Vec2, centre: Vec2, at: Vec2) -> bool {
-    let far = centre - eye;
-    let left = Vec2::new(far.y, -far.x);
-    let out = at - centre;
-    let bearing = out.dot(left).atan2(out.dot(far)).to_degrees();
-    (-FAR_ARC_RIGHT_DEG..=FAR_ARC_LEFT_DEG).contains(&bearing)
+/// The first pillar of the drawn run for a camera looking along `forward`, the
+/// horizontal view direction in game (x, z). The reference run starts one
+/// pillar earlier when `forward` points toward -x.
+fn first_drawn_pillar(forward: Vec2) -> usize {
+    let step = 360.0 / PILLAR_COUNT as f32;
+    let steps = (forward.y.atan2(forward.x).to_degrees() / step).floor() as i32;
+    let behind = if forward.x > 0.0 { 2 } else { 3 };
+    (steps - behind).rem_euclid(PILLAR_COUNT as i32) as usize
+}
+
+fn pillar_drawn(index: usize, first: usize) -> bool {
+    (index + PILLAR_COUNT - first) % PILLAR_COUNT < DRAWN_PILLAR_COUNT
 }
 
 fn visibility_for(drawn: bool) -> Visibility {
@@ -194,32 +195,29 @@ fn visibility_for(drawn: bool) -> Visibility {
     }
 }
 
-/// Turns the pillars to the camera and hides what lies outside the far arc.
+/// Turns the pillars to the camera and hides those outside the drawn run.
 fn face_objective_fence(
     cameras: Query<&Transform, With<OperatorCamera>>,
-    rings: Query<&ObjectiveFenceRing>,
     mut pillars: Query<
         (&ObjectiveFencePillar, &mut Transform, &mut Visibility),
         Without<OperatorCamera>,
     >,
     mut curtains: Query<(&ObjectiveFenceCurtain, &mut Visibility), Without<ObjectiveFencePillar>>,
 ) {
-    let (Some(camera), Some(ring)) = (cameras.iter().next(), rings.iter().next()) else {
+    let Some(camera) = cameras.iter().next() else {
         return;
     };
     let eye = Vec2::new(camera.translation.x, camera.translation.z);
-    let centre = ring_centre(&ring.0);
-    let mut drawn = [false; PILLAR_COUNT];
+    let forward = camera.forward();
+    let first = first_drawn_pillar(swap_game_and_render_ground(Vec2::new(forward.x, forward.z)));
     for (pillar, mut transform, mut visibility) in &mut pillars {
-        let at = Vec2::new(transform.translation.x, transform.translation.z);
-        let in_arc = pillar_in_far_arc(eye, centre, at);
-        drawn[pillar.0] = in_arc;
-        visibility.set_if_neq(visibility_for(in_arc));
-        let toward = eye - at;
+        visibility.set_if_neq(visibility_for(pillar_drawn(pillar.0, first)));
+        let toward = eye - Vec2::new(transform.translation.x, transform.translation.z);
         transform.rotation = Quat::from_rotation_y(toward.x.atan2(toward.y));
     }
     for (curtain, mut visibility) in &mut curtains {
-        let both = drawn[curtain.0] && drawn[(curtain.0 + 1) % PILLAR_COUNT];
+        let both =
+            pillar_drawn(curtain.0, first) && pillar_drawn((curtain.0 + 1) % PILLAR_COUNT, first);
         visibility.set_if_neq(visibility_for(both));
     }
 }

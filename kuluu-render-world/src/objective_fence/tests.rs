@@ -115,7 +115,10 @@ fn the_pillars_stand_on_the_floor_once_it_loads() {
 /// The centre of `fence` on the render-space ground plane.
 const CENTRE: Vec2 = Vec2::new(10.0, -20.0);
 
-fn look_from(app: &mut App, eye: Vec2) {
+/// Puts the camera at `eye`, on the render-space ground plane, looking down
+/// along `phi_deg`: the horizontal forward direction in game axes,
+/// `atan2(look.z - eye.z, look.x - eye.x)`. Game z is render -z.
+fn look(app: &mut App, eye: Vec2, phi_deg: f32) {
     let cameras: Vec<Entity> = app
         .world_mut()
         .query_filtered::<Entity, With<OperatorCamera>>()
@@ -124,83 +127,152 @@ fn look_from(app: &mut App, eye: Vec2) {
     for camera in cameras {
         app.world_mut().despawn(camera);
     }
+    let (sin, cos) = phi_deg.to_radians().sin_cos();
     app.world_mut().spawn((
         OperatorCamera,
-        Transform::from_xyz(eye.x, 5.0, eye.y)
-            .looking_at(Vec3::new(CENTRE.x, 1.0, CENTRE.y), Vec3::Y),
+        Transform::from_xyz(eye.x, 5.0, eye.y).looking_to(Vec3::new(cos, -0.3, -sin), Vec3::Y),
     ));
     app.update();
 }
 
-/// Each drawn pillar's offset from the centre.
-fn drawn(app: &mut App) -> Vec<Vec2> {
-    app.world_mut()
+/// The game-axes pillar index, 15 degrees each from +x toward +z, of a
+/// render-space position on the ring.
+fn game_index(at: Vec3) -> usize {
+    let offset = Vec2::new(at.x, at.z) - CENTRE;
+    let degrees = (-offset.y).atan2(offset.x).to_degrees();
+    (degrees / 15.0).round().rem_euclid(PILLAR_COUNT as f32) as usize
+}
+
+/// The first index of the drawn run, having checked that the drawn pillars
+/// are exactly eight neighbours.
+fn first_drawn(app: &mut App) -> usize {
+    let drawn: Vec<usize> = app
+        .world_mut()
         .query_filtered::<(&Transform, &Visibility), With<ObjectiveFencePillar>>()
         .iter(app.world())
         .filter(|(_, visibility)| **visibility != Visibility::Hidden)
-        .map(|(transform, _)| Vec2::new(transform.translation.x, transform.translation.z) - CENTRE)
-        .collect()
-}
-
-/// Degrees from the far direction, positive toward screen left.
-fn bearing(eye: Vec2, offset: Vec2) -> f32 {
-    let far = CENTRE - eye;
-    offset
-        .dot(Vec2::new(far.y, -far.x))
-        .atan2(offset.dot(far))
-        .to_degrees()
-}
-
-#[test]
-fn the_near_half_of_the_ring_draws_no_pillar() {
-    let mut app = app();
-    set(&mut app, Some(fence(6.0, true)));
-    for distance in [1.0, 4.0, 6.0, 20.0] {
-        for step in 0..32 {
-            let turn = step as f32 / 32.0 * std::f32::consts::TAU;
-            let eye = CENTRE + Vec2::from_angle(turn) * distance;
-            look_from(&mut app, eye);
-            let drawn = drawn(&mut app);
-            assert!(!drawn.is_empty());
-            for offset in drawn {
-                assert!(offset.dot(CENTRE - eye) > 0.0, "{eye} {offset}");
-            }
-        }
-    }
+        .map(|(transform, _)| game_index(transform.translation))
+        .collect();
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    let firsts: Vec<usize> = drawn
+        .iter()
+        .copied()
+        .filter(|index| !drawn.contains(&((index + PILLAR_COUNT - 1) % PILLAR_COUNT)))
+        .collect();
+    assert_eq!(firsts.len(), 1, "{drawn:?}");
+    firsts[0]
 }
 
 #[test]
-fn the_far_arc_ends_within_the_observed_angles() {
+fn pillar_index_counts_from_game_x_toward_game_z() {
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
-    // One degree off the pillar grid, as the reference views were.
-    for degrees in [1.0_f32, 91.0, 181.0, 271.0] {
-        let eye = CENTRE - Vec2::from_angle(degrees.to_radians()) * 4.0;
-        look_from(&mut app, eye);
-        let bearings: Vec<f32> = drawn(&mut app)
-            .into_iter()
-            .map(|offset| bearing(eye, offset))
-            .collect();
-        let left = bearings.iter().copied().fold(f32::MIN, f32::max);
-        let right = -bearings.iter().copied().fold(f32::MAX, f32::min);
-        assert!((60.0..=80.0).contains(&left), "{degrees}: left {left}");
-        assert!((40.0..=60.0).contains(&right), "{degrees}: right {right}");
-        assert_eq!(bearings.len(), 9, "{degrees}");
+    let placed: Vec<(usize, Vec3)> = app
+        .world_mut()
+        .query::<(&ObjectiveFencePillar, &Transform)>()
+        .iter(app.world())
+        .map(|(pillar, transform)| (pillar.0, transform.translation))
+        .collect();
+    assert_eq!(placed.len(), PILLAR_COUNT);
+    for (index, at) in placed {
+        assert_eq!(game_index(at), index, "{at}");
     }
+}
+
+/// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
+/// `rule`: eight pillars from a first index set by the camera forward.
+#[test]
+fn the_camera_forward_chooses_eight_neighbouring_pillars() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    for (phi, first) in [
+        (-89.0, 16),
+        (-91.0, 14),
+        (89.0, 3),
+        (91.0, 3),
+        (-1.0, 21),
+        (1.0, 22),
+    ] {
+        look(&mut app, CENTRE + Vec2::new(4.0, 0.0), phi);
+        assert_eq!(first_drawn(&mut app), first, "phi {phi}");
+    }
+}
+
+/// The same record, `step_table_centre_character`: a reference `look_rot`
+/// between two steps and the first drawn pillar's angle there, where
+/// `phi = -look_rot * 360 / 256`.
+#[test]
+fn the_first_pillar_follows_the_observed_step_table() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    for (look_rot, angle) in [
+        (5.0, 315),
+        (16.0, 300),
+        (26.0, 285),
+        (37.0, 270),
+        (48.0, 255),
+        (58.0, 240),
+        (69.0, 210),
+        (79.0, 195),
+        (90.0, 180),
+        (101.0, 165),
+        (111.0, 150),
+        (122.0, 135),
+        (133.0, 120),
+        (144.0, 105),
+        (155.0, 90),
+        (166.0, 75),
+        (176.0, 60),
+        (188.0, 45),
+        (196.0, 45),
+        (208.0, 30),
+        (219.0, 15),
+        (229.0, 0),
+        (240.0, 345),
+        (251.0, 330),
+    ] {
+        look(&mut app, CENTRE, -look_rot * 360.0 / 256.0);
+        assert_eq!(first_drawn(&mut app), angle / 15, "look_rot {look_rot}");
+    }
+}
+
+/// The same record, `rule.view_angle`: the forward direction alone, not the
+/// direction from the eye to the centre.
+#[test]
+fn an_off_centre_eye_does_not_change_the_drawn_pillars() {
+    let mut app = app();
+    set(&mut app, Some(fence(6.0, true)));
+    for eye in [
+        Vec2::ZERO,
+        Vec2::new(-1.0, 4.0),
+        Vec2::new(7.0, 0.0),
+        Vec2::new(0.0, -20.0),
+    ] {
+        look(&mut app, CENTRE + eye, -45.0 - 1.0);
+        assert_eq!(first_drawn(&mut app), 18, "eye {eye}");
+    }
+}
+
+/// At exactly +90 and -90 degrees the reference is unobserved. Both take the
+/// `cos(phi) <= 0` branch, the plain reading of the record's `rule`.
+#[test]
+fn a_forward_along_game_z_takes_the_earlier_start() {
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, 1.0)), 3);
+    assert_eq!(first_drawn_pillar(Vec2::new(0.0, -1.0)), 15);
 }
 
 #[test]
 fn a_faint_curtain_hangs_only_between_drawn_neighbours() {
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
-    look_from(&mut app, CENTRE + Vec2::new(0.0, 8.0));
+    look(&mut app, CENTRE + Vec2::new(0.0, 8.0), 91.0);
     let curtains = app
         .world_mut()
         .query_filtered::<&Visibility, (With<Mesh3d>, Without<ObjectiveFencePillar>)>()
         .iter(app.world())
         .filter(|visibility| **visibility != Visibility::Hidden)
         .count();
-    assert_eq!(curtains, drawn(&mut app).len() - 1);
+    assert_eq!(curtains, 7);
 }
 
 #[test]
