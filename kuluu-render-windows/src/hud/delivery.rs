@@ -1592,9 +1592,8 @@ pub(crate) fn update_delivery_screen(
     }
 
     for (bar, mut visibility) in &mut bar_q {
-        // The count prompt takes the cursor, so no row stays lit under it.
-        let want = if screen.selector.is_none() && focus == DeliveryFocus::InvRow(inv_start + bar.0)
-        {
+        let on_cursor = focus == DeliveryFocus::InvRow(inv_start + bar.0);
+        let want = if list_view::row_lit(on_cursor, screen.selector.is_some()) {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -1687,9 +1686,9 @@ fn text_value(
             let list_idx = inv_start + i;
             match rows.get(list_idx) {
                 Some(r) => {
-                    let cursor = screen.selector.is_none()
-                        && matches!(screen.focus, DeliveryFocus::InvRow(_))
-                        && list_idx == inv_cursor;
+                    let on_cursor =
+                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
+                    let cursor = list_view::row_lit(on_cursor, screen.selector.is_some());
                     (r.name.clone(), inv_row_color(r, cursor), true)
                 }
                 None => (String::new(), theme::TEXT, false),

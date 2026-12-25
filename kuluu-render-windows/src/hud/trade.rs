@@ -1515,7 +1515,8 @@ pub(crate) fn update_trade_window(
     }
 
     for (bar, mut visibility) in bars.iter_mut() {
-        let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
+        let on_cursor = trade.picker == Some(start + bar.0) && start + bar.0 < rows.len();
+        let want = if crate::hud::list_view::row_lit(on_cursor, trade.quantity.is_some()) {
             Visibility::Inherited
         } else {
             Visibility::Hidden

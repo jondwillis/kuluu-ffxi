@@ -529,6 +529,12 @@ pub fn row_label_layout() -> TextLayout {
     }
 }
 
+/// Whether the row under an item list's cursor stays lit. A count prompt takes
+/// the cursor, so the list under it lights no row and draws no pointer.
+pub(crate) fn row_lit(on_cursor: bool, count_prompt_open: bool) -> bool {
+    on_cursor && !count_prompt_open
+}
+
 /// Retail paints the cursor row gold and dims a row the player cannot act on
 /// (a ware they cannot afford, an entry the window will not take).
 pub fn row_color(cursor: bool, enabled: bool) -> Color {
