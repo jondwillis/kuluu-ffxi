@@ -989,64 +989,23 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     .with_children(|panel| {
                         digit_spinner::spawn_price_set(panel, |s| DeliveryText(Role::Price(s)));
                     });
-                strip
-                    .spawn((
-                        DeliveryDetailCard,
-                        Node {
-                            flex_direction: FlexDirection::Column,
-                            ..default()
-                        },
-                    ))
-                    .with_children(|detail| {
-                        detail.spawn((DeliveryDetailBadges, DetailBadges::node()));
-                        detail
-                            .spawn(Node {
-                                flex_direction: FlexDirection::Row,
-                                column_gap: pt(6.0),
-                                ..default()
-                            })
-                            .with_children(|detail| {
-                                list_view::spawn_item_plate(
-                                    detail,
-                                    pt(CELL_PX),
-                                    (
-                                        DeliveryIcon(IconId::Detail),
-                                        ImageNode::new(placeholder.clone()),
-                                    ),
-                                );
-                                detail
-                                    .spawn(Node {
-                                        flex_direction: FlexDirection::Column,
-                                        ..default()
-                                    })
-                                    .with_children(|card| {
-                                        card.spawn(Node {
-                                            flex_direction: FlexDirection::Row,
-                                            align_items: AlignItems::Center,
-                                            column_gap: pt(6.0),
-                                            ..default()
-                                        })
-                                        .with_children(
-                                            |head| {
-                                                head.spawn((
-                                                    DeliveryText(Role::DetailName),
-                                                    Text::new(""),
-                                                    text_font(13.0),
-                                                    TextColor(theme::TITLE),
-                                                ));
-                                            },
-                                        );
-                                        for i in 0..style::DETAIL_ROWS_COMPACT {
-                                            spawn_row_hidden(
-                                                card,
-                                                Role::DetailRow(i),
-                                                12.0,
-                                                theme::TEXT,
-                                            );
-                                        }
-                                    });
-                            });
-                    });
+                exchange_panes::spawn_item_card(
+                    strip,
+                    DeliveryDetailCard,
+                    DeliveryDetailBadges,
+                    |line| {
+                        list_view::spawn_item_plate(
+                            line,
+                            pt(CELL_PX),
+                            (
+                                DeliveryIcon(IconId::Detail),
+                                ImageNode::new(placeholder.clone()),
+                            ),
+                        );
+                    },
+                    DeliveryText(Role::DetailName),
+                    |i| DeliveryText(Role::DetailRow(i)),
+                );
             });
         });
 }

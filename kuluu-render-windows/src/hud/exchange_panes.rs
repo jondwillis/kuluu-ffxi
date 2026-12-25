@@ -14,12 +14,15 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::chrome::{menu_frame, PanelChrome};
+use super::detail_badges::DetailBadges;
 use super::style::{self, theme};
+use super::tinted_text::TintedText;
 
 /// Where the window starts: under the help bar, at the screen's left margin.
 const WINDOW_ORIGIN: (f32, f32) = (16.0, 48.0);
 /// The gap between panes, and between cells inside a pane.
 pub(super) const GAP_PX: f32 = 2.0;
+const CARD_GAP_PX: f32 = 6.0;
 const PANE_PADDING_PX: f32 = 5.0;
 /// The grid pane, the lower pane and the list pane share one width.
 pub(super) const PANE_WIDTH_PX: f32 = 182.0;
@@ -138,6 +141,51 @@ pub(super) fn spawn_gil_cover(
     node.align_items = AlignItems::Center;
     node.justify_content = JustifyContent::Center;
     panel.spawn((marker, node, fill)).with_children(control);
+}
+
+/// The item card of a detail strip: the badge row, then the picture that
+/// `picture` spawns beside the item name and its card rows. The owner fills
+/// the text by its `name` and `row` marks and hides the rows it does not use.
+pub(super) fn spawn_item_card<R: Bundle>(
+    strip: &mut ChildSpawnerCommands,
+    card: impl Bundle,
+    badges: impl Bundle,
+    picture: impl FnOnce(&mut ChildSpawnerCommands),
+    name: impl Bundle,
+    row: impl Fn(usize) -> R,
+) {
+    strip.spawn((card, column(0.0))).with_children(|detail| {
+        detail.spawn((badges, DetailBadges::node()));
+        detail.spawn(self::row(CARD_GAP_PX)).with_children(|line| {
+            picture(line);
+            line.spawn(column(0.0)).with_children(|text| {
+                text.spawn(Node {
+                    align_items: AlignItems::Center,
+                    ..self::row(CARD_GAP_PX)
+                })
+                .with_children(|head| {
+                    head.spawn((
+                        name,
+                        Text::new(""),
+                        style::text_font(13.0),
+                        TextColor(theme::TITLE),
+                    ));
+                });
+                for i in 0..style::DETAIL_ROWS_COMPACT {
+                    text.spawn((
+                        row(i),
+                        TintedText::default(),
+                        style::text_font(12.0),
+                        TextColor(theme::TEXT),
+                        Node {
+                            display: Display::None,
+                            ..default()
+                        },
+                    ));
+                }
+            });
+        });
+    });
 }
 
 /// A pane of the left column in the given frame style: a padded column.
