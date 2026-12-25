@@ -11519,6 +11519,31 @@ pub(crate) mod tests {
         );
     }
 
+    /// Salvage fail() as the first zone 73 message of a session: with no
+    /// settled skew, an install that numbers zone text as the server does
+    /// still prints the wire entry 7428, which LSB's Zhayolm Remnants
+    /// IDs.lua names MISSION_FAILED, not its spare-parameter neighbour.
+    #[test]
+    fn a_first_salvage_failure_message_prints_the_failure_line() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !matches!(root.profile().name(), "retail-2026-09" | "retail-2026-11") {
+            eprintln!("skipping: entry numbers observed on retail-2026-09 and retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        session.set_zone_sub_no(73, None);
+        let (line, _) = session
+            .zone_chat_text(73, 7428, &[10, 10, 0, 0])
+            .expect("failure line");
+        assert_eq!(
+            ffxi_event::clean_display(&line, &[10, 10, 0, 0]),
+            "The mission has failed. Leaving area."
+        );
+    }
+
     /// Nyzul Isle zone 77 entry 7504 reads one of the two numbers the packet
     /// fills. It is the arrival line the reference printed, not the floor
     /// record one entry before it.
