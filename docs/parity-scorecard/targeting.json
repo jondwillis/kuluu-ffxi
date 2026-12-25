@@ -933,12 +933,11 @@
   {
    "family": "targeting",
    "scenario": "No-target first pick on an equal-distance, equal-depth tie between two actors that arrived together",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Actors that appear in the same update: reference takes the lower entity index, Kuluu the higher. After a camera turn back to equal depth the reference keeps the turned order, Kuluu takes the newest arrival. Separate arrivals match.",
+   "status": "matched",
+   "reason": "Within tolerance: all ten recorded order cases (separate and same-update arrivals, respawn, walk-in, camera turn and back, index pairs) give the reference pick in Kuluu.",
    "bead": "kuluu-next-q48qy",
-   "evidence": "docs/first-pick-equal-depth-order-observations-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/trial.jsonl",
-   "identity": "implement-d433-w47-9466a341e"
+   "evidence": "docs/first-pick-equal-depth-order-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/q48qy-goldens.jsonl",
+   "identity": "implement-d433-w51-b64e135eb"
   },
   {
    "family": "targeting",

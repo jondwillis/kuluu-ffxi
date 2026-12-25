@@ -1,0 +1,90 @@
+{
+ "bead": "kuluu-next-4ozkg",
+ "actor": "implement-d433-w51",
+ "date": "2026-12-25",
+ "kuluu": "b64e135eb (build stage 3), run-client.py baseline, 1280x720",
+ "host": "Mac mini",
+ "server": "local synthetic provider slot 0 (--why empty-zone, discarded)",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "note": "stored observations only; no reference launched"
+ },
+ "fixture": "Southern San d'Oria (230), !exec player:setWeather(6, 10, 14). Reference frames: La Theine rain (artifacts/implement-d433-w43/b1after3_ref.png), San d'Oria wind and thunder (artifacts/survey-c8a2/wn/ref/wx10.png, wx14.png).",
+ "measures_px": {
+  "rule": "ink bounding box against the crop edge median; thresholds 18 (rain) and 22 (wind, thunder)",
+  "rain": {
+   "reference": [
+    13,
+    16
+   ],
+   "kuluu": [
+    14,
+    15
+   ],
+   "ratio_w_h": [
+    1.08,
+    0.94
+   ],
+   "point": "both pointed; Kuluu apex about 90 degrees, reference sharper"
+  },
+  "wind": {
+   "reference": [
+    15,
+    16
+   ],
+   "kuluu": [
+    14,
+    14
+   ],
+   "shape": "reference funnel, Kuluu disc"
+  },
+  "thunder": {
+   "reference": [
+    16,
+    16
+   ],
+   "kuluu": [
+    10,
+    14
+   ],
+   "ratio_w_h": [
+    0.62,
+    0.88
+   ],
+   "shape": "both bolts; reference branched"
+  },
+  "rain_position": {
+   "drop_centre_above_compass_centre": {
+    "reference": 34,
+    "kuluu": 40
+   },
+   "screen_y": {
+    "reference": 622,
+    "kuluu": 611.5
+   },
+   "drop_centre_x": {
+    "reference": 27.5,
+    "kuluu": 28
+   }
+  },
+  "clock_digit_height": {
+   "reference": 9,
+   "kuluu": 9
+  }
+ },
+ "rows": {
+  "Rain weather icon: drop size and point": "matched",
+  "Weather indicator for rain, snow and thunder": "different: thunder width; snow not re-checked (no stored frame)",
+  "Weather indicator for wind: icon shape": "different (new row)"
+ },
+ "follow_up": "kuluu-next-hnb3t",
+ "evidence": [
+  "artifacts/implement-d433-w51/weather6-rain-kuluu.png",
+  "artifacts/implement-d433-w51/weather10-wind-kuluu.png",
+  "artifacts/implement-d433-w51/weather14-thunder-kuluu.png",
+  "artifacts/implement-d433-w51/rain-drop-crops.png",
+  "artifacts/implement-d433-w51/wind-thunder-crops.png"
+ ],
+ "result": "rain pass"
+}
