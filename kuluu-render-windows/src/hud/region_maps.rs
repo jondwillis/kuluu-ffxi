@@ -618,6 +618,8 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ffxi_dat::conquest_regions::LabelSide;
+    use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
     use kuluu_render_ui::input_mode::MenuStack;
     use kuluu_snapshot::{BesiegedStronghold, ConquestControl, ConquestWorld};
 
@@ -782,7 +784,9 @@ mod tests {
             .colonization = Some(ColonizationInfo {
             coalition_ranks: [2, 3, 4, 5, 6, 7],
             bayld: 123_456,
+            ..Default::default()
         });
+        install_markers(&mut app, RegionMap::Colonization, colonization_markers());
         app.update();
         let shown = texts(&mut app);
         for text in [
@@ -796,6 +800,192 @@ mod tests {
         ] {
             assert!(shown.iter().any(|shown| shown == text), "{text}: {shown:?}");
         }
+    }
+
+    fn marker(
+        region: u16,
+        zone: Option<u16>,
+        at: f32,
+        kind: RegionMarkerKind,
+        name: &str,
+    ) -> (RegionMarker, String) {
+        let marker = RegionMarker {
+            region,
+            zone,
+            text_id: 0,
+            zone_name: false,
+            map_x: at,
+            map_y: at,
+            label_side: LabelSide::Above,
+            kind,
+            sprite: 0,
+            used: true,
+        };
+        (marker, name.to_owned())
+    }
+
+    /// The city, one area and one zone of that area.
+    fn colonization_markers() -> Vec<(RegionMarker, String)> {
+        vec![
+            marker(1, None, 0.5, RegionMarkerKind::Seat, "City"),
+            marker(2, None, 0.2, RegionMarkerKind::Territory, "Area"),
+            marker(2, Some(260), 0.8, RegionMarkerKind::Zone, "Zone"),
+        ]
+    }
+
+    fn install_markers(app: &mut App, map: RegionMap, markers: Vec<(RegionMarker, String)>) {
+        app.world_mut()
+            .resource_mut::<RegionMapContent>()
+            .markers
+            .push((map, Arc::new(RegionMarkerSet::new(markers))));
+    }
+
+    /// Moves the open page's cursor to `at` on the map's diagonal.
+    fn select(app: &mut App, map: RegionMap, at: f32) {
+        let set = app
+            .world()
+            .resource::<RegionMapContent>()
+            .markers
+            .iter()
+            .find(|(entry, _)| *entry == map)
+            .expect("installed markers")
+            .1
+            .clone();
+        app.world_mut()
+            .resource_mut::<RegionView>()
+            .0
+            .as_mut()
+            .expect("an open page")
+            .1
+            .cursor
+            .move_to(set.points(), Vec2::splat(at));
+        app.update();
+    }
+
+    fn assert_shows(app: &mut App, wanted: &[&str], unwanted: &[&str]) {
+        let shown = texts(app);
+        for text in wanted {
+            assert!(shown.iter().any(|shown| shown == text), "{text}: {shown:?}");
+        }
+        for text in unwanted {
+            assert!(
+                !shown.iter().any(|shown| shown == text),
+                "{text}: {shown:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn each_marker_kind_opens_its_panel() {
+        let at = |map, index, region, kind| {
+            let (marker, _) = marker(region, None, 0.5, kind, "");
+            top_panel(map, Some(index), Some(&marker))
+        };
+        use RegionMap::{Besieged, Colonization};
+        use RegionMarkerKind::{Seat, Territory, Zone};
+        assert_eq!(top_panel(Colonization, None, None), None);
+        assert_eq!(at(Colonization, 0, 1, Seat), Some(TopPanel::CoalitionRank));
+        assert_eq!(at(Colonization, 9, 1, Zone), Some(TopPanel::CoalitionRank));
+        assert_eq!(
+            at(Colonization, 1, 2, Territory),
+            Some(TopPanel::ColonizationArea(0))
+        );
+        assert_eq!(
+            at(Colonization, 12, 3, Zone),
+            Some(TopPanel::ColonizationArea(1))
+        );
+        assert_eq!(
+            at(Colonization, 8, 9, Territory),
+            Some(TopPanel::ColonizationArea(7))
+        );
+        assert_eq!(top_panel(Besieged, None, None), Some(TopPanel::Overview));
+        assert_eq!(
+            at(Besieged, 3, 27, Territory),
+            Some(TopPanel::Stronghold(1))
+        );
+        assert_eq!(at(Besieged, 1, 25, Territory), Some(TopPanel::Overview));
+    }
+
+    #[test]
+    fn the_colonization_panel_follows_the_marker() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Colonization.page()));
+        let mut data = ColonizationInfo::default();
+        data.areas[0].bivouacs_max = 3;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .colonization = Some(data);
+        install_markers(&mut app, RegionMap::Colonization, colonization_markers());
+        app.update();
+        assert_shows(&mut app, &["Coalition Rank"], &["Col. Rate"]);
+
+        select(&mut app, RegionMap::Colonization, 0.2);
+        assert_shows(
+            &mut app,
+            &["Col. Rate", "0%", "Bivouacs", "0/3"],
+            &["Coalition Rank"],
+        );
+
+        select(&mut app, RegionMap::Colonization, 0.65);
+        assert_shows(&mut app, &["Bayld"], &["Coalition Rank", "Col. Rate"]);
+    }
+
+    #[test]
+    fn a_stronghold_shows_its_base_forces_faction_and_counts() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Besieged.page()));
+        let halvung = BesiegedStronghold {
+            orders: 2,
+            forces: 120,
+            level: 7,
+            counts: [5, 8],
+            ..Default::default()
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .conquest_world = Some(besieged_world(Some(BesiegedInfo {
+            strongholds: [Default::default(), halvung, Default::default()],
+            ..Default::default()
+        })));
+        let territory =
+            |region, at, name| marker(region, None, at, RegionMarkerKind::Territory, name);
+        install_markers(
+            &mut app,
+            RegionMap::Besieged,
+            vec![
+                territory(24, 0.1, "Empire"),
+                territory(25, 0.2, "West"),
+                territory(26, 0.3, "Mamook Territory"),
+                territory(27, 0.5, "Halvung Territory"),
+                territory(28, 0.7, "Arrapago Territory"),
+                marker(27, Some(62), 0.9, RegionMarkerKind::Zone, "Halvung"),
+            ],
+        );
+        app.update();
+        select(&mut app, RegionMap::Besieged, 0.5);
+        assert_shows(
+            &mut app,
+            &[
+                "Enemy Base",
+                "Halvung",
+                "Enemy Forces",
+                "120",
+                "Troll Mercenaries",
+                "Lv 7",
+                "Attacking",
+                "Archaic Mirrors",
+                "5",
+                "Prisoners",
+                "8",
+            ],
+            &["Forces: 120", "Orders: Attacking"],
+        );
     }
 
     #[test]
@@ -850,6 +1040,7 @@ mod tests {
                 .resource_mut::<SceneState>()
                 .snapshot
                 .colonization = Some(ColonizationInfo::default());
+            install_markers(&mut app, map, colonization_markers());
             app.update();
             // Without a zone the cursor opens left of the middle.
             assert_eq!(panel_places(&mut app), [HudRegion::RightMenus], "{map:?}");

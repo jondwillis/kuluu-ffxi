@@ -47,10 +47,22 @@ mod tests {
         body[0] = 3;
         body[12..16].copy_from_slice(&0x0076_5432u32.to_le_bytes());
         body[52..56].copy_from_slice(&123_456i32.to_le_bytes());
+        // Rate 50 with bivouacs 2 of 3, and rate 60 with 4 of 5.
+        body[20..24].copy_from_slice(&3378u32.to_le_bytes());
+        body[48..52].copy_from_slice(&5692u32.to_le_bytes());
+        let area = |rate, bivouacs, bivouacs_max| ColonizationArea {
+            rate,
+            bivouacs,
+            bivouacs_max,
+        };
+        let mut areas = [area(0, 0, 0); COLONIZATION_AREAS];
+        areas[0] = area(50, 2, 3);
+        areas[7] = area(60, 4, 5);
         assert_eq!(
             ColonizationPacket::decode(&body).unwrap(),
             Some(ColonizationPacket {
                 coalition_ranks: [2, 3, 4, 5, 6, 7],
+                areas,
                 bayld: 123_456,
             })
         );
