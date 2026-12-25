@@ -884,18 +884,18 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                 ..default()
             })
             .with_children(|h| {
-                h.spawn((
-                    ItemIcon(IconSlot::Detail),
-                    Node {
-                        width: pt(DETAIL_ICON_PX),
-                        height: pt(DETAIL_ICON_PX),
-                        margin: UiRect::top(pt(8.0)),
-                        flex_shrink: 0.0,
-                        display: Display::None,
-                        ..default()
-                    },
-                    ImageNode::new(placeholder),
-                ));
+                h.spawn(Node {
+                    margin: UiRect::top(pt(8.0)),
+                    flex_shrink: 0.0,
+                    ..default()
+                })
+                .with_children(|slot| {
+                    list_view::spawn_item_plate(
+                        slot,
+                        pt(DETAIL_ICON_PX),
+                        (ItemIcon(IconSlot::Detail), ImageNode::new(placeholder)),
+                    );
+                });
                 h.spawn(Node {
                     flex_direction: FlexDirection::Column,
                     flex_grow: 1.0,
@@ -921,7 +921,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             Text::new(""),
                             detail_text_style(),
                             TextLayout::no_wrap(),
-                            TextColor(theme::TITLE),
+                            TextColor(theme::TEXT),
                         ));
                     });
                     for i in 0..style::DETAIL_ROWS {
@@ -1822,7 +1822,7 @@ fn role_value(
                 equipped.get(cursor) == Some(&true),
                 false,
                 false,
-                theme::TITLE,
+                theme::TEXT,
             ),
         ),
         ItemRole::DetailRow(i) => match detail_rows.get(i) {

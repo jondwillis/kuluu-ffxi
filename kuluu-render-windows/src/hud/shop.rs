@@ -698,6 +698,10 @@ pub(crate) struct ShopRowBar(usize);
 #[derive(Component)]
 pub(crate) struct ShopDetailIcon;
 
+/// The box of the detail icon's plate, hidden while no item is described.
+#[derive(Component)]
+pub(crate) struct ShopDetailPlate;
+
 /// The guild rank cell of a list row.
 #[derive(Component)]
 pub(crate) struct ShopRankColumn;
@@ -833,14 +837,19 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
-                        ShopDetailIcon,
+                        ShopDetailPlate,
                         Node {
-                            width: pt(32.0),
-                            height: pt(32.0),
+                            flex_shrink: 0.0,
                             ..default()
                         },
-                        ImageNode::new(placeholder.clone()),
-                    ));
+                    ))
+                    .with_children(|slot| {
+                        list_view::spawn_item_plate(
+                            slot,
+                            pt(super::item_screen::DETAIL_ICON_PX),
+                            (ShopDetailIcon, ImageNode::new(placeholder.clone())),
+                        );
+                    });
                     d.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         ..default()
@@ -855,7 +864,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 ShopText(ShopTextRole::DetailName),
                                 Text::new(""),
                                 text_font(13.0),
-                                TextColor(theme::TITLE),
+                                TextColor(theme::TEXT),
                             ));
                         });
                         t.spawn((
@@ -1156,7 +1165,7 @@ pub(super) fn update_shop_panel_system(
                 (label, tint)
             }
             ShopTextRole::DetailName => match focused_item {
-                Some(_) => (detail_name.clone(), theme::TITLE),
+                Some(_) => (detail_name.clone(), theme::TEXT),
                 // The inventory row and an emptied guild inventory list leave
                 // the box blank on the reference.
                 None if guild_sell => (String::new(), theme::MUTED),
@@ -1189,6 +1198,28 @@ pub(super) fn update_shop_panel_system(
         let handle =
             focused_item.and_then(|item_no| icon_cache.ensure(item_no, &dat_root, &mut images));
         set_icon(&mut image, handle);
+    }
+}
+
+/// Hides the detail plate while the focused row has no item, as the reference
+/// leaves that box blank.
+fn show_detail_plate(
+    state: Res<SceneState>,
+    screen: Res<ShopScreenState>,
+    mut plates: Query<&mut Node, With<ShopDetailPlate>>,
+) {
+    let described = screen_rows(&screen, &state.snapshot)
+        .get(screen.cursor)
+        .is_some_and(|row| row.item_no != INVENTORY_ROW_ITEM);
+    let display = if described {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut plates {
+        if node.display != display {
+            node.display = display;
+        }
     }
 }
 
@@ -1267,6 +1298,7 @@ impl Plugin for ShopPresentationPlugin {
                 (
                     update_shop_panel_system,
                     size_shop_list,
+                    show_detail_plate,
                     update_shop_scrollbar,
                     shop_mouse_hover_system,
                     shop_mouse_click_system,
