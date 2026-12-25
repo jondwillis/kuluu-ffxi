@@ -6402,6 +6402,53 @@ pub(crate) mod tests {
         );
     }
 
+    fn in_the_mog_house() -> SlashFacts<'static> {
+        SlashFacts {
+            in_mog_house: true,
+            ..Default::default()
+        }
+    }
+
+    fn area_refusal() -> CommandFeedback {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::CANNOT_USE_HERE)
+    }
+
+    #[test]
+    fn bare_fish_is_silent_in_the_mog_house() {
+        let got = parse_at_target("/fish", None, in_the_mog_house());
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/fish", None, SlashFacts::default());
+        assert!(
+            matches!(outside, SlashOutcome::FishingAttempt(_)),
+            "{outside:?}"
+        );
+    }
+
+    #[test]
+    fn map_is_refused_in_the_mog_house_and_opens_outside() {
+        let got = parse_at_target("/map", None, in_the_mog_house());
+        assert!(
+            matches!(&got, SlashOutcome::Feedback(line) if *line == area_refusal()),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/map", None, SlashFacts::default());
+        assert!(matches!(outside, SlashOutcome::OpenMap), "{outside:?}");
+    }
+
+    #[test]
+    fn a_spell_with_no_target_in_the_mog_house_prints_only_the_area_refusal() {
+        let got = parse_at_target("/ma \"Cure\"", None, in_the_mog_house());
+        assert!(
+            matches!(&got, SlashOutcome::Feedback(line) if *line == area_refusal()),
+            "{got:?}"
+        );
+        let outside = parse_at_target("/ma \"Cure\"", None, SlashFacts::default());
+        assert!(is_command_error(&outside, "/ma \"Cure\""), "{outside:?}");
+    }
+
     #[test]
     fn bare_shoot_invite_and_autogroup_on_a_monster_are_command_errors() {
         for line in ["/shoot", "/invite", "/inv", "/autogroup", "/ag"] {
