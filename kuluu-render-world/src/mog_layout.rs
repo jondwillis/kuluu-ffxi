@@ -1154,4 +1154,47 @@ mod tests {
         cursor.step(0, -1);
         assert_eq!(cursor.target().map(|cell| cell.rotation), Some(3));
     }
+
+    /// The wall slots drawn with an outline other than the cursor's, for a
+    /// ground-floor cursor on `slot` with `taken` slots held.
+    fn outlined_other_slots(slot: u8, taken: Vec<u8>) -> Vec<i8> {
+        let mut app = App::new();
+        app.insert_resource(Assets::<Mesh>::default())
+            .insert_resource(Assets::<StandardMaterial>::default())
+            .insert_resource(Assets::<OnTopMaterial>::default())
+            .insert_resource(MogLayoutView::default())
+            .insert_resource(MogLayoutCursor {
+                wall: Some(WallCursor {
+                    slot,
+                    room_model: 0x101,
+                    taken,
+                }),
+                ..Default::default()
+            })
+            .add_systems(Update, draw_layout_grid);
+        // The first update spawns the frames and the second poses them.
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&LayoutPart, &PartShape, &Visibility)>();
+        let mut shown: Vec<i8> = frames
+            .iter(world)
+            .filter(|(part, _, visibility)| {
+                !matches!(part, LayoutPart::WallFrame) && **visibility == Visibility::Visible
+            })
+            .map(|(_, shape, _)| shape.0)
+            .collect();
+        shown.sort_unstable();
+        shown
+    }
+
+    /// The reference outlines the wall slots around the cursor whether a
+    /// furnishing holds them or not
+    /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
+    #[test]
+    fn the_wall_cursor_outlines_held_and_free_slots_alike() {
+        assert_eq!(outlined_other_slots(4, vec![2, 3]), [0, 1, 2, 3]);
+        assert_eq!(outlined_other_slots(3, vec![2, 3]), [0, 1, 2, 4]);
+        assert_eq!(outlined_other_slots(0, vec![0, 1, 2, 3, 4]), [1, 2, 3, 4]);
+    }
 }

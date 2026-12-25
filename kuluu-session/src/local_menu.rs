@@ -2014,7 +2014,7 @@ mod tests {
             other => panic!("{other:?}"),
         };
         assert_eq!(layout_level(&list), Some(MogHouseMenuLevel::LayoutList));
-        assert_eq!(list.nums, [1]);
+        assert_eq!(list.nums, [1, 1, 2], "the safe, then each row's slot");
         assert_eq!(list.item_rows, [Some(2), Some(23)], "no Herb Seeds");
         assert_eq!(list.choices.len(), 2);
         assert!(matches!(

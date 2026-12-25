@@ -478,6 +478,80 @@ mod tests {
         assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
     }
 
+    /// Placed furnishings read in pale green, paler still under the cursor, and
+    /// the rest in the body colour
+    /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
+    #[test]
+    fn placed_furnishings_read_apart_from_unplaced_ones() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, FurnishingPlacement, MOG_MENU_NPC_ID};
+        let placed = |slot, item| FurnishingPlacement {
+            container: 1,
+            slot,
+            item,
+            floor: 0,
+            column: 0,
+            level: 0,
+            row: 0,
+            rotation: 0,
+            growth: 0,
+            seed: 0,
+            mannequin: None,
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        // Rows: a placed bed, an unplaced table, a placed flowerpot.
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1, 2, 4],
+                item_rows: vec![Some(2), Some(23), Some(217)],
+                ..Default::default()
+            }),
+            furnishings: vec![placed(1, 2), placed(4, 217)],
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot::default())
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        let colours = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut names = world.query::<(&ListName, &TextColor)>();
+            let mut rows: Vec<(usize, Color)> = names
+                .iter(world)
+                .map(|(ListName(row), colour)| (*row, colour.0))
+                .collect();
+            rows.sort_by_key(|(row, _)| *row);
+            rows.into_iter()
+                .take(3)
+                .map(|(_, colour)| colour)
+                .collect::<Vec<_>>()
+        };
+        let on_bed = colours(&mut app);
+        assert_eq!(on_bed[1], theme::TEXT);
+        assert_ne!(on_bed[2], theme::TEXT);
+        assert_ne!(on_bed[0], theme::TEXT);
+        assert_ne!(on_bed[0], on_bed[2], "the cursor row is paler");
+
+        app.insert_resource(InputMode::Dialog(DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        }));
+        let on_table = colours(&mut app);
+        assert_eq!(on_table[0], on_table[2]);
+        assert_eq!(on_table[1], theme::TEXT);
+    }
+
     /// The seed list badges each stack with its size; the pot list does not
     /// (frames 06 and 10 of the Gardening record).
     #[test]
