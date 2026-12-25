@@ -1,0 +1,86 @@
+{
+ "id": "event36-timed-message-span-implement-084c-w349-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w349",
+ "beads": ["kuluu-next-f6s0.67.117"],
+ "question": "Why does Ceizak event 36 reach its MAPLOAD about 1 s early in Kuluu (415 to 470 s), and which code returns 17846784 and 17846787 to idl0 before the placement?",
+ "answer_a": "The narration messages 8414 to 8420 end too early. They are timed (7F 38), so no key closes them. Kuluu took 2.04 ticks from the message timer in each 34 ms update, because it carried the fraction. The reference takes 2 and drops the rest. That is 13 updates (0.44 s) over the seven messages. The other part of the lead is the frame pace of the reference host (34.2 to 34.4 ms against 34.0 ms), not a script rule.",
+ "answer_b": "No fault. The first MAPLOAD pass releases the actors in both clients. In the reference the event actors leave the actor list 4 frames before the placement, so the gestures end there and are not held until the move. The earlier reading extended the last clip over trace samples with no actors.",
+ "identity": {
+  "kuluu": "d7bf330db, artifacts/implement-084c-w337/run1 (client.log, trace); no new client run",
+  "reference": "stored only, pin 4cb22de1, game 30261102_0: artifacts/implement-084c-w306/run1 (script offset of the main task on each frame), implement-084c-w240/run1 and implement-084c-w182/event30 (clips)"
+ },
+ "clock": "Reference frames are drawn frames, 2 ticks each. Kuluu updates are log times divided by the 34 ms event period, error about 1 update. Seconds are after the !cs 36 send.",
+ "steps_415_to_470": {
+  "columns": ["step", "reference frames (w306)", "reference s", "Kuluu updates (w337 run1)", "Kuluu s", "Kuluu minus reference, updates"],
+  "rows": [
+   ["0x2441 motion tab2 starts (783 aag0) -> 0x2469 camera s045", 139, 4.77, 137.9, 4.69, -1.1],
+   ["0x2469 camera s045 -> 0x24BD motion cls0 (782 aal0)", 858, 29.25, 846.4, 28.78, -11.6],
+   ["0x24BD motion cls0 (782 aal0) -> 0x24EC camera s046", 1, 0.04, 1.1, 0.04, 0.1],
+   ["0x24EC camera s046 -> 0x250F camera s047", 120, 4.09, 120.1, 4.09, 0.1],
+   ["0x250F camera s047 -> 0x25BA MAPLOAD pass 1 (actors released)", 485, 16.55, 483.2, 16.43, -1.8],
+   ["0x25BA MAPLOAD pass 1 (actors released) -> 0x25DE placements", 4, 0.22, 6.2, 0.21, 2.2]
+  ],
+  "control": "From the 783 aag0 clip to the 782 aal0 clip w240 and w182 both take 997 frames, the count of w306 from 0x2450 to 0x24CC."
+ },
+ "timed_messages": {
+  "columns": ["message", "ticks of its 7F 38", "reference frames at the MESWAIT", "Kuluu updates of the timer with the carry", "without the carry"],
+  "rows": [
+   ["8414", 180, 91, 89, 90],
+   ["8415", 180, 91, 89, 90],
+   ["8416", 240, 121, 118, 120],
+   ["8417", 240, 121, 118, 120],
+   ["8418", 240, 121, 118, 120],
+   ["8419", 240, 121, 118, 120],
+   ["8420", 360, 181, 177, 180]
+  ],
+  "sum": "Timer updates 827 with the carry and 840 without it. In both clients the script goes on one update after the timer ends.",
+  "rule": "On each update the reference converts the frame delta to an integer, subtracts it from the message ticks and keeps no remainder. This agrees with docs/event-prompt-codes-research-20261202.md and with the 0x1C wait clock.",
+  "origin": "The carry came with commit 702132d4d, when the event period was 33.3 ms and one update was 1.99999998 ticks. The period is now 34 ms, so the truncated count is 2."
+ },
+ "kuluu_code": {
+  "a": "kuluu-session/src/event_dialog.rs, DialogSession::tick_pass (SegmentClock tick_carry, now removed)",
+  "b": "ffxi-event/src/vm/map_load.rs, map_load_pass pass 0 emits ActorAttachmentsReleased; kuluu-render-effects/src/actor_attachment_release.rs clears the cutscene action of every actor. Unchanged."
+ },
+ "actor_release": {
+  "reference_w240": "Frame 13664 (470.280 s) shows aec0 and ae80. Frames 13665 to 13667 (470.322 to 470.506 s) list no event actor. Frames from 13668 list the actors with no clip. The placement is at 470.54 s.",
+  "kuluu_run1": "idl0 at 469.296 s, placement 469.558 s.",
+  "release_to_placement_s": {
+   "reference": 0.22,
+   "kuluu": 0.26
+  },
+  "corrected_gesture_lengths_s": {
+   "17846784 aec0": {
+    "reference": 66.41,
+    "kuluu": 65.46
+   },
+   "17846787 ae80": {
+    "reference": 76.87,
+    "kuluu": 75.81
+   }
+  },
+  "visible": "The screen is black in this span: fdo1 has ended and fdi1 starts after the 0x80 block."
+ },
+ "expected_after_the_fix": {
+  "added_s": 0.44,
+  "placement_s": 470.0,
+  "780_wlk0_s": 477.21,
+  "787_wlk0_s": 483.88,
+  "784_wlk0_s": 489.57,
+  "784_aec0_length_s": 65.9,
+  "787_ae80_length_s": 76.25,
+  "tab2_cue_to_placement_updates": "1608 (reference 1607)",
+  "reference_placement_s": {
+   "w306": 470.29,
+   "w240": 470.54
+  },
+  "note": "The rest of the offset to w240, about 0.5 s, is 1600 frames at 0.24 to 0.35 ms each and the 0.11 s offset at 415 s. A bound of 0.33 s around w240 in wall time does not allow for that pace. Compare update counts."
+ },
+ "open_point": {
+  "what": "A 0x1C after a 0x45 or a twin in the same run. Kuluu always takes two frame deltas. The w306 counts show two after 0x45 's045', 's046', 's047' and 'fdi2' but one after 0xC5 'kil0', 0xCD 's001' plus 0x45 '1108', 0x45 '2005', 0xCD 'star', 0xCD 's002' and 0xD0 'tim0'.",
+  "effect": "1 update at each site, 2 in this span (0x2545 and 0x257D). It does not explain the lead.",
+  "rule": "Not known. All sites are in artifacts/implement-084c-w349/reference-wait-lengths.txt.",
+  "deciding_reading": "The wait remainder of the main task on the update that arms the 0x1C, at 0x2520, 0x2545 and 0x257D, with the count of handler runs of the 0x1C on that frame."
+ },
+ "evidence": "artifacts/implement-084c-w349/ (reference-main-task-offsets.txt, reference-wait-lengths.txt, scripts/)"
+}

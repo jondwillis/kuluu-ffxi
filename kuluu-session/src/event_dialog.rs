@@ -255,9 +255,6 @@ struct SegmentClock {
     frame: ffxi_event::DialogFrame,
     /// `None` while only a confirm ends the segment.
     ticks_left: Option<i64>,
-    /// The part of a tick that earlier updates did not take. The event
-    /// period of 34 ms is 2.04 ticks; the carry keeps the 0.04.
-    tick_carry: f64,
 }
 
 /// The least time between an event starting an actor motion and its end, so the
@@ -1019,7 +1016,6 @@ impl DialogSession {
     fn arm_segment(&mut self, frame: Option<ffxi_event::DialogFrame>) {
         self.segment_clock = frame.map(|frame| SegmentClock {
             ticks_left: frame.wait().ticks().map(i64::from),
-            tick_carry: 0.0,
             frame,
         });
     }
@@ -1103,7 +1099,10 @@ impl DialogSession {
     }
 
     /// The event pass of one update. A timed segment loses the whole sixtieths
-    /// of the frame time, at least one, and ends at zero or below.
+    /// of the frame time, at least one, and ends at zero or below. The rest of
+    /// the frame time is dropped, as in the 0x1C wait clock: with a carry, the
+    /// 34 ms period of 2.04 ticks ends a 360-tick message 3 updates early
+    /// (docs/event36-timed-message-span-implement-084c-w349-20261225.json).
     fn tick_pass(&mut self, dt_secs: f32) -> Advance {
         self.motion_settle_secs = (self.motion_settle_secs - dt_secs).max(0.0);
         if self.end_held {
@@ -1128,10 +1127,7 @@ impl DialogSession {
             self.segment_clock = Some(clock);
             return self.check_liveness(advance);
         };
-        clock.tick_carry += f64::from(dt_secs) * f64::from(TICKS_PER_SECOND);
-        let whole = clock.tick_carry.floor();
-        clock.tick_carry -= whole;
-        let elapsed = (whole as i64).max(1);
+        let elapsed = ((dt_secs * TICKS_PER_SECOND) as i64).max(1);
         let left = ticks_left - elapsed;
         if left > 0 {
             clock.ticks_left = Some(left);
@@ -6420,7 +6416,6 @@ pub(crate) mod tests {
                 session.registration_update_acked = true;
                 session.frame_was_up = true;
                 session.segment_clock = Some(SegmentClock {
-                    tick_carry: 0.0,
                     frame: ffxi_event::DialogFrame {
                         placement: None,
                         speaker_index: None,
@@ -7407,24 +7402,27 @@ pub(crate) mod tests {
         assert!(!session.auto_confirm, "the event end clears the flag");
     }
 
-    /// The event period of 34 ms is two whole ticks of the sixty-per-second
-    /// clock, not one: 200 ticks end after about 98 updates.
+    /// Reference observation (docs/event36-timed-message-span-implement-084c-w349-20261225.json):
+    /// messages of 180, 240 and 360 ticks hold their MESWAIT for 91, 121 and
+    /// 181 updates. Each 34 ms update takes two ticks and drops the other
+    /// 0.04, and the script goes on in the update after the timer ends.
     #[test]
-    fn the_session_period_takes_two_ticks_per_update() {
-        let (mut session, trigger) =
-            segment_session(&[b"Crystal line\x7f\x38\xc8\x00\x00", b"npc line\x7f\x31\x00"]);
-        assert!(matches!(
-            session.begin_ready(trigger).unwrap(),
-            Begin::Frame(_)
-        ));
+    fn a_timed_message_takes_two_ticks_from_each_event_update() {
         let period = crate::session::EVENT_TICK_PERIOD.as_secs_f32();
-        // 34 ms is 2.04 ticks, so 200 ticks end by the 98th update; a
-        // one-tick-per-update clock needs 200.
-        for _ in 0..97 {
-            assert!(matches!(session.tick(period), Advance::Waiting));
+        for ticks in [180u16, 200, 240, 360] {
+            let [low, high] = ticks.to_le_bytes();
+            let line = [&b"Narration\x7f\x38"[..], &[low, high, 0]].concat();
+            let (mut session, trigger) =
+                segment_session(&[line.as_slice(), b"npc line\x7f\x31\x00"]);
+            assert!(matches!(
+                session.begin_ready(trigger).unwrap(),
+                Begin::Frame(_)
+            ));
+            let updates = (1..=400)
+                .find(|_| matches!(session.tick(period), Advance::Frame(_)))
+                .expect("the timed message must end");
+            assert_eq!(updates, u32::from(ticks) / 2 + 1, "{ticks} ticks");
         }
-        let more = (0..3).find(|_| matches!(session.tick(period), Advance::Frame(_)));
-        assert!(more.is_some(), "the 200 ticks must end within 100 updates");
     }
 
     /// Each update takes the whole sixtieths of its frame time, at least one.
