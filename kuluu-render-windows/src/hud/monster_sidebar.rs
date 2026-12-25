@@ -68,6 +68,7 @@ mod tests {
                 rank: 0,
                 infamy: 0,
                 name_tokens: [0; 2],
+                party_name: None,
             }),
             ..Default::default()
         };

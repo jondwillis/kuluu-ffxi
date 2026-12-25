@@ -3,25 +3,25 @@
 //! the OK notices after a registration or a deletion. Left and Right move
 //! between a dialog's buttons.
 
-use bevy::feathers::controls::{ButtonVariant, FeathersButton};
-use bevy::feathers::font_styles::InheritableFont;
-use bevy::feathers::theme::ThemedText;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 use bevy::ui_widgets::{Activate, Button};
 use ffxi_dat::xistring::{
     fill_text_fields, lobby_text as entry, XiStringTable, LOBBY_TEXT_FILE_ID,
 };
 
-use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
+use super::common::{screen_root, DefaultFocusTarget};
 use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
-use super::lobby::{question_box, warning_mark};
+use super::lobby::text::proportional as lobby_proportional;
+use super::lobby::{help_bar, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
+use kuluu_render::hud::style::{space, text_size, Length};
 
 /// The lobby text entry `index`, or `fallback` when no install is set up or
 /// the entry is missing. The fallbacks repeat the game 30261102_0 text.
@@ -42,7 +42,20 @@ pub(crate) struct LobbyNotice {
     /// OK returns to the creation form with its choices kept, after a
     /// refused name.
     pub retry_name: bool,
+    /// The help bar line under the box.
+    pub help: Option<String>,
 }
+
+/// The nation stage's help, which the reference keeps under the registration
+/// notice.
+const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
+
+/// The reference's OK notice is taller than its questions
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+const NOTICE_HEIGHT: Length = space::MARGIN.times(13.0);
+
+/// The reference draws box text on a 16 point pitch.
+const PROMPT_PITCH: f32 = 16.0;
 
 #[derive(Resource, Default, Debug)]
 pub(crate) struct PendingLobbyNotice(pub Option<LobbyNotice>);
@@ -58,6 +71,7 @@ impl PendingLobbyNotice {
             ),
             enter: Some(name),
             retry_name: false,
+            help: Some(lobby_text(dat, NATION_HELP.0, NATION_HELP.1)),
         }
     }
 
@@ -82,6 +96,7 @@ impl PendingLobbyNotice {
             },
             enter: None,
             retry_name: true,
+            help: None,
         }
     }
 
@@ -95,6 +110,7 @@ impl PendingLobbyNotice {
             ),
             enter: None,
             retry_name: false,
+            help: None,
         }
     }
 }
@@ -171,14 +187,11 @@ impl Plugin for LobbyDialogPlugin {
     }
 }
 
-fn dialog_text(text: String) -> impl Bundle {
+/// Text of a box prompt, in the proportional face.
+pub(super) fn dialog_text(text: String) -> impl Bundle {
     (
-        Text::new(text),
-        TextFont {
-            font_size: 15.0.into(),
-            ..default()
-        },
-        ThemedText,
+        lobby_proportional(text),
+        LineHeight::RelativeToFont(PROMPT_PITCH / text_size::BODY.pt()),
     )
 }
 
@@ -198,12 +211,12 @@ pub(super) fn spawn_register_prompt(
             root.spawn(frame).with_children(|panel| {
                 warning_mark::spawn_prompt_line(panel, dialog_text(prompt));
                 panel.spawn(cursor_row::answers()).with_children(|answers| {
-                    spawn_answer(answers, "Yes", 0).observe(
+                    spawn_answer(answers, "Yes", 0, false).observe(
                         |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
                             next.set(LauncherState::CharCreateInFlight);
                         },
                     );
-                    spawn_answer(answers, "No", 1)
+                    spawn_answer(answers, "No", 1, true)
                         .insert(DefaultFocusTarget)
                         .observe(
                             |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
@@ -215,21 +228,22 @@ pub(super) fn spawn_register_prompt(
         });
 }
 
-/// A register prompt answer: a cursor row that the keyboard, pad and pointer
-/// activate. The row of the starting choice, No, is lit from the first frame.
-fn spawn_answer<'a>(
+/// A box answer: a cursor row that the keyboard, pad and pointer activate,
+/// lit from the first frame when it is the starting choice.
+pub(super) fn spawn_answer<'a>(
     answers: &'a mut ChildSpawnerCommands,
     text: &str,
     place: u8,
+    lit: bool,
 ) -> EntityCommands<'a> {
-    let mut answer = cursor_row::spawn(answers, text, place == 1);
+    let mut answer = cursor_row::spawn(answers, text, lit);
     answer.insert((DialogChoice(place), Button, TabIndex(0), Hovered::default()));
     answer
 }
 
 /// The cursor bar follows focus between the register prompt's answers. Focus
 /// elsewhere leaves it where it was.
-fn light_focused_answer(
+pub(super) fn light_focused_answer(
     focus: Res<InputFocus>,
     mut rows: Query<(Entity, &mut BackgroundColor, &Children), With<AnswerRow>>,
     mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
@@ -240,47 +254,77 @@ fn light_focused_answer(
     cursor_row::light(on, &mut rows, &mut pointers);
 }
 
+/// A lobby box on its screen: the box centred above the help bar.
+pub(super) fn spawn_box_screen(
+    commands: &mut Commands,
+    root: impl Bundle,
+    height: Length,
+    help: Option<&str>,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    commands
+        .spawn((root, lobby_screen_root()))
+        .with_children(|screen| {
+            screen
+                .spawn(Node {
+                    flex_grow: 1.0,
+                    flex_direction: FlexDirection::Column,
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|area| {
+                    area.spawn((question_box::frame_at_least(height), TabGroup::default()))
+                        .with_children(body);
+                });
+            if let Some(line) = help {
+                help_bar::spawn(screen, line);
+            }
+        })
+        .id()
+}
+
 pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotice>) {
     let text = notice
         .0
         .as_ref()
         .map(|n| n.text.clone())
         .unwrap_or_default();
-    commands
-        .spawn((LobbyDialogRoot, screen_root()))
-        .with_children(|root| {
-            spawn_panel(root, 540.0, |panel| {
-                panel.spawn(dialog_text(text));
-                panel.spawn(row()).with_children(|r| {
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @variant: ButtonVariant::Primary,
-                                @caption: bsn! {
-                                    Text::new("OK")
-                                    ThemedText
-                                },
+    let help = notice.0.as_ref().and_then(|n| n.help.clone());
+    spawn_box_screen(
+        &mut commands,
+        LobbyDialogRoot,
+        NOTICE_HEIGHT,
+        help.as_deref(),
+        |panel| {
+            panel.spawn((
+                Node {
+                    flex_grow: 1.0,
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                children![(dialog_text(text), TextLayout::justify(Justify::Center))],
+            ));
+            panel.spawn(cursor_row::answers()).with_children(|answers| {
+                spawn_answer(answers, "OK", 0, true)
+                    .insert(DefaultFocusTarget)
+                    .observe(
+                        |_ev: On<Activate>,
+                         mut notice: ResMut<PendingLobbyNotice>,
+                         chars: Res<CharListData>,
+                         mut sel: ResMut<SelectedChar>,
+                         mut next: ResMut<NextState<LauncherState>>| {
+                            let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                            if slot.is_some() {
+                                sel.0 = slot;
                             }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .insert((DialogChoice(0), DefaultFocusTarget))
-                        .observe(
-                            |_ev: On<Activate>,
-                             mut notice: ResMut<PendingLobbyNotice>,
-                             chars: Res<CharListData>,
-                             mut sel: ResMut<SelectedChar>,
-                             mut next: ResMut<NextState<LauncherState>>| {
-                                let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
-                                if slot.is_some() {
-                                    sel.0 = slot;
-                                }
-                                next.set(state);
-                            },
-                        );
-                });
+                            next.set(state);
+                        },
+                    );
             });
-        });
+        },
+    );
 }
 
 fn despawn_dialog(mut commands: Commands, q: Query<Entity, With<LobbyDialogRoot>>) {
@@ -456,6 +500,52 @@ mod tests {
         assert!(world
             .get::<bevy::input_focus::tab_navigation::TabGroup>(frame)
             .is_some());
+    }
+
+    #[test]
+    fn a_registration_notice_is_a_framed_box_with_a_pill_ok_and_the_help_bar() {
+        use super::super::lobby::help_bar::LobbyHelpText;
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::hud::style::{space, theme};
+        use kuluu_render::hud::typography::ProportionalFace;
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(PendingLobbyNotice(Some(PendingLobbyNotice::registered(
+                None,
+                "Kuluunew".into(),
+            ))));
+        let world = app.world_mut();
+        world.run_system_once(spawn_notice).unwrap();
+        world.flush();
+
+        let ok = world
+            .query_filtered::<Entity, (With<AnswerRow>, With<DefaultFocusTarget>)>()
+            .single(world)
+            .expect("one pill OK with the starting focus");
+        assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        let answers = world.get::<ChildOf>(ok).unwrap().parent();
+        let frame = world.get::<ChildOf>(answers).unwrap().parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().min_height,
+            space::MARGIN.times(13.0).val()
+        );
+
+        let help: Vec<String> = world
+            .query_filtered::<&Text, With<LobbyHelpText>>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert_eq!(help, ["Select a country to start in."]);
+        let body = world
+            .query_filtered::<&Text, With<ProportionalFace>>()
+            .iter(world)
+            .any(|text| text.0 == "Player data registered.");
+        assert!(body, "the notice text takes the proportional face");
     }
 
     #[test]

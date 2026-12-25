@@ -581,6 +581,26 @@ pub fn fit_mono_font_size(text: &str, maximum: f32, minimum: f32, width: f32) ->
     }
 }
 
+/// Fits one [`LIST_FONT`] line, drawn with `tracking` pixels after each character, within a width
+/// budget. Callers clip text that still exceeds the budget at the minimum size.
+pub fn fit_list_font_size(
+    text: &str,
+    maximum: f32,
+    minimum: f32,
+    width: f32,
+    tracking: f32,
+) -> f32 {
+    let maximum = maximum.max(1.0);
+    let minimum = minimum.clamp(1.0, maximum);
+    let per_point = list_text_width_px(text, 1.0);
+    if per_point == 0.0 {
+        maximum
+    } else {
+        let room = width.max(0.0) - tracking * text.chars().count() as f32;
+        (room / per_point).clamp(minimum, maximum)
+    }
+}
+
 /// Height of one laid-out line at `font_size` — what a caller must clear to sit
 /// something below a single-line label.
 pub fn line_height_px(font_size: f32) -> f32 {
@@ -591,6 +611,19 @@ pub fn line_height_px(font_size: f32) -> f32 {
 mod tests {
     use super::*;
     use ab_glyph::FontArc;
+
+    #[test]
+    fn a_long_list_title_shrinks_until_its_tracked_width_fits() {
+        let name = "Adventurer Certificate of Commendation";
+        let chars = name.chars().count() as f32;
+        let full = list_text_width_px(name, 15.0) + 0.3 * chars;
+        assert_eq!(fit_list_font_size(name, 15.0, 10.0, full + 1.0, 0.3), 15.0);
+        let size = fit_list_font_size(name, 15.0, 10.0, full * 0.8, 0.3);
+        let width = list_text_width_px(name, size) + 0.3 * chars;
+        assert!((width - full * 0.8).abs() < 0.01, "{width}");
+        assert_eq!(fit_list_font_size(name, 15.0, 10.0, 1.0, 0.3), 10.0);
+        assert_eq!(fit_list_font_size("", 15.0, 10.0, 1.0, 0.3), 15.0);
+    }
 
     #[test]
     fn bundled_font_parses_for_ab_glyph() {

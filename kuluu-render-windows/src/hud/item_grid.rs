@@ -12,7 +12,7 @@ pub use count_art::{StackCountArtPlugin, StackCountArtSet};
 
 use crate::hud::style::theme;
 use crate::hud::style::{text_font, text_outline};
-use crate::hud::typography::MenuLabelFace;
+use crate::hud::typography::{CatalogueItalic, MenuLabelFace};
 
 pub(crate) const CELL_PX: f32 = 36.0;
 pub(crate) const ICON_PX: f32 = 30.0;
@@ -56,6 +56,7 @@ pub(crate) fn spawn_stack_count(
         .spawn((
             marker,
             StackCount,
+            CatalogueItalic,
             Text::new(""),
             placement.clone(),
             text_font(COUNT_FONT_PX),
@@ -67,6 +68,7 @@ pub(crate) fn spawn_stack_count(
         let offset = direction * COUNT_OUTLINE_PX;
         parent.spawn((
             CountOutline(foreground),
+            CatalogueItalic,
             Text::new(""),
             placement.clone(),
             text_font(COUNT_FONT_PX),
@@ -297,6 +299,18 @@ mod tests {
         assert!(label.contains::<MenuLabelFace>());
         assert_eq!(label.get::<TextColor>().unwrap().0, theme::TEXT);
         assert_eq!(label.get::<TextShadow>(), Some(&text_outline()));
+    }
+
+    /// The outline copies take the face too, so the edge follows the slanted digits.
+    #[test]
+    fn a_stack_count_and_its_edging_take_the_italic_face() {
+        let (kids, app) = cell(false);
+        for &entity in &kids[1..] {
+            assert!(app
+                .world()
+                .entity(entity)
+                .contains::<crate::hud::typography::CatalogueItalic>());
+        }
     }
 
     #[test]

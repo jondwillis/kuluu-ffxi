@@ -105,6 +105,9 @@ pub use kuluu_render_actors::melee_swing::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::rotation_drives::ActorRotationDrives;
+pub use kuluu_render_actors::routine_timeline::census::{
+    record_routine_census, RoutineCensus, RoutineSpan,
+};
 use kuluu_render_actors::routine_timeline::control_flow::Branches;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::routine_timeline::enqueue_routine;
@@ -5337,6 +5340,12 @@ impl Plugin for SchedulerRuntimePlugin {
         // systems write it.
         app.init_resource::<CutsceneActorState>();
         app.init_resource::<ExpansionEntitlement>();
+        app.init_resource::<RoutineCensus>().add_systems(
+            Update,
+            record_routine_census
+                .after(tick_active_schedulers)
+                .after(dispatch_routine_control_stages),
+        );
 
         #[cfg(target_arch = "wasm32")]
         app.add_systems(

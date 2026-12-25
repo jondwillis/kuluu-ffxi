@@ -565,6 +565,9 @@ pub struct SessionState {
     /// The player's Conflict match values, cleared by a zone change.
     #[serde(default)]
     pub self_conflict: kuluu_snapshot::SelfConflict,
+    /// The Ballista match HUD values, cleared by a zone change.
+    #[serde(default)]
+    pub ballista_gauges: Option<kuluu_snapshot::BallistaGauges>,
     /// The character's own search comment lines, as last set or sent.
     #[serde(default)]
     pub own_search_comment: [String; 3],
@@ -1964,6 +1967,11 @@ pub enum CutsceneCue {
     /// The server released the running event (s2c 0x052 case 2): a screen colour that
     /// already reached black stays after the event ends.
     ScreenColourHold,
+    /// The event kept the door `actor` and ended: `status` becomes the door's server status.
+    DoorStatusKept {
+        actor: CutsceneActor,
+        status: u8,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
@@ -2743,6 +2751,7 @@ impl SessionState {
             || self.self_pet_targid.is_some()
             || self.own_pet.is_some()
             || self.self_conflict != Default::default()
+            || self.ballista_gauges.is_some()
             || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
@@ -2767,6 +2776,7 @@ impl SessionState {
         self.self_pet_targid = None;
         self.own_pet = None;
         self.self_conflict = Default::default();
+        self.ballista_gauges = None;
         self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
@@ -3053,6 +3063,7 @@ impl SessionState {
             | AgentEvent::MonstrosityRecordReceived { .. }
             | AgentEvent::MonstrosityMiscReceived { .. }
             | AgentEvent::MonstrosityNameReceived { .. }
+            | AgentEvent::MonstrosityPartyNameReceived { .. }
             | AgentEvent::SelfAutomatonUpdated { .. }
             | AgentEvent::MogHouse2fUnlockUpdated { .. }
             | AgentEvent::MogHouseGuestUpdated { .. }
@@ -3074,6 +3085,7 @@ impl SessionState {
             | AgentEvent::SelfFrozenUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
+            | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
@@ -3244,6 +3256,10 @@ pub enum AgentEvent {
     /// The own Monstrosity name tokens of an s2c 0x037.
     MonstrosityNameReceived {
         tokens: [u8; 2],
+    },
+    /// The own monster name of an s2c 0x0DF; None while it wears none.
+    MonstrosityPartyNameReceived {
+        name: Option<ffxi_proto::monstrosity::PartyMonsterName>,
     },
     /// An s2c 0x063 MISCDATA block of type 3 or 4.
     MonstrosityMiscReceived {
@@ -4551,6 +4567,10 @@ pub enum AgentEvent {
         petra_count: Option<i32>,
         board: Option<kuluu_snapshot::ConflictBoard>,
         gate_breach: Option<bool>,
+    },
+    /// s2c 0x072 type 0: the Ballista match HUD values.
+    BallistaGaugesReceived {
+        gauges: kuluu_snapshot::BallistaGauges,
     },
 
     /// The unlock sets of s2c 0x0AD.

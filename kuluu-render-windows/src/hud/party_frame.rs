@@ -14,6 +14,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
+use crate::command_text::OriginalCommandText;
 use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::party_menu::PartyRowOrder;
@@ -555,8 +556,10 @@ pub fn update_party_frame_system(
     host_q: Query<(Entity, &PartyRowsHost, Option<&Children>)>,
     mut last_key: Local<Option<PartyContentKey>>,
     order: Option<Res<PartyRowOrder>>,
+    command_text: Option<Res<OriginalCommandText>>,
 ) {
     let snap = &state.snapshot;
+    let text_generation = command_text.as_ref().map_or(0, |text| text.generation());
     let restyled = settings.is_changed() || order.as_ref().is_some_and(|o| o.is_changed());
     if !restyled {
         if let Some(last) = last_key.as_ref() {
@@ -568,14 +571,16 @@ pub fn update_party_frame_system(
                 && (!snap.treasure_pool.is_empty()) == last.treasure_nonempty
                 && snap.party == last.party
                 && snap.char_name.as_deref() == last.char_name.as_deref()
-                && snap.self_char_id == last.self_char_id;
+                && snap.self_char_id == last.self_char_id
+                && snap.self_monster == last.self_monster
+                && text_generation == last.command_text_generation;
             if cheap_equal && !state.dirty {
                 return;
             }
         }
     }
     let short_generation = short_names.as_ref().map_or(0, |t| t.generation);
-    let key = party_content_key(snap, colors.generation(), short_generation);
+    let key = party_content_key(snap, colors.generation(), short_generation, text_generation);
     if !restyled && Some(&key) == last_key.as_ref() {
         return;
     }
@@ -669,6 +674,9 @@ pub fn update_party_frame_system(
             };
 
         let alliance = host.party_no != 0;
+        let monster_label = command_text
+            .as_deref()
+            .and_then(|text| monster_party_label(snap, text));
         commands.entity(host_entity).with_children(|host_cb| {
             for m in members {
                 spawn_member_row(
@@ -680,6 +688,7 @@ pub fn update_party_frame_system(
                     zone_names.as_deref(),
                     short_names.as_deref(),
                     self_id,
+                    monster_label.as_deref(),
                     snap,
                 );
             }
@@ -707,12 +716,16 @@ pub struct PartyContentKey {
     /// row's name.
     name_color_generation: u64,
     zone_short_generation: u64,
+    /// The own monster's party box name and the tables that spell it.
+    self_monster: Option<kuluu_snapshot::SelfMonster>,
+    command_text_generation: u64,
 }
 
 fn party_content_key(
     snap: &kuluu_snapshot::SceneSnapshot,
     name_color_generation: u64,
     zone_short_generation: u64,
+    command_text_generation: u64,
 ) -> PartyContentKey {
     PartyContentKey {
         self_char_id: snap.self_char_id,
@@ -724,7 +737,43 @@ fn party_content_key(
         zone_generation: snap.zone_generation,
         name_color_generation,
         zone_short_generation,
+        self_monster: snap.self_monster,
+        command_text_generation,
     }
+}
+
+/// The name a monster gives the own row, or `None` outside a monster or while
+/// its species record is missing.
+fn monster_party_label(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    text: &OriginalCommandText,
+) -> Option<String> {
+    let name = snap.self_monster?.party_name?;
+    let species = text.monster_species(name.species)?;
+    Some(ffxi_dat::monipulator::monster_party_name(
+        text.monster_name_words(),
+        name.words,
+        &species.name,
+    ))
+}
+
+/// The name of one row. The own `PartyMember.name` is often None (the party
+/// packet does not carry it), so the own row falls back to `char_name`; a
+/// monster's party name replaces both.
+fn member_name(
+    m: &kuluu_snapshot::PartyMember,
+    self_id: Option<u32>,
+    char_name: Option<&str>,
+    monster_label: Option<&str>,
+) -> String {
+    if Some(m.id) != self_id {
+        return m.name.clone().unwrap_or_default();
+    }
+    monster_label
+        .or_else(|| char_name.filter(|name| !name.is_empty()))
+        .or(m.name.as_deref())
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// The TP numeral's colour. The face at 1000 TP and above is unobserved, so
@@ -737,10 +786,8 @@ fn tp_numeral_color(tp: u32) -> Color {
     }
 }
 
-/// Builds one member row. Self's PartyMember.name is often None (the party
-/// packet does not carry the own name); the row falls back to the snapshot
-/// char_name. The name colour comes from [`member_name_color`]. `alliance`
-/// marks a row of window B or C.
+/// Builds one member row, named by [`member_name`]. The name colour comes
+/// from [`member_name_color`]. `alliance` marks a row of window B or C.
 fn spawn_member_row(
     parent: &mut ChildSpawnerCommands,
     m: &kuluu_snapshot::PartyMember,
@@ -750,18 +797,11 @@ fn spawn_member_row(
     zone_names: Option<&crate::hud::zone_flash::ZoneNameResolver>,
     short_names: Option<&ZoneShortNames>,
     self_id: Option<u32>,
+    monster_label: Option<&str>,
     snap: &kuluu_snapshot::SceneSnapshot,
 ) {
     let out_of_zone = member_out_of_zone(m, snap);
-    let name = if Some(m.id) == self_id {
-        snap.char_name
-            .clone()
-            .filter(|s| !s.is_empty())
-            .or_else(|| m.name.clone())
-            .unwrap_or_default()
-    } else {
-        m.name.clone().unwrap_or_default()
-    };
+    let name = member_name(m, self_id, snap.char_name.as_deref(), monster_label);
     let zone_label = out_of_zone.then(|| {
         short_names
             .and_then(|t| t.get(m.zone_no))

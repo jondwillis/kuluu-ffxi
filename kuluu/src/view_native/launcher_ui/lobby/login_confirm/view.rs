@@ -6,10 +6,10 @@ use bevy::prelude::*;
 
 use super::super::cursor_row;
 use super::super::question_box;
-use super::super::text::label;
 use super::super::warning_mark;
 use super::input::Submit;
 use super::model::{Choice, LoginConfirm, LoginConfirmState};
+use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 
 #[derive(Component)]
 pub(super) struct LoginConfirmRoot;
@@ -48,7 +48,7 @@ fn spawn_box(commands: &mut Commands, confirm: &LoginConfirm) {
         ))
         .with_children(|screen| {
             screen.spawn(question_box::frame()).with_children(|panel| {
-                warning_mark::spawn_prompt_line(panel, label(confirm.prompt.text.clone()));
+                warning_mark::spawn_prompt_line(panel, dialog_text(confirm.prompt.text.clone()));
                 panel.spawn(cursor_row::answers()).with_children(|answers| {
                     for choice in confirm.prompt.choices {
                         spawn_answer(answers, choice, choice == confirm.cursor);

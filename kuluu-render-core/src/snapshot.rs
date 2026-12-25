@@ -425,6 +425,17 @@ impl SceneState {
         self.chat_admitted = total;
     }
 
+    /// Whether `line`, borrowed from this snapshot's session history, is one
+    /// the Term Filter replaced. The log draws its info icon from this, so
+    /// the stored text holds no icon character.
+    pub fn is_term_replaced(&self, line: &ChatLine) -> bool {
+        let base = self.snapshot.chat_base_seq;
+        let total = base + self.snapshot.chat.len() as u64;
+        self.chat_term_replaced
+            .range(base..total)
+            .any(|&seq| std::ptr::eq(&self.snapshot.chat[(seq - base) as usize], line))
+    }
+
     fn observe_server_chat(&mut self) {
         let base = self.snapshot.chat_base_seq;
         let total = base + self.snapshot.chat.len() as u64;
@@ -972,6 +983,30 @@ mod tests {
             texts(&state),
             [crate::term_filter::DELETED_TEXT, "a badterm b"]
         );
+    }
+
+    #[test]
+    fn only_a_line_the_term_filter_replaced_carries_the_marker() {
+        use crate::term_filter::{TermFilterMode, TermFilterRules};
+        let line = |channel, text: &str| ChatLine {
+            channel,
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut state = SceneState::default();
+        state.snapshot.chat_base_seq = 3;
+        state.snapshot.chat = vec![
+            line(ChatChannel::Shout, "a badterm b"),
+            line(ChatChannel::Say, crate::term_filter::DELETED_TEXT),
+            line(ChatChannel::Shout, "plain"),
+        ];
+        let rules = TermFilterRules::new(TermFilterMode::DisplayNameOnly, b"badterm\n", b"");
+        state.admit_server_chat_with_terms(&Default::default(), Default::default(), &rules);
+        let marked: Vec<bool> = rendered_chat(&state)
+            .into_iter()
+            .map(|line| state.is_term_replaced(line))
+            .collect();
+        assert_eq!(marked, [true, false, false]);
     }
 
     #[test]

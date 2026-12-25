@@ -25,6 +25,8 @@ pub const TITLE: &str = "RoE";
 /// The heading of the category tree root when its record has no name
 /// (77.DAT entry 110).
 pub const OBJECTIVE_LIST: &str = "Objective List";
+/// The heading of the Current list, before its count.
+const CURRENT: &str = "Current";
 /// The text of an empty Current list.
 pub const NO_CURRENT: &str = "No current objectives.";
 /// The slots a character can fill; the denominator of `Current n/30`.
@@ -198,6 +200,8 @@ pub struct ListRow {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ListPage {
     pub heading: String,
+    /// The count the heading line shows in its own column.
+    pub count: Option<String>,
     pub rows: Vec<ListRow>,
     pub empty: Option<String>,
 }
@@ -258,7 +262,8 @@ pub fn current_page(snapshot: &SceneSnapshot, objectives: &RoeObjectiveTable) ->
         })
         .collect();
     ListPage {
-        heading: format!("Current {}/{CURRENT_LIMIT}", slots.len()),
+        heading: CURRENT.into(),
+        count: Some(format!("{}/{CURRENT_LIMIT}", slots.len())),
         rows,
         empty: Some(NO_CURRENT.into()),
     }
@@ -334,6 +339,7 @@ pub fn category_pages(
                 } else {
                     category.name.clone()
                 },
+                count: None,
                 rows,
                 empty: None,
             },

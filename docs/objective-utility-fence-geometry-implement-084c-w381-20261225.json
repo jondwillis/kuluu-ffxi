@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-ucg3.20.1",
+  "method": "Screen measurement of the stored reference frames of docs/objective-utility-0x075-observations-20261201.json (artifacts/survey-d4e1/w3/ref, 1280x720, reference pin 4cb22de1). No new reference launch. A pinhole camera and ground circle were fitted to the pillar bases; the vertical vanishing point fixed the pitch against the focal length.",
+  "frames": ["artifacts/survey-d4e1/w3/ref/15-fence-blue-here.png", "artifacts/survey-d4e1/w3/ref/12-fence-red.png"],
+  "estimates": {
+    "angular_step_deg": {"value": 15, "from": "seven pillar bases of frame 15 fitted to the radius 3 circle about the character, residual 3 percent; the radius 8 spacing of frame 12 agrees"},
+    "pillars_per_circle": {"value": 24, "from": "360 / angular_step_deg; inferred, no frame shows a whole circle"},
+    "height_yalms": {"value": 4.0, "range": [3.0, 5.0], "from": "frame 12 pillar tops with an assumed camera height"},
+    "core_width_yalms": {"value": 0.08, "from": "bright core width of 4 to 12 px at the fitted depths"},
+    "colour_srgb": {
+      "blue_core": [181, 255, 255],
+      "blue_halo": [70, 80, 255],
+      "red_core": [255, 127, 108]
+    }
+  },
+  "not_established": [
+    "Which part of the circle is drawn: the frames show only an arc on the far side of the camera",
+    "World angle of the first pillar",
+    "Pillar height and count at other radii",
+    "Base height over uneven terrain or several floors",
+    "Red halo colour (frame 12 shows a faint blue-tinted fringe)",
+    "Texture, animation and fading of the pillars",
+    "Effect of FenceRender distance and GateId"
+  ]
+}

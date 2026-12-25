@@ -1,5 +1,6 @@
-//! Element and rank icons laid out inside a line of game text, and the one path that
-//! writes a line of coloured text and icons into a text entity's children.
+//! Element, rank and info icons laid out inside a line of game text, and the
+//! one path that writes a line of coloured text and icons into a text entity's
+//! children.
 //!
 //! The reference draws an icon one full-width cell wide and sets the value
 //! against it (docs/element-icon-text-observations.json). A text glyph that
@@ -17,6 +18,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::text::{LetterSpacing, LineHeight, RemSize};
 
+use crate::hud::info_icon::{self, InfoIconCell, INFO_SEGMENT};
 use crate::hud::rank_icon::{self, RankIconCell};
 use crate::hud::style::theme;
 use ffxi_proto::assist_channel::RankIcon;
@@ -33,12 +35,17 @@ pub enum LineRun {
     Lit(String, ByteSpaceGlyphTint),
     Icon(ElementIcon),
     Rank(RankIcon),
+    Info,
 }
 
 impl LineRun {
     /// The run for a coloured segment. A segment that is exactly one
-    /// [`ElementIcon::cell`] or one rank icon marker is that icon.
+    /// [`ElementIcon::cell`], one rank icon marker or [`INFO_SEGMENT`] is
+    /// that icon.
     pub fn from_segment(text: &str, color: Color) -> Self {
+        if text == INFO_SEGMENT {
+            return Self::Info;
+        }
         let mut chars = text.chars();
         if let (Some(ch), None) = (chars.next(), chars.next()) {
             if let Some(rank) = RankIcon::from_marker(ch) {
@@ -82,11 +89,20 @@ impl Plugin for IconCellPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PreStartup,
-            (build_icon_images, rank_icon::build_rank_images),
+            (
+                build_icon_images,
+                rank_icon::build_rank_images,
+                info_icon::build_info_image,
+            ),
         )
         .add_systems(
             PostUpdate,
-            (fit_icon_cells, rank_icon::fit_rank_cells).before(bevy::ui::UiSystems::Content),
+            (
+                fit_icon_cells,
+                rank_icon::fit_rank_cells,
+                info_icon::fit_info_cells,
+            )
+                .before(bevy::ui::UiSystems::Content),
         );
     }
 }
@@ -214,6 +230,7 @@ pub type RunChild = (
     Option<&'static mut IconCell>,
     Option<&'static mut ByteSpaceGlyphTint>,
     Option<&'static mut RankIconCell>,
+    Has<InfoIconCell>,
 );
 
 /// Makes the children of `root` that `children` matches draw `runs`, in
@@ -240,7 +257,7 @@ pub fn sync_line_runs<F: QueryFilter>(
     let mut replacing = false;
     let mut placeholder = false;
     for child in children.into_iter().flatten() {
-        let Ok((text, color, icon, lit, rank)) = items.get_mut(*child) else {
+        let Ok((text, color, icon, lit, rank, info)) = items.get_mut(*child) else {
             continue;
         };
         if !replacing && kept < runs.len() {
@@ -275,6 +292,7 @@ pub fn sync_line_runs<F: QueryFilter>(
                     rank.set_if_neq(RankIconCell(*want));
                     true
                 }
+                (LineRun::Info, None, _, None, _, None) => info,
                 _ => false,
             };
             if reused {
@@ -332,6 +350,9 @@ pub fn sync_line_runs<F: QueryFilter>(
             LineRun::Rank(rank) => {
                 root.with_child((style.clone(), RankIconCell(*rank)));
             }
+            LineRun::Info => {
+                root.with_child((style.clone(), InfoIconCell));
+            }
         }
     }
 }
@@ -349,6 +370,8 @@ pub(crate) fn drawn_runs(world: &World, root: Entity) -> Vec<(String, Color)> {
             out.push((icon.0.cell(), theme::element_icon(icon.0)));
         } else if let Some(rank) = world.get::<RankIconCell>(*child) {
             out.push((rank.0.marker().to_string(), rank_icon::rank_color(rank.0)));
+        } else if world.get::<InfoIconCell>(*child).is_some() {
+            out.push((INFO_SEGMENT.to_string(), info_icon::INFO_COLOR));
         }
     }
     out

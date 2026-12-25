@@ -349,6 +349,26 @@ impl ParticleSimulator {
         }
     }
 
+    /// Moves the origin of the generator whose mesh entity is `entity`. Elements that captured
+    /// a birth frame stay where they were born; the others follow.
+    pub fn set_origin_drawn_by(&mut self, entity: Entity, origin: Vec3) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.origin = origin;
+            }
+        }
+    }
+
+    /// Ends the generator whose mesh entity is `entity` and clears its live particles.
+    pub fn dampen_generator_drawn_by(&mut self, entity: Entity) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
     /// Stops every auto-run generator `owner` runs and clears its live particles, as the
     /// reference does when it suspends a gated actor.
     pub fn suspend_auto_run(&mut self, owner: Entity) {
@@ -2297,6 +2317,12 @@ pub fn spawn_particle_generators(
             ev.stage.stage.kind,
             StageKind::Particle | StageKind::GeneratorHandOff
         ) {
+            continue;
+        }
+        // The reference clamps a negative duration to zero and creates nothing; an authored zero
+        // still emits its first burst
+        // (docs/negative-delay-routines-survey-131d-w543-20261209.json, pkid `pah5`).
+        if ev.stage.stage.kind == StageKind::Particle && ev.stage.stage.duration_frames < 0 {
             continue;
         }
         let exempt = q_scheds
@@ -15931,6 +15957,43 @@ mod tests {
     }
 
     const FRAME_TOLERANCE: f32 = 1e-4;
+
+    // Zone 9 `pkid` gives `pah5` a duration of -224 and the reference never lists it, while its
+    // zero-duration neighbours do emit (docs/negative-delay-routines-survey-131d-w543-20261209.json).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn negative_duration_particle_stage_spawns_no_generator() {
+        const NEGATIVE_DURATION: i16 = -224;
+        const POSITIVE_DURATION: i16 = 30;
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::ZERO, Quat::IDENTITY);
+        app.world_mut().entity_mut(caster).insert((
+            synthetic_assets(synthetic_attached_def(), SYNTHETIC_GENERATOR),
+            crate::scheduler_runtime::ActionTarget(Some(caster)),
+        ));
+        for duration_frames in [NEGATIVE_DURATION, POSITIVE_DURATION] {
+            let mut stage = particle_stage(SYNTHETIC_GENERATOR);
+            stage.stage.duration_frames = duration_frames;
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: Default::default(),
+                actor: caster,
+                target: Some(caster),
+                stage,
+                scheduler: SYNTHETIC_GENERATOR,
+            });
+        }
+        app.update();
+        let windows: Vec<f32> = app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .map(|g| g.emit_window_frames)
+            .collect();
+        assert_eq!(windows, vec![f32::from(POSITIVE_DURATION)]);
+    }
 
     // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Element
     // placement and billboard: the setup position is a DAT-frame offset in the attach frame, so
