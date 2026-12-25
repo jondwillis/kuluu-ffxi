@@ -2168,7 +2168,10 @@ mod tests {
         let (mut app, path) = command_app(data);
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         app.insert_resource(CommandTx(tx));
-        assert_eq!(issue(&mut app, 1, "/bank"), [moogle_line()]);
+        assert!(
+            issue(&mut app, 1, "/bank").is_empty(),
+            "no Moogle line outside the house"
+        );
         assert_eq!(
             app.world()
                 .resource::<ViewHouseScreen>()
