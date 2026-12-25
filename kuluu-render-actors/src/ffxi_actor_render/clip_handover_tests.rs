@@ -391,7 +391,7 @@ fn each_stage_of_a_chained_swing_blends_over_its_own_times() {
     play.engaged = true;
     play.run(20);
     play.swing();
-    for (clip, blend) in [("atf0", (10, 2)), ("ats0", (6, 4)), ("atb0", (4, 12))] {
+    for (clip, blend) in [("atf0", (10u16, 2u16)), ("ats0", (6, 4)), ("atb0", (4, 12))] {
         assert_eq!(
             play.until_start(0, clip).units,
             f32::from(blend.0),
