@@ -1,0 +1,68 @@
+{
+  "schema": "event-cleanup-and-preempted-wait-paired/1",
+  "bead": "kuluu-next-f6s0.18.11.8.10",
+  "actor": "implement-0e8f-w47",
+  "date": "2026-12-24",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "reference_profile": "baseline, --timing (30 FPS)",
+    "kuluu_commit": "ba4aa9e7f (coordinator main build, target/debug/kuluu)",
+    "kuluu_profile": "run-client.py defaults with --timing",
+    "server": "shared xi-trial, accounts sv4ref1114 (Surveyfour) and sv4nat1114 (Surveyfoun), lease zone:82"
+  },
+  "limits": [
+    "Kuluu ba4aa9e7f lacks d919d79e9 (an expired timed action hold stays one more update). The end phase follows the last Enter, so a one-update offset does not change the removal verdict.",
+    "Host load was about 30 on 8 CPUs. Kuluu rendered at about 4 to 11 frames per second; the reference held 30. Kuluu samples are about 0.27 s apart, so Kuluu times are bounded to that step and no one-frame claim is made for Kuluu.",
+    "Kuluu visible_meshes was 0 at the end because the camera did not face the actors. Drawing at the origin was not confirmed in a frame. By code, the status hide does not cover CUTSCENE_ONLY (kuluu-snapshot Entity::is_invisible), so the actors are not hidden."
+  ],
+  "case_1": {
+    "witness": "Jugner Forest [S] (zone 82) event 200, !pos 78 0 278 82 then !exec player:startEvent(200), Enter on each dialog. Event NPCs act_index 852, 853, 854 (ids 17113940 to 17113942).",
+    "method": {
+      "reference": "r46 per-frame listener on the control port (event bit, model pointer and position per frame) and a c2s 0x05B packet tap, both on the xi.clock clock",
+      "kuluu": "key-drive entities, actor_joints, screen_colour and model_draws replies on one connection that also sent the Enter keys; event end from the session log line 'cutscene session closed'"
+    },
+    "reference": {
+      "during_event": "Models present for all three; at spawn each shows (0, -0.91, 0), then (0, -2.4764, 0) until it first moves. At frame 3734 they hold their last walked positions.",
+      "series": [
+        {"frame": 3734, "t": 792758.2957, "projection": 1, "event_vm": true, "852": [73.924, 0.8832, 340.934], "853": [72.773, 0.9354, 335.74], "854": [76.087, 0.6558, 334.558]},
+        {"frame": 3735, "t": 792758.3345, "projection": 0, "event_vm": false, "852": [0.0, -2.4764, 0.0], "853": [0.0, -2.4764, 0.0], "854": [0.0, -2.4764, 0.0]},
+        {"frame": 3736, "t": 792758.3644, "projection": 0, "event_vm": false, "852": "no model", "853": "no model", "854": "no model"}
+      ],
+      "c2s_05B_t": 792758.5641,
+      "removal_after_event_vm_free_s": 0.030,
+      "removal_relative_to_05B_s": -0.200,
+      "one_frame_placeholder": "yes: exactly one frame at (0, -2.4764, 0)",
+      "final_enter_to_vm_free_s": 0.91
+    },
+    "kuluu": {
+      "during_event": "Models present for all three from their spawn, at origin until first moved; at the end they hold the same last walked positions as the reference (852 [73.924, -0.883, -340.934], 853 [72.773, -0.935, -335.74], 854 [76.087, -0.656, -334.558] in Bevy axes).",
+      "session_closed_log_utc": "2026-12-25T01:15:33.936",
+      "series_offsets_from_close_s": [
+        {"offset": -0.05, "positions": "last walked", "cutscene_active": true},
+        {"offset": 0.17, "positions": "all three at (0, 0, 0)", "cutscene_active": true},
+        {"offset": 0.45, "positions": "all three at (0, 0, 0)", "cutscene_active": false}
+      ],
+      "removed": "never. Run 2 sampled 5.8 s after the end. Run 1 sampled 34.1 s after the end: all three actors present with all meshes at (0, 0, 0), entity table status 6 (CUTSCENE_ONLY)."
+    },
+    "verdict": "different, needs-fix. The reference removes each event-spawned NPC model 0.030 s after the event VM ends, after one frame at (0, -2.4764, 0). Kuluu keeps all three actors, moved to (0, 0, 0). The 0.1 s acceptance fails."
+  },
+  "case_2": {
+    "verdict": "witness structure found in the DAT scan; not paired. The case stays open.",
+    "scan": {
+      "tool": "artifacts/implement-0e8f-w47/preempt_scan.py on scripts/event_dat_flag_scan.py walk and the event-op-widths table",
+      "zones": "all 299 zones with an event DAT (0 to 299)",
+      "criteria": "static over-approximation: in one event, a REQ-started task on actor X reaches opcode 0x53 or 0x55, and a REQ (0x27, 0x28, 0x29) with a lower priority number targets X",
+      "totals": {"events": 62833, "events_with_wait_task": 9245, "tasks": 155069, "events_with_incomplete_walk": 214, "candidate_pairs": 3980, "candidate_events": 287},
+      "same_parent_later_request": {"pairs": 869, "events": 132, "note": "both requests come from one parent task and the preempting request is later in byte order; byte order is not execution order"}
+    },
+    "shortlist": [
+      {"zone": 230, "event": 21, "shape": "parent starts wait task tag 23 priority 4 (starts routine tlb1, then 0x53), waits 30 refs units (0x1C ref 0x13), then starts tag 18 priority 2 on the same actor", "limit": "tag 18 starts tlb1 again and the wait task has no action after 0x53, so its release has no observable effect"}
+    ],
+    "rejected": [
+      {"zone": 233, "event": 80, "why": "the parent sends both requests without yielding, so the waiting task never starts its routine"},
+      {"zone": 231, "events": [581, 582], "why": "a REQWAIT on the actor between the requests holds the parent until the wait task ends"}
+    ],
+    "next_check": "From artifacts/implement-0e8f-w47/strict.json pick an event whose wait task has an action after 0x53 or 0x55 and whose preempting task does not start the same routine; check the parent WAIT is shorter than the routine; then pair it with a per-frame routine elapsed listener."
+  }
+}
