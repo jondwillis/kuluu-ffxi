@@ -29,6 +29,9 @@
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
 //!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
 //!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
+//! - An additional effect's number follows its hit's number by about 0.35 s, and the number for
+//!   spikes damage over the attacker by about 0.9 s
+//!   (docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json).
 //!
 //! docs/combat-popup-observations.md records the action-type and observer trials.
 //!
@@ -41,7 +44,7 @@ use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
-use kuluu_snapshot::{CombatPopupResult, CombatPopupText, ViewerEvent};
+use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
 
 use crate::camera::nameplate_anchor;
 use crate::nameplate_billboard::{
@@ -80,6 +83,11 @@ const RANGED_RELEASE_SECS: f32 = 0.9;
 const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
 /// How long skillchain damage waits for the additional-effect stage before it shows anyway.
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
+/// Delay from a hit's number to its additional-effect number (reference: 0.3 to 0.4 s).
+const ADDED_EFFECT_DELAY_SECS: f32 = 0.35;
+/// Delay from a hit's number to the spikes number over its attacker (reference: the hit about
+/// 0.5 s after the 0x028, the spikes number about 1.4 s).
+const SPIKES_DELAY_SECS: f32 = 0.9;
 
 /// Horizontal stretch of the glyphs. A reference numeral is about as wide as it is tall: a
 /// two-digit number spans about 2.1 times its height, and "Miss!" four times.
@@ -399,6 +407,8 @@ struct PendingBatch {
     deadline: f32,
 }
 
+/// A number that shows at its own time: a skillchain's, after the chain effect, or an
+/// additional effect's or spikes', after the hit that carried it.
 struct PendingChain {
     result: CombatPopupResult,
     show_at: Option<f32>,
@@ -450,15 +460,23 @@ impl PendingCombatPopups {
 
     /// The attacker's routine reached a damage callback: its oldest batch shows one swing, or
     /// every result of a non-swing action.
-    fn hit(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+    fn hit(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
+        let mut released = Vec::new();
         if let Some(batch) = queue.front_mut() {
             if batch.swings {
-                out.extend(batch.results.pop_front());
+                released.extend(batch.results.pop_front());
+                while batch
+                    .results
+                    .front()
+                    .is_some_and(|result| follow_delay(result).is_some())
+                {
+                    released.extend(batch.results.pop_front());
+                }
             } else {
-                out.extend(batch.results.drain(..));
+                released.extend(batch.results.drain(..));
             }
             if batch.results.is_empty() {
                 queue.pop_front();
@@ -466,6 +484,27 @@ impl PendingCombatPopups {
         }
         if queue.is_empty() {
             self.batches.remove(&actor_id);
+        }
+        self.release(actor_id, released, now, out);
+    }
+
+    /// Shows the hits of `released` now and holds each number that follows its hit.
+    fn release(
+        &mut self,
+        actor_id: u32,
+        released: Vec<CombatPopupResult>,
+        now: f32,
+        out: &mut Vec<CombatPopupResult>,
+    ) {
+        for result in released {
+            match follow_delay(&result) {
+                Some(delay) => self.chains.entry(actor_id).or_default().push(PendingChain {
+                    result,
+                    show_at: Some(now + delay),
+                    deadline: now + delay,
+                }),
+                None => out.push(result),
+            }
         }
     }
 
@@ -475,18 +514,22 @@ impl PendingCombatPopups {
         }
     }
 
-    /// Releases everything whose wait ran out, and skillchain damage whose delay passed.
+    /// Releases everything whose wait ran out, and held numbers whose delay passed.
     fn expire(&mut self, now: f32, out: &mut Vec<CombatPopupResult>) {
-        self.batches.retain(|_, queue| {
+        let mut expired: Vec<(u32, Vec<CombatPopupResult>)> = Vec::new();
+        self.batches.retain(|&actor_id, queue| {
             queue.retain_mut(|batch| {
                 if batch.deadline > now {
                     return true;
                 }
-                out.extend(batch.results.drain(..));
+                expired.push((actor_id, batch.results.drain(..).collect()));
                 false
             });
             !queue.is_empty()
         });
+        for (actor_id, released) in expired {
+            self.release(actor_id, released, now, out);
+        }
         self.chains.retain(|_, chains| {
             chains.retain(|chain| {
                 let due = chain.show_at.is_some_and(|at| at <= now) || chain.deadline <= now;
@@ -497,6 +540,19 @@ impl PendingCombatPopups {
             });
             !chains.is_empty()
         });
+    }
+}
+
+/// How long after its hit's number `result` shows, or `None` for a number that is the hit's own
+/// or waits for the chain effect.
+fn follow_delay(result: &CombatPopupResult) -> Option<f32> {
+    if result.skillchain {
+        return None;
+    }
+    match result.battle.slot {
+        BattleResultSlot::Main => None,
+        BattleResultSlot::AdditionalEffect => Some(ADDED_EFFECT_DELAY_SECS),
+        BattleResultSlot::Reaction => Some(SPIKES_DELAY_SECS),
     }
 }
 
@@ -572,7 +628,7 @@ fn release_combat_popups(
             continue;
         };
         if is_damage_callback(ev) {
-            pending.hit(actor.id, &mut due);
+            pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {
             pending.chain_effect(actor.id, now);
         }
