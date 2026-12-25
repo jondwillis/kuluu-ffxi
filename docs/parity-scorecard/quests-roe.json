@@ -491,21 +491,39 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence list windows keep the Commands column",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 1c157d340, stored reference half. Kuluu hides the Commands column on the RoE list windows; the reference keeps it at the right.",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12, stored reference half. Current, Objective List and a category keep the Commands column.",
    "bead": "kuluu-next-zqlo.31.81",
-   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/roe_current.png",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/roe_current_kuluu.png; artifacts/implement-084c-w366/roe_objlist_kuluu.png",
    "identity": "november"
   },
   {
    "family": "quests-roe",
    "scenario": "Quests area list header: page arrows and heading alignment",
+   "status": "matched",
+   "reason": "Kuluu 41821ed12, stored reference half. Red page arrows within 2 px and left aligned heading within 3 px of the reference x; face width is scored in its own row.",
+   "bead": "kuluu-next-zqlo.31.82",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/q_current_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests, Missions and RoE list windows: list face width and RoE count position",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1c157d340, stored reference half. Kuluu draws thin chevrons at the window edges and centres the heading; the reference draws red triangles about 10 px inside and a left aligned heading.",
-   "bead": "kuluu-next-zqlo.31.82",
-   "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/quests_current_compare.png",
+   "reason": "Kuluu 41821ed12 draws a monospace face; heading width ratio 1.13 and the RoE Current count at x 156 against 203.",
+   "bead": "kuluu-next-zqlo.31.102",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/q_current_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence category rows: round mark",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 41821ed12 draws no mark before category rows; the reference draws one.",
+   "bead": "kuluu-next-zqlo.31.104",
+   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/roe_objlist_kuluu.png",
    "identity": "november"
   }
  ]
