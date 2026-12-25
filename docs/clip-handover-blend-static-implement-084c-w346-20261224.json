@@ -402,6 +402,12 @@
  "also_seen": [
   "The rest loop rx10 advances 0.301 keys per frame in the reference (stage fitted to 93 units) and 0.25 in Kuluu."
  ],
+ "added_by_implement_084c_w348_20261225": {
+  "rest_rate_source": "File 7072: rx10 has 15 frames and rate field 0.25, so its 14 keys last 112 units at the clip rate, which is Kuluu's 0.25 keys per frame. The res0 and res1 stages that play rx1? author 93 units. One pass fitted into them gives 14 / 46.5 = 0.3011 keys per frame, the rate the reference shows on slots 0 and 1. rx21 (13 keys) plays 0.5 in the 56-unit stage that fits rx20 (14 keys), so slot 1 takes the rate of slot 0.",
+  "slot_1_alignment": "Slot 1 follows the aligned start formula from its own outgoing clip in 36 of 36 starts from a different clip.",
+  "same_name_restarts": "Five idl0 or btl0 starts missed the formula against the older node of the same name. Their first keys, 0.85 and 1.19, fit a start aligned to an mw00 that starts on key 0 in the same frame; the two in w316 rep3 show that mw00 in the raw samples.",
+  "evidence": "artifacts/implement-084c-w348/ (rates.py, clips.py, rest.py, slot1.py and their output)"
+ },
  "not_decided": [
   "Whether slot 2 counts for a played-out clip.",
   "The `jmp` exclusion.",
