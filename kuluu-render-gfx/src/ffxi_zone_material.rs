@@ -1290,6 +1290,59 @@ mod tests {
         ((vertex_rgb * irradiance).min(Vec3::ONE) * texel * gain).min(Vec3::ONE)
     }
 
+    // The reference's fixed-function light runs per vertex, over one directional light
+    // and the ambient term.
+    fn d3d_zone_vertex_light(
+        vertex_rgb: Vec3,
+        normal: Vec3,
+        toward: Vec3,
+        sun: Vec3,
+        ambient: Vec3,
+    ) -> Vec3 {
+        (vertex_rgb * (ambient + sun * normal.dot(toward).max(0.0))).clamp(Vec3::ZERO, Vec3::ONE)
+    }
+
+    // Kamihr Drifts stalagmite base edge (hyoujun02, zone 267): the colour falls from 255
+    // to 128 while the normal turns from horizontal to up.
+    #[test]
+    fn the_lit_colour_interpolates_between_vertices() {
+        let toward = Vec3::Y;
+        let sun = Vec3::new(0.573, 0.688, 0.855);
+        let ambient = Vec3::new(0.1345, 0.136, 0.162);
+        let a = (Vec3::X, Vec3::ONE);
+        let b = (Vec3::Y, Vec3::splat(128.0 / 255.0));
+        let lit =
+            |(normal, rgb): (Vec3, Vec3)| d3d_zone_vertex_light(rgb, normal, toward, sun, ambient);
+        let midpoint = lit(a).lerp(lit(b), 0.5);
+        assert!(
+            midpoint.abs_diff_eq(Vec3::new(0.2448, 0.2748, 0.3363), 1e-3),
+            "{midpoint}"
+        );
+        // Lighting the interpolated normal and colour instead peaks between the two.
+        let per_fragment = lit(((a.0 + b.0).normalize(), a.1.lerp(b.1, 0.5)));
+        assert!(
+            per_fragment.abs_diff_eq(Vec3::new(0.4053, 0.4675, 0.5757), 1e-3),
+            "{per_fragment}"
+        );
+    }
+
+    #[test]
+    fn zone_light_is_taken_per_vertex() {
+        let body = |name: &str| {
+            let start = ZONE_WGSL.find(name).expect("entry point moved");
+            let end = start
+                + ZONE_WGSL[start..]
+                    .find("\n}")
+                    .expect("unterminated function");
+            &ZONE_WGSL[start..end]
+        };
+        assert!(body("fn vertex(v: Vertex)")
+            .contains("out.lit_color = saturate(irradiance * v.color.rgb);"));
+        let fragment = body("fn fragment(in: VertexOutput)");
+        assert!(fragment.contains("in.lit_color"));
+        assert!(!fragment.contains("* in.color.rgb"), "{fragment}");
+    }
+
     #[test]
     fn neutral_vertex_under_full_light_lands_on_retails_ceiling() {
         let neutral = Vec3::from_slice(&ffxi_dat::mmb::vertex_color_neutral()[..3]);
