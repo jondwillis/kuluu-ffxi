@@ -4708,6 +4708,24 @@
    "bead": "kuluu-next-f6s0.18.11.8.2.4",
    "evidence": "artifacts/implement-084c-w319/move2 against docs/event-move2-reground-reference-observations-20261221.json; docs/event-position-and-move2-reground-check-implement-084c-w319-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 31 !cs 15 end: after the final fade both clients hold black with the event still active",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.109",
+   "evidence": "docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json; artifacts/implement-084c-w328/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Server release() of an event faded to black: screen colour afterwards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays black until a zone change; Kuluu restores the scene at release. HUD, message and control agree.",
+   "bead": "kuluu-next-f6s0.67.115",
+   "evidence": "docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json; artifacts/implement-084c-w328/",
+   "identity": "november"
   }
  ]
 }

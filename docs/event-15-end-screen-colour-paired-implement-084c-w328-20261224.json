@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-f6s0.67.109",
+ "actor": "implement-084c-w328",
+ "date": "2026-12-24",
+ "identity": "november",
+ "build": "Kuluu 1c157d340 (build/implement-084c-w286/bin); reference baseline pin 4cb22de1, game 30261102_0, 15 FPS",
+ "setup": "Shared xi-trial, Monarch Linn (zone 31) after !zone 31. Shadecheck (charid 7, reference) and Shadenative (charid 8, Kuluu), both at (12.527, -539.602). Same !cs 15 on both, Enter about every 4 s on each side while its event was active. A build held the host: stages and frames were compared, not wall times. Fixture mission and quest state was not changed.",
+ "event": {
+  "reference": "Lines advance, then the last screen drive ends at black (applied colour 0x80000000, about 156 s after the 0x032). The event flag stays set with no dialog. No c2s packet but 0x016 in the first seconds; no s2c 0x032/0x052/0x00A/0x00B after the start.",
+  "kuluu": "Same: last cue fdo1 about 142 s after the start, then fade tint 0,0,0, cutscene_active true, player status 4, no dialog. No subpacket but 0x015 and 0x037.",
+  "held": "Both unchanged at about 9 minutes. Frames: black, HUD corner elements only. numpad8 did not move the Kuluu character.",
+  "verdict": "matched. The event does not end by itself in either client."
+ },
+ "release": {
+  "action": "!release on both after about 9 minutes",
+  "common": "s2c 0x052, then c2s 0x05B; 'Event skipped.'; compass and input return; numpad8 moves each character about 8 yalms in the same direction.",
+  "reference": "Applied and pending screen colour stay 0x80000000 at release +10 s, +60 s and +98 s. The scene stays black with the HUD drawn.",
+  "kuluu": "Fade tint returns to 1,1,1 at release (seen at +10 s); the zone is visible. Session log: cutscene session closed exit=ScriptEnded.",
+  "rezone": "!zone 31 then resets the reference to 0x00808080; both show the zone.",
+  "verdict": "different, needs-fix: kuluu-next-f6s0.67.115"
+ },
+ "limits": [
+  "The +0.5 s and +2 s release marks came before the server released the event (about 3 s), so the first post-release mark is +10 s.",
+  "Only the server release exit was observed. A natural script end with a black screen was not reached.",
+  "The w309 report of a Kuluu event end is read here as the held black during a still-active event."
+ ],
+ "golden": "None. The deciding state is the screen colour and event flag; pair_drive has no shared path for either.",
+ "evidence": "artifacts/implement-084c-w328/ (run.jsonl, frames/, sheet-run.png, sheet-release.png, kuluu-packets.txt, ref-tap.json, kuluu.log, run.py, release.py, zone.py)"
+}
