@@ -11,8 +11,10 @@ on:
 # A pull request cancels its own in-flight run. A pushed branch lets the running run finish:
 # kuluu-main takes several pushes in one run's length, so cancelling left no run to finish.
 # GitHub keeps only the newest waiting run, so a finished run is followed by the head commit.
+# The group names the calling workflow. A release gate then waits in its own group,
+# and a later push cannot replace it there.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

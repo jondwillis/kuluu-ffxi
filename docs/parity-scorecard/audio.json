@@ -638,13 +638,10 @@
   {
    "family": "audio",
    "scenario": "Motion footsteps of other actors (mobs and other PCs) play as they move near the player",
-   "needs": [
-    "kuluu-next-f6s0.110"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "West Ronfaure: the reference plays se124006 (Forest Hare steps), se115006 (Orcish Fodder), se127001 (Mouse Bat) and se101006 (another PC); Kuluu requests none. Kuluu plays steps for the local player only.",
-   "bead": "kuluu-next-f6s0.109",
+   "bead": "kuluu-next-f6s0.110",
    "evidence": "docs/west-ronfaure-periodic-sound-paired-observations-implement-0e8f-w56-20261224.json",
    "identity": "0e8f-w56-ba4aa9e7f"
   }

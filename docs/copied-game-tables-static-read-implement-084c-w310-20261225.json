@@ -1,0 +1,232 @@
+{
+ "actor": "implement-084c-w310",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-uv9bc",
+ "host": "laptop",
+ "question": "Do three copied tables in Kuluu equal the identified game build: battle message filters, augment multipliers, race starting stats?",
+ "method": "Static reading only. A script read each table from the installed FFXiMain.dll and from the reference's unpacked image, parsed the Kuluu source constants, and compared every entry. The code that uses each table was read in the reference's translated code as evidence. No client was launched and nothing was compiled.",
+ "identities": {
+  "game": "30261102_0 (2026-11-02 image), build/game-installs/30261102_0",
+  "FFXiMain.dll": "sha256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. .text is packed; .rdata and .data are plain.",
+  "FFXiMain.unpacked.dll": "sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869, build/reference-november/generated. All ranges below are byte-equal to the installed file.",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "kuluu": "2a638166d"
+ },
+ "evidence": "artifacts/implement-084c-w310/ (comparison.txt, cmp.py, aug2.py, rest.py)",
+ "answer": "Battle message filters: every entry equal. Augment multipliers: every entry equal. Race starting stats: the 56 values Kuluu holds are equal, but the game table is per race and starting job. Kuluu shows the Warrior row for every job, so 184 of the 280 values for the other five jobs differ (kuluu-next-qe7jy).",
+ "tables": [
+  {
+   "name": "battle message filters",
+   "kuluu": "kuluu-render-core/src/battle_tables.rs ROLE_TABLE, CLASS_FILTER_MASKS, ELIGIBILITY_CLASSES; used by kuluu-render-core/src/chat_filter.rs BattleMessageFilter::mask_for",
+   "stated_provenance": "Module comment: the unpacked reference executable, pin 4cb22de, game 30261102_0, with the installed FFXiMain.dll sha256. Correct.",
+   "game": [
+    {
+     "part": "role per message id",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0xce48",
+     "file_offset": "0x33248",
+     "bytes": 1024,
+     "range_sha256_first16": "e66c61023b4e5400",
+     "reader": "build/reference-november/generated/all/funcs_012.c f_100ade80"
+    },
+    {
+     "part": "eleven filter mask arrays of 50 words, one per relation class",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0xd248",
+     "file_offset": "0x33648",
+     "bytes": 2200,
+     "range_sha256_first16": "5df617d3600f7bb0",
+     "reader": "build/reference-november/generated/all/funcs_012.c f_100ad950 (class choice through an 11-entry pointer list at .data+0xdfa4), funcs_014.c f_100e49d0 (mask test)"
+    },
+    {
+     "part": "eligibility class per message id",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0xdae0",
+     "file_offset": "0x33ee0",
+     "bytes": 1024,
+     "range_sha256_first16": "1c4a030d7ddf561a",
+     "reader": "build/reference-november/generated/all/funcs_012.c f_100ad8f0"
+    }
+   ],
+   "comparison": {
+    "role": "every entry equal (1024)",
+    "filter_masks": "every entry equal (550)",
+    "eligibility": "every entry equal (1024)"
+   },
+   "also_checked": "The mask test uses bits 30..31 as the filter word and bits 0..29 as the mask, as Kuluu does. The masks use only words 0 and 1. The bytes after the eligibility table are unrelated strings, as the Kuluu comment says.",
+   "unverified": [
+    {
+     "what": "The rules that choose the relation class. Only the order of the first two classes and the pointer indices were seen here.",
+     "next_reading": "Compare f_100ad950 branch by branch with BattleMessageFilter::relation_class, with the pet, claim and alliance cases."
+    }
+   ]
+  },
+  {
+   "name": "augment multipliers",
+   "kuluu": "ffxi-vocab/src/augments.rs scaled_handler, the 0x280 and 0x140..0x17F arms of decode_word, STAT_COMBOS, ELEMENT_COMBOS, PET_STAT_MASKS, weapon_skill",
+   "stated_provenance": "docs/augment-text-client-data-20261202.md sections 4 and Appendix A (unpacked image, same build). Correct. ffxi-dat/src/augment_text.rs holds no multiplier; it reads the text formats from ROM/220/58.DAT.",
+   "game": [
+    {
+     "part": "scaled ids 0x480..0x4DF: base id and multiplier",
+     "file": "FFXiMain.dll",
+     "section": ".rdata",
+     "section_offset": "0x8828",
+     "file_offset": "0x8c28",
+     "bytes": 384,
+     "range_sha256_first16": "4d6c932f5c2802a4"
+    },
+    {
+     "part": "ids 0x280..0x2BF: field and multiplier",
+     "file": "FFXiMain.dll",
+     "section": ".rdata",
+     "section_offset": "0x89a8",
+     "file_offset": "0x8da8",
+     "bytes": 256,
+     "range_sha256_first16": "86e4f0398cbc5924"
+    },
+    {
+     "part": "stat combination masks, ids 0x200..0x27F",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0x13738",
+     "file_offset": "0x39b38",
+     "bytes": 256,
+     "range_sha256_first16": "395b1b01e8cfdf65"
+    },
+    {
+     "part": "pet stat masks, ids 0x700..0x71F",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0x13838",
+     "file_offset": "0x39c38",
+     "bytes": 64,
+     "range_sha256_first16": "e5b7e31dba4c0b1b"
+    },
+    {
+     "part": "element combination masks, ids 0x300..0x33F",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0x13878",
+     "file_offset": "0x39c78",
+     "bytes": 128,
+     "range_sha256_first16": "44766b16c00cdf0a"
+    },
+    {
+     "part": "weapon skill labels, ids 0x400..0x47F and 0x600..0x67F",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0x138f8",
+     "file_offset": "0x39cf8",
+     "bytes": 512,
+     "range_sha256_first16": "96e9c65d460c6b95"
+    },
+    {
+     "part": "multipliers in code",
+     "file": "FFXiMain.dll .text (packed; read from the unpacked image)",
+     "reader": "build/reference-november/generated/all/funcs_017.c f_100ffb10 and the handlers it calls"
+    }
+   ],
+   "comparison": {
+    "scaled_ids": "every entry equal (96: 9 set, 87 empty)",
+    "ids_0x280": "every entry equal (64: 1 set, 63 empty)",
+    "ids_0x140_to_0x17F": "every entry equal (64: x5 at 0x153, x10 at 0x156 and 0x168, x50 at 0x161, else x1)",
+    "stat_masks": "every entry equal (128: 48 set)",
+    "pet_masks": "every entry equal (32: 15 set)",
+    "element_masks": "every entry equal (64: 30 set)",
+    "weapon_labels": "every entry equal (128: 117 set)",
+    "other_code_multipliers": "equal: x10 (0x03B), x20 (0x07A), x2 and x3 (0x04E, 0x04F, 0x052, 0x053), x2 (0x3C0..0x3CF, 0x3D8..0x3E7), x6 (0x3E8..0x3F7), x5 (weapon skills)"
+   },
+   "also_checked": "ffxi-proto/src/decode/inventory.rs AUGMENT_BADGE_EXCLUDED_IDS: every entry equal (50), .data+0x2e440.",
+   "unverified": [
+    {
+     "what": "The one-to-one handlers for ids 0x001..0x07F with no multiplier were not read again. The 2026-12-02 record ran them in an emulator.",
+     "next_reading": "Run that emulation again, or read the 115 handlers in the list at .data+0x13538."
+    }
+   ]
+  },
+  {
+   "name": "race starting stats",
+   "kuluu": "kuluu/src/view_native/launcher_ui/lobby/creation/model.rs stat_block",
+   "stated_provenance": "The comment says the race stage of the reference shows these values on game 30261102_0. The frames are recorded in docs/character-creation-paired-observations-implement-b978-w39-20261222.json. Correct for the race stage with Warrior selected.",
+   "game": [
+    {
+     "part": "8 races x 6 starting jobs x 7 stats, one byte each",
+     "file": "FFXiMain.dll",
+     "section": ".data",
+     "section_offset": "0x39290",
+     "file_offset": "0x5f690",
+     "bytes": 336,
+     "range_sha256_first16": "6861fc7decd6902d",
+     "layout": "byte at (race row * 6 + job row) * 7 + stat. Race rows are in the order of the race list. Job rows are Warrior, Monk, White Mage, Black Mage, Red Mage, Thief. Stats are STR DEX VIT AGI INT MND CHR.",
+     "reader": "build/reference-november/generated/all/funcs_039.c f_1023c500, called from funcs_040.c with race, face, hair, size and job rows",
+     "job_row": "funcs_039.c f_1023ad30 copies the selected row of the chmkjobs list to the drawing object. f_10239520 writes that row on cursor movement and on Enter."
+    }
+   ],
+   "not_the_source": "A search for the five race rows as 8, 16 and 32-bit values and floats found them only in FFXiMain.dll. FFXi.dll (packed and unpacked), FFXiResource.dll, FFXiVersions.dll and polboot.exe do not hold them. The draw routine reads this static table directly, not a DAT.",
+   "comparison": {
+    "warrior_rows": "every entry equal (56)",
+    "other_job_rows": "184 of 280 entries differ",
+    "basis": "Kuluu value = the race row of stat_block, which does not change with the job",
+    "game_minus_kuluu_STR_DEX_VIT_AGI_INT_MND_CHR": {
+     "monk": [
+      -1,
+      0,
+      2,
+      -2,
+      0,
+      1,
+      0
+     ],
+     "white_mage": [
+      -2,
+      -2,
+      0,
+      -1,
+      1,
+      3,
+      1
+     ],
+     "black_mage": [
+      -3,
+      0,
+      -1,
+      0,
+      3,
+      1,
+      0
+     ],
+     "red_mage": [
+      -2,
+      -1,
+      0,
+      -1,
+      2,
+      2,
+      0
+     ],
+     "thief": [
+      -2,
+      1,
+      0,
+      0,
+      2,
+      0,
+      -1
+     ]
+    },
+    "note": "Each row of differences is the same for all eight race rows, so these five rows list every differing entry. Entries that differ per job: 32, 48, 32, 40, 32.",
+    "follow_up": "kuluu-next-qe7jy"
+   },
+   "unverified": [
+    {
+     "what": "The live change of the stat block on the job stage. Every stored frame shows Warrior.",
+     "next_reading": "In the reference creation screen, move the job cursor over all six rows on one race and capture the stat block at each row. Then press Enter on a non-Warrior row and capture the name stage."
+    }
+   ]
+  }
+ ],
+ "kuluu_changes": "None. No provenance comment was proven wrong. battle_tables.rs still holds image addresses in its comments, which the source rule keeps in adapters and records; this record now holds the locations."
+}

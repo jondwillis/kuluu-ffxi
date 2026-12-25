@@ -38,6 +38,23 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(triage.bead_of("Fix kuluu-next-aaaa.1 drift"), "kuluu-next-aaaa.1")
 
 
+class DocSplitTests(unittest.TestCase):
+    HEAD = "diff --git a/a.rs b/a.rs\n--- a/a.rs\n+++ b/a.rs\n@@ -10,3 +10,4 @@\n"
+
+    def test_code_added_between_a_doc_and_its_item_is_listed(self):
+        diff = self.HEAD + " /// Old doc.\n+fn new() {}\n fn old() {}\n"
+        self.assertEqual(triage.doc_splits(diff), ["a.rs:11 code added after a doc comment: fn new() {}"])
+
+    def test_code_removed_under_a_kept_doc_is_listed(self):
+        diff = self.HEAD + " /// Old doc.\n-fn old() {}\n fn next() {}\n"
+        self.assertEqual(triage.doc_splits(diff), ["a.rs:11 code removed after a doc comment: fn old() {}"])
+
+    def test_more_doc_lines_an_attribute_or_an_edited_signature_are_not_listed(self):
+        for body in (" /// Doc.\n+/// More doc.\n fn x() {}\n", " /// Doc.\n+#[inline]\n fn x() {}\n",
+                     " /// Doc.\n-fn x(a: u8) {}\n+fn x(a: u16) {}\n", " //! Module doc.\n+use y;\n"):
+            self.assertEqual(triage.doc_splits(self.HEAD + body), [], body)
+
+
 class BudgetTests(unittest.TestCase):
     def units(self):
         return [{"depth": "quick", "rust_lines": 10}, {"depth": "deep", "rust_lines": 5},

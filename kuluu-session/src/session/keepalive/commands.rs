@@ -256,7 +256,6 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
-    /// Battle actions, emotes and dice.
     /// Sends one /jump or /sitchair sub-packet and advances the sequence.
     async fn send_chair_or_jump(&mut self, cmd: &AgentCommand) {
         let (payload, what) = match *cmd {
@@ -295,6 +294,7 @@ impl Keepalive<'_> {
         }
     }
 
+    /// Battle actions, emotes and dice.
     pub(super) async fn action_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::Action {

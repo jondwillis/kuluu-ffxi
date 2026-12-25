@@ -1,0 +1,30 @@
+{
+  "actor": "implement-084c-w308",
+  "beads": ["kuluu-next-q8f1e.2"],
+  "identity": "Kuluu 324cc2919 (build/implement-084c-w269/bin/kuluu-324cc2919), baseline, 15 FPS; reference pin 4cb22de1, game 30261102_0, baseline 1280x720, 15 FPS; host Laptop.local; private local server (--why db); character Surveysixn (both clients, one at a time)",
+  "fixture": "Database staging: Mog House of Southern San d'Oria, six Vana'clock (3706) in the Mog Safe, char_flags.rename=1 for item 9, !setmentor 1 and /mentor for item 10",
+  "frames": "artifacts/implement-084c-w308/",
+  "items": {
+    "6": {
+      "result": "right",
+      "kuluu": "Five wall clocks placed through Layout (stored slots 0-4). The sixth opens the wall cursor on slot 0 with a red outline. Enter and the arrow keys place nothing and show no message. No c2s 0x0FA went out on Enter (map_packet trace); leaving the view sent one, as a control. Server rows: the sixth clock stays unplaced.",
+      "reference": "Same character and state: red outline, silent refusal on Enter and after arrow keys; server rows unchanged.",
+      "frames": "k6-20-sixth-cursor.png, k6-21-sixth-after-enter.png, k6-22-steps-sheet.png, k6-31-traced-refused.png, r6-08-after-pick.png, r6-09-enter.png, r6-12-end.png"
+    },
+    "9": {
+      "result": "right",
+      "kuluu": "Rename box open over the roster. Load (from the notice) and Save (from the name entry) leave the list by pointer; the box and name help are gone on the File Slot screen and after the return. Escape closes the box and stays on the list. The + key does not reach the roster while the box is open.",
+      "note": "Load and Save stay clickable under the open box, although the keys are blocked. Reference behaviour for a pointer was not observed.",
+      "frames": "k9-02-notice.png, k9-03-load-from-notice.png, k9-08-entry.png, k9-09-save-from-entry.png, k9-10-roster-after.png"
+    },
+    "10": {
+      "mentor_flag": "No difference. The flag pixels match for a non-mentor, an unlocked mentor with the flag off, and a mentor with the flag on (bronze rank).",
+      "gladiator_rank": "The line reads 'Gla' in all three states.",
+      "not_observed": "Silver and gold mentor ranks",
+      "kuluu": "Same rows, order and text. Only the owned art differs: Mentor flag, nation crest, rank gauge end caps.",
+      "frames": "r10-02-profile-nonmentor.png, r10-04-profile-unlocked-off.png, r10-06-profile-mentor.png, r10-07-flag-crops.png, k10-01-profile-mentor.png, k10-02-profile-nonmentor.png"
+    }
+  },
+  "follow_ups": ["kuluu-next-q8f1e.5", "kuluu-next-q8f1e.6", "kuluu-next-q8f1e.7"],
+  "scorecard": "No row changed. The reference outlines occupied wall slots, which limits the 'blue free-slot outlines' wording of the mog-house row 'Placed wall furnishing menu Rearrange / Remove / Layout / Remove All and the wall-plane Rearrange frame'; Rearrange itself was not re-run."
+}

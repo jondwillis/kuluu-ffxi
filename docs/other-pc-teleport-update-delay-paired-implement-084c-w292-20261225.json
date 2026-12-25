@@ -1,0 +1,783 @@
+{
+ "id": "other-pc-teleport-update-delay-paired-implement-084c-w292-20261225",
+ "actor": "implement-084c-w292",
+ "date": "2026-12-25 (UTC)",
+ "beads": [
+  "kuluu-next-4c0gv"
+ ],
+ "setup": {
+  "server": "shared xi-trial",
+  "zone": 230,
+  "reference": "pin 4cb22de1, baseline, 1280x720, --timing (30 FPS), Shadecheck",
+  "kuluu": "build/implement-084c-w269/bin/kuluu-324cc2919, baseline, --timing, window resized to 640x360 logical (1280x720 px), Shadenative, KULUU_TRACE_IN_IDS=0x00D",
+  "partner": "headless Kuluu 324cc2919, Trialik",
+  "observers": "both at (0,2,-20) facing +x; focal 350, same chase camera (preflight match)",
+  "sampling": "entity table polled at 10 Hz on both; Kuluu frames by key-drive screenshot every 0.2 s on the same connection; reference frames by ScreenCaptureKit at 10 to 11 fps; times in seconds",
+  "scope_note": "The w278 sighting moved the partner with '!pos x y z 230'. A zone argument makes the server rezone the partner even in its current zone. That form is a despawn and a respawn, not a position update."
+ },
+ "pure_teleport_3_arg": {
+  "line": "!pos x 2 z",
+  "moves": {
+   "S1": {
+    "ref": {
+     "packet": 3.56,
+     "table": 3.76,
+     "drawn": 3.71,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 3.57,
+     "table": 3.74,
+     "drawn": 3.65,
+     "absent": null
+    }
+   },
+   "S2": {
+    "ref": {
+     "packet": 4.02,
+     "table": 4.2,
+     "drawn": 4.26,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 4.03,
+     "table": 4.13,
+     "drawn": 4.22,
+     "absent": null
+    }
+   },
+   "S3": {
+    "ref": {
+     "packet": 1.44,
+     "table": 1.58,
+     "drawn": 1.65,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 1.43,
+     "table": 1.52,
+     "drawn": 1.67,
+     "absent": null
+    }
+   },
+   "S4": {
+    "ref": {
+     "packet": 4.42,
+     "table": 4.55,
+     "drawn": 4.62,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 4.44,
+     "table": 4.54,
+     "drawn": 4.68,
+     "absent": null
+    }
+   },
+   "S5": {
+    "ref": {
+     "packet": 0.7,
+     "table": 0.84,
+     "drawn": 0.91,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 0.71,
+     "table": 0.82,
+     "drawn": 1.02,
+     "absent": null
+    }
+   },
+   "L1": {
+    "ref": {
+     "packet": 0.89,
+     "table": 0.99,
+     "drawn": 1.0,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 1.4,
+     "table": 1.5,
+     "drawn": 1.41,
+     "absent": null
+    }
+   },
+   "L2": {
+    "ref": {
+     "packet": 5.08,
+     "table": 5.19,
+     "drawn": 5.17,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 5.11,
+     "table": 5.21,
+     "drawn": 5.21,
+     "absent": null
+    }
+   },
+   "L3": {
+    "ref": {
+     "packet": 0.75,
+     "table": 0.85,
+     "drawn": 0.84,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 0.79,
+     "table": 0.9,
+     "drawn": 0.84,
+     "absent": null
+    }
+   },
+   "L4leave": {
+    "ref": {
+     "packet": null,
+     "table": null,
+     "drawn": null,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": null,
+     "table": null,
+     "drawn": null,
+     "absent": [
+      0.68,
+      14.0,
+      134
+     ]
+    }
+   },
+   "L5enter": {
+    "ref": {
+     "packet": 1.33,
+     "table": 1.37,
+     "drawn": 2.46,
+     "absent": null
+    },
+    "kuluu": {
+     "packet": 0.72,
+     "table": 0.87,
+     "drawn": 1.19,
+     "absent": [
+      0.08,
+      0.78,
+      8
+     ]
+    }
+   }
+  },
+  "result": "No difference. The observers receive the 0x00D within 0.05 s of each other except L1 (ref 0.89, Kuluu 1.40) and L5enter (ref 1.33, Kuluu 0.72). Packet to table 0.09 to 0.20 s on both. Table to drawn -0.09 to 0.32 s on both, except the re-entry L5enter: ref 1.09 (the respawn delay below), Kuluu 0.32. The model is never absent during an in-range move. The line to packet time is 0.7 to 5.1 s and is the server's, equal for both."
+ },
+ "rezone_4_arg": {
+  "line": "!pos x 2 z 230",
+  "sequence": "0x00D flags 0x20 (despawn) at 0.3 to 1.0 s for both observers, then flags 0x1F (spawn) 2.4 to 13.9 s after the line. Both clients draw no model in between. The reference keeps the old entity row; Kuluu removes it.",
+  "rows": [
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "S1",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 2.94,
+    "table": 0.11,
+    "start": 0.99,
+    "full": 1.25,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "S2",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 2.81,
+    "table": 0.04,
+    "start": 0.98,
+    "full": 1.23,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "S3",
+    "x": 6.0,
+    "z": -20.0,
+    "line_to_respawn": 3.27,
+    "table": 0.07,
+    "start": 1.01,
+    "full": 1.26,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "S4",
+    "x": 7.5,
+    "z": -19.0,
+    "line_to_respawn": 2.95,
+    "table": 0.01,
+    "start": 0.98,
+    "full": 1.23,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "S5",
+    "x": 6.0,
+    "z": -18.5,
+    "line_to_respawn": 3.41,
+    "table": 0.04,
+    "start": 1.01,
+    "full": 1.17,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "L1",
+    "x": 30.0,
+    "z": -19.0,
+    "line_to_respawn": 3.22,
+    "table": 0.04,
+    "start": 0.98,
+    "full": 1.24,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "L2",
+    "x": 7.0,
+    "z": -19.0,
+    "line_to_respawn": 2.86,
+    "table": 0.07,
+    "start": 1.12,
+    "full": 1.21,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "L3",
+    "x": 29.0,
+    "z": -24.0,
+    "line_to_respawn": 3.28,
+    "table": 0.04,
+    "start": 1.02,
+    "full": 1.35,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "ref",
+    "move": "L5enter",
+    "x": 6.0,
+    "z": -18.0,
+    "line_to_respawn": 3.48,
+    "table": 0.07,
+    "start": 1.13,
+    "full": 1.21,
+    "dispatch": []
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "S1",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 3.02,
+    "table": 0.21,
+    "start": 0.65,
+    "full": 0.85,
+    "dispatch": 0.52
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "S2",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 2.73,
+    "table": 0.02,
+    "start": 0.6,
+    "full": 0.79,
+    "dispatch": 0.43
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "S3",
+    "x": 6.0,
+    "z": -20.0,
+    "line_to_respawn": 3.19,
+    "table": 0.09,
+    "start": 3.3,
+    "full": 3.5,
+    "dispatch": 3.31
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "S4",
+    "x": 7.5,
+    "z": -19.0,
+    "line_to_respawn": 2.99,
+    "table": 0.06,
+    "start": 1.86,
+    "full": 2.05,
+    "dispatch": 1.75
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "S5",
+    "x": 6.0,
+    "z": -18.5,
+    "line_to_respawn": 3.63,
+    "table": 0.12,
+    "start": 2.02,
+    "full": 2.21,
+    "dispatch": 2.03
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "L1",
+    "x": 30.0,
+    "z": -19.0,
+    "line_to_respawn": 3.4,
+    "table": 0.04,
+    "start": 0.45,
+    "full": 0.64,
+    "dispatch": 0.3
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "L2",
+    "x": 7.0,
+    "z": -19.0,
+    "line_to_respawn": 3.17,
+    "table": 0.06,
+    "start": 0.45,
+    "full": 0.66,
+    "dispatch": 0.46
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "L3",
+    "x": 29.0,
+    "z": -24.0,
+    "line_to_respawn": 3.28,
+    "table": 0.12,
+    "start": 0.33,
+    "full": 0.55,
+    "dispatch": 0.35
+   },
+   {
+    "series": "zone1",
+    "side": "kuluu",
+    "move": "L5enter",
+    "x": 6.0,
+    "z": -18.0,
+    "line_to_respawn": 3.5,
+    "table": 0.11,
+    "start": 1.13,
+    "full": 1.32,
+    "dispatch": 0.98
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "S1",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 11.36,
+    "table": 0.06,
+    "start": 1.03,
+    "full": 1.11,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "S2",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 0.78,
+    "table": 0.03,
+    "start": 0.69,
+    "full": 1.75,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "S2",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 7.41,
+    "table": 0.03,
+    "start": 1.16,
+    "full": 1.16,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "S4",
+    "x": 6.0,
+    "z": -20.0,
+    "line_to_respawn": 2.43,
+    "table": 0.03,
+    "start": 0.98,
+    "full": 1.07,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "S5",
+    "x": 6.0,
+    "z": -18.5,
+    "line_to_respawn": 7.67,
+    "table": 0.06,
+    "start": 1.02,
+    "full": 1.1,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L1",
+    "x": 30.0,
+    "z": -19.0,
+    "line_to_respawn": 5.33,
+    "table": 0.06,
+    "start": 1.02,
+    "full": 1.1,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L2",
+    "x": 7.0,
+    "z": -19.0,
+    "line_to_respawn": 3.41,
+    "table": 0.07,
+    "start": 1.05,
+    "full": 1.13,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L3",
+    "x": 29.0,
+    "z": -24.0,
+    "line_to_respawn": 3.35,
+    "table": 0.03,
+    "start": 1.05,
+    "full": 1.16,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L5enter",
+    "x": 6.0,
+    "z": -18.0,
+    "line_to_respawn": 7.41,
+    "table": 0.1,
+    "start": 0.99,
+    "full": 1.09,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L6",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 7.68,
+    "table": 0.1,
+    "start": 1.08,
+    "full": 1.08,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L7",
+    "x": 28.0,
+    "z": -18.0,
+    "line_to_respawn": 7.32,
+    "table": 0.06,
+    "start": 1.04,
+    "full": 1.2,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L8",
+    "x": 6.0,
+    "z": -19.0,
+    "line_to_respawn": 7.2,
+    "table": 0.13,
+    "start": 1.0,
+    "full": 1.31,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L9",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 3.99,
+    "table": 0.03,
+    "start": 1.08,
+    "full": 1.08,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "ref",
+    "move": "L10",
+    "x": 30.0,
+    "z": -20.0,
+    "line_to_respawn": 6.3,
+    "table": 0.03,
+    "start": 1.0,
+    "full": 1.17,
+    "dispatch": []
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "S1",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 11.35,
+    "table": 0.17,
+    "start": 1.54,
+    "full": 1.74,
+    "dispatch": 1.55
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "S2",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 7.41,
+    "table": 0.11,
+    "start": 1.02,
+    "full": 1.02,
+    "dispatch": 0.84
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "S4",
+    "x": 6.0,
+    "z": -20.0,
+    "line_to_respawn": 2.42,
+    "table": 0.07,
+    "start": 2.42,
+    "full": 3.79,
+    "dispatch": 2.22
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "S5",
+    "x": 6.0,
+    "z": -18.5,
+    "line_to_respawn": 7.65,
+    "table": 0.05,
+    "start": 1.01,
+    "full": 1.13,
+    "dispatch": 1.02
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L1",
+    "x": 30.0,
+    "z": -19.0,
+    "line_to_respawn": 5.34,
+    "table": 0.15,
+    "start": 1.87,
+    "full": 2.07,
+    "dispatch": 1.88
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L2",
+    "x": 7.0,
+    "z": -19.0,
+    "line_to_respawn": 3.66,
+    "table": 0.11,
+    "start": 1.74,
+    "full": 1.74,
+    "dispatch": 1.61
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L3",
+    "x": 29.0,
+    "z": -24.0,
+    "line_to_respawn": 3.35,
+    "table": 0.12,
+    "start": 0.49,
+    "full": 0.49,
+    "dispatch": 0.35
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L5enter",
+    "x": 6.0,
+    "z": -18.0,
+    "line_to_respawn": 7.42,
+    "table": 0.04,
+    "start": 0.4,
+    "full": 0.59,
+    "dispatch": 0.41
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L6",
+    "x": 8.0,
+    "z": -18.0,
+    "line_to_respawn": 5.78,
+    "table": 0.1,
+    "start": 1.4,
+    "full": 1.6,
+    "dispatch": 1.41
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L7",
+    "x": 28.0,
+    "z": -18.0,
+    "line_to_respawn": 7.31,
+    "table": 0.13,
+    "start": 1.24,
+    "full": 1.43,
+    "dispatch": 1.25
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L8",
+    "x": 6.0,
+    "z": -19.0,
+    "line_to_respawn": 7.2,
+    "table": 0.06,
+    "start": 2.8,
+    "full": 2.8,
+    "dispatch": 2.63
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L9",
+    "x": 8.0,
+    "z": -20.0,
+    "line_to_respawn": 4.0,
+    "table": 0.17,
+    "start": 0.98,
+    "full": 1.19,
+    "dispatch": 0.99
+   },
+   {
+    "series": "zone",
+    "side": "kuluu",
+    "move": "L10",
+    "x": 30.0,
+    "z": -20.0,
+    "line_to_respawn": 6.12,
+    "table": 0.12,
+    "start": 3.29,
+    "full": 3.48,
+    "dispatch": 3.19
+   }
+  ],
+  "stage_ranges_s": {
+   "reference": {
+    "spawn_packet_to_table": [
+     0.01,
+     0.13
+    ],
+    "table_to_first_drawn": [
+     0.66,
+     1.13
+    ],
+    "table_to_full_drawn": [
+     0.98,
+     1.72
+    ],
+    "spawn_packet_to_full_drawn": [
+     1.07,
+     1.75
+    ],
+    "line_to_full_drawn": [
+     2.53,
+     12.47
+    ],
+    "samples": 23
+   },
+   "kuluu": {
+    "spawn_packet_to_table": [
+     0.02,
+     0.21
+    ],
+    "table_to_first_drawn": [
+     0.21,
+     3.21
+    ],
+    "table_to_full_drawn": [
+     0.37,
+     3.72
+    ],
+    "spawn_packet_to_full_drawn": [
+     0.49,
+     3.79
+    ],
+    "line_to_full_drawn": [
+     3.52,
+     13.09
+    ],
+    "samples": 22
+   }
+  },
+  "server": "Both observers get the spawn packet at the same time (within 0.31 s in 21 of 22 events; L6 of series 2 was 5.78 Kuluu against 7.68 reference)."
+ },
+ "cause": {
+  "stage": "Kuluu: entity in the table to 'actor dispatch (pc)' in kuluu-render-actors. The model draws within one frame interval of the dispatch log line.",
+  "mechanism": "dispatch_look_driven_models returns unless SceneState.dirty. SceneState.dirty is true only on a frame that publishes a snapshot or delta. sync_entity_looks_system inserts LookComp on the dirty frame, but ZoneLoadSet::Looks has no order against it, so the dispatch runs before the insert and waits for the next publication.",
+  "evidence": "Series 1 S3: one 0x00D at 3.19 s, no map datagram until the dispatch at 6.50 s. S2 and S1: a second 0x00D at 3.12 and 3.47 s, dispatch at 3.16 and 3.54 s. No dispatch came in the frame of the spawn packet (minimum 0.3 s).",
+  "inference": "The order of the two systems is read from the source and the timing, not from a schedule dump."
+ },
+ "fix": {
+  "owner": "kuluu-render-actors/src/look_resolver.rs: dispatch_look_driven_models (the !state.dirty gate); dispatch_mount_models has the same gate",
+  "contract": "A LookComp written in frame N yields its LoadActorRequest by frame N+1, with no further snapshot publication. Run the dispatch when state.dirty or a LookComp changed (Changed<LookComp>), or order it after sync_entity_looks_system with an apply_deferred.",
+  "unit_test": "In look_resolver tests: schedule dispatch_look_driven_models before sync_entity_looks_system. Publish one dirty frame with a tracked wire entity that has no LookComp, update, clear dirty, update again. Expect one LoadActorRequest.",
+  "kuluu_check": "Rezone a headless partner with '!pos x y z <current zone>' ten times in an otherwise quiet view. Each 'actor dispatch (pc)' line follows the spawn 0x00D by 0.1 s or less (this run: up to 3.3 s), and no model is drawn later than the reference maximum of 1.75 s after the packet.",
+  "open_decision": "The reference draws the PC 1.0 to 1.35 s after the spawn packet (one sample 1.75 s). A same-frame dispatch draws it about 0.2 s after, so about 0.8 s earlier. The reference's rule for that wait is not researched; do not add a delay without it."
+ },
+ "verdict": "Different for a respawn: Kuluu is late in the model dispatch stage in 7 of 22 events (2.05 to 3.79 s against a reference maximum of 1.75 s). No difference for a pure position teleport.",
+ "evidence": "artifacts/implement-084c-w292/ (before.tsv, after.tsv, zone1/, zone2/, pure/, respawn.json, sheet-zone1-S3-S5.png, kuluu-0x00d-and-dispatch.log, run.py, an.py, drawn.py, resp.py)",
+ "cleanup": "chars 7, 8 and 57 positions restored by UPDATE and re-read; clients ended (Kuluu 61584, reference 61583, headless 64317); leases and host reservation released."
+}
