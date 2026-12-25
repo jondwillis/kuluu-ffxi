@@ -115,6 +115,15 @@ pub(crate) fn spawn_compact_item_row<'a>(
     row
 }
 
+/// The face, size and tracking of a list row's name outside the item lists.
+pub(crate) fn list_row_text_style() -> impl Bundle {
+    (
+        text_font(text_size::LIST),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+    )
+}
+
 /// The face, size and spacing of an item row's name and value.
 pub(crate) fn item_text_style() -> impl Bundle {
     (
