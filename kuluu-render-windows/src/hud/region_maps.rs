@@ -930,6 +930,7 @@ mod tests {
             ranks: [1; 3],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],
+            current_shares: [0; 4],
             tally_days: 0,
             receipt: 1,
             besieged,

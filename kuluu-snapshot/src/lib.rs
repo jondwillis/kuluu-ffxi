@@ -2400,6 +2400,10 @@ pub struct ConquestWorld {
     /// None when the server marks Besieged data unavailable.
     #[serde(default)]
     pub besieged: Option<BesiegedInfo>,
+    /// The influence share of the current zone's region, in percent: San d'Oria,
+    /// Bastok, Windurst, then the beastmen.
+    #[serde(default)]
+    pub current_shares: [u8; 4],
 }
 
 /// One Records of Eminence log slot: an objective id and its progress
@@ -2537,6 +2541,8 @@ pub struct ConquestData {
     pub ranks: [u8; 3],
     pub controls: [ConquestControl; 19],
     pub influence: [u8; 19],
+    #[serde(default)]
+    pub current_shares: [u8; 4],
     pub points: u32,
     pub tally_days: u8,
     /// None when the server marks Besieged data unavailable.
@@ -7263,6 +7269,7 @@ mod tests {
             ranks: [1, 2, 3],
             controls,
             influence: [0x40; 19],
+            current_shares: [60, 30, 10, 0],
             tally_days: 146,
             receipt: 4,
         });

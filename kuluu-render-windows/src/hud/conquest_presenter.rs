@@ -37,8 +37,13 @@ const NATIONS: [(&str, ConquestControl); 3] = [
 
 /// The influence byte that the reference showed as beastman dominance.
 const INFLUENCE_BEASTMEN_DOMINANT: u8 = 0x40;
-/// The influence byte that the reference showed as three "Minimal" rows.
-const INFLUENCE_ALL_MINIMAL: u8 = 0;
+/// The arrow and word of each nation's influence tier, lowest first.
+const INFLUENCE_TIERS: [(&str, &str); 4] = [
+    ("\u{2193}", "Minimal"),
+    ("\u{2198}", "Minor"),
+    ("\u{2197}", "Major"),
+    ("\u{2191}", "Dominant"),
+];
 
 const BADGE: Length = Length::points(12.0);
 /// A crest marker; the reference draws it larger than a plain square.
@@ -164,9 +169,18 @@ enum PanelLine {
     Value(String),
     /// The days to the next tally, set at the right edge.
     Days(String),
-    /// A nation's influence bar. Its fill encoding is not yet qualified, so
-    /// the bar shows its track only.
-    Bar(String),
+    /// A side's influence bar in the current region, filled by its percent share.
+    Bar(String, u8),
+    /// A nation's influence tier in another region, as an index into
+    /// [`INFLUENCE_TIERS`].
+    Tier(usize),
+}
+
+/// The tiers of San d'Oria, Bastok and Windurst that an influence byte packs as
+/// `san + 4 * bastok + 16 * windurst`. None for a byte that carries more.
+/// Observed in `docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json`.
+fn influence_tiers(byte: u8) -> Option<[usize; 3]> {
+    (byte < 64).then(|| [byte, byte >> 2, byte >> 4].map(|tier| usize::from(tier & 3)))
 }
 
 /// The context panel's lines: the nation ranking away from every marker,
@@ -176,7 +190,7 @@ fn panel_lines(
     world: Option<&ConquestWorld>,
     in_selected_region: bool,
 ) -> Vec<PanelLine> {
-    use PanelLine::{Bar, Days, Heading, Value};
+    use PanelLine::{Bar, Days, Heading, Tier, Value};
     let Some(world) = world else {
         return Vec::new();
     };
@@ -208,20 +222,26 @@ fn panel_lines(
             lines.push(Days(format!("{} days.", world.tally_days)));
             lines.push(Heading("Regional Influence".into()));
             if in_selected_region {
-                lines.extend(NATIONS.iter().map(|(name, _)| Bar((*name).into())));
-                lines.push(Bar("Beastmen".into()));
+                let sides = NATIONS.iter().map(|(name, _)| *name).chain(["Beastmen"]);
+                lines.extend(
+                    sides
+                        .zip(world.current_shares)
+                        .map(|(name, share)| Bar(name.into(), share)),
+                );
             } else {
                 match world.influence.get(index) {
                     Some(&INFLUENCE_BEASTMEN_DOMINANT) => {
                         lines.push(Value("The beastmen are dominant.".into()));
                     }
-                    Some(&INFLUENCE_ALL_MINIMAL) => {
-                        for (name, _) in NATIONS {
-                            lines.push(Heading(name.into()));
-                            lines.push(Value("Minimal ▼".into()));
+                    Some(&byte) => {
+                        if let Some(tiers) = influence_tiers(byte) {
+                            for ((name, _), tier) in NATIONS.iter().zip(tiers) {
+                                lines.push(Value((*name).into()));
+                                lines.push(Tier(tier));
+                            }
                         }
                     }
-                    _ => {}
+                    None => {}
                 }
             }
             lines
@@ -922,10 +942,11 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
                             },
                         ));
                     }
-                    PanelLine::Bar(name) => {
+                    PanelLine::Bar(name, share) => {
                         panel.spawn(panel_text(name, style::theme::TEXT, indent()));
-                        spawn_influence_bar(panel);
+                        spawn_influence_bar(panel, share);
                     }
+                    PanelLine::Tier(tier) => spawn_influence_tier(panel, tier),
                 }
             }
         });
@@ -941,8 +962,27 @@ const BAR_CAP_HEIGHT: Length = Length::points(7.0);
 /// The olive bevel of a bar's end cap, lit from above.
 const BAR_CAP_STOPS: [Color; 2] = [Color::srgb_u8(146, 156, 104), Color::srgb_u8(64, 52, 30)];
 
-/// One influence track between two end caps.
-fn spawn_influence_bar(panel: &mut ChildSpawnerCommands) {
+/// A tier's arrow and word, set at the right edge.
+fn spawn_influence_tier(panel: &mut ChildSpawnerCommands, tier: usize) {
+    let (arrow, word) = INFLUENCE_TIERS[tier];
+    panel
+        .spawn(Node {
+            align_self: AlignSelf::End,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            row.spawn(panel_text(
+                arrow,
+                style::theme::INFLUENCE_TIER_ARROWS[tier],
+                Node::default(),
+            ));
+            row.spawn(panel_text(word, style::theme::TEXT, Node::default()));
+        });
+}
+
+/// One influence track between two end caps, filled to `share` percent.
+fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8) {
     let cap = |left: bool| {
         let round = Length::points(BAR_CAP_HEIGHT.pt() / 2.0).val();
         let (near, far) = if left {
@@ -990,6 +1030,14 @@ fn spawn_influence_bar(panel: &mut ChildSpawnerCommands) {
                     ..default()
                 },
                 BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
+            ))
+            .with_child((
+                Node {
+                    width: Val::Percent(f32::from(share.min(100))),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(style::bar::HP_FILL),
             ));
             bar.spawn(cap(false));
         });
@@ -1014,6 +1062,7 @@ mod tests {
             ranks: [2, 1, 2],
             controls,
             influence,
+            current_shares: [0; 4],
             tally_days: 146,
             receipt: 1,
         }

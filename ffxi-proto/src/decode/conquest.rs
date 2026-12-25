@@ -9,6 +9,10 @@ pub struct ConquestResponse {
     pub controls: [ConquestControl; 19],
     /// The influence summary byte of each region, uninterpreted.
     pub influence: [u8; 19],
+    /// The influence share of the current zone's region, in percent: San d'Oria,
+    /// Bastok, Windurst, then the beastmen. Server contract: s2c 0x05E
+    /// `CurrentRegion*`, the fields whose divisor includes the beastmen.
+    pub current_shares: [u8; 4],
     pub points: u32,
     pub tally_days: u8,
 }
@@ -29,6 +33,7 @@ impl ConquestResponse {
         const REGION_START: usize = 25;
         const REGION_STRIDE: usize = 4;
         const POINTS_OFFSET: usize = 140;
+        const CURRENT_SHARE_OFFSETS: [usize; 4] = [130, 131, 132, 144];
         if body.len() < BODY_SIZE {
             return Err(DecodeError::Truncated(BODY_SIZE, body.len()));
         }
@@ -47,6 +52,7 @@ impl ConquestResponse {
             ranks,
             controls,
             influence,
+            current_shares: CURRENT_SHARE_OFFSETS.map(|offset| body[offset]),
             points,
             tally_days: body[136],
         })

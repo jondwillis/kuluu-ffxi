@@ -492,6 +492,7 @@ mod tests {
             ranks: [1, 1, 1],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],
+            current_shares: [0; 4],
             tally_days: 146,
             receipt: 1,
         });
@@ -520,6 +521,7 @@ mod tests {
             ranks: [1, 1, 1],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],
+            current_shares: [0; 4],
             tally_days: 146,
             receipt,
         };

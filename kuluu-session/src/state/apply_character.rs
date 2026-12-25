@@ -769,6 +769,7 @@ impl SessionState {
             ranks: data.ranks,
             controls: data.controls,
             influence: data.influence,
+            current_shares: data.current_shares,
             tally_days: data.tally_days,
             receipt,
             besieged: data.besieged,
