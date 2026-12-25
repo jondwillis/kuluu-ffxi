@@ -687,6 +687,17 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "084c-w458-9219f51ea": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "live, baseline, 1280x720, --timing",
+   "kuluu_commit": "9219f51ea",
+   "kuluu_profile": "run-client.py defaults, 1280x720, --timing",
+   "server": "private local slot 1, map container paused",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
   "084c-w449-a8490daa9": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
