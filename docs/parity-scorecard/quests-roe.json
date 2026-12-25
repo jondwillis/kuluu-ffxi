@@ -577,20 +577,60 @@
    "scenario": "Records of Eminence objective detail: title colour and mark by record state",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "White, mint and yellow titles with large, large and small marks as the stored frames. Title tint is tracked on kuluu-next-zqlo.31.150.",
+   "reason": "Six record states give the reference title colour and mark size. Claimable mark colour is on kuluu-next-zqlo.31.160. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.134",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/remove_kuluu720.png; artifacts/implement-084c-w448/claim_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/title_marks_kuluu.png",
+   "identity": "084c-w472-f037a74a7"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: down arrow after the description",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Page 1 matches. On page 2 the arrow is at x354 against x247: the reference draws it after the last line. Build f037a74a7, not on main.",
+   "bead": "kuluu-next-zqlo.31.136",
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/deeds_p2_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail: numpad minus turns the second description page",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Down triangle at the same place, 0.92 to 0.93 of the reference size; Call Forth has none. Paging is unobserved here.",
+   "reason": "Page 2 text, return on a second press, with and without the question box, no up arrow, menu stays closed. Build f037a74a7, not on main.",
    "bead": "kuluu-next-zqlo.31.136",
-   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
-   "identity": "084c-w448-a8490daa9"
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/deeds_nobox_p2_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail without a question box: no cursor and no list text",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the list arrow and shows list text through the pane; the reference shows neither. Build f037a74a7.",
+   "bead": "kuluu-next-zqlo.31.157",
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/deeds_nobox_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence lists: mark size of a completed repeatable record",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu Objective List keeps the large mark; the reference uses the small one. Build f037a74a7.",
+   "bead": "kuluu-next-zqlo.31.159",
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/genlist_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail: claimable small mark colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Mark 201,229,169 against 140,146,94 in the reference. Build f037a74a7.",
+   "bead": "kuluu-next-zqlo.31.160",
+   "evidence": "docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json; artifacts/implement-084c-w472/cf_claim_kuluu720.png",
+   "identity": "084c-w472-f037a74a7"
   }
  ]
 }
