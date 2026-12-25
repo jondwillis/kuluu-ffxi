@@ -1085,6 +1085,49 @@ mod tests {
         );
     }
 
+    /// The reference count stands just after the title, in the column where a result row's name
+    /// starts, and `more` stays at the right end (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn the_result_count_stands_after_the_title_in_the_name_column() {
+        use crate::hud::style::points_of;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_results_window).unwrap();
+        world.flush();
+        let rows: Vec<(Entity, usize)> = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .map(|(entity, slot)| (entity, slot.0))
+            .collect();
+        let row = |want: usize| rows.iter().find(|(_, slot)| *slot == want).unwrap().0;
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let column_start = |parent: Entity, want: fn(&Part) -> bool| {
+            let gap = px(world.get::<Node>(parent).unwrap().column_gap);
+            let mut start = 0.0;
+            for &cell in world.get::<Children>(parent).unwrap().iter() {
+                let holds = std::iter::once(cell)
+                    .chain(world.get::<Children>(cell).into_iter().flatten().copied())
+                    .any(|entity| world.get::<Part>(entity).is_some_and(want));
+                if holds {
+                    return start;
+                }
+                let node = world.get::<Node>(cell).unwrap();
+                start += px(node.width) + px(node.margin.left) + px(node.margin.right) + gap;
+            }
+            panic!("the row draws the part");
+        };
+        let count = column_start(row(0), |part| matches!(part, Part::Count));
+        let name = column_start(row(1), |part| matches!(part, Part::Name));
+        assert_eq!(count, name);
+
+        let title = world.get::<Children>(row(0)).unwrap()[0];
+        assert_eq!(world.get::<Node>(title).unwrap().flex_grow, 0.0);
+        let more = world.get::<Children>(row(0)).unwrap()[2];
+        assert!(matches!(world.get::<Part>(more), Some(Part::More)));
+        assert_eq!(world.get::<Node>(more).unwrap().margin.left, Val::Auto);
+    }
+
     #[test]
     fn the_results_window_takes_the_menu_chrome() {
         let mut app = App::new();
