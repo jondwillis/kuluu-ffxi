@@ -624,11 +624,10 @@
   {
    "family": "map",
    "scenario": "Full Map Markers party page: square icon on the party row and empty pills without icons",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired: one square-icon row and nine plain pills in both. The reference ellipsizes the 10-letter name where Kuluu fits it.",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff cuts the 10-letter member name to 'Surveyth...', as the stored reference frame does; blue square and nine empty pills.",
    "bead": "kuluu-next-rvly.44",
-   "evidence": "docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json; artifacts/implement-b978-w40/p/lists.png",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/rvly44-markers-party.png; artifacts/implement-b978-w40/p/lists.png",
    "identity": "november"
   },
   {

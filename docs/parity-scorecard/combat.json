@@ -2359,11 +2359,10 @@
   {
    "family": "combat",
    "scenario": "Damage and recovery number echo: blend and strength (0x5C dam1 and cur1)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-084c-w61 2026-12-24: the reference echo lightens what is behind it, like an additive blend. Kuluu blends it normally. Damage band under a dealt 24: reference adds (127,32,28) to the background, Kuluu (70,3,9) at strength 0.4. Recovery echo over hair: reference pale lavender (212,185,255), Kuluu opaque blue (20,60,220). Lag (one game frame) and visibility agree.",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff adds the echo. Damage over dark ground, recovery over grass and hair are within 30 per channel of the stored reference. A very dark background was not compared (kuluu-next-jyaae).",
    "bead": "kuluu-next-t448a",
-   "evidence": "artifacts/implement-084c-w61/damage/dmg2.png and frames/, cure/s3z.png and k61z.png; ref 4cb22de1 baseline; Kuluu d80a40e16; 2026-12-24",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/t448a-damage-f175.png, t448a-cure-grass-f99.png, t448a-cure-hair-f93.png",
    "identity": "november"
   },
   {

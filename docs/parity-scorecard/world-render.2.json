@@ -10978,11 +10978,10 @@
   {
    "family": "world-render",
    "scenario": "Mob skill miss on a player: Miss! popup over the target (message 188)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Miss! over the target for Fluid Toss with result message 188; Kuluu draws none (other-PC target, frames f30-41). combat_popups main_text has no 188.",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff draws Miss! over the other PC after Fluid Toss, as the reference record says. The reference frames are no longer on disk; the record was used.",
    "bead": "kuluu-next-ptu4.23",
-   "evidence": "docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json | artifacts/implement-c399-w67/ | ref pin 4cb22de1 baseline game 30261102_0, Kuluu cb3b4f1fd, Mac mini local slot 0 (synthetic fixtures, not LSB-produced behaviour), implement-c399-w67 2026-12-24",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/ptu423-miss-f246.png; docs/monster-ready-pose-and-draw-paired-observations-implement-c399-w67-20261224.json",
    "identity": "november"
   },
   {

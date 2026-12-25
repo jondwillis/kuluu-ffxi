@@ -3456,21 +3456,19 @@
   {
    "family": "config",
    "scenario": "Term Filter entry without (n) also tests the sender name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "With the sender's name as an entry the reference drops (On) or replaces (Display Name Only) that sender's neutral shout; Kuluu shows it. With (n)<name> both show it (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff drops (On) or replaces (Display Name Only) a listed sender's neutral shout; say, party and tell shown; with (n) the neutral shout shows and a shout holding the name drops.",
    "bead": "kuluu-next-vxne.9.6",
-   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/vxne97-dno-replacement.png; docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Term Filter Display Name Only replacement line carries an info icon before the sender name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a blue info icon before the replaced line; Kuluu draws none (reference 4cb22de + ffxiuser-dir patch, game 30261102_0; Kuluu fb31be66c; 2026-12-24).",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25: Kuluu b74c69bff draws a blue round i before 'Name :  ***This message has been deleted.***', as the stored reference frame does; golden matches.",
    "bead": "kuluu-next-vxne.9.7",
-   "evidence": "docs/term-filter-paired-observations-implement-0e8f-w66-20261224.json",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/vxne97-dno-replacement.png, vxne97-ref-stored-w66.png",
    "identity": "november"
   },
   {
