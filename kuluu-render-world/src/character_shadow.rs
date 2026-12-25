@@ -1093,19 +1093,21 @@ mod tests {
             ActorVisibility::SelfTranslucentNamed,
         ] {
             let body = visibility.body_opacity();
-            assert!((body * silhouette_coverage_gain(Some(visibility), None) - 1.0).abs() < 1e-6);
+            assert!(
+                (body * silhouette_coverage_gain(Some(visibility), None, None) - 1.0).abs() < 1e-6
+            );
         }
         assert_eq!(
-            silhouette_coverage_gain(Some(ActorVisibility::Shown), None),
+            silhouette_coverage_gain(Some(ActorVisibility::Shown), None, None),
             1.0
         );
-        assert_eq!(silhouette_coverage_gain(None, None), 1.0);
+        assert_eq!(silhouette_coverage_gain(None, None, None), 1.0);
     }
 
     #[test]
     fn an_event_fade_keeps_the_shadow_at_the_opaque_coverage() {
         assert_eq!(
-            silhouette_coverage_gain(None, Some(CutsceneOpacity(1.0))),
+            silhouette_coverage_gain(None, Some(CutsceneOpacity(1.0)), None),
             1.0
         );
         // The Ancestry Moogle's translucent display modes fade the player to 48 of 128.
@@ -1113,12 +1115,57 @@ mod tests {
         for visibility in [None, Some(ActorVisibility::SelfTranslucent)] {
             let body = faded.blend_alpha() * visibility.map_or(1.0, ActorVisibility::body_opacity);
             assert!(body < 1.0);
-            let gain = silhouette_coverage_gain(visibility, Some(faded));
+            let gain = silhouette_coverage_gain(visibility, Some(faded), None);
             assert!((body * gain - 1.0).abs() < 1e-6);
         }
         assert_eq!(
-            silhouette_coverage_gain(None, Some(CutsceneOpacity(0.0))),
+            silhouette_coverage_gain(None, Some(CutsceneOpacity(0.0)), None),
             1.0
+        );
+    }
+
+    /// The routine colour `elapsed` frames into the Survival Guide departure: alpha 128 to 0
+    /// over 30 frames (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json).
+    fn departing_colour(elapsed: f32, set_while_dead: bool) -> RoutineActorColour {
+        let mut colour =
+            RoutineActorColour::starting([128.0; 4], [128, 128, 128, 0], 30, set_while_dead);
+        colour.elapsed_frames = elapsed;
+        colour
+    }
+
+    #[test]
+    fn a_routine_colour_fade_keeps_the_player_shadow_until_the_body_is_gone() {
+        for elapsed in [0.0, 6.0, 15.0, 27.0, 29.0] {
+            let colour = departing_colour(elapsed, false);
+            assert!(!colour.hides_body(), "frame {elapsed}");
+            assert_eq!(
+                shadow_routine_gain(Some(&colour), true),
+                1.0,
+                "frame {elapsed}"
+            );
+            let coverage = silhouette_coverage_gain(None, None, Some(colour));
+            assert!(
+                (colour.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
+                "frame {elapsed}: {coverage}"
+            );
+        }
+        let gone = departing_colour(30.0, false);
+        assert_eq!(shadow_routine_gain(Some(&gone), true), 0.0);
+        assert_eq!(silhouette_coverage_gain(None, None, Some(gone)), 1.0);
+        assert_eq!(shadow_routine_gain(None, true), 1.0);
+    }
+
+    #[test]
+    fn a_death_routine_and_other_actors_keep_the_thinning_shadow() {
+        let dying = departing_colour(27.0, true);
+        let thinned = routine_shadow_gain(dying.alpha());
+        assert!(thinned < 1.0);
+        assert_eq!(shadow_routine_gain(Some(&dying), true), thinned);
+        assert_eq!(silhouette_coverage_gain(None, None, Some(dying)), 1.0);
+        let peer = departing_colour(27.0, false);
+        assert_eq!(
+            shadow_routine_gain(Some(&peer), false),
+            routine_shadow_gain(peer.alpha())
         );
     }
 
