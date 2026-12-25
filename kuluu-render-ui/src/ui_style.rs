@@ -828,6 +828,11 @@ pub mod theme {
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
     pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
+    /// The mid tones of the two Search rows the reference sets apart, red for
+    /// Monstrosity and olive for Edit Comment
+    /// (artifacts/implement-084c-w261/search/s1_ref.png).
+    pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);
+    pub const PILL_TINT_OLIVE: Color = Color::srgb_u8(138, 142, 98);
 
     /// The tint of an element icon in game text. Each value sits between the
     /// median and the brightest ink that the reference draws for that icon
