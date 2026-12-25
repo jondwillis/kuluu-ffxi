@@ -837,11 +837,8 @@ fn own_party_rows_start_with_the_player_whoever_leads() {
     let mut leader = member(7, 0);
     leader.is_party_leader = true;
     let party = [leader, member(9, 0)];
-    assert_eq!(own_party_row_member(&party, Some(9), 0), Some(9));
-    assert_eq!(own_party_row_member(&party, Some(9), 1), Some(7));
-    assert_eq!(own_party_row_member(&party, Some(9), 2), None);
-    assert_eq!(own_party_row_member(&[], Some(9), 0), Some(9));
-    assert_eq!(own_party_row_member(&[], Some(9), 1), None);
+    assert_eq!(own_party_rows(&party, Some(9)), [9, 7]);
+    assert_eq!(own_party_rows(&[], Some(9)), [9]);
 }
 
 #[test]

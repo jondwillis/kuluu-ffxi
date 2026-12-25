@@ -1014,8 +1014,9 @@ pub struct MenuStack {
     /// The intent of the Party row the player chose. The party command owner
     /// takes it in the same frame.
     pub party_request: Option<crate::menu_nav::PartyIntent>,
-    /// The party-list member picker of Chg. Leader or Rmv. Member. The Party
-    /// level stays on top and drawn while it owns the keys.
+    /// The party-list member picker. The Party level stays on top while it
+    /// owns the keys; [`crate::menu_nav::PartyPickAction::closes_menus`] says
+    /// whether it stays drawn.
     pub party_pick: Option<crate::menu_nav::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,

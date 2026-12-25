@@ -1,0 +1,145 @@
+//! What Rearrange and Focus add to the own party's rows while they pick: each
+//! member's jobs left of the list, and the mark of Rearrange's first pick.
+
+use bevy::prelude::*;
+use kuluu_render_ui::input_mode::InputMode;
+use kuluu_snapshot::PartyMember;
+
+use super::{owned_art, ROW_POINTER_AT, ROW_POINTER_SIZE};
+use crate::hud::status_panel::job_abbrev;
+use crate::hud::style::{self, pt, theme};
+
+/// The jobs left of a member's row. Its text is spawned on the first pick.
+#[derive(Component)]
+pub(super) struct PartyJobColumn {
+    id: u32,
+    text: String,
+}
+
+/// The mark on the row of Rearrange's first pick.
+#[derive(Component)]
+pub(super) struct PartyRowMark(u32);
+
+pub(super) fn spawn_pick_columns(line: &mut ChildSpawnerCommands, m: &PartyMember) {
+    line.spawn((
+        PartyRowMark(m.id),
+        Node {
+            position_type: PositionType::Absolute,
+            left: pt(ROW_POINTER_AT.x),
+            top: pt(ROW_POINTER_AT.y),
+            width: pt(ROW_POINTER_SIZE.x),
+            height: pt(ROW_POINTER_SIZE.y),
+            ..default()
+        },
+        Visibility::Hidden,
+    ))
+    .with_children(owned_art::spawn_row_mark);
+    line.spawn((
+        PartyJobColumn {
+            id: m.id,
+            text: job_column_text(m),
+        },
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::Percent(100.0),
+            // Clear of the row pointer.
+            margin: UiRect::right(pt(-ROW_POINTER_AT.x)),
+            ..default()
+        },
+        Visibility::Hidden,
+    ));
+}
+
+/// "[WHM99/WAR49]". An unknown job is blank at the same width.
+fn job_column_text(m: &PartyMember) -> String {
+    let side = |job: u8, level: u8| {
+        if job == 0 {
+            " ".repeat(5)
+        } else {
+            format!("{}{level:2}", job_abbrev(job))
+        }
+    };
+    format!(
+        "[{}/{}]",
+        side(m.main_job, m.main_job_lv),
+        side(m.sub_job, m.sub_job_lv)
+    )
+}
+
+pub(super) fn update_party_pick_columns_system(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    mut jobs: Query<
+        (Entity, &PartyJobColumn, Option<&Children>, &mut Visibility),
+        Without<PartyRowMark>,
+    >,
+    mut marks: Query<(&PartyRowMark, &mut Visibility), Without<PartyJobColumn>>,
+) {
+    let pick = match mode.as_deref() {
+        Some(InputMode::Menu(stack)) => stack
+            .party_pick
+            .as_ref()
+            .filter(|pick| pick.action.closes_menus()),
+        _ => None,
+    };
+    let want = |shown: bool| {
+        if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        }
+    };
+    for (entity, column, children, mut visibility) in &mut jobs {
+        let shown = pick.is_some_and(|pick| pick.rows.contains(&column.id));
+        if shown && children.is_none() {
+            commands.entity(entity).with_children(|column_node| {
+                style::spawn_outlined(
+                    column_node,
+                    Node::default(),
+                    (),
+                    &column.text,
+                    style::text_size::NAME.pt(),
+                    theme::TEXT,
+                );
+            });
+        }
+        visibility.set_if_neq(want(shown));
+    }
+    let marked = pick.and_then(|pick| pick.marked_member());
+    for (mark, mut visibility) in &mut marks {
+        visibility.set_if_neq(want(marked == Some(mark.0)));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unknown_job_keeps_the_column_width() {
+        let mut member = PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 3,
+            main_job_lv: 99,
+            sub_job: 1,
+            sub_job_lv: 49,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            is_level_sync: false,
+            in_mog_house: false,
+        };
+        assert_eq!(job_column_text(&member), "[WHM99/WAR49]");
+        member.main_job = 0;
+        member.sub_job = 0;
+        assert_eq!(job_column_text(&member), "[     /     ]");
+    }
+}
