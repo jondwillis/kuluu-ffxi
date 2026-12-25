@@ -355,18 +355,19 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
         };
         // A label beside the heading sits lower than it, so the two read as group and label.
         // The line keeps that drop as room under itself.
-        let drop = if first.is_some_and(|field| field.placement == LabelPlacement::BesideHeading) {
-            BESIDE_LABEL_DROP.val()
-        } else {
-            Val::ZERO
-        };
+        let beside_drop =
+            if first.is_some_and(|field| field.placement == LabelPlacement::BesideHeading) {
+                BESIDE_LABEL_DROP.val()
+            } else {
+                Val::ZERO
+            };
         body.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             padding: UiRect::left(HEADING_INDENT.val()),
             margin: UiRect {
                 top: gap,
-                bottom: drop,
+                bottom: beside_drop,
                 ..default()
             },
             ..default()
@@ -392,7 +393,7 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
             {
                 row.spawn((
                     Node {
-                        top: drop,
+                        top: beside_drop,
                         ..default()
                     },
                     label(field.label, theme::TEXT),
