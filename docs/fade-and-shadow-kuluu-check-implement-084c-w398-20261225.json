@@ -1,0 +1,193 @@
+{
+ "id": "fade-and-shadow-kuluu-check-implement-084c-w398-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w398",
+ "beads": [
+  "kuluu-next-f6s0.32.7.16",
+  "kuluu-next-f6s0.32.7.18",
+  "kuluu-next-8g2j",
+  "kuluu-next-dwfc.5.31"
+ ],
+ "identity": {
+  "kuluu": "commit e00492145, branch implement-084c-w389-b (build/implement-084c-w389/bin/kuluu-e00492145). Not on main at check time; its unit test pass was still running.",
+  "reference": "stored halves only (pin 4cb22de1, game 30261102_0, baseline); no reference client was launched",
+  "server": "private local lock copy xi-local slot 0, --full from snapshot trove-chests, fixtures staged. Synthetic provider, not LSB-produced behaviour",
+  "host": "MacBook; other sessions' clients ran on the host",
+  "client": "run-client.py --menu-profile baseline --timing, character Shadenative"
+ },
+ "trove_fade_8g2j": {
+  "method": "w360 Kuluu half: same fixture, position (-396,93.8,-52) rot 64, mimic 17347044, capture_windows.py fps 30 scale 0.5, same crops and thresholds, chests B-E. Only the Kuluu window was filmed; w360 filmed both windows with one helper.",
+  "capture_fps": [
+   36.1,
+   36.1,
+   36.2
+  ],
+  "kuluu_client_fps": "27.3 to 29.7 (5 s summaries over the reveals)",
+  "reveals_s_medians": {
+   "r2": {
+    "onset": 0.337,
+    "half": 0.684,
+    "end": 1.518
+   },
+   "r3": {
+    "onset": 0.37,
+    "half": 0.76,
+    "end": 1.51
+   },
+   "r6": {
+    "onset": 0.319,
+    "half": 0.713,
+    "end": 1.528
+   }
+  },
+  "pooled_12_chests_s": {
+   "onset": 0.337,
+   "half": 0.713,
+   "end": 1.518
+  },
+  "reference_median_s": {
+   "onset": 0.323,
+   "half": 0.634,
+   "end": 1.518
+  },
+  "difference_s": {
+   "onset": 0.014,
+   "half": 0.079,
+   "end": 0.0
+  },
+  "discarded": "r1: the recorder delivered its first frame 3.4 s after the receipt. r4, r5: the character was knocked out, no chest in frame.",
+  "not_measured": "synmob 2804 death fade on this build",
+  "verdict": "pass: half within 0.1 s, onset and end inside 0.15 s",
+  "evidence": "artifacts/implement-084c-w398/trove/"
+ },
+ "near_camera_dwfc_5_31": {
+  "method": "Mhaura 249, player !pos 20 0 10, camera pitch 0 yaw 0, eye at (20,6) horizontal, 1.00 above the feet (reference 0.70; both gates open). One GM dynamic NPC per reading without setModelSize; key-drive world_input near_camera_fade.actors. The factor is a static function of pose, so frame rate does not enter.",
+  "readings": [
+   {
+    "look": 792,
+    "h": 1.0,
+    "reference": 0.0,
+    "kuluu": 0.0
+   },
+   {
+    "look": 792,
+    "h": 2.0,
+    "reference": 0.1344,
+    "kuluu": 0.1344
+   },
+   {
+    "look": 792,
+    "h": 2.3,
+    "reference": 0.8844,
+    "kuluu": 0.8844
+   },
+   {
+    "look": 792,
+    "h": 2.5,
+    "reference": 1.0,
+    "kuluu": 1.0
+   },
+   {
+    "look": 794,
+    "h": 0.76,
+    "reference": 0.02,
+    "kuluu": 0.02
+   },
+   {
+    "look": 794,
+    "h": 0.9,
+    "reference": 0.37,
+    "kuluu": 0.37
+   },
+   {
+    "look": 794,
+    "h": 1.1,
+    "reference": 0.87,
+    "kuluu": 0.87
+   },
+   {
+    "look": 404,
+    "h": 0.35,
+    "reference": 0.5,
+    "kuluu": 0.5
+   }
+  ],
+  "not_measured": "size class choice (look 30, size class 0); no reading separates it",
+  "verdict": "matched",
+  "evidence": "artifacts/implement-084c-w398/fenrir/"
+ },
+ "fading_self_shadow_f6s0_32_7_16": {
+  "method": "scene 744, overlay ancestry-moogle-talk-479-480, synS 4, Galka preview, HUD hidden, key-drive screenshots 2560x1440",
+  "missing_reference_frames": "artifacts/implement-c399-w38/s744/g*_ref.png and artifacts/implement-c399-w40/s744/luma.sh are not on this host; artifact_store.py locate gave no answer in 60 s. Judged from the numbers and descriptions on the Beads.",
+  "modes": "translucent, old, old translucent, overlap: the whole model including boots draws translucent, grass shows through, no shadow shows through the body; Previous Race label and ghost present",
+  "shadow_over_ground_luma": {
+   "g0_opaque": 0.236,
+   "translucent": 0.246,
+   "reference_recorded": 0.251
+  },
+  "pixel_585_590_at_1280x720": {
+   "g0": [
+    166,
+    144,
+    123
+   ],
+   "g0_recorded": [
+    173,
+    150,
+    128
+   ],
+   "translucent": [
+    137,
+    140,
+    93
+   ],
+   "bead_prediction": [
+    148,
+    137,
+    106
+   ],
+   "note": "the prediction is a linear-blend estimate made before the byte-space fade blend (kuluu-next-uz2z); it is not a reference reading"
+  },
+  "outdoor_invisible": "Bastok Mines, effect 69: body translucent, the shadow does not show through it",
+  "kuluu_client_fps": "not a timing reading",
+  "verdict": "matched",
+  "evidence": "artifacts/implement-084c-w398/s744/"
+ },
+ "routine_fade_shadow_f6s0_32_7_18": {
+  "method": "Bastok Mines !pos 19.45 0 -111.69, Survival Guide to Zeruhn Mines for 1000 gil, camera pitch 0.75 distance 6, capture_burst 30 fps with the window raised. Ratio as in event-fade-shadow-paired-implement-c399-w48-20261224.json: mask under 0.6 of the shadow-free frame f195, ring around it, divided by f195.",
+  "kuluu_client_fps": "26.9 to 29.7; burst 28.4 fps over the 108 frames that have timestamps (timestamps.json is incomplete, 211 frames written)",
+  "ratios": {
+   "f20": 0.522,
+   "f60": 0.507,
+   "f144": 0.678,
+   "f148": 0.604,
+   "f152": 0.586,
+   "f154": 0.641,
+   "f156": 0.613,
+   "f158": 0.568,
+   "f160": 0.532,
+   "f162": 0.515,
+   "f164": 0.515,
+   "f166": 0.507,
+   "f168": 0.507,
+   "f170": 1.0
+  },
+  "particle_frames": "f100 to f156 read 0.59 to 0.79 under the light pillars and sparkles, as the reference did (0.76 to 0.89)",
+  "reference_ratios": {
+   "opaque": [
+    0.534,
+    0.553
+   ],
+   "end_of_fade": [
+    0.574,
+    0.514,
+    0.495
+   ],
+   "after": 0.994
+  },
+  "reading": "the shadow holds the opaque strength (0.507 against 0.507) while the body fades and is gone with the body (f170)",
+  "observation": "f166 and f168 show pale boot shapes in the shadow while the body is almost invisible (depth write of the fading body). The stored reference frames are not on this host to compare.",
+  "verdict": "matched",
+  "evidence": "artifacts/implement-084c-w398/sg/"
+ }
+}

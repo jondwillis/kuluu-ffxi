@@ -697,11 +697,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.16",
-   "evidence": "artifacts/implement-c399-w40/s744/ (ratios.txt, sheet.jpg); reference frames survey-8d0c-w112 (artifacts/implement-c399-w38/s744/*_ref.png, pin 4cb22de1 baseline, game 30261102_0); Kuluu df29538c4, local slot 0, synthetic provider (not LSB-produced behaviour); artifacts/implement-c399-w40/s744/feet_g1_ref_after_before.png",
-   "identity": "november",
-   "reason": "Modes, label, ghost strength and ground shadow match (shadow/ground 0.243 to 0.246 against 0.251; overlap 0.336 against 0.311). In the translucent modes the Galka boots draw opaque; the reference fades them (kuluu-next-f6s0.32.7.16).",
+   "evidence": "docs/fade-and-shadow-kuluu-check-implement-084c-w398-20261225.json; artifacts/implement-084c-w398/s744/; reference half survey-8d0c-w112 as recorded on kuluu-next-f6s0.32.7.16",
+   "identity": "084c-w398-e00492145",
+   "reason": "Translucent modes show ground through the boots, no shadow through the body; shadow/ground 0.246 against 0.251. Reference frames were not on this host.",
    "reason_class": "needs-fix"
   },
   {
