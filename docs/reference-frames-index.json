@@ -303,6 +303,12 @@
   "network/arrow-phases": [
    {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
   ],
+  "objective/area-fence": [
+   {"path": "artifacts/implement-084c-w493/289-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 289 radius 10 noon"},
+   {"path": "artifacts/implement-084c-w493/230-r6-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 6 noon, look along -x"},
+   {"path": "artifacts/implement-084c-w493/230-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 10 noon"},
+   {"path": "artifacts/implement-084c-w493/230near-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 10, camera at half distance to the 225-degree pillar"}
+  ],
   "party/job-column": [
    {"path": "artifacts/implement-084c-w351/r20_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Job strings left of the party box: [NIN99/WHM49] and a blank sub job"}
   ],
