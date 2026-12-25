@@ -952,6 +952,18 @@ class Kuluu:
         raise DriveError(f"no screenshot file at {path} after {wait:g}s")
 
 
+def _with_status_server(state, call):
+    """Add player.status_server to a reference state; leave it absent when it cannot be read."""
+    player = state.get("player")
+    if not isinstance(player, dict) or type(player.get("index")) is not int:
+        return state
+    try:
+        value = pair_state.ref_server_status(call, player["index"])
+    except DriveError:
+        return state
+    return state if value is None else {**state, "player": {**player, "status_server": value}}
+
+
 def ref_windows(call):
     """Every open reference window as {"name", "hud"}, from reference_menu's window walk.
 
@@ -1420,6 +1432,7 @@ class Pair:
             windows = ref_windows(client.call)
             if windows is not None:
                 state = {**state, "windows": windows}
+            state = _with_status_server(state, client.call)
         if sections:
             state = {**state, **client.scene(sections, degrade)}
         return state
