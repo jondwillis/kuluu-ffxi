@@ -864,6 +864,7 @@ mod tests {
                     required,
                     removable: true,
                     class: VanaboutRowClass::InLog,
+                    record_dot: false,
                 }],
             })
             .add_systems(Update, send_removal);

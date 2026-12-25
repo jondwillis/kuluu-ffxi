@@ -51,6 +51,21 @@ pub(crate) fn notice_frame() -> impl Bundle {
     )
 }
 
+/// Where a notice box stands: the middle of the whole window, over whatever
+/// the screen draws at its foot, as the reference draws its notices.
+pub(crate) fn notice_area() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::ZERO,
+        top: Val::ZERO,
+        width: Val::Percent(100.0),
+        height: Val::Percent(100.0),
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        ..default()
+    }
+}
+
 /// A notice's text, centred in the room over its OK.
 pub(crate) fn notice_body(text: impl Bundle) -> impl Bundle {
     (

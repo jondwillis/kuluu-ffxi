@@ -24,7 +24,9 @@
 //! Eminence Current list and Objective List levels share the reference list
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
 //! an optional text for an empty list. A row with a name and no progress,
-//! such as a category, draws the small row mark and its name.
+//! such as a category, draws the small row mark and its name. A completed or
+//! claimable Records of Eminence record draws the small tan dot
+//! (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
 //!
 //! An open objective detail takes the list's place, so no row shows under it.
 
@@ -174,6 +176,9 @@ pub struct VanaboutListRow {
     /// to 62 hold fixed ones.
     pub removable: bool,
     pub class: VanaboutRowClass,
+    /// A completed or claimable Records of Eminence record, which draws the
+    /// small tan dot in place of its class mark. Vana'Bout rows never set it.
+    pub record_dot: bool,
 }
 
 impl VanaboutListRow {
@@ -545,6 +550,10 @@ fn header_text(text: String) -> impl Bundle {
     )
 }
 
+/// The size and ink of the small mark a completed or claimable Records of
+/// Eminence record draws.
+pub(super) const ROE_DOT_MARK: (Length, Color) = (ORB_SMALL, theme::ROE_DOT);
+
 /// The round mark at the start of a list row or card name. `left` is the
 /// edge of a mark `size` wide, centred on a row `row_height` high.
 pub(super) fn row_mark(
@@ -635,7 +644,12 @@ fn spawn_row(
                 return;
             };
             let look = row.class.look();
-            line.spawn(objective_mark(look.orb_size, look.orb));
+            let (orb_size, orb) = if row.record_dot {
+                ROE_DOT_MARK
+            } else {
+                (look.orb_size, look.orb)
+            };
+            line.spawn(objective_mark(orb_size, orb));
             line.spawn(row_name(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),
@@ -747,6 +761,7 @@ mod tests {
             required,
             removable: slot <= 52,
             class: VanaboutRowClass::InLog,
+            record_dot: false,
         }
     }
 
@@ -855,6 +870,12 @@ mod tests {
         app.update();
         assert_eq!(shown(&mut app), 0);
         assert!(texts(&mut app).is_empty(), "the heading goes with the rows");
+        let pointers = app
+            .world_mut()
+            .query_filtered::<(), With<menu_cell_art::ListMenuPointerAnchor>>()
+            .iter(app.world())
+            .count();
+        assert_eq!(pointers, 0, "no row pointer over the detail");
         app.insert_resource(QuestsDetailOverlay::default());
         app.update();
         assert_eq!(shown(&mut app), 3);
@@ -1162,6 +1183,36 @@ mod tests {
             .map(|(node, _)| (node.width, node.height))
             .collect();
         assert_eq!(marks, [(ORB_SMALL.val(), ORB_SMALL.val())]);
+    }
+
+    /// Mark size follows completion in the reference lists: a completed or
+    /// claimable record draws the small tan dot whatever its row class is
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
+    #[test]
+    fn a_record_dot_row_draws_the_small_tan_dot_and_others_keep_their_class_mark() {
+        for class in [VanaboutRowClass::InLog, VanaboutRowClass::Completable] {
+            for record_dot in [false, true] {
+                let mut row = view_row(43, Some("Row"), 0, Some(1));
+                row.class = class;
+                row.record_dot = record_dot;
+                let mut app = app(vec![row], 0);
+                app.update();
+                let look = class.look();
+                let (size, colour) = if record_dot {
+                    ROE_DOT_MARK
+                } else {
+                    (look.orb_size, look.orb)
+                };
+                let world = app.world_mut();
+                let marks: Vec<_> = world
+                    .query::<(&Node, &BackgroundColor)>()
+                    .iter(world)
+                    .filter(|(node, _)| node.border_radius == BorderRadius::all(Val::Percent(50.0)))
+                    .map(|(node, fill)| (node.width, fill.0))
+                    .collect();
+                assert_eq!(marks, [(size.val(), colour)], "{class:?} {record_dot}");
+            }
+        }
     }
 
     #[test]
