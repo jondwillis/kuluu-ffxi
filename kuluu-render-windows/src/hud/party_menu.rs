@@ -672,6 +672,7 @@ mod tests {
             &app.world()
                 .resource::<kuluu_render_core::snapshot::SceneState>()
                 .snapshot,
+            &Default::default(),
         ));
         app.insert_resource(InputMode::Menu(stack));
 
@@ -871,7 +872,8 @@ mod tests {
         };
         snap.party[0].act_index = 5;
         snap.party[2].act_index = 9;
-        let mut pick = PartyMemberPick::open(PartyPickAction::RemoveMember, &snap);
+        let mut pick =
+            PartyMemberPick::open(PartyPickAction::RemoveMember, &snap, &Default::default());
         assert_eq!(
             pick.rows,
             [2, 1, 3],
@@ -894,18 +896,54 @@ mod tests {
             party: vec![member(1, true), member(2, false)],
             ..Default::default()
         };
-        let pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, &snap);
-        assert!(pick.still_applies(&snap));
+        let order = PartyRowOrder::default();
+        let pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, &snap, &order);
+        assert!(pick.still_applies(&snap, &order));
         snap.party[1].hp = 50;
-        assert!(pick.still_applies(&snap), "a vitals update keeps it");
+        assert!(
+            pick.still_applies(&snap, &order),
+            "a vitals update keeps it"
+        );
         snap.zone_generation += 1;
-        assert!(!pick.still_applies(&snap));
+        assert!(!pick.still_applies(&snap, &order));
         snap.zone_generation -= 1;
         snap.party.truncate(1);
-        assert!(!pick.still_applies(&snap));
+        assert!(!pick.still_applies(&snap, &order));
         snap.party.clear();
         snap.self_char_id = None;
-        assert!(!pick.still_applies(&snap), "a disconnect ends it");
+        assert!(!pick.still_applies(&snap, &order), "a disconnect ends it");
+    }
+
+    #[test]
+    fn a_rearranged_order_keeps_new_members_last_and_lapses_with_the_party() {
+        let mut app = menu_app(1, vec![member(1, true), member(2, false), member(3, false)]);
+        app.world_mut().resource_mut::<PartyRowOrder>().0 = vec![1, 3, 2];
+        let drawn = |app: &App| {
+            drawn_party_rows(
+                &app.world()
+                    .resource::<kuluu_render_core::snapshot::SceneState>()
+                    .snapshot,
+                app.world().resource::<PartyRowOrder>(),
+            )
+        };
+        app.update();
+        assert_eq!(drawn(&app), [1, 3, 2]);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party[1]
+            .hp = 50;
+        app.update();
+        assert_eq!(drawn(&app), [1, 3, 2], "a vitals update keeps it");
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party
+            .push(member(4, false));
+        app.update();
+        assert!(app.world().resource::<PartyRowOrder>().0.is_empty());
+        assert_eq!(drawn(&app), [1, 2, 3, 4]);
     }
 
     #[test]

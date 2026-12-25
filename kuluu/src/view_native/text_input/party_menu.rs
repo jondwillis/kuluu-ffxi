@@ -969,4 +969,113 @@ mod tests {
         );
         assert_eq!(top(&app), MenuKind::Party(PartyRole::Solo));
     }
+
+    /// A party of three led by the own character, with the pick of `intent`
+    /// open.
+    fn pick_of_three(intent: PartyIntent) -> Trial {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_message::<CommandFeedbackEmitted>()
+            .add_message::<ConfigFieldEdited>()
+            .add_message::<SfxEvent>()
+            .add_message::<PlayerSearchSubmit>()
+            .insert_resource(CommandTx(tx))
+            .init_resource::<PartyRowOrder>()
+            .init_resource::<FocusTarget>()
+            .add_systems(Update, (apply_party_request, apply_party_pick).chain());
+        let mut scene = kuluu_render::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![member(1, true), member(2, false), member(3, false)];
+        for (member, name) in scene.snapshot.party.iter_mut().zip(["One", "Two", "Three"]) {
+            member.name = Some(name.into());
+        }
+        app.insert_resource(scene);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.party_request = Some(intent);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        Trial { app, rx }
+    }
+
+    /// Presses Enter on row `row` of the open pick.
+    fn confirm_row(trial: &mut Trial, row: usize) {
+        {
+            let mut stack = stack(&mut trial.app);
+            let pick = stack.party_pick.as_mut().expect("picker open");
+            pick.row = row;
+            pick.confirmed = true;
+        }
+        trial.app.update();
+    }
+
+    #[test]
+    fn rearrange_swaps_two_rows_and_stays_in_the_pick() {
+        let mut trial = pick_of_three(PartyIntent::Rearrange);
+        let open = |trial: &mut Trial| stack(&mut trial.app).party_pick.clone().unwrap();
+        assert_eq!(open(&mut trial).rows, [1, 2, 3]);
+
+        confirm_row(&mut trial, 0);
+        assert_eq!(open(&mut trial).mark, None, "the own row takes no mark");
+        confirm_row(&mut trial, 1);
+        assert_eq!(open(&mut trial).mark, Some(1));
+        confirm_row(&mut trial, 0);
+        assert_eq!(open(&mut trial).mark, Some(1), "nor is it a second pick");
+        assert_eq!(open(&mut trial).rows, [1, 2, 3]);
+
+        confirm_row(&mut trial, 2);
+        let pick = open(&mut trial);
+        assert_eq!(pick.rows, [1, 3, 2]);
+        assert_eq!((pick.mark, pick.row, pick.confirmed), (None, 2, false));
+        assert_eq!(trial.app.world().resource::<PartyRowOrder>().0, [1, 3, 2]);
+        trial.app.update();
+        assert_eq!(open(&mut trial).rows, [1, 3, 2], "the pick stays open");
+        assert!(trial.rx.try_recv().is_err(), "nothing is sent");
+        assert!(notices(&mut trial.app).is_empty(), "no chat line");
+    }
+
+    #[test]
+    fn focus_pick_toggles_switches_and_prints_mode_121() {
+        let mut trial = pick_of_three(PartyIntent::Focus);
+        let line = |text: &str| CommandFeedback::ModeLine {
+            log_mode: 121,
+            text: text.into(),
+        };
+        let focus = |trial: &Trial| trial.app.world().resource::<FocusTarget>().id();
+        let reopen = |trial: &mut Trial| {
+            stack(&mut trial.app).party_request = Some(PartyIntent::Focus);
+            trial.app.update();
+        };
+
+        confirm_row(&mut trial, 0);
+        assert!(stack(&mut trial.app).party_pick.is_some(), "own row");
+        assert_eq!(focus(&trial), None);
+        assert!(notices(&mut trial.app).is_empty());
+
+        confirm_row(&mut trial, 1);
+        assert!(stack(&mut trial.app).party_pick.is_none());
+        assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+        assert_eq!(focus(&trial), Some(2));
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is enabled. (Two)")]
+        );
+
+        reopen(&mut trial);
+        confirm_row(&mut trial, 2);
+        assert_eq!(focus(&trial), Some(3));
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is enabled. (Three)")]
+        );
+
+        reopen(&mut trial);
+        confirm_row(&mut trial, 2);
+        assert_eq!(focus(&trial), None);
+        assert_eq!(
+            notices(&mut trial.app),
+            [line("Focus targeting is disabled.")]
+        );
+        assert!(trial.rx.try_recv().is_err(), "nothing is sent");
+    }
 }

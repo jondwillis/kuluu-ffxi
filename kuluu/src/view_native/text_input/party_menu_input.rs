@@ -271,7 +271,7 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
 mod tests {
     use super::*;
     use kuluu_render::hud::party_menu::{
-        PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole,
+        PartyMemberPick, PartyMemberPickRows, PartyPickAction, PartyRole, PartyRowOrder,
     };
 
     fn member(id: u32, leader: bool) -> kuluu_snapshot::PartyMember {
@@ -381,6 +381,7 @@ mod tests {
         stack.party_pick = Some(PartyMemberPick::open(
             PartyPickAction::RemoveMember,
             &snapshot,
+            &PartyRowOrder::default(),
         ));
         assert!(press(Key::ArrowDown, &mut stack, &mut scene));
         assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
@@ -403,10 +404,39 @@ mod tests {
         stack.party_pick = Some(PartyMemberPick::open(
             PartyPickAction::RemoveMember,
             &snapshot,
+            &PartyRowOrder::default(),
         ));
         press(Key::Enter, &mut stack, &mut scene);
         assert!(stack.party_pick.as_ref().unwrap().confirmed);
         assert_eq!(stack.party_request, None, "Enter goes to the picker only");
+    }
+
+    #[test]
+    fn escape_drops_the_rearrange_mark_before_it_leaves_the_pick() {
+        let mut scene = SceneState::default();
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![member(1, true), member(2, false)],
+            ..Default::default()
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        let mut pick = PartyMemberPick::open(
+            PartyPickAction::Rearrange,
+            &snapshot,
+            &PartyRowOrder::default(),
+        );
+        pick.mark = Some(1);
+        stack.party_pick = Some(pick);
+        press(Key::Escape, &mut stack, &mut scene);
+        let pick = stack.party_pick.as_ref().expect("the pick stays");
+        assert_eq!(pick.mark, None);
+        press(Key::Escape, &mut stack, &mut scene);
+        assert!(stack.party_pick.is_none());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::Leader)
+        );
     }
 
     /// The member list window takes every key and Escape closes only it.
