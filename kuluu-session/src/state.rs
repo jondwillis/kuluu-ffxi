@@ -1928,6 +1928,9 @@ pub enum CutsceneCue {
     ActorLookAt {
         actor: CutsceneActor,
         target: CutsceneActor,
+        /// The event heading of the turn, in the VM's 4096-step full-circle units. The renderer
+        /// turns the actor from the drawn positions instead.
+        heading: Option<i32>,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     ActorStopAction {
