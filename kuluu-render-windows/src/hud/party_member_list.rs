@@ -451,6 +451,59 @@ mod tests {
         assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
     }
 
+    /// The reference starts a row's name 133 px right of its opening bracket and draws the
+    /// sixteen characters of a shown row's details 107 px wide
+    /// (artifacts/implement-084c-w351/r19_ref.png).
+    #[test]
+    fn the_row_text_and_name_column_follow_the_reference() {
+        use crate::hud::style::{points_of, text_size};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_window).unwrap();
+        world.flush();
+        let row = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .find_map(|(entity, slot)| (slot.0 == 0).then_some(entity))
+            .unwrap();
+        let children: Vec<Entity> = world.get::<Children>(row).unwrap().to_vec();
+        let part_of = |cell: Entity| {
+            world
+                .get::<Children>(cell)
+                .and_then(|texts| texts.iter().find_map(|t| world.get::<Part>(t)))
+        };
+        let at = |want: fn(&Part) -> bool| {
+            children
+                .iter()
+                .position(|cell| part_of(*cell).is_some_and(want))
+                .unwrap()
+        };
+        let details = at(|part| matches!(part, Part::Details));
+        let name = at(|part| matches!(part, Part::Name));
+
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let gap = px(world.get::<Node>(row).unwrap().column_gap);
+        let columns: f32 = children[details..name]
+            .iter()
+            .map(|cell| {
+                let node = world.get::<Node>(*cell).unwrap();
+                px(node.width) + px(node.margin.left) + px(node.margin.right) + gap
+            })
+            .sum();
+        let offset = columns + px(world.get::<Node>(children[name]).unwrap().padding.left);
+        let ratio = offset / 133.0;
+        assert!((0.9..=1.1).contains(&ratio), "name column: {ratio}");
+
+        for cell in [children[details], children[name]] {
+            let text = world.get::<Children>(cell).unwrap()[0];
+            assert_eq!(
+                world.get::<TextFont>(text).unwrap().font_size,
+                bevy::text::FontSize::from(text_size::TITLE)
+            );
+        }
+    }
+
     fn anonymous(name: &str) -> PartyMemberListRow {
         PartyMemberListRow {
             name: name.into(),

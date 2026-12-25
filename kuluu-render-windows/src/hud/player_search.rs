@@ -1053,6 +1053,57 @@ mod tests {
         assert!(chrome.is_menu_window());
     }
 
+    /// A result row has the columns of a Member List row, whose name the reference starts
+    /// 133 px right of the opening bracket (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn a_result_row_places_the_name_as_the_reference_does() {
+        use crate::hud::style::{points_of, text_size};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_results_window).unwrap();
+        world.flush();
+        let row = world
+            .query::<(Entity, &RowSlot)>()
+            .iter(&world)
+            .find_map(|(entity, slot)| (slot.0 == 1).then_some(entity))
+            .unwrap();
+        let children: Vec<Entity> = world.get::<Children>(row).unwrap().to_vec();
+        let part_of = |cell: Entity| {
+            world
+                .get::<Children>(cell)
+                .and_then(|texts| texts.iter().find_map(|t| world.get::<Part>(t)))
+        };
+        let at = |want: fn(&Part) -> bool| {
+            children
+                .iter()
+                .position(|cell| part_of(*cell).is_some_and(want))
+                .unwrap()
+        };
+        let details = at(|part| matches!(part, Part::Details));
+        let name = at(|part| matches!(part, Part::Name));
+
+        let px = |val: Val| points_of(val).unwrap_or(0.0);
+        let gap = px(world.get::<Node>(row).unwrap().column_gap);
+        let offset: f32 = children[details..name]
+            .iter()
+            .map(|cell| {
+                let node = world.get::<Node>(*cell).unwrap();
+                px(node.width) + px(node.margin.left) + px(node.margin.right) + gap
+            })
+            .sum();
+        let ratio = offset / 133.0;
+        assert!((0.9..=1.1).contains(&ratio), "name column: {ratio}");
+
+        for cell in [children[details], children[name]] {
+            let text = world.get::<Children>(cell).unwrap()[0];
+            assert_eq!(
+                world.get::<TextFont>(text).unwrap().font_size,
+                bevy::text::FontSize::from(text_size::TITLE)
+            );
+        }
+    }
+
     fn answer(rows: Vec<PlayerSearchRow>, total: u16) -> PlayerSearchView {
         PlayerSearchView {
             state: PlayerSearchState::Rows,
