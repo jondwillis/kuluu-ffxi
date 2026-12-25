@@ -456,6 +456,7 @@ fn resolve_equipment(s: &SessionState) -> [Option<u16>; 16] {
 fn char_stats_to_wire(c: crate::state::CharStatsRaw) -> wire::CharStats {
     // CLISTATUS sends item level as the amount above 99 (0 = no iLv gear), so retail
     // adds 99 back for display. vendor/server/src/map/utils/charutils.cpp getItemLevelDifference.
+    // The wire rule is a server contract; retail's display is unverified.
     const ILVL_BASE: u16 = 99;
     let item_level = if c.ilvl >= 1 {
         ILVL_BASE + c.ilvl as u16

@@ -254,6 +254,7 @@ async fn read_binary_response(
 /// and the client carries it as the 16-byte `identifer` of every lobby
 /// packet header; retail's PlayOnline Viewer supplies the identifer and the
 /// authCode instead (vendor/server/src/login/login_packets.h packet_t).
+/// The retail side is unverified; LSB's fields are a server contract.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthSession {
     pub account_id: u32,
@@ -279,6 +280,7 @@ pub const LOBBY_AUTH_CODE_LEN: usize = 64;
 /// The authCode retail's lobby validates in the 0x26. LSB never reads the
 /// field, so both of its auth flavors leave it zero; only a PlayOnline
 /// handoff fills it. Debug output redacts it because it is a live credential.
+/// That retail's lobby validates it is unverified.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LobbyAuthCode(pub [u8; LOBBY_AUTH_CODE_LEN]);
 

@@ -213,6 +213,7 @@ pub struct Entity {
     /// retail nameplate colour and icon markers. Preserved across pos-only
     /// updates like `look`, since the server only refreshes the words when the
     /// General send-flag bit is set.
+    /// Unverified: no tracked record that retail draws both from these words.
     #[serde(skip)]
     pub char_flags: Option<ffxi_proto::decode::CharFlags>,
 
@@ -233,6 +234,7 @@ pub struct Entity {
     /// char_update.cpp `CCharUpdatePacket::updateWith` — so a General-block update
     /// does not refresh it; preserved across non-Model updates like `mount_id`.
     /// Drives the retail Monstrosity nameplate marker (0xAB).
+    /// The retail marker is unverified here.
     #[serde(skip)]
     pub monstrosity: Option<bool>,
 
@@ -290,6 +292,7 @@ pub struct ChatLine {
     /// Per-substitution colouring, for the lines retail renders multicoloured.
     /// Empty means the whole line takes the channel colour; when set, the
     /// concatenated span text equals `text`.
+    /// Which lines retail colours this way is unverified here.
     #[serde(default)]
     pub spans: Vec<ChatSpan>,
 
@@ -358,6 +361,7 @@ impl ChatLine {
 
     /// A line whose spans carry retail's colouring; `text` is kept as their
     /// concatenation so every plain-text consumer still reads the whole line.
+    /// The retail colouring is unverified here.
     pub fn spanned(channel: ChatChannel, spans: Vec<ChatSpan>) -> Self {
         Self {
             channel,
@@ -1339,6 +1343,7 @@ pub struct AhCatalogView {
 
 /// Serde mirror of `ffxi_proto::search::AhListing` — open-listing counts (the
 /// retail catalog's bracketed `[N]` stock numbers), never prices.
+/// That retail's catalog brackets these counts is unverified.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AhListingView {
     pub item_id: u16,
@@ -1466,6 +1471,7 @@ pub struct WidescanEntry {
     /// zone NPC-name DAT name for `act_index`, resolved at decode like retail
     /// (research/XiPackets world/server/0x00F4). The viewer still falls back to
     /// the local entity name.
+    /// The retail fallback is unverified (docs/reference-citation-protocol-session-contracts.json).
     pub name: String,
 }
 
@@ -1628,10 +1634,12 @@ pub struct DialogState {
     /// Whether ESC may cancel this event (retail's CliEventCancelFlag; the VM's
     /// 0x42 disarms it in cutscenes that lock you in, 0x2E re-arms). Defaults to
     /// true so frames from an unknown producer stay cancellable.
+    /// Retail's flag is unverified (research/XiEvents).
     #[serde(default = "cancel_armed_default")]
     pub cancel_armed: bool,
     /// The speaking entity's target index for this frame; `None` is a line the
     /// bytecode prints with no speaker (retail renders those headerless).
+    /// That retail renders these headerless is unverified.
     #[serde(default)]
     pub speaker_index: Option<u16>,
     /// The line carried an item / key-item marker (`{Item:N}` / `{KeyItem:N}`)
@@ -1643,6 +1651,7 @@ pub struct DialogState {
     /// its own — the entry's `7F 34/35/36 NN` auto-prompt code
     /// (research/cexi-docs/dialog/format.md); `None` waits for a key press.
     /// The session counts it down and advances exactly like a key press.
+    /// Unverified lead: the retail timing is not paired.
     #[serde(default)]
     pub auto_advance: Option<u8>,
     /// Byte offset in `prompt` where the segment the frame just added starts;
@@ -1978,6 +1987,7 @@ pub enum CutsceneCue {
 /// (vendor/server/data/enums/music_slot.yaml `MusicSlot`, ZoneDay..Fishing).
 /// The 0x5D event opcode sets retail's single master music volume, so it is
 /// carried as the same volume on every slot.
+/// That retail has one master volume is unverified.
 pub const MUSIC_SLOT_COUNT: u8 = 8;
 
 /// Wares an NPC shop can hold. The reference client's shop table is a fixed
@@ -2252,6 +2262,7 @@ pub enum DeliveryBoxOp {
     Confirm,
     /// Select an inbox slot before removal (server echoes the item; retail
     /// sends this ahead of Get). LSB pins its BoxNo to Incoming.
+    /// That retail sends it before Get is unverified.
     Accept { slot: u8 },
     /// Return the incoming item in inbox slot `slot` to its sender.
     Reject { slot: u8 },
@@ -3544,6 +3555,7 @@ pub enum AgentEvent {
     /// box hides until the next [`AgentEvent::EventDialog`] reopens it —
     /// otherwise the dismissed line (and its advance hint) lingers over camera
     /// moves and holds.
+    /// The retail flag behaviour is unverified (research/XiEvents).
     DialogDismissed,
 
     /// An event session opened. Distinct from [`AgentEvent::EventStart`],
@@ -3613,6 +3625,7 @@ pub enum AgentEvent {
     /// `ShopUpdated` that follows this event, and the shop window puts the
     /// price on the item's row; retail shows the quote there, not in the chat
     /// log, so `apply_event` records no state change for it.
+    /// Where retail shows the quote is unverified here.
     ShopSellAppraisal {
         price: u32,
         item_index: u8,
@@ -4783,6 +4796,7 @@ pub enum AgentCommand {
     /// `sub_area` is the LSB `SubMapNumber`/`PChar->loc.boundary` value —
     /// pass `ffxi_proto::map::submap::NO_SUB_AREA` (0) for "no sub-area",
     /// matching retail's clamp of a negative boundary.
+    /// The retail clamp is unverified.
     ReportSubArea {
         sub_area: u16,
     },
@@ -5074,6 +5088,7 @@ pub enum AgentCommand {
     /// Ask the server to consolidate same-id partial stacks in a container
     /// (retail's inventory "Sort"). `container` is the LSB CONTAINER_ID
     /// (LOC_INVENTORY = 0). See GP_CLI_COMMAND_ITEM_STACK (0x03A).
+    /// That this is retail's Sort is unverified.
     StackInventory {
         container: u8,
     },
@@ -5081,6 +5096,7 @@ pub enum AgentCommand {
     /// One delivery box request (c2s 0x04D PBX). The session auto-sequences
     /// the retail flows (open → Work → Check → Recv/Confirm) on the server's
     /// 0x04B replies; explicit ops here are for agents driving it directly.
+    /// The retail flow order is unverified here.
     DeliveryBox {
         #[serde(flatten)]
         op: DeliveryBoxOp,
@@ -5089,6 +5105,7 @@ pub enum AgentCommand {
     /// Take an incoming parcel from inbox `slot`. The session runs the retail
     /// Accept→Get chain (`DeliveryBoxSession::request_take`) rather than a raw
     /// single op, since Get depends on the Accept ack.
+    /// The retail chain is unverified here.
     DeliveryTake {
         slot: u8,
     },
@@ -5110,6 +5127,7 @@ pub enum AgentCommand {
     /// away (retail's Items > Drop). Gil, locked slots and filled storage slips
     /// are refused server-side
     /// (vendor/server/src/map/packets/c2s/0x028_item_dump.cpp process).
+    /// That this is retail's Drop is unverified.
     DropItem {
         container: u8,
         index: u8,
@@ -5455,6 +5473,7 @@ pub enum AgentCommand {
     /// `sorts` are the server-side ORDER BY params
     /// (`ffxi_proto::search::SORT_*`); empty = retail's "natural" ascending
     /// item-id order. Runs on its own task; one search in flight at a time.
+    /// Retail's ordering is unverified.
     AhBrowse {
         category: u8,
         #[serde(default)]
@@ -5945,6 +5964,7 @@ pub enum MogHouseExit {
     /// (retail derives it from the current zone — research/XiPackets/world/client/
     /// 0x005E; LSB's mode-0 path never reads it, and 0 = Default is in the
     /// MYROOMEXITBIT validator enum).
+    /// The retail derivation is unverified (docs/reference-citation-protocol-session-contracts.json).
     Home {
         #[serde(default)]
         exit_bit: u8,
@@ -6108,6 +6128,7 @@ pub struct FishingArrow {
 /// Which "something caught the hook" line the server sent. Retail labels the
 /// mini-game bar off it (research/xim FishHppUi.kt); nothing in 0x115 carries
 /// the size, so this is the only signal.
+/// Contract: stale in docs/reference-citation-protocol-session-contracts.json; unverified.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FishSize {
     Small,
@@ -6341,9 +6362,10 @@ impl ActionKind {
     /// cast time (ms), present only for spells with a non-zero cast time. Instant
     /// spells and non-spell actions have no cast bar (retail shows a bar only
     /// while a spell winds up).
-    /// `dat_cast_ms` is the retail client's own cast time (from the spell DAT); when
-    /// present it wins, since the real client displays and locks on that value. Falls
+    /// `dat_cast_ms` is the spell DAT's cast time; when
+    /// present it wins (that retail locks on it is unverified). Falls
     /// back to the LSB-scraped cast time when the DAT is unavailable.
+    /// That retail shows no bar for instant casts is unverified.
     pub fn cast_bar(&self, dat_cast_ms: Option<u32>) -> Option<(String, u32)> {
         match self {
             ActionKind::CastMagic { spell_id, .. } => {

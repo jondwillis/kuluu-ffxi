@@ -1146,6 +1146,7 @@ pub struct CharCreateSpec {
     /// of the C2L 0x21 register packet; retail leaves that byte zero, which
     /// the server reads as "play it".
     /// vendor/server/src/login/view_session.cpp
+    /// That retail leaves it zero is unverified.
     pub skip_intro_cs: u8,
 }
 
@@ -1273,6 +1274,7 @@ fn build_view_register_char(
     buf[57] = size;
     // Byte 58 is unused by retail and ignored by the server's field reads —
     // our kuluu<->LSB extension: 1 = skip the intro cutscene.
+    // That retail leaves it unused is unverified.
     buf[58] = skip_intro_cs;
     buf[60] = face;
     wire.seal(&mut buf);
@@ -2036,6 +2038,7 @@ mod tests {
     /// research/XiPackets/lobby/C2S_0x0026_RequestLobbyLogin.md example packet
     /// (session-specific bytes replaced): the fields the lobby reads sit where
     /// retail puts them.
+    /// Contract observed (static): docs/reference-citation-protocol-lobby-contracts.json.
     #[test]
     fn lobby_login_matches_the_retail_layout() {
         let hash = [0x48u8; 16];
@@ -2161,6 +2164,7 @@ mod tests {
     /// passwd, DLL hash index and authcode checksum after the name
     /// (research/XiPackets/lobby/C2S_0x0007_RequestSelectChr.md), and an MD5
     /// header.
+    /// Contract observed (static): docs/reference-citation-protocol-lobby-contracts.json.
     #[test]
     fn a_playonline_select_carries_the_retail_passwd_and_checksum() {
         let mut wire = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();

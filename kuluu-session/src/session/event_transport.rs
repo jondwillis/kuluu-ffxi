@@ -561,6 +561,7 @@ const WIRE_HEADING_UNITS: f32 = (u8::MAX as u16 + 1) as f32;
 //     (x, z) and snaps EventPos[1] (y) to the floor, and SET_EVENT_POS
 //     (0x0037.md) VCalibrate-snaps EventPos[1] to the ground height.
 // So wire z (height) is event y, and wire y (ground) is event z.
+// Partial contract: docs/reference-citation-events-dialog-contracts.json.
 pub(super) fn event_position(position: Position) -> EventPosition {
     EventPosition {
         x: (position.pos.x * EVENT_COORD_UNITS) as i32,

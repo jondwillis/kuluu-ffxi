@@ -2025,6 +2025,7 @@ pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Ve
     // packet (PacketValidator .mustEqual(unknown00, 3), 0x0b6_chat_name.cpp);
     // the retail client always sends 3. Without it every tell — and the
     // customMenu reply — is silently dropped.
+    // That retail always sends 3 is unverified; the 3 is a server contract.
     buf[4] = CHAT_NAME_UNKNOWN00;
 
     buf[6..6 + r_len].copy_from_slice(&r_bytes[..r_len]);
@@ -2041,6 +2042,7 @@ pub(crate) const CHAT_NAME_UNKNOWN00: u8 = 3;
 // EventNum u16 (zone id; retail echoes the GP_SERV LOGIN EventNum,
 // 0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN), EventPara u16 (the event id the validator matches
 // against currentEvent->eventId, validation.cpp PacketValidator::isInEvent).
+// The echo is a server contract; that retail does it is unverified.
 pub(crate) fn build_subpacket_event_end(
     sync: u16,
     unique_no: u32,
@@ -2236,7 +2238,7 @@ pub(crate) fn build_subpacket_scenario_item(
 // ItemNum u32 @4, Category1 u8 @8, Category2 u8 @9, ItemIndex1 u8 @10,
 // ItemIndex2 u8 @11 — 12 bytes (size_words = 3). An ItemIndex2 < 82 asks for a
 // same-id stack merge into that slot; anything larger lets the server pick a free
-// slot (0x029_item_move.cpp process), which retail requests with 0xFF.
+// slot (0x029_item_move.cpp process), which retail requests with 0xFF (unverified).
 pub(crate) const ITEM_MOVE_AUTO_SLOT: u8 = 0xFF;
 
 pub(crate) fn build_subpacket_maprect(
