@@ -247,6 +247,11 @@ pub(super) fn handle(
                     "0x0DF GROUP_ATTR",
                 );
                 chat_receipts.party_mut().insert(attrs.unique_no);
+                if attrs.unique_no == self_char_id {
+                    let _ = event_tx.send(AgentEvent::MonstrosityPartyNameReceived {
+                        name: attrs.monster_name,
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
                 });
