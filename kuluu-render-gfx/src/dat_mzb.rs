@@ -6433,6 +6433,22 @@ mod terrain_contact_metadata_tests {
         assert_eq!(order, vec![Some(32), None, Some(16), None]);
     }
 
+    #[test]
+    fn a_wider_interior_grid_is_read_about_the_shared_centre() {
+        let mut geometry = MzbCollisionGeometry::from_block(cell_floor(32, false, (15, 15)));
+        // Main cell (15, 15) of a 32-cell grid is cell (23, 23) of a 48-cell interior grid.
+        geometry.set_block(ZONE_SLOT_SUB_AREA, cell_floor(48, false, (23, 23)));
+        let order = geometry
+            .terrain_contact_candidates_linked(
+                Vec3::ZERO,
+                Vec3::ZERO,
+                |face| face.object_index,
+                |_, _, _| {},
+            )
+            .unwrap();
+        assert_eq!(order, vec![Some(32), Some(48)]);
+    }
+
     /// The 5 by 5 window of the extended flag is from static reading; it was not observed live.
     #[test]
     fn an_extended_grid_visits_five_by_five_cells_from_static_reading() {
