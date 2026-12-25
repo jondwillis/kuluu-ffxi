@@ -1,0 +1,382 @@
+{
+ "id": "nameplate-overlap-and-event-10098-status-observation-implement-084c-w278-20261225",
+ "actor": "implement-084c-w278",
+ "date": "2026-12-25 (UTC)",
+ "beads": [
+  "kuluu-next-ql85m",
+  "kuluu-next-n4fc7"
+ ],
+ "setup": {
+  "server": "shared xi-trial",
+  "reference": "pin 4cb22de1 (build/reference-november), baseline profile, 1280x720, 15 FPS, Surveyfivr (sv5ref1114)",
+  "kuluu": "build/implement-084c-w253/bin/kuluu-5f5598ffb (commit 5f5598ffb), minimal-ui, 15 FPS, Surveyfivn (sv5nat1114)",
+  "partner": "headless Kuluu 5f5598ffb, Surveysixn (sv6nat1114); same race and look",
+  "note": "15 FPS launch: no timing claim below is finer than the 1 s sample interval"
+ },
+ "nameplate_overlap": {
+  "zone": 230,
+  "observer_pos": [
+   159,
+   -2,
+   158.7
+  ],
+  "partner_pos": "x = 159 + separation, z 158.7; 'alone' rows use the same x with z offset +1.75 (separation >= 0) or +1.5 (< 0)",
+  "camera": {
+   "eye": [
+    155,
+    -4.64,
+    158.7
+   ],
+   "look_at": [
+    159,
+    -3.14,
+    158.7
+   ],
+   "pitch_rad": -0.359,
+   "standoff_yalm": 4,
+   "focal": 350,
+   "both_clients": "identical (preflight match; Kuluu chase pitch +0.3588, yaw -pi/2, distance 4)"
+  },
+  "units": "screen y in 1280x720 px, top edge of the name lettering / of the hair",
+  "table": [
+   {
+    "view_axis_separation_yalm": 0,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 229.0,
+     "partner_plate_top_alone": 228.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 262.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 228.0,
+     "partner_plate_top_alone": 228.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 261.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": 0.25,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 222.0,
+     "partner_plate_top_alone": 222.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 254.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 222.0,
+     "partner_plate_top_alone": 222.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 253.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": 0.5,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 216.0,
+     "partner_plate_top_alone": 216.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 247.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 216.0,
+     "partner_plate_top_alone": 216.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 246.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": 1.0,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 207.0,
+     "partner_plate_top_alone": 207.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 235.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 206.5,
+     "partner_plate_top_alone": 206.5,
+     "own_head_top": 261.5,
+     "partner_head_top": 234.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": 1.5,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 199.0,
+     "partner_plate_top_alone": 199.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 224.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 198.5,
+     "partner_plate_top_alone": 198.5,
+     "own_head_top": 261.5,
+     "partner_head_top": 225.0
+    }
+   },
+   {
+    "view_axis_separation_yalm": 2.0,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 192.0,
+     "partner_plate_top_alone": 192.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 216.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 192.0,
+     "partner_plate_top_alone": 192.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 217.0
+    }
+   },
+   {
+    "view_axis_separation_yalm": 3.0,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 181.0,
+     "partner_plate_top_alone": 181.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 203.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 181.0,
+     "partner_plate_top_alone": 181.0,
+     "own_head_top": 263.0,
+     "partner_head_top": 202.0
+    }
+   },
+   {
+    "view_axis_separation_yalm": -0.25,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 235.0,
+     "partner_plate_top_alone": 235.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 271.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 235.0,
+     "partner_plate_top_alone": 235.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 270.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": -0.5,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 244.0,
+     "partner_plate_top_alone": 244.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 281.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 243.0,
+     "partner_plate_top_alone": 243.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 280.5
+    }
+   },
+   {
+    "view_axis_separation_yalm": -1.0,
+    "ref": {
+     "own_plate_top": 229.0,
+     "partner_plate_top_overlapping": 263.0,
+     "partner_plate_top_alone": 263.0,
+     "own_head_top": 262.0,
+     "partner_head_top": 305.0
+    },
+    "kuluu": {
+     "own_plate_top": 228.0,
+     "partner_plate_top_overlapping": 263.0,
+     "partner_plate_top_alone": 263.0,
+     "own_head_top": 261.5,
+     "partner_head_top": 304.5
+    }
+   }
+  ],
+  "lateral_at_1_yalm": {
+   "lateral_offsets_yalm": [
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.5,
+    2,
+    -1
+   ],
+   "partner_plate_top": {
+    "ref": 207,
+    "kuluu": 206.5
+   },
+   "result": "same at every offset, overlapping or not"
+  },
+  "lateral_at_0_yalm": {
+   "lateral_offsets_yalm": [
+    0.5,
+    1,
+    1.5,
+    2
+   ],
+   "partner_plate_top": {
+    "ref": 228,
+    "kuluu": 228
+   },
+   "own_plate_top": {
+    "ref": 229,
+    "kuluu": 228
+   },
+   "result": "plates overlap side by side at one height; neither moves"
+  },
+  "rule": "No stacking rule. Each plate keeps the offset of its own actor's projection; the nearer actor's plate draws over the farther one. The vertical gap in an overlap is perspective only.",
+  "kuluu": "Agrees: every plate top is within 1 px of the reference at every step.",
+  "residual": "At exactly equal view depth (separation 0, coincident or lateral 0.5) the reference draws the own name over the other PC's; Kuluu draws the other PC's over the own. Unequal depth orders nearer-on-top on both. Scored inside tolerance.",
+  "w216_frames": "The earlier Kuluu frame used a different camera; at the same camera the two clients agree.",
+  "side_observation_unmeasured": "After the partner's !pos teleport, Kuluu showed the old position or no partner model for more than 5 to 9 s in several steps; the reference showed the new position within 4 s. Not measured further.",
+  "frames": "artifacts/implement-084c-w278/ql85m/<step>_{ref,kuluu}.png, measurements.json, positions-{ref,kuluu}.json"
+ },
+ "event_10098_player_status": {
+  "scenario": "!zone 243, 40 s idle, bare !cs 10098 on both clients; one sample per second from each side's !cs send",
+  "quantities": {
+   "ref_status": "xi.game.entity(self,'Status'), the value the golden and control.lua read",
+   "ref_status_server": "xi.game.entity(self,'StatusServer')",
+   "kuluu_status": "world_input player.status, the last received self s2c 0x037 status byte",
+   "kuluu_status_presentation": "world_input player.status_presentation"
+  },
+  "survey_record": "docs/event-op-33-clear-survey-131d-w540-20261209.json names only player.status; it has no second field.",
+  "run1": {
+   "ref_status": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     16,
+     0
+    ]
+   ],
+   "ref_status_server": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     4
+    ]
+   ],
+   "kuluu_status": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "kuluu_status_presentation": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "menu_open_s": {
+    "ref": 18,
+    "kuluu": 15
+   },
+   "sampled_to_s": 59
+  },
+  "run2": {
+   "ref_status": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     9,
+     0
+    ]
+   ],
+   "ref_status_server": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "kuluu_status": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "kuluu_status_presentation": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "menu_open_s": {
+    "ref": 11,
+    "kuluu": 11
+   },
+   "sampled_to_s": 29
+  },
+  "series_format": "[second of first sample with the value, value]; the value holds to the next pair or the end",
+  "verdict": "Query fault. Kuluu's player.status matches the reference StatusServer (0, then 4). The golden reads the reference client Status, which returns to 0 about 2 s before the menu opens while StatusServer stays 4.",
+  "golden_check": {
+   "command": "pair_drive.py --key-drive 54379 --agent ... golden event-10098-ru-lude-bare-cs-airship --require-match (Kuluu only, menu open)",
+   "exit": 6,
+   "diffs": [
+    {
+     "path": "player.status",
+     "ref": 0,
+     "kuluu": 4
+    }
+   ],
+   "zone_id": "matches"
+  },
+  "unmeasured": "Whether the client Status drop changes anything visible. Kuluu has no counterpart value.",
+  "samples": "artifacts/implement-084c-w278/n4fc7-samples.json, n4fc7-samples-run2.json, n4fc7/menu_open_{ref,kuluu}.png"
+ },
+ "cleanup": "chars 17, 18 and 21 positions restored by UPDATE and re-read; clients ended (Kuluu 27356, reference 14540, headless 14522); leases and host reservation released."
+}
