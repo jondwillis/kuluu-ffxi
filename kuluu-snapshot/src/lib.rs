@@ -4313,7 +4313,8 @@ pub struct DialogState {
     #[serde(default)]
     pub auto_advance: Option<u8>,
     /// Where the event line asks to be drawn, from its entry's `0x02`/`0x03`
-    /// codes; `None` keeps the default narration position.
+    /// codes or event opcode 0x67; `None` keeps the default narration
+    /// position.
     #[serde(default)]
     pub placement: Option<DialogPlacement>,
     /// Row an event selection opens on, from the script's QUERY instruction.
@@ -4360,11 +4361,13 @@ pub struct DialogState {
     pub maze_view: Option<MazeTabulaView>,
 }
 
-/// A text position in pixels of the reference's 720-line frame.
+/// A message position: a value of 0 or more is in UI pixels from the window
+/// top-left, a negative value is a percent of the UI width or height at the
+/// message box centre.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DialogPlacement {
-    pub x: u16,
-    pub y: u16,
+    pub x: i16,
+    pub y: i16,
 }
 
 /// A run of a choice row drawn in a text colour other than the default.
@@ -7239,6 +7242,17 @@ mod tests {
             hex, SNAPSHOT_DEFAULT_POSTCARD_HEX,
             "SceneSnapshot postcard encoding changed: update the pin deliberately and rebuild relay consumers together"
         );
+    }
+
+    /// A negative message position is a percent of the frame, so the wire
+    /// carries it signed (postcard zigzag varints).
+    #[test]
+    fn a_negative_dialog_placement_has_a_signed_wire_form() {
+        let placement = DialogPlacement { x: -50, y: -85 };
+        let bytes = postcard::to_allocvec(&placement).unwrap();
+        assert_eq!(bytes, [0x63, 0xA9, 0x01]);
+        let back: DialogPlacement = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(back, placement);
     }
 
     /// The authored base plays at unity; halves of it walk in half-speed slow
