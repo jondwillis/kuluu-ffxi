@@ -1294,9 +1294,19 @@ pub fn equipment_job_fits(
         && (main_lv == 0 || info.level <= main_lv)
 }
 
+/// Whether the race bit of the player's look is in the item's race mask. A race
+/// not yet known refuses nothing.
+pub fn equipment_race_fits(snap: &kuluu_snapshot::SceneSnapshot, races_mask: u16) -> bool {
+    crate::hud::auction::self_race(snap).is_none_or(|race| {
+        1u16.checked_shl(u32::from(race))
+            .is_some_and(|bit| races_mask & bit != 0)
+    })
+}
+
 /// Build the shared Equipment membership, exact-instance actions, and display order.
 /// With a slot, the rows keep every item that fits the slot, including items the
-/// job cannot equip; callers read `equipment_job_fits` to dim those rows.
+/// job cannot equip or the race cannot wear; callers read `equipment_job_fits`
+/// and `equipment_race_fits` to dim those rows.
 pub fn equipment_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,

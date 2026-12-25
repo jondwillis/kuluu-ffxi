@@ -69,13 +69,14 @@ pub(in crate::view_native::launcher_ui) fn entering(
 }
 
 /// Whether `state` is drawn over the character list, which stays behind it:
-/// the delete prompt, the File Slot picker and its confirm.
+/// the delete prompt, the File Slot picker, its confirm and its result notice.
 pub(in crate::view_native::launcher_ui) fn over_roster(state: &LauncherState) -> bool {
     matches!(
         state,
         LauncherState::CharDeleteConfirm
             | LauncherState::SettingsSlots
             | LauncherState::SettingsConfirm
+            | LauncherState::SettingsNotice
     )
 }
 
@@ -300,6 +301,7 @@ mod tests {
             LauncherState::CharDeleteConfirm,
             LauncherState::SettingsSlots,
             LauncherState::SettingsConfirm,
+            LauncherState::SettingsNotice,
         ] {
             app.add_systems(OnExit(state), despawn_preview_after_prompt);
         }
@@ -358,12 +360,19 @@ mod tests {
         }
     }
 
+    /// The reference keeps the list behind the result notice
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
     #[test]
-    fn preview_goes_when_a_settings_task_reports() {
+    fn preview_stays_behind_a_settings_report_and_returns_with_it() {
         let mut app = preview_app();
-        goto(&mut app, LauncherState::SettingsConfirm);
-        goto(&mut app, LauncherState::LobbyNotice);
-        assert_eq!(roots(&mut app), 0);
+        for state in [
+            LauncherState::SettingsConfirm,
+            LauncherState::SettingsNotice,
+            LauncherState::CharList,
+        ] {
+            goto(&mut app, state.clone());
+            assert_eq!(roots(&mut app), 1, "{state:?}");
+        }
     }
 
     #[test]

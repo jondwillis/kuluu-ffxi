@@ -254,9 +254,10 @@ fn clear_campaign_view(
     view.cleared_at = Some(held);
 }
 
-/// The top panel stands on the side opposite the map cursor's half of the
-/// window. `cursor_x` is in viewport heights, so the window is `aspect` wide.
-fn panel_region(cursor_x: f32, aspect: f32) -> HudRegion {
+/// The top panel of a Region Info map, Conquest included, stands on the side
+/// opposite the map cursor's half of the window. `cursor_x` is in viewport
+/// heights, so the window is `aspect` wide.
+pub(super) fn panel_region(cursor_x: f32, aspect: f32) -> HudRegion {
     if cursor_x < aspect * 0.5 {
         HudRegion::RightMenus
     } else {
@@ -930,6 +931,7 @@ mod tests {
             ranks: [1; 3],
             controls: [ConquestControl::Neutral; 19],
             influence: [0; 19],
+            current_shares: [0; 4],
             tally_days: 0,
             receipt: 1,
             besieged,

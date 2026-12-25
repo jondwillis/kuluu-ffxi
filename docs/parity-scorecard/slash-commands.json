@@ -2353,11 +2353,12 @@
   {
    "family": "slash-commands",
    "scenario": "/translate <term>: request (c2s 0x02B) and the dictionary reply line; language arguments rejected",
-   "status": "matched",
-   "bead": "kuluu-next-1yjl.78",
-   "evidence": "docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json S2; local lock slot 0 (synthetic provider where injected, not LSB-produced behaviour), pair sv4ref1114/sv4nat1114, ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu, survey-131d-w25 2026-12-05; Kuluu build of implement-3471-w16 2026-12-20 on shared xi-trial, Surveynat (svnat1111): live chat log matches the recorded reference lines and modes; request bytes equal the captured c2s 0x02B in a unit test (translate_request_matches_the_reference_capture) and the server answered with the dictionary reply",
-   "identity": "november",
-   "reason": "Kuluu now sends c2s 0x02B and prints the reply line, the not-found line and the command error as the reference does."
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.2",
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/translate_ref.png; artifacts/implement-084c-w445/translate_kuluu.png",
+   "identity": "084c-w445-0675659b8",
+   "reason": "2026-12-25 paired: found line equal in text and colour; unknown English term reads (E)=>(E) in the reference and (E)=>(J) in Kuluu.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
@@ -2765,6 +2766,36 @@
    "bead": "kuluu-next-1yjl.126",
    "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
    "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate reply when the typed name differs in letter case, is quoted, or has an unrecognised second word",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the item's own name ({Potion} for POTION), accepts a quoted multi-word name, and asks for the first word when the second is not a language. Kuluu echoes the typed case and prints a command error for the other two.",
+   "bead": "kuluu-next-1yjl.11.2",
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json",
+   "identity": "084c-w445-0675659b8"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate reply line draws the item name in Auto-Translate brackets",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws green and red bracket glyphs; Kuluu draws literal braces.",
+   "bead": "kuluu-next-1yjl.11.2",
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/translate_ref_brackets.png; artifacts/implement-084c-w445/translate_kuluu_brackets.png",
+   "identity": "084c-w445-0675659b8"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/translate adds the found item to the Auto-Translate Items category",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Items list gained Excalibur (32 to 33) and Tab completes it; Kuluu does not add it.",
+   "bead": "kuluu-next-1yjl.11.2",
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/at_items_after_excalibur_ref.png; artifacts/implement-084c-w445/at_kuluu_sheet.png",
+   "identity": "084c-w445-0675659b8"
   }
  ]
 }

@@ -267,6 +267,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        holds_through_replay: false,
         turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
@@ -365,6 +366,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        holds_through_replay: false,
         turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
@@ -476,6 +478,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        holds_through_replay: false,
         turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
@@ -570,6 +573,7 @@ fn cast_action(clip: &str) -> ActionPlayback {
         chain: [None; 2],
         elapsed: 0.0,
         yields_to_pick: false,
+        holds_through_replay: false,
         turn: false,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }

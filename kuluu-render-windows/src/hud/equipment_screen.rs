@@ -24,6 +24,9 @@ pub struct EquipmentListSet;
 use crate::hud::chrome::{grid_cell_colors, menu_frame};
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::{
+    detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::status_panel;
 use crate::hud::HudCursorArt;
@@ -244,7 +247,8 @@ struct StorageItem {
     item_no: u16,
     reference: kuluu_snapshot::EquippedRef,
     count: Option<String>,
-    /// Whether the current main job and level can equip the item.
+    /// Whether the current main job and level can equip the item and the race
+    /// can wear it. The race is unchecked without the install's item table.
     equippable: bool,
 }
 
@@ -463,7 +467,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         spawn_text(
                                             header,
                                             EquipRole::StorageTitle,
-                                            11.0,
+                                            super::list_view::STORAGE_HEADING_SIZE,
                                             theme::TEXT,
                                         );
                                     });
@@ -544,7 +548,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         let (mut node, background, border) =
                             equipment_frame(PANE_WIDTH * 2.0, None);
                         node.width = Val::Percent(100.0);
-                        node.padding = UiRect::axes(pt(8.0), pt(3.0));
+                        node.padding = detail_card_padding();
                         node.min_height = pt(56.0);
                         (node, background, border)
                     })
@@ -554,57 +558,37 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,
                                 align_items: AlignItems::FlexStart,
-                                column_gap: pt(8.0),
+                                column_gap: pt(DETAIL_ICON_GAP_PX),
+                                flex_grow: 1.0,
+                                min_width: pt(0.0),
                                 ..default()
                             })
                             .with_children(|row| {
-                                row.spawn((
-                                    EquipCellArtRequest {
-                                        slot: None,
-                                        origin: Vec2::ZERO,
-                                    },
-                                    Node {
-                                        width: pt(32.0),
-                                        height: pt(32.0),
-                                        flex_shrink: 0.0,
-                                        margin: UiRect::top(pt(8.0)),
-                                        ..default()
-                                    },
-                                ))
-                                .with_children(|plate| {
-                                    plate.spawn((
+                                spawn_detail_icon(
+                                    row,
+                                    (
                                         EquipIcon(IconSlot::Detail),
-                                        Node {
-                                            width: pt(32.0),
-                                            height: pt(32.0),
-                                            display: Display::None,
-                                            ..default()
-                                        },
                                         ImageNode::new(placeholder.clone()),
-                                    ));
-                                });
+                                    ),
+                                );
                                 row.spawn(Node {
                                     flex_direction: FlexDirection::Column,
                                     flex_grow: 1.0,
+                                    flex_basis: pt(0.0),
                                     min_width: pt(0.0),
                                     ..default()
                                 })
                                 .with_children(|body| {
-                                    body.spawn(Node {
-                                        flex_direction: FlexDirection::Row,
-                                        align_items: AlignItems::Center,
-                                        ..default()
-                                    })
-                                    .with_children(|header| {
-                                        spawn_text(
-                                            header,
-                                            EquipRole::DetailName,
-                                            12.0,
-                                            theme::TITLE,
-                                        );
-                                    });
+                                    body.spawn(detail_card_text(EquipText(EquipRole::DetailName)));
                                     for i in 0..style::DETAIL_ROWS {
-                                        spawn_row(body, EquipRole::DetailRow(i), 12.0, theme::TEXT);
+                                        body.spawn((
+                                            detail_card_text(EquipText(EquipRole::DetailRow(i))),
+                                            TintedText::default(),
+                                            Node {
+                                                display: Display::None,
+                                                ..default()
+                                            },
+                                        ));
                                     }
                                 });
                             });
@@ -703,37 +687,18 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
         entity.insert(super::typography::MenuLabelFace);
     }
     if role == EquipRole::StorageTitle {
-        entity.insert(super::list_view::list_heading_style());
+        entity.insert(super::list_view::storage_heading_style());
+    } else {
+        entity.insert(TextLayout::default());
     }
     entity.insert((
         super::status_sidebar::value_line_height(size),
-        TextLayout {
-            justify: if role == EquipRole::StorageTitle {
-                Justify::Center
-            } else {
-                Justify::Left
-            },
-            ..default()
-        },
         Node {
             width: if role == EquipRole::StorageTitle {
                 Val::Percent(100.0)
             } else {
                 Val::Auto
             },
-            ..default()
-        },
-    ));
-}
-
-fn spawn_row(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Color) {
-    p.spawn((
-        EquipText(role),
-        TintedText::default(),
-        text_font(size),
-        TextColor(color),
-        Node {
-            display: Display::None,
             ..default()
         },
     ));
@@ -1341,7 +1306,7 @@ fn role_value(
         }
         EquipRole::DetailName => (
             detail_name.to_string(),
-            item_ui::item_name_color(focused_worn, false, false, theme::TITLE),
+            item_ui::item_name_color(focused_worn, false, false, theme::TEXT),
             true,
         ),
         EquipRole::DetailRow(i) => match detail_rows.get(i) {
@@ -1349,7 +1314,11 @@ fn role_value(
             None => (String::new(), theme::TEXT, false),
         },
         EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
-        EquipRole::StorageTitle => ("Storage Options \u{25B6}".to_string(), theme::TEXT, true),
+        EquipRole::StorageTitle => (
+            super::list_view::storage_heading_label(super::equip_set::STORAGE_ROW),
+            theme::TEXT,
+            true,
+        ),
         EquipRole::StorageRow(i) => {
             let list_idx = storage_start + i;
             if storage_rows.is_empty() && i == 0 {
@@ -1427,7 +1396,10 @@ fn equipment_storage_rows(
                 .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
                 .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
             let equippable = ffxi_vocab::equip_info::lookup(item_no)
-                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info));
+                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info))
+                && table
+                    .and_then(|table| table.lookup(item_no))
+                    .is_none_or(|item| super::menu::equipment_race_fits(snap, item.races_mask));
             Some(StorageItem {
                 count,
                 label: super::item_meta::ItemDisplayName::list(table, item_no),
@@ -1999,6 +1971,43 @@ mod tests {
             InputMode::Menu(kuluu_render_ui::input_mode::MenuStack::root());
         app.update();
         assert_eq!(display(&app), Display::Flex, "both return on Escape");
+    }
+
+    /// The focused piece is described on the shared item card: the plate, a white name
+    /// and proportional text.
+    #[test]
+    fn the_equipment_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_equipment_screen);
+        app.update();
+        let world = app.world_mut();
+        let texts: Vec<(Entity, Color)> = world
+            .query::<(Entity, &EquipText, &TextColor)>()
+            .iter(world)
+            .filter(|(_, tag, _)| matches!(tag.0, EquipRole::DetailName | EquipRole::DetailRow(_)))
+            .map(|(entity, _, color)| (entity, color.0))
+            .collect();
+        assert_eq!(texts.len(), style::DETAIL_ROWS + 1);
+        for (text, color) in texts {
+            card_checks::assert_card_text(world, text);
+            assert_eq!(color, theme::TEXT);
+        }
+        let icon = world
+            .query::<(Entity, &EquipIcon)>()
+            .iter(world)
+            .find(|(_, icon)| matches!(icon.0, IconSlot::Detail))
+            .map(|(entity, _)| entity)
+            .expect("detail icon");
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<EquipDetailBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
     }
 
     #[test]

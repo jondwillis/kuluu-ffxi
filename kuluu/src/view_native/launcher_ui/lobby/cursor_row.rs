@@ -8,6 +8,11 @@ use kuluu_render::hud::style::{space, text_outline, theme, Length};
 use super::question_box::{ANSWER_WIDTH, OK_WIDTH};
 use super::text::proportional;
 
+/// The height of the small lobby pills: a notice's OK and the rows of the
+/// "Options" windows. The reference draws their bodies 15 of its 720 rows,
+/// lower than its Yes, No and title pills.
+pub(crate) const SMALL_PILL_HEIGHT: Length = Length::points(15.0);
+
 const ANSWER_FILL: Color = theme::PILL_FILL;
 const ANSWER_CURSOR_FILL: Color = theme::PILL_CURSOR_FILL;
 const POINTER_COLOR: Color = theme::CURSOR;
@@ -72,7 +77,14 @@ pub(crate) fn spawn<'a>(
     text: &str,
     lit: bool,
 ) -> EntityCommands<'a> {
-    spawn_at_least(answers, ANSWER_WIDTH, text, lit)
+    let pill = Node {
+        min_width: ANSWER_WIDTH.val(),
+        justify_content: JustifyContent::Center,
+        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    };
+    spawn_sized(answers, pill, proportional(text), lit)
 }
 
 /// The lone OK of a notice.
@@ -81,19 +93,12 @@ pub(crate) fn spawn_ok<'a>(
     text: &str,
     lit: bool,
 ) -> EntityCommands<'a> {
-    spawn_at_least(answers, OK_WIDTH, text, lit)
-}
-
-fn spawn_at_least<'a>(
-    answers: &'a mut ChildSpawnerCommands,
-    min_width: Length,
-    text: &str,
-    lit: bool,
-) -> EntityCommands<'a> {
     let pill = Node {
-        min_width: min_width.val(),
+        min_width: OK_WIDTH.val(),
+        height: SMALL_PILL_HEIGHT.val(),
         justify_content: JustifyContent::Center,
-        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        align_items: AlignItems::Center,
+        padding: UiRect::horizontal(space::MARGIN.val()),
         border_radius: BorderRadius::MAX,
         ..default()
     };
@@ -165,6 +170,19 @@ pub(crate) fn paint(
     }
 }
 
+/// The fill of every [`AnswerRow`] on a built tree, sorted so that the plain
+/// pills come first.
+#[cfg(test)]
+pub(super) fn pill_fills(world: &mut World) -> Vec<Color> {
+    let mut fills: Vec<Color> = world
+        .query_filtered::<&BackgroundColor, With<AnswerRow>>()
+        .iter(world)
+        .map(|fill| fill.0)
+        .collect();
+    fills.sort_by_key(|fill| *fill != theme::PILL_FILL);
+    fills
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -228,5 +246,26 @@ mod tests {
             pill(&world, plain),
             (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
         );
+    }
+
+    /// The reference's notice OK body is 15 of its 720 rows, as its File Slot
+    /// pills are (artifacts/implement-084c-w336/registered_ref.png).
+    #[test]
+    fn a_lone_ok_takes_the_small_pill_height() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn_ok(row, "OK", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let heights: Vec<Val> = world
+            .query_filtered::<&Node, With<AnswerRow>>()
+            .iter(&world)
+            .map(|node| node.height)
+            .collect();
+        assert_eq!(heights, [Length::points(15.0).val()]);
     }
 }

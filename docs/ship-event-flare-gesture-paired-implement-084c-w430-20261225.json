@@ -1,0 +1,39 @@
+{
+ "schema": "kuluu-half-check/1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w430",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "beads": ["kuluu-next-yxn4.11.4", "kuluu-next-yxn4.11.5", "kuluu-next-fk50.101.1", "kuluu-next-f6s0.67.91"],
+ "identity": {
+  "host": "MacBook",
+  "kuluu": "commit 0675659b8 (build/implement-084c-w404/bin/kuluu-0675659b8), --timing, baseline menu profile, minimal-ui",
+  "reference": "stored only, no launch. Pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0: w376 (departure), w383 passB and passC (flare), w240 run1 (event 36)",
+  "server": "private local server slot 0, --why transport (full), released",
+  "character": "Surveynat (charid 10) on a local copy of account svnat1111"
+ },
+ "evidence_dir": "artifacts/implement-084c-w430 (local only; not published to the share): ev36/, mc1/, mc2/, sun/, sunC/, night/ with scripts, polls and frames",
+ "event36": {
+  "inputs": "docs/trial-goldens/event-36-ceizak-keys.json replayed once; motion_trace ids 10, 17846780-787, 17846796, 17846829; no dropped samples",
+  "camera_actor_796": "388-396 s after !cs 36: no idl0 sample between a3e0 388.44, a3f0 389.12, a3g0 389.70, a3h0 393.47, a3i0 394.38, a3m0 396.49; reference has none. idl0 after a3m0 398.91 (reference 399.02). 29.4 fps (reference 29.2). Camera eye and rotation constant over 389.5-390.0 and 394.2-394.6 s (polled at about 18 Hz, 8 and 4 samples)",
+  "blends": "gesture to gesture, median time the new clip blends: actors 780-785 0.475-0.477 s against 0.509-0.513 s; 786 0.355 against 0.376; 787 and 796 0 against 0.034 (one reference frame)",
+  "idle_spans_under_0_2_s": "none between two gestures on 780-787 and 796. Others: 782 403.43 (reference 403.57 too); 786 407.37 (reference 407.51 too, then wlk0 that Kuluu lacks); 785 168.63, 0.069 s between two run0, reference none (w390 saw it at 168.69)",
+  "not_the_same": "a3k0 of 796 ends at frame 52 of 60 at 407.37 s; the reference plays to 59.5 and goes idle at 408.05 (w390 before the fix: 407.44)"
+ },
+ "manaclipper_departure": {
+  "inputs": "!addkeyitem MANACLIPPER_TICKET, !pos 489 -3 700 4, vana_time.py to --at 17:30",
+  "mc1_invalid_clock": "!addtime sent without a later zone change: the client clock stayed old, the ship sequence did not advance and the event took 16.9 s to reach shot 1. Status 2 came at poll 78.63 s and the ship stayed drawn in frames 79.92 to 86.90",
+  "mc2": "!addtime then !zone 4. Ship animation 19 at poll 91.69 s, status 2 at 134.61 s (42.9 s later). The hull sails through shot 3 and is still drawn in the fade frame 41.6 s after shot 1 (poll 134.94), after the status packet. The event ended at 135.72 s, before the 45 s sequence end (136.7 s), so the hide at the sequence end was not observed",
+  "own_character": "no own character or nameplate in any event frame of mc1 and mc2, shot 1 included",
+  "observed_not_compared": "mc2 shot 2 is seen from aboard the ship (the load took 1.6 s against 2.9 to 7 s in the reference runs) and shows flat white quads and a translucent column on the deck (mc2/frames/f108.44.png)",
+  "not_run": "ferry and airship departures"
+ },
+ "sun_flare": {
+  "method": "w383 poses B (!pos 46 1.04 -75, heading 128) and C (!pos 44.5 1.04 -44.5, heading 120); strength = mean luma of box (570,135,140x100) minus box (130,135,140x100) at 1280x720. Frames paired by Vana clock with the w383 reference frames (the two clients report sun altitude differently at one clock)",
+  "pose_B_strength_clock_reference_kuluu": [["17:42", 20.97, 15.33], ["17:48", 25.13, 22.59], ["17:51", 29.8, 28.09], ["17:54", 33.92, 31.76], ["18:01", 23.22, 24.68], ["18:05", 13.74, 12.43], ["18:07", 7.57, 7.89], ["18:08", 1.59, 2.98], ["18:11", 1.54, 3.06], ["18:23", 1.69, 2.91]],
+  "baseline_without_flare": "reference about 1.6, this run about 3.0",
+  "note": "the 17:42 to 17:54 gap closes with time after !setweather 0, so a weather transition is likely; not confirmed. Kuluu 41821ed12 read 22.68 at 17:42",
+  "pose_C_box_under_sun": "17.97 to 18.25 h: reference 40.5 to 43.4, Kuluu 41.3 to 43.9, difference 0.8 luma or less",
+  "night": "12 frames at 22:00, 02:00 and 04:30, headings 0, 64, 128, 192: no flare on ground or sea. The moon position was not recorded"
+ },
+ "golden": "none recorded: these checks decide on motion traces and frames, not on state paths"
+}

@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
 
 use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
@@ -24,6 +25,7 @@ use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::style::{self, pt};
+use super::tinted_text::TintedText;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -50,10 +52,12 @@ pub fn list_counter(
     Some((listed, usize::from(view.capacity)))
 }
 
-/// The name of the Mog Safe that `container` is, as list titles show it.
+/// The name of the Mog Safe that `container` is, as list titles show it. The
+/// reference shortens the second safe's to "Safe 2", which fits the title box
+/// whole.
 pub fn safe_name(container: u8) -> &'static str {
     if container == ffxi_proto::map::container::LOC_MOGSAFE2 {
-        "Mog Safe 2"
+        "Safe 2"
     } else {
         "Mog Safe"
     }
@@ -86,6 +90,10 @@ struct CardLine(usize);
 
 #[derive(Component)]
 struct CardIcon;
+
+/// This card's item detail badge row.
+#[derive(Component)]
+struct CardBadges;
 
 pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
@@ -139,6 +147,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|card| {
+            card.spawn((CardBadges, DetailBadges::node()));
             spawn_detail_icon(card, (CardIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -151,7 +160,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 for line in 0..=DETAIL_LINES {
                     text.spawn((
                         CardLine(line),
-                        Text::new(""),
+                        TintedText::default(),
                         detail_text_style(),
                         TextLayout::default(),
                         TextColor(theme::TEXT),
@@ -243,13 +252,14 @@ pub(super) struct CardParts<'w, 's> {
         's,
         (
             &'static CardLine,
-            &'static mut Text,
+            &'static mut TintedText,
             &'static mut Node,
             &'static mut TextLayout,
         ),
         Without<ListName>,
     >,
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<CardBadges>>,
 }
 
 /// The colour of a row's name.
@@ -405,7 +415,7 @@ pub(super) fn update_layout_list(
         } else {
             lines.get(line - 1).map(String::as_str)
         };
-        text.set_if_neq(Text(value.unwrap_or_default().to_string()));
+        text.set_if_neq(TintedText(value.unwrap_or_default().to_string()));
         let justify = if *line > 0 && footer == Some(line - 1) {
             Justify::Right
         } else {
@@ -415,6 +425,12 @@ pub(super) fn update_layout_list(
             layout.justify = justify;
         }
         set_display(&mut node, value.is_some());
+    }
+    let badge_input = item_ui::badge_input(focused, &art.root, &mut art.cache);
+    for mut badges in &mut card.badges {
+        if badges.input != badge_input {
+            badges.input = badge_input;
+        }
     }
     let handle = focused.and_then(|item| art.icon(item));
     for mut image in &mut card.icon {
@@ -478,6 +494,117 @@ mod tests {
         assert_eq!(seen, DETAIL_LINES + 1);
     }
 
+    /// The reference card draws the item's badges at its top right, a green Ex on the
+    /// Vana'clock (artifacts/implement-084c-w315/l-full.png).
+    #[test]
+    fn the_card_carries_the_shared_badge_row() {
+        use crate::hud::detail_badges::DetailBadges;
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .add_systems(Startup, spawn_layout_list);
+        app.update();
+        let world = app.world_mut();
+        let cards: Vec<bool> = world
+            .query_filtered::<&ChildOf, With<DetailBadges>>()
+            .iter(world)
+            .map(|of| world.get::<MogLayoutDetailCard>(of.parent()).is_some())
+            .collect();
+        assert_eq!(cards, [true]);
+    }
+
+    /// Skips without a retail install, which holds the Vana'clock's flags.
+    #[test]
+    fn the_focused_furnishing_fills_the_badge_row() {
+        use crate::hud::detail_badges::{badge_row, Badge, DetailBadges};
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        const VANA_CLOCK: u16 = 3706;
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
+            return;
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1],
+                item_rows: vec![Some(VANA_CLOCK)],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<Badge> = world
+            .query::<&DetailBadges>()
+            .iter(world)
+            .flat_map(|row| badge_row(&row.input).badges().collect::<Vec<_>>())
+            .collect();
+        assert_eq!(drawn, [Badge::Ex]);
+    }
+
+    /// The reference draws the storage mark as the furnishing's element icon,
+    /// a water drop on the Simple Bed
+    /// (artifacts/implement-084c-w315/l-bed1.png). Skips without a retail
+    /// install, which holds the furnishing's element.
+    #[test]
+    fn the_storage_line_draws_the_element_icon() {
+        use crate::hud::icon_cell::IconCell;
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_render_ui::ui_font::ElementIcon;
+        use kuluu_snapshot::{DialogState, MOG_MENU_NPC_ID};
+        let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
+            return;
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1],
+                item_rows: vec![Some(2)],
+                ..Default::default()
+            }),
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        crate::hud::tinted_text::add_tinted_text(&mut app);
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut icons = world.query::<(&IconCell, &ChildOf)>();
+        let drawn: Vec<ElementIcon> = icons
+            .iter(world)
+            .filter(|(_, parent)| world.get::<CardLine>(parent.parent()).is_some())
+            .map(|(icon, _)| icon.0)
+            .collect();
+        assert_eq!(drawn, [ElementIcon::Water]);
+    }
+
     #[test]
     fn the_page_follows_the_cursor_one_row_at_a_time() {
         assert_eq!(page_top(0, 3, 3), 0);
@@ -514,7 +641,16 @@ mod tests {
         assert_eq!(list_counter(1, 2, &snapshot), Some((2, 50)));
         assert_eq!(list_counter(9, 0, &snapshot), None);
         assert_eq!(safe_name(1), "Mog Safe");
-        assert_eq!(safe_name(9), "Mog Safe 2");
+    }
+
+    /// The reference titles the second safe's list "Safe 2", while its chooser
+    /// row reads "Mog Safe 2"
+    /// (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
+    #[test]
+    fn the_second_safe_list_title_is_the_short_one() {
+        use ffxi_proto::map::container::{LOC_MOGSAFE, LOC_MOGSAFE2};
+        assert_eq!(safe_name(LOC_MOGSAFE), "Mog Safe");
+        assert_eq!(safe_name(LOC_MOGSAFE2), "Safe 2");
     }
 
     /// Placed furnishings read in pale green, paler still under the cursor, and

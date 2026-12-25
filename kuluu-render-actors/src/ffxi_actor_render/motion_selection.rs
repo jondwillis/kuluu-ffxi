@@ -846,7 +846,10 @@ pub(super) fn select_motion(
             || (base_replay.is_due()
                 && event_motion.is_none()
                 && !engage_overlay_progress.shared_with_turn());
-        if replayed && !inputs.dead && action.as_ref().is_some_and(|a| a.yields_to_pick) {
+        let yields = action
+            .as_ref()
+            .is_some_and(|a| a.yields_to_pick && (changed || !a.holds_through_replay));
+        if replayed && !inputs.dead && yields {
             *action = None;
             // The base clip plays again even when it is the clip the queue was last asked for.
             baseline_motion.requested = None;
@@ -926,13 +929,17 @@ pub(super) fn select_motion(
             // SAFETY (ffxi-actor/src/actor_state.rs RestPhase): the rest state machine advances
             // only once selection reaches the Rest tier; a higher-priority override that
             // resolved above leaves it untouched.
-            let standing_up = matches!(rest_phase, RestPlayback::Stopping { .. });
+            let standing_up = matches!(
+                rest_phase,
+                RestPlayback::Stopping { .. } | RestPlayback::Stood { .. }
+            );
             let clip = advance_rest_phase(
                 rest_phase,
                 inputs.rest,
                 routines,
                 animations,
                 elapsed_frames,
+                inputs.stand_up_into_move && !inputs.moving,
             );
             one_pass_ended |= standing_up && clip.is_none();
             let id = clip?;

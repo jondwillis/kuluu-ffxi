@@ -12,7 +12,8 @@
 //! repeatable), the required count, sparks, EXP, capacity points, and Unity
 //! accolades (docs/roe-data-sources-20261215.md section 1). A d_msg field
 //! table follows at 0x20: short name, an integer, full name, ".",
-//! description, "".
+//! description, and a second page of description that is empty in most
+//! records.
 
 use std::collections::HashMap;
 
@@ -40,6 +41,7 @@ const ACCOLADES_WORD: usize = 7;
 const FIELDS_OFFSET: usize = 0x20;
 const NAME_FIELD: usize = 0;
 const DESCRIPTION_FIELD: usize = 4;
+const NEXT_PAGE_FIELD: usize = 5;
 
 /// One objective of the table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,6 +53,8 @@ pub struct RoeObjective {
     pub repeatable: bool,
     pub name: String,
     pub description: String,
+    /// The description's second page, empty when it has none.
+    pub next_page: String,
     /// The count that completes the objective.
     pub required: u32,
     pub sparks: u32,
@@ -174,6 +178,9 @@ fn parse_record(record: &[u8]) -> Option<RoeObjective> {
         description: text(fields, DESCRIPTION_FIELD)
             .map(|text| pair_symbols(&text))
             .unwrap_or_default(),
+        next_page: text(fields, NEXT_PAGE_FIELD)
+            .map(|text| pair_symbols(&text))
+            .unwrap_or_default(),
         required: word(REQUIRED_WORD)?,
         sparks: word(SPARKS_WORD)?,
         exp: word(EXP_WORD)?,
@@ -231,6 +238,17 @@ mod tests {
     }
 
     #[test]
+    fn a_second_string_after_the_description_is_the_next_page() {
+        let one = ["A", "", "A", ".", "Hunt.", ""];
+        let two = ["B", "", "B", ".", "Hunt.", "Where."];
+        let mut bytes = stored_record(RECORD_KEY_BASE + 1, 1, &one);
+        bytes.extend(stored_record(RECORD_KEY_BASE + 2, 1, &two));
+        let table = RoeObjectiveTable::parse(&bytes).unwrap();
+        assert_eq!(table.get(1).unwrap().next_page, "");
+        assert_eq!(table.get(2).unwrap().next_page, "Where.");
+    }
+
+    #[test]
     fn a_partial_record_is_rejected() {
         assert_eq!(RoeObjectiveTable::parse(&[]), None);
         assert_eq!(RoeObjectiveTable::parse(&[0; RECORD_LEN + 1]), None);
@@ -266,6 +284,11 @@ mod tests {
             table.get(1).map(|o| o.name.as_str()),
             Some("First Step Forward")
         );
+        // The reference marks a next page on the first and not on the second
+        // (artifacts/implement-084c-w336/roe_set_ref.png, roe_remove_ref.png).
+        let deeds = table.get(1061).expect("Deeds are the Best!");
+        assert!(deeds.next_page.starts_with("A.M.A.N. Validator locations:"));
+        assert_eq!(table.get(932).expect("Call Forth").next_page, "");
         let star = &table.get(2988).unwrap().description;
         assert!(star.contains("from \u{2605}Return"), "{star:?}");
     }

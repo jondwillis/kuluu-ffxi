@@ -927,11 +927,14 @@
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
-   "bead": "kuluu-next-ucg3.20.1",
-   "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | artifacts/survey-d4e1/w3/ref/",
+   "bead": "kuluu-next-hogax",
+   "evidence": "docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json | artifacts/implement-084c-w439/fence/ | artifacts/implement-084c-w421/",
    "reason_class": "needs-fix",
-   "identity": "084c-w400-e00492145",
-   "reason": "Kuluu e00492145 (not final) draws 24 pillars at the sent radius and colour; radius 0 and zone change clear them. Differs: Kuluu draws the near side of the ring (reference draws only the far arc; in the radius 3 scene near pillars cover the character) and the halo is a wide hard-edged slab (reference: thin line with soft glow). Blue turns white over bright ground. Synthetic provider."
+   "identity": "084c-w439-23eb07231",
+   "reason": "Kuluu 23eb07231 (not on main) 2026-12-25, stored reference half: the 8-pillar view rule, radius, colour, clear on radius 0 and zone change match. Differs: core about 4x and glow about 2.4x wider, a visible curtain with a hard top edge, flat pillar tips.",
+   "needs": [
+    "kuluu-next-hogax"
+   ]
   },
   {
    "family": "status",
@@ -1264,10 +1267,10 @@
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu ramps the arrow tint continuously (yellow-green at 82 and 70, orange at 34 and 22); static reference research shows one element family per band. Live reference tints not yet captured.",
+   "reason": "2026-12-25 paired: reference steps in bands, green (115,152,94) at 60-100, olive (163,157,99) at 34-58, red (139,89,82) at 4-28, faded static (135,88,80) at 0. Kuluu 0675659b8 ramps the hue continuously from green to red.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/guild-network-check-implement-084c-w411-20261225.json; artifacts/implement-084c-w411/net_sheet.png",
-   "identity": "november"
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/pause/sheet.png",
+   "identity": "084c-w445-0675659b8"
   }
  ]
 }

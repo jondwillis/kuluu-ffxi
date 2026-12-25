@@ -3447,8 +3447,17 @@ impl FfxiRenderActor {
     /// The contract is the original wildcard Motion handler for item routines
     /// (docs/item-use-blocking-observations.json `item_motion_contract`).
     /// A non-positive duration or an unresolved clip keeps natural playback.
+    ///
+    /// A base pick that changes while it plays replaces it: a user the finish stopped mid-run
+    /// takes idle when the animation lock lapses
+    /// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`). The replay of an unchanged pick does not.
     pub fn begin_item_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
+        if let Some(action) = self.action.as_mut() {
+            action.yields_to_pick = true;
+            action.holds_through_replay = true;
+        }
     }
 
     /// Plays the `jmp` clips once at their natural length, as s2c 0x11E starts them.
@@ -3582,6 +3591,7 @@ impl FfxiRenderActor {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
         });
     }
@@ -4150,8 +4160,12 @@ struct ActionPlayback {
     elapsed: f32,
 
     /// Whether a changed base pick ends this playback ([`FfxiRenderActor::begin_turn_motion`],
-    /// [`FfxiRenderActor::begin_swing_motion`]).
+    /// [`FfxiRenderActor::begin_swing_motion`], [`FfxiRenderActor::begin_item_motion`]).
     yields_to_pick: bool,
+
+    /// The unchanged base pick's replay leaves this playback alone; only a changed pick ends it
+    /// ([`FfxiRenderActor::begin_item_motion`]).
+    holds_through_replay: bool,
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
@@ -4250,11 +4264,24 @@ impl ActionPlayback {
 enum RestPlayback {
     Inactive,
 
-    Starting { kind: RestKind, remaining: f32 },
+    Starting {
+        kind: RestKind,
+        remaining: f32,
+    },
 
-    Looping { kind: RestKind },
+    Looping {
+        kind: RestKind,
+    },
 
-    Stopping { kind: RestKind, remaining: f32 },
+    Stopping {
+        kind: RestKind,
+        remaining: f32,
+    },
+
+    /// The stand-up clip has ended and keeps the pose until the movement it released starts.
+    Stood {
+        kind: RestKind,
+    },
 }
 
 impl LoadedActor {
@@ -5088,12 +5115,18 @@ fn rest_clip_len_frames(animations: &[SkeletonAnimation], id: DatId) -> f32 {
 /// Advances the rest state machine one frame. Only the middle (Loop) phase loops; In/Out are
 /// one-shots that hold their last frame (looping them replays the kneel from frame 0 as the
 /// character finishes standing up).
+///
+/// `await_move` keeps the stand-up pose after its end while a held movement key has not moved the
+/// actor yet, so no idle starts between the stand-up and the run
+/// (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+/// `stand_up_by_movement_key`).
 fn advance_rest_phase(
     phase: &mut RestPlayback,
     desired: RestKind,
     routines: &HashMap<DatId, Scheduler>,
     animations: &[SkeletonAnimation],
     elapsed_frames: f32,
+    await_move: bool,
 ) -> Option<DatId> {
     use actor_state::RestPhase;
 
@@ -5153,13 +5186,26 @@ fn advance_rest_phase(
                 begin_in(phase, kind)
             } else {
                 let remaining = remaining - elapsed_frames;
-                if remaining <= 0.0 {
-                    *phase = RestPlayback::Inactive;
-                    None
-                } else {
+                if remaining > 0.0 {
                     *phase = RestPlayback::Stopping { kind, remaining };
                     actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+                } else if await_move {
+                    *phase = RestPlayback::Stood { kind };
+                    actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+                } else {
+                    *phase = RestPlayback::Inactive;
+                    None
                 }
+            }
+        }
+        RestPlayback::Stood { kind } => {
+            if desired != RestKind::None {
+                begin_in(phase, desired)
+            } else if await_move {
+                actor_state::rest_animation_id_phase(kind, RestPhase::Out)
+            } else {
+                *phase = RestPlayback::Inactive;
+                None
             }
         }
     }
@@ -9136,6 +9182,7 @@ pub fn tick_live_ffxi_actors(
         .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
         .or_else(|| crate::fishing_rod::predicted_phase(&state.snapshot));
     let self_walking = self_move.walking(walk_mode.walking);
+    let self_stand_up_into_move = rest.move_waiting;
     // The input-driven player's clip and rate follow its packet speed (actor_motion::self_motion_speed).
     // Scripted walks and mounts keep their own gait owners.
     let self_locomotion = (self_move.scripted_speed.is_none()
@@ -9439,6 +9486,7 @@ pub fn tick_live_ffxi_actors(
                 engage_state,
                 dead,
                 rest: rest_kind,
+                stand_up_into_move: is_self && self_stand_up_into_move,
                 fishing_phase,
                 special,
                 mount_or_chocobo: idles_on_chocobo_clip(
@@ -9886,6 +9934,7 @@ pub fn dispatch_action_overlay(
                     chain,
                     elapsed: 0.0,
                     yields_to_pick: false,
+                    holds_through_replay: false,
                     turn: false,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -15242,7 +15291,8 @@ mod pose_resolution_tests {
         let anims: Vec<SkeletonAnimation> = Vec::new();
         let mut phase = RestPlayback::Inactive;
         let step = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0).map(|d| d.as_str())
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0, false)
+                .map(|d| d.as_str())
         };
 
         assert_eq!(step(&mut phase, RestKind::Kneel).as_deref(), Some("rx0?"));
@@ -15259,7 +15309,7 @@ mod pose_resolution_tests {
         let anims = vec![synth_anim(b"rx00", 4), synth_anim(b"rx20", 4)];
         let mut phase = RestPlayback::Inactive;
         let looping = |phase: &mut RestPlayback, desired| {
-            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0)
+            advance_rest_phase(phase, desired, &HashMap::new(), &anims, 1.0, false)
                 .map(|_| matches!(phase, RestPlayback::Looping { .. }))
         };
 
@@ -15319,6 +15369,93 @@ mod pose_resolution_tests {
         {
             frames += 1;
             assert!(frames < 60, "the crafter never returned to idle");
+        }
+    }
+
+    /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `stand_up_by_movement_key`: with a movement key held, the first base pick after `rx20` is
+    /// `run0`, and no `idl0` starts between them in 10 of 10 reference runs.
+    #[test]
+    fn a_stand_up_into_movement_starts_no_idle() {
+        let mut actor = prepared_motion_tests::actor_with_membership(Some(vec![0]));
+        actor.animations = Arc::new(
+            ["rx00", "rx10", "rx20", "idl0", "run0"]
+                .into_iter()
+                .map(|name| (*prepared_motion_tests::clip(name)).clone())
+                .collect(),
+        );
+        let select = |actor: &mut FfxiRenderActor| {
+            motion_selection::select_motion(actor, 1.0, false, None)
+                .id
+                .as_str()
+        };
+        actor.inputs.rest = RestKind::Heal;
+        for _ in 0..30 {
+            select(&mut actor);
+        }
+
+        actor.inputs.rest = RestKind::None;
+        actor.inputs.stand_up_into_move = true;
+        // The gate holds movement until the stand-up reports that it is done.
+        for _ in 0..30 {
+            let id = select(&mut actor);
+            assert!(id.starts_with("rx2"), "{id}");
+        }
+        assert!(
+            !matches!(actor.rest_phase, RestPlayback::Stopping { .. }),
+            "the movement gate is released"
+        );
+
+        actor.inputs.stand_up_into_move = false;
+        actor.inputs.moving = true;
+        actor.inputs.forward_vel = 1.0;
+        let id = select(&mut actor);
+        assert!(id.starts_with("run"), "{id}");
+    }
+
+    /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    /// `item_use_move_during_ready_pose`: a use that completes while the user runs stops the user
+    /// at `mi20`, and `idl0` starts when the lock lapses, about one second later, in place of the
+    /// rest of the finish. A user who stood still keeps the finish clip.
+    #[test]
+    fn a_stopped_runner_leaves_the_item_finish_when_the_lock_lapses() {
+        for ran in [true, false] {
+            let mut actor = prepared_motion_tests::actor_with_membership(Some(vec![0]));
+            actor.animations = Arc::new(
+                ["idl0", "run0", "mi30"]
+                    .into_iter()
+                    .map(|name| (*prepared_motion_tests::clip(name)).clone())
+                    .collect(),
+            );
+            let select = |actor: &mut FfxiRenderActor, locked: bool| {
+                motion_selection::select_motion(actor, 1.0, locked, None)
+                    .id
+                    .as_str()
+            };
+            actor.inputs.moving = ran;
+            actor.inputs.forward_vel = 1.0;
+            select(&mut actor, false);
+            actor.begin_item_motion(
+                DatId::from_str("mi3?"),
+                CompletionMotion {
+                    local_clips: &[],
+                    duration_frames: 120.0,
+                    max_loops: 1,
+                    transition_in: HalfFrames::ZERO,
+                    transition_out: HalfFrames::ZERO,
+                    clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                },
+            );
+            actor.inputs.moving = false;
+            for _ in 0..30 {
+                let id = select(&mut actor, true);
+                assert!(id.starts_with("mi3"), "ran={ran}: {id}");
+            }
+            let id = select(&mut actor, false);
+            assert!(
+                id.starts_with(if ran { "idl" } else { "mi3" }),
+                "ran={ran}: {id}"
+            );
         }
     }
 
@@ -16526,6 +16663,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -16578,6 +16716,7 @@ mod pose_resolution_tests {
             chain: [None; 2],
             elapsed: 0.0,
             yields_to_pick: false,
+            holds_through_replay: false,
             turn: false,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -16881,6 +17020,95 @@ mod pose_resolution_tests {
             run(ffxi_proto::melee::CATEGORY_ITEM_FINISH, Some(55)),
             Some(true)
         );
+    }
+
+    /// Feeds item-use action events for actor 7 through the overlay.
+    fn dispatch_item_action(world: &mut World, action_kind: u8, action_id: u32, anim: Option<u16>) {
+        use bevy::ecs::system::RunSystemOnce;
+        world
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: 7,
+                action_id,
+                action_kind,
+                target_id: None,
+                result: None,
+                animation: anim,
+                outcome: None,
+                first_value: None,
+                first_resolution: None,
+            });
+        world.run_system_once(dispatch_action_overlay).unwrap();
+    }
+
+    // Retail-DAT guard (skips without an install). A finished use plays its finish motion and
+    // then holds nothing: the reference returns to idle
+    // (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    // `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_start_then_finish_leaves_no_held_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_FINISH,
+            4_112,
+            Some(30),
+        );
+
+        let mut actor = world.get_mut::<FfxiRenderActor>(ent).unwrap();
+        actor.begin_item_motion(
+            DatId::from_str("mi3?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 80.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        for _ in 0..240 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(!actor.has_action(), "no pose stays held after the finish");
+    }
+
+    // Retail-DAT guard (skips without an install). The server's `spit` ends the preparation
+    // pose, and the reference plays no finish clip
+    // (docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
+    // `item_use_move_during_ready_pose`).
+    #[test]
+    fn an_item_start_then_interrupt_leaves_no_held_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            u32::from_le_bytes(*b"spit"),
+            None,
+        );
+        assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
     }
 
     pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {

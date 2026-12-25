@@ -226,13 +226,12 @@
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.9",
-   "evidence": "docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json; artifacts/implement-084c-w410/conquest/",
-   "identity": "november",
-   "reason": "Paired 2026-12-25 (implement-084c-w410, Kuluu b74c69bff, reference 4cb22de1, local LSB conquest fixtures). Differs with nonzero influence: the reference fills the own-region bars by each share (60/30/10/0 and 10/10/80/0) and shows other regions as Minimal, Minor, Major or Dominant with arrows; Kuluu draws empty tracks and no rows. The reference also moves the panel to the left edge when the cursor is in the right half. Matches: beastmen-dominant text, Jeuno help line, labels and Conquest Points box.",
+   "bead": "kuluu-next-vzq4m",
+   "evidence": "docs/fence-conquest-stage3-kuluu-check-implement-084c-w439-20261225.json | artifacts/implement-084c-w439/conquest/ | artifacts/implement-084c-w410/conquest/",
+   "identity": "084c-w439-23eb07231",
+   "reason": "Kuluu 23eb07231 (not on main) 2026-12-25, stored reference half: bar fills, tier rows, sentences and panel side match states A and B. Differs: no largest-share row highlight and other fills not muted, smaller tier arrows, and the beastmen sentence widens the panel instead of wrapping.",
    "needs": [
-    "kuluu-next-zdd.23.9",
-    "kuluu-next-zdd.23.25"
+    "kuluu-next-vzq4m"
    ],
    "reason_class": "needs-fix"
   },

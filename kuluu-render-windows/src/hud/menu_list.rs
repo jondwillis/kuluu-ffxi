@@ -169,13 +169,16 @@ pub(super) enum RowText {
     Menu,
     /// The upright proportional face at the item list size, as Currencies rows draw.
     List,
+    /// The item lists' face and tracking, each row picture on the item slot plate, and a header
+    /// row as the Equipment list's "Storage Options" heading.
+    Item,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
             Self::Menu => LABEL_SIZE,
-            Self::List => style::text_size::LIST,
+            Self::List | Self::Item => style::text_size::LIST,
         }
     }
 
@@ -184,7 +187,7 @@ impl RowText {
     fn note_size(self) -> Length {
         match self {
             Self::Menu => NOTE_SIZE,
-            Self::List => style::text_size::VALUE,
+            Self::List | Self::Item => style::text_size::VALUE,
         }
     }
 }
@@ -355,6 +358,10 @@ const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
 const NOTE_ARROW: &str = "\u{25ba}";
 const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
+/// The item slot plate under a [`RowText::Item`] row's picture.
+#[derive(Component)]
+struct RowIconPlate;
+
 /// A row slot of a menu list. Slot `n` draws row `n` of its list.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct MenuListSlot(pub usize);
@@ -371,6 +378,8 @@ struct LabelRunPart;
 #[derive(Component, Clone, Copy)]
 enum RowPart {
     Question,
+    /// The centred heading an item list's header row draws in place of its label.
+    Heading,
     Label,
     Trailing,
     Note,
@@ -627,20 +636,22 @@ pub(super) fn spawn_slots_in(
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
                     slot_pill::spawn_leading_dot(cell);
-                    cell.spawn((
-                        RowIcon,
-                        Node {
-                            display: Display::None,
-                            width: ROW_ICON_SIZE.val(),
-                            height: ROW_ICON_SIZE.val(),
-                            flex_shrink: 0.0,
-                            ..default()
-                        },
-                        ImageNode::default(),
-                    ));
+                    spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     spawn_label(cell, role);
+                    if role == RowText::Item {
+                        cell.spawn((
+                            RowPart::Heading,
+                            Node {
+                                display: Display::None,
+                                flex_grow: 1.0,
+                                ..default()
+                            },
+                            Text::new(""),
+                            list_view::storage_heading_style(),
+                        ));
+                    }
                     cell.spawn((
                         RowPart::Trailing,
                         Node {
@@ -679,7 +690,7 @@ pub(super) fn spawn_slots_in(
                 TextColor(theme::FAINT),
                 TextLayout::no_wrap(),
             ));
-            if role == RowText::List {
+            if role != RowText::Menu {
                 note.insert(list_view::slanted_value_style());
             }
             row.spawn((
@@ -698,6 +709,39 @@ pub(super) fn spawn_slots_in(
     }
 }
 
+/// The hidden picture node of a row slot.
+fn spawn_row_icon(cell: &mut ChildSpawnerCommands, role: RowText) {
+    if role != RowText::Item {
+        cell.spawn((
+            RowIcon,
+            Node {
+                display: Display::None,
+                width: ROW_ICON_SIZE.val(),
+                height: ROW_ICON_SIZE.val(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            ImageNode::default(),
+        ));
+        return;
+    }
+    let (compact, slot, mut node, face, edge) = list_view::compact_slot_plate();
+    node.display = Display::None;
+    node.align_self = AlignSelf::Center;
+    node.margin = UiRect::right(style::space::GUTTER.val());
+    cell.spawn((RowIconPlate, compact, slot, node, face, edge))
+        .with_children(|plate| {
+            plate.spawn((
+                RowIcon,
+                Node {
+                    display: Display::None,
+                    ..list_view::compact_icon_node()
+                },
+                ImageNode::default(),
+            ));
+        });
+}
+
 fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
     let size = role.label_size();
     let main = (RowPart::Label, LabelRuns::default());
@@ -710,7 +754,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
             size,
             theme::TEXT,
         ),
-        RowText::List => style::spawn_outlined(
+        RowText::List | RowText::Item => style::spawn_outlined(
             cell,
             Node::default(),
             (main, ProportionalFace),
@@ -727,6 +771,7 @@ fn draw_row_icons(
     slots: Query<(&MenuListSlot, &Children)>,
     cells: Query<&Children>,
     mut icons: Query<(&mut Node, &mut ImageNode), With<RowIcon>>,
+    mut plates: Query<(&mut Node, &Children), (With<RowIconPlate>, Without<RowIcon>)>,
 ) {
     for (list, list_children) in &lists {
         for (slot, children) in list_children.iter().filter_map(|row| slots.get(row).ok()) {
@@ -738,23 +783,32 @@ fn draw_row_icons(
             } else {
                 UiRect::ZERO
             };
+            let shown = if handle.is_some() {
+                Display::Flex
+            } else {
+                Display::None
+            };
             for part in children
                 .iter()
                 .filter_map(|cell| cells.get(cell).ok())
                 .flat_map(|parts| parts.iter())
             {
-                let Ok((mut node, mut image)) = icons.get_mut(part) else {
+                // A plated picture is one level down and keeps the plate's place.
+                let (icon, plated) = match plates.get_mut(part) {
+                    Ok((mut plate, under)) => {
+                        set_display(&mut plate, shown);
+                        match under.iter().find(|child| icons.contains(*child)) {
+                            Some(icon) => (icon, true),
+                            None => continue,
+                        }
+                    }
+                    Err(_) => (part, false),
+                };
+                let Ok((mut node, mut image)) = icons.get_mut(icon) else {
                     continue;
                 };
-                set_display(
-                    &mut node,
-                    if handle.is_some() {
-                        Display::Flex
-                    } else {
-                        Display::None
-                    },
-                );
-                if node.margin != margin {
+                set_display(&mut node, shown);
+                if !plated && node.margin != margin {
                     node.margin = margin;
                 }
                 if let Some(handle) = handle {
@@ -1148,7 +1202,12 @@ fn draw_menu_lists(
                     if cell_node.border_radius != radius {
                         cell_node.border_radius = radius;
                     }
+                    let headed = row.header && role == Some(&RowText::Item);
                     for &part in cell_children {
+                        if let Ok((RowPart::Heading, mut node, mut text, _)) = parts.get_mut(part) {
+                            draw_heading(headed.then_some(row), &mut node, &mut text);
+                            continue;
+                        }
                         if let Ok((RowPart::Trailing, mut node, mut text, _)) = parts.get_mut(part)
                         {
                             draw_trailing(row.trailing.as_deref(), &mut node, &mut text);
@@ -1180,6 +1239,7 @@ fn draw_menu_lists(
                     let column = list_node.min_width == style::space::PANEL_WIDTH.val();
                     let spacing = LetterSpacing::Px(match role {
                         Some(RowText::List) => style::text_size::LIST_ROW_TRACKING_PX,
+                        Some(RowText::Item) => style::text_size::ITEM_TRACKING_PX,
                         _ if column => pill_label_spacing(row),
                         _ => 0.0,
                     });
@@ -1191,7 +1251,7 @@ fn draw_menu_lists(
                         }
                         if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
                             let want = label_color(list, mark, slot, row);
-                            draw_label(row, want, &mut text, &mut color);
+                            draw_label(row, headed, want, &mut text, &mut color);
                             if let Ok(mut runs) = label_runs.get_mut(label) {
                                 runs.set_if_neq(label_line_runs(row, want));
                             }
@@ -1219,19 +1279,36 @@ fn draw_menu_lists(
                         },
                     ),
                     RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
-                    RowPart::Label | RowPart::Trailing | RowPart::Question => {}
+                    RowPart::Label | RowPart::Heading | RowPart::Trailing | RowPart::Question => {}
                 }
             }
         }
     }
 }
 
+/// Shows the heading of a header row, or hides it.
+fn draw_heading(row: Option<&MenuListRow>, node: &mut Mut<Node>, text: &mut Mut<Text>) {
+    match row {
+        Some(row) => {
+            set_display(node, Display::Flex);
+            set_text(text, &row.label);
+        }
+        None => set_display(node, Display::None),
+    }
+}
+
 /// Writes a row's label text in `want`. A spanned label keeps no text of its
-/// own.
-fn draw_label(row: &MenuListRow, want: Color, text: &mut Mut<Text>, color: &mut Mut<TextColor>) {
+/// own, and neither does a `headed` row, which draws its heading instead.
+fn draw_label(
+    row: &MenuListRow,
+    headed: bool,
+    want: Color,
+    text: &mut Mut<Text>,
+    color: &mut Mut<TextColor>,
+) {
     set_text(
         text,
-        if row.spans.is_empty() {
+        if row.spans.is_empty() && !headed {
             row.label.as_str()
         } else {
             ""
@@ -1457,6 +1534,10 @@ fn draw_row_counts(
                 .iter()
                 .filter_map(|cell| cells.get(cell).ok())
                 .flat_map(|parts| parts.iter())
+                .flat_map(|part| {
+                    let under = cells.get(part).into_iter().flat_map(|under| under.iter());
+                    std::iter::once(part).chain(under)
+                })
             {
                 let Ok(parts) = icons.get(icon) else {
                     continue;
@@ -1688,6 +1769,114 @@ mod tests {
                 ("98".to_string(), Display::Flex)
             ]
         );
+    }
+
+    /// The Edit Equip. Set "Storage Options" row is centred in the room after its plate, in the
+    /// style of the Equipment header (artifacts/implement-084c-w115/equipset_edit_ref.png).
+    #[test]
+    fn an_item_list_header_row_draws_the_shared_storage_heading() {
+        let mut app = App::new();
+        probe::add_draw(&mut app);
+        let heading = list_view::storage_heading_label("Storage Options");
+        let list = MenuList {
+            rows: vec![MenuListRow {
+                header: true,
+                ..MenuListRow::new(heading.clone())
+            }],
+            ..default()
+        };
+        let entity = app
+            .world_mut()
+            .commands()
+            .spawn((Node::default(), RowText::Item, list))
+            .with_children(|list| spawn_slots_in(list, RowText::Item, 1, |_, _| {}))
+            .id();
+        app.update();
+
+        assert_eq!(shown(app.world(), entity)[0].label, "");
+        let world = app.world_mut();
+        let shown_heading: Vec<_> = world
+            .query::<(
+                &RowPart,
+                &Node,
+                &Text,
+                &TextColor,
+                &TextLayout,
+                &LetterSpacing,
+            )>()
+            .iter(world)
+            .filter(|(part, ..)| matches!(part, RowPart::Heading))
+            .map(|(_, node, text, color, layout, spacing)| {
+                (
+                    node.display,
+                    node.flex_grow,
+                    text.0.clone(),
+                    color.0,
+                    layout.justify,
+                    *spacing,
+                )
+            })
+            .collect();
+        assert_eq!(
+            shown_heading,
+            [(
+                Display::Flex,
+                1.0,
+                heading,
+                theme::TEXT,
+                Justify::Center,
+                LetterSpacing::Px(style::text_size::FORM_TRACKING_PX),
+            )]
+        );
+    }
+
+    #[test]
+    fn an_item_list_picture_sits_on_the_item_plate() {
+        let mut app = App::new();
+        app.add_systems(Update, (draw_row_icons, draw_row_counts).chain());
+        let row = MenuListRow {
+            icon: Some(Handle::default()),
+            ..MenuListRow::new("Hume Tunic")
+        };
+        app.world_mut()
+            .commands()
+            .spawn((
+                Node::default(),
+                RowText::Item,
+                MenuList {
+                    rows: vec![row],
+                    ..default()
+                },
+                RowIconCounts(vec![Some("7".into())]),
+            ))
+            .with_children(|list| spawn_slots_in(list, RowText::Item, 2, |_, _| {}));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut plates: Vec<(Display, Display)> = world
+            .query_filtered::<(Entity, &Node), With<list_view::CompactSlot>>()
+            .iter(world)
+            .map(|(plate, node)| {
+                let icon = world.get::<Children>(plate).unwrap()[0];
+                assert!(world.get::<RowIcon>(icon).is_some());
+                (node.display, world.get::<Node>(icon).unwrap().display)
+            })
+            .collect();
+        plates.sort_by_key(|(plate, _)| *plate == Display::None);
+        assert_eq!(
+            plates,
+            [
+                (Display::Flex, Display::Flex),
+                (Display::None, Display::None)
+            ]
+        );
+        let count: Vec<String> = world
+            .query_filtered::<&Text, With<RowIconCount>>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .filter(|text| !text.is_empty())
+            .collect();
+        assert_eq!(count, ["7"]);
     }
 
     #[test]

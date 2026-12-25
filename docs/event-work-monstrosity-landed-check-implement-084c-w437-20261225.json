@@ -1,0 +1,29 @@
+{
+  "id": "event-work-monstrosity-landed-check-implement-084c-w437-20261225",
+  "beads": ["kuluu-next-dwfc.3.2", "kuluu-next-f6s0.27.23.9"],
+  "host": "MacBook (laptop), local server slot 2 (--why db, lazy)",
+  "kuluu_build": "0675659b8 (build/implement-084c-w404/bin/kuluu-0675659b8); contains 2771c9dbe, c21cfa6c8, 5edc8d9da",
+  "reference": "xi-on-anything 4cb22de, game 30261102_0, baseline profile, divisor 4 (15 FPS)",
+  "characters": "local copies of Surveyref (reference) and Surveynat (Kuluu)",
+  "evidence_dir": "artifacts/implement-084c-w437/ (local only, not published)",
+  "own_actor_heading": {
+    "scan": "Python walk of every NPC event block in zones 0-299 for a store of 0x7F03 that op 0x4B writes back (scan7f.py, restore.py; widths from build/implement-084c-w205/widths.json). Witnesses: zone 45 actor 16962091 event 378, zone 45 actor 16962098 event 310, zone 265 actor 17863421 event 2574.",
+    "witness": {"zone": 45, "npc": "Kopuro-Popuro", "actor": 16962098, "event": 310, "branch": "0x1E look-at, dialog, work0 = 0x7F03, work0 += 2048, 0x4B sets the own heading from work0, second line"},
+    "inputs": "!togglegm, !zone 45, setPos(-353,-41,-239,98), target Kopuro-Popuro, Enter, !cs 310, Enter at each line",
+    "measured": "Reference server heading 3.927 rad (raw 160) before the event. Both clients: side view before, faces the player at the first line, back to the player at the second line, server heading again after the end. Frames agree at all three states.",
+    "discrimination": "Computed, not run: a zero read would give heading raw 128 (profile) instead of about 64 (back). No pre-fix build was run.",
+    "frames": "dwfc-kopuro-crops.png (rows: before, first line, second line; left reference, right Kuluu), c4_*.png, e1_*.png, e2_*.png, e3_*.png",
+    "golden": "none: no Kuluu state path reports an entity's drawn heading",
+    "result": "matched"
+  },
+  "monster_skill": {
+    "inputs": "!addallmonstrosity, !zone 285, !zone 100, !pos -357 -52 268, !tp 3000, Wild Rabbit 17186823 targeted; reference_packet_tap.py --direction c2s --ids 0x01A --payload",
+    "reference_slash": "/monsterskill \"Foot Kick\" <t> sends c2s 0x01A with no chat line: hex 1a0e8905074006010700190001010000 (zeros follow): UniqueNo 0x01064007, ActIndex 7, ActionID 0x19, u32 parameter 257",
+    "reference_menu": "Abilities, Monster Skills, Foot Kick opens 'Select target of ability.' under the title 'Foot Kick'; Enter sends the same ActionID 0x19 and parameter 257 (hex 1a0e340a074006010700190001010000) and returns to the Commands menu",
+    "server": "TP stayed 3000 and no result line appeared for either send; the deployed server's handling was not established",
+    "kuluu_slash": "'>> /monsterskill \"Foot Kick\" <t>' then '...A command error occurred.' (names: monsterskill has handler command_error)",
+    "kuluu_menu": "Skill list, help line and TP 3000 / 1000 match; Enter on Foot Kick prints 'You cannot use that command here.' with no target selection",
+    "frames": "n3_*.png (lists), n4_*.png, n5_kuluu.png, n6_ref.png; tap-monsterskill-slash.json, tap-monsterskill-menu.json",
+    "result": "different"
+  }
+}

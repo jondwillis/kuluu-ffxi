@@ -29,7 +29,10 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
+use crate::hud::item_screen::{
+    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+};
+use crate::hud::item_ui::{self, set_icon, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
@@ -831,10 +834,11 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     },
                 );
 
-                let (mut n, bg, bd) = menu_frame();
+                let (mut n, bg, bd) = detail_card_frame();
+                n.display = Display::Flex;
                 n.width = pt(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
-                n.column_gap = pt(6.0);
+                n.column_gap = pt(DETAIL_ICON_GAP_PX);
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
@@ -845,34 +849,23 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         },
                     ))
                     .with_children(|slot| {
-                        list_view::spawn_item_plate(
+                        spawn_detail_icon(
                             slot,
-                            pt(super::item_screen::DETAIL_ICON_PX),
                             (ShopDetailIcon, ImageNode::new(placeholder.clone())),
                         );
                     });
                     d.spawn(Node {
                         flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        flex_basis: pt(0.0),
+                        min_width: pt(0.0),
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            ..default()
-                        })
-                        .with_children(|title| {
-                            title.spawn((
-                                ShopText(ShopTextRole::DetailName),
-                                Text::new(""),
-                                text_font(13.0),
-                                TextColor(theme::TEXT),
-                            ));
-                        });
+                        t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
                         t.spawn((
-                            ShopText(ShopTextRole::DetailBody),
+                            detail_card_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
-                            text_font(12.0),
-                            TextColor(theme::TEXT),
                         ));
                     });
                 });
@@ -1674,6 +1667,40 @@ mod tests {
             .find(|(tag, _)| matches!(tag.0, ShopTextRole::DetailName))
             .map(|(_, color)| color.0);
         assert_eq!(name, Some(theme::TEXT));
+    }
+
+    /// The shop describes its focused ware on the shared item card: the plate, a white
+    /// name and proportional text
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    #[test]
+    fn the_shop_card_is_the_item_description_card() {
+        use crate::hud::item_screen::card_checks;
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let world = app.world_mut();
+        let texts: Vec<Entity> = world
+            .query::<(Entity, &ShopText)>()
+            .iter(world)
+            .filter(|(_, tag)| matches!(tag.0, ShopTextRole::DetailName | ShopTextRole::DetailBody))
+            .map(|(entity, _)| entity)
+            .collect();
+        assert_eq!(texts.len(), 2);
+        for text in texts {
+            card_checks::assert_card_text(world, text);
+        }
+        let icon = world
+            .query_filtered::<Entity, With<ShopDetailIcon>>()
+            .single(world)
+            .unwrap();
+        card_checks::assert_card_plate(world, icon);
+        let frame = world
+            .query_filtered::<&ChildOf, With<ShopDetailBadges>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        card_checks::assert_card_insets(world, frame);
     }
 
     /// The reference draws small slanted prices.
