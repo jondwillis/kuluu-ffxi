@@ -38,6 +38,10 @@ pub struct ChoiceLine {
     pub set: bool,
     /// Choosing it can change the set; a refused row is drawn faint.
     pub enabled: bool,
+    /// The spell needs a higher Blue Mage level than the bound job has; drawn muted,
+    /// as the reference draws these rows light grey and the rest white
+    /// (docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json).
+    pub above_level: bool,
     pub icon: Option<CatalogueIconSelectors>,
 }
 
@@ -511,6 +515,8 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                     theme::WARN
                 } else if line.set {
                     theme::GOOD
+                } else if line.above_level {
+                    theme::MUTED
                 } else if !line.enabled {
                     theme::FAINT
                 } else {
@@ -646,6 +652,7 @@ mod tests {
                     label: label.to_owned(),
                     set: false,
                     enabled: true,
+                    above_level: false,
                     icon: None,
                 })
                 .to_vec(),
@@ -742,6 +749,25 @@ mod tests {
         let mut grips: Vec<&str> = grips.iter(app.world()).map(|key| key.0).collect();
         grips.sort_unstable();
         assert_eq!(grips, [CHOICE_GRIP.0, SLOT_GRIP.0]);
+    }
+
+    #[test]
+    fn a_spell_above_the_job_level_is_drawn_muted() {
+        let mut view = data(Cursor::default());
+        view.choices[2].above_level = true;
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut texts = app.world_mut().query::<(&Text, &TextColor)>();
+        let spell = texts
+            .iter(app.world())
+            .find(|(text, _)| text.0 == "Venom Shell")
+            .map(|(_, color)| color.0);
+        assert_eq!(spell, Some(theme::MUTED));
     }
 
     #[test]
