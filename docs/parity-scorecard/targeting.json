@@ -828,6 +828,16 @@
    "bead": "kuluu-next-ql85m",
    "evidence": "docs/nameplate-overlap-and-event-10098-status-observation-implement-084c-w278-20261225.json; artifacts/implement-084c-w278/ql85m/ (reference 4cb22de1, Kuluu 5f5598ffb, zone 230, same camera)",
    "identity": "084c-w278-5f5598ffb"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<bt> in chat text expands while the party holds a battle that is not the player's own engagement",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-24: reference prints Forest Hare when the party-claimed mob fights a party member or pet, also while self is idle. Kuluu 12eac7e02 reads only its engaged goal and prints <bt> literal, once also while engaged a second time.",
+   "bead": "kuluu-next-1yjl.99",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: idle, one-side engaged)",
+   "identity": "november"
   }
  ]
 }
