@@ -695,32 +695,32 @@
   {
    "family": "ui",
    "scenario": "Automaton and Blue Magic set Status columns: proportional italic face and value column",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Upright fixed pitch; STR row width 0.68 (automaton) and 1.54 (Blue) of the reference.",
    "bead": "kuluu-next-zqlo.31.105",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/status_columns_ref_kuluu.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Item description card: icon backing and name colour",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "No grey square behind the icon; name tinted blue where the reference is white.",
    "bead": "kuluu-next-zqlo.31.106",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_itemcard.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
    "scenario": "Currencies window: value slant",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Values upright; the reference draws them slanted.",
    "bead": "kuluu-next-zqlo.31.107",
-   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_currencies.png",
-   "identity": "084c-w393-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
@@ -785,12 +785,12 @@
   {
    "family": "ui",
    "scenario": "Mog House Layout list row pitch and furnishing card face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Pitch 20 px against 18; card fixed pitch.",
    "bead": "kuluu-next-zqlo.31.122",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   },
   {
    "family": "ui",
@@ -870,6 +870,36 @@
    "bead": "kuluu-next-zqlo.31.133",
    "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/keyq_kuluu720.png",
    "identity": "084c-w427-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Shop, trade and equipment item cards: face and name colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cards draw a fixed-pitch face; trade and equipment names are tinted; the reference is proportional and white.",
+   "bead": "kuluu-next-zqlo.31.138",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Blue Magic set window: Total Points/Max title and value size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Title width 0.87 and cap 0.78, value width 0.77 of the reference.",
+   "bead": "kuluu-next-zqlo.31.139",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House furnishing card: Ex badge",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference Vana'clock card draws an Ex badge; Kuluu draws none.",
+   "bead": "kuluu-next-zqlo.31.140",
+   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
+   "identity": "084c-w424-0675659b8"
   }
  ]
 }
