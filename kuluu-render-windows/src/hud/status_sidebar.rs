@@ -1195,6 +1195,66 @@ mod tests {
         }
     }
 
+    /// The reference draws the whole Status window in a proportional italic
+    /// face (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+    #[test]
+    fn every_sidebar_text_takes_the_proportional_menu_face() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let plain: Vec<StatusSidebarText> = world
+            .query_filtered::<&StatusSidebarText, Without<super::super::typography::MenuLabelFace>>(
+            )
+            .iter(world)
+            .copied()
+            .collect();
+        assert_eq!(plain, []);
+        let plain_raises = world
+            .query_filtered::<(), (
+                With<ValueRaise>,
+                Without<super::super::typography::MenuLabelFace>,
+            )>()
+            .iter(world)
+            .count();
+        assert_eq!(plain_raises, 0);
+    }
+
+    /// TP and the attributes end in a column inside the window; ILv and the
+    /// vitals keep the full width.
+    #[test]
+    fn the_stat_values_end_mid_window() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        let widths: Vec<(usize, Val)> = world
+            .query::<(&ValueRow, &Node)>()
+            .iter(world)
+            .map(|(row, node)| (row.0, node.width))
+            .collect();
+        for (index, width) in widths {
+            if index >= VALUE_LINES {
+                continue;
+            }
+            // Lines 0 to 2 are ILv, HP and MP; TP starts the column.
+            let want = if index < 3 {
+                Val::Auto
+            } else {
+                style::pt(68.0)
+            };
+            assert_eq!(width, want, "row {index}");
+        }
+    }
+
     #[test]
     fn the_value_lines_keep_the_reference_pitch() {
         assert_eq!(line_pitch(TEXT_SIZE.pt()).pt(), 13.0);
@@ -1230,18 +1290,6 @@ mod tests {
             .find(|(role, _)| **role == StatusSidebarText::Exp)
             .map(|(_, text)| text.0.clone());
         assert_eq!(exp.as_deref(), Some("280"));
-        let narrow: Vec<StatusSidebarText> = app
-            .world_mut()
-            .query_filtered::<&StatusSidebarText, With<super::super::typography::MenuLabelFace>>()
-            .iter(app.world())
-            .copied()
-            .collect();
-        assert_eq!(
-            narrow,
-            [StatusSidebarText::Job, StatusSidebarText::SubJob],
-            "only the job lines are narrow"
-        );
-
         stack.push(MenuKind::Provided {
             route: crate::hud::menu_navigation::MenuRoute::Unity,
             page: crate::hud::menu_navigation::MenuPageId::ROOT,
