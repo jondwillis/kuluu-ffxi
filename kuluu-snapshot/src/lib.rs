@@ -4704,6 +4704,10 @@ pub struct SceneDelta {
 /// zone is 0, so it cannot collide with an arrival.
 pub const ZONE_UNKNOWN: u16 = 0;
 
+/// [`ViewerEvent::MusicVolumeChanged::slot`] for s2c 0x060, which names no music slot: it
+/// changes the level of the stream that plays now, until another track replaces it.
+pub const MUSIC_LIVE_STREAM_SLOT: u8 = u8::MAX;
+
 /// A four-character scheduler/action key in file byte order. The tag values
 /// themselves are `ffxi_event`'s (`SCHEDULER_TAG_FADE_OUT`, …) — this crate
 /// only carries them, so it never names one.
