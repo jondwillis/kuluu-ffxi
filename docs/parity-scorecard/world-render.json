@@ -2957,9 +2957,9 @@
    "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
    "status": "different",
    "bead": "kuluu-next-67jg",
-   "evidence": "docs/moon-tint-rain-fade-paired-implement-3417-w14-20261224.json; artifacts/implement-3417-w14/fade",
+   "evidence": "docs/weather-cloud-restart-check-implement-084c-w518-20261225.json; artifacts/implement-084c-w518/wx/compare.json",
    "identity": "november",
-   "reason": "2026-12-24 (pitch 0.31, no sun disc visible in either client, so the flare itself was not measured): after !setweather 6 the reference cloud layer drops out (sky luma 173 to 101 at 5 s, back by 18 s) and Kuluu holds it (156 to 155). Paired 2026-12-23 (implement-1462-w89, docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json, HUD 17:16 to 17:45): sun window within 15 levels after 10 s, 26 at the 5 s sample.",
+   "reason": "2026-12-25 Kuluu 461346ed7 against the w507 reference series: the cloud layer now drops out and fades in over about 44 s. Sky std still misses the 0.9 limit in run 1 (0.76 at 32 s, 0.86 at 20 s); run 2 is within 0.92 to 0.98 in std, and raw luma is 1.12 at 32 and 44 s (time of day differs). Sun window at 5 s (2026-12-23) not re-measured.",
    "reason_class": "needs-fix"
   },
   {
