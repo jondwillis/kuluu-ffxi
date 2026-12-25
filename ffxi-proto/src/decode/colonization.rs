@@ -2,19 +2,35 @@ use super::DecodeError;
 
 /// The coalitions s2c 0x071 ranks, in packet order.
 pub const COALITIONS: usize = 6;
+/// The Adoulin areas s2c 0x071 mode 3 carries, in packet order: Yahse Hunting
+/// Grounds, Ceizak Battlegrounds, Foret de Hennetiel, Yorcia Weald, Morimar
+/// Basalt Fields, Marjami Ravine, Kamihr Drifts and Ra'Kaznar.
+pub const COLONIZATION_AREAS: usize = 8;
+
+/// One area's word.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ColonizationArea {
+    /// Colonization rate in percent.
+    pub rate: u8,
+    pub bivouacs: u8,
+    pub bivouacs_max: u8,
+}
 
 /// The Colonization mode of s2c 0x071 GP_SERV_COMMAND_INFLUENCE, as far as
-/// the reference client draws it on opening: the coalition ranks and Bayld
+/// the reference client draws it: the coalition ranks, the area rates and
+/// bivouac counts, and Bayld
 /// (docs/lock-bundle-4y3c-q2-paired-observations-w75-20261204.json).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ColonizationPacket {
     pub coalition_ranks: [u8; COALITIONS],
+    pub areas: [ColonizationArea; COLONIZATION_AREAS],
     pub bayld: i32,
 }
 
 impl ColonizationPacket {
     const MODE_COLONIZATION: u8 = 3;
     const RANKS: usize = 12;
+    const AREAS: usize = 20;
     const BAYLD: usize = 52;
     const END: usize = Self::BAYLD + 4;
 
@@ -32,6 +48,14 @@ impl ColonizationPacket {
         let ranks = word(Self::RANKS);
         Ok(Some(Self {
             coalition_ranks: std::array::from_fn(|i| ((ranks >> (4 * i)) & 0xF) as u8),
+            areas: std::array::from_fn(|i| {
+                let area = word(Self::AREAS + 4 * i);
+                ColonizationArea {
+                    rate: (area & 0x7F) as u8,
+                    bivouacs: ((area >> 7) & 7) as u8,
+                    bivouacs_max: ((area >> 10) & 7) as u8,
+                }
+            }),
             bayld: word(Self::BAYLD) as i32,
         }))
     }

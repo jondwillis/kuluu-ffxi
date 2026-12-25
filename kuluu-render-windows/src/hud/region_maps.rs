@@ -13,8 +13,11 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
 use ffxi_dat::DatRoot;
-use kuluu_snapshot::{BesiegedInfo, CampaignInfluence, ColonizationInfo, SceneSnapshot};
+use kuluu_snapshot::{
+    BesiegedInfo, CampaignInfluence, ColonizationArea, ColonizationInfo, SceneSnapshot,
+};
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
@@ -42,12 +45,21 @@ pub const AWAITING_HELP: &str = "Now obtaining information from server.";
 pub const CALCULATING_HELP: &str = "Server is now calculating regional influences.";
 
 /// The strongholds of the s2c 0x05E block in its order, each with the index
-/// of its marker on the Besieged map.
-const STRONGHOLDS: [(usize, &str); 3] = [
-    (2, "Mamool Ja Savages"),
-    (3, "Troll Mercenaries"),
-    (4, "Undead Swarm"),
+/// of its marker on the Besieged map and the zone of its base dungeon:
+/// Mamook, Halvung and Arrapago Reef. The reference showed Halvung under the
+/// Trolls; the other two dungeons are not observed.
+const STRONGHOLDS: [(usize, &str, u16); 3] = [
+    (2, "Mamool Ja Savages", 65),
+    (3, "Troll Mercenaries", 62),
+    (4, "Undead Swarm", 54),
 ];
+
+/// The city's region on the Colonization map, and the first of the regions
+/// that s2c 0x071 mode 3 gives an area word, in its order.
+const ADOULIN_CITY_REGION: u16 = 1;
+const ADOULIN_FIRST_AREA_REGION: u16 = 2;
+/// The diameter of the dot before a stronghold's base dungeon.
+const BASE_DOT: Length = Length::points(6.0);
 
 /// Order words the reference showed for the values it was given: 1 to 3 from
 /// docs/lock-bundle-4y3c-paired-observations-20261203.json A1, and 4, which
@@ -172,12 +184,12 @@ impl RegionMapContent {
     /// Empty when the install's tables cannot be read.
     fn markers(&mut self, map: RegionMap, root: Option<&Arc<DatRoot>>) -> Arc<RegionMarkerSet> {
         self.sync_source(root);
-        let Some(root) = root else {
-            return Arc::default();
-        };
         if let Some((_, set)) = self.markers.iter().find(|(entry, _)| *entry == map) {
             return set.clone();
         }
+        let Some(root) = root else {
+            return Arc::default();
+        };
         let set = Arc::new(RegionMarkerSet::load(root, map).unwrap_or_default());
         self.markers.push((map, set.clone()));
         set
@@ -386,11 +398,7 @@ fn sync_surface(
     }
     despawn_all(&mut commands);
     spawn_map(&mut commands, &key, &markers, map_view);
-    match map {
-        RegionMap::Besieged => spawn_besieged_panel(&mut commands, &key, &markers),
-        RegionMap::Colonization => spawn_ranks_panel(&mut commands, &key),
-        RegionMap::Campaign => {}
-    }
+    spawn_top_panel(&mut commands, &key, &markers);
     spawn_points(&mut commands, &key);
 }
 
@@ -465,77 +473,210 @@ fn line(panel: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color,
     ));
 }
 
-/// Al Zahbi's orders and the three forces, or the stronghold under the cursor.
-fn spawn_besieged_panel(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSet) {
-    let stronghold = key
-        .selected
-        .and_then(|selected| STRONGHOLDS.iter().position(|(at, _)| *at == selected));
-    // The reference draws no overview panel for unavailable data.
-    if key.unavailable && stronghold.is_none() {
-        return;
+/// The panel over the map for the marker under the cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TopPanel {
+    /// Al Zahbi's orders and the three forces.
+    Overview,
+    /// The stronghold at this place in the s2c 0x05E block.
+    Stronghold(usize),
+    CoalitionRank,
+    /// The Colonization area at this place in s2c 0x071 mode 3.
+    ColonizationArea(usize),
+}
+
+fn top_panel(
+    map: RegionMap,
+    selected: Option<usize>,
+    marker: Option<&RegionMarker>,
+) -> Option<TopPanel> {
+    match map {
+        RegionMap::Besieged => Some(
+            selected
+                .and_then(|selected| STRONGHOLDS.iter().position(|(at, ..)| *at == selected))
+                .map_or(TopPanel::Overview, TopPanel::Stronghold),
+        ),
+        RegionMap::Colonization => {
+            let region = marker?.region;
+            if region == ADOULIN_CITY_REGION {
+                Some(TopPanel::CoalitionRank)
+            } else {
+                let area = region.checked_sub(ADOULIN_FIRST_AREA_REGION)?;
+                Some(TopPanel::ColonizationArea(usize::from(area)))
+            }
+        }
+        RegionMap::Campaign => None,
     }
+}
+
+fn spawn_top_panel(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSet) {
+    let marker = key.selected.and_then(|selected| markers.marker(selected));
+    let Some(kind) = top_panel(key.map, key.selected, marker) else {
+        return;
+    };
+    match kind {
+        // The reference draws no overview panel for unavailable data.
+        TopPanel::Overview if key.unavailable => {}
+        TopPanel::Overview => spawn_panel(commands, key, |panel| {
+            overview_rows(panel, key.besieged);
+        }),
+        TopPanel::Stronghold(index) => spawn_panel(commands, key, |panel| {
+            stronghold_rows(panel, index, key.besieged, markers);
+        }),
+        TopPanel::CoalitionRank => {
+            if let Some(data) = key.colonization {
+                spawn_panel(commands, key, |panel| rank_rows(panel, data));
+            }
+        }
+        TopPanel::ColonizationArea(index) => {
+            let area = key
+                .colonization
+                .and_then(|data| data.areas.get(index).copied());
+            if let Some(area) = area {
+                spawn_panel(commands, key, |panel| area_rows(panel, area));
+            }
+        }
+    }
+}
+
+fn spawn_panel(
+    commands: &mut Commands,
+    key: &SurfaceKey,
+    rows: impl FnOnce(&mut ChildSpawnerCommands),
+) {
     commands
         .spawn((
             Surface(key.clone()),
             map_panel_frame(HudPlace::at(key.panel)),
         ))
-        .with_children(|panel| {
-            let title = style::theme::TITLE;
-            let text = style::theme::TEXT;
-            let Some(index) = stronghold else {
-                line(panel, "Orders:", title, false);
-                if let Some(data) = &key.besieged {
-                    let orders = order_word(&AL_ZAHBI_ORDERS, data.al_zahbi_orders);
-                    line(panel, orders, text, true);
-                }
-                line(panel, "Battle Status:", title, false);
-                if let Some(data) = &key.besieged {
-                    for ((_, name), force) in STRONGHOLDS.iter().zip(&data.strongholds) {
-                        line(panel, *name, text, false);
-                        line(
-                            panel,
-                            format!(
-                                "Lv {} {}",
-                                force.overview_level,
-                                order_word(&STRONGHOLD_ORDERS, force.overview_orders)
-                            ),
-                            text,
-                            true,
-                        );
-                    }
-                }
-                return;
-            };
-            let place = markers.name(STRONGHOLDS[index].0).unwrap_or_default();
-            line(panel, place, title, false);
-            let Some(data) = &key.besieged else {
-                return;
-            };
-            let force = data.strongholds[index];
-            line(panel, format!("Forces: {}", force.forces), text, false);
-            spawn_forces_bar(panel, force.forces);
-            let orders = order_word(&STRONGHOLD_ORDERS, force.orders);
-            line(panel, format!("Orders: {orders}"), text, false);
-            line(panel, format!("Level: {}", force.level), text, false);
-            // The two counts of the block; the reference names them in art,
-            // and these words follow the server's field names.
-            line(panel, format!("Mirrors: {}", force.counts[0]), text, false);
+        .with_children(rows);
+}
+
+/// A label with its value against the right edge.
+fn pair_row(
+    panel: &mut ChildSpawnerCommands,
+    label: impl Into<String>,
+    value: impl Into<String>,
+    indent: bool,
+) {
+    panel
+        .spawn(Node {
+            justify_content: JustifyContent::SpaceBetween,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            line(row, label, style::theme::TEXT, indent);
+            line(row, value, style::theme::TEXT, false);
+        });
+}
+
+fn overview_rows(panel: &mut ChildSpawnerCommands, data: Option<BesiegedInfo>) {
+    let title = style::theme::TITLE;
+    let text = style::theme::TEXT;
+    line(panel, "Orders:", title, false);
+    if let Some(data) = data {
+        let orders = order_word(&AL_ZAHBI_ORDERS, data.al_zahbi_orders);
+        line(panel, orders, text, true);
+    }
+    line(panel, "Battle Status:", title, false);
+    let Some(data) = data else {
+        return;
+    };
+    for ((_, name, _), force) in STRONGHOLDS.iter().zip(&data.strongholds) {
+        line(panel, *name, text, false);
+        line(
+            panel,
+            format!(
+                "Lv {} {}",
+                force.overview_level,
+                order_word(&STRONGHOLD_ORDERS, force.overview_orders)
+            ),
+            text,
+            true,
+        );
+    }
+}
+
+fn stronghold_rows(
+    panel: &mut ChildSpawnerCommands,
+    index: usize,
+    data: Option<BesiegedInfo>,
+    markers: &RegionMarkerSet,
+) {
+    let text = style::theme::TEXT;
+    let (_, faction, zone) = STRONGHOLDS[index];
+    line(panel, "Enemy Base", style::theme::TITLE, false);
+    panel
+        .spawn(Node {
+            align_items: AlignItems::Center,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            row.spawn((
+                Node {
+                    width: BASE_DOT.val(),
+                    height: BASE_DOT.val(),
+                    border_radius: BorderRadius::MAX,
+                    ..default()
+                },
+                BackgroundColor(text),
+            ));
             line(
-                panel,
-                format!("Prisoners: {}", force.counts[1]),
+                row,
+                markers.zone_name(zone).unwrap_or_default(),
                 text,
                 false,
             );
         });
+    let Some(data) = data else {
+        return;
+    };
+    let force = data.strongholds[index];
+    line(panel, "Enemy Forces", text, false);
+    panel
+        .spawn(Node {
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::SpaceBetween,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            spawn_forces_bar(row, force.forces);
+            line(row, force.forces.to_string(), text, false);
+        });
+    line(panel, faction, text, false);
+    line(panel, format!("Lv {}", force.level), text, false);
+    line(
+        panel,
+        order_word(&STRONGHOLD_ORDERS, force.orders),
+        text,
+        false,
+    );
+    panel.spawn(Node {
+        height: style::space::MARGIN.val(),
+        ..default()
+    });
+    pair_row(panel, "Archaic Mirrors", force.counts[0].to_string(), false);
+    pair_row(panel, "Prisoners", force.counts[1].to_string(), false);
 }
 
 fn spawn_forces_bar(panel: &mut ChildSpawnerCommands, forces: u8) {
     let (fill, under) = match forces / FORCES_TIER {
-        0 => (style::theme::GOOD, Color::BLACK.with_alpha(0.6)),
+        0 => (style::theme::GOOD, empty_bar()),
         1 => (style::theme::WARN, style::theme::GOOD),
         _ => (style::theme::DANGER, style::theme::WARN),
     };
     let share = f32::from(forces % FORCES_TIER) / f32::from(FORCES_TIER);
+    spawn_bar(panel, share, fill, under);
+}
+
+fn empty_bar() -> Color {
+    Color::BLACK.with_alpha(0.6)
+}
+
+fn spawn_bar(panel: &mut ChildSpawnerCommands, share: f32, fill: Color, under: Color) {
     panel
         .spawn((
             Node {
@@ -547,7 +688,7 @@ fn spawn_forces_bar(panel: &mut ChildSpawnerCommands, forces: u8) {
         ))
         .with_child((
             Node {
-                width: Val::Percent(share * 100.0),
+                width: Val::Percent(share.clamp(0.0, 1.0) * 100.0),
                 height: Val::Percent(100.0),
                 ..default()
             },
@@ -555,30 +696,27 @@ fn spawn_forces_bar(panel: &mut ChildSpawnerCommands, forces: u8) {
         ));
 }
 
-fn spawn_ranks_panel(commands: &mut Commands, key: &SurfaceKey) {
-    let Some(data) = key.colonization else {
-        return;
-    };
-    commands
-        .spawn((
-            Surface(key.clone()),
-            map_panel_frame(HudPlace::at(key.panel)),
-        ))
-        .with_children(|panel| {
-            line(panel, "Coalition Rank", style::theme::TITLE, false);
-            for (name, rank) in COALITIONS.iter().zip(data.coalition_ranks) {
-                panel
-                    .spawn(Node {
-                        justify_content: JustifyContent::SpaceBetween,
-                        column_gap: style::space::GUTTER.val(),
-                        ..default()
-                    })
-                    .with_children(|row| {
-                        line(row, *name, style::theme::TEXT, true);
-                        line(row, format!(": {rank}"), style::theme::TEXT, false);
-                    });
-            }
-        });
+fn rank_rows(panel: &mut ChildSpawnerCommands, data: ColonizationInfo) {
+    line(panel, "Coalition Rank", style::theme::TITLE, false);
+    for (name, rank) in COALITIONS.iter().zip(data.coalition_ranks) {
+        pair_row(panel, *name, format!(": {rank}"), true);
+    }
+}
+
+fn area_rows(panel: &mut ChildSpawnerCommands, area: ColonizationArea) {
+    pair_row(panel, "Col. Rate", format!("{}%", area.rate), false);
+    spawn_bar(
+        panel,
+        f32::from(area.rate) / 100.0,
+        style::theme::GOOD,
+        empty_bar(),
+    );
+    pair_row(
+        panel,
+        "Bivouacs",
+        format!("{}/{}", area.bivouacs, area.bivouacs_max),
+        false,
+    );
 }
 
 fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {

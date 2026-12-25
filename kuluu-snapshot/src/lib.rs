@@ -2220,12 +2220,24 @@ impl MonsterRoster {
     }
 }
 
-/// The coalition ranks and Bayld of s2c 0x071 mode 3.
+/// One Adoulin area of s2c 0x071 mode 3.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ColonizationArea {
+    /// Colonization rate in percent.
+    pub rate: u8,
+    pub bivouacs: u8,
+    pub bivouacs_max: u8,
+}
+
+/// The coalition ranks, areas and Bayld of s2c 0x071 mode 3.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ColonizationInfo {
     /// Pioneers, Peacekeepers, Couriers, Scouts, Inventors, Mummers.
     pub coalition_ranks: [u8; 6],
     pub bayld: i32,
+    /// Yahse, Ceizak, Hennetiel, Yorcia, Morimar, Marjami, Kamihr, Ra'Kaznar.
+    #[serde(default)]
+    pub areas: [ColonizationArea; 8],
 }
 
 /// Campaign region data assembled from the parts of s2c 0x071 mode 2.

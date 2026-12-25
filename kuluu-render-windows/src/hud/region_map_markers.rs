@@ -74,7 +74,7 @@ impl RegionMarkerSet {
         ))
     }
 
-    fn new(markers: Vec<(RegionMarker, String)>) -> Self {
+    pub(super) fn new(markers: Vec<(RegionMarker, String)>) -> Self {
         // An entry the reference never draws must not take the cursor.
         let points = ConquestMapLocations::of_points(markers.iter().map(|(marker, _)| {
             if marker.used {
@@ -92,6 +92,18 @@ impl RegionMarkerSet {
 
     pub fn name(&self, index: usize) -> Option<&str> {
         self.markers.get(index).map(|(_, name)| name.as_str())
+    }
+
+    pub fn marker(&self, index: usize) -> Option<&RegionMarker> {
+        self.markers.get(index).map(|(marker, _)| marker)
+    }
+
+    /// The installed name of `zone`'s marker.
+    pub fn zone_name(&self, zone: u16) -> Option<&str> {
+        self.markers
+            .iter()
+            .find(|(marker, _)| marker.used && marker.zone == Some(zone))
+            .map(|(_, name)| name.as_str())
     }
 
     /// Opens on the marker of `zone`, or on the map's home marker.
