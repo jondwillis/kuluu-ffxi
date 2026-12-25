@@ -181,6 +181,8 @@ One build worker merges the parked branches, compiles them as one stage, and kee
 Keep each stage small. Start its build at 12 parked branches, or when the oldest branch has waited 90 minutes.
 Do not add a branch to a stage after its build starts. Put it in the next stage.
 A 45-Bead stage on 2026-12-25 left 30 Beads undecided, and its push ran 78 minutes before it met a conflict.
+A change that needs its own check before it joins `main` stays out of the stage. Its author compiles it alone when the lane frees.
+Resume that worker for the compile; it keeps its context and its binary. Claude Code: SendMessage. Codex and pi: start a worker on the same branch.
 
 ## Re-trial pass
 
