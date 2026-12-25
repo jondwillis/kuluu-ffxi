@@ -161,7 +161,9 @@
     {"date": "2026-12-24", "change": "Sizzle reel (user request): footage for a later video edit goes to reel/ in the main checkout, ignored by Git and refused by the hub_push.py scan like artifacts/. scripts/reel.py keeps the shot list and files captures as takes with rates, sizes and sync offsets; docs/reel.md gives the layout and quality bar. Filming needs a quiet host, so it competes with builds and timing trials for the same windows."},
     {"date": "2026-12-24", "change": "hub_push.py --sync joins the entries that each host appended to this change log, as it joins scorecard rows. The same lines conflicted on four merges in one day, and each needed a hand merge."},
     {"date": "2026-12-25", "change": "The hourly worktree prune keeps a merged worktree while a program started from its build is running. It removed a build under two no-build workers' clients on 2026-12-24, because a client runs with another cwd."},
-    {"date": "2026-12-25", "change": "hub_push.py tries the hub fetch again after 5 s and 20 s when the network did not answer. Two pushes in one night stopped on an SSH timeout and waited for a hand retry."}
+    {"date": "2026-12-25", "change": "hub_push.py tries the hub fetch again after 5 s and 20 s when the network did not answer. Two pushes in one night stopped on an SSH timeout and waited for a hand retry."},
+    {"date": "2026-12-25", "change": "Worker definitions say to run scorecard_store.py from the worktree. A check worker ran it from the main checkout, which edited main's shards and held up a hub merge."},
+    {"date": "2026-12-25", "change": "Pre-merge worker: while the one build lane is busy, a no-build worker merges the parked written branches into integration branches and resolves text conflicts, so the build worker only compiles. First use: implement-084c-w378 with twelve branches."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
