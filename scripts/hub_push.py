@@ -7,6 +7,8 @@ The repository is public, so every push publishes. Publishing:
   1. fetches the hub branch and merges it when both sides have new commits;
   2. scans the outgoing commits for credentials, large files, game or build output, merge conflict
      markers, and Rust files that are not in rustfmt layout (scripts/rust_format.py);
+     It also warns, without stopping the push, where a commit adds or removes Rust code right after a kept
+     `///` doc comment, since that leaves the doc on the wrong item (scripts/review_triage.py doc_splits);
   3. runs the CI checks of scripts/ci_gate.py on the merged `main`;
   4. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
@@ -34,6 +36,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_gate  # noqa: E402
+import review_triage  # noqa: E402
 import rust_format  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -136,6 +139,18 @@ def scan(base, tip="HEAD"):
     return problems
 
 
+def doc_warnings(base, tip="HEAD"):
+    """Places where the commits that tip adds since its merge base with base may leave a doc on the wrong item."""
+    since = git("merge-base", base, tip).stdout.strip()
+    return review_triage.doc_splits(git("diff", "--no-renames", since, tip, "--", "*.rs").stdout)
+
+
+def print_doc_warnings(warnings, file=sys.stdout):
+    if warnings:
+        print("doc comment warning (not blocking): check that each doc still sits on its own item:\n  "
+              + "\n  ".join(warnings), file=file)
+
+
 def conflicts(theirs):
     """Return the paths that merging theirs into HEAD would conflict on, without touching the tree."""
     result = git("merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", theirs, check=False)
@@ -221,6 +236,7 @@ def publish(check_only):
         problems = scan(HUB_REF)
         if problems:
             sys.exit("not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems))
+        print_doc_warnings(doc_warnings(HUB_REF))
         if check_only:
             print(f"scan clean: {git('rev-list', '--count', f'{HUB_REF}..HEAD').stdout.strip()} commits to publish")
             return
@@ -331,6 +347,7 @@ def pre_push(lines):
         known = set(remote_sha) != {"0"} and git("cat-file", "-e", remote_sha, check=False).returncode == 0
         base = remote_sha if known else HUB_REF
         problems += [f"{remote_ref}: {problem}" for problem in scan(base, local_sha)]
+        print_doc_warnings([f"{remote_ref}: {w}" for w in doc_warnings(base, local_sha)], file=sys.stderr)
     if problems:
         print("pre-push scan: not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems),
               file=sys.stderr)
