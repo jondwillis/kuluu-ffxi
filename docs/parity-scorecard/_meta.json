@@ -150,6 +150,17 @@
    "host": "Mac mini",
    "date": "2026-12-24"
   },
+  "0e8f-w74-96b186dcb": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames of 0e8f-w68 and implement-0013-w32, baseline",
+   "kuluu_commit": "96b186dcb",
+   "kuluu_profile": "baseline menu profile, Reference Minimum graphics, 15 FPS, 1280x720",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-24"
+  },
   "0e8f-w70-d7f02e092": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

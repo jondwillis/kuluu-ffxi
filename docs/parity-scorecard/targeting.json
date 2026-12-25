@@ -861,22 +861,22 @@
   {
    "family": "targeting",
    "scenario": "In-range sub-target arrow colour (Cure <stnpc> on a monster or NPC)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference blue-violet, Kuluu cyan.",
+   "reason": "Kuluu 96b186dcb: blue-violet, mean hue 249 deg against reference 245 to 248 deg; out-of-range red and main-target tan unchanged.",
    "bead": "kuluu-next-vxne.81",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/ring1_kuluu.png; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
+   "identity": "0e8f-w74-96b186dcb"
   },
   {
    "family": "targeting",
    "scenario": "<stnpc> Tab ring lists only targetable named entities (West Ronfaure camp with a model-only prop)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu also offers a nameless model-only entity that the reference skips.",
+   "reason": "Kuluu 96b186dcb: the ring offers Field Manual, Wild Sheep and Survival Guide plus roaming mobs, never the nameless untargetable prop.",
    "bead": "kuluu-next-vxne.82",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
+   "identity": "0e8f-w74-96b186dcb"
   }
  ]
 }
