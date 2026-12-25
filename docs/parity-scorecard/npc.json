@@ -4616,6 +4616,19 @@
    "bead": "kuluu-next-f6s0.18.11.8.9",
    "evidence": "artifacts/implement-0e8f-w25/q148-order.txt; docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-spawned NPCs are removed at the event end",
+   "needs": [
+    "kuluu-next-f6s0.18.11.8.10"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Jugner [S] event 200: the reference removes the three event NPC models 0.03 s after the event VM ends, after one frame at (0,-2.4764,0); Kuluu keeps all three actors, moved to (0,0,0).",
+   "bead": "kuluu-next-f6s0.18.11.8.10",
+   "evidence": "docs/event-cleanup-and-preempted-wait-paired-observations-implement-0e8f-w47-20261224.json case_1",
+   "identity": "0e8f-w47-ba4aa9e7f"
   }
  ]
 }
