@@ -3698,6 +3698,37 @@ mod tests {
         app
     }
 
+    /// The vertical centre of the Window 1 label and the top of its window.
+    fn window_one_label_and_top(app: &mut App) -> (f32, f32) {
+        let world = app.world_mut();
+        let label = world
+            .query::<(&Text, &UiGlobalTransform)>()
+            .iter(world)
+            .find(|(text, _)| text.0.starts_with("Window1"))
+            .map(|(_, transform)| transform.translation.y)
+            .expect("window 1 label");
+        let top = world
+            .query::<(&ChatPanel, &ComputedNode, &UiGlobalTransform)>()
+            .iter(world)
+            .find(|(panel, ..)| panel.kind == ChatKind::Battle)
+            .map(|(_, node, transform)| transform.translation.y - node.size().y / 2.0)
+            .expect("window 1");
+        (label, top)
+    }
+
+    #[test]
+    fn the_window_one_label_sits_on_its_rule_at_every_row_count() {
+        for rows in [10, 8, 3] {
+            let mut app = horizontal_log_app(rows, 12);
+            let (label, top) = window_one_label_and_top(&mut app);
+            let want = top + 2.0;
+            assert!(
+                (label - want).abs() <= 2.0,
+                "{rows} rows: label centre {label}, window top {top}"
+            );
+        }
+    }
+
     fn window_heights(app: &mut App) -> Vec<(ChatKind, f32)> {
         let world = app.world_mut();
         world
