@@ -9,6 +9,9 @@ use kuluu_render::hud::style::{self, space, Length};
 
 /// The least width. A longer prompt widens the box.
 const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
+/// The least width of an answer: the reference's Yes and No take about 118 of
+/// its 512-wide box.
+pub(crate) const ANSWER_WIDTH: Length = WIDTH.times(118.0 / 512.0);
 /// The least height.
 const HEIGHT: Length = space::MARGIN.times(9.0);
 

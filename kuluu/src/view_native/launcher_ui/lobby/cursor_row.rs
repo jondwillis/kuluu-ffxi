@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, theme};
 
+use super::question_box::ANSWER_WIDTH;
 use super::text::proportional;
 
 const ANSWER_FILL: Color = theme::CELL_BG;
@@ -50,7 +51,7 @@ pub(crate) fn spawn<'a>(
     lit: bool,
 ) -> EntityCommands<'a> {
     let pill = Node {
-        min_width: space::PANEL_WIDTH.times(0.6).val(),
+        min_width: ANSWER_WIDTH.val(),
         justify_content: JustifyContent::Center,
         padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
         border_radius: BorderRadius::MAX,
