@@ -57,7 +57,7 @@ fn admit_style_lock(
 /// The style set request's entries for a saved set, main to feet. A kept or
 /// removed slot is all zero. The server reads only the item number and equip
 /// kind, so the saved container and index go out unchecked.
-fn style_items(set: &EquipSet) -> [StyleLockItem; ITEM_COUNT] {
+pub(super) fn style_items(set: &EquipSet) -> [StyleLockItem; ITEM_COUNT] {
     std::array::from_fn(|slot| match set.pieces[slot] {
         SetPiece::Item {
             item_no,
@@ -217,7 +217,10 @@ pub(super) fn apply_slash_outcome(
                     ),
                 );
             }
-            SlashOutcome::Command(AgentCommand::StyleLockSet { items })
+            SlashOutcome::Command(AgentCommand::StyleLockSet {
+                items,
+                from_menu: false,
+            })
         }
         SlashOutcome::MacroPalette { book, set } => {
             let Some(root) = slash_writers

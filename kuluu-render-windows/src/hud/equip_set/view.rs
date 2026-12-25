@@ -11,18 +11,23 @@ use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
-use crate::hud::equipment_screen::EQUIP_GRID;
-use crate::hud::exchange_panes::{cell_node, detail_strip, CELL_PX, PANE_WIDTH_PX};
+use crate::hud::detail_badges::DetailBadges;
+use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
+use crate::hud::exchange_panes::{
+    cell_node, detail_strip, spawn_item_card, CELL_PX, PANE_WIDTH_PX,
+};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::stack_count_label;
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
 use crate::hud::list_view;
 use crate::hud::macro_menu::EQUIP_SET_OPTIONS;
-use crate::hud::menu::{MainMenuRow, ProviderMenuRow};
+use crate::hud::menu::{MainPaneRows, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
     self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
-use crate::hud::menu_list::{self, MenuList, MenuListRow, ICON_ROW_HEIGHT};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, ICON_ROW_HEIGHT};
 use crate::hud::style;
+use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use crate::hud::typography::CatalogueItalic;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::equip_slot::EquipmentIndex;
@@ -61,10 +66,12 @@ impl EquipSetViewPlugin {
 
 impl Plugin for EquipSetViewPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         app.init_resource::<EquipmentSets>()
+            .init_resource::<EquipmentItemOrder>()
             .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_windows)
             .add_systems(
@@ -74,6 +81,7 @@ impl Plugin for EquipSetViewPlugin {
                     present_grid,
                     present_grid_pieces,
                     present_piece_list,
+                    present_piece_detail,
                     publish_question,
                 )
                     .before(menu_list::MenuListSet),
@@ -113,6 +121,20 @@ struct PieceDetail;
 /// cursor is on a slot with no piece.
 #[derive(Component, Clone, Copy)]
 struct DetailCell;
+
+/// The item picture in [`DetailCell`].
+#[derive(Component)]
+struct DetailPicture;
+
+#[derive(Component)]
+struct DetailBadgeRow;
+
+/// The text of the strip's item card.
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+enum CardText {
+    Name,
+    Row(usize),
+}
 
 #[derive(Component, Clone, Copy)]
 struct SetCell(EquipmentIndex);
@@ -188,7 +210,10 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // The top edges of the two windows line up, as in the reference.
     commands
         .entity(pieces)
-        .insert(BlankPiece(images.add(blank_piece_image())))
+        .insert((
+            BlankPiece(images.add(blank_piece_image())),
+            RowIconCounts::default(),
+        ))
         .with_children(|pane| {
             pane.spawn((list_view::scrollbar_dock(), ZIndex(1)))
                 .with_children(|dock| list_view::spawn_scrollbar(dock, PieceTrack, PieceThumb));
@@ -254,7 +279,28 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|strip| {
-            spawn_menu_cell(strip, DetailCell, MenuCellArt::Slot, cell_node(), |_| {});
+            spawn_item_card(
+                strip,
+                (),
+                DetailBadgeRow,
+                |line| {
+                    spawn_menu_cell(line, DetailCell, MenuCellArt::Slot, cell_node(), |cell| {
+                        cell.spawn((
+                            DetailPicture,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                width: style::pt(CELL_PX),
+                                height: style::pt(CELL_PX),
+                                display: Display::None,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                        ));
+                    });
+                },
+                CardText::Name,
+                CardText::Row,
+            );
         })
         .id();
     commands
@@ -331,18 +377,14 @@ fn present_options(
     mut commands: Commands,
     mode: Res<InputMode>,
     sets: Res<EquipmentSets>,
-    rows: Query<(Entity, &MainMenuRow)>,
+    rows: MainPaneRows,
     mut window: Query<(Entity, Option<&ChildOf>, &mut Node, &mut MenuList), With<OptionsWindow>>,
 ) {
     let Ok((entity, parent, mut node, mut list)) = window.single_mut() else {
         return;
     };
     let place = options_place(&mode);
-    let anchor = place.and_then(|(row, _, _)| {
-        rows.iter()
-            .find(|(_, r)| r.slot == row)
-            .map(|(entity, _)| entity)
-    });
+    let anchor = place.and_then(|(row, _, _)| rows.at(row));
     if let Some(anchor) = anchor.filter(|a| parent.is_none_or(|p| p.parent() != *a)) {
         commands.entity(entity).insert(ChildOf(anchor));
     }
@@ -483,12 +525,16 @@ fn present_grid_pieces(
 fn present_piece_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
     mut source: IconSource,
-    mut window: Query<(&mut Node, &mut MenuList, &BlankPiece), With<PieceWindow>>,
+    mut window: Query<
+        (&mut Node, &mut MenuList, &BlankPiece, &mut RowIconCounts),
+        With<PieceWindow>,
+    >,
     mut track: Query<&mut Node, (With<PieceTrack>, Without<PieceWindow>)>,
     mut thumb: Query<&mut Node, PieceThumbOnly>,
 ) {
-    let Ok((mut node, mut list, blank)) = window.single_mut() else {
+    let Ok((mut node, mut list, blank, mut counts)) = window.single_mut() else {
         return;
     };
     let mut icon = |piece: SetPiece| match piece {
@@ -502,12 +548,14 @@ fn present_piece_list(
         InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
             MenuKind::EquipSetEdit { .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 top.cursor as u8,
                 None,
                 &mut icon,
             )),
             MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 slot,
                 Some(top.cursor),
                 &mut icon,
@@ -521,6 +569,11 @@ fn present_piece_list(
     {
         list_view::apply_scrollbar_page(&mut track, &mut thumb, page.start, page.total, PIECE_ROWS);
     }
+    counts.set_if_neq(RowIconCounts(
+        want.as_ref()
+            .map(|page| page.counts.clone())
+            .unwrap_or_default(),
+    ));
     menu_list::present_with_min_width(
         &mut node,
         &mut list,
@@ -534,6 +587,8 @@ type PieceThumbOnly = (With<PieceThumb>, Without<PieceTrack>, Without<PieceWindo
 /// The rows the piece list shows, and where they sit among all of its rows.
 struct PiecePage {
     list: MenuList,
+    /// The stack count over each row's picture.
+    counts: Vec<Option<String>>,
     start: usize,
     total: usize,
 }
@@ -550,12 +605,19 @@ fn piece_tint(piece: SetPiece, worn: bool) -> Option<Color> {
 /// One page of the piece list. The grid shows it without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
     slot: u8,
     cursor: Option<usize>,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
 ) -> PiecePage {
-    let rows = piece_rows(snapshot, slot);
+    let rows = piece_rows(snapshot, slot, order);
     let start = cursor.map_or(0, |c| c - c % PIECE_ROWS);
+    let counts = rows
+        .iter()
+        .skip(start)
+        .take(PIECE_ROWS)
+        .map(|row| piece_count(snapshot, row.piece))
+        .collect();
     let list = MenuList {
         rows: rows
             .iter()
@@ -575,8 +637,132 @@ fn piece_list(
     };
     PiecePage {
         list,
+        counts,
         start,
         total: rows.len(),
+    }
+}
+
+/// The stack count of a piece's picture, as the bag lists label it.
+fn piece_count(snapshot: &kuluu_snapshot::SceneSnapshot, piece: SetPiece) -> Option<String> {
+    let SetPiece::Item {
+        item_no,
+        container,
+        index,
+    } = piece
+    else {
+        return None;
+    };
+    let held = snapshot
+        .container(container)?
+        .items
+        .iter()
+        .find(|item| item.index == index)?;
+    stack_count_label(item_no, held.quantity)
+}
+
+/// The item under the piece list's cursor. The grid's cursor names none.
+fn piece_under_cursor(
+    mode: &InputMode,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
+) -> Option<(u16, (u8, u8))> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let top = stack.current()?;
+    let MenuKind::EquipSetPiece { slot, .. } = top.kind else {
+        return None;
+    };
+    match piece_rows(snapshot, slot, order).get(top.cursor)?.piece {
+        SetPiece::Item {
+            item_no,
+            container,
+            index,
+        } => Some((item_no, (container, index))),
+        SetPiece::Keep | SetPiece::Remove => None,
+    }
+}
+
+type CardTextQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static CardText,
+        &'static mut Text,
+        Option<&'static mut TintedText>,
+        &'static mut Node,
+    ),
+    Without<DetailPicture>,
+>;
+
+/// Describes the item under the list cursor in the strip, with the card text
+/// every item window shows.
+fn present_piece_detail(
+    mode: Res<InputMode>,
+    scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
+    mut source: IconSource,
+    mut texts: CardTextQuery,
+    mut pictures: Query<(&mut Node, &mut ImageNode), With<DetailPicture>>,
+    mut badges: Query<&mut DetailBadges, With<DetailBadgeRow>>,
+) {
+    let snapshot = &scene.snapshot;
+    let focus = piece_under_cursor(&mode, snapshot, &order);
+    let item_no = focus.map(|(item_no, _)| item_no);
+    let slot = focus.map(|(_, slot)| slot);
+    let (name, rows) = match item_no {
+        Some(_) => {
+            item_ui::focus_detail(item_no, slot, snapshot, &source.dat_root, &mut source.cache)
+        }
+        None => Default::default(),
+    };
+    for (part, mut text, mut tinted, mut node) in &mut texts {
+        let line = match part {
+            CardText::Name => Some(name.clone()),
+            CardText::Row(i) => rows.get(*i).cloned(),
+        };
+        let display = if line.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        write_game_text(&mut text, tinted.as_mut(), line.unwrap_or_default());
+    }
+    let handle = item_no.and_then(|item_no| {
+        let IconSource {
+            dat_root,
+            cache,
+            images,
+        } = &mut source;
+        cache.ensure(item_no, dat_root, images)
+    });
+    for (mut node, mut image) in &mut pictures {
+        let display = match &handle {
+            Some(handle) => {
+                if image.image != *handle {
+                    image.image = handle.clone();
+                }
+                Display::Flex
+            }
+            None => Display::None,
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let badge_input = item_ui::with_slot(
+        item_ui::badge_input(item_no, &source.dat_root, &mut source.cache),
+        slot,
+        snapshot,
+    );
+    for mut row in &mut badges {
+        if row.input != badge_input {
+            row.input = badge_input;
+        }
     }
 }
 
@@ -645,6 +831,7 @@ fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu::{MainMenuPane, MainMenuRow};
     use kuluu_render_ui::input_mode::MenuStack;
 
     #[test]
@@ -667,9 +854,18 @@ mod tests {
             .add_systems(Startup, spawn_windows)
             .add_systems(Update, present_options.before(menu_list::MenuListSet));
         menu_list::probe::add_draw(&mut app);
+        // Another list's row at the same slot, spawned first, as a hidden
+        // window leaves one.
+        let other_pane = app.world_mut().spawn(Node::default()).id();
+        app.world_mut().spawn((
+            MainMenuRow { slot: 0 },
+            Node::default(),
+            ChildOf(other_pane),
+        ));
+        let pane = app.world_mut().spawn((MainMenuPane, Node::default())).id();
         let row = app
             .world_mut()
-            .spawn((MainMenuRow { slot: 0 }, Node::default()))
+            .spawn((MainMenuRow { slot: 0 }, Node::default(), ChildOf(pane)))
             .id();
         app.update();
         let mut stack = MenuStack::root();
@@ -890,11 +1086,48 @@ mod tests {
         assert_eq!(world.query::<&DetailCell>().iter(world).count(), 1);
     }
 
+    /// An ammunition stack of 98 and the set piece list open on the ammo slot.
+    fn ammo_snapshot() -> kuluu_snapshot::SceneSnapshot {
+        let item = serde_json::from_value(serde_json::json!({
+            "container": 0, "index": 1, "item_no": 17326, "quantity": 98
+        }))
+        .unwrap();
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        snapshot.containers.push(kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 80,
+            items: vec![item],
+        });
+        snapshot
+    }
+
+    #[test]
+    fn an_ammo_row_counts_its_stack_and_is_described_under_the_list_cursor() {
+        let snapshot = ammo_snapshot();
+        let order = EquipmentItemOrder::default();
+        let ammo = EquipmentIndex::Ammo as u8;
+        let mut icon = |_: SetPiece| Handle::<Image>::default();
+        let page = piece_list(&snapshot, &order, ammo, Some(2), &mut icon);
+        assert_eq!(page.counts, [None, None, Some("98".to_string())]);
+
+        let at = |kind, cursor| {
+            let mut stack = MenuStack::root();
+            stack.push(kind);
+            stack.current_mut().unwrap().cursor = cursor;
+            piece_under_cursor(&InputMode::Menu(stack), &snapshot, &order)
+        };
+        let list = MenuKind::EquipSetPiece { set: 0, slot: ammo };
+        assert_eq!(at(list, 2), Some((17326, (0, 1))));
+        assert_eq!(at(list, 0), None, "Remove piece. names no item");
+        assert_eq!(at(MenuKind::EquipSetEdit { set: 0 }, ammo as usize), None);
+    }
+
     #[test]
     fn piece_list_pages_and_starts_with_remove_and_keep() {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let page = piece_list(&snapshot, 0, Some(1), &mut icon);
+        let order = EquipmentItemOrder::default();
+        let page = piece_list(&snapshot, &order, 0, Some(1), &mut icon);
         assert_eq!((page.start, page.total), (0, 2));
         let list = page.list;
         assert!(
@@ -910,6 +1143,10 @@ mod tests {
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
         );
-        assert!(!piece_list(&snapshot, 0, None, &mut icon).list.focused);
+        assert!(
+            !piece_list(&snapshot, &order, 0, None, &mut icon)
+                .list
+                .focused
+        );
     }
 }

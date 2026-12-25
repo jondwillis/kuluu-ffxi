@@ -1010,10 +1010,13 @@ pub fn build_subpacket_gardening(
 }
 
 /// c2s 0x053. `/lockstyle` sends a mode with no items; a set request sends
-/// one entry per equip slot, main to feet, and zeros for the rest.
+/// one entry per equip slot, main to feet, and zeros for the rest. The
+/// byte after the mode is 1 for a set sent from the equipment set menu and 0
+/// for a typed request (docs/macro-style-lock-and-active-set-save-paired-implement-084c-w231-20261224.json).
 pub fn build_subpacket_style_lock(
     sync: u16,
     mode: u8,
+    from_menu: bool,
     items: &[crate::state::StyleLockItem],
 ) -> Vec<u8> {
     use ffxi_proto::map::{
@@ -1028,6 +1031,7 @@ pub fn build_subpacket_style_lock(
     ));
     buf[4] = items.len() as u8;
     buf[5] = mode;
+    buf[6] = u8::from(from_menu);
     let (entries, _) = buf[8..].as_chunks_mut::<ENTRY_LEN>();
     for (kind, (item, entry)) in items.iter().zip(entries).enumerate() {
         entry[0] = item.index;

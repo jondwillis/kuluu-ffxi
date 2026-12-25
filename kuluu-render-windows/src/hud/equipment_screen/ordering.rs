@@ -15,10 +15,22 @@ pub struct EquipmentOrderSet;
 #[derive(Resource, Default)]
 pub struct EquipmentItemOrder {
     values: HashMap<u16, Option<u16>>,
+    names: HashMap<u16, String>,
 }
 
 impl EquipmentItemOrder {
-    fn key(&self, item: u16) -> (u16, u16) {
+    /// The item DAT's short name, once the item's metadata is prepared.
+    pub(crate) fn name(&self, item: u16) -> Option<&str> {
+        self.names.get(&item).map(String::as_str)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert(&mut self, item: u16, sort_value: u16, name: &str) {
+        self.values.insert(item, Some(sort_value));
+        self.names.insert(item, name.to_owned());
+    }
+
+    pub(crate) fn key(&self, item: u16) -> (u16, u16) {
         let value = self
             .values
             .get(&item)
@@ -78,6 +90,9 @@ fn prepare_sort_values(
     missing.dedup();
     for id in missing {
         order.values.insert(id, table.sort_value(id));
+        if let Some(name) = table.name(id).filter(|name| !name.is_empty()) {
+            order.names.insert(id, name);
+        }
     }
 }
 
@@ -163,6 +178,7 @@ mod tests {
     fn dat_sort_value_precedes_item_id_and_missing_values_keep_category_fallback() {
         let order = EquipmentItemOrder {
             values: [(16534, Some(200)), (16535, Some(100))].into(),
+            ..Default::default()
         };
         assert!(order.key(16535) < order.key(16534));
         assert!(order.key(16448) < order.key(12631));
