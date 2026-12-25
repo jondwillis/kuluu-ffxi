@@ -681,4 +681,37 @@ mod tests {
             );
         }
     }
+
+    fn drawn_stats(world: &mut World) -> String {
+        world.run_system_once(rebuild_stage).unwrap();
+        world.flush();
+        world.run_system_once(redraw).unwrap();
+        world
+            .query_filtered::<&Text, With<StatText>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    }
+
+    #[test]
+    fn the_job_cursor_changes_the_drawn_stat_block_and_later_stages_keep_it() {
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        let warrior = "Hume Male\n\nSTR: 8\nDEX: 7\nVIT: 6\nAGI: 7\nINT: 5\nMND: 5\nCHR: 6";
+        let monk = "Hume Male\n\nSTR: 7\nDEX: 7\nVIT: 8\nAGI: 5\nINT: 5\nMND: 6\nCHR: 6";
+        assert_eq!(drawn_stats(&mut world), warrior);
+        model::cycle(
+            &mut world.resource_mut::<CharCreateForm>(),
+            CreationStage::Job,
+            1,
+        );
+        assert_eq!(drawn_stats(&mut world), monk);
+        *world.resource_mut::<CreationStage>() = CreationStage::Name;
+        assert_eq!(drawn_stats(&mut world), monk);
+    }
 }
