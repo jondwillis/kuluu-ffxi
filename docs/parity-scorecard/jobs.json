@@ -454,11 +454,11 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic list: position of a newly learned spell",
-   "status": "different",
-   "reason": "Both list a learned spell last and Auto sort puts it in the same place. After a relog the reference keeps it last (stored in USER/<charid>/mix.dat); Kuluu returns to spell-id order.",
+   "status": "matched",
+   "reason": "Kuluu d7f02e092: learned Foot Kick stays last after a relaunch; after Auto sort and a relaunch it stays first, same end rows as the reference. Each relaunch seeded the client's spell-order.json into the new isolated settings folder.",
    "bead": "kuluu-next-jtfvd",
-   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/c_relog_ref.png, c_relog_kuluu.png",
-   "identity": "0e8f-w55-fb31be66c",
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w70/relog_end_kuluu.png, sorted_relog_kuluu.png, sorted_relog_end_kuluu.png",
+   "identity": "0e8f-w70-d7f02e092",
    "reason_class": "needs-fix"
   },
   {
@@ -482,12 +482,12 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells list: rows the job level does not allow",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "At BLU5 the reference draws the Lv.1 Sandspin row pure white and higher-level rows light grey; Kuluu draws all rows alike.",
+   "reason": "Kuluu d7f02e092 at BLU5: Sandspin white, higher-level rows muted, the same rows as the reference frame.",
    "bead": "kuluu-next-f6s0.25.2",
-   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png, b_set_kuluu.png",
-   "identity": "0e8f-w55-fb31be66c"
+   "evidence": "docs/blue-magic-list-followup-paired-observations-implement-0e8f-w64-20261224.json; artifacts/implement-0e8f-w64/b_set_ref.png; artifacts/implement-0e8f-w70/setspells5_kuluu_kuluu.png",
+   "identity": "0e8f-w70-d7f02e092"
   },
   {
    "family": "jobs",

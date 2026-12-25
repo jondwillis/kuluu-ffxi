@@ -658,6 +658,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         crate::keybinds_store::KeyAssignmentBindingsPlugin,
         crate::option_store::OptionStorePlugin,
         crate::ability_order_store::AbilityOrderStorePlugin,
+        crate::spell_order_store::SpellOrderStorePlugin,
         crate::style_lock_store::StyleLockStorePlugin,
         crate::view_zoom_store::ViewZoomStorePlugin,
     ));

@@ -451,6 +451,7 @@ pub(super) fn editor_system(
         .map(|text| status_sidebar_model(&scene.snapshot, text));
     let published = view_of(
         &data,
+        binding(&scene.snapshot).map_or(0, |(_, level)| level),
         &state.cursor,
         catalog,
         Texts {
@@ -464,6 +465,12 @@ pub(super) fn editor_system(
     }
 }
 
+/// Whether a spell's Blue Mage level is above the bound job's level. A spell without a
+/// readable level counts as allowed.
+fn above_level(required: Option<u16>, level: u8) -> bool {
+    required.is_some_and(|required| required != u16::MAX && required > u16::from(level))
+}
+
 /// Installed Blue Magic records and their description table.
 #[derive(Clone, Copy, Default)]
 struct Texts<'a> {
@@ -473,6 +480,7 @@ struct Texts<'a> {
 
 fn view_of(
     data: &Data,
+    level: u8,
     cursor: &Cursor,
     catalog: &OriginalSpellCatalog,
     texts: Texts,
@@ -511,18 +519,28 @@ fn view_of(
                 label: "Type >".into(),
                 set: false,
                 enabled: true,
+                above_level: false,
                 icon: None,
             },
             Row::RemoveAll => ChoiceLine {
                 label: "(Remove All)".into(),
                 set: false,
                 enabled: true,
+                above_level: false,
                 icon: None,
             },
             Row::Spell(id) => ChoiceLine {
                 label: name(id),
                 set: data.slot_of(id).is_some(),
                 enabled: data.selectable(cursor.slot, id),
+                above_level: above_level(
+                    catalog
+                        .catalog()
+                        .ok()
+                        .and_then(|catalog| catalog.metadata(SpellId(id)).ok())
+                        .and_then(|metadata| metadata.required_level_for_job(BLUE_JOB)),
+                    level,
+                ),
                 icon: icon_of(id),
             },
         })
@@ -853,6 +871,15 @@ mod tests {
         assert_eq!(binding(&sub), Some((1, 49)));
         assert!(!editable(&sub));
         assert!(!editable(&bound_snapshot(3, 4)));
+    }
+
+    #[test]
+    fn a_spell_above_the_bound_level_is_marked() {
+        assert!(!above_level(Some(1), 5));
+        assert!(!above_level(Some(5), 5));
+        assert!(above_level(Some(8), 5));
+        assert!(!above_level(Some(u16::MAX), 5));
+        assert!(!above_level(None, 5));
     }
 
     #[test]

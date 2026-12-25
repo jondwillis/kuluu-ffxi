@@ -287,6 +287,7 @@ pub(super) fn publish_magic(
     mut state: ResMut<MagicState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
     mut memo: ResMut<MagicPublishMemo>,
+    mut store: ResMut<crate::spell_order_store::SpellOrderStoreRes>,
 ) {
     let inputs = MagicPublishInputs::capture(&reads);
     let verifying = match memo.check(&inputs, &providers, &state, &memory) {
@@ -295,7 +296,14 @@ pub(super) fn publish_magic(
         MemoCheck::Run => false,
     };
     let revision_before = providers.route_revision(MenuRoute::Magic);
-    publish_magic_pages(&reads, &mut providers, &mut models, &mut state, &mut memory);
+    publish_magic_pages(
+        &reads,
+        &mut providers,
+        &mut models,
+        &mut state,
+        &mut memory,
+        &mut store,
+    );
     if verifying
         && (providers.route_revision(MenuRoute::Magic) != revision_before
             || memo.state_differs(&state))
@@ -314,6 +322,7 @@ pub(super) fn publish_magic_pages(
     models: &mut CatalogueModels,
     state: &mut MagicState,
     memory: &mut CatalogueCategoryMemory,
+    store: &mut crate::spell_order_store::SpellOrderStoreRes,
 ) {
     let MagicReads {
         scene,
@@ -382,7 +391,7 @@ pub(super) fn publish_magic_pages(
     }
     if state.order_owner != Some(context.self_id) {
         state.order_owner = Some(context.self_id);
-        state.order.clear();
+        state.order = store.load(context.self_id);
     }
     let literals = MagicCategory::ALL
         .into_iter()
@@ -428,6 +437,7 @@ pub(super) fn publish_magic_pages(
         state.sort = MagicSortState::default();
     }
     reconcile_order(&mut state.order, &snapshot.spells_known);
+    store.save_if_changed(context.self_id, &state.order);
     if active_magic_category(mode.as_deref()).is_none() {
         state.sort.picked = None;
         state.sort.previous_browse = false;
