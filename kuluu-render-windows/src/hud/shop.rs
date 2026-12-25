@@ -699,6 +699,14 @@ pub(crate) struct ShopRowBar(usize);
 #[derive(Component)]
 pub(crate) struct ShopDetailIcon;
 
+/// The box of the detail icon's plate, hidden while no item is described.
+#[derive(Component)]
+pub(crate) struct ShopDetailPlate;
+
+/// The guild rank cell of a list row.
+#[derive(Component)]
+pub(crate) struct ShopRankColumn;
+
 /// The framed box the ware list lives in; the wheel scrolls the list under the
 /// pointer, so it has to know where that box is.
 #[derive(Component)]
@@ -723,15 +731,18 @@ pub(crate) struct ShopScrollTrack;
 #[derive(Component)]
 pub(crate) struct ShopScrollThumb;
 
-/// Width of the reference shop list frame, measured from reference shop
-/// captures (Cletae and Coullave): 382 points.
-const LIST_WIDTH_PX: f32 = 382.0;
+/// The share of the shared list pane that the ware list takes on a shop with no
+/// guild rank; [`RANK_COLUMN_PX`] adds to it on a shop that names one
+/// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png and
+/// artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png).
+const PLAIN_LIST_SHARE: f32 = 0.75;
+const PLAIN_LIST_WIDTH: style::Length = style::space::LIST_PANE_WIDTH.times(PLAIN_LIST_SHARE);
 const GIL_BOX_PX: f32 = 116.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
 /// Width of the reference item detail frame beside the list: 360 points.
 const DETAIL_WIDTH_PX: f32 = 360.0;
-/// Right-aligned guild rank column at the list's right edge. The reference
-/// keeps the price column clear of it on shops with no guild rank.
+/// Right-aligned guild rank column at the list's right edge, drawn only while a
+/// row names a rank.
 const RANK_COLUMN_PX: f32 = 108.0;
 const FRAME_GAP_PX: f32 = 6.0;
 /// Detail body lines, matching the rows `item_detail::detail_rows` composes.
@@ -760,7 +771,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         ))
         .with_children(|root| {
             let (mut n, bg, bd) = menu_frame();
-            n.width = pt(LIST_WIDTH_PX);
+            n.width = PLAIN_LIST_WIDTH.val();
             n.flex_direction = FlexDirection::Row;
             n.column_gap = pt(4.0);
             root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
@@ -786,12 +797,13 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 ShopText(ShopTextRole::RowName(i)),
                             )
                             .with_children(|row| {
-                                row.spawn(list_view::row_value(ShopText(ShopTextRole::RowPrice(
-                                    i,
-                                ))));
-                                row.spawn(rank_column()).with_children(|cell| {
-                                    cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
-                                });
+                                row.spawn(list_view::slanted_value(ShopText(
+                                    ShopTextRole::RowPrice(i),
+                                )));
+                                row.spawn((ShopRankColumn, rank_column()))
+                                    .with_children(|cell| {
+                                        cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
+                                    });
                             });
                         }
                     });
@@ -826,14 +838,19 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
-                        ShopDetailIcon,
+                        ShopDetailPlate,
                         Node {
-                            width: pt(32.0),
-                            height: pt(32.0),
+                            flex_shrink: 0.0,
                             ..default()
                         },
-                        ImageNode::new(placeholder.clone()),
-                    ));
+                    ))
+                    .with_children(|slot| {
+                        list_view::spawn_item_plate(
+                            slot,
+                            pt(super::item_screen::DETAIL_ICON_PX),
+                            (ShopDetailIcon, ImageNode::new(placeholder.clone())),
+                        );
+                    });
                     d.spawn(Node {
                         flex_direction: FlexDirection::Column,
                         ..default()
@@ -848,7 +865,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 ShopText(ShopTextRole::DetailName),
                                 Text::new(""),
                                 text_font(13.0),
-                                TextColor(theme::TITLE),
+                                TextColor(theme::TEXT),
                             ));
                         });
                         t.spawn((
@@ -896,6 +913,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
 /// and on shops with no rank words.
 fn rank_column() -> impl Bundle {
     Node {
+        display: Display::None,
         width: pt(RANK_COLUMN_PX),
         flex_shrink: 0.0,
         justify_content: JustifyContent::FlexEnd,
@@ -908,7 +926,7 @@ fn rank_text(mark: impl Bundle) -> impl Bundle {
     (
         mark,
         Text::new(""),
-        text_font(13.0),
+        list_view::slanted_value_style(),
         TextColor(theme::TEXT),
         TextLayout {
             justify: Justify::Right,
@@ -1148,7 +1166,7 @@ pub(super) fn update_shop_panel_system(
                 (label, tint)
             }
             ShopTextRole::DetailName => match focused_item {
-                Some(_) => (detail_name.clone(), theme::TITLE),
+                Some(_) => (detail_name.clone(), theme::TEXT),
                 // The inventory row and an emptied guild inventory list leave
                 // the box blank on the reference.
                 None if guild_sell => (String::new(), theme::MUTED),
@@ -1181,6 +1199,61 @@ pub(super) fn update_shop_panel_system(
         let handle =
             focused_item.and_then(|item_no| icon_cache.ensure(item_no, &dat_root, &mut images));
         set_icon(&mut image, handle);
+    }
+}
+
+/// Hides the detail plate while the focused row has no item, as the reference
+/// leaves that box blank.
+fn show_detail_plate(
+    state: Res<SceneState>,
+    screen: Res<ShopScreenState>,
+    mut plates: Query<&mut Node, With<ShopDetailPlate>>,
+) {
+    let described = screen_rows(&screen, &state.snapshot)
+        .get(screen.cursor)
+        .is_some_and(|row| row.item_no != INVENTORY_ROW_ITEM);
+    let display = if described {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut plates {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
+/// Shows the guild rank column, and widens the list by it, only while a row of
+/// the list names a rank.
+fn size_shop_list(
+    state: Res<SceneState>,
+    screen: Res<ShopScreenState>,
+    mut list_box: Query<&mut Node, With<ShopListBox>>,
+    mut columns: Query<&mut Node, (With<ShopRankColumn>, Without<ShopListBox>)>,
+) {
+    let ranked = screen_rows(&screen, &state.snapshot).iter().any(|row| {
+        row.guild_rank
+            .and_then(|req| guild_rank_word(req.rank))
+            .is_some()
+    });
+    let width = if ranked {
+        PLAIN_LIST_WIDTH
+            .plus(style::Length::points(RANK_COLUMN_PX))
+            .val()
+    } else {
+        PLAIN_LIST_WIDTH.val()
+    };
+    for mut node in &mut list_box {
+        if node.width != width {
+            node.width = width;
+        }
+    }
+    let display = if ranked { Display::Flex } else { Display::None };
+    for mut node in &mut columns {
+        if node.display != display {
+            node.display = display;
+        }
     }
 }
 
@@ -1225,6 +1298,8 @@ impl Plugin for ShopPresentationPlugin {
                 Update,
                 (
                     update_shop_panel_system,
+                    size_shop_list,
+                    show_detail_plate,
                     update_shop_scrollbar,
                     shop_mouse_hover_system,
                     shop_mouse_click_system,
@@ -1508,6 +1583,123 @@ mod tests {
             ready: None,
             bazaar_price: 0,
         }
+    }
+
+    /// A shop window with the list open over `snapshot`, driven by the plugin.
+    fn listing_app(snapshot: SceneSnapshot) -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.add_message::<PointerPress>()
+            .add_message::<MouseWheel>()
+            .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(ShopScreenState {
+                focus: ShopFocus::List,
+                ..ShopScreenState::opened()
+            })
+            .add_plugins(ShopPresentationPlugin::new(Startup));
+        app.update();
+        app
+    }
+
+    /// The list frame's width and the display of each row's rank column.
+    fn list_shape(app: &mut App) -> (Val, Vec<Display>) {
+        let world = app.world_mut();
+        let width = world
+            .query_filtered::<&Node, With<ShopListBox>>()
+            .single(world)
+            .unwrap()
+            .width;
+        let columns: Vec<Entity> = world
+            .query::<(&ShopText, &ChildOf)>()
+            .iter(world)
+            .filter(|(tag, _)| matches!(tag.0, ShopTextRole::RowRank(_)))
+            .map(|(_, of)| of.parent())
+            .collect();
+        let shown = columns
+            .into_iter()
+            .map(|column| world.get::<Node>(column).unwrap().display)
+            .collect();
+        (width, shown)
+    }
+
+    /// The reference list is 274 wide on a shop with no guild rank
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png) and
+    /// 382 wide where it names ranks
+    /// (artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png).
+    #[test]
+    fn the_list_takes_the_rank_column_only_where_a_row_names_a_rank() {
+        let mut plain = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let (width, columns) = list_shape(&mut plain);
+        assert_eq!(width, pt(274.5));
+        assert_eq!(columns, [Display::None; LIST_ROWS]);
+
+        let mut shop = shop_with(&[(0, 4148, 328)]);
+        shop.items[0].skill = 53;
+        shop.items[0].guild_info = 200;
+        let mut ranked = listing_app(SceneSnapshot {
+            shop: Some(shop),
+            ..Default::default()
+        });
+        let (width, columns) = list_shape(&mut ranked);
+        assert_eq!(width, pt(382.5));
+        assert_eq!(columns, [Display::Flex; LIST_ROWS]);
+    }
+
+    /// The reference shop card stands the icon on a grey plate and draws the name
+    /// white (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    #[test]
+    fn the_detail_icon_stands_on_a_plate_under_a_white_name() {
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let world = app.world_mut();
+        let plate = world
+            .query_filtered::<&ChildOf, With<ShopDetailIcon>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        assert!(world.get::<list_view::ListSlot>(plate).is_some());
+        let name = world
+            .query::<(&ShopText, &TextColor)>()
+            .iter(world)
+            .find(|(tag, _)| matches!(tag.0, ShopTextRole::DetailName))
+            .map(|(_, color)| color.0);
+        assert_eq!(name, Some(theme::TEXT));
+    }
+
+    /// The reference draws small slanted prices.
+    #[test]
+    fn buy_prices_draw_slanted_at_the_value_size() {
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let mut prices = app.world_mut().query::<(
+            &ShopText,
+            &TextFont,
+            Has<crate::hud::typography::CatalogueItalic>,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let size = style::text_font(style::text_size::VALUE).font_size;
+        let mut seen = 0;
+        for (tag, font, slanted, proportional) in prices.iter(app.world()) {
+            if matches!(tag.0, ShopTextRole::RowPrice(_)) {
+                seen += 1;
+                assert_eq!(font.font_size, size);
+                assert!(slanted);
+                assert!(!proportional);
+            }
+        }
+        assert_eq!(seen, LIST_ROWS);
     }
 
     #[test]

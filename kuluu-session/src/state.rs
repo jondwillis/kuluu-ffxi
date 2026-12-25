@@ -882,6 +882,9 @@ pub struct SessionState {
     pub received_self_server_status: Option<u8>,
     /// 0x037's freeze flag; false after each zone-in until the server sets it.
     pub self_frozen: bool,
+    /// 0x037's own hide flag; false after each zone-in until the server sets it.
+    #[serde(default)]
+    pub self_hide_flag: bool,
 
     /// Genuine LOGIN self word within the conservatively retained current actor and zone receipt scope.
     /// None is unknown; this does not infer a Magic mode or permission.
@@ -1806,6 +1809,12 @@ pub enum CutsceneCue {
     /// pets that do not take part, and 0x8000 returns moved actors at the
     /// event's end.
     LocalMode {
+        mode: u16,
+    },
+    /// The mode word the server sent with the running event (s2c 0x032, 0x033,
+    /// 0x034 `Mode`, or 0x00A `EventMode`), kept beside the word of
+    /// [`Self::LocalMode`].
+    ServerMode {
         mode: u16,
     },
     /// An actor block of the event DAT lists the running event, so the actor
@@ -3094,6 +3103,7 @@ impl SessionState {
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
             | AgentEvent::SelfFrozenUpdated { .. }
+            | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
@@ -4283,6 +4293,10 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags1.FreezeFlag`.
     SelfFrozenUpdated {
         frozen: bool,
+    },
+    /// Self 0x037 `Flags0.HideFlag`.
+    SelfHideFlagUpdated {
+        hide: bool,
     },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {

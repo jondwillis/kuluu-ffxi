@@ -15,8 +15,6 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// Width of the window. The question wraps inside it.
-const WINDOW_WIDTH_PX: f32 = 250.0;
 /// Height above the window bottom over the full-screen log, as a share of the
 /// window height.
 const OVER_LOG_BOTTOM: Val = Val::Percent(26.0);
@@ -45,7 +43,7 @@ struct YesNoPromptRoot;
 
 fn spawn_yes_no_prompt(mut commands: Commands) {
     let (list, mut node, fill, border) = menu_list::frame();
-    node.width = style::Length::points(WINDOW_WIDTH_PX).val();
+    menu_list::shape_question_box(&mut node);
     commands
         .spawn((
             InGameEntity,
@@ -117,7 +115,7 @@ fn update_yes_no_prompt(
             &mut node,
             &mut list,
             want.clone(),
-            style::Length::points(WINDOW_WIDTH_PX).val(),
+            menu_list::QUESTION_BOX_WIDTH.val(),
         );
     }
 }
@@ -174,6 +172,33 @@ mod tests {
         app.insert_resource(YesNoPrompt(Some(("Issue a warning?".into(), 1))));
         app.update();
         assert_eq!(root(&mut app).1.margin.left, Val::ZERO);
+    }
+
+    #[test]
+    fn the_prompt_is_the_shared_question_box() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(YesNoPrompt(Some(("Remove all?".into(), 1))))
+            .add_systems(Startup, spawn_yes_no_prompt)
+            .add_systems(Update, update_yes_no_prompt);
+        app.update();
+        let mut want = Node::default();
+        menu_list::shape_question_box(&mut want);
+        let node = root(&mut app).1;
+        assert_eq!(
+            (
+                node.width,
+                node.min_width,
+                node.min_height,
+                node.align_content
+            ),
+            (
+                want.width,
+                want.min_width,
+                want.min_height,
+                want.align_content
+            )
+        );
     }
 
     /// The full-screen log reaches the top of the window, so a prompt that

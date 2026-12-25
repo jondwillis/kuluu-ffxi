@@ -20,7 +20,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_cell_art::MenuCellArtPlugin;
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_HEIGHT};
-use super::player_search::{SearchArea, AREA_HELP, AREA_VISIBLE_ROWS};
+use super::player_search::{SearchArea, AREA_HELP, AREA_VISIBLE_ROWS, SEARCH_BY_AREA_TITLE};
 use super::search_comment::{self, SearchCommentText};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::MenuLabelFace;
@@ -78,6 +78,13 @@ pub const RANK_HELP_INDICES: [u16; 10] = [443, 444, 445, 446, 447, 448, 449, 450
 pub const REFINE_HELP_INDICES: [u16; 15] = [
     429, 430, 431, 432, 433, 434, 1055, 435, 968, 890, 436, 437, 913, 603, 438,
 ];
+
+/// The Monstrosity list's lines for its second and third rows
+/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
+const CURRENT_REGION_HELP: &str = "Search current region.";
+const ALL_AREAS_HELP: &str = "Search all areas.";
+/// The Comment list's help-bar title once a search was sent.
+const COMMENT_PICK_TITLE: &str = "Comment Type";
 
 /// The help line of the Unity list.
 pub const UNITY_HELP: &str = "Select a Unity.";
@@ -336,11 +343,30 @@ pub fn pick_open(mode: &InputMode) -> Option<SearchPickNav> {
         .flatten()
 }
 
+/// The help-bar title a pick list takes once a search was sent in this Search
+/// menu session, or `None` for the Search title. The Unity list's was not
+/// observed.
+pub fn pick_title(pick: SearchPickNav, sent: bool) -> Option<&'static str> {
+    if !sent {
+        return None;
+    }
+    match pick.kind {
+        SearchPickKind::Monstrosity => Some(SEARCH_BY_AREA_TITLE),
+        SearchPickKind::Comment => Some(COMMENT_PICK_TITLE),
+        SearchPickKind::Unity => None,
+    }
+}
+
 /// The help line of a pick list's cursor row.
 pub fn pick_help(pick: SearchPickNav, comment: Option<&SearchCommentText>) -> String {
     match pick.kind {
         SearchPickKind::Unity => UNITY_HELP.to_string(),
-        SearchPickKind::Monstrosity => AREA_HELP.to_string(),
+        SearchPickKind::Monstrosity => match pick.focus.cursor {
+            1 => CURRENT_REGION_HELP,
+            2 => ALL_AREAS_HELP,
+            _ => AREA_HELP,
+        }
+        .to_string(),
         SearchPickKind::Comment => {
             let genre = Genre::from_index(pick.focus.cursor).unwrap_or_default();
             let fallback = SearchCommentText::default();
@@ -1064,6 +1090,39 @@ mod tests {
                 assert_eq!(font.font_size, text_size::VALUE.into(), "{part:?}");
             }
         }
+    }
+
+    /// docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
+    #[test]
+    fn the_monstrosity_help_follows_the_cursor_row() {
+        let mut pick = SearchPickNav::new(SearchPickKind::Monstrosity);
+        let mut lines = Vec::new();
+        for _ in 0..SearchPickKind::Monstrosity.rows() {
+            lines.push(pick_help(pick, None));
+            pick.step(true);
+        }
+        assert_eq!(
+            lines,
+            [
+                "Select area to search.",
+                "Search current region.",
+                "Search all areas."
+            ]
+        );
+    }
+
+    #[test]
+    fn a_pick_list_takes_its_own_title_only_after_a_send() {
+        let title = |kind, sent| pick_title(SearchPickNav::new(kind), sent);
+        for kind in [SearchPickKind::Monstrosity, SearchPickKind::Comment] {
+            assert_eq!(title(kind, false), None);
+        }
+        assert_eq!(
+            title(SearchPickKind::Monstrosity, true),
+            Some("Search by Area")
+        );
+        assert_eq!(title(SearchPickKind::Comment, true), Some("Comment Type"));
+        assert_eq!(title(SearchPickKind::Unity, true), None);
     }
 
     #[test]

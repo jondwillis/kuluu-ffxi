@@ -6,7 +6,7 @@ use bevy::text::LetterSpacing;
 use ffxi_dat::menu_text::{MenuTextTable, JOB_NAME_FILE_ID};
 use ffxi_dat::xistring::XiStringTable;
 use ffxi_dat::zone_short_names::{read_area_short_names, ZONE_SHORT_NAMES_FILE_ID};
-use kuluu_render::hud::style::{text_outline, text_size};
+use kuluu_render::hud::style::{text_outline, text_size, Length};
 use kuluu_render::hud::typography::ProportionalFace;
 
 use crate::view_native::DatRootRes;
@@ -171,6 +171,25 @@ pub(super) fn label(text: impl Into<String>) -> impl Bundle {
         },
         TextColor(Color::WHITE),
         text_outline(),
+    )
+}
+
+/// [`proportional`] at another size and letter spacing.
+pub(super) fn proportional_at(
+    text: impl Into<String>,
+    size: Length,
+    tracking_px: f32,
+) -> impl Bundle {
+    (
+        Text::new(text.into()),
+        TextFont {
+            font_size: size.into(),
+            ..default()
+        },
+        TextColor(Color::WHITE),
+        text_outline(),
+        ProportionalFace,
+        LetterSpacing::Px(tracking_px),
     )
 }
 

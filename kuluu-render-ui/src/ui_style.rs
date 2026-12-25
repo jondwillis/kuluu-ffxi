@@ -721,6 +721,12 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// The lobby's pill buttons, sampled from the reference: a blue-violet
+    /// pill, an orange one with gold lettering on the cursor
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
+    pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
+    pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);
     /// Channel tabs of the full-screen log, sampled from the reference: light
     /// cells with dark labels, and an orange selected cell.
     pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);

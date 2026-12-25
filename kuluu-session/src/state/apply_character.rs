@@ -506,6 +506,9 @@ impl SessionState {
                 self.self_frozen = *frozen;
                 true
             }
+            AgentEvent::SelfHideFlagUpdated { hide } => {
+                std::mem::replace(&mut self.self_hide_flag, *hide) != *hide
+            }
             AgentEvent::SelfCostumeUpdated { model } => self.set_self_costume(*model),
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)

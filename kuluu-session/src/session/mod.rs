@@ -1613,6 +1613,7 @@ fn begin_server_event(
         cutscene.prepare_actors(trigger.mode, dialog_session);
         dialog_session.set_actor_names(target_cache, name_cache);
     }
+    let server_mode = trigger.mode;
     let Ok(outcome) = dialog_session.begin(trigger) else {
         tracing::debug!(
             unique_no,
@@ -1639,6 +1640,7 @@ fn begin_server_event(
         });
         return;
     };
+    cutscene.set_server_mode(server_mode, event_tx);
     event_transport::queue_initial(
         dialog_session,
         (unique_no, act_index, event_id),

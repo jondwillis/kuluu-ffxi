@@ -19,7 +19,8 @@ use super::common::{
     spawn_labeled_text_field, spawn_panel, spawn_scroll_area, spawn_settings_close_titlebar,
     ChipDelete, Crumb, DefaultFocusTarget, PadDeleteStop,
 };
-use super::lobby::TitleCursor;
+use super::lobby::{cursor_row, question_box, TitleCursor};
+use super::lobby_dialog::{dialog_text, spawn_box_screen, spawn_ok_answer, NOTICE_HEIGHT};
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
 use super::{
@@ -941,64 +942,48 @@ pub(super) fn spawn_error_ui(
     };
     // A refusal with no table sentence repeats its code line as the body.
     let body = body.filter(|body| heading_override.0.as_deref() != Some(body.as_str()));
-    commands
-        .spawn((ErrorUiRoot, screen_root()))
-        .with_children(|root| {
-            spawn_panel(root, 520.0, |panel| {
-                panel.spawn((
-                    Text::new(heading),
-                    TextFont {
-                        font_size: 22.0.into(),
+    let text = match body {
+        Some(body) => format!("{heading}\n{body}"),
+        None => heading,
+    };
+    spawn_box_screen(&mut commands, ErrorUiRoot, NOTICE_HEIGHT, None, |panel| {
+        panel
+            .spawn(Node {
+                flex_grow: 1.0,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            })
+            .with_children(|middle| {
+                middle.spawn((
+                    Node {
+                        max_width: question_box::TEXT_WIDTH.val(),
                         ..default()
                     },
-                    TextColor(kuluu_render::hud::style::theme::HEALTH_LOW),
-                    ThemedText,
+                    children![dialog_text(text)],
                 ));
-                if let Some(body) = body {
-                    panel.spawn((
-                        Text::new(body),
-                        TextFont {
-                            font_size: 14.0.into(),
-                            ..default()
-                        },
-                        TextColor(Color::srgb(0.85, 0.85, 0.85)),
-                        ThemedText,
-                    ));
-                }
-                panel
-                    .spawn_empty()
-                    .apply_scene(bsn! {
-                        @FeathersButton {
-                            @variant: ButtonVariant::Primary,
-                            @caption: bsn! {
-                                Text::new(back_label)
-                                ThemedText
-                            },
-                        }
-                        Node { flex_grow: 1.0 }
-                        InheritableFont { font: {Handle::<Font>::default()} }
-                    })
-                    .insert(DefaultFocusTarget)
-                    .observe(
-                        |_ev: On<Activate>,
-                         ret: Res<LoginErrorReturn>,
-                         mut err: ResMut<LoginErrorMsg>,
-                         mut form: ResMut<LoginForm>,
-                         mut creds: ResMut<Credentials>,
-                         mut cursor: Option<ResMut<TitleCursor>>,
-                         mut next: ResMut<NextState<LauncherState>>| {
-                            back_from_error(
-                                *ret,
-                                &mut err,
-                                &mut form,
-                                &mut creds,
-                                cursor.as_deref_mut(),
-                                &mut next,
-                            );
-                        },
-                    );
             });
+        panel.spawn(cursor_row::answers()).with_children(|answers| {
+            spawn_ok_answer(answers, back_label).observe(
+                |_ev: On<Activate>,
+                 ret: Res<LoginErrorReturn>,
+                 mut err: ResMut<LoginErrorMsg>,
+                 mut form: ResMut<LoginForm>,
+                 mut creds: ResMut<Credentials>,
+                 mut cursor: Option<ResMut<TitleCursor>>,
+                 mut next: ResMut<NextState<LauncherState>>| {
+                    back_from_error(
+                        *ret,
+                        &mut err,
+                        &mut form,
+                        &mut creds,
+                        cursor.as_deref_mut(),
+                        &mut next,
+                    );
+                },
+            );
         });
+    });
 }
 
 fn back_from_error(
@@ -1070,6 +1055,57 @@ pub(super) fn error_keyboard_system(
 mod tests {
     use super::*;
     use bevy::window::PrimaryWindow;
+
+    /// The reference shows a refusal in the framed question box with a pill OK,
+    /// not a flat panel
+    /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
+    #[test]
+    fn a_refusal_stands_in_the_framed_box_with_a_pill_ok() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use super::super::lobby_dialog::DialogChoice;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::feathers::controls::FeathersButton;
+        use kuluu_render::hud::style::{space, theme};
+
+        let mut world = World::new();
+        world.insert_resource(LoginErrorMsg(
+            "Transmission error with lobby server.".into(),
+        ));
+        world.insert_resource(LoginErrorReturn::TitleMenu);
+        world.insert_resource(super::super::LoginErrorHeading(Some(
+            "Error code: FFXI-3101".into(),
+        )));
+        world.run_system_once(spawn_error_ui).unwrap();
+        world.flush();
+
+        let ok = world
+            .query_filtered::<Entity, (With<AnswerRow>, With<DefaultFocusTarget>)>()
+            .single(&world)
+            .expect("one pill OK with the starting focus");
+        assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        let answers = world.get::<ChildOf>(ok).unwrap().parent();
+        let frame = world.get::<ChildOf>(answers).unwrap().parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().min_width,
+            space::PANEL_WIDTH.times(4.5).val()
+        );
+        assert_eq!(
+            world.query::<&FeathersButton>().iter(&world).count(),
+            0,
+            "no flat button"
+        );
+        let texts: Vec<String> = world
+            .query::<&Text>()
+            .iter(&world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts
+            .contains(&"Error code: FFXI-3101\nTransmission error with lobby server.".to_owned()));
+    }
 
     fn escape_app() -> App {
         let mut app = App::new();

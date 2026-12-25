@@ -1,0 +1,180 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "implement-084c-w383",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-fk50.101.1",
+ "identity": {
+  "host": "Laptop.local (MacBook)",
+  "server": "ephemeral local slot 2 (--why time, lazy), removed after the run",
+  "reference": "build/reference-november, baseline profile, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, 1280x720, 15 FPS launch default (still frames only)",
+  "kuluu": "commit 41821ed12 (binary kuluu-41821ed12, sha256 74da93c1abb190d39985df947a20ee2734ad5c2cc8bec8628043e69ed49a3b9b), minimal-ui, menu profile baseline, 1280x720 window (captures 2560x1440)",
+  "pair": "Surveyref (reference) and Surveynat (Kuluu), local copies",
+  "zone_weather": "Selbina 248, weather 0 (weat/fine) read back from the reference"
+ },
+ "evidence_dir": "artifacts/implement-084c-w383 (passA, passB, passC frames, steps.jsonl, sheet.png, cmp.png, curve.jsonl, regions.txt, measure.py, run_pass.py)",
+ "method": [
+  "pair_drive.py capture pairs while the Vana clock ran, after !addtime and a zone change for both clients.",
+  "Per step: reference_readback.py --sun-box (sun screen point, sun direction, visibility box) and Kuluu key-drive sun_screen.",
+  "strength = mean luma of the 140x100 box at (570,135) minus the same box at (130,135), frames scaled to 1280x720. The first lies over the sea under the sun, the second over sea with no flare. The baseline with no flare is about 1.6 (reference) and 3.6 (Kuluu).",
+  "The control with the box hidden is pass B after the sun box is wholly under the sea line. The camera+0x324 glare overlay read 0 at every step and gave nothing."
+ ],
+ "poses": {
+  "B_open_sea": "!pos 46 1.04 -75, look-rot 128, zone-in pitch (reference -0.359, Kuluu 0.359), standoff 4. Due west is open sea and the box stays clear of the character.",
+  "C_row_dock": "!pos 44.5 1.04 -44.5, look-rot 120, zone-in pitch",
+  "A_pier": "!pos 46 1.04 -47.5, look-rot 128, zone-in pitch. The w31 pose used pitch about 0, where the character stands over the box; that pitch was not repeated."
+ },
+ "curve_pose_B": [
+  {
+   "frame": "passB/s000",
+   "clock": "17:03",
+   "altitude_deg": 13.86,
+   "sun_row_720": -89.6,
+   "box_share_above_sea_row_120": 1,
+   "reference_strength": 0.57,
+   "kuluu_strength": 3.09
+  },
+  {
+   "frame": "passB/s009",
+   "clock": "17:27",
+   "altitude_deg": 8.11,
+   "sun_row_720": 1.3,
+   "box_share_above_sea_row_120": 1,
+   "reference_strength": 4.11,
+   "kuluu_strength": 6.61
+  },
+  {
+   "frame": "passB/s015",
+   "clock": "17:42",
+   "altitude_deg": 4.11,
+   "sun_row_720": 58.6,
+   "box_share_above_sea_row_120": 1,
+   "reference_strength": 20.97,
+   "kuluu_strength": 22.63
+  },
+  {
+   "frame": "passB/s017",
+   "clock": "17:48",
+   "altitude_deg": 2.74,
+   "sun_row_720": 77.5,
+   "box_share_above_sea_row_120": 1,
+   "reference_strength": 25.13,
+   "kuluu_strength": 26.91
+  },
+  {
+   "frame": "passB/s019",
+   "clock": "17:51",
+   "altitude_deg": 1.97,
+   "sun_row_720": 87.8,
+   "box_share_above_sea_row_120": 1,
+   "reference_strength": 29.8,
+   "kuluu_strength": 31.23
+  },
+  {
+   "frame": "passB/s021",
+   "clock": "17:54",
+   "altitude_deg": 1.22,
+   "sun_row_720": 97.9,
+   "box_share_above_sea_row_120": 0.991,
+   "reference_strength": 33.91,
+   "kuluu_strength": 34.6
+  },
+  {
+   "frame": "passB/s022",
+   "clock": "18:01",
+   "altitude_deg": -0.37,
+   "sun_row_720": 118.7,
+   "box_share_above_sea_row_120": 0.529,
+   "reference_strength": 23.2,
+   "kuluu_strength": 3.5
+  },
+  {
+   "frame": "passB/s023",
+   "clock": "18:05",
+   "altitude_deg": -1.54,
+   "sun_row_720": 133.9,
+   "box_share_above_sea_row_120": 0.192,
+   "reference_strength": 13.74,
+   "kuluu_strength": 3.75
+  },
+  {
+   "frame": "passB/s024",
+   "clock": "18:07",
+   "altitude_deg": -1.87,
+   "sun_row_720": 138.1,
+   "box_share_above_sea_row_120": 0.098,
+   "reference_strength": 7.57,
+   "kuluu_strength": 3.71
+  },
+  {
+   "frame": "passB/s025",
+   "clock": "18:08",
+   "altitude_deg": -2.27,
+   "sun_row_720": 143.2,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.59,
+   "kuluu_strength": 3.66
+  },
+  {
+   "frame": "passB/s027",
+   "clock": "18:11",
+   "altitude_deg": -3.0,
+   "sun_row_720": 152.4,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.54,
+   "kuluu_strength": 3.7
+  },
+  {
+   "frame": "passB/s030",
+   "clock": "18:15",
+   "altitude_deg": -4.04,
+   "sun_row_720": 165.4,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.5,
+   "kuluu_strength": 3.47
+  },
+  {
+   "frame": "passB/s034",
+   "clock": "18:23",
+   "altitude_deg": -5.88,
+   "sun_row_720": 188.2,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.69,
+   "kuluu_strength": 3.65
+  },
+  {
+   "frame": "passB/s036",
+   "clock": "18:32",
+   "altitude_deg": -8.31,
+   "sun_row_720": 217.6,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.57,
+   "kuluu_strength": 3.7
+  },
+  {
+   "frame": "passB/s037",
+   "clock": "18:39",
+   "altitude_deg": -10.08,
+   "sun_row_720": 238.7,
+   "box_share_above_sea_row_120": 0,
+   "reference_strength": 1.61,
+   "kuluu_strength": 3.69
+  }
+ ],
+ "rule": [
+  "The reference has no altitude gate and no time gate on the sun flare. It was drawn at altitudes -0.37, -1.54 and -1.87 degrees.",
+  "The sea hides it through the visibility box. The flare fades with the share of the box above the sea line and is gone once the box is wholly under it: between -1.87 and -2.27 degrees at this pose. Frames at -3.0 to -10.6 degrees show no flare.",
+  "The fade is monotonic with the box share. The fixed luminance box is not linear in it, because the flare quads move as the sun moves.",
+  "Kuluu 41821ed12 matches within 3 levels from +13.9 to +1.2 degrees and draws nothing from -0.37 degrees on."
+ ],
+ "sea_depth_kuluu": "ffxi-dat example zone-visual-triangles 248 (prebuilt, opaque meshes only) lists sea tiles at FFXI y 1.04 due west of pose B out to x -400, so Kuluu's sea writes depth. Not yet checked on a build with the fix.",
+ "piers_and_ridge": {
+  "observation": "Poses A and C, clock 17:36 to 18:26: in the 160x60 box under the sun, reference and Kuluu differ by 0.7 levels or less at every step below altitude 0, with Kuluu the brighter of the two or within 0.3. Both clients draw the glow behind the pier and along the ridge rim.",
+  "consequence": "The 'reference keeps a warm glow, Kuluu none' difference of w31 B2 and w409 did not reproduce at these poses. The altitude gate difference reproduces only where the box stays visible below altitude 0, which is pose B."
+ },
+ "fix": "Uncompiled, on branch implement-084c-w383: b60f049c8 (tests) and b61ecb311 (fix).",
+ "not_observed": [
+  "The moon's flare below the horizon. The fix applies the same no-altitude rule to it from the static reading (docs/sun-lens-flare-research-20261202.md section 6).",
+  "The full-screen glare on its own.",
+  "The sun disc and glow gate in Kuluu (sun_moon.rs, sun_altitude > -0.05)."
+ ]
+}
