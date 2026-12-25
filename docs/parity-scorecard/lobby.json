@@ -1191,11 +1191,24 @@
   {
    "family": "lobby",
    "scenario": "Lobby confirm box text alignment and Yes and No button width",
+   "status": "matched",
+   "reason": "Kuluu e00492145: prompt centred (662 vs 663-664), Yes and No 116 vs 117-119",
+   "bead": "kuluu-next-7m8.27.1.7",
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/register_confirm_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title menu entries: one line each, text width, shadow and row pills",
+   "needs": [
+    "kuluu-next-zqlo.31.108",
+    "kuluu-next-zqlo.31.109"
+   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 41821ed12 text is left aligned and buttons about 67 wide; reference text is centred and buttons about 118.",
-   "bead": "kuluu-next-7m8.27.1.7",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w366-20261225.json; artifacts/implement-084c-w366/login_confirm_kuluu.png",
+   "reason": "Kuluu e00492145: no wrap; Config 0.71 and Back 0.74 wide, shadow 1 px vs 2, no pills behind unselected rows, menu placed elsewhere",
+   "bead": "kuluu-next-zqlo.31.96",
+   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/title_kuluu.png",
    "identity": "november"
   }
  ]
