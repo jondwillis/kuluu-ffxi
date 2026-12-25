@@ -851,6 +851,13 @@ pub mod theme {
     pub const HEALTH_HIGH: Color = Color::srgb(0.30, 0.85, 0.30);
     pub const HEALTH_MID: Color = Color::srgb(0.95, 0.75, 0.20);
     pub const HEALTH_LOW: Color = Color::srgb(0.95, 0.20, 0.20);
+    /// The network arrows by health band, as the reference draws them at
+    /// 60-100, 30-59, 1-29 and 0 percent
+    /// (docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
+    pub const NETWORK_GOOD: Color = Color::srgb_u8(115, 152, 94);
+    pub const NETWORK_FAIR: Color = Color::srgb_u8(163, 157, 99);
+    pub const NETWORK_POOR: Color = Color::srgb_u8(139, 89, 82);
+    pub const NETWORK_DOWN: Color = Color::srgb_u8(135, 88, 80);
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
