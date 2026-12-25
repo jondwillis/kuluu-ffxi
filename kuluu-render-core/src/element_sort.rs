@@ -188,6 +188,28 @@ mod tests {
         }
     }
 
+    /// A fading actor's draws come after the blended tiles and before the ground shadows, so its
+    /// depth hides the shadow behind it.
+    #[test]
+    fn a_fading_actor_draws_between_the_zone_tiles_and_the_ground_shadows() {
+        for tile_depth in [-5.0, 4.0, 700.0] {
+            for actor_depth in [3.0, 12.0, 50.0] {
+                for shadow_depth in [3.0, 12.0, 50.0] {
+                    let order = draw_order(vec![
+                        ("shadow", GROUND_SHADOW_SORT_BIAS - shadow_depth),
+                        ("actor", ACTOR_COMPOSITE_SORT_BIAS - actor_depth),
+                        ("tile", ZONE_TILE_SORT_BIAS - tile_depth),
+                    ]);
+                    assert_eq!(
+                        order,
+                        ["tile", "actor", "shadow"],
+                        "tile {tile_depth}, actor {actor_depth}, shadow {shadow_depth}"
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn depth_and_low_priority_elements_near_the_camera_draw_after_the_shadow() {
         for priority in [DrawPriority::Depth, DrawPriority::Low] {

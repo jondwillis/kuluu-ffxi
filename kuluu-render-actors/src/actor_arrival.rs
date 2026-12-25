@@ -1756,6 +1756,18 @@ mod tests {
         assert!(order(far, false) < order(near, true));
     }
 
+    #[test]
+    fn a_fading_actor_sorts_before_the_ground_shadow_and_after_the_zone_tiles() {
+        use kuluu_render_core::element_sort::{GROUND_SHADOW_SORT_BIAS, ZONE_TILE_SORT_BIAS};
+        let view = ViewRangefinder3d::from_world_from_view(&Affine3A::IDENTITY);
+        let anchor = Vec3::new(0.0, 0.0, -10.0);
+        let depth = sorting_info(anchor, true).sort_distance(&view);
+        let colour = sorting_info(anchor, false).sort_distance(&view);
+        assert!(depth < colour);
+        assert!(colour < GROUND_SHADOW_SORT_BIAS - 10.0);
+        assert!(depth > ZONE_TILE_SORT_BIAS - 10.0);
+    }
+
     /// Builds a baseline app with a GPU-free render sub-app. The sub-app uses Bevy's render
     /// extraction and `Render` schedule, plus the transparent sort system of the core pipeline.
     fn baseline_render_app() -> App {
