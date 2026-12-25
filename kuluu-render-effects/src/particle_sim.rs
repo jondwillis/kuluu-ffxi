@@ -2299,6 +2299,12 @@ pub fn spawn_particle_generators(
         ) {
             continue;
         }
+        // The reference clamps a negative duration to zero and creates nothing; an authored zero
+        // still emits its first burst
+        // (docs/negative-delay-routines-survey-131d-w543-20261209.json, pkid `pah5`).
+        if ev.stage.stage.kind == StageKind::Particle && ev.stage.stage.duration_frames < 0 {
+            continue;
+        }
         let exempt = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.routine_relation_exempt(ev.identity.routine_instance));
