@@ -4807,13 +4807,20 @@ mod tests {
         assert_eq!(new_panel_lines(&state, &ahead, &no_holds, |_| true).0, 0);
     }
 
+    /// The glyph advance of the layout fixture, which has no typography plugin
+    /// and so draws chat in the body face.
+    fn fixture_advance_px() -> f32 {
+        style::MONO_ADVANCE_EM * crate::hud::icon_cell::tests::body_px()
+            + style::text_size::PROSE_TRACKING_PX
+    }
+
     /// Rightmost drawn edge of the first text line of every chat row body,
     /// with the width of its row, both in logical pixels.
     fn first_line_right_edges(app: &mut App) -> Vec<(usize, f32, f32)> {
         let world = app.world_mut();
         let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
         let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
-        let cell = style::text_size::CHAT_CELL_PX;
+        let cell = fixture_advance_px();
         let mut out = Vec::new();
         for (row, children, node) in rows.iter(world) {
             for child in children.iter() {
@@ -4867,7 +4874,7 @@ mod tests {
         };
         let reserve = CONTINUATION_INDENT_PX;
         // The space that ends a broken line hangs one cell past the wrap edge.
-        let cell = style::text_size::CHAT_CELL_PX;
+        let cell = fixture_advance_px();
 
         let event = edges(ChatChannel::ServerMessage, "");
         assert!(event.len() >= 10, "{event:?}");
