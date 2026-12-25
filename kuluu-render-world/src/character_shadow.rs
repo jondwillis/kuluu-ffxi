@@ -401,6 +401,23 @@ const SHADOW_FULL_ALPHA: f32 = 0.8;
 /// The smallest share of the gray that still draws: one step of the reference's alpha byte.
 const SHADOW_MIN_GAIN: f32 = 1.0 / 128.0;
 
+/// The share of its full gray a shadow keeps under a routine colour. The player's silhouette
+/// keeps all of it until the colour hides the body
+/// (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json). Other actors, and a colour
+/// that a death routine set, follow [`routine_shadow_gain`].
+fn shadow_routine_gain(colour: Option<&RoutineActorColour>, own_silhouette: bool) -> f32 {
+    let Some(colour) = colour else {
+        return 1.0;
+    };
+    if !own_silhouette || colour.set_while_dead {
+        routine_shadow_gain(colour.alpha())
+    } else if colour.hides_body() {
+        0.0
+    } else {
+        1.0
+    }
+}
+
 /// The share of its full gray a shadow keeps while a routine colour holds the body at `alpha`:
 /// all of it down to 0.8, then in proportion, and nothing at 0. A death routine hides the body
 /// this way, and the shadow leaves with it. Invisible does not come through here.
@@ -952,7 +969,7 @@ fn update_character_shadows(
                 dir
             }
         };
-        let gain = colour.map_or(1.0, |colour| routine_shadow_gain(colour.alpha()));
+        let gain = shadow_routine_gain(colour, is_self);
         let zone = scene
             .as_ref()
             .and_then(|scene| scene.snapshot.area_zone.or(scene.snapshot.zone_id));
@@ -985,8 +1002,11 @@ fn update_character_shadows(
             push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut silhouette);
             silhouette_view = Some(camera);
             if is_self {
-                coverage_gain =
-                    silhouette_coverage_gain(visibility.copied(), event_opacity.copied());
+                coverage_gain = silhouette_coverage_gain(
+                    visibility.copied(),
+                    event_opacity.copied(),
+                    colour.copied(),
+                );
             }
         } else {
             let status = body.map_or(0, FfxiRenderActor::server_status);
@@ -1011,8 +1031,8 @@ fn update_character_shadows(
         }
     }
 
-    // The body draws translucent under Invisible or an event fade, but its shadow keeps full
-    // coverage.
+    // The body draws translucent under Invisible, an event fade or a routine colour, but its
+    // shadow keeps full coverage.
     if let Some(material) = shadow_materials.get(&entities.silhouette_material) {
         if material.params.z != coverage_gain {
             if let Some(mut material) = shadow_materials.get_mut(&entities.silhouette_material) {
@@ -1041,18 +1061,24 @@ fn update_character_shadows(
 }
 
 /// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
-/// visibility decision or by the event's opacity. The reference keeps the player's shadow as dark
-/// under its translucent preview body as under the opaque one
-/// (docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json). A body at opacity 0 leaves no
-/// coverage to restore.
+/// visibility decision, the event's opacity or a routine colour. The reference keeps the player's
+/// shadow as dark under its translucent preview body as under the opaque one
+/// (docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json), and while a routine colour
+/// fades the body (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json). A colour a
+/// death routine set thins the shadow instead, and a body at opacity 0 leaves no coverage to
+/// restore.
 fn silhouette_coverage_gain(
     visibility: Option<ActorVisibility>,
     event: Option<CutsceneOpacity>,
+    routine: Option<RoutineActorColour>,
 ) -> f32 {
     let drawn = visibility
         .filter(|v| v.translucent())
         .map_or(1.0, ActorVisibility::body_opacity)
-        * event.map_or(1.0, CutsceneOpacity::blend_alpha);
+        * event.map_or(1.0, CutsceneOpacity::blend_alpha)
+        * routine
+            .filter(|colour| !colour.set_while_dead)
+            .map_or(1.0, |colour| colour.drawn_opacity());
     if drawn > 0.0 {
         1.0 / drawn
     } else {
