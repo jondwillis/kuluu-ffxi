@@ -245,10 +245,70 @@ mod tests {
             cmd_tx: &cmd_tx,
             target_id: None,
             item_boundary: None,
+            item_races: &|_| None,
         };
 
         assert!(confirm_equipment(&mut stack, &mut submit));
         assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(0));
         assert!(cmd_rx.try_recv().is_err());
+    }
+
+    /// Confirm on a row the race cannot wear keeps the list and sends
+    /// nothing; a row it can wear is submitted (kuluu-next-1yjl.118).
+    #[test]
+    fn confirm_on_a_race_unfit_row_keeps_the_list_and_sends_nothing() {
+        const HUME_MALE: u8 = 1;
+        const ELVAAN_MALE: u8 = 3;
+        const BODY: u8 = 5;
+        const ELVAAN_JERKIN: u16 = 12633;
+
+        for (wearer, sends) in [(HUME_MALE, false), (ELVAAN_MALE, true)] {
+            let mut scene_state = SceneState::default();
+            scene_state.snapshot.self_char_id = Some(1);
+            let mut me = super::super::text_tokens::tests::named_entity(1, "Self");
+            me.look = Some(kuluu_snapshot::EntityLook::Equipped {
+                face: 0,
+                race: wearer,
+                head: 0,
+                body: 0,
+                hands: 0,
+                legs: 0,
+                feet: 0,
+                main: 0,
+                sub: 0,
+                ranged: 0,
+            });
+            scene_state.snapshot.entities = vec![me];
+            let mut dynamic = DynamicMenu::default();
+            dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+                label: "Elvaan Jerkin".to_string(),
+                action: DynamicMenuAction::EquipItem {
+                    container: 0,
+                    container_index: 1,
+                    equip_slot: BODY,
+                    item_no: ELVAAN_JERKIN,
+                },
+            }];
+            let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel(4);
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::EquipSlot(BODY));
+            stack.current_mut().unwrap().cursor = 1;
+            let mut submit = EquipmentSubmit {
+                dynamic: &dynamic,
+                scene_state: &mut scene_state,
+                cmd_tx: &cmd_tx,
+                target_id: None,
+                item_boundary: None,
+                item_races: &|_| Some(1 << ELVAAN_MALE),
+            };
+
+            assert!(confirm_equipment(&mut stack, &mut submit));
+            assert_eq!(cmd_rx.try_recv().is_ok(), sends, "race {wearer}");
+            assert_eq!(
+                stack.current().unwrap().kind == MenuKind::EquipSlot(BODY),
+                !sends,
+                "race {wearer}"
+            );
+        }
     }
 }
