@@ -349,7 +349,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "auto-group command (no-argument form only)",
-        handler: bare_party_word,
+        handler: parse_autogroup_command,
     },
     Command {
         names: &["recruit", "rec"],
@@ -396,11 +396,32 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+/// Whether the current target is a monster.
+fn mob_targeted(c: &SlashCtx) -> bool {
+    c.current_target
+        .and_then(|id| c.entities.iter().find(|e| e.id == id))
+        .is_some_and(|e| e.kind == kuluu_snapshot::EntityKind::Mob)
+}
+
+/// Bare `/autogroup` is silent with no target. With a monster targeted the
+/// reference prints the command error
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+fn parse_autogroup_command(c: &SlashCtx) -> SlashOutcome {
+    if c.rest.trim().is_empty() && mob_targeted(c) {
+        command_error(c)
+    } else {
+        bare_party_word(c)
+    }
+}
+
 /// The reference answered `/invite <name>` with the command error and sent
 /// nothing (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
-/// More than one word is unobserved.
+/// More than one word is unobserved. Bare with a monster targeted it prints the
+/// command error too
+/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
 fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
-    if c.rest.split_whitespace().count() == 1 {
+    let words = c.rest.split_whitespace().count();
+    if words == 1 || (words == 0 && mob_targeted(c)) {
         command_error(c)
     } else {
         bare_party_word(c)
@@ -6304,6 +6325,25 @@ pub(crate) mod tests {
             matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
             "{got:?}"
         );
+    }
+
+    #[test]
+    fn bare_shoot_invite_and_autogroup_on_a_monster_are_command_errors() {
+        for line in ["/shoot", "/invite", "/inv", "/autogroup", "/ag"] {
+            for facts in [SlashFacts::default(), engaged()] {
+                let got = parse_at_target(line, Some(2), facts);
+                assert!(is_command_error(&got, line), "{line}: {got:?}");
+            }
+        }
+        for line in ["/invite", "/autogroup"] {
+            for target in [None, Some(1)] {
+                let got = parse_at_target(line, target, SlashFacts::default());
+                assert!(
+                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                    "{line} {target:?}: {got:?}"
+                );
+            }
+        }
     }
 
     #[test]
