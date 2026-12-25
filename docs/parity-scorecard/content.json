@@ -3142,15 +3142,12 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-8g2j",
-   "evidence": "docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/trove/",
+   "evidence": "docs/fade-and-shadow-kuluu-check-implement-084c-w398-20261225.json; artifacts/implement-084c-w398/trove/; reference half docs/trove-chest-fade-same-session-implement-084c-w360-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Same-session, same-recorder pair, seconds after s2c 0x038, medians: onset reference 0.32 Kuluu 0.43, half 0.63 against 0.92, end 1.52 against 1.56. Half is outside 0.15 s. The reference steps from opaque to about 0.64 at 0.30 s and then falls linearly; Kuluu fades smoothly.",
-   "identity": "084c-w360-d7bf330db",
-   "needs": [
-    "kuluu-next-8g2j"
-   ]
+   "reason": "Seconds after s2c 0x038, medians of 12 chests in 3 reveals: onset 0.34 against 0.32, half 0.71 against 0.63, end 1.52 against 1.52.",
+   "identity": "084c-w398-e00492145"
   },
   {
    "family": "content",
