@@ -1050,6 +1050,8 @@ const EVENT_UNITS_PER_YALM: f32 = 1000.0;
 struct EventSpots {
     /// Where the event placed the player. The change of position to this spot is no step.
     placed: Option<Vec2>,
+    /// Where the event's last walk request leads.
+    goal: Option<Vec2>,
 }
 
 impl EventSpots {
@@ -1082,6 +1084,11 @@ const EVENT_WALK_STILL_SECS: f32 = 0.5;
 const EVENT_WALK_STEP_MAX_YALMS: f32 = 2.5;
 const EVENT_WALK_BLOCKED_YALMS: f32 = 0.02;
 const EVENT_WALK_HEIGHT_YALMS: f32 = 0.1;
+/// How long the walk clip outlasts the last step of a walk that reached its goal. The reference ends
+/// the player's clip on that step, though its other event actors keep the clip for a tail
+/// (docs/event36-player-clips-cause-implement-084c-w247-20261225.json). This spans the gap to the
+/// first step of a walk request that follows at once.
+const EVENT_WALK_GOAL_TAIL_SECS: f32 = 0.05;
 /// A sample off the walk's pace by more than this share changes the pace only when the next sample
 /// is off the same way. The short last step of a walk then keeps its gait, and so does the long
 /// sample that joins the steps of a slow frame.
@@ -1099,6 +1106,8 @@ struct DialogWalk {
     last_sample: std::cmp::Ordering,
     /// Seconds since the walk last moved the player.
     since_step: f32,
+    /// The goal that a sample last reached.
+    reached: Option<Vec2>,
 }
 
 impl DialogWalk {
@@ -1110,6 +1119,7 @@ impl DialogWalk {
             pace: 0.0,
             last_sample: std::cmp::Ordering::Equal,
             since_step: f32::INFINITY,
+            reached: None,
         }
     }
 
@@ -1140,7 +1150,7 @@ impl DialogWalk {
     /// Samples arrive unevenly: the session sends one each 102 ms against a lerp of one
     /// [`SESSION_TICK_PERIOD`](kuluu_session::session::SESSION_TICK_PERIOD), and a resolved walk
     /// position comes back as a sample of no length. The gait holds through those gaps, for the
-    /// same tail as every other actor an event walks.
+    /// same tail as every other actor an event walks, until a sample reaches the walk's goal.
     // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
     fn advance(&mut self, current: Vec3, target: Vec3, spots: EventSpots, dt: f32) -> (Vec3, f32) {
         // The reference starts no gait when an event places the player, however short the move:
@@ -1158,6 +1168,9 @@ impl DialogWalk {
             self.target = target;
             self.elapsed = 0.0;
             self.note_sample((target - current).truncate().length(), period);
+            if EventSpots::at(spots.goal, target) {
+                self.reached = spots.goal;
+            }
         }
         self.elapsed = (self.elapsed + dt).min(period);
         let position = self.from.lerp(self.target, self.elapsed / period);
@@ -1167,7 +1180,12 @@ impl DialogWalk {
         } else {
             self.since_step += dt;
         }
-        if self.since_step >= kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS {
+        let tail = if spots.goal.is_some() && self.reached == spots.goal {
+            EVENT_WALK_GOAL_TAIL_SECS
+        } else {
+            kuluu_render::combat_stance::EVENT_WALK_TAIL_SECS
+        };
+        if self.since_step >= tail {
             self.pace = 0.0;
             self.last_sample = std::cmp::Ordering::Equal;
             return (position, 0.0);
@@ -3196,10 +3214,15 @@ pub fn note_event_walk_system(
         match cue {
             kuluu_snapshot::CutsceneCue::ActorMove {
                 actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                x,
+                z,
                 spatial,
                 ..
             } => {
-                prediction.event_spots = EventSpots::default();
+                prediction.event_spots = EventSpots {
+                    placed: None,
+                    goal: Some(EventSpots::ground(x, z)),
+                };
                 let target = prediction.pos;
                 prediction.event_walk = Some(EventWalk {
                     spatial,
@@ -5581,6 +5604,47 @@ mod tests {
             TICK,
         );
         assert!(speed > 0.5, "a scripted step still walks, speed {speed}");
+    }
+
+    // Zone 261 event 36 at 64 s and 297 s: the reference ends the player's wlk0 on the last step,
+    // and Kuluu held it 0.4 s longer. A second walk request that follows at once keeps the clip.
+    #[test]
+    fn an_event_walk_of_the_player_ends_at_its_goal() {
+        const TICK: f32 = 1.0 / 60.0;
+        const SAMPLE_TICKS: usize = 6;
+        const STEPS: usize = 8;
+        const GAP_TICKS: usize = 2;
+        let step = Vec3::new(0.13, 0.0, 0.0);
+        let spots = |goal: Vec3| EventSpots {
+            placed: None,
+            goal: Some(goal.truncate()),
+        };
+        let first = step * STEPS as f32;
+        let second = first + step * STEPS as f32;
+        let mut walk = DialogWalk::new(Vec3::ZERO);
+        let mut current = Vec3::ZERO;
+        let mut play = |target: Vec3, goal: Vec3, ticks: usize| {
+            let mut speed = 0.0;
+            for _ in 0..ticks {
+                (current, speed) = walk.advance(current, target, spots(goal), TICK);
+            }
+            speed
+        };
+        for sample in 1..=STEPS {
+            let speed = play(step * sample as f32, first, SAMPLE_TICKS);
+            assert!(speed > 0.0, "sample {sample} of the first walk");
+        }
+        assert!(play(first, first, GAP_TICKS) > 0.0, "the gap between walks");
+        for sample in 1..=STEPS {
+            let target = if sample == STEPS {
+                second
+            } else {
+                first + step * sample as f32
+            };
+            assert!(play(target, second, SAMPLE_TICKS) > 0.0, "second walk");
+        }
+        let tail_ticks = (EVENT_WALK_GOAL_TAIL_SECS / TICK).ceil() as usize + 1;
+        assert_eq!(play(second, second, tail_ticks), 0.0, "the walk is over");
     }
 
     // Zone 261 event 36 at 300 s: a 0.26 s frame joined three steps of a walk into one sample, and
