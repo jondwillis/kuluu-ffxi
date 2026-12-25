@@ -11,7 +11,7 @@ use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
 use super::{confirm_on_top, piece_rows, EquipmentSets, SetPiece};
-use crate::hud::equipment_screen::EQUIP_GRID;
+use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
 use crate::hud::exchange_panes::{cell_node, detail_strip, CELL_PX, PANE_WIDTH_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, theme, transparent_placeholder};
@@ -65,6 +65,7 @@ impl Plugin for EquipSetViewPlugin {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
         app.init_resource::<EquipmentSets>()
+            .init_resource::<EquipmentItemOrder>()
             .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, spawn_windows)
             .add_systems(
@@ -479,6 +480,7 @@ fn present_grid_pieces(
 fn present_piece_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
     mut source: IconSource,
     mut window: Query<(&mut Node, &mut MenuList, &BlankPiece), With<PieceWindow>>,
     mut track: Query<&mut Node, (With<PieceTrack>, Without<PieceWindow>)>,
@@ -498,12 +500,14 @@ fn present_piece_list(
         InputMode::Menu(stack) => stack.current().and_then(|top| match top.kind {
             MenuKind::EquipSetEdit { .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 top.cursor as u8,
                 None,
                 &mut icon,
             )),
             MenuKind::EquipSetPiece { slot, .. } => Some(piece_list(
                 &scene.snapshot,
+                &order,
                 slot,
                 Some(top.cursor),
                 &mut icon,
@@ -546,11 +550,12 @@ fn piece_tint(piece: SetPiece, worn: bool) -> Option<Color> {
 /// One page of the piece list. The grid shows it without a cursor.
 fn piece_list(
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
     slot: u8,
     cursor: Option<usize>,
     icon: &mut impl FnMut(SetPiece) -> Handle<Image>,
 ) -> PiecePage {
-    let rows = piece_rows(snapshot, slot);
+    let rows = piece_rows(snapshot, slot, order);
     let start = cursor.map_or(0, |c| c - c % PIECE_ROWS);
     let list = MenuList {
         rows: rows
@@ -900,7 +905,8 @@ mod tests {
     fn piece_list_pages_and_starts_with_remove_and_keep() {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let page = piece_list(&snapshot, 0, Some(1), &mut icon);
+        let order = EquipmentItemOrder::default();
+        let page = piece_list(&snapshot, &order, 0, Some(1), &mut icon);
         assert_eq!((page.start, page.total), (0, 2));
         let list = page.list;
         assert!(
@@ -916,6 +922,10 @@ mod tests {
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
         );
-        assert!(!piece_list(&snapshot, 0, None, &mut icon).list.focused);
+        assert!(
+            !piece_list(&snapshot, &order, 0, None, &mut icon)
+                .list
+                .focused
+        );
     }
 }

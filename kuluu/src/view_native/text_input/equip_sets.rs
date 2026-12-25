@@ -12,6 +12,7 @@ use kuluu_session::state::StyleLockMode;
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_rows, EquipSet, EquipSetAsk, EquipmentSets, NAME_MAX,
 };
+use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
     CHANGE_NAME, COPY, DELETE, EDIT, EQUIP, PASTE, USE_CURRENT,
 };
@@ -74,6 +75,7 @@ struct SetSession<'w> {
     item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,
     style_lock: Option<ResMut<'w, StyleLockState>>,
+    item_order: Option<Res<'w, EquipmentItemOrder>>,
 }
 
 /// How a set is worn: the equip command sink and the item names for the
@@ -98,7 +100,10 @@ fn equip_set_input_system(
         mut item_icons,
         item_root,
         mut style_lock,
+        item_order,
     } = session;
+    let no_order = EquipmentItemOrder::default();
+    let order = item_order.as_deref().unwrap_or(&no_order);
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -129,7 +134,15 @@ fn equip_set_input_system(
         if !stack.current().is_some_and(|l| owns_equip_sets(l.kind)) {
             break;
         }
-        let handled = equip_set_key(&key, &bindings, stack, &mut sets, &mut scene_state, &send);
+        let handled = equip_set_key(
+            &key,
+            &bindings,
+            stack,
+            &mut sets,
+            &mut scene_state,
+            &send,
+            order,
+        );
         if handled != Handled::Passed {
             claims.claim(&key);
         }
@@ -142,7 +155,7 @@ fn equip_set_input_system(
             continue;
         };
         level.cursor = slot;
-        locked.extend(confirm(stack, &mut sets, &mut scene_state, &send));
+        locked.extend(confirm(stack, &mut sets, &mut scene_state, &send, order));
     }
     for set in locked {
         let Some(chosen) = sets.get(set) else {
@@ -212,6 +225,7 @@ fn equip_set_key(
     sets: &mut EquipmentSets,
     scene_state: &mut SceneState,
     send: &Wear,
+    order: &EquipmentItemOrder,
 ) -> Handled {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return Handled::Passed;
@@ -224,7 +238,7 @@ fn equip_set_key(
     let (dx, dy) = nav_step(key, bindings);
     match kind {
         MenuKind::EquipSets { .. } | MenuKind::EquipSetOptions { .. } if confirm_key => {
-            match confirm(stack, sets, scene_state, send) {
+            match confirm(stack, sets, scene_state, send, order) {
                 Some(set) => Handled::LockStyle(set),
                 None => Handled::Claimed,
             }
@@ -244,7 +258,7 @@ fn equip_set_key(
             Handled::Claimed
         }
         MenuKind::EquipSetPiece { slot, .. } if dy != 0 => {
-            let rows = piece_rows(&scene_state.snapshot, slot).len().max(1);
+            let rows = piece_rows(&scene_state.snapshot, slot, order).len().max(1);
             if let Some(level) = stack.current_mut() {
                 level.cursor =
                     (level.cursor as i64 + i64::from(dy)).rem_euclid(rows as i64) as usize;
@@ -256,7 +270,7 @@ fn equip_set_key(
         | MenuKind::EquipSetPiece { .. }
             if confirm_key =>
         {
-            confirm(stack, sets, scene_state, send);
+            confirm(stack, sets, scene_state, send, order);
             Handled::Claimed
         }
         _ => Handled::Passed,
@@ -320,6 +334,7 @@ fn confirm(
     sets: &mut EquipmentSets,
     scene_state: &mut SceneState,
     send: &Wear,
+    order: &EquipmentItemOrder,
 ) -> Option<u8> {
     let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
     match kind {
@@ -345,7 +360,7 @@ fn confirm(
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => {
-            if let Some(row) = piece_rows(&scene_state.snapshot, slot).get(cursor) {
+            if let Some(row) = piece_rows(&scene_state.snapshot, slot, order).get(cursor) {
                 sets.set_piece(set, usize::from(slot), row.piece);
             }
             stack.pop();

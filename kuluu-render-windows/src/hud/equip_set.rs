@@ -15,6 +15,8 @@ use bevy::prelude::*;
 pub use view::EquipSetViewPlugin;
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+use super::equipment_screen::EquipmentItemOrder;
 pub use kuluu_render_ui::menu_nav::EquipSetAsk;
 
 /// Pages of 20 sets, as the set list turns them.
@@ -289,54 +291,66 @@ pub struct PieceRow {
     pub worn: bool,
 }
 
-/// Remove, Keep, then each item in the equipment bags that fits `slot` for
-/// the current job and level, in the Equipment menu's membership.
-pub fn piece_rows(snapshot: &kuluu_snapshot::SceneSnapshot, slot: u8) -> Vec<PieceRow> {
-    let mut rows = vec![
-        PieceRow {
-            label: REMOVE_ROW.into(),
-            piece: SetPiece::Remove,
-            worn: false,
-        },
-        PieceRow {
-            label: KEEP_ROW.into(),
-            piece: SetPiece::Keep,
-            worn: false,
-        },
-    ];
+/// Remove, Keep, then every item in the equipment bags whose slot mask has
+/// `slot`. The reference applied no job, level or race filter and kept an
+/// item already chosen for a set slot
+/// (docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json).
+/// Items run by DAT sort value, then id, as in the Equipment window. That is
+/// inferred: it gives the order of every list one fixture recorded.
+pub fn piece_rows(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    slot: u8,
+    order: &EquipmentItemOrder,
+) -> Vec<PieceRow> {
+    let mut items: Vec<PieceRow> = Vec::new();
     for container in super::menu::EQUIPMENT_STORAGE_IDS {
-        for row in super::menu::equipment_item_rows(snapshot, container, Some(slot), None) {
-            let super::menu::DynamicMenuAction::EquipItem {
-                container,
-                container_index,
-                item_no,
-                ..
-            } = row.action
+        let mut held: Vec<_> = snapshot
+            .container(container)
+            .map(|bag| bag.items.iter().collect())
+            .unwrap_or_default();
+        held.sort_by_key(|item| item.index);
+        for item in held {
+            let fits = ffxi_vocab::equip_info::lookup(item.item_no)
+                .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot));
+            if !fits {
+                continue;
+            }
+            let Some(label) = order
+                .name(item.item_no)
+                .or_else(|| ffxi_vocab::item_names::lookup(item.item_no))
             else {
                 continue;
             };
-            let Some(info) = ffxi_vocab::equip_info::lookup(item_no) else {
-                continue;
-            };
-            if !super::menu::equipment_job_fits(snapshot, &info) {
-                continue;
-            }
             let worn = snapshot
                 .equipped_refs
                 .iter()
                 .flatten()
-                .any(|r| r.container == container && r.container_index == container_index);
-            rows.push(PieceRow {
-                label: row.label,
+                .any(|r| r.container == container && r.container_index == item.index);
+            items.push(PieceRow {
+                label: label.to_owned(),
                 piece: SetPiece::Item {
-                    item_no,
+                    item_no: item.item_no,
                     container,
-                    index: container_index,
+                    index: item.index,
                 },
                 worn,
             });
         }
     }
+    items.sort_by_key(|row| match row.piece {
+        SetPiece::Item { item_no, .. } => order.key(item_no),
+        SetPiece::Keep | SetPiece::Remove => (0, 0),
+    });
+    let action = |label: &str, piece| PieceRow {
+        label: label.into(),
+        piece,
+        worn: false,
+    };
+    let mut rows = vec![
+        action(REMOVE_ROW, SetPiece::Remove),
+        action(KEEP_ROW, SetPiece::Keep),
+    ];
+    rows.append(&mut items);
     rows
 }
 
@@ -362,6 +376,42 @@ mod tests {
             "container": container, "index": index, "item_no": item_no, "quantity": 1
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn a_slot_lists_every_fitting_item_by_sort_value_with_dat_names() {
+        // Held out of order: a bronze dagger, two brass daggers, brass
+        // knuckles and a body piece, which the main slot does not list.
+        let mut snap = snapshot_with(vec![
+            item(0, 1, 16448),
+            item(0, 2, 16449),
+            item(0, 3, 16391),
+            item(0, 4, 16449),
+            item(0, 5, 12631),
+        ]);
+        snap.equipped_refs[0] = Some(EquippedRef {
+            container: 0,
+            container_index: 4,
+        });
+        let mut order = EquipmentItemOrder::default();
+        order.insert(16391, 10091, "Brass Knuckles");
+        order.insert(16449, 10191, "Brass Dagger");
+        order.insert(16448, 10199, "Bronze Dagger");
+        let rows = piece_rows(&snap, 0, &order);
+        let labels: Vec<&str> = rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                REMOVE_ROW,
+                KEEP_ROW,
+                "Brass Knuckles",
+                "Brass Dagger",
+                "Brass Dagger",
+                "Bronze Dagger",
+            ]
+        );
+        let worn: Vec<bool> = rows.iter().map(|row| row.worn).collect();
+        assert_eq!(worn, [false, false, false, false, true, false]);
     }
 
     fn snapshot_with(items: Vec<InventoryItem>) -> SceneSnapshot {
