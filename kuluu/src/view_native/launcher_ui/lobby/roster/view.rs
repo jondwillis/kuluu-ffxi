@@ -531,4 +531,71 @@ mod tests {
         goto(&mut app, LauncherState::CharDeleteInFlight);
         assert_eq!(roster_count(&mut app), 0);
     }
+
+    /// The reference draws Load and Save as the File Slot window's pills, the
+    /// focused one orange
+    /// (artifacts/implement-084c-w414/10-slot-picker.png).
+    #[test]
+    fn load_and_save_are_pills_lit_while_focused() {
+        use super::super::super::cursor_row::AnswerRow;
+        use crate::view_native::launcher_ui::settings_mgmt::SettingsManagementPlugin;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::input::keyboard::KeyboardInput;
+        use bevy::input_focus::{FocusCause, InputFocusVisible};
+        use bevy::ui_widgets::Button;
+        use kuluu_render::hud::style::{theme, Length};
+
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .init_resource::<CharListData>()
+            .init_resource::<super::super::super::LobbyPromptOpen>()
+            .add_plugins(SettingsManagementPlugin);
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(spawn_options);
+            })
+            .unwrap();
+        app.update();
+
+        let world = app.world_mut();
+        let pills: Vec<(Entity, Val, Val, JustifyContent)> = world
+            .query_filtered::<(Entity, &Node), (With<AnswerRow>, With<Button>, With<ListButton>)>()
+            .iter(world)
+            .map(|(pill, node)| (pill, node.width, node.height, node.justify_content))
+            .collect();
+        assert_eq!(pills.len(), 2, "Load and Save");
+        for (_, width, height, justify) in &pills {
+            assert_eq!(*width, Length::points(88.0).val());
+            assert_eq!(*height, Length::points(15.0).val());
+            assert_eq!(*justify, JustifyContent::FlexStart);
+        }
+        let fills = |world: &World| -> Vec<Color> {
+            pills
+                .iter()
+                .map(|(pill, ..)| world.get::<BackgroundColor>(*pill).unwrap().0)
+                .collect()
+        };
+        assert_eq!(fills(app.world()), [theme::PILL_FILL; 2]);
+
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(pills[0].0, FocusCause::Navigated);
+        app.update();
+        assert_eq!(
+            fills(app.world()),
+            [theme::PILL_CURSOR_FILL, theme::PILL_FILL]
+        );
+        app.world_mut().resource_mut::<InputFocus>().clear();
+        app.update();
+        assert_eq!(fills(app.world()), [theme::PILL_FILL; 2]);
+    }
 }
