@@ -8654,3 +8654,95 @@ fn an_event_end_releases_the_lock_unless_the_event_kept_it() {
         assert!(!s.control_lock.locked);
     }
 }
+
+const FURROW_DOOR: u32 = 7;
+
+fn furrow_door(animation: u8) -> AgentEvent {
+    let mut door = make_test_entity(FURROW_DOOR, None, EntityKind::Npc);
+    door.look = Some(ffxi_proto::decode::LookData::Door {
+        size: 2,
+        door_id: None,
+    });
+    door.npc_state = Some(ffxi_proto::decode::NpcState {
+        animation,
+        ..Default::default()
+    });
+    AgentEvent::EntityUpserted {
+        entity: door,
+        pos_present: true,
+    }
+}
+
+/// An event opens a shut door and ends. `keep` is the event's 0xAC keep flag on that door.
+fn end_an_event_that_opens_a_door(keep: bool) -> SessionState {
+    use crate::event_dialog::{CutsceneScope, EventSessionExit, ResolvedCue};
+    use ffxi_proto::decode::animation::{CLOSE_DOOR, OPEN_DOOR};
+
+    let mut s = SessionState::default();
+    s.apply_event(&furrow_door(CLOSE_DOOR));
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = CutsceneScope::default();
+    scope.start(1012, &tx);
+    let actor = CutsceneActor::Entity {
+        server_id: FURROW_DOOR,
+    };
+    scope.push(
+        ResolvedCue::Scene(CutsceneCue::Mount {
+            target: actor,
+            status_event: OPEN_DOOR,
+            mount_id: None,
+        }),
+        &tx,
+    );
+    if keep {
+        scope.push(
+            ResolvedCue::ActorRetention {
+                actor,
+                change: ffxi_event::cue::ActorRetention::Keep,
+            },
+            &tx,
+        );
+    }
+    scope.end(EventSessionExit::ScriptEnded, &tx);
+    while let Ok(event) = rx.try_recv() {
+        s.apply_event(&event);
+    }
+    s
+}
+
+fn door_animation(s: &SessionState) -> u8 {
+    s.entities[s.entity_index[&FURROW_DOOR]]
+        .npc_state
+        .expect("the door has a state")
+        .animation
+}
+
+/// The reference stores the event status of a kept entity as its server status at the event end
+/// (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json, `rule_b_door_status`).
+#[test]
+fn a_kept_door_keeps_the_event_status_after_the_event_end() {
+    use ffxi_proto::decode::animation::{CLOSE_DOOR, OPEN_DOOR};
+    let mut s = end_an_event_that_opens_a_door(true);
+    assert_eq!(door_animation(&s), OPEN_DOOR);
+
+    let AgentEvent::EntityUpserted { mut entity, .. } = furrow_door(CLOSE_DOOR) else {
+        unreachable!()
+    };
+    entity.npc_state = None;
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    });
+    assert_eq!(door_animation(&s), OPEN_DOOR, "no animation in that update");
+
+    s.apply_event(&furrow_door(CLOSE_DOOR));
+    assert_eq!(door_animation(&s), CLOSE_DOOR);
+}
+
+#[test]
+fn an_unkept_door_keeps_its_server_status_after_the_event_end() {
+    assert_eq!(
+        door_animation(&end_an_event_that_opens_a_door(false)),
+        ffxi_proto::decode::animation::CLOSE_DOOR
+    );
+}

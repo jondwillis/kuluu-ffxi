@@ -1967,6 +1967,11 @@ pub enum CutsceneCue {
     /// The server released the running event (s2c 0x052 case 2): a screen colour that
     /// already reached black stays after the event ends.
     ScreenColourHold,
+    /// The event kept the door `actor` and ended: `status` becomes the door's server status.
+    DoorStatusKept {
+        actor: CutsceneActor,
+        status: u8,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name

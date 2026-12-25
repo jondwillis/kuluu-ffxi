@@ -4991,6 +4991,10 @@ pub enum CutsceneCue {
     /// already reached black stays past [`ViewerEvent::CutsceneEnded`], until the next
     /// event start, a zone change or session loss.
     ScreenColourHold,
+    /// The event kept the door `actor` and ended: `status` is now the door's own status. Sent
+    /// before [`ViewerEvent::CutsceneEnded`], because the snapshot that carries the status can
+    /// arrive after it.
+    DoorStatusKept { actor: CutsceneActor, status: u8 },
 }
 
 /// The text one 0x028 result shows over its target.

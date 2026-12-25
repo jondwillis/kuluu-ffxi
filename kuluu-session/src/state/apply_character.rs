@@ -1195,6 +1195,21 @@ impl SessionState {
                     flags.assign(*flag, *set);
                     *flags != before
                 }
+                // A later 0x00E that carries an animation replaces this value.
+                CutsceneCue::DoorStatusKept { actor, status } => {
+                    let Some(&index) = self
+                        .event_actor_id(*actor)
+                        .and_then(|id| self.entity_index.get(&id))
+                    else {
+                        return false;
+                    };
+                    let entity = &mut self.entities[index];
+                    if !matches!(entity.look, Some(ffxi_proto::decode::LookData::Door { .. })) {
+                        return false;
+                    }
+                    let state = entity.npc_state.get_or_insert_with(Default::default);
+                    std::mem::replace(&mut state.animation, *status) != *status
+                }
                 _ => false,
             },
             AgentEvent::EventActorLook { actor, look } => {
