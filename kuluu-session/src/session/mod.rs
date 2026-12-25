@@ -487,6 +487,10 @@ pub struct Config {
     /// default, which reads as a closed pane.
     pub casting_time: ffxi_event::CastingTimeReadout,
 
+    /// The zone collision that running events ground their actors on. The host's
+    /// renderer publishes into it.
+    pub event_ground: crate::event_ground::EventGroundSlot,
+
     /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
     /// drops the packet, and every script read writes 0.
     pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
@@ -858,6 +862,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        event_ground: cfg.event_ground.clone(),
         event_work,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),

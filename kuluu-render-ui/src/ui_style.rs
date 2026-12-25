@@ -786,6 +786,8 @@ pub mod theme {
     pub const STRONGHOLD_EMBLEM: [Color; 2] =
         [Color::srgb_u8(217, 77, 71), Color::srgb_u8(107, 26, 26)];
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
+    /// The red mark of a party row Rearrange picked first.
+    pub const PICK_MARK: Color = Color::srgb_u8(222, 48, 36);
     /// The box a list row draws where it has no item picture: face, shaded top
     /// and left bevel, lit bottom and right bevel
     /// (artifacts/implement-084c-w203/equipset_pair_3x.png).

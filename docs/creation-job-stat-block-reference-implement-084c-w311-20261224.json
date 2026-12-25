@@ -1,0 +1,39 @@
+{
+ "title": "Character creation: the stat block follows the starting job",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w311",
+ "bead": "kuluu-next-qe7jy",
+ "identities": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, 15 FPS pacing, 1280x720, control capture and input",
+  "server": "shared xi-trial, account tp7ref1202; creation cancelled with Escape before the name entry was accepted, no character created"
+ },
+ "evidence": "artifacts/implement-084c-w311/ (ref/*.png, contact sheets ref/*-sheet.png, inputs.log)",
+ "stat_order": "STR DEX VIT AGI INT MND CHR",
+ "job_stage_by_cursor_row": {
+  "hume_male": {
+   "warrior": [8, 7, 6, 7, 5, 5, 6],
+   "monk": [7, 7, 8, 5, 5, 6, 6],
+   "white_mage": [6, 5, 6, 6, 6, 8, 7],
+   "black_mage": [5, 7, 5, 7, 8, 6, 6],
+   "red_mage": [6, 6, 6, 6, 7, 7, 6],
+   "thief": [6, 8, 6, 7, 7, 5, 5]
+  },
+  "tarutaru_male": {
+   "warrior": [7, 7, 6, 8, 7, 5, 6],
+   "monk": [6, 7, 8, 6, 7, 6, 6],
+   "white_mage": [5, 5, 6, 7, 8, 8, 7],
+   "black_mage": [4, 7, 5, 8, 10, 6, 6],
+   "red_mage": [5, 6, 6, 7, 9, 7, 6],
+   "thief": [5, 8, 6, 8, 9, 5, 5]
+  }
+ },
+ "other_stages": {
+  "name_after_enter_on_thief": "Hume male keeps the Thief block",
+  "escape_to_job_size_and_race": "the block keeps the Thief row on the job, size and race stages",
+  "race_change_after_job_choice": "moving the race cursor to Tarutaru male shows its Thief block on the race and size stages",
+  "job_list_reopened": "the cursor is still on Thief"
+ },
+ "comparison": "All 12 rows equal the game table in docs/copied-game-tables-static-read-implement-084c-w310-20261225.json.",
+ "not_observed": ["face and hair stages with a non-Warrior job captured as frames", "the world and pass stages", "the other six race rows"],
+ "kuluu": "Fix and tests committed uncompiled; no Kuluu frame yet."
+}

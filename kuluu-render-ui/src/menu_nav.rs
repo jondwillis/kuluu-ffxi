@@ -260,6 +260,10 @@ pub enum PartyIntent {
     ChangeLeader,
     /// Pick a member on the party list and remove them from the party.
     RemoveMember,
+    /// Swap two rows of the party list.
+    Rearrange,
+    /// Pick the member to focus-target on the party list.
+    Focus,
     /// Open the Alliance rows. The row is lit only with a target.
     Alliance,
     /// Ask the targeted party leader to form an alliance.
@@ -305,6 +309,18 @@ pub struct PartyLanguagesEdit {
 pub enum PartyPickAction {
     ChangeLeader,
     RemoveMember,
+    /// Swap two rows of the party list.
+    Rearrange,
+    /// Focus-target the picked member.
+    Focus,
+}
+
+impl PartyPickAction {
+    /// The reference closed the menus for these picks and drew each row's
+    /// jobs beside the list.
+    pub fn closes_menus(self) -> bool {
+        matches!(self, Self::Rearrange | Self::Focus)
+    }
 }
 
 /// The Level Sync window and its Yes/No question
@@ -358,10 +374,9 @@ impl LevelSyncState {
     }
 }
 
-/// The cursor on the own party's list while Chg. Leader or Rmv. Member waits
-/// for a member. It opens on the player's row and follows the drawn row
-/// order. Enter marks it confirmed; the party command owner then sends the
-/// command and closes it.
+/// The cursor on the own party's list while a [`PartyPickAction`] waits for a
+/// member. It opens on the player's row and follows the drawn row order. Enter
+/// marks it confirmed; the party command owner then acts on it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartyMemberPick {
     pub action: PartyPickAction,
@@ -371,6 +386,8 @@ pub struct PartyMemberPick {
     /// The zone the picker opened in. A zone change closes it.
     pub zone_generation: u64,
     pub confirmed: bool,
+    /// The row Rearrange's first pick marked.
+    pub mark: Option<usize>,
 }
 
 impl PartyMemberPick {
@@ -381,7 +398,33 @@ impl PartyMemberPick {
             row: 0,
             zone_generation: snap.zone_generation,
             confirmed: false,
+            mark: None,
         }
+    }
+
+    /// Takes a confirmed Rearrange pick. The first marks a row and the second
+    /// swaps the two; the own row is neither. Returns whether rows moved.
+    pub fn pick_swap(&mut self, self_id: Option<u32>) -> bool {
+        self.confirmed = false;
+        if self.member().is_none() || self.member() == self_id {
+            return false;
+        }
+        match self.mark {
+            None => self.mark = Some(self.row),
+            // A second pick of the marked row was not observed.
+            Some(mark) if mark == self.row => {}
+            Some(mark) => {
+                self.rows.swap(mark, self.row);
+                self.mark = None;
+                return true;
+            }
+        }
+        false
+    }
+
+    /// The member on the marked row.
+    pub fn marked_member(&self) -> Option<u32> {
+        self.mark.and_then(|mark| self.rows.get(mark).copied())
     }
 
     /// Moves the cursor one row down or up. It wraps at either end.

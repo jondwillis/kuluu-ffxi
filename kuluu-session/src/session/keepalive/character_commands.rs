@@ -474,6 +474,29 @@ impl Keepalive<'_> {
                     name,
                 );
             }
+            AgentCommand::PlayerCriterionSearch {
+                revision,
+                criterion,
+            } => {
+                let scope = kuluu_snapshot::PlayerSearchScope::CurrentArea;
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::PlayerSearchRequested { revision, scope });
+                let zone = self.ctx.current_zone_id;
+                match ffxi_proto::search::PlayerSearchRequest::criterion(zone, criterion) {
+                    Some(request) => self.spawn_search_request(revision, scope, request),
+                    None => {
+                        tracing::warn!(
+                            zone,
+                            ?criterion,
+                            "criterion search: no observed condition encoding"
+                        );
+                        let _ = self
+                            .event_tx
+                            .send(AgentEvent::PlayerSearchUnavailable { revision, scope });
+                    }
+                }
+            }
             AgentCommand::SetUnityChat { active } => {
                 let payload = build_subpacket_unity_chat_setting(self.sub_seq, active);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

@@ -184,8 +184,7 @@ pub fn full_log_lines<'a>(
     rendered_chat(state)
         .into_iter()
         .filter(|l| {
-            log.panel_accepts(kind, l.channel, layout)
-                && super::log_view::full_log_tab_shows(tab, l.channel)
+            super::log_view::full_log_accepts(log, kind, tab, layout, l.channel)
                 && kuluu_render_core::snapshot::chat_line_visible(l.channel, debug_chat)
         })
         .collect()

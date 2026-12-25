@@ -475,19 +475,22 @@ pub struct PromptSegment {
     pub clear_after: bool,
 }
 
+/// Where a line is placed: the operands of its `0x02` (X) and `0x03` (Y)
+/// codes, or of event opcode 0x67. A value of 0 or more is in UI pixels from
+/// the window top-left; a negative value is a percent of the UI width or
+/// height at the message box centre
+/// (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
+/// The nation opening narrations carry the codes, for example San d'Oria
+/// (80, 340) and Windurst (86, 80), (100, 340) and (135, 180).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TextPlacement {
+    pub x: i16,
+    pub y: i16,
+}
+
 /// The `{Name}` text the decoder emits for a plain control code — the single
 /// place the plain-marker wrapping is spelled, shared by the decoder and the
 /// render layer that substitutes `{PlayerName}` / `{SpeakerName}`.
-/// Where an entry places its text: the operands of its `0x02` (X) and `0x03`
-/// (Y) codes, in pixels of the reference's 720-line frame. The nation
-/// opening narrations carry them, for example San d'Oria (80, 340) and
-/// Windurst (86, 80), (100, 340) and (135, 180).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TextPlacement {
-    pub x: u16,
-    pub y: u16,
-}
-
 pub fn plain_marker(name: &str) -> String {
     format!("{{{name}}}")
 }
@@ -1184,7 +1187,7 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
         let b = bytes[i];
         match b {
             CC_SET_X | CC_SET_Y => {
-                let operand = u16::from_le_bytes([
+                let operand = i16::from_le_bytes([
                     bytes.get(i + 1).copied().unwrap_or(0),
                     bytes.get(i + 2).copied().unwrap_or(0),
                 ]);

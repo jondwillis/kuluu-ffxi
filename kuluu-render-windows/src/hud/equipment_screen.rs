@@ -193,6 +193,9 @@ impl Plugin for EquipmentUiPlugin {
         captions::install(app);
         reticle::install(app);
         super::list_view::add_scroll_grip(app);
+        if !app.is_plugin_added::<super::menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(super::menu_cell_art::MenuCellArtPlugin);
+        }
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
@@ -217,7 +220,10 @@ impl Plugin for EquipmentUiPlugin {
                         update_grid_cell_art,
                         cell_plates::tint_owned,
                     )
-                        .chain(),
+                        .chain()
+                        // The shared cell systems run after this set, so a new
+                        // plate is theirs to draw in the same frame.
+                        .before(super::menu_list::MenuListSet),
                 ),
             );
     }

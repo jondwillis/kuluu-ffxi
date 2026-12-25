@@ -1,5 +1,5 @@
 use super::{
-    grounding::EntityGroundingPlugin, navmesh::NavmeshPlugin,
+    event_ground::EventGroundPlugin, grounding::EntityGroundingPlugin, navmesh::NavmeshPlugin,
     navmesh_overlay::NavmeshOverlayPlugin, walker::WalkerPlugin,
 };
 use bevy::{app::PluginGroupBuilder, prelude::*};
@@ -14,6 +14,7 @@ impl PluginGroup for WorldPlugins {
             .add(WalkerPlugin)
             .add(super::walker::terrain_policy::ReferenceTerrainCollisionPlugin)
             .add(EntityGroundingPlugin)
+            .add(EventGroundPlugin)
             .add(NavmeshPlugin)
             .add(NavmeshOverlayPlugin)
     }

@@ -161,6 +161,14 @@ fn shell_id(row: &HeldRow) -> Option<u32> {
     Some(u32::from_le_bytes(bytes[..4].try_into().ok()?))
 }
 
+/// The id of the linkshell equipped in a zero-based linkshell slot.
+pub(super) fn equipped_shell_id(snapshot: &SceneSnapshot, slot: usize) -> Option<u32> {
+    held_rows(snapshot)?
+        .iter()
+        .find(|row| row.equipped == Some(slot))
+        .and_then(shell_id)
+}
+
 /// The item index of the Link List page on top of the menu, if one is.
 fn open_roster_index(mode: &InputMode) -> Option<u8> {
     let InputMode::Menu(stack) = mode else {

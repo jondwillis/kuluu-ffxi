@@ -18,6 +18,7 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::exchange_panes::{self, CELL_PX, GAP_PX};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_grid::slot_name_style;
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus};
@@ -436,7 +437,7 @@ fn spawn_check_cell(line: &mut ChildSpawnerCommands, slot: EquipmentIndex, icon:
                 CheckText(CheckRole::CellLabel(slot)),
                 Text::new(slot.abbr()),
                 text_font(10.0),
-                TextColor(theme::MUTED),
+                slot_name_style(),
                 Node {
                     position_type: PositionType::Absolute,
                     ..default()
@@ -815,7 +816,7 @@ fn role_value(
                 // Retail keeps the label under the icon, dimmed so the icon reads.
                 theme::FAINT
             } else {
-                theme::MUTED
+                slot_name_style().1 .0
             };
             (slot.abbr().to_string(), color, true)
         }
@@ -864,6 +865,7 @@ pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {
 mod tests {
     use super::*;
     use crate::hud::menu_cell_art::BareCell;
+    use crate::hud::typography::MenuLabelFace;
 
     fn target() -> CheckTarget {
         let mut t = CheckTarget::default();
@@ -880,6 +882,40 @@ mod tests {
         let world = app.world_mut();
         let mut shared = world.query_filtered::<&CheckCellFrame, With<BareCell>>();
         assert_eq!(shared.iter(world).count(), 16);
+    }
+
+    #[test]
+    fn an_empty_slot_label_takes_the_shared_slot_name_style() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_check_view);
+        app.update();
+        let world = app.world_mut();
+        let labels: Vec<_> = world
+            .query_filtered::<(&CheckText, &TextColor, &TextShadow), With<MenuLabelFace>>()
+            .iter(world)
+            .filter(|(tag, ..)| matches!(tag.0, CheckRole::CellLabel(_)))
+            .map(|(_, color, edge)| (color.0, *edge))
+            .collect();
+        let (_, color, edge) = slot_name_style();
+        assert_eq!(labels, [(color.0, edge); 16]);
+
+        // The update system writes the colour again, so the role keeps it.
+        let empty = CheckModel {
+            check: None,
+            chevrons: None,
+            message: None,
+            wares_enabled: false,
+        };
+        let (_, drawn, shown) = role_value(
+            CheckRole::CellLabel(EquipmentIndex::Head),
+            &empty,
+            EquipmentIndex::Main,
+            false,
+            "",
+            &[],
+        );
+        assert_eq!((drawn, shown), (color.0, true));
     }
 
     #[test]

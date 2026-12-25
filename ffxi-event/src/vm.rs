@@ -23,6 +23,7 @@ pub mod scene;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use ffxi_dat::dmsg::TextPlacement;
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cancel_enable::CancelEnable;
@@ -62,6 +63,27 @@ pub struct EventMessage {
     /// `{Num:N}` prints `params[N]`, `{Choice:N}[a/b/…]` selects alternative
     /// `params[N]`. Empty for a 0x32 trigger (it carries no parameters).
     pub params: Vec<i32>,
+    /// The event's message position when the line opened.
+    pub position: MessagePosition,
+}
+
+/// The position 0x67 set for event message lines, shared by the event's tasks.
+/// A line's own `0x02`/`0x03` codes override it from that line on; the runner
+/// reads those from the string table and `serial` tells it whether a later
+/// 0x67 or 0x68 replaced them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MessagePosition {
+    /// The last 0x67 operands; `None` before the first and after 0x68.
+    pub placement: Option<TextPlacement>,
+    /// Counts the clears and writes: 0x67, 0x68 and event end.
+    pub serial: u32,
+}
+
+impl MessagePosition {
+    fn set(&mut self, placement: Option<TextPlacement>) {
+        self.placement = placement;
+        self.serial = self.serial.wrapping_add(1);
+    }
 }
 
 /// A choice menu the VM asked to present (0x24 QUERY). The selectable options
@@ -474,6 +496,8 @@ const OP_MAP_SLOT_RESET: u8 = 0xA8;
 const OP_MAP_TUTORIAL: u8 = 0xC8;
 const OP_HIDE_HUD: u8 = 0x67;
 const OP_SHOW_HUD: u8 = 0x68;
+const HIDE_HUD_X_OFS: usize = 1;
+const HIDE_HUD_Y_OFS: usize = 3;
 const OP_STOP_CLOCK: u8 = 0x77;
 const OP_RESTORE_CLOCK: u8 = 0x78;
 const OP_MUSIC: u8 = 0x5C;
@@ -1178,8 +1202,13 @@ struct ActorMovement {
     position: Option<scene::EventPosition>,
     /// Authored MainSpeed units; movement converts these with EVENT_SPEED_SCALE.
     speed: i32,
-    /// The player's latest scripted walk is a 0x5A walk, which collision can hold.
+    /// The actor's latest scripted walk is a 0x5A walk. Collision can hold the player's.
+    /// Another actor's is drawn at its work height, so the ground pass publishes that height.
     walk_spatial: bool,
+    /// The 0x33 floor-snap hold: the actor keeps its height over the ground pass.
+    floor_snap_hold: bool,
+    /// The last walk step asks the next ground pass to leave the height alone.
+    skip_ground: bool,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -1350,6 +1379,11 @@ pub struct EventVm {
     /// per zone and shares one copy across every VM; empty when the host has no
     /// install, where 0x82 misses and jumps.
     zone_rects: Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>,
+    /// The floor query the scene owner grounds its actors with. Only the VM that owns the
+    /// scheduler reads it: actor work positions are shared, so task VMs need no copy.
+    event_ground: Option<Arc<dyn scene::EventGround>>,
+    /// Server ids of the actors that keep their server height. The scene owner reads it.
+    server_height_holds: Arc<std::collections::HashSet<u32>>,
     /// The zone number 0xD4 case 0 opens the map on: retail's
     /// `pGlobalNowZone->ZoneNo`, injected by the host via
     /// [`Self::set_current_zone`] before driving
@@ -1442,6 +1476,8 @@ struct EventSignals {
     /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
     /// item-info window for the whole client, so every task shares it.
     item_card: Option<u16>,
+    /// The 0x67 message position, until 0x68 or event end.
+    message_position: MessagePosition,
     /// The tabula view 0x71 case 0x20 opened, until case 0x21 or event end.
     maze_view: Option<MazeTabulaView>,
     /// Wait units left on the music load the last song change started.
@@ -1498,6 +1534,7 @@ impl Default for EventSignals {
             name_slots: [NameSlot::default(); NAME_SLOTS],
             string_tables: std::array::from_fn(|_| None),
             item_card: None,
+            message_position: MessagePosition::default(),
             maze_view: None,
             music_track: None,
             music_load_units: 0.0,
@@ -1837,6 +1874,8 @@ impl EventVm {
             mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
+            event_ground: None,
+            server_height_holds: Arc::default(),
             current_zone: 0,
             dat_root: None,
             chocobo_race_data: None,
@@ -2152,6 +2191,11 @@ impl EventVm {
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
         self.event_signals.lock().unwrap().item_card = None;
         self.event_signals.lock().unwrap().maze_view = None;
+        self.event_signals
+            .lock()
+            .unwrap()
+            .message_position
+            .set(None);
         let mut cancel = |child: &mut EventVm| child.force_cancel();
         self.for_each_child_vm(&mut cancel);
     }
@@ -2896,11 +2940,13 @@ impl EventVm {
     /// Supply host elapsed time; WAIT/SLEEP consume it during interpreter dispatch.
     /// Player movement and external action holds retain their separate host-clock policy.
     pub fn tick(&mut self, dt_secs: f32) {
+        let regrounded = self.ground_event_actors();
         let selected = self.interpreter_clock_selected();
         if selected {
             self.tick_scene(dt_secs);
         }
         self.tick_tasks(dt_secs);
+        self.publish_regrounded(regrounded);
         self.release_delayed_casts(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         // Child task VMs tick too; only the scheduler owner drains the shared
@@ -3322,6 +3368,7 @@ impl EventVm {
             let mut signals = self.event_signals.lock().unwrap();
             signals.item_card = None;
             signals.maze_view = None;
+            signals.message_position.set(None);
         }
         self.step_elapsed = None;
         self.last_waiting = matches!(result, StepResult::Waiting);
@@ -4408,11 +4455,11 @@ impl EventVm {
                             ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
                         ),
                     };
-                    self.cues.push(EventCue::ActorFlag {
-                        target,
-                        flag,
-                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
-                    });
+                    let set = self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0;
+                    if op == OP_EVENT_FLAG_SNAP_HOLD {
+                        self.set_floor_snap_hold(target, set);
+                    }
+                    self.cues.push(EventCue::ActorFlag { target, flag, set });
                     self.advance(op);
                 }
                 OP_ACTOR_FLAG_2F | OP_ACTOR_FLAG_86 => {
@@ -4636,13 +4683,28 @@ impl EventVm {
                         _ => return StepResult::Unimplemented(op),
                     }
                 }
-                // 0x67's operands are retail's event-message presets, which carry no cue
-                // payload (research/XiEvents/OpCodes/0x0067.md).
+                // 0x67's two operands are the position of the following message lines;
+                // 0x68 clears it
+                // (docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json).
                 OP_HIDE_HUD => {
+                    let position = TextPlacement {
+                        x: self.getworkofs(HIDE_HUD_X_OFS, 0) as i16,
+                        y: self.getworkofs(HIDE_HUD_Y_OFS, 0) as i16,
+                    };
+                    self.event_signals
+                        .lock()
+                        .unwrap()
+                        .message_position
+                        .set(Some(position));
                     self.cues.push(EventCue::HudHide { hide: true });
                     self.advance(op);
                 }
                 OP_SHOW_HUD => {
+                    self.event_signals
+                        .lock()
+                        .unwrap()
+                        .message_position
+                        .set(None);
                     self.cues.push(EventCue::HudHide { hide: false });
                     self.advance(op);
                 }
@@ -5356,10 +5418,13 @@ impl EventVm {
                         // of the actor at +2, the bit 0x33 writes on the event entity
                         // (docs/event-woh-gates-floor-hold-observations-20261221.json).
                         (OP_ENTITYSPEED, 0x05) => {
+                            let target = ActorLookup(self.eventgetcode2(SNAP_HOLD_TARGET_OFS));
+                            let set = self.byte_at(SNAP_HOLD_VALUE_OFS) & 1 != 0;
+                            self.set_floor_snap_hold(target, set);
                             self.cues.push(EventCue::ActorFlag {
-                                target: ActorLookup(self.eventgetcode2(SNAP_HOLD_TARGET_OFS)),
+                                target,
                                 flag: EventActorFlag::FloorSnapHold,
-                                set: self.byte_at(SNAP_HOLD_VALUE_OFS) & 1 != 0,
+                                set,
                             });
                         }
                         (OP_MOVE, 0x01) => {
@@ -5509,6 +5574,7 @@ impl EventVm {
             speaker_index,
             narration: false,
             params: self.params(),
+            position: self.event_signals.lock().unwrap().message_position,
         });
     }
 
@@ -8160,6 +8226,7 @@ mod tests {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],
+                position: MessagePosition::default(),
             }]
         );
         // Still parked on MESWAIT until dismissed: retail yields every tick
@@ -8345,6 +8412,7 @@ mod tests {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: params.clone(),
+                position: MessagePosition::default(),
             }]
         );
         e.dismiss_message();
@@ -8375,6 +8443,7 @@ mod tests {
                 message_id: 0,
                 speaker_index: Some(5),
                 params: vec![],
+                position: MessagePosition::default(),
             }]
         );
     }
@@ -9252,6 +9321,7 @@ mod tests {
                 message_id: 55,
                 speaker_index: Some(5),
                 params: vec![],
+                position: MessagePosition::default(),
             }]
         );
     }
@@ -9335,6 +9405,7 @@ mod tests {
                 message_id: 8,
                 speaker_index: Some(5),
                 params: vec![],
+                position: MessagePosition::default(),
             }]
         );
     }
@@ -9414,6 +9485,7 @@ mod tests {
                 message_id: MSG_ID,
                 speaker_index,
                 params: vec![],
+                position: MessagePosition::default(),
             }),
             "op 0x{op:02X} must emit a dialog frame"
         );
@@ -11565,6 +11637,7 @@ mod tests {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],
+                position: MessagePosition::default(),
             }]
         );
         let cues = e.take_cues();
@@ -11598,8 +11671,7 @@ mod tests {
     }
 
     /// `OP_HIDE_HUD`/`OP_SHOW_HUD` stage the whole-HUD hide/show; the hide
-    /// operands are retail's event-message presets, so they carry no cue
-    /// payload.
+    /// operands position the message lines and carry no cue payload.
     #[test]
     fn hud_opcodes_emit_the_hide_and_show_cues() {
         // Southern San d'Oria event 503 authors these operand bytes

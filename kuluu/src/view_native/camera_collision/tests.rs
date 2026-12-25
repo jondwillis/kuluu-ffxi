@@ -2722,9 +2722,10 @@ fn late_collision_rests_the_eye_at_the_recorded_rulude_placements() {
     let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(RULUDE).expect("zone 243");
     let (submeshes, instances) =
         kuluu_render::dat_mzb::load_mzb_placed(&root, file_id, None).expect("load zone 243");
+    let block =
+        kuluu_render::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id));
     let triangles =
-        kuluu_render::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id))
-            .camera_triangles();
+        kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(block).camera_triangles();
     let record: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../docs/camera-zone-in-collision-seat-observations-20261223.json"
     ))

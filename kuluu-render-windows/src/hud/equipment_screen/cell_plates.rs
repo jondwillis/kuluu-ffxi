@@ -1,16 +1,13 @@
-//! Owned plates under the equipment grid cells. The selected slot's plate
-//! takes the shared plate's focus tint and edge.
+//! The baseline plates under the equipment grid cells: the shared menu slot
+//! cell face, which the Edit Equip. Set and Check grids also draw.
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use super::{screen_state, EquipCellArt, EquipCellArtReady, EquipCellArtRequest, ScreenState};
-use crate::hud::chrome::equip_plate_colors;
+use crate::hud::menu_cell_art::{MenuCellArt, MenuCellFocus};
 use crate::hud::style::Length;
 use crate::hud::HudCursorArt;
-
-/// The plate's edge, the size of the installed `keytops3` 51 plate.
-const PLATE: f32 = 32.0;
 
 /// Marks a plate drawn by the owned provider.
 #[derive(Component)]
@@ -40,7 +37,7 @@ pub(super) fn retire(
     }
 }
 
-/// Draws owned plates for cells that have none. It needs no installed art.
+/// Gives each cell without a plate the shared slot face. It needs no installed art.
 pub(super) fn draw_owned(
     mut commands: Commands,
     art: Option<Res<HudCursorArt>>,
@@ -49,53 +46,46 @@ pub(super) fn draw_owned(
     if selection(art) != HudCursorArt::Owned {
         return;
     }
-    let (fill, edge) = equip_plate_colors(false);
     for (cell, request) in &cells {
         let plate = commands
             .spawn((
                 EquipCellArt {
                     slot: request.slot,
-                    normal: fill.0,
+                    normal: Color::WHITE,
                 },
                 OwnedCellPlate,
+                MenuCellArt::Slot,
                 Node {
                     position_type: PositionType::Absolute,
                     left: Length::points(request.origin.x).val(),
                     top: Length::points(request.origin.y).val(),
-                    width: Length::points(PLATE).val(),
-                    height: Length::points(PLATE).val(),
-                    border: UiRect::all(Length::points(1.0).val()),
                     ..default()
                 },
-                fill,
-                edge,
                 Pickable::IGNORE,
             ))
             .id();
         commands
             .entity(cell)
-            .insert(EquipCellArtReady)
+            .insert((EquipCellArtReady, MenuCellFocus(false)))
             .insert_children(0, &[plate]);
     }
 }
 
-/// Marks the selected slot's owned plate as focused.
+/// Focuses the selected slot's cell, so the shared face takes its cursor tint.
 pub(super) fn tint_owned(
     mode: Res<kuluu_render_ui::input_mode::InputMode>,
-    mut plates: Query<
-        (&EquipCellArt, &mut BackgroundColor, &mut BorderColor),
-        With<OwnedCellPlate>,
-    >,
+    plates: Query<(&EquipCellArt, &ChildOf), With<OwnedCellPlate>>,
+    mut cells: Query<&mut MenuCellFocus>,
 ) {
     let selected = match screen_state(&mode) {
         ScreenState::Closed => return,
         ScreenState::SlotPicker { selected_slot }
         | ScreenState::StoragePicker { selected_slot, .. } => selected_slot,
     };
-    for (art, mut background, mut border) in &mut plates {
-        let (fill, edge) = equip_plate_colors(art.slot == Some(selected));
-        background.set_if_neq(fill);
-        border.set_if_neq(edge);
+    for (art, cell) in &plates {
+        if let Ok(mut focus) = cells.get_mut(cell.parent()) {
+            focus.set_if_neq(MenuCellFocus(art.slot == Some(selected)));
+        }
     }
 }
 
@@ -103,12 +93,13 @@ pub(super) fn tint_owned(
 mod tests {
     use super::super::EquipmentUiPlugin;
     use super::*;
+    use crate::hud::menu_cell_art::MenuCellArtLoaded;
     use kuluu_render_core::equip_slot::EquipmentIndex;
     use kuluu_render_core::snapshot::SceneState;
     use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
 
     #[test]
-    fn owned_plates_need_no_install_art_tint_focus_and_yield_on_swap() {
+    fn empty_grid_cells_wear_the_shared_slot_cell_face_and_yield_on_swap() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Equipment);
         let mut app = App::new();
@@ -127,9 +118,9 @@ mod tests {
         let plates = |app: &mut App| {
             let world = app.world_mut();
             world
-                .query_filtered::<(&EquipCellArt, &BackgroundColor, &BorderColor), With<OwnedCellPlate>>()
+                .query_filtered::<(Entity, &EquipCellArt, &MenuCellArt, &ChildOf), With<OwnedCellPlate>>()
                 .iter(world)
-                .map(|(art, background, border)| (art.slot, *background, *border))
+                .map(|(plate, art, face, cell)| (plate, art.slot, *face, cell.parent()))
                 .collect::<Vec<_>>()
         };
         let requests = {
@@ -142,11 +133,22 @@ mod tests {
         assert!(requests >= 16);
         let owned = plates(&mut app);
         assert_eq!(owned.len(), requests);
-        for (slot, fill, edge) in owned {
+        for (plate, slot, face, cell) in owned {
+            assert_eq!(face, MenuCellArt::Slot);
+            let world = app.world();
+            assert!(
+                world.get::<MenuCellArtLoaded>(plate).is_some(),
+                "the shared provider drew the face"
+            );
             assert_eq!(
-                (fill, edge),
-                equip_plate_colors(slot == Some(EquipmentIndex::Main)),
-                "owned plates take the shared plate"
+                world.get::<Children>(plate).map(|faces| faces.len()),
+                Some(2),
+                "one resting face and one focused face"
+            );
+            assert_eq!(world.get::<Children>(cell).unwrap()[0], plate);
+            assert_eq!(
+                world.get::<MenuCellFocus>(cell),
+                Some(&MenuCellFocus(slot == Some(EquipmentIndex::Main)))
             );
         }
 

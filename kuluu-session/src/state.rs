@@ -5686,6 +5686,14 @@ pub enum AgentCommand {
         name_word: Option<String>,
     },
 
+    /// Ask the search server for the players of the current area who match a
+    /// Search row's criterion. `revision` is as in `PlayerSearch`; the answer
+    /// comes back under the Current Area scope.
+    PlayerCriterionSearch {
+        revision: u64,
+        criterion: ffxi_proto::search::SearchCriterion,
+    },
+
     /// Send the edited Maze tabula in inventory slot `slot` (c2s 0x0D8).
     MazeTabulaCommit {
         item_no: u16,

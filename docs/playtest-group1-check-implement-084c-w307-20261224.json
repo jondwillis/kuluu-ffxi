@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-q8f1e.1",
+  "follow_up": "kuluu-next-q8f1e.4",
+  "identity": {
+    "kuluu_commit": "324cc2919",
+    "kuluu_binary_sha256": "4d3f22bfcdf09b53523a3f1508994896376e34a6a4e0f068ae9b50f34fe28c61",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "host": "Laptop.local",
+    "server": "shared xi-trial"
+  },
+  "settings": "run-client.py minimal-ui, window hidden, --fps-cap 30 (motion_trace needs 30; no timing claim is made). The NPC talk and the first label frames started at 15 FPS; label frames were taken at 30. Reference run-reference.py --timing, item 2 only.",
+  "fixture": "Surveythrn (charid 14) temporarily: linkpearl equipped, waypoint bits 0,2,4,6,8, key item 1904, PUP99/WHM49, all attachments. All restored with UPDATE after logout and read back equal. Reference account: Surveythrr, position changes only.",
+  "evidence_root": "artifacts/implement-084c-w307/",
+  "items": [
+    {"item": 1, "result": "right", "observed": "'/l ' and '/u ' with the trailing space show a grey tab above the chat bar: 'Linkshell No Linkshell' with no linkshell, 'Linkshell' plus pearl and 'Surveyls' with a linkpearl equipped, 'Unity Pieuje'.", "artifacts": ["label_l_noshell.png", "label_u.png", "label_l_equipped.png"]},
+    {"item": 2, "result": "wrong", "observed": "Talk from behind and from the side: Kuluu snaps the NPC yaw in one frame and starts no wlk0 clip. The reference starts wlk0/1/2 (second_half behind, first_half at the side, loop limit 1, about 0.4 s). Server-driven heading changes by setRotation do step and ease in Kuluu.", "artifacts": ["npc_talk_yaw.log", "npc_r90_motion.json", "npc_r180b_motion.json", "ref_talk180b_motion.json", "ref_talk90_motion.json", "srv_back3_motion.json", "srv_back3_yaw.log"], "not_measured": "Whether the reference eases the drawn yaw during the step, and the return at event end."},
+    {"item": 3, "result": "right", "observed": "Western Adoulin: waypoint bits 0,2,4,6,8 solid in every frame; bits 1,3,5,7 and two unregistered home point icons blink. About 22 s per capture, same classes after close and reopen.", "artifacts": ["map/zoom1_*.png", "map/reopen_*.png", "map/north_*.png"], "not_measured": "A second mask arriving while the map is open (needs packet injection)."},
+    {"item": 7, "result": "right", "observed": "PUP with all attachments: head list 6 and frame list 4 both without a filter and with the Ice filter set on an attachment slot. The Ice attachment list stays filtered.", "artifacts": ["auto_nofilter_crop.png", "auto_attach_crop.png", "auto_filtered_crop.png", "auto_attach_after_crop.png"]}
+  ],
+  "scorecard_rows_contradicted": []
+}
