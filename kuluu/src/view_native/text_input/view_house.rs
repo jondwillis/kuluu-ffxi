@@ -273,13 +273,6 @@ impl Plugin for ViewHouseMenuPlugin {
         )
         .add_systems(
             Update,
-            storage_keys
-                .after(handle_input_system)
-                .before(super::text_input_system)
-                .run_if(in_state(AppPhase::InGame)),
-        )
-        .add_systems(
-            Update,
             open_moogle_list
                 .after(super::dialog::dialog_mouse_system)
                 .run_if(in_state(AppPhase::InGame)),
@@ -307,7 +300,18 @@ impl Plugin for ViewHouseMenuPlugin {
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), reset);
+        add_storage_keys(app);
     }
+}
+
+fn add_storage_keys(app: &mut App) {
+    app.add_systems(
+        Update,
+        storage_keys
+            .after(handle_input_system)
+            .before(super::text_input_system)
+            .run_if(in_state(AppPhase::InGame)),
+    );
 }
 
 fn owns_mode(mode: &InputMode) -> bool {
@@ -1450,7 +1454,7 @@ fn reset(
 mod tests {
     use super::*;
     use bevy::input::keyboard::{Key, KeyboardInput};
-    use kuluu_render::MenuStack;
+    use kuluu_render::{MenuStack, Target};
     use kuluu_snapshot::{ContainerView, StorageAccessFacts};
 
     fn snapshot(inside: bool, positive: bool) -> SceneSnapshot {
@@ -1689,6 +1693,61 @@ mod tests {
             .rows[0]
             .help
             .clone()
+    }
+
+    /// The reference closed a `/bank` window on one Escape and kept the self
+    /// target (docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json).
+    #[test]
+    fn escape_that_closes_a_command_storage_window_keeps_the_target() {
+        use crate::view_native::target_selection::{
+            plugin::tests::input_app, TargetSelectionPlugin,
+        };
+
+        let mut app = input_app(false);
+        // Added first, so only an explicit ordering puts target selection ahead.
+        add_storage_keys(&mut app);
+        app.add_plugins(TargetSelectionPlugin);
+        let mut view = storage_view(&snapshot(false, true), CONTAINERS[0], &[]).unwrap();
+        view.origin = StorageOrigin::Command;
+        app.insert_resource(ViewHouseRuntime::default())
+            .insert_resource(ViewHouseScreen {
+                revision: 1,
+                active: Some(view),
+                ..default()
+            })
+            .init_resource::<WorldKeyClaims>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>();
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot(false, true);
+        app.world_mut().resource_mut::<Target>().id = Some(3);
+        *app.world_mut().resource_mut::<InputMode>() = mode();
+
+        let escape = |app: &mut App| {
+            {
+                let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+                keys.reset_all();
+                keys.press(KeyCode::Escape);
+            }
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::Escape,
+                logical_key: Key::Escape,
+                state: bevy::input::ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+        };
+        escape(&mut app);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(app.world().resource::<Target>().id, Some(3));
+        escape(&mut app);
+        assert_eq!(app.world().resource::<Target>().id, None);
     }
 
     #[test]
