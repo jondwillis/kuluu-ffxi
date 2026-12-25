@@ -1,0 +1,39 @@
+{
+ "actor": "implement-084c-w320",
+ "date": "2026-12-25",
+ "host": "Laptop.local (MacBook)",
+ "kuluu": "build/implement-084c-w286/bin/kuluu-1c157d340 (commit 1c157d340), baseline profile, 1280x720, shared xi-trial, 15 FPS",
+ "fixture": "Surveyfour (leader, Unity 1, linkshell 5) in Kuluu; Surveyfoun and Lobbykone as headless partners; Southern San d'Oria",
+ "reference_records": [
+  "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+  "docs/menu-observations-page-arrows-search-bytes-blue-magic-implement-084c-w287-20261225.json",
+  "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json"
+ ],
+ "frames": "artifacts/implement-084c-w320/",
+ "kuluu-next-zdd.6.11": {
+  "rearrange": "Matched: job column, own row refused as first pick, red mark, swap of rows and jobs, pick stays, no chat line, Escape drops the mark then returns to Party rows with the Rearrange help, order kept after close and about 18 minutes later, F2/F3 follow it (party/r0-r14, h2, h3, h7).",
+  "focus": "Differs: Kuluu draws the job column in the Focus pick (party/g1-g3); reference c1/c3 do not (kuluu-next-zdd.6.12). Matched otherwise: own row refused, mode 121 enabled/disabled/switch lines, <Name> right of compass with menus closed, return to Party rows on Focus (party/g4-g8).",
+  "packets": "party/c2s_rearrange_focus_window.log: 138 outbound subpackets over one Rearrange swap and one Focus pick, all 0x015.",
+  "other_differences": {
+   "kuluu-next-zdd.6.13": "empty help bar stays for the whole pick",
+   "kuluu-next-zdd.6.14": "job id 23 drawn as J23"
+  },
+  "open_choices_without_reference_frame": [
+   "Enter again on the marked row (Kuluu: nothing): needs a reference frame after that second Enter",
+   "leader alone opens a one-row pick: needs a reference solo-leader pick frame; not run in Kuluu",
+   "single-digit job level padding '[RNG 3/': needs a reference job column with a level below 10",
+   "alliance windows without order or job column: needs a reference alliance pick frame",
+   "order across zoning: needs a reference list frame after a zone change"
+  ],
+  "not_checked_in_kuluu": "unknown-job placeholder (no member with an unknown job; unit test only)"
+ },
+ "kuluu-next-zdd.7.10": {
+  "capture": "artifacts/implement-084c-w320/search_proxy.py relayed the search port and logged client frames (kuluu_search_tcp.log); decrypted with artifacts/implement-084c-w261/search/searchdec.py into search_requests_kuluu.txt. All hashes matched. The first two frames come from an aborted menu walk and are not criteria rows.",
+  "matched_bytes": "24 of 24 type 0x03 criteria searches equal the reference cond bytes: Request; Unity own, Ayame, Sylvie, IShield, Maat, Aldo, Yoran-Oran; Linkshell; Monstrosity Current Area; Comment EXP Party, Battle Content, Missions & Quests; Country x3; Race Hume, Elvaan, Galka; Rank 1, 5, 10; Master Level 3-3 and 10-15.",
+  "frames": "Menu, Unity list, Monstrosity list, Comment list and the four criteria windows match the stored reference frames. Friend, Linkshell 2 and Ballista are dim and send nothing.",
+  "differs": {
+   "kuluu-next-zdd.7.11": "Monstrosity Current Region and All Areas, and Comment Item, Linkshell, Looking for Friends, Others send nothing",
+   "kuluu-next-zdd.7.12": "Monstrosity and Edit Comment row tints"
+  }
+ }
+}

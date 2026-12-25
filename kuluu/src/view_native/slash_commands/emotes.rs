@@ -84,7 +84,7 @@ pub(super) fn parse_bell(ctx: &SlashCtx) -> SlashOutcome {
     let note_arg = parts.next();
     let mode_arg = parts.next().unwrap_or("");
     let param = match note_arg {
-        None => emote::BELL_NOTE_MIN,
+        None => emote::BELL_DEFAULT_NOTE,
         Some(arg) => match parse_bell_note(arg) {
             Some(param) => param,
             None => return command_error(ctx),

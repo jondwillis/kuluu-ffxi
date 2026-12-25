@@ -834,6 +834,8 @@ pub mod emote {
     /// 0x05d_motion.cpp GP_CLI_COMMAND_MOTION::process: `Param < 0x06 || Param > 0x1e` is rejected).
     pub const BELL_NOTE_MIN: u16 = 0x06;
     pub const BELL_NOTE_MAX: u16 = 0x1E;
+    /// The note a bare `/bell` rings: C4, Param 6 in the note table.
+    pub const BELL_DEFAULT_NOTE: u16 = 6;
 
     /// `/bell` note spellings and their wire Params, from the identified
     /// binary FFXiMain.dll build 30261102_0 (sha256 d809ebe3...): 51

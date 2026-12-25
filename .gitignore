@@ -9,6 +9,7 @@
 .beads/interactions.jsonl
 /artifacts/*
 !/artifacts/.metadata_never_index
+# Sizzle reel footage shows game content. It stays local, like artifacts/ (kuluu-next-k6rwp).
 /reel/*
 !/reel/.metadata_never_index
 /generated/

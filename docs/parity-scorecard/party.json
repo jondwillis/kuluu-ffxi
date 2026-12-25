@@ -615,24 +615,20 @@
    "needs": [
     "kuluu-next-zdd.6.11"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference swaps the two picked members locally, no packet; the Kuluu row does nothing.",
+   "status": "matched",
+   "reason": "Paired with w261 frames: pick, mark, swap, Escape order and kept order match; no packet.",
    "bead": "kuluu-next-zdd.6.11",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "party",
    "scenario": "Party menu Focus: picking a member toggles focus targeting with a chat line and a name by the compass",
-   "needs": [
-    "kuluu-next-zdd.6.11"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Focus targeting is enabled. (Name)' and draws the name; the Kuluu row does nothing.",
-   "bead": "kuluu-next-zdd.6.11",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "reason": "Chat lines, toggle, switch and compass name match; Kuluu draws the Rearrange job column in the Focus pick and the reference does not.",
+   "bead": "kuluu-next-zdd.6.12",
+   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
   }
  ]

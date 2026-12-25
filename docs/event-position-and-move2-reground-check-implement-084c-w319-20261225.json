@@ -1,0 +1,31 @@
+{
+ "id": "event-position-and-move2-reground-check-implement-084c-w319-20261225",
+ "actor": "implement-084c-w319",
+ "beads": ["kuluu-next-f6s0.67.104", "kuluu-next-f6s0.18.11.8.2.4"],
+ "identity": {
+  "kuluu": "1c157d340, debug native-window, baseline menus, 30 FPS (--timing), 1280x720 logical (2560x1440 frames)",
+  "host": "Laptop.local, not quiet: no build:target lease held at launch or before either event walk trial, load average 14 to 17 on 10 cores",
+  "server": "private local slot 2, lazy, lock baseline; local copy of svnat1111, character Surveynat",
+  "reference": "stored halves only; no reference client was launched"
+ },
+ "event_message_position": {
+  "schedule": "docs/trial-goldens/event-36-ceizak-keys.json, every key at most 0.06 s late (replay ok)",
+  "reference": "docs/event-message-position-0x67-observation-implement-084c-w259-20261225.json (frames artifacts/implement-084c-w240/run2/frames/r-440.0.png to r-448.0.png)",
+  "readings_logical_px": {"left": 469.5, "cap_top": 584, "baseline": 595, "reference_left": 469, "reference_cap_top": 585, "reference_baseline": 596},
+  "frames": "k-440.0 to k-441.2 and k-444.0 to k-448.0; k-443.0 falls between two lines and shows none",
+  "outside_span": "log-window dialogue at its usual place at 22 to 300 s and 470 to 500 s; no subtitle line after the event end (508 and 515 s)",
+  "not_observed": "a new event's first subtitle line after 0x67 (end clearing is by code and the per-event VM), a coded line's position carrying to later uncoded lines, long-line wrapping",
+  "text_width": "Kuluu's right edges are 1170 and 1260 px, the reference's 1095 and 1160: the owned font is wider; position only is scored",
+  "evidence": "artifacts/implement-084c-w319/event36/"
+ },
+ "move2_reground": {
+  "reference": "docs/event-move2-reground-reference-observations-20261221.json",
+  "method": "Kuluu drawn positions from the key-drive model_draws query, one persistent connection, median 34 ms between samples; height compared against planar progress along the walk",
+  "jugner_104_ev31_actor682_regrounded": {"max_height_error_yalm": 0.0039, "compared_samples": 147, "max_departure_from_straight_line_yalm": 0.29, "height_at_arrival": 4.874, "height_next_sample": 4.958, "first_move_to_goal_s": 5.318, "stationary_frames_before_arrival": {"kuluu": 0, "reference": 4}},
+  "arrapago_54_ev240_actor611_held": {"max_height_error_yalm": 0.0007, "compared_samples": 72, "max_departure_from_straight_line_yalm": 0.0007, "first_move_to_goal_s": 2.521},
+  "jugner_104_ev31_actor685_held": {"legs": 2, "max_departure_from_straight_line_yalm": [0.039, 0.02], "reference_trace": "none stored"},
+  "golden_npc_move2_jugner_ev31_w_pair_2": "not executable: its specs are hand-recorded names that pair_drive cannot read (all 8 paths missing on Kuluu)",
+  "not_covered": "terrain-query miss, upward search, MOVE2 preemption, the cause of the reference's 4 stationary frames",
+  "evidence": "artifacts/implement-084c-w319/move2/"
+ }
+}

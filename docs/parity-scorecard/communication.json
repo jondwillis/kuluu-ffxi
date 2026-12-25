@@ -1606,24 +1606,20 @@
    "needs": [
     "kuluu-next-zdd.7.10"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference request bytes are recorded; the Kuluu rows send nothing.",
+   "status": "matched",
+   "reason": "Both send at once with the reference condition bytes and open the results window.",
    "bead": "kuluu-next-zdd.7.10",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {
    "family": "communication",
    "scenario": "Search: Unity, Monstrosity and Comment rows open a choice list that sends the search",
-   "needs": [
-    "kuluu-next-zdd.7.10"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference lists and request bytes are recorded; the Kuluu rows open nothing.",
-   "bead": "kuluu-next-zdd.7.10",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "reason": "Unity, Current Area and three Comment rows match bytes; Monstrosity Region/All and four Comment categories send nothing.",
+   "bead": "kuluu-next-zdd.7.11",
+   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -1632,11 +1628,10 @@
    "needs": [
     "kuluu-next-zdd.7.10"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference request bytes are recorded; Kuluu sends nothing.",
+   "status": "matched",
+   "reason": "Eleven picks, including every recorded reference value, send the reference condition bytes.",
    "bead": "kuluu-next-zdd.7.10",
-   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "evidence": "docs/kuluu-check-party-pick-search-criteria-implement-084c-w320-20261225.json",
    "identity": "november-virtual-gamepad"
   },
   {

@@ -62,7 +62,7 @@ SECRET_LINES = [
 ]
 # Test fixtures and docs use these words in fake values; a line containing one is not a credential.
 PLACEHOLDER = re.compile(r"(?i)synthetic|example|dummy|placeholder|fake|redacted|changeme|<[a-z_-]+>")
-# Paths that hold game data, recompilation output, build output, or local credentials.
+# Paths that hold game data, recompilation output, build output, recordings of the game, or local credentials.
 BLOCKED_PATHS = re.compile(
     r"(^|/)(build|target(-[^/]*)?|generated|artifacts|reel)/"
     r"|\.(dat|DAT|dll|DLL|exe|EXE|spw|bin)$"

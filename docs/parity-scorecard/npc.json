@@ -4690,6 +4690,24 @@
    "bead": "kuluu-next-q8f1e.4",
    "evidence": "docs/npc-talk-turn-observations-implement-084c-w314-20261224.json; docs/playtest-group1-check-implement-084c-w307-20261224.json; artifacts/implement-084c-w314/femitte_behind_1.json; artifacts/implement-084c-w307/npc_talk_yaw.log",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x67 message position: Ceizak event 36 narration lines at 440 to 448 s",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340: line left 469.5, cap top 584, baseline 595 against reference 469, 585, 596.",
+   "bead": "kuluu-next-f6s0.67.104",
+   "evidence": "artifacts/implement-084c-w319/event36/frames against artifacts/implement-084c-w240/run2/frames; docs/event-position-and-move2-reground-check-implement-084c-w319-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event MOVE2 (0x5A) height: hold-clear actors reground each step and drop to the floor after arrival, held actors walk linearly (Jugner event 31, Arrapago event 240)",
+   "status": "matched",
+   "reason": "Kuluu 1c157d340: height within 0.0039 yalm (682) and 0.0007 (611); 682 goes 4.874 to 4.958 after arrival; walks 5.32 s and 2.52 s. Kuluu has none of the reference's 4 stationary frames before 682 arrives. Host not quiet.",
+   "bead": "kuluu-next-f6s0.18.11.8.2.4",
+   "evidence": "artifacts/implement-084c-w319/move2 against docs/event-move2-reground-reference-observations-20261221.json; docs/event-position-and-move2-reground-check-implement-084c-w319-20261225.json",
+   "identity": "november"
   }
  ]
 }

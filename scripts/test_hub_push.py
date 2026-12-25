@@ -69,9 +69,11 @@ class ScanPatternTest(unittest.TestCase):
     def test_game_and_build_paths_are_blocked(self):
         for path in ["build/game-installs/x/ROM/0/0.DAT", "reference/xi-on-anything/generated/a.c",
                      "target-perf/debug/kuluu", ".beads/embeddeddolt/x", "local-login.json",
-                     "reel/footage/ice-cluster/20261224-01/kuluu/f000000.png", "reel/shots.json"]:
+                     "reel/footage/ice-cluster/20261224-01/kuluu/f000000.png", "reel/takes/shot/t01.mov",
+                     "reel/shots.json", "docs/reel/frame.png"]:
             self.assertTrue(hub_push.BLOCKED_PATHS.search(path), path)
-        for path in ["scripts/goal", "docs/parity-scorecard.json", "kuluu-render/src/hud/mod.rs"]:
+        for path in ["scripts/goal", "docs/parity-scorecard.json", "kuluu-render/src/hud/mod.rs",
+                     "scripts/reel.py", "docs/reel.md", "docs/reel-shots.json", "scripts/test_reel.py"]:
             self.assertFalse(hub_push.BLOCKED_PATHS.search(path), path)
         for path in ["target/.metadata_never_index", "build/.metadata_never_index", "artifacts/.metadata_never_index",
                      "reel/.metadata_never_index"]:

@@ -1469,11 +1469,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: the tab strip rests on the log panel top",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Gap is 1 px at 1280x720 (was 9 px); the reference has none",
+   "reason": "No gap with multi-window OFF, Horizontal or Vertical (Kuluu 1c157d340)",
    "bead": "kuluu-next-zqlo.31.61",
-   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/fulllog_kuluu.png",
+   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/tabs_off_pair.png",
    "identity": "november"
   },
   {
@@ -1488,11 +1488,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log in Horizontal multi-window: one full panel with the tab strip",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Narrow right column, detached tab strip, no Window 2 tab",
+   "reason": "One full panel, same tabs, Window 2 tab lists its lines (Kuluu 1c157d340)",
    "bead": "kuluu-next-zqlo.31.75",
-   "evidence": "docs/ui-check-batch15a-record-implement-084c-w270-20261225.json; artifacts/implement-084c-w270/horiz_fulllog_pair.png",
+   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/horiz_full_pair.png",
    "identity": "november"
   },
   {
@@ -1519,6 +1519,16 @@
    "status": "matched",
    "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log box and full-screen log: log lines use a proportional face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the monospace body face",
+   "bead": "kuluu-next-zqlo.31.78",
+   "evidence": "docs/ui-check-batch17a-record-implement-084c-w318-20261225.json; artifacts/implement-084c-w318/off_full_pair.png",
    "identity": "november"
   }
  ]

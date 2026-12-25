@@ -2675,7 +2675,7 @@ fn dispatch_dynamic_menu_action(
             // Untargeted unless something is selected (UniqueNo/ActIndex 0).
             let target = target_id.and_then(|id| entities.iter().find(|e| e.id == id));
             let param = match emote_id {
-                id if id == emote::BELL => emote::BELL_NOTE_MIN,
+                id if id == emote::BELL => emote::BELL_DEFAULT_NOTE,
                 id if id == emote::JOB => {
                     let main_job = scene_state
                         .snapshot
