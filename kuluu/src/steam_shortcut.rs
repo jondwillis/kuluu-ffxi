@@ -12,6 +12,9 @@ pub const SHORTCUTS_FILE: &str = "shortcuts.vdf";
 pub const BACKUP_SUFFIX: &str = ".kuluu-backup";
 pub const CONTROLLER_CONFIGS_DIR: &str = "Steam Controller Configs";
 pub const DECK_LAYOUT_FILE: &str = "controller_neptune.vdf";
+/// Steam Input's per-app layout choice for the Deck controller type.
+pub const DECK_CONFIGSET_FILE: &str = "configset_controller_neptune.vdf";
+const CONFIGSET_ROOT: &str = "controller_config";
 
 /// Steam marks shortcut app ids with the high bit; the low 31 bits are the
 /// CRC32 of "\"<exe>\"<AppName>". Documented at
@@ -405,6 +408,110 @@ impl SteamPaths {
             .join(SHORTCUT_NAME.to_ascii_lowercase())
             .join(DECK_LAYOUT_FILE)
     }
+
+    /// Makes Steam load [`Self::layout_file`]; the file alone is ignored.
+    /// Call it with Steam closed, which rewrites configsets when it exits.
+    ///
+    /// The Deck configset needs an `autosave` entry. A configset named after
+    /// one controller's serial wins over it, so a Deck template that Steam
+    /// recorded there is dropped. Observed on a Deck, 2026-12-25.
+    pub fn select_layout(&self) -> Result<()> {
+        let layout = self.layout_file();
+        let dir = layout
+            .parent()
+            .and_then(Path::parent)
+            .context("layout path has no config directory")?;
+        let deck = dir.join(DECK_CONFIGSET_FILE);
+        let current = if deck.is_file() {
+            fs::read_to_string(&deck).with_context(|| format!("reading {}", deck.display()))?
+        } else {
+            String::new()
+        };
+        let selected = with_autosave_entry(&current)
+            .ok_or_else(|| anyhow!("{} has no closing brace", deck.display()))?;
+        rewrite_configset(&deck, &selected)?;
+        for entry in fs::read_dir(dir).with_context(|| format!("listing {}", dir.display()))? {
+            let path = entry?.path();
+            let per_serial = path
+                .file_name()
+                .and_then(std::ffi::OsStr::to_str)
+                .is_some_and(|name| {
+                    name.starts_with("configset_")
+                        && !name.starts_with("configset_controller_")
+                        && name.ends_with(".vdf")
+                });
+            if !per_serial {
+                continue;
+            }
+            let current =
+                fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+            if let Some(cleared) = without_deck_template(&current) {
+                rewrite_configset(&path, &cleared)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The byte range of this shortcut's entry in a configset, from its key line
+/// through its closing brace. Entries hold no nested blocks.
+fn configset_entry(text: &str) -> Option<std::ops::Range<usize>> {
+    let key = format!("\"{}\"", SHORTCUT_NAME.to_ascii_lowercase());
+    let mut start = None;
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        match start {
+            None if line.trim().eq_ignore_ascii_case(&key) => start = Some(offset),
+            Some(from) if line.trim() == "}" => return Some(from..offset + line.len()),
+            _ => {}
+        }
+        offset += line.len();
+    }
+    None
+}
+
+/// `configset` with this shortcut's entry set to the layout saved under its
+/// lowercased name; an empty `configset` starts a new one.
+fn with_autosave_entry(configset: &str) -> Option<String> {
+    let entry = format!(
+        "\t\"{}\"\n\t{{\n\t\t\"autosave\"\t\t\"1\"\n\t}}\n",
+        SHORTCUT_NAME.to_ascii_lowercase()
+    );
+    let mut text = if configset.trim().is_empty() {
+        format!("\"{CONFIGSET_ROOT}\"\n{{\n}}\n")
+    } else {
+        configset.to_string()
+    };
+    match configset_entry(&text) {
+        Some(range) => text.replace_range(range, &entry),
+        None => {
+            let end = text.rfind('}')?;
+            text.insert_str(end, &entry);
+        }
+    }
+    Some(text)
+}
+
+/// `configset` without this shortcut's Deck template choice, or `None` when it
+/// records none. A layout the user saved there stays.
+fn without_deck_template(configset: &str) -> Option<String> {
+    let range = configset_entry(configset)?;
+    let entry = &configset[range.clone()];
+    if !(entry.contains("\"template\"") && entry.contains("controller_neptune_")) {
+        return None;
+    }
+    let mut text = configset.to_string();
+    text.replace_range(range, "");
+    Some(text)
+}
+
+fn rewrite_configset(path: &Path, text: &str) -> Result<()> {
+    if path.is_file() {
+        let mut backup = path.as_os_str().to_owned();
+        backup.push(BACKUP_SUFFIX);
+        fs::copy(path, &backup).with_context(|| format!("backing up {}", path.display()))?;
+    }
+    fs::write(path, text).with_context(|| format!("writing {}", path.display()))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -911,6 +1018,7 @@ pub mod cli {
             fs::create_dir_all(dest.parent().expect("layout path has a parent"))?;
             fs::copy(layout, &dest)
                 .with_context(|| format!("copying {} to {}", layout.display(), dest.display()))?;
+            paths.select_layout()?;
             println!("  layout  {}", dest.display());
         } else {
             println!(
@@ -1323,6 +1431,47 @@ mod tests {
             paths.layout_file(),
             PathBuf::from("/s/steamapps/common/Steam Controller Configs/7/config/kuluu/controller_neptune.vdf")
         );
+    }
+
+    #[test]
+    fn select_layout_sets_autosave_and_drops_a_serial_template() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = SteamPaths {
+            root: root.path().to_path_buf(),
+            account: 7,
+        };
+        let config = paths
+            .layout_file()
+            .parent()
+            .and_then(Path::parent)
+            .unwrap()
+            .to_path_buf();
+        fs::create_dir_all(&config).unwrap();
+        let other =
+            "\t\"other\"\n\t{\n\t\t\"template\"\t\t\"controller_neptune_gamepad+mouse.vdf\"\n\t}\n";
+        let template =
+            "\t\"kuluu\"\n\t{\n\t\t\"template\"\t\t\"controller_neptune_gamepad+mouse.vdf\"\n\t}\n";
+        let wrap = |body: &str| format!("\"controller_config\"\n{{\n{body}}}\n");
+        let autosave = "\t\"kuluu\"\n\t{\n\t\t\"autosave\"\t\t\"1\"\n\t}\n";
+        let serial = config.join("configset_SERIAL0001.vdf");
+        let xbox = config.join("configset_controller_xbox360.vdf");
+        fs::write(&serial, wrap(&format!("{other}{template}"))).unwrap();
+        fs::write(&xbox, wrap(template)).unwrap();
+
+        paths.select_layout().unwrap();
+        paths.select_layout().unwrap();
+
+        let deck = fs::read_to_string(config.join(DECK_CONFIGSET_FILE)).unwrap();
+        assert_eq!(deck, wrap(autosave));
+        assert_eq!(fs::read_to_string(&serial).unwrap(), wrap(other));
+        assert_eq!(fs::read_to_string(&xbox).unwrap(), wrap(template));
+    }
+
+    #[test]
+    fn a_saved_serial_layout_is_kept() {
+        let saved =
+            "\"controller_config\"\n{\n\t\"kuluu\"\n\t{\n\t\t\"autosave\"\t\t\"1\"\n\t}\n}\n";
+        assert_eq!(without_deck_template(saved), None);
     }
 
     /// Windows candidates are machine-level Program Files paths a fixture
