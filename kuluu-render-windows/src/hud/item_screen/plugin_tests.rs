@@ -195,3 +195,39 @@ fn the_detail_card_builds_with_the_badge_plugin_omitted() {
         .count();
     assert_eq!(badges, 1);
 }
+
+/// The reference card stands its icon on a grey plate of the icon's size and
+/// draws the name white (artifacts/implement-084c-w115/itemdesc_ref.png).
+#[test]
+fn the_detail_card_icon_stands_on_a_plate_under_a_white_name() {
+    fn spawn_card(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+        let placeholder = item_ui::transparent_placeholder(&mut images);
+        commands.spawn_empty().with_children(|col| {
+            spawn_item_detail_card_as_child(col, placeholder);
+        });
+    }
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .add_systems(Startup, spawn_card);
+    app.update();
+    let world = app.world_mut();
+    let plate = world
+        .query::<(&ItemIcon, &ChildOf)>()
+        .iter(world)
+        .find(|(icon, _)| icon.0 == IconSlot::Detail)
+        .map(|(_, of)| of.parent())
+        .expect("detail icon");
+    assert!(world
+        .get::<crate::hud::list_view::ListSlot>(plate)
+        .is_some());
+    let node = world.get::<Node>(plate).unwrap();
+    let side = style::pt(DETAIL_ICON_PX);
+    assert_eq!((node.width, node.height), (side, side));
+    assert!(world.get::<BackgroundColor>(plate).unwrap().0.alpha() > 0.0);
+    let name = world
+        .query::<(&ItemText, &TextColor)>()
+        .iter(world)
+        .find(|(tag, _)| tag.0 == ItemRole::DetailName)
+        .map(|(_, color)| color.0);
+    assert_eq!(name, Some(theme::TEXT));
+}

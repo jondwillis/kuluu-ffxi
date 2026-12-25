@@ -1620,6 +1620,29 @@ mod tests {
         assert_eq!(columns, [Display::Flex; LIST_ROWS]);
     }
 
+    /// The reference shop card stands the icon on a grey plate and draws the name
+    /// white (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    #[test]
+    fn the_detail_icon_stands_on_a_plate_under_a_white_name() {
+        let mut app = listing_app(SceneSnapshot {
+            shop: Some(shop_with(&[(0, 4148, 328)])),
+            ..Default::default()
+        });
+        let world = app.world_mut();
+        let plate = world
+            .query_filtered::<&ChildOf, With<ShopDetailIcon>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        assert!(world.get::<list_view::ListSlot>(plate).is_some());
+        let name = world
+            .query::<(&ShopText, &TextColor)>()
+            .iter(world)
+            .find(|(tag, _)| matches!(tag.0, ShopTextRole::DetailName))
+            .map(|(_, color)| color.0);
+        assert_eq!(name, Some(theme::TEXT));
+    }
+
     /// The reference draws small slanted prices.
     #[test]
     fn buy_prices_draw_slanted_at_the_value_size() {
