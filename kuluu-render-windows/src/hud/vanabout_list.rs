@@ -1112,6 +1112,7 @@ mod tests {
             required: 80,
             rewards: String::new(),
             state: DetailState::Plain,
+            completed: false,
             repeatable: false,
             has_next_page: false,
             prompt: false,

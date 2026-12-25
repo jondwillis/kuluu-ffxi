@@ -494,6 +494,7 @@ mod tests {
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
             state: DetailState::Plain,
+            completed: false,
             repeatable: false,
             has_next_page: false,
             prompt: true,
@@ -636,34 +637,31 @@ mod tests {
             .any(|text| text.0 == "Number Required :  2/1"));
     }
 
-    /// The reference draws a green title and a large mark for a record in the
-    /// log (artifacts/implement-084c-w336/roe_remove_ref.png), a yellow title
-    /// and a small mark for a claimable one (roe_claim_ref.png), and a white
-    /// title for one not in the log (roe_set_ref.png).
+    /// The title colour follows the log state and the mark size follows
+    /// completion: a large mark until the record has been completed once or can
+    /// be claimed, a small one after
+    /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
     #[test]
-    fn the_title_colour_and_mark_follow_the_record_state() {
+    fn the_title_colour_follows_the_log_and_the_mark_size_follows_completion() {
         let in_log = VanaboutRowClass::InLog.look();
         let claimable = VanaboutRowClass::Completable.look();
         let done = VanaboutRowClass::Done.look();
-        for (state, colour, size, orb) in [
-            (
-                DetailState::Plain,
-                theme::TITLE,
-                in_log.orb_size,
-                in_log.orb,
-            ),
-            (DetailState::InLog, in_log.text, in_log.orb_size, in_log.orb),
-            (
-                DetailState::Claimable,
-                claimable.text,
-                claimable.orb_size,
-                claimable.orb,
-            ),
-            (DetailState::Done, done.text, done.orb_size, done.orb),
+        let large = (in_log.orb_size, in_log.orb);
+        let claim = (claimable.orb_size, claimable.orb);
+        let small = (done.orb_size, done.orb);
+        for (state, completed, colour, mark_look) in [
+            (DetailState::Plain, false, theme::TITLE, large),
+            (DetailState::Plain, true, theme::TITLE, small),
+            (DetailState::InLog, false, in_log.text, large),
+            (DetailState::InLog, true, in_log.text, small),
+            (DetailState::Claimable, false, claimable.text, claim),
+            (DetailState::Claimable, true, claimable.text, claim),
+            (DetailState::Done, true, done.text, small),
         ] {
             let mut app = app(VANABOUT_DETAIL_PAGE, 0);
             let mut detail = sample(false);
             detail.state = state;
+            detail.completed = completed;
             app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
             app.update();
             let world = app.world_mut();
@@ -675,20 +673,15 @@ mod tests {
             let title_row = world.get::<Children>(pane).unwrap()[0];
             let parts = world.get::<Children>(title_row).unwrap();
             let (mark, title) = (parts[0], parts[1]);
+            let case = (state, completed);
+            assert_eq!(world.get::<TextColor>(title).unwrap().0, colour, "{case:?}");
             assert_eq!(
-                world.get::<TextColor>(title).unwrap().0,
-                colour,
-                "{state:?}"
-            );
-            assert_eq!(
-                world.get::<Node>(mark).unwrap().width,
-                size.val(),
-                "{state:?}"
-            );
-            assert_eq!(
-                world.get::<BackgroundColor>(mark).unwrap().0,
-                orb,
-                "{state:?}"
+                (
+                    world.get::<Node>(mark).unwrap().width,
+                    world.get::<BackgroundColor>(mark).unwrap().0
+                ),
+                (mark_look.0.val(), mark_look.1),
+                "{case:?}"
             );
         }
     }

@@ -14,7 +14,7 @@ use kuluu_render::hud::vanabout_list::{
     QuestsListPages, VanaboutListPresentationAvailable, VanaboutRowClass,
 };
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
-use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, Stage};
+use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, RoeState, Stage};
 
 use super::model::{
     category_page, rewards_text, EminenceRequest, ObjectiveStatus, CURRENT_PAGE, DETAIL_PAGE, NO,
@@ -700,4 +700,34 @@ fn a_sent_request_locks_input_until_the_next_log_or_the_window_closes() {
     open(&mut app, &pages);
     select(&mut app, basics, FIRST_STEP_ROW);
     assert_eq!(top(&app).0, prompt_kind(), "closing the window releases it");
+}
+
+/// A record completed before and set again reads as completed, which draws the
+/// small mark.
+#[test]
+fn a_record_completed_before_marks_its_detail_completed() {
+    for completed in [false, true] {
+        let mut app = base_app(true);
+        if completed {
+            let mut bits = vec![0; RoeState::COMPLETED_BYTES];
+            bits[usize::from(FIRST_STEP >> 3)] |= 1 << (FIRST_STEP & 7);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .roe
+                .completed = bits;
+        }
+        open(&mut app, &[CURRENT_PAGE]);
+        set_log(&mut app, &[(0, FIRST_STEP, 0)]);
+        select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
+        app.update();
+        let view = app
+            .world()
+            .resource::<QuestsDetailOverlay>()
+            .0
+            .clone()
+            .unwrap();
+        assert_eq!(view.detail.state, DetailState::InLog);
+        assert_eq!(view.detail.completed, completed);
+    }
 }
