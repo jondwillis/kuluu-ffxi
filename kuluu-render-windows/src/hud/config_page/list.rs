@@ -327,11 +327,11 @@ mod tests {
             .filter(|row| row.initial & STATE_MASK == STATE_HOLD)
             .map(|row| row.label)
             .collect();
-        assert_eq!(hold, ["Tell", "Party", "Linkshell"]);
+        assert!(hold.is_empty(), "no row starts at Hold: {hold:?}");
         let sound: Vec<_> = CHAT_FILTERS.rows.iter().filter(|r| r.sound).collect();
         assert_eq!(sound.len(), 1);
         assert_eq!(sound[0].label, "Tell");
-        assert_eq!(sound[0].initial, STATE_HOLD | STATE_CHIME);
+        assert_eq!(sound[0].initial, STATE_OFF | STATE_CHIME);
     }
 
     #[test]
@@ -504,7 +504,7 @@ mod tests {
     fn tell_cycles_text_each_press_and_the_chime_every_second() {
         let mut values = ConfigFieldValues::default();
         let key = CHAT_FILTERS.rows[1].key;
-        assert_eq!(values.get(key), STATE_HOLD | STATE_CHIME);
+        assert_eq!(values.get(key), STATE_OFF | STATE_CHIME);
         values.set(key, STATE_HOLD);
         let mut seen = vec![STATE_HOLD];
         for _ in 0..4 {

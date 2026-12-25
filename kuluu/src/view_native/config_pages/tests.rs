@@ -436,6 +436,33 @@ fn list_rows_are_kept_per_character_across_a_restart() {
 }
 
 #[test]
+fn a_stored_chat_filter_hold_survives_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let party = ConfigKey::new("chat_filter_party");
+    let run = |keys: &[Key]| {
+        let mut app = list_app(ConfigPageId::ChatFilters);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(21);
+        app.update();
+        press(&mut app, keys);
+        app.update();
+        value(&app, party)
+    };
+    assert_eq!(run(&[]), 0, "a fresh character starts at OFF");
+    let saved = ConfigStore::new(&path).load_for(21).unwrap();
+    assert!(
+        !saved.contains_key(&party),
+        "an untouched row is not stored"
+    );
+    assert_eq!(run(&[Key::ArrowDown, Key::ArrowDown, Key::Enter]), 2);
+    assert_eq!(run(&[]), 2, "the next session restores Party Hold");
+}
+
+#[test]
 fn the_inventory_rows_drive_item_auto_sort() {
     let mut app = app_on(ConfigPageId::Gameplay);
     app.update();
