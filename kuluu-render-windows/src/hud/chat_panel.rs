@@ -3968,6 +3968,58 @@ mod tests {
         }
     }
 
+    /// The layers of the chat log, the target panel and each party window, as spawned. A surface
+    /// with no `GlobalZIndex` of its own is placed at 0.
+    fn log_target_and_party_layers() -> (i32, i32, Vec<i32>) {
+        use crate::hud::party_frame::{spawn_party_frames, PartyFrameRoot};
+        use crate::hud::target_panel::{spawn_target_panel, TargetPanel};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.run_system_once(spawn_target_panel).unwrap();
+        world.run_system_once(spawn_party_frames).unwrap();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(spawn_chat_panels_as_children);
+            })
+            .unwrap();
+        let layer = |z: Option<&GlobalZIndex>| z.map_or(0, |z| z.0);
+        let log = world
+            .query_filtered::<Option<&GlobalZIndex>, With<ChatPanelGroup>>()
+            .single(&world)
+            .map(layer)
+            .unwrap();
+        let target = world
+            .query_filtered::<Option<&GlobalZIndex>, With<TargetPanel>>()
+            .single(&world)
+            .map(layer)
+            .unwrap();
+        let party = world
+            .query_filtered::<Option<&GlobalZIndex>, With<PartyFrameRoot>>()
+            .iter(&world)
+            .map(layer)
+            .collect();
+        (log, target, party)
+    }
+
+    /// A second log window that runs into the right column passes under the party windows.
+    #[test]
+    fn the_log_draws_under_the_party_panels() {
+        let (log, _, party) = log_target_and_party_layers();
+        assert_eq!(log, CHAT_LOG_Z);
+        assert_eq!(party.len(), 3);
+        assert!(party.iter().all(|&z| log < z), "log {log}, party {party:?}");
+    }
+
+    #[test]
+    #[ignore = "kuluu-next-vxne.13: the target panel is placed at layer 0, under the log"]
+    fn the_log_draws_under_the_target_panel() {
+        let (log, target, _) = log_target_and_party_layers();
+        assert!(log < target, "log {log}, target {target}");
+    }
+
     #[test]
     fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
         let mut app = chat_layout_app();
