@@ -3358,6 +3358,43 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Releases the cast pose of a caster whose spell finish has no motion to replace it. The
+    /// pose of a later cast stays.
+    pub fn release_finished_cast(&mut self) {
+        if self
+            .action
+            .is_some_and(|a| a.cast_pose && a.remaining <= CAST_FINISH_WAIT_FRAMES)
+        {
+            self.action = None;
+            self.action_clips.clear();
+        }
+    }
+
+    /// Ends a held start pose on an action that starts no pose of its own.
+    ///
+    /// A spell or item finish names an effect DAT, and that DAT's routine starts the finish clip
+    /// after this event. The held clip stays until then, so no idle clip starts between them
+    /// (docs/play-clip-sequences-paired-implement-084c-w316-20261224.json `cast_remote_player`,
+    /// docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
+    /// [`Self::release_finished_cast`] and [`Self::release_item_preparation`] end the pose when
+    /// the routine plays no clip.
+    fn finish_held_action(&mut self, action_kind: u8, action_id: u32, animation: Option<u16>) {
+        let Some(action) = self.action.as_mut().filter(|a| a.held()) else {
+            return;
+        };
+        match action_kind {
+            ffxi_proto::melee::CATEGORY_ITEM_FINISH
+                if action.item_preparation && animation.is_some() => {}
+            ffxi_proto::melee::CATEGORY_MAGIC_FINISH
+                if action.cast_pose
+                    && ffxi_vocab::action_anim::spell_file_id(action_id, animation).is_some() =>
+            {
+                action.remaining = action.remaining.min(CAST_FINISH_WAIT_FRAMES);
+            }
+            _ => self.action = None,
+        }
+    }
+
     /// Whether a Motion stage holds this model's pose without a loop limit.
     pub fn holds_unlimited_motion(&self) -> bool {
         self.action.is_some_and(|a| a.unlimited())
@@ -9512,6 +9549,11 @@ pub fn tick_live_ffxi_actors(
 
 const CAST_TIMEOUT_FRAMES: f32 = 60.0 * FRAME_RATE;
 
+/// How long a cast pose waits for the finish routine's clip after the finish event. The clip
+/// follows in one frame when the spell's effect DAT is loaded. This Kuluu limit only ends the
+/// pose of a caster whose clip never starts.
+const CAST_FINISH_WAIT_FRAMES: f32 = 3.0 * FRAME_RATE;
+
 // The cast-motion clip keys on the retail spell DAT's magicType (research/xim
 // DatResource.kt::castSuffix), which splits enfeebling across white/black — unlike
 // the LSB magic skill. Fall back to the skill-derived suffix when the DAT is absent.
@@ -9602,17 +9644,7 @@ pub fn dispatch_action_overlay(
             .or_else(|| action_routine(action_kind, action_id, cast_suffix, animation))
         {
             None => {
-                // An item finish has no start routine: its motion arrives once the item's DAT
-                // loads, and the preparation pose stays until that motion replaces it
-                // (docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json).
-                let awaits_item_motion =
-                    action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH && animation.is_some();
-                if actor
-                    .action
-                    .is_some_and(|a| a.held() && !(awaits_item_motion && a.item_preparation))
-                {
-                    actor.action = None;
-                }
+                actor.finish_held_action(action_kind, action_id, animation);
             }
             Some((mut routine, mut looping)) => {
                 // `calg` and `shlg` author no motion of their own: they name the `lc??` aim or the

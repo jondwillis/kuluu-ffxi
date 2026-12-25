@@ -675,9 +675,13 @@ impl CompletionExecutor {
     }
 }
 
-/// Ends the item preparation pose on every render child of `actor_entity`.
+/// Ends the start pose that waits for a completion motion of `executor` on every render child of
+/// `actor_entity`: the item preparation pose, or the cast pose of a finished spell.
 #[cfg(not(target_arch = "wasm32"))]
-fn release_item_preparation(actor_entity: Entity) -> impl FnOnce(&mut World) + Send {
+fn release_start_pose(
+    actor_entity: Entity,
+    executor: CompletionExecutor,
+) -> impl FnOnce(&mut World) + Send {
     move |world: &mut World| {
         let children: Vec<Entity> = world
             .get::<Children>(actor_entity)
@@ -686,7 +690,11 @@ fn release_item_preparation(actor_entity: Entity) -> impl FnOnce(&mut World) + S
             if let Some(mut actor) =
                 world.get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
             {
-                actor.release_item_preparation();
+                match executor {
+                    CompletionExecutor::ItemTasks => actor.release_item_preparation(),
+                    CompletionExecutor::Tasks => actor.release_finished_cast(),
+                    CompletionExecutor::Flatten | CompletionExecutor::FittedFlatten => {}
+                }
             }
         }
     }
@@ -717,9 +725,9 @@ fn apply_action_dispatch(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
-    // No Motion stage will replace the preparation pose: an unreadable DAT parses empty.
-    if executor == CompletionExecutor::ItemTasks && !lookup.plays_motion(*b"main") {
-        commands.queue(release_item_preparation(actor_entity));
+    // No Motion stage will replace the start pose: an unreadable DAT parses empty.
+    if !lookup.plays_motion(*b"main") {
+        commands.queue(release_start_pose(actor_entity, executor));
     }
     let active = match executor {
         CompletionExecutor::ItemTasks => ActiveScheduler::item_completion(&lookup),
