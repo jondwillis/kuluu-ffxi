@@ -2284,6 +2284,9 @@ fn emit_zone_message_chat(
             }
             let zone_text = zone_text.map(|text| dialog_session.apply_basic_message_gil(text));
             let print_nums = dialog_session.zone_print_nums(&msg.nums);
+            for event in zone_message_sounds(zone_text.as_deref(), &print_nums) {
+                let _ = event_tx.send(event);
+            }
             let _ = event_tx.send(AgentEvent::ChatLine {
                 line: zone_message_chat_line(
                     &msg,
@@ -2318,6 +2321,14 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
         kind::HOOKED_LARGE_FISH => Some(crate::state::FishSize::Large),
         _ => None,
     }
+}
+
+/// The sound requests of a zone message's dialog entry, in text order.
+fn zone_message_sounds(zone_text: Option<&str>, nums: &[i32]) -> Vec<AgentEvent> {
+    ffxi_event::message_sounds(zone_text.unwrap_or_default(), nums)
+        .into_iter()
+        .map(|se_id| AgentEvent::MessageSound { se_id })
+        .collect()
 }
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at

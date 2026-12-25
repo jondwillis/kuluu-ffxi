@@ -5421,6 +5421,11 @@ pub enum ViewerEvent {
     /// across the zone change that answers it, unless
     /// [`ViewerEvent::ZoneLineRefused`] comes first.
     MogHouseExitRequested,
+
+    /// A sound effect that a shown message's `0x0E` cue requests.
+    MessageSound {
+        se_id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -2114,6 +2114,21 @@ fn tnw(mes_num: u16, num: [i32; 4], name: &str) -> ZoneMessage {
 }
 
 #[test]
+fn zone_message_requests_the_sound_of_each_cue() {
+    let cue = ffxi_dat::dmsg::MESSAGE_CUE_MARKER_PREFIX;
+    let text = format!("The battle commences!{cue}1}}{cue}3}}");
+    let sent: Vec<_> = zone_message_sounds(Some(&text), &[0, 21, 0, 23])
+        .into_iter()
+        .map(|event| match event {
+            AgentEvent::MessageSound { se_id } => se_id,
+            other => panic!("expected a sound request, got {other:?}"),
+        })
+        .collect();
+    assert_eq!(sent, [21, 23]);
+    assert!(zone_message_sounds(None, &[21]).is_empty());
+}
+
+#[test]
 fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
     let line = |name: &str| {
         zone_message_chat_line(
