@@ -38,12 +38,13 @@ const NATIONS: [(&str, ConquestControl); 3] = [
 
 /// The influence byte that the reference showed as beastman dominance.
 const INFLUENCE_BEASTMEN_DOMINANT: u8 = 0x40;
-/// The arrow and word of each nation's influence tier, lowest first.
-const INFLUENCE_TIERS: [(&str, &str); 4] = [
-    ("\u{2193}", "Minimal"),
-    ("\u{2198}", "Minor"),
-    ("\u{2197}", "Major"),
-    ("\u{2191}", "Dominant"),
+/// Each nation's influence tier, lowest first: how far its arrow turns
+/// clockwise from pointing up, in degrees, and its word.
+const INFLUENCE_TIERS: [(f32, &str); 4] = [
+    (180.0, "Minimal"),
+    (135.0, "Minor"),
+    (45.0, "Major"),
+    (0.0, "Dominant"),
 ];
 
 const BADGE: Length = Length::points(12.0);
@@ -170,6 +171,9 @@ fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> 
 enum PanelLine {
     Heading(String),
     Value(String),
+    /// A sentence that wraps inside the panel's width, in the height of the
+    /// three tier rows it stands for.
+    Sentence(String),
     /// The days to the next tally, set at the right edge.
     Days(String),
     /// A side's influence bar in the current region, filled by its percent share.
@@ -184,6 +188,14 @@ enum PanelLine {
 /// Observed in `docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json`.
 fn influence_tiers(byte: u8) -> Option<[usize; 3]> {
     (byte < 64).then(|| [byte, byte >> 2, byte >> 4].map(|tier| usize::from(tier & 3)))
+}
+
+/// The bar with the largest share, the first of equal ones. The reference
+/// highlights it (docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json,
+/// `zdd_23_9_conquest.states`). None while every share is zero.
+fn leading_share(shares: &[u8; 4]) -> Option<usize> {
+    let most = *shares.iter().max()?;
+    (most > 0).then(|| shares.iter().position(|share| *share == most))?
 }
 
 /// The context panel's lines: the nation ranking away from every marker,
@@ -234,7 +246,7 @@ fn panel_lines(
             } else {
                 match world.influence.get(index) {
                     Some(&INFLUENCE_BEASTMEN_DOMINANT) => {
-                        lines.push(Value("The beastmen are dominant.".into()));
+                        lines.push(PanelLine::Sentence("The beastmen are dominant.".into()));
                     }
                     Some(&byte) => {
                         if let Some(tiers) = influence_tiers(byte) {
@@ -921,16 +933,42 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
         margin: UiRect::left(style::space::GUTTER.val()),
         ..default()
     };
+    let leader = key
+        .world
+        .as_ref()
+        .and_then(|world| leading_share(&world.current_shares));
     commands
         .spawn(panel_frame(key, HudPlace::at(key.panel)))
         .with_children(|panel| {
+            let mut bars = 0;
             for line in lines {
                 match line {
                     PanelLine::Heading(text) => {
-                        panel.spawn(panel_text(text, style::theme::TITLE, Node::default()));
+                        let condensed = text == "Regional Influence";
+                        let mut heading =
+                            panel.spawn(panel_text(text, style::theme::TITLE, Node::default()));
+                        if condensed {
+                            heading.insert(style::text_font(CONDENSED_HEADING_SIZE));
+                        }
                     }
                     PanelLine::Value(text) => {
                         panel.spawn(panel_text(text, style::theme::TEXT, indent()));
+                    }
+                    PanelLine::Sentence(text) => {
+                        panel
+                            .spawn(panel_text(
+                                text,
+                                style::theme::TEXT,
+                                Node {
+                                    width: SENTENCE_WIDTH.val(),
+                                    min_height: TIER_ROWS_HEIGHT.val(),
+                                    ..indent()
+                                },
+                            ))
+                            .insert(TextLayout {
+                                justify: Justify::Center,
+                                linebreak: LineBreak::WordBoundary,
+                            });
                     }
                     PanelLine::Days(text) => {
                         panel.spawn(panel_text(
@@ -943,8 +981,15 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
                         ));
                     }
                     PanelLine::Bar(name, share) => {
-                        panel.spawn(panel_text(name, style::theme::TEXT, indent()));
-                        spawn_influence_bar(panel, share);
+                        let leads = leader == Some(bars);
+                        bars += 1;
+                        let color = if leads {
+                            style::theme::CONQUEST_LEADER_NAME
+                        } else {
+                            style::theme::TEXT
+                        };
+                        panel.spawn(panel_text(name, color, indent()));
+                        spawn_influence_bar(panel, share, leads);
                     }
                     PanelLine::Tier(tier) => spawn_influence_tier(panel, tier),
                 }
@@ -962,27 +1007,85 @@ const BAR_CAP_HEIGHT: Length = Length::points(7.0);
 /// The olive bevel of a bar's end cap, lit from above.
 const BAR_CAP_STOPS: [Color; 2] = [Color::srgb_u8(146, 156, 104), Color::srgb_u8(64, 52, 30)];
 
+/// Narrower than the panel's other lines, so the sentence breaks after
+/// "beastmen" and the panel keeps its width.
+const SENTENCE_WIDTH: Length = Length::points(92.0);
+/// Three nation names and their tier rows, with the gaps between them.
+const TIER_ROWS_HEIGHT: Length = Length::points(89.0);
+/// The panel's longest heading, set to fit the panel's width.
+const CONDENSED_HEADING_SIZE: Length = Length::points(10.0);
+
+const TIER_ARROW_WIDTH: Length = Length::points(7.0);
+const TIER_ARROW_HEIGHT: Length = Length::points(11.0);
+/// A turned arrow is drawn smaller, to stand no larger than an upright one.
+const DIAGONAL_ARROW_SCALE: f32 = 0.75;
+/// The bars of an arrow pointing up, tip first, as percent of its box: the
+/// head widens in steps down to the shaft.
+const ARROW_BARS: [(f32, f32); 6] = [
+    (20.0, 11.0),
+    (40.0, 11.0),
+    (60.0, 11.0),
+    (80.0, 11.0),
+    (100.0, 11.0),
+    (40.0, 45.0),
+];
+
+/// A block arrow of Kuluu's own bars, turned `turn` degrees clockwise.
+fn spawn_tier_arrow(row: &mut ChildSpawnerCommands, turn: f32, color: Color) {
+    let scale = if turn % 90.0 == 0.0 {
+        1.0
+    } else {
+        DIAGONAL_ARROW_SCALE
+    };
+    row.spawn((
+        Node {
+            width: TIER_ARROW_WIDTH.val(),
+            height: TIER_ARROW_HEIGHT.val(),
+            flex_shrink: 0.0,
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        UiTransform {
+            rotation: Rot2::degrees(turn),
+            scale: Vec2::splat(scale),
+            ..UiTransform::IDENTITY
+        },
+    ))
+    .with_children(|arrow| {
+        for (width, height) in ARROW_BARS {
+            arrow.spawn(crest_bar(width, height, color));
+        }
+    });
+}
+
 /// A tier's arrow and word, set at the right edge.
 fn spawn_influence_tier(panel: &mut ChildSpawnerCommands, tier: usize) {
-    let (arrow, word) = INFLUENCE_TIERS[tier];
+    let (turn, word) = INFLUENCE_TIERS[tier];
     panel
         .spawn(Node {
             align_self: AlignSelf::End,
-            column_gap: style::space::GUTTER.val(),
+            align_items: AlignItems::Center,
+            column_gap: style::space::GUTTER.times(2.0).val(),
             ..default()
         })
         .with_children(|row| {
-            row.spawn(panel_text(
-                arrow,
-                style::theme::INFLUENCE_TIER_ARROWS[tier],
-                Node::default(),
-            ));
+            spawn_tier_arrow(row, turn, style::theme::INFLUENCE_TIER_ARROWS[tier]);
             row.spawn(panel_text(word, style::theme::TEXT, Node::default()));
         });
 }
 
-/// One influence track between two end caps, filled to `share` percent.
-fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8) {
+/// One influence track between two end caps, filled to `share` percent. The
+/// leading side's track is lighter and its fill brighter.
+fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8, leads: bool) {
+    let (track, fill) = if leads {
+        (style::theme::CONQUEST_LEADER_TRACK, style::bar::HP_FILL)
+    } else {
+        (
+            style::theme::CONQUEST_TRACK,
+            style::theme::CONQUEST_TRAILING_FILL,
+        )
+    };
     let cap = |left: bool| {
         let round = Length::points(BAR_CAP_HEIGHT.pt() / 2.0).val();
         let (near, far) = if left {
@@ -1029,7 +1132,7 @@ fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8) {
                     flex_grow: 1.0,
                     ..default()
                 },
-                BackgroundColor(style::theme::FAINT.with_alpha(0.5)),
+                BackgroundColor(track),
             ))
             .with_child((
                 Node {
@@ -1037,7 +1140,7 @@ fn spawn_influence_bar(panel: &mut ChildSpawnerCommands, share: u8) {
                     height: Val::Percent(100.0),
                     ..default()
                 },
-                BackgroundColor(style::bar::HP_FILL),
+                BackgroundColor(fill),
             ));
             bar.spawn(cap(false));
         });
@@ -1165,7 +1268,7 @@ mod tests {
                 Heading("Next tally in".into()),
                 Days("146 days.".into()),
                 Heading("Regional Influence".into()),
-                Value("The beastmen are dominant.".into()),
+                PanelLine::Sentence("The beastmen are dominant.".into()),
             ]
         );
         assert_eq!(lines(2, false).len(), 11);
@@ -1285,17 +1388,12 @@ mod tests {
 
     #[test]
     fn the_influence_byte_packs_one_tier_for_each_nation() {
-        const ARROWS: [(&str, &str); 4] = [
-            ("\u{2193}", "Minimal"),
-            ("\u{2198}", "Minor"),
-            ("\u{2197}", "Major"),
-            ("\u{2191}", "Dominant"),
-        ];
+        const WORDS: [&str; 4] = ["Minimal", "Minor", "Major", "Dominant"];
         let rows = |tiers: [usize; 3]| -> Vec<String> {
             NATIONS
                 .iter()
                 .zip(tiers)
-                .flat_map(|((name, _), tier)| [*name, ARROWS[tier].0, ARROWS[tier].1])
+                .flat_map(|((name, _), tier)| [*name, WORDS[tier]])
                 .map(str::to_string)
                 .collect()
         };
@@ -1324,6 +1422,125 @@ mod tests {
                 .collect();
             assert_eq!(fills, shares.map(|share| Val::Percent(f32::from(share))));
         }
+    }
+
+    /// docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json,
+    /// `zdd_23_9_conquest.states`: artifacts/implement-084c-w410/conquest/
+    /// A_open_ref.png and B_open_ref.png highlight the largest share.
+    #[test]
+    fn the_largest_share_leads_and_no_share_leads_an_empty_region() {
+        assert_eq!(leading_share(&[60, 30, 10, 0]), Some(0));
+        assert_eq!(leading_share(&[10, 10, 80, 0]), Some(2));
+        assert_eq!(leading_share(&[30, 15, 5, 50]), Some(3));
+        assert_eq!(leading_share(&[40, 40, 20, 0]), Some(0));
+        assert_eq!(leading_share(&[0; 4]), None);
+    }
+
+    #[test]
+    fn the_leading_row_alone_is_highlighted() {
+        for (shares, leader) in [([60, 30, 10, 0], 0), ([10, 10, 80, 0], 2)] {
+            let mut world = world();
+            world.current_shares = shares;
+            let (ecs, tree) = region_panel(world, true);
+            let color = |entity: Entity| ecs.get::<BackgroundColor>(entity).unwrap().0;
+            let fills: Vec<Entity> = tree
+                .iter()
+                .copied()
+                .filter(|entity| {
+                    ecs.get::<Node>(*entity)
+                        .is_some_and(|node| matches!(node.width, Val::Percent(_)))
+                })
+                .collect();
+            let tracks: Vec<Entity> = fills
+                .iter()
+                .map(|fill| ecs.get::<ChildOf>(*fill).unwrap().parent())
+                .collect();
+            let names: Vec<Color> = tree
+                .iter()
+                .filter(|entity| {
+                    ecs.get::<Text>(**entity).is_some_and(|text| {
+                        NATIONS.iter().any(|(name, _)| *name == text.0) || text.0 == "Beastmen"
+                    })
+                })
+                .map(|entity| ecs.get::<TextColor>(*entity).unwrap().0)
+                .collect();
+            // The panel's controller line is a nation name too.
+            let names = &names[names.len() - 4..];
+            let other = (leader + 1) % 4;
+            for row in 0..4 {
+                let lit = row == leader;
+                let like = if lit { leader } else { other };
+                assert_eq!(color(fills[row]), color(fills[like]), "fill {row}");
+                assert_eq!(color(tracks[row]), color(tracks[like]), "track {row}");
+                assert_eq!(names[row], names[like], "name {row}");
+            }
+            assert_ne!(color(fills[leader]), color(fills[other]));
+            assert_ne!(color(tracks[leader]), color(tracks[other]));
+            assert_ne!(names[leader], names[other]);
+        }
+    }
+
+    /// The same record: B_zulk3_ref.png draws block arrows about 11 pixels
+    /// high at 720 lines, one direction for each tier.
+    #[test]
+    fn each_tier_draws_a_block_arrow_turned_to_its_direction() {
+        // Tiers 0, 1 and 2 for San d'Oria, Bastok and Windurst; then 3.
+        for (byte, turns) in [(0x24, [180.0, 135.0, 45.0]), (0x03, [0.0, 180.0, 180.0])] {
+            let mut world = world();
+            world.influence[8] = byte;
+            let (ecs, tree) = region_panel(world, false);
+            let arrows: Vec<(&Node, &UiTransform)> = tree
+                .iter()
+                .filter_map(|entity| {
+                    Some((ecs.get::<Node>(*entity)?, ecs.get::<UiTransform>(*entity)?))
+                })
+                .filter(|(node, _)| node.height == Length::points(11.0).val())
+                .collect();
+            assert_eq!(arrows.len(), 3, "byte {byte}");
+            for ((_, transform), turn) in arrows.iter().zip(turns) {
+                assert!(transform.rotation.angle_to(Rot2::degrees(turn)).abs() < 1e-3);
+            }
+        }
+    }
+
+    /// The same record, `norvallen_beastmen_byte_64`: B_norv_ref.png keeps the
+    /// panel's width and height and breaks the sentence over two lines.
+    #[test]
+    fn the_beastmen_sentence_wraps_inside_the_panel() {
+        let mut world = world();
+        world.influence[8] = INFLUENCE_BEASTMEN_DOMINANT;
+        let (ecs, tree) = region_panel(world, false);
+        let sentence = *tree
+            .iter()
+            .find(|entity| {
+                ecs.get::<Text>(**entity)
+                    .is_some_and(|text| text.0 == "The beastmen are dominant.")
+            })
+            .unwrap();
+        assert_eq!(
+            ecs.get::<TextLayout>(sentence).unwrap().linebreak,
+            LineBreak::WordBoundary
+        );
+        let node = ecs.get::<Node>(sentence).unwrap();
+        assert_eq!(node.width, Length::points(92.0).val());
+        assert_eq!(node.min_height, Length::points(89.0).val());
+    }
+
+    /// The same record's frames set "Regional Influence" condensed, within the
+    /// 112 pixel panel.
+    #[test]
+    fn the_influence_heading_is_set_smaller_to_keep_the_panel_width() {
+        let (ecs, tree) = region_panel(world(), false);
+        let size = |wanted: &str| {
+            let entity = tree
+                .iter()
+                .find(|entity| ecs.get::<Text>(**entity).is_some_and(|t| t.0 == wanted))
+                .unwrap();
+            format!("{:?}", ecs.get::<TextFont>(*entity).unwrap().font_size)
+        };
+        let of = |points| format!("{:?}", style::text_font(Length::points(points)).font_size);
+        assert_eq!(size("Regional Control"), of(11.0));
+        assert_eq!(size("Regional Influence"), of(10.0));
     }
 
     #[test]

@@ -1676,7 +1676,8 @@ fn catalogue_target_help(
             (MenuRoute::Magic, id, "Select target of spell.")
         }
         kuluu_render_ui::input_mode::SubTargetAction::Ability(id)
-        | kuluu_render_ui::input_mode::SubTargetAction::WeaponSkill(id) => {
+        | kuluu_render_ui::input_mode::SubTargetAction::WeaponSkill(id)
+        | kuluu_render_ui::input_mode::SubTargetAction::MonsterSkill(id) => {
             (MenuRoute::Abilities, id, "Select target of ability.")
         }
         _ => return None,
