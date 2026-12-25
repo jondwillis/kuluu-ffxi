@@ -254,6 +254,8 @@ struct SurfaceKey {
     panel: HudRegion,
     /// None until s2c 0x05E carries the block.
     besieged: Option<BesiegedInfo>,
+    /// The server answered that Besieged data is unavailable.
+    unavailable: bool,
     /// None until s2c 0x071 mode 3 arrives.
     colonization: Option<ColonizationInfo>,
 }
@@ -362,6 +364,13 @@ fn sync_surface(
         besieged: snapshot
             .filter(|_| map == RegionMap::Besieged)
             .and_then(|snapshot| snapshot.conquest_world.as_ref()?.besieged),
+        unavailable: map == RegionMap::Besieged
+            && snapshot.is_some_and(|snapshot| {
+                snapshot
+                    .conquest_world
+                    .as_ref()
+                    .is_some_and(|world| world.besieged.is_none())
+            }),
         colonization: snapshot
             .filter(|_| map == RegionMap::Colonization)
             .and_then(|snapshot| snapshot.colonization),
@@ -434,7 +443,7 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
             node,
         ))
         .with_children(|map| {
-            markers.spawn(map, key.map, key.selected, candescence);
+            markers.spawn(map, key.map, key.selected, candescence, key.unavailable);
             spawn_cursor(map, view.cursor.position, key.selected.is_some());
         });
     });
@@ -461,6 +470,10 @@ fn spawn_besieged_panel(commands: &mut Commands, key: &SurfaceKey, markers: &Reg
     let stronghold = key
         .selected
         .and_then(|selected| STRONGHOLDS.iter().position(|(at, _)| *at == selected));
+    // The reference draws no overview panel for unavailable data.
+    if key.unavailable && stronghold.is_none() {
+        return;
+    }
     commands
         .spawn((
             Surface(key.clone()),
@@ -729,6 +742,33 @@ mod tests {
         ] {
             assert!(shown.iter().any(|shown| shown == text), "{text}: {shown:?}");
         }
+    }
+
+    #[test]
+    fn unavailable_besieged_data_opens_no_overview_panel() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Besieged.page()));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .conquest_world = Some(besieged_world(None));
+        app.update();
+        assert!(texts(&mut app).is_empty(), "{:?}", texts(&mut app));
+        // The map layer only.
+        assert_eq!(surfaces(&mut app), 1);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .conquest_world = Some(besieged_world(Some(BesiegedInfo::default())));
+        app.update();
+        let shown = texts(&mut app);
+        assert!(
+            shown.iter().any(|text| text == "Battle Status:"),
+            "{shown:?}"
+        );
     }
 
     #[test]

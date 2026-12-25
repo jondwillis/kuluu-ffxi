@@ -311,3 +311,27 @@ fn probe_art(art: CatalogueArtAccess, mut probe: ResMut<ArtProbe>) {
 
 mod art;
 mod surface;
+
+#[test]
+fn a_page_step_moves_the_window_with_the_cursor_and_holds_it_at_the_ends() {
+    let (route, page) = (MenuRoute::Magic, MagicCategory::Blue.page());
+    let step = |forward| CataloguePageStep {
+        route,
+        page,
+        forward,
+    };
+    let mut window = CatalogueWindow::default();
+    let total = 30;
+    assert_eq!(window.follow(route, page, 0, total), 0);
+    window.page(step(true));
+    assert_eq!(window.follow(route, page, 12, total), 12);
+    window.page(step(true));
+    assert_eq!(
+        window.follow(route, page, 24, total),
+        total - LIST_PAGE_ROWS
+    );
+    window.page(step(false));
+    assert_eq!(window.follow(route, page, 12, total), 6);
+    window.page(step(false));
+    assert_eq!(window.follow(route, page, 0, total), 0);
+}

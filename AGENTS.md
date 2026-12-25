@@ -82,6 +82,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 - [beads](.agents/skills/beads/SKILL.md): task writing, including the architecture that client-behavior Beads carry in `design`.
 - [bead-cycle](.agents/skills/bead-cycle/SKILL.md) and its [environment](.agents/skills/bead-cycle/references/environment.md): survey and implement loops, re-trial queues, leases, workers, and hosts.
 - [Kuluu hosts](docs/hosts.md), [shared storage policy](docs/storage-hygiene.md), and [source-comment policy](docs/comment-policy.md).
+- [Sizzle reel footage](docs/reel.md): the shot list, the `reel/` layout, and how to file a capture with `scripts/reel.py`.
 - `.beads/PRIME.md`: how to resume, record evidence, and keep Beads memories small.
 
 ## Development

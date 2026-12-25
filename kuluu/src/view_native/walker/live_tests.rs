@@ -1135,8 +1135,9 @@ fn steep_65_degree_face_blocks() {
     assert!(-z < 0.5, "did not climb: h={:.2}", -z);
 }
 
-/// Retail's cutoff sits at 45 degrees (`CollisionManager::InterpolatePosition`,
-/// |normal.y| <= 0.708 is a wall): a 50 degree face blocks like the 65 degree one.
+/// The wall cutoff sits at 45 degrees (|normal.y| <= 0.708 is a wall): a 50
+/// degree face blocks like the 65 degree one. Unverified lead
+/// (`CollisionManager::InterpolatePosition`): is this the reference's cutoff?
 #[test]
 fn face_just_past_45_degrees_blocks_like_a_wall() {
     let top = 4.0 * (50f32.to_radians().tan());
@@ -1586,9 +1587,9 @@ fn mob_circle_blocks_then_walks_through() {
     );
 }
 
-/// Retail does not depenetrate: standing still inside an actor's circle must
-/// not shove the player out. research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp
-/// ControllableActor::HandleThirdPersonControl only withholds the move. The
+/// Standing still inside an actor's circle must not shove the player out.
+/// Unverified lead (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp
+/// ControllableActor::HandleThirdPersonControl only withholds the move). The
 /// mob circle is centered a hair away: deeply overlapping at standoff.
 #[test]
 fn mob_circle_does_not_shove_an_idle_player() {

@@ -38,11 +38,15 @@
   {
    "family": "pets",
    "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.29.28",
-   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref pc1_ref, pc_stay_tgt_ref, pc_stay_ref); Kuluu build/implement-6f5f-w14/kul/p1_mainbuild_kuluu.png, p2_stay_target_kuluu.png, p3_stay_done_kuluu.png",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.21",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref pc1_ref); docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json",
    "identity": "november",
-   "reason": "2026-12-14 implement-6f5f-w14, Kuluu baseline main a0babfc47, local slot 0, BST99 with a charmed Forest Hare in West Ronfaure: Pet Command lists Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl in reference order with per-row icons, help (Spur: Grants \"Store TP\" effect to pets.) and Next 0:00. Stay asks Select target of ability.; confirm prints uses Stay. and returns to the Commands root; Heel and Leave also work. Only residual: the reference keeps the Abilities category submenu drawn during the target step; tracked in its own row and Bead kuluu-next-zdd.29.76."
+   "reason": "2026-12-24 implement-0e8f: the row order no longer holds in Kuluu. Since 7b60d7146 (12-19) every ability list is put in retained-list order, and Kuluu drops the pet commands from that list while no pet is out, so after a charm it lists Fight, Heel, Leave, Sic, Stay, Snarl, Spur, Run Wild. Basis: source read and the DAT-gated test canonical_mount_and_pet_command_lists_use_the_install_text, which gives [Fight, Stay, Spur] on main 5f31c3253; no new Kuluu frame was taken. The reference keeps Spur and Run Wild first when an Abilities list was opened before the charm (static read, docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json; the 12-12 frame fits). Help texts and the Stay/Heel target flow were matched on 12-14 and are not known to have changed.",
+   "needs": [
+    "kuluu-next-f6s0.22.21"
+   ],
+   "reason_class": "needs-fix"
   },
   {
    "family": "pets",

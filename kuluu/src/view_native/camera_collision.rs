@@ -29,13 +29,12 @@ use super::locked_camera::{
 /// The Q/E catch: the rig turns after an owed turn at this rate
 /// (framerate-independent exponential) once the gap is inside
 /// super::input::LOCK_CAM_ARRIVAL_GAP_RAD; wider gaps turn at
-/// super::input::LOCK_CAM_MAX_TURN_RAD_PER_SEC. A deliberate tuning — no retail
-/// number fixes this rate, and retail's own spring-back
-/// consumer (engage FFXiMain.dll retail-2026-09 RVA 0xA6998 orbiting by −ref ×
-/// 6/max(dist, .01) at applier 0x1EBB0) is read in
-/// `.agents/skills/retail-observe/references/2026-10-07-camera-orbit-channels.md`
-/// as a channel gated separately from direct camera actions, which this build
-/// does not apply to manual orbit input.
+/// super::input::LOCK_CAM_MAX_TURN_RAD_PER_SEC. A deliberate tuning: no
+/// reference number fixes this rate. The spring-back consumer in FFXiMain.dll
+/// retail-2026-09 (engage, RVA 0xA6998, orbiting by -ref x 6/max(dist, .01) at
+/// applier 0x1EBB0) is an identified binary. Unverified lead (untracked note
+/// 2026-10-07-camera-orbit-channels.md): that channel is gated separately from
+/// direct camera actions, so this build does not apply it to manual orbit input.
 const LOCK_TURN_RATE: f32 = 12.0;
 
 /// Squared ground travel in one frame above which the player counts as moving for the Chase Cam
@@ -1195,11 +1194,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // A turn of the yaw swings the whole rig — eye and focus together — so nothing jumps: arrows,
     // mouse drag or Q/E's catch wrote chase.yaw since last frame. Swapping that swing
     // for an orbit against the request is what made a spring-on build reverse manual and mouse yaw;
-    // `manual_orbit_preserves_direction_with_each_spring_setting` fails when it creeps back. Retail's
-    // separately gated actor-facing reference channel — read in
-    // `.agents/skills/retail-observe/references/2026-10-07-camera-orbit-channels.md` from the body-facing
-    // producer at FFXiMain.dll retail-2026-09 RVA 0xA692A..0xA6998 — is left unimplemented here, because
-    // that record does not establish applying it to direct camera actions.
+    // `manual_orbit_preserves_direction_with_each_spring_setting` fails when it creeps back.
+    // The separately gated actor-facing reference channel, produced from the body facing at
+    // FFXiMain.dll retail-2026-09 RVA 0xA692A..0xA6998, is left unimplemented here. Unverified
+    // lead (untracked note 2026-10-07-camera-orbit-channels.md): its application to direct camera
+    // actions is not established.
     let previous_focus = leash_state.focus;
     let (focus, eye_prev) = match (leash_state.eye, leash_state.yaw) {
         (Some(e), _) if !chase.snap_to_anchor && locked => {

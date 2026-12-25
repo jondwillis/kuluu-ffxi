@@ -3467,11 +3467,116 @@ pub(crate) mod tests {
         ));
         let mut app = App::new();
         register_key_item_commands(&mut app);
+        register_key_item_commands(&mut app);
         let registry = app.world().resource::<SlashCommandRegistry>();
         assert!(matches!(
             parse_with_registry("/keyitem", registry),
             SlashOutcome::OpenKeyItems
         ));
+        assert_eq!(owners_of(registry, "keyitem"), ["Key Items"]);
+    }
+
+    /// Each group registered for `word`, with its title.
+    fn owners_of<'a>(registry: &'a SlashCommandRegistry, word: &str) -> Vec<&'a str> {
+        registry
+            .groups
+            .iter()
+            .filter(|(_, group)| group.iter().any(|command| command.names.contains(&word)))
+            .map(|(title, _)| *title)
+            .collect()
+    }
+
+    /// /quest belongs to QuestsMenuPlugin's registration and opens the
+    /// window root; without it the word is unclaimed.
+    #[test]
+    fn quests_menu_owns_the_quest_command() {
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        let opens_quests = |registry: &SlashCommandRegistry| {
+            matches!(
+                parse_with_registry("/quest", registry),
+                SlashOutcome::OpenProviderDirect {
+                    route: MenuRoute::Quests,
+                    page: MenuPageId::ROOT,
+                }
+            )
+        };
+        assert!(!opens_quests(&SlashCommandRegistry::default()));
+        let mut app = App::new();
+        register_quest_commands(&mut app);
+        register_quest_commands(&mut app);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(opens_quests(registry));
+        assert_eq!(owners_of(registry, "quest"), ["Quests"]);
+    }
+
+    /// /mission belongs to MissionJournalPlugin's registration and opens the
+    /// player's nation page; without it the word is unclaimed.
+    #[test]
+    fn mission_journal_owns_the_mission_command() {
+        let opens_missions = |registry: &SlashCommandRegistry| {
+            matches!(
+                parse_with_registry("/mission", registry),
+                SlashOutcome::OpenOwnNationMissions
+            )
+        };
+        assert!(!opens_missions(&SlashCommandRegistry::default()));
+        let mut app = App::new();
+        register_mission_commands(&mut app);
+        register_mission_commands(&mut app);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(opens_missions(registry));
+        assert_eq!(owners_of(registry, "mission"), ["Missions"]);
+    }
+
+    /// The window owners each claim their words once, and a composition
+    /// without them claims none. The root menu lists the four windows either
+    /// way: its rows do not read the command registry.
+    #[test]
+    fn omitting_slash_window_commands_leaves_root_menu_rows() {
+        use crate::view_native::conquest::RegionInfoMenuPlugin;
+        use crate::view_native::text_input::mission_journal::MissionJournalPlugin;
+        use crate::view_native::text_input::quests_menu::QuestsMenuPlugin;
+        use crate::view_native::text_input::KeyItemsMenuPlugin;
+        use kuluu_render::hud::menu::{entries_for, DynamicMenu};
+        use kuluu_render::input_mode::MenuKind;
+        const WORDS: [&str; 11] = [
+            "keyitem",
+            "quest",
+            "mission",
+            "regionmap",
+            "rmap",
+            "besiegemap",
+            "bmap",
+            "campaignmap",
+            "cmap",
+            "colonizationmap",
+            "colmap",
+        ];
+        let root_rows = || entries_for(MenuKind::Root, false, &DynamicMenu::default());
+        let listed = |rows: &[&str]| {
+            ["Region Info", "Missions", "Quests", "Key Items"]
+                .iter()
+                .all(|label| rows.contains(label))
+        };
+
+        let omitted = SlashCommandRegistry::default();
+        for word in WORDS {
+            assert!(owners_of(&omitted, word).is_empty(), "/{word}");
+        }
+        assert!(listed(&root_rows()));
+
+        let mut app = App::new();
+        app.add_plugins((
+            KeyItemsMenuPlugin,
+            QuestsMenuPlugin,
+            MissionJournalPlugin,
+            RegionInfoMenuPlugin,
+        ));
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for word in WORDS {
+            assert_eq!(owners_of(registry, word).len(), 1, "/{word}");
+        }
+        assert!(listed(&root_rows()));
     }
 
     /// Omitting FishingInputPlugin leaves /fish unclaimed; registering the

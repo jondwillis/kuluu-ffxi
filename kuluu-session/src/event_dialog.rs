@@ -4735,10 +4735,10 @@ pub fn substitute_weather_names(text: String, params: &[i32], wording: &ItemWord
 }
 
 /// [`substitute_entity_names`] keeping the substitution boundary, so the item /
-/// key-item name can be coloured apart from the text around it. Retail renders
-/// it as its own green run — the boundary is exactly the substitution slot,
-/// excluding the article before it and the punctuation after
-/// (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
+/// key-item name can be coloured apart from the text around it. Unverified
+/// lead, untracked note treasure-pool-chat.md: does the reference render the
+/// name as its own green run whose boundary is exactly the substitution slot,
+/// excluding the article before it and the punctuation after?
 pub fn spanned_entity_names(
     text: &str,
     params: &[i32],

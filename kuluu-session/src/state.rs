@@ -252,10 +252,11 @@ pub struct Entity {
     pub costume: Option<u16>,
 }
 
-/// Which retail colour a run of a chat line takes. Retail renders some
-/// substitutions apart from the text around them — the item name in
-/// "You find a [lizard tail] on the Rock Lizard." is green against the rest
-/// (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
+/// Which colour a run of a chat line takes. Some substitutions render apart
+/// from the text around them, such as the item name in
+/// "You find a [lizard tail] on the Rock Lizard.", green against the rest.
+/// Unverified lead (untracked note treasure-pool-chat.md): does the reference
+/// colour them so?
 /// Projected to `kuluu_snapshot::ChatSpanKind` by `wire_translate`.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1315,9 +1316,9 @@ impl PlayerSearch {
     }
 }
 
-/// Which retail spinner the in-flight AH op renders ("Downloading data .." /
-/// "Placing bid ...", observation record
-/// .agents/skills/retail-observe/references/auction-house.md).
+/// Which spinner the in-flight AH op renders ("Downloading data .." /
+/// "Placing bid ..."). Unverified lead, untracked note auction-house.md: does
+/// the reference show these strings for these ops?
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuctionBusy {
@@ -1800,8 +1801,9 @@ pub enum CutsceneCue {
     EventParticipant {
         server_id: u32,
     },
-    /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
-    /// `CanIMove` is false (research/XiEvents/OpCodes/0x0020.md,
+    /// 0x20: write the event lock flag `CliEventUcFlag`; while it holds, the
+    /// player's `CanIMove` is false. Unverified lead
+    /// (research/XiEvents/OpCodes/0x0020.md,
     /// research/XIClient ActorTelemetry::CanIMove).
     PlayerControl {
         locked: bool,
@@ -3542,7 +3544,7 @@ pub enum AgentEvent {
     /// The event session closed and everything scoped to it reverts. Sent on
     /// every exit — script end, cancel, watchdog release, zone change,
     /// disconnect — because an event body routinely locks the camera and never
-    /// unlocks it (retail's teardown is the zone change).
+    /// unlocks it. Unverified lead: is the zone change the reference's teardown?
     CutsceneEnded,
     EventActorPlaced {
         id: u32,
@@ -4784,8 +4786,9 @@ pub enum AgentCommand {
 
     /// One step back out of a client-local menu tree (the Mog House Moogle and
     /// exit-door menus): pop a level, or end the interaction at the root.
-    /// Retail backs out one level per Esc and closes only from the root
-    /// (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
+    /// Unverified private-server lead (untracked note
+    /// 2026-07-17-moghouse-menu.md): does the reference back out one level per
+    /// Esc and close only from the root?
     /// A server-driven event has no levels, so this ends it exactly as
     /// [`AgentCommand::EndEvent`] does.
     EndEventBack,
@@ -6376,8 +6379,9 @@ fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
 }
 
 /// Client-side animation lock for instant actions (job abilities, weapon skills,
-/// ranged attack): retail plays a short action animation during which the next
-/// command is ignored. A feel tuning the LSB data doesn't expose as one value.
+/// ranged attack). A feel tuning the LSB data doesn't expose as one value.
+/// Unverified lead: does the reference ignore the next command during a short
+/// action animation?
 pub const INSTANT_ACTION_LOCK_MS: u32 = 1000;
 
 #[cfg(test)]
