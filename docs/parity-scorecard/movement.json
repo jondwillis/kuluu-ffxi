@@ -1029,6 +1029,15 @@
    "bead": "kuluu-next-xc79",
    "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json; artifacts/implement-b978-w68/",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "c2s 0x015 from a standing caster: send interval, MoveFlame and face target on a self cast and a cast on a mob",
+   "status": "matched",
+   "reason": "implement-084c-w407 2026-12-25 paired: median interval 0.41 s reference, 0.40 to 0.41 Kuluu; MoveFlame 2 on both; self Cure sends the own index, mob cases send the mob index. Stone used for the mob cast. Walking not covered.",
+   "bead": "kuluu-next-dwfc.5.58",
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json; artifacts/implement-084c-w407/p015-ref-self.json, p015-ref-mob.json, p015-kuluu.log",
+   "identity": "november"
   }
  ]
 }
