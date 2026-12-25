@@ -1797,6 +1797,42 @@ fn flood_drain_waits_for_self_pos_seed() {
     );
 }
 
+fn magic_on_target() -> crate::state::ActionKind {
+    crate::state::ActionKind::CastMagic {
+        spell_id: 1,
+        pos_x: 0.0,
+        pos_y: 0.0,
+        pos_z: 0.0,
+    }
+}
+
+/// Face targets from docs/remote-caster-mw00-control-implement-084c-w332-20261224.json:
+/// own index 1024 after a self Cure with nothing selected, the rabbit 7 for Dia on it.
+#[test]
+fn a_self_cast_faces_the_own_index() {
+    assert_eq!(
+        face_target_after_action(0, &magic_on_target(), 1024, Some(1024)),
+        1024
+    );
+}
+
+#[test]
+fn a_cast_on_the_selected_mob_faces_the_mob() {
+    assert_eq!(
+        face_target_after_action(7, &magic_on_target(), 7, Some(1024)),
+        7
+    );
+}
+
+/// The same record: MoveFlame 2 from a standing player. A moving player was not recorded.
+#[test]
+fn a_standing_player_sends_move_flame_two() {
+    let here = v(60.0, 262.0, -62.0);
+    assert_eq!(move_flame(Some(here), here), 2);
+    assert_eq!(move_flame(Some(here), v(61.0, 262.0, -62.0)), 0);
+    assert_eq!(move_flame(None, here), 0);
+}
+
 #[test]
 fn running_player_sends_a_position_every_410_ms_not_every_tick() {
     let start = std::time::Instant::now();

@@ -2350,6 +2350,18 @@ pub(crate) fn build_subpacket_pos(
 #[cfg(test)]
 mod tests {
 
+    /// The 0x015 a standing caster sends after a self Cure, TimeNow aside
+    /// (docs/remote-caster-mw00-control-implement-084c-w332-20261224.json).
+    #[test]
+    fn a_standing_position_update_matches_the_reference_bytes() {
+        let packet = super::build_subpacket_pos(0x013c, 60.0, 262.0, -62.0, 192, 1024, 2)
+            .expect("finite coordinates");
+        assert_eq!(packet[..4], [0x15, 0x10, 0x3c, 0x01]);
+        let body: String = packet[4..24].iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(body, "00007042000078c20000834300000200c0000004");
+        assert_eq!(packet[28..], [0; 4]);
+    }
+
     /// c2s 0x03B as the server reads it: kind, the mannequin's container, slot
     /// and equipment slot, then Storage and the item's slot
     /// (vendor/server/src/map/packets/c2s/0x03b_subcontainer.h).
