@@ -879,3 +879,16 @@ fn log_rows_take_the_shared_proportional_list_face() {
         assert_eq!(font.font_size, style::text_size::LIST.into());
     }
 }
+
+#[test]
+fn the_log_panel_title_draws_the_shared_page_arrows() {
+    let mut app = app(ConfigListId::Log(LogWindow::One, RowGroup::Chat));
+    let world = app.world_mut();
+    let mut sides: Vec<bool> = world
+        .query::<&crate::hud::pixel_shape::PageArrow>()
+        .iter(world)
+        .map(|arrow| arrow.points_left)
+        .collect();
+    sides.sort_unstable();
+    assert_eq!(sides, [false, true]);
+}
