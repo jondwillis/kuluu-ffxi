@@ -3285,22 +3285,20 @@
   {
    "family": "content",
    "scenario": "Monstrosity: own nameplate icon and name outside MON",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the Monstrosity icon outside MON; after an in-place job change the name is blank.",
+   "status": "matched",
+   "reason": "Kuluu 2cf850dc3 draws '?' and the character name outside MON and the icon with the species name inside MON, as the stored reference frames.",
    "bead": "kuluu-next-fk50.196",
-   "evidence": "docs/monstrosity-exit-route-changejob-implement-d433-w14-20261225.json (Kuluu 8c645b35d); artifacts/implement-d433-w14/",
-   "identity": "november"
+   "evidence": "docs/monstrosity-own-plate-kuluu-check-implement-d433-w33-20261225.json; artifacts/implement-d433-w33/ (c0, i7, h1, j2, j3)",
+   "identity": "d433-w33-2cf850dc3"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows '?' and the character name; Kuluu shows the Monstrosity icon and the name.",
+   "status": "matched",
+   "reason": "New adventurer monipulator: Kuluu 2cf850dc3 draws '?' and the character name, as the reference. A non-new target in the Feretory is unobserved on the reference.",
    "bead": "kuluu-next-fk50.197",
-   "evidence": "docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json observed.new_adventurer_on (zone 100); artifacts/implement-d433-w14/i9_ref.png (Feretory)",
-   "identity": "d433-w27-78326630d"
+   "evidence": "docs/monstrosity-remote-nameplate-kuluu-check-implement-d433-w33-20261225.json; artifacts/implement-d433-w33/i7_kuluu.png; artifacts/implement-d433-w14/i9_ref.png",
+   "identity": "d433-w33-2cf850dc3"
   },
   {
    "family": "content",
@@ -3334,12 +3332,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: another player's monipulator plate and Target header when that player is not a new adventurer",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the linkshell pearl (normal player marker) and no Target icon; Kuluu draws the Monstrosity icon in both. Observed in West Ronfaure.",
+   "status": "matched",
+   "reason": "Kuluu 2cf850dc3 draws the linkshell pearl and name, with no Target header icon, as the reference. Observed in West Ronfaure.",
    "bead": "kuluu-next-fk50.197",
-   "evidence": "docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json observed.new_adventurer_off; artifacts/implement-d433-w27/new_off_ref.png and new_off_kuluu.png",
-   "identity": "d433-w27-78326630d"
+   "evidence": "docs/monstrosity-remote-nameplate-kuluu-check-implement-d433-w33-20261225.json; artifacts/implement-d433-w33/off_kuluu.png; artifacts/implement-d433-w27/new_off_ref.png",
+   "identity": "d433-w33-2cf850dc3"
   }
  ]
 }
