@@ -3434,6 +3434,28 @@
    "bead": "kuluu-next-zqlo.31.40",
    "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/keyassign_title_2x.png",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors > For Others: 'HP/MP others recover' recolours another player's Cure cast and recover lines",
+   "status": "matched",
+   "reason": "Edited to pure green on both: the other character's cure draws green and the own cure keeps the self colour.",
+   "bead": "kuluu-next-vxne.14",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
+  },
+  {
+   "family": "config",
+   "scenario": "Font Colors defaults: tint of HP/MP recover lines for self and another player",
+   "needs": [
+    "kuluu-next-vxne.83"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Mean bright RGB other: reference 212,227,243, Kuluu 211,216,219; self: reference 211,247,253, Kuluu 167,221,223.",
+   "bead": "kuluu-next-vxne.14",
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
+   "identity": "0e8f-w68-62c6934ff"
   }
  ]
 }
