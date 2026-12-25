@@ -13,7 +13,8 @@
 //! Row text, orb and gauge colours follow the row class (see
 //! [`VanaboutRowClass::look`]); the palette comes from the paired observation
 //! docs/vanabout-gate-list-paired-observations-impl-vb-w21-20261205.json.
-//! The window also draws a list cursor arrow, header page arrows, a scrollbar
+//! The window also draws the shared hand pointer on the cursor row, header
+//! page arrows, a scrollbar
 //! and eight full rows; the cursor reaches the eighth before the list scrolls.
 //!
 //! The same window draws each page in [`QuestsListPages`]: the Records of
@@ -28,6 +29,8 @@ use bevy::ui_widgets::Button;
 
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_cell_art::{self, MenuCellCursor};
+use super::menu_list;
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
     MenuRoute, MenuRowSelection,
@@ -59,7 +62,6 @@ const ORB_LARGE: Length = Length::points(12.0);
 const ORB_SMALL: Length = Length::points(8.0);
 const ARROW: Length = Length::points(7.0);
 const ARROW_STROKE: Length = Length::points(2.0);
-const CURSOR_ARROW_LEFT: Length = Length::points(18.0);
 const HEADER_ARROW_INSET: Length = Length::points(24.0);
 const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
@@ -514,19 +516,22 @@ fn spawn_header_arrows(panel: &mut ChildSpawnerCommands, more_above: bool, more_
     }
 }
 
-fn spawn_cursor_arrow(line: &mut ChildSpawnerCommands, selected: bool) {
-    if !selected {
-        return;
-    }
-    line.spawn(Node {
-        position_type: PositionType::Absolute,
-        left: CURSOR_ARROW_LEFT.val(),
-        top: ROW_HEIGHT.plus(ARROW.times(-1.0)).times(0.5).val(),
-        ..default()
-    })
-    .with_children(|slot| {
-        slot.spawn(chevron(0.0, CURSOR_ROW));
-    });
+/// The shared hand pointer beside the cursor row's orb.
+fn spawn_cursor_pointer(line: &mut ChildSpawnerCommands) {
+    line.spawn((
+        MenuCellCursor::Side,
+        Node {
+            position_type: PositionType::Absolute,
+            left: ORB_LEFT.plus(space::GUTTER.times(-1.0)).val(),
+            top: ROW_HEIGHT
+                .plus(menu_list::FOCUS_BAR_HEIGHT.times(-1.0))
+                .times(0.5)
+                .val(),
+            height: menu_list::FOCUS_BAR_HEIGHT.val(),
+            ..default()
+        },
+    ))
+    .with_children(menu_cell_art::spawn_list_pointer_anchor);
 }
 
 fn row_name(name: &str, colour: Color) -> impl Bundle {
@@ -559,9 +564,11 @@ fn spawn_row(
             Hovered::default(),
         ))
         .with_children(|line| {
+            if selected {
+                spawn_cursor_pointer(line);
+            }
             let Some(progress) = row.progress_text() else {
                 if let Some(name) = &row.name {
-                    spawn_cursor_arrow(line, selected);
                     line.spawn(row_name(name, row.class.text_colour(selected)));
                 }
                 return;
@@ -578,7 +585,6 @@ fn spawn_row(
                 ..default()
             })
             .insert(BackgroundColor(look.orb));
-            spawn_cursor_arrow(line, selected);
             line.spawn(row_name(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),
@@ -983,6 +989,28 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert!(texts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn the_cursor_row_takes_the_shared_hand_pointer() {
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        let world = app.world_mut();
+        let cells: Vec<(MenuCellCursor, Entity)> = world
+            .query::<(&MenuCellCursor, &ChildOf)>()
+            .iter(world)
+            .map(|(cursor, parent)| (*cursor, parent.parent()))
+            .collect();
+        assert_eq!(cells.len(), 1);
+        assert_eq!(cells[0].0, MenuCellCursor::Side);
+        assert_eq!(world.get::<Row>(cells[0].1).unwrap().index, 0);
+        assert_eq!(
+            world
+                .query_filtered::<(), With<menu_cell_art::ListMenuPointerAnchor>>()
+                .iter(world)
+                .count(),
+            1
+        );
     }
 
     #[test]
