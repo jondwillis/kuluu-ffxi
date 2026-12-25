@@ -11022,6 +11022,250 @@
    "bead": "kuluu-next-6sr7j",
    "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/ref_i900_firstsight2.json, kuluu_i900_firstsight2.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina daytime mist: chimney and ferry funnel smoke, and a bright quad near the docked ferry",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows smoke from the cliff chimney and ferry funnel; Kuluu shows none and draws a bright translucent rectangle near the docked ferry. Paired frames, Kuluu ad08064 against reference feca21f. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-1gn1",
+   "evidence": "/tmp/kuluu-jw/e6-pmist3.png, crop-mist3-sq.png, crop-mistrot.png, e6-pmistfp.png, draws-mist1.txt",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina far water tiles: extent past the zone far clip (302)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws water tiles only out to z=-260, consistent with a far cull at the zone max_far_clip; Kuluu draws tiles at z -300 to -380. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-1gn1.2",
+   "evidence": "Bead kuluu-next-1gn1.2 description",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina dock lamps at 23:00: four-point star glints",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws four-point star glints on each dock lamp; Kuluu draws small warm glows with no rays. Matched Selbina 23:00 pair. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-1gn1.3",
+   "evidence": "/tmp/kuluu-jw/e6-pnight4.png, crop-night4.png",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria: pale plume around and behind Raminel",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User reports the reference shows no plume; Kuluu draws a pale dense plume around and behind targeted Raminel (user capture 2026-11-07; settings and time unverified). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-6jnz",
+   "evidence": "/Users/jon/Downloads/Screenshot 2026-11-07 at 7.20.04 AM.png",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina night sea: faint vertical panel bands",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows no bands; Kuluu shows faint vertical panel bands across the night sea, about +8 levels per band. Paired captures at (17.98,-14.56,60), 2026-11-02. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-7vt4",
+   "evidence": "artifacts/kuluu-esh-20261102/5m6p (n-sea-lit2.png)",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote player after Clarion Call or Mikage: return to idle from the ability end pose",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference character is back in idle by about 4.5 s; in Kuluu the other player still holds both arms out until the next action. implement-b978-w36 2026-12-22.",
+   "bead": "kuluu-next-8sqm",
+   "evidence": "artifacts/implement-b978-w36/spells/mikage_before.jpg, clarion_call_after.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Veridical Conflux crystal: cutout, opacity and glow",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User paired crops show excess cutout and partial opacity in Kuluu's upper Conflux crystal and substantially different glow and lighting from the reference. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-caxl",
+   "evidence": "artifacts/conflux-material-20261102",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 35 event 102 Ascend: Cermet Portal emblem hides after the choice",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference emblem is gone about 2 s after the choice; Kuluu keeps it until the scene ends. implement-b978-w56 2026-12-23.",
+   "bead": "kuluu-next-db5u",
+   "evidence": "artifacts/implement-b978-w56/door-event102-ref-kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stone nuke: upright smoke wisps at the edge of the ground puff",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "From 3.3 to 4.5 s after the cast Kuluu draws thin upright wisps at the edge of the ground puff. The reference shows none.",
+   "bead": "kuluu-next-dwfc.20",
+   "evidence": "artifacts/implement-b978-w36/projected/stone_puff_zoom.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Meteor cast at night: brightness of the effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Mean night RGB gain is 34.1 24.4 14.4 in the reference and 53.3 38.4 23.5 in Kuluu; noon agrees within about 10% (implement-b978-w36, 2026-12-22).",
+   "bead": "kuluu-next-dwfc.22",
+   "evidence": "docs/zone-projected-footprint-observations-20261222.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): copy widths and copy centre spread",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference copy widths are 482 to 624 px and Kuluu 433 to 827 px; reference copy centres spread about 7% wider than its fan centres (2026-12-20).",
+   "bead": "kuluu-next-f6s0.18.98",
+   "evidence": "docs/camera-space-distortion-observations-20261220.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shallow-water ripple ring: Reisenjima river bed where the water surface is far below the feet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At !pos -577.31 -40.2 -99.55 291 the reference draws no ring; Kuluu draws one at the feet (2026-12-24, pin 4cb22de). Related falls row treats the shared-edge tie as matched.",
+   "bead": "kuluu-next-f6s0.20.45",
+   "evidence": "artifacts/implement-c399-w69/riv/, docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired frames 2026-12-19 (zone 61, !pos 682 -24 363, weather 1): Kuluu draws a dark band or grey smoke column over the ridge; the reference draws neither at the same time and view. Owning generator not identified.",
+   "bead": "kuluu-next-fk50.138",
+   "evidence": "Bead kuluu-next-fk50.138 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Riverne - Site #B01 (zone 29) night sky: green vortex brightness and dark ring (Vana 1:33 to 2:36)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference ring pixels below luma 8 are 63 to 78 percent and disc p99 181 to 204; Kuluu reads 0 to 18 percent and 224 to 254, so the vortex is brighter with a weak or absent ring. Later fix attempts (2026-12-23) gave no measurable gain.",
+   "bead": "kuluu-next-fk50.179",
+   "evidence": "Bead kuluu-next-fk50.179 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina sheet water brightness at pose 60 1.04 -60, Vana about 16 (weather 0)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The stored reference frame reads water box median RGB 33,105,90; Kuluu e3b2e5762 reads 63,130,112. Reference hour and weekday were not matched. Cause not examined (2026-12-24). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-fk50.193",
+   "evidence": "artifacts/implement-084c-w25/ref/p3_out.png; artifacts/implement-084c-w40/d",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Stored reference series reads far-box mean luma 26.9 to 34.6; Kuluu reads 38.7 (2026-12-24) and 41.0 earlier. The camera pose did not frame exactly as the reference series. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-fk50.194",
+   "evidence": "artifacts/implement-3417-w23/surf.json; artifacts/implement-084c-w40/e",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-084c-w309 2026-12-24: the reference shows plain sea; Kuluu 324cc2919 draws a pale band with a wavy top edge just below the horizon, by day (8:10) and night (20:10), weather 0.",
+   "bead": "kuluu-next-fk50.195",
+   "evidence": "artifacts/implement-084c-w309/item5/yah_sun1_pair.png, yah_moon1_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Particle census 2026-12-22: reference has tobi/wbi6 2 live and effe/smk1 4; Kuluu has wbi6 15 (no directory label) and smk1 0. Single sample; no visual was checked. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-igdd",
+   "evidence": "artifacts/implement-b978-w36/f2yc/z2.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fenrir and Leviathan summon models: facet artefacts, and a grey slab about 7 s into the Leviathan arrival",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-3471-w230 2026-12-21: Kuluu draws visible facet artefacts on both avatar models and a grey slab at about 7 s of the Leviathan summon; reference 4cb22de shows neither.",
+   "bead": "kuluu-next-ptu4.34",
+   "evidence": "Bead kuluu-next-ptu4.34 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mounting a chocobo: rider stays opaque while only the mount fades in",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-11-08: in the reference self mount the rider stays opaque and only the chocobo ghosts in. In a Kuluu (2423462) remote mount rider and chocobo both vanish and fade in together. The reference remote view is not captured. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-r2sp.1",
+   "evidence": "/tmp/kuluu-jw/rmnt/rmnt-sheet.png; /tmp/kuluu-jw/mnt/mnt-sheet.png",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure: large pink swirl at camera-left, idle included, at 08:40",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-0a90-w36 (Kuluu fe2818a0): a large pink swirl shows in every Kuluu frame; the reference shows none at 08:40 Vana time. Source unidentified. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-s25e",
+   "evidence": "Bead kuluu-next-s25e description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mounted player ground shadow below High shadow setting: chocobo silhouette",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User report 2026-11: the reference shows the chocobo's shadow; Kuluu below High shows a rider-only shadow, with the mount shadow only at High. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-u7y1",
+   "evidence": "artifacts/world-visual-20261108/mounted-shadow.png",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "First monster death of a Kuluu process (garuda): frame stall and late body removal",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-24 (implement-084c-w101, Kuluu 3bdcb4df7): the first death stalled about 0.6 s and the body went at +2.73 to 2.84 s against reference +2.26 to 2.37 s; deaths 2 to 6 ended within 0.23 s. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-w7r7.158",
+   "evidence": "artifacts/implement-084c-w101/g1/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic (insertDynamicEntity) mob: Goblin model and its removal after despawn",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-67d9-p16 2026-12-05: the reference draws the Goblin model named Goblin_Digger. Kuluu draws a salmon placeholder disc named 'Goblin Digger', which stays after !synaggro off despawns it. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-wbwy",
+   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Idle pose of equipped Elvaan male NPCs: posed chest height",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Kuluu's posed chest anchor on Guilerme, Anieuvansand and Phairupegiont is 0.021 to 0.030 yalm above position-matched reference captures (2026-11-04). Female NPCs and a Phantom gems Box agree. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-wws.16.3.1",
+   "evidence": "artifacts/first-person-pose-20261103/target-anchor-bone-reference; target-anchor-native/anchor-comparison.json",
+   "identity": "october"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Look size 4 entity with animation 55 (zone 230 furniture) revealed to status 0",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: When revealed, the reference draws a chest and hex tables; Kuluu loads file 0x791C plus the model word and draws a large ship hull. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-yk0b",
+   "evidence": "artifacts/sandoria-structure-20261106/qvri-inj-s0a55n.png; pair-qvri-eye.png",
+   "identity": "october"
   }
  ]
 }

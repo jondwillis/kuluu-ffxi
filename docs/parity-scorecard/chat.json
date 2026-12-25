@@ -1579,6 +1579,51 @@
    "bead": "kuluu-next-vxne.88",
    "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item2_escape; artifacts/implement-0e8f-w91/",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log window backdrop: fill colour over the scene",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference log window background median is (40,39,53); Kuluu is (35,32,70), bluer. implement-3471-w93/w94 2026-12-20; the fill is translucent, so compare on one scene. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-0x8c.21",
+   "evidence": "Bead kuluu-next-0x8c.21 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Log Window focus marker on the compact log (F)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws no outline, only a small marker at the left of the top edge; Kuluu draws a gold outline around the window. kuluu-next-ncys paired trial. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-75s2",
+   "evidence": "Bead kuluu-next-75s2 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat mode label: italic face and border line fading out beside it",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference label is italic and the border line fades out about 8 px each side; Kuluu draws it upright over an unbroken border (after c91082f). Only Say observed in the reference. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-7cm6",
+   "evidence": "reference-v34-chatzone 61-z008; native-v117-saylabel 80-default",
+   "identity": "october"
+  },
+  {
+   "family": "chat",
+   "scenario": "Window 2 box height after leaving Config when one new line arrives",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: After Config, the reference shrinks to a one-row box on the next line; Kuluu stayed 15 rows tall for 80 s. implement-b978-w64 2026-12-23; conditions not identical. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-8q16",
+   "evidence": "artifacts/implement-b978-w64/buf2/hold2_ref.png, off2_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Log mode A1 zone dialog line: stroke weight and dark outline",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the A1 line (Bastok Markets zone dialog entry 3) in thin light-grey glyphs without the dark outline. Kuluu draws it at its usual weight. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-u8sx",
+   "evidence": "artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png; native-v125-modes/96-modes.png",
+   "identity": "october"
   }
  ]
 }

@@ -772,6 +772,15 @@
    "bead": "kuluu-next-zqlo.31.115",
    "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/shop_count_max_kuluu720.png",
    "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell/Cancel: item detail box position while Current Gil is hidden",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference hides Current Gil and leaves the item detail box at its usual x. Kuluu removes the gil box from layout, so the detail box slides left under the list. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.28.9",
+   "evidence": "artifacts/guild-branches-survey-portal/sell-wolf-quantity.png, artifacts/f6s0.28.7-c7a1/k2/05-sell-confirm.png",
+   "identity": "november"
   }
  ]
 }

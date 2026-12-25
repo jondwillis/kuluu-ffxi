@@ -666,6 +666,16 @@
    "bead": "kuluu-next-rvly.32",
    "evidence": "Paired 2026-12-24 (implement-0e8f-w38): docs/map-party-dots-other-region-paired-observations-implement-0e8f-w38-20261224.json; artifacts/implement-0e8f-w38/rvly32/ref-map2-ally-zone230.png, artifacts/implement-0e8f-w38/rvly32/kuluu-map2-ally-zone230.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map Markers after the Gwinar tour: city landmarks on the green page, none on the red page",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 4cb22de1: after Gwinar the reference shows empty red slots and no landmark dots; Right shows seven green names and three labels. Kuluu draws landmarks on both pages and leaves the green slots empty.",
+   "bead": "kuluu-next-rvly.42",
+   "evidence": "Bead kuluu-next-rvly.42 description and notes",
+   "identity": "november"
   }
  ]
 }

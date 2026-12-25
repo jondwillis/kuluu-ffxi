@@ -4756,6 +4756,72 @@
    "bead": "kuluu-next-dwfc.5.59",
    "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/s11_ref.png, s11_kuluu.png, scale1_ref.png, scale1_kuluu.png; Kuluu e00492145 (build not final)",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 225 (zone 102): time from the page press to black screen and picture",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After the page press the reference screen is black by 0.5 s. Kuluu fades over about 1 s and shows the picture about 1.2 s later, 4.9 s against 3.6 s (implement-b978, 2026-12-23).",
+   "bead": "kuluu-next-dwfc.3.17",
+   "evidence": "artifacts/implement-b978-w36/w3/onset-r, artifacts/implement-b978-w36/w3/onset-k",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangruf Wadi geyser event 11: camera height during the event",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference camera eye stays at height -0.39 and looks slightly up at the player. The Kuluu eye rises to -4.13 (up-negative) and looks down (implement-b978-w36, 2026-12-23).",
+   "bead": "kuluu-next-dwfc.5.56",
+   "evidence": "artifacts/implement-b978-w36/return/gey11cam.txt, artifacts/implement-b978-w36/return/k/gey11.json, artifacts/implement-b978-w36/return/kuluu-sheet.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 234: white elliptical glow behind the subtitle from 20 to 28 s",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws no glow. Kuluu draws a white elliptical glow near the ground behind the subtitle. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.18.46",
+   "evidence": "artifacts/nameplate-size-20261110/native-v50-mines-spline, reference-v17-mines-burst, docs/event-mines-opening-live-observations.json",
+   "identity": "october"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo Circuit Michaela event ended with Quit: player stays on the floor",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference stays on the floor at (-319.419, -527, 0). The Kuluu player pose z grows about 30 per second without limit and draws an empty void (survey-a0a0-w35, 2026-12-04). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.27.19.2",
+   "evidence": "Bead kuluu-next-f6s0.27.19.2 description",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Unanswered event talk or update: c2s 0x01A and 0x05B resend cadence",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-2660-w27 2026-12-19: the reference resends an unanswered 0x01A talk or 0x05B update about every 0.5 s. Kuluu sends each once and waits.",
+   "bead": "kuluu-next-yxn4.125",
+   "evidence": "docs/event-homepoint-touch-paired-observations-yxn4-55-20261219.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Story cutscene csid 758: last-shot camera framing",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Kuluu shows an overhead view in the last shot of csid 758; reference frame cs16 does not. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-yxn4.23",
+   "evidence": "Bead kuluu-next-yxn4.23 description (reference frame cs16)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 758 dialogue: pause length before three lines",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Paired frame-timed traces (yxn4.16, pin 4cb22de): pauses before 'Oh my', 'Your lack of reaction' and 'There is but one thing' are 0.22-0.26 s shorter in Kuluu; others agree within 0.1 s. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-yxn4.24",
+   "evidence": "docs/event-dialogue-pacing-observations.json; artifacts/cspace-c9e1",
+   "identity": "november"
   }
  ]
 }

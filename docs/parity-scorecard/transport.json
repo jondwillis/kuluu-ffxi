@@ -1520,6 +1520,34 @@
    "bead": "kuluu-next-f6s0.20.46",
    "evidence": "artifacts/implement-0e8f-w13/ref/{u03,u06b,u07,u08}_ref.png and artifacts/implement-0e8f-w24/kuluu/{ruaun_p2_1,ruaun_p2_2,ruaun_fare,ruaun_nowhere,ruaun_after_refusal,ruaun_escape,ruaun_zoned}.png",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Dismount: departing chocobo fades out while it recedes",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference chocobo is translucent while it recedes; Kuluu hides it at the fade midpoint. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-boad.1",
+   "evidence": "artifacts/nameplate-size-20261110/reference-v6-mount/21-dismount-tail.png; docs/mount-dismount-live-observations.json",
+   "identity": "october"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry cabin zone-in: hull present on the first 1-2 rendered frames",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the cabin at once. After !zone 220 or 227 Kuluu draws open sea with no hull for about 1-2 frames (implement-ad37-w41, 2026-12-16). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.30.18",
+   "evidence": "artifact f6s0-30-1-vessel-hud-20261216",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry arrival: chat log rows at the start of the docking shots",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-21 (implement-846d-w53): Kuluu adds the weather forecast and Humilitie's ship-ready line at the shot start; stored reference arrivals log neither.",
+   "bead": "kuluu-next-yxn4.131",
+   "evidence": "Bead kuluu-next-yxn4.131 description and notes",
+   "identity": "november"
   }
  ]
 }

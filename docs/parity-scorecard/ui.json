@@ -802,6 +802,15 @@
    "bead": "kuluu-next-zqlo.31.123",
    "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
    "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Unfocused menu window body: Items list beside the focused trade window",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draw log shows the unfocused Items list under a gray gradient (0x31414141 to 0x91808080). Kuluu draws every menu window with the focused body. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-tyq",
+   "evidence": "draws-trade.txt (reference draw log #880)",
+   "identity": "october"
   }
  ]
 }

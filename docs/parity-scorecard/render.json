@@ -26,6 +26,15 @@
    "evidence": "build/implement-3b15-w11/ (series log series.log; s1-s9 Vana 6:16-12:11, i1, brightpair_s9.png, bn1/bal3 balcony control, sheet_s9.png)",
    "identity": "november",
    "reason": "Paired trial 2026-12-12 (implement-3b15-w11, binary built from 574ba03a5, zone 230 guild floor 0.3-0.5 yalm from +z wall): reference and Kuluu both show a compact floor blob and no wall band at Vana 6-12h; Kuluu blob does not drift. Outdoor balcony control shows a floor shadow on both. Kuluu blob is darker and crisper than the reference blob (within tolerance, not scored as different)."
+  },
+  {
+   "family": "render",
+   "scenario": "Western Adoulin Waypoint: ground glow projected onto zone meshes, blue-minus-red over the floor at night (20:00 and 21:30)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: W55 (2026-12-01): reference floor blue-minus-red median/p95 is +9/+19 at 20:00 and +16/+23 at 21:30; Kuluu +4/+5 and +12/+12. Kuluu draws projected elements in place instead of projecting them on zone meshes. Related matched row: Platea Triumphus Waypoint ring, orb and ground glow. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-fk50.89",
+   "evidence": "artifacts/w55/r2, artifacts/w55/k/t3; docs/waypoint-projected-glow-observations-20261201.json",
+   "identity": "november"
   }
  ]
 }

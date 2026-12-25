@@ -720,7 +720,10 @@
    "reason": "Kuluu reads no Config Shadows value: it draws the player silhouette and blobs or flat quads for other actors at High, Normal and Off. The reference draws none at Off, and at High gives every actor a silhouette (static reading docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json). Fix split: kuluu-next-ctw2.3.1.1 to .5.",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-ctw2.3.1"
+   "bead": "kuluu-next-ctw2.3.1",
+   "needs": [
+    "kuluu-next-ctw2.3.1.4"
+   ]
   },
   {
    "family": "config",
@@ -3541,6 +3544,15 @@
    "reason": "Reference Right and Left page 15 rows; Kuluu 6b7cc771f ignores them.",
    "bead": "kuluu-next-vxne.90",
    "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Style Lock: zone-entry lock request (c2s 0x053) timing in the zone-in burst",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference sends 0x053 in the zone-in burst before 0x01A; Kuluu sends it when the view first reaches InZone, observed 22 s and 65 s late. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-1yjl.40",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "identity": "november"
   }
  ]

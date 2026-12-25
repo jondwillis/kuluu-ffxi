@@ -336,6 +336,15 @@
    "bead": "kuluu-next-eps6k",
    "evidence": "artifacts/implement-084c-w61/luopan/ (fc_seq.png, zoom.png, kuluu-log.json); ref 4cb22de1 baseline, game 30261102_0; Kuluu d80a40e16; shared xi-trial; Lobbyrone/Lobbykone",
    "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Released avatar or dismissed wyvern: name colour while disappearing",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows grey selected names after owner removal; Kuluu shows yellow names in the same released state (reference 4cb22de1, game 30261102_0). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.22.3.3",
+   "evidence": "artifacts/pet-owner-e2ce (ref4/08-ja-release.png, 15-wyvern-dismiss.png, nat-final/06-avatar-release.png, 12-wyvern-dismiss.png)",
+   "identity": "november"
   }
  ]
 }

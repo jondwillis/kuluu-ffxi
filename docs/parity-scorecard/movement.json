@@ -963,6 +963,72 @@
    "bead": "kuluu-next-f6s0.67.86.4",
    "evidence": "docs/motion-stage-kuluu-check-implement-084c-w387-20261225.json; artifacts/implement-084c-w387/; stored reference artifacts/implement-084c-w316/, -w329/, -w346/",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Convex faceted wall (zone 232 booth bay): frame stall and 0.6-1.0 yalm walker step about 1 s after reaching the post",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs on the same paths were mostly clean (7 of 10); Kuluu had a walker step over 0.2 yalm in all 95 runs, after a long render frame. implement-c399-w29 2026-12-24; still seen on a quiet host by implement-c399-w61.",
+   "bead": "kuluu-next-0cy.43",
+   "evidence": "Bead kuluu-next-0cy.43 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walking the West to East Ronfaure zone line through the gate arch",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference crosses in about 3 s; Kuluu stalled in and just east of the arch and crossed after about 25 s of repeated key holds. survey-67d9-p15 2026-12-05. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-bjyf",
+   "evidence": "docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Position send (c2s 0x015) interval growth under heavy host load",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At host load about 129 the reference stretched its idle send gap to about 2.8 s while Kuluu stayed at 0.4 to 0.9 s (w-impl-j, 2026-12-13).",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.7",
+   "evidence": "docs/event-send-cadence-paired-w-impl-j-20261213.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Off-ground login pose at Southern San d'Oria (104,-4,-57.35): whether the player can walk",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Paired 2026-11-30: the reference player turns but cannot move (walk animation in place); Kuluu walks east to x=111.75 at once. The staged height is 4 yalms off the ground. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-t7c5",
+   "evidence": "Bead kuluu-next-t7c5 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: filtered render position and walk playback speed",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference renders a filtered point, steps the walk playhead by its speed and can keep walking through a short wrap pause. Kuluu follows arrival positions directly, uses a wire-base multiplier and selects idle in that pause. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-wws.16.3.1.1.1",
+   "evidence": "artifacts/remote-npc-locomotion-20261104",
+   "identity": "october"
+  },
+  {
+   "family": "movement",
+   "scenario": "Dismissing an NPC event dialog with a key tap: character stays on the ground",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Chocobo Circuit events 404/405: after Escape or Enter dismisses the dialog the Kuluu character rises about 31 units/s until zone-in. The reference does not drift. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-x7uj",
+   "evidence": "Bead kuluu-next-x7uj description",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After a 1.18 s A hold, run minus camera angle at 0.7 s is 69 degrees in the reference and 76 in Kuluu, so a D press there keeps auto-run in the reference and ends it in Kuluu.",
+   "bead": "kuluu-next-xc79",
+   "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json; artifacts/implement-b978-w68/",
+   "identity": "november"
   }
  ]
 }

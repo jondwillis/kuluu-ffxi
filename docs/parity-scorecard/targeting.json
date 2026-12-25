@@ -876,6 +876,42 @@
    "bead": "kuluu-next-vxne.82",
    "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w74/kuluu-96b186d-checks.txt",
    "identity": "0e8f-w74-96b186dcb"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Dismount: self target line hidden during the sequence",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference drops the self target line when the dismount starts and restores it about 3.1 s later; Kuluu shows it throughout. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-boad.2",
+   "evidence": "docs/mount-dismount-live-observations.json",
+   "identity": "october"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target <me> typed with another target: retargets self",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference retargets self. Kuluu leaves the target unchanged, although /target <own name> works (impl-tm2, Mini, main 23a33087). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-eryw",
+   "evidence": "Bead kuluu-next-eryw description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab from the lower Fort Ghelsba lever deck with another player above or nearby",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Tab selected nothing in the reference and the other player in Kuluu (survey ref-sh56/nat-sh56, 2026-11-14). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.31.14",
+   "evidence": "Bead kuluu-next-f6s0.31.14 description",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Typed /bow <stnpc> while not engaged: sub-target cursor",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference opened a sub-target cursor for typed /bow <stnpc> (implement-084c-w18 session, 2026-12-23). Kuluu 491c3b43a emotes at once with no pick (2026-12-24). The /target <stnpc> reference behavior is not recorded. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-n2df.28",
+   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json",
+   "identity": "november"
   }
  ]
 }

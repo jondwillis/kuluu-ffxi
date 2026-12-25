@@ -309,6 +309,24 @@
    "bead": "kuluu-next-zqlo.31.73",
    "evidence": "docs/ui-check-batch17-implement-084c-w323-20261225.json; artifacts/implement-084c-w323/root_compare.png",
    "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands menu paging with numpad minus while the menu is open",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference pages the Commands menu with numpad minus. Kuluu ignores NumpadSubtract and pages with Right (impl-fontcol-w8 and impl-vxne6-w11, 2026-12-05). Related row covers only opening the menu with numpad minus. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-dr1k",
+   "evidence": "docs/landed-check-fontcol-vxne6-w11-20261205.json",
+   "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Main and Commands menus just after zone-in: Magic and Abilities enabled",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Paired 2026-12-01: the reference shows Magic and Abilities enabled about 1 s after zone-in. Kuluu greys them for about 3 to over 11 s. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-zn0j",
+   "evidence": "docs/magic-abilities-availability-observations.json; artifacts/zkf4-menu-availability/h-zonein-compare.png, q-quick.png, q-main.png, q05-crop.png",
+   "identity": "november"
   }
  ]
 }

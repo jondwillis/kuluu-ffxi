@@ -1718,6 +1718,25 @@
    "bead": "kuluu-next-zdd.6.13",
    "evidence": "artifacts/implement-084c-w372/timing/; artifacts/implement-084c-w320/party/r1_pick_kuluu.png, r10_esc1_kuluu.png; docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json",
    "identity": "084c-w372-1c157d340"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge list: the character's own listing name colour",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the character's own listing name in a different colour. Kuluu does not read the header SlotIndex and Registered fields and does not (2026-12-23). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.66.28",
+   "evidence": "artifacts/implement-b978-w39/concierge-pick/notes.txt",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results window open transition: rows and title 0.3 s after the result line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-084c-w16 2026-12-23: 0.3 s after '/sea all sur' the reference shows the final panel with all rows. Kuluu shows an oversize panel with a dim title and no rows; both agree at 1.4 s.",
+   "bead": "kuluu-next-zdd.7.9",
+   "evidence": "artifacts/implement-084c-w16/sea2_early_kuluu.png, sea2_early_ref.png",
+   "identity": "november"
   }
  ]
 }

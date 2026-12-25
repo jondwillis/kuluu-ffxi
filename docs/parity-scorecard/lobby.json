@@ -1212,6 +1212,15 @@
    "bead": "kuluu-next-zqlo.31.96",
    "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/title_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit: view from behind the moogle before the fade to black",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows a view from behind the moogle for about 1.2 s, then black. Kuluu goes straight to the chase camera (impl-anc-cam, 2026-12-08). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.32.7.8",
+   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json",
+   "identity": "november"
   }
  ]
 }

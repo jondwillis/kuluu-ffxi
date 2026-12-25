@@ -851,6 +851,24 @@
    "bead": "kuluu-next-zqlo.31.22",
    "evidence": "docs/ui-check-batch10a-record-implement-084c-w203-20261224.json; artifacts/implement-084c-w203/drop_pair_4x.png",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item list display order after items are added to free slots (Items menu and synthesis crystal list)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference lists items added to slots 14 to 17 after those in slots 20 to 24, and Wind Crystal (slot 20) before Lightning Crystal (slot 14). Kuluu lists by server slot. The reference ordering rule is not established (2026-11-30). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-oh87",
+   "evidence": "artifacts/kuluu-synthesis-3cb8/retrial/ref/r05.png, r24.png, r25.png, r52.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Dimmed item rows: row icon dims with the name (equipped Linkshell, locked furnishing)",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference dims the icon of a dim row (equipped Linkshell in Items and Mog Safe inventory, Brass Flowerpot). Kuluu dims only the name text. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-zdd.81",
+   "evidence": "artifacts/zdd.72-c7a1/ref1/02-items.png; artifacts/zdd.74-c7a1/r1/05-open00.png; artifacts/zdd.77-c7a1/pair-items.png, pair-mog-safe-crop.png",
+   "identity": "november"
   }
  ]
 }

@@ -643,6 +643,15 @@
    "bead": "kuluu-next-f6s0.110",
    "evidence": "docs/other-actor-footsteps-kuluu-check-implement-0e8f-w69-20261224.json",
    "identity": "0e8f-w69-ba3471e5d"
+  },
+  {
+   "family": "audio",
+   "scenario": "Engage: footstep sound as the player blends into the battle stance",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: On engage the reference requests se101006 (West Ronfaure grass) with the draw sound. Kuluu requested no step because its stance blend never crosses pose height 0. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-zm81.10",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; artifacts/zm81.7-c7a1/n1",
+   "identity": "november"
   }
  ]
 }

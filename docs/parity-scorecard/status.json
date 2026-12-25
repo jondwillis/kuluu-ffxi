@@ -1230,6 +1230,34 @@
    "bead": "kuluu-next-f6s0.35.17",
    "evidence": "docs/npc-names-and-costume-camera-paired-implement-084c-w201-20261224.json; artifacts/implement-084c-w201/pair_bench_costume.png; Kuluu 63e11bedc; 2026-12-24",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Points and Merit spend question: top help bar hidden while Yes | No shows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the top help and title boxes while the question shows. Kuluu keeps an empty framed bar (implement-b978-w67, 2026-12-23). Related spend row excludes it.",
+   "bead": "kuluu-next-f6s0.23.1.7",
+   "evidence": "artifacts/implement-b978-w67/m2_ref.png, artifacts/implement-b978-w67/m2_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Profile art shapes: Mentor flag, nation crest and Rank Points end caps",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: implement-084c-w308 (Kuluu 324cc2919): the reference draws a shaded tan pennant, an ornate San d'Oria emblem and small dot end caps; Kuluu draws a flat orange rectangle, a red square with yellow centre and green bars. Rows, order and text match. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-q8f1e.7",
+   "evidence": "artifacts/implement-084c-w308/r10-02-profile-nonmentor.png, r10-06-profile-mentor.png, k10-01-profile-mentor.png, k10-02-profile-nonmentor.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Currencies window: animated side pointer beside the selected row",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows a yellow/white animated side pointer beside the selected row. Kuluu draws a text '>' prefix. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-zdd.9.6",
+   "evidence": "artifacts/currency-status-20261110/reference/04-currencies.png, 05-scrolled.png",
+   "identity": "october"
   }
  ]
 }

@@ -838,6 +838,15 @@
    "bead": "kuluu-next-zqlo.31.103",
    "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/equipset_grid_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equip. Set equip: number of c2s packets sent for a stored set",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference sends one packet for the whole set. Kuluu sends one packet per slot (Kuluu trial, implement-ad37-w49, 2026-12-16). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.103",
+   "evidence": "docs/equipment-set-file-static-research-implement-ad37-w49-r-20261216.md",
+   "identity": "november"
   }
  ]
 }

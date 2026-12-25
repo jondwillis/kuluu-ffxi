@@ -552,6 +552,25 @@
    "bead": "kuluu-next-f6s0.21.5",
    "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/quests_root_kuluu720.png",
    "identity": "084c-w395-e00492145"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Feretory GM !pos: no 'You have undertaken the timed record 0.' line",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: After !pos to zone 285 Kuluu prints 'You have undertaken the timed record 0.'. The reference showed no such line (survey-485f-w8, 2026-12-01). Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.27.68",
+   "evidence": "docs/survey-485f-w8-instance-paired-observations-20261201.json",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence objective detail: the pane replaces the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-1462-w87 2026-12-23: in the reference the detail replaces the list. Kuluu's detail pane is shorter than the list window and list rows show below it.",
+   "bead": "kuluu-next-zdd.130",
+   "evidence": "Bead kuluu-next-zdd.130 description and notes",
+   "identity": "november"
   }
  ]
 }

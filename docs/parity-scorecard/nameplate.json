@@ -423,6 +423,33 @@
    "bead": "kuluu-next-f6s0.27.95",
    "evidence": "docs/own-nameplate-colour-observations-20261220.json; reference artifacts/own-nameplate-colour-implement-846d-r44/ref/a1-anon.png (Shadecheck after /anon, 4cb22de baseline, game 30261102_0, xi-trial, 2026-12-20); Kuluu artifacts/nameplate-distance-scale-implement-846d-w35/kuluu/kuluu_pose_r10.1.png (Surveythrn, chars.settings AnonymityFlg set)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Home Point crystal: nameplate suppressed",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows no name over Home Point #1; Kuluu draws it. User paired screenshot 2026-11-02. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-8dq",
+   "evidence": "artifacts/nameplate-visibility-20261102/user-pair.png",
+   "identity": "october"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mog House origin: player and Moogle nameplates stacked without overlap",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the player name and a green Moogle plate one line below; Kuluu draws both at one screen position so they overlap. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-chs5",
+   "evidence": "artifacts/nameplate-size-20261110 reference-v30-mh and native-v104-mh",
+   "identity": "october"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mog House entry: Moogle name placement against the local player name",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the green 'Moogle' name clearly below the player name. Kuluu draws it at the same position, ghosted under the player's name. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-zdd.80",
+   "evidence": "artifacts/zdd.79-c7a1/pair-mogmenu.png",
+   "identity": "november"
   }
  ]
 }

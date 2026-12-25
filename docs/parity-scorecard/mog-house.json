@@ -1183,6 +1183,25 @@
    "bead": "kuluu-next-q8f1e.8",
    "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/mh6.png",
    "identity": "084c-w397-e00492145"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House 2F door: Tab while the player faces away from the door",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference Tab selects nothing until the character faces the door. Kuluu selects the door from the start pose (implement-ad37, 2026-12-15).",
+   "bead": "kuluu-next-f6s0.24.26",
+   "evidence": "docs/mog-house-change-floors-c2s-observations-20261215.json, artifacts/implement-ad37-mh-20261215",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House exit and floor change: fade and black screen duration",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-03: the reference shows a black 'Downloading data' screen for 5 to 9 s; Kuluu fades for 3 to 4 s. Loaded host and shared server latency; needs a quiet-host recheck. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-o1jr",
+   "evidence": "docs/mog-house-camera-paired-observations-20261203-w53.json",
+   "identity": "november"
   }
  ]
 }

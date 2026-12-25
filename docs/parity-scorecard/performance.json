@@ -9,6 +9,25 @@
    "reason_class": "needs-fix",
    "reason": "The debug build logs long frames during idle. The diagnostic coalesces spike warnings for one second, so warning frequency does not establish spike periodicity. This is a Kuluu-only performance contract.",
    "identity": "kuluu-only"
+  },
+  {
+   "family": "performance",
+   "scenario": "Event scene-map load and restore frame stall: zone 82 event 214",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-0e8f-w26 2026-12-24: the reference holds 30 fps through SceneMapLoad and SceneMapRestore. Kuluu ba4aa9e7f (debug, loaded host) stops presenting frames for about 1.6 to 1.8 s at each; w71 read 0.54 s at restore. Size on an idle host is not measured.",
+   "bead": "kuluu-next-f6s0.67.98",
+   "evidence": "Bead kuluu-next-f6s0.67.98 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "performance",
+   "scenario": "Second frame stall about 1 s after an event map load or restore: camera BVH build",
+   "status": "unverified",
+   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: In the w26 runs (2026-12-24) Kuluu stalls a second time, 2.0 to 3.3 s (debug, loaded host), after each event map load and restore, while the reference holds 30 fps. The inline camera BVH build is the inferred cause; release cost is not measured. Needs a paired trial on a current build.",
+   "bead": "kuluu-next-f6s0.67.98.1",
+   "evidence": "Bead kuluu-next-f6s0.67.98.1 description and notes",
+   "identity": "november"
   }
  ]
 }
