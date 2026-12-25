@@ -1,4 +1,4 @@
-//! Footstep sound effects for the local player.
+//! Footstep sound effects of actor motion, for the local player and every other actor.
 //!
 //! Observed baseline (pinned reference 4cb22de, game 30261102_0, baseline profile, silent
 //! sound log): a Hume running in Southern San d'Oria requests se101005 about every 350 ms;
@@ -17,33 +17,57 @@
 //! player is silent. A stance change that lifts a foot steps too.
 //!
 //! A routine pose change on a standing actor lifts feet as well, and the reference requests
-//! nothing for it. A landing therefore steps only while the actor moves or is engaged; the
-//! retail routine tests the motion against the idle motion and some further actor state.
+//! nothing for it. A landing therefore steps only while the actor moves or is engaged. A
+//! flying actor is the exception: it sounds at each wing beat while it is still.
+//!
+//! Other actors follow the same trigger, with the reference rule recorded in
+//! docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json.
+//! Their step is mixed by the positional law from the camera eye, at a lower base while
+//! walking. An actor more than about a yalm behind the camera in view depth makes none. The
+//! local player's step keeps the client point-source law.
 //!
 //! A routine can request a step itself (stage [`ffxi_dat::scheduler::FOOTSTEP_SOUND_OPCODE`],
 //! the `dead` routine's body fall). That step serves every actor and reads terrain
 //! [`BODY_FALL_TERRAIN`], not the surface under it.
 //!
 //! Not reproduced: the engage step, because Kuluu's idle-to-battle blend slides the foot
-//! without lifting it; and the reference volume (-557..-643 mB). Not reproduced and not
-//! observed in a trial: the wet `fser` table in rain, squall and thunder; footsteps of
-//! the motion footsteps of other actors, which the routine plays within 30 yalms of the
-//! camera.
+//! without lifting it; and the self step's reference volume (-557..-643 mB). Not reproduced
+//! and not observed in a trial: the wet `fser` table in rain, squall and thunder.
+
+use std::collections::HashMap;
 
 use bevy::prelude::*;
+use ffxi_dat::cib::MovementType;
 use ffxi_dat::footstep::{footstep_dat_id, FootstepTables, BODY_FALL_TERRAIN};
 use ffxi_dat::scheduler::StageKind;
 use ffxi_dat::skel::standard_position;
 
-use super::SfxEvent;
+use super::{
+    SfxEvent, SfxListenerQuery, ATTACHED_VERTICAL_WEIGHT, SOUND_FAR_DEFAULT, SOUND_NEAR_DEFAULT,
+};
 use crate::scheduler_runtime::SchedulerStageEvent;
 use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
-use kuluu_render_core::components::{IsSelf, LookComp};
+use kuluu_render_core::components::LookComp;
 
-/// Feet whose landing the routine tests. Four-legged models add references 10 and 11;
-/// only the biped pair is needed for a PC.
-const FEET: [usize; 2] = [standard_position::RIGHT_FOOT, standard_position::LEFT_FOOT];
+/// Foot standard joints whose landing the routine tests. The first [`BIPED_FEET`] serve
+/// every actor; a Large model adds the other two.
+const FEET: [usize; 4] = [
+    standard_position::RIGHT_FOOT,
+    standard_position::LEFT_FOOT,
+    10,
+    11,
+];
+const BIPED_FEET: usize = 2;
+
+/// Volume bases of another actor's motion step on the 127-step index
+/// (docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json).
+const RUN_BASE_INDEX: f32 = 127.0;
+const WALK_BASE_INDEX: f32 = 101.6;
+
+/// View depth from the camera eye below which the reference does not pose an actor, so it
+/// makes no step at any distance (the same record). Negative depth is behind the eye.
+const UNPOSED_VIEW_DEPTH: f32 = -1.0;
 
 /// Pose-space height of the ground plane. The pose space is y-down, so a raised foot
 /// reads below it.
@@ -103,15 +127,16 @@ pub struct ZoneFootstepTables {
     pub tables: FootstepTables,
 }
 
-/// The local player's foot Info, keyed by the look it was read for, and the landing state
-/// of its feet in the zone the contacts were sampled in.
+/// The landing state of every actor's feet, in the zone the contacts were sampled in.
 #[derive(Resource, Default)]
-pub struct SelfFootsteps {
-    key: Option<(u8, u16)>,
-    pub info: Option<FootInfo>,
-    contacts: FootContacts,
+pub struct ActorFootsteps {
+    contacts: HashMap<Entity, FootContacts>,
     zone: Option<u32>,
 }
+
+/// The feet Info of each equipped look already read, keyed by race and feet model.
+#[derive(Resource, Default)]
+pub struct EquippedFootInfo(HashMap<(u8, u16), Option<FootInfo>>);
 
 pub fn load_zone_footstep_tables(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
@@ -139,27 +164,26 @@ pub fn load_zone_footstep_tables(
     );
 }
 
-pub fn resolve_self_foot_info(
-    q_self: Query<&LookComp, With<IsSelf>>,
-    dll: Option<Res<crate::scheduler_runtime::ActionMainDll>>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
-    mut foot: ResMut<SelfFootsteps>,
-) {
-    let Ok(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) = q_self.single()
-    else {
-        return;
+/// The feet Info of one actor: an equipped look names its feet slot model, any other actor
+/// its own model DAT.
+fn actor_foot_info(
+    look: Option<&LookComp>,
+    actor: Option<&FfxiRenderActor>,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    root: Option<&ffxi_dat::archive::DatRoot>,
+    equipped: &mut EquippedFootInfo,
+) -> Option<FootInfo> {
+    let Some(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) = look else {
+        return actor
+            .and_then(FfxiRenderActor::primary_footstep)
+            .map(|(material, size)| FootInfo { material, size });
     };
-    let key = (*race, *feet);
-    if foot.key == Some(key) {
-        return;
-    }
-    let (Some(dll), Some(root)) = (dll.as_ref().and_then(|d| d.0.as_deref()), dat_root.get())
-    else {
-        return;
-    };
-    foot.key = Some(key);
-    foot.info = equipped_foot_info(dll, root, *race, *feet);
-    info!(target: "audio::footstep", race, feet, info = ?foot.info, "self foot info");
+    let (dll, root) = (dll?, root?);
+    *equipped.0.entry((*race, *feet)).or_insert_with(|| {
+        let info = equipped_foot_info(dll, root, *race, *feet);
+        info!(target: "audio::footstep", race, feet, ?info, "equipped foot info");
+        info
+    })
 }
 
 /// The feet Info of an equipped look, from the model its feet slot resolves to.
@@ -187,6 +211,7 @@ pub fn emit_routine_footsteps(
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     q_actor: Query<(&Transform, Option<&LookComp>, Option<&Children>)>,
     q_render: Query<&FfxiRenderActor>,
+    mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
 ) {
     for ev in events.read() {
@@ -196,20 +221,17 @@ pub fn emit_routine_footsteps(
         let Ok((transform, look, children)) = q_actor.get(ev.actor) else {
             continue;
         };
-        let info = match look {
-            Some(LookComp(kuluu_snapshot::EntityLook::Equipped { race, feet, .. })) => {
-                match (dll.as_ref().and_then(|d| d.0.as_deref()), dat_root.get()) {
-                    (Some(dll), Some(root)) => equipped_foot_info(dll, root, *race, *feet),
-                    _ => None,
-                }
-            }
-            _ => children
-                .into_iter()
-                .flat_map(|c| c.iter())
-                .find_map(|child| q_render.get(child).ok())
-                .and_then(FfxiRenderActor::primary_footstep)
-                .map(|(material, size)| FootInfo { material, size }),
-        };
+        let render = children
+            .into_iter()
+            .flat_map(|c| c.iter())
+            .find_map(|child| q_render.get(child).ok());
+        let info = actor_foot_info(
+            look,
+            render,
+            dll.as_ref().and_then(|d| d.0.as_deref()),
+            dat_root.get().map(AsRef::as_ref),
+            &mut equipped,
+        );
         if let Some(se_id) =
             info.and_then(|info| footstep_sound(&tables.tables, BODY_FALL_TERRAIN, info))
         {
@@ -219,23 +241,66 @@ pub fn emit_routine_footsteps(
 }
 
 /// Whether the actor's motion admits a landing as a step.
-fn admits_motion_step(actor: &FfxiRenderActor) -> bool {
-    actor.inputs.moving || actor.inputs.engage_state != EngageAnimationState::NotEngaged
+fn admits_motion_step(moving: bool, engaged: bool, movement_type: MovementType) -> bool {
+    moving || engaged || movement_type == MovementType::Flying
 }
 
-/// Requests a footstep for each landing of the local player's feet.
+/// The heights of an actor's tested feet; None for a joint it does not test or lack.
+fn foot_heights(actor: &FfxiRenderActor) -> [Option<f32>; FEET.len()] {
+    let tested = if actor.movement_type() == MovementType::Large {
+        FEET.len()
+    } else {
+        BIPED_FEET
+    };
+    std::array::from_fn(|i| {
+        (i < tested)
+            .then(|| actor.standard_point(FEET[i]).map(|p| p.y))
+            .flatten()
+    })
+}
+
+/// Another actor's motion step, mixed by the positional law from the camera eye.
+fn other_actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
+    let base = if running {
+        RUN_BASE_INDEX
+    } else {
+        WALK_BASE_INDEX
+    };
+    let mut step = SfxEvent::at_ranged(
+        se_id,
+        position,
+        SOUND_NEAR_DEFAULT,
+        SOUND_FAR_DEFAULT,
+        ATTACHED_VERTICAL_WEIGHT,
+    );
+    step.volume = base / f32::from(super::se_mixer::FULL_INDEX);
+    step
+}
+
+/// Requests a footstep for each landing of an actor's feet.
 ///
 /// Two feet landing on one frame make one step, as in the retail routine, which plays a
 /// single sound after testing every foot. Reads the pose the actor pass published last
-/// frame. Contacts reset on a zone change,
-/// and no step plays while mounted (the mount's own motion owns those sounds) or K.O.
-pub fn emit_self_footsteps(
+/// frame. Contacts reset on a zone change and while an actor cannot step, so it raises no
+/// landing on the first frame it can again. No step plays for a mounted rider (the mount's
+/// own motion owns those sounds), a mount, a K.O. actor, or another actor that is hidden or
+/// unposed behind the camera.
+pub fn emit_motion_footsteps(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     tables: Res<ZoneFootstepTables>,
     geometry: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
-    q_self: Query<&GlobalTransform, With<IsSelf>>,
-    q_actors: Query<&FfxiRenderActor>,
-    mut steps: ResMut<SelfFootsteps>,
+    dll: Option<Res<crate::scheduler_runtime::ActionMainDll>>,
+    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    listeners: SfxListenerQuery,
+    q_actors: Query<(
+        Entity,
+        &FfxiRenderActor,
+        &ChildOf,
+        Option<&InheritedVisibility>,
+    )>,
+    q_owner: Query<(&GlobalTransform, Option<&LookComp>)>,
+    mut steps: ResMut<ActorFootsteps>,
+    mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
     mut landings: MessageWriter<crate::footmark::FootLanded>,
 ) {
@@ -245,41 +310,84 @@ pub fn emit_self_footsteps(
         steps.zone = zone;
         steps.contacts.clear();
     }
-    let self_entity = snap
-        .self_char_id
-        .and_then(|id| snap.entities.iter().find(|e| e.id == id));
-    let mounted = snap.status_icons.contains(&super::EFFECT_MOUNTED);
-    let actor = self_entity
-        .filter(|e| !e.is_dead() && !mounted)
-        .and_then(|e| q_actors.iter().find(|a| a.world_id == e.id));
-    let Some(actor) = actor else {
-        steps.contacts.clear();
-        return;
-    };
-    let landed = steps
-        .contacts
-        .update(FEET.map(|slot| actor.standard_point(slot).map(|p| p.y)));
-    if !landed.contains(&true) || !admits_motion_step(actor) {
-        return;
+    let entities: HashMap<u32, &kuluu_snapshot::Entity> =
+        snap.entities.iter().map(|e| (e.id, e)).collect();
+    let self_mounted = snap.status_icons.contains(&super::EFFECT_MOUNTED);
+    let camera = listeners.get().camera;
+    let mut previous = std::mem::take(&mut steps.contacts);
+    for (render_entity, actor, parent, visibility) in &q_actors {
+        let Some(entity) = entities.get(&actor.world_id) else {
+            continue;
+        };
+        let Ok((transform, look)) = q_owner.get(parent.parent()) else {
+            continue;
+        };
+        let position = transform.translation();
+        let is_self = snap.self_char_id == Some(actor.world_id);
+        let cannot_step = entity.is_dead()
+            || if is_self {
+                self_mounted
+            } else {
+                entity.mount.is_some()
+                    || visibility.is_some_and(|v| !v.get())
+                    || camera.is_some_and(|c| c.view_depth(position) < UNPOSED_VIEW_DEPTH)
+            };
+        if cannot_step {
+            continue;
+        }
+        let mut contacts = previous.remove(&render_entity).unwrap_or_default();
+        let landed = contacts.update(foot_heights(actor));
+        steps.contacts.insert(render_entity, contacts);
+        let engaged = actor.inputs.engage_state != EngageAnimationState::NotEngaged;
+        if !landed.contains(&true)
+            || !admits_motion_step(actor.inputs.moving, engaged, actor.movement_type())
+        {
+            continue;
+        }
+        let Some(geometry) = geometry.as_deref() else {
+            continue;
+        };
+        let Some(terrain) = geometry.terrain_nearest(position.xz(), position.y) else {
+            continue;
+        };
+        if is_self {
+            landings.write(crate::footmark::FootLanded { position, terrain });
+        }
+        let info = actor_foot_info(
+            look,
+            Some(actor),
+            dll.as_ref().and_then(|d| d.0.as_deref()),
+            dat_root.get().map(AsRef::as_ref),
+            &mut equipped,
+        );
+        let Some(se_id) = info.and_then(|info| footstep_sound(&tables.tables, terrain as u8, info))
+        else {
+            continue;
+        };
+        let running = actor.inputs.moving && !actor.inputs.walking;
+        debug!(
+            target: "audio::footstep",
+            world_id = actor.world_id,
+            name = entity.name.as_deref().unwrap_or("-"),
+            se_id,
+            running,
+            moving = actor.inputs.moving,
+            x = position.x,
+            y = position.y,
+            z = position.z,
+            eye = ?camera.map(|c| c.eye()),
+            view_depth = ?camera.map(|c| c.view_depth(position)),
+            "motion step"
+        );
+        writer.write(if is_self {
+            SfxEvent::at(se_id, position)
+        } else {
+            other_actor_step(se_id, position, running)
+        });
     }
-    let (Some(info), Some(geometry), Ok(xf)) = (steps.info, geometry, q_self.single()) else {
-        return;
-    };
-    let pos = xf.translation();
-    let Some(terrain) = geometry.terrain_nearest(pos.xz(), pos.y) else {
-        return;
-    };
-    landings.write(crate::footmark::FootLanded {
-        position: pos,
-        terrain,
-    });
-    let Some(se_id) = footstep_sound(&tables.tables, terrain as u8, info) else {
-        return;
-    };
-    writer.write(SfxEvent::at(se_id, pos));
 }
 
-/// Baseline footstep sounds for the local player. Added by `system_sound::AudioPlugins`.
+/// Baseline footstep sounds of every actor. Added by `system_sound::AudioPlugins`.
 pub struct FootstepSoundPlugin;
 
 impl Plugin for FootstepSoundPlugin {
@@ -287,13 +395,13 @@ impl Plugin for FootstepSoundPlugin {
         app.add_message::<crate::footmark::FootLanded>()
             .add_message::<SchedulerStageEvent>()
             .init_resource::<ZoneFootstepTables>()
-            .init_resource::<SelfFootsteps>()
+            .init_resource::<ActorFootsteps>()
+            .init_resource::<EquippedFootInfo>()
             .add_systems(
                 Update,
                 (
                     load_zone_footstep_tables,
-                    resolve_self_foot_info,
-                    emit_self_footsteps,
+                    emit_motion_footsteps,
                     emit_routine_footsteps,
                 )
                     .chain()
@@ -312,31 +420,100 @@ mod tests {
         size: 1,
     };
 
+    fn biped(right: Option<f32>, left: Option<f32>) -> [Option<f32>; FEET.len()] {
+        [right, left, None, None]
+    }
+
     #[test]
     fn a_foot_lands_when_it_reaches_the_ground_from_above() {
+        const NONE: [bool; 4] = [false; 4];
         let mut c = FootContacts::default();
-        assert_eq!(c.update([Some(-0.20), Some(0.01)]), [false, false]);
-        assert_eq!(c.update([Some(-0.05), Some(0.02)]), [false, false]);
-        assert_eq!(c.update([Some(0.0), Some(0.02)]), [true, false]);
+        assert_eq!(c.update(biped(Some(-0.20), Some(0.01))), NONE);
+        assert_eq!(c.update(biped(Some(-0.05), Some(0.02))), NONE);
+        assert_eq!(
+            c.update(biped(Some(0.0), Some(0.02))),
+            [true, false, false, false]
+        );
         // Staying planted is not a second step.
-        assert_eq!(c.update([Some(0.01), Some(0.02)]), [false, false]);
-        assert_eq!(c.update([Some(0.01), Some(-0.30)]), [false, false]);
-        assert_eq!(c.update([Some(0.01), Some(0.004)]), [false, true]);
+        assert_eq!(c.update(biped(Some(0.01), Some(0.02))), NONE);
+        assert_eq!(c.update(biped(Some(0.01), Some(-0.30))), NONE);
+        assert_eq!(
+            c.update(biped(Some(0.01), Some(0.004))),
+            [false, true, false, false]
+        );
+        // A Large model's second pair lands too.
+        c.update([None, None, Some(-0.1), Some(-0.1)]);
+        assert_eq!(
+            c.update([None, None, Some(0.0), Some(-0.1)]),
+            [false, false, true, false]
+        );
     }
 
     #[test]
     fn a_planted_idle_and_a_first_sample_never_step() {
+        const NONE: [bool; 4] = [false; 4];
         let mut c = FootContacts::default();
         // First frame after spawn: nothing to compare against.
-        assert_eq!(c.update([Some(0.01), Some(0.01)]), [false, false]);
+        assert_eq!(c.update(biped(Some(0.01), Some(0.01))), NONE);
         for _ in 0..30 {
-            assert_eq!(c.update([Some(0.006), Some(0.009)]), [false, false]);
+            assert_eq!(c.update(biped(Some(0.006), Some(0.009))), NONE);
         }
-        c.update([Some(-0.1), Some(-0.1)]);
+        c.update(biped(Some(-0.1), Some(-0.1)));
         c.clear();
-        assert_eq!(c.update([Some(0.01), Some(0.01)]), [false, false]);
+        assert_eq!(c.update(biped(Some(0.01), Some(0.01))), NONE);
         // A foot with no reference joint never steps.
-        assert_eq!(c.update([None, Some(0.01)]), [false, false]);
+        assert_eq!(c.update(biped(None, Some(0.01))), NONE);
+    }
+
+    #[test]
+    fn a_still_actor_steps_only_when_it_flies() {
+        assert!(!admits_motion_step(false, false, MovementType::Walking));
+        assert!(!admits_motion_step(false, false, MovementType::Large));
+        assert!(admits_motion_step(false, false, MovementType::Flying));
+        assert!(admits_motion_step(true, false, MovementType::Walking));
+        assert!(admits_motion_step(false, true, MovementType::Walking));
+    }
+
+    // Recorded indices and distances of the reference's Forest Hare steps,
+    // docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json.
+    #[test]
+    fn another_actors_step_volume_follows_the_recorded_indices() {
+        let eye = Transform::from_xyz(0.0, 0.0, 0.0).looking_to(Vec3::X, Vec3::Y);
+        let listeners = crate::audio::SfxListeners {
+            player: None,
+            camera: Some(crate::audio::SfxCameraEar::new(
+                &GlobalTransform::from(eye),
+                None,
+            )),
+        };
+        let index = |d: f32, running: bool| {
+            let step = other_actor_step(1, Vec3::new(d, 0.0, 0.0), running);
+            crate::audio::sfx_mix(&step, &listeners, 1.0).index
+        };
+        let run = [(9.59, 95), (20.34, 45), (24.59, 25), (28.97, 4)];
+        let walk = [(9.77, 76), (19.69, 38), (25.09, 18), (29.15, 3)];
+        for (running, cases) in [(true, run), (false, walk)] {
+            for (d, want) in cases {
+                let got = index(d, running);
+                assert!(got.abs_diff(want) <= 1, "d {d} running {running}: {got}");
+            }
+            assert_eq!(index(30.0, running), 0);
+            assert_eq!(index(31.0, running), 0);
+        }
+        assert_eq!(index(2.0, true), 127);
+        assert_eq!(index(2.0, false), 101);
+    }
+
+    #[test]
+    fn only_an_actor_well_behind_the_camera_is_unposed() {
+        let eye = Transform::from_xyz(0.0, 0.0, 0.0).looking_to(Vec3::X, Vec3::Y);
+        let camera = crate::audio::SfxCameraEar::new(&GlobalTransform::from(eye), None);
+        let gated = |p: Vec3| camera.view_depth(p) < UNPOSED_VIEW_DEPTH;
+        assert!(!gated(Vec3::new(5.0, 0.0, 0.0)));
+        assert!(!gated(Vec3::new(-0.93, 0.0, 0.0)));
+        assert!(gated(Vec3::new(-1.1, 0.0, 0.0)));
+        // Far off the view axis is not behind.
+        assert!(!gated(Vec3::new(0.5, 0.0, 20.0)));
     }
 
     fn tables() -> FootstepTables {
