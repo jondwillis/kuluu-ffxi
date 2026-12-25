@@ -1,0 +1,255 @@
+{
+ "record": "roe-quests-stack-count-kuluu-check",
+ "actor": "implement-084c-w395",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "e00492145 (build/implement-084c-w389/bin/kuluu-e00492145, branch implement-084c-w389-b, not on main)",
+ "unit_tests": "w389 test pass finished 2026-12-25: exit 101, one failure, kuluu-render-windows hud::region_maps::tests::campaign_data_fills_the_counts_the_notes_and_the_area_panel (region_maps.rs:1363, left 0 right 1); other suites ok. Not a surface of these Beads.",
+ "server": "shared xi-trial; Surveyfour (charid 15, account sv4ref1114); baseline profile, 1280x720 (frames 2560x1440 box-halved as *720.png)",
+ "fixture": "Set, removed and claimed record 932 (Call Forth an Alter Ego, progress set with !exec player:setEminenceProgress(932,1,1)). Claim gave 300 sparks, 300 limit points and item 10116. Restored after logout by UPDATE: chars.eminence, spark_of_eminence 1200, char_exp.limits 1800, item 10116 row deleted. Position unchanged (230 -110,0,-55). No shop purchase or trade.",
+ "reference": "Stored frames only; no reference client launched.",
+ "evidence": "artifacts/implement-084c-w395/",
+ "surfaces": {
+  "kuluu-next-zqlo.31.95": {
+   "frames": [
+    "roe_set_callforth_kuluu720.png",
+    "roe_set_deeds_kuluu720.png",
+    "roe_remove_kuluu720.png",
+    "roe_claim_detail_kuluu720.png",
+    "roe_claim_kuluu720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w336/roe_set_ref.png",
+    "artifacts/implement-084c-w336/roe_remove_ref.png",
+    "artifacts/implement-084c-w336/roe_claim_ref.png"
+   ],
+   "holds": "Commands column drawn on all three pages; detail window x 16..381 y 47..296 and question box x 130..381 y 298..386 as the reference; pill Yes/No; default Yes (Set, claim) and No (Remove); Number Required and Rewards fixed at the foot.",
+   "behaviour": "Set Yes: one 'You have undertaken' line, detail stays. Remove Yes: record leaves Current, detail closes, count 2/30 to 1/30. Claim Yes: one completion line with rewards, record leaves Current, detail closes. Set of unimplemented record 1061: one refusal line; the branch stays locked until the window closes (documented rule). Request counts are read from server effects, not from packets.",
+   "differs": {
+    "yes_no_pill_width_px": {
+     "ref": 85,
+     "kuluu": 64,
+     "ratio": 0.75
+    },
+    "question_text_width_px": {
+     "set": [
+      113,
+      103,
+      0.91
+     ],
+     "claim": [
+      133,
+      118,
+      0.89
+     ],
+     "remove": [
+      147,
+      126,
+      0.86
+     ]
+    },
+    "detail_layout": "title mark missing, title y 64 against 76, description x 28 y 86 against x 56 y 107, colon missing, footer x 28 against 37"
+   },
+   "row": "different (kuluu-next-zqlo.31.112, .113)"
+  },
+  "kuluu-next-zqlo.31.102": {
+   "frames": [
+    "q_current_kuluu720.png",
+    "roe_current_kuluu720.png",
+    "roe_objlist_kuluu720.png",
+    "roe_tutorial_kuluu720.png",
+    "missions_nations_kuluu720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/item4_eminence/vanabout.png",
+    "artifacts/implement-084c-w302/item4_eminence/roe_current.png"
+   ],
+   "measured_ref_kuluu": {
+    "current_quests_heading_width": [
+     206,
+     207,
+     1.0
+    ],
+    "father_and_son_width": [
+     116,
+     114,
+     0.98
+    ],
+    "roe_current_heading_width": [
+     53,
+     57,
+     1.08
+    ],
+    "roe_count_left_x": [
+     204,
+     201
+    ],
+    "objective_list_heading_width": [
+     109,
+     105,
+     0.96
+    ],
+    "combat_wide_area_width": [
+     155,
+     155,
+     1.0
+    ],
+    "achievements_width": [
+     104,
+     109,
+     1.05
+    ],
+    "quests_artifact_1_width": [
+     149,
+     141,
+     0.95
+    ]
+   },
+   "not_checked": "Vana'Bout list (row disabled on this character). Missions list face is proportional; no reference frame measured. Stem coverage not measured (kuluu-next-zqlo.31.98).",
+   "note": "Current Quests window bottom y 274 against 296 (height 0.91, inside tolerance).",
+   "row": "matched"
+  },
+  "kuluu-next-zqlo.31.104": {
+   "frames": [
+    "roe_objlist_kuluu720.png",
+    "roe_tutorial_kuluu720.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+    "artifacts/implement-084c-w302/item4_eminence/roe_tutorial.png"
+   ],
+   "measured_ref_kuluu": {
+    "mark_centre_x": [
+     62,
+     61
+    ],
+    "row_pitch": [
+     25,
+     25
+    ]
+   },
+   "row": "matched"
+  },
+  "kuluu-next-zqlo.31.99": {
+   "frames": [
+    "items_kuluu720.png",
+    "equip_ammo_kuluu720.png",
+    "trade_count_kuluu720.png",
+    "bazaar_prices_kuluu720.png",
+    "stack_zoom_ref_kuluu.png",
+    "stack_zoom12.png",
+    "eq_zoom.png",
+    "q1_zoom.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w115/itemmenu_ref.png",
+    "artifacts/implement-084c-w115/equipment_ref.png"
+   ],
+   "measured_ref_kuluu": {
+    "digit_ink_height_px": [
+     9,
+     8
+    ],
+    "digit_ink_width_12": [
+     12,
+     12
+    ],
+    "digit_ink_width_98": [
+     13,
+     12
+    ],
+    "bottom_inset_px": [
+     3,
+     3.5
+    ],
+    "right_inset_px": [
+     1.5,
+     2.5
+    ],
+    "slant_px_per_px": [
+     0.25,
+     0.2
+    ]
+   },
+   "note": "Height is 1 px under (0.89), inside the Bead's 1 px rule. Lower-right and italic in Items, Equipment, Trade and Bazaar Set Prices.",
+   "row": "matched"
+  },
+  "kuluu-next-zqlo.31.100": {
+   "frames": [
+    "shop_count_max_kuluu720.png",
+    "shop_count_min_kuluu720.png",
+    "trade_count_kuluu720.png",
+    "count_zoom.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png",
+    "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png"
+   ],
+   "measured_ref_kuluu": {
+    "side_arrow_wxh": [
+     [
+      9,
+      10
+     ],
+     [
+      8.5,
+      11
+     ]
+    ],
+    "up_down_arrow_wxh": [
+     [
+      10,
+      9.5
+     ],
+     [
+      11,
+      10
+     ]
+    ],
+    "plus_wxh": [
+     [
+      6,
+      8
+     ],
+     [
+      6,
+      8
+     ]
+    ],
+    "all_to_floor_width": [
+     104,
+     98,
+     0.94
+    ],
+    "value_field_wxh": [
+     [
+      24,
+      16
+     ],
+     [
+      25,
+      16
+     ]
+    ],
+    "box_height": [
+     54,
+     54
+    ]
+   },
+   "note": "Card is striped and no Current Gil text shows through. Window Type other than the default was not tried.",
+   "row": "matched"
+  }
+ },
+ "new_differences": {
+  "kuluu-next-zqlo.31.112": "RoE detail pane: title mark, indent, line positions, colon.",
+  "kuluu-next-zqlo.31.113": "RoE question box: pill width 0.75, fixed-pitch question.",
+  "kuluu-next-zqlo.31.114": "Quests root count and value columns and section gap.",
+  "kuluu-next-zqlo.31.115": "NPC shop Buy list width 1.39 and price style.",
+  "kuluu-next-zqlo.31.116": "RoE Objective List scroll bar track starts at y 84 against 50.",
+  "kuluu-next-f6s0.21.5": "Quests root Unity Accolades reads 0; server holds 300. Known: no decoded source."
+ },
+ "observed_not_scored": [
+  "The list pointer draws over the RoE detail pane after an answer; reference state unobserved.",
+  "Missions submenu left help title shows 'Search by Allegiance' scrolling; no reference frame checked."
+ ]
+}

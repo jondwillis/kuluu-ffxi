@@ -600,10 +600,10 @@
    "scenario": "Records of Eminence Set, Remove and claim pages: Commands column and question box",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the Commands column and a separate pill question box; Kuluu draws one window with inline text (Kuluu 1c157d340)",
-   "bead": "kuluu-next-zqlo.31.95",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/roe_set_kuluu.png",
-   "identity": "november"
+   "reason": "Commands column and box position match; Yes/No pills are 0.75 wide and the question text 0.86 to 0.91 in a fixed-pitch face.",
+   "bead": "kuluu-next-zqlo.31.113",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_claim_kuluu720.png",
+   "identity": "084c-w395-e00492145"
   },
   {
    "family": "ui",
@@ -627,22 +627,20 @@
   {
    "family": "ui",
    "scenario": "Item icon stack quantities: corner and slant",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws them upright at the top left; the reference italic at the lower right.",
+   "status": "matched",
+   "reason": "Italic at the lower right; digit ink 8 px against 9, insets within 1 px.",
    "bead": "kuluu-next-zqlo.31.99",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/equip_zoom_ref_left_kuluu_right.png",
-   "identity": "084c-w364-41821ed12"
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/stack_zoom12.png; artifacts/implement-084c-w395/eq_zoom.png",
+   "identity": "084c-w395-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Count prompt: arrow and mark size, row width and card stripes",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Arrows about half size; the row spans 0.86 of the reference.",
+   "status": "matched",
+   "reason": "Arrows 0.9 to 1.1 of the reference, All to floor width 0.94, striped card.",
    "bead": "kuluu-next-zqlo.31.100",
-   "evidence": "docs/ui-check-batch19-record-implement-084c-w364-20261225.json; artifacts/implement-084c-w364/count_zoom_ref_left_kuluu_right.png",
-   "identity": "084c-w364-41821ed12"
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/count_zoom.png",
+   "identity": "084c-w395-e00492145"
   },
   {
    "family": "ui",
@@ -693,6 +691,16 @@
    "bead": "kuluu-next-vxne.87",
    "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence objective detail: title mark, indent, line positions and Number Required colon",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "No title mark or colon; title and description 12 to 21 px higher and 28 px left of the reference.",
+   "bead": "kuluu-next-zqlo.31.112",
+   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/roe_set_callforth_kuluu720.png",
+   "identity": "084c-w395-e00492145"
   }
  ]
 }
