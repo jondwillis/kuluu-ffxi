@@ -2786,11 +2786,10 @@
   {
    "family": "slash-commands",
    "scenario": "Job mastery display: c2s 0x11B at login and zone entry carries the stored display flag",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends byte 4 = the stored flag (1 on, 0 off) at login and each zone entry and keeps off across a restart. Kuluu sends no 0x11B there and does not persist the flag.",
+   "status": "matched",
+   "reason": "Kuluu 9b08a54a8 (stage 8): 01 00 00 00 at login and zone entry, 00 00 00 00 after /jobmasterdisp off, at zone entry and after a restart; a new config directory sends 01 and the server returns to 1. Order 0x118, 0x11B, 0x053.",
    "bead": "kuluu-next-1yjl.40.1",
-   "evidence": "docs/observation-readings-reference-implement-084c-w468-20261225.json",
+   "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
   }
  ]
