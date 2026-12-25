@@ -843,13 +843,29 @@ pub(crate) fn detail_text_style() -> impl Bundle {
     )
 }
 
+/// The name, or a run of body rows, of an item description card. Every card that
+/// describes an item letters it with these parts.
+pub(crate) fn detail_card_text(mark: impl Bundle) -> impl Bundle {
+    (
+        mark,
+        Text::new(""),
+        detail_text_style(),
+        TextColor(theme::TEXT),
+    )
+}
+
+/// The space an item description card keeps inside its frame.
+pub(crate) fn detail_card_padding() -> UiRect {
+    UiRect::axes(pt(DETAIL_INSET_X), pt(3.0))
+}
+
 /// The hidden frame of an item description card. The owner sets the direction
 /// of its parts.
 pub(crate) fn detail_card_frame() -> (Node, BackgroundColor, (BorderColor, chrome::PanelChrome)) {
     let (mut node, fill, border) = menu_frame();
     node.width = pt(DETAIL_WIDTH_PX);
     node.min_height = pt(56.0);
-    node.padding = UiRect::axes(pt(DETAIL_INSET_X), pt(3.0));
+    node.padding = detail_card_padding();
     node.row_gap = pt(0.0);
     node.display = Display::None;
     (node, fill, border)
@@ -929,19 +945,14 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                     ))
                     .with_children(|title| {
                         title.spawn((
-                            ItemText(ItemRole::DetailName),
-                            Text::new(""),
-                            detail_text_style(),
+                            detail_card_text(ItemText(ItemRole::DetailName)),
                             TextLayout::no_wrap(),
-                            TextColor(theme::TEXT),
                         ));
                     });
                     for i in 0..style::DETAIL_ROWS {
                         c.spawn((
-                            ItemText(ItemRole::DetailRow(i)),
+                            detail_card_text(ItemText(ItemRole::DetailRow(i))),
                             TintedText::default(),
-                            detail_text_style(),
-                            TextColor(theme::TEXT),
                             Node {
                                 width: Val::Percent(100.0),
                                 min_width: pt(0.0),

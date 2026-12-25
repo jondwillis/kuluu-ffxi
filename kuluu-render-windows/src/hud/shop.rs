@@ -29,7 +29,10 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
+use crate::hud::item_screen::{
+    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+};
+use crate::hud::item_ui::{self, set_icon, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
@@ -831,10 +834,11 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     },
                 );
 
-                let (mut n, bg, bd) = menu_frame();
+                let (mut n, bg, bd) = detail_card_frame();
+                n.display = Display::Flex;
                 n.width = pt(DETAIL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
-                n.column_gap = pt(6.0);
+                n.column_gap = pt(DETAIL_ICON_GAP_PX);
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((ShopDetailBadges, DetailBadges::node()));
                     d.spawn((
@@ -845,34 +849,23 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         },
                     ))
                     .with_children(|slot| {
-                        list_view::spawn_item_plate(
+                        spawn_detail_icon(
                             slot,
-                            pt(super::item_screen::DETAIL_ICON_PX),
                             (ShopDetailIcon, ImageNode::new(placeholder.clone())),
                         );
                     });
                     d.spawn(Node {
                         flex_direction: FlexDirection::Column,
+                        flex_grow: 1.0,
+                        flex_basis: pt(0.0),
+                        min_width: pt(0.0),
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            ..default()
-                        })
-                        .with_children(|title| {
-                            title.spawn((
-                                ShopText(ShopTextRole::DetailName),
-                                Text::new(""),
-                                text_font(13.0),
-                                TextColor(theme::TEXT),
-                            ));
-                        });
+                        t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
                         t.spawn((
-                            ShopText(ShopTextRole::DetailBody),
+                            detail_card_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
-                            text_font(12.0),
-                            TextColor(theme::TEXT),
                         ));
                     });
                 });

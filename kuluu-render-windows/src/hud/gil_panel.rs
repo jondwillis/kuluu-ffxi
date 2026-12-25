@@ -1,7 +1,7 @@
 use crate::hud::style::pt;
 use bevy::prelude::*;
 
-use super::{chrome::menu_frame, style};
+use super::{chrome::menu_frame, style, typography::MenuLabelFace};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
@@ -97,6 +97,7 @@ pub(crate) fn spawn_current_gil_marked(
                 .with_children(|row| {
                     row.spawn((
                         GilText,
+                        MenuLabelFace,
                         Text::new("Current Gil"),
                         style::text_font(12.0),
                         TextColor(style::theme::TEXT),
@@ -116,6 +117,7 @@ pub(crate) fn spawn_current_gil_marked(
                         GilPending::default(),
                         value_marker,
                         GilText,
+                        MenuLabelFace,
                         Text::new(""),
                         style::text_font(13.0),
                         TextColor(style::theme::TEXT),

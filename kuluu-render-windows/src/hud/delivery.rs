@@ -998,7 +998,8 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     stack_count::spawn(b, |part| DeliveryText(Role::Count(part)))
                 });
             };
-            exchange_panes::spawn_under_with(root, count_cover, |strip| {
+            let strip = exchange_panes::detail_strip(menu_frame());
+            exchange_panes::spawn_under_with(root, strip, count_cover, |strip| {
                 strip
                     .spawn((
                         DeliveryPricePanel,
