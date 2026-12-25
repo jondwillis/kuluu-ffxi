@@ -61,6 +61,16 @@
    "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/lost_kuluu.png; artifacts/implement-084c-w191/ref_o-reconnect.png",
    "reason": "2026-12-25 implement-084c-w243, Kuluu 701622af1 against stored reference frames: box 512x210 against 512x208, text centred above OK.",
    "identity": "november"
+  },
+  {
+   "family": "access",
+   "scenario": "Connection lost: 68 s of map server silence before recovery",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays in game and recovers; Kuluu shows FFXI-4001 near 60 s.",
+   "bead": "kuluu-next-hwxa4",
+   "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/pause/late.png",
+   "identity": "084c-w445-0675659b8"
   }
  ]
 }

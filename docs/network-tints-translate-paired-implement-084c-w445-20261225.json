@@ -1,0 +1,762 @@
+{
+ "title": "Network indicator tints by percentage, and the /translate paired line and menu trial",
+ "actor": "implement-084c-w445",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-xgt2",
+  "kuluu-next-1yjl.11.2"
+ ],
+ "identity": {
+  "host": "MacBook (laptop)",
+  "kuluu": "build/implement-084c-w404/bin/kuluu-0675659b8 (commit 0675659b8)",
+  "reference": "pin 4cb22de1, game 30261102_0, --reference-profile baseline, 15 FPS, 1280x720",
+  "server": "ephemeral local server slot 1 (synthetic_provider.py local, --why restart, lazy); local server",
+  "kuluu_settings": "run-client.py defaults: baseline, minimal-ui, 15 FPS, --chat-keep-visible",
+  "characters": "reference Surveyref, Kuluu Surveynat; zone 234"
+ },
+ "network": {
+  "inputs": "docker pause of the slot 1 map container for 68 s at t=0, then unpause; both windows recorded at 2 fps for 105 s (capture_windows.py). Percentages were read from the frames every 2 s.",
+  "colour_method": "median RGB of the green-at-100% arrow pixel mask (upper and lower arrows), per frame; bright and dim animation phases listed",
+  "frames": "artifacts/implement-084c-w445/pause/ (ref/, kuluu/, marks.json, arrow_rgb.json, sheet.png)",
+  "table": [
+   {
+    "percent": "100",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      116,
+      152,
+      94
+     ],
+     "hue_deg": 97,
+     "dim_phase_rgb": [
+      95,
+      121,
+      79
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      72,
+      195,
+      59
+     ],
+     "hue_deg": 114,
+     "dim_phase_rgb": [
+      55,
+      192,
+      38
+     ]
+    }
+   },
+   {
+    "percent": "94",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      115,
+      152,
+      94
+     ],
+     "hue_deg": 98,
+     "dim_phase_rgb": [
+      95,
+      122,
+      80
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      85,
+      196,
+      56
+     ],
+     "hue_deg": 108,
+     "dim_phase_rgb": [
+      76,
+      194,
+      43
+     ]
+    }
+   },
+   {
+    "percent": "88",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      114,
+      152,
+      95
+     ],
+     "hue_deg": 100,
+     "dim_phase_rgb": [
+      96,
+      122,
+      80
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      108,
+      200,
+      59
+     ],
+     "hue_deg": 99,
+     "dim_phase_rgb": [
+      98,
+      198,
+      44
+     ]
+    }
+   },
+   {
+    "percent": "82",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      99,
+      128,
+      81
+     ],
+     "hue_deg": 97,
+     "dim_phase_rgb": [
+      94,
+      120,
+      79
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      123,
+      201,
+      46
+     ],
+     "hue_deg": 90,
+     "dim_phase_rgb": [
+      122,
+      200,
+      47
+     ]
+    }
+   },
+   {
+    "percent": "76",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      114,
+      152,
+      95
+     ],
+     "hue_deg": 100,
+     "dim_phase_rgb": [
+      112,
+      150,
+      96
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      153,
+      205,
+      65
+     ],
+     "hue_deg": 82,
+     "dim_phase_rgb": [
+      132,
+      203,
+      69
+     ]
+    }
+   },
+   {
+    "percent": "70",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      98,
+      128,
+      82
+     ],
+     "hue_deg": 99,
+     "dim_phase_rgb": [
+      95,
+      121,
+      78
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      170,
+      206,
+      51
+     ],
+     "hue_deg": 74,
+     "dim_phase_rgb": [
+      170,
+      206,
+      50
+     ]
+    }
+   },
+   {
+    "percent": "64",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      97,
+      128,
+      81
+     ],
+     "hue_deg": 100,
+     "dim_phase_rgb": [
+      96,
+      122,
+      79
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      199,
+      211,
+      76
+     ],
+     "hue_deg": 65,
+     "dim_phase_rgb": [
+      170,
+      205,
+      51
+     ]
+    }
+   },
+   {
+    "percent": "58",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      163,
+      157,
+      99
+     ],
+     "hue_deg": 54,
+     "dim_phase_rgb": [
+      131,
+      125,
+      84
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      220,
+      213,
+      80
+     ],
+     "hue_deg": 57,
+     "dim_phase_rgb": [
+      219,
+      213,
+      73
+     ]
+    }
+   },
+   {
+    "percent": "52",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      163,
+      155,
+      100
+     ],
+     "hue_deg": 52,
+     "dim_phase_rgb": [
+      138,
+      131,
+      85
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      239,
+      214,
+      57
+     ],
+     "hue_deg": 52,
+     "dim_phase_rgb": [
+      216,
+      212,
+      57
+     ]
+    }
+   },
+   {
+    "percent": "46",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      163,
+      157,
+      99
+     ],
+     "hue_deg": 54,
+     "dim_phase_rgb": [
+      131,
+      126,
+      82
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      239,
+      206,
+      82
+     ],
+     "hue_deg": 47,
+     "dim_phase_rgb": [
+      239,
+      206,
+      82
+     ]
+    }
+   },
+   {
+    "percent": "40",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      162,
+      157,
+      99
+     ],
+     "hue_deg": 55,
+     "dim_phase_rgb": [
+      131,
+      126,
+      82
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      239,
+      206,
+      82
+     ],
+     "hue_deg": 47,
+     "dim_phase_rgb": [
+      235,
+      184,
+      56
+     ]
+    }
+   },
+   {
+    "percent": "34",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      162,
+      157,
+      100
+     ],
+     "hue_deg": 55,
+     "dim_phase_rgb": [
+      130,
+      125,
+      83
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      230,
+      173,
+      79
+     ],
+     "hue_deg": 37,
+     "dim_phase_rgb": [
+      228,
+      167,
+      60
+     ]
+    }
+   },
+   {
+    "percent": "28",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      139,
+      89,
+      81
+     ],
+     "hue_deg": 8,
+     "dim_phase_rgb": [
+      109,
+      56,
+      63
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      225,
+      154,
+      77
+     ],
+     "hue_deg": 31,
+     "dim_phase_rgb": [
+      224,
+      149,
+      61
+     ]
+    }
+   },
+   {
+    "percent": "22",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      139,
+      88,
+      83
+     ],
+     "hue_deg": 5,
+     "dim_phase_rgb": [
+      109,
+      55,
+      63
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      220,
+      131,
+      61
+     ],
+     "hue_deg": 26,
+     "dim_phase_rgb": [
+      219,
+      131,
+      60
+     ]
+    }
+   },
+   {
+    "percent": "16",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      138,
+      68,
+      78
+     ],
+     "hue_deg": 351,
+     "dim_phase_rgb": [
+      109,
+      56,
+      63
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      220,
+      130,
+      60
+     ],
+     "hue_deg": 26,
+     "dim_phase_rgb": [
+      216,
+      118,
+      73
+     ]
+    }
+   },
+   {
+    "percent": "10",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      139,
+      89,
+      82
+     ],
+     "hue_deg": 7,
+     "dim_phase_rgb": [
+      108,
+      55,
+      63
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      208,
+      94,
+      60
+     ],
+     "hue_deg": 14,
+     "dim_phase_rgb": [
+      208,
+      93,
+      60
+     ]
+    }
+   },
+   {
+    "percent": "4",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      139,
+      89,
+      82
+     ],
+     "hue_deg": 7,
+     "dim_phase_rgb": [
+      121,
+      74,
+      69
+     ]
+    },
+    "kuluu": {
+     "rgb": [
+      208,
+      93,
+      59
+     ],
+     "hue_deg": 14,
+     "dim_phase_rgb": [
+      202,
+      75,
+      62
+     ]
+    }
+   },
+   {
+    "percent": "12",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      139,
+      88,
+      82
+     ],
+     "hue_deg": 6,
+     "dim_phase_rgb": [
+      108,
+      55,
+      62
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "0",
+    "phase": "decay",
+    "reference": {
+     "rgb": [
+      135,
+      88,
+      80
+     ],
+     "hue_deg": 9,
+     "note": "static faded dashes, no animation phase change"
+    },
+    "kuluu": "not reached: FFXI-4001 notice"
+   },
+   {
+    "percent": "24",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      137,
+      69,
+      79
+     ],
+     "hue_deg": 351,
+     "dim_phase_rgb": [
+      109,
+      55,
+      62
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "36",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      161,
+      157,
+      98
+     ],
+     "hue_deg": 56,
+     "dim_phase_rgb": [
+      131,
+      125,
+      86
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "48",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      162,
+      157,
+      99
+     ],
+     "hue_deg": 55,
+     "dim_phase_rgb": [
+      130,
+      124,
+      85
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "60",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      113,
+      151,
+      95
+     ],
+     "hue_deg": 101,
+     "dim_phase_rgb": [
+      94,
+      121,
+      81
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "72",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      112,
+      152,
+      96
+     ],
+     "hue_deg": 103,
+     "dim_phase_rgb": [
+      95,
+      121,
+      81
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "84",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      112,
+      151,
+      96
+     ],
+     "hue_deg": 103,
+     "dim_phase_rgb": [
+      94,
+      121,
+      82
+     ]
+    },
+    "kuluu": null
+   },
+   {
+    "percent": "96",
+    "phase": "recovery",
+    "reference": {
+     "rgb": [
+      113,
+      152,
+      95
+     ],
+     "hue_deg": 101,
+     "dim_phase_rgb": [
+      97,
+      127,
+      83
+     ]
+    },
+    "kuluu": null
+   }
+  ],
+  "band_rule_observed": "The reference steps in bands and does not ramp. Green at 60 to 100 (64 green, 60 green on recovery, 58 yellow). Yellow-olive at 34 to 58. Red at 4 to 28 (28 red, 34 yellow; 24 red, 36 yellow on recovery). Faded static arrows at 0. The boundaries agree with the static 60, 30 and 1 bands.",
+  "timeline": "Both clients hold 100% for about 11 s, then fall 6 points per 3 s. The reference reaches 0% near 61 s, stays in game, and after unpause at 68 s recovers 12 points per about 2 to 6 s (96% at 90 s). Kuluu shows the FFXI-4001 notice near 60 s."
+ },
+ "translate": {
+  "lines": [
+   {
+    "input": "/translate Zzqqx",
+    "reference": "121 The item Zzqqx does not exist. (E)⇒(E)",
+    "kuluu": "121 The item Zzqqx does not exist. (E)⇒(J)",
+    "equal": false
+   },
+   {
+    "input": "/translate potion",
+    "reference": "121 {Potion} has been added to your Auto-Translate dictionary.",
+    "kuluu": "same",
+    "equal": true
+   },
+   {
+    "input": "/translate POTION",
+    "reference": "121 {Potion} ...",
+    "kuluu": "121 {POTION} ...",
+    "equal": false
+   },
+   {
+    "input": "/translate \"onion sword\" and \"ONION SWORD\"",
+    "reference": "121 {Onion Sword} has been added ...",
+    "kuluu": "157 command error",
+    "equal": false
+   },
+   {
+    "input": "/translate onion sword",
+    "reference": "121 The item onion does not exist. (E)⇒(E)",
+    "kuluu": "157 command error",
+    "equal": false
+   },
+   {
+    "input": "/translate potion en",
+    "reference": "121 {Potion} ...",
+    "kuluu": "same",
+    "equal": true
+   },
+   {
+    "input": "/translate potion ja, /translate Zzqqx ja",
+    "reference": "121 The item <typed> does not exist. (J)⇒(E)",
+    "kuluu": "same",
+    "equal": true
+   },
+   {
+    "input": "/translate cure",
+    "reference": "121 {Cure} ...",
+    "kuluu": "same",
+    "equal": true
+   },
+   {
+    "input": "/translate",
+    "reference": "157 >> /translate, ...A command error occurred.",
+    "kuluu": "same",
+    "equal": true
+   }
+  ],
+  "colour": "mode 121 text reference (255,255,221-225), Kuluu (255,255,218); mode 157 white on both. The reference draws the item name between the green and red Auto-Translate bracket glyphs; Kuluu draws literal { and } in the text colour.",
+  "menu": {
+   "route": "reference_text.py text \"/s \", keys tab, pagedown x6, down, enter opens the [Items] category; Kuluu key-drive text \"/s \", tab, pagedown x6, down, enter",
+   "reference": "[Items] listed 32 names including Cure, Onion Sword and Potion; after /translate excalibur it listed 33 with Excalibur in name order, and \"/s Excalib\" + Tab completed to Excalibur",
+   "kuluu": "[Items] listed 27 names; after /translate excalibur, \"/s Excalib\" + Tab found no match and opened the category list",
+   "persistence": "unobserved"
+  },
+  "frames": "artifacts/implement-084c-w445/translate_ref.png, translate_kuluu.png, translate_*_brackets.png, at_items_ref.png, at_items_after_excalibur_ref.png, exc_ref.png, ktab_kuluu.png, at_kuluu_sheet.png",
+  "golden": "docs/trial-goldens/translate-lines.json",
+  "research": "docs/auto-translate-items-research-20261202.md: [Items] is the client item cache, so the found item enters it when the client reads that item"
+ }
+}
