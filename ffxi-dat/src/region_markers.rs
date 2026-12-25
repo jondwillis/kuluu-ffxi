@@ -196,6 +196,7 @@ mod tests {
         );
         assert_eq!(campaign[8].kind, RegionMarkerKind::Front);
         assert_eq!(campaign[16].zone, Some(80));
+        assert_eq!([campaign[16].area, campaign[41].area], [0, 25]);
 
         let colonization = read(RegionMarkerMap::Colonization);
         assert_eq!(colonization.len(), 21);

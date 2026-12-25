@@ -755,11 +755,12 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::region_map_markers::HeroismGauge;
     use super::*;
     use ffxi_dat::conquest_regions::LabelSide;
     use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
     use kuluu_render_ui::input_mode::MenuStack;
-    use kuluu_snapshot::{BesiegedStronghold, ConquestControl, ConquestWorld};
+    use kuluu_snapshot::{BesiegedStronghold, CampaignZone, ConquestControl, ConquestWorld};
 
     fn page(page: MenuPageId) -> InputMode {
         InputMode::Menu(MenuStack::direct(MenuKind::Provided {
@@ -831,12 +832,14 @@ mod tests {
         app.update();
         assert_eq!(surfaces(&mut app), 2);
 
-        for map in [RegionMap::Campaign, RegionMap::Colonization] {
-            app.insert_resource(page(map.page()));
-            app.update();
-            let points = map.points_label();
-            assert_eq!(texts(&mut app), points.into_iter().collect::<Vec<_>>());
-        }
+        // The Allied Notes box waits for data.
+        app.insert_resource(page(RegionMap::Campaign.page()));
+        app.update();
+        assert!(texts(&mut app).is_empty(), "{:?}", texts(&mut app));
+
+        app.insert_resource(page(RegionMap::Colonization.page()));
+        app.update();
+        assert_eq!(texts(&mut app), ["Bayld"]);
 
         app.insert_resource(InputMode::World);
         app.update();
@@ -957,6 +960,7 @@ mod tests {
             label_side: LabelSide::Above,
             kind,
             sprite: 0,
+            area: 0,
             used: true,
         };
         (marker, name.to_owned())
@@ -1124,6 +1128,132 @@ mod tests {
             ],
             &["Forces: 120", "Orders: Attacking"],
         );
+    }
+
+    /// Three nation seats, Jeuno, a stronghold, one area and a front.
+    fn campaign_markers() -> Vec<(RegionMarker, String)> {
+        let seat = |text_id, at| {
+            let (mut entry, name) = marker(30, None, at, RegionMarkerKind::Seat, "Seat");
+            entry.text_id = text_id;
+            (entry, name)
+        };
+        let (mut area, name) = marker(0, Some(81), 0.8, RegionMarkerKind::Zone, "Area");
+        area.area = 1;
+        vec![
+            seat(0, 0.1),
+            seat(1, 0.2),
+            seat(2, 0.3),
+            seat(3, 0.5),
+            marker(43, None, 0.6, RegionMarkerKind::Stronghold, "Stronghold"),
+            (area, name),
+            marker(35, None, 0.9, RegionMarkerKind::Front, "Front"),
+        ]
+    }
+
+    fn campaign_data() -> CampaignInfluence {
+        let mut data = CampaignInfluence {
+            allied_notes: 12345,
+            controlled: [7, 6, 5, 8],
+            refresh: 1,
+            ..Default::default()
+        };
+        data.zones[1] = Some(CampaignZone {
+            battle: false,
+            owner: 2,
+            fortifications: 210,
+            fortifications_max: 400,
+            resources: 105,
+            resources_max: 500,
+            heroism: 64,
+            influence: [40, 30, 20, 10],
+        });
+        data
+    }
+
+    fn gauges(app: &mut App) -> usize {
+        app.world_mut()
+            .query::<&HeroismGauge>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn each_campaign_marker_kind_opens_its_panel() {
+        let at = |marker: (RegionMarker, String)| {
+            top_panel(RegionMap::Campaign, Some(0), Some(&marker.0))
+        };
+        let mut markers = campaign_markers().into_iter();
+        let mut next = || at(markers.next().expect("a marker"));
+        // The three nation seats, then Jeuno.
+        assert_eq!([next(), next(), next()], [None; 3]);
+        assert_eq!(next(), Some(TopPanel::ControlledAreas));
+        assert_eq!(next(), None);
+        assert_eq!(next(), Some(TopPanel::CampaignArea(1)));
+        assert_eq!(next(), Some(TopPanel::ControlledAreas));
+        assert_eq!(
+            top_panel(RegionMap::Campaign, None, None),
+            Some(TopPanel::ControlledAreas)
+        );
+    }
+
+    #[test]
+    fn campaign_data_fills_the_counts_the_notes_and_the_area_panel() {
+        let mut app = App::new();
+        app.add_plugins(RegionMapsPresentationPlugin)
+            .init_resource::<SceneState>()
+            .insert_resource(page(RegionMap::Campaign.page()));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .campaign = Some(campaign_data());
+        install_markers(&mut app, RegionMap::Campaign, campaign_markers());
+        app.update();
+        assert_shows(
+            &mut app,
+            &[
+                "Controlled Areas",
+                "San d'Oria",
+                "7",
+                "Bastok",
+                "6",
+                "Windurst",
+                "5",
+                "Beastmen",
+                "8",
+                "Allied Notes",
+                "12345",
+            ],
+            &["Fortifications"],
+        );
+        assert_eq!(gauges(&mut app), 0);
+
+        select(&mut app, RegionMap::Campaign, 0.8);
+        assert_shows(
+            &mut app,
+            &[
+                "Fortifications",
+                "210/400",
+                "Resources",
+                "105/500",
+                "Influence",
+                "San d'Oria",
+                "Bastok",
+                "Windurst",
+                "Beastmen",
+                "Allied Notes",
+            ],
+            &["Controlled Areas"],
+        );
+        assert_eq!(gauges(&mut app), 1);
+
+        // A nation seat: its panel is not observed, so only the notes stay.
+        select(&mut app, RegionMap::Campaign, 0.1);
+        assert_shows(
+            &mut app,
+            &["Allied Notes"],
+            &["Controlled Areas", "Fortifications"],
+        );
+        assert_eq!(gauges(&mut app), 0);
     }
 
     #[test]

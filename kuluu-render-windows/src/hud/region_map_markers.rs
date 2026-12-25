@@ -243,6 +243,7 @@ mod tests {
                     label_side: LabelSide::Above,
                     kind,
                     sprite: 0,
+                    area: 0,
                     used: true,
                 },
                 format!("at {x}"),
@@ -268,6 +269,18 @@ mod tests {
             marker_style(seat, false, false, true).crest,
             marker_style(seat, false, false, false).crest
         );
+    }
+
+    #[test]
+    fn each_campaign_owner_has_its_own_area_colour() {
+        let colors: Vec<Color> = (0..=4).map(|owner| owned_area_style(owner).color).collect();
+        for (index, color) in colors.iter().enumerate() {
+            assert!(
+                !colors[..index].contains(color),
+                "owner {index}: {colors:?}"
+            );
+            assert_eq!(owned_area_style(index as u8).crest, None);
+        }
     }
 
     #[test]
