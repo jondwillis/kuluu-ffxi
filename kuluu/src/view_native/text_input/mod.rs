@@ -1202,6 +1202,23 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// With the Equipment window open the reference answers `/equip`, typed or
+/// from a macro line, with the close-window line and changes nothing
+/// (docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json).
+fn refuse_equip_with_equipment_open(
+    outcome: &mut SlashOutcome,
+    word: Option<&str>,
+    equipment_window_open: bool,
+) {
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+    if equipment_window_open && word == Some("equip") {
+        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CLOSE_OPEN_WINDOW,
+        ));
+    }
+}
+
 /// Whether the job and level rule refuses a typed cast of the spell. A
 /// missing record or receipt refuses nothing.
 fn spell_refused_for_job(
@@ -1701,6 +1718,11 @@ fn apply_chat_action_in(
                     slash_writers.check_target.open,
                 );
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
+                refuse_equip_with_equipment_open(
+                    &mut outcome,
+                    word.as_deref(),
+                    mode.equipment_window_open(),
+                );
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 echo_sent_command(&outcome, scene_state, slash_writers);

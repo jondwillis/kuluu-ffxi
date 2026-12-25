@@ -1,10 +1,15 @@
-//! The chat line with the Equipment window open (kuluu-next-1yjl.107).
+//! The chat line and `/equip` with the Equipment window open
+//! (kuluu-next-1yjl.106, kuluu-next-1yjl.107).
 
+use super::macros::MacroRun;
 use super::*;
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use bevy::input::keyboard::KeyCode;
 use kuluu_snapshot::EquippedRef;
 
 const BODY: u8 = 5;
+const REMOVE_BODY: &str = "/equip body";
 
 fn app(stack: MenuStack) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
     let (tx, rx) = tokio::sync::mpsc::channel(8);
@@ -52,6 +57,34 @@ fn open_slash(app: &mut App) {
     press(app, KeyCode::Slash, Key::Character("/".into()));
 }
 
+fn submit_remove_body(app: &mut App) {
+    open_slash(app);
+    for c in REMOVE_BODY.chars().skip(1) {
+        match c {
+            ' ' => press(app, KeyCode::Space, Key::Space),
+            c => press(app, KeyCode::KeyA, Key::Character(c.to_string().into())),
+        }
+    }
+    press(app, KeyCode::Enter, Key::Enter);
+}
+
+fn feedback(app: &mut App) -> Vec<CommandFeedback> {
+    app.world_mut()
+        .resource_mut::<Messages<CommandFeedbackEmitted>>()
+        .drain()
+        .map(|CommandFeedbackEmitted(line)| line)
+        .collect()
+}
+
+fn close_window_line() -> CommandFeedback {
+    CommandFeedback::game_message(MessageResource::Errors, error_message::CLOSE_OPEN_WINDOW)
+}
+
+fn sent_equip(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> bool {
+    std::iter::from_fn(|| rx.try_recv().ok())
+        .any(|command| matches!(command, AgentCommand::Equip { .. }))
+}
+
 #[test]
 fn slash_opens_the_line_over_the_equipment_window() {
     let (mut app, _rx) = app(equipment());
@@ -75,4 +108,45 @@ fn escape_closes_only_the_line_over_the_equipment_window() {
         panic!("Escape must return to the window");
     };
     assert_eq!(stack.current().map(|l| l.kind), Some(MenuKind::Equipment));
+}
+
+#[test]
+fn a_typed_equip_over_the_equipment_window_is_refused() {
+    let (mut app, mut rx) = app(equipment());
+    submit_remove_body(&mut app);
+    assert_eq!(feedback(&mut app), [close_window_line()]);
+    assert!(!sent_equip(&mut rx));
+    assert!(
+        matches!(app.world().resource::<InputMode>(), InputMode::Menu(_)),
+        "the window stays up after the line"
+    );
+}
+
+#[test]
+fn a_macro_equip_over_the_equipment_window_is_refused() {
+    let (mut app, mut rx) = app(equipment());
+    app.world_mut()
+        .resource_mut::<MacroRun>()
+        .start(&[REMOVE_BODY.to_string(), "/echo a".to_string()]);
+    app.update();
+    let lines = feedback(&mut app);
+    assert_eq!(lines.first(), Some(&close_window_line()));
+    assert_eq!(lines.len(), 2, "the macro runs on after the refusal");
+    assert!(!sent_equip(&mut rx));
+    assert!(app.world().resource::<InputMode>().equipment_window_open());
+    assert!(matches!(
+        app.world().resource::<InputMode>(),
+        InputMode::Menu(_)
+    ));
+}
+
+#[test]
+fn a_macro_equip_over_the_commands_menu_runs() {
+    let (mut app, mut rx) = app(MenuStack::root());
+    app.world_mut()
+        .resource_mut::<MacroRun>()
+        .start(&[REMOVE_BODY.to_string()]);
+    app.update();
+    assert!(!feedback(&mut app).contains(&close_window_line()));
+    assert!(sent_equip(&mut rx));
 }
