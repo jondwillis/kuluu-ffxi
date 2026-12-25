@@ -1739,6 +1739,8 @@ fn equipment_storage_phrase(cursor: usize) -> String {
 #[cfg(test)]
 mod mog_house_tests;
 #[cfg(test)]
+mod search_tests;
+#[cfg(test)]
 mod tests {
     #[test]
     fn storage_options_help_numbers_the_later_wardrobes_with_ordinals() {

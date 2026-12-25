@@ -1511,6 +1511,15 @@ pub struct WorldCommandsEntry {
 mod tests {
     use super::*;
 
+    #[test]
+    fn leaving_the_search_menu_forgets_that_a_search_was_sent() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_sent = true;
+        assert!(stack.pop());
+        assert!(!stack.search_sent);
+    }
+
     /// A focused log sits over the main menu only, and the menu stays the mode.
     #[test]
     fn log_focus_over_the_main_menu_is_the_passive_cursor() {

@@ -1066,6 +1066,39 @@ mod tests {
         }
     }
 
+    /// docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
+    #[test]
+    fn the_monstrosity_help_follows_the_cursor_row() {
+        let mut pick = SearchPickNav::new(SearchPickKind::Monstrosity);
+        let mut lines = Vec::new();
+        for _ in 0..SearchPickKind::Monstrosity.rows() {
+            lines.push(pick_help(pick, None));
+            pick.step(true);
+        }
+        assert_eq!(
+            lines,
+            [
+                "Select area to search.",
+                "Search current region.",
+                "Search all areas."
+            ]
+        );
+    }
+
+    #[test]
+    fn a_pick_list_takes_its_own_title_only_after_a_send() {
+        let title = |kind, sent| pick_title(SearchPickNav::new(kind), sent);
+        for kind in [SearchPickKind::Monstrosity, SearchPickKind::Comment] {
+            assert_eq!(title(kind, false), None);
+        }
+        assert_eq!(
+            title(SearchPickKind::Monstrosity, true),
+            Some("Search by Area")
+        );
+        assert_eq!(title(SearchPickKind::Comment, true), Some("Comment Type"));
+        assert_eq!(title(SearchPickKind::Unity, true), None);
+    }
+
     #[test]
     fn search_labels_open_the_observed_windows() {
         assert_eq!(

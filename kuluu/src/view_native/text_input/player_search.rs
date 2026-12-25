@@ -841,6 +841,35 @@ mod tests {
     }
 
     #[test]
+    fn a_menu_search_marks_the_search_session_as_sent() {
+        let sent_after = |origin| {
+            let (tx, _rx) = tokio::sync::mpsc::channel(4);
+            let mut app = App::new();
+            app.add_message::<PlayerSearchSubmit>()
+                .init_resource::<PlayerSearchQueries>()
+                .init_resource::<SceneState>()
+                .insert_resource(CommandTx(tx))
+                .insert_resource(InputMode::Menu(search_stack()))
+                .add_systems(Update, submit_player_search);
+            app.world_mut().write_message(PlayerSearchSubmit {
+                scope: PlayerSearchScope::AllAreas,
+                origin,
+                filter: SearchFilter::default(),
+                zone: None,
+                name: None,
+                list: SearchList::Criterion(SearchCriterion::Monstrosity),
+            });
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("menu mode");
+            };
+            stack.search_sent
+        };
+        assert!(sent_after(SearchOrigin::Menu));
+        assert!(!sent_after(SearchOrigin::Command));
+    }
+
+    #[test]
     fn a_monstrosity_region_or_all_areas_pick_asks_beyond_the_zone() {
         let command = |scope, zones: Vec<u16>| {
             let submit = PlayerSearchSubmit {
