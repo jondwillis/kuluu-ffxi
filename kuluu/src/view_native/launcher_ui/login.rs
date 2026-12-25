@@ -1071,6 +1071,57 @@ mod tests {
     use super::*;
     use bevy::window::PrimaryWindow;
 
+    /// The reference shows a refusal in the framed question box with a pill OK,
+    /// not a flat panel
+    /// (artifacts/implement-084c-w336/name_refused_ok_box_ref.png).
+    #[test]
+    fn a_refusal_stands_in_the_framed_box_with_a_pill_ok() {
+        use super::super::lobby::cursor_row::AnswerRow;
+        use super::super::lobby_dialog::DialogChoice;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::feathers::controls::FeathersButton;
+        use kuluu_render::hud::style::{space, theme};
+
+        let mut world = World::new();
+        world.insert_resource(LoginErrorMsg(
+            "Transmission error with lobby server.".into(),
+        ));
+        world.insert_resource(LoginErrorReturn::TitleMenu);
+        world.insert_resource(super::super::LoginErrorHeading(Some(
+            "Error code: FFXI-3101".into(),
+        )));
+        world.run_system_once(spawn_error_ui).unwrap();
+        world.flush();
+
+        let ok = world
+            .query_filtered::<Entity, (With<AnswerRow>, With<DefaultFocusTarget>)>()
+            .single(&world)
+            .expect("one pill OK with the starting focus");
+        assert_eq!(world.get::<DialogChoice>(ok).map(|c| c.0), Some(0));
+        let answers = world.get::<ChildOf>(ok).unwrap().parent();
+        let frame = world.get::<ChildOf>(answers).unwrap().parent();
+        assert_eq!(
+            world.get::<BorderColor>(frame),
+            Some(&BorderColor::all(theme::FRAME_EDGE))
+        );
+        assert_eq!(
+            world.get::<Node>(frame).unwrap().min_width,
+            space::PANEL_WIDTH.times(4.5).val()
+        );
+        assert_eq!(
+            world.query::<&FeathersButton>().iter(&world).count(),
+            0,
+            "no flat button"
+        );
+        let texts: Vec<String> = world
+            .query::<&Text>()
+            .iter(&world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts
+            .contains(&"Error code: FFXI-3101\nTransmission error with lobby server.".to_owned()));
+    }
+
     fn escape_app() -> App {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()
