@@ -897,6 +897,13 @@ pub enum MenuKind {
         slot: u8,
     },
 
+    /// Container list behind the piece list's Storage Options row; the
+    /// cursor is the row.
+    EquipSetStorage {
+        set: u8,
+        slot: u8,
+    },
+
     /// Yes/No question that replaces Options before it changes a set;
     /// the cursor is 0 Yes, 1 No.
     EquipSetConfirm {
