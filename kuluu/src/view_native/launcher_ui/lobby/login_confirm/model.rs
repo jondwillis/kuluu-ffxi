@@ -67,7 +67,7 @@ impl LoginConfirm {
     }
 
     /// Left and Right move between the answers and stop at the ends. Enter
-    /// takes the cursor answer; Escape answers No.
+    /// takes the cursor answer. Escape does nothing, as in the reference.
     pub(crate) fn apply(&mut self, key: LobbyKey) -> Option<Outcome> {
         let index = self
             .prompt
@@ -81,8 +81,7 @@ impl LoginConfirm {
                 self.cursor = self.prompt.choices[(index + 1).min(self.prompt.choices.len() - 1)]
             }
             LobbyKey::Confirm => return Some(self.answer(self.cursor)),
-            LobbyKey::Cancel => return Some(Outcome::Cancel),
-            LobbyKey::Up | LobbyKey::Down => {}
+            LobbyKey::Up | LobbyKey::Down | LobbyKey::Cancel => {}
         }
         None
     }

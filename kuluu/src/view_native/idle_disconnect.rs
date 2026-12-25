@@ -35,7 +35,6 @@ use kuluu_render::hud::chrome;
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::layout::{HudPlace, HudRegion};
-use kuluu_render::hud::style::{self, theme};
 use kuluu_render::SceneState;
 use kuluu_snapshot::Stage as WireStage;
 
@@ -245,11 +244,7 @@ fn spawn_dialog(commands: &mut Commands, text: String) {
             border,
         ))
         .with_children(|panel| {
-            panel.spawn((
-                Text::new(text),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-            ));
+            chrome::spawn_message_text(panel, text);
             chrome::spawn_ok_button(
                 panel,
                 |_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {

@@ -7,8 +7,8 @@ use super::model::LoginConfirmState;
 use super::view::sync_login_confirm_view;
 use crate::view_native::launcher_ui::LauncherState;
 
-/// 'Log in with "Name"?' over the roster. Yes logs in; No and Escape close
-/// it and leave the roster cursor on the slot. The prompt stays inside
+/// 'Log in with "Name"?' over the roster. Yes logs in; No closes it and
+/// leaves the roster cursor on the slot. The prompt stays inside
 /// `LauncherState::CharList`, so the roster and its scene stay drawn behind.
 pub(crate) struct LoginConfirmPlugin;
 
