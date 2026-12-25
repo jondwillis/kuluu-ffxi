@@ -1,0 +1,30 @@
+{
+ "id": "timing-rechecks-at-30fps-implement-0e8f-w60-20261224",
+ "date": "2026-12-24",
+ "actor": "implement-0e8f-w60",
+ "beads": ["kuluu-next-dwfc.7.12", "kuluu-next-dwfc.7.11", "kuluu-next-8g2j"],
+ "identity": {
+  "kuluu": "commit 12eac7e02, debug build of worktree implement-0e8f-w54, run-client.py --timing (30 fps cap), baseline menu profile",
+  "server": "shared xi-trial",
+  "character": "Surveythrn (charid 14), zone 82 at Mossy Stump 17114033",
+  "host": "Mac mini",
+  "log": "artifacts/implement-0e8f-w60/client.log"
+ },
+ "rule": "Measure only when Kuluu runs at 25 fps or more.",
+ "host_load": {
+  "samples": [
+   "load 10.1 to 16.2, 3 Kuluu + 1 reference clients, available memory 2.9 to 4.2 GiB",
+   "load 21.3, 3 Kuluu + 1 reference clients",
+   "load 36.5, 1 Kuluu + 0 reference clients, concurrent rustc and ld processes"
+  ],
+  "kuluu_fps": {"summaries": 197, "median": 8.7, "min": 2.0, "max": 28.6, "at_or_above_25": 6},
+  "wait": "Zone 82 loaded and Mossy Stump targeted. Waited more than 10 minutes for three consecutive 5 s summaries at 26 fps or more; every check read 5.5 to 14 fps."
+ },
+ "results": {
+  "q1_release_to_first_move_frames": {"bead": "kuluu-next-dwfc.7.12", "kuluu": "not measured", "reference": "0: motion in the frame the lock clears (w26 release_only, frame 47)", "verdict": "parked: frame rate below 25 fps"},
+  "q2_release_to_motion_after_0x20_0": {"bead": "kuluu-next-dwfc.7.11", "kuluu": "not measured", "kuluu_scene_map_stall_s": "not measured", "reference": "motion one frame after the event end, 0.734 s after the 0x20 0 release (w26 reading_a)", "verdict": "parked: frame rate below 25 fps"},
+  "q3_trove_chest_half_opacity": {"bead": "kuluu-next-8g2j", "kuluu": "not measured; no local server acquired", "reference_s": "0.69 to 0.81 (run m2b); rule 0.625 at 0.75", "verdict": "parked: frame rate below 25 fps"}
+ },
+ "scorecard_rows_changed": [],
+ "fixture_restore": {"character": "Surveythrn", "action": "UPDATE of position, prevzone, quests and zones after logout; verified equal to before. No quest or var was added.", "before": "artifacts/implement-0e8f-w60/fixture/before.sql"}
+}
