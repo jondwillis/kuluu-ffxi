@@ -7,8 +7,8 @@
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
 //! description clips above them. A down triangle beside the last description
-//! line marks a second page; the pane does not page to it, because what the
-//! reference shows there is unobserved. The question stands in a second box under it,
+//! line marks a second page; the owner passes whichever page is shown, and the
+//! triangle stays on both. The question stands in a second box under the pane,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
@@ -122,7 +122,8 @@ pub struct VanaboutDetail {
     /// The record has been completed at least once, which draws the small mark
     /// whatever the log state is.
     pub completed: bool,
-    /// The description has a second page, marked by the down triangle.
+    /// The record has a second description page, marked by the down triangle on
+    /// either page.
     pub has_next_page: bool,
     pub prompt: bool,
     pub question: DetailQuestion,

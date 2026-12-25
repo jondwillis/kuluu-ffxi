@@ -12,11 +12,18 @@
 //! the list, whose cursor stays on the objective. Escape on the prompt does
 //! the same, and a second Escape closes the detail and leaves the list open.
 //! The Vana'Bout detail follows the same levels (`vanabout_removal`).
+//!
+//! Numpad minus turns a detail with a second description page, with the prompt
+//! open or closed
+//! (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
 
+use bevy::input::keyboard::KeyboardInput;
+use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute, MenuRowId};
 use kuluu_render::hud::vanabout_detail::DetailQuestion;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
+use kuluu_render_ui::keybinds::{Action, Bindings};
 use kuluu_session::state::AgentCommand;
 
 use super::model::{
@@ -27,6 +34,7 @@ use super::publish::EminencePages;
 use crate::view_native::input::CommandTx;
 use crate::view_native::text_input::provider_menu::ProviderMenuAction;
 use crate::view_native::text_input::quests_menu::RoeObjectives;
+use crate::view_native::text_input::{KeyEventStreams, WorldKeyClaims};
 
 const PROMPT_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Quests,
@@ -54,6 +62,8 @@ pub struct Target {
     list_cursor: usize,
     /// The open prompt's question; `None` while the detail stands alone.
     pub prompt: Option<DetailQuestion>,
+    /// The description shows the record's second page.
+    pub second_page: bool,
 }
 
 #[derive(Resource, Default, Debug)]
@@ -149,6 +159,7 @@ pub(super) fn apply_actions(
                         list_depth: stack.levels.len(),
                         list_cursor: level.1,
                         prompt: None,
+                        second_page: false,
                     };
                     if let (true, Some(question)) = (offer.at_once, offer.question) {
                         open_prompt(stack, &mut target, question);
@@ -183,6 +194,49 @@ pub(super) fn apply_actions(
         if sent {
             open.locked_at = Some(arrivals);
         }
+    }
+}
+
+/// Numpad minus turns the open detail between its two description pages. The
+/// key is claimed, so the menu does not read it. A detail with one page leaves
+/// the key alone.
+pub(super) fn turn_detail_page(
+    mut events: KeyEventStreams,
+    mode: Res<InputMode>,
+    bindings: Res<Bindings>,
+    objectives: Res<RoeObjectives>,
+    mut open: ResMut<OpenDetail>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad: Vec<KeyboardInput> = events.pad.read().map(|event| event.0.clone()).collect();
+    let presses: Vec<&KeyboardInput> = events
+        .keyboard
+        .read()
+        .chain(pad.iter())
+        .filter(|event| {
+            event.state == ButtonState::Pressed
+                && !event.repeat
+                && event.key_code == KeyCode::NumpadSubtract
+                && bindings.matches_keycode(Action::OpenMenu, event.key_code)
+        })
+        .collect();
+    let Some(target) = open.target.as_mut() else {
+        return;
+    };
+    let on_detail = matches!(&*mode, InputMode::Menu(stack)
+    if stack.current().is_some_and(|level| {
+        level.kind == PROMPT_LEVEL || level.kind == list_level(target.list_page)
+    }));
+    let two_pages = objectives
+        .0
+        .get(target.id)
+        .is_some_and(|objective| !objective.next_page.is_empty());
+    if !on_detail || !two_pages {
+        return;
+    }
+    for event in presses {
+        target.second_page = !target.second_page;
+        claims.claim(&event.logical_key);
     }
 }
 

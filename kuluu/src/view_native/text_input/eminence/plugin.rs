@@ -1,13 +1,18 @@
+use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 use ffxi_dat::roe_category::{RoeCategoryTree, ROE_ROOT_KEY};
 use kuluu_render::hud::menu_navigation::MenuNavigationSet;
 use kuluu_render::hud::vanabout_detail::QuestsDetailOverlay;
 use kuluu_render::hud::vanabout_list::QuestsListPages;
+use kuluu_render_ui::keybinds::Bindings;
 
-use super::input::{apply_actions, send_requests, validate, OpenDetail};
+use super::input::{apply_actions, send_requests, turn_detail_page, validate, OpenDetail};
 use super::model::{category_page, EminenceEntry, EminenceRequest, RoeCategories, CURRENT_PAGE};
 use super::publish::{publish_detail, publish_pages, EminencePages};
+use crate::view_native::gamepad_input::PadKeyEvent;
+use crate::view_native::input::handle_input_system;
 use crate::view_native::text_input::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use crate::view_native::text_input::{text_input_system, WorldKeyClaims};
 use crate::view_native::{AppPhase, DatRootRes};
 
 /// The stages of the branch in one frame.
@@ -43,6 +48,10 @@ impl Plugin for EminencePlugin {
         .init_resource::<QuestsDetailOverlay>()
         .add_message::<ProviderMenuAction>()
         .add_message::<EminenceRequest>()
+        .add_message::<KeyboardInput>()
+        .add_message::<PadKeyEvent>()
+        .init_resource::<WorldKeyClaims>()
+        .init_resource::<Bindings>()
         .configure_sets(
             Update,
             EminenceSet::Publish.in_set(MenuNavigationSet::Providers),
@@ -65,6 +74,14 @@ impl Plugin for EminencePlugin {
                     .chain()
                     .in_set(EminenceSet::Actions),
             )
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        // Ahead of the menu keys, which would otherwise read numpad minus.
+        .add_systems(
+            Update,
+            turn_detail_page
+                .after(handle_input_system)
+                .before(text_input_system)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), reset);
