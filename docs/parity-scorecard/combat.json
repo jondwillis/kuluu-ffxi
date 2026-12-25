@@ -2391,6 +2391,48 @@
    "bead": "kuluu-next-w7r7.164",
    "evidence": "docs/engage-draw-during-turn-paired-observation-implement-084c-w295-20261225.json; artifacts/implement-084c-w295/; ref 4cb22de1; Kuluu 324cc2919; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engage, auto-attack swings, disengage and immediate disengage: own and remote player clip sequence (paired motion trace, Hume M club)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.107",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Job ability clip (Warcry cm00): own and remote player (paired motion trace)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.107",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own character casting clips: Cure on self and Dia on a mob (mw00, mw10, mw20)",
+   "needs": [
+    "kuluu-next-f6s0.67.111"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays no mw00 precast on the own character in most casts; the reference plays mw00 until release.",
+   "bead": "kuluu-next-f6s0.67.111",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Remote player casting: hand-over from the precast clip mw00 to mw10",
+   "needs": [
+    "kuluu-next-f6s0.67.112"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu starts a one-frame idl0 before mw10; the reference goes from mw00 to mw10.",
+   "bead": "kuluu-next-f6s0.67.112",
+   "evidence": "artifacts/implement-084c-w316/main/; docs/play-clip-sequences-paired-implement-084c-w316-20261224.json",
+   "identity": "november"
   }
  ]
 }
