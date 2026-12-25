@@ -11137,9 +11137,9 @@
    "scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, local server: Kuluu still draws a smoke and fire column over the ridge (look-rot 128, pitch 0.31, Vana 18:30, weather 1); the reference does not. Candidate elements: krav bks1 smoke sheets, started by Kuluu while the reference tim1/tim3 routines are still in their 0x52 wait, and kaz1/hne1, which the reference runs with 0 live particles.",
+   "reason": "2026-12-25 Kuluu 461346ed7: the crater smoke matches (no bks1 away from 00:00 and 12:00; both openings start within 2 s and last within 2%). Remaining: weat kaza kaz1 and hne1 have live particles in Kuluu and 0 in the reference, a pale puff and red glow above the ridge. Look-rot 0 not captured.",
    "bead": "kuluu-next-fk50.138",
-   "evidence": "artifacts/implement-084c-w499/zh_r128_pair.png, rpc_61.txt, kuluu_particle_census_61.json; docs/zhayolm-yahse-cause-probe-implement-084c-w499-20261225.json",
+   "evidence": "docs/scheduler-0x52-gate-check-implement-084c-w518-20261225.json; artifacts/implement-084c-w518/zh_post_pair.png, gate0000_sheet.png",
    "identity": "november"
   },
   {
