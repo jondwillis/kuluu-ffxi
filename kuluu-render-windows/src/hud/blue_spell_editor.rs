@@ -340,8 +340,7 @@ fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
 fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
         Text::new(text),
-        text_font(text_size::LIST),
-        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
+        list_view::list_row_text_style(),
         TextColor(color),
         row_label_layout(),
     ));
