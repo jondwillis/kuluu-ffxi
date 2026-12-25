@@ -16,7 +16,7 @@ use ffxi_dat::xistring::{
 };
 
 use super::common::{screen_root, DefaultFocusTarget};
-use super::lobby::cursor_row::{self, AnswerPointer, AnswerRow};
+use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::text::proportional as lobby_proportional;
 use super::lobby::{help_bar, question_box, screen_root as lobby_screen_root, warning_mark};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
@@ -241,17 +241,34 @@ pub(super) fn spawn_answer<'a>(
     answer
 }
 
+/// The one OK of a notice box, lit and focused from the start.
+pub(super) fn spawn_ok_answer<'a>(
+    answers: &'a mut ChildSpawnerCommands,
+    text: &str,
+) -> EntityCommands<'a> {
+    let mut answer = cursor_row::spawn_ok(answers, text, true);
+    answer.insert((
+        DialogChoice(0),
+        Button,
+        TabIndex(0),
+        Hovered::default(),
+        DefaultFocusTarget,
+    ));
+    answer
+}
+
 /// The cursor bar follows focus between the register prompt's answers. Focus
 /// elsewhere leaves it where it was.
 pub(super) fn light_focused_answer(
     focus: Res<InputFocus>,
     mut rows: Query<(Entity, &mut BackgroundColor, &Children), With<AnswerRow>>,
     mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+    mut labels: Query<&mut TextColor, With<AnswerLabel>>,
 ) {
     let Some(on) = focus.get().filter(|on| rows.contains(*on)) else {
         return;
     };
-    cursor_row::light(on, &mut rows, &mut pointers);
+    cursor_row::light(on, &mut rows, &mut pointers, &mut labels);
 }
 
 /// A lobby box on its screen: the box centred above the help bar.
@@ -307,21 +324,19 @@ pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotic
                 children![(dialog_text(text), TextLayout::justify(Justify::Center))],
             ));
             panel.spawn(cursor_row::answers()).with_children(|answers| {
-                spawn_answer(answers, "OK", 0, true)
-                    .insert(DefaultFocusTarget)
-                    .observe(
-                        |_ev: On<Activate>,
-                         mut notice: ResMut<PendingLobbyNotice>,
-                         chars: Res<CharListData>,
-                         mut sel: ResMut<SelectedChar>,
-                         mut next: ResMut<NextState<LauncherState>>| {
-                            let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
-                            if slot.is_some() {
-                                sel.0 = slot;
-                            }
-                            next.set(state);
-                        },
-                    );
+                spawn_ok_answer(answers, "OK").observe(
+                    |_ev: On<Activate>,
+                     mut notice: ResMut<PendingLobbyNotice>,
+                     chars: Res<CharListData>,
+                     mut sel: ResMut<SelectedChar>,
+                     mut next: ResMut<NextState<LauncherState>>| {
+                        let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                        if slot.is_some() {
+                            sel.0 = slot;
+                        }
+                        next.set(state);
+                    },
+                );
             });
         },
     );

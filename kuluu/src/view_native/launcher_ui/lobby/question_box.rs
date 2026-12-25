@@ -12,6 +12,9 @@ const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
 /// The least width of an answer: the reference's Yes and No take about 118 of
 /// its 512-wide box.
 pub(crate) const ANSWER_WIDTH: Length = WIDTH.times(118.0 / 512.0);
+/// The least width of a lone OK, which the reference draws narrower: 88 of
+/// its 512-wide box.
+pub(crate) const OK_WIDTH: Length = WIDTH.times(88.0 / 512.0);
 /// The least height.
 const HEIGHT: Length = space::MARGIN.times(9.0);
 

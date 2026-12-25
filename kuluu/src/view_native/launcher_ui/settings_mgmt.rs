@@ -20,6 +20,7 @@ use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use bevy::ui_widgets::{Activate, Button};
 use kuluu_render::hud::style::{self, space, Length};
 use kuluu_render::hud::typography::MenuLabelFace;
@@ -66,6 +67,11 @@ const SLOT_PILL_HEIGHT: Length = Length::points(15.0);
 const SLOT_TEXT_SIZE: Length = Length::points(13.0);
 /// The box of a question, the same as the other lobby confirms.
 const CONFIRM_HEIGHT: Length = space::MARGIN.times(9.0);
+/// The mark of an empty slot's line, whose hyphens the face draws narrow.
+const EMPTY_SLOT_MARK: &str = "---";
+/// Extra spacing on an empty slot's line, which brings it to the reference
+/// width (artifacts/implement-084c-w336/settings_confirm_ref.png).
+const EMPTY_SLOT_TRACKING_PX: f32 = 1.75;
 
 /// The reset prompt as the reference showed it; the lobby table does not
 /// hold it.
@@ -681,6 +687,22 @@ fn confirm_text(dat: Option<&DatRootRes>, task: &SettingsTask) -> String {
     format!("{line1}\n{line2}\n\n{line3}")
 }
 
+/// The slot line under the question, indented.
+fn spawn_slot_line(panel: &mut ChildSpawnerCommands, line: String) {
+    panel
+        .spawn(Node {
+            margin: UiRect::left(space::MARGIN.times(2.0).val()),
+            ..default()
+        })
+        .with_children(|indent| {
+            let empty = line.contains(EMPTY_SLOT_MARK);
+            let mut text = indent.spawn(dialog_text(line));
+            if empty {
+                text.insert(LetterSpacing::Px(EMPTY_SLOT_TRACKING_PX));
+            }
+        });
+}
+
 pub(super) fn spawn_confirm(
     mut commands: Commands,
     task: Res<SettingsTask>,
@@ -705,13 +727,7 @@ pub(super) fn spawn_confirm(
             };
             panel.spawn(dialog_text(question));
             if let Some(line) = slot_line {
-                panel.spawn((
-                    Node {
-                        margin: UiRect::left(space::MARGIN.times(2.0).val()),
-                        ..default()
-                    },
-                    children![dialog_text(line)],
-                ));
+                spawn_slot_line(panel, line);
             }
             panel.spawn(cursor_row::answers()).with_children(|answers| {
                 spawn_answer(answers, "Yes", 0, false).observe(

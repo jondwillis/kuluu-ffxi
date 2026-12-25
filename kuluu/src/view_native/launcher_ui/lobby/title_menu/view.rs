@@ -6,6 +6,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_render::hud::style::{space, Length};
 
+use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::feature_icons::spawn_feature_icons;
 use super::super::help_bar;
 use super::super::text::{lobby_entry, proportional};
@@ -25,12 +26,6 @@ pub(super) struct TitleMenuRoot;
 #[derive(Component)]
 pub(super) struct TitleRowNode(usize);
 
-#[derive(Component)]
-pub(super) struct TitleRowPointer;
-
-/// The soft bar behind the cursor row.
-const FOCUS_BAR: Color = kuluu_render::hud::style::theme::CURSOR_BG;
-const POINTER_COLOR: Color = kuluu_render::hud::style::theme::CURSOR;
 /// A row's width, the reference's title pill (178 points at 1280x720). It holds
 /// the longest entry on one line.
 const ROW_WIDTH: Length = Length::points(178.0);
@@ -64,7 +59,7 @@ pub(super) fn spawn_title_menu(
                     spawn_brand_mark(column, mark);
                 }
                 for (index, row) in TitleRow::ALL.into_iter().enumerate() {
-                    spawn_row(column, index, row);
+                    spawn_row(column, index, row, index == cursor.0);
                 }
                 spawn_version(column, stamp.as_deref());
             });
@@ -74,95 +69,72 @@ pub(super) fn spawn_title_menu(
         });
 }
 
-fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow) {
-    column
-        .spawn((
-            TitleRowNode(index),
-            // The game pointer rings over hovered UI.
-            Hovered::default(),
-            Node {
-                width: ROW_WIDTH.val(),
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BackgroundColor(Color::NONE),
-        ))
-        .with_children(|cell| {
-            cell.spawn((
-                TitleRowPointer,
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: -space::MARGIN.val(),
-                    width: space::GUTTER.times(5.0).val(),
-                    height: space::GUTTER.times(3.0).val(),
-                    border_radius: BorderRadius::right(Val::Percent(50.0)),
-                    ..default()
-                },
-                BackgroundColor(POINTER_COLOR),
-                Visibility::Hidden,
-                Pickable::IGNORE,
-            ));
-            cell.spawn((
-                proportional(row.label()),
-                TextLayout::no_wrap(),
-                Pickable::IGNORE,
-            ));
-        })
-        // The open Config window owns the pointer, as it owns the keys.
-        .observe(
-            move |_: On<PointerOver>,
-                  config: Option<Res<TitleConfigOpen>>,
-                  mut cursor: ResMut<TitleCursor>| {
-                if config.is_some() {
-                    return;
-                }
-                cursor.set_if_neq(TitleCursor(index));
-            },
-        )
-        .observe(
-            move |_: On<PointerClick>,
-                  config: Option<Res<TitleConfigOpen>>,
-                  mut cursor: ResMut<TitleCursor>,
-                  mut commands: Commands,
-                  mut next: ResMut<NextState<LauncherState>>,
-                  mut exit: MessageWriter<AppExit>| {
-                if config.is_some() {
-                    return;
-                }
-                cursor.set_if_neq(TitleCursor(index));
-                perform(row.action(), &mut commands, &mut next, &mut exit);
-            },
-        );
+fn spawn_row(column: &mut ChildSpawnerCommands, index: usize, row: TitleRow, lit: bool) {
+    let pill = Node {
+        width: ROW_WIDTH.val(),
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::Center,
+        padding: UiRect::axes(space::MARGIN.val(), space::GUTTER.val()),
+        border_radius: BorderRadius::MAX,
+        ..default()
+    };
+    cursor_row::spawn_sized(
+        column,
+        pill,
+        (proportional(row.label()), TextLayout::no_wrap()),
+        lit,
+    )
+    // The game pointer rings over hovered UI.
+    .insert((TitleRowNode(index), Hovered::default()))
+    // The open Config window owns the pointer, as it owns the keys.
+    .observe(
+        move |_: On<PointerOver>,
+              config: Option<Res<TitleConfigOpen>>,
+              mut cursor: ResMut<TitleCursor>| {
+            if config.is_some() {
+                return;
+            }
+            cursor.set_if_neq(TitleCursor(index));
+        },
+    )
+    .observe(
+        move |_: On<PointerClick>,
+              config: Option<Res<TitleConfigOpen>>,
+              mut cursor: ResMut<TitleCursor>,
+              mut commands: Commands,
+              mut next: ResMut<NextState<LauncherState>>,
+              mut exit: MessageWriter<AppExit>| {
+            if config.is_some() {
+                return;
+            }
+            cursor.set_if_neq(TitleCursor(index));
+            perform(row.action(), &mut commands, &mut next, &mut exit);
+        },
+    );
 }
 
-/// Moves the focus bar, the pointer and the help line to the cursor row.
+/// Moves the cursor pill and the help line to the cursor row.
 pub(super) fn redraw_title_menu_system(
     cursor: Res<TitleCursor>,
     dat: Option<Res<DatRootRes>>,
-    mut rows: Query<(&TitleRowNode, &mut BackgroundColor, &Children)>,
-    mut pointers: Query<&mut Visibility, With<TitleRowPointer>>,
+    mut rows: Query<(&TitleRowNode, &mut BackgroundColor, &Children), With<AnswerRow>>,
+    mut pointers: Query<&mut Visibility, With<AnswerPointer>>,
+    mut labels: Query<&mut TextColor, With<AnswerLabel>>,
     mut help: Query<&mut Text, With<help_bar::LobbyHelpText>>,
     added: Query<(), Added<TitleMenuRoot>>,
 ) {
     if !cursor.is_changed() && added.is_empty() {
         return;
     }
-    for (row, mut fill, children) in &mut rows {
-        let on = row.0 == cursor.0;
-        fill.set_if_neq(BackgroundColor(if on { FOCUS_BAR } else { Color::NONE }));
-        for child in children {
-            if let Ok(mut visibility) = pointers.get_mut(*child) {
-                visibility.set_if_neq(if on {
-                    Visibility::Inherited
-                } else {
-                    Visibility::Hidden
-                });
-            }
-        }
+    for (row, fill, children) in &mut rows {
+        cursor_row::paint(
+            row.0 == cursor.0,
+            fill,
+            children,
+            &mut pointers,
+            &mut labels,
+        );
     }
     help_bar::show(&mut help, &lobby_entry(dat.as_deref(), cursor.row().help()));
 }
