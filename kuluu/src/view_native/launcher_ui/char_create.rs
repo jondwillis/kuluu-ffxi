@@ -61,6 +61,7 @@ pub(super) const SIZES: &[(u8, &str)] = &[(0, "Small"), (1, "Medium"), (2, "Larg
 // Retail picks Face (1-8) and Hair (A-B) as two separate menus; the wire `face`
 // byte packs them as `face_index * 2 + hair`. Values here are the face index and
 // hair bit; `CharCreateForm::set_field`/`field_selection` do the packing.
+// The retail menu split is unverified here.
 pub(super) const FACES: &[(u8, &str)] = &[
     (0, "1"),
     (1, "2"),

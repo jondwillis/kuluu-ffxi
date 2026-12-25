@@ -108,6 +108,7 @@ pub fn add_event_dialog_presentation(
 /// The cutscene input lock: while a VM-driven event frame is up, retail's
 /// DEFCAMERA has taken the camera and disabled menu drawing
 /// (research/XiEvents/OpCodes/0x0046.md), so every key belongs to the frame.
+/// Partial contract: docs/reference-citation-events-dialog-contracts.json.
 pub(crate) fn cutscene_input_locked(
     cutscene_mode: &kuluu_render::cutscene::CutsceneMode,
     scene_state: &SceneState,

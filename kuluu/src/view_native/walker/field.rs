@@ -1047,6 +1047,7 @@ mod tests {
     /// ramp below retail's 45 degrees reads 0 risers regardless of LIP_MAX.
     /// The 65 degree face keeps the whole rise inside one sample pair, so it
     /// is one riser rather than two.
+    /// The retail 45 degree rule is unverified implementation history.
     #[test]
     fn slanted_riser_40_is_slope_65_is_step() {
         let h40 = |xz: Vec2, _c: f32| -> Option<f32> {

@@ -448,6 +448,7 @@ pub(super) fn handle_delivery_key(
 
     // 2b. Toggle Received/Send box (retail's in-window switch; same key as the
     // item-window bag tabs). Closes the current box and opens the other.
+    // The retail switch is unverified here.
     if bindings.matches_logical(Action::SelectActiveWindow, key) {
         let _ = cmd_tx.try_send(AgentCommand::DeliveryBox {
             op: kuluu_session::state::DeliveryBoxOp::PostClose {

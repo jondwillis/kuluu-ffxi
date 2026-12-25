@@ -1563,6 +1563,7 @@ fn door_leaf_is_a_floor() {
 /// stop the walker: 1.5 s of travel reaches the mob with the block budget
 /// still live; 6.0 s outlasts the budget, so the block expires and the
 /// path crosses the mob rather than skirting it.
+/// Contract: docs/reference-citation-actors-walker-contracts.json.
 #[test]
 fn mob_circle_blocks_then_walks_through() {
     let g = flat_with_wall(30.0, 3.0, NO_SUB_AREA_LINK);

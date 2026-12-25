@@ -42,7 +42,7 @@ const STREAMING_MAX_SECS: f32 = 45.0;
 /// A new character's first CHAR_PC lands at the origin (the pre-cutscene
 /// "unplaced" position) and the cutscene quest corrects it a few seconds in.
 /// Hold the loading overlay until a real position arrives; if none does within
-/// this window, disconnect and return to the login screen (retail behavior).
+/// this window, disconnect and return to the login screen (retail behavior, unverified).
 const POSITION_WAIT_TIMEOUT_SECS: f32 = 30.0;
 
 /// Whether the overlay must keep waiting for a spawn position. A first-login character sits at

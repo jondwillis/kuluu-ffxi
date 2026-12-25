@@ -644,7 +644,7 @@ fn keyboard_presses(
 
 /// Retail-layout digital dispatch: each configured [`PadAction`] fires its
 /// [`pad_action_effect`], plus the fixed d-pad roles (field targeting in
-/// `World` mode, cursor movement in menus — retail `padsin` slots 21-24).
+/// `World` mode, cursor movement in menus — retail `padsin` slots 21-24, unverified here).
 /// Reads the same pinned device every other gamepad system does — see
 /// `PrimaryGamepad`'s doc comment.
 pub(super) fn gamepad_action_system(

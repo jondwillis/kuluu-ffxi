@@ -660,6 +660,7 @@ mod tests {
     /// way — its MESWAIT (0x23) parks between MAP_MARKER and CLOSE_MAP, so retail holds
     /// the map open over the coupon line until dismissal; pinned by ffxi-event's
     /// close_map_holds_until_the_player_answers_the_line.
+    /// That retail holds the map open this way is unverified.
     #[test]
     fn event503_same_tick_open_marker_close_leaves_the_marker_not_the_map() {
         let mut world = world_with_zone(Some(230));

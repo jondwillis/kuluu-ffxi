@@ -261,6 +261,7 @@ use kuluu_render::mouse::{
 
 // Both pitch keys held eases toward vertical (0 rad); retail has no both-keys
 // tilt snap at all, this is a product choice mirroring zoom's neutral focal.
+// That retail has no both-keys tilt snap is unverified.
 const PITCH_BOTH_KEYS_TARGET: f32 = 0.0;
 const PITCH_BOTH_KEYS_DECAY: f32 = 0.25;
 
@@ -294,7 +295,7 @@ const LOCKED_BACK_STEP_DIVISOR: f32 = 60.0;
 const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 
 // A stick pulled this far toward the camera cancels autorun, like a tapped S;
-// gentler deflections only carve (retail autorun is steerable).
+// gentler deflections only carve (retail autorun is steerable, unverified).
 const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
@@ -675,6 +676,7 @@ fn turn_camera_alone(chase: &mut ChaseCamera, sweep: f32) {
 /// length, so they share one variant here
 /// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
 /// ControllableActor::GetMoveVecDirId).
+/// The retail rules here are unverified implementation history (research/XIClient).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MoveDirId {
     Forward,
@@ -692,6 +694,7 @@ const MOVE_DIR_MIN_MAGNITUDE: f32 = 0.001;
 /// letting it fall out of float noise in an aim that round-tripped through a u8
 /// heading. Retail's id 0 (a vector too short to classify) falls through to the
 /// forward case, so a standstill returns [`MoveDirId::Forward`].
+/// The retail bucketing is unverified implementation history (research/XIClient).
 pub fn move_vec_dir_id(forward: f32, strafe: f32) -> MoveDirId {
     if (forward * forward + strafe * strafe).sqrt() < MOVE_DIR_MIN_MAGNITUDE {
         return MoveDirId::Forward;
@@ -706,6 +709,7 @@ pub fn move_vec_dir_id(forward: f32, strafe: f32) -> MoveDirId {
 /// Speed for this tick's step, in yalms/second. Retail scales movement by
 /// direction only while locked on ("parallel move"), so free-running is full
 /// speed in every direction; `locked_dir` is `None` when not locked on.
+/// Retail claims here are unverified implementation history (research/XIClient).
 /// `walk_scale` is the walk-lock analog multiplier, which retail normalizes
 /// away for the side and backward buckets: those take absolute lengths (a
 /// sixteenth of a yalm per tick, an eighth mounted, and the walk speed
@@ -891,6 +895,7 @@ fn advance_autorun_steer(
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
 /// source deflects further wins, ties to the keyboard
 /// (research/XIClient InputManager::GetAnalogKey).
+/// Unverified implementation history, not a reference observation.
 pub fn pick_mag(keyboard: f32, pad: f32) -> f32 {
     if pad.abs() > keyboard.abs() {
         pad
@@ -1357,6 +1362,7 @@ pub fn handle_input_system(
     // active window; it never engages. The old engage/disengage toggle that
     // lived on this action pre-rename has been removed — engaging goes through
     // the Attack action menu entry.
+    // That retail's action never engages is unverified.
 
     if bindings.just_pressed(Action::Sit, keys) {
         // Refused from a heal rest like a typed /sit.
@@ -1388,7 +1394,7 @@ pub fn handle_input_system(
             LockOnToggle::Cleared => Some("lock-on cleared".into()),
             // Retail's lock key is contextual: with nothing targeted (and no
             // lock to release) it toggles resting instead
-            // (research/xim MainTool.kt::handleKeyEvents).
+            // (unverified lead: research/xim MainTool.kt::handleKeyEvents).
             LockOnToggle::NoTarget => {
                 toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
                 None
@@ -1939,7 +1945,7 @@ pub fn dispatch_movement_system(
     // Retail's StepControl returns before reading any input while the player
     // is locked (CliEventUcFlag or the event status a dialog frame carries),
     // so a dialog frame or a running event mutes the keys the way chat does.
-    // research/XIClient ControllableActor::StepControl, ActorTelemetry::CanIMove
+    // Unverified lead: research/XIClient ControllableActor::StepControl, ActorTelemetry::CanIMove
     let no_keys = ButtonInput::<KeyCode>::default();
     // The reference ignores held movement keys from a dismount until the chocobo has left.
     // Cast and ranged routines also carry movement locks and do not hold a player, so this
@@ -1976,6 +1982,7 @@ pub fn dispatch_movement_system(
     // (research/XIClient ControllableActor::StepControl).
     // A left drag's walk presses join the stick here, so they stand the player up, cancel autorun
     // and steer the camera-relative run as a full stick deflection would.
+    // The retail pad behaviour is unverified.
     let pad_move = if dialog_driven || dismounting {
         Vec2::ZERO
     } else if env.pad.movement != Vec2::ZERO {
@@ -2051,7 +2058,7 @@ pub fn dispatch_movement_system(
     } else {
         if pitch_up && pitch_down {
             // Both pitch keys held: ease toward vertical — kuluu's product mirror of zoom's
-            // both-keys neutral snap (retail's own snap is focal, not tilt).
+            // both-keys neutral snap (retail's snap being focal, not tilt, is unverified).
             chase.pitch = (chase.pitch
                 + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
                 .clamp(pitch_lo, pitch_hi);
@@ -2115,9 +2122,11 @@ pub fn dispatch_movement_system(
         let owed_arm = env.wheel_zoom.armed();
         // Retail's tick: the 1/60 s frames elapsed since the last update (M29), so the focal moves at
         // 360/s whatever rate the fixed step runs at.
+        // That retail ticks this way has no tracked observation here (unverified).
         let tick_frames = time.delta_secs() * kuluu_render::scheduler_runtime::ROUTINE_FPS;
         if zoom_in && zoom_out {
             // Both keys: raise retail's neutral flag and skip every arm this frame.
+            // Retail's neutral flag is unverified.
             locals.zoom_neutral_latch = true;
         } else if locals.zoom_neutral_latch {
             let (focal, settled) = ViewFov::ease_to_neutral(env.view_fov.focal_length);
@@ -2134,6 +2143,7 @@ pub fn dispatch_movement_system(
             env.view_fov.focal_length = focal;
             // Every key frame discards the wheel backlog, clamped or not: both paths out of retail's
             // key arm land on its clear-to-zero call.
+            // Retail's clear-to-zero path is unverified.
             env.wheel_zoom.clear();
         } else if let Some(arm) = env.wheel_zoom.armed() {
             let (focal, hit_band_end) = ViewFov::step(env.view_fov.focal_length, tick_frames, arm);
@@ -2217,6 +2227,7 @@ pub fn dispatch_movement_system(
             // The stand-up clip runs before the character moves (retail's cost for
             // breaking a rest); movement only starts if the keys are still held when it
             // ends, so this gate reads `pressed` state fresh on the frame it lifts.
+            // The retail stand-up cost is unverified.
             rest_stance.exit_blocks_movement(time.delta_secs())
         };
     if held_in_place {
@@ -2531,7 +2542,7 @@ pub fn dispatch_movement_system(
     // Hold wire z at the server value instead — the same fact scene.rs holds
     // actor spawns behind and the loading overlay lifts on. A zone with no DAT
     // mapping (effective id None) also holds: with no geometry there is nothing
-    // to fall onto, so standing at the server's z is the retail answer.
+    // to fall onto, so standing at the server's z is taken as the retail answer (unverified).
     // An event scene map does not ground the wire pose. Its floor would move the player in
     // the zone, as the Ancestry Moogle meadow lies 14.2 yalms above the Port Bastok pose.
     let geometry_ready = state.snapshot.event_scene_zone.is_none()
@@ -2862,7 +2873,7 @@ pub fn dispatch_movement_system(
     // Retail buckets the movement vector against the actor's own resolved
     // rotation - a point one unit ahead of itself, never the target's position
     // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
-    // ControllableActor::HandleThirdPersonControl) - behind the IsParallelMove
+    // ControllableActor::HandleThirdPersonControl; unverified) - behind the IsParallelMove
     // flag alone. `travel_forward`/`travel_strafe` are that vector in the actor frame, which
     // lock-on has aimed at the target, so the flag that picks the strafe pose
     // above picks the scaling here; a target the snapshot has dropped leaves
@@ -4755,6 +4766,7 @@ mod tests {
     /// place, and once the weapon is fully out (Engaged) the same input moves.
     /// The gated build lifts this hold by default, so it pins the retail side
     /// only.
+    /// That retail holds the player this way is unverified.
     #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
     #[test]
     fn draw_and_sheathe_hold_the_player() {
@@ -6706,6 +6718,7 @@ mod tests {
     /// Both keyboard diagonals sit exactly on retail's `>= 0` tie-break, so
     /// the bucket is decided by the sign pair, not by float noise: the
     /// forward ones take the run speed, the backward ones the side step.
+    /// The retail tie side is unverified.
     #[test]
     fn diagonal_holds_land_on_retail_side_of_the_bucket_tie() {
         for strafe in [1.0, -1.0] {
@@ -6754,6 +6767,7 @@ mod tests {
     /// The forward walk-lock and the locked-on backpedal are both retail's
     /// GetWalkSpeed, a third of the raw packet speed; the two paths through
     /// `move_step_speed_yps` must not drift into two walk speeds.
+    /// That retail uses one walk speed for both is unverified.
     #[test]
     fn walk_lock_forward_and_locked_backpedal_share_one_walk_speed() {
         for speed in [BASE_SPEED, 80, 255] {
@@ -6857,6 +6871,7 @@ mod tests {
     /// Retail's per-tick lengths, restated independently of the constants under
     /// test: a 5 y/s run over a 60 Hz movement tick is a twelfth of a yalm, and
     /// a locked-on side step is a flat sixteenth.
+    /// The retail lengths are unverified.
     const RUN_STEP: f32 = 5.0 / 60.0;
     const LOCKED_SIDE_STEP: f32 = 1.0 / 16.0;
     /// The locked-on backpedal is the walk speed, a third of the run.
@@ -6978,6 +6993,7 @@ mod tests {
     /// move vector against the actor's own resolved rotation, not the target's
     /// position, so a lock on an entity the snapshot has dropped still
     /// backpedals at the walk speed off the last aimed heading.
+    /// The retail gate is unverified implementation history.
     #[test]
     fn directional_scaling_follows_the_lock_flag_not_the_snapshot_target() {
         let (mut app, _rx) = movement_app();
@@ -7622,6 +7638,7 @@ mod tests {
     /// Drives the real movement system one retail tick at a time, mirroring each
     /// emitted Move back into the snapshot the way the session mirrors our own
     /// commands, and reporting the resulting heading and position per tick.
+    /// The retail tick rate is unverified.
     struct MoveDrive {
         app: App,
         commands: mpsc::Receiver<AgentCommand>,
