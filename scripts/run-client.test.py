@@ -11,7 +11,7 @@ LAUNCHER = runpy.run_path(str(Path(__file__).with_name('run-client.py')))
 
 
 # Keep launches under test away from the Beads link and the flow logs of the real checkout.
-QUIET = {'link_beads': lambda root: None, 'log_launch': lambda *a, **k: None, 'record_pacing': lambda *a, **k: None, 'resolve': lambda rel, root: Path(root) / rel}
+QUIET = {'link_beads': lambda root: None, 'log_launch': lambda *a, **k: None, 'record_pacing': lambda *a, **k: None, 'record_client_process': lambda *a, **k: None, 'resolve': lambda rel, root: Path(root) / rel}
 
 
 class ClientProfileTests(unittest.TestCase):
@@ -161,15 +161,18 @@ class ClientProfileTests(unittest.TestCase):
             arguments = ['run-client.py', '--game', str(game), '--credentials', str(credentials),
                          '--certificate', str(certificate), '--executable', str(executable),
                          '--character', 'Test']
+            recorded = []
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'keep_user_focus': lambda: None,
-                                                   'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET}), \
+                                                   'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET,
+                                                   'record_client_process': lambda *a: recorded.append(a)}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute:
                 openssl.return_value.stdout = b'test public key'
                 main()
             exe, command, env = execute.call_args.args
+            self.assertEqual(recorded, [(env['FFXI_KEY_DRIVE'], os.getpid())])
             self.assertEqual(exe, executable.resolve())
             self.assertEqual(command[0], str(executable.resolve()))
             self.assertEqual(env['FFXI_DAT_PATH'], str(game.resolve()))
@@ -213,19 +216,21 @@ class ClientProfileTests(unittest.TestCase):
 
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET,
-                                                   'hold': lambda note: Hold()}), \
+                                                   'hold': lambda note: Hold(),
+                                                   'record_client_process': lambda port, pid: held.append(pid)}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute, \
                     patch('subprocess.Popen') as popen:
                 openssl.return_value.stdout = b'key'
+                popen.return_value.pid = 4242
                 popen.return_value.wait.return_value = 0
                 popen.return_value.poll.return_value = 0
                 with self.assertRaises(SystemExit) as raised:
                     main()
             self.assertEqual(raised.exception.code, 0)
             execute.assert_not_called()
-            self.assertEqual(held, ['enter', 'exit'])
+            self.assertEqual(held, ['enter', 4242, 'exit'])
             self.assertEqual(popen.call_args.kwargs['env']['KULUU_TRIAL_TITLE_TAG'], 'trial: hands off')
             self.assertNotIn('--unfocused', popen.call_args.args[0])
 

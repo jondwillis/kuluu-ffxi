@@ -5,11 +5,15 @@ The launchers default to 15 FPS to save CPU. A capture tool calls `require` with
 socket of its client and the rate it needs; a client launched slower fails here, before the trial,
 instead of in the capture verdict after it.
 
+The launchers also record the client process per port. `stop_client.py` reads that record when `lsof` gives no answer.
+
 usage: client_pacing.py show <port or socket path>
 """
 import hashlib
 import json
 import os
+import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -29,13 +33,50 @@ def record_path(key):
     return ROOT / f'{name}.json'
 
 
+def _write(path, fields):
+    ROOT.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_suffix(f'.{os.getpid()}.tmp')
+    scratch.write_text(json.dumps(fields))
+    scratch.replace(path)
+
+
 def record(key, side, fps):
     """Store the rate of the client the launcher is about to start on this port or socket."""
-    ROOT.mkdir(parents=True, exist_ok=True)
-    path = record_path(key)
-    scratch = path.with_suffix(f'.{os.getpid()}.tmp')
-    scratch.write_text(json.dumps({'side': side, 'fps': fps, 'time': time.time(), 'key': str(key)}))
-    scratch.replace(path)
+    _write(record_path(key), {'side': side, 'fps': fps, 'time': time.time(), 'key': str(key)})
+
+
+def started(pid):
+    """The start time of `pid` from `ps`, or an empty string. It survives `exec`, and a reused PID gets another one."""
+    try:
+        return subprocess.run(['ps', '-o', 'lstart=', '-p', str(pid)], capture_output=True, text=True,
+                              env={**os.environ, 'LC_ALL': 'C', 'TZ': 'UTC0'}).stdout.strip()
+    except OSError:
+        return ''
+
+
+def port_free(port):
+    """True when nothing accepts connections on the local TCP port."""
+    with socket.socket() as probe:
+        probe.settimeout(1.0)
+        return probe.connect_ex(('127.0.0.1', int(port))) != 0
+
+
+def process_path(port):
+    return ROOT / f'port-{int(port)}.process.json'
+
+
+def record_process(port, side, pid):
+    """Store which process is the client of this control port."""
+    _write(process_path(port), {'side': side, 'pid': pid, 'started': started(pid), 'time': time.time()})
+
+
+def recorded_process(port):
+    """Return the process record of a port, or None."""
+    try:
+        fields = json.loads(process_path(port).read_text())
+        return fields if fields['pid'] > 0 and fields['started'] and fields['side'] else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def launched_fps(key):

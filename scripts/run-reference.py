@@ -210,6 +210,18 @@ def record_pacing(control_port, fps):
         pass
 
 
+def record_client_process(port, pid):
+    """Tell `stop_client.py` which process has this control port. A failure never blocks the launch."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import client_pacing
+        # On a busy port the new client cannot listen, so the record of the one that does stays.
+        if client_pacing.port_free(port):
+            client_pacing.record_process(port, 'reference', pid)
+    except Exception:
+        pass
+
+
 def builds_metadata(ref):
     """The build metadata file of a reference root, in the pinned or the upstream layout."""
     for name in BUILDS_METADATA:
@@ -392,7 +404,7 @@ def inspect_executable(executable, marker=None):
     return digest.hexdigest(), marker_found
 
 
-def supervise_silent_audio(command, manifest_path, startup_seconds=60.0):
+def supervise_silent_audio(command, manifest_path, startup_seconds=60.0, on_start=lambda pid: None):
     """Keep the app's stderr terminal and require its null-sink startup log."""
     import errno
     import select
@@ -443,6 +455,7 @@ def supervise_silent_audio(command, manifest_path, startup_seconds=60.0):
     try:
         tty.setraw(slave, termios.TCSANOW)
         process = subprocess.Popen(command, stderr=slave)
+        on_start(process.pid)
         os.close(slave)
         slave = None
         for signum in (signal.SIGINT, signal.SIGTERM):
@@ -873,17 +886,28 @@ def main():
     prepare_login(int(auth), credentials['user'], character=args.character)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('reference')
+
+    def record_child(pid):
+        record_client_process(control_port, pid)
+
     if args.focus:
         # A focused launch is for a person at the window: hold the host focus lease and show the cue
         # until the app exits. The launcher stays as the parent, so the lease always ends.
         with hold(f'run-reference --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
             if audio_mode == 'silent-working-sink':
-                return supervise_silent_audio(command, manifest_path)
-            with capture_stderr():
-                return subprocess.call(command)
+                return supervise_silent_audio(command, manifest_path, on_start=record_child)
+            with capture_stderr(), subprocess.Popen(command) as child:
+                record_child(child.pid)
+                try:
+                    return child.wait()
+                except BaseException:
+                    child.kill()
+                    raise
     if audio_mode == 'silent-working-sink':
-        return supervise_silent_audio(command, manifest_path)
+        return supervise_silent_audio(command, manifest_path, on_start=record_child)
     with capture_stderr():
+        # `execv` keeps this PID and its start time.
+        record_child(os.getpid())
         os.execv(str(exe), command)
 
 
