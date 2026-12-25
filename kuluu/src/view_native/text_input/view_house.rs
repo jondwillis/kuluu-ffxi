@@ -5,7 +5,9 @@ use std::sync::Arc;
 use bevy::prelude::*;
 use ffxi_dat::DatRoot;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
-use kuluu_render::hud::item_detail::SortOptions;
+use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType, ItemSortValues, SortOptions};
+use kuluu_render::hud::item_ui;
+use kuluu_render::hud::menu_help_bar::{MOVE_ITEM_HINT, SORT_CONFIRM_HINT};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
@@ -13,10 +15,10 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::stack_count::StackCount;
 use kuluu_render::hud::view_house::{
-    StorageComposition, StorageOptionsFocus, StorageOrigin, StoragePane, StorageSelector,
-    StorageSwitchRow, StorageView, ViewHouseItemIdentity, ViewHousePresentationAvailable,
-    ViewHouseRowHovered, ViewHouseRowPressed, ViewHouseRowSelection, ViewHouseScreen,
-    OPTION_BUTTONS, SWITCH_OPTION,
+    StorageComposition, StorageMove, StorageOptionsFocus, StorageOrigin, StoragePane,
+    StorageSelector, StorageSwitchRow, StorageView, ViewHouseItemIdentity,
+    ViewHousePresentationAvailable, ViewHouseRowHovered, ViewHouseRowPressed,
+    ViewHouseRowSelection, ViewHouseScreen, OPTION_BUTTONS, SWITCH_OPTION,
 };
 use kuluu_render::input_mode::{DialogCursor, MogHouseMenuOrigin};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, MenuStack, SceneState};
@@ -25,6 +27,7 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::{KeyEventStreams, WorldKeyClaims};
+use crate::item_order_store::StorageOrders;
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{
     error_message, system_message, CommandFeedback, MessageResource,
@@ -256,6 +259,7 @@ impl Plugin for ViewHouseMenuPlugin {
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ViewHouseRuntime>()
             .init_resource::<MoogleStorageRequest>()
+            .init_resource::<StorageOrders>()
             .init_resource::<WorldKeyClaims>()
             .add_message::<ProviderMenuAction>()
             .add_message::<StorageCommandIssued>()
@@ -271,6 +275,7 @@ impl Plugin for ViewHouseMenuPlugin {
             (reconcile, publish)
                 .chain()
                 .after(crate::item_order_store::sync_item_order)
+                .after(crate::item_order_store::sync_storage_order)
                 .in_set(MenuNavigationSet::Providers)
                 .run_if(in_state(AppPhase::InGame)),
         )
@@ -477,7 +482,22 @@ fn storage_view(
         options: None,
         switch_rows: switch_rows(snapshot, container.id),
         quantity: None,
+        manual: None,
     })
+}
+
+/// Shows a freshly opened window's storage pane in the container's saved
+/// order; slots the order does not name keep slot order at the end.
+fn apply_storage_order(view: &mut StorageView, orders: Option<&StorageOrders>) {
+    let Some(order) = orders.and_then(|orders| orders.0.get(&view.container)) else {
+        return;
+    };
+    view.storage.sort_by_key(|item| {
+        order
+            .iter()
+            .position(|slot| *slot == item.index)
+            .unwrap_or(usize::MAX)
+    });
 }
 
 /// The Switch list beside an open window: Inventory, then the storage rows.
@@ -502,6 +522,10 @@ fn switch_rows(snapshot: &SceneSnapshot, open: u8) -> Vec<StorageSwitchRow> {
 /// The help bar title and line of the Inventory row in the Switch list.
 const SWITCH_INVENTORY_HELP: (&str, &str) =
     ("Inventory", "Move an item to or from your inventory.");
+
+/// The Options rows before [`SWITCH_OPTION`], in [`OPTION_BUTTONS`] order.
+const AUTO_OPTION: usize = 0;
+const MANUAL_OPTION: usize = 1;
 
 /// The help bar title and line of each Options row.
 const OPTION_HELP: [(&str, &str); 3] = [
@@ -610,6 +634,7 @@ fn reconcile(
             };
             // Only a bank window has the Options box.
             next.options = previous.options.filter(|_| bank);
+            next.manual = previous.manual.filter(|_| bank);
             if previous.container == next.container {
                 arrival_order(&previous.storage, &mut next.storage, true);
                 arrival_order(&previous.inventory, &mut next.inventory, false);
@@ -623,6 +648,14 @@ fn reconcile(
             );
             next.storage_start = clamp_start(next.storage_cursor, previous.storage_start);
             next.inventory_start = clamp_start(next.inventory_cursor, previous.inventory_start);
+            // A picked item that left the pane drops the pick, not the mode.
+            if let Some(moving) = next.manual {
+                let (rows, _, _) = next.rows(next.focused);
+                let picked = moving
+                    .picked
+                    .filter(|slot| rows.iter().any(|item| item.index == *slot));
+                next.manual = Some(StorageMove { picked });
+            }
             // The count control survives a refresh while its stack stays.
             next.quantity = previous.quantity.and_then(|count| {
                 let (rows, cursor, _) = next.rows(next.focused);
@@ -668,6 +701,9 @@ fn publish(
                 )
             } else if let Some((title, help)) = options_help(view, moogle) {
                 (title.into(), None, Some(help.into()))
+            } else if view.manual.is_some() {
+                let (title, counter) = pane_title(view);
+                (title, Some(counter), Some(MOVE_ITEM_HINT.into()))
             } else if view.focused == StoragePane::Inventory {
                 (
                     "Items".into(),
@@ -749,12 +785,28 @@ fn publish(
         .expect("View House owns its unique container rows");
 }
 
+/// The focused pane's help bar title and item count.
+fn pane_title(view: &StorageView) -> (String, (usize, usize)) {
+    match view.focused {
+        StoragePane::Storage => (
+            view.caption.clone(),
+            (view.storage.len(), usize::from(view.storage_capacity)),
+        ),
+        StoragePane::Inventory => (
+            "Items".into(),
+            (view.inventory.len(), usize::from(view.inventory_capacity)),
+        ),
+    }
+}
+
 /// The help bar title and line while the Options box or the Switch list has
 /// the cursor. The Switch list's storage rows reuse the help of the list
 /// that opened the window.
 fn options_help(view: &StorageView, moogle: bool) -> Option<(&'static str, &'static str)> {
     match view.options? {
         StorageOptionsFocus::Options(row) => OPTION_HELP.get(row).copied(),
+        // The reference titles the prompt Items for either pane.
+        StorageOptionsFocus::SortConfirm { .. } => Some(("Items", SORT_CONFIRM_HINT)),
         StorageOptionsFocus::Switch(row) => {
             let entry = view.switch_rows.get(row)?;
             if entry.container == ffxi_proto::map::container::LOC_INVENTORY {
@@ -829,6 +881,7 @@ fn open_container(
     providers: Res<MenuProviders>,
     mut runtime: ResMut<ViewHouseRuntime>,
     sort: Option<Res<SortOptions>>,
+    orders: Option<Res<StorageOrders>>,
     mut screen: ResMut<ViewHouseScreen>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
@@ -863,7 +916,8 @@ fn open_container(
         }) else {
             continue;
         };
-        if let Some(view) = storage_view(&scene.snapshot, *container, &sort.order) {
+        if let Some(mut view) = storage_view(&scene.snapshot, *container, &sort.order) {
+            apply_storage_order(&mut view, orders.as_deref());
             // Conservative native scope: only a successfully opened child updates retained container memory.
             runtime.remembered_container = Some(container.id);
             if let Some(notice) = locker_notice(&scene.snapshot, container.id) {
@@ -1063,6 +1117,7 @@ fn open_from_command(
     mut issued: MessageReader<StorageCommandIssued>,
     scene: Res<SceneState>,
     sort: Option<Res<SortOptions>>,
+    orders: Option<Res<StorageOrders>>,
     bridge: ProviderMenuBridge,
     runtime: Res<ViewHouseRuntime>,
     mut mode: ResMut<InputMode>,
@@ -1110,6 +1165,7 @@ fn open_from_command(
             feedback.write(CommandFeedbackEmitted(line));
         }
         view.origin = StorageOrigin::Command;
+        apply_storage_order(&mut view, orders.as_deref());
         *mode = next;
         screen.active = Some(view);
         bump(&mut screen);
@@ -1132,6 +1188,12 @@ fn navigate_storage(
             view.focused = StoragePane::Storage;
         }
     }
+    step_pane_cursor(view, key, bindings);
+    false
+}
+
+/// Up and Down move the focused pane's cursor and stop at both ends.
+fn step_pane_cursor(view: &mut StorageView, key: &bevy::input::keyboard::Key, bindings: &Bindings) {
     let (rows, cursor, start) = match view.focused {
         StoragePane::Storage => (
             &view.storage,
@@ -1151,7 +1213,6 @@ fn navigate_storage(
         *cursor = (*cursor + 1).min(rows.len().saturating_sub(1));
     }
     *start = clamp_start(*cursor, *start);
-    false
 }
 
 /// What a key did in a bank window's transfer step.
@@ -1254,16 +1315,23 @@ fn wrap_step(cursor: usize, len: usize, down: bool) -> usize {
     }
 }
 
-/// Handles a key while the Options box or the Switch list has the input.
-/// Returns the container to open in the window's place when Enter selects an
-/// enabled storage row of the Switch list. Auto, Manual and the Inventory row
-/// do nothing: their effects were not observed.
+/// What Enter chose in the Options box or the Switch list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OptionsChoice {
+    /// Auto's prompt answered Yes.
+    AutoSort,
+    /// An enabled storage row of the Switch list.
+    Open(u8),
+}
+
+/// Handles a key while the Options box, Auto's prompt or the Switch list has
+/// the input. The Inventory row of the Switch list does nothing.
 fn navigate_options(
     view: &mut StorageView,
     key: &bevy::input::keyboard::Key,
     bindings: &Bindings,
     runtime: &mut ViewHouseRuntime,
-) -> Option<u8> {
+) -> Option<OptionsChoice> {
     let up = bindings.matches_logical(Action::NavUp, key);
     let down = bindings.matches_logical(Action::NavDown, key);
     let confirm = bindings.matches_logical(Action::NavConfirm, key);
@@ -1275,11 +1343,26 @@ fn navigate_options(
             } else if up || down {
                 runtime.options_row = wrap_step(row, OPTION_BUTTONS.len(), down);
                 view.options = Some(StorageOptionsFocus::Options(runtime.options_row));
+            } else if confirm && row == AUTO_OPTION {
+                view.options = Some(StorageOptionsFocus::SortConfirm { yes: false });
+            } else if confirm && row == MANUAL_OPTION {
+                enter_manual(view);
             } else if confirm && row == SWITCH_OPTION {
                 let row = runtime
                     .switch_row
                     .min(view.switch_rows.len().saturating_sub(1));
                 view.options = Some(StorageOptionsFocus::Switch(row));
+            }
+            None
+        }
+        StorageOptionsFocus::SortConfirm { yes } => {
+            if up || down {
+                view.options = Some(StorageOptionsFocus::SortConfirm { yes: !yes });
+            } else if confirm && yes {
+                view.options = None;
+                return Some(OptionsChoice::AutoSort);
+            } else if confirm || cancel {
+                view.options = Some(StorageOptionsFocus::Options(AUTO_OPTION));
             }
             None
         }
@@ -1297,10 +1380,126 @@ fn navigate_options(
                         entry.enabled
                             && entry.container != ffxi_proto::map::container::LOC_INVENTORY
                     })
-                    .map(|entry| entry.container);
+                    .map(|entry| OptionsChoice::Open(entry.container));
             }
             None
         }
+    }
+}
+
+/// Manual's move mode takes the focused pane's cursor, on its first row.
+fn enter_manual(view: &mut StorageView) {
+    view.options = None;
+    view.manual = Some(StorageMove::default());
+    match view.focused {
+        StoragePane::Storage => (view.storage_cursor, view.storage_start) = (0, 0),
+        StoragePane::Inventory => (view.inventory_cursor, view.inventory_start) = (0, 0),
+    }
+}
+
+/// The reference refused Enter on a dim destination such as a placed
+/// furnishing.
+fn dim_destination(item: &InventoryItem, pane: StoragePane, snapshot: &SceneSnapshot) -> bool {
+    item.locked
+        || item.unselectable
+        || (pane == StoragePane::Inventory
+            && (item_ui::is_equipped(item, snapshot)
+                || item_ui::is_equipped_linkshell(item, snapshot)))
+}
+
+/// Handles a key in Manual's move mode. The pane keeps the input: Left and
+/// Right do nothing. Escape drops a pick, then returns to Options on Manual.
+/// Returns whether Enter reordered the pane.
+fn manual_keys(
+    view: &mut StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+    snapshot: &SceneSnapshot,
+) -> bool {
+    let Some(moving) = view.manual else {
+        return false;
+    };
+    if bindings.matches_logical(Action::NavCancel, key) {
+        if moving.picked.is_some() {
+            view.manual = Some(StorageMove::default());
+        } else {
+            view.manual = None;
+            view.options = Some(StorageOptionsFocus::Options(MANUAL_OPTION));
+        }
+        return false;
+    }
+    if !bindings.matches_logical(Action::NavConfirm, key) {
+        step_pane_cursor(view, key, bindings);
+        return false;
+    }
+    let pane = view.focused;
+    let (rows, to) = match pane {
+        StoragePane::Storage => (&mut view.storage, view.storage_cursor),
+        StoragePane::Inventory => (&mut view.inventory, view.inventory_cursor),
+    };
+    let Some(target) = rows.get(to) else {
+        return false;
+    };
+    let Some(picked) = moving.picked else {
+        view.manual = Some(StorageMove {
+            picked: Some(target.index),
+        });
+        return false;
+    };
+    if dim_destination(target, pane, snapshot) {
+        return false;
+    }
+    view.manual = Some(StorageMove::default());
+    let Some(from) = rows.iter().position(|item| item.index == picked) else {
+        return false;
+    };
+    let item = rows.remove(from);
+    rows.insert(to.min(rows.len()), item);
+    from != to
+}
+
+/// Auto Yes on the focused pane. Type 1 orders it by DAT sort value then item
+/// id, as the Items window does; Type 2 keeps the order
+/// (docs/items-auto-sort-observations.md). The cursor keeps its row.
+fn auto_sort_pane(view: &mut StorageView, values: &ItemSortValues, kind: ItemSortType) {
+    if kind != ItemSortType::One {
+        return;
+    }
+    let rows = match view.focused {
+        StoragePane::Storage => &mut view.storage,
+        StoragePane::Inventory => &mut view.inventory,
+    };
+    rows.sort_by_key(|item| (values.key(item.item_no), item.index));
+}
+
+/// Keeps the focused pane's order: the inventory's in [`SortOptions`], which
+/// the Items window shows too, a storage container's in [`StorageOrders`].
+fn keep_pane_order(
+    view: &StorageView,
+    sort: Option<&mut SortOptions>,
+    orders: Option<&mut StorageOrders>,
+) {
+    let (rows, _, _) = view.rows(view.focused);
+    let slots: Vec<u8> = rows.iter().map(|item| item.index).collect();
+    match view.focused {
+        StoragePane::Inventory => {
+            if let Some(sort) = sort {
+                sort.order = slots;
+            }
+        }
+        StoragePane::Storage => {
+            if let Some(orders) = orders {
+                orders.0.insert(view.container, slots);
+            }
+        }
+    }
+}
+
+/// The container id of the focused pane, as ITEM_STACK names it.
+fn pane_container(view: &StorageView) -> u8 {
+    match view.focused {
+        StoragePane::Storage => view.container,
+        StoragePane::Inventory => ffxi_proto::map::container::LOC_INVENTORY,
     }
 }
 
@@ -1312,6 +1511,7 @@ fn focus_options(
     runtime: &ViewHouseRuntime,
 ) -> bool {
     let focus = view.options.is_none()
+        && view.manual.is_none()
         && view.composition == StorageComposition::Bank
         && bindings.matches_logical(Action::SelectActiveWindow, key);
     if focus {
@@ -1331,7 +1531,10 @@ fn storage_keys(
     commands: Option<Res<CommandTx>>,
     mut claims: ResMut<WorldKeyClaims>,
     mut screen: ResMut<ViewHouseScreen>,
-    sort: Option<Res<SortOptions>>,
+    mut sort: Option<ResMut<SortOptions>>,
+    mut orders: Option<ResMut<StorageOrders>>,
+    sort_values: Option<Res<ItemSortValues>>,
+    auto_sort: Option<Res<ItemAutoSort>>,
 ) {
     let keys: Vec<_> = events
         .keyboard
@@ -1371,17 +1574,48 @@ fn storage_keys(
         if let Some(view) = screen.active.as_mut().filter(|_| active) {
             let before = view.clone();
             if view.options.is_some() {
-                let switched = navigate_options(view, &key, &bindings, &mut runtime);
+                let choice = navigate_options(view, &key, &bindings, &mut runtime);
                 let origin = view.origin;
+                if choice == Some(OptionsChoice::AutoSort) {
+                    let fallback = ItemSortValues::default();
+                    auto_sort_pane(
+                        view,
+                        sort_values.as_deref().unwrap_or(&fallback),
+                        auto_sort.as_ref().map(|auto| auto.kind).unwrap_or_default(),
+                    );
+                    let inventory = view.focused == StoragePane::Inventory;
+                    if let Some(sort) = sort.as_mut().filter(|_| inventory) {
+                        sort.auto = true;
+                    }
+                    keep_pane_order(view, sort.as_deref_mut(), orders.as_deref_mut());
+                    let command = AgentCommand::StackInventory {
+                        container: pane_container(view),
+                    };
+                    if let Some(commands) = commands.as_ref() {
+                        if commands.0.try_send(command).is_err() {
+                            warn!("view house: command channel full; sort dropped");
+                        }
+                    }
+                }
                 // The chosen container replaces the window in place. Escape
                 // from it still returns to the row that opened the first one.
-                if let Some(mut next) = switched
-                    .and_then(container)
-                    .zip(sort.as_ref())
-                    .and_then(|(next, sort)| storage_view(&scene.snapshot, next, &sort.order))
+                if let Some(mut next) = match choice {
+                    Some(OptionsChoice::Open(id)) => container(id),
+                    _ => None,
+                }
+                .zip(sort.as_ref())
+                .and_then(|(next, sort)| storage_view(&scene.snapshot, next, &sort.order))
                 {
                     next.origin = origin;
+                    apply_storage_order(&mut next, orders.as_deref());
                     screen.active = Some(next);
+                }
+                if screen.active.as_ref() != Some(&before) {
+                    bump(&mut screen);
+                }
+            } else if view.manual.is_some() {
+                if manual_keys(view, &key, &bindings, &scene.snapshot) {
+                    keep_pane_order(view, sort.as_deref_mut(), orders.as_deref_mut());
                 }
                 if screen.active.as_ref() != Some(&before) {
                     bump(&mut screen);
@@ -3415,11 +3649,7 @@ mod tests {
         assert_eq!(title(&app), "Auto-sort", "Down on Switch wraps to Auto");
         press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
         assert_eq!(title(&app), "Switch", "Up on Auto wraps to Switch");
-        // Enter on Manual changes nothing until its effect is observed.
         press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
-        let before = window(&app);
-        press(&mut app, Key::Enter, KeyCode::Enter);
-        assert_eq!(window(&app), before);
         press(&mut app, Key::Escape, KeyCode::Escape);
         let view = window(&app);
         assert_eq!(view.options, None, "Escape returns to the window");
@@ -3433,6 +3663,181 @@ mod tests {
         app.update();
         numpad_plus(&mut app);
         assert_eq!(window(&app).options, Some(StorageOptionsFocus::Options(1)));
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// A Mog Safe bank window with a placed furnishing, two loose items and
+    /// one inventory item.
+    fn sorting_app() -> (
+        App,
+        std::path::PathBuf,
+        tokio::sync::mpsc::Receiver<AgentCommand>,
+    ) {
+        let (mut app, path, rx) = moogle_app();
+        app.world_mut().resource_mut::<Bindings>().insert(
+            Action::SelectActiveWindow,
+            kuluu_render::keybinds::KeyBind::new(KeyCode::NumpadAdd),
+        );
+        app.init_resource::<StorageOrders>();
+        let placed = InventoryItem {
+            locked: true,
+            ..item(1, 30)
+        };
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let safe = scene
+                .snapshot
+                .containers
+                .iter_mut()
+                .find(|bag| bag.id == 1)
+                .unwrap();
+            safe.items = vec![placed, item(2, 20), item(3, 10)];
+        }
+        app.update();
+        set_cursor(&mut app, 0);
+        app.update();
+        queue_container(&mut app, 1);
+        app.update();
+        drain_feedback(&mut app);
+        (app, path, rx)
+    }
+
+    fn storage_slots(app: &App) -> Vec<u8> {
+        window(app).storage.iter().map(|item| item.index).collect()
+    }
+
+    fn open_options(app: &mut App, row: usize) {
+        numpad_plus(app);
+        while window(app).options != Some(StorageOptionsFocus::Options(row)) {
+            press(app, Key::ArrowDown, KeyCode::ArrowDown);
+        }
+        press(app, Key::Enter, KeyCode::Enter);
+    }
+
+    #[test]
+    fn auto_asks_sort_items_with_no_chosen_and_no_returns_to_options() {
+        let (mut app, path, mut rx) = sorting_app();
+        open_options(&mut app, AUTO_OPTION);
+        assert_eq!(
+            window(&app).options,
+            Some(StorageOptionsFocus::SortConfirm { yes: false })
+        );
+        assert_eq!(title(&app), "Items");
+        assert_eq!(help_line(&app), "Sort items?");
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            window(&app).options,
+            Some(StorageOptionsFocus::Options(AUTO_OPTION))
+        );
+        assert_eq!(storage_slots(&app), [1, 2, 3]);
+        assert!(rx.try_recv().is_err(), "No sends nothing");
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn auto_yes_sorts_the_focused_storage_pane_and_sends_its_container() {
+        let (mut app, path, mut rx) = sorting_app();
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        open_options(&mut app, AUTO_OPTION);
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        let view = window(&app);
+        assert_eq!(view.options, None);
+        assert_eq!(view.focused, StoragePane::Storage);
+        // Without DAT values the Items fallback orders by item id here.
+        assert_eq!(storage_slots(&app), [3, 2, 1]);
+        assert_eq!(view.storage_cursor, 1, "the cursor keeps its row");
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::StackInventory { container: 1 })
+        ));
+        assert_eq!(
+            app.world().resource::<StorageOrders>().0.get(&1),
+            Some(&vec![3, 2, 1])
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn auto_yes_on_the_inventory_pane_sends_category_zero() {
+        let (mut app, path, mut rx) = sorting_app();
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        open_options(&mut app, AUTO_OPTION);
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::StackInventory { container: 0 })
+        ));
+        assert!(app.world().resource::<SortOptions>().auto);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn manual_picks_then_inserts_at_the_cursor_row_without_a_packet() {
+        let (mut app, path, mut rx) = sorting_app();
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        open_options(&mut app, MANUAL_OPTION);
+        let view = window(&app);
+        assert_eq!(view.manual, Some(StorageMove::default()));
+        assert_eq!((view.options, view.storage_cursor), (None, 0));
+        assert_eq!(title(&app), "Mog Safe");
+        assert_eq!(help_line(&app), "Select item to move.");
+        // Right does not leave the pane.
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        assert_eq!(window(&app).focused, StoragePane::Storage);
+        for _ in 0..5 {
+            press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        }
+        assert_eq!(window(&app).storage_cursor, 2, "stops at the last item");
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(window(&app).manual, Some(StorageMove { picked: Some(3) }));
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(storage_slots(&app), [1, 3, 2]);
+        assert_eq!(window(&app).manual, Some(StorageMove::default()));
+        assert!(rx.try_recv().is_err(), "a move sends nothing");
+        // The order survives closing to the list and reopening.
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        queue_container(&mut app, 1);
+        app.update();
+        assert_eq!(storage_slots(&app), [1, 3, 2]);
+        assert_eq!(window(&app).manual, None);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn manual_refuses_a_dim_destination() {
+        let (mut app, path, _rx) = sorting_app();
+        open_options(&mut app, MANUAL_OPTION);
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(storage_slots(&app), [1, 2, 3]);
+        assert_eq!(window(&app).manual, Some(StorageMove { picked: Some(2) }));
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn manual_escape_drops_the_pick_then_returns_to_options_then_the_window() {
+        let (mut app, path, _rx) = sorting_app();
+        open_options(&mut app, MANUAL_OPTION);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(window(&app).manual, Some(StorageMove::default()));
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        let view = window(&app);
+        assert_eq!(view.manual, None);
+        assert_eq!(
+            view.options,
+            Some(StorageOptionsFocus::Options(MANUAL_OPTION))
+        );
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(window(&app).options, None);
         std::fs::remove_dir_all(path).unwrap();
     }
 

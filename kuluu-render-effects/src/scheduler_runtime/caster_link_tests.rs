@@ -10,6 +10,7 @@ pub(super) fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> 
     TimedStage {
         frame: 0,
         stage: SchedulerStage {
+            clock_window: None,
             hand_off_to: None,
             kind,
             raw_type,

@@ -47,6 +47,7 @@ fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
             spell_effect: None,
             light_multiplier: None,
             sound_range: None,
+            clock_window: None,
             hand_off_to: None,
             control_flow: None,
             random_group: None,

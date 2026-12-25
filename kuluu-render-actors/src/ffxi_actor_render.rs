@@ -15470,6 +15470,7 @@ mod pose_resolution_tests {
                     stages: vec![TimedStage {
                         frame: 0,
                         stage: SchedulerStage {
+                            clock_window: None,
                             hand_off_to: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -15551,6 +15552,7 @@ mod pose_resolution_tests {
                     .map(|&(clip, duration_frames, frame)| TimedStage {
                         frame,
                         stage: SchedulerStage {
+                            clock_window: None,
                             hand_off_to: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -16584,6 +16586,7 @@ mod pose_resolution_tests {
             .stages
             .push(ffxi_dat::scheduler::TimedStage {
                 stage: ffxi_dat::scheduler::SchedulerStage {
+                    clock_window: None,
                     hand_off_to: None,
                     id: *b"mi1?",
                     ..stage.stage

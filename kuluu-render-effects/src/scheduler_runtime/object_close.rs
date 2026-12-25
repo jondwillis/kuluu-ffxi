@@ -115,6 +115,7 @@ mod tests {
                 spell_effect: None,
                 light_multiplier: None,
                 sound_range: None,
+                clock_window: None,
                 hand_off_to: None,
                 control_flow: None,
                 random_group: None,

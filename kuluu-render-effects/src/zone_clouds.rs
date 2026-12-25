@@ -17,7 +17,7 @@ use ffxi_dat::{ChunkKind, DatRoot};
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
-use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::weather_transition::{SetShare, WeatherTransition, WeatherTransitionSet};
 // The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
 use crate::scheduler_runtime::ROUTINE_FPS;
 use kuluu_render_gfx::zone_texture::decoded_canopy_texture_to_image;
@@ -105,7 +105,8 @@ struct CloudLayer {
     uv_scroll: Vec2,
     /// The generator's 0x09 yaw and 0x0B yaw spin (radians per 60 Hz frame).
     yaw: CanopyYaw,
-    /// `Time::elapsed_secs` when the layer spawned; the spin phase starts there.
+    /// `Time::elapsed_secs` when the layer spawned or its set last restarted; the spin
+    /// phase starts there. The UV scroll runs on the global clock and does not restart.
     spawned_at: f32,
     tracks: CloudColorTracks,
     /// The generator id, which the diagnostic draw filter matches.
@@ -167,19 +168,29 @@ struct ZoneCloudState {
     resolved: HashMap<WeatherTypeId, Option<WeatherTypeId>>,
     // Resolved container -> its spawned layer entities (empty when it authors no canopy).
     sets: HashMap<WeatherTypeId, Vec<Entity>>,
+    // Resolved container -> the newest weather object that reads it.
+    objects: HashMap<WeatherTypeId, u32>,
 }
 
 impl ZoneCloudState {
-    /// The share of the sky each spawned container holds: the summed weights of the
-    /// requested weathers that resolve to it.
-    fn set_weights(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, f32> {
-        let mut weights = HashMap::new();
-        for (weather, weight) in transition.weights() {
-            if let Some(Some(set)) = self.resolved.get(&weather) {
-                *weights.entry(*set).or_insert(0.0) += weight;
-            }
-        }
-        weights
+    /// The share of the sky each spawned container holds: the weight of the newest
+    /// requested weather that resolves to it.
+    fn set_shares(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, SetShare> {
+        transition.set_shares(|weather| self.resolved.get(&weather).copied().flatten())
+    }
+
+    /// Records the newest weather object of each set, and returns the sets that a newer
+    /// object took over since the last call.
+    fn take_restarts(&mut self, transition: &WeatherTransition) -> Vec<WeatherTypeId> {
+        self.set_shares(transition)
+            .into_iter()
+            .filter(|(set, share)| {
+                self.objects
+                    .insert(*set, share.object)
+                    .is_some_and(|before| before != share.object)
+            })
+            .map(|(set, _)| set)
+            .collect()
     }
 
     fn despawn_all(&mut self, commands: &mut Commands) {
@@ -187,6 +198,7 @@ impl ZoneCloudState {
             commands.entity(e).try_despawn();
         }
         self.resolved.clear();
+        self.objects.clear();
     }
 }
 
@@ -633,6 +645,7 @@ fn rebuild_zone_clouds(
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
+    mut spawned: Query<&mut CloudLayer>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
 ) {
     let Some(root) = dat_root.get() else {
@@ -709,7 +722,7 @@ fn rebuild_zone_clouds(
     }
 
     // A weather leaves the transition once its weight reaches zero; its canopy goes with it.
-    if state.resolved.len() != live.len() {
+    if state.resolved.keys().any(|weather| !live.contains(weather)) {
         state.resolved.retain(|weather, _| live.contains(weather));
         let kept: Vec<WeatherTypeId> = state.resolved.values().flatten().copied().collect();
         let dropped: Vec<WeatherTypeId> = state
@@ -721,6 +734,14 @@ fn rebuild_zone_clouds(
         for set in dropped {
             for e in state.sets.remove(&set).unwrap_or_default() {
                 commands.entity(e).try_despawn();
+            }
+        }
+    }
+
+    for set in state.take_restarts(&transition) {
+        for &entity in state.sets.get(&set).into_iter().flatten() {
+            if let Ok(mut layer) = spawned.get_mut(entity) {
+                layer.spawned_at = time.elapsed_secs();
             }
         }
     }
@@ -826,7 +847,7 @@ fn drive_zone_clouds(
         kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
     let now = time.elapsed_secs();
     let frames = now * ROUTINE_FPS;
-    let weights = state.set_weights(&transition);
+    let shares = state.set_shares(&transition);
 
     for (mut xf, mut visibility, layer, mat) in &mut clouds {
         let shown = crate::particle_sim::draw_filter::filter_allows(layer.name, layer.name)
@@ -845,7 +866,10 @@ fn drive_zone_clouds(
         // buffers in upload_zone_material_buffers; marking the asset Modified
         // here would needlessly rebuild its bind group every frame.
         if let Some(material) = materials.get_mut_untracked(&mat.0) {
-            let weight = weights.get(&layer.set).copied().unwrap_or(0.0).min(1.0);
+            let weight = shares
+                .get(&layer.set)
+                .map_or(0.0, |share| share.weight)
+                .min(1.0);
             material.tint = cloud_tint(layer, day_fraction, weight);
             // TextureCoordinateUpdater integrates UV velocity over elapsed frames.
             let uv = layer.uv_scroll * frames;
@@ -1452,9 +1476,9 @@ mod tests {
         state.resolved.insert(fine, Some(fine));
         state.resolved.insert(clod, Some(clod));
 
-        let weights = state.set_weights(&transition(fine, clod, QUARTER));
-        assert!((weights[&clod] - 0.25).abs() < 1e-6);
-        assert!((weights[&fine] - 0.75).abs() < 1e-6);
+        let shares = state.set_shares(&transition(fine, clod, QUARTER));
+        assert!((shares[&clod].weight - 0.25).abs() < 1e-6);
+        assert!((shares[&fine].weight - 0.75).abs() < 1e-6);
 
         let layer = CloudLayer {
             set: clod,
@@ -1472,7 +1496,7 @@ mod tests {
             name: *b"cld1",
             star: false,
         };
-        let tint = cloud_tint(&layer, 0.5, weights[&clod]);
+        let tint = cloud_tint(&layer, 0.5, shares[&clod].weight);
         assert_eq!(
             tint.truncate(),
             Vec3::ONE,
@@ -1481,18 +1505,30 @@ mod tests {
         assert!((tint.w - 0.25 * TFACTOR_ALPHA).abs() < 1e-6);
     }
 
-    // Two requested weathers can fall back to one container. That set draws once, at
-    // their combined weight, so the canopy does not dim during the change.
+    // Two requested weathers can fall back to one container. That set draws once, at the
+    // newer weather's weight, and restarts when the newer weather arrives.
     #[test]
-    fn weathers_sharing_a_canopy_set_sum_their_weights() {
-        let (fine, suny, clod) = (*b"fine", *b"suny", *b"clod");
+    fn a_shared_canopy_set_restarts_at_the_newer_weathers_weight() {
+        let (suny, rain) = (*b"suny", *b"rain");
         let mut state = ZoneCloudState::default();
-        state.resolved.insert(fine, Some(clod));
-        state.resolved.insert(suny, Some(clod));
+        state.resolved.insert(suny, Some(suny));
+        let mut sky = WeatherTransition::default();
+        sky.snap(suny);
+        assert!(
+            state.take_restarts(&sky).is_empty(),
+            "a first set is new, not restarted"
+        );
 
-        let weights = state.set_weights(&transition(fine, suny, 10.0));
-        assert_eq!(weights.len(), 1);
-        assert!((weights[&clod] - 1.0).abs() < 1e-6);
+        state.resolved.insert(rain, Some(suny));
+        sky.begin(rain, 0.0, FADE_SECS);
+        assert_eq!(state.take_restarts(&sky), [suny]);
+        assert_eq!(state.set_shares(&sky)[&suny].weight, 0.0);
+
+        sky.advance(FADE_SECS / 4.0);
+        assert!(state.take_restarts(&sky).is_empty());
+        let shares = state.set_shares(&sky);
+        assert_eq!(shares.len(), 1);
+        assert!((shares[&suny].weight - 0.25).abs() < 1e-6);
     }
 
     // Selbina (248) `fine`: cld1 spins 0.00017453 rad per 60 Hz frame from yaw 0, and

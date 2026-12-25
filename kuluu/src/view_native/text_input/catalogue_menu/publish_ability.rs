@@ -362,15 +362,7 @@ pub(super) fn publish_abilities(
         &mut providers,
         &mut models,
     );
-    publish_page_on(
-        &mut providers,
-        MenuRoute::Abilities,
-        ABILITIES,
-        MenuPageId::ROOT,
-        title,
-        root,
-        art_surface,
-    );
+    publish_ability_root(&mut providers, title, root, art_surface, monster);
     if art_surface {
         models.abilities.insert(
             MenuPageId::ROOT,

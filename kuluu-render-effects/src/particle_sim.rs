@@ -1063,6 +1063,11 @@ struct RateControl {
 /// The ordinary countdown subtracts at most this many frames per update; age still advances
 /// by the full delta.
 const ORDINARY_COUNTDOWN_CAP_FRAMES: f32 = 10.0;
+/// A live update this close to a whole number of reference ticks counts as that many, when the
+/// countdown decides whether a burst is due.
+const ORDINARY_TICK_JITTER_FRAMES: f32 = 0.25;
+/// Float error allowed in a burst's due age.
+const ORDINARY_DUE_EPSILON_FRAMES: f32 = 0.001;
 /// A missing or nonpositive rate sample parks the countdown here, which blocks emission.
 const RATE_BLOCKED_COUNTDOWN: f32 = 32767.0;
 const RATE_INTERVAL_MAX: u32 = 32767;
@@ -1148,6 +1153,20 @@ impl OrdinaryEmission {
     }
 }
 
+// The countdown value below which a burst is due. The reference steps whole ticks, so a burst
+// due exactly on one waits for the next update. A live step a little over a tick would emit it
+// one update early; judge it at the nearest tick instead. An update that ends before its
+// nearest tick keeps the plain rule, so a burst never fires before its countdown runs out.
+fn ordinary_due_threshold(pre_age: f32, frames: f32) -> f32 {
+    let ticks = (frames / REFERENCE_TICK_FRAMES).round();
+    if ticks < 1.0 || (frames - ticks * REFERENCE_TICK_FRAMES).abs() > ORDINARY_TICK_JITTER_FRAMES {
+        return 0.0;
+    }
+    let end = pre_age + frames;
+    let tick_end = (end / REFERENCE_TICK_FRAMES).round() * REFERENCE_TICK_FRAMES;
+    (tick_end - end).min(0.0) - ORDINARY_DUE_EPSILON_FRAMES
+}
+
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
 // drains only while strictly negative. Each update's drain also stops when a budget, which
 // starts at the full window and loses one period per burst, reaches the pre-update age.
@@ -1168,7 +1187,8 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     let mut due = pre_age + clock.countdown;
     clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut budget = window;
-    while clock.countdown < 0.0 {
+    let threshold = ordinary_due_threshold(pre_age, frames);
+    while clock.countdown < threshold {
         // A culled update skips its bursts but still advances the countdown and budget.
         let reference_age = (due.round() / tick).floor() * tick;
         if !g.emit_culled && reference_age < window {
@@ -14622,6 +14642,7 @@ mod tests {
         ffxi_dat::scheduler::TimedStage {
             frame: 0,
             stage: ffxi_dat::scheduler::SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,

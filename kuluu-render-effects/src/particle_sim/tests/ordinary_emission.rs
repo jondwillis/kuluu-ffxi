@@ -409,6 +409,48 @@ fn a_fractional_frame_step_bursts_as_the_whole_tick_reference_does() {
     }
 }
 
+// Shell III `yur0` births sit at parent ages 0, 4, 8 in the reference
+// (docs/shell-yura-spawn-side-and-birth-ticks-implement-084c-w84-20261224.json). The clone's first
+// update takes exactly one reference tick, so each later burst falls due on a tick boundary.
+#[test]
+fn a_burst_due_on_a_tick_waits_for_the_next_update_at_a_fractional_step() {
+    for delta in [1.97f32, 2.0, 2.03, 2.1] {
+        let mut g = ordinary(ordinary_def(1000.0, 4.0), 140.0);
+        assert_eq!(bursts(&mut g, 2.0, 1), [1]);
+        assert_eq!(
+            bursts(&mut g, delta, 6),
+            [0, 1, 0, 1, 0, 1],
+            "delta {delta}"
+        );
+    }
+}
+
+#[test]
+fn a_child_keeps_its_birth_period_when_the_client_steps_over_a_tick() {
+    let mut factory = child_factory(false);
+    let ChildPayload::Draw(draw) = &mut factory.payload else {
+        panic!("a drawn child");
+    };
+    draw.def = ordinary_def(1000.0, 4.0);
+    let mut parent = live(def(140.0, 1.0e9, 0), f32::MAX);
+    parent.emit_accum = 1.0e9;
+    parent.child_factories.push(factory);
+    let mut world = child_test_world(ParticleSimulator {
+        generators: vec![parent],
+        ..default()
+    });
+    for _ in 0..7 {
+        tick_world(&mut world, 2.03 / ROUTINE_FPS);
+    }
+    let sim = world.resource::<ParticleSimulator>();
+    let ages: Vec<u32> = sim.generators[1]
+        .particles
+        .iter()
+        .map(|p| p.age_frames.round() as u32)
+        .collect();
+    assert_eq!(ages, [12, 8, 4, 0]);
+}
+
 // Shell III `yur0`, a 0x6A child: its clone has no window, so the 50 per second track never
 // applies. The reference holds elements 4 frames apart, the authored period.
 #[test]

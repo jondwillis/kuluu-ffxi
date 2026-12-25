@@ -1265,11 +1265,12 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
-   "status": "matched",
-   "reason": "Kuluu band colours equal the reference values: (115,152,94), (163,157,99), (139,89,82), (135,88,80) static at 0; same boundaries. After stage 6 is on the hub.",
+   "status": "different",
+   "reason": "At 100 percent the reference backbuffer draws shaft (84,167,84); Kuluu ceef3f633 draws (115,152,94), a token copied from a JPEG window capture. The other bands were not observed from a backbuffer. Band boundaries match.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
-   "identity": "november"
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w489/net/01.png; artifacts/implement-084c-w504/burst1_sheet.png",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "status",
@@ -1284,11 +1285,11 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow animation phases at 100 percent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: per frame a dark 2 px notch moves toward the arrow head and the head alternates bright and dim; period 4 frames. Kuluu lightens a moving shaft segment (w471 run; implement-084c-stage8 update_owned_arrow_art).",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu ceef3f633 (stage 9, not on main): notch steps to the head over 4 phases, head alternates bright and dim, no lighter shaft, 133 ms period, as the w489 reference.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/net/netsheet.png; artifacts/implement-084c-w471/",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w504/burst1_sheet.png; artifacts/implement-084c-w489/net/netsheet.png",
    "identity": "november"
   }
  ]

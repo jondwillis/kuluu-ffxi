@@ -887,8 +887,9 @@ fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, Searc
     Ok(players)
 }
 
-/// Job, level and name conditions of a player search, as
-/// `/sea <job> <min>-<max> <name>` sends them.
+/// The conditions a player search combines: the job, level and name of
+/// `/sea <job> <min>-<max> <name>`, and the race and master level a refine
+/// choice adds.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlayerSearchFilter {
     /// A job id: 1 WAR through 22 RUN. Ids 1, 3 and 20 were captured.
@@ -898,6 +899,10 @@ pub struct PlayerSearchFilter {
     pub levels: Option<(u8, u8)>,
     /// A player name or the start of one, as typed.
     pub name: Option<String>,
+    /// The master level range, minimum first.
+    pub master_levels: Option<(u8, u8)>,
+    /// The race, as its row index from Hume to Galka.
+    pub race: Option<u8>,
 }
 
 /// One criterion of a Search row, asked of the current area. The encodings come
@@ -1156,7 +1161,8 @@ const UNITY_SEARCH_SHIFT: u32 = 22;
 /// The condition bits of a player-search query, most significant bit first:
 /// a name entry or seven zero bits, then entries of a 7-bit tag and a
 /// tag-specific value, then the end tag, zero-padded to a byte. Observed entry
-/// order is name, levels, job, then areas.
+/// order is name, levels, job, then areas, and name, master level, job, race,
+/// then areas. No capture orders levels against master level or race.
 struct ConditionBits {
     bytes: Vec<u8>,
     used: usize,
@@ -1173,7 +1179,7 @@ impl ConditionBits {
     }
 
     /// The query up to its area entries: the name, or the seven zero bits
-    /// sent without one, then the levels and the job.
+    /// sent without one, then the levels, master level, job and race.
     fn filtered(filter: &PlayerSearchFilter) -> Self {
         let mut bits = Self::empty();
         match &filter.name {
@@ -1187,8 +1193,18 @@ impl ConditionBits {
                 u32::from(min) << 8 | u32::from(max),
             );
         }
+        if let Some((min, max)) = filter.master_levels {
+            bits.entry(
+                condition_tag::MASTER_LEVELS,
+                16,
+                u32::from(min) << 8 | u32::from(max),
+            );
+        }
         if let Some(job) = filter.job {
             bits.entry(condition_tag::JOB, 5, u32::from(job));
+        }
+        if let Some(race) = filter.race {
+            bits.entry(condition_tag::RACE, 4, u32::from(race));
         }
         bits
     }
@@ -2151,8 +2167,49 @@ mod tests {
         PlayerSearchFilter {
             job,
             levels,
-            name: None,
+            ..PlayerSearchFilter::default()
         }
+    }
+
+    /// The reference's refine requests, each the earlier conditions of the
+    /// last query and the new one
+    /// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json
+    /// `search_refine.reference_requests_type_0x03`).
+    #[test]
+    fn refined_searches_encode_the_reference_condition_bytes() {
+        const ZONE: u16 = 230;
+        const WAR: u8 = 1;
+        const MNK: u8 = 2;
+        const PLD: u8 = 7;
+        const ELVAAN: u8 = 1;
+        let area = |filter| {
+            let (request_type, conditions) = PlayerSearchRequest::area_filtered(ZONE, filter)
+                .unwrap()
+                .wire();
+            assert_eq!(request_type, TCP_SEARCH);
+            conditions
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        };
+        let mut kept = PlayerSearchFilter::default();
+        assert_eq!(area(kept.clone()), "0014e608");
+        kept.job = Some(WAR);
+        assert_eq!(area(kept.clone()), "0034214e6080");
+        kept.master_levels = Some((0, 0));
+        assert_eq!(area(kept.clone()), "0074000068429cc100");
+        kept.race = Some(ELVAAN);
+        assert_eq!(area(kept), "00740000684a88539820");
+
+        let mut kept = PlayerSearchFilter {
+            job: Some(MNK),
+            ..Default::default()
+        };
+        assert_eq!(area(kept.clone()), "0034414e6080");
+        kept.name = Some("Lobbyrtwo".into());
+        assert_eq!(area(kept.clone()), "02999bf162f3cba77de34414e608");
+        kept.job = Some(PLD);
+        assert_eq!(area(kept), "02999bf162f3cba77de34e14e608");
     }
 
     /// Each filtered search of La Theine Plateau (zone 102) encodes to the
@@ -2371,6 +2428,7 @@ mod tests {
             job,
             levels,
             name: name.map(str::to_string),
+            ..Default::default()
         };
         let area = |filter| PlayerSearchRequest::area_filtered(100, filter).unwrap();
         let cases = [

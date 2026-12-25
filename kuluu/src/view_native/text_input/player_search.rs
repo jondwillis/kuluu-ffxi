@@ -79,7 +79,8 @@ pub struct MuteRemovalRequest {
     pub name: String,
 }
 
-/// The job, level and name words of one Current Area or World search.
+/// The conditions of one Current Area or World search: the typed job, level
+/// and name words, and what a refine choice adds.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchFilter {
     /// A job id from 1 (WAR) through 22 (RUN).
@@ -88,6 +89,123 @@ pub struct SearchFilter {
     pub levels: Option<(u8, u8)>,
     /// A player name or the start of one, as typed.
     pub name: Option<String>,
+    /// The master level range, minimum first.
+    pub master_levels: Option<(u8, u8)>,
+    /// The race, as its row index from Hume to Galka.
+    pub race: Option<u8>,
+}
+
+/// The conditions of the last query sent, which a refine choice adds to
+/// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json
+/// `search_refine`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchConditions {
+    pub scope: PlayerSearchScope,
+    pub zone: Option<u16>,
+    pub filter: SearchFilter,
+}
+
+impl SearchConditions {
+    /// The conditions `submit` sends, or `None` for a list that no refine
+    /// choice was observed to add to.
+    pub(super) fn of(submit: &PlayerSearchSubmit) -> Option<Self> {
+        let mut filter = submit.filter.clone();
+        match submit.list {
+            SearchList::Query => {
+                if let Some(name) = &submit.name {
+                    filter.name = Some(name.clone());
+                }
+            }
+            SearchList::Criterion(SearchCriterion::Race(race)) => filter.race = Some(race),
+            SearchList::Criterion(SearchCriterion::MasterLevels(min, max)) => {
+                filter.master_levels = Some((min, max));
+            }
+            // The other criteria have no observed form beside another one.
+            SearchList::Criterion(_) => {}
+            SearchList::Requests(_) | SearchList::Mute | SearchList::Seekers => return None,
+        }
+        Some(Self {
+            scope: submit.scope,
+            zone: submit.zone,
+            filter,
+        })
+    }
+
+    /// What a refine choice from a criteria window sends: these conditions with
+    /// the choice's own added, a second value replacing the first. A choice
+    /// with no query form beside them is sent alone.
+    pub(super) fn refined(&self, choice: PlayerSearchSubmit) -> PlayerSearchSubmit {
+        // A region query carries its zones and nothing else.
+        if self.scope == PlayerSearchScope::Region {
+            return choice;
+        }
+        let mut filter = self.filter.clone();
+        match choice.list {
+            SearchList::Query => {
+                filter.name = choice.name.clone().or(filter.name);
+                filter.job = choice.filter.job.or(filter.job);
+                filter.levels = choice.filter.levels.or(filter.levels);
+            }
+            SearchList::Criterion(SearchCriterion::Race(race)) => filter.race = Some(race),
+            SearchList::Criterion(SearchCriterion::MasterLevels(min, max)) => {
+                filter.master_levels = Some((min, max));
+            }
+            _ => return choice,
+        }
+        Self {
+            scope: self.scope,
+            zone: self.zone,
+            filter,
+        }
+        .submit(choice.origin)
+    }
+
+    /// What a refine choice from the area list sends: the new area with the
+    /// other conditions kept.
+    pub(super) fn refined_area(&self, choice: PlayerSearchSubmit) -> PlayerSearchSubmit {
+        if choice.scope == PlayerSearchScope::Region {
+            return choice;
+        }
+        Self {
+            scope: choice.scope,
+            zone: choice.zone,
+            filter: self.filter.clone(),
+        }
+        .submit(choice.origin)
+    }
+
+    fn submit(self, origin: SearchOrigin) -> PlayerSearchSubmit {
+        let Self {
+            mut scope,
+            zone,
+            mut filter,
+        } = self;
+        // The All Areas row's bare query has no place for a condition; the
+        // world query does.
+        if scope == PlayerSearchScope::AllAreas && filter != SearchFilter::default() {
+            scope = PlayerSearchScope::World;
+        }
+        // A name alone across every area is the name query of its own.
+        let name_alone = filter.name.is_some()
+            && filter
+                == SearchFilter {
+                    name: filter.name.clone(),
+                    ..SearchFilter::default()
+                };
+        let name = if scope == PlayerSearchScope::World && name_alone {
+            filter.name.take()
+        } else {
+            None
+        };
+        PlayerSearchSubmit {
+            scope,
+            origin,
+            filter,
+            zone,
+            name,
+            list: SearchList::Query,
+        }
+    }
 }
 
 /// Where the results window opens.
@@ -114,6 +232,14 @@ pub struct SearchRowConfirmed {
 pub struct PlayerSearchQueries {
     last_revision: u64,
     pending: Option<PendingSearch>,
+    /// Kept while the query is out or its window is open.
+    conditions: Option<SearchConditions>,
+}
+
+impl PlayerSearchQueries {
+    pub(super) fn conditions(&self) -> Option<&SearchConditions> {
+        self.conditions.as_ref()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -168,6 +294,7 @@ impl Plugin for PlayerSearchUiPlugin {
 
 fn reset_player_search(mut queries: ResMut<PlayerSearchQueries>) {
     queries.pending = None;
+    queries.conditions = None;
 }
 
 pub(super) fn player_search_input_system(
@@ -181,6 +308,7 @@ pub(super) fn player_search_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     gate: Option<Res<MuteRemoveGate>>,
     mut removals: MessageWriter<MuteRemovalRequest>,
+    queries: Option<Res<PlayerSearchQueries>>,
 ) {
     let may_remove = gate.is_some_and(|gate| gate.0);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
@@ -213,13 +341,20 @@ pub(super) fn player_search_input_system(
                 KeyOutcome::Used => claims.claim(&key),
                 KeyOutcome::Submit(scope, zone) => {
                     claims.claim(&key);
-                    submits.write(PlayerSearchSubmit {
+                    let choice = PlayerSearchSubmit {
                         scope,
                         origin: menu_origin(stack),
                         filter: SearchFilter::default(),
                         zone,
                         name: None,
                         list: SearchList::Query,
+                    };
+                    // An area list open over the results came from the refine
+                    // menu; one over the Search rows starts a new query.
+                    let kept = queries.as_deref().and_then(PlayerSearchQueries::conditions);
+                    submits.write(match (stack.search_results, kept) {
+                        (Some(_), Some(kept)) => kept.refined_area(choice),
+                        _ => choice,
                     });
                 }
                 KeyOutcome::RemoveMute(row) => {
@@ -584,6 +719,7 @@ fn submit_player_search(
             }
         }
         queries.last_revision = revision;
+        queries.conditions = SearchConditions::of(submit);
         queries.pending = Some(PendingSearch {
             revision,
             scope: submit.scope,
@@ -631,6 +767,8 @@ fn search_command(
             zones,
             name: submit.name.clone(),
             name_word: submit.filter.name.clone(),
+            master_levels: submit.filter.master_levels,
+            race: submit.filter.race,
         },
     }
 }
@@ -737,6 +875,10 @@ fn reconcile_player_search(
     // closes as Escape would.
     if scene.snapshot.player_search.state != PlayerSearchState::Rows {
         close_results(&mut mode);
+    }
+    let window_open = matches!(&*mode, InputMode::Menu(stack) if stack.search_results.is_some());
+    if queries.pending.is_none() && !window_open && queries.conditions.is_some() {
+        queries.conditions = None;
     }
 }
 

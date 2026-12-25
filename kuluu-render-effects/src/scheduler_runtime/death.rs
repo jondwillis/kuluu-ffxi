@@ -411,6 +411,7 @@ mod tests {
         ffxi_dat::scheduler::TimedStage {
             frame,
             stage: ffxi_dat::scheduler::SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 animation_mode: None,
                 hand: None,

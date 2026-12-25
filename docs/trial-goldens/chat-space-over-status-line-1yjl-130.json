@@ -1,0 +1,22 @@
+{
+ "name": "chat-space-over-status-line-1yjl-130",
+ "specs": [
+  "input_mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu vocabulary for the w489 reference reading: Space over the window opens a chat line; one Escape returns to it.",
+ "recorded_at": 1798156800,
+ "ref": {
+  "input_mode": "chat"
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0",
+   "build": "build/reference-november"
+  }
+ }
+}
