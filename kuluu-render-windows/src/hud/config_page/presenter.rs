@@ -9,6 +9,7 @@
 
 use bevy::picking::events::{PointerClick, PointerPress};
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use ffxi_dat::MenuTextTable;
 
 use super::list_presenter::spawn_title;
@@ -22,7 +23,8 @@ use super::{
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
-use crate::hud::style::{self, theme, Length};
+use crate::hud::style::{self, text_size, theme, Length};
+use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::InputMode;
 
 /// Width of the page window. The reference window spans a little more than a
@@ -271,14 +273,19 @@ fn spawn_config_page(mut commands: Commands) {
         });
 }
 
+/// A form label. The reference draws these in the slanted menu lettering, spaced wide.
 fn label(text: &str, color: Color) -> impl Bundle {
-    sized_label(text, color, LABEL_SIZE)
+    (
+        sized_label(text, color, LABEL_SIZE),
+        LetterSpacing::Px(text_size::FORM_TRACKING_PX),
+    )
 }
 
 fn sized_label(text: &str, color: Color, size: Length) -> impl Bundle {
     (
         Text::new(text),
         style::text_font(size),
+        MenuLabelFace,
         TextColor(color),
         style::text_outline(),
         TextLayout::no_wrap(),
@@ -865,6 +872,21 @@ mod tests {
             .collect();
         out.sort();
         out
+    }
+
+    #[test]
+    fn form_page_labels_take_the_menu_face() {
+        let mut app = app();
+        let world = app.world_mut();
+        let mut texts = world.query::<(&Text, Has<MenuLabelFace>)>();
+        for want in ["Game Settings", "Sound Effects Volume", "Max", "Type 1"] {
+            assert!(
+                texts
+                    .iter(world)
+                    .any(|(text, menu_face)| text.0 == want && menu_face),
+                "{want}"
+            );
+        }
     }
 
     #[test]

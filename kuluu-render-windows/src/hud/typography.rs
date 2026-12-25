@@ -29,7 +29,8 @@ pub use kuluu_render_ui::ui_font::{LIST_FONT, MENU_FONT};
 pub struct MenuLabelFace;
 
 /// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
-/// list rows, and the help bar title.
+/// list rows, the Font Colors sample, item list rows, the help bar title and hint, chat log lines
+/// and unboxed event messages. The entity's text runs take the face with it.
 #[derive(Component)]
 pub struct ProportionalFace;
 
@@ -178,6 +179,13 @@ fn apply_role_fonts(
     let list_face = FontSource::Handle(list.0.clone());
     for entity in &list_rows {
         select(entity, &list_face, false);
+        for run in children
+            .get(entity)
+            .into_iter()
+            .flat_map(|runs| runs.iter())
+        {
+            select(run, &list_face, false);
+        }
     }
     for (entity, role) in &rows {
         use party_frame::RefRowText;
@@ -388,6 +396,31 @@ mod tests {
         let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
         assert_eq!(font(&app, row), list);
         assert_ne!(font(&app, row), regular(&app));
+    }
+
+    #[test]
+    fn a_proportional_text_gives_its_runs_the_list_face() {
+        let mut app = app(Some(HudFace::Oblique), None);
+        let line = app
+            .world_mut()
+            .spawn((
+                ProportionalFace,
+                Text::new("Say"),
+                TextFont::from_font_size(15.0),
+            ))
+            .id();
+        let run = app
+            .world_mut()
+            .spawn((
+                TextSpan::new(" text"),
+                TextFont::from_font_size(15.0),
+                ChildOf(line),
+            ))
+            .id();
+        app.update();
+        let list = FontSource::Handle(app.world().resource::<ListFont>().0.clone());
+        assert_eq!(font(&app, run), list);
+        assert_ne!(font(&app, run), regular(&app));
     }
 
     #[test]

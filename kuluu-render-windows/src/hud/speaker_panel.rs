@@ -228,6 +228,7 @@ pub(crate) fn spawn_frame(panel: &mut ChildSpawnerCommands) {
                                 ..default()
                             },
                             style::text_font(style::text_size::BODY),
+                            crate::hud::typography::ProportionalFace,
                             LineHeight::Px(ROW_PX),
                             super::chat_panel::chat_letter_spacing(),
                             TextColor(theme::TEXT),

@@ -939,6 +939,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         },
                         kuluu_render_ui::entity_typography::ContinuationLineIndent(0.0),
                         style::text_font(style::text_size::BODY),
+                        crate::hud::typography::ProportionalFace,
                         LineHeight::Px(FALLBACK_ROW_PX),
                         chat_letter_spacing(),
                         TextColor(theme::TEXT),
@@ -1312,9 +1313,9 @@ pub fn update_chat_panel(
     }
 }
 
-/// The spacing of every chat log and chat input text, root and span.
+/// The spacing of every chat log text, root and span.
 pub(crate) fn chat_letter_spacing() -> LetterSpacing {
-    LetterSpacing::Px(style::text_size::CHAT_TRACKING_PX)
+    LetterSpacing::Px(style::text_size::PROSE_TRACKING_PX)
 }
 
 /// The span query that [`sync_row_spans`] writes through.
@@ -4890,16 +4891,20 @@ mod tests {
         );
     }
 
-    /// The reference fits 135 cells of 8.3 px in the 1124 px row at 1280x720
-    /// (artifacts/chat-cf72-w6/ref-ev2-open03.png).
+    /// The server's longest welcome line spans 746 px in the reference at 1280x720
+    /// (artifacts/implement-084c-w115/itemmenu_ref.png).
     #[test]
-    fn the_wrap_width_holds_the_reference_column_count() {
-        let columns = (1124.0 / style::text_size::CHAT_CELL_PX).floor();
-        assert!((134.0..=136.0).contains(&columns), "{columns}");
+    fn a_log_line_lays_out_near_the_reference_width() {
+        let line =
+            "Please visit https://github.com/LandSandBoat/server for the latest information \
+                    on the project.";
+        let width = kuluu_render_ui::ui_font::list_text_width_px(line, style::text_size::BODY.pt())
+            + style::text_size::PROSE_TRACKING_PX * line.chars().count() as f32;
+        assert!((0.95..=1.05).contains(&(width / 746.0)), "{width}");
     }
 
     #[test]
-    fn chat_rows_take_the_chat_tracking_and_draw_one_cell_per_character() {
+    fn chat_rows_take_the_proportional_face_and_the_prose_tracking() {
         let mut app = chat_layout_app();
         app.world_mut().spawn(ChatArea {
             panel_height: 600.0,
@@ -4917,28 +4922,14 @@ mod tests {
         let mut spans = world.query_filtered::<&LetterSpacing, With<ChatRowSpan>>();
         assert!(spans.iter(world).count() > 0);
         assert!(spans.iter(world).all(|s| *s == chat_letter_spacing()));
-        let mut bodies = world
-            .query_filtered::<(&LetterSpacing, &bevy::text::TextLayoutInfo), With<ChatRowBody>>();
-        let mut drawn = 0;
-        for (spacing, info) in bodies.iter(world) {
-            assert_eq!(*spacing, chat_letter_spacing());
-            let line: Vec<f32> = info
-                .glyphs
-                .iter()
-                .filter(|glyph| glyph.line_index == 0)
-                .map(|glyph| glyph.position.x / info.scale_factor.max(1.0))
-                .collect();
-            if line.len() < 10 {
-                continue;
-            }
-            let advance = (line[line.len() - 1] - line[0]) / (line.len() - 1) as f32;
-            assert!(
-                (advance - style::text_size::CHAT_CELL_PX).abs() < 0.15,
-                "{advance}"
-            );
-            drawn += 1;
-        }
-        assert_eq!(drawn, 1);
+        let mut bodies = world.query_filtered::<(
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        ), With<ChatRowBody>>();
+        assert!(bodies.iter(world).count() > 0);
+        assert!(bodies
+            .iter(world)
+            .all(|(spacing, proportional)| *spacing == chat_letter_spacing() && proportional));
     }
 
     #[test]
