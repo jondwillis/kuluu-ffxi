@@ -28,9 +28,10 @@ pub use kuluu_render_ui::ui_font::{LIST_FONT, MENU_FONT};
 #[derive(Component)]
 pub struct MenuLabelFace;
 
-/// The rows of the Config pages and colour lists use [`LIST_FONT`].
+/// Text the reference draws proportional and upright takes [`LIST_FONT`]: Config page and colour
+/// list rows, and the help bar title.
 #[derive(Component)]
-pub struct ListRowFace;
+pub struct ProportionalFace;
 
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);
@@ -103,7 +104,7 @@ fn apply_role_fonts(
     (menu, list): (Res<MenuFont>, Res<ListFont>),
     (menu_labels, list_rows): (
         Query<Entity, Or<(With<MenuLabelFace>, With<super::style::PanelTitle>)>>,
-        Query<Entity, With<ListRowFace>>,
+        Query<Entity, With<ProportionalFace>>,
     ),
     entity_face: Option<Res<EntityNameFont>>,
     ui_face: Option<Res<UiFont>>,
@@ -378,7 +379,7 @@ mod tests {
         let row = app
             .world_mut()
             .spawn((
-                ListRowFace,
+                ProportionalFace,
                 Text::new("Say"),
                 TextFont::from_font_size(15.0),
             ))

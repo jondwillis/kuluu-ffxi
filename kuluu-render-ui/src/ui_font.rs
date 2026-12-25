@@ -14,8 +14,8 @@ pub const DEJAVU_SANS_MONO: &[u8] =
 pub const MENU_FONT: &[u8] =
     include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansCondensed-BoldOblique.ttf");
 
-/// The proportional upright face of Config page and colour list rows. The reference draws those
-/// rows proportional, and this face keeps their widths within 0.9 to 1.1 of its frames.
+/// The proportional upright face of Config page and colour list rows and the help bar title. The
+/// reference draws them proportional, and this face keeps row widths within 0.9 to 1.1 of its frames.
 pub const LIST_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSans.ttf");
 
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");

@@ -23,7 +23,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor, POINTER_COLUMN};
 use crate::hud::menu_list::{LABEL_SIZE as TITLE_SIZE, ROW_HEIGHT};
 use crate::hud::style::{self, space, text_size, theme, Length};
-use crate::hud::typography::{ListRowFace, MenuLabelFace};
+use crate::hud::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::input_mode::InputMode;
 
 pub(super) const HEADING_INDENT: Length = Length::points(8.0);
@@ -118,7 +118,7 @@ pub(in crate::hud) fn row_label(text: &str, color: Color) -> impl Bundle {
     (
         Text::new(text),
         style::text_font(text_size::LIST),
-        ListRowFace,
+        ProportionalFace,
         LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
         TextLayout::no_wrap(),
         TextColor(color),
@@ -672,7 +672,7 @@ mod tests {
     fn list_rows_take_the_shared_list_face() {
         let mut app = app(ConfigPageId::ChatFilters);
         let world = app.world_mut();
-        let mut rows = world.query::<(&ListLabel, Has<ListRowFace>)>();
+        let mut rows = world.query::<(&ListLabel, Has<ProportionalFace>)>();
         assert!(rows.iter(world).all(|(_, faced)| faced));
         assert_eq!(rows.iter(world).count(), VISIBLE_ROWS);
     }

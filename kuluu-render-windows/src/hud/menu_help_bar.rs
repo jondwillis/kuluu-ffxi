@@ -112,6 +112,8 @@ const BAZAAR_HINT: &str = "Purchase merchandise.";
 
 /// Retail frames the active menu title in its own boxed segment, flush left.
 pub const TITLE_BOX_W: f32 = 113.0;
+/// The name box text inset: the reference starts it 4 points inside the box, border included.
+const TITLE_PAD_X: f32 = 3.0;
 
 /// Single-line text that truncates instead of wrapping when the bar is narrow.
 fn text_nowrap() -> TextLayout {
@@ -143,13 +145,12 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 MenuHelpNameBox,
                 panel_frame(PanelChrome::HELP_BAR),
                 Node {
-                    min_width: pt(TITLE_BOX_W),
-                    max_width: Val::Percent(50.0),
+                    width: pt(TITLE_BOX_W),
                     overflow: Overflow::clip_x(),
                     // The chrome layers cover the border too.
                     overflow_clip_margin: OverflowClipMargin::border_box(),
                     flex_shrink: 0.0,
-                    padding: UiRect::axes(pt(2.0), pt(2.0)),
+                    padding: UiRect::axes(pt(TITLE_PAD_X), pt(2.0)),
                     border: UiRect::all(pt(1.0)),
                     align_items: AlignItems::Center,
                     column_gap: pt(6.0),
@@ -157,14 +158,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 },
             ))
             .with_children(|title| {
-                title.spawn((
-                    MenuHelpTitle,
-                    Text::new(""),
-                    text_nowrap(),
-                    style::text_font(style::text_size::HELP),
-                    bevy::text::LetterSpacing::Px(style::text_size::HELP_TRACKING_PX),
-                    TextColor(theme::TITLE),
-                ));
+                marquee::spawn_title(title);
                 title
                     .spawn((
                         MenuHelpCounterGroup,
@@ -1460,7 +1454,10 @@ pub fn update_menu_help_bar(
     } else {
         style::text_size::HELP
     };
-    for mut font in &mut views.title_font {
+    for (mut font, lane) in &mut views.title_font {
+        if *lane != marquee::Lane::Title {
+            continue;
+        }
         let want = bevy::text::FontSize::from(title_size);
         if font.font_size != want {
             font.font_size = want;
@@ -1527,7 +1524,7 @@ pub struct HelpBarViews<'w, 's> {
             )>,
         ),
     >,
-    title_font: Query<'w, 's, &'static mut TextFont, With<MenuHelpTitle>>,
+    title_font: Query<'w, 's, (&'static mut TextFont, &'static marquee::Lane)>,
     texts: Query<
         'w,
         's,
@@ -2675,7 +2672,11 @@ mod tests {
             .query_filtered::<&ChildOf, With<MenuHelpTitle>>()
             .single(world)
             .unwrap();
-        assert_eq!(title.parent(), title_segment);
+        let viewport = world.get::<ChildOf>(title.parent()).unwrap().parent();
+        assert_eq!(
+            world.get::<ChildOf>(viewport).unwrap().parent(),
+            title_segment
+        );
         assert_eq!(
             world
                 .query_filtered::<&Text, With<MenuHelpCapacity>>()

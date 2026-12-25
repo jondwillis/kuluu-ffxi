@@ -27,7 +27,7 @@ Each entry gives the hash of the original file and the hash of the patched file 
 - Original SHA-256: `7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954`
 - Patched SHA-256: `3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270`
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
-- Use: Config page and colour list rows.
+- Use: Config page and colour list rows, and the help bar title.
 
 `DejaVuSansMono-Bold.ttf` is patched from the same release archive.
 
