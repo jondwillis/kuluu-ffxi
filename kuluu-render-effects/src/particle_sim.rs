@@ -1155,7 +1155,8 @@ impl OrdinaryEmission {
 
 // The countdown value below which a burst is due. The reference steps whole ticks, so a burst
 // due exactly on one waits for the next update. A live step a little over a tick would emit it
-// one update early; judge it at the nearest tick instead.
+// one update early; judge it at the nearest tick instead. An update that ends before its
+// nearest tick keeps the plain rule, so a burst never fires before its countdown runs out.
 fn ordinary_due_threshold(pre_age: f32, frames: f32) -> f32 {
     let ticks = (frames / REFERENCE_TICK_FRAMES).round();
     if ticks < 1.0 || (frames - ticks * REFERENCE_TICK_FRAMES).abs() > ORDINARY_TICK_JITTER_FRAMES {
@@ -1163,7 +1164,7 @@ fn ordinary_due_threshold(pre_age: f32, frames: f32) -> f32 {
     }
     let end = pre_age + frames;
     let tick_end = (end / REFERENCE_TICK_FRAMES).round() * REFERENCE_TICK_FRAMES;
-    tick_end - end - ORDINARY_DUE_EPSILON_FRAMES
+    (tick_end - end).min(0.0) - ORDINARY_DUE_EPSILON_FRAMES
 }
 
 // The window is checked against the pre-update age, and its end is exclusive. The countdown
