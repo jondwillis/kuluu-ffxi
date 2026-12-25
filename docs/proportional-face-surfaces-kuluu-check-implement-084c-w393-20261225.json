@@ -1,0 +1,394 @@
+{
+ "record": "proportional-face-surfaces-kuluu-check",
+ "actor": "implement-084c-w393",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "e00492145 (build/implement-084c-w389/bin/kuluu-e00492145, branch implement-084c-w389-b, not on main)",
+ "unit_tests": "build/implement-084c-w389/test.log: kuluu-render-windows --lib 1952 passed, 1 failed (hud::region_maps::tests::campaign_data_fills_the_counts_the_notes_and_the_area_panel, outside these surfaces).",
+ "server": "shared xi-trial; account sv4nat1114 (Surveyfoun, charid 16); baseline profile; 1280x720, Kuluu 2560x1440 box-halved; KULUU_WINDOW_HIDDEN=1",
+ "fixture": "PUP99/WAR49 as found; !changejob BLU 99 for the Blue Magic window, restored by UPDATE to mjob 18; only playtime and lastupdate differ after the session.",
+ "reference": "Stored frames only; no reference client launched.",
+ "method": "As implement-084c-w336: width = ink columns above half coverage between box median and 98.5th percentile; cap = first ink row to last row with 25% of peak; stem = mean summed coverage of narrow runs. Script build/implement-084c-w393/m.py reproduces the w336 widths exactly and stems within 0.05.",
+ "tolerance": "0.9 to 1.1 on width and pitch",
+ "metrics": "artifacts/implement-084c-w393/metrics.json",
+ "surfaces": [
+  {
+   "surface": "composer",
+   "bead": "kuluu-next-zqlo.31.87",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    null,
+    null
+   ],
+   "strings": [
+    {
+     "string": "two three ... nineteen|",
+     "width_ref_kuluu": [
+      959,
+      931
+     ],
+     "width_ratio": 0.97,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.89,
+      1.59
+     ],
+     "stem_ratio": 0.84
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/implement-084c-w153/pchat_long_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/composer_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_long_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_wide_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_wide_home_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_wide_right_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_endleft_kuluu720.png",
+    "artifacts/implement-084c-w393/composer_strips.png",
+    "artifacts/implement-084c-w393/composer_wide_strips.png"
+   ],
+   "notes": "Draft is capped at 120 characters (CHAT_LINE_LIMIT.REFERENCE); the nineteen-word line ends at the cap, so scroll was checked with a wide MW draft: it scrolls by whole glyphs, the left edge glyph is not cut, Home, arrows and End keep the caret visible."
+  },
+  {
+   "surface": "item_card",
+   "bead": "kuluu-next-zqlo.31.88",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    16,
+    16
+   ],
+   "strings": [
+    {
+     "string": "A fishing rod made of willowwood.",
+     "width_ref_kuluu": [
+      268,
+      265
+     ],
+     "width_ratio": 0.99,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.9,
+      1.72
+     ],
+     "stem_ratio": 0.91
+    },
+    {
+     "string": "(Fishing Tackle)All Races",
+     "width_ref_kuluu": [
+      199,
+      188
+     ],
+     "width_ratio": 0.94,
+     "cap_ratio": 0.85,
+     "stem_ref_kuluu": [
+      1.83,
+      1.61
+     ],
+     "stem_ratio": 0.88
+    },
+    {
+     "string": "Willow fishing rod",
+     "width_ref_kuluu": [
+      138,
+      135
+     ],
+     "width_ratio": 0.98,
+     "cap_ratio": 1.0,
+     "stem_ref_kuluu": [
+      1.96,
+      1.7
+     ],
+     "stem_ratio": 0.87
+    },
+    {
+     "string": "Hume M boots",
+     "width_ref_kuluu": [
+      108,
+      110
+     ],
+     "width_ratio": 1.02,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      2.02,
+      1.78
+     ],
+     "stem_ratio": 0.88
+    },
+    {
+     "string": "Lv.1 All Jobs",
+     "width_ref_kuluu": [
+      101,
+      91
+     ],
+     "width_ratio": 0.9,
+     "cap_ratio": 1.0,
+     "stem_ref_kuluu": [
+      1.9,
+      1.7
+     ],
+     "stem_ratio": 0.89
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/implement-084c-w87/items_ref.png",
+    "artifacts/implement-084c-w115/itemdesc_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/items_scroll_kuluu720.png",
+    "artifacts/implement-084c-w393/items_kuluu720.png",
+    "artifacts/implement-084c-w393/pair_itemcard.png",
+    "artifacts/implement-084c-w393/pair_boots.png"
+   ],
+   "notes": "Pitch measured between baselines of adjacent card lines (the earlier 17 was a bounding-box reading)."
+  },
+  {
+   "surface": "currencies",
+   "bead": "kuluu-next-zqlo.31.89",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    29,
+    29
+   ],
+   "strings": [
+    {
+     "string": "Conquest Points (Bastok)",
+     "width_ref_kuluu": [
+      200,
+      193
+     ],
+     "width_ratio": 0.96,
+     "cap_ratio": 0.85,
+     "stem_ref_kuluu": [
+      1.76,
+      1.52
+     ],
+     "stem_ratio": 0.86
+    },
+    {
+     "string": "Conquest Points (Windurst)",
+     "width_ref_kuluu": [
+      213,
+      209
+     ],
+     "width_ratio": 0.98,
+     "cap_ratio": 0.85,
+     "stem_ref_kuluu": [
+      1.82,
+      1.47
+     ],
+     "stem_ratio": 0.81
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/implement-084c-w113/currencies_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/currencies_kuluu720.png",
+    "artifacts/implement-084c-w393/pair_currencies.png"
+   ],
+   "notes": "All values 0 on both sides. Reference shows a full-height scroll track; Kuluu only the thumb (kuluu-next-46om art). Window height 245 vs 238."
+  },
+  {
+   "surface": "phrase",
+   "bead": "kuluu-next-zqlo.31.90",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    16,
+    16
+   ],
+   "strings": [
+    {
+     "string": "Congratulations!",
+     "width_ref_kuluu": [
+      125,
+      126
+     ],
+     "width_ratio": 1.01,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.78,
+      1.48
+     ],
+     "stem_ratio": 0.83
+    },
+    {
+     "string": "Excuse me...",
+     "width_ref_kuluu": [
+      94,
+      95
+     ],
+     "width_ratio": 1.01,
+     "cap_ratio": 1.0,
+     "stem_ref_kuluu": [
+      1.83,
+      1.51
+     ],
+     "stem_ratio": 0.83
+    },
+    {
+     "string": "Good evening!",
+     "width_ref_kuluu": [
+      109,
+      110
+     ],
+     "width_ratio": 1.01,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.76,
+      1.45
+     ],
+     "stem_ratio": 0.82
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/implement-084c-w82/r2_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/phrase_greetings_kuluu720.png",
+    "artifacts/implement-084c-w393/phrase_cats_kuluu720.png"
+   ],
+   "notes": "The stored reference frame is the macro editor list with the same strings; Kuluu is the chat line list."
+  },
+  {
+   "surface": "automaton",
+   "bead": "kuluu-next-zqlo.31.91",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    18,
+    18
+   ],
+   "strings": [
+    {
+     "string": "Tension Spring II",
+     "width_ref_kuluu": [
+      132,
+      126
+     ],
+     "width_ratio": 0.95,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.82,
+      1.57
+     ],
+     "stem_ratio": 0.86
+    },
+    {
+     "string": "Reactive Shield",
+     "width_ref_kuluu": [
+      119,
+      117
+     ],
+     "width_ratio": 0.98,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.88,
+      1.58
+     ],
+     "stem_ratio": 0.84
+    },
+    {
+     "string": "Heat Capacitor",
+     "width_ref_kuluu": [
+      114,
+      115
+     ],
+     "width_ratio": 1.01,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.91,
+      1.68
+     ],
+     "stem_ratio": 0.88
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/cf72-w28/ref/s3.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/automaton_attach_kuluu720.png",
+    "artifacts/implement-084c-w393/automaton_open_kuluu720.png",
+    "artifacts/implement-084c-w393/automaton_a_kuluu720.png"
+   ],
+   "notes": "Same attachment list on both sides. Automaton skill values and element capacities differ between the two characters."
+  },
+  {
+   "surface": "blue_set",
+   "bead": "kuluu-next-zqlo.31.92",
+   "verdict": "matched",
+   "face": "proportional",
+   "row_pitch_ref_kuluu": [
+    18,
+    18
+   ],
+   "strings": [
+    {
+     "string": "Venom Shell",
+     "width_ref_kuluu": [
+      94,
+      95
+     ],
+     "width_ratio": 1.01,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.86,
+      1.68
+     ],
+     "stem_ratio": 0.9
+    },
+    {
+     "string": "Metallic Body",
+     "width_ref_kuluu": [
+      104,
+      103
+     ],
+     "width_ratio": 0.99,
+     "cap_ratio": 1.0,
+     "stem_ref_kuluu": [
+      2.0,
+      1.72
+     ],
+     "stem_ratio": 0.86
+    },
+    {
+     "string": "Smite of Rage",
+     "width_ref_kuluu": [
+      109,
+      107
+     ],
+     "width_ratio": 0.98,
+     "cap_ratio": 0.92,
+     "stem_ref_kuluu": [
+      1.94,
+      1.63
+     ],
+     "stem_ratio": 0.84
+    }
+   ],
+   "stem_note": "Stem below 0.9 is kuluu-next-zqlo.31.98 (waits for the user); judged on the other clauses.",
+   "reference_frames": [
+    "artifacts/implement-084c-w302/setup/setsp.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/blue_set_kuluu720.png"
+   ],
+   "notes": "Same first ten spells on both sides."
+  }
+ ],
+ "new_differences": {
+  "kuluu-next-zqlo.31.105": "Automaton and Blue Magic set Status columns upright fixed pitch.",
+  "kuluu-next-zqlo.31.106": "Item card: no icon backing square; blue-tinted name.",
+  "kuluu-next-zqlo.31.107": "Currencies values upright."
+ }
+}

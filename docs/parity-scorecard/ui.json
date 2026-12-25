@@ -518,62 +518,62 @@
   {
    "family": "ui",
    "scenario": "Chat composer input line: proportional face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; width 1.05, stem 0.84 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, width 0.97 of the reference; long line scrolls with the caret. Stem 0.84 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.87",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/composer_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/composer_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Item description card: proportional face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; widths 0.92-1.06, stem 0.79-0.93 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, widths 0.90-1.02, pitch 16/16. Stem 0.86-0.91 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.88",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/itemdesc_rod_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/items_scroll_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Currencies window: proportional face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; widths 0.99-1.01, stem 0.82-0.90 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, widths 0.96-0.98, pitch 29/29. Stem 0.81-0.86 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.89",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/currencies_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/currencies_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Auto-translate phrase picker in the chat line: proportional row face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; widths 0.96-1.04, stem 0.82-0.84 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, widths 1.01, pitch 16/16. Stem 0.82-0.83 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.90",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/phrase_greetings_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/phrase_greetings_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Automaton equipment lists: proportional row face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; widths 1.03-1.08, stem 0.86-0.91 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, widths 0.95-1.01, pitch 18/18. Stem 0.84-0.88 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.91",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/automaton_attach_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/automaton_attach_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
    "scenario": "Blue Magic set window spell rows: proportional row face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Fixed pitch; widths 0.98-1.04, stem 0.83-0.90 (Kuluu 1c157d340)",
+   "reason": "Kuluu e00492145: proportional face, widths 0.98-1.01, pitch 18/18. Stem 0.84-0.90 is left to kuluu-next-zqlo.31.98.",
    "bead": "kuluu-next-zqlo.31.92",
-   "evidence": "docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json; artifacts/implement-084c-w336/blue_set_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/blue_set_kuluu720.png",
+   "identity": "084c-w393-e00492145"
   },
   {
    "family": "ui",
@@ -693,6 +693,36 @@
    "bead": "kuluu-next-vxne.87",
    "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Automaton and Blue Magic set Status columns: proportional italic face and value column",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Upright fixed pitch; STR row width 0.68 (automaton) and 1.54 (Blue) of the reference.",
+   "bead": "kuluu-next-zqlo.31.105",
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/status_columns_ref_kuluu.png",
+   "identity": "084c-w393-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Item description card: icon backing and name colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "No grey square behind the icon; name tinted blue where the reference is white.",
+   "bead": "kuluu-next-zqlo.31.106",
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_itemcard.png",
+   "identity": "084c-w393-e00492145"
+  },
+  {
+   "family": "ui",
+   "scenario": "Currencies window: value slant",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Values upright; the reference draws them slanted.",
+   "bead": "kuluu-next-zqlo.31.107",
+   "evidence": "docs/proportional-face-surfaces-kuluu-check-implement-084c-w393-20261225.json; artifacts/implement-084c-w393/pair_currencies.png",
+   "identity": "084c-w393-e00492145"
   }
  ]
 }
