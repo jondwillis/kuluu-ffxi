@@ -1095,12 +1095,13 @@ mod tests {
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let ammo = EquipmentIndex::Ammo as u8;
         let rows = piece_rows(&snapshot, ammo, 0, &order);
-        let page = piece_list(&snapshot, 0, rows, Some(0), &mut icon);
+        let view = list_view::ListViewport::default();
+        let page = piece_list(&snapshot, 0, rows, Some(0), view, &mut icon);
         let heading = &page.list.rows[0];
         assert!(heading.header);
         assert_eq!(heading.label, list_view::header_label(STORAGE_ROW));
         assert_eq!(page.list.cursor, Some(0));
-        assert_eq!(page.total, 3, "the heading is not a piece row");
+        assert_eq!(page.total, 4, "the heading counts as an entry");
     }
 
     #[test]
