@@ -1,0 +1,45 @@
+{
+ "title": "Map silence before the disconnect notice: reference and Kuluu",
+ "actor": "implement-084c-w458",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-hwxa4"],
+ "identity": {
+  "host": "MacBook (laptop)",
+  "kuluu": "build/implement-084c-stage5/bin/kuluu-9219f51ea (commit 9219f51ea)",
+  "reference": "pin 4cb22de1, game 30261102_0, run-reference.py --timing (30 FPS), 1280x720",
+  "server": "private local server slot 1 (synthetic_provider.py local, --why other, lazy)",
+  "kuluu_settings": "run-client.py defaults with --timing --chat-keep-visible",
+  "characters": "reference Surveyfour, Kuluu Surveyfoun; zone 230"
+ },
+ "inputs": "docker pause of the slot 1 map container at t=0 for 90, 86 and 95 s, then unpause. Both clients in game for every run. Reference window recorded at 1 fps; Kuluu key-drive screenshots at 0.5 fps and its log. Times are from the return of docker pause.",
+ "runs": [
+  {"run": "run1-90", "pause_s": 90, "reference_last_in_game_s": 88.73, "reference_first_notice_s": 89.73, "kuluu_notice_s": [59.66, 60.04]},
+  {"run": "run2-86", "pause_s": 86, "reference_last_in_game_s": 89.59, "reference_first_notice_s": 90.6, "kuluu_notice_s": [59.73, 59.92]},
+  {"run": "run3-95", "pause_s": 95, "reference_last_in_game_s": 89.7, "reference_first_notice_s": 90.7, "kuluu_notice_s": [59.82, 59.9]}
+ ],
+ "result": {
+  "reference_timeout_s": 90,
+  "reference_bracket_s": [88.7, 90.7],
+  "kuluu_timeout_s": 60,
+  "kuluu_bracket_s": [59.7, 60.0]
+ },
+ "reference_screen": {
+  "notice": ["Error code: FFXI-4001", "No response from the FINAL FANTASY XI server.", "Connection timed out.", "Press OK to shut down.", "OK"],
+  "layout": "message box on a black screen",
+  "indicator_before": "100% until about 11 s, then 6 points per 3 s; 4% until 60 to 61 s; 0% with faded static arrows from 60.6 to 61.7 s until the notice. R reads 0 within about 8 s. S stays near 23 to 48.",
+  "other_changes": "None seen in the sampled frames during the silence: no message and no chat line. The world keeps drawing.",
+  "after_ok": "Returns to the title menu (Select Character selected). The process stays running."
+ },
+ "kuluu_screen": {
+  "notice": "Same code and sentences on a black screen with one OK.",
+  "after_ok": "Returns to the title menu (Select Character selected)."
+ },
+ "server_note": "LSB cleared both sessions (cleanupSessions) in the first second after the unpause in run2. A pause of 86 s therefore cannot show a recovery: the reference stayed silent and showed the notice at 90 s. The 68 s recovery of implement-084c-w445 stands.",
+ "fix_target": {
+  "file": "kuluu-session/src/net_health.rs",
+  "symbol": "MAP_SILENCE_TIMEOUT (Duration::from_secs(60)); the reference value is 90 s",
+  "readers": "link_ended in kuluu-session/src/session/keepalive.rs, whose two reason strings spell 60s",
+  "open": "link_ended uses the same constant while no map login reply has arrived. The reference timeout for that case was not observed here."
+ },
+ "frames": "artifacts/implement-084c-w458/ (run1-90, run2-86, run3-95: cap/ref, kuluu, events.jsonl; run1-90/kuluu-after-ok, ref-after-ok.jpg; pause_run.py)"
+}
