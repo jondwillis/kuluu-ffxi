@@ -14,7 +14,11 @@ const NETMETER_STATIC_ELEMENT: usize = 12;
 /// Where each arrow's row starts in the netmeter element's coordinates.
 const SEND_ROW_Y: f32 = 8.0;
 const RECV_ROW_Y: f32 = 17.0;
-const ARROW_PHASE_HZ: f64 = 30.0;
+/// The reference's frame rate; an arrow phase step lasts whole frames.
+const REFERENCE_FRAME_HZ: f64 = 30.0;
+/// Health lost per extra frame in one arrow phase step
+/// (docs/network-arrow-step-rate-implement-084c-w528-20261225.json).
+const HEALTH_PER_STEP_FRAME: u8 = 10;
 
 /// The network indicator: send and receive arrows, rates, and link health.
 /// It reads `SceneState` counters and the shared [`NetStatusVisible`]
@@ -524,10 +528,11 @@ fn update_owned_arrow_motion(
     mut head_fills: Query<HeadFillParts, HeadFillOnly>,
     mut shafts: Query<ShaftGradientParts, ShaftOnly>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
+    let seconds = time.elapsed_secs_f64();
     for (notch, mut node, mut fill, mut gradient, mut visibility) in &mut notches {
         let health = band_health(&state, notch.send);
         let band = HealthBand::of(health);
+        let phase = arrow_phase(seconds, health);
         let start = NOTCH_STARTS[phase]
             .get(notch.index)
             .filter(|_| band != HealthBand::Down);
@@ -554,6 +559,7 @@ fn update_owned_arrow_motion(
     for (head, mut fill, mut gradient) in &mut head_fills {
         let health = band_health(&state, head.send);
         let band = HealthBand::of(health);
+        let phase = arrow_phase(seconds, health);
         fill.set_if_neq(BackgroundColor(head_color(
             health_color(health),
             band,
@@ -572,9 +578,9 @@ fn update_owned_arrow_motion(
         ));
     }
     for (shaft, mut gradient) in &mut shafts {
-        let band = HealthBand::of(band_health(&state, shaft.send));
+        let health = band_health(&state, shaft.send);
         gradient.set_if_neq(crimson_gradient(
-            is_crimson(band, phase),
+            is_crimson(HealthBand::of(health), arrow_phase(seconds, health)),
             theme::NETWORK_CRIMSON_SHAFT,
             ROW_STOPS,
             LinearGradient::TO_BOTTOM,
@@ -683,14 +689,15 @@ fn update_network_arrow_art(
     state: Res<SceneState>,
     mut layers: Query<(&ArrowArtLayer, &mut ImageNode, &mut Node)>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
+    let seconds = time.elapsed_secs_f64();
     for (layer, mut image, mut node) in &mut layers {
         let health = shown_health(if layer.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
         });
-        let Some(sprite) = layer.elements.get(arrow_element(health, phase)) else {
+        let element = arrow_element(health, arrow_phase(seconds, health));
+        let Some(sprite) = layer.elements.get(element) else {
             continue;
         };
         if image.image != sprite.image {
@@ -709,8 +716,16 @@ fn update_network_arrow_art(
     }
 }
 
-fn arrow_phase(seconds: f64) -> usize {
-    ((seconds * ARROW_PHASE_HZ) as u64 % ARROW_PHASE_COUNT as u64) as usize
+/// How many reference frames one arrow phase lasts: 1 at full health, and one
+/// more for each started [`HEALTH_PER_STEP_FRAME`] percent lost.
+fn arrow_step_frames(health: u8) -> u64 {
+    u64::from(100u8.saturating_sub(health).div_ceil(HEALTH_PER_STEP_FRAME)) + 1
+}
+
+/// The animation phase of an arrow at `health`, `seconds` into the run.
+fn arrow_phase(seconds: f64, health: u8) -> usize {
+    let step = (seconds * REFERENCE_FRAME_HZ) as u64 / arrow_step_frames(health);
+    (step % ARROW_PHASE_COUNT as u64) as usize
 }
 
 fn spawn_network_status(mut commands: Commands) {
@@ -1170,11 +1185,49 @@ mod tests {
         ];
         for &(fps, expected) in cases {
             for (frame, &phase) in expected.iter().enumerate() {
-                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps), phase);
+                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps, 100), phase);
             }
         }
-        assert_eq!(arrow_phase(36000.0), 0);
-        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0), 1);
+        assert_eq!(arrow_phase(36000.0, 100), 0);
+        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0, 100), 1);
+    }
+
+    /// The frames per step read at each percentage
+    /// (docs/network-arrow-step-rate-implement-084c-w528-20261225.json).
+    #[test]
+    fn the_phase_step_lengthens_as_health_falls() {
+        for (health, frames) in [
+            (100, 1),
+            (94, 2),
+            (88, 3),
+            (82, 3),
+            (76, 4),
+            (70, 4),
+            (64, 5),
+            (58, 6),
+            (52, 6),
+            (46, 7),
+            (40, 7),
+            (34, 8),
+            (28, 9),
+            (22, 9),
+            (16, 10),
+            (10, 10),
+            (4, 11),
+        ] {
+            assert_eq!(arrow_step_frames(health), frames, "{health}%");
+            for step in 0..8u64 {
+                let first = (step * frames) as f64;
+                let last = first + frames as f64 - 1.0;
+                for frame in [first, last] {
+                    assert_eq!(
+                        arrow_phase((frame + 0.5) / 30.0, health),
+                        step as usize % 4,
+                        "{health}% frame {frame}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -1220,9 +1273,9 @@ mod tests {
             stats.recv_health = Some(health);
             for tick in 0..8 {
                 let mut time = Time::<()>::default();
-                time.advance_by(std::time::Duration::from_secs_f64(
-                    (tick as f64 + 0.5) / 30.0,
-                ));
+                time.advance_by(std::time::Duration::from_secs_f64(mid_step_seconds(
+                    health, tick,
+                )));
                 app.world_mut().insert_resource(time);
                 app.update();
                 let element = base.map_or(NETMETER_STATIC_ELEMENT, |base| base + tick % 4);
@@ -1271,6 +1324,11 @@ mod tests {
         }
     }
 
+    /// A time inside the `tick`th phase step at `health`.
+    fn mid_step_seconds(health: u8, tick: usize) -> f64 {
+        (tick as f64 * arrow_step_frames(health) as f64 + 0.5) / 30.0
+    }
+
     fn show_health_at_tick(app: &mut App, pct: u8, tick: usize) {
         let stats = &mut app
             .world_mut()
@@ -1280,9 +1338,9 @@ mod tests {
         stats.send_health = Some(pct);
         stats.recv_health = Some(pct);
         let mut time = Time::<()>::default();
-        time.advance_by(std::time::Duration::from_secs_f64(
-            (tick as f64 + 0.5) / 30.0,
-        ));
+        time.advance_by(std::time::Duration::from_secs_f64(mid_step_seconds(
+            pct, tick,
+        )));
         app.world_mut().insert_resource(time);
         app.update();
     }
@@ -1394,7 +1452,9 @@ mod tests {
                     .0
                     .iter()
                     .flat_map(|layer| match layer {
-                        Gradient::Linear(linear) => linear.stops.iter().map(|s| s.color).collect(),
+                        Gradient::Linear(linear) => {
+                            linear.stops.iter().map(|s| s.color).collect::<Vec<_>>()
+                        }
                         _ => Vec::new(),
                     })
                     .collect()
