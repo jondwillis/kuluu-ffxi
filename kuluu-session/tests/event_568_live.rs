@@ -219,6 +219,7 @@ async fn event_568_full_playback_against_live_lsb() {
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        event_ground: Default::default(),
         chocobo_race_data: None,
     };
 

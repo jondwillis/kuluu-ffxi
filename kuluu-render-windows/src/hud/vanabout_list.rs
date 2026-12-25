@@ -2,7 +2,7 @@
 //!
 //! The Quests owner publishes one provider row per objective and describes
 //! each row's progress in [`VanaboutListView`]. This plugin draws the window
-//! under the help-bar title: a centred heading, then per objective an orb,
+//! under the help-bar title: a left-aligned heading, then per objective an orb,
 //! the objective name and a progress gauge with its `count/required` text.
 //! At most [`VISIBLE_ROWS`] rows show; the window scrolls with the cursor.
 //! The reference list is described in docs/vanabout-row-unlock-research-20261202.md,
@@ -63,7 +63,7 @@ const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(38.0);
 const ORB_LARGE: Length = Length::points(12.0);
 const ORB_SMALL: Length = Length::points(8.0);
-const HEADER_ARROW_INSET: Length = Length::points(24.0);
+const HEADER_ARROW_INSET: Length = space::GUTTER.times(5.0);
 const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
@@ -421,18 +421,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|panel| {
-            panel.spawn((
-                Text::new(heading),
-                style::text_font(text_size::BODY),
-                style::text_outline(),
-                TextColor(theme::TEXT),
-                Node {
-                    align_self: AlignSelf::Center,
-                    min_height: HEADING_HEIGHT.val(),
-                    ..default()
-                },
-            ));
-            spawn_header_arrows(panel);
+            spawn_header(panel, heading);
             panel
                 .spawn(Node {
                     flex_direction: FlexDirection::Column,
@@ -475,22 +464,43 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
         });
 }
 
-/// The page arrows at both ends of the heading line. The reference draws both
-/// red at the top of a list that only scrolls down, so neither dims.
-fn spawn_header_arrows(panel: &mut ChildSpawnerCommands) {
-    for left in [true, false] {
-        let mut node = Node {
-            position_type: PositionType::Absolute,
-            top: TOP_PADDING.plus(Length::points(4.0)).val(),
+/// The heading line: the heading, level with the row names, between the page
+/// arrows. The reference draws both arrows red at the top of a list that only
+/// scrolls down, so neither dims.
+fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            min_height: HEADING_HEIGHT.val(),
+            padding: UiRect::horizontal(HEADER_ARROW_INSET.val()),
             ..default()
-        };
-        if left {
-            node.left = HEADER_ARROW_INSET.val();
-        } else {
-            node.right = HEADER_ARROW_INSET.val();
-        }
-        pixel_shape::spawn_page_arrow(panel, node, left);
-    }
+        })
+        .with_children(|header| {
+            header
+                .spawn(Node {
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|line| {
+                    let left = Node {
+                        width: NAME_INSET.plus(-HEADER_ARROW_INSET).val(),
+                        flex_shrink: 0.0,
+                        ..default()
+                    };
+                    pixel_shape::spawn_page_arrow(line, left, true);
+                    line.spawn((
+                        Text::new(heading),
+                        style::text_font(text_size::BODY),
+                        style::text_outline(),
+                        TextColor(theme::TEXT),
+                        Node {
+                            flex_grow: 1.0,
+                            ..default()
+                        },
+                    ));
+                    pixel_shape::spawn_page_arrow(line, Node::default(), false);
+                });
+        });
 }
 
 /// The shared hand pointer beside the cursor row's orb.
@@ -1024,6 +1034,36 @@ mod tests {
             .collect();
         sides.sort_unstable();
         assert_eq!(sides, [false, true]);
+    }
+
+    #[test]
+    fn the_heading_starts_level_with_the_row_names_after_the_left_arrow() {
+        let mut app = app_with_cursor_at_top();
+        app.update();
+        let world = app.world_mut();
+        let (node, line) = world
+            .query::<(&Text, &Node, &ChildOf)>()
+            .iter(world)
+            .find(|(text, ..)| text.0 == HEADING)
+            .map(|(_, node, parent)| (node.clone(), parent.parent()))
+            .expect("the heading is drawn");
+        assert_eq!(node.align_self, AlignSelf::Auto, "not centred");
+        assert_eq!(node.margin, UiRect::DEFAULT);
+        assert_eq!(node.flex_grow, 1.0);
+
+        let left = world.get::<Children>(line).expect("the heading line")[0];
+        assert!(world
+            .get::<pixel_shape::PageArrow>(left)
+            .is_some_and(|arrow| arrow.points_left));
+        let header = world.get::<ChildOf>(line).expect("the header").parent();
+        assert_eq!(
+            world.get::<Node>(header).unwrap().padding,
+            UiRect::horizontal(HEADER_ARROW_INSET.val())
+        );
+        assert_eq!(
+            world.get::<Node>(left).unwrap().width,
+            NAME_INSET.plus(-HEADER_ARROW_INSET).val()
+        );
     }
 
     #[test]

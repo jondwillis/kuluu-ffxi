@@ -161,6 +161,23 @@ pub fn genre_color(genre: Genre) -> Color {
     }
 }
 
+/// The Options list of the comment genres, with their dots.
+pub(super) fn genre_list(cursor: usize) -> MenuList {
+    MenuList {
+        rows: Genre::ALL
+            .into_iter()
+            .map(|genre| MenuListRow {
+                pill: true,
+                leading_dot: Some(genre_color(genre)),
+                ..MenuListRow::new(genre.label())
+            })
+            .collect(),
+        cursor: Some(cursor),
+        focused: true,
+        ..default()
+    }
+}
+
 /// What the right-hand list draws for the current stage.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct ListModel {
@@ -172,19 +189,7 @@ pub(super) fn list_model(nav: &SearchCommentNav) -> ListModel {
     match nav.stage {
         SearchCommentStage::Genres => ListModel {
             title: GENRE_TITLE,
-            list: MenuList {
-                rows: Genre::ALL
-                    .into_iter()
-                    .map(|genre| MenuListRow {
-                        pill: true,
-                        leading_dot: Some(genre_color(genre)),
-                        ..MenuListRow::new(genre.label())
-                    })
-                    .collect(),
-                cursor: Some(nav.genre_cursor),
-                focused: true,
-                ..default()
-            },
+            list: genre_list(nav.genre_cursor),
         },
         SearchCommentStage::Subtypes | SearchCommentStage::Editor => ListModel {
             title: SUBTYPE_TITLE,

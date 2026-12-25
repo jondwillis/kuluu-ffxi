@@ -63,7 +63,7 @@ fn snapshot() -> SceneSnapshot {
 fn picking(snap: &SceneSnapshot, down: usize) -> InputMode {
     let mut stack = MenuStack::root();
     stack.push(MenuKind::Party(crate::hud::party_menu::PartyRole::Leader));
-    let mut pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, snap);
+    let mut pick = PartyMemberPick::open(PartyPickAction::ChangeLeader, snap, &Default::default());
     for _ in 0..down {
         pick.step(true);
     }

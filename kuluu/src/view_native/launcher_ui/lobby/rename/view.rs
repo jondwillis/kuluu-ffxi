@@ -7,7 +7,8 @@ use bevy::ui_widgets::ValueChange;
 use kuluu_render::hud::style::{space, theme};
 
 use super::super::creation::{
-    filtered_entry, name_help, panel, spawn_field_display, spawn_random_name_callout,
+    filtered_entry, name_help, name_panel, size_name_field, spawn_field_display,
+    spawn_random_name_callout,
 };
 use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
@@ -152,21 +153,23 @@ pub(super) fn sync_roster_help(
 }
 
 fn spawn_name_field(parent: &mut ChildSpawnerCommands) {
-    parent.spawn(panel()).with_children(|list| {
+    parent.spawn(name_panel()).with_children(|list| {
         list.spawn(label("Name"));
-        list.spawn(text_field(TextFieldProps::default()))
+        let mut field = list.spawn(text_field(TextFieldProps::default()));
+        field
             .insert(DefaultFocusTarget)
-            .with_children(spawn_field_display)
-            .observe(
-                |ev: On<ValueChange<String>>,
-                 mut state: ResMut<RenameState>,
-                 mut fields: Query<&mut TextField>| {
-                    let filtered = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
-                    if let Some(rename) = state.0.as_mut() {
-                        rename.name = filtered;
-                    }
-                },
-            );
+            .with_children(spawn_field_display);
+        size_name_field(&mut field);
+        field.observe(
+            |ev: On<ValueChange<String>>,
+             mut state: ResMut<RenameState>,
+             mut fields: Query<&mut TextField>| {
+                let filtered = filtered_entry(&ev, name_entry(&ev.value), &mut fields);
+                if let Some(rename) = state.0.as_mut() {
+                    rename.name = filtered;
+                }
+            },
+        );
     });
 }
 

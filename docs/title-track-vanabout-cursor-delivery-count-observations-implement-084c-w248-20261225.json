@@ -138,6 +138,13 @@
       "count-keys.png"
     ]
   },
+  "commands_menu_page_arrows": {
+    "read": "2026-12-25, stored reference frames, by implement-084c-w281",
+    "shown": "A red triangle pointing left and one pointing right stand outside the Commands box, level with its first row, on page 2 (artifacts/implement-084c-w248/quests-root_ref.png, with the Quests window over it) and on page 1 (artifacts/implement-084c-w87/mainmenu_ref.png, where the row pointer covers the left one).",
+    "not_shown": "The Item action submenu in the same column draws none (artifacts/implement-084c-w229/itemmenu2_ref.png).",
+    "not_observed": "The Status, Party, Search and Macros submenus, the Config category list."
+  },
+  "vanabout_heading": "The Vana'Bout list heading is left aligned, about level with the row names, and the arrows stand near both edges of the window (artifacts/implement-084c-w248/vanabout-list-cursor_ref.png, artifacts/implement-084c-w273/vanabout-list_compare.png).",
   "method_notes": [
     "OrbStack on this host crashed at about 17:07 and restarted. No reading above was taken in that span; the local server was rebuilt before the delivery check.",
     "The reference drops quick repeated keys in the title Config when frames are slow. Send icon moves 1.5 s apart and check a frame.",

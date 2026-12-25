@@ -3797,7 +3797,7 @@ pub fn apply_cutscene_actor_cues(
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
-                // An 0x5A spatial walk runs no ground query, so its steps keep their height.
+                // The event VM grounds an 0x5A spatial walk itself, so its steps keep their height.
                 let translation = if state.is_spatial_walk(id) {
                     event_to_world(x, y, z)
                 } else {

@@ -47,6 +47,32 @@ pub(super) fn spawn_row_pointer(pointer: &mut ChildSpawnerCommands) {
         .with_children(crate::hud::menu_cell_art::spawn_owned_pointer_graphic);
 }
 
+/// Draws the mark of Rearrange's first pick: a red wedge in the row pointer
+/// box.
+pub(super) fn spawn_row_mark(mark: &mut ChildSpawnerCommands) {
+    let size = ROW_POINTER_SIZE;
+    mark.spawn((
+        Node {
+            width: Val::ZERO,
+            height: Val::ZERO,
+            border: UiRect {
+                left: Length::points(size.x).val(),
+                right: Val::ZERO,
+                top: Length::points(size.y / 2.0).val(),
+                bottom: Length::points(size.y / 2.0).val(),
+            },
+            ..default()
+        },
+        BorderColor {
+            left: theme::PICK_MARK,
+            right: Color::NONE,
+            top: Color::NONE,
+            bottom: Color::NONE,
+        },
+        Pickable::IGNORE,
+    ));
+}
+
 /// Draws the invitation sign: a dark round plate with a light rim and a
 /// green goblet, the content of the reference icon.
 pub(super) fn spawn_invite_sign(icon: &mut ChildSpawnerCommands) {

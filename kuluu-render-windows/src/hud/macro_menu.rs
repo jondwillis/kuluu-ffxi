@@ -117,6 +117,10 @@ fn set_label(set: u8) -> String {
     format!("Set{:03}", set as usize + 1)
 }
 
+/// The help line over the Edit Equip. Set container list
+/// (docs/equip-set-and-macro-list-observation-implement-084c-w260-20261225.json).
+const SELECT_STORAGE: &str = "Select a form of storage.";
+
 /// Settled reference help-bar (title, text) for the macro kinds. `library`
 /// supplies the book names; without it the rows show "BookNN".
 pub fn macro_help(
@@ -192,6 +196,7 @@ pub fn macro_help(
         MenuKind::EquipSetPiece { set, .. } => {
             titled(&set_label(set), kuluu_snapshot::prompt_text::SELECT_AN_ITEM)
         }
+        MenuKind::EquipSetStorage { set, .. } => titled(&set_label(set), SELECT_STORAGE),
         MenuKind::EquipSetConfirm { set, ask } => {
             use super::equip_set::EquipSetAsk;
             let row = match ask {
@@ -352,6 +357,10 @@ mod tests {
         assert_eq!(
             help(MenuKind::EquipSetPiece { set: 0, slot: 0 }),
             "Select an item."
+        );
+        assert_eq!(
+            help(MenuKind::EquipSetStorage { set: 0, slot: 0 }),
+            "Select a form of storage."
         );
         assert_eq!(
             help(MenuKind::EquipSetEdit { set: 0 }),

@@ -55,6 +55,9 @@ fn bridge_connecting(
     // Event scripts read the Casting Time pane through this shared readout.
     let casting_time = kuluu_render::hud::preparation_gauge::EventCastingTimeReadout::default();
     commands.insert_resource(casting_time.clone());
+    // The renderer publishes the zone collision here for the session's event scripts.
+    let event_ground = kuluu_session::event_ground::EventGroundSlot::default();
+    commands.insert_resource(event_ground::EventGroundHandle(event_ground.clone()));
     let cfg = kuluu_session::session::Config {
         server: server.server.clone(),
         map_host_override: ports.map_host_override.clone(),
@@ -71,6 +74,7 @@ fn bridge_connecting(
         event_end: event_end_policy(dev_event_release.is_some()),
         dat_root: dat_root_res.0.clone(),
         casting_time: casting_time.0.clone(),
+        event_ground,
         chocobo_race_data: race_data.map(|data| data.0.clone()),
     };
 

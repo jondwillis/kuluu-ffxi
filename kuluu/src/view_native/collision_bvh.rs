@@ -535,7 +535,7 @@ mod bvh_tests {
         let (submeshes, instances) = load_mzb_placed(&root, 345, None).expect("load DAT 345");
         let geom = build_collision_geometry(&submeshes, &instances, Some(345));
         // Same entry point the system uses, so the two can't drift.
-        let tris = geom.camera_triangles();
+        let tris = kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(geom).camera_triangles();
         assert!(tris.len() > 40_000, "zone 345 collision unexpectedly small");
         let bvh = CollisionBvh::from_world_triangles(tris);
 
@@ -585,9 +585,11 @@ mod bvh_tests {
 
         let skipped = geom.camera_skip.iter().filter(|s| **s).count();
         assert!(skipped > 0, "zone 345 has a nonempty skip set");
+        let total = geom.tri_count();
+        let tris = kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(geom).camera_triangles();
         assert_eq!(
-            CollisionBvh::from_world_triangles(geom.camera_triangles()).tri_count(),
-            geom.tri_count() - skipped
+            CollisionBvh::from_world_triangles(tris).tri_count(),
+            total - skipped
         );
     }
 

@@ -1,23 +1,31 @@
 //! Search criteria windows: Name, Job, Country, Race, Level, Master Level and
-//! Rank, and the refine menu shown over an open result window.
+//! Rank, the Unity, Monstrosity and Comment pick lists, and the refine menu
+//! shown over an open result window.
 //!
 //! The Search shell reports a confirmed criterion row; this owner opens the
-//! matching window and takes its keys. Job, Level and Name submit through the
-//! existing player-search path. The requests of Country, Race, Master Level
-//! and Rank were not captured, so their OK and Enter stay inert. A refine
-//! confirmation reuses the same windows. A zone change, disconnect or
-//! character change drops the open windows and their retained values.
+//! matching window or list and takes its keys, or sends the Request and
+//! Linkshell searches at once. Everything submits through the player-search
+//! path. A list row whose request was not captured does nothing. A refine
+//! confirmation reuses the criteria windows. A zone change, disconnect or
+//! character change drops the open windows and their retained values
+//! (docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json).
 
 use super::*;
 
+use ffxi_proto::map::search_comment::Genre;
+use ffxi_proto::search::SearchCriterion;
 use kuluu_render::hud::player_search::ListFocus;
 use kuluu_render::hud::search_criteria::{
     self as view, CriteriaKey, CriteriaKind, CriteriaOutcome, NameFocus, RangeField,
-    SearchCriteriaNav, MASTER_LEVEL_MAX, MASTER_LEVEL_MIN,
+    SearchCriteriaNav, SearchPickKind, SearchPickNav, MASTER_LEVEL_MAX, MASTER_LEVEL_MIN,
+    UNITY_PICK_ROWS,
 };
 use kuluu_snapshot::PlayerSearchScope;
 
-use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin, SearchRowConfirmed};
+use super::chat_availability::SelfChatAvailability;
+use super::player_search::{
+    PlayerSearchSubmit, SearchFilter, SearchList, SearchOrigin, SearchRowConfirmed,
+};
 
 /// Values the criteria windows keep across openings and submissions.
 #[derive(Resource, Debug, Default)]
@@ -88,7 +96,7 @@ impl SearchCriteriaMemory {
     }
 }
 
-/// Owns the Search criteria windows and the refine menu.
+/// Owns the Search criteria windows, the pick lists and the refine menu.
 pub struct SearchCriteriaPlugin;
 
 impl Plugin for SearchCriteriaPlugin {
@@ -209,7 +217,78 @@ fn submit_for(outcome: &CriteriaOutcome) -> Option<PlayerSearchSubmit> {
             name: None,
             list: crate::view_native::text_input::SearchList::Query,
         }),
+        CriteriaOutcome::SubmitCountry(nation) => {
+            Some(criterion_submit(SearchCriterion::Country(*nation)))
+        }
+        CriteriaOutcome::SubmitRace(race) => Some(criterion_submit(SearchCriterion::Race(*race))),
+        CriteriaOutcome::SubmitRank(rank) => Some(criterion_submit(SearchCriterion::Rank(*rank))),
+        CriteriaOutcome::SubmitMasterLevels(min, max) => {
+            Some(criterion_submit(SearchCriterion::MasterLevels(*min, *max)))
+        }
         CriteriaOutcome::None | CriteriaOutcome::Close => None,
+    }
+}
+
+/// The submit of a criterion search, which asks of the current area.
+fn criterion_submit(criterion: SearchCriterion) -> PlayerSearchSubmit {
+    PlayerSearchSubmit {
+        scope: PlayerSearchScope::CurrentArea,
+        origin: SearchOrigin::Menu,
+        filter: SearchFilter::default(),
+        zone: None,
+        name: None,
+        list: SearchList::Criterion(criterion),
+    }
+}
+
+/// What a confirmed Search row does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RowStart {
+    Window(CriteriaKind),
+    List(SearchPickKind),
+    Send(SearchCriterion),
+    /// The row has no request here: another owner takes it, or nothing does.
+    Inert,
+}
+
+/// `shell` is the id of the linkshell in the first slot.
+fn row_start(label: &str, shell: Option<u32>) -> RowStart {
+    if let Some(kind) = CriteriaKind::from_search_label(label) {
+        return RowStart::Window(kind);
+    }
+    if let Some(kind) = SearchPickKind::from_search_label(label) {
+        return RowStart::List(kind);
+    }
+    match (label, shell) {
+        ("Request", _) => RowStart::Send(SearchCriterion::Request),
+        ("Linkshell", Some(shell)) => RowStart::Send(SearchCriterion::Linkshell(shell)),
+        _ => RowStart::Inert,
+    }
+}
+
+/// The search a picked list row sends, and whether the list stays open.
+/// `own_unity` is the player's Unity leader id, zero for none.
+fn pick_confirm(
+    kind: SearchPickKind,
+    cursor: usize,
+    own_unity: Option<u8>,
+) -> Option<(SearchCriterion, bool)> {
+    match kind {
+        SearchPickKind::Unity => {
+            let leader = match cursor {
+                0 => own_unity.filter(|id| *id != 0)?,
+                row => u8::try_from(row).ok().filter(|_| row < UNITY_PICK_ROWS)?,
+            };
+            Some((SearchCriterion::Unity(leader), false))
+        }
+        // Current Area only.
+        SearchPickKind::Monstrosity => {
+            (cursor == 0).then_some((SearchCriterion::Monstrosity, true))
+        }
+        SearchPickKind::Comment => {
+            let criterion = SearchCriterion::Comment(Genre::from_index(cursor)?);
+            criterion.is_observed().then_some((criterion, false))
+        }
     }
 }
 
@@ -227,6 +306,7 @@ fn search_criteria_input_system(
     mut submits: MessageWriter<PlayerSearchSubmit>,
     mut claims: ResMut<WorldKeyClaims>,
     mut memory: ResMut<SearchCriteriaMemory>,
+    availability: Option<Res<SelfChatAvailability>>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -236,9 +316,11 @@ fn search_criteria_input_system(
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| ev.logical_key.clone())
         .collect();
-    let opened: Option<CriteriaKind> = confirmed
+    let shell = super::linkshell::equipped_shell_id(&scene.snapshot, 0);
+    let opened: Option<RowStart> = confirmed
         .read()
-        .find_map(|row| CriteriaKind::from_search_label(&row.label));
+        .map(|row| row_start(&row.label, shell))
+        .find(|start| *start != RowStart::Inert);
     let current_owner = owner_of(&scene.snapshot);
 
     if memory.owner != current_owner {
@@ -249,12 +331,14 @@ fn search_criteria_input_system(
         if let InputMode::Menu(stack) = &mut *mode {
             stack.search_criteria = None;
             stack.search_refine = None;
+            stack.search_pick = None;
         }
     }
     if current_owner.is_none() {
         if let InputMode::Menu(stack) = &mut *mode {
             stack.search_criteria = None;
             stack.search_refine = None;
+            stack.search_pick = None;
         }
         return;
     }
@@ -276,11 +360,58 @@ fn search_criteria_input_system(
     }
     let origin = super::player_search::menu_origin(stack);
 
-    if let Some(kind) = opened {
-        if stack.search_criteria.is_none() {
-            let nav = memory.open(kind, main_level);
-            stack.search_criteria = Some(Box::new(nav));
+    if let Some(start) = opened {
+        match start {
+            RowStart::Window(kind) => {
+                if stack.search_criteria.is_none() {
+                    let nav = memory.open(kind, main_level);
+                    stack.search_criteria = Some(Box::new(nav));
+                }
+            }
+            RowStart::List(kind) => {
+                if stack.search_pick.is_none() {
+                    stack.search_pick = Some(SearchPickNav::new(kind));
+                }
+            }
+            RowStart::Send(criterion) => {
+                submits.write(PlayerSearchSubmit {
+                    origin,
+                    ..criterion_submit(criterion)
+                });
+            }
+            RowStart::Inert => {}
         }
+        return;
+    }
+
+    if let Some(mut nav) = stack.search_pick {
+        let own_unity = availability
+            .as_deref()
+            .and_then(SelfChatAvailability::unity_affiliation);
+        let mut open = true;
+        for key in keys {
+            claims.claim(&key);
+            if matches_action(bindings, Action::NavCancel, &key) {
+                open = false;
+                break;
+            } else if matches_action(bindings, Action::NavDown, &key) {
+                nav.step(true);
+            } else if matches_action(bindings, Action::NavUp, &key) {
+                nav.step(false);
+            } else if matches_action(bindings, Action::NavConfirm, &key) {
+                if let Some((criterion, stays)) =
+                    pick_confirm(nav.kind, nav.focus.cursor, own_unity)
+                {
+                    submits.write(PlayerSearchSubmit {
+                        origin,
+                        ..criterion_submit(criterion)
+                    });
+                    open = stays;
+                    break;
+                }
+            }
+        }
+        stack.search_pick = open.then_some(nav);
         return;
     }
 
@@ -462,6 +593,73 @@ mod tests {
             "Comment",
         ] {
             assert_eq!(refine_kind(inert), None, "{inert}");
+        }
+    }
+
+    #[test]
+    fn request_and_linkshell_send_at_once_and_the_pick_rows_open_a_list() {
+        assert_eq!(
+            row_start("Request", None),
+            RowStart::Send(SearchCriterion::Request)
+        );
+        assert_eq!(
+            row_start("Linkshell", Some(5)),
+            RowStart::Send(SearchCriterion::Linkshell(5))
+        );
+        assert_eq!(row_start("Linkshell", None), RowStart::Inert);
+        for (label, kind) in [
+            ("Unity", SearchPickKind::Unity),
+            ("Monstrosity", SearchPickKind::Monstrosity),
+            ("Comment", SearchPickKind::Comment),
+        ] {
+            assert_eq!(row_start(label, Some(5)), RowStart::List(kind), "{label}");
+        }
+        for inert in ["Area", "Friend", "Linkshell 2", "Ballista", "Edit Comment"] {
+            assert_eq!(row_start(inert, Some(5)), RowStart::Inert, "{inert}");
+        }
+    }
+
+    #[test]
+    fn a_picked_list_row_sends_its_criterion() {
+        let unity = |cursor, own| pick_confirm(SearchPickKind::Unity, cursor, own);
+        assert_eq!(unity(0, Some(1)), Some((SearchCriterion::Unity(1), false)));
+        assert_eq!(unity(2, Some(1)), Some((SearchCriterion::Unity(2), false)));
+        assert_eq!(unity(11, None), Some((SearchCriterion::Unity(11), false)));
+        assert_eq!(unity(0, Some(0)), None);
+        assert_eq!(unity(0, None), None);
+        let monstrosity = |cursor| pick_confirm(SearchPickKind::Monstrosity, cursor, None);
+        assert_eq!(
+            monstrosity(0),
+            Some((SearchCriterion::Monstrosity, true)),
+            "the list stays open"
+        );
+        assert_eq!(monstrosity(1), None);
+        assert_eq!(monstrosity(2), None);
+        let comment = |cursor| pick_confirm(SearchPickKind::Comment, cursor, None);
+        assert_eq!(
+            comment(2),
+            Some((SearchCriterion::Comment(Genre::MissionsAndQuests), false))
+        );
+        assert_eq!(comment(3), None);
+    }
+
+    #[test]
+    fn country_race_rank_and_master_level_submit_their_criterion() {
+        for (outcome, criterion) in [
+            (
+                CriteriaOutcome::SubmitCountry(2),
+                SearchCriterion::Country(2),
+            ),
+            (CriteriaOutcome::SubmitRace(1), SearchCriterion::Race(1)),
+            (CriteriaOutcome::SubmitRank(5), SearchCriterion::Rank(5)),
+            (
+                CriteriaOutcome::SubmitMasterLevels(3, 3),
+                SearchCriterion::MasterLevels(3, 3),
+            ),
+        ] {
+            let submit = submit_for(&outcome).unwrap();
+            assert_eq!(submit.scope, PlayerSearchScope::CurrentArea);
+            assert_eq!(submit.list, SearchList::Criterion(criterion));
         }
     }
 }

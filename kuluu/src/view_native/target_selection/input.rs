@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::chat_panel::DismissLogRow;
 use kuluu_render::hud::party_frame;
+use kuluu_render::hud::party_menu::{drawn_party_rows, PartyRowOrder};
 use kuluu_render::{Action, InputMode, LastTalkTarget, LockOn, OperatorCamera, SceneState, Target};
 use kuluu_snapshot::ReactorGoal;
 
@@ -104,6 +105,7 @@ pub(crate) fn apply_target_request_system(
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
     table: Option<Res<SystemSfxTable>>,
     mut sfx: Option<ResMut<Messages<SfxEvent>>>,
+    order: Option<Res<PartyRowOrder>>,
 ) {
     for request in requests.read() {
         let before = target.id;
@@ -141,7 +143,8 @@ pub(crate) fn apply_target_request_system(
             }
             TargetRequest::Nearest(pick) => {
                 let camera = cam_q.single().ok();
-                apply_nearest(*pick, &state.snapshot, &mut target, camera);
+                let order = order.as_deref().cloned().unwrap_or_default();
+                apply_nearest(*pick, &state.snapshot, &order, &mut target, camera);
             }
             TargetRequest::DpadStep(step) => {
                 if let (Ok((camera, cam_t)), Some(self_id)) =
@@ -234,13 +237,12 @@ pub(crate) fn apply_sub_target_start_system(
 fn apply_nearest(
     pick: NearestPick,
     snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &PartyRowOrder,
     target: &mut Target,
     camera: Option<(&Camera, &Transform)>,
 ) {
     let picked = match pick {
-        NearestPick::PartyRow(row) => {
-            party_frame::own_party_row_member(&snapshot.party, snapshot.self_char_id, row)
-        }
+        NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
         NearestPick::SelfActor => snapshot.self_char_id,
         NearestPick::NearestNpc => camera.and_then(|(camera, cam_t)| {
             nearest::nearest_in_view(snapshot, nearest::Candidates::F8, camera, cam_t)
