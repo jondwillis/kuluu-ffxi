@@ -43,6 +43,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import lsof_deadline  # noqa: E402
 
 WORKER = re.compile(r"-w\d+\Z")
 NEXT_CHECK = re.compile(r"Next check:\s*(.+)", re.IGNORECASE)
@@ -284,7 +285,7 @@ def inspect_worktrees(root, runner, busy):
             "unique": sum(1 for line in cherry if line.startswith("+")), "date": date[:10],
             "clean": not dirty, "ignored": ignored,
             "locked": "locked" in entry,
-            "busy": any(cwd == path or cwd.startswith(path + os.sep) for cwd in busy),
+            "busy": busy is None or any(cwd == path or cwd.startswith(path + os.sep) for cwd in busy),
             "hint": " ".join([branch] + sorted(set(BEAD_ID.findall(subject)))), "subject": subject[:80],
         })
     return rows
@@ -317,7 +318,12 @@ def archive_ignored(row, root):
 
 
 def busy_directories():
-    output = run(["lsof", "-a", "-d", "cwd", "-Fn"]).stdout
+    """The cwd of each process, or None when `lsof` gives no answer. None keeps every worktree."""
+    try:
+        output = lsof_deadline.lsof("-a", "-d", "cwd", "-Fn", wait=60.0).stdout
+    except lsof_deadline.NoAnswer as error:
+        print(f"claim_reap: {error}; every worktree counts as busy", file=sys.stderr)
+        return None
     return {os.path.realpath(line[1:]) for line in output.splitlines() if line.startswith("n")}
 
 

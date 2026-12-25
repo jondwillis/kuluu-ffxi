@@ -48,6 +48,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import build_storage
+import lsof_deadline
 
 ARTIFACTS = build_storage.PRIMARY / 'artifacts'
 WORKTREE_ARTIFACTS = build_storage.ROOT / 'artifacts'  # equals ARTIFACTS in the main checkout
@@ -69,6 +70,7 @@ MIN_BYTES = 64 << 20
 WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
 WORKER_PREFIX = 'build-'
 WORKER_IDLE_HOURS = 24
+OPEN_HANDLES_WAIT = 120.0
 RETIRED = 'worktree-archive'  # build/worktree-archive/<branch> holds the ignored files of retired worktrees
 
 
@@ -129,8 +131,35 @@ def mounted(mount):
         return False
 
 
+def unanswered(mount):
+    """Why the share at `mount` is unavailable when it does not answer, else None.
+
+    Every other call on a hung share blocks, `os.path.ismount` included, so ask this first."""
+    if lsof_deadline.answers(mount):
+        return None
+    return f'{mount} is unavailable: the share does not answer'
+
+
+def hung_mount(path):
+    """The reason when `path` passes through an artifacts link into a share that does not answer, else None."""
+    path = Path(path)
+    if not path.is_relative_to(ARTIFACTS) or path == ARTIFACTS:
+        return None
+    link = ARTIFACTS / path.relative_to(ARTIFACTS).parts[0]
+    if not link.is_symlink():
+        return None
+    target = Path(os.readlink(link))
+    for tier in load_config()['tiers']:
+        if target.is_relative_to(tier['mount']):
+            return unanswered(tier['mount'])
+    return None
+
+
 def tier_available(tier, config):
     """Return None when the tier is usable, otherwise the reason it is not."""
+    reason = unanswered(tier['mount'])
+    if reason:
+        return reason
     if not mounted(tier['mount']):
         return f"{tier['mount']} is not mounted"
     root = Path(tier['root'])
@@ -157,6 +186,8 @@ def tier_named(config, name):
 def init_tier(name):
     config = load_config()
     tier = tier_named(config, name)
+    if unanswered(tier['mount']):
+        fail(unanswered(tier['mount']))
     if not mounted(tier['mount']):
         fail(f"{tier['mount']} is not a mounted volume; refusing to create {tier['root']}")
     root = Path(tier['root'])
@@ -255,7 +286,11 @@ def newest_change(path, hours):
 def open_handles(path):
     """Return the first holder as `command pid`, or None. One retry skips short-lived readers such as indexers."""
     for attempt in range(2):
-        result = subprocess.run(['lsof', '-n', '-P', '+D', str(path)], capture_output=True, text=True)
+        try:
+            # `+D` reads every file of the directory, so this deadline is longer than a port lookup's.
+            result = lsof_deadline.lsof('-n', '-P', '+D', str(path), wait=OPEN_HANDLES_WAIT)
+        except lsof_deadline.NoAnswer as error:
+            fail(f'could not establish open handles: {error}')
         if result.returncode not in (0, 1) or result.stderr.strip():
             fail(f'could not establish open handles: {result.stderr.strip()}')
         lines = result.stdout.strip().splitlines()[1:]
@@ -582,7 +617,7 @@ def replicate(name, tier_name):
 def fetch(name):
     """Bring a copy back to local disk and verify it, then replace the link."""
     link = ARTIFACTS / name
-    if not link.exists() and not link.is_symlink():
+    if not os.path.lexists(link):
         return fetch_shared(name)
     if not link.is_symlink():
         fail(f'{name} is already a local directory')
@@ -621,6 +656,8 @@ def shared_root():
     override = os.environ.get('KULUU_ARTIFACT_SHARED_ROOT')
     if override:
         root = Path(override)
+        if unanswered(root):
+            fail(unanswered(root))
         if not (root / MARKER).is_file():
             fail(f'{root} has no tier marker')
         return root
@@ -861,7 +898,7 @@ def relink():
             continue
         entry = json.loads(path.read_text())
         link = ARTIFACTS / entry['name']
-        if link.exists() and not link.is_symlink():
+        if not link.is_symlink() and link.exists():
             continue
         best = best_path(entry, config)
         if best is None:
@@ -881,7 +918,7 @@ def worker_blocked(path, idle_hours):
         return 'not a worker directory'
     if any(child.name.startswith('target') for child in path.iterdir()):
         return 'holds a Cargo target, which storage hygiene owns'
-    if (ARTIFACTS / (WORKER_PREFIX + path.name)).exists():
+    if os.path.lexists(ARTIFACTS / (WORKER_PREFIX + path.name)):
         return 'artifacts already has this name'
     if newest_change(path, idle_hours):
         return f'active within {idle_hours} h'
@@ -928,7 +965,7 @@ def retired_blocked(path, idle_hours, live):
         return 'not a local directory'
     if path.name in live:
         return 'live worktree'
-    if (ARTIFACTS / f'{RETIRED}-{path.name}').exists():
+    if os.path.lexists(ARTIFACTS / f'{RETIRED}-{path.name}'):
         return 'artifacts already has this name'
     found = subprocess.run(['find', str(path), '-maxdepth', '4', '-name', 'target*', '-print', '-quit'],
                            capture_output=True, text=True).stdout.strip()
@@ -1204,7 +1241,12 @@ def locate(cited):
     for branch in branches:
         places += [BUILD / RETIRED / branch / relative, ARTIFACTS / f'{RETIRED}-{branch}' / relative]
     searched = [str(place) for place in places]
+    hung = None
     for place in places:
+        reason = hung_mount(before_wildcard(str(place)))
+        if reason:
+            hung = reason
+            continue
         if WILDCARD.search(str(place)):
             hits = sorted(glob.glob(str(place)))
             if hits:
@@ -1247,6 +1289,7 @@ def locate(cited):
         except (OSError, ValueError):
             pass
     result = {'cited': cited, 'status': 'missing', 'searched': searched}
+    unreachable = unreachable or hung
     if unreachable:
         result['shared_index'] = f'not reachable: {unreachable}'
     return result
