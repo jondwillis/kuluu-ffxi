@@ -360,7 +360,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                         padding: UiRect::left(INDENT.val()),
                         ..default()
                     },
-                    label("", theme::TEXT),
+                    row_label("", theme::TEXT),
                 ));
                 line.spawn((
                     ColorEditorGroup,

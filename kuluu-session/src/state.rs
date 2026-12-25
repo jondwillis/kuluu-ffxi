@@ -1930,6 +1930,9 @@ pub enum CutsceneCue {
     ActorLookAt {
         actor: CutsceneActor,
         target: CutsceneActor,
+        /// The event heading of the turn, in the VM's 4096-step full-circle units. The renderer
+        /// turns the actor from the drawn positions instead.
+        heading: Option<i32>,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     ActorStopAction {
@@ -5692,6 +5695,15 @@ pub enum AgentCommand {
     PlayerCriterionSearch {
         revision: u64,
         criterion: ffxi_proto::search::SearchCriterion,
+    },
+
+    /// Monstrosity's Current Region (`zones` are the region's) or All Areas
+    /// (`zones` is empty). `revision` is as in `PlayerSearch`; the answer
+    /// comes back under `scope`.
+    PlayerMonstrositySearch {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        zones: Vec<u16>,
     },
 
     /// Send the edited Maze tabula in inventory slot `slot` (c2s 0x0D8).

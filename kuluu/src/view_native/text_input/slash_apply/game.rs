@@ -71,7 +71,6 @@ pub(super) fn apply_game_outcome(
             if let Some(request) = logout_request(&cmd) {
                 slash_writers.logout_requested.write(request);
             }
-            mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
             if matches!(cmd, AgentCommand::Cancel) {
                 slash_writers.lock_on.target_id = None;
             }
@@ -112,7 +111,6 @@ pub(super) fn apply_game_outcome(
         }
         SlashOutcome::Commands(cmds) => {
             for cmd in cmds {
-                mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
                 if let Some(request) = logout_request(&cmd) {
                     slash_writers.logout_requested.write(request);
                 }
@@ -161,7 +159,7 @@ mod tests {
     }
 
     #[test]
-    fn typed_sit_submits_a_sit_command_and_mirrors_the_stance() {
+    fn typed_sit_submits_a_sit_command_and_leaves_the_pose_to_the_server() {
         let (app, mut rx) = submit("/sit");
         assert!(matches!(
             rx.try_recv(),
@@ -173,7 +171,7 @@ mod tests {
             app.world()
                 .resource::<kuluu_render::combat_stance::RestStance>()
                 .kind,
-            kuluu_render::combat_stance::RestKind::Sit
+            kuluu_render::combat_stance::RestKind::None
         );
     }
 
