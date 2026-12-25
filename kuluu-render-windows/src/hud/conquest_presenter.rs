@@ -1190,6 +1190,56 @@ mod tests {
         assert!(panel_lines(Some(ConquestMarker::City(0)), Some(&world), false).is_empty());
     }
 
+    #[test]
+    fn the_region_panel_stands_opposite_the_cursor_half() {
+        const ASPECT: f32 = 16.0 / 9.0;
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.zone_id = Some(100);
+        scene.snapshot.conquest_world = Some(world());
+        app.insert_resource(page(CONQUEST_PAGE))
+            .insert_resource(scene)
+            .insert_resource(UiElementDatRoot(Some(Arc::new(root))))
+            .init_resource::<ConquestMapContent>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Time>()
+            .add_plugins(ConquestPresentationPlugin);
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            PrimaryWindow,
+        ));
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(RANKING_INTRO_SECONDS));
+        app.update();
+        // The context panel is the framed surface outside the points box's column.
+        let panel_places = |app: &mut App| -> Vec<HudRegion> {
+            app.world_mut()
+                .query_filtered::<&HudPlace, With<GlobalZIndex>>()
+                .iter(app.world())
+                .map(|place| place.region)
+                .filter(|region| *region != HudRegion::RightColumn)
+                .collect()
+        };
+        assert_eq!(panel_places(&mut app), [HudRegion::RightMenus]);
+        // Window widths inside the band where the map does not scroll.
+        for (share, region) in [(0.7, HudRegion::LeftStack), (0.25, HudRegion::RightMenus)] {
+            let mut view = app.world_mut().resource_mut::<ConquestView>();
+            let map_view = &mut view.0.as_mut().expect("an open map").map;
+            map_view.origin.x = share * ASPECT - map_view.cursor.position.x * MAP_SIDE;
+            app.update();
+            assert_eq!(panel_places(&mut app), [region], "cursor at {share}");
+        }
+    }
+
     /// The entities under the context panel of region 8, in tree order.
     fn region_panel(world: ConquestWorld, inside: bool) -> (World, Vec<Entity>) {
         use bevy::ecs::system::RunSystemOnce;
