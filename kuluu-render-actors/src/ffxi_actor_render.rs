@@ -20639,6 +20639,10 @@ mod waiting_routine_tests;
 mod fixed_light_tests;
 
 #[cfg(test)]
+#[path = "ffxi_actor_render/near_camera_range_tests.rs"]
+mod near_camera_range_tests;
+
+#[cfg(test)]
 mod entity_death_tests {
     use super::entity_reads_dead;
     use ffxi_proto::decode::animation;

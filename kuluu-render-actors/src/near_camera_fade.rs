@@ -128,13 +128,85 @@ mod tests {
     #[test]
     fn a_high_eye_over_the_axis_point_does_not_fade() {
         let feet = Vec3::ZERO;
-        let close = |eye_y| near_camera_fade_factor(Vec3::new(0.3, eye_y, 0.0), feet, 1.25);
+        let close = |eye_y| {
+            near_camera_fade_factor(
+                Vec3::new(0.3, eye_y, 0.0),
+                feet,
+                1.25,
+                NearCameraFadeRange::default(),
+            )
+        };
         let partial = 0.1 / 0.3;
         assert!((close(1.14) - partial).abs() < 1e-5);
         assert!((close(1.25 + 0.4) - partial).abs() < 1e-5);
         assert_eq!(close(1.25 + 0.51), 1.0);
         // An eye below the axis point is always inside the gate.
         assert!((close(0.2) - partial).abs() < 1e-5);
+    }
+
+    fn contact(size: f32) -> ContactSizeLocator {
+        ContactSizeLocator { size: Some(size) }
+    }
+
+    #[test]
+    fn a_marked_model_with_a_radius_over_half_a_yalm_takes_the_large_range() {
+        let default = NearCameraFadeRange::default();
+        assert_eq!((default.near, default.far), (0.2, 0.5));
+        let large = NearCameraFadeRange::for_model(true, contact(1.0));
+        assert!((large.far - 1.2).abs() < 1e-6);
+        assert!((large.near - 0.8).abs() < 1e-6);
+        // The radius alone does not choose the large range, and neither does the mark.
+        assert_eq!(NearCameraFadeRange::for_model(false, contact(1.0)), default);
+        assert_eq!(NearCameraFadeRange::for_model(true, contact(0.4)), default);
+        assert_eq!(
+            NearCameraFadeRange::for_model(true, ContactSizeLocator::default()),
+            default
+        );
+    }
+
+    #[test]
+    fn the_height_gate_of_a_large_model_uses_its_far_distance() {
+        let range = NearCameraFadeRange {
+            near: 0.752,
+            far: 1.152,
+        };
+        let factor =
+            |eye_y| near_camera_fade_factor(Vec3::new(0.76, eye_y, 0.0), Vec3::ZERO, 1.0, range);
+        assert!((factor(1.0 + 1.1) - 0.02).abs() < 1e-3);
+        assert_eq!(factor(1.0 + 1.2), 1.0);
+    }
+
+    #[test]
+    fn the_system_reads_the_range_of_each_actor() {
+        let mut app = App::new();
+        app.add_systems(Update, near_camera_fade_system);
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::from_xyz(1.0, 1.0, 0.0)));
+        let entity = |id| WorldEntity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Mob,
+        };
+        let large = app
+            .world_mut()
+            .spawn((
+                entity(1),
+                Transform::IDENTITY,
+                Visibility::Inherited,
+                NearCameraFadeRange {
+                    near: 0.8,
+                    far: 1.2,
+                },
+            ))
+            .id();
+        let plain = app
+            .world_mut()
+            .spawn((entity(2), Transform::IDENTITY, Visibility::Inherited))
+            .id();
+        app.update();
+        let factor = |id| app.world().get::<NearCameraFade>(id).unwrap().0;
+        assert!((factor(large) - 0.5).abs() < 1e-5);
+        assert_eq!(factor(plain), 1.0);
     }
 
     #[test]
