@@ -148,7 +148,7 @@ const HEAD_HALF: [Vec2; 3] = [
 
 fn owned_colors(tint: LinearRgba) -> (Color, Color) {
     let base = if tint == SUB_TARGET_IN_RANGE {
-        theme::TRACK_ARROW
+        theme::SUB_TARGET_ARROW
     } else if tint == SUB_TARGET_OUT_OF_RANGE {
         theme::DANGER
     } else {
@@ -866,7 +866,7 @@ mod tests {
             owned_colors(LinearRgba::WHITE),
             (theme::TARGET_ARROW_SHADE, theme::TARGET_ARROW_LIGHT)
         );
-        assert_eq!(owned_colors(SUB_TARGET_IN_RANGE).0, theme::TRACK_ARROW);
+        assert_eq!(owned_colors(SUB_TARGET_IN_RANGE).0, theme::SUB_TARGET_ARROW);
         assert_eq!(owned_colors(SUB_TARGET_OUT_OF_RANGE).0, theme::DANGER);
         let (mut app, _) = owned_world();
         app.world_mut().resource_mut::<Target>().id = Some(7);

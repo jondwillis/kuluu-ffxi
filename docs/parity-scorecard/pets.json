@@ -38,11 +38,11 @@
   {
    "family": "pets",
    "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.21",
-   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref pc1_ref); docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json",
-   "identity": "november",
-   "reason": "2026-12-24 implement-0e8f: the row order no longer holds in Kuluu. Since 7b60d7146 (12-19) every ability list is put in retained-list order, and Kuluu drops the pet commands from that list while no pet is out, so after a charm it lists Fight, Heel, Leave, Sic, Stay, Snarl, Spur, Run Wild. Basis: source read and the DAT-gated test canonical_mount_and_pet_command_lists_use_the_install_text, which gives [Fight, Stay, Spur] on main 5f31c3253; no new Kuluu frame was taken. The reference keeps Spur and Run Wild first when an Abilities list was opened before the charm (static read, docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json; the 12-12 frame fits). Help texts and the Stay/Heel target flow were matched on 12-14 and are not known to have changed.",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json (ref pc1_ref); docs/pet-command-row-order-static-read-implement-0e8f-w72-20261224.json; artifacts/implement-0e8f-w74/pet_charm_kuluu.png",
+   "identity": "0e8f-w74-96b186dcb",
+   "reason": "Kuluu 96b186dcb: Pet Command with no pet reads No abilities available, and after a charm lists the reference order with the first help text. Stay and Heel target flows keep their 12-14 check.",
    "needs": [
     "kuluu-next-f6s0.22.21"
    ],
