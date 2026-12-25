@@ -368,7 +368,8 @@ def build_report(a, report, burst, tap):
         ok = ok and not w["problems"]
         sides[label] = w
     if burst and kul_frames:
-        good, reasons = capture_keydrive.verdict(burst, str(out / KULUU_LABEL), min_fps=min_fps, max_gap_s=3.0 / (a.kuluu_fps or a.fps))
+        good, reasons = capture_keydrive.verdict(burst, str(out / KULUU_LABEL), min_fps=min_fps, max_gap_s=3.0 / (a.kuluu_fps or a.fps),
+                                                  long_gap_s=capture_keydrive.long_gap_limit(a.kuluu_fps or a.fps))
         report["kuluu_burst"]["verdict"] = {"passed": good, "reasons": reasons}
         if any("blank" in r for r in reasons):
             sides[KULUU_LABEL]["problems"].append("blank burst frames")

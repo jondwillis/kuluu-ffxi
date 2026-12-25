@@ -18,6 +18,7 @@ It needs a visible window; the per-request route above stays the fallback for an
 import argparse, json, os, socket, struct, sys, time, zlib
 
 import client_pacing
+import reel
 from focus_cue import hold
 
 
@@ -125,7 +126,9 @@ def png_is_blank(path):
     return not any(raw)
 
 
-MIN_FPS, MAX_GAP_S = 29.5, 0.050
+MIN_FPS, MAX_GAP_S = 29.5, reel.MAX_GAP_S  # the largest gap reel.py still files as video
+# The client captures on app updates, so some gaps on a clean 30 FPS burst pass 50 ms (about 7%, kuluu-next-0b0bo).
+LONG_GAP_S, MAX_LONG_SHARE = 0.050, 0.10
 
 
 def frames_identical(files, out, read=None):
@@ -141,8 +144,21 @@ def frames_identical(files, out, read=None):
     return len(files) >= 3 and len(digests) == 1
 
 
-def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_blank=png_is_blank):
-    """Judge a burst document: written == requested, fps, max gap, and non-blank frames.
+def long_gap_limit(fps):
+    """1.5 frame periods at the requested rate, never under LONG_GAP_S."""
+    return max(LONG_GAP_S, 1.5 / fps)
+
+
+def long_gaps(doc, limit_s=LONG_GAP_S):
+    """(gaps over limit_s, all gaps) between the request stamps of a burst's frames; (0, 0) without stamps."""
+    times = [f["request_s"] for f in doc.get("frames", []) if f.get("request_s") is not None]
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    return sum(g > limit_s for g in gaps), len(gaps)
+
+
+def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_blank=png_is_blank,
+            long_gap_s=LONG_GAP_S, max_long_share=MAX_LONG_SHARE):
+    """Judge a burst document: written == requested, fps, largest gap, share of long gaps, and non-blank frames.
 
     By default frame 0, the middle frame and the last frame are checked for blank content; an occluded
     window blanks the whole burst, so a sample is enough. `check_all` reads every frame. Returns
@@ -156,6 +172,10 @@ def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_
         reasons.append(f'fps {s["achieved_fps"]:.1f} < {min_fps}')
     if s["max_gap_s"] > max_gap_s:
         reasons.append(f'max gap {s["max_gap_s"] * 1000:.0f} ms > {max_gap_s * 1000:.0f} ms')
+    long, total = long_gaps(doc, long_gap_s)
+    if total and long / total > max_long_share:
+        reasons.append(f'{long} of {total} gaps > {long_gap_s * 1000:.0f} ms '
+                       f'({long / total:.1%} > {max_long_share:.0%})')
     if not files:
         reasons.append("no frames listed")
     else:
@@ -174,10 +194,18 @@ def main():
     ap.add_argument("--seconds", type=float, default=10)
     ap.add_argument("--burst", action="store_true", help="use the client capture_burst request")
     ap.add_argument("--min-fps", type=float, default=MIN_FPS, help="burst verdict floor (default 29.5)")
-    ap.add_argument("--max-gap-ms", type=float, default=MAX_GAP_S * 1000, help="burst verdict ceiling (default 50)")
+    ap.add_argument("--max-gap-ms", type=float, default=MAX_GAP_S * 1000, help="burst verdict ceiling for the largest gap (default 100)")
+    ap.add_argument("--long-gap-ms", type=float, help="a longer gap is long (default 1.5 frame periods, at least 50)")
+    ap.add_argument("--max-long-share", type=float, default=MAX_LONG_SHARE,
+                    help="burst verdict ceiling for the share of long gaps (default 0.10)")
     ap.add_argument("--check-all", action="store_true", help="burst verdict reads every frame for blank content")
     a = ap.parse_args()
     if a.burst:
+        try:
+            burst_request(a.out, a.fps, a.seconds)
+        except ValueError as e:
+            sys.exit(f"capture_keydrive: {e}")
+        long_s = a.long_gap_ms / 1000 if a.long_gap_ms else long_gap_limit(a.fps)
         client_pacing.require([a.port], min(a.fps, a.min_fps), "capture_keydrive --burst")
         # An occluded or unfocused window drops burst frames, so the host must stay hands-off.
         with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip()):
@@ -187,9 +215,11 @@ def main():
                   "window, no frames, or PNG encoding still running (check the file again in a minute).", file=sys.stderr)
             sys.exit(1)
         s = doc["summary"]
+        long, total = long_gaps(doc, long_s)
         print(f'complete={doc["complete"]} written={s["written"]}/{doc["requested_count"]} fps={s["achieved_fps"]:.1f} '
-              f'max_gap={s["max_gap_s"]*1000:.0f}ms')
-        ok, reasons = verdict(doc, a.out, a.min_fps, a.max_gap_ms / 1000, a.check_all)
+              f'max_gap={s["max_gap_s"]*1000:.0f}ms gaps_over_{long_s * 1000:.0f}ms={long}/{total}')
+        ok, reasons = verdict(doc, a.out, a.min_fps, a.max_gap_ms / 1000, a.check_all,
+                              long_gap_s=long_s, max_long_share=a.max_long_share)
         names = [f["file"] for f in doc.get("frames", [])]
         if ok and len(names) >= 3 and frames_identical([names[0], names[len(names) // 2], names[-1]], a.out):
             print("WARNING first, middle and last frames are byte-identical: the window is not updating "
