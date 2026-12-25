@@ -169,13 +169,16 @@ pub(super) enum RowText {
     Menu,
     /// The upright proportional face at the item list size, as Currencies rows draw.
     List,
+    /// The item lists' face and tracking, with a header row as the Equipment list's "Storage
+    /// Options" heading.
+    Item,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
             Self::Menu => LABEL_SIZE,
-            Self::List => style::text_size::LIST,
+            Self::List | Self::Item => style::text_size::LIST,
         }
     }
 
@@ -184,7 +187,7 @@ impl RowText {
     fn note_size(self) -> Length {
         match self {
             Self::Menu => NOTE_SIZE,
-            Self::List => style::text_size::VALUE,
+            Self::List | Self::Item => style::text_size::VALUE,
         }
     }
 }
@@ -371,6 +374,8 @@ struct LabelRunPart;
 #[derive(Component, Clone, Copy)]
 enum RowPart {
     Question,
+    /// The centred heading an item list's header row draws in place of its label.
+    Heading,
     Label,
     Trailing,
     Note,
@@ -641,6 +646,18 @@ pub(super) fn spawn_slots_in(
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     spawn_label(cell, role);
+                    if role == RowText::Item {
+                        cell.spawn((
+                            RowPart::Heading,
+                            Node {
+                                display: Display::None,
+                                flex_grow: 1.0,
+                                ..default()
+                            },
+                            Text::new(""),
+                            list_view::storage_heading_style(),
+                        ));
+                    }
                     cell.spawn((
                         RowPart::Trailing,
                         Node {
@@ -679,7 +696,7 @@ pub(super) fn spawn_slots_in(
                 TextColor(theme::FAINT),
                 TextLayout::no_wrap(),
             ));
-            if role == RowText::List {
+            if role != RowText::Menu {
                 note.insert(list_view::slanted_value_style());
             }
             row.spawn((
@@ -710,7 +727,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
             size,
             theme::TEXT,
         ),
-        RowText::List => style::spawn_outlined(
+        RowText::List | RowText::Item => style::spawn_outlined(
             cell,
             Node::default(),
             (main, ProportionalFace),
@@ -1148,7 +1165,12 @@ fn draw_menu_lists(
                     if cell_node.border_radius != radius {
                         cell_node.border_radius = radius;
                     }
+                    let headed = row.header && role == Some(&RowText::Item);
                     for &part in cell_children {
+                        if let Ok((RowPart::Heading, mut node, mut text, _)) = parts.get_mut(part) {
+                            draw_heading(headed.then_some(row), &mut node, &mut text);
+                            continue;
+                        }
                         if let Ok((RowPart::Trailing, mut node, mut text, _)) = parts.get_mut(part)
                         {
                             draw_trailing(row.trailing.as_deref(), &mut node, &mut text);
@@ -1180,6 +1202,7 @@ fn draw_menu_lists(
                     let column = list_node.min_width == style::space::PANEL_WIDTH.val();
                     let spacing = LetterSpacing::Px(match role {
                         Some(RowText::List) => style::text_size::LIST_ROW_TRACKING_PX,
+                        Some(RowText::Item) => style::text_size::ITEM_TRACKING_PX,
                         _ if column => pill_label_spacing(row),
                         _ => 0.0,
                     });
@@ -1191,7 +1214,7 @@ fn draw_menu_lists(
                         }
                         if let Ok((RowPart::Label, _, mut text, mut color)) = parts.get_mut(label) {
                             let want = label_color(list, mark, slot, row);
-                            draw_label(row, want, &mut text, &mut color);
+                            draw_label(row, headed, want, &mut text, &mut color);
                             if let Ok(mut runs) = label_runs.get_mut(label) {
                                 runs.set_if_neq(label_line_runs(row, want));
                             }
@@ -1219,19 +1242,36 @@ fn draw_menu_lists(
                         },
                     ),
                     RowPart::Mark => draw_mark(row, &mut node, &mut text, &mut color),
-                    RowPart::Label | RowPart::Trailing | RowPart::Question => {}
+                    RowPart::Label | RowPart::Heading | RowPart::Trailing | RowPart::Question => {}
                 }
             }
         }
     }
 }
 
+/// Shows the heading of a header row, or hides it.
+fn draw_heading(row: Option<&MenuListRow>, node: &mut Mut<Node>, text: &mut Mut<Text>) {
+    match row {
+        Some(row) => {
+            set_display(node, Display::Flex);
+            set_text(text, &row.label);
+        }
+        None => set_display(node, Display::None),
+    }
+}
+
 /// Writes a row's label text in `want`. A spanned label keeps no text of its
-/// own.
-fn draw_label(row: &MenuListRow, want: Color, text: &mut Mut<Text>, color: &mut Mut<TextColor>) {
+/// own, and neither does a `headed` row, which draws its heading instead.
+fn draw_label(
+    row: &MenuListRow,
+    headed: bool,
+    want: Color,
+    text: &mut Mut<Text>,
+    color: &mut Mut<TextColor>,
+) {
     set_text(
         text,
-        if row.spans.is_empty() {
+        if row.spans.is_empty() && !headed {
             row.label.as_str()
         } else {
             ""

@@ -463,7 +463,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         spawn_text(
                                             header,
                                             EquipRole::StorageTitle,
-                                            11.0,
+                                            super::list_view::STORAGE_HEADING_SIZE,
                                             theme::TEXT,
                                         );
                                     });
@@ -703,18 +703,12 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
         entity.insert(super::typography::MenuLabelFace);
     }
     if role == EquipRole::StorageTitle {
-        entity.insert(super::list_view::list_heading_style());
+        entity.insert(super::list_view::storage_heading_style());
+    } else {
+        entity.insert(TextLayout::default());
     }
     entity.insert((
         super::status_sidebar::value_line_height(size),
-        TextLayout {
-            justify: if role == EquipRole::StorageTitle {
-                Justify::Center
-            } else {
-                Justify::Left
-            },
-            ..default()
-        },
         Node {
             width: if role == EquipRole::StorageTitle {
                 Val::Percent(100.0)
@@ -1349,7 +1343,11 @@ fn role_value(
             None => (String::new(), theme::TEXT, false),
         },
         EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
-        EquipRole::StorageTitle => ("Storage Options \u{25B6}".to_string(), theme::TEXT, true),
+        EquipRole::StorageTitle => (
+            super::list_view::storage_heading_label(super::equip_set::STORAGE_ROW),
+            theme::TEXT,
+            true,
+        ),
         EquipRole::StorageRow(i) => {
             let list_idx = storage_start + i;
             if storage_rows.is_empty() && i == 0 {

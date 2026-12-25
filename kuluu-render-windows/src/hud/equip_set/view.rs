@@ -29,7 +29,7 @@ use crate::hud::menu::{MainPaneRows, ProviderMenuRow};
 use crate::hud::menu_cell_art::{
     self, spawn_menu_cell, MenuCellArt, MenuCellCursor, MenuCellFocus,
 };
-use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, ICON_ROW_HEIGHT};
+use crate::hud::menu_list::{self, MenuList, MenuListRow, RowIconCounts, RowText, ICON_ROW_HEIGHT};
 use crate::hud::style;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use crate::hud::yes_no_prompt::YesNoPrompt;
@@ -240,9 +240,10 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             border,
             BlankPiece(images.add(blank_piece_image())),
             RowIconCounts::default(),
+            RowText::Item,
         ))
         .with_children(|pane| {
-            menu_list::spawn_slots(pane, PIECE_ROWS + 1, |row, _| {
+            menu_list::spawn_slots_in(pane, RowText::Item, PIECE_ROWS + 1, |row, _| {
                 row.entry::<Node>()
                     .and_modify(|mut node| node.height = ICON_ROW_HEIGHT.val());
             });
@@ -713,7 +714,10 @@ fn piece_list(
         counts.push(storage_mark(container).map(str::to_owned));
         drawn.push(MenuListRow {
             header: true,
-            ..piece_list_row(list_view::header_label(STORAGE_ROW), icon(SetPiece::Keep))
+            ..piece_list_row(
+                list_view::storage_heading_label(STORAGE_ROW),
+                icon(SetPiece::Keep),
+            )
         });
     }
     for row in rows

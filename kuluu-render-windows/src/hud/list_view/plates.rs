@@ -132,6 +132,28 @@ pub(crate) fn list_heading_style() -> impl Bundle {
     )
 }
 
+/// Point size of the "Storage Options" heading over an item list.
+pub(crate) const STORAGE_HEADING_SIZE: f32 = 11.0;
+
+/// The "Storage Options" heading with the arrow that shows it opens a list.
+pub(crate) fn storage_heading_label(label: &str) -> String {
+    format!("{label} \u{25B6}")
+}
+
+/// The "Storage Options" heading of the Equipment and Edit Equip. Set item lists: bold oblique,
+/// white and centred. The owner sets the node that gives it the width to centre in.
+pub(crate) fn storage_heading_style() -> impl Bundle {
+    (
+        text_font(STORAGE_HEADING_SIZE),
+        list_heading_style(),
+        TextColor(theme::TEXT),
+        TextLayout {
+            justify: Justify::Center,
+            linebreak: LineBreak::NoWrap,
+        },
+    )
+}
+
 /// The small slanted face of a list's value column, as the reference draws
 /// totals and prices.
 pub(crate) fn slanted_value_style() -> impl Bundle {
