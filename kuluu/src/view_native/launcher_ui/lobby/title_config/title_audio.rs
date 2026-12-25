@@ -91,6 +91,10 @@ fn clock_seed() -> u64 {
 mod tests {
     use super::*;
 
+    fn title_track(app: &App) -> Option<u16> {
+        app.world().resource::<TitleMusic>().0.map(|track| track.id)
+    }
+
     fn publish(screen: LauncherState, music: u8, volume: u8) -> App {
         let mut settings = TitleSettings::default();
         settings.0.music = music;
@@ -100,6 +104,7 @@ mod tests {
             .insert_resource(State::new(screen))
             .init_resource::<TitleMusic>()
             .init_resource::<AudioMuteState>()
+            .init_resource::<Time>()
             .add_systems(Update, publish_title_audio);
         app.update();
         app
@@ -108,7 +113,7 @@ mod tests {
     #[test]
     fn a_lobby_screen_asks_for_the_chosen_song_at_the_chosen_volume() {
         let app = publish(LauncherState::TitleMenu, 2, 50);
-        assert_eq!(app.world().resource::<TitleMusic>().0, Some(242));
+        assert_eq!(title_track(&app), Some(242));
         let title = app.world().resource::<AudioMuteState>().title.unwrap();
         assert_eq!(title.effects, 0.5);
     }
@@ -116,7 +121,30 @@ mod tests {
     #[test]
     fn the_sign_in_form_plays_no_title_song() {
         let app = publish(LauncherState::Login, 2, 50);
-        assert_eq!(app.world().resource::<TitleMusic>().0, None);
+        assert_eq!(title_track(&app), None);
         assert_eq!(app.world().resource::<AudioMuteState>().title, None);
+    }
+
+    fn advance(app: &mut App, screen: LauncherState, seconds: f32) {
+        app.insert_resource(State::new(screen));
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(seconds));
+        app.update();
+    }
+
+    /// A muted song is never spawned, and its hold still runs.
+    #[test]
+    fn the_newest_song_changes_across_lobby_screens_and_starts_over_on_a_new_visit() {
+        let mut app = publish(LauncherState::TitleMenu, 0, 100);
+        app.world_mut().resource_mut::<AudioMuteState>().bgm = true;
+        advance(&mut app, LauncherState::AuthInFlight, 100.0);
+        assert_eq!(title_track(&app), Some(34));
+        advance(&mut app, LauncherState::CharList, 100.0);
+        assert_eq!(title_track(&app), Some(108));
+        advance(&mut app, LauncherState::Login, 1.0);
+        assert_eq!(title_track(&app), None);
+        advance(&mut app, LauncherState::TitleMenu, 1.0);
+        assert_eq!(title_track(&app), Some(34));
     }
 }

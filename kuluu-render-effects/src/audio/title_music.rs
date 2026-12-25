@@ -93,6 +93,86 @@ mod tests {
         assert_eq!(title_music_track(RANDOM_TITLE_CHOICE, &[], 3), 34);
     }
 
+    /// Plays `frames` routine frames in host updates that do not match the paced step.
+    fn play_frames(schedule: &mut TitleSchedule, frames: f32) {
+        const UPDATE_SECS: f32 = 1.0 / 30.0;
+        let updates = (frames / PACED_FRAMES_PER_SEC / UPDATE_SECS) as u32;
+        for _ in 0..updates {
+            schedule.advance(UPDATE_SECS, true);
+        }
+    }
+
+    fn chosen(choice: u8) -> TitleSchedule {
+        let mut schedule = TitleSchedule::default();
+        schedule.choose(choice, || title_music_track(choice, &[], 0));
+        schedule
+    }
+
+    fn track_id(schedule: &TitleSchedule) -> Option<u16> {
+        schedule.track().map(|track| track.id)
+    }
+
+    #[test]
+    fn the_newest_song_gives_way_to_the_march_after_its_hold() {
+        let mut schedule = chosen(NEWEST_TITLE_CHOICE);
+        assert_eq!(schedule.track(), Some(TitleTrack::chosen(34)));
+        play_frames(&mut schedule, NEWEST_HOLD_FRAMES - 60.0);
+        assert_eq!(track_id(&schedule), Some(34));
+        play_frames(&mut schedule, 120.0);
+        let march = schedule.track().unwrap();
+        assert_eq!(march.id, 108);
+        assert!((march.lead_fade_secs - 6.12).abs() < 0.01);
+        play_frames(&mut schedule, 3.0 * NEWEST_HOLD_FRAMES);
+        assert_eq!(schedule.track(), Some(march), "the march stays");
+    }
+
+    #[test]
+    fn the_hold_counts_only_while_the_song_plays() {
+        let mut schedule = chosen(NEWEST_TITLE_CHOICE);
+        schedule.advance(500.0, false);
+        assert_eq!(track_id(&schedule), Some(34));
+        schedule.advance(500.0, true);
+        assert_eq!(track_id(&schedule), Some(108));
+    }
+
+    #[test]
+    fn a_song_chosen_by_number_or_at_random_never_gives_way() {
+        for choice in 1..=RANDOM_TITLE_CHOICE {
+            let mut schedule = chosen(choice);
+            let first = schedule.track();
+            schedule.advance(500.0, true);
+            assert_eq!(schedule.track(), first, "choice {choice}");
+        }
+    }
+
+    #[test]
+    fn choosing_the_song_that_plays_leaves_its_hold_alone() {
+        let choose = |schedule: &mut TitleSchedule, choice| {
+            schedule.choose(choice, || title_music_track(choice, &[], 0));
+        };
+        let mut held = chosen(NEWEST_TITLE_CHOICE);
+        choose(&mut held, 6);
+        held.advance(500.0, true);
+        assert_eq!(track_id(&held), Some(108));
+        choose(&mut held, NEWEST_TITLE_CHOICE);
+        assert_eq!(track_id(&held), Some(34), "a new choice restarts the song");
+        held.advance(500.0, true);
+        assert_eq!(track_id(&held), Some(108));
+
+        let mut unheld = chosen(6);
+        choose(&mut unheld, NEWEST_TITLE_CHOICE);
+        unheld.advance(500.0, true);
+        assert_eq!(track_id(&unheld), Some(34));
+    }
+
+    #[test]
+    fn a_random_song_is_drawn_once_for_each_choice() {
+        let mut schedule = TitleSchedule::default();
+        schedule.choose(RANDOM_TITLE_CHOICE, || 140);
+        schedule.choose(RANDOM_TITLE_CHOICE, || 58);
+        assert_eq!(track_id(&schedule), Some(140));
+    }
+
     /// The reference menu cue reads -298 at the full slider and -994 at half.
     #[test]
     fn the_slider_scales_along_the_effects_curve() {
