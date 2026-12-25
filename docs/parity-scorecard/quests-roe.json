@@ -211,10 +211,10 @@
    "family": "quests-roe",
    "scenario": "Quests > Vana'Bout objective list with progress bars",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/vanabout-list-retrial-impl-vb-w34-20261205.json; build/impl-vb-w34/cap (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main ade974b9 sha256 2bf8f434cd6616f02b8c396c7a60404f1a978a6c442bdebb6dfc52fe275a1893",
+   "bead": "kuluu-next-zqlo.31.67",
+   "evidence": "docs/ui-check-batch15d-implement-084c-w273-20261225.json; artifacts/implement-084c-w273/vanabout-list_compare.png (Kuluu 5f5598ffb against the w248 reference frame); scroll and wrap: docs/vanabout-list-retrial-impl-vb-w34-20261205.json",
    "identity": "november",
-   "reason": "Paired re-trial on ade974b9: 8 rows, first scroll on the 9th Down, Down wrap, Up wrap, and a fixed 8-row window with the cursor walking up through it all match the reference. Art differences (count text, orbs, arrows, scrollbar, chrome) are presentation within tolerance."
+   "reason": "Rows, order, window, hand pointer, gauges under the names, Commands menu and red header arrows agree (synthetic provider). Presentation residual: heading centred, arrow size and inset. The Commands page triangles are kuluu-next-zqlo.31.73."
   },
   {
    "family": "quests-roe",

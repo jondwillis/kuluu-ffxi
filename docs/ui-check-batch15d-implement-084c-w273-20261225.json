@@ -1,0 +1,55 @@
+{
+  "record": "Kuluu checks of batch 15: Vana'Bout list, macro book mark, Create Character random names",
+  "actor": "implement-084c-w273",
+  "date": "2026-12-25",
+  "host": "laptop",
+  "beads": ["kuluu-next-zqlo.31.48", "kuluu-next-zqlo.31.67", "kuluu-next-zdd.20.5", "kuluu-next-7m8.27.1.3"],
+  "identities": {
+    "kuluu": "commit 5f5598ffb (build/implement-084c-w253/bin/kuluu-5f5598ffb), baseline profile, 15 FPS, key-drive captures 2560x1440",
+    "reference": "not launched; stored frames of implement-084c-w248, w260 and w221",
+    "server": "private local slot 0 (--why inject), synthetic provider, not LSB-produced behaviour for the Vana'Bout fixture"
+  },
+  "evidence_dir": "artifacts/implement-084c-w273/",
+  "vanabout_list": {
+    "inputs": "!inject roe-plaudits-0x110 then roe-activelog-0x111-slots-43-62; Commands > Quests > Vana'Bout; Down x2",
+    "frames": ["vanabout-list_kuluu.png", "vanabout-list_compare.png"],
+    "agrees": [
+      "shared hand pointer at the cursor row, no '>', pink row text, no pointer on the Commands menu",
+      "gauges on the lower edge of each row; no name covered",
+      "Commands menu drawn with Quests highlighted",
+      "red header triangles at both ends of the header row",
+      "same eight rows, order, window box and scroll bar"
+    ],
+    "residual": [
+      "heading is centred; the reference heading sits near the left arrow",
+      "header triangles are about 14 px further in at 1280x720, shorter and brighter",
+      "the Commands menu has no red page triangles beside its first row (kuluu-next-zqlo.31.73)"
+    ],
+    "verdict": "within tolerance on the items of both Beads"
+  },
+  "macro_marks": {
+    "inputs": "/macro book 5; /macro set 7; Commands > Macros > Edit Macro. Then Edit Equip. Set > Set002 > Use Current > Yes; Set002 > Equip; Down x2; Escape; Enter; Down x3",
+    "frames": ["macro-books_kuluu.png", "equipset-after-equip_kuluu.png", "equipset-reopen_kuluu.png"],
+    "result": "Book05 has a red underline with the cursor on Book01, as in artifacts/implement-084c-w260/33_books.png. The Equip. Set list shows no mark after 'Set #2 equipped.' and after reopening."
+  },
+  "random_names": {
+    "inputs": "Create Character, five Enter presses to the name stage for each race row, numpad+ ten times each",
+    "frames": ["names-all-races.png", "names-0-hume-m.png", "names-1-hume-f.png", "names-2-elvaan-m.png", "names-3-elvaan-f.png", "names-4-taru-m.png", "names-5-taru-f.png", "name-5-taru-f_kuluu.png", "name-galka-long-field.png", "lobby-after-cancel_kuluu.png"],
+    "results": {
+      "hume_male": "10 of 10 distinct; all are entries of file id 31749 (ROM/68/1.DAT)",
+      "hume_female": "10 of 10 distinct; all are entries of file id 31748 (ROM/68/0.DAT)",
+      "galka": "10 of 10 distinct; each is one word of file id 31750 joined to one of 31751, at most 15 letters",
+      "elvaan_male": "Dauvilan, Fermibert, Joumont, Auteau, Aubert, Rairenant, Daurenriand, Jourenmont, Maulan, Maubert",
+      "elvaan_female": "Ghislie, Ghisaine, Cellie, Vioise, Lauaine, Aurbellie, Ghisienne, Sylbelaine, Delaine, Delinlie",
+      "tarutaru_male": "Ruchuchunono, Rupakoko, Shupamobibi, Chabujaja, Zomokijaja, Chatokoko, Shurubululu, Kopalulu, Zobupanono, Pipakoko",
+      "tarutaru_female": "Rimomopipi, Rimomiroro, Chipimimi, Yupipipi, Pamiroro, Timolunana, Yuriluchacha, Chirirapipi, Chirinana, Timomimi",
+      "mithra": "Kiha, Phamih, Phaliya, Vhaya, Shanuree, Nyumahn, Kinumih, Sharomih, Zharoha, Kiroya"
+    },
+    "cancel": "Escape from the name stage back to the lobby menu; no character created",
+    "residual": [
+      "the name field clips names longer than about 12 letters (kuluu-next-7m8.27.1.5)",
+      "the Register confirm triangle was not checked here (kuluu-next-7m8.27.1.4)"
+    ]
+  },
+  "goldens": "none: pair_drive.py golden records only with a reference attached, and the deciding items are visual"
+}

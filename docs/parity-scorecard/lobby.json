@@ -384,10 +384,10 @@
    "family": "lobby",
    "scenario": "Create Character: name stage with random-name callout and scrolling help",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.1",
-   "evidence": "docs/character-creation-pose-and-name-stage-paired-implement-084c-w221-20261224.json; artifacts/implement-084c-w221/ (Kuluu 3f9a1151d)",
+   "bead": "kuluu-next-7m8.27.1.5",
+   "evidence": "docs/ui-check-batch15d-implement-084c-w273-20261225.json; artifacts/implement-084c-w273/names-all-races.png, name-galka-long-field.png (Kuluu 5f5598ffb); artifacts/implement-084c-w221/",
    "reason_class": "needs-fix",
-   "reason": "Callout, + key and scrolling help match. Names differ: the reference draws Hume names from ROM/68 word lists, joins two words for Galka, and has its own Elvaan, Tarutaru and Mithra styles (up to 15 letters). Kuluu uses one 3 to 8 letter syllable table for all races. The Register confirm also lacks the warning triangle.",
+   "reason": "Callout, + key, scrolling help and names by race and gender match. The name field clips names over about 12 letters (kuluu-next-7m8.27.1.5). The Register confirm lacks the warning triangle (kuluu-next-7m8.27.1.4).",
    "identity": "november"
   },
   {
