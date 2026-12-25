@@ -82,7 +82,9 @@ impl ActorVisibility {
         self_participant: bool,
     ) -> Self {
         if is_self {
-            if invisible && self_participant {
+            if event_hide {
+                Self::Hidden
+            } else if invisible && self_participant {
                 Self::SelfTranslucentNamed
             } else if invisible {
                 Self::SelfTranslucent

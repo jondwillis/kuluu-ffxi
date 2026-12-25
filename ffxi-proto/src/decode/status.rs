@@ -29,6 +29,10 @@ pub struct CharStatus {
     /// Invisible effect (vendor/server/src/map/packets/char_status.cpp).
     /// Self never receives its own 0x0D, so this is the only channel for it.
     pub invis: bool,
+    /// `Flags0.HideFlag`: the server hides the own character from the player, as it
+    /// does while an event it started as hidden runs
+    /// (docs/event-own-character-hide-reference-implement-084c-w384-20261225.json).
+    pub hide_flag: bool,
     /// `MOUNTTYPE` of the mount being ridden, 0 when not mounted *and* when the
     /// mount is a plain chocobo — both are `MOUNT_CHOCOBO`. Read `server_status`
     /// through [`animation::is_mounted`] to tell those apart.
@@ -94,6 +98,8 @@ impl CharStatus {
     /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
     pub(crate) const HPP_SHIFT: u32 = 16;
     pub(crate) const HPP_MASK: u32 = 0xFF;
+    /// `flags0_t.HideFlag`, the first bit (vendor/server/src/map/packets/char_status.cpp).
+    pub(crate) const HIDE_BIT: u32 = 1;
     pub(crate) const ANONYMOUS_BIT: u32 = 1 << 5;
     pub(crate) const AWAY_BIT: u32 = 1 << 7;
     pub(crate) const GM_LEVEL_SHIFT: u32 = 29;
@@ -170,6 +176,7 @@ impl CharStatus {
                 & Self::SPEED_MASK,
             frozen: rd(Self::FLAGS1_OFFSET) & Self::FREEZE_BIT != 0,
             invis: rd(Self::FLAGS1_OFFSET) & Self::INVIS_BIT != 0,
+            hide_flag: flags0 & Self::HIDE_BIT != 0,
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
@@ -925,6 +932,7 @@ mod char_status_tests {
                 speed: 0,
                 frozen: false,
                 invis: false,
+                hide_flag: false,
                 mount_id: 0,
                 allegiance: 0,
                 gate_breach: false,

@@ -2096,6 +2096,9 @@ impl<'a> Keepalive<'a> {
         }
         // The reference enters event mode on the trigger: it hid the compass and
         // clock within a second of `!cs 758`, while this load ran for six.
+        self.ctx
+            .cutscene
+            .set_server_mode(load.trigger.mode, &self.event_tx);
         self.ctx.cutscene.start(
             crate::event_dialog::agent_event_id(load.trigger.unique_no, load.trigger.event_id),
             &self.event_tx,
