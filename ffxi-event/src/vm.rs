@@ -707,7 +707,6 @@ const SUBSCHED_EXT_SCHEDULER: u8 = 3;
 const SUBSCHED_EXT_SCHEDULER2: u8 = 4;
 /// The case of [`OP_STATUSSET`] that writes the event entity's `StatusEvent`.
 const STATUSSET_EVENT_STATUS: u8 = 1;
-const SUBSCHED_EXT_SCHEDULER_SIZE: usize = 16;
 const LOADEXTSCHEDULER_FILE_OFS: usize = 1; // 0x005B / 0x0066
 const LOADEXTSCHEDULER_ACTOR1_OFS: usize = 3;
 const LOADEXTSCHEDULER_ACTOR2_OFS: usize = 7;
@@ -3921,7 +3920,9 @@ impl EventVm {
                         });
                     }
                     self.exec_pointer += if op == OP_SUBSCHED {
-                        SUBSCHED_EXT_SCHEDULER_SIZE
+                        crate::opcode_meta::sub_size(OP_SUBSCHED, self.byte_at(1))
+                            .expect("0x5F cases 3 and 4 have a width")
+                            as usize
                     } else {
                         OPCODE_META[op as usize].size as usize
                     };
