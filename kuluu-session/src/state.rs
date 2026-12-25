@@ -5201,9 +5201,13 @@ pub enum AgentCommand {
     },
 
     /// `/lockstyleset N`: lock the style to a saved equipment set (c2s 0x053).
-    /// Entry `i` is equip slot `i`, main to feet.
+    /// Entry `i` is equip slot `i`, main to feet. `from_menu` marks the set
+    /// list's Style Lock option, which the reference sent with a flag the
+    /// typed command leaves clear.
     StyleLockSet {
         items: [StyleLockItem; ffxi_proto::map::style_lock::ITEM_COUNT],
+        #[serde(default)]
+        from_menu: bool,
     },
 
     /// Invite a character by name to the party (c2s 0x06E). The name resolves
