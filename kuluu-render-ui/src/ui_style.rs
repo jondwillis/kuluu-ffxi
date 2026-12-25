@@ -791,6 +791,10 @@ pub mod theme {
     pub const DETAIL_TITLE: Color = Color::WHITE;
     pub const DETAIL_TITLE_IN_LOG: Color = Color::srgb_u8(208, 255, 212);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// The small mark of a Records of Eminence record that is completed or
+    /// claimable: the mean of the reference's shaded dot
+    /// (docs/roe-raise-reset-stage6-kuluu-check-implement-084c-w472-20261225.json).
+    pub const ROE_DOT: Color = Color::srgb_u8(140, 146, 94);
     /// The name of a placed furnishing in the Layout list
     /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
     pub const PLACED_FURNISHING_TEXT: Color = Color::srgb_u8(176, 242, 205);

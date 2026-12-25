@@ -32,7 +32,7 @@ use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::pixel_shape::{apex_triangle, spawn_shape};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, ROE_DOT_MARK, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -119,8 +119,8 @@ pub struct VanaboutDetail {
     pub rewards: String,
     pub repeatable: bool,
     pub state: DetailState,
-    /// The record has been completed at least once, which draws the small mark
-    /// whatever the log state is.
+    /// The record has been completed at least once, which draws the small tan
+    /// dot whatever the log state is.
     pub completed: bool,
     /// The record has a second description page, marked by the down triangle on
     /// either page.
@@ -411,10 +411,14 @@ fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
         DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
-    let small = VanaboutRowClass::Done.look();
-    let (orb, orb_size) = match detail.state {
-        DetailState::Plain | DetailState::InLog if detail.completed => (small.orb, small.orb_size),
-        _ => (look.orb, look.orb_size),
+    // Claimable and Done are Records of Eminence states; a Vana'Bout detail is
+    // Plain and never completed, so it keeps its class mark.
+    let dot =
+        detail.completed || matches!(detail.state, DetailState::Claimable | DetailState::Done);
+    let (orb_size, orb) = if dot {
+        ROE_DOT_MARK
+    } else {
+        (look.orb_size, look.orb)
     };
     let colour = match detail.state {
         DetailState::Plain => theme::DETAIL_TITLE,

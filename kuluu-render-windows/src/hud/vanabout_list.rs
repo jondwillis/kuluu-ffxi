@@ -545,6 +545,10 @@ fn header_text(text: String) -> impl Bundle {
     )
 }
 
+/// The size and ink of the small mark a completed or claimable Records of
+/// Eminence record draws.
+pub(super) const ROE_DOT_MARK: (Length, Color) = (ORB_SMALL, theme::ROE_DOT);
+
 /// The round mark at the start of a list row or card name. `left` is the
 /// edge of a mark `size` wide, centred on a row `row_height` high.
 pub(super) fn row_mark(
