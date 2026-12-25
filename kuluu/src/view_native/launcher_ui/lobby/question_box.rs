@@ -41,3 +41,22 @@ pub(crate) fn frame_at_least(height: Length) -> impl Bundle {
         edge,
     )
 }
+
+/// The size of every notice box on a built tree.
+#[cfg(test)]
+pub(crate) fn notice_sizes(world: &mut World) -> Vec<(Val, Val)> {
+    world
+        .query_filtered::<&Node, With<NoticeBox>>()
+        .iter(world)
+        .map(|node| (node.width, node.min_height))
+        .collect()
+}
+
+/// The reference's notice box, 512x208 at 1280x720.
+#[cfg(test)]
+pub(crate) fn reference_notice_size() -> (Val, Val) {
+    (
+        space::PANEL_WIDTH.times(4.5).val(),
+        space::MARGIN.times(13.0).val(),
+    )
+}

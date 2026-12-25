@@ -226,6 +226,20 @@ mod tests {
     }
 
     #[test]
+    fn the_notice_and_the_refusal_stand_in_the_shared_notice_box() {
+        use super::super::super::question_box::{notice_sizes, reference_notice_size};
+        for stage in [Stage::Notice, Stage::Refused("Refused.".into())] {
+            let mut world = World::new();
+            let mut rename = Rename::new(CharSlot::default());
+            rename.stage = stage;
+            world.insert_resource(RenameState(Some(rename)));
+            world.run_system_once(sync_rename_view).unwrap();
+            world.flush();
+            assert_eq!(notice_sizes(&mut world), [reference_notice_size()]);
+        }
+    }
+
+    #[test]
     fn the_notice_and_the_refusal_answer_with_the_lobby_ok_pill() {
         use super::super::super::cursor_row::pill_fills;
         for stage in [Stage::Notice, Stage::Refused("Refused.".into())] {

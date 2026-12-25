@@ -970,4 +970,18 @@ mod tests {
         world.flush();
         assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
     }
+
+    #[test]
+    fn a_refusal_stands_in_the_shared_notice_box() {
+        use super::super::super::question_box::{notice_sizes, reference_notice_size};
+        let mut world = World::new();
+        let mut form = model::initial_form();
+        let refusal = super::super::requests::refusal_box(None, 0, &mut form);
+        world.insert_resource(CreationRefusal(Some(refusal)));
+        world.init_resource::<LobbyRequest>();
+        world.spawn(CreationRoot);
+        world.run_system_once(redraw_box).unwrap();
+        world.flush();
+        assert_eq!(notice_sizes(&mut world), [reference_notice_size()]);
+    }
 }

@@ -238,6 +238,17 @@ mod tests {
     }
 
     #[test]
+    fn the_notice_stands_in_the_shared_notice_box() {
+        use super::super::question_box::{notice_sizes, reference_notice_size};
+        let mut app = app();
+        app.add_systems(Startup, |mut commands: Commands| {
+            spawn_box(&mut commands, FALLBACK_TEXT, None);
+        });
+        app.update();
+        assert_eq!(notice_sizes(app.world_mut()), [reference_notice_size()]);
+    }
+
+    #[test]
     fn the_notice_answers_with_the_lobby_ok_pill() {
         use super::super::cursor_row::pill_fills;
         let mut app = app();
