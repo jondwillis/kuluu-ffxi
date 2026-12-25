@@ -2487,6 +2487,76 @@ mod tests {
         assert_eq!(lit(&mut world), 0);
     }
 
+    /// The item lists of the other windows use the compact row, whose name starts where the
+    /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    #[test]
+    fn trade_rows_are_the_shared_compact_item_rows() {
+        use crate::hud::list_view;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        let rows: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<TradeRowBar>>()
+            .iter(&world)
+            .map(ChildOf::parent)
+            .collect();
+        assert_eq!(rows.len(), TRADE_LIST_ROWS);
+        let plate = list_view::compact_slot_plate().2;
+        for row in rows {
+            assert_eq!(world.get::<Node>(row), Some(&list_view::compact_row_node()));
+            let children = world.get::<Children>(row).unwrap();
+            assert_eq!(world.get::<Node>(children[1]), Some(&plate));
+        }
+    }
+
+    /// A row's count shows over its icon only while it has one.
+    #[test]
+    fn a_stack_shows_its_count_on_the_row_icon() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Assets::<Image>::default());
+        world.init_resource::<crate::hud::item_dat_root::ItemDatRoot>();
+        world.init_resource::<crate::hud::item_dat_root::ItemIconCache>();
+        let mut scene = SceneState::default();
+        scene
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 80,
+                items: vec![kuluu_snapshot::InventoryItem {
+                    container: 0,
+                    index: 1,
+                    item_no: 4358,
+                    quantity: 12,
+                    locked: false,
+                    unselectable: false,
+                    lock_flg: 0,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                }],
+            });
+        world.insert_resource(scene);
+        world.insert_resource(TradeState::open(7));
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.run_system_once(update_trade_window).unwrap();
+        let shown: Vec<String> = world
+            .query::<(&TradeText, &Text, &Node)>()
+            .iter(&world)
+            .filter(|(tag, _, node)| {
+                matches!(tag.0, TradeRole::RowCount(_)) && node.display != Display::None
+            })
+            .map(|(_, text, _)| text.0.clone())
+            .collect();
+        assert_eq!(shown, ["12"]);
+    }
+
     #[test]
     fn row_counts_follow_the_stacking_rule_and_the_bar_needs_a_second_page() {
         assert_eq!(cell_count(1021, 3), "3");
