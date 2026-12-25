@@ -1211,18 +1211,90 @@ mod tests {
         assert_eq!(shadow_routine_gain(None, true), 1.0);
     }
 
+    /// The reference's blob does not thin with the body
+    /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json), for a death
+    /// routine's colour as for any other. Alpha byte 102 is 0.8, 51 is 0.4, and 1 is the last
+    /// that draws.
     #[test]
-    fn a_death_routine_and_other_actors_keep_the_thinning_shadow() {
-        let dying = departing_colour(27.0, true);
-        let thinned = routine_shadow_gain(dying.alpha());
-        assert!(thinned < 1.0);
-        assert_eq!(shadow_routine_gain(Some(&dying), true), thinned);
-        assert_eq!(silhouette_coverage_gain(None, None, Some(dying)), 1.0);
-        let peer = departing_colour(27.0, false);
-        assert_eq!(
-            shadow_routine_gain(Some(&peer), false),
-            routine_shadow_gain(peer.alpha())
-        );
+    fn a_routine_colour_keeps_another_actors_shadow_full_until_the_body_is_gone() {
+        use bevy::ecs::system::RunSystemOnce;
+        for set_while_dead in [false, true] {
+            for alpha in [128, 102, 51, 1, 0] {
+                let (mut world, quad) = flat_quad_world();
+                let actor = drawn_actor_in_the_quad(&mut world);
+                world.entity_mut(actor).insert(RoutineActorColour::starting(
+                    [128.0; 4],
+                    [128, 128, 128, alpha],
+                    0,
+                    set_while_dead,
+                ));
+                world.run_system_once(update_character_shadows).unwrap();
+                let case = format!("alpha {alpha} dead {set_while_dead}");
+                if alpha == 0 {
+                    assert_eq!(
+                        world.get::<Visibility>(quad),
+                        Some(&Visibility::Hidden),
+                        "{case}"
+                    );
+                    continue;
+                }
+                assert_eq!(
+                    world.get::<Visibility>(quad),
+                    Some(&Visibility::Inherited),
+                    "{case}"
+                );
+                assert_eq!(flat_quad_grays(&world), [96.0 / 255.0; 6], "{case}");
+            }
+        }
+    }
+
+    /// The silhouette is drawn from the lit body, so a death routine's fade must not reach it
+    /// either.
+    #[test]
+    fn a_death_colour_fade_restores_the_silhouette_coverage() {
+        for elapsed in [0.0, 15.0, 27.0, 29.0] {
+            let dying = departing_colour(elapsed, true);
+            let coverage = silhouette_coverage_gain(None, None, Some(dying));
+            assert!(
+                (dying.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
+                "frame {elapsed}: {coverage}"
+            );
+        }
+    }
+
+    /// An actor of [`flat_quad_world`] deep enough to take the flat quad.
+    fn drawn_actor_in_the_quad(world: &mut World) -> Entity {
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        actor
+    }
+
+    /// The vertex grays of the flat quad mesh of [`flat_quad_world`].
+    fn flat_quad_grays(world: &World) -> Vec<f32> {
+        let entities = world.resource::<CharacterShadowAssets>().ready.as_ref();
+        let mesh = world
+            .resource::<Assets<Mesh>>()
+            .get(&entities.expect("entities").quad_mesh)
+            .expect("quad mesh");
+        match mesh.attribute(Mesh::ATTRIBUTE_COLOR) {
+            Some(bevy::mesh::VertexAttributeValues::Float32x4(colors)) => {
+                colors.iter().map(|color| color[0]).collect()
+            }
+            other => panic!("unexpected colours: {other:?}"),
+        }
     }
 
     #[test]
