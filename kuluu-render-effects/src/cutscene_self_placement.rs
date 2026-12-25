@@ -222,7 +222,10 @@ pub fn hold_cutscene_self_placement(
                         state.record_placement(id);
                     }
                 }
-                CutsceneCue::ActorFace { actor, heading } if names_local_player(actor, self_id) => {
+                CutsceneCue::ActorFace { actor, heading }
+                | CutsceneCue::ActorTurn { actor, heading }
+                    if names_local_player(actor, self_id) =>
+                {
                     placement.face(crate::scheduler_runtime::event_heading_to_quat(heading));
                 }
                 CutsceneCue::ActorLookAt { actor, target }

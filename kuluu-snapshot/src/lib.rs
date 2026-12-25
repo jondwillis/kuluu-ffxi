@@ -5009,6 +5009,9 @@ pub enum CutsceneCue {
     /// or 0x00A `EventMode`). The reference keeps it beside the word of [`Self::LocalMode`]
     /// (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json, `reference_rule`).
     ServerMode { mode: u16 },
+    /// Ease the body of `actor` to `heading`, in the units of [`Self::ActorFace`]. The renderer
+    /// reports under [`ffxi_event::TURN_HOLD_KEY`] when the drawn heading reaches it.
+    ActorTurn { actor: CutsceneActor, heading: i32 },
 }
 
 /// The text one 0x028 result shows over its target.

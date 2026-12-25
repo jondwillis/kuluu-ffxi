@@ -1947,6 +1947,11 @@ pub enum CutsceneCue {
         actor: CutsceneActor,
         heading: i32,
     },
+    /// Ease the body of `actor` to `heading`, in the units of [`Self::ActorFace`].
+    ActorTurn {
+        actor: CutsceneActor,
+        heading: i32,
+    },
     /// Turn `actor` to face `target`.
     ActorLookAt {
         actor: CutsceneActor,

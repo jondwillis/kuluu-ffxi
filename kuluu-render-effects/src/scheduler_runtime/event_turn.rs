@@ -1,4 +1,4 @@
-//! The turn an event look-at gives a standing NPC, and its turn back at the event end.
+//! The turn an event look-at or yaw gives a standing NPC, and its turn back at the event end.
 //!
 //! The drawn yaw eases to the new heading, and a turn of more than 32 heading steps (256 a circle)
 //! plays the turn routine of [`super::npc_turn`]. The event end does the same back to the server
@@ -9,7 +9,12 @@
 //! rounded heading bytes then name the other direction.
 //!
 //! Opcode 0x4A shares the look-at cue, so its NPC turns ease too; the reference yaw of such a turn
-//! is not observed. An event heading that names no target (0x39, 0x4B) is still set at once.
+//! is not observed. A 0x4B yaw eases the same way
+//! (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json). The 0x39 facing is still
+//! set at once.
+//!
+//! The event script waits at 0x76 for a turn. Each turn cue gets one report, when the drawn
+//! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
 use super::*;
 use kuluu_render_actors::combat_stance::{heading_to_rad, EntityPrediction, TurnDirection};
@@ -23,6 +28,9 @@ const STEPLESS_TURN: f32 = FRAC_PI_4;
 
 /// The remaining angle at which a turn is complete, far below a visible change.
 const SETTLED_ANGLE: f32 = 1e-4;
+
+/// The difference from the event heading at or below which 0x76 no longer waits: 16 of 4096.
+const TURN_DONE_ANGLE: f32 = 16.0 * TAU / 4096.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TurnPhase {
@@ -44,13 +52,15 @@ struct EventTurn {
     step: Option<[u8; 4]>,
 }
 
-/// The NPCs that a running event turned with a look-at, and those on their way back.
+/// The NPCs that a running event turned, and those on their way back.
 ///
 /// During the event an entry owns the drawn yaw until another cue sets it. On the way back the
 /// entry also writes the heading of [`EntityPrediction`], which owns the yaw after the return.
 #[derive(Resource, Debug, Default)]
 pub struct EventActorTurns {
     by_id: HashMap<u32, EventTurn>,
+    /// Turn cues with no report yet: the actor as the cue names it, and its id where it has one.
+    awaiting: Vec<(kuluu_snapshot::CutsceneActor, Option<u32>)>,
 }
 
 impl EventActorTurns {
@@ -74,6 +84,7 @@ impl EventActorTurns {
     fn observe(&mut self, event: &kuluu_snapshot::ViewerEvent) {
         match event {
             kuluu_snapshot::ViewerEvent::CutsceneEnded => {
+                self.awaiting.clear();
                 for turn in self.by_id.values_mut() {
                     if turn.phase == TurnPhase::Event {
                         turn.phase = TurnPhase::Ended;
@@ -91,7 +102,10 @@ impl EventActorTurns {
                 }
             }
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => self.by_id.clear(),
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                self.by_id.clear();
+                self.awaiting.clear();
+            }
             _ => {}
         }
     }
@@ -101,6 +115,17 @@ impl EventActorTurns {
 pub(super) fn observe(turns: Option<&mut EventActorTurns>, event: &kuluu_snapshot::ViewerEvent) {
     if let Some(turns) = turns {
         turns.observe(event);
+    }
+}
+
+/// Asks for the report of one turn cue.
+pub(super) fn await_turn(
+    turns: Option<&mut EventActorTurns>,
+    actor: kuluu_snapshot::CutsceneActor,
+    id: Option<u32>,
+) {
+    if let Some(turns) = turns {
+        turns.awaiting.push((actor, id));
     }
 }
 
@@ -165,8 +190,9 @@ pub fn drive_event_actor_turns(
     mut q_scheds: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
+    mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
-    if turns.by_id.is_empty() {
+    if turns.by_id.is_empty() && turns.awaiting.is_empty() {
         return;
     }
     let ticks = time.delta_secs() * kuluu_render_core::frame_clock::ROUTINE_FPS;
@@ -209,6 +235,20 @@ pub fn drive_event_actor_turns(
             }
         }
         !returning || turn.drawn != turn.target
+    });
+    let EventActorTurns { by_id, awaiting } = &mut *turns;
+    awaiting.retain(|&(actor, id)| {
+        let turning = id.and_then(|id| by_id.get(&id)).is_some_and(|turn| {
+            turn.phase == TurnPhase::Event
+                && short_turn(turn.drawn, turn.target).abs() > TURN_DONE_ANGLE
+        });
+        if !turning {
+            motion_done.write(CutsceneMotionDone {
+                actor,
+                key: ffxi_event::TURN_HOLD_KEY,
+            });
+        }
+        turning
     });
     for (id, entity, step) in steps {
         let flagged = scene
