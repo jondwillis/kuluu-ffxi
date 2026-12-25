@@ -182,7 +182,7 @@ pub(super) fn handle_check_key(
     if !bindings.matches_logical(Action::NavConfirm, key) {
         return None;
     }
-    if !check.on_wares || !wares_enabled {
+    if !check.on_wares || !check_view::has_wares(snap, target_id) {
         return None;
     }
     let target_index = snap
@@ -403,6 +403,65 @@ mod check_return_tests {
         assert!(matches!(
             app.world().resource::<InputMode>(),
             InputMode::Check
+        ));
+    }
+
+    #[test]
+    fn enter_on_view_wares_with_nothing_to_sell_leaves_the_check_window() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_systems(Update, check_bazaar_input_system.before(text_input_system));
+        let mut seller: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+            "id": 14,
+            "act_index": 48,
+            "kind": "pc",
+            "name": null,
+            "pos": { "x": 0.0, "y": 0.0, "z": 0.0 },
+            "heading": 0,
+            "hp_pct": null,
+            "bt_target_id": 0,
+        }))
+        .unwrap();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(seller.clone());
+        app.world_mut().resource_mut::<CheckTarget>().open(14, true);
+        app.insert_resource(InputMode::Check);
+        let enter = |app: &mut App| {
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::Enter,
+                logical_key: Key::Enter,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+            app.update();
+        };
+
+        enter(&mut app);
+        assert!(rx.try_recv().is_err(), "no wares list is requested");
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Check
+        ));
+        assert!(app.world().resource::<CheckTarget>().on_wares);
+
+        seller.char_flags.bazaar = true;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities = vec![seller];
+        enter(&mut app);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::OpenBazaar { target_id: 14, .. })
+        ));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Bazaar
         ));
     }
 
