@@ -1,0 +1,302 @@
+{
+ "schema": "reference-observations",
+ "observer": "implement-084c-w418",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-ctw2.3.1.2"
+ ],
+ "static_record": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json",
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_build": "build/reference-november, scripts/run-reference.py baseline profile, 1280x720, 15 FPS (divisor 4). Manifest: artifacts/implement-084c-w418/observer-reference-profile.json",
+  "server": "ephemeral local server slot 0 (--why db, --zones 270,102), baseline database, released after the run",
+  "clients": "observer: reference client, Surveyref (charid 9). partner: a second reference client, Surveynat (charid 10)"
+ },
+ "method": "Setting through /localsettings shadows normal|off|high on the observer; option 0x3a read back with reference_readback.py (0 Normal, 1 Off, 2 High). Ratio = luminance of the frame divided by the Off frame of the same pose and camera. Patches are connected pixels with ratio below 0.75. Frames are seconds apart, so idle animation leaves thin fringes.",
+ "inputs": [
+  "!godmode (char_vars GodMode=1), mobs removed with !exec DisallowRespawn+DespawnMob",
+  "!addtime 1512, later 288 and 864",
+  "partner /sitchair (chair 0); rod: !exec player:setAnimation(56) with the rod already equipped",
+  "both: !addkeyitem 3072 (Chocobo companion), then the client command /mount \"Chocobo\" and /dismount (no !mount)",
+  "own chair: observer /sitchair"
+ ],
+ "evidence_root": "artifacts/implement-084c-w418",
+ "readings": [
+  {
+   "reading": "another player standing (control)",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 270 (Cirdas Caverns), observer (-223,30.25,111), partner (-219,30.25,108), 5 yalms, default camera, Vana 15:xx-17:xx",
+   "frames": [
+    "stand_normal.png",
+    "stand_off.png",
+    "r_stand.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "blob",
+    "ratio_q10_q50": [
+     0.23,
+     0.54
+    ],
+    "extent_px": [
+     29,
+     7
+    ]
+   },
+   "verdict": "control"
+  },
+  {
+   "reading": "another player in /sitchair",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 270 (Cirdas Caverns), observer (-223,30.25,111), partner (-219,30.25,108), 5 yalms, default camera, Vana 15:xx-17:xx",
+   "frames": [
+    "chair_normal.png",
+    "chair_off.png",
+    "sheet_stand_chair.png",
+    "r_chair.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "blob",
+    "ratio_q10_q50": [
+     0.2,
+     0.47
+    ],
+    "extent_px": [
+     24,
+     7
+    ]
+   },
+   "verdict": "confirmed: the chair of another player casts nothing"
+  },
+  {
+   "reading": "another player with a fishing rod drawn",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 270 (Cirdas Caverns), observer (-223,30.25,111), partner (-219,30.25,108), 5 yalms, default camera, Vana 15:xx-17:xx",
+   "frames": [
+    "rod_normal.png",
+    "rod_off.png",
+    "sheet_rod.png",
+    "r_rod.png",
+    "r_three.png",
+    "r_full_rod.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "blob",
+    "ratio_q10_q50": [
+     0.28,
+     0.55
+    ],
+    "extent_px": [
+     50,
+     12
+    ]
+   },
+   "verdict": "confirmed: the rod of another player casts nothing",
+   "note": "The one blob is wider than the standing blob (50x12 against 29x7 px), same soft ellipse, no second patch and no rod line on the ground. Cause of the width not established. The rod state was set from the server (animation 56), not by casting at water."
+  },
+  {
+   "reading": "another player mounted on a chocobo, flat ground",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 102 (La Theine Plateau), observer (383,41.72,272), partner (387,40.7,275), Vana 12:00",
+   "frames": [
+    "m2_normal.png",
+    "m2_off.png",
+    "sheet_mount_flat.png",
+    "r_m2.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "blob under the mount; nothing for the rider",
+    "ratio_q10_q50_min": [
+     0.52,
+     0.64,
+     0.48
+    ],
+    "extent_px": [
+     14,
+     8
+    ],
+    "standing_same_spot": {
+     "frames": [
+      "s2_normal.png",
+      "s2_off.png"
+     ],
+     "ratio_q10_q50_min": [
+      0.51,
+      0.66,
+      0.46
+     ],
+     "extent_px": [
+      14,
+      5
+     ]
+    }
+   },
+   "verdict": "confirmed: one blob, no silhouette, nothing for the rider",
+   "note": "A second spot on a slope (partner (387,42.3,269); mount_normal.png) gives the same: one small blob, q50 0.65. The blob is about as large as a standing player's; the static claim 'sized by the mount's box' is not established."
+  },
+  {
+   "reading": "another player mounted, High",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "High",
+   "fixture": "zone 102 (La Theine Plateau), observer (383,41.72,272), partner (387,40.7,275)",
+   "frames": [
+    "m2_high.png",
+    "m2_off.png",
+    "sheet_mount_flat.png",
+    "r_m2h.png",
+    "r_mount_high.png"
+   ],
+   "measured": {
+    "patches": "two silhouettes, overlapping",
+    "kind": "silhouette",
+    "ratio_single_q50": 0.62,
+    "ratio_overlap_q10": 0.43
+   },
+   "verdict": "confirmed: rider and mount each cast a silhouette under High"
+  },
+  {
+   "reading": "own player in /sitchair",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 270 (Cirdas Caverns), observer (-223,30.25,111), partner (-219,30.25,108), 5 yalms, default camera, Vana 15:xx-17:xx",
+   "frames": [
+    "ownchair_normal.png",
+    "ownchair_off.png",
+    "sheet_ownchair.png",
+    "ratio_ownchair.png"
+   ],
+   "measured": {
+    "patches": "two silhouettes, overlapping",
+    "kind": "silhouette",
+    "ratio_single_q50": 0.5,
+    "ratio_overlap": 0.25
+   },
+   "verdict": "confirmed: the own chair casts a silhouette of its own",
+   "note": "The overlap reads 0.25, so it is a second darkening draw, not a union with the player's silhouette. The standing silhouette at this spot is uniform 0.50. The partner chair in the same frame still has one blob (ratio q50 0.49)."
+  },
+  {
+   "reading": "own player in /sitchair, High",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "High",
+   "fixture": "zone 270 (Cirdas Caverns), observer (-223,30.25,111), partner (-219,30.25,108), 5 yalms, default camera, Vana 15:xx-17:xx",
+   "frames": [
+    "ownchair_high.png",
+    "ownchair_off.png",
+    "ratio_ownchair_high.png"
+   ],
+   "measured": {
+    "same_patches_and_ratios_as_normal": true
+   },
+   "verdict": "no difference from Normal"
+  },
+  {
+   "reading": "own chocobo, high sun",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 102 (La Theine Plateau), observer (383,41.72,272), Vana 13:00",
+   "frames": [
+    "own_normal.png",
+    "own_off.png",
+    "sheet_own.png",
+    "r_own.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "silhouette",
+    "ratio_q10_q50_q90": [
+     0.5,
+     0.51,
+     0.54
+    ]
+   },
+   "verdict": "one silhouette, uniform; rider share not decidable at this light"
+  },
+  {
+   "reading": "own chocobo, low sun, overhead camera",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "Normal",
+   "fixture": "zone 102 (La Theine Plateau), observer (383,41.72,272), Vana 18:00, camera tilted down (Arrow Down 700 ms)",
+   "frames": [
+    "top_normal.png",
+    "top_off.png",
+    "sheet_top.png",
+    "r_top.png"
+   ],
+   "measured": {
+    "patches": 1,
+    "kind": "silhouette",
+    "ratio_q10_q50_q90": [
+     0.48,
+     0.5,
+     0.52
+    ],
+    "pixels": 12353
+   },
+   "verdict": "confirmed: one silhouette of the chocobo; the rider's own silhouette is off",
+   "note": "The rider's parts that reach outside the chocobo outline under High (two tips above the wings) are absent under Normal, and no 0.25 region exists."
+  },
+  {
+   "reading": "own chocobo, low sun, High",
+   "beads": [
+    "kuluu-next-ctw2.3.1.2"
+   ],
+   "setting": "High",
+   "fixture": "same pose and camera",
+   "frames": [
+    "top_high.png",
+    "top_off.png",
+    "r_top_high.png"
+   ],
+   "measured": {
+    "patches": "two silhouettes (chocobo; rider with arms, hands, legs), overlapping",
+    "ratio_single_q50": 0.53,
+    "ratio_overlap_q10": 0.31,
+    "pixels_below_0.37": 3722,
+    "pixels_covered_high_only": 1153
+   },
+   "verdict": "confirmed: under High the rider and the mount each cast a silhouette"
+  }
+ ],
+ "writer_rules": [
+  "Another player, Normal: the owner or the mount lays one blob. A rod, a chair and a mounted rider lay nothing.",
+  "Own player, Normal, chair: two silhouettes, player and chair, each darkening by half (overlap 0.25).",
+  "Own player, Normal, mounted: one silhouette, the mount's only. The rider's silhouette is off.",
+  "High, mounted: rider and mount each lay a silhouette, for the own player and for another player."
+ ],
+ "not_taken": [
+  "own fishing rod",
+  "rod or chair of another player under High",
+  "a rented chocobo (the mount came from /mount with the key item)",
+  "rod cast at water",
+  "cut-out texture under High (kuluu-next-ctw2.3.1.5)"
+ ],
+ "scorecard": "unchanged"
+}
