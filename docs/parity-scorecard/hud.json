@@ -450,6 +450,28 @@
    "bead": "kuluu-next-7m8.9.6.7",
    "evidence": "docs/party-tp-event-c2-paired-implement-c399-w24-20261224.json; artifacts/implement-c399-w24/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log: compass and clock stay on the log top edge as the log grows, shrinks and hides, in single and Multi-window Vertical",
+   "status": "matched",
+   "reason": "Clock sits on the top rule on both (12 px reference, 17 px Kuluu), drops with a hidden log, and sits above the upper window in Vertical.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Screenshot file name suffix of the first capture of a client session",
+   "needs": [
+    "kuluu-next-ucg3.27"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference writes a for the first capture of a process and b after; Kuluu always b.",
+   "bead": "kuluu-next-ucg3.27",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
   }
  ]
 }

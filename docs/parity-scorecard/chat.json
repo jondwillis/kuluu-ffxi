@@ -1530,6 +1530,28 @@
    "reason": "Paired 2026-12-24, reference 4cb22de1, Kuluu 12eac7e02: <t> <hpp> <p1> <pet> arrive expanded in both directions, in the same form.",
    "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json (extra: /party); artifacts/implement-0e8f-w63/party-line_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log: a wrapped line counts as two rows of the reactive box",
+   "status": "matched",
+   "reason": "A short line and a wrapped line give a 3-row box on both.",
+   "bead": "kuluu-next-vxne.13",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat input line opened on the log: box position and visible rows at maximum rows",
+   "needs": [
+    "kuluu-next-vxne.86"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At 10 rows the reference keeps the box top and shows 8 rows; Kuluu lifts the log 32 px and keeps 10.",
+   "bead": "kuluu-next-vxne.86",
+   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "identity": "november"
   }
  ]
 }

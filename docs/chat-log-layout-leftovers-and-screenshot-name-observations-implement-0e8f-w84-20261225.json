@@ -1,0 +1,170 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-vxne.13",
+  "kuluu-next-6hgf7"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-0e8f-w84",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, 15 FPS (no timing evidence), new empty USER folder per launch",
+  "kuluu_build": "96b186dcb (copied binary kuluu-96b186d, built by implement-0e8f-w74)",
+  "kuluu_profile": "baseline menu profile, minimal-ui graphics, Standard keyboard preset",
+  "resolution": "1280x720",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref (9), Kuluu Surveynat (10)"
+ },
+ "fixture": "Southern San d'Oria (zone 230) by !pos -110 0 -55 230. Log lines from /echo and from the reference's plain say text. The party panel is the solo panel on both clients; no party was formed. Surveyref was moved from zone 100 and restored by UPDATE after its session cleared; other row differences are server timers, chat counters and a disconnect flag.",
+ "settings": {
+  "start": "Both clients: Multi-window OFF, Timestamp OFF, Window Type 1, Window Effect ON; Window 1 Reactive ON, Maximum 10, Minimum 0, Width max, Resize Time level 2.",
+  "changed": "Multi-window Vertical then Horizontal; Window 1 Width narrowed (reference slider about 0.40, Kuluu about 0.375); Kuluu Reactive OFF for one full-log input check. Window 2 and Log settings were not opened.",
+  "restored": "Both clients read back the start values (Multi-window OFF, Window 1 ON/10/0/max/level 2)."
+ },
+ "items": {
+  "1_compass_on_log_top_edge": {
+   "verdict": "same",
+   "inputs": [
+    "12 /echo lines",
+    "frames as the log shrinks and hides",
+    "Multi-window Vertical: 6 echo lines, frames while both windows shrink"
+   ],
+   "reference": "Clock line sits directly above the log top rule and follows it: clock centre 12 px above the rule at 10, 7 and 3 rows. With the log hidden the compass drops to the bottom (clock y 687). In Vertical it sits above Window 2, the upper window, and follows it.",
+   "kuluu": "Same behavior: clock centre 17 px above the rule at 8 rows, y 682 with the log hidden, above Window 2 in Vertical. The upper window never covered the compass.",
+   "frames": [
+    "artifacts/implement-0e8f-w84/s_ref.png",
+    "artifacts/implement-0e8f-w84/s_kuluu.png",
+    "artifacts/implement-0e8f-w84/v_ref.png",
+    "artifacts/implement-0e8f-w84/v_kuluu.png"
+   ]
+  },
+  "2_shrink_slide_duration": {
+   "verdict": "not observed",
+   "note": "Timing evidence; needs a quiet host."
+  },
+  "3a_open_input_line": {
+   "verdict": "different",
+   "inputs": [
+    "3 echo lines, then open the input line",
+    "fill to 10 rows, then open the input line"
+   ],
+   "reference": "The input line is inside the bottom of the log box. Below the maximum the box grows upward (3 rows: top y 663 closed, 619 open). At 10 rows the top stays at y 539 and 8 rows stay visible above the input line.",
+   "kuluu": "The input line is below a lifted log. 8 rows: top y 570 closed, 534 open. 10 rows (Reactive OFF): top y 538 closed, 506 open, all 10 rows visible.",
+   "note": "The reference full-log frame used Reactive ON with fresh lines; the Kuluu one used Reactive OFF. Both boxes held the maximum.",
+   "reference_control": "The control keys command does not open the line; scripts/reference_text.py text ' ' with keys does.",
+   "frames": [
+    "artifacts/implement-0e8f-w84/in_ref.png",
+    "artifacts/implement-0e8f-w84/in10_ref.png",
+    "artifacts/implement-0e8f-w84/f12.png",
+    "artifacts/implement-0e8f-w84/in_kuluu.png"
+   ],
+   "fix_bead": "kuluu-next-vxne.86"
+  },
+  "3b_wrapped_line_row_count": {
+   "verdict": "same",
+   "reference": "A line that wraps takes two rows of the reactive box (one short line plus one wrapped line gives a 3-row box). No continuation indent.",
+   "kuluu": "Same, seen in the narrowed window. At full width the same text fits one Kuluu row because the Kuluu face is narrower (row kuluu-next-zqlo.31.78).",
+   "frames": [
+    "artifacts/implement-0e8f-w84/wi_ref.png",
+    "artifacts/implement-0e8f-w84/n2k.png"
+   ]
+  },
+  "3c_horizontal_sizes": {
+   "verdict": "same",
+   "reference": "Window 1 keeps its own width (max: x 16 to 1151). Window 2 starts at Window 1's right edge, so at max width it runs off screen. Each window has its own height. Narrowed Window 1 ends at x 689 and Window 2 starts there.",
+   "kuluu": "Same: x 16 to 1149 at max, x 16 to 672 narrowed, Window 2 from that edge.",
+   "frames": [
+    "artifacts/implement-0e8f-w84/h_ref.png",
+    "artifacts/implement-0e8f-w84/n1c.png",
+    "artifacts/implement-0e8f-w84/h1c.png",
+    "artifacts/implement-0e8f-w84/n1k.png",
+    "artifacts/implement-0e8f-w84/n3k.png"
+   ]
+  },
+  "3d_horizontal_window1_title": {
+   "verdict": "different",
+   "reference": "The Window1:Say title sits on Window 1's top rule.",
+   "kuluu": "At max width with 10 rows the title is about 35 px above the rule; at 8 and 5 rows and in the narrowed window it sits on the rule. Cause not established.",
+   "frames": [
+    "artifacts/implement-0e8f-w84/u123.png",
+    "artifacts/implement-0e8f-w84/h_ref.png"
+   ],
+   "fix_bead": "kuluu-next-vxne.87"
+  },
+  "4_horizontal_draw_order": {
+   "verdict": "same",
+   "reference": "The party panel draws over Window 2.",
+   "kuluu": "The party panel draws over Window 2.",
+   "frames": [
+    "artifacts/implement-0e8f-w84/pn.png",
+    "artifacts/implement-0e8f-w84/h_ref.png",
+    "artifacts/implement-0e8f-w84/n3k.png"
+   ]
+  },
+  "5_debug_panel": {
+   "verdict": "not observed",
+   "note": "Debug chat is not part of the baseline."
+  },
+  "6_full_width_fraction": {
+   "verdict": "same",
+   "reference": "x 16 to 1151: 1135 of 1280, 0.887",
+   "kuluu": "x 16 to 1149: 1133 of 1280, 0.885",
+   "frames": [
+    "artifacts/implement-0e8f-w84/h1_ref.png",
+    "artifacts/implement-0e8f-w84/s1_kuluu.png"
+   ]
+  }
+ },
+ "screenshot_suffix": {
+  "chord": "Compact 2 keyboard: Ctrl+] hides windows, Ctrl+[ takes the screenshot.",
+  "names_in_order": [
+   [
+    "Sur261225015032a.jpg",
+    "first capture of client process 1"
+   ],
+   [
+    "Sur261225015043b.jpg",
+    "second, same minute as the next"
+   ],
+   [
+    "Sur261225015048b.jpg",
+    "third"
+   ],
+   [
+    "Sur261225015116b.jpg",
+    "after showing and hiding windows"
+   ],
+   [
+    "Sur261225015121b.jpg",
+    "after the folder was emptied; count read 1/200"
+   ],
+   [
+    "Sur261225015126b.jpg",
+    "second in the emptied folder"
+   ],
+   [
+    null,
+    "after a zone change the windows were shown again, so the chord wrote nothing"
+   ],
+   [
+    "Sur261225015229b.jpg",
+    "after the zone change, windows hidden"
+   ],
+   [
+    "Sur261225015539a.jpg",
+    "first capture of client process 2, with three b files present"
+   ],
+   [
+    "Sur261225015545b.jpg",
+    "second of process 2"
+   ]
+  ],
+  "rule": "The first successful capture of a client process ends in a; every later one ends in b. Folder contents, zone change and hiding windows do not change it. implement-0e8f-w77 also saw a on a failed first write. Unobserved: logout to the lobby inside one process.",
+  "kuluu": "Always b (screenshot_album.rs file_name); source reading, not re-run.",
+  "verdict": "different",
+  "fix_bead": "kuluu-next-ucg3.27",
+  "frames": "artifacts/implement-0e8f-w84/album/",
+  "cleanup": "build/game-installs/PlayOnlineViewer was created for the trial and removed."
+ }
+}
