@@ -109,8 +109,12 @@
   "items/menu": [
    {"path": "artifacts/implement-084c-w87/itemmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Item menu"}
   ],
+  "items/satchel": [
+   {"path": "artifacts/implement-084c-w477/ref/satchel_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json", "note": "Satchel window outdoors beside Inventory, Options Auto, Manual, Switch"}
+  ],
   "items/sort-menu": [
-   {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"}
+   {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"},
+   {"path": "artifacts/implement-084c-w477/ref/out_plus1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json", "note": "Items window after Numpad+ outdoors with bags held: Options focus, Inventory page kept"}
   ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
