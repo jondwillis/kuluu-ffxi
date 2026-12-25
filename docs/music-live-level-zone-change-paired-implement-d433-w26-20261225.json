@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-zm81.55",
+ "actor": "implement-d433-w26",
+ "date": "2026-12-25",
+ "host": "Mac mini (loaded; no timing value is evidence)",
+ "reference": "pin 4cb22de1, game 30261102_0, /Volumes/Kuluu/src/xi-ref-audio (silent-sound patches), --silent-audio --timing, FFXI_SOUND_LOG=1, baseline profile, character Surveysixr (local copy)",
+ "server": "private local slot 0, lazy, --why inject (synthetic packet, not LSB behaviour); removed after the run",
+ "kuluu": "no launch; docs/music-live-level-zone-change-kuluu-check-implement-d433-w22-20261225.json (78326630d)",
+ "music_buffer": "44.1 kHz stereo, 786432 bytes; volumes in mB; full level of track 152 is -489",
+ "same_track": {
+  "steps": "Bastok Mines (track 152); !inject music-0x060-fade-60-vol0; wait 6 s; !zone 235",
+  "observed": "fade -682 to -10000; after the zone command one volume line -489 on the music buffer; no stop or play line for it, no new stream"
+ },
+ "different_track": {
+  "steps": "Bastok Markets; inject the same packet; wait 6 s; !zone 100 (track 109)",
+  "observed": "one volume line -489 (full), then the old stream fades -574 to -10000 in about 0.85 s, stops; track 109 starts at -538 with no fade-in"
+ },
+ "comparison": "Kuluu (w22): same track, full level in one step and no new stream; different track, old track fades from full over about 1.0 s, then 109 starts. Both clients agree.",
+ "not_checked": "listening; a zone change while a 0x060 ramp still runs; the exact time of the step in the load",
+ "row": "Zone change after a s2c 0x060 volume change: the next zone's music is audible again -> matched",
+ "evidence": [
+  "artifacts/implement-d433-w26/zm81.55/ref-sound.log",
+  "artifacts/implement-d433-w26/zm81.55/ref-sound-summary.txt",
+  "artifacts/implement-d433-w26/zm81.55/reference-profile.json",
+  "artifacts/implement-d433-w22/zm81.55/kuluu-audio.log"
+ ]
+}
