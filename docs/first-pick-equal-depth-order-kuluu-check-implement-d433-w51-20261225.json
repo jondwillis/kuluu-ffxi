@@ -1,0 +1,45 @@
+{
+ "bead": "kuluu-next-q48qy",
+ "actor": "implement-d433-w51",
+ "date": "2026-12-25",
+ "kuluu": "b64e135eb (build stage 3), run-client.py baseline, 1280x720",
+ "host": "Mac mini",
+ "server": "local synthetic provider slot 0 (--why empty-zone, discarded)",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "note": "stored observations only; no reference launched"
+ },
+ "fixture": "Shadenative GM-hidden at (150,162) heading 0 in Southern San d'Oria (230), camera yaw 0. Staging as the w47 record: Fulchia and Rumoie or Varchet/Liaison at (154,164) and (154,160); Escape until no target, Tab, golden --require-match.",
+ "q48qy": {
+  "goldens_passed": 10,
+  "goldens_total": 10,
+  "runs": 18,
+  "failed_runs": [],
+  "runs_by_case": {
+   "a-then-b": 1,
+   "b-then-a": 1,
+   "respawn-fulchia": 1,
+   "respawn-rumoie": 1,
+   "same-update": 2,
+   "walk-in": 1,
+   "turn-back-fulchia": 1,
+   "turn-back-rumoie": 1,
+   "index-varchet-rumoie": 3,
+   "index-rumoie-liaison": 6
+  }
+ },
+ "p8spi_regression": {
+  "passed": 15,
+  "run": 15,
+  "total": 16,
+  "not_run": [
+   "first-pick-mog-curator-beside-p8spi: needs a Mog House with a placed Orchestrion; not staged"
+  ]
+ },
+ "evidence": [
+  "artifacts/implement-d433-w51/q48qy-goldens.jsonl",
+  "artifacts/implement-d433-w51/p8spi-goldens.jsonl"
+ ],
+ "result": "pass"
+}
