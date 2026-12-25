@@ -16,7 +16,16 @@
 //! - On any other nibble it destroys that generator.
 //!
 //! The routine does not test motion, so the ring also runs while the actor moves through
-//! the water. The game data supplies the ring's look and cadence: `i900` emits the `asi1`
+//! the water.
+//!
+//! The start is tried once for each entry into water, and only within 30 yalms of the camera.
+//! It fails when the actor's footstep effects are not loaded yet, and they load on the
+//! actor's first frame within that range. So another actor that already stands in water when
+//! first seen there gets no ring until it steps out and in
+//! (docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json). The own
+//! character did get its ring in that observation; why is unread.
+//!
+//! The game data supplies the ring's look and cadence: `i900` emits the `asi1`
 //! ring mesh every 30 frames, each element lives 90 frames, scales up and fades on its
 //! alpha track, and the generator stops drawing beyond 20 yalms.
 //!
@@ -64,7 +73,7 @@ use crate::ffxi_particle_material::FfxiParticleMaterial;
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
 use crate::scheduler_runtime::{ActionAssets, ActionMainDll, GlobalEffectDir};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
-use kuluu_render_core::components::LookComp;
+use kuluu_render_core::components::{IsSelf, LookComp};
 use kuluu_render_core::dat_root::SharedDatRoot;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
@@ -114,21 +123,59 @@ pub enum RippleStep {
     Keep,
 }
 
+/// What the footstep routine remembers of one actor between frames.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RippleMemory {
+    /// An earlier frame within range loaded the actor's footstep effects.
+    footsteps_loaded: bool,
+    /// The start was tried since the actor last entered water.
+    tried: bool,
+}
+
+impl RippleMemory {
+    /// The own character, whose ring also starts when it is first seen in water.
+    pub fn own_character() -> Self {
+        Self {
+            footsteps_loaded: true,
+            tried: false,
+        }
+    }
+}
+
 /// Decides the ring of one actor from its current state, its model ([`admits_ring`]), the terrain
 /// under its feet, and its squared distance to the camera. The model and the distance gate only
 /// the start: a running ring stays.
 pub fn ripple_step(
+    memory: &mut RippleMemory,
     active: bool,
     effects_on: bool,
     admitted: bool,
     terrain: Option<TerrainType>,
     camera_dist_sq: f32,
 ) -> RippleStep {
-    match (effects_on && terrain == Some(RIPPLE_TERRAIN), active) {
-        (false, true) => RippleStep::Stop,
-        (true, false) if admitted && camera_dist_sq < START_RANGE_SQ => RippleStep::Start,
-        _ => RippleStep::Keep,
+    let near = camera_dist_sq < START_RANGE_SQ;
+    let step = if !(effects_on && terrain == Some(RIPPLE_TERRAIN)) {
+        memory.tried = false;
+        if active {
+            RippleStep::Stop
+        } else {
+            RippleStep::Keep
+        }
+    } else if !active && !memory.tried && admitted && near {
+        memory.tried = true;
+        if memory.footsteps_loaded {
+            RippleStep::Start
+        } else {
+            RippleStep::Keep
+        }
+    } else {
+        RippleStep::Keep
+    };
+    // Nibble 0 loads nothing.
+    if near && terrain.is_some_and(|t| t != TerrainType::Object) {
+        memory.footsteps_loaded = true;
     }
+    step
 }
 
 /// The footstep effect assets of the current zone DAT. `assets` is `None` while no zone is
@@ -146,12 +193,21 @@ impl ZoneRippleAssets {
     }
 }
 
-/// The actor roots whose ring runs, each with its ring's mesh entity, and the zone they
-/// started in. The mesh is not a child of the actor: its elements are placed in the world.
+/// One running ring. Its mesh is not a child of the actor: its elements are placed in the
+/// world. `owner` is the world entity, which outlives a reload of the actor's model.
+#[derive(Debug, Clone, Copy)]
+struct Ripple {
+    mesh: Entity,
+    owner: Entity,
+}
+
+/// The actor roots whose ring runs, the [`RippleMemory`] of each world entity, and the zone
+/// both belong to.
 #[derive(Resource, Default)]
 pub struct ActiveRipples {
     zone: Option<u32>,
-    actors: HashMap<Entity, Entity>,
+    actors: HashMap<Entity, Ripple>,
+    memory: HashMap<Entity, RippleMemory>,
 }
 
 /// How far above the feet the ring sits: up to the water surface of the floor's collision
@@ -227,10 +283,12 @@ fn update_water_ripples(
         Option<&ChildOf>,
     )>,
     looks: Query<&LookComp>,
-    (mut equipped, dll, dat_root): (
+    (mut equipped, dll, dat_root, selves, entities): (
         ResMut<EquippedFootInfo>,
         Option<Res<ActionMainDll>>,
         Res<SharedDatRoot>,
+        Query<(), With<IsSelf>>,
+        Query<()>,
     ),
     mut active: ResMut<ActiveRipples>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -242,40 +300,63 @@ fn update_water_ripples(
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene.snapshot);
     if active.zone != current {
         active.zone = current;
-        for (_, mesh) in active.actors.drain() {
-            sim.dampen_generator_drawn_by(mesh);
+        active.memory.clear();
+        for (_, ripple) in active.actors.drain() {
+            sim.dampen_generator_drawn_by(ripple.mesh);
         }
     }
-    active.actors.retain(|actor, mesh| {
+    let ActiveRipples {
+        actors: running_rings,
+        memory,
+        ..
+    } = &mut *active;
+    running_rings.retain(|actor, ripple| {
         let alive = actors.contains(*actor);
         if !alive {
-            sim.dampen_generator_drawn_by(*mesh);
+            sim.dampen_generator_drawn_by(ripple.mesh);
+            // A reloaded model restarts the ring it was running.
+            if let Some(memory) = memory.get_mut(&ripple.owner) {
+                memory.tried = false;
+            }
         }
         alive
     });
+    memory.retain(|owner, _| entities.contains(*owner));
 
     let (Some(geometry), Some(eye)) = (geometry, cam.iter().next().map(|c| c.translation())) else {
         return;
     };
-    let ring = zone.assets.as_deref().and_then(|assets| {
+    // Without the ring assets no ring runs and no actor loads its footstep effects.
+    let Some((assets, directory, def)) = zone.assets.as_deref().and_then(|assets| {
         let (dir, def) = assets.particle_def_scoped(FOOTSTEP_EFFECT_DIR, &RIPPLE_GENERATOR)?;
         Some((assets, dir, *def))
-    });
+    }) else {
+        return;
+    };
     let effects_on = crate::footmark::footstep_effects_on(values.as_deref());
     let dll = dll.as_ref().and_then(|dll| dll.0.as_deref());
     let root: Option<&DatRoot> = dat_root.get().map(AsRef::as_ref);
     for (actor, xf, shown, render, parent) in &actors {
         let feet = xf.translation();
         let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
-        let running = active.actors.get(&actor).copied();
+        let running = running_rings.get(&actor).map(|ripple| ripple.mesh);
+        let owner = parent.map_or(actor, ChildOf::parent);
+        let memory = memory.entry(owner).or_insert_with(|| {
+            if selves.contains(owner) {
+                RippleMemory::own_character()
+            } else {
+                RippleMemory::default()
+            }
+        });
         let drawn = effects_on && shown.is_none_or(|shown| shown.get());
         let point = || water_point(feet, geometry.water_surface_nearest(feet.xz(), feet.y));
         // An equipped look can read its feet DAT, so ask only where a ring could start.
         let admitted = running.is_none() && drawn && terrain == Some(RIPPLE_TERRAIN) && {
-            let look = parent.and_then(|parent| looks.get(parent.parent()).ok());
+            let look = looks.get(owner).ok();
             actor_admits_ring(render, look, dll, root, &mut equipped)
         };
         match ripple_step(
+            memory,
             running.is_some(),
             drawn,
             admitted,
@@ -288,14 +369,11 @@ fn update_water_ripples(
                 }
             }
             RippleStep::Stop => {
-                if let Some(mesh) = active.actors.remove(&actor) {
-                    sim.dampen_generator_drawn_by(mesh);
+                if let Some(ripple) = running_rings.remove(&actor) {
+                    sim.dampen_generator_drawn_by(ripple.mesh);
                 }
             }
             RippleStep::Start => {
-                let Some((assets, directory, def)) = ring else {
-                    continue;
-                };
                 let spawned = spawn_zone_particle_generator(
                     def,
                     assets,
@@ -313,7 +391,7 @@ fn update_water_ripples(
                     &mut commands,
                 );
                 if let Some(mesh) = spawned {
-                    active.actors.insert(actor, mesh);
+                    running_rings.insert(actor, Ripple { mesh, owner });
                 }
             }
         }
