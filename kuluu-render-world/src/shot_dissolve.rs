@@ -13,10 +13,13 @@
 //! player's name in one frame, with one chat log over them. So the held frame includes the
 //! names and excludes the interface.
 //!
+//! The held frame is half the screen's width and height, rounded down (the stage handler
+//! sizes it). It is filled and drawn with linear, clamped sampling (VA 0x10013036 to
+//! 0x10013070), so the outgoing shot is softer than the incoming one.
+//!
 //! Kuluu holds the previous frame while an event runs: the pass copies each finished frame
 //! until a dissolve starts. The copy is frozen while the dissolve draws, so the held frame is
-//! the last frame of the outgoing shot whichever frame the camera cut lands on. Retail holds
-//! a half-size copy; Kuluu holds a full-size one.
+//! the last frame of the outgoing shot whichever frame the camera cut lands on.
 //!
 //! Events and launcher scenes select their own camera and clock. The pass holds frames
 //! only for the selected camera while one of those owners is active.
@@ -92,6 +95,12 @@ impl ShotDissolve {
             (run.remaining_secs / run.total_secs).clamp(0.0, 1.0)
         })
     }
+}
+
+/// The size of the frame an event holds for a view of `view` texels.
+#[cfg(not(target_arch = "wasm32"))]
+fn event_held_size(view: UVec2) -> UVec2 {
+    (view / 2).max(UVec2::ONE)
 }
 
 /// Ticks before it starts, so a dissolve draws its first frame at alpha 1.
@@ -254,20 +263,21 @@ mod render {
     use bevy::core_pipeline::Core3d;
     use bevy::prelude::*;
     use bevy::render::render_resource::{
-        binding_types::{texture_2d, uniform_buffer},
+        binding_types::{sampler, texture_2d, uniform_buffer},
         BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BlendComponent,
         BlendFactor, BlendOperation, BlendState, CachedRenderPipelineId, ColorTargetState,
-        ColorWrites, Extent3d, FragmentState, LoadOp, MultisampleState, Operations, PipelineCache,
-        PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
-        ShaderStages, ShaderType, StoreOp, Texture, TextureDescriptor, TextureDimension,
-        TextureFormat, TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor,
-        UniformBuffer, VertexState,
+        ColorWrites, Extent3d, FilterMode, FragmentState, LoadOp, MultisampleState, Operations,
+        PipelineCache, PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor,
+        RenderPipelineDescriptor, Sampler, SamplerBindingType, SamplerDescriptor, ShaderStages,
+        ShaderType, StoreOp, Texture, TextureDescriptor, TextureDimension, TextureFormat,
+        TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor, UniformBuffer,
+        VertexState,
     };
     use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
     use bevy::render::view::{ExtractedView, ViewTarget};
     use bevy::render::{Extract, RenderApp, RenderStartup};
 
-    use super::{SceneCameraDissolve, ShotDissolve};
+    use super::{event_held_size, SceneCameraDissolve, ShotDissolve};
     use crate::camera::OperatorCamera;
     use crate::cutscene::CutsceneMode;
     use kuluu_render_core::processed_frame_order::{
@@ -303,6 +313,8 @@ mod render {
         operator_cam: Option<Entity>,
         /// An event runs, so finished frames are held for a dissolve.
         hold_frames: bool,
+        /// The held frame belongs to an event, not to a launcher scene.
+        event_frame: bool,
         alpha: f32,
         feedback_alpha: f32,
     }
@@ -317,6 +329,7 @@ mod render {
         if let Some(scene) = scene.as_ref() {
             data.operator_cam = Some(scene.camera);
             data.hold_frames = true;
+            data.event_frame = false;
             data.alpha = scene.alpha;
             data.feedback_alpha = scene.feedback_alpha;
             return;
@@ -324,6 +337,7 @@ mod render {
         data.feedback_alpha = 0.0;
         data.operator_cam = operator_cameras.iter().next();
         data.hold_frames = mode.as_ref().is_some_and(|mode| mode.active);
+        data.event_frame = true;
         data.alpha = dissolve.as_ref().map_or(0.0, |dissolve| dissolve.alpha());
     }
 
@@ -331,12 +345,13 @@ mod render {
     struct DissolvePassGpu {
         shader: Handle<Shader>,
         bgl: BindGroupLayoutDescriptor,
+        sampler: Sampler,
         uniform: UniformBuffer<DissolveUniform>,
         feedback_uniform: UniformBuffer<DissolveUniform>,
         feedback: Option<TextureView>,
         held: Option<(Texture, TextureView)>,
         held_key: Option<(Entity, u32, u32, TextureFormat)>,
-        /// The held texture contains a finished frame of the current view size.
+        /// The held texture contains a finished frame at its current size.
         held_valid: bool,
         /// The copy and blend pipelines for the view format they were queued for.
         pipelines: Option<(
@@ -346,8 +361,8 @@ mod render {
     }
 
     impl DissolvePassGpu {
-        /// Keeps the held texture at the view's size and format. A rebuilt texture holds
-        /// no frame yet.
+        /// Keeps the held texture at `size` and the view's format. A rebuilt texture
+        /// holds no frame yet.
         fn ensure_held(
             &mut self,
             device: &RenderDevice,
@@ -397,7 +412,11 @@ mod render {
         })
     }
 
-    fn init_shot_dissolve_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
+    fn init_shot_dissolve_gpu(
+        mut commands: Commands,
+        asset_server: Res<AssetServer>,
+        device: Res<RenderDevice>,
+    ) {
         commands.insert_resource(DissolvePassGpu {
             shader: asset_server.load("embedded://kuluu_render_world/shot_dissolve.wesl"),
             bgl: BindGroupLayoutDescriptor::new(
@@ -405,11 +424,18 @@ mod render {
                 &BindGroupLayoutEntries::sequential(
                     ShaderStages::FRAGMENT,
                     (
-                        texture_2d(TextureSampleType::Float { filterable: false }),
+                        texture_2d(TextureSampleType::Float { filterable: true }),
                         uniform_buffer::<DissolveUniform>(false),
+                        sampler(SamplerBindingType::Filtering),
                     ),
                 ),
             ),
+            sampler: device.create_sampler(&SamplerDescriptor {
+                label: Some("shot_dissolve_sampler"),
+                mag_filter: FilterMode::Linear,
+                min_filter: FilterMode::Linear,
+                ..Default::default()
+            }),
             uniform: UniformBuffer::default(),
             feedback_uniform: UniformBuffer::default(),
             feedback: None,
@@ -501,7 +527,18 @@ mod render {
         }
 
         let format = target.main_texture_format();
-        gpu.ensure_held(&device, operator_cam, target.main_texture().size(), format);
+        let view_size = target.main_texture().size();
+        let held_size = if data.event_frame {
+            let size = event_held_size(UVec2::new(view_size.width, view_size.height));
+            Extent3d {
+                width: size.x,
+                height: size.y,
+                depth_or_array_layers: 1,
+            }
+        } else {
+            view_size
+        };
+        gpu.ensure_held(&device, operator_cam, held_size, format);
         if gpu.pipelines.is_none_or(|(f, _)| f != format) {
             let copy_id =
                 pipeline_cache.queue_render_pipeline(pipeline_descriptor(&gpu, format, false));
@@ -548,7 +585,7 @@ mod render {
             let group = device.create_bind_group(
                 label,
                 &bgl,
-                &BindGroupEntries::sequential((source, bind)),
+                &BindGroupEntries::sequential((source, bind, &gpu.sampler)),
             );
             let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
                 label: Some(label),
@@ -716,6 +753,15 @@ mod tests {
         assert_eq!(dissolve.alpha(), 1.0);
         dissolve.start(0);
         assert!(!dissolve.is_running());
+    }
+
+    /// The reference holds a 640x360 copy of a 1280x720 screen.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_event_holds_a_frame_of_half_the_view() {
+        assert_eq!(event_held_size(UVec2::new(1280, 720)), UVec2::new(640, 360));
+        assert_eq!(event_held_size(UVec2::new(1281, 721)), UVec2::new(640, 360));
+        assert_eq!(event_held_size(UVec2::ONE), UVec2::ONE);
     }
 
     #[test]
