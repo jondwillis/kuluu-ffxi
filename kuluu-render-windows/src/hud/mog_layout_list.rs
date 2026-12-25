@@ -12,14 +12,15 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::LineHeight;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
 
 use super::chrome::menu_frame;
 use super::dialog::{mog_house_menu_frame, MogHouseMenuOwned};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
-use super::item_screen::CoversCompassClock;
-use super::item_ui::{self, text_font, theme};
+use super::item_screen::{
+    detail_card_frame, detail_text_style, spawn_detail_icon, CoversCompassClock, DETAIL_ICON_GAP_PX,
+};
+use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::style::{self, pt};
@@ -30,7 +31,6 @@ use kuluu_render_ui::input_mode::InputMode;
 /// Rows the list draws at a time.
 const ROWS: usize = list_view::LIST_ROWS;
 const LIST_WIDTH: f32 = 182.0;
-const DETAIL_WIDTH: f32 = 366.0;
 /// Lines the detail card can show under the item name.
 const DETAIL_LINES: usize = 8;
 
@@ -93,6 +93,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
     list.width = pt(LIST_WIDTH);
     list.display = Display::None;
     list.flex_direction = FlexDirection::Column;
+    list.row_gap = pt(0.0);
     list.padding = UiRect {
         left: pt(2.0),
         right: pt(2.0),
@@ -123,13 +124,9 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 );
             }
         });
-    let (mut card, fill, border) = menu_frame();
-    card.width = pt(DETAIL_WIDTH);
-    card.min_height = pt(56.0);
-    card.display = Display::None;
-    card.padding = UiRect::axes(pt(7.0), pt(3.0));
+    let (mut card, fill, border) = detail_card_frame();
     card.flex_direction = FlexDirection::Row;
-    card.column_gap = pt(11.0);
+    card.column_gap = pt(DETAIL_ICON_GAP_PX);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -142,25 +139,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|card| {
-            let (plate, mut node, fill, border) = list_view::slot_plate();
-            node.width = pt(32.0);
-            node.height = pt(32.0);
-            node.margin = UiRect::top(pt(8.0));
-            card.spawn((plate, node, fill, border))
-                .with_children(|plate| {
-                    plate.spawn((
-                        CardIcon,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: pt(-1.0),
-                            top: pt(-2.0),
-                            width: pt(32.0),
-                            height: pt(32.0),
-                            ..default()
-                        },
-                        ImageNode::new(placeholder),
-                    ));
-                });
+            spawn_detail_icon(card, (CardIcon, ImageNode::new(placeholder)));
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
@@ -173,8 +152,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                     text.spawn((
                         CardLine(line),
                         Text::new(""),
-                        text_font(13.0),
-                        LineHeight::Px(16.0),
+                        detail_text_style(),
                         TextLayout::default(),
                         TextColor(theme::TEXT),
                         Node {
@@ -447,6 +425,7 @@ pub(super) fn update_layout_list(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::item_ui::text_font;
     use kuluu_snapshot::{ContainerView, InventoryItem};
 
     /// Bevy refuses a system whose queries could reach one component twice.
