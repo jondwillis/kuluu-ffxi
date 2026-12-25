@@ -602,9 +602,11 @@ mod tests {
         picker.items = vec![(1, "Helm".into()), (2, "Hello!".into())];
         let mut buffer = ChatBuffer::with_prefix("HEL");
         keys(&mut picker, &mut buffer, &[Key::Tab]);
+        // The item and the dictionary phrase with the same text each keep a row.
         assert_eq!(
             picker.view().rows,
             [
+                "Hello!",
                 "Hello!",
                 "Helm",
                 "Help me out!",
