@@ -1,0 +1,62 @@
+{
+ "record": "Reference readings: Edit Equip. Set Storage Options, grid-focus list order, in-use marks",
+ "actor": "implement-084c-w260",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "bead": "kuluu-next-zqlo.31.66",
+ "targets": ["kuluu-next-zqlo.31.57", "kuluu-next-zqlo.31.60", "kuluu-next-zdd.20.5"],
+ "reference": "build/reference-november, launcher baseline profile, 1280x720, private --user-dir, control port 54320, control-port capture and keys",
+ "setup": "private local slot (--why db), West Ronfaure, Surveysixr (charid 20). Inventory size raised to 60 and the w222 fixture items added by SQL; later rounds replaced the inventory (relogin each time) with 7 named items per round.",
+ "evidence_dir": "artifacts/implement-084c-w260/",
+ "open_route": "numpad minus > Right > Macros > Edit Equip. Set > Set001 > Edit (grid focus). Enter on a cell opens its piece list.",
+ "storage_options": {
+  "inputs": "Main list (cursor on Storage Options): Right; Left; Enter; Down; Escape; Enter; Down x n; Enter. Also Legs and Main lists with Mog Wardrobe and Mog Satchel holding one item each.",
+  "rule": [
+   "Enter on the Storage Options row opens a container list at the right, help title 'Select a form of storage.', cursor on Inventory at every open.",
+   "Rows: Inventory, Mog Safe, Mog Safe 2, Storage, Mog Locker, Mog Satchel, Mog Sack, Mog Case, Mog Wardrobe, Mog Wardrobe 2 to 8. Mog Sack with size 0 is listed and opens an empty list.",
+   "Right does not open it: Right moves to the last row of the list page and Left returns to the first row.",
+   "Escape in the container list returns to the piece list with the cursor on Storage Options.",
+   "Enter on a container returns to the piece list: that container's items that fit the slot, cursor on Storage Options. The header icon cell shows '1' for Mog Wardrobe and stays blank for Inventory and Mog Satchel.",
+   "The default list is Inventory only: with Hume Slacks only in Mog Wardrobe the Legs list was empty, and a satchel dagger was absent from the Main list.",
+   "Opening a slot list again from the grid goes back to Inventory.",
+   "Grid focus keeps showing the last listed container (empty after Mog Safe; wardrobe items after a Mog Wardrobe pick).",
+   "Up on the first row and Down on the last row do not wrap (single taps)."
+  ],
+  "frames": ["16_list_so.png", "17_so_enter.png", "19_so_esc.png", "20_so_right.png", "21_left.png", "23_safe.png", "24_safe_grid.png", "25_safe_reenter.png", "26_so_menu_after_safe.png", "28_sack_enter.png", "53_legs_inv.png", "54_legs_wardrobe.png", "56_legs_picked.png", "63_main_satchel.png", "70_feet.png", "71_up_at_top.png", "72_down_past.png"]
+ },
+ "grid_focus_order": {
+  "inputs": "Fresh open; Enter on Main; Escape; Escape to set list, then Escape and reopen; grid to Feet; Enter; Escape. Rounds B, C, D: relogin with a new bag, fresh open, Enter on a cell, Escape.",
+  "rule": [
+   "A fresh Edit window lists every equippable Inventory item in bag slot order. Equipped items are green and keep their bag place.",
+   "Opening any slot's piece list, also one with a single item (Feet), and returning to the grid leaves the grid list in the piece-list sort order, whole inventory, not filtered by slot.",
+   "The sorted order lasts while the Edit window is open. Leaving to the set list and opening Edit again shows bag order.",
+   "The w222 reading 'worn first, then bag order' does not hold: an equipped arrow in bag slot 3 stayed third (50_fresh_a.png)."
+  ],
+  "sorted_order_seen": {
+   "round_A": "Bronze Dagger, Judge's Bow, Judge's Arrow, Tenax Strap, Hatchling Shield, Scarlet Ribbon, Hume Tunic",
+   "round_B": "Judge's Bow, Troll Gun, Judge's Arrow, Bronze Bullet, Willow Fish. Rod, Little Worm, Chakram",
+   "round_C": "Hume Slacks, Hume M Boots, Judge's Gorget, Orc Belt, Judge's Cape, Judge's Earring, Ascetic's Ring",
+   "round_D": "Tenax Strap, Hatchling Shield, Scarlet Ribbon, Hume Tunic, Hume M Gloves, Hume Slacks, Hume M Boots"
+  },
+  "frames": ["06_edit_fresh.png", "08_back_grid.png", "10_reopen.png", "12_feet_list.png", "13_after_feet.png", "50_fresh_a.png", "52_sorted_a.png", "roundB_fresh.png", "roundB_sorted.png", "roundC_fresh.png", "roundC_sorted.png", "roundD_fresh.png", "roundD_sorted.png"]
+ },
+ "in_use_marks": {
+  "inputs": "/macro book 5; /macro set 7; Macros > Edit Macro; Down x4; Enter; Enter (Confirm); Down x2; Up x3; Escape; hold lctrl. Then Edit Equip. Set > Set002 > Use Current > Yes; Set002 > Equip; Down x2; Down x2; Escape; Enter.",
+  "rule": [
+   "The macro book list underlines the book in use in red.",
+   "No macro set list exists. Confirm on a book opens the button editor directly; Up and Down step the set and only the title 'Macro Set Book05 (#n)' names it. No mark.",
+   "After editor browsing, the held Ctrl palette showed the last set viewed.",
+   "The Edit Equip. Set list shows no mark on a set just equipped ('Set #2 equipped.'), at once or after reopening."
+  ],
+  "frames": ["33_books.png", "35_setlist.png", "37_pal_down2.png", "38_pal_up.png", "39_held_ctrl.png", "45_after_equip.png", "46_cursor_off.png", "47_reopen.png"]
+ },
+ "side_observation": "The piece-list cursor index carried from one slot list to the next after a pick (59_list.png). Choosing a container reset it to Storage Options.",
+ "unknown": [
+  "the container list on a character that lacks a container, other than Mog Sack size 0",
+  "header icon for Mog Wardrobe 2 to 8 and the other containers",
+  "Right and Left on a list longer than one page",
+  "order between Chakram and Tenax Strap, and of kinds absent from the fixture",
+  "Style Lock marks"
+ ],
+ "state_restored": "Local slot released, private database removed. The launcher used --user-dir in build/; USER/14 of the shared install is identical to the pre-run copy. USER/10 appeared during the run from another session and was left. Reference stopped; port lease and reservation released."
+}
