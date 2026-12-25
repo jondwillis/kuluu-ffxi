@@ -334,8 +334,8 @@ impl Default for CameraAxes {
 }
 
 /// The Config > Mouse/Cam. Camera View choice. Under `Normal` only manual input and the eye's
-/// distance band move the chase yaw. Under `ChaseCam`, character movement starts a swing of the
-/// eye round the player toward the point behind the character's facing ([`chase_swing_step`]).
+/// distance band move the chase yaw. Under `ChaseCam`, the eye also swings toward the point behind
+/// the character's facing ([`chase_swing_step`]).
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CameraView {
     #[default]
@@ -343,35 +343,37 @@ pub enum CameraView {
     ChaseCam,
 }
 
-/// The share of the Chase Cam swing's remaining angle left after one 30 FPS frame. With the player
-/// standing, the reference kept 0.944 to 0.949 of it per frame across six traces.
-pub const CHASE_SWING_KEEP_PER_FRAME: f32 = 0.946;
+/// The share of its way to the point behind the character that the Chase Cam swing moves the eye
+/// each 60 Hz tick (docs/chase-cam-follow-law-implement-d433-w16-20261225.json).
+pub const CHASE_SWING_SHARE_PER_TICK: f32 = 0.025;
 
-/// The swing's dead zone half-width, `acos(0.99)`: a step never takes the camera nearer behind
-/// than this, and a camera inside it does not swing. So the swing ends abruptly and never fully
-/// centres. The reference ended 0.1386 to 0.1411 rad round in five trials, its last step short.
-pub const CHASE_SWING_DEADZONE: f32 = 0.1415;
+/// The swing does not act while the cosine between the eye's direction from the look point and the
+/// direction behind the body is this or more: within `acos(0.99)` of behind.
+pub const CHASE_SWING_BEHIND_DOT: f32 = 0.99;
 
-/// Slack on [`CHASE_SWING_DEADZONE`] for a camera that a step left on its edge, so float error in
-/// the rig's re-derived yaw does not keep a stationary swing alive with steps too small to see.
-const CHASE_SWING_DEADZONE_SLACK: f32 = 1e-3;
+/// The swing does not act while that cosine is this or less: more than `acos(-0.5)` from behind,
+/// that is while the character faces the camera.
+pub const CHASE_SWING_FACING_DOT: f32 = -0.5;
 
-/// The swing does not act while the camera is more than this far round from behind the
-/// character, that is while the character faces the camera. The reference walking toward its
-/// camera stopped swinging between 1.9 and 2.2 rad.
-pub const CHASE_SWING_FACING_LIMIT: f32 = 2.0 * std::f32::consts::FRAC_PI_3;
-
-/// One frame of the Chase Cam swing for a camera `rel` radians round from behind the character
-/// (chase yaw minus the behind yaw, wrapped to -pi..pi), over `dt` seconds. Returns the yaw step
-/// to add, or `None` when the swing does not act: inside the dead zone or past the facing limit.
-pub fn chase_swing_step(rel: f32, dt: f32) -> Option<f32> {
-    let off = rel.abs();
-    if off < CHASE_SWING_DEADZONE + CHASE_SWING_DEADZONE_SLACK || off > CHASE_SWING_FACING_LIMIT {
+/// The horizontal move (x, z) that the Chase Cam swing gives the eye over `ticks` of at most one
+/// 60 Hz tick: a share of the way to the point `reach` behind the body from the look point.
+/// `behind` is the unit horizontal direction behind the body, and `reach` is the 3D distance from
+/// the eye to `look` before the swing. Returns `None` outside the angle window. The eye's height
+/// does not move, and nothing holds the eye at the window's edge.
+pub fn chase_swing_step(
+    eye: Vec3,
+    look: Vec3,
+    behind: Vec2,
+    reach: f32,
+    ticks: f32,
+) -> Option<Vec2> {
+    let ground = Vec2::new(eye.x, eye.z);
+    let center = Vec2::new(look.x, look.z);
+    let dot = behind.dot((ground - center).try_normalize()?);
+    if dot <= CHASE_SWING_FACING_DOT || dot >= CHASE_SWING_BEHIND_DOT {
         return None;
     }
-    let keep = CHASE_SWING_KEEP_PER_FRAME.powf(dt * 30.0);
-    let next = (off * keep).max(CHASE_SWING_DEADZONE);
-    Some(rel.signum() * (next - off))
+    Some((center + behind * reach - ground) * CHASE_SWING_SHARE_PER_TICK * ticks)
 }
 
 impl ChaseCamera {
@@ -2018,63 +2020,113 @@ mod tests {
         );
     }
 
-    /// Steps a swing from `rel` at `dt` until it stops; returns the final rel and the step count.
-    fn run_swing(mut rel: f32, dt: f32) -> (f32, usize) {
-        let mut steps = 0;
-        while let Some(step) = chase_swing_step(rel, dt) {
-            rel += step;
-            steps += 1;
-            assert!(steps < 10_000, "the swing never stopped");
+    /// The unit horizontal direction behind a body at reference heading `heading`, in Bevy axes.
+    fn behind(heading: f32) -> Vec2 {
+        -Vec2::from_angle(heading)
+    }
+
+    /// Runs the swing for `ticks` steps of `share` ticks each, taking the reach anew each step.
+    /// Returns the eye and whether the last step still moved it.
+    fn swung(mut eye: Vec3, look: Vec3, heading: f32, ticks: usize, share: f32) -> (Vec3, bool) {
+        let mut moved = false;
+        for _ in 0..ticks {
+            let reach = eye.distance(look);
+            let step = chase_swing_step(eye, look, behind(heading), reach, share);
+            moved = step.is_some();
+            if let Some(step) = step {
+                eye.x += step.x;
+                eye.z += step.y;
+            }
         }
-        (rel, steps)
+        (eye, moved)
+    }
+
+    /// The angle of `eye` round from behind the body, seen from `look`.
+    fn off_behind(eye: Vec3, look: Vec3, heading: f32) -> f32 {
+        behind(heading)
+            .angle_to(Vec2::new(eye.x - look.x, eye.z - look.z))
+            .abs()
+    }
+
+    /// Frames of the stored reference backward walk: one frame is two ticks.
+    #[test]
+    fn chase_swing_moves_the_eye_as_the_reference_walking_back() {
+        let first = Vec3::new(-430.0, 52.7815, -375.0);
+        let second = Vec3::new(-429.9588, 52.7815, -375.1407);
+        for (eye, look, heading, expected) in [
+            (
+                first,
+                Vec3::new(-426.0174, 51.2803, -374.9999),
+                0.7358,
+                second,
+            ),
+            (
+                second,
+                Vec3::new(-426.0578, 51.2767, -375.0005),
+                1.3036,
+                Vec3::new(-429.8203, 52.7815, -375.3316),
+            ),
+        ] {
+            let (moved, _) = swung(eye, look, heading, 2, 1.0);
+            assert!(moved.distance(expected) < 0.001, "{moved} != {expected}");
+        }
+        let eye = Vec3::new(-429.9993, 52.7819, -375.0751);
+        let (moved, _) = swung(eye, Vec3::new(-426.0005, 51.2832, -374.942), 0.6537, 2, 1.0);
+        let expected = Vec3::new(-429.9691, 52.7819, -375.1966);
+        assert!(moved.distance(expected) < 0.001, "{moved} != {expected}");
     }
 
     #[test]
-    fn chase_swing_closes_the_reference_share_per_frame() {
-        // Reference sidestep trace, player standing: rel -0.549 at frame 54, -0.464 at frame 57.
-        let mut rel = -0.549_f32;
-        for _ in 0..3 {
-            rel += chase_swing_step(rel, 1.0 / 30.0).unwrap();
+    fn chase_swing_holds_off_outside_its_window() {
+        // The stored reference backward walk: its eye stops once the body faces too far round.
+        let eye = Vec3::new(-429.3455, 52.7815, -375.6419);
+        let look = Vec3::new(-426.3087, 51.2539, -375.0161);
+        let step = chase_swing_step(eye, look, behind(2.3615), eye.distance(look), 1.0);
+        assert_eq!(step, None);
+        let look = Vec3::ZERO;
+        let at = |angle: f32| Vec3::new(angle.cos(), 0.0, angle.sin()) * 4.0;
+        let steps = |angle: f32| chase_swing_step(at(angle), look, Vec2::X, 4.0, 1.0);
+        let (near, far) = (CHASE_SWING_BEHIND_DOT.acos(), CHASE_SWING_FACING_DOT.acos());
+        assert_eq!(steps(near - 0.001), None);
+        assert!(steps(near + 0.001).is_some());
+        assert!(steps(-far + 0.001).is_some());
+        assert_eq!(steps(far + 0.001), None);
+    }
+
+    /// Stored reference traces with the player standing. A sidestep ran its last swing frame 25
+    /// frames after frame 54 and stayed 0.1402 round. A tap ran 4 and stayed 0.1407 round.
+    #[test]
+    fn chase_swing_ends_where_the_reference_did_while_standing() {
+        for (eye, look, heading, frames, rel) in [
+            (
+                Vec3::new(-425.9021, 52.7915, -373.3194),
+                Vec3::new(-429.2904, 51.0892, -373.115),
+                -2.65334,
+                25,
+                0.1402,
+            ),
+            (
+                Vec3::new(-426.3488, 52.7957, -377.3391),
+                Vec3::new(-426.1025, 51.2961, -373.9838),
+                1.67288,
+                4,
+                0.1407,
+            ),
+        ] {
+            let (end, moved) = swung(eye, look, heading, 2 * frames + 2, 1.0);
+            assert!(!moved, "still swinging after {frames} frames");
+            assert!(swung(eye, look, heading, 2 * frames - 1, 1.0).1);
+            let off = off_behind(end, look, heading);
+            assert!((off - rel).abs() < 0.0015, "{off} != {rel}");
         }
-        assert!((rel - -0.464).abs() < 0.005, "rel after three frames {rel}");
     }
 
     #[test]
-    fn chase_swing_stops_on_the_dead_zone_edge_at_the_reference_frame() {
-        // Reference sidestep: -0.549 at frame 54, last step at frame 79 to -0.1402.
-        let (rel, steps) = run_swing(-0.549, 1.0 / 30.0);
-        assert!((rel - -0.1402).abs() < 0.003, "final rel {rel}");
-        assert!(steps.abs_diff(25) <= 3, "{steps} steps");
-        // Reference six-frame tap: -0.1754 at frame 54, stopped at -0.1407 at frame 58.
-        let (rel, steps) = run_swing(-0.1754, 1.0 / 30.0);
-        assert!((rel - -0.1407).abs() < 0.003, "final rel {rel}");
-        assert_eq!(steps, 4);
-        // A camera already inside the dead zone keeps its offset.
-        assert_eq!(chase_swing_step(0.13, 1.0 / 30.0), None);
-        assert_eq!(chase_swing_step(-0.14, 1.0 / 30.0), None);
-    }
-
-    #[test]
-    fn chase_swing_holds_off_while_the_character_faces_the_camera() {
-        let limit = CHASE_SWING_FACING_LIMIT;
-        assert!(chase_swing_step(limit - 0.01, 1.0 / 30.0).is_some());
-        assert_eq!(chase_swing_step(limit + 0.01, 1.0 / 30.0), None);
-        // The reference walking toward its camera stayed at rel -3.07.
-        assert_eq!(chase_swing_step(-3.07, 1.0 / 30.0), None);
-    }
-
-    #[test]
-    fn chase_swing_keeps_its_rate_at_other_frame_rates() {
-        let (at_30, _) = run_swing(1.0, 1.0 / 30.0);
-        let mut at_60 = 1.0_f32;
-        for _ in 0..20 {
-            at_60 += chase_swing_step(at_60, 1.0 / 60.0).unwrap();
-        }
-        let mut at_30_ten = 1.0_f32;
-        for _ in 0..10 {
-            at_30_ten += chase_swing_step(at_30_ten, 1.0 / 30.0).unwrap();
-        }
-        assert!((at_60 - at_30_ten).abs() < 1e-4, "{at_60} vs {at_30_ten}");
-        assert!((at_30 - CHASE_SWING_DEADZONE).abs() < 1e-6);
+    fn chase_swing_keeps_its_rate_in_split_ticks() {
+        let look = Vec3::ZERO;
+        let eye = Vec3::new(-4.0, 1.5, 0.0);
+        let (whole, _) = swung(eye, look, 1.0, 10, 1.0);
+        let (split, _) = swung(eye, look, 1.0, 20, 0.5);
+        assert!(whole.distance(split) < 0.01, "{whole} vs {split}");
     }
 }
