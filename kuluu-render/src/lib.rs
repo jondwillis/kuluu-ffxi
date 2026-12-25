@@ -27,6 +27,9 @@ pub use kuluu_render_effects::byte_space_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_effects::celestial_particles;
 pub use kuluu_render_gfx::action_assets;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_gfx::byte_space_target;
+pub use kuluu_render_gfx::fade_alpha;
 pub use kuluu_render_ui::byte_space_ui;
 pub use kuluu_render_ui::catalogue_art;
 pub use kuluu_render_ui::catalogue_panel_gate;
@@ -383,8 +386,8 @@ impl<S> ViewerPlugins<S> {
     }
 
     /// Omits [`byte_space_particles::ByteSpaceParticlePlugin`], so source-alpha particle
-    /// elements blend in the linear HDR target instead of on stored bytes. Both default
-    /// compositions include the plugin because the reference blends stored bytes.
+    /// elements and fading actors blend in the linear HDR target instead of on stored bytes.
+    /// Both default compositions include the plugin because the reference blends stored bytes.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_linear_particle_blending(mut self) -> Self {
         self.byte_space_particles = false;
@@ -1203,6 +1206,18 @@ mod position_derived_sub_area_composition_tests {
             .with_linear_particle_blending()
             .build()
             .contains::<ByteSpaceParticlePlugin>());
+    }
+
+    #[test]
+    fn the_near_camera_fade_is_omitted_without_other_render_changes() {
+        use crate::byte_space_particles::ByteSpaceParticlePlugin;
+        use crate::near_camera_fade::NearCameraFadePlugin;
+        let baseline = ViewerPlugins::<EmptySource>::reference().build();
+        assert!(baseline.enabled::<NearCameraFadePlugin>());
+        let omitted = baseline.disable::<NearCameraFadePlugin>();
+        assert!(!omitted.enabled::<NearCameraFadePlugin>());
+        assert!(omitted.enabled::<ByteSpaceParticlePlugin>());
+        assert!(omitted.enabled::<crate::actor_arrival::BaselineActorFadePlugin>());
     }
 }
 

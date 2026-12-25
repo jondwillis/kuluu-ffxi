@@ -7,6 +7,8 @@
 
 pub mod action_assets;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod byte_space_target;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod dat_d3m;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_mmb;
@@ -15,6 +17,7 @@ pub mod dat_mzb;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
 pub mod distortion_ring;
+pub mod fade_alpha;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_zone_material;
 pub mod gpu_assets;

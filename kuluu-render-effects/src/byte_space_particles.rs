@@ -1,4 +1,5 @@
-//! Byte-space compositing for source-alpha, additive and reverse-subtract particle elements.
+//! Byte-space compositing for source-alpha, additive and reverse-subtract particle elements,
+//! and for fading actors.
 //!
 //! The reference draws into an 8-bit, non-sRGB target, so its fixed-function blend mixes
 //! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, `dst' = src * a + dst` for
@@ -7,13 +8,19 @@
 //! light veil over a dark object then lifts it much more than the reference does: the
 //! Beaucedine Blizzards sheet fitted 1.4-1.8x the reference alpha for the same authored
 //! alpha (kuluu-next-fk50.72). An additive halo over a dark wall also reads
-//! brighter and wider (kuluu-next-fk50.98).
+//! brighter and wider (kuluu-next-fk50.98). A see-through actor over a dark scene reads too
+//! solid; no change of its alpha fits dark and bright scenes at once
+//! (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
 //!
 //! Owner and contract:
 //! - [`FfxiParticleMaterial`] elements that `byte_space_eligible` accepts get a byte-space
 //!   pipeline: an [`SCRATCH_FORMAT`] colour target, stored-byte fragment output, and
-//!   an alpha channel that accumulates coverage ([`retarget_to_byte_space`]). Only HDR,
+//!   an alpha channel that accumulates coverage
+//!   ([`kuluu_render_gfx::byte_space_target::retarget_to_byte_space`]). Only HDR,
 //!   single-sample, non-OIT views get it; other views keep linear blending.
+//! - The blended parts of a fading [`FfxiSkinnedMaterial`] actor and their depth-only siblings
+//!   get the same pipeline. The siblings write no colour, but in the HDR pass they would split
+//!   the actor into many runs. Opaque actors and overlay draws stay in the linear passes.
 //! - This plugin owns the `Transparent3d` phase of every non-OIT view during the render
 //!   stage. [`ByteSpaceParticleSet::Hold`] moves those phases out of Bevy's resource, so the
 //!   stock `main_transparent_pass_3d` finds nothing to draw, and [`ByteSpaceParticleSet::Draw`]
@@ -28,7 +35,8 @@
 //!
 //! Profiles: `ViewerPlugins` adds this plugin to both its Reference and Enhanced
 //! compositions. Omit it (`ViewerPlugins::with_linear_particle_blending`) to keep linear
-//! blending; materials then never request the byte-space target.
+//! blending; materials then never request the byte-space target. A fading actor then uses the
+//! linear-light alpha of `skinned_ffxi.wesl`, as it does in a multisampled view.
 
 use std::collections::{HashMap, HashSet};
 
@@ -37,7 +45,6 @@ use bevy::camera::{MainPassResolutionOverride, Viewport};
 use bevy::core_pipeline::core_3d::{main_transparent_pass_3d, Transparent3d};
 use bevy::core_pipeline::oit::OrderIndependentTransparencySettings;
 use bevy::core_pipeline::{Core3d, Core3dSystems};
-use bevy::pbr::MeshPipelineKey;
 use bevy::prelude::*;
 use bevy::render::camera::ExtractedCamera;
 use bevy::render::diagnostic::RecordDiagnostics;
@@ -46,12 +53,11 @@ use bevy::render::render_phase::{
 };
 use bevy::render::render_resource::{
     binding_types::texture_2d, BindGroup, BindGroupEntries, BindGroupLayoutDescriptor,
-    BindGroupLayoutEntries, BlendComponent, BlendFactor, BlendOperation, CachedRenderPipelineId,
-    ColorTargetState, ColorWrites, Extent3d, FragmentState, LoadOp, MultisampleState, Operations,
-    PipelineCache, PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor,
-    RenderPipelineDescriptor, ShaderStages, StoreOp, Texture, TextureDescriptor, TextureDimension,
-    TextureFormat, TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor,
-    VertexState,
+    BindGroupLayoutEntries, CachedRenderPipelineId, ColorTargetState, ColorWrites, Extent3d,
+    FragmentState, LoadOp, MultisampleState, Operations, PipelineCache, PrimitiveState,
+    RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor, ShaderStages,
+    StoreOp, Texture, TextureDescriptor, TextureDimension, TextureFormat, TextureSampleType,
+    TextureUsages, TextureView, TextureViewDescriptor, VertexState,
 };
 use bevy::render::renderer::{RenderContext, RenderDevice, ViewQuery};
 use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
@@ -63,73 +69,14 @@ use kuluu_render_core::scene_copy::{
     insertion_points, interleave, InterleavedStep, PhaseSlot, SceneCopyDrawers, SceneCopyQueue,
     SceneCopySet,
 };
+use kuluu_render_gfx::byte_space_target::{HDR_FORMAT, SCRATCH_FORMAT};
+use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterial;
 
-/// The colour format a byte-space particle pipeline draws into. UNORM without sRGB: the
-/// blend unit mixes the stored bytes themselves.
-pub const SCRATCH_FORMAT: TextureFormat = TextureFormat::Rgba8Unorm;
 /// The scratch texture's second view. Writes through it encode and reads decode, so the
 /// seed and restore passes convert between linear light and stored bytes in hardware.
 const SCRATCH_SRGB_FORMAT: TextureFormat = TextureFormat::Rgba8UnormSrgb;
-/// Bevy's main texture format for an `Hdr` camera.
-const HDR_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
-const BYTE_SPACE_SHADER_DEF: &str = "BYTE_SPACE_TARGET";
-const BYTE_SPACE_PIPELINE_LABEL: &str = "ffxi_particle_byte_space";
 
-/// The alpha channel of the scratch accumulates coverage, `a' = a + a_dst * (1 - a)`. The
-/// seed writes zero, so a restore reads zero only where no particle fragment had alpha.
-const COVERAGE_ALPHA: BlendComponent = BlendComponent {
-    src_factor: BlendFactor::One,
-    dst_factor: BlendFactor::OneMinusSrcAlpha,
-    operation: BlendOperation::Add,
-};
-
-/// The colour blend of an additive element on the scratch: SRCALPHA / ONE, as the reference
-/// stores it. The fragment premultiplies, so the factors are ONE / ONE.
-const ADDITIVE_COLOR: BlendComponent = BlendComponent {
-    src_factor: BlendFactor::One,
-    dst_factor: BlendFactor::One,
-    operation: BlendOperation::Add,
-};
-
-/// Converts a particle material pipeline to the byte-space target. Returns false, and leaves
-/// the descriptor unchanged, unless the view is HDR, single-sample and without OIT, and the
-/// element blends. The runner draws a converted pipeline only into the scratch texture.
-///
-/// Bevy draws `AlphaMode::Add` with its premultiplied blend key: ONE / ONE_MINUS_SRC_ALPHA,
-/// with the fragment alpha written as zero. On the scratch, the alpha channel carries
-/// coverage instead, so an additive pipeline gets [`ADDITIVE_COLOR`] and the coverage alpha.
-pub fn retarget_to_byte_space(
-    descriptor: &mut RenderPipelineDescriptor,
-    mesh_key: MeshPipelineKey,
-) -> bool {
-    if mesh_key.msaa_samples() != 1 || mesh_key.contains(MeshPipelineKey::OIT_ENABLED) {
-        return false;
-    }
-    let Some(fragment) = descriptor.fragment.as_mut() else {
-        return false;
-    };
-    let Some(Some(target)) = fragment.targets.first_mut() else {
-        return false;
-    };
-    if target.format != HDR_FORMAT {
-        return false;
-    }
-    let Some(blend) = target.blend.as_mut() else {
-        return false;
-    };
-    blend.alpha = COVERAGE_ALPHA;
-    if mesh_key.intersection(MeshPipelineKey::BLEND_RESERVED_BITS)
-        == MeshPipelineKey::BLEND_PREMULTIPLIED_ALPHA
-    {
-        blend.color = ADDITIVE_COLOR;
-    }
-    target.format = SCRATCH_FORMAT;
-    fragment.shader_defs.push(BYTE_SPACE_SHADER_DEF.into());
-    descriptor.label = Some(BYTE_SPACE_PIPELINE_LABEL.into());
-    true
-}
-
-/// Selects byte-space compositing for source-alpha particle elements. See the module docs.
+/// Selects byte-space compositing for particle elements and fading actors. See the module docs.
 pub struct ByteSpaceParticlePlugin;
 
 /// Ordering boundaries of the byte-space particle path.
@@ -154,7 +101,8 @@ impl Plugin for ByteSpaceParticlePlugin {
         embedded_asset!(app, "byte_space_particles.wesl");
         app.add_systems(
             PostUpdate,
-            mark_byte_space_materials.in_set(ByteSpaceParticleSet::Mark),
+            (mark_byte_space_materials, mark_byte_space_actor_materials)
+                .in_set(ByteSpaceParticleSet::Mark),
         );
         app.sub_app_mut(RenderApp)
             .init_resource::<HeldTransparentPhases>()
@@ -196,6 +144,23 @@ impl Plugin for ByteSpaceParticlePlugin {
 /// Keeps every eligible material on the byte-space target, including materials created
 /// after startup, and clears the flag from a material that stops being eligible.
 fn mark_byte_space_materials(materials: Option<ResMut<Assets<FfxiParticleMaterial>>>) {
+    let Some(mut materials) = materials else {
+        return;
+    };
+    let changes: Vec<_> = materials
+        .iter()
+        .filter(|(_, material)| material.byte_space_target() != material.byte_space_eligible())
+        .map(|(id, _)| id)
+        .collect();
+    for id in changes {
+        if let Some(mut material) = materials.get_mut(id) {
+            material.set_byte_space_target(true);
+        }
+    }
+}
+
+/// Keeps every fading or depth-only actor material on the byte-space target.
+fn mark_byte_space_actor_materials(materials: Option<ResMut<Assets<FfxiSkinnedMaterial>>>) {
     let Some(mut materials) = materials else {
         return;
     };
@@ -364,7 +329,8 @@ fn init_gpu(mut commands: Commands, assets: Res<AssetServer>, cache: Res<Pipelin
     });
 }
 
-/// True when a phase item's pipeline was converted by [`retarget_to_byte_space`]. A pipeline
+/// True when a phase item's pipeline was converted by
+/// [`kuluu_render_gfx::byte_space_target::retarget_to_byte_space`]. A pipeline
 /// that is not ready reads false; the draw skips it in either pass.
 fn draws_in_byte_space(cache: &PipelineCache, id: CachedRenderPipelineId) -> bool {
     cache.get_render_pipeline(id).is_some()
@@ -594,72 +560,6 @@ fn full_screen_copy(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::render::render_resource::BlendState;
-
-    fn hdr_descriptor(blend: Option<BlendState>) -> RenderPipelineDescriptor {
-        RenderPipelineDescriptor {
-            label: Some("ffxi_particle".into()),
-            fragment: Some(FragmentState {
-                targets: vec![Some(ColorTargetState {
-                    format: HDR_FORMAT,
-                    blend,
-                    write_mask: ColorWrites::ALL,
-                })],
-                ..default()
-            }),
-            ..default()
-        }
-    }
-
-    fn single_sample() -> MeshPipelineKey {
-        MeshPipelineKey::from_msaa_samples(1)
-    }
-
-    #[test]
-    fn a_blended_hdr_pipeline_moves_to_the_scratch_format_with_coverage_alpha() {
-        let mut descriptor = hdr_descriptor(Some(BlendState::ALPHA_BLENDING));
-        assert!(retarget_to_byte_space(&mut descriptor, single_sample()));
-        let fragment = descriptor.fragment.as_ref().unwrap();
-        let target = fragment.targets[0].as_ref().unwrap();
-        assert_eq!(target.format, SCRATCH_FORMAT);
-        let blend = target.blend.unwrap();
-        assert_eq!(blend.color, BlendState::ALPHA_BLENDING.color);
-        assert_eq!(blend.alpha, COVERAGE_ALPHA);
-        assert!(fragment.shader_defs.contains(&BYTE_SPACE_SHADER_DEF.into()));
-    }
-
-    #[test]
-    fn other_views_and_unblended_pipelines_stay_linear() {
-        let unchanged = |mut descriptor: RenderPipelineDescriptor, key| {
-            let before = format!("{descriptor:?}");
-            assert!(!retarget_to_byte_space(&mut descriptor, key));
-            assert_eq!(format!("{descriptor:?}"), before);
-        };
-        let blended = || hdr_descriptor(Some(BlendState::ALPHA_BLENDING));
-        unchanged(blended(), MeshPipelineKey::from_msaa_samples(4));
-        unchanged(blended(), single_sample() | MeshPipelineKey::OIT_ENABLED);
-        unchanged(hdr_descriptor(None), single_sample());
-        let mut ldr = blended();
-        ldr.fragment.as_mut().unwrap().targets[0]
-            .as_mut()
-            .unwrap()
-            .format = TextureFormat::Rgba8UnormSrgb;
-        unchanged(ldr, single_sample());
-    }
-
-    #[test]
-    fn an_additive_pipeline_adds_one_to_one_on_the_scratch() {
-        let mut descriptor = hdr_descriptor(Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING));
-        let additive = single_sample() | MeshPipelineKey::BLEND_PREMULTIPLIED_ALPHA;
-        assert!(retarget_to_byte_space(&mut descriptor, additive));
-        let target = descriptor.fragment.as_ref().unwrap().targets[0]
-            .as_ref()
-            .unwrap();
-        assert_eq!(target.format, SCRATCH_FORMAT);
-        let blend = target.blend.unwrap();
-        assert_eq!(blend.color, ADDITIVE_COLOR);
-        assert_eq!(blend.alpha, COVERAGE_ALPHA);
-    }
 
     #[test]
     fn source_alpha_and_additive_elements_take_the_byte_space_target() {
@@ -767,6 +667,43 @@ mod tests {
              additive MMB, textured subtractive, sky layer, projected, reverse-subtract D3m \
              sheet, textureless D3m reverse subtract, subtract byte 0x41, untextured MMB \
              reverse subtract"
+        );
+    }
+
+    #[test]
+    fn only_fading_and_depth_only_actor_materials_take_the_byte_space_target() {
+        use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterialCache;
+        let mut app = App::new();
+        app.init_resource::<Assets<FfxiSkinnedMaterial>>()
+            .add_systems(Update, mark_byte_space_actor_materials);
+        let mut cache = FfxiSkinnedMaterialCache::default();
+        let handles = {
+            let mut materials = app
+                .world_mut()
+                .resource_mut::<Assets<FfxiSkinnedMaterial>>();
+            [
+                cache.get_for_phase(None, true, &mut materials),
+                cache.get_depth_only(None, &mut materials),
+                cache.get_or_create(None, &mut materials),
+                cache.get_overlay(None, Handle::default(), &mut materials),
+            ]
+        };
+        let flags = |app: &App| {
+            let materials = app.world().resource::<Assets<FfxiSkinnedMaterial>>();
+            handles
+                .each_ref()
+                .map(|h| materials.get(h).unwrap().byte_space_target())
+        };
+        assert_eq!(
+            flags(&app),
+            [false; 4],
+            "no material asks for the byte-space target before the plugin's system runs"
+        );
+        app.update();
+        assert_eq!(
+            flags(&app),
+            [true, true, false, false],
+            "fading, depth-only, opaque, overlay"
         );
     }
 
@@ -1185,27 +1122,6 @@ mod tests {
         let (centre, corner) = capture_sheet(false, Sheet::ReverseSubtractTextured);
         assert_grey(centre, 0.0, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
-    }
-
-    #[test]
-    fn a_reverse_subtract_pipeline_keeps_its_colour_blend_on_the_scratch() {
-        let reverse_subtract = BlendState {
-            color: BlendComponent {
-                src_factor: BlendFactor::One,
-                dst_factor: BlendFactor::One,
-                operation: BlendOperation::ReverseSubtract,
-            },
-            alpha: BlendComponent::REPLACE,
-        };
-        let mut descriptor = hdr_descriptor(Some(reverse_subtract));
-        let multiply = single_sample() | MeshPipelineKey::BLEND_MULTIPLY;
-        assert!(retarget_to_byte_space(&mut descriptor, multiply));
-        let target = descriptor.fragment.as_ref().unwrap().targets[0]
-            .as_ref()
-            .unwrap();
-        let blend = target.blend.unwrap();
-        assert_eq!(blend.color, reverse_subtract.color);
-        assert_eq!(blend.alpha, COVERAGE_ALPHA);
     }
 
     fn test_view() -> ExtractedView {

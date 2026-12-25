@@ -55,9 +55,10 @@ use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform, FfxiSkinRegistry,
-    FfxiSkinSlot, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache, ATTR_COLOR, ATTR_JOINT0,
-    ATTR_JOINT1, ATTR_JOINT_WEIGHT, ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0, ATTR_POSITION1,
+    FadeAlpha, FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform,
+    FfxiSkinRegistry, FfxiSkinSlot, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache, ATTR_COLOR,
+    ATTR_JOINT0, ATTR_JOINT1, ATTR_JOINT_WEIGHT, ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0,
+    ATTR_POSITION1,
 };
 
 #[derive(Debug, Clone)]
@@ -7675,15 +7676,27 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
-/// The blend alpha of an actor at `near_factor` from the camera eye.
-fn near_fade_blend_alpha(near_factor: f32) -> f32 {
+/// The blend alphas of an actor at `near_factor` from the camera eye.
+fn near_fade_blend_alpha(near_factor: f32) -> FadeAlpha {
     actor_colour_blend_alpha(near_factor)
 }
 
 impl CutsceneOpacity {
-    /// The linear-light blend alpha that draws this event opacity at the reference strength.
+    /// The blend alphas that draw this event opacity. The stored-byte alpha infers the gain of
+    /// an actor colour alpha: the one recorded event opacity, 0.375, fits display alpha 0.43
+    /// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json). The linear-light
+    /// alpha takes no gain.
+    pub fn fade_alpha(self) -> FadeAlpha {
+        let opacity = self.0.clamp(0.0, 1.0);
+        FadeAlpha {
+            stored_bytes: actor_colour_blend_alpha(opacity).stored_bytes,
+            linear_light: linear_blend_alpha(opacity),
+        }
+    }
+
+    /// The display alpha of [`Self::fade_alpha`].
     pub fn blend_alpha(self) -> f32 {
-        linear_blend_alpha(self.0.clamp(0.0, 1.0))
+        self.fade_alpha().stored_bytes
     }
 }
 
@@ -7780,9 +7793,11 @@ pub fn apply_self_body_fade(
         } else {
             1.0
         };
-        let opacity = camera
-            * near.map_or(1.0, |near| near_fade_blend_alpha(near.0))
-            * event.map_or(1.0, |event| event.blend_alpha());
+        let alpha = FadeAlpha::same(camera)
+            * near.map_or(FadeAlpha::OPAQUE, |near| near_fade_blend_alpha(near.0))
+            * event.map_or(FadeAlpha::OPAQUE, |event| event.fade_alpha());
+        // The linear-light alpha is below 1 whenever either alpha is, so it decides the phase.
+        let opacity = alpha.linear_light;
         // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
         let last = applied.get(&root.0).copied().unwrap_or(1.0);
         if opacity >= 1.0 && last >= 1.0 {
@@ -7803,7 +7818,7 @@ pub fn apply_self_body_fade(
             else {
                 continue;
             };
-            registry.set_instance_opacity(slot.0, opacity);
+            registry.set_instance_opacity(slot.0, alpha);
             let Some(current) = materials.get(&material.0) else {
                 continue;
             };
@@ -8014,6 +8029,8 @@ mod self_body_fade_tests {
         let (far_slot, _) = actor(world, false, 1.0);
         let (event_slot, event_wire) = actor(world, false, 1.0);
         world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
+        let (edge_slot, edge_wire) = actor(world, false, 1.0);
+        world.entity_mut(edge_wire).insert(CutsceneOpacity(0.9));
         world
             .resource_mut::<kuluu_render_core::view_camera::SelfBodyFade>()
             .opacity = 0.5;
@@ -8021,17 +8038,58 @@ mod self_body_fade_tests {
         let registry = app.world().resource::<FfxiSkinRegistry>();
         assert_eq!(
             registry.instance_opacity(self_slot),
-            0.5 * near_fade_blend_alpha(0.5)
+            0.5 * near_fade_blend_alpha(0.5).stored_bytes
         );
         assert_eq!(
             registry.instance_opacity(npc_slot),
-            near_fade_blend_alpha(0.25)
+            near_fade_blend_alpha(0.25).stored_bytes
         );
-        assert_eq!(near_fade_blend_alpha(0.85), 1.0, "opaque below factor 1");
+        assert_eq!(
+            near_fade_blend_alpha(0.85),
+            FadeAlpha::OPAQUE,
+            "opaque below factor 1"
+        );
+        // The camera fade has no exponent; the near and event fades keep theirs.
+        for (slot, linear_light) in [
+            (self_slot, 0.5 * 0.765),
+            (npc_slot, 0.516),
+            (event_slot, 0.572),
+            (edge_slot, 0.942),
+            (far_slot, 1.0),
+        ] {
+            let got = registry.instance(slot).linear_opacity;
+            assert!((got - linear_light).abs() < 0.001, "{slot}: {got}");
+        }
+        assert_eq!(registry.instance_opacity(edge_slot), 1.0);
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
         assert!(
-            (registry.instance_opacity(event_slot) - 0.375f32.powf(0.57)).abs() < 1e-6,
-            "a 0x6C event opacity draws through the same blended path at its linear-light alpha"
+            (registry.instance_opacity(event_slot) - 0.469).abs() < 1e-3,
+            "a 0x6C event opacity draws through the same blended path at its display alpha"
+        );
+        // Only a fading part may enter the byte-space path; a far actor keeps its opaque draw.
+        let slots = [self_slot, npc_slot, event_slot, far_slot];
+        let mut parts = app
+            .world_mut()
+            .query::<(&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>)>();
+        let world = app.world();
+        let materials = world.resource::<Assets<FfxiSkinnedMaterial>>();
+        let mut eligible = [false; 4];
+        for (slot, material) in parts.iter(world) {
+            if let Some(at) = slots.iter().position(|wanted| *wanted == slot.0) {
+                eligible[at] = materials.get(&material.0).unwrap().byte_space_eligible();
+                assert_eq!(material.0 != opaque, eligible[at]);
+            }
+        }
+        assert_eq!(eligible, [true, true, true, false]);
+        let mut parts = app
+            .world_mut()
+            .query::<(&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>)>();
+        let world = app.world();
+        let materials = world.resource::<Assets<FfxiSkinnedMaterial>>();
+        let edge = parts.iter(world).find(|(slot, _)| slot.0 == edge_slot);
+        assert!(
+            materials.get(&edge.unwrap().1 .0).unwrap().fading,
+            "an event opacity that only linear light shows still blends"
         );
     }
 }

@@ -10,32 +10,32 @@
 //! publishes it.
 
 use bevy::prelude::*;
+use kuluu_render_gfx::fade_alpha::FadeAlpha;
 
 /// Opacity of the own body while the server flags it invisible: actor colour alpha 0x27 over
 /// the neutral 0x80, the value the reference gives the own player.
 pub const SELF_TRANSLUCENT_OPACITY: f32 = 39.0 / 128.0;
 
-/// Exponent that turns a reference actor opacity into the alpha Kuluu blends with.
-///
-/// The reference blends display-encoded colours and Kuluu blends linear light, so the same
-/// alpha looks much fainter in Kuluu. Paired frames of the Ancestry Moogle "Display
-/// translucently" row (0x6C value 48, opacity 0.375) fit alpha 0.43 in display values and
-/// 0.57 in linear light on the reference, against 0.37 linear in Kuluu
-/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). `0.375^0.57` is 0.57,
-/// and the curve keeps 0 and 1 fixed. Only that one value is measured for the exponent;
-/// intermediate fade frames and other opacity sources follow the same curve.
-const DISPLAY_OPACITY_BLEND_EXPONENT: f32 = 0.57;
-
 /// The reference draws an actor colour alpha stronger than its value: frames at near-camera
-/// factors 0.63, 0.71 and 0.83 fit display alphas 0.80, 0.89 and 0.98
-/// (docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json), and the own
+/// factors 0.63, 0.71 and 0.83 fit display alphas 0.80, 0.89 and 0.98 over a bright backdrop
+/// (docs/near-camera-fade-alpha-paired-implement-b978-w38-20261223.json), factors 0.17 to 0.67
+/// fit the same gain over a dark one
+/// (docs/near-camera-fade-paired-observation-implement-084c-w216-20261224.json), and the own
 /// invisible colour 0.305 fits 0.38
 /// (docs/own-invisible-body-alpha-paired-implement-c399-w64-20261224.json).
 const ACTOR_COLOUR_ALPHA_GAIN: f32 = 1.25;
 
-/// The linear-light blend alpha that draws a reference opacity at the reference strength.
+/// Exponent that approximates a stored-byte blend where the target blends linear light. Without
+/// it a dark body over a bright backdrop looks much too faint. It is fitted on one frame pair,
+/// the Ancestry Moogle at opacity 0.375
+/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). It draws the actor too
+/// solid over a dark backdrop, and no exponent fits both
+/// (docs/near-camera-fade-blend-model-implement-084c-w232-20261224.json).
+const LINEAR_LIGHT_FADE_EXPONENT: f32 = 0.57;
+
+/// The linear-light blend alpha that approximates a reference opacity.
 pub(crate) fn linear_blend_alpha(opacity: f32) -> f32 {
-    opacity.powf(DISPLAY_OPACITY_BLEND_EXPONENT)
+    opacity.powf(LINEAR_LIGHT_FADE_EXPONENT)
 }
 
 /// The opacity the reference draws for an actor colour alpha of `alpha`, where 1 is the
@@ -44,9 +44,13 @@ pub(crate) fn actor_colour_opacity(alpha: f32) -> f32 {
     (alpha * ACTOR_COLOUR_ALPHA_GAIN).min(1.0)
 }
 
-/// The linear-light blend alpha of an actor whose reference colour alpha is `alpha`.
-pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> f32 {
-    linear_blend_alpha(actor_colour_opacity(alpha))
+/// The blend alphas of an actor whose reference colour alpha is `alpha`.
+pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> FadeAlpha {
+    let opacity = actor_colour_opacity(alpha);
+    FadeAlpha {
+        stored_bytes: opacity,
+        linear_light: linear_blend_alpha(opacity),
+    }
 }
 
 /// How an actor is drawn.
@@ -92,14 +96,19 @@ impl ActorVisibility {
         }
     }
 
-    /// The blend alpha this decision gives the body, multiplied into the actor's composite gain.
-    pub fn body_opacity(self) -> f32 {
+    /// The alphas this decision gives the body, multiplied into the actor's composite gain.
+    pub fn body_fade(self) -> FadeAlpha {
         match self {
             Self::SelfTranslucent | Self::SelfTranslucentNamed => {
                 actor_colour_blend_alpha(SELF_TRANSLUCENT_OPACITY)
             }
-            Self::Shown | Self::Hidden => 1.0,
+            Self::Shown | Self::Hidden => FadeAlpha::OPAQUE,
         }
+    }
+
+    /// The display alpha of [`Self::body_fade`].
+    pub fn body_opacity(self) -> f32 {
+        self.body_fade().stored_bytes
     }
 
     /// Whether the decision changes how the body draws, so the actor needs a composite draw.
@@ -161,12 +170,84 @@ mod tests {
         );
     }
 
+    /// Reference display alphas at the recorded eye distances.
+    #[test]
+    fn a_near_actor_draws_at_the_recorded_display_alpha() {
+        use crate::near_camera_fade::{
+            near_camera_factor, NEAR_CAMERA_FADE_FAR, NEAR_CAMERA_FADE_NEAR,
+        };
+        let drawn = |horizontal| {
+            actor_colour_blend_alpha(near_camera_factor(
+                horizontal,
+                NEAR_CAMERA_FADE_NEAR,
+                NEAR_CAMERA_FADE_FAR,
+            ))
+            .stored_bytes
+        };
+        for (horizontal, recorded) in [(0.406, 0.83), (0.356, 0.62), (0.306, 0.42), (0.256, 0.21)] {
+            let alpha = drawn(horizontal);
+            assert!((alpha - recorded).abs() < 0.04, "{horizontal}: {alpha}");
+        }
+        assert_eq!(drawn(0.2), 0.0);
+        assert_eq!(drawn(0.456), 1.0, "opaque before the factor reaches 1");
+        assert_eq!(drawn(0.5), 1.0);
+    }
+
+    #[test]
+    fn the_colour_alpha_gain_scales_the_display_alpha_and_stops_at_opaque() {
+        for (alpha, want) in [
+            (0.0, 0.0),
+            (1.0 / 6.0, 0.208),
+            (1.0 / 3.0, 0.417),
+            (0.5, 0.625),
+            (2.0 / 3.0, 0.833),
+            (0.83, 1.0),
+            (48.0 / 128.0, 0.469),
+        ] {
+            let drawn = actor_colour_blend_alpha(alpha).stored_bytes;
+            assert!((drawn - want).abs() < 0.001, "{alpha}: {drawn}");
+        }
+    }
+
+    /// An HDR view without the byte-space target draws `linear_light`. The expected values are
+    /// the alphas of the linear-light blend that came before the stored-byte one: exponent 0.57
+    /// on the near, event and invisible fades, none on a routine colour
+    /// (docs/near-camera-fade-check-implement-084c-w283-20261225.json).
+    #[test]
+    fn a_view_without_the_byte_space_target_keeps_the_linear_light_alphas() {
+        use crate::ffxi_actor_render::CutsceneOpacity;
+        use crate::routine_colour::RoutineActorColour;
+        let pin = |what: &str, fade: FadeAlpha, stored_bytes: f32, linear_light: f32| {
+            assert!(
+                (fade.stored_bytes - stored_bytes).abs() < 0.001
+                    && (fade.linear_light - linear_light).abs() < 0.001,
+                "{what}: {fade:?}"
+            );
+        };
+        for (factor, stored_bytes, linear_light) in [
+            (0.5, 0.625, 0.765),
+            (1.0 / 3.0, 0.417, 0.607),
+            (1.0 / 6.0, 0.208, 0.409),
+        ] {
+            let fade = actor_colour_blend_alpha(factor);
+            pin("near camera", fade, stored_bytes, linear_light);
+        }
+        let invisible = ActorVisibility::SelfTranslucent.body_fade();
+        pin("own invisible body", invisible, 0.381, 0.577);
+        for (opacity, stored_bytes, linear_light) in [(0.375, 0.469, 0.572), (0.9, 1.0, 0.942)] {
+            let fade = CutsceneOpacity(opacity).fade_alpha();
+            pin("event opacity", fade, stored_bytes, linear_light);
+        }
+        // Colour alpha byte 25 is the routine value 0.244.
+        let routine = RoutineActorColour::starting([128.0; 4], [128, 128, 128, 25], 0, false);
+        pin("routine colour", routine.fade_alpha(), 0.244, 0.244);
+    }
+
     #[test]
     fn self_keeps_name_rules() {
         let s = ActorVisibility::SelfTranslucent;
         assert!(s.hides_nameplate() && !s.hides_model() && s.translucent());
-        // 39/128 draws at display alpha 0.38, which is 0.58 in linear light.
-        assert!((s.body_opacity() - 0.577).abs() < 0.005);
+        assert!((s.body_opacity() - 0.381).abs() < 0.001);
         assert!(!ActorVisibility::Shown.hides_nameplate());
         assert_eq!(ActorVisibility::Shown.body_opacity(), 1.0);
     }

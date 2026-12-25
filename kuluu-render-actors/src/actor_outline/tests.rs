@@ -3,7 +3,9 @@ use bevy::prelude::*;
 use ffxi_dat::fixed_light::ModelOutline;
 use kuluu_render_core::config_values::ConfigFieldValues;
 use kuluu_render_gfx::outline_pass::{outline_tag, ActorOutlines, BLUR_EFFECT};
-use kuluu_render_gfx::skinned_ffxi_material::{FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry};
+use kuluu_render_gfx::skinned_ffxi_material::{
+    FadeAlpha, FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry,
+};
 
 use super::publish_actor_outlines;
 use crate::actor_arrival::DEPARTED_GAIN;
@@ -55,7 +57,7 @@ fn tag(app: &App, slot: u32) -> f32 {
 fn set_gain(app: &mut App, slot: u32, gain: f32) {
     app.world_mut()
         .resource_mut::<FfxiSkinRegistry>()
-        .set_instance_composite_gain(slot, gain);
+        .set_instance_composite_gain(slot, FadeAlpha::same(gain));
     app.update();
 }
 

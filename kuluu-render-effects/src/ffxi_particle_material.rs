@@ -641,7 +641,7 @@ impl Material for FfxiParticleMaterial {
         // The soft glow replaces the colour blend. It can turn on one frame before the
         // byte-space flag clears, so it wins.
         if key.bind_group_data.byte_space_target && !key.bind_group_data.soft_glow {
-            crate::byte_space_particles::retarget_to_byte_space(descriptor, key.mesh_key);
+            kuluu_render_gfx::byte_space_target::retarget_to_byte_space(descriptor, key.mesh_key);
         }
         Ok(())
     }
