@@ -1777,8 +1777,8 @@ fn settle_placement(
 /// Otherwise the rise is the one priced into the pitch change. The first frame after a hold drops
 /// that change, whose time the held frames already covered.
 ///
-/// A pitch change priced from an eye near the vertical prices to a rise with no useful bound, since
-/// the rate there is almost zero. The rise stops at [`TILT_MAX_RISE`] and keeps the change's sign.
+/// A pitch change from an eye near the vertical prices to a rise with no useful bound, since the
+/// rate there is almost zero. The rise stops at [`TILT_MAX_RISE`] and keeps the change's sign.
 fn tilt_rise(
     pitch: Option<(f32, f32)>,
     distance: f32,
