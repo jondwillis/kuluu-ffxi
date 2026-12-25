@@ -655,11 +655,10 @@
   {
    "family": "audio",
    "scenario": "Zone change after a s2c 0x060 volume change: the next zone's music is audible again",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 78326630d matches the static specification: after volume 0 a same-track zone change restores full level without a new stream. Waits only for the live reference check (acceptance 3 of the Bead). Synthetic provider.",
+   "status": "matched",
+   "reason": "Paired: after volume 0 a same-track zone change restores full level in one step with no new stream in both clients; a different-track change fades the old track from full and starts the new one at full. Kuluu 78326630d, reference pin 4cb22de1. Synthetic packet.",
    "bead": "kuluu-next-zm81.55",
-   "evidence": "docs/music-live-level-zone-change-kuluu-check-implement-d433-w22-20261225.json | docs/music-live-level-zone-change-static-implement-d433-w5-20261225.json",
+   "evidence": "docs/music-live-level-zone-change-paired-implement-d433-w26-20261225.json | docs/music-live-level-zone-change-kuluu-check-implement-d433-w22-20261225.json",
    "identity": "d433-w22-78326630d"
   },
   {

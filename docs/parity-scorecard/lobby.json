@@ -1249,11 +1249,11 @@
    "family": "lobby",
    "scenario": "Settings Management: save result for a never-logged-in character",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu reports 'Settings file saved.'; the reference reports 'File not found'. USER folders were not equal.",
+   "reason_class": "needs-fix",
+   "reason": "Reference says File not found when USER/<id> has no file of the backup set; Kuluu writes an empty slot and reports saved.",
    "bead": "kuluu-next-zqlo.31.148",
-   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
-   "identity": "084c-w447-a8490daa9"
+   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
+   "identity": "084c-w461-ref"
   }
  ]
 }

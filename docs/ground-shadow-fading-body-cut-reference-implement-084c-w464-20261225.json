@@ -1,0 +1,19 @@
+{
+ "schema": "reference-observations",
+ "observer": "implement-084c-w464",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-ctw2.3.1.7"],
+ "method": "Reread of the stored death frames of implement-084c-w392; no client was launched. Ratio = luma of a frame divided by frame 197 (body and shadow gone) on the same pixels. Body opacity per frame is in docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json.",
+ "frames": "artifacts/implement-084c-w392/death/f0080.png to f0092.png, f0197.png",
+ "columns_x": [910, 915, 920, 925, 930, 935, 940, 945, 950],
+ "ratio_at_y237": {
+  "frame_80_body_1.0": [0.73, 0.65, 0.90, 0.66, 1.29, 1.74, 1.72, 0.11, 0.15],
+  "frame_89_body_0.38": [0.73, 0.65, 0.96, 0.90, 1.17, 1.28, 1.29, 0.11, 0.15],
+  "frame_91_body_0.02": [0.73, 0.65, 0.99, 0.98, 1.03, 1.06, 1.06, 0.11, 0.15],
+  "frame_92_body_gone": [1.00, 1.00, 0.99, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00]
+ },
+ "result": "The reference's fading body cuts its own ground blob with a hard edge down to body opacity 0.02: at frame 91 columns 920 to 940 hold no blob while column 945 reads 0.11. The cut stays until the body and the blob go off together.",
+ "kuluu": "Commit 23eb07231, artifacts/implement-084c-w440/r_death233.png and death frames 229 to 233, model 2340: the fading body cuts the blob with a hard edge. Same behaviour; the two clients used different frame sizes, so the edge positions were not compared pixel for pixel.",
+ "evidence": "artifacts/implement-084c-w464/ref_ratio.png (frames 80, 86, 88, 89 / 90, 91, 92, 197)",
+ "scorecard": "unchanged"
+}
