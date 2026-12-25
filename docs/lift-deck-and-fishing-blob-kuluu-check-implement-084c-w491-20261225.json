@@ -1,0 +1,124 @@
+{
+ "schema": "kuluu-check",
+ "id": "lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w491",
+ "beads": [
+  "kuluu-next-0cy.45",
+  "kuluu-next-ctw2.3.1.6"
+ ],
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "kuluu": "commit 9b08a54a8, stage branch implement-084c-stage8, NOT on main; build/implement-084c-stage8/bin/kuluu-9b08a54a8; its unit tests were still running at check time",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing (30 FPS), minimal-ui",
+  "reference": "stored halves only (pin 4cb22de, game 30261102_0, baseline); no reference client launched",
+  "server": "ephemeral local server slot 3 (--why transport, full), baseline database, released after the run; no fixture restore needed",
+  "clients": "observer and walker Surveyfoun (Kuluu); partner Surveyfour (headless Kuluu, same build)"
+ },
+ "evidence_root": "artifacts/implement-084c-w491",
+ "lift": {
+  "bead": "kuluu-next-0cy.45",
+  "method": "Zone 237, lrec sampler (artifacts/implement-084c-w491/run.py) polls drawn_self_pose about once per rendered frame; 1.75 s numpad8 holds. Scripts t1.py, t2.py, an.py, sm.py.",
+  "walking": {
+   "landing_lower": "west 8.84 yalm in 1.766 s (5.00 yalm/s), north 4.85 yalm/s; steps 0.167 or multiples",
+   "deck_upper_at_rest": "straight runs 4.95 yalm/s (south, -10.05 to -14.22 in 0.842 s) and 4.88 yalm/s (north); steps 0.167/0.333",
+   "deck_lower_at_rest": "east run: 17 of 27 steps 0.167, largest 0.59 across a 0.141 s sample gap; west run onto the landing 5.03 yalm/s, largest 0.642 across a 0.123 s gap",
+   "jumps_0.8_or_more": 0,
+   "wall_contact": "At the upper deck's edges (y -9.72 and -14.05) a held key cycles x -56.15/-55.83 at about 0.35 yalm a step. Reference not recorded for this spot; not scored."
+  },
+  "ride": {
+   "descent": {
+    "duration_s": 7.35,
+    "yalm_per_s_after_first_sample": 1.49,
+    "first_sample_step": 0.99,
+    "mean_step": 0.069,
+    "max_step_after_first": 0.188,
+    "reversals": 0
+   },
+   "ascent": {
+    "duration_s": 7.5,
+    "yalm_per_s_after_first_sample": 1.49,
+    "first_sample_step": 0.746,
+    "mean_step": 0.068,
+    "max_step_after_first": 0.156,
+    "reversals": 0
+   },
+   "note": "x,y constant through both rides; the player ends on the deck. Largest later step is 2.7x (descent) and 2.3x (ascent) the mean, on long sample intervals. The first-sample jump predates the fix (w478 trace 0.83): kuluu-next-0cy.46."
+  },
+  "boarding": "Walked aboard from the upper side (x -56.75) and the lower side (x -56.06).",
+  "closed_gate": "Upper gate cycle x -52.1354/-52.3021, rest -52.1386 (reference -52.136/-52.303).",
+  "verdict": "matched"
+ },
+ "fishing_blob": {
+  "bead": "kuluu-next-ctw2.3.1.6",
+  "method": "w468 fixture: zone 270, observer (-223,30.25,111), partner (-219,30.25,108), mobs despawned, default camera (framing equal to the w468 frame), Shadows Normal against Off, config value checked before each frame. Same patch rule as w468 (ratio below 0.75) on 2560x1440 frames box-downscaled to 1280x720, and on the full frame. Vana about 18:00 to 19:45 (w468 17:40); the blob did not change across that span.",
+  "standing_px": {
+   "at_1280": [
+    [
+     30,
+     8
+    ],
+    [
+     30,
+     8
+    ],
+    [
+     29,
+     8
+    ]
+   ],
+   "at_2560": [
+    61,
+    14
+   ],
+   "at_2560_halved": [
+    30.5,
+    7
+   ],
+   "reference": [
+    29,
+    7
+   ]
+  },
+  "status_56_px": {
+   "at_1280": [
+    [
+     50,
+     12
+    ],
+    [
+     50,
+     12
+    ]
+   ],
+   "at_2560": [
+    102,
+    25
+   ],
+   "at_2560_halved": [
+    51,
+    12.5
+   ],
+   "reference": "48x12 (rod equipped), 49x12 (ranged slot empty)"
+  },
+  "ratio_to_reference": {
+   "status_56_width": "1.02 to 1.06",
+   "status_56_height": "1.00 to 1.04",
+   "standing_width": "1.03 to 1.05",
+   "standing_height": "1.00 at 2560, 1.14 (one pixel) at 1280"
+  },
+  "limits": "One partner body (Hume male, ranged slot empty). Only status 56 observed. The partner's fishing animation ended on its own after some seconds; status 56 was resent before each pair.",
+  "frames": [
+   "artifacts/implement-084c-w491/st1_normal.png",
+   "artifacts/implement-084c-w491/st1_off.png",
+   "artifacts/implement-084c-w491/fi1_normal.png",
+   "artifacts/implement-084c-w491/fi1_off.png",
+   "artifacts/implement-084c-w491/fi3_normal.png",
+   "artifacts/implement-084c-w491/fi3_off.png",
+   "artifacts/implement-084c-w491/st3_normal.png",
+   "artifacts/implement-084c-w491/sheet_blob.png",
+   "artifacts/implement-084c-w491/m.py"
+  ],
+  "verdict": "matched"
+ }
+}

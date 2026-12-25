@@ -49,6 +49,9 @@ pub struct ReferenceMotion {
     batch_key: Option<u128>,
     /// Horizontal distance still to travel, applied whole by the next terrain frame.
     owed: Vec3,
+    /// A lift deck holds the feet: a frame moves them horizontally and keeps their height, and
+    /// the deck's owner sets the height after the step.
+    carried: bool,
 }
 
 /// The render frame a fixed tick runs inside, as the caller reads it from the app clock.
@@ -92,6 +95,7 @@ impl Default for ReferenceMotion {
             clock: None,
             batch_key: None,
             owed: Vec3::ZERO,
+            carried: false,
         }
     }
 }
@@ -170,6 +174,21 @@ impl ReferenceMotion {
     /// Hands the queued distance to an owner that moves in the same call.
     pub fn take_owed(&mut self) -> Vec3 {
         std::mem::take(&mut self.owed)
+    }
+
+    /// Marks the actor as carried by a lift deck, or released from one. A change of state ends
+    /// any fall and makes the next uncarried frame query the floor. The terrain frame clock and
+    /// any queued distance run on.
+    pub fn set_carried(&mut self, carried: bool) {
+        if self.carried == carried {
+            return;
+        }
+        self.carried = carried;
+        self.grounded = true;
+        self.fall_step = 0.0;
+        self.stored = None;
+        self.placement_stall = false;
+        self.refresh = true;
     }
 
     pub fn reset(&mut self) {
@@ -252,6 +271,23 @@ impl ReferenceMotion {
                     request_z = requested.z,
                 );
                 requested = Vec3::ZERO;
+            }
+            // The deck is the floor, and it is not in the zone geometry: no fall, landing or
+            // floor gate applies, only the walls stop the move.
+            if self.carried {
+                if requested.length() > IDLE_DISTANCE {
+                    let horizontal = resolve_contact(source, feet, feet + requested);
+                    wall |= horizontal.touched_wall;
+                    if matches!(
+                        horizontal.status,
+                        ContactStatus::GeometryUnavailable | ContactStatus::InvalidInput
+                    ) {
+                        self.reset();
+                        return (feet, false, wall);
+                    }
+                    feet = Vec3::new(horizontal.feet.x, feet.y, horizontal.feet.z);
+                }
+                continue;
             }
             // A grounded actor that has not moved keeps its height without a query. Re-querying
             // can alternate at a curb edge: the fall misses the edge and the next query lifts
@@ -681,5 +717,38 @@ mod tests {
         let (feet, _, _) = motion.advance(&Empty, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
         assert!(feet.x.abs() < 1e-6);
         assert!((feet.y + 0.08266667).abs() < 0.00001);
+    }
+
+    #[test]
+    fn a_carried_actor_walks_a_full_step_each_frame_and_keeps_its_height() {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::ZERO;
+        let mut steps = Vec::new();
+        for _ in 0..60 {
+            motion.set_carried(true);
+            let before = feet;
+            feet = motion
+                .advance(&Empty, feet, Vec3::X * (5.0 / 60.0), 1.0 / 60.0)
+                .0;
+            if motion.advanced {
+                steps.push(feet.x - before.x);
+            }
+        }
+        assert_eq!(steps.len(), 30);
+        assert!(
+            steps.iter().all(|step| (step - 5.0 / 30.0).abs() < 1e-5),
+            "{steps:?}"
+        );
+        assert_eq!(feet.y, 0.0);
+    }
+
+    #[test]
+    fn a_released_actor_queries_the_floor_again() {
+        let mut motion = ReferenceMotion::default();
+        motion.set_carried(true);
+        motion.advance(&Empty, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        motion.set_carried(false);
+        let (feet, _, _) = motion.advance(&Empty, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        assert!(feet.y < 0.0, "{feet:?}");
     }
 }

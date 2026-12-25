@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "actor": "implement-084c-w483",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-ossuw"],
+ "identity": {
+  "kuluu": "commit 9219f51ea, build/implement-084c-stage5/bin/kuluu-9219f51ea, baseline profile, 15 FPS",
+  "reference": "scripts/run-reference.py, baseline profile, game 30261102_0",
+  "server": "shared xi-trial; Kuluu Surveyfivn and reference Shadecheck, one after the other"
+ },
+ "scenario": "!pos X -62 262 101, then numpad8 held 1.5 s. Positions are (x, height, z) as !pos takes them.",
+ "collision_column": {
+  "method": "Read-only parse of the zone 101 MZB (DAT file 201), all grid-referenced placements, no suppression",
+  "no_face_at": [[40, 262], [60, 260], [60, 262], [60, 272], [62, 262], [70, 262], [80, 262]],
+  "floor_at": [{"xz": [86.13, 273.86], "height": -62.0}, {"xz": [90, 262], "height": -62.0}, {"xz": [108, 263], "height": -60.0}],
+  "note": "On a 4 yalm raster at z 262, x 0 to 84 has no up-facing floor and x 88 has one. The spot is off the collision mesh."
+ },
+ "results": [
+  {"pos": [108, -60, 263], "role": "control", "kuluu_after": [113.15, -59.87, 260.14], "reference_after": [113.47, -59.85, 260.05]},
+  {"pos": [60, -62, 262], "kuluu_after": [60, -62, 262], "reference_after": [60, -62, 262], "reference_runs": 2},
+  {"pos": [70, -62, 262], "kuluu_after": [70, -62, 262], "reference_after": [70, -62, 262]}
+ ],
+ "kuluu_log": "holding self placement until collision support is available failure=GroundingFailed { wire_position: Vec3(60.0, 262.0, -62.0) }",
+ "conclusion": "Both clients hold. The reference refuses travel where no collision face lies under the feet (docs/frame-commit-ground-gate-20261208.md). No Kuluu change.",
+ "artifacts": "artifacts/implement-084c-w483/ (client.log, ref.log, floor-map-zone101.txt, mzbcol.py, r.py)"
+}

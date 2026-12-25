@@ -1,0 +1,43 @@
+{
+ "title": "Chat key over the Items and Status windows, Auto-Translate Tab cases, and the network arrow animation phases",
+ "actor": "implement-084c-w489",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-1yjl.129", "kuluu-next-wr1qr", "kuluu-next-xgt2"],
+ "identity": "Reference pin 4cb22de1, game 30261102_0, build/reference-november, launcher baseline profile, 1280x720; host laptop; shared server xi-trial; character Surveyfivr (charid 17, WAR11/RDM5), zone 172. Chat and Tab readings at --fps-divisor 1; arrow reading at --timing (30 FPS). Kuluu was not launched. No fixture change: the character already held the key items and items used; keyitems md5 and char_inventory read back unchanged.",
+ "evidence_dir": "artifacts/implement-084c-w489/",
+ "chat_key_over_windows": {
+  "inputs": "Key presses as SDL3 key down, text and key up events (scripts/reference_text.py text --keys), which is what a physical key produces. Control game_keys injects DirectInput state only: with 'space' or 'slash' it opened no chat line, with no window or under the Status screen.",
+  "space": "With the Items window and with the Status screen open, Space opens an empty Say chat line over the window. The window stays drawn under it. One Escape closes the line and returns to the window (menu name 'inventor' or 'statcom2').",
+  "slash": "'/' opens the chat line prefilled '/' over either window. The first Escape clears the text and keeps the empty line. The second Escape closes it and returns to the window. With no window the same.",
+  "frames": ["chatkey/i1_space.png", "chatkey/i2_esc.png", "chatkey/i4_slash.png", "chatkey/i5_esc.png", "chatkey/i6_esc.png", "chatkey/s1_space.png", "chatkey/s2_esc.png", "chatkey/s3_slash.png", "chatkey/s5_esc.png"],
+  "kuluu_from_code": "implement-084c-stage8 text_input/mod.rs chat_over_equipment opens a line only for OpenChatCommand ('/') and only over the Equipment window. Space (OpenChat) and the Items window and Status screen open nothing. handle_chat_key already clears a non-empty line on the first Escape and exits on the second.",
+  "not_observed": "Space over the Equipment window; windows other than Items and Status."
+ },
+ "tab_completion": {
+  "inputs": "'/s ' then the prefix as text events, then Tab. Row kinds were read from the inserted token bytes after Enter (xi.chat.input()): FD 02 dictionary phrase, FD 07 item, FD 09 item with a zero id byte, FD 13 key item.",
+  "rules": "Only the last word (after the last space) is matched; earlier words stay in the line. Matches are one flat list sorted by text ignoring case, with category names sorted by their bare name, then the typed word as the last row. The list shows no group label and no help line; only category rows are bracketed. A word with no match is removed and the 44 categories open.",
+  "key_item": {"typed": "Limit", "rows": ["Limit (dictionary)", "Limit brea... (key item 606, Limit breaker, row cut to the list width)", "Limit points (dictionary)", "Limit (typed)"], "also": "'Job' gives 16 rows with key items (Job breaker 2544, Job gesture: black mage) interleaved with 【Job Abilities】, Job Ability and Job Change."},
+  "same_text": {"typed": "Linkshell", "rows": ["Linkshell (dictionary, fd 02 02 0f 01 fd)", "Linkshell (item 513, fd 07 02 02 01 fd)", "Linkshell (typed)"], "count": 3},
+  "multi_word": {"Hume Tun": ["Tunic", "Tun (typed)"], "Limit br": "matches 'br' only: 12 rows from Brainshaker, no key item", "Job gest": "'gest' matches nothing: category list", "note": "'/translate \"Hume Tunic\"' was run first, so Hume Tunic was in the item cache; the full phrase was still not matched."},
+  "cached_items": {"maple": ["Maple Table (item 23, held in Mog Safe)", "Maple Wand (item 17049)", "maple (typed)"], "Bronze": ["Bronze Sword", "Bronze (typed)"]},
+  "frames": ["tab/p1.png", "tab/p2.png", "tab/ki0.png", "tab/cats.png", "tab/p_link.png"],
+  "kuluu_from_code": "implement-084c-stage8 phrase_picker.rs matches() takes the last word (take_word_before_cursor) and adds cached items. It omits key items, and keeps one row when an item and a dictionary entry have equal text. Both differ.",
+  "not_observed": "Order between a key item and a dictionary entry or item of equal text; the category of the Items list persistence across sessions."
+ },
+ "network_arrows": {
+  "inputs": "Normal connection, 100 percent. 32 consecutive game frames captured with xi.ui.capture from a frame listener, with the animation counter at guest 0x10664C88 read each frame (it rose by exactly 1 per frame). Game pace 29.2 frames a second. The macOS window capture at 60 FPS delivered 23 to 63 uneven frames a second under load, so it is not the basis.",
+  "period_frames": 4,
+  "period_ms_at_30fps": 133,
+  "colours_backbuffer_rgb": {"shaft_base": [84, 167, 84], "head_bright": [96, 187, 96], "head_dim": "(67,134,67) to (80,159,80), mottled", "notch": "(48,95,48) to (68,134,68)"},
+  "phases": [
+   {"phase": 0, "shaft": "one dark notch 8 px from the tail, at the neck", "head": "bright (lighter than the shaft)"},
+   {"phase": 1, "shaft": "a new notch 2 px from the tail and the old one 10 px from it", "head": "dim (darker than the shaft)"},
+   {"phase": 2, "shaft": "notch 4 px from the tail", "head": "bright"},
+   {"phase": 3, "shaft": "notch 6 px from the tail", "head": "dim"}
+  ],
+  "order": "0, 1, 2, 3, repeat. The dark notch moves 2 px per frame toward the arrow head on both arrows (rightwards on the upper arrow, leftwards on the lower), 8 px between notches. The head alternates bright and dim every frame. No part of the shaft is lighter than its base in any phase. Phase 0 is the capture's first frame; the start is arbitrary.",
+  "step_rate": "One phase per game frame at 100 percent. Lower percentages step every (11 - percent/10) frames (static reading, docs/network-indicator-research-20261202.md 1.3; not re-observed).",
+  "frames": ["net/netsheet.png", "net/01.png", "net/02.png", "net/03.png", "net/04.png"],
+  "kuluu_from_code": "implement-084c-stage8 network_status.rs update_owned_arrow_art mixes one shaft segment 35 percent toward white at a fixed 30 Hz and does the same to the head on odd phases. The reference darkens a narrow notch and darkens (not lightens) the head on alternate frames. Differs."
+ }
+}

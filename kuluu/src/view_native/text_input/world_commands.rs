@@ -629,6 +629,7 @@ struct CommandEffects<'w> {
     check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
     trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
     engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
+    dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
     bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
     availability: Option<Res<'w, SelfChatAvailability>>,
@@ -789,7 +790,17 @@ fn run_context_command(
             Some(InputMode::World)
         }
         WorldCommand::Dig => {
-            send_self_action(&writers.cmd_tx, scene, "Dig", ActionKind::ChocoboDig);
+            // The row stays listed where the gate is silent, as in a Conflict
+            // match; choosing it then sends nothing.
+            let facts = crate::view_native::dig_gate::DigFacts::observe(
+                &scene.snapshot,
+                writers.dig_spot.as_ref().is_some_and(|spot| spot.refused),
+            );
+            if crate::view_native::dig_gate::dig_gate(scene.snapshot.self_in_mog_house(), facts)
+                == crate::view_native::dig_gate::DigGate::Send
+            {
+                send_self_action(&writers.cmd_tx, scene, "Dig", ActionKind::ChocoboDig);
+            }
             None
         }
         WorldCommand::Dismount => {
@@ -1669,6 +1680,40 @@ mod tests {
             .zone_id = Some(80);
         app.update();
         assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+    }
+
+    #[test]
+    fn the_dig_row_sends_nothing_in_a_conflict_match() {
+        for (allegiance, sends) in [(0, true), (3, false), (5, false)] {
+            let (mut app, mut rx) = commands_app();
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+                    colour: Default::default(),
+                });
+                if let Some(me) = scene.snapshot.entities.iter_mut().find(|e| e.id == SELF) {
+                    me.char_flags.allegiance = allegiance;
+                }
+            }
+            open_on(&mut app, Some(SELF));
+            assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+            key(&mut app, Key::ArrowDown);
+            key(&mut app, Key::Enter);
+            let sent = rx.try_recv().ok();
+            assert_eq!(
+                matches!(
+                    sent,
+                    Some(AgentCommand::Action {
+                        kind: ActionKind::ChocoboDig,
+                        ..
+                    })
+                ),
+                sends,
+                "allegiance {allegiance}: {sent:?}"
+            );
+            assert_eq!(sent.is_some(), sends);
+            assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        }
     }
 
     #[test]

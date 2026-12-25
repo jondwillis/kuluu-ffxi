@@ -1,0 +1,102 @@
+{
+ "record": "windows-stage7-kuluu-check",
+ "actor": "implement-084c-w487",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "beads": [
+  "kuluu-next-zdd.75",
+  "kuluu-next-zqlo.31.155",
+  "kuluu-next-zqlo.31.156"
+ ],
+ "build": "43c251d9f (build/implement-084c-stage7/bin/kuluu-43c251d9f). Checked before stage 7 reached the hub; the hub merge 1e70fc5d8 carries the same code.",
+ "server": "shared xi-trial; Surveythrn (charid 14, account sv3nat1114)",
+ "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS, KULUU_WINDOW_HIDDEN=1; 2560x1440 key-drive frames resized to 1280x720",
+ "reference": "Stored frames only; no reference client launched.",
+ "fixture": "chars.moghouse=14, pos_zone 230 for the Mog House launches; Potion, Hi-Potion, Ice Crystal x2, Bone Chip x3 in Satchel, Sack, Case and sack size 80. Remove All in Layout cleared four placed furnishings for the root menu. All restored by UPDATE and read back: only playtime and logout times differ (artifacts/implement-084c-w487/fixture_{before,restored}_charid14.sql).",
+ "items_numpad_plus": {
+  "verdict": "matched",
+  "reference_records": [
+   "docs/menu-checks-mog-house-implement-084c-w469-20261225.json",
+   "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json"
+  ],
+  "outdoors": "West Ronfaure. Four presses alternate list and Options, row 2 kept, title Auto-sort with help 'Automatically rearrange items.', list drawn behind. Right pages rows 2, 12, 22 and Left returns to 12; after paging one press goes to Options and the page stays. Tab and Numpad* change nothing. Reopen keeps row 12, drawn on the top line. Frames artifacts/implement-084c-w487/o_*720.png.",
+  "mog_house": "Four presses alternate on row 4, one after paging on row 14, no '(inventory empty)'. Left and Right page. Reopen keeps row 4 on the top line. Frames artifacts/implement-084c-w487/m_*720.png.",
+  "enhanced_menu_profile": "Not scored. Six presses toggle list and Options. This binary lacks the enhanced-item-bag-tabs feature, so ItemBagTabsPlugin and the bag cycle are absent; the cycle was not checked live. Frames e_*720.png."
+ },
+ "mog_house_layout_menus": {
+  "verdict": "matched",
+  "reference_frames": [
+   "artifacts/implement-084c-w412/02-mogsafe2-chooser.png",
+   "artifacts/implement-084c-w443/m04-chooser.png",
+   "artifacts/implement-084c-w453/ref/mog-071-layout_ref.jpg"
+  ],
+  "observed": "Placed-furnishing menu and both chooser levels draw pills. Behind the chooser stays Rearrange / Remove / Layout / Remove All with Layout marked and no pointer. Escape returns focus to Layout; Up, Layout (chooser again), Mog Safe 2 list and its Escape, and Rearrange work. With nothing placed, Layout / Remove All / Back and its chooser match mog-071; Escape from that chooser returns focus to Layout.",
+  "row_top_y_px": {
+   "lower_menu_reference": [
+    644,
+    660,
+    676,
+    692
+   ],
+   "lower_menu_kuluu": [
+    638,
+    654,
+    670,
+    686
+   ],
+   "chooser_reference": [
+    61,
+    76
+   ],
+   "chooser_kuluu": [
+    57,
+    73
+   ]
+  },
+  "kuluu_frames": "artifacts/implement-084c-w487/l_{menu,chooser,chooser2,back,chooser3,root,rootchooser,rootchooser2,rootback}720.png",
+  "not_checked": "Pointer click on the menu behind the chooser (unobserved in the reference); a mannequin menu behind the chooser."
+ },
+ "key_item_question": {
+  "verdict": "matched",
+  "reference_frames": [
+   "artifacts/implement-084c-w412/06-keyitem-question.png"
+  ],
+  "kuluu_frames": [
+   "artifacts/implement-084c-w487/k_q720.png",
+   "artifacts/implement-084c-w487/k_qno720.png"
+  ],
+  "label_left_x_px": {
+   "reference": {
+    "yes": 72,
+    "no": 72
+   },
+   "kuluu": {
+    "yes": 71,
+    "no": 72
+   }
+  },
+  "selected_rgb": {
+   "reference": [
+    255,
+    102,
+    170
+   ],
+   "kuluu": [
+    255,
+    102,
+    158
+   ]
+  },
+  "pointer_x_px": {
+   "reference": [
+    39,
+    71
+   ],
+   "kuluu": [
+    39,
+    66
+   ]
+  },
+  "note": "Selected pink follows the cursor to No. The pointer now starts at the reference x; its tip stops about 5 px short of the label (reference about 1 px). The frames show one pose each."
+ }
+}

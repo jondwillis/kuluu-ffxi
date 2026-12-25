@@ -8,12 +8,12 @@ use bevy::picking::events::PointerClick;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
-use kuluu_render::hud::style::{space, theme, Length};
+use kuluu_render::hud::style::{space, text_size, theme, Length};
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
 use super::super::question_box;
-use super::super::text::{label, lobby_entry, proportional};
+use super::super::text::{label, lobby_entry, proportional_at};
 use super::crest;
 use super::input::confirm;
 use super::model::{self, CreationStage};
@@ -421,9 +421,13 @@ fn spawn_entered(parent: &mut ChildSpawnerCommands, heading: &str, value: &str) 
     });
 }
 
-/// A choice as a pill, its label at the left edge.
+/// A choice as a pill, its label on one line at the left edge.
 fn spawn_pill_row(list: &mut ChildSpawnerCommands, value: u8, text: String) {
-    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), proportional(text), false);
+    let lettering = (
+        proportional_at(text, text_size::PILL, text_size::LIST_ROW_TRACKING_PX),
+        TextLayout::no_wrap(),
+    );
+    let row = cursor_row::spawn_sized(list, cursor_row::small_pill(), lettering, false);
     choose_on_click(row, value);
 }
 
@@ -926,6 +930,32 @@ mod tests {
         let panel = world.get::<Node>(rows[0].1).unwrap();
         assert_eq!(panel.width, space::PANEL_WIDTH.val());
         assert_eq!(panel.row_gap, space::PANEL_COLUMN_GAP.val());
+    }
+
+    /// The reference draws each creation label on one line in the small
+    /// pill lettering, the two-word job names included
+    /// (docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json).
+    #[test]
+    fn the_stage_pill_labels_stay_on_one_line_in_the_pill_size() {
+        use super::super::super::cursor_row::AnswerLabel;
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let labels: Vec<(String, TextFont, LineBreak)> = world
+            .query_filtered::<(&Text, &TextFont, &TextLayout), With<AnswerLabel>>()
+            .iter(&world)
+            .map(|(text, font, layout)| (text.0.clone(), font.clone(), layout.linebreak))
+            .collect();
+        assert_eq!(labels.len(), CreationStage::Job.choices().unwrap().1.len());
+        for (text, font, linebreak) in labels {
+            assert_eq!(font.font_size, text_size::PILL.into(), "{text}");
+            assert_eq!(linebreak, LineBreak::NoWrap, "{text}");
+        }
     }
 
     /// The reference lists the worlds as plain text rows, not pills

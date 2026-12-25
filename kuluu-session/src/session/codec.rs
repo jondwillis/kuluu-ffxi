@@ -817,6 +817,20 @@ pub fn build_subpacket_search_comment_for(
     Some(buf)
 }
 
+/// c2s 0x11B as the reference sent it at login and every zone entry: the
+/// stored flag in the first byte and zeros after it
+/// (docs/observation-readings-reference-implement-084c-w468-20261225.json).
+pub fn build_subpacket_job_mastery_zone_entry(sync: u16, shown: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::JOB_MASTERY_DISPLAY,
+        2,
+        sync,
+    ));
+    buf[4] = u8::from(shown);
+    buf
+}
+
 /// c2s 0x11B as the reference sent it for `/jobmasterdisp`: `01 00 01 00` to
 /// show the stars and four zero bytes to hide them
 /// (docs/option-command-observations.json). The role of the third byte is

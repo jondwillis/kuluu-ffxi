@@ -2,8 +2,12 @@
 //!
 //! The reference checked, in order, a Mog House, the player's own state, the
 //! floor and the zone against the chocobo index. It printed nothing for the
-//! first two, and "You cannot dig here." for the rest. The slash word and the
-//! Commands list read the same rule.
+//! first two, and "You cannot dig here." for the rest. A player in a Conflict
+//! match also got nothing, and the list still showed Dig
+//! (docs/observation-readings-reference-implement-084c-w468-20261225.json). The
+//! slash word and the Commands list read the same rule.
+
+use super::slash_commands::in_conflict;
 
 /// What a `/dig` does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +31,8 @@ pub struct DigFacts {
     pub ground_refused: bool,
     /// The zone is one the reference treats as an \[S\] zone.
     pub s_zone: bool,
+    /// The player's allegiance puts them in a Conflict match.
+    pub in_conflict: bool,
 }
 
 /// The chocobo index that digs on any floor.
@@ -45,12 +51,16 @@ impl DigFacts {
             s_zone: snapshot
                 .zone_id
                 .is_some_and(kuluu_render::fishing_spot::is_dig_refusing_zone),
+            in_conflict: snapshot
+                .self_char_id
+                .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
+                .is_some_and(|me| in_conflict(me.char_flags.allegiance)),
         }
     }
 }
 
 pub fn dig_gate(in_mog_house: bool, facts: DigFacts) -> DigGate {
-    if in_mog_house || !facts.on_chocobo {
+    if in_mog_house || !facts.on_chocobo || facts.in_conflict {
         return DigGate::Silent;
     }
     let floor = facts.ground_refused && facts.chocobo_index != ANY_FLOOR_INDEX;
@@ -71,7 +81,65 @@ mod tests {
         chocobo_index: 0,
         ground_refused: false,
         s_zone: false,
+        in_conflict: false,
     };
+
+    fn own_entity(id: u32) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            costume: None,
+        }
+    }
+
+    #[test]
+    fn a_conflict_match_is_silent_even_on_refused_ground() {
+        for ground_refused in [false, true] {
+            let facts = DigFacts {
+                in_conflict: true,
+                ground_refused,
+                ..RIDING
+            };
+            assert_eq!(dig_gate(false, facts), DigGate::Silent);
+        }
+    }
+
+    #[test]
+    fn the_conflict_fact_follows_the_own_allegiance() {
+        for (allegiance, want) in [(0, false), (3, true), (5, true)] {
+            let mut me = own_entity(7);
+            me.char_flags.allegiance = allegiance;
+            let snapshot = kuluu_snapshot::SceneSnapshot {
+                self_char_id: Some(7),
+                entities: vec![me],
+                ..Default::default()
+            };
+            assert_eq!(
+                DigFacts::observe(&snapshot, false).in_conflict,
+                want,
+                "allegiance {allegiance}"
+            );
+        }
+    }
 
     #[test]
     fn a_mog_house_is_silent() {
@@ -160,6 +228,7 @@ mod tests {
                 chocobo_index: 2,
                 ground_refused: false,
                 s_zone: true,
+                in_conflict: false,
             }
         );
     }

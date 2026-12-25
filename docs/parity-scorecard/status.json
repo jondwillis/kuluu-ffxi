@@ -928,10 +928,10 @@
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
    "bead": "kuluu-next-hogax",
-   "evidence": "docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json | artifacts/implement-084c-w454/fence/ | artifacts/implement-084c-w421/",
+   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/fence/ | artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png",
    "reason_class": "needs-fix",
-   "identity": "084c-w454-4ca91164f",
-   "reason": "Kuluu 4ca91164f (not on main) 2026-12-25, stored reference half: view rule including view angle 0, radius, core colour, height, tapered tips, no curtain and clear match. Differs: core 4 px against 1.5 at radius 6 (5 against 1 to 2 at radius 10), half brightness 15 against 11 px, and a glow that lightens a white background where the reference darkens it.",
+   "identity": "084c-w485-43c251d9f",
+   "reason": "Kuluu 43c251d9f, stored reference half: matched at radius 6 and 3 (core within 1 px, half brightness 0.93 to 1.0, halo darkens ground, view rule, tips, no curtain). Differs at radius 10 only: half brightness 0.82 to 0.87 and 20 percent glow 0.63 to 0.72 of the reference.",
    "needs": [
     "kuluu-next-hogax"
    ]
@@ -1279,6 +1279,16 @@
    "reason": "Reference draws faded dashes with no arrow head at 0%; Kuluu baseline owned art keeps solid arrows with heads in the matching colour.",
    "bead": "kuluu-next-xgt2",
    "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: arrow animation phases at 100 percent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: per frame a dark 2 px notch moves toward the arrow head and the head alternates bright and dim; period 4 frames. Kuluu lightens a moving shaft segment (w471 run; implement-084c-stage8 update_owned_arrow_art).",
+   "bead": "kuluu-next-xgt2",
+   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/net/netsheet.png; artifacts/implement-084c-w471/",
    "identity": "november"
   }
  ]
