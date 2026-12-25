@@ -810,6 +810,7 @@ fn pointer_intents(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::pixel_shape;
     use bevy::text::LineBreak;
     use kuluu_render_ui::menu_nav::{MenuProjectionGeneration, MenuRowId};
 
@@ -944,6 +945,44 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn list_and_mission_titles_take_the_shared_page_arrows_and_start_at_the_left() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_list(panel, "Bastok: Current Quests", "", &[], 0, 0);
+            });
+            commands.spawn(Node::default()).with_children(|panel| {
+                let page = MissionRows {
+                    rows: &[],
+                    current_orb: false,
+                    indents: &[],
+                    empty_completed: "",
+                };
+                spawn_missions(panel, "Rise of the Zilart", &page, 0, 0);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        for title in ["Bastok: Current Quests", "Rise of the Zilart"] {
+            let (grow, line) = world
+                .query::<(&Text, &Node, &ChildOf)>()
+                .iter(world)
+                .find(|(text, ..)| text.0 == title)
+                .map(|(_, node, parent)| (node.flex_grow, parent.parent()))
+                .expect("the title is drawn");
+            assert_eq!(grow, 1.0, "{title} fills the line from the left");
+            let sides: Vec<bool> = world
+                .get::<Children>(line)
+                .expect("the title line")
+                .iter()
+                .filter_map(|child| world.get::<pixel_shape::PageArrow>(child))
+                .map(|arrow| arrow.points_left)
+                .collect();
+            assert_eq!(sides, [true, false], "{title}");
+        }
     }
 
     #[test]
