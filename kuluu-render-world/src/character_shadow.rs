@@ -422,36 +422,6 @@ fn floor_casts_no_shadow(zone: Option<u16>, terrain: impl FnOnce() -> Option<Ter
         )
 }
 
-/// The opacity below which a routine colour starts to thin the shadow.
-const SHADOW_FULL_ALPHA: f32 = 0.8;
-
-/// The smallest share of the gray that still draws: one step of the reference's alpha byte.
-const SHADOW_MIN_GAIN: f32 = 1.0 / 128.0;
-
-/// The share of its full gray a shadow keeps under a routine colour. The player's silhouette
-/// keeps all of it until the colour hides the body
-/// (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json). Other actors, and a colour
-/// that a death routine set, follow [`routine_shadow_gain`].
-fn shadow_routine_gain(colour: Option<&RoutineActorColour>, own_silhouette: bool) -> f32 {
-    let Some(colour) = colour else {
-        return 1.0;
-    };
-    if !own_silhouette || colour.set_while_dead {
-        routine_shadow_gain(colour.alpha())
-    } else if colour.hides_body() {
-        0.0
-    } else {
-        1.0
-    }
-}
-
-/// The share of its full gray a shadow keeps while a routine colour holds the body at `alpha`:
-/// all of it down to 0.8, then in proportion, and nothing at 0. A death routine hides the body
-/// this way, and the shadow leaves with it. Invisible does not come through here.
-fn routine_shadow_gain(alpha: f32) -> f32 {
-    (alpha / SHADOW_FULL_ALPHA).clamp(0.0, 1.0)
-}
-
 /// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
 /// `DrawProjectedTextureShadow` do: down-facing triangles, triangles with every vertex
 /// beyond the gray falloff, and triangles of a collision mesh whose flags word is not 0
@@ -461,7 +431,6 @@ fn push_terrain_triangles(
     geom: &MzbCollisionGeometry,
     feet: Vec3,
     half_span: f32,
-    gain: f32,
     uv_of: impl Fn(Vec3) -> Vec2,
     out: &mut ShadowMeshData,
 ) {
@@ -476,15 +445,15 @@ fn push_terrain_triangles(
             return;
         }
         for (v, g) in tri.into_iter().zip(gray) {
-            out.push(v, uv_of(v - feet), g * gain);
+            out.push(v, uv_of(v - feet), g);
         }
     });
 }
 
 /// `DrawSystemShadow`: the blob as one quad at the feet, `±span` wide, gray 0x60.
-fn push_flat_quad(feet: Vec3, span: f32, gain: f32, out: &mut ShadowMeshData) {
+fn push_flat_quad(feet: Vec3, span: f32, out: &mut ShadowMeshData) {
     const LIFT: f32 = 0.001;
-    let gray = gain * GRAY_AT_FEET / 255.0;
+    let gray = GRAY_AT_FEET / 255.0;
     let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, LIFT, sz * span);
     let quad = [
         (corner(-1.0, 1.0), Vec2::new(0.0, 0.0)),
@@ -693,6 +662,14 @@ fn self_attachments(
         mount: drawn(mount_id),
         rod: drawn(rod_id),
     }
+}
+
+/// Whether `id` is the chair of a character other than the player. The reference lays no shadow
+/// for one under Shadows Normal
+/// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). `High` draws as
+/// `Normal` here, so it takes this rule too.
+fn another_players_chair(id: u32, self_id: Option<u32>) -> bool {
+    kuluu_render_actors::chair_seat::chair_sitter(id).is_some_and(|sitter| Some(sitter) != self_id)
 }
 
 /// Puts the meshes of the player's own actor, ridden mount and fishing rod on the silhouette
@@ -923,6 +900,7 @@ fn update_character_shadows(
         bounds.remove(&rod);
     }
 
+    let self_id = self_worlds.single().ok().map(|world| world.id);
     let mut blob = ShadowMeshData::default();
     let mut quad = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
@@ -970,6 +948,7 @@ fn update_character_shadows(
             .is_some_and(|(scene, actor)| shadow_switched_off(&scene.snapshot, actor.id));
         if !shown.get()
             || switched_off
+            || world_entity.is_some_and(|actor| another_players_chair(actor.id, self_id))
             || caster.is_some_and(|caster| caster.casts_nothing)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -999,7 +978,6 @@ fn update_character_shadows(
                 dir
             }
         };
-        let gain = shadow_routine_gain(colour, is_self);
         let zone = scene
             .as_ref()
             .and_then(|scene| scene.snapshot.area_zone.or(scene.snapshot.zone_id));
@@ -1010,7 +988,11 @@ fn update_character_shadows(
                 SHADOW_FLOOR_PROBE_REACH,
             )
         };
-        if gain < SHADOW_MIN_GAIN || floor_casts_no_shadow(zone, terrain) {
+        // No shadow thins with the body: it is full until a routine colour's alpha byte is 0
+        // (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json).
+        if colour.is_some_and(RoutineActorColour::hides_body)
+            || floor_casts_no_shadow(zone, terrain)
+        {
             continue;
         }
         let drawn = box_corners(min, max);
@@ -1029,7 +1011,7 @@ fn update_character_shadows(
                 .unwrap_or(-dir.with_y(0.0));
             let uv_of =
                 |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
-            push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut silhouette);
+            push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut silhouette);
             silhouette_view = Some(camera);
             if is_self {
                 coverage_gain = silhouette_coverage_gain(
@@ -1052,10 +1034,10 @@ fn update_character_shadows(
                 takes_flat_quad(&corners, eye, forward),
             ) {
                 BlobShape::None => {}
-                BlobShape::FlatQuad => push_flat_quad(feet, span, gain, &mut quad),
+                BlobShape::FlatQuad => push_flat_quad(feet, span, &mut quad),
                 BlobShape::Terrain => {
                     let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
-                    push_terrain_triangles(&geom, feet, span * 0.5, gain, uv_of, &mut blob);
+                    push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
                 }
             }
         }
@@ -1094,9 +1076,8 @@ fn update_character_shadows(
 /// visibility decision, the event's opacity or a routine colour. The reference keeps the player's
 /// shadow as dark under its translucent preview body as under the opaque one
 /// (docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json), and while a routine colour
-/// fades the body (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json). A colour a
-/// death routine set thins the shadow instead, and a body at opacity 0 leaves no coverage to
-/// restore.
+/// fades the body (docs/event-fade-shadow-paired-implement-c399-w48-20261224.json), a death
+/// routine's colour included. A body at opacity 0 leaves no coverage to restore.
 fn silhouette_coverage_gain(
     visibility: Option<ActorVisibility>,
     event: Option<CutsceneOpacity>,
@@ -1106,9 +1087,7 @@ fn silhouette_coverage_gain(
         .filter(|v| v.translucent())
         .map_or(1.0, ActorVisibility::body_opacity)
         * event.map_or(1.0, CutsceneOpacity::blend_alpha)
-        * routine
-            .filter(|colour| !colour.set_while_dead)
-            .map_or(1.0, |colour| colour.drawn_opacity());
+        * routine.map_or(1.0, |colour| colour.drawn_opacity());
     if drawn > 0.0 {
         1.0 / drawn
     } else {
@@ -1194,11 +1173,6 @@ mod tests {
         for elapsed in [0.0, 6.0, 15.0, 27.0, 29.0] {
             let colour = departing_colour(elapsed, false);
             assert!(!colour.hides_body(), "frame {elapsed}");
-            assert_eq!(
-                shadow_routine_gain(Some(&colour), true),
-                1.0,
-                "frame {elapsed}"
-            );
             let coverage = silhouette_coverage_gain(None, None, Some(colour));
             assert!(
                 (colour.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
@@ -1206,23 +1180,129 @@ mod tests {
             );
         }
         let gone = departing_colour(30.0, false);
-        assert_eq!(shadow_routine_gain(Some(&gone), true), 0.0);
+        assert!(gone.hides_body());
         assert_eq!(silhouette_coverage_gain(None, None, Some(gone)), 1.0);
-        assert_eq!(shadow_routine_gain(None, true), 1.0);
     }
 
+    /// The reference's blob does not thin with the body
+    /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json), for a death
+    /// routine's colour as for any other. Alpha byte 102 is 0.8, 51 is 0.4, and 1 is the last
+    /// that draws.
     #[test]
-    fn a_death_routine_and_other_actors_keep_the_thinning_shadow() {
-        let dying = departing_colour(27.0, true);
-        let thinned = routine_shadow_gain(dying.alpha());
-        assert!(thinned < 1.0);
-        assert_eq!(shadow_routine_gain(Some(&dying), true), thinned);
-        assert_eq!(silhouette_coverage_gain(None, None, Some(dying)), 1.0);
-        let peer = departing_colour(27.0, false);
-        assert_eq!(
-            shadow_routine_gain(Some(&peer), false),
-            routine_shadow_gain(peer.alpha())
-        );
+    fn a_routine_colour_keeps_another_actors_shadow_full_until_the_body_is_gone() {
+        use bevy::ecs::system::RunSystemOnce;
+        for set_while_dead in [false, true] {
+            for alpha in [128, 102, 51, 1, 0] {
+                let (mut world, quad) = flat_quad_world();
+                let actor = drawn_actor_in_the_quad(&mut world);
+                world.entity_mut(actor).insert(RoutineActorColour::starting(
+                    [128.0; 4],
+                    [128, 128, 128, alpha],
+                    0,
+                    set_while_dead,
+                ));
+                world.run_system_once(update_character_shadows).unwrap();
+                let case = format!("alpha {alpha} dead {set_while_dead}");
+                if alpha == 0 {
+                    assert_eq!(
+                        world.get::<Visibility>(quad),
+                        Some(&Visibility::Hidden),
+                        "{case}"
+                    );
+                    continue;
+                }
+                assert_eq!(
+                    world.get::<Visibility>(quad),
+                    Some(&Visibility::Inherited),
+                    "{case}"
+                );
+                assert_eq!(flat_quad_grays(&world), [96.0 / 255.0; 6], "{case}");
+            }
+        }
+    }
+
+    /// The silhouette is drawn from the lit body, so a death routine's fade must not reach it
+    /// either.
+    #[test]
+    fn a_death_colour_fade_restores_the_silhouette_coverage() {
+        for elapsed in [0.0, 15.0, 27.0, 29.0] {
+            let dying = departing_colour(elapsed, true);
+            let coverage = silhouette_coverage_gain(None, None, Some(dying));
+            assert!(
+                (dying.drawn_opacity() * coverage - 1.0).abs() < 1e-5,
+                "frame {elapsed}: {coverage}"
+            );
+        }
+    }
+
+    /// Under Shadows Normal the reference lays one patch for another player in `/sitchair`, the
+    /// same as for the player standing
+    /// (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). Kuluu's own
+    /// chair is not read and keeps its blob.
+    #[test]
+    fn another_players_chair_lays_no_shadow() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render_actors::chair_seat::chair_actor_id;
+        const SELF_ID: u32 = 7;
+        const OTHER_ID: u32 = 8;
+        for (sitter, patches) in [(OTHER_ID, 1), (SELF_ID, 2)] {
+            let (mut world, quad) = flat_quad_world();
+            let pc = |world: &mut World, id: u32| {
+                let actor = drawn_actor_in_the_quad(world);
+                world.entity_mut(actor).insert(WorldEntity {
+                    id,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                });
+                actor
+            };
+            let player = pc(&mut world, SELF_ID);
+            world.entity_mut(player).insert(IsSelf);
+            pc(&mut world, OTHER_ID);
+            pc(&mut world, chair_actor_id(sitter));
+            world.run_system_once(update_character_shadows).unwrap();
+            assert_eq!(world.get::<Visibility>(quad), Some(&Visibility::Inherited));
+            assert_eq!(
+                flat_quad_grays(&world).len(),
+                patches * 6,
+                "sitter {sitter}"
+            );
+        }
+    }
+
+    /// An actor of [`flat_quad_world`] deep enough to take the flat quad.
+    fn drawn_actor_in_the_quad(world: &mut World) -> Entity {
+        let at = Transform::from_xyz(0.0, -2.0, -FLAT_QUAD_DEPTH * 2.0);
+        let actor = world
+            .spawn((
+                ShadowCaster::default(),
+                GlobalTransform::from(at),
+                InheritedVisibility::VISIBLE,
+            ))
+            .id();
+        world.spawn((
+            FfxiActorMeshChild,
+            Aabb::from_min_max(Vec3::splat(-1.0), Vec3::splat(1.0)),
+            GlobalTransform::from(at),
+            InheritedVisibility::VISIBLE,
+            ChildOf(actor),
+        ));
+        actor
+    }
+
+    /// The vertex grays of the flat quad mesh of [`flat_quad_world`].
+    fn flat_quad_grays(world: &World) -> Vec<f32> {
+        let entities = world.resource::<CharacterShadowAssets>().ready.as_ref();
+        let mesh = world
+            .resource::<Assets<Mesh>>()
+            .get(&entities.expect("entities").quad_mesh)
+            .expect("quad mesh");
+        match mesh.attribute(Mesh::ATTRIBUTE_COLOR) {
+            Some(bevy::mesh::VertexAttributeValues::Float32x4(colors)) => {
+                colors.iter().map(|color| color[0]).collect()
+            }
+            other => panic!("unexpected colours: {other:?}"),
+        }
     }
 
     #[test]
@@ -1233,14 +1313,6 @@ mod tests {
         assert!(!none(Some(AL_TAIEU_ZONE), Some(TerrainType::Stone)));
         assert!(!none(Some(AL_TAIEU_ZONE), None));
         assert!(!none(Some(100), Some(TerrainType::ShallowWater)));
-    }
-
-    #[test]
-    fn a_shadow_leaves_with_a_body_that_a_routine_colour_hides() {
-        assert_eq!(routine_shadow_gain(1.0), 1.0);
-        assert_eq!(routine_shadow_gain(SHADOW_FULL_ALPHA), 1.0);
-        assert!((routine_shadow_gain(0.4) - 0.5).abs() < 1e-6);
-        assert!(routine_shadow_gain(0.0) < SHADOW_MIN_GAIN);
     }
 
     #[test]
@@ -2022,7 +2094,7 @@ mod tests {
         block.cell_index.insert((0, 0), vec![0, 1]);
         let geom = MzbCollisionGeometry::from_block(block);
         let mut out = ShadowMeshData::default();
-        push_terrain_triangles(&geom, Vec3::ZERO, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+        push_terrain_triangles(&geom, Vec3::ZERO, 1.0, |_| Vec2::ZERO, &mut out);
         assert_eq!(out.positions.len(), 6);
     }
 
@@ -2055,7 +2127,7 @@ mod tests {
         for (flags, vertices) in [(0, 3), (1, 0), (2, 0)] {
             let geom = floor(flags);
             let mut out = ShadowMeshData::default();
-            push_terrain_triangles(&geom, feet, 1.0, 1.0, |_| Vec2::ZERO, &mut out);
+            push_terrain_triangles(&geom, feet, 1.0, |_| Vec2::ZERO, &mut out);
             assert_eq!(out.positions.len(), vertices, "flags {flags}");
             assert_eq!(geom.ground_raycast(feet.xz(), 10.0), Some(0.0));
             assert_eq!(geom.camera_triangles().len(), 1);
@@ -2065,7 +2137,7 @@ mod tests {
     #[test]
     fn flat_quad_spans_twice_the_blob_span_at_gray_0x60() {
         let mut out = ShadowMeshData::default();
-        push_flat_quad(Vec3::new(10.0, 2.0, -4.0), 0.5, 1.0, &mut out);
+        push_flat_quad(Vec3::new(10.0, 2.0, -4.0), 0.5, &mut out);
         assert_eq!(out.positions.len(), 6);
         let xs: Vec<f32> = out.positions.iter().map(|p| p[0]).collect();
         assert_eq!(xs.iter().cloned().fold(f32::MAX, f32::min), 9.5);
