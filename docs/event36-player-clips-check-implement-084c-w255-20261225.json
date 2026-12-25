@@ -1,0 +1,53 @@
+{
+ "id": "event36-player-clips-check-implement-084c-w255-20261225",
+ "date": "2026-12-24",
+ "actor": "implement-084c-w255",
+ "beads": ["kuluu-next-1unu7", "kuluu-next-f6s0.67.102", "kuluu-next-f6s0.67.103", "kuluu-next-f6s0.67.93", "kuluu-next-f6s0.67.94", "kuluu-next-f6s0.67.100"],
+ "identity": {
+  "kuluu": "a6fcff479, build/implement-084c-w253/bin/kuluu-a6fcff479, RUST_LOG=info,kuluu_render::scheduler_runtime=debug",
+  "reference": "stored only, no launch: player artifacts/implement-084c-w182/event30 (times less 0.17 s), actors artifacts/implement-084c-w240/run1; pin 4cb22de1, game 30261102_0",
+  "server": "private local server slot 3 (--from trial, lazy), character Trialak; removed after the run"
+ },
+ "method": {
+  "schedule": "docs/trial-goldens/event-36-ceizak-keys.json through pair_drive.replay_keys (artifacts/implement-084c-w255/scripts/drive.py); latest key under 0.02 s late",
+  "runs": "run1 --timing (30 FPS); run2 --fps-cap 20. motion_trace only, no frame captures or queries during the event. Reads at 136, 280, 384 and 560 s; no sample gap over 0.3 s except 473.8 (1.05 s) and 504.6 (0.82 s), both runs, outside the player windows.",
+  "run2_trace_start": "motion_trace refuses a 20 FPS client. The start was sent again with KULUU_PACING_GUARD=0 at about 45 s, so run2 has no samples before 45.3 s.",
+  "host_load": "1 min load on 10 CPUs: run1 8.1 to 12.1 to 45 s, 3.2 to 4.8 after; run2 3.4 to 11.7. A cargo quiet hold covered both runs. Client perf summaries: 29.5 fps (run1), 19.8 fps (run2)."
+ },
+ "time_base": "seconds after the !cs 36 send",
+ "walk_durations_s": {
+  "columns": ["reference", "kuluu_30fps", "kuluu_20fps", "kuluu_6078dbc7d"],
+  "64": [3.902, 4.000, 3.948, 4.34],
+  "290_middle": [5.717, 5.622, 5.638, 5.42],
+  "297_last": [7.320, 7.385, 7.360, 7.72],
+  "note": "All within 0.1 s; 64 s at 30 FPS is 0.099. Absolute ends (reference, 30, 20): 67.92/68.08/68.05, 296.09/295.91/295.91, 304.22/304.21/304.18. The middle walk ends on the scene-change placement in both clients."
+ },
+ "player_readings": {
+  "columns": "start+duration, reference / 30 FPS / 20 FPS",
+  "run0": "none anywhere in the player trace at either rate (reference none)",
+  "pfc0": "396.72+5.36 / 397.18+5.43 / 397.21+5.42",
+  "pfd0": "402.08+1.94 to frame 14 / 402.60+2.04 to frame 15.0 / 402.62+2.07 to frame 15.4",
+  "wav0": "404.02+10.35 / 404.65+12.83 / 404.70+12.83; last frame 36.5 held 7.82 / 10.36 / 10.35 s until the scene change (idl0 414.37 / 417.48 / 417.52). The extra length is the late scene change, kuluu-next-f6s0.67.100.",
+  "reading1_ri00": "117.56+6.85 / 117.60+2.31 / 117.65+2.27, then idl0 4.5 s before rx20 at 124.4. Still differs: kuluu-next-f6s0.67.102."
+ },
+ "reading2_781_walk": "Placement: reference 296.07, Kuluu 295.95 / 295.97. wlk0 end: 296.07 / 296.25 / 296.21, so 0.30 / 0.24 s after the placement. Still differs: kuluu-next-f6s0.67.103.",
+ "reading3": {
+  "columns": "start+length, reference (w240) / 30 FPS / 20 FPS",
+  "btl0_786": "144.54+20.45 / 144.49+20.13 / 144.51+20.18",
+  "aec0_784": "403.91+66.61 / 404.61+68.03 / 404.64+68.06",
+  "ae80_787": "393.45+77.07 / 393.89+78.76 / 393.91+78.79",
+  "786_second_walk_run0_1": "404.08+3.42 / 404.81+5.53 / 404.84+5.50",
+  "786_second_walk_run0_2": "407.68+6.14 / 410.92+6.04 / 411.01+6.01",
+  "786_idl0_after": "414.06 / 417.18 / 417.22",
+  "scene_change_player_idl0": "414.37 / 417.48 / 417.52"
+ },
+ "reading4_held_frames": "No one-shot clip of any traced actor holds a last frame where the reference does not. wav0, aec0 and ae80 hold longer because the scene change is late. 17846780 still shows abf0 for 53 s from 173 s (reference idl0), as in 6078dbc7d (kuluu-next-f6s0.67.89).",
+ "also_seen_unchanged": "17846781 aa70 starts 32.22 (reference 30.93) and ab10 114.97 (reference 112.43) with the same ends; 6078dbc7d gave 32.25 and 114.94.",
+ "goldens": {
+  "event-175-scene-end-pose-dwfc-5-1-3": "match (4 paths, no diffs); !zone 80, !cs 175 80 72, ScriptEnded after 82 s",
+  "event-10098-ru-lude-bare-cs-airship": "exit 6 in a fresh client: zone.id missing in Kuluu (world_input has zone_id only); player.status reference 0, Kuluu 4. Identical on 6078dbc7d (build/implement-084c-w211), so no regression.",
+  "event-10098-ru-lude-scene-start-w241": "exit 6 in a fresh client: zone.id missing in Kuluu only. Identical on 6078dbc7d. chat[-1].text and menu_stack.open match."
+ },
+ "verdict": "Walk ends within 0.1 s at 30 and 20 FPS; pfd0 plays, no run0, wav0 is held until the scene change. The player clip sequence still differs from the reference by the short ri00 (kuluu-next-f6s0.67.102), so the Bead acceptance does not fully hold. No new live reference is needed: the stored half covers every value.",
+ "evidence": "artifacts/implement-084c-w255/ (run1/, run2/ with trace and poll.jsonl, scripts/)"
+}

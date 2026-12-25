@@ -183,10 +183,10 @@
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
    "status": "different",
-   "bead": "kuluu-next-zqlo.31.49",
-   "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
-   "reason": "Piece list filters by job and level, adds (LvN), orders differently and shows no item detail; reference lists every item of the slot mask",
-   "identity": "november",
+   "bead": "kuluu-next-zqlo.31.57",
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/list_entry_kuluu.png artifacts/implement-084c-w249/grid_focus_kuluu.png",
+   "reason": "Slot lists and detail box match. Storage Options row is not selectable (.57), no empty icon plates (.58), list-focus help line (.59), grid focus list is filtered (.60).",
+   "identity": "084c-w249-d40dabfad",
    "reason_class": "needs-fix"
   },
   {

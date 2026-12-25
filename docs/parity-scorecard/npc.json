@@ -4587,14 +4587,11 @@
   {
    "family": "npc",
    "scenario": "Event player walk clip end and event emotes: Ceizak event 36",
-   "needs": [
-    "kuluu-next-1unu7"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d plays pfc0 but not pfd0; wav0 ends after 2.4 s (reference 10.35 s); 0.2 s run0 inside the 297 s walk; walks at 64 and 297 s last 0.4 s longer.",
-   "bead": "kuluu-next-1unu7",
-   "evidence": "docs/event36-batch11-check-implement-084c-w233-20261224.json; artifacts/implement-084c-w233/, Kuluu 6078dbc7d; reference artifacts/implement-084c-w182/event30",
+   "reason": "Kuluu a6fcff479: walk ends within 0.1 s at 30 and 20 FPS, pfd0 plays, no run0, wav0 held. The player's ri00 at 117.6 s ends after 2.3 s (reference 6.85 s), with idl0 before rx20.",
+   "bead": "kuluu-next-f6s0.67.102",
+   "evidence": "docs/event36-player-clips-check-implement-084c-w255-20261225.json; artifacts/implement-084c-w255/, Kuluu a6fcff479; reference artifacts/implement-084c-w182/event30",
    "identity": "november"
   },
   {
@@ -4602,7 +4599,7 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 6078dbc7d: 780 holds abf0 at 173-226 s where the reference plays idl0. 786 runs its second walk past the reference's end point and starts the third 3.2 s late. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation.",
+   "reason": "Kuluu 6078dbc7d: 786 runs its second walk past the reference's end point and starts the third 3.2 s late, because Kuluu holds opcode 0x99 for the wave. btl0 on 786 ends 0.33 s early. No wlk0/run0 alternation. 780 holds abf0 at 173-226 s where the reference plays idl0, but the script hides 780 from 171 s, so this is not visible.",
    "bead": "kuluu-next-f6s0.67.89",
    "evidence": "docs/event36-paired-schedule-run-implement-084c-w240-20261225.json; artifacts/implement-084c-w240/, Kuluu 6078dbc7d, paired same schedule",
    "identity": "november"
