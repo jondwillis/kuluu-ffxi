@@ -1266,20 +1266,20 @@
    "family": "status",
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
    "status": "different",
-   "reason": "At 100 percent the reference backbuffer draws shaft (84,167,84); Kuluu ceef3f633 draws (115,152,94), a token copied from a JPEG window capture. The other bands were not observed from a backbuffer. Band boundaries match.",
+   "reason": "Good matches. Backbuffer reference shaft: fair (157,163,80) vs Kuluu (163,157,99); poor (157,83,80) plus two crimson gradient phases vs (139,89,82); 0 percent (157,83,80) vs (135,88,80). Kuluu b6f58ce1c (stage 12).",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w489/net/01.png; artifacts/implement-084c-w504/burst1_sheet.png",
+   "evidence": "docs/network-arrow-bands-paired-implement-084c-w526-20261225.json; artifacts/implement-084c-w526/pause/bands_compare.png",
    "identity": "november",
    "reason_class": "needs-fix"
   },
   {
    "family": "status",
    "scenario": "Network indicator: arrow shape at 0 percent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws faded dashes with no arrow head at 0%; Kuluu baseline owned art keeps solid arrows with heads in the matching colour.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu b6f58ce1c (stage 12, not on main): headless three-dash static bars, same height as the live w526 reference; dash lengths differ only in rough proportion.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "evidence": "docs/network-arrow-bands-paired-implement-084c-w526-20261225.json; artifacts/implement-084c-w526/pause/bands_compare.png",
    "identity": "november"
   },
   {
