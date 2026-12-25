@@ -60,6 +60,7 @@ pub mod help_desk;
 pub mod help_desk_list;
 pub mod help_desk_page;
 pub mod icon_cell;
+pub mod info_icon;
 pub mod item_bag_tabs;
 pub mod item_container_access;
 pub mod item_dat_root;

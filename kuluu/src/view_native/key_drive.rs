@@ -62,6 +62,7 @@
 //!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"query":"routine_clock"} read the routine frames and host seconds of every update so far
+//!   {"query":"routine_census","id":"d1s1"} read routine start and end times; `id` (routine name) is optional
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
 //! `world_input` preserves raw scene fields. Its `session` object identifies app phase and published session stage.
@@ -94,10 +95,12 @@ mod recasts;
 mod resize;
 #[cfg(test)]
 mod rest_keys;
+mod routine_census;
 mod routine_clock;
 mod rumble;
 mod scene_reads;
 mod screen_colour;
+mod state_query;
 mod sun_screen;
 #[cfg(test)]
 mod target_keys;
@@ -113,6 +116,7 @@ use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use knob_query::knob_query_reply;
+pub use state_query::StateQuery;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -350,7 +354,10 @@ impl KeyMsg {
                 _ if query.placement.is_some() && query.query != "zone_lod" => None,
                 _ if query.elements.is_some() && query.query != "particle_census" => None,
                 _ if query.id.is_some()
-                    && !matches!(query.query.as_str(), "particle_census" | "actor_joints") =>
+                    && !matches!(
+                        query.query.as_str(),
+                        "particle_census" | "actor_joints" | "routine_census"
+                    ) =>
                 {
                     None
                 }
@@ -358,6 +365,7 @@ impl KeyMsg {
                     particle_census::parse_query(query.id, query.elements.unwrap_or(false))
                 }
                 "actor_joints" => actor_joints::parse_query(query.id),
+                "routine_census" => routine_census::parse_query(query.id),
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "unity_info" => Some(Self::Query(StateQuery::UnityInfo)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
@@ -563,39 +571,6 @@ fn chat_sources_response(scene: Option<&kuluu_render::SceneState>) -> serde_json
     })
 }
 
-#[derive(Clone, Copy, Debug)]
-pub enum StateQuery {
-    Rumble(bool),
-    ChatSources,
-    WorldInput,
-    ZoneLod(Option<[u8; 16]>),
-    ParticleCensus {
-        filter: Option<[u8; 4]>,
-        elements: bool,
-    },
-    DistortionDraws,
-    EffectDraws,
-    SunScreen,
-    ClockHold,
-    EventActors,
-    RoutineClock,
-    ModelDraws,
-    ActorJoints(u32),
-    TransportPose,
-    FogRange,
-    ScreenColour,
-    MenuStack,
-    UnityInfo,
-    Recasts,
-    Entities,
-    EventState,
-    ChatLog {
-        since: u64,
-        limit: usize,
-    },
-    Config,
-}
-
 #[cfg(test)]
 async fn queued_chat_sources_response(
     queue: &Arc<Mutex<Vec<KeyMsg>>>,
@@ -651,6 +626,9 @@ async fn queued_state_query_response(
             StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
             StateQuery::EventActors => KeyMsg::ReadScene(scene_reads::Read::EventActors, reply),
             StateQuery::RoutineClock => KeyMsg::ReadScene(scene_reads::Read::RoutineClock, reply),
+            StateQuery::RoutineCensus(filter) => {
+                KeyMsg::ReadScene(scene_reads::Read::RoutineCensus(filter), reply)
+            }
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -766,6 +744,8 @@ pub struct HostControlRequests<'w, 's> {
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
+    routine_census: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineCensus>>,
+    time: Option<Res<'w, Time>>,
     models: model_draws::Scene<'w, 's>,
     joints: actor_joints::Scene<'w, 's>,
     event_fields: Query<

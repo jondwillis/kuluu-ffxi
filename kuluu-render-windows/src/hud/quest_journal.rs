@@ -25,7 +25,8 @@ use super::menu_navigation::{
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
-use super::vanabout_list::{spawn_header, CURSOR_ROW, ORB_IN_LOG};
+use super::typography::list_row_face;
+use super::vanabout_list::{row_mark, spawn_header, CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -365,6 +366,7 @@ fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
         style::text_font(text_size::BODY),
         style::text_outline(),
         TextColor(colour),
+        list_row_face(),
     )
 }
 
@@ -613,18 +615,7 @@ fn spawn_missions(
 
 /// The round bullet before a row or a card's name.
 fn orb(row_height: Length) -> impl Bundle {
-    (
-        Node {
-            position_type: PositionType::Absolute,
-            left: ORB_LEFT.val(),
-            top: row_height.plus(ORB.times(-1.0)).times(0.5).val(),
-            width: ORB.val(),
-            height: ORB.val(),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
-            ..default()
-        },
-        BackgroundColor(ORB_IN_LOG),
-    )
+    row_mark(ORB_LEFT, row_height, ORB, ORB_IN_LOG)
 }
 
 fn spawn_card(panel: &mut ChildSpawnerCommands, name: &str, lines: &[String]) {
@@ -866,6 +857,36 @@ mod tests {
             assert!(
                 drawn.contains(&(label.to_owned(), LineBreak::NoWrap)),
                 "{label}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_journal_text_takes_the_proportional_list_face() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::text::LetterSpacing;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_list(panel, "Bastok: Current Quests", "No quests.", &[], 0, 0);
+            });
+            commands.spawn(Node::default()).with_children(|panel| {
+                spawn_card(panel, "Father and Son", &["Client: Leaute".to_owned()]);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<_> = world
+            .query::<(&Text, Has<ProportionalFace>, Option<&LetterSpacing>)>()
+            .iter(world)
+            .collect();
+        assert_eq!(drawn.len(), 4, "title, empty line, name and card line");
+        for (text, proportional, spacing) in drawn {
+            assert!(proportional, "{}", text.0);
+            assert!(
+                matches!(spacing, Some(LetterSpacing::Px(px)) if *px == text_size::LIST_ROW_TRACKING_PX),
+                "{}",
+                text.0
             );
         }
     }

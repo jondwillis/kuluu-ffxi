@@ -44,6 +44,8 @@ pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_final_pass;
 pub mod nameplate_icons;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod objective_fence;
 pub mod picking;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rumble;

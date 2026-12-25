@@ -946,6 +946,14 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
         "bat live root scale is {bat_scale}, expected 0.85 from Info byte 85"
     );
     assert_eq!(bat_move, ffxi_dat::cib::MovementType::Flying);
+    // The bat DAT carries no 0x5E chunk, so its live actor fades over the default range.
+    let bat_fade = app
+        .world()
+        .get::<kuluu_render::near_camera_fade::NearCameraFadeRange>(bat_parent);
+    assert_eq!(
+        bat_fade.copied(),
+        Some(kuluu_render::near_camera_fade::NearCameraFadeRange::default())
+    );
 
     let Some((walker_scale, walker_move)) = walker_live else {
         panic!("walker never left the placeholder root within 900 frames");

@@ -2682,6 +2682,8 @@ mod lock_on_tests {
 mod self_facing_tests {
     use super::*;
 
+    mod reversal;
+
     fn app() -> (App, Entity) {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)

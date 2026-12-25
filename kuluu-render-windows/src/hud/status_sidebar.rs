@@ -26,6 +26,15 @@ const TEXT_SIZE: style::Length = style::Length::points(11.0);
 /// keeps "Lv99 White Mage" on one line of the panel width; the monospaced
 /// HUD face wrapped it, and the menu face at [`TEXT_SIZE`] still did.
 const JOB_TEXT_SIZE: style::Length = style::Length::points(10.0);
+/// The name's size. At [`TEXT_SIZE`] the narrow menu face draws it under 0.9 of
+/// the reference width (predicted from font advances, unverified on screen); it
+/// keeps the value lines' pitch.
+const NAME_TEXT_SIZE: style::Length = style::Length::points(12.0);
+/// The width of a TP or attribute line. It ends the values 72 points into the
+/// window, as the reference does, after the frame border and
+/// [`IDENTITY_PADDING`]
+/// (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+const STAT_COLUMN_WIDTH: style::Length = style::Length::points(68.0);
 /// The M.Level line colour while s2c 0x061 flag bit 1 is set. Sampled from the
 /// reference highlight frame (docs/master-levels-paired-impl-ml-w24-20261205.json),
 /// where the line matches the blue of the locked panel's "Level" line.
@@ -297,7 +306,9 @@ fn progression_is_open(
 #[derive(Component)]
 pub struct StatusSidebar;
 
-/// One text of the sidebar. The typography plugin gives it the HUD value face.
+/// One text of the sidebar. Each also carries
+/// [`MenuLabelFace`](super::typography::MenuLabelFace): the reference draws the
+/// window in a proportional italic face.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusSidebarText {
     Name,
@@ -368,6 +379,7 @@ fn text(parent: &mut ChildSpawnerCommands, role: StatusSidebarText, initial: &st
         value_line_height(TEXT_SIZE.pt()),
         TextColor(theme::TEXT),
         style::text_outline(),
+        super::typography::MenuLabelFace,
     ));
 }
 
@@ -443,7 +455,17 @@ fn spawn_status_sidebar(mut commands: Commands) {
                 super::chrome::spawn_title_row(panel, |row| {
                     style::spawn_title(row, (), "Status");
                 });
-                text(panel, StatusSidebarText::Name, "");
+                panel.spawn((
+                    StatusSidebarText::Name,
+                    Text::new(""),
+                    style::text_font(NAME_TEXT_SIZE),
+                    LineHeight::RelativeToFont(
+                        line_pitch(TEXT_SIZE.pt()).pt() / NAME_TEXT_SIZE.pt(),
+                    ),
+                    TextColor(theme::TEXT),
+                    style::text_outline(),
+                    super::typography::MenuLabelFace,
+                ));
                 for role in [StatusSidebarText::Job, StatusSidebarText::SubJob] {
                     panel.spawn((
                         role,
@@ -472,6 +494,8 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 value_line_height(TEXT_SIZE.pt()),
                                 TextColor(theme::TEXT),
                                 style::text_outline(),
+                                super::typography::MenuLabelFace,
+                                TextLayout::no_wrap(),
                             ))
                             .with_child((
                                 ValueRaise(index),
@@ -479,6 +503,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 style::text_font(TEXT_SIZE),
                                 value_line_height(TEXT_SIZE.pt()),
                                 TextColor(theme::GOOD),
+                                super::typography::MenuLabelFace,
                             ));
                         });
                 }
@@ -539,6 +564,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                     style::text_font(TEXT_SIZE),
                                     TextColor(theme::TEXT),
                                     style::text_outline(),
+                                    super::typography::MenuLabelFace,
                                 ));
                                 text(block, StatusSidebarText::ExpLabel, "EXP");
                                 block
@@ -822,8 +848,9 @@ fn update_covered_name_box(
     }
 }
 
-/// Drops the rows past the model's lines and sets the HP line apart from the
-/// level lines above it, as the reference does.
+/// Drops the rows past the model's lines, sets the HP line apart from the
+/// level lines above it, and narrows the TP and attribute lines to
+/// [`STAT_COLUMN_WIDTH`], as the reference does.
 fn arrange_value_rows(
     texts: Query<(&StatusSidebarText, &Text)>,
     mut rows: Query<(&ValueRow, &mut Node)>,
@@ -843,6 +870,14 @@ fn arrange_value_rows(
         } else {
             UiRect::ZERO
         };
+        let width = if label == VITAL_LABELS[3] || PRIMARY_ATTRS.contains(&label) {
+            STAT_COLUMN_WIDTH.val()
+        } else {
+            Val::Auto
+        };
+        if node.width != width {
+            node.width = width;
+        }
         if node.display != display {
             node.display = display;
         }
@@ -1195,6 +1230,66 @@ mod tests {
         }
     }
 
+    /// The reference draws the whole Status window in a proportional italic
+    /// face (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
+    #[test]
+    fn every_sidebar_text_takes_the_proportional_menu_face() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.update();
+        let world = app.world_mut();
+        let plain: Vec<StatusSidebarText> = world
+            .query_filtered::<&StatusSidebarText, Without<super::super::typography::MenuLabelFace>>(
+            )
+            .iter(world)
+            .copied()
+            .collect();
+        assert_eq!(plain, []);
+        let plain_raises = world
+            .query_filtered::<(), (
+                With<ValueRaise>,
+                Without<super::super::typography::MenuLabelFace>,
+            )>()
+            .iter(world)
+            .count();
+        assert_eq!(plain_raises, 0);
+    }
+
+    /// TP and the attributes end in a column inside the window; ILv and the
+    /// vitals keep the full width.
+    #[test]
+    fn the_stat_values_end_mid_window() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(InputMode::World)
+            .add_plugins(StatusSidebarPlugin::new(Startup));
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        let widths: Vec<(usize, Val)> = world
+            .query::<(&ValueRow, &Node)>()
+            .iter(world)
+            .map(|(row, node)| (row.0, node.width))
+            .collect();
+        for (index, width) in widths {
+            if index >= VALUE_LINES {
+                continue;
+            }
+            // Lines 0 to 2 are ILv, HP and MP; TP starts the column.
+            let want = if index < 3 {
+                Val::Auto
+            } else {
+                style::pt(68.0)
+            };
+            assert_eq!(width, want, "row {index}");
+        }
+    }
+
     #[test]
     fn the_value_lines_keep_the_reference_pitch() {
         assert_eq!(line_pitch(TEXT_SIZE.pt()).pt(), 13.0);
@@ -1230,18 +1325,6 @@ mod tests {
             .find(|(role, _)| **role == StatusSidebarText::Exp)
             .map(|(_, text)| text.0.clone());
         assert_eq!(exp.as_deref(), Some("280"));
-        let narrow: Vec<StatusSidebarText> = app
-            .world_mut()
-            .query_filtered::<&StatusSidebarText, With<super::super::typography::MenuLabelFace>>()
-            .iter(app.world())
-            .copied()
-            .collect();
-        assert_eq!(
-            narrow,
-            [StatusSidebarText::Job, StatusSidebarText::SubJob],
-            "only the job lines are narrow"
-        );
-
         stack.push(MenuKind::Provided {
             route: crate::hud::menu_navigation::MenuRoute::Unity,
             page: crate::hud::menu_navigation::MenuPageId::ROOT,

@@ -272,10 +272,11 @@ struct PlatePipelineKey {
     format: TextureFormat,
     depth: PlateDepthMode,
     msaa: Msaa,
+    additive: bool,
 }
 
 /// Retains compiled variants across target changes without retaining target identities.
-/// Finite format, depth and MSAA enums bound the keys; render-system teardown releases this lookup.
+/// Finite format, depth, MSAA and blend values bound the keys; render-system teardown releases this lookup.
 #[derive(Default)]
 struct PlatePipelines(HashMap<PlatePipelineKey, CachedRenderPipelineId>);
 
@@ -305,7 +306,9 @@ impl PlatePipelines {
 /// the 4-sample fallback rather than panicking.
 ///
 /// Blend is premultiplied (ONE / ONE_MINUS_SRC_ALPHA) over the processed scene —
-/// identical to what AlphaMode::Premultiplied produced in core_3d. Group 1 (the
+/// identical to what AlphaMode::Premultiplied produced in core_3d. An additive quad
+/// ([`FinalPassQuad::additive`]) adds its premultiplied colour and keeps the target alpha.
+/// Group 1 (the
 /// scene depth) is bound for Gather and Subrect only: Hardware leaves slot 1
 /// unbound at draw time, so declaring a depth BGL in its layout makes wgpu
 /// reject the draw with "the current set RenderPipeline expects a BindGroup to
@@ -325,6 +328,7 @@ fn plate_pipeline_descriptor(
     target_format: TextureFormat,
     mode: PlateDepthMode,
     samples: u32,
+    additive: bool,
 ) -> RenderPipelineDescriptor {
     let mut shader_defs: Vec<bevy::shader::ShaderDefVal> = match mode {
         PlateDepthMode::Hardware => Vec::new(),
@@ -354,6 +358,25 @@ fn plate_pipeline_descriptor(
         operation: BlendOperation::Add,
         src_factor: BlendFactor::One,
         dst_factor: BlendFactor::OneMinusSrcAlpha,
+    };
+    let blend = if additive {
+        BlendState {
+            color: BlendComponent {
+                operation: BlendOperation::Add,
+                src_factor: BlendFactor::One,
+                dst_factor: BlendFactor::One,
+            },
+            alpha: BlendComponent {
+                operation: BlendOperation::Add,
+                src_factor: BlendFactor::Zero,
+                dst_factor: BlendFactor::One,
+            },
+        }
+    } else {
+        BlendState {
+            color: premult,
+            alpha: premult,
+        }
     };
 
     RenderPipelineDescriptor {
@@ -417,10 +440,7 @@ fn plate_pipeline_descriptor(
             entry_point: Some("fs".into()),
             targets: vec![Some(ColorTargetState {
                 format: target_format,
-                blend: Some(BlendState {
-                    color: premult,
-                    alpha: premult,
-                }),
+                blend: Some(blend),
                 write_mask: ColorWrites::ALL,
             })],
         }),
@@ -440,6 +460,8 @@ pub struct FinalPassQuad {
     /// Yalms the quad sorts behind its own position, along the view direction.
     /// A plate at the same depth then blends over it.
     pub sort_behind: f32,
+    /// Adds its colour to what is behind it instead of covering it.
+    pub additive: bool,
 }
 
 /// CPU description of one drawable plate for the current frame. `matrix` is the
@@ -452,6 +474,7 @@ pub struct PlateDraw {
     center: Vec3,
     alpha: f32,
     texture_handle: Handle<Image>,
+    additive: bool,
     binding: Option<PlateBinding>,
 }
 
@@ -554,6 +577,7 @@ fn extract_nameplates(
             center: gt.translation(),
             alpha: np.last_alpha.clamp(0.0, 1.0),
             texture_handle: tex.clone(),
+            additive: false,
             binding: None,
         });
     }
@@ -568,6 +592,7 @@ fn extract_nameplates(
             center: gt.translation() + gt.forward() * quad.sort_behind,
             alpha: quad.alpha.min(1.0),
             texture_handle: quad.texture.clone(),
+            additive: quad.additive,
             binding: None,
         });
     }
@@ -940,17 +965,26 @@ fn draw_nameplate_final_pass(
         format: target.main_texture_format(),
         depth: mode,
         msaa,
+        additive: false,
     };
-    let pipeline_id = pipelines.get_or_queue(key, || {
-        pipeline_cache.queue_render_pipeline(plate_pipeline_descriptor(
-            &gpu.shader,
-            &gpu.bgl_descriptor,
-            &gpu.depth_bgl_descriptor,
-            &gpu.ss_depth_bgl_descriptor,
-            key.format,
-            key.depth,
-            key.msaa.samples(),
-        ))
+    let mut queue_variant = |key: PlatePipelineKey| {
+        pipelines.get_or_queue(key, || {
+            pipeline_cache.queue_render_pipeline(plate_pipeline_descriptor(
+                &gpu.shader,
+                &gpu.bgl_descriptor,
+                &gpu.depth_bgl_descriptor,
+                &gpu.ss_depth_bgl_descriptor,
+                key.format,
+                key.depth,
+                key.msaa.samples(),
+                key.additive,
+            ))
+        })
+    };
+    let pipeline_id = queue_variant(key);
+    let additive_pipeline_id = queue_variant(PlatePipelineKey {
+        additive: true,
+        ..key
     });
 
     let Some(pipeline) = pipeline_cache.get_render_pipeline(pipeline_id) else {
@@ -1015,7 +1049,9 @@ fn draw_nameplate_final_pass(
         multiview_mask: None,
     });
 
+    let additive_pipeline = pipeline_cache.get_render_pipeline(additive_pipeline_id);
     pass.set_render_pipeline(pipeline);
+    let mut drawing_additive = false;
 
     if let Some(bg) = &depth_bg {
         pass.set_bind_group(1, bg, &[]);
@@ -1026,6 +1062,18 @@ fn draw_nameplate_final_pass(
         let Some(binding) = &plate.binding else {
             continue;
         };
+        if plate.additive != drawing_additive {
+            // An additive quad waits for its pipeline; a covering draw would be wrong.
+            let Some(next) = (if plate.additive {
+                additive_pipeline
+            } else {
+                Some(pipeline)
+            }) else {
+                continue;
+            };
+            pass.set_render_pipeline(next);
+            drawing_additive = plate.additive;
+        }
         pass.set_vertex_buffer(0, gpu.vertex_buffer.slice(..));
         pass.set_bind_group(0, &binding.bind_group, &[]);
         pass.draw_indexed(0..6, 0, 0..1);
@@ -1100,11 +1148,14 @@ mod tests {
                 PlateDepthMode::Subrect,
             ] {
                 for msaa in [Msaa::Off, Msaa::Sample2, Msaa::Sample4, Msaa::Sample8] {
-                    keys.push(PlatePipelineKey {
-                        format,
-                        depth,
-                        msaa,
-                    });
+                    for additive in [false, true] {
+                        keys.push(PlatePipelineKey {
+                            format,
+                            depth,
+                            msaa,
+                            additive,
+                        });
+                    }
                 }
             }
         }
@@ -1240,5 +1291,35 @@ mod tests {
         assert_eq!(&bytes[..64], &expected_head);
         assert_eq!(f32::from_le_bytes(bytes[64..68].try_into().unwrap()), 0.5);
         assert!(bytes[68..].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn an_additive_quad_keeps_the_background_under_its_colour() {
+        let descriptor = |additive| {
+            let target = plate_pipeline_descriptor(
+                &Handle::default(),
+                &plate_bgl_descriptor(),
+                &depth_bgl_descriptor(),
+                &ss_depth_bgl_descriptor(),
+                TextureFormat::Rgba8UnormSrgb,
+                PlateDepthMode::Hardware,
+                1,
+                additive,
+            );
+            target.fragment.unwrap().targets[0]
+                .clone()
+                .unwrap()
+                .blend
+                .unwrap()
+        };
+        assert_eq!(
+            descriptor(false).color.dst_factor,
+            BlendFactor::OneMinusSrcAlpha
+        );
+        let add = descriptor(true);
+        assert_eq!(add.color.src_factor, BlendFactor::One);
+        assert_eq!(add.color.dst_factor, BlendFactor::One);
+        assert_eq!(add.alpha.src_factor, BlendFactor::Zero);
+        assert_eq!(add.alpha.dst_factor, BlendFactor::One);
     }
 }

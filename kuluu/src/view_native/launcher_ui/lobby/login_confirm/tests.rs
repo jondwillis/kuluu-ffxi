@@ -5,6 +5,7 @@ use bevy::state::app::StatesPlugin;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::super::cues;
+use super::super::cursor_row::AnswerRow;
 use super::super::input::LobbyKey;
 use super::super::warning_mark;
 use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
@@ -93,6 +94,47 @@ fn the_login_prompt_stands_in_the_framed_question_box() {
     let node = world.get::<Node>(frame).unwrap();
     assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
     assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
+}
+
+/// The reference centres the prompt beside the mark, and its Yes and No are
+/// about 118 of the box's 512
+/// (artifacts/implement-084c-w213/cl-confirm.png).
+#[test]
+fn the_login_box_centres_its_prompt_and_sizes_yes_and_no_to_the_box() {
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render::hud::style::space;
+    use kuluu_render::hud::typography::ProportionalFace;
+
+    let mut world = World::new();
+    world.insert_resource(LoginConfirmState(Some(LoginConfirm::open(shadecheck()))));
+    world.run_system_once(sync_login_confirm_view).unwrap();
+    world.flush();
+
+    let mark = world
+        .query_filtered::<Entity, With<warning_mark::WarningMark>>()
+        .single(&world)
+        .expect("one warning mark");
+    let line = world.get::<ChildOf>(mark).expect("its line").parent();
+    let beside = world.get::<Children>(line).expect("the prompt line")[1];
+    let node = world.get::<Node>(beside).unwrap();
+    assert_eq!(node.flex_grow, 1.0);
+    assert_eq!(node.justify_content, JustifyContent::Center);
+
+    let widths: Vec<Val> = world
+        .query_filtered::<&Node, With<AnswerRow>>()
+        .iter(&world)
+        .map(|node| node.min_width)
+        .collect();
+    let answer = space::PANEL_WIDTH.times(4.5).times(118.0 / 512.0).val();
+    assert_eq!(widths, [answer, answer]);
+
+    assert!(
+        world
+            .query_filtered::<&Text, With<ProportionalFace>>()
+            .iter(&world)
+            .any(|text| text.0 == "Log in with \"Shadecheck\"?"),
+        "the prompt takes the proportional face"
+    );
 }
 
 fn confirm_app() -> App {

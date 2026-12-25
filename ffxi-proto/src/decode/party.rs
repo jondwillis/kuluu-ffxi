@@ -123,6 +123,9 @@ pub struct PartyAttrs {
     pub mjob_lv: u8,
     pub sjob_no: u8,
     pub sjob_lv: u8,
+
+    /// The member's monster name; only 0x0DF is read for it.
+    pub monster_name: Option<crate::monstrosity::PartyMonsterName>,
 }
 
 #[derive(Debug, Clone)]
@@ -190,6 +193,10 @@ impl PartyAttrs {
             mjob_lv: body[29],
             sjob_no: body[30],
             sjob_lv: body[31],
+            monster_name: crate::monstrosity::PartyMonsterName::from_wire(
+                u16::from_le_bytes(body[24..26].try_into().unwrap()),
+                u16::from_le_bytes(body[26..28].try_into().unwrap()),
+            ),
         })
     }
 
@@ -217,6 +224,7 @@ impl PartyAttrs {
             mjob_lv: body[Self::LIST_MJOB_LV_OFFSET],
             sjob_no: body[Self::LIST_SJOB_NO_OFFSET],
             sjob_lv: body[Self::LIST_SJOB_LV_OFFSET],
+            monster_name: None,
         };
         let gattr = rd32(Self::LIST_GATTR_OFFSET);
 
@@ -580,6 +588,26 @@ mod linkshell_message_tests {
 #[cfg(test)]
 mod party_attrs_tests {
     use super::*;
+
+    /// A reference 0x0DF body of a Feretory Rabbit: MonstrosityFlag and
+    /// NameId are both `01 80`, at offsets 0x18 and 0x1A.
+    #[test]
+    fn group_attr_reads_the_monster_name_fields() {
+        let mut body = vec![0u8; 36];
+        body[24..28].copy_from_slice(&[0x01, 0x80, 0x01, 0x80]);
+        body[28..32].copy_from_slice(&[23, 99, 23, 99]);
+        let monster = PartyAttrs::decode_group_attr(&body).unwrap().monster_name;
+        assert_eq!(
+            monster,
+            Some(crate::monstrosity::PartyMonsterName {
+                species: 1,
+                words: [1, 128],
+            })
+        );
+        body[24..28].fill(0);
+        let plain = PartyAttrs::decode_group_attr(&body).unwrap();
+        assert_eq!(plain.monster_name, None);
+    }
 
     #[test]
     fn party_attrs_group_attr_decodes() {

@@ -157,6 +157,26 @@ impl MonstrosityMisc {
     }
 }
 
+/// The monster name s2c 0x0DF carries for a party box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyMonsterName {
+    /// The species shown, the low 15 bits of MonstrosityFlag.
+    pub species: u16,
+    /// The two word indices, the low and high byte of MonstrosityNameId; 0 is
+    /// no word.
+    pub words: [u8; 2],
+}
+
+impl PartyMonsterName {
+    /// `None` while MonstrosityFlag is zero: the member wears no monster.
+    pub fn from_wire(flag: u16, name_id: u16) -> Option<Self> {
+        (flag != 0).then(|| Self {
+            species: flag & 0x7FFF,
+            words: name_id.to_le_bytes(),
+        })
+    }
+}
+
 /// Everything received about the own monster; empty until received, cleared when the main
 /// job is not Monstrosity, on logout and on disconnect.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -168,6 +188,10 @@ pub struct MonstrosityState {
     /// The worn name tokens from s2c 0x037, which the server keeps current
     /// after a naming request.
     pub name_tokens: [u8; 2],
+    /// The own party box name from s2c 0x0DF. The server's words there can
+    /// differ from `name_tokens`, and the reference shows these.
+    #[serde(default)]
+    pub party_name: Option<PartyMonsterName>,
 }
 
 impl MonstrosityState {
@@ -214,6 +238,12 @@ impl MonstrosityState {
     pub fn apply_name_tokens(&mut self, tokens: [u8; 2]) -> bool {
         let changed = self.name_tokens != tokens;
         self.name_tokens = tokens;
+        changed
+    }
+
+    pub fn apply_party_name(&mut self, name: Option<PartyMonsterName>) -> bool {
+        let changed = self.party_name != name;
+        self.party_name = name;
         changed
     }
 

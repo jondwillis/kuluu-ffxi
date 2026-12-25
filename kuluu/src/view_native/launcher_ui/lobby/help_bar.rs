@@ -4,11 +4,11 @@
 use bevy::prelude::*;
 use kuluu_render::hud::style::space;
 
-use super::text::label;
+use super::text::proportional;
 
 /// The text of the current screen's help bar.
 #[derive(Component)]
-pub(super) struct LobbyHelpText;
+pub(in crate::view_native::launcher_ui) struct LobbyHelpText;
 
 const BAND_COLOR: Color = kuluu_render::hud::style::theme::FRAME_BG;
 const BAND_EDGE_COLOR: Color = kuluu_render::hud::style::theme::FRAME_EDGE;
@@ -48,11 +48,11 @@ fn band(justify: JustifyContent) -> impl Bundle {
 
 /// Spawns the band as the last child of a full-screen column, so it spans the
 /// screen width at the column's bottom.
-pub(super) fn spawn(parent: &mut ChildSpawnerCommands, text: &str) {
+pub(in crate::view_native::launcher_ui) fn spawn(parent: &mut ChildSpawnerCommands, text: &str) {
     parent
         .spawn(band(JustifyContent::Center))
         .with_children(|band| {
-            band.spawn((LobbyHelpText, label(text), Pickable::IGNORE));
+            band.spawn((LobbyHelpText, proportional(text), Pickable::IGNORE));
         });
 }
 
@@ -73,7 +73,7 @@ pub(super) fn spawn_scrolling(parent: &mut ChildSpawnerCommands, text: &str) {
             ))
             .with_children(|line| {
                 for _ in 0..2 {
-                    line.spawn((label(text), TextLayout::no_wrap(), Pickable::IGNORE));
+                    line.spawn((proportional(text), TextLayout::no_wrap(), Pickable::IGNORE));
                 }
             });
         });
@@ -111,7 +111,10 @@ fn advance(travelled: f32, step: f32, period: f32) -> f32 {
 }
 
 /// Shows `line` in every lobby help bar.
-pub(super) fn show(texts: &mut Query<&mut Text, With<LobbyHelpText>>, line: &str) {
+pub(in crate::view_native::launcher_ui) fn show(
+    texts: &mut Query<&mut Text, With<LobbyHelpText>>,
+    line: &str,
+) {
     for mut text in texts.iter_mut() {
         if text.0 != line {
             text.0 = line.to_owned();

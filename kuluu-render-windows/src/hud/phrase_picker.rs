@@ -188,10 +188,11 @@ mod tests {
         let styles = menu_list::probe::label_styles(app.world(), list);
         assert!(!styles.is_empty());
         let size = style::text_font(text_size::LIST).font_size;
-        for (font_size, spacing, menu_face) in styles {
+        for (font_size, spacing, menu_face, proportional) in styles {
             assert_eq!(font_size, size);
-            assert_eq!(spacing, text_size::NARROW_TRACKING_PX);
+            assert_eq!(spacing, text_size::LIST_ROW_TRACKING_PX);
             assert!(!menu_face);
+            assert!(proportional);
         }
     }
 

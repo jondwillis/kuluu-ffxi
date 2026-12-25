@@ -23,8 +23,8 @@
 //! The same window draws each page in [`QuestsListPages`]: the Records of
 //! Eminence Current list and Objective List levels share the reference list
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
-//! an optional text for an empty list. A row with a name and no progress
-//! draws only its name.
+//! an optional text for an empty list. A row with a name and no progress,
+//! such as a category, draws the small row mark and its name.
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
@@ -39,6 +39,7 @@ use super::menu_navigation::{
     MenuRoute, MenuRowSelection,
 };
 use super::style::{self, space, text_size, theme, Length};
+use super::typography::list_row_face;
 use super::vanabout_detail::VanaboutDetailView;
 use super::{chrome, item_screen::CoversCompassClock, pixel_shape};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -64,6 +65,9 @@ const ORB_LEFT: Length = Length::points(38.0);
 const ORB_LARGE: Length = Length::points(12.0);
 const ORB_SMALL: Length = Length::points(8.0);
 const HEADER_ARROW_INSET: Length = space::GUTTER.times(5.0);
+/// The width of a heading that has a count, so that the count starts at the
+/// middle of the window.
+const COUNTED_HEADING_WIDTH: Length = WINDOW_WIDTH.times(0.5).plus(NAME_INSET.times(-1.0));
 const SCROLLBAR_INSET: Length = Length::points(6.0);
 const GAUGE_WIDTH: Length = Length::points(72.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
@@ -199,6 +203,8 @@ pub struct VanaboutListView {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuestsListPage {
     pub heading: String,
+    /// The count drawn in its own column after the heading.
+    pub count: Option<String>,
     /// One entry per provider row, in the same order.
     pub rows: Vec<VanaboutListRow>,
     /// The text drawn when the page has no rows.
@@ -225,6 +231,7 @@ struct Surface(DrawKey);
 struct DrawKey {
     projection: MenuProjectionKey,
     heading: String,
+    count: Option<String>,
     empty: Option<String>,
     rows: Vec<VanaboutListRow>,
     cursor: usize,
@@ -352,17 +359,19 @@ fn update_surface(
         }
         return;
     };
-    let (heading, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
+    let (heading, count, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
         Some(content) if page != VANABOUT_PAGE => (
             content.heading.clone(),
+            content.count.clone(),
             content.empty.clone(),
             content.rows.clone(),
         ),
-        _ => (HEADING.to_owned(), None, view.rows.clone()),
+        _ => (HEADING.to_owned(), None, None, view.rows.clone()),
     };
     let key = DrawKey {
         projection: projection.key,
         heading,
+        count,
         empty,
         rows,
         cursor,
@@ -394,6 +403,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     let total = projection.rows.len();
     let first = key.first;
     let heading = key.heading.clone();
+    let count = key.count.clone();
     let empty = key.empty.clone().filter(|_| total == 0);
     let shown: Vec<(usize, MenuRowSelection, VanaboutListRow)> = projection
         .rows
@@ -421,7 +431,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|panel| {
-            spawn_header(panel, heading);
+            spawn_counted_header(panel, heading, count);
             panel
                 .spawn(Node {
                     flex_direction: FlexDirection::Column,
@@ -435,6 +445,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
                             style::text_font(text_size::BODY),
                             style::text_outline(),
                             TextColor(theme::TEXT),
+                            list_row_face(),
                             Node {
                                 align_self: AlignSelf::Center,
                                 ..default()
@@ -468,6 +479,11 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
 /// with the row names, between the page arrows. The reference draws both arrows
 /// red at the top of a list that only scrolls down, so neither dims.
 pub(super) fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
+    spawn_counted_header(panel, heading, None);
+}
+
+/// [`spawn_header`] with an optional count in a second column of the line.
+fn spawn_counted_header(panel: &mut ChildSpawnerCommands, heading: String, count: Option<String>) {
     panel
         .spawn(Node {
             flex_direction: FlexDirection::Column,
@@ -488,22 +504,71 @@ pub(super) fn spawn_header(panel: &mut ChildSpawnerCommands, heading: String) {
                         ..default()
                     };
                     pixel_shape::spawn_page_arrow(line, left, true);
-                    line.spawn((
-                        Text::new(heading),
-                        style::text_font(text_size::BODY),
-                        style::text_outline(),
-                        TextColor(theme::TEXT),
-                        // The longest area title takes the right padding
-                        // instead of a second line.
-                        TextLayout::no_wrap(),
-                        Node {
+                    let column = match count {
+                        Some(_) => Node {
+                            width: COUNTED_HEADING_WIDTH.val(),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                        None => Node {
                             flex_grow: 1.0,
                             ..default()
                         },
-                    ));
+                    };
+                    line.spawn((header_text(heading), column));
+                    if let Some(count) = count {
+                        line.spawn((
+                            header_text(count),
+                            Node {
+                                flex_grow: 1.0,
+                                ..default()
+                            },
+                        ));
+                    }
                     pixel_shape::spawn_page_arrow(line, Node::default(), false);
                 });
         });
+}
+
+/// One text of the header line. The longest area title takes the right
+/// padding instead of a second line.
+fn header_text(text: String) -> impl Bundle {
+    (
+        Text::new(text),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(theme::TEXT),
+        list_row_face(),
+        TextLayout::no_wrap(),
+    )
+}
+
+/// The round mark at the start of a list row or card name. `left` is the
+/// edge of a mark `size` wide, centred on a row `row_height` high.
+pub(super) fn row_mark(
+    left: Length,
+    row_height: Length,
+    size: Length,
+    colour: Color,
+) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: left.val(),
+            top: row_height.plus(size.times(-1.0)).times(0.5).val(),
+            width: size.val(),
+            height: size.val(),
+            border_radius: BorderRadius::all(Val::Percent(50.0)),
+            ..default()
+        },
+        BackgroundColor(colour),
+    )
+}
+
+/// The mark of an objective row, centred in the column of the largest mark.
+fn objective_mark(size: Length, colour: Color) -> impl Bundle {
+    let inset = ORB_LARGE.plus(size.times(-1.0)).times(0.5);
+    row_mark(ORB_LEFT.plus(inset), ROW_HEIGHT, size, colour)
 }
 
 /// The shared hand pointer beside the cursor row's orb.
@@ -530,6 +595,7 @@ fn row_name(name: &str, colour: Color) -> impl Bundle {
         style::text_font(text_size::BODY),
         style::text_outline(),
         TextColor(colour),
+        list_row_face(),
     )
 }
 
@@ -559,22 +625,15 @@ fn spawn_row(
             }
             let Some(progress) = row.progress_text() else {
                 if let Some(name) = &row.name {
+                    // The reference marks a category row with the quest list's
+                    // small mark (artifacts/implement-084c-w302/item4_eminence).
+                    line.spawn(objective_mark(ORB_SMALL, ORB_IN_LOG));
                     line.spawn(row_name(name, row.class.text_colour(selected)));
                 }
                 return;
             };
             let look = row.class.look();
-            line.spawn(Node {
-                position_type: PositionType::Absolute,
-                left: ORB_LEFT.val(),
-                top: ROW_HEIGHT.plus(ORB_LARGE.times(-1.0)).times(0.5).val(),
-                width: look.orb_size.val(),
-                height: look.orb_size.val(),
-                margin: UiRect::all(ORB_LARGE.plus(look.orb_size.times(-1.0)).times(0.5).val()),
-                border_radius: BorderRadius::all(Val::Percent(50.0)),
-                ..default()
-            })
-            .insert(BackgroundColor(look.orb));
+            line.spawn(objective_mark(look.orb_size, look.orb));
             line.spawn(row_name(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),
@@ -622,6 +681,7 @@ fn spawn_gauge(line: &mut ChildSpawnerCommands, progress: String, fraction: f32,
             style::text_font(text_size::SMALL),
             style::text_outline(),
             TextColor(theme::TEXT),
+            list_row_face(),
             Node {
                 margin: UiRect::right(space::GUTTER.val()),
                 ..default()
@@ -920,6 +980,7 @@ mod tests {
             page,
             QuestsListPage {
                 heading: "Current 0/30".into(),
+                count: None,
                 rows: Vec::new(),
                 empty: Some("No current objectives.".into()),
             },
@@ -938,6 +999,7 @@ mod tests {
             page,
             QuestsListPage {
                 heading: "Objective List".into(),
+                count: None,
                 rows: vec![view_row(0, Some("Tutorial"), 0, None)],
                 empty: None,
             },
@@ -946,6 +1008,115 @@ mod tests {
         let drawn = texts(&mut app);
         assert!(drawn.contains(&"Tutorial".to_owned()));
         assert!(drawn.iter().all(|text| !text.contains('/')), "{drawn:?}");
+    }
+
+    #[test]
+    fn the_list_window_text_takes_the_proportional_list_face() {
+        use crate::hud::typography::ProportionalFace;
+        use bevy::text::LetterSpacing;
+        let mut app = app(
+            vec![view_row(43, Some("Lizard Skins (VBD)"), 0, Some(1))],
+            0,
+        );
+        app.update();
+        let world = app.world_mut();
+        let drawn: Vec<_> = world
+            .query::<(&Text, Has<ProportionalFace>, Option<&LetterSpacing>)>()
+            .iter(world)
+            .collect();
+        assert_eq!(drawn.len(), 3, "heading, name and count");
+        for (text, proportional, spacing) in drawn {
+            assert!(proportional, "{}", text.0);
+            assert!(
+                matches!(spacing, Some(LetterSpacing::Px(px)) if *px == style::text_size::LIST_ROW_TRACKING_PX),
+                "{}",
+                text.0
+            );
+        }
+    }
+
+    #[test]
+    fn a_heading_count_starts_at_the_middle_of_the_window() {
+        let page = MenuPageId(6);
+        let mut app = app(Vec::new(), 0);
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("roe-count-test");
+        providers.register(MenuRoute::Quests, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Quests,
+                owner,
+                page,
+                MenuPageContent {
+                    title: "RoE".into(),
+                    rows: Vec::new(),
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.insert_resource(DynamicMenu {
+            provider: providers.projection(MenuRoute::Quests, page).cloned(),
+            ..default()
+        });
+        app.insert_resource(QuestsListPages(vec![(
+            page,
+            QuestsListPage {
+                heading: "Current".into(),
+                count: Some("0/30".into()),
+                rows: Vec::new(),
+                empty: None,
+            },
+        )]));
+        app.update();
+        let world = app.world_mut();
+        let cells: Vec<(String, Node, Entity)> = world
+            .query::<(&Text, &Node, &ChildOf)>()
+            .iter(world)
+            .map(|(text, node, parent)| (text.0.clone(), node.clone(), parent.parent()))
+            .collect();
+        let find = |label: &str| {
+            cells
+                .iter()
+                .find(|(text, ..)| text == label)
+                .expect("the header text is drawn")
+        };
+        let (_, heading, line) = find("Current");
+        assert_eq!(find("0/30").2, *line, "one line");
+        assert_eq!(
+            heading.width,
+            WINDOW_WIDTH.times(0.5).plus(NAME_INSET.times(-1.0)).val()
+        );
+        assert_eq!(heading.flex_shrink, 0.0);
+    }
+
+    #[test]
+    fn a_row_with_a_name_and_no_progress_takes_the_small_row_mark() {
+        let mut app = app(
+            vec![
+                view_row(43, Some("Tutorial"), 0, None),
+                view_row(44, None, 0, None),
+            ],
+            1,
+        );
+        app.update();
+        let world = app.world_mut();
+        let marks: Vec<_> = world
+            .query::<(&Node, &BackgroundColor)>()
+            .iter(world)
+            .filter(|(_, colour)| colour.0 == ORB_IN_LOG)
+            .map(|(node, _)| (node.width, node.height))
+            .collect();
+        assert_eq!(marks, [(ORB_SMALL.val(), ORB_SMALL.val())]);
     }
 
     #[test]

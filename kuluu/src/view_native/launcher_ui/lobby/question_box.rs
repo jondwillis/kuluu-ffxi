@@ -9,15 +9,23 @@ use kuluu_render::hud::style::{self, space, Length};
 
 /// The least width. A longer prompt widens the box.
 const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
+/// The least width of an answer: the reference's Yes and No take about 118 of
+/// its 512-wide box.
+pub(crate) const ANSWER_WIDTH: Length = WIDTH.times(118.0 / 512.0);
 /// The least height.
 const HEIGHT: Length = space::MARGIN.times(9.0);
 
 pub(crate) fn frame() -> impl Bundle {
+    frame_at_least(HEIGHT)
+}
+
+/// [`frame`] with its own least height, such as the taller OK notice.
+pub(crate) fn frame_at_least(height: Length) -> impl Bundle {
     let (node, fill, edge) = style::window_frame();
     (
         Node {
             min_width: WIDTH.val(),
-            min_height: HEIGHT.val(),
+            min_height: height.val(),
             max_width: Val::Percent(100.0),
             justify_content: JustifyContent::SpaceBetween,
             row_gap: space::MARGIN.val(),

@@ -77,8 +77,7 @@ impl PropModel {
             skeleton.data,
         );
         let b = skeleton.bounding_boxes.first()?;
-        let cib = first_chunk(tree, ffxi_dat::kind::ChunkKind::Cib as u8)
-            .and_then(|c| ffxi_dat::cib::Cib::parse(c.name, c.data).ok());
+        let cib = ffxi_dat::resource_dir::merged_cib(tree);
         Some(PropModel {
             width: (b.x_max - b.x_min).abs(),
             height: (b.y_max - b.y_min).abs(),
