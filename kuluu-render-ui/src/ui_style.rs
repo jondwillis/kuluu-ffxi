@@ -751,6 +751,9 @@ pub mod theme {
     pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
     pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
     pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);
+    /// The line under the chosen title Config pill, sampled from the reference
+    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    pub const CHOSEN_MARK: Color = Color::srgb_u8(238, 28, 64);
     /// Channel tabs of the full-screen log, sampled from the reference: light
     /// cells with dark labels, and an orange selected cell.
     pub const LOG_TAB_FILL: Color = Color::srgb_u8(148, 149, 161);

@@ -73,7 +73,7 @@ fn label_color(lit: bool) -> Color {
 
 /// The dark shadow under pill lettering, about 2 points as on the reference
 /// pills (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
-fn pill_shadow() -> TextShadow {
+pub(super) fn pill_shadow() -> TextShadow {
     TextShadow {
         offset: Vec2::splat(2.0),
         ..text_outline()
