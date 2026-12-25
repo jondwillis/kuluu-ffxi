@@ -2,6 +2,8 @@
 
 use super::tests::control_handler_app_with_commands;
 use super::*;
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
 use ffxi_proto::decode::animation;
 use kuluu_render::combat_stance::{reconcile_self_rest_stance_system, RestKind, RestStance};
 use kuluu_render::keybinds::{Action, Bindings, KeyBind};
@@ -99,52 +101,59 @@ fn a_rest_request_alone_changes_no_pose() {
     }
 }
 
-/// Presses the Heal key, then presses it again `gap` later, and returns the requests sent. The
-/// server answers with `status` before the second press.
-fn two_heal_presses(gap: std::time::Duration, status: u8) -> Vec<AgentCommand> {
+/// Presses `key` while the server status is `status`. Returns the requests sent and the lines
+/// printed.
+fn press_at_status(
+    action: Action,
+    key: KeyCode,
+    name: &str,
+    status: u8,
+) -> (Vec<AgentCommand>, Vec<CommandFeedback>) {
     let queue = Arc::new(Mutex::new(Vec::new()));
     let (mut app, mut rx) = control_handler_app_with_commands(
         queue.clone(),
-        Bindings::from_pairs([(Action::Heal, KeyBind::new(KeyCode::KeyH))]),
+        Bindings::from_pairs([(action, KeyBind::new(key))]),
     );
     app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(FRAME))
         .add_systems(Update, reconcile_self_rest_stance_system);
-    app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+    let mut scene = app.world_mut().resource_mut::<SceneState>();
+    scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+    scene.snapshot.self_server_status = status;
     app.update();
-
-    let frames = (gap.as_secs_f32() / FRAME.as_secs_f32()).round() as usize;
-    queue.lock().unwrap().push(KeyMsg::Press("h".into()));
     app.update();
-    queue.lock().unwrap().push(KeyMsg::Release("h".into()));
-    app.world_mut()
-        .resource_mut::<SceneState>()
-        .snapshot
-        .self_server_status = status;
-    for _ in 1..frames {
-        app.update();
-    }
-    queue.lock().unwrap().push(KeyMsg::Press("h".into()));
+    queue.lock().unwrap().push(KeyMsg::Press(name.into()));
     app.update();
-    std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    let printed = app
+        .world_mut()
+        .resource_mut::<Messages<CommandFeedbackEmitted>>()
+        .drain()
+        .map(|CommandFeedbackEmitted(feedback)| feedback)
+        .collect();
+    (std::iter::from_fn(|| rx.try_recv().ok()).collect(), printed)
 }
 
-/// The reference sent one packet for two presses 0.3 s apart, also when the status had already
-/// arrived, and two for presses 1.9 s apart (kuluu-next-f6s0.67.113).
 #[test]
-fn a_quick_second_heal_press_sends_nothing() {
-    let toggle = AgentCommand::Heal {
-        mode: HealMode::Toggle,
-    };
-    for status in [animation::NONE, animation::HEALING] {
-        assert_eq!(
-            two_heal_presses(std::time::Duration::from_millis(300), status),
-            std::slice::from_ref(&toggle),
-            "status {status}"
-        );
-        assert_eq!(
-            two_heal_presses(std::time::Duration::from_millis(1900), status),
-            [toggle.clone(), toggle.clone()],
-            "status {status}"
-        );
-    }
+fn the_heal_key_while_sitting_sends_nothing_and_says_so() {
+    let (sent, printed) = press_at_status(Action::Heal, KeyCode::KeyH, "h", animation::SIT);
+    assert!(sent.is_empty(), "{sent:?}");
+    assert_eq!(
+        printed,
+        [CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::WHILE_SITTING
+        )]
+    );
+}
+
+#[test]
+fn the_sit_key_in_a_heal_rest_sends_nothing_and_says_so() {
+    let (sent, printed) = press_at_status(Action::Sit, KeyCode::KeyJ, "j", animation::HEALING);
+    assert!(sent.is_empty(), "{sent:?}");
+    assert_eq!(
+        printed,
+        [CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::WHILE_HEALING
+        )]
+    );
 }

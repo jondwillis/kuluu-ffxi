@@ -503,6 +503,7 @@ impl KeyMsg {
             "numpad9" => (KeyCode::Numpad9, Key::Character("9".into())),
             "numpadsubtract" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
+            "numpadmultiply" => (KeyCode::NumpadMultiply, Key::Character("*".into())),
             "minus" => (KeyCode::Minus, Key::Character("-".into())),
             "equal" => (KeyCode::Equal, Key::Character("=".into())),
             // F-keys, PrintScreen and ScrollLock: the headless drive's reach into

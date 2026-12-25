@@ -97,7 +97,7 @@ pub enum Action {
     ChatUnity,
     ChatLinkshell2,
     ChatAssist,
-    /// Ctrl or Alt with H: the heal toggle.
+    /// Ctrl or Alt with H, and numpad *: the heal toggle.
     ChordHeal,
     /// Ctrl or Alt with V: the first-person view toggle.
     ChordFirstPerson,

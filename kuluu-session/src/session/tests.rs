@@ -9505,6 +9505,125 @@ async fn key_item_late_table_scenario() {
     );
 }
 
+/// Heal and Sit requests reach the wire through one gate, whoever asks: two of each in a burst
+/// send one 0x0E8 and one 0x0EA.
+#[test]
+fn a_burst_of_rest_requests_sends_one_packet_of_each_kind() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(rest_request_burst_scenario());
+}
+
+async fn rest_request_burst_scenario() {
+    use ffxi_proto::map::{c2s, s2c};
+    use std::sync::{Arc, Mutex};
+
+    let login = fixture_packet(
+        s2c::LOGIN,
+        &login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION),
+    );
+    let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = server.local_addr().unwrap();
+    let opcodes = Arc::new(Mutex::new(Vec::new()));
+    let observed = opcodes.clone();
+    let (commands, mut command_rx) = mpsc::channel(8);
+    for command in [
+        AgentCommand::Heal {
+            mode: HealMode::Toggle,
+        },
+        AgentCommand::Heal {
+            mode: HealMode::Off,
+        },
+        AgentCommand::Sit {
+            mode: HealMode::Toggle,
+        },
+        AgentCommand::Sit {
+            mode: HealMode::Off,
+        },
+        AgentCommand::RequestConquest,
+    ] {
+        commands.send(command).await.unwrap();
+    }
+    let fake = tokio::spawn(async move {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let mut peer: Option<MapClient> = None;
+        let mut count = 0;
+        loop {
+            let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
+            count += 1;
+            if count == 1 {
+                let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                connected.send_encrypted(&login, 1, 0).await.unwrap();
+                peer = Some(connected);
+            }
+            if count <= BOOTSTRAP_DATAGRAMS {
+                continue;
+            }
+            let peer = peer.as_ref().unwrap();
+            let datagram = peer
+                .decode_datagram(bytes[..size].to_vec(), client)
+                .unwrap();
+            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+                observed.lock().unwrap().push(sub.opcode);
+                if sub.opcode == c2s::CONQUEST {
+                    commands.send(AgentCommand::Disconnect).await.unwrap();
+                }
+            }
+            peer.send_encrypted(&[], count as u16, 0).await.unwrap();
+        }
+    });
+    let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+        .await
+        .unwrap();
+    let cfg = fixture_config();
+    let bootstrap = fixture_bootstrap();
+    let (events, _event_rx) = crate::event_bus::EventSender::channel(256);
+    let outcome = tokio::time::timeout(
+        FIXTURE_CASE_TIMEOUT,
+        run_map_session(
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                login: Default::default(),
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+                event_work: Default::default(),
+            },
+            &mut map,
+            &mut command_rx,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
+        ),
+    )
+    .await;
+    fake.abort();
+    assert!(
+        fake.await.unwrap_err().is_cancelled(),
+        "fake map server panicked"
+    );
+    assert!(outcome.expect("the session ends on Disconnect").is_ok());
+    let opcodes = opcodes.lock().unwrap();
+    for id in [codec::CAMP, codec::SIT] {
+        assert_eq!(
+            opcodes.iter().filter(|&&opcode| opcode == id).count(),
+            1,
+            "0x{id:03X} in {opcodes:04X?}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_path() {
     use crate::state::{Entity, EntityKind, SessionState, Stage, Vec3};
