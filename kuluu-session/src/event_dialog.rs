@@ -2787,9 +2787,11 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorLookAt {
             actor: from,
             target: toward,
+            heading,
         } => CutsceneCue::ActorLookAt {
             actor: actor(from),
             target: actor(toward),
+            heading,
         },
         EventCue::ActorStopAction { actor: target, key } => CutsceneCue::ActorStopAction {
             actor: actor(target),

@@ -177,8 +177,12 @@ fn the_event_shows_its_actors_and_turns_the_player_toward_mayakov() {
             "{npc} is shown after the scene map loads"
         );
     }
-    assert!(cues.contains(&EventCue::ActorLookAt {
-        actor: ActorLookup::LOCAL_PLAYER,
-        target: ActorLookup(MAYAKOV),
-    }));
+    assert!(cues.iter().any(|cue| matches!(
+        cue,
+        EventCue::ActorLookAt {
+            actor: ActorLookup::LOCAL_PLAYER,
+            target: ActorLookup(MAYAKOV),
+            ..
+        }
+    )));
 }
