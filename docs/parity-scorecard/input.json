@@ -958,6 +958,51 @@
    "bead": "kuluu-next-vxne.77",
    "evidence": "docs/key-assignment-full-and-set-spells-order-observations-implement-0e8f-w77-20261224.json; artifacts/implement-0e8f-w77/",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Rest and sit requests: one 0x0E8 or 0x0EA per id per second, for every sender",
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae: 0.7 s and 0.3 s repeats and bursts send one packet, 1.5 s repeats send two, a Heal press 0.45 s after a movement stand-up sends nothing, as the reference.",
+   "bead": "kuluu-next-f6s0.67.86.2",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; docs/play-clip-sequences-reference-implement-084c-w345-20261225.json; artifacts/implement-084c-w388/res-first.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Held movement key during a sit sends 0x0EA mode 2 and resends about every 1 s while status is 47",
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae resends at 1.04 to 1.16 s (mean within 10 percent of the reference 1000 ms rule). The single reference sample is 1.40 s.",
+   "bead": "kuluu-next-f6s0.67.86.2",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; artifacts/implement-084c-w388/res2.json; artifacts/implement-084c-w345/rep2-sitmove.json.gz",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Heal key or typed /heal while sitting sends nothing and prints the sitting refusal",
+   "status": "matched",
+   "reason": "No packet, 'You cannot perform that action while sitting.', status stays 47, as the reference.",
+   "bead": "kuluu-next-f6s0.67.86.2",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; docs/play-clip-sequences-reference-implement-084c-w345-20261225.json; artifacts/implement-084c-w388/res-first.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Typed /sit during a heal rest sends nothing and prints the healing refusal",
+   "status": "matched",
+   "reason": "No packet, 'You cannot use that command while healing.', status stays 33, as the reference.",
+   "bead": "kuluu-next-f6s0.67.86.2",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; docs/play-clip-sequences-reference-implement-084c-w345-20261225.json; artifacts/implement-084c-w388/res-first.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad * toggles heal in every key preset",
+   "status": "matched",
+   "reason": "Kuluu c8aab94ae: 3 of 3 rest and stand with 0x0E8 mode 0 under standard, compact1, compact2 and custom. The reference was observed at Compact 2 only.",
+   "bead": "kuluu-next-f6s0.67.86.3",
+   "evidence": "docs/rest-packets-keys-moogle-kuluu-check-implement-084c-w388-20261225.json; docs/play-clip-sequences-reference-implement-084c-w345-20261225.json; artifacts/implement-084c-w388/star_compact2.json",
+   "identity": "november"
   }
  ]
 }
