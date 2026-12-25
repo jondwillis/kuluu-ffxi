@@ -20,8 +20,8 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
 use crate::hud::map_screen::{
-    list_name, map_open, MapScreenOverlayLayer, MapScreenState, MapSubMode, MapView, MARKER_PAGES,
-    MARKER_SLOT_ROWS,
+    map_open, party_list_name, MapScreenOverlayLayer, MapScreenState, MapSubMode, MapView,
+    MARKER_PAGES, MARKER_SLOT_ROWS,
 };
 use crate::hud::style::pt;
 
@@ -138,7 +138,7 @@ pub fn party_page_rows(pins: &[PartyPin], state: &MapScreenState) -> Vec<PartyRo
         .map(|i| {
             let pin = pins.get(first + i);
             PartyRow {
-                name: pin.map(|p| list_name(&p.name)).unwrap_or_default(),
+                name: pin.map(|p| party_list_name(&p.name)).unwrap_or_default(),
                 icon: pin.map(PartyPin::color),
                 is_cursor: i == state.cursor,
             }
