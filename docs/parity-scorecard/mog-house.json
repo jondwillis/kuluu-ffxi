@@ -1260,11 +1260,11 @@
   {
    "family": "mog-house",
    "scenario": "Layout: a new 2F wall placement with slot 0 held opens the cursor on slot 0",
-   "status": "unverified",
-   "reason": "Reference opens on slot 0, held. Kuluu code takes one rule for both floors; not run on 2F.",
+   "status": "matched",
+   "reason": "Both open on the held slot 0, send nothing on Enter, and place slot 84 after one Down.",
    "bead": "kuluu-next-q8f1e.10",
-   "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
-   "identity": "084c-w461-ref"
+   "evidence": "docs/mog-2f-wall-slot-kuluu-check-implement-084c-w477-20261225.json; docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json",
+   "identity": "084c-w477-9219f51ea"
   }
  ]
 }

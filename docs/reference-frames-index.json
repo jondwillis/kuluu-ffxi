@@ -116,8 +116,12 @@
   "items/menu": [
    {"path": "artifacts/implement-084c-w87/itemmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Item menu"}
   ],
+  "items/satchel": [
+   {"path": "artifacts/implement-084c-w477/ref/satchel_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json", "note": "Satchel window outdoors beside Inventory, Options Auto, Manual, Switch"}
+  ],
   "items/sort-menu": [
-   {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"}
+   {"path": "artifacts/implement-084c-w87/sortmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Sort menu"},
+   {"path": "artifacts/implement-084c-w477/ref/out_plus1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json", "note": "Items window after Numpad+ outdoors with bags held: Options focus, Inventory page kept"}
   ],
   "items/window-moghouse": [
    {"path": "artifacts/implement-084c-w469/ref/items_open_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Items window in the own Mog House, Inventory"},

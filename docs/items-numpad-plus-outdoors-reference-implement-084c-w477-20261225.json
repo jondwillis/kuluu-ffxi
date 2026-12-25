@@ -1,0 +1,24 @@
+{
+  "beads": ["kuluu-next-zdd.75"],
+  "actor": "implement-084c-w477",
+  "date": "2026-12-25",
+  "identity": {
+    "host": "laptop, private local server slot 1 (--why db)",
+    "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, 15 FPS (no timing evidence), Surveyref (charid 9)",
+    "kuluu": "not launched"
+  },
+  "fixture": "Outdoors in Bastok Mines (234). Local database only: char_storage satchel, sack, case 80; Potion and Hi-Potion in Satchel, Ice Crystal x2 in Sack, Bone Chip x3 in Case. Inventory 27/30.",
+  "items_window": {
+    "inputs": "Numpad- > Items > Enter. Numpad+ four times. Then Right x4, Left, Tab, Numpad*. Reopen, Down x2, Numpad+, Down, Numpad+.",
+    "observed": "Numpad+ alternates the Items list and Options (menu itmsort2: Auto, Manual, Recycle Bin), two presses per cycle, although Satchel, Sack and Case hold items. The Options title is Auto-sort, help 'Automatically rearrange items.', and the Inventory page stays drawn behind. Numpad+ from Options returns to the list at the row it left. Right and Left page the list; Tab and Numpad* change nothing. No key tried changed the bag shown in the Items window.",
+    "frames": "artifacts/implement-084c-w477/ref/{items_open,out_plus1..4,out_key1..7,items_reopen_row18}_ref.png"
+  },
+  "bag_window": {
+    "inputs": "Close all windows, type /satchel, Numpad+ three times.",
+    "observed": "The Satchel window (menu bank, title Satchel 2/80, help 'Move an item to your inventory.') draws the bag list beside the Inventory list. Numpad+ alternates the bag list and its Options (menu itmsortw: Auto, Manual, Switch). It shows no other bag by itself.",
+    "frames": "artifacts/implement-084c-w477/ref/{satchel,satchel_plus1..3}_ref.png"
+  },
+  "with_mog_house_reading": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json reads the same two-press cycle in the own Mog House.",
+  "rule": "In the Items window, Numpad+ toggles the current list and Options in every zone. It never changes the bag.",
+  "not_observed": "/sack and /case windows; the Switch option outdoors; mouse input; Numpad+ on a second-level item menu."
+}
