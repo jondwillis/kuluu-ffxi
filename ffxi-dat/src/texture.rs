@@ -266,6 +266,12 @@ mod imginfo {
     pub(super) const BIT_COUNT_OFF: usize = 0x1F;
 
     pub(super) const BIT_COUNT_32: u16 = 32;
+
+    // A 4-bit 0xB1 image has 16 BGRA entries and two texels per byte, high nibble first,
+    // bottom row first. Reference upload at FFXiMain.dll RVA 0x39F70.
+    pub(super) const BIT_COUNT_4: u16 = 4;
+
+    pub(super) const PALETTE_ENTRIES_4BIT: usize = 16;
 }
 
 pub use imginfo::FLG_DXT;
@@ -307,6 +313,9 @@ pub fn decode_texture(body: &[u8]) -> std::result::Result<DecodedTexture, Textur
         imginfo::FLG_PALETTE => decode_palettized(body, imginfo::PALETTE_OFF, imginfo::PIXELS_OFF),
         imginfo::FLG_PALETTE_EXT if bitmap_bit_count(body) == Some(imginfo::BIT_COUNT_32) => {
             decode_bitmap_bgra32(body, imginfo::PALETTE_OFF_EXT)
+        }
+        imginfo::FLG_PALETTE_EXT if bitmap_bit_count(body) == Some(imginfo::BIT_COUNT_4) => {
+            decode_palettized_4bit(body, imginfo::PALETTE_OFF_EXT)
         }
         imginfo::FLG_PALETTE_EXT => {
             decode_palettized(body, imginfo::PALETTE_OFF_EXT, imginfo::PIXELS_OFF_EXT)
@@ -413,6 +422,45 @@ fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, Texture
 fn bitmap_bit_count(body: &[u8]) -> Option<u16> {
     let bytes = body.get(imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2)?;
     Some(u16::from_le_bytes([bytes[0], bytes[1]]))
+}
+
+/// A 4-bit palettised Img: 16 BGRA entries at `palette_off`, then the packed indices.
+fn decode_palettized_4bit(
+    body: &[u8],
+    palette_off: usize,
+) -> std::result::Result<DecodedTexture, TextureError> {
+    let (width, height) = bitmap_dimensions(body)?;
+    let n_pixels = (width as usize)
+        .checked_mul(height as usize)
+        .ok_or(TextureError::SizeOverflow { width, height })?;
+    let pixel_off = palette_off + imginfo::PALETTE_ENTRIES_4BIT * 4;
+    let packed_len = n_pixels.div_ceil(2);
+    let packed = body
+        .get(pixel_off..)
+        .and_then(|p| p.get(..packed_len))
+        .ok_or(TextureError::Truncated {
+            offset: pixel_off,
+            needed: packed_len,
+            available: body.len().saturating_sub(pixel_off),
+        })?;
+    let palette: Vec<[u8; 4]> = body[palette_off..pixel_off]
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|&[b, g, r, a]| [r, g, b, a])
+        .collect();
+    let indices: Vec<u8> = packed
+        .iter()
+        .flat_map(|&byte| [byte >> 4, byte & 0x0F])
+        .take(n_pixels)
+        .collect();
+    let mut rgba = Vec::with_capacity(n_pixels * 4);
+    for row in indices.chunks_exact(width as usize).rev() {
+        for &index in row {
+            rgba.extend_from_slice(&palette[usize::from(index)]);
+        }
+    }
+    Ok(DecodedTexture::palettized(width, height, rgba))
 }
 
 /// A 32-bit bitmap Img: raw BGRA texels from `pixel_off`, stored bottom row first like the
@@ -838,6 +886,60 @@ pub fn decode_argb_raw(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    #[test]
+    fn ext_4_bit_image_decodes_high_nibble_first_bottom_row_first() {
+        const WIDTH: u32 = 2;
+        const HEIGHT: u32 = 2;
+        let pixel_off = imginfo::PALETTE_OFF_EXT + imginfo::PALETTE_ENTRIES_4BIT * 4;
+        let mut body = vec![0; pixel_off + (WIDTH * HEIGHT) as usize / 2];
+        body[0] = imginfo::FLG_PALETTE_EXT;
+        body[imginfo::WIDTH_OFF..imginfo::HEIGHT_OFF].copy_from_slice(&WIDTH.to_le_bytes());
+        body[imginfo::HEIGHT_OFF..imginfo::DIMS_END].copy_from_slice(&HEIGHT.to_le_bytes());
+        body[imginfo::BIT_COUNT_OFF..imginfo::BIT_COUNT_OFF + 2]
+            .copy_from_slice(&imginfo::BIT_COUNT_4.to_le_bytes());
+        for index in 0..imginfo::PALETTE_ENTRIES_4BIT {
+            let offset = imginfo::PALETTE_OFF_EXT + index * 4;
+            let base = index as u8;
+            body[offset..offset + 4].copy_from_slice(&[base, base + 20, base + 40, base]);
+        }
+        body[pixel_off..].copy_from_slice(&[0x12, 0x3F]);
+
+        let decoded = decode_texture(&body).expect("4-bit texture");
+
+        assert_eq!((decoded.width, decoded.height), (WIDTH, HEIGHT));
+        let texel = |index: u8| [index + 40, index + 20, index, index * 2];
+        assert_eq!(
+            decoded.rgba,
+            [texel(3), texel(15), texel(1), texel(2)].concat()
+        );
+        assert_eq!(decoded.stored_alphas().collect::<Vec<_>>(), [3, 15, 1, 2]);
+    }
+
+    #[test]
+    fn retail_4_bit_ji_image_decodes_from_file_271() {
+        let Some(root) = crate::archive::open_retail_test_install() else {
+            return;
+        };
+        let bytes = std::fs::read(root.resolve(271).expect("file 271").path_under(&root))
+            .expect("read file 271");
+        let chunk = crate::chunk::walk(&bytes)
+            .filter_map(std::result::Result::ok)
+            .find(|chunk| {
+                chunk.data.first() == Some(&imginfo::FLG_PALETTE_EXT)
+                    && bitmap_bit_count(chunk.data) == Some(imginfo::BIT_COUNT_4)
+            })
+            .expect("a 4-bit Img in file 271");
+
+        let decoded = decode_texture(chunk.data).expect("4-bit texture");
+
+        assert_eq!((decoded.width, decoded.height), (128, 128));
+        let alphas: Vec<u8> = decoded.stored_alphas().collect();
+        assert_eq!(alphas.iter().filter(|&&a| a == 0).count(), 14442);
+        assert_eq!(alphas.iter().map(|&a| u32::from(a)).sum::<u32>(), 82521);
+        let row = 12 * 128;
+        assert_eq!(&alphas[row + 8..row + 16], [0, 32, 59, 32, 59, 45, 0, 32]);
+    }
 
     #[test]
     fn indexed_texture_upload_reverses_rows_without_reversing_columns() {
