@@ -4624,6 +4624,7 @@ mod cs_input_lock_tests {
             .add_message::<kuluu_render::logout_flow::LogoutRequested>()
             .add_message::<crate::view_native::logout_flow::ExitNowRequested>();
         app.insert_resource(CommandTx(cmd_tx));
+        app.insert_resource(Time::<()>::default());
         app.insert_resource(Bindings::default());
         app.insert_resource(KeybindsStateRes {
             store: crate::keybinds_store::KeybindsStore::new(
