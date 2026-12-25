@@ -20500,6 +20500,10 @@ mod pose_graph_tests;
 #[path = "ffxi_actor_render/event_motion_tests.rs"]
 mod event_motion_tests;
 
+#[cfg(test)]
+#[path = "ffxi_actor_render/cast_pose_tests.rs"]
+mod cast_pose_tests;
+
 #[path = "ffxi_actor_render/motion_playback.rs"]
 mod motion_playback;
 #[path = "ffxi_actor_render/motion_selection.rs"]
