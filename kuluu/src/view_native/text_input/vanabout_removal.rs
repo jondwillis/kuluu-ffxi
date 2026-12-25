@@ -600,6 +600,12 @@ mod tests {
     }
 
     #[test]
+    fn the_question_page_keeps_the_commands_column_drawn() {
+        assert!(detail_page(true).presentation.retain_root_backdrop);
+        assert!(!detail_page(false).presentation.retain_root_backdrop);
+    }
+
+    #[test]
     fn enter_on_a_removable_row_opens_the_detail_with_the_cursor_on_yes() {
         let mut app = app();
         enter_list_row(&mut app, 44);

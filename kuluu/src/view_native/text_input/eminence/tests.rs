@@ -302,6 +302,8 @@ fn every_list_window_keeps_the_commands_column_drawn() {
         let presentation = projection(&app, page).unwrap().presentation;
         assert!(presentation.retain_root_backdrop, "{page:?}");
     }
+    let prompt = projection(&app, DETAIL_PAGE).unwrap().presentation;
+    assert!(prompt.retain_root_backdrop, "the question page");
 }
 
 #[test]

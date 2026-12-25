@@ -332,12 +332,83 @@ mod tests {
     fn the_lines_follow_the_reference_wording() {
         let detail = sample(false);
         assert_eq!(detail.required_line(), "Number Required  2/1");
-        assert_eq!(
-            detail.rewards_line(),
-            "Rewards: (Not Repeatable) 1000 Spa. 5000 EXP"
-        );
         assert_eq!(detail.question(), "Remove objective?");
         assert!(sample(true).question().ends_with("hold Yes to proceed."));
+    }
+
+    fn answer_box(app: &mut App) -> Option<menu_list::MenuList> {
+        app.world_mut()
+            .query::<&menu_list::MenuList>()
+            .iter(app.world())
+            .next()
+            .cloned()
+    }
+
+    #[test]
+    fn the_question_stands_in_its_own_box_with_pill_answers() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 1);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        let list = answer_box(&mut app).expect("the question box");
+        assert_eq!(list.question.as_deref(), Some(REMOVE_QUESTION));
+        assert_eq!(list.cursor, Some(1));
+        assert!(list.rows.iter().all(|row| row.pill));
+        let labels: Vec<_> = list.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, ["Yes", "No"]);
+        let world = app.world_mut();
+        let boxed = world
+            .query_filtered::<Entity, With<menu_list::MenuList>>()
+            .single(world)
+            .unwrap();
+        let surface = world
+            .query_filtered::<Entity, With<Surface>>()
+            .single(world)
+            .unwrap();
+        let children = world.get::<Children>(surface).unwrap();
+        assert_eq!(
+            children.len(),
+            2,
+            "the detail window, then the question box"
+        );
+        assert_eq!(children[1], boxed);
+    }
+
+    #[test]
+    fn the_reward_lines_stay_below_the_scrolling_description() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
+        app.update();
+        let world = app.world_mut();
+        let surface = world
+            .query_filtered::<Entity, With<Surface>>()
+            .single(world)
+            .unwrap();
+        let pane = world.get::<Children>(surface).unwrap()[0];
+        assert_eq!(
+            world.get::<Node>(pane).unwrap().height,
+            space::LIST_PANE_HEIGHT.val()
+        );
+        let viewport = world
+            .query_filtered::<Entity, With<DescriptionViewport>>()
+            .single(world)
+            .unwrap();
+        let node = world.get::<Node>(viewport).unwrap();
+        assert_eq!((node.flex_grow, node.overflow.y), (1.0, OverflowAxis::Clip));
+        let order: Vec<Entity> = world.get::<Children>(pane).unwrap().iter().collect();
+        let at = order.iter().position(|e| *e == viewport).unwrap();
+        assert_eq!(
+            order.len() - at - 1,
+            3,
+            "required, rewards heading, rewards"
+        );
+        let texts: Vec<String> = world
+            .query::<&Text>()
+            .iter(world)
+            .map(|text| text.0.clone())
+            .collect();
+        for want in [REWARDS_LABEL, NOT_REPEATABLE, "1000 Spa. 5000 EXP"] {
+            assert!(texts.iter().any(|text| text == want), "{want}");
+        }
     }
 
     #[test]
@@ -354,16 +425,21 @@ mod tests {
             .map(|text| text.0.clone())
             .collect();
         assert!(texts.iter().any(|text| text.starts_with("Number Required")));
-        assert!(texts
-            .iter()
-            .all(|text| text != "Yes" && text != "No" && text != REMOVE_QUESTION));
+        assert!(answer_box(&mut app).is_none());
     }
 
     #[test]
     fn a_repeatable_objective_omits_the_flag() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
         let mut detail = sample(false);
         detail.repeatable = true;
-        assert_eq!(detail.rewards_line(), "Rewards: 1000 Spa. 5000 EXP");
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+        app.update();
+        assert!(app
+            .world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .all(|text| text.0 != NOT_REPEATABLE));
     }
 
     fn app(page: MenuPageId, cursor: usize) -> App {
@@ -427,13 +503,10 @@ mod tests {
             .map(|surface| surface.0.cursor)
             .next();
         assert_eq!(cursor, Some(1));
-        let texts: Vec<String> = app
-            .world_mut()
-            .query::<&Text>()
-            .iter(app.world())
-            .map(|text| text.0.clone())
-            .collect();
-        assert!(texts.contains(&SET_QUESTION.to_owned()));
+        assert_eq!(
+            answer_box(&mut app).and_then(|list| list.question),
+            Some(SET_QUESTION.to_owned())
+        );
         for (page, drawn) in [(list, 1), (MenuPageId(99), 0)] {
             let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
             stack.push(MenuKind::Provided {
