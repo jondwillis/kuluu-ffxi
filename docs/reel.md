@@ -11,6 +11,9 @@ This file tells you how to collect its footage while parity work runs, and where
 - Footage shows game imagery. The hub is public, so `scripts/hub_push.py` refuses any other `reel/` path.
 - `artifacts/` stays the home of evidence. Copy a capture into the reel; do not cite `reel/` paths from a Bead or a scorecard row.
 - The storage sweep does not tier or archive `reel/`. Check `python3 scripts/reel.py status` for its size.
+- The shot list is tracked in `docs/reel-shots.json`, so every host films from one list. It holds text only.
+  `reel/shots.json` holds what one host has filed for each shot: its status, takes and stills.
+- Footage has one copy, on the host that filmed it. Make a second copy and check it before you remove any footage.
 
 ## Layout
 
@@ -35,16 +38,22 @@ reel/
 ## Quality bar
 
 - A side is `video` when its frames arrived at 24 fps or more and no gap is over 100 ms. Aim for 30 fps.
+- At least 24 frames a second must also show a new picture. The window recorder delivers about 36 fps and repeats
+  the last picture when a client draws slower, so a count of delivered frames passes a slow client.
+  Pass `--static` for a shot whose picture holds still, such as an open menu.
 - Other sides are `stills`. Their frames are kept for cutaways, and `encode` leaves them out.
 - Film at full window size. Use `--scale 1` and `--quality 0.95` with the window recorder.
 - Film only on a quiet host. Builds and other clients lower the frame rate; a busy host gave 7 to 11 fps.
 - Match both clients before a paired take: position, heading, camera focal (`pair_drive.py preflight --match-focal`), Vana'diel time and weather.
 - Use trial characters only. Keep GM lines, debug overlays and system dialogs out of frame.
+- A window capture keeps the window title bar, and its rounded bottom corners show as black wedges.
+  Leave both in the footage and crop them in the edit, so each take keeps its full picture.
 - Hold each shot for 2 s before and after the action, so the editor has room to cut.
 
 ## Capture
 
 1. Add the shot once: `python3 scripts/reel.py shot add <id> --title "..." --what "..." --fixture "..." --seconds 10 [--bead <id>] [--row "<scenario>"]`.
+   It writes the shot to `docs/reel-shots.json`. Commit that file, so the other host gets the shot.
 2. Stage both clients as the fixture says. Launch Kuluu with `run-client.py --fps-cap 60`.
 3. Film each side with the tool that suits it. The verify skill gives their rules.
    - Reference: `python3 scripts/capture_windows.py --out DIR ref=pid:<pid> --seconds 12 --scale 1 --quality 0.95`.
@@ -65,7 +74,8 @@ Existing evidence can enter the reel the same way. A stored burst in `artifacts/
 ## Encode
 
 `python3 scripts/reel.py encode [<shot>] [--codec prores|h264] [--fps 30]` writes one movie per `video` side into `reel/clips/`.
-The default is ProRes 422 HQ at 30 fps. It needs a working `ffmpeg` on the host.
+The default is ProRes 422 HQ at 30 fps, tagged BT.709. It needs a working `ffmpeg` on the host.
+Each new picture keeps its real duration, so a movie plays at true speed and a pair stays in step.
 Without it, import the frame sequences from `reel/footage/` into the editor as they are.
 
 ## What to film

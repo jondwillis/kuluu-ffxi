@@ -1,0 +1,267 @@
+{
+ "version": 1,
+ "shots": {
+  "al-zahbi-orb": {
+   "title": "Al Zahbi siege: the Astral Plinth orb",
+   "what": "The siege cutscene plate shot: a clear sphere with a star glint over the plinth, the same in both clients.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Al Zahbi, !pos 54.229 0 119.506, !cs 9; plate shot",
+   "seconds": 20.0,
+   "bead": "kuluu-next-f6s0.67.99",
+   "row": "Al Zahbi siege cutscenes 5 to 11: scene view while the cutscene plays",
+   "tags": [
+    "cutscene",
+    "effects"
+   ]
+  },
+  "kamihr-ice-cluster": {
+   "title": "Kamihr Drifts: ice clusters in drifting mist",
+   "what": "Stalagmite bases and the large ice pillar lit per vertex, with mist passing over them.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "zone 267, setPos(444,62,-276) facing (444,-284), first person, Vana 19:00, clear weather",
+   "seconds": 15.0,
+   "bead": "kuluu-next-w7r7.163",
+   "row": "MMB-fallback specular element, zone 267 hyou ice cluster at (444,-284)",
+   "tags": [
+    "world",
+    "lighting"
+   ]
+  },
+  "ceizak-event-36": {
+   "title": "Ceizak Battlegrounds event 36",
+   "what": "The long opening cutscene: beast shots, the tiger run, the book and cave map.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Ceizak Battlegrounds, event 36 with the recorded key schedule (pair_drive.py replay-keys)",
+   "seconds": 120.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "cutscene"
+   ]
+  },
+  "trove-chest-fade": {
+   "title": "A.M.A.N. Trove: chests fade at the mimic reveal",
+   "what": "Unopened chests fade out together when the mimic shows itself.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "A.M.A.N. Trove fixture of implement-0e8f-w37 (docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json)",
+   "seconds": 8.0,
+   "bead": "kuluu-next-8g2j",
+   "row": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal",
+   "tags": [
+    "effects"
+   ]
+  },
+  "handheld-fireworks": {
+   "title": "Handheld fireworks",
+   "what": "A character uses a firework item; the burst, its sound and its end.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json",
+   "seconds": 10.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "effects",
+    "audio"
+   ]
+  },
+  "blue-magic-learn": {
+   "title": "Blue Mage learns a spell",
+   "what": "A Forest Hare uses Foot Kick, falls, and the learn line prints; then the Blue Magic list with the new spell last.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "local server, BLU5, Forest Hare, docs/blue-magic-learning-paired-observations-implement-0e8f-w46-20261224.json",
+   "seconds": 30.0,
+   "bead": "kuluu-next-jxrbk",
+   "row": null,
+   "tags": [
+    "combat",
+    "ui"
+   ]
+  },
+  "jugner-s-event-200": {
+   "title": "Jugner Forest [S] event 200",
+   "what": "Event NPCs walk in, play the scene, and are gone the moment it ends.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Jugner Forest [S], event 200",
+   "seconds": 40.0,
+   "bead": "kuluu-next-f6s0.18.11.8.11",
+   "row": "Event-spawned NPCs are removed at the event end",
+   "tags": [
+    "cutscene"
+   ]
+  },
+  "feiyin-event-14": {
+   "title": "Fei'Yin event 14",
+   "what": "An event actor walks while the scene's routine keeps time; the dialog opens on the same update in both clients.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Fei'Yin, event 14",
+   "seconds": 20.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "cutscene"
+   ]
+  },
+  "fishing-catch": {
+   "title": "Fishing: cast to catch",
+   "what": "Cast, bite, the fight with the stamina bars, and the catch line.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "a fishing spot on the shared server; docs/fishing-send-cadence-observations-implement-0e8f-w43-20261224.json",
+   "seconds": 45.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "activity"
+   ]
+  },
+  "mog-house-remodel": {
+   "title": "Mog House remodel",
+   "what": "The Moogle's remodel menu, the style list, and the room after the change.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Mog House, patio remodel; golden mog-patio-remodel-result-line",
+   "seconds": 30.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "ui",
+    "world"
+   ]
+  },
+  "besieged-map": {
+   "title": "Region Info and the Besieged map",
+   "what": "Commands > Region Info pages and the Besieged map with its status panel and markers.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "/besiegemap and Commands > Region Info on the 0x9C=1 fixture",
+   "seconds": 20.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "ui"
+   ]
+  },
+  "menu-tour": {
+   "title": "Main menu tour",
+   "what": "Open the main menu and step through Equipment, Magic, Key Items and the map, with the HUD reacting.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "any city zone, a character with gear, spells and key items",
+   "seconds": 40.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "ui"
+   ]
+  },
+  "launcher-to-zone": {
+   "title": "Launcher to zone-in",
+   "what": "Kuluu's launcher, lobby and character select, then the first seconds in the world.",
+   "sides": [
+    "kuluu"
+   ],
+   "fixture": "run-client.py without a direct character launch",
+   "seconds": 40.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "kuluu-only",
+    "flow"
+   ]
+  },
+  "ui-scale-showcase": {
+   "title": "Sharp UI at any size",
+   "what": "The same menus at UI scale 1 and 2 and in a large window: text and chrome stay sharp, drawn from Kuluu's own vector assets.",
+   "sides": [
+    "kuluu"
+   ],
+   "fixture": "run-client.py --ui-scale 1.0 and 2.0; a 2560x1440 window",
+   "seconds": 30.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "kuluu-only",
+    "remaster"
+   ]
+  },
+  "west-ronfaure-walk": {
+   "title": "A walk through West Ronfaure",
+   "what": "A third-person walk past hares and orcs at dusk, with footsteps and zone ambience.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "West Ronfaure, !pos -203 -29.5 -9, Vana 18:00",
+   "seconds": 45.0,
+   "bead": "kuluu-next-f6s0.110",
+   "row": null,
+   "tags": [
+    "world",
+    "audio"
+   ]
+  },
+  "weather-and-night": {
+   "title": "Weather and nightfall",
+   "what": "One vista through a weather change and from dusk to night.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "local server with set time and weather (--why time), a wide zone view",
+   "seconds": 40.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "world"
+   ]
+  },
+  "spell-cast-pair": {
+   "title": "A spell cast, frame for frame",
+   "what": "One showy spell cast from the same camera in both clients: cast, hit and the lingering effect.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "burst_capture.py or cast_capture.py on a held mob",
+   "seconds": 12.0,
+   "bead": null,
+   "row": null,
+   "tags": [
+    "combat",
+    "effects"
+   ]
+  }
+ }
+}
