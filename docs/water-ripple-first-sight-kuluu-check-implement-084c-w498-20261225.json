@@ -1,0 +1,78 @@
+{
+ "label": "Kuluu check of the water ripple first-sight gate (stage 9), and provisional Shell yura birth readings",
+ "actor": "implement-084c-w498",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-6sr7j",
+  "kuluu-next-dwfc.5.60"
+ ],
+ "identity": {
+  "kuluu": "ceef3f633 (build/implement-084c-stage9, branch implement-084c-stage9, not on main), baseline, --timing (30 FPS)",
+  "reference": "not launched; stored halves of docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json and docs/particles-overlay-paired-implement-084c-w413-20261225.json (xi-on-anything 4cb22de, game 30261102_0)",
+  "server": "shared xi-trial",
+  "characters": "Surveynat (observer, window client), Surveyref (headless partner with Trusts Kupipi and Nanaa Mihgo)",
+  "host": "laptop, load 6 to 29"
+ },
+ "water_ripple": {
+  "first_sight": {
+   "observer": "zoned into North Gustaberg 106 at -180 4.8 460 with partner, Kupipi and Nanaa Mihgo already in water",
+   "i900_at_20_s_and_40_s": {
+    "instances": 1,
+    "live": 3,
+    "origin": "own character"
+   },
+   "reference_w399": "1 instance, own character only"
+  },
+  "summoned_in_view": {
+   "note": "Trusts summoned beside a ringing partner",
+   "instances": 2,
+   "trusts_ringed": 0
+  },
+  "step_out_and_in": {
+   "walk": "partner and Trusts walked to x -214 (dry) and back to -182",
+   "instances_out": 1,
+   "instances_in": 4,
+   "live_in": 12
+  },
+  "partner_not_dry_at_minus_205": "A first walk to x -205 kept the partner in water, so no ring started; x -213 or farther is dry.",
+  "approach_from_over_40_yalms": {
+   "partner_at": -172,
+   "observer_start": -216,
+   "observer_end": -190,
+   "instances": 1,
+   "owner": "own character, origin -190",
+   "trusts": "not present in this leg"
+  },
+  "own_character_first_sight": "1 ring (unchanged)",
+  "result": "matched"
+ },
+ "shell_yura": {
+  "status": "provisional: stage 9 unit tests fail for this change; repeat on the next stage binary",
+  "frame_rate": "30 FPS for every reading; no 15 FPS reading",
+  "measure": "yur0 births counted in yur1 updates (reference: every 2nd update = parent ages 0,4,8)",
+  "stage9_ceef3f633": {
+   "casts": 13,
+   "clean_prefix": "every birth in a run of 2.0-frame steps (within 0.25) falls on an even update: 0,2,4,6,...",
+   "casts_with_ages_0_4_8": [
+    8,
+    10,
+    11,
+    14
+   ],
+   "off_step": "under load, a step more than 0.25 from 2 moves births by one update"
+  },
+  "stage8_9b08a54a8_pre_fix": {
+   "casts": 2,
+   "births_updates": "0,1,3,5,... (33 gaps of 2, 2 of 1)"
+  },
+  "regression_summary": {
+   "measure": "peak live per generator, stage 8 against stage 9, 30 FPS",
+   "protect": "equal (pik3 7, pik5 10, bar1 2, cri0 3); stage 8 2 casts, stage 9 3 casts",
+   "barthunder": "equal (tb00 10, rng0 3, tm00 3, dis0 3 with one stage 8 cast at 2); stage 8 2, stage 9 3",
+   "falling_star": "hos2 15 on stage 9 (3 casts) against 18 on stage 8 (2 casts); others within 1",
+   "protect_iii": "stage 8 baseline only (3 casts): pik3 14, pik4 13, pik5 20, cri0 5"
+  }
+ },
+ "evidence": "artifacts/implement-084c-w498/ (local to this host)",
+ "fixtures": "Spells 898 and 901 added to charid 9 and removed; Falling Stars added and used; positions and MP of charid 9 and 10 restored and verified (after.tsv)."
+}

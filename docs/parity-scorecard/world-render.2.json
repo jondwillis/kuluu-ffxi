@@ -11012,11 +11012,10 @@
   {
    "family": "world-render",
    "scenario": "Shallow-water ripple ring: an actor already standing in water when first seen",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no ring for another player or a Trust that stood in water when the observer loaded; Kuluu draws one.",
+   "status": "matched",
+   "reason": "Kuluu ceef3f633 (stage 9, not yet on main) draws one i900 instance, the own character's, with a player and two ring-eligible Trusts already in water, as the stored reference reading does. All four ring after walking out and in; no ring on approach from over 40 yalms.",
    "bead": "kuluu-next-6sr7j",
-   "evidence": "docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w399/ref_i900_firstsight2.json, kuluu_i900_firstsight2.json",
+   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json; docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json; artifacts/implement-084c-w498/",
    "identity": "november"
   },
   {
