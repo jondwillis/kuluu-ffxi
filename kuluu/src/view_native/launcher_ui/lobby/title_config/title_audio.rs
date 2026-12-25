@@ -33,6 +33,7 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
             | S::CharCreateError
             | S::SettingsSlots
             | S::SettingsConfirm
+            | S::SettingsNotice
             | S::CharDeleteConfirm
             | S::CharDeleteInFlight,
         ) => TitleScreenMusic::Play,

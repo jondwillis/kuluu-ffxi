@@ -179,6 +179,7 @@ impl Plugin for LobbyDialogPlugin {
                                 state.get(),
                                 LauncherState::CharCreateConfirm
                                     | LauncherState::LobbyNotice
+                                    | LauncherState::SettingsNotice
                                     | LauncherState::Agreement
                             )
                         })
@@ -302,44 +303,47 @@ pub(super) fn spawn_box_screen(
 }
 
 pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotice>) {
+    spawn_notice_screen(&mut commands, LobbyDialogRoot, &notice);
+}
+
+/// The OK box of the pending notice under `root`.
+pub(super) fn spawn_notice_screen(
+    commands: &mut Commands,
+    root: impl Bundle,
+    notice: &PendingLobbyNotice,
+) -> Entity {
     let text = notice
         .0
         .as_ref()
         .map(|n| n.text.clone())
         .unwrap_or_default();
     let help = notice.0.as_ref().and_then(|n| n.help.clone());
-    spawn_box_screen(
-        &mut commands,
-        LobbyDialogRoot,
-        NOTICE_HEIGHT,
-        help.as_deref(),
-        |panel| {
-            panel.spawn((
-                Node {
-                    flex_grow: 1.0,
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::Center,
-                    ..default()
+    spawn_box_screen(commands, root, NOTICE_HEIGHT, help.as_deref(), |panel| {
+        panel.spawn((
+            Node {
+                flex_grow: 1.0,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+            children![(dialog_text(text), TextLayout::justify(Justify::Center))],
+        ));
+        panel.spawn(cursor_row::answers()).with_children(|answers| {
+            spawn_ok_answer(answers, "OK").observe(
+                |_ev: On<Activate>,
+                 mut notice: ResMut<PendingLobbyNotice>,
+                 chars: Res<CharListData>,
+                 mut sel: ResMut<SelectedChar>,
+                 mut next: ResMut<NextState<LauncherState>>| {
+                    let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                    if slot.is_some() {
+                        sel.0 = slot;
+                    }
+                    next.set(state);
                 },
-                children![(dialog_text(text), TextLayout::justify(Justify::Center))],
-            ));
-            panel.spawn(cursor_row::answers()).with_children(|answers| {
-                spawn_ok_answer(answers, "OK").observe(
-                    |_ev: On<Activate>,
-                     mut notice: ResMut<PendingLobbyNotice>,
-                     chars: Res<CharListData>,
-                     mut sel: ResMut<SelectedChar>,
-                     mut next: ResMut<NextState<LauncherState>>| {
-                        let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
-                        if slot.is_some() {
-                            sel.0 = slot;
-                        }
-                        next.set(state);
-                    },
-                );
-            });
-        },
-    );
+            );
+        });
+    })
 }
 
 fn despawn_dialog(mut commands: Commands, q: Query<Entity, With<LobbyDialogRoot>>) {

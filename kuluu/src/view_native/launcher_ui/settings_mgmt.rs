@@ -32,8 +32,8 @@ use super::lobby::cursor_row::{self, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
 use super::lobby::{screen_root, LobbyInputSet, LobbyPromptOpen};
 use super::lobby_dialog::{
-    dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen, DialogChoice,
-    LobbyNotice, PendingLobbyNotice,
+    dialog_text, light_focused_answer, lobby_text, spawn_answer, spawn_box_screen,
+    spawn_notice_screen, DialogChoice, LobbyNotice, PendingLobbyNotice,
 };
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
@@ -201,6 +201,14 @@ impl Plugin for SettingsManagementPlugin {
         )
         .add_systems(
             OnExit(LauncherState::SettingsConfirm),
+            (despawn_root, show_roster_options),
+        )
+        .add_systems(
+            OnEnter(LauncherState::SettingsNotice),
+            (spawn_result_notice, hide_roster_options),
+        )
+        .add_systems(
+            OnExit(LauncherState::SettingsNotice),
             (despawn_root, show_roster_options),
         )
         .add_systems(
@@ -588,8 +596,9 @@ fn pick_row(
                 SettingsMode::Save => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
                 _ => (entry::UNABLE_TO_READ, "Unable to read settings file."),
             };
-            notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
-            next.set(LauncherState::LobbyNotice);
+            let help = row_help(dat, task.mode, row_kind);
+            notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), Some(help)));
+            next.set(LauncherState::SettingsNotice);
             return;
         }
         PickerRow::Local(slot) => slot,
@@ -601,24 +610,26 @@ fn pick_row(
             .map(|saved| saved.is_none())
             .unwrap_or(false);
         if empty {
-            notice.0 = Some(plain_notice(lobby_text(
+            let text = lobby_text(
                 dat,
                 entry::LOAD_NOT_FOUND,
                 "Unable to load settings file. File not found.",
-            )));
-            next.set(LauncherState::LobbyNotice);
+            );
+            let help = row_help(dat, task.mode, row_kind);
+            notice.0 = Some(plain_notice(text, Some(help)));
+            next.set(LauncherState::SettingsNotice);
             return;
         }
     }
     next.set(LauncherState::SettingsConfirm);
 }
 
-fn plain_notice(text: String) -> LobbyNotice {
+fn plain_notice(text: String, help: Option<String>) -> LobbyNotice {
     LobbyNotice {
         text,
         enter: None,
         retry_name: false,
-        help: None,
+        help,
     }
 }
 
@@ -795,10 +806,7 @@ pub(super) fn spawn_confirm(
     dat: Option<Res<DatRootRes>>,
 ) {
     let text = confirm_text(dat.as_deref(), &task);
-    let chosen = task
-        .slot
-        .filter(|_| task.mode != SettingsMode::Reset)
-        .map(PickerRow::Local);
+    let chosen = chosen_row(&task);
     let help = chosen.map(|row| row_help(dat.as_deref(), task.mode, row));
     let screen = spawn_box_screen(
         &mut commands,
@@ -838,6 +846,34 @@ pub(super) fn spawn_confirm(
             .entity(screen)
             .with_children(|screen| spawn_slot_window(screen, chosen, false));
     }
+}
+
+/// The local slot the task reads or writes. The reset prompt has none.
+fn chosen_row(task: &SettingsTask) -> Option<PickerRow> {
+    task.slot
+        .filter(|_| task.mode != SettingsMode::Reset)
+        .map(PickerRow::Local)
+}
+
+/// The result of a task, with the File Slot window still behind its box. The
+/// reset prompt opens no window.
+pub(super) fn spawn_result_notice(
+    mut commands: Commands,
+    task: Res<SettingsTask>,
+    notice: Res<PendingLobbyNotice>,
+) {
+    let screen = spawn_notice_screen(
+        &mut commands,
+        (SettingsRoot, GlobalZIndex(SETTINGS_LAYER)),
+        &notice,
+    );
+    if task.mode == SettingsMode::Reset {
+        return;
+    }
+    let lit = PickerRow::ALL[task.row.min(PickerRow::ALL.len() - 1)];
+    commands
+        .entity(screen)
+        .with_children(|screen| spawn_slot_window(screen, lit, false));
 }
 
 /// No returns to the picker, or to the list from the reset prompt.
@@ -925,9 +961,10 @@ fn run_task(
             "Unable to delete settings file. File not found.",
         ),
     };
-    notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
+    let help = chosen_row(&task).map(|row| row_help(dat, task.mode, row));
+    notice.0 = Some(plain_notice(lobby_text(dat, index, fallback), help));
     default_name.0 = Some(task.character.name.clone());
-    next.set(LauncherState::LobbyNotice);
+    next.set(LauncherState::SettingsNotice);
 }
 
 /// A character's stored settings changed outside the game, so in-game
