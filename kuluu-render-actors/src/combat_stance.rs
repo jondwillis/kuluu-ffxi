@@ -3911,6 +3911,67 @@ mod tests {
         );
     }
 
+    /// An in-zone world that runs the rest owner at 30 frames each second.
+    fn rest_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f32(1.0 / 30.0),
+            ))
+            .init_resource::<SceneState>()
+            .init_resource::<RestStance>()
+            .add_systems(Update, reconcile_self_rest_stance_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        app
+    }
+
+    /// Holds `status` for `frames` frames and returns the stance after them.
+    fn hold_status(app: &mut App, status: u8, frames: usize) -> RestStance {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = status;
+        for _ in 0..frames {
+            app.update();
+        }
+        *app.world().resource::<RestStance>()
+    }
+
+    #[test]
+    fn the_server_status_poses_and_releases_the_own_character() {
+        use ffxi_proto::decode::animation;
+
+        for (status, kind) in [
+            (animation::HEALING, RestKind::Heal),
+            (animation::SIT, RestKind::Sit),
+        ] {
+            let mut app = rest_app();
+            assert_eq!(
+                hold_status(&mut app, animation::NONE, 60).kind,
+                RestKind::None
+            );
+            assert_eq!(hold_status(&mut app, status, 60).kind, kind);
+            assert_eq!(
+                hold_status(&mut app, animation::NONE, 60).kind,
+                RestKind::None,
+                "status {status} ended"
+            );
+        }
+    }
+
+    /// The pose owner starts the stand-up clip after this system, so the hold has to begin with
+    /// the status that ends the rest.
+    #[test]
+    fn a_server_stand_up_holds_movement_for_the_stand_up_clip() {
+        use ffxi_proto::decode::animation;
+
+        let mut app = rest_app();
+        hold_status(&mut app, animation::HEALING, 1);
+        let mut stance = hold_status(&mut app, animation::NONE, 1);
+        assert_eq!(stance.kind, RestKind::None);
+        assert!(stance.exit_blocks_movement(1.0 / 30.0));
+    }
+
     #[test]
     fn rest_exit_blocks_movement_until_the_stand_up_clip_ends() {
         let mut s = RestStance {

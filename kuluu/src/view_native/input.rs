@@ -8289,6 +8289,88 @@ mod tests {
         }
     }
 
+    /// A movement key asks the server to end the rest. The character stays down, and in place,
+    /// until the status changes; then the held key moves it.
+    #[test]
+    fn a_movement_key_leaves_a_rest_at_the_server_status() {
+        use ffxi_proto::decode::animation;
+        use kuluu_render::combat_stance::{
+            reconcile_self_rest_stance_system, RestKind, RestStance,
+        };
+        use kuluu_session::state::HealMode;
+        const HELD_TICKS: usize = 90;
+
+        fn run(drive: &mut MoveDrive) -> Vec<AgentCommand> {
+            let mut sent = Vec::new();
+            for _ in 0..HELD_TICKS {
+                drive
+                    .app
+                    .world_mut()
+                    .resource_mut::<Time<Fixed>>()
+                    .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+                drive.app.update();
+                // No input plugin runs here to end the just-pressed edge.
+                drive
+                    .app
+                    .world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .clear();
+                sent.extend(std::iter::from_fn(|| drive.commands.try_recv().ok()));
+            }
+            sent
+        }
+        fn set_status(drive: &mut MoveDrive, status: u8) {
+            let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_server_status = status;
+        }
+
+        for (status, kind) in [
+            (animation::HEALING, RestKind::Heal),
+            (animation::SIT, RestKind::Sit),
+        ] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .add_systems(Update, reconcile_self_rest_stance_system);
+            set_status(&mut drive, status);
+            run(&mut drive);
+
+            drive.press(KeyCode::KeyW);
+            let sent = run(&mut drive);
+            assert!(
+                matches!(
+                    (kind, sent.as_slice()),
+                    (
+                        RestKind::Heal,
+                        [AgentCommand::Heal {
+                            mode: HealMode::Off
+                        }]
+                    ) | (
+                        RestKind::Sit,
+                        [AgentCommand::Sit {
+                            mode: HealMode::Off
+                        }]
+                    )
+                ),
+                "{sent:?}"
+            );
+            assert_eq!(drive.app.world().resource::<RestStance>().kind, kind);
+
+            set_status(&mut drive, animation::NONE);
+            let sent = run(&mut drive);
+            assert_eq!(
+                drive.app.world().resource::<RestStance>().kind,
+                RestKind::None
+            );
+            assert!(
+                sent.iter()
+                    .any(|command| matches!(command, AgentCommand::Move { .. })),
+                "{sent:?}"
+            );
+        }
+    }
+
     /// Resting, Q turns the camera alone: the player stays down, facing where
     /// it faced, and the camera owes the key sweep.
     #[test]
