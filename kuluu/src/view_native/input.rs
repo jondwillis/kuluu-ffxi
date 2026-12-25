@@ -3038,8 +3038,8 @@ fn seed_floor_on_deck(
 }
 
 /// A rider's feet sit on the lift platform, whatever the walker's column probe
-/// found under the shaft. Landing on the platform also ends any fall the probe
-/// started, so a descending platform is not integrated as a drop every tick
+/// found under the shaft. The walker is told it is carried, so it keeps walking
+/// but never integrates a descending platform as a drop
 /// (research/xim/src/jsMain/kotlin/xim/poc/Scene.kt checkElevatorInteraction
 /// snaps the rider's y to the platform actor's).
 fn ride_lift(
@@ -3055,10 +3055,11 @@ fn ride_lift(
     } else {
         wire
     };
-    match elevators.carry(&mut walker.lift, from, dt_secs) {
+    let platform = elevators.carry(&mut walker.lift, from, dt_secs);
+    walker.reference.set_carried(platform.is_some());
+    match platform {
         Some(platform_z) => {
             walker.mode = super::walker::WalkMode::Stopped;
-            walker.reference.reset();
             platform_z
         }
         None => wire[2],
@@ -4789,6 +4790,86 @@ mod tests {
         assert!(
             (walked - settled).length() > 0.5,
             "{settled:?} -> {walked:?}"
+        );
+    }
+
+    /// A rider walking on a moving deck takes the full stride of every terrain frame, and the
+    /// feet stay on the deck (`docs/lift-observations.md`).
+    #[test]
+    fn walking_a_moving_lift_deck_takes_full_strides() {
+        use crate::view_native::walker::reference_motion::FRAME_SECONDS;
+        use crate::view_native::walker::terrain_policy::TerrainPolicy;
+        use ffxi_dat::zone_interaction::ZoneInteraction;
+        use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+        const SHAFT: [u8; 4] = *b"@6l0";
+        const DECK_YPS: f32 = 1.5;
+        const WALK_TICKS: usize = 60;
+        let tick_secs = 1.0 / RETAIL_MOVE_TICKS_PER_SEC;
+        let mut drive = MoveDrive::new();
+        let file_id = drive
+            .app
+            .world()
+            .resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id;
+        let mut lifts = ZoneElevators::default();
+        lifts.insert_shaft(Shaft {
+            rect: ZoneInteraction {
+                position: [0.0, -10.0, 0.0],
+                rect_class: 0,
+                orientation: [0.0; 3],
+                size: [16.0, 40.0, 16.0],
+                source_id: ffxi_dat::datid::DatId(SHAFT),
+                dest_id: None,
+                param: 0,
+                terrain_flags: 0,
+                map_id: 0,
+                elevator_bottom_y: 0.0,
+                elevator_top_y: -12.0,
+            },
+            dir: ShaftDir::default(),
+        });
+        lifts.set_height(u32::from_le_bytes(SHAFT), 0.0);
+        drive
+            .app
+            .insert_resource(zone_slab_contact_collision(file_id))
+            .insert_resource(TerrainPolicy::Reference)
+            .insert_resource(lifts)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f32(tick_secs),
+            ));
+        drive.run(SETTLE_TICKS);
+        drive.press(KeyCode::KeyW);
+        let mut positions = vec![drive.tick().1];
+        let mut deck = 0.0;
+        for tick in 0..WALK_TICKS {
+            deck -= DECK_YPS * tick_secs;
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<ZoneElevators>()
+                .set_height(u32::from_le_bytes(SHAFT), deck);
+            positions.push(drive.tick().1);
+            let z = drive
+                .app
+                .world()
+                .resource::<SceneState>()
+                .snapshot
+                .self_pos
+                .pos
+                .z;
+            assert!((z - deck).abs() < 1e-4, "tick {tick}: {z} off deck {deck}");
+        }
+        let strides: Vec<f32> = positions
+            .windows(2)
+            .map(|pair| pair[0].distance(pair[1]))
+            .filter(|step| *step > 1e-4)
+            .collect();
+        let stride =
+            move_speed_yps(kuluu_session::state::BASE_PACKET_SPEED, false) * FRAME_SECONDS as f32;
+        assert!(strides.len() >= WALK_TICKS / 2 - 1, "{strides:?}");
+        assert!(
+            strides.iter().all(|step| (step - stride).abs() < 1e-3),
+            "full stride {stride}: {strides:?}"
         );
     }
 
