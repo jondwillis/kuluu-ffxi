@@ -440,12 +440,17 @@ pub struct SortOptions {
     pub cursor: SortOptionId,
     pub order: Vec<u8>,
     pub auto_pending: bool,
+    /// The window key steps through the bag panes before the Options box. The
+    /// reference does not; [`crate::hud::item_bag_tabs::ItemBagTabsPlugin`]
+    /// sets it.
+    pub window_key_cycles_bags: bool,
 }
 
 /// Which pane of the Items window has keyboard focus. The item list owns focus
 /// by default; the "Select active window" key (`Action::SelectActiveWindow`)
-/// steps focus through the bags and then into the sort-options box so Auto /
-/// Manual become navigable, and NavLeft / NavCancel returns to the list.
+/// moves it into the sort-options box so Auto / Manual become navigable
+/// (see [`crate::hud::item_screen::select_active_window`]), and NavLeft /
+/// NavCancel returns to the list.
 ///
 /// The sort cursor only exists while the sort box has focus, and it is always
 /// a valid `SortOptionId` — the invariant lives in this type rather than in a

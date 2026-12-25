@@ -230,7 +230,9 @@ pub fn accessible_containers(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
 /// Whether the Items window offers `id` as a pane. Outside the Mog House the
 /// reference shows no Mog Case, Wardrobe or Temporary pane even when the
 /// server grants them. Mog House
-/// panes are unobserved and keep the server rule. The Recycle Bin shows once
+/// panes keep the server rule; the reference window key shows none of them
+/// there, so they are reachable from this window only by the optional tab strip
+/// and key cycle. The Recycle Bin shows once
 /// the Options box opened it; it is no flip target, so it has no place in
 /// [`BAG_DISPLAY_ORDER`].
 pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
@@ -285,18 +287,32 @@ pub fn items_window_bags(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
         .collect()
 }
 
-/// Retail's "Select active window" key (Numpad + on the full keyboard) inside
-/// the Items window: each press steps focus along the window's panes — every
-/// accessible bag in display order, then the Options box, then back to the
-/// first bag. Returns the newly shown bag id when the bag changed (the caller
-/// resets the list cursor).
-/// The retail key behaviour is unverified.
+/// The "Select active window" key (Numpad + on the full keyboard) inside the
+/// Items window. It toggles focus between the current list and the Options box
+/// and leaves the bag and list cursor alone, outdoors and in the Mog House
+/// (reference observations,
+/// docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json
+/// and docs/menu-checks-mog-house-implement-084c-w469-20261225.json).
+///
+/// With [`SortOptions::window_key_cycles_bags`] set (an enhancement) each press
+/// instead steps through every pane in display order, then the Options box,
+/// then back to the first pane. Returns the newly shown bag id when the bag
+/// changed (the caller resets the list cursor).
 pub fn select_active_window(
     snap: &kuluu_snapshot::SceneSnapshot,
     active: &mut ItemScreenContainer,
     focus: &mut ItemMenuFocus,
     sort: &SortOptions,
 ) -> Option<u8> {
+    if !sort.window_key_cycles_bags {
+        if focus.sort_focused() {
+            focus.exit_sort();
+        } else {
+            // The box reopens on its last row.
+            focus.enter_sort(sort.cursor);
+        }
+        return None;
+    }
     let bags = items_window_bags(snap);
     if focus.sort_focused() {
         focus.exit_sort();
@@ -2436,7 +2452,45 @@ mod tests {
     }
 
     #[test]
-    fn select_active_window_steps_bags_then_sort_then_wraps() {
+    fn select_active_window_toggles_the_list_and_options_with_bags_held() {
+        use ffxi_proto::map::container as c;
+        let mut snap = snapshot_with_bags(&[
+            (c::LOC_INVENTORY, 30),
+            (c::LOC_MOGSAFE, 80),
+            (c::LOC_MOGSATCHEL, 30),
+            (c::LOC_MOGSACK, 30),
+            (c::LOC_WARDROBE, 80),
+        ]);
+        for myroom in [
+            None,
+            Some(kuluu_snapshot::MyRoom {
+                model: 289,
+                sub_map: 0,
+            }),
+        ] {
+            snap.myroom = myroom;
+            let mut active = ItemScreenContainer(c::LOC_INVENTORY);
+            let mut focus = ItemMenuFocus::default();
+            let sort = SortOptions::default();
+            for _ in 0..2 {
+                assert_eq!(
+                    select_active_window(&snap, &mut active, &mut focus, &sort),
+                    None
+                );
+                assert_eq!(focus.sort_selection(), Some(SortOptionId::Auto));
+                assert_eq!(active.0, c::LOC_INVENTORY);
+                assert_eq!(
+                    select_active_window(&snap, &mut active, &mut focus, &sort),
+                    None
+                );
+                assert!(!focus.sort_focused());
+                assert_eq!(active.0, c::LOC_INVENTORY);
+            }
+        }
+    }
+
+    #[test]
+    fn select_active_window_with_bag_cycling_steps_bags_then_sort_then_wraps() {
         use ffxi_proto::map::container as c;
         let snap = snapshot_with_bags(&[
             (c::LOC_INVENTORY, 30),
@@ -2445,7 +2499,10 @@ mod tests {
         ]);
         let mut active = ItemScreenContainer(c::LOC_INVENTORY);
         let mut focus = ItemMenuFocus::default();
-        let sort = SortOptions::default();
+        let sort = SortOptions {
+            window_key_cycles_bags: true,
+            ..Default::default()
+        };
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
             Some(c::LOC_MOGSATCHEL)
