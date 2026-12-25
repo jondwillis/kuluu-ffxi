@@ -243,13 +243,10 @@
   {
    "family": "bazaar",
    "scenario": "Check window on a player with a bazaar comment and no priced items: View Wares and comment",
-   "needs": [
-    "kuluu-next-1yjl.98"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference opens on View Wares with the comment bar; Kuluu opens on Main with View Wares dimmed and no comment. Different targets in the two checks.",
-   "bead": "kuluu-next-1yjl.34",
+   "bead": "kuluu-next-1yjl.98",
    "evidence": "docs/privacy-presence-paired-observations-implement-0e8f-w57-20261224.json; artifacts/implement-0e8f-w57/frames (reference 4cb22de1 baseline, game 30261102_0, Kuluu c3fc788eb, xi-trial, 2026-12-24)",
    "identity": "november"
   }
