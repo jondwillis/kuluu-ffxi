@@ -513,6 +513,7 @@ fn session(
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
     capabilities: RequiredCapabilities,
+    dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -560,6 +561,25 @@ fn session(
                         page: DISMOUNT_CONFIRM,
                     }
             });
+            if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
+                root.cursor = root.cursor.min(last);
+            }
+        }
+    }
+    let dig_refused = crate::view_native::dig_gate::dig_gate(
+        scene.snapshot.self_in_mog_house(),
+        crate::view_native::dig_gate::DigFacts::observe(
+            &scene.snapshot,
+            dig_spot.is_some_and(|spot| spot.refused),
+        ),
+    ) == crate::view_native::dig_gate::DigGate::Refused;
+    let outdated = owned_stack(&mode)
+        .and_then(|stack| stack.commands)
+        .is_some_and(|context| context.dig_refused != dig_refused);
+    if let Some(stack) = owned_stack_mut(&mut mode).filter(|_| outdated) {
+        if let Some(context) = stack.commands.as_mut() {
+            context.dig_refused = dig_refused;
+            let last = command_rows(context).len().saturating_sub(1);
             if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
                 root.cursor = root.cursor.min(last);
             }
@@ -1624,6 +1644,31 @@ mod tests {
             app.world().resource::<InputMode>(),
             InputMode::World
         ));
+    }
+
+    #[test]
+    fn the_open_list_follows_the_dig_gate() {
+        let (mut app, _rx) = commands_app();
+        app.insert_resource(kuluu_render::fishing_spot::DigSpot { refused: true });
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_mount = Some(kuluu_snapshot::Mount::Chocobo {
+            colour: Default::default(),
+        });
+        open_on(&mut app, Some(SELF));
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        app.world_mut()
+            .resource_mut::<kuluu_render::fishing_spot::DigSpot>()
+            .refused = false;
+        app.update();
+        assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(80);
+        app.update();
+        assert_eq!(listed(&app), [C::Chat, C::Dismount]);
     }
 
     #[test]

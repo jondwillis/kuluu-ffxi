@@ -944,6 +944,10 @@ pub struct SessionState {
     #[doc(hidden)]
     pub spell_recast_version: (u64, u64),
 
+    /// 0x037's chocobo index, which the `/dig` rule reads.
+    #[serde(default)]
+    pub self_chocobo_index: u8,
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -3105,6 +3109,7 @@ impl SessionState {
             | AgentEvent::SelfFrozenUpdated { .. }
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
+            | AgentEvent::SelfChocoboIndex { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
@@ -4297,6 +4302,10 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags0.HideFlag`.
     SelfHideFlagUpdated {
         hide: bool,
+    },
+    /// The chocobo index of the own s2c 0x037, which the `/dig` rule reads.
+    SelfChocoboIndex {
+        index: u8,
     },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {

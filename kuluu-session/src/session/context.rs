@@ -103,6 +103,8 @@ pub(super) struct MapConnectionContext {
     pub(super) casting_time: ffxi_event::CastingTimeReadout,
     /// The zone collision the host's renderer publishes; each event VM grounds on it.
     pub(super) event_ground: crate::event_ground::EventGroundSlot,
+    /// The host's style lock record, which the zone-in burst sends.
+    pub(super) style_lock: crate::style_lock_record::StyleLockRecord,
     /// The work store the character's events share across zone changes.
     pub(super) event_work: ffxi_event::EventWork,
     /// The host's chocobo race data, which s2c 0x069 fills. `None` in a host
@@ -160,6 +162,7 @@ impl MapConnectionContext {
             vana_clock: Default::default(),
             casting_time: Default::default(),
             event_ground: Default::default(),
+            style_lock: Default::default(),
             event_work: Default::default(),
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),

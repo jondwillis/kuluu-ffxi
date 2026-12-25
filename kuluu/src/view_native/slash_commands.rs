@@ -178,8 +178,8 @@ pub struct SlashFacts<'a> {
     pub on_chair: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
-    /// The ground under the player or the zone refuses a chocobo dig.
-    pub dig_refused: bool,
+    /// What the `/dig` rule reads. `None` sends every `/dig`.
+    pub dig: Option<super::dig_gate::DigFacts>,
     /// An event frame is up.
     pub in_event: bool,
     /// The player is fishing: any fishing animation byte or an open fishing session.
@@ -2471,7 +2471,9 @@ const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "linkshell",
     "linkshell2",
     "assistj",
+    "aj",
     "assiste",
+    "ae",
     "unity",
     "tell",
     "emote",
@@ -5477,6 +5479,39 @@ pub(crate) mod tests {
             })
         ));
     }
+    const RIDING_ON_STONE: crate::view_native::dig_gate::DigFacts =
+        crate::view_native::dig_gate::DigFacts {
+            on_chocobo: true,
+            chocobo_index: 0,
+            ground_refused: true,
+            s_zone: false,
+        };
+
+    #[test]
+    fn a_silent_dig_gate_sends_and_prints_nothing() {
+        let entities = vec![ent(42, "Me", EntityKind::Pc, 0.0, 0.0)];
+        for facts in [
+            SlashFacts {
+                in_mog_house: true,
+                dig: Some(RIDING_ON_STONE),
+                ..Default::default()
+            },
+            SlashFacts {
+                dig: Some(crate::view_native::dig_gate::DigFacts {
+                    on_chocobo: false,
+                    ..RIDING_ON_STONE
+                }),
+                ..Default::default()
+            },
+        ] {
+            let outcome = parse_with_facts("/dig", &entities, facts);
+            assert!(
+                matches!(outcome, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{outcome:?}"
+            );
+        }
+    }
+
     /// The reference prints "You cannot dig here." in mode 123 and sends no action when the
     /// ground refuses (kuluu-next-yqoc).
     #[test]
@@ -5486,7 +5521,7 @@ pub(crate) mod tests {
             "/dig",
             &entities,
             SlashFacts {
-                dig_refused: true,
+                dig: Some(RIDING_ON_STONE),
                 ..Default::default()
             },
         );
@@ -9904,6 +9939,14 @@ pub(crate) mod tests {
             ),
             (
                 "/assiste hello assist e",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
+            ),
+            (
+                "/aj hello assist",
+                |c| matches!(c, AgentCommand::Chat { kind: 0x22, text } if text == "hello assist"),
+            ),
+            (
+                "/ae hello assist e",
                 |c| matches!(c, AgentCommand::Chat { kind: 0x23, text } if text == "hello assist e"),
             ),
             ("/tell Bob hi", |c| matches!(c, AgentCommand::Tell { .. })),
