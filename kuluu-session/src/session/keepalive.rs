@@ -326,6 +326,7 @@ impl<'a> Keepalive<'a> {
         dialog_session.set_chocobo_race_data(ctx.chocobo_race.0.clone());
         // The zone-in 0x00A reached the handlers before this loop began.
         dialog_session.set_zone_sub_no(ctx.current_zone_id, ctx.current_zone_sub_no);
+        dialog_session.set_zone_songs(ctx.zone_songs);
         if let Some((game_time, at)) = ctx.vana_clock.anchor {
             dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
         }

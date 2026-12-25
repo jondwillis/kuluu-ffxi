@@ -78,6 +78,8 @@ pub(super) struct MapConnectionContext {
     pub(super) current_zone_id: u16,
     /// `ZoneSubNo` of the last 0x00A zone-in.
     pub(super) current_zone_sub_no: Option<u16>,
+    /// The songs of the zone's music slots, handed to the event session the keepalive loop starts.
+    pub(super) zone_songs: crate::zone_songs::ZoneSongs,
     /// The zone-entry chat lines held when InZone was claimed before the
     /// 0x00A LOGIN zone id arrived; the login handler emits them.
     pub(super) deferred_zone_lines: Option<DeferredZoneLines>,
@@ -134,6 +136,7 @@ impl MapConnectionContext {
             name_miss_dedup: Default::default(),
             current_zone_id: 0,
             current_zone_sub_no: None,
+            zone_songs: Default::default(),
             deferred_zone_lines: None,
             self_pos: Position::default(),
             self_pos_seeded: false,

@@ -2295,6 +2295,66 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
     assert!(frame.prompt.unwrap().starts_with("Accepted"));
 }
 
+/// Ceizak event 36 at 163 s sets song 64 on both zone slots over the zone song 60, and 0x9A holds
+/// the next cues for the load. Returns the seconds from the event start to the line after 0x9A.
+async fn first_song_change_secs(zone_songs: [u16; 2], vana_hour: u32) -> f32 {
+    const EVENT_SONG: u32 = 64;
+    const VANA_HOUR_SECS: u32 = 144;
+    const FRAME: f32 = 0.1;
+    let program = vec![
+        OP_TASK_END,
+        0x5c,
+        0,
+        0,
+        0x80,
+        0x5c,
+        1,
+        0,
+        0x80,
+        0x9a,
+        OP_MESSAGE,
+        1,
+        0x80,
+        OP_MESSAGE_WAIT,
+    ];
+    let mut actor = block(program, vec![EVENT_SONG, 1]);
+    actor.event_ids = vec![0, EVENT];
+    actor.event_offsets = vec![0, 1];
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![actor],
+    });
+    host.dialog
+        .sync_game_clock(ffxi_event::vm::ClientGameClock::frozen(
+            vana_hour * VANA_HOUR_SECS,
+        ));
+    for (slot, song) in zone_songs.into_iter().enumerate() {
+        let [low, high] = song.to_le_bytes();
+        host.packet(map::s2c::MUSIC, &[slot as u8, 0, low, high]);
+    }
+    host.begin(FARE).await;
+    if !take_published_prompt_prefixes(&mut host).is_empty() {
+        return 0.0;
+    }
+    (1..=30)
+        .find(|_| {
+            let step = host.step(Drive::Tick(FRAME));
+            matches!(step.advance, Advance::Frame(_)) || !step.dialogs.is_empty()
+        })
+        .map(|frame| frame as f32 * FRAME)
+        .expect("the line after 0x9A")
+}
+
+/// The reference loads for 38 frames, 1.27 s (docs/music-read-wait-load-hold-20261214.json).
+#[tokio::test]
+async fn the_first_song_change_of_an_event_loads_over_the_song_that_plays() {
+    let held = first_song_change_secs([60, 60], 12).await;
+    assert!((1.2..=1.6).contains(&held), "held {held} s");
+    for (zone_songs, vana_hour) in [([64, 64], 12), ([64, 60], 12), ([60, 64], 0)] {
+        let held = first_song_change_secs(zone_songs, vana_hour).await;
+        assert!(held <= 0.2, "{zone_songs:?} at {vana_hour}: held {held} s");
+    }
+}
+
 #[tokio::test]
 async fn message_publication_survives_initial_completion_request() {
     let mut program = vec![OP_SET];

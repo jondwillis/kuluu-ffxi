@@ -174,7 +174,7 @@ pub fn update_self_battle_status(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     const FRAME: f32 = 1.0 / 60.0;
@@ -259,7 +259,7 @@ mod tests {
         })
     }
 
-    fn stage(
+    pub(crate) fn stage(
         frame: u32,
         kind: ffxi_dat::scheduler::StageKind,
         raw_type: u8,

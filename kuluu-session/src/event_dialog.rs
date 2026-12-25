@@ -359,24 +359,15 @@ pub struct DialogSession {
     /// The client game clock 0x83 stores, synced from the zone-in `GameTime`
     /// and nowhere else. `None` before the first zone-in.
     game_clock: Option<ffxi_event::vm::ClientGameClock>,
+    /// The songs of the zone's music slots, which name the song that plays when an event starts.
+    zone_songs: crate::zone_songs::ZoneSongs,
     /// The work store every event of this character session runs in.
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
     /// The race data installed on every event VM.
     chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
-    /// Motion holds awaiting the renderer's finish report, keyed by the wire
-    /// actor the cue named plus its key: the value is the VM's own unresolved
-    /// lookup (for the release), the count of outstanding issues for the pair
-    /// (a repeat issue re-arms before the first finishes), the arm time the
-    /// deadline sweep measures from, and the deadline itself: the DAT-authored
-    /// routine length the event system reads from the motion DAT when it can,
-    /// so a renderer-less session times out on the authored length itself,
-    /// else [`PENDING_MOTION_HOLD_MAX`].
-    pending_motion_holds: std::collections::HashMap<
-        (CutsceneActor, FourCc),
-        (ActorLookup, u32, std::time::Instant, std::time::Duration),
-    >,
+    pending_motion_holds: PendingMotionHolds,
     /// Whether a frame was displayed before the last step, so
     /// [`take_frame_closed`](Self::take_frame_closed) fires exactly once per
     /// up→down transition instead of on every tick parked after it.
@@ -474,6 +465,7 @@ impl DialogSession {
             group: Default::default(),
             weather_forecast: None,
             game_clock: None,
+            zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
             chocobo_race_data: None,
@@ -737,6 +729,12 @@ impl DialogSession {
                     runner.set_group_roster(self.group.clone());
                 }
                 runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
+                let hour = self
+                    .game_clock
+                    .map(|clock| clock.vana_hour(std::time::Instant::now()));
+                if let Some(track) = self.zone_songs.playing(hour) {
+                    runner.set_playing_song(track);
+                }
             },
         ) else {
             return undriveable(UndriveableReason::NoEventEntry);
@@ -764,6 +762,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
+        self.zone_songs.note_cues(&raw_cues);
         let raw_cues = self.take_auto_confirm(raw_cues);
         let raw_cues = arm_motion_holds(
             &mut runner,
@@ -1453,6 +1452,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
+        self.zone_songs.note_cues(&raw_cues);
         let zone = active.event_zone;
         let raw_cues = arm_motion_holds(
             runner,
@@ -1631,6 +1631,16 @@ impl DialogSession {
     /// Sync the client game clock from the zone-in `GameTime`.
     pub fn sync_game_clock(&mut self, clock: ffxi_event::vm::ClientGameClock) {
         self.game_clock = Some(clock);
+    }
+
+    /// Take the zone's songs from the packets that reached the session before this one began.
+    pub(crate) fn set_zone_songs(&mut self, songs: crate::zone_songs::ZoneSongs) {
+        self.zone_songs = songs;
+    }
+
+    /// The zone's songs, for the packets that change them.
+    pub(crate) fn zone_songs_mut(&mut self) -> &mut crate::zone_songs::ZoneSongs {
+        &mut self.zone_songs
     }
 
     /// Remember the player's server id: the wire id a LocalPlayer emote cue
@@ -2066,14 +2076,14 @@ impl DialogSession {
         if entry.1 > 0 {
             return;
         }
-        let (lookup, _, _, _) = self
+        let ((lookup, vm_key), _, _, _) = self
             .pending_motion_holds
             .remove(&(actor, key))
             .expect("entry held above");
         // A routine the renderer finished has started its sound.
         self.motion_settle_secs = 0.0;
         if let Some(runner) = self.runner.as_mut() {
-            runner.release_action_hold(lookup, key);
+            runner.release_action_hold(lookup, vm_key);
         }
     }
 
@@ -2091,7 +2101,8 @@ impl DialogSession {
             .map(|(key, _)| *key)
             .collect();
         for key in stale {
-            let Some((lookup, _, armed, _)) = self.pending_motion_holds.remove(&key) else {
+            let Some(((lookup, vm_key), _, armed, _)) = self.pending_motion_holds.remove(&key)
+            else {
                 continue;
             };
             tracing::warn!(
@@ -2101,7 +2112,7 @@ impl DialogSession {
             );
             self.motion_settle_secs = 0.0;
             if let Some(runner) = self.runner.as_mut() {
-                runner.release_action_hold(lookup, key.1);
+                runner.release_action_hold(lookup, vm_key);
             }
         }
     }
@@ -4929,6 +4940,25 @@ const WAIT_UNITS_PER_SEC: f32 = 60.0;
 /// routine's authored length: well above any model-DAT routine length, so a
 /// live finish report releases the hold ahead of the sweep.
 const PENDING_MOTION_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// Motion holds awaiting the renderer's finish report, keyed by the wire actor
+/// and key of that report. The value is the VM's own hold (its unresolved
+/// lookup and key, for the release), the count of outstanding issues for the
+/// pair (a repeat issue re-arms before the first finishes), the arm time the
+/// deadline sweep measures from, and the deadline itself: the DAT-authored
+/// routine length the event system reads from the motion DAT when it can, so a
+/// renderer-less session times out on the authored length itself, else
+/// [`PENDING_MOTION_HOLD_MAX`].
+type PendingMotionHolds = std::collections::HashMap<
+    (CutsceneActor, FourCc),
+    (
+        (ActorLookup, FourCc),
+        u32,
+        std::time::Instant,
+        std::time::Duration,
+    ),
+>;
+
 /// Slack added to a routine's authored length before the sweep may release its hold.
 /// The renderer starts the routine on a later frame than the cue and advances it by
 /// clamped frame deltas, so a healthy finish report lands after the authored length
@@ -4993,10 +5023,7 @@ fn arm_motion_holds(
     root: Option<&DatRoot>,
     event_entity: u32,
     zone: u16,
-    pending: &mut std::collections::HashMap<
-        (CutsceneActor, FourCc),
-        (ActorLookup, u32, std::time::Instant, std::time::Duration),
-    >,
+    pending: &mut PendingMotionHolds,
 ) -> Vec<EventCue> {
     let mut routed = Vec::with_capacity(raw_cues.len());
     for cue in raw_cues {
@@ -5014,15 +5041,12 @@ fn arm_motion_holds(
 /// routine on each actor its 0x2D cue played it on.
 fn stop_zone_routine(
     runner: &mut DialogRunner,
-    pending: &mut std::collections::HashMap<
-        (CutsceneActor, FourCc),
-        (ActorLookup, u32, std::time::Instant, std::time::Duration),
-    >,
+    pending: &mut PendingMotionHolds,
     key: FourCc,
 ) -> Vec<EventCue> {
     let mut wires: Vec<CutsceneActor> = pending
         .iter()
-        .filter(|((_, k), (lookup, ..))| *k == key && *lookup == ActorLookup::ZONE)
+        .filter(|((_, k), ((lookup, _), ..))| *k == key && *lookup == ActorLookup::ZONE)
         .map(|((wire, _), _)| *wire)
         .collect();
     wires.sort_by_key(|wire| match wire {
@@ -5053,10 +5077,7 @@ fn arm_motion_hold(
     root: Option<&DatRoot>,
     event_entity: u32,
     zone: u16,
-    pending: &mut std::collections::HashMap<
-        (CutsceneActor, FourCc),
-        (ActorLookup, u32, std::time::Instant, std::time::Duration),
-    >,
+    pending: &mut PendingMotionHolds,
 ) {
     match *cue {
         // 0x2C: the routine is in the actor's own model DAT, which this
@@ -5073,21 +5094,21 @@ fn arm_motion_hold(
             );
         }
         // 0x6E: the renderer plays the emote's routine out of the actor's
-        // race emote file and reports its end under the routine name. An
-        // emote with no body routine plays nothing, so it arms no hold and
-        // the 0x99 after it passes.
+        // race emote file and reports under the routine name when the emote
+        // stops holding its actor. The VM's hold names the emote alone, as
+        // 0x99 does. An emote with no body routine plays nothing, so it arms
+        // no hold and the 0x99 after it passes.
         EventCue::Emote {
             actor,
             emote_id,
             param,
         } => {
             if let Some((_, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param) {
-                arm_pending_motion_hold(
+                arm_pending_hold_as(
                     runner,
                     pending,
-                    actor,
-                    resolve_actor(actor, event_entity),
-                    routine,
+                    (actor, ffxi_event::EMOTE_ANIMATION_KEY),
+                    (resolve_actor(actor, event_entity), routine),
                     None,
                 );
             }
@@ -5188,26 +5209,34 @@ fn arm_motion_hold(
 /// research/XiEvents/OpCodes/0x002D.md
 fn arm_pending_motion_hold(
     runner: &mut DialogRunner,
-    pending: &mut std::collections::HashMap<
-        (CutsceneActor, FourCc),
-        (ActorLookup, u32, std::time::Instant, std::time::Duration),
-    >,
+    pending: &mut PendingMotionHolds,
     lookup: ActorLookup,
     wire: CutsceneActor,
     key: FourCc,
     units: Option<f32>,
 ) {
-    runner.hold_action_pending(lookup, key);
+    arm_pending_hold_as(runner, pending, (lookup, key), (wire, key), units);
+}
+
+/// [`arm_pending_motion_hold`] for a routine that the VM and the renderer's
+/// report name by different keys.
+fn arm_pending_hold_as(
+    runner: &mut DialogRunner,
+    pending: &mut PendingMotionHolds,
+    vm_hold: (ActorLookup, FourCc),
+    report: (CutsceneActor, FourCc),
+    units: Option<f32>,
+) {
+    runner.hold_action_pending(vm_hold.0, vm_hold.1);
     let deadline = units
         .map(|units| {
             std::time::Duration::from_secs_f32(units / WAIT_UNITS_PER_SEC)
                 + MOTION_HOLD_RENDER_GRACE
         })
         .unwrap_or(PENDING_MOTION_HOLD_MAX);
-    let entry =
-        pending
-            .entry((wire, key))
-            .or_insert((lookup, 0, std::time::Instant::now(), deadline));
+    let entry = pending
+        .entry(report)
+        .or_insert((vm_hold, 0, std::time::Instant::now(), deadline));
     entry.1 += 1;
     entry.2 = std::time::Instant::now();
 }
