@@ -272,11 +272,138 @@
     }
    },
    "note": "Second reveal in a new battlefield at Vana dusk. Kuluu 27.9 fps: passes the 24 fps bar, under the 28 fps aim; take 01 is the take of record."
+  },
+  {
+   "shot": "jugner-s-event-200",
+   "take": "20261225-01",
+   "result": "pass",
+   "load_1min": "3.8-6.3",
+   "sync_offset_s": null,
+   "sides": {
+    "reference": {
+     "seconds": 35.97,
+     "fps": 28.53,
+     "content_fps": 28.53,
+     "max_gap_s": 0.0611,
+     "excerpt_s": [
+      9.0,
+      45.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 35.98,
+     "fps": 29.83,
+     "content_fps": 29.83,
+     "max_gap_s": 0.0655,
+     "excerpt_s": [
+      9.0,
+      45.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Kuluu build d58be4bf0. Walk-in, 9-45 s. Sides filmed one at a time (!cs 200, Enter every 4 s from 14 s). Vana hour differs: Kuluu 16:45-17:55, reference 17:56-19:08, so the reference is darker and bluer. Event length about 142-143 s on both. No sound."
+  },
+  {
+   "shot": "jugner-s-event-200",
+   "take": "20261225-02",
+   "result": "pass",
+   "load_1min": "4.1-6.3",
+   "sync_offset_s": null,
+   "sides": {
+    "reference": {
+     "seconds": 41.97,
+     "fps": 28.64,
+     "content_fps": 28.64,
+     "max_gap_s": 0.0612,
+     "excerpt_s": [
+      20.0,
+      62.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 41.97,
+     "fps": 29.11,
+     "content_fps": 28.52,
+     "max_gap_s": 0.0757,
+     "excerpt_s": [
+      20.0,
+      62.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Kuluu build d58be4bf0. Ending and removal, 20-62 s of the second burst. Same runs as take 01. Kuluu draws no event actors in the Orc scenes (first 8 s of the excerpt): kuluu-next-yxn4.24. No sound."
+  },
+  {
+   "shot": "feiyin-event-14",
+   "take": "20261225-01",
+   "result": "pass",
+   "load_1min": "4.3-4.5",
+   "sync_offset_s": {
+    "reference": 0.0,
+    "kuluu": 0.036
+   },
+   "sides": {
+    "reference": {
+     "seconds": 19.99,
+     "fps": 28.81,
+     "content_fps": 28.81,
+     "max_gap_s": 0.062,
+     "excerpt_s": [
+      0.0,
+      20.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 19.96,
+     "fps": 30.01,
+     "content_fps": 27.95,
+     "max_gap_s": 0.0622,
+     "excerpt_s": [
+      0.0,
+      20.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Kuluu build d58be4bf0. Both events started from the Kuluu agent route, so no GM line is in frame. No sound."
+  },
+  {
+   "shot": "handheld-fireworks",
+   "take": "20261225-01",
+   "result": "pass",
+   "load_1min": "3.7-4.2",
+   "sync_offset_s": null,
+   "sides": {
+    "reference": {
+     "seconds": 13.99,
+     "fps": 28.96,
+     "content_fps": 28.96,
+     "max_gap_s": 0.0608,
+     "excerpt_s": [
+      0.0,
+      14.0
+     ],
+     "use": "video"
+    },
+    "kuluu": {
+     "seconds": 14.0,
+     "fps": 29.93,
+     "content_fps": 29.93,
+     "max_gap_s": 0.0654,
+     "excerpt_s": [
+      0.0,
+      14.0
+     ],
+     "use": "video"
+    }
+   },
+   "note": "Kuluu build d58be4bf0. Sides filmed one at a time; both characters use Little Comet each time. No sound."
   }
  ],
- "left": [
-  "jugner-s-event-200",
-  "feiyin-event-14",
-  "handheld-fireworks"
- ]
+ "left": []
 }
