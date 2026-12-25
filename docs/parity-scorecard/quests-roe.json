@@ -575,22 +575,22 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: title colour and mark by record state",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference title is green for a record in the log and yellow with a small mark when claimable; Kuluu draws white and one mark.",
+   "reason": "White, mint and yellow titles with large, large and small marks as the stored frames. Title tint is tracked on kuluu-next-zqlo.31.150.",
    "bead": "kuluu-next-zqlo.31.134",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_claim_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/remove_kuluu720.png; artifacts/implement-084c-w448/claim_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   },
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence objective detail: down arrow after the description",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a down arrow on Deeds are the Best!; Kuluu draws none.",
+   "reason": "Down triangle at the same place, 0.92 to 0.93 of the reference size; Call Forth has none. Paging is unobserved here.",
    "bead": "kuluu-next-zqlo.31.136",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w427/roe_set_deeds_kuluu720.png",
-   "identity": "084c-w427-0675659b8"
+   "evidence": "docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json; artifacts/implement-084c-w448/deeds_set_kuluu720.png",
+   "identity": "084c-w448-a8490daa9"
   }
  ]
 }

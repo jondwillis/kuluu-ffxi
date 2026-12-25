@@ -1,0 +1,206 @@
+{
+ "record": "alignment-stage4-kuluu-check",
+ "actor": "implement-084c-w449",
+ "date": "2026-12-25",
+ "host": "laptop (Apple M1 Max, loaded; no timing checks)",
+ "kuluu": {
+  "commit": "a8490daa9",
+  "build": "build/implement-084c-stage4/bin/kuluu-a8490daa9",
+  "profile": "run-client.py defaults (baseline, minimal-ui, 15 FPS, 1280x720; 2560x1440 frames downscaled with Lanczos), KULUU_WINDOW_HIDDEN=1",
+  "server": "shared xi-trial"
+ },
+ "reference": "stored frames only; no reference client launched. Pin and game as in each frame's index entry.",
+ "inputs": "Trialxk (charid 87) as the Kuluu client; Trialyk (charid 89) as headless partner, !pos -108 0 -55 230, /pcmd add, search comment 'hello'. Menus by key-drive; /sea all Trial; Trade via target and menu, partner trade_respond Start.",
+ "method": "ink_metrics.py for widths; glyph extents from crops at the same scale. Positions compared as offsets or in frames of the same size.",
+ "evidence_dir": "artifacts/implement-084c-w449/ (local only; not published to the share)",
+ "beads": {
+  "kuluu-next-zqlo.31.119": {
+   "verdict": "fail",
+   "frames": [
+    "artifacts/implement-084c-w449/equipset_edit0.png",
+    "artifacts/implement-084c-w449/equipment.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w115/equipset_edit_ref.png",
+    "artifacts/implement-084c-w115/equipment_ref.png"
+   ],
+   "edit_equip_set_row": {
+    "text_rgb_kuluu": [
+     245,
+     250,
+     254
+    ],
+    "label_left_x": {
+     "reference": 239,
+     "kuluu": 223,
+     "pass_range": [
+      232,
+      246
+     ]
+    },
+    "text_width_px": {
+     "reference": 110,
+     "kuluu": 106,
+     "ratio": 0.96
+    },
+    "arrow_width_px": {
+     "reference": 8,
+     "kuluu": 7,
+     "ratio": 0.88
+    },
+    "text_to_arrow_gap_px": {
+     "reference": 5,
+     "kuluu": 6
+    },
+    "stem_ratio": 1.12
+   },
+   "equipment_header": {
+    "label_left_x": {
+     "reference": 353,
+     "kuluu": 318,
+     "kuluu_w426": 345
+    },
+    "text_width_px": {
+     "reference": 110,
+     "kuluu": 106,
+     "ratio": 0.96
+    },
+    "arrow_width_px": {
+     "reference": 8,
+     "kuluu": 7
+    },
+    "text_to_arrow_gap_px": {
+     "reference": 5,
+     "kuluu": 6
+    },
+    "note": "Regression: centred in the 0675659b8 frame, left-aligned in a8490daa9."
+   },
+   "cause": "storage_heading_style sets LineBreak::NoWrap; bevy_ui 0.20 widget/text.rs lays NoWrap text out in TextBounds::UNBOUNDED, so Justify::Center has no effect."
+  },
+  "kuluu-next-zqlo.31.125": {
+   "verdict": "row face and plate pass; title behaviour not checked (kuluu-next-zqlo.31.125 asks for a 5 s reference reading)",
+   "frames": [
+    "artifacts/implement-084c-w449/equipset_edit0.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w115/equipset_edit_ref.png"
+   ],
+   "row_pitch_px": {
+    "reference": 18,
+    "kuluu": 18
+   },
+   "plate_rgb": {
+    "reference": [
+     108,
+     107,
+     109
+    ],
+    "kuluu": [
+     107,
+     106,
+     117
+    ]
+   },
+   "plate_to_name_gap_px": {
+    "reference": 3,
+    "kuluu": 3
+   },
+   "name_width_remove_piece_ratio": 0.98,
+   "name_width_keep_same_piece_ratio": 0.98,
+   "stem_ratio": 0.78,
+   "plates": "every row including Remove/Keep and empty rows",
+   "stack_count": "drawn over the Little Worm icon",
+   "title": "Kuluu title still marquee-scrolls ('ent Sets Equi')"
+  },
+  "kuluu-next-zqlo.31.126": {
+   "verdict": "pass",
+   "frames": [
+    "artifacts/implement-084c-w449/member_list.png",
+    "artifacts/implement-084c-w449/search_results.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w351/r19_ref.png",
+    "artifacts/implement-084c-w351/r21_ref.png"
+   ],
+   "faces": "names, rank digit and header italic; job column upright",
+   "header_width_px": {
+    "reference": 107,
+    "kuluu": 104,
+    "ratio": 0.97
+   },
+   "bracket_to_name_px": {
+    "member_list": {
+     "reference": 132,
+     "kuluu": 135,
+     "ratio": 1.02
+    },
+    "search_results": {
+     "reference": 132,
+     "kuluu": 130,
+     "ratio": 0.98
+    }
+   },
+   "details_width_px": {
+    "reference": 106,
+    "kuluu": 104,
+    "ratio": 0.98
+   },
+   "comment_dot": "between emblem and name, clear of both"
+  },
+  "kuluu-next-zqlo.31.127": {
+   "verdict": "pass",
+   "frames": [
+    "artifacts/implement-084c-w449/gameplay.png"
+   ],
+   "reference_frames": [
+    "artifacts/implement-084c-w87/configpage_ref.png"
+   ],
+   "label_below_group_title_px": {
+    "reference": 8,
+    "kuluu": 8
+   },
+   "label_left_x": {
+    "reference": 97,
+    "kuluu": 97
+   },
+   "controls_to_inventory_px": {
+    "reference": 184,
+    "kuluu": 185,
+    "ratio": 1.01
+   }
+  }
+ },
+ "regressions_checked": {
+  "kuluu-next-zqlo.31.118": {
+   "verdict": "pass",
+   "frame": "artifacts/implement-084c-w449/trade_open.png",
+   "name_ink_x": {
+    "reference": 222,
+    "kuluu": 223
+   },
+   "row_pitch_px": 18
+  },
+  "kuluu-next-zqlo.31.120": {
+   "verdict": "pass",
+   "frames": [
+    "artifacts/implement-084c-w449/config_global.png",
+    "artifacts/implement-084c-w449/windows_w1.png",
+    "artifacts/implement-084c-w449/mousecam.png"
+   ],
+   "title_to_first_header_px": {
+    "reference": 28,
+    "global": 28,
+    "window1": 28
+   },
+   "idle_pill_pitch_px": {
+    "reference": 40,
+    "kuluu": 40
+   },
+   "clipping": "none on Global, Window 1, Mouse/Camera"
+  }
+ },
+ "new_beads": [
+  "kuluu-next-zqlo.31.141",
+  "kuluu-next-zqlo.31.142"
+ ]
+}

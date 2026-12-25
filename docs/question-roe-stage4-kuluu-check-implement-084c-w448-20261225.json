@@ -1,0 +1,235 @@
+{
+ "record": "question-roe-stage4-kuluu-check",
+ "actor": "implement-084c-w448",
+ "date": "2026-12-25",
+ "host": "laptop",
+ "build": "a8490daa9 (build/implement-084c-stage4/bin/kuluu-a8490daa9)",
+ "server": "shared xi-trial; Surveythrn (charid 14, account sv3nat1114); run-client.py defaults, 1280x720 logical, 15 FPS; frames box-halved to *_kuluu720.png",
+ "reference": "Stored frames only; no reference client launched.",
+ "evidence": "artifacts/implement-084c-w448/ (local only; not published)",
+ "reference_frames": [
+  "artifacts/implement-084c-w336/roe_set_ref.png",
+  "artifacts/implement-084c-w336/roe_remove_ref.png",
+  "artifacts/implement-084c-w336/roe_claim_ref.png",
+  "artifacts/implement-084c-w412/05-homepoint-question.png",
+  "artifacts/implement-084c-w412/06-keyitem-question.png",
+  "artifacts/vxne.8.1-c7a1/reference/default_prompt_no.png"
+ ],
+ "inputs": "Key-drive menus: Key Items > Permanent > Job gesture: white mage; Config > Misc. 2 > Default (No); !exec player:setEminenceCompleted(1); RoE Tutorial > Basics > Deeds are the Best!, Call Forth (Yes), Current > Call Forth (Remove question), !exec player:setEminenceProgress(932,1,1) (claim question); First Step Forward detail; !exec player:setHP(0), Back to Home Point (cursor left, right, No), !exec player:sendTractor (No), !exec player:sendRaise(1) (No, then Yes)",
+ "fixture_restore": "Before-dump of charid 14, then UPDATE chars.eminence, char_stats hp/mp, char_exp.whm and DELETE of the weakness effect row after logout. Readback differs only in playtime, last_logout, lastupdate and idle char_recast times. Position and home point unchanged.",
+ "surfaces": {
+  "kuluu-next-zqlo.31.113": {
+   "verdict": "different",
+   "frames": [
+    "artifacts/implement-084c-w448/keyreset_kuluu720.png"
+   ],
+   "question": {
+    "wraps_as_reference": true,
+    "line1_width_ratio": 1.04,
+    "line2_width_ratio": 0.98,
+    "stem_ratio": 0.86
+   },
+   "box_x": {
+    "kuluu": [
+     16,
+     267
+    ],
+    "ref": [
+     130,
+     381
+    ]
+   },
+   "box_y": {
+    "kuluu": [
+     610,
+     697
+    ],
+    "ref": [
+     617,
+     703
+    ]
+   },
+   "answers": "No pill on Yes; the No highlight is a fading list bar, not the 85 px pill. Cursor No as the reference.",
+   "cause": "kuluu-render-windows/src/hud/config_page/key_assign.rs: draw_reset_prompt builds MenuListRow::new, not MenuListRow::pill; spawn_reset_prompt sets no margin.left = LIST_COLUMN_INDENT (death_prompt.rs shape_confirm sets it)."
+  },
+  "kuluu-next-zqlo.31.132": {
+   "verdict": "matched",
+   "frames": [
+    "artifacts/implement-084c-w448/hp_question_kuluu720.png",
+    "artifacts/implement-084c-w448/hp_withlog_kuluu720.png",
+    "artifacts/implement-084c-w448/hp_left_kuluu720.png",
+    "artifacts/implement-084c-w448/hp_after_no_kuluu720.png",
+    "artifacts/implement-084c-w448/tractor_kuluu720.png",
+    "artifacts/implement-084c-w448/raise_kuluu720.png"
+   ],
+   "box_x": {
+    "kuluu": [
+     130,
+     381
+    ],
+    "ref": [
+     130,
+     381
+    ]
+   },
+   "box_height_px": {
+    "kuluu": 87,
+    "ref": 87
+   },
+   "yes_pill_x": {
+    "kuluu": [
+     191,
+     275
+    ],
+    "ref": [
+     189,
+     275
+    ]
+   },
+   "no_pill_x": {
+    "kuluu": [
+     285,
+     371
+    ],
+    "ref": [
+     284,
+     371
+    ]
+   },
+   "question": {
+    "width_ratio": 0.97,
+    "cap_ratio": 0.92,
+    "stem_ratio": 0.91
+   },
+   "vertical": "The box stands on the chat log: 4 px gap above an 8-line log in Kuluu and above the 5-line log in the reference.",
+   "behavior": "Cursor on No by default; No returns to the K.O. window; Time Left counts down.",
+   "tractor": "Accept Tractor? uses the same box and pills. No stored Tractor frame: needs the w443 reading.",
+   "raise": "Stacked narrow box, unchanged. No stored comparison made: needs the w443 reading."
+  },
+  "kuluu-next-zqlo.31.133": {
+   "verdict": "matched (row positions)",
+   "frames": [
+    "artifacts/implement-084c-w448/keyq_kuluu720.png"
+   ],
+   "question_top_y": {
+    "kuluu": 79,
+    "ref": 80
+   },
+   "answer_centre_y": {
+    "kuluu": [
+     130,
+     170
+    ],
+    "ref": [
+     130,
+     169
+    ]
+   },
+   "answer_pitch_px": {
+    "kuluu": 40,
+    "ref": 39
+   },
+   "question_width_ratio": 1.01,
+   "pills": "none in either",
+   "outside_bead": "answer label face, x (66 against 72) and highlight bar: kuluu-next-zqlo.31.149"
+  },
+  "kuluu-next-zqlo.31.134": {
+   "verdict": "matched",
+   "frames": [
+    "artifacts/implement-084c-w448/deeds_set_kuluu720.png",
+    "artifacts/implement-084c-w448/remove_kuluu720.png",
+    "artifacts/implement-084c-w448/claim_kuluu720.png",
+    "artifacts/implement-084c-w448/done_detail_kuluu720.png"
+   ],
+   "states": {
+    "not_in_log": {
+     "title_rgb": {
+      "kuluu": [
+       201,
+       223,
+       251
+      ],
+      "ref": [
+       255,
+       255,
+       255
+      ]
+     },
+     "mark_px": {
+      "kuluu": 12,
+      "ref": 14
+     }
+    },
+    "in_log": {
+     "title_rgb": {
+      "kuluu": [
+       190,
+       250,
+       238
+      ],
+      "ref": [
+       208,
+       255,
+       212
+      ]
+     },
+     "mark_px": {
+      "kuluu": 12,
+      "ref": 14
+     }
+    },
+    "claimable": {
+     "title_rgb": {
+      "kuluu": [
+       250,
+       250,
+       191
+      ],
+      "ref": [
+       255,
+       255,
+       184
+      ]
+     },
+     "mark_px": {
+      "kuluu": 8,
+      "ref": 8
+     }
+    }
+   },
+   "mark_note": "Sizes read by colour threshold and a zoomed crop. Large mark 0.86 by threshold; w427 read 13 against 14 px (0.93) with the anti-aliased edge.",
+   "completed_not_in_log": "First Step Forward: grey-white title, small tan mark, Number Required 1/1 in cyan, no question box. Needs the w443 reading.",
+   "outside_bead": "title tint: kuluu-next-zqlo.31.150"
+  },
+  "kuluu-next-zqlo.31.136": {
+   "verdict": "arrow matched; paging open",
+   "frames": [
+    "artifacts/implement-084c-w448/deeds_set_kuluu720.png",
+    "artifacts/implement-084c-w448/cf_set_kuluu720.png",
+    "artifacts/implement-084c-w448/page_down_nobox_kuluu720.png"
+   ],
+   "arrow_box": {
+    "kuluu": [
+     354,
+     367,
+     165,
+     177
+    ],
+    "ref": [
+     353,
+     367,
+     164,
+     177
+    ]
+   },
+   "arrow_size_ratio": {
+    "width": 0.93,
+    "height": 0.92
+   },
+   "wraps": "five lines as the reference",
+   "call_forth": "no arrow",
+   "paging": "Down on the open detail changes nothing. Needs the w443 reading.",
+   "not_checked": "a wide last line; a record whose second string is only digits"
+  }
+ }
+}
