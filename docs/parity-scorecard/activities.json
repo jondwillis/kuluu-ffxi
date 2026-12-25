@@ -408,14 +408,11 @@
    "family": "activities",
    "scenario": "Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload",
    "status": "different",
-   "bead": "kuluu-next-f6s0.24.15.1",
+   "bead": "kuluu-next-f6s0.18.11.8.12.1",
    "evidence": "docs/mog-garden-furrow-event-1012-actors-implement-084c-w360-20261225.json; artifacts/implement-084c-w360/furrow/",
    "identity": "084c-w360-d7bf330db",
-   "reason": "The half during the event agrees (scored in its own row). After the event ends the reference draws no trees, posts or baskets until a zone reload, and server status updates do not restore them; Kuluu draws them. The reference releases nearly every NPC actor in the zone, as after event 2044 (kuluu-next-f6s0.18.11.8.12). Synthetic provider, not LSB-produced behaviour.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-f6s0.18.11.8.12"
-   ]
+   "reason": "After the event ends the reference draws no trees, posts or baskets until a zone reload; Kuluu draws them. Two reference rules act (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json): the furrow doors carry the event keep flag and stay open, which hides the trees and posts (fix: kuluu-next-f6s0.18.11.8.12.1); the baskets lose their actor to the limit of 50 actors (question for the user: kuluu-next-f6s0.18.11.8.12.2). Split this row after the door fix is checked.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "activities",
