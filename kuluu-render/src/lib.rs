@@ -427,7 +427,7 @@ impl PluginGroup for WorldPresentationPlugins {
 
 /// Self-contained viewer features that read shared scene state and that no
 /// other system needs: the gameplay gamma pass, lens flare, the scheduler
-/// afterimage, and on native also camera rumble, the DAT celestial particles,
+/// afterimage, and on native also the objective fence, camera rumble, the DAT celestial particles,
 /// weather particles, zone clouds and retail character ground shadows. Disable
 /// a member to omit it; the zone particle, zone sound and debug chat owners
 /// stay in [`ViewerCorePlugin`] because the native teardown resets their state.
@@ -442,6 +442,7 @@ impl PluginGroup for ViewerFeaturePlugins {
             .add(fishing_spot::FishingEligibilityPlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
+            .add(objective_fence::ObjectiveFencePlugin)
             .add(rumble::RumblePlugin)
             .add(camera_shake::CameraShakePlugin)
             .add(celestial_particles::CelestialParticlesPlugin)
