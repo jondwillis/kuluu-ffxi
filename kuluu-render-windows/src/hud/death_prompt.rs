@@ -344,6 +344,7 @@ pub fn drain_death_prompt_selection(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::menu_list::WrappedQuestion;
     use bevy::ecs::system::RunSystemOnce;
     use kuluu_snapshot::{DeathMenuOffer, PartyMember};
 
@@ -475,6 +476,67 @@ mod tests {
             .unwrap()
             .rows
             .is_empty());
+    }
+
+    /// The reference draws this question in its in-game question box, with
+    /// pill answers (artifacts/implement-084c-w412/05-homepoint-question.png).
+    #[test]
+    fn the_home_point_question_is_the_shared_question_box() {
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<DeathPromptSelection>();
+        world.init_resource::<DeathPromptHelp>();
+        let mut state = SceneState::default();
+        state.snapshot.self_char_id = Some(7);
+        state.snapshot.party = vec![dead_member()];
+        state.snapshot.death_homepoint_secs = Some(3595);
+        world.insert_resource(state);
+        world.run_system_once(spawn_death_prompt).unwrap();
+        world.resource_mut::<DeathPromptSelection>().open_confirm();
+        for offer in [None, Some(DeathMenuOffer::Tractor)] {
+            world.resource_mut::<SceneState>().snapshot.death_menu_offer = offer;
+            if offer.is_some() {
+                world.run_system_once(update_death_prompt_system).unwrap();
+                world.resource_mut::<DeathPromptSelection>().open_confirm();
+            }
+            world.run_system_once(update_death_prompt_system).unwrap();
+            let (list, node) = world
+                .query_filtered::<(&MenuList, &Node), (With<DeathPromptConfirmPanel>, With<WrappedQuestion>)>()
+                .single(&world)
+                .unwrap();
+            assert!(list.rows.iter().all(|row| row.pill), "{offer:?}");
+            assert_eq!(list.cursor, Some(1), "{offer:?}");
+            let mut want = Node::default();
+            menu_list::shape_question_box(&mut want);
+            assert_eq!(
+                (
+                    node.width,
+                    node.min_width,
+                    node.min_height,
+                    node.align_content,
+                    node.margin.left,
+                ),
+                (
+                    want.width,
+                    want.min_width,
+                    want.min_height,
+                    want.align_content,
+                    style::space::LIST_COLUMN_INDENT.val(),
+                ),
+                "{offer:?}"
+            );
+        }
+
+        // The Raise box keeps its stacked plain answers.
+        world.resource_mut::<SceneState>().snapshot.death_menu_offer = Some(DeathMenuOffer::Raise);
+        world.run_system_once(update_death_prompt_system).unwrap();
+        let (list, node) = world
+            .query_filtered::<(&MenuList, &Node), With<DeathPromptConfirmPanel>>()
+            .single(&world)
+            .unwrap();
+        assert!(list.rows.iter().all(|row| !row.pill));
+        assert_eq!(node.align_content, Node::default().align_content);
+        assert_eq!(node.margin.left, Val::ZERO);
     }
 
     #[test]
