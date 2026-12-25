@@ -344,6 +344,11 @@ pub struct DialogSession {
     /// research/XiEvents/OpCodes/0x005B.md
     entity_types: std::collections::HashMap<u32, u8>,
     actor_table_positions: std::collections::HashMap<u32, u16>,
+    /// The entities whose last positioned 0x00E told the client to keep the server
+    /// height, by server id. An event does not ground them.
+    server_height_holds: Arc<std::collections::HashSet<u32>>,
+    /// The zone collision that events ground their actors on.
+    event_ground: crate::event_ground::EventGroundSlot,
     /// Entity display names by target index, as of the last event trigger. The
     /// VM's 0xB7 case 1 reads them.
     actor_names: Arc<std::collections::HashMap<u16, String>>,
@@ -461,6 +466,8 @@ impl DialogSession {
             entity_positions: std::collections::HashMap::new(),
             entity_types: std::collections::HashMap::new(),
             actor_table_positions: std::collections::HashMap::new(),
+            server_height_holds: Arc::default(),
+            event_ground: Default::default(),
             actor_names: Arc::default(),
             group: Default::default(),
             weather_forecast: None,
@@ -1623,6 +1630,11 @@ impl DialogSession {
         self.casting_time = readout;
     }
 
+    /// Install the slot the host publishes the zone collision into.
+    pub fn set_event_ground(&mut self, slot: crate::event_ground::EventGroundSlot) {
+        self.event_ground = slot;
+    }
+
     /// Install the host's race data for every later event VM.
     pub fn set_chocobo_race_data(&mut self, data: Option<ffxi_event::ChocoboRaceData>) {
         self.chocobo_race_data = data;
@@ -1734,6 +1746,7 @@ impl DialogSession {
         if self.actor_table_positions.get(&actor) == Some(&table_position) {
             self.actor_table_positions.remove(&actor);
             self.entity_positions.remove(&actor);
+            self.note_server_height_hold(actor, false);
         }
         if actor == self.player_id
             && self
@@ -1760,6 +1773,26 @@ impl DialogSession {
         position: ffxi_event::vm::scene::EventPosition,
     ) {
         self.entity_positions.insert(id, position);
+    }
+
+    /// Remember whether an entity's positioned 0x00E told the client to keep the server
+    /// height. Each such packet sets or clears the hold
+    /// (docs/remote-actor-grounding-observations.md, rules 1 and 5).
+    pub fn note_server_height_hold(&mut self, id: u32, held: bool) {
+        if held == self.server_height_holds.contains(&id) {
+            return;
+        }
+        let holds = Arc::make_mut(&mut self.server_height_holds);
+        if held {
+            holds.insert(id);
+        } else {
+            holds.remove(&id);
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn server_height_held(&self, id: u32) -> bool {
+        self.server_height_holds.contains(&id)
     }
 
     /// Remember the retail entity Type byte a 0x0E assigned to an entity,
@@ -6399,6 +6432,63 @@ pub(crate) mod tests {
             npc_name: None,
         };
         (session, trigger)
+    }
+
+    /// The drawn heights of an event walk of [`NPC`] at height 0, over a floor 5 yalms
+    /// under it that the host publishes for `zone` after the event began.
+    fn event_walk_heights(zone: Option<u16>, height_held: bool) -> Vec<i32> {
+        use crate::event_ground::{EventGround, EventGroundSlot};
+        struct Flat;
+        impl EventGround for Flat {
+            fn ground(&self, _x: f32, _z: f32, _ref_y: f32) -> Option<f32> {
+                Some(5.0)
+            }
+        }
+        let (mut session, trigger) = position_update_session();
+        // Speed 50, then a 0x5A walk to x 10 at height 0, and its poll.
+        let program = vec![
+            0x32, 0, 0x80, 0x5A, 0, 1, 0x80, 2, 0x80, 2, 0x80, 0x5A, 1, 0x26,
+        ];
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![selected_event(
+                NPC,
+                trigger.event_id,
+                program,
+                vec![50, 10_000, 0],
+            )],
+        }));
+        session.note_entity_position(NPC, Default::default());
+        session.note_server_height_hold(NPC, height_held);
+        let slot = EventGroundSlot::default();
+        session.set_event_ground(slot.clone());
+        session.begin_ready(trigger).unwrap();
+        if let Some(zone) = zone {
+            slot.publish(zone, Arc::new(Flat));
+        }
+        let mut heights = Vec::new();
+        for _ in 0..4 {
+            session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32());
+            heights.extend(session.take_cues().iter().filter_map(|cue| match cue {
+                ResolvedCue::Scene(crate::state::CutsceneCue::ActorTransform { y, .. }) => Some(*y),
+                _ => None,
+            }));
+        }
+        assert!(heights.len() >= 3, "the actor walks: {heights:?}");
+        heights
+    }
+
+    #[test]
+    fn an_event_grounds_its_actors_on_the_floor_published_for_its_zone() {
+        use crate::test_support::ZONE;
+        let grounded = event_walk_heights(Some(ZONE), false);
+        assert!(grounded.iter().all(|y| *y > 4_800), "{grounded:?}");
+        for (zone, held) in [(None, false), (Some(ZONE + 1), false), (Some(ZONE), true)] {
+            let linear = event_walk_heights(zone, held);
+            assert!(
+                linear.iter().all(|y| *y == 0),
+                "floor of {zone:?}, height held {held}: {linear:?}"
+            );
+        }
     }
 
     /// The admission update runs initialization only; the session's next event

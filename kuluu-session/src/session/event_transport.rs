@@ -979,6 +979,45 @@ mod tests {
         );
     }
 
+    /// Rules 1 and 5 of docs/remote-actor-grounding-observations.md: every positioned
+    /// 0x00E latches Flags0 bit 15, and an event keeps the height of a latched actor.
+    #[test]
+    fn a_positioned_npc_update_latches_the_server_height_hold() {
+        const ACTOR: u32 = 0x0100_0001;
+        const POSITION: u8 = 1;
+        const KEEP_HEIGHT: u32 = 0x8000;
+        let mut session = crate::event_dialog::DialogSession::new(None, "test".into());
+        let mut update = |opcode: u16, send_flag: u8, flags0: u32| {
+            let mut data = vec![0; 40];
+            data[..4].copy_from_slice(&ACTOR.to_le_bytes());
+            data[4] = 1;
+            data[6] = send_flag;
+            data[20..24].copy_from_slice(&flags0.to_le_bytes());
+            receive(
+                &mut session,
+                &mut Default::default(),
+                &ffxi_proto::framing::SubPacket {
+                    opcode,
+                    sequence: 0,
+                    data: &data,
+                },
+                7,
+                Position::default(),
+            );
+            session.server_height_held(ACTOR)
+        };
+        let npc = ffxi_proto::map::s2c::CHAR_NPC;
+        assert!(update(npc, POSITION, KEEP_HEIGHT));
+        assert!(update(npc, 0, 0), "an update without a position keeps it");
+        assert!(!update(npc, POSITION, 0), "the next position clears it");
+        assert!(!update(npc, 0, KEEP_HEIGHT));
+        let pc = ffxi_proto::map::s2c::CHAR_PC;
+        assert!(
+            !update(pc, POSITION, KEEP_HEIGHT),
+            "only a 0x00E latches it"
+        );
+    }
+
     #[test]
     fn replacement_revokes_the_old_identity_at_the_same_table_position() {
         let mut session = crate::event_dialog::DialogSession::new(None, "test".into());

@@ -7,9 +7,11 @@ use crate::opcode_meta::OP_REQRESET;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
+mod ground;
 mod group;
 mod scheduler;
 mod smove;
+pub use ground::EventGround;
 pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
@@ -2708,3 +2710,6 @@ mod smove_budget_tests;
 
 #[cfg(test)]
 mod nested_request_tests;
+
+#[cfg(test)]
+mod event_ground_tests;

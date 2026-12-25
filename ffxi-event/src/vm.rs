@@ -1374,6 +1374,11 @@ pub struct EventVm {
     /// per zone and shares one copy across every VM; empty when the host has no
     /// install, where 0x82 misses and jumps.
     zone_rects: Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>,
+    /// The floor query the scene owner grounds its actors with. Only the VM that owns the
+    /// scheduler reads it: actor work positions are shared, so task VMs need no copy.
+    event_ground: Option<Arc<dyn scene::EventGround>>,
+    /// Server ids of the actors that keep their server height. The scene owner reads it.
+    server_height_holds: Arc<std::collections::HashSet<u32>>,
     /// The zone number 0xD4 case 0 opens the map on: retail's
     /// `pGlobalNowZone->ZoneNo`, injected by the host via
     /// [`Self::set_current_zone`] before driving
@@ -1864,6 +1869,8 @@ impl EventVm {
             mog_visit_members: [None; MOG_VISIT_SLOTS],
             casting_time: None,
             zone_rects: Arc::new(Vec::new()),
+            event_ground: None,
+            server_height_holds: Arc::default(),
             current_zone: 0,
             dat_root: None,
             chocobo_race_data: None,

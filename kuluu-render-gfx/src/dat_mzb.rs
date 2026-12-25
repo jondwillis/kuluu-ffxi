@@ -963,6 +963,18 @@ impl MzbCollisionGeometry {
             .map(|(height, _)| height)
     }
 
+    /// The floor that segment 1 of [`Self::ground_remote`] finds, without the upward
+    /// segment 2. The per-frame ground pass of event actors missed a floor 2.5 yalms
+    /// over the actor (docs/event-move2-reground-reference-observations-20261221.json).
+    pub fn ground_remote_down(
+        &self,
+        xz: Vec2,
+        ref_y: f32,
+        window: RemoteGroundWindow,
+    ) -> Option<f32> {
+        self.ground_remote(xz, ref_y, window)
+    }
+
     /// [`Self::ground_remote`] with the normal of the triangle it chose.
     pub fn ground_remote_floor(
         &self,
@@ -4597,6 +4609,19 @@ pub mod ground_tests {
     }
 
     #[test]
+    fn ground_remote_down_never_reaches_up() {
+        let window = RemoteGroundWindow::DEFAULT;
+        let down = |geom: &MzbCollisionGeometry| {
+            geom.ground_remote_down(Vec2::ZERO, 0.0, window)
+                .map(|y| (y * 1000.0).round() / 1000.0)
+        };
+        assert_eq!(down(&two_floors(-10.0, 1.9)), Some(1.9));
+        assert_eq!(down(&two_floors(-49.0, 3.0)), Some(-49.0));
+        assert_eq!(down(&slabs(&[(2.5, Vec3::Y)])), None);
+        assert_eq!(down(&two_floors(-51.0, 9.0)), None);
+    }
+
+    #[test]
     fn ground_remote_keeps_y_when_both_segments_miss() {
         let window = RemoteGroundWindow::DEFAULT;
         let geom = two_floors(-51.0, 13.5);
@@ -6376,6 +6401,73 @@ mod real_dat_remote_ground_tests {
                 -floor
             );
         }
+    }
+}
+
+/// The remote floor query against real Jugner Forest collision, along the walk of actor 682
+/// in event 31. The reference reset each frame's start height to the recorded query result.
+#[cfg(test)]
+mod real_dat_event_walk_ground_tests {
+    use super::*;
+
+    const RECORD: &str =
+        include_str!("../../docs/event-move2-reground-reference-observations-20261221.json");
+    const JUGNER_FOREST: u16 = 104;
+    /// The record's agreement between the reset height and the reference query.
+    const RECORD_TOLERANCE: f64 = 1e-4;
+
+    #[test]
+    fn real_dat_jugner_walk_resets_to_the_remote_floor() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        AsyncComputeTaskPool::get_or_init(Default::default);
+        let file =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(JUGNER_FOREST), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file),
+        ));
+        let window = RemoteGroundWindow::for_zone(Some(JUGNER_FOREST));
+
+        let record: serde_json::Value = serde_json::from_str(RECORD).unwrap();
+        let rows = record["traces"]["jugner_104_ev31_actor682"]["rows"]
+            .as_array()
+            .unwrap();
+        // Columns 2 to 4 are the point after a step, and column 5 is the height that the
+        // next step starts from. Rows outside the walk have no recorded query.
+        let mut worst = (0.0, 0);
+        let mut compared = 0;
+        for (row, cells) in rows.iter().enumerate() {
+            let Some(reset) = cells[5].as_f64() else {
+                continue;
+            };
+            let [x, y, z] = [2, 3, 4].map(|column| cells[column].as_f64().unwrap() as f32);
+            let xz = Vec2::new(x, -z);
+            let floor = geom
+                .ground_remote(xz, -y, window)
+                .unwrap_or_else(|| panic!("row {row} has a floor"));
+            assert_eq!(
+                geom.ground_remote_down(xz, -y, window),
+                Some(floor),
+                "row {row}: the floor is on the downward segment"
+            );
+            let error = (f64::from(-floor) - reset).abs();
+            if error > worst.0 {
+                worst = (error, row);
+            }
+            compared += 1;
+        }
+        assert_eq!(compared, 162, "every step of the walk has a recorded query");
+        // The column cast adds its own noise to the record's rounding.
+        assert!(
+            worst.0 <= RECORD_TOLERANCE + f64::from(COLUMN_HIT_NOISE),
+            "row {}: off by {} yalms",
+            worst.1,
+            worst.0
+        );
     }
 }
 
