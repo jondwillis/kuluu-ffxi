@@ -625,8 +625,15 @@ const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 /// A tilt's time past this share of a frame over the last whole frame starts another step.
 const TILT_STEP_SLACK: f32 = 0.25;
 
-/// The most steps one tilt runs, past any tilt the pitch limits allow.
+/// The most steps one tilt runs, each at most one reference frame.
 const TILT_MAX_STEPS: f32 = 64.0;
+
+/// The most one solve's tilt may move the eye, yalms: the rise [`TILT_MAX_STEPS`] reference frames
+/// cover at the held key's rate. A longer rise would stretch each step past a reference frame,
+/// where the band overshoots further on every tick until the eye is not finite.
+const TILT_MAX_RISE: f32 = TILT_MAX_STEPS * REFERENCE_FRAME_TICKS
+    / super::input::RETAIL_MOVE_TICKS_PER_SEC
+    * CAMERA_EYE_RISE_YALMS_PER_SEC;
 
 /// A clear look point joins the eye's trail once it lies further than this from the newest, yalms.
 const EYE_TRAIL_SPACING: f32 = 0.1;
@@ -1769,6 +1776,9 @@ fn settle_placement(
 /// with none would run the untilted band, which pushes a pulled-in eye out (kuluu-next-0cy.44).
 /// Otherwise the rise is the one priced into the pitch change. The first frame after a hold drops
 /// that change, whose time the held frames already covered.
+///
+/// A pitch change from an eye near the vertical prices to a rise with no useful bound, since the
+/// rate there is almost zero. The rise stops at [`TILT_MAX_RISE`] and keeps the change's sign.
 fn tilt_rise(
     pitch: Option<(f32, f32)>,
     distance: f32,
@@ -1785,7 +1795,9 @@ fn tilt_rise(
         last,
         Some(ChaseCamera::orbit_radius_at(distance, last)),
     );
-    Some((now - last) / rate * CAMERA_EYE_RISE_YALMS_PER_SEC)
+    // At a right angle the f32 cosine is negative, which would turn the rise against the change.
+    let rise = (now - last) / rate.abs() * CAMERA_EYE_RISE_YALMS_PER_SEC;
+    Some(rise.clamp(-TILT_MAX_RISE, TILT_MAX_RISE))
 }
 
 /// One tilted frame of the free eye.

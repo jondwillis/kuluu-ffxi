@@ -2922,3 +2922,50 @@ fn a_released_tilt_owes_no_rise_and_a_pitch_change_alone_does() {
     let rise = tilt_rise(Some((0.4, 0.42)), distance, 0.0, false, frame);
     assert!(rise.is_some_and(|rise| rise > 0.0), "{rise:?}");
 }
+
+/// A pitch request on an eye at or near the vertical, as a body that fell far under its eye leaves
+/// it. The rise it prices must not carry the eye out of the finite range, and the next frame runs
+/// on from it.
+#[test]
+fn a_pitch_jump_from_a_near_vertical_eye_stays_finite_and_the_next_frame_runs() {
+    let frame = 1.0 / 30.0;
+    let pivot = Vec3::Y;
+    let height = 200.0;
+    for ground in [0.0, 1.0] {
+        let eye = pivot + Vec3::new(0.0, height, ground);
+        let last = height.atan2(ground);
+        let rise = tilt_rise(
+            Some((last, ChaseCamera::resting_pitch())),
+            ChaseCamera::RESTING_STANDOFF,
+            0.0,
+            false,
+            frame,
+        )
+        .expect("the pitch changed");
+        assert_eq!(rise, -TILT_MAX_RISE, "ground={ground}");
+
+        let tilt = Tilt {
+            pivot,
+            rise,
+            fallback: Vec3::Z,
+            height: None,
+            outer_pull: true,
+        };
+        let mut trail = EyeTrail::default();
+        let (tilted, holdoff) =
+            tilt_free_eye(eye, tilt, &mut 0.0, &mut trail, None::<&CollisionBvh>);
+        assert!(tilted.is_finite(), "ground={ground}: {tilted}");
+        assert!(tilted.y < eye.y, "ground={ground}: {tilted}");
+
+        let held = EyeHeight {
+            gap: (tilted.y - pivot.y).abs(),
+            holdoff,
+        };
+        let (next, _) = follow_free_eye(tilted, pivot, frame, Vec3::Z, Some(held), false, &mut 0.0);
+        assert!(next.is_finite(), "ground={ground}: {next}");
+        assert!(
+            next.distance(pivot) <= tilted.distance(pivot).max(ChaseCamera::DIST_MAX),
+            "ground={ground}: {next} from {tilted}"
+        );
+    }
+}
