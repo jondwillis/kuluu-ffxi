@@ -17,6 +17,7 @@ use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnap
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
+use crate::hud::item_name_tone::ItemNameTone;
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 
@@ -681,39 +682,43 @@ where
         let slot = chat.linkshells[0].reference.value;
         (slot.index != 0).then_some((slot.container, slot.index))
     });
-    let mut rows: Vec<(bool, InvRow)> =
-        snap.inventory_main()
-            .iter()
-            .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
-            .map(|it| {
-                let (name, flags, item_type) = dat(it.item_no);
-                let [kind, sub_kind] =
-                    crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
-                        .unwrap_or_default();
-                let equipped =
-                    snap.equipped_refs.iter().flatten().any(|worn| {
-                        worn.container == it.container && worn.container_index == it.index
-                    });
-                let grey = send_rule::send_row_grey(send_rule::SendRowFacts {
-                    flags,
-                    aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
-                    same_account,
-                    equipped,
-                    linkshell_one: linkshell_one == Some((it.container, it.index)),
-                    lock_flg: it.lock_flg,
-                });
-                let row = InvRow {
-                    inv_slot: it.index,
-                    item_no: it.item_no,
-                    quantity: it.quantity,
-                    dim: grey,
-                    name,
-                };
-                (equipped, row)
-            })
-            .collect();
+    let mut rows: Vec<(bool, InvRow)> = snap
+        .inventory_main()
+        .iter()
+        .filter(|it| it.index != 0 && it.item_no != GIL_ITEM_NO && it.item_no != 0)
+        .map(|it| {
+            let (name, flags, item_type) = dat(it.item_no);
+            let [kind, sub_kind] =
+                crate::hud::item_ui::augment_header(snap, it.container, it.index, it.item_no)
+                    .unwrap_or_default();
+            let equipped = is_worn(snap, it.container, it.index);
+            let grey = send_rule::send_row_grey(send_rule::SendRowFacts {
+                flags,
+                aug_ex: AugmentBadges::decode(it.item_no, item_type, kind, sub_kind).added_ex,
+                same_account,
+                equipped,
+                linkshell_one: linkshell_one == Some((it.container, it.index)),
+                lock_flg: it.lock_flg,
+            });
+            let row = InvRow {
+                inv_slot: it.index,
+                item_no: it.item_no,
+                quantity: it.quantity,
+                dim: grey,
+                name,
+            };
+            (equipped, row)
+        })
+        .collect();
     rows.sort_by_key(|(equipped, _)| !equipped);
     rows.into_iter().map(|(_, row)| row).collect()
+}
+
+fn is_worn(snap: &SceneSnapshot, container: u8, index: u8) -> bool {
+    snap.equipped_refs
+        .iter()
+        .flatten()
+        .any(|worn| worn.container == container && worn.container_index == index)
 }
 
 /// Current gil = quantity of the gil item at LOC_INVENTORY slot 0.
@@ -1441,6 +1446,8 @@ pub(crate) fn update_delivery_screen(
         Some(_) => item_ui::focus_detail(focus_item, focus_slot, snap, &dat_root, &mut icon_cache),
         None => Default::default(),
     };
+    // The reference draws the card name of a worn item in the worn colour.
+    let detail_worn = focus_slot.is_some_and(|(container, index)| is_worn(snap, container, index));
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focus_item, &dat_root, &mut icon_cache),
         focus_slot,
@@ -1484,6 +1491,11 @@ pub(crate) fn update_delivery_screen(
             &detail_name,
             &detail_rows,
         );
+        let c = if detail_worn && tag.0 == Role::DetailName {
+            ItemNameTone::Equipped.color()
+        } else {
+            c
+        };
         write_game_text(&mut text, ti.as_mut(), s);
         if color.0 != c {
             color.0 = c;

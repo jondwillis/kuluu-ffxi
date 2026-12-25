@@ -1415,3 +1415,38 @@ fn the_item_list_and_count_prompt_keep_the_filled_slot_and_recipient_ok_lit() {
     );
     assert_eq!(rows, 0);
 }
+
+#[test]
+fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
+    let mut app = delivery_app();
+    {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.delivery_box = Some(DeliveryBoxState {
+            box_no: DeliveryBoxNo::Outgoing,
+            slots: vec![None; GRID_SLOTS],
+            ..default()
+        });
+        scene.snapshot.equipped_refs[0] = Some(kuluu_snapshot::EquippedRef {
+            container: ffxi_proto::map::container::LOC_INVENTORY,
+            container_index: 1,
+        });
+    }
+    app.world_mut().run_schedule(EnterGame);
+    app.update();
+    app.world_mut().resource_mut::<DeliveryInventory>().rows = list_rows(2);
+
+    let name_color = |app: &mut App, row: usize| {
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::InvRow(row);
+        app.world_mut()
+            .run_system_cached(update_delivery_screen)
+            .unwrap();
+        let world = app.world_mut();
+        let mut texts = world.query::<(&DeliveryText, &TextColor)>();
+        texts
+            .iter(world)
+            .find_map(|(tag, color)| (tag.0 == Role::DetailName).then_some(color.0))
+            .unwrap()
+    };
+    assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
+    assert_eq!(name_color(&mut app, 1), theme::TITLE);
+}
