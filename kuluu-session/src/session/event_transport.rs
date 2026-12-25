@@ -530,7 +530,9 @@ pub(super) fn receive(
                 dialog.acknowledge_event()
             }
             Some(control) if control.case == ffxi_event::SERVER_CANCEL_CASE => {
-                dialog.receive_server_cancel(control.key);
+                if dialog.receive_server_cancel(control.key) {
+                    cutscene.server_release();
+                }
             }
             Some(control) if u32::from(control.case) == map::eventucoff_mode::CANCEL_INPUT => {
                 dialog.acknowledge_text_server_wait();

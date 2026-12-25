@@ -2979,6 +2979,7 @@ pub struct CutsceneScope {
     open: bool,
     camera_locked: bool,
     published: bool,
+    server_released: bool,
     /// Display names event scripts gave actors (0xB5 case 0), keyed by target
     /// index. The latest rename wins. A script resets its own renames, so
     /// these outlive the event and drop only with the zone.
@@ -3006,6 +3007,7 @@ impl CutsceneScope {
             return;
         }
         self.open = true;
+        self.server_released = false;
         tracing::info!(
             event_id,
             "cutscene session opened (player pinned until CutsceneEnded)"
@@ -3181,8 +3183,12 @@ impl CutsceneScope {
         }
     }
 
-    /// The server released the running event (s2c 0x052 case 2).
-    pub(crate) fn server_release(&mut self) {}
+    /// The server released the running event (s2c 0x052 case 2). The end of this session
+    /// then tells the viewer to hold a black screen. The reference keeps it until a zone
+    /// change (docs/event-15-end-screen-colour-paired-implement-084c-w328-20261224.json).
+    pub(crate) fn server_release(&mut self) {
+        self.server_released = true;
+    }
 
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
@@ -3210,6 +3216,16 @@ impl CutsceneScope {
         }
         self.open = false;
         self.published = false;
+        if std::mem::take(&mut self.server_released)
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            )
+        {
+            let _ = event_tx.send(AgentEvent::CutsceneCue {
+                cue: CutsceneCue::ScreenColourHold,
+            });
+        }
         tracing::info!(?exit, "cutscene session closed (player unpinned)");
         let _ = event_tx.send(AgentEvent::CutsceneEnded);
     }

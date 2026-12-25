@@ -223,6 +223,15 @@ impl ScreenFade {
         self.kept = true;
     }
 
+    /// The server released the running event: a screen colour that already reached black
+    /// stays past the event end, as [`Self::keep_after_end`] does. A fade that has not
+    /// reached black, or another tint, ends as usual.
+    pub fn hold_black_after_end(&mut self) {
+        if self.run.is_none() && self.opacity() >= 1.0 {
+            self.kept = true;
+        }
+    }
+
     /// A new event starts: its end releases the screen again.
     pub fn begin_event(&mut self) {
         self.kept = false;
@@ -230,8 +239,8 @@ impl ScreenFade {
 
     /// End the session's hold on the screen. Plays the authored fade-in when one is
     /// available so a scene that ended dark recovers the way retail's does, and snaps
-    /// otherwise. Only [`Self::keep_after_end`] lets a fade outlive the event
-    /// that started it.
+    /// otherwise. Only [`Self::keep_after_end`] and [`Self::hold_black_after_end`] let a
+    /// fade outlive the event that started it.
     pub fn release(&mut self, fade_in: Option<&FadeProgram>) {
         if self.kept {
             return;
@@ -806,6 +815,7 @@ fn apply_cue(
     match *cue {
         CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
         CutsceneCue::PresentationKeep => fade.keep_after_end(),
+        CutsceneCue::ScreenColourHold => fade.hold_black_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
         CutsceneCue::Scheduler {
             dat_id,
