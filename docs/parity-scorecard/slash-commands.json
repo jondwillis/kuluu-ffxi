@@ -2291,9 +2291,9 @@
    "scenario": "Dream Bell: a nearby listener hears the performed note (C4 se006142, C5 se006169) and nothing with /bellsw off",
    "status": "matched",
    "bead": "kuluu-next-i828",
-   "evidence": "artifacts/implement-b978-w54/bell-and-givexp.txt; docs/social-sounds-paired-observations-20261201.json",
+   "evidence": "docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json; artifacts/implement-084c-w410/bell/; artifacts/implement-b978-w54/bell-and-givexp.txt",
    "identity": "november",
-   "reason": "Kuluu performer and Kuluu listener, 2026-12-23: C4 se006142 and C5 se006149 on both, nothing on the listener with its /bellsw off. se006149 is the reference rule for note 7 (C5 sends 13; reference performer played se006149). The se006169 in this row's text came from Kuluu's old C5 Param 18."
+   "reason": "Paired 2026-12-25 (implement-084c-w410, Kuluu b74c69bff, reference 4cb22de1): one performer heard by both clients, C4 se006142 and C5 se006149, five each. Sound starts after the inbound 0x05A by a median 1618 ms (reference) and 1617 ms (Kuluu). Silence with /bellsw off from the 2026-12-23 Kuluu check. se006149 is the reference rule for note 7; the se006169 in this row's text came from Kuluu's old C5 Param 18."
   },
   {
    "family": "slash-commands",
