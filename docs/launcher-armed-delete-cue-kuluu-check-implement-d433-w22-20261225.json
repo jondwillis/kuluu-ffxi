@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-kva4.16",
+ "actor": "implement-d433-w22",
+ "date": "2026-12-25",
+ "kuluu": "commit 78326630d (build stage 1, branch implement-d433-w13; debug), launched with scripts/run-client.py --executable",
+ "launch": "run-client.py --graphics-profile saved with HOME set to a throwaway directory under build/; its Library/Application Support/kuluu/launcher.json held one server and one account 'cueprobe' with remember_password false. No real saved account or keychain entry was used.",
+ "driver": "key-drive synthetic gamepad on one connection",
+ "idle": "heading row shows only 'Saved accounts on this server:'",
+ "armed": "North on the focused chip (intent ArmDelete): the chip X caption turns the danger colour and 'Confirm: delete, Cancel: keep' shows beside the heading; no other element moves",
+ "cancelled": "East (intent DisarmDelete): hint hidden and X back to white",
+ "never_done": "no delete was confirmed; the account stayed in launcher.json",
+ "not_checked": "Steam Deck (rides with kuluu-next-kva4.11)",
+ "evidence": [
+  "artifacts/implement-d433-w22/kva4.16/idle.png",
+  "artifacts/implement-d433-w22/kva4.16/armed.png",
+  "artifacts/implement-d433-w22/kva4.16/cancelled.png",
+  "artifacts/implement-d433-w22/kva4.16/launcher-input.log"
+ ],
+ "verdict": "passes; port addition, no reference counterpart"
+}

@@ -657,10 +657,10 @@
    "scenario": "Zone change after a s2c 0x060 volume change: the next zone's music is audible again",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference fades the new zone track in (-4351 to about -298). Kuluu keeps the 0x060 live level across a same-track zone change: after volume 0 the next zone is silent. Synthetic provider.",
+   "reason": "Kuluu 78326630d matches the static specification: after volume 0 a same-track zone change restores full level without a new stream. Waits only for the live reference check (acceptance 3 of the Bead). Synthetic provider.",
    "bead": "kuluu-next-zm81.55",
-   "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | docs/music-fade-paired-observations-survey-131d-w45-20261205.json",
-   "identity": "084c-w400-e00492145"
+   "evidence": "docs/music-live-level-zone-change-kuluu-check-implement-d433-w22-20261225.json | docs/music-live-level-zone-change-static-implement-d433-w5-20261225.json",
+   "identity": "d433-w22-78326630d"
   },
   {
    "family": "audio",

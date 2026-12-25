@@ -1,0 +1,14 @@
+{
+ "name": "tab-three-hares-press-2-kva4-17",
+ "specs": [
+  "target.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Tab press 2 from idle, West Ronfaure (-432,368) facing east, focal 242, hares 17186878/77/76 staged; target idx 60. Value taken from the stored reference run keyboard_runs tab:idle in docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json (reference pin 4cb22de1, game 30261102_0), not read live by pair_drive.",
+ "recorded_at": 1798218573,
+ "ref": {
+  "target.id": 17186876
+ },
+ "ref_missing": []
+}
