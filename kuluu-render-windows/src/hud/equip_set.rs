@@ -437,7 +437,7 @@ mod tests {
         order.insert(16391, 10091, "Brass Knuckles");
         order.insert(16449, 10191, "Brass Dagger");
         order.insert(16448, 10199, "Bronze Dagger");
-        let rows = piece_rows(&snap, 0, &order);
+        let rows = piece_rows(&snap, 0, 0, &order);
         let labels: Vec<&str> = rows.iter().map(|row| row.label.as_str()).collect();
         assert_eq!(
             labels,
@@ -454,10 +454,20 @@ mod tests {
         assert_eq!(worn, [false, false, false, false, true, false]);
     }
 
+    /// The bag index and green mark of each item row.
+    fn listed(rows: &[PieceRow]) -> Vec<(u8, bool)> {
+        rows.iter()
+            .filter_map(|row| match row.piece {
+                SetPiece::Item { index, .. } => Some((index, row.worn)),
+                SetPiece::Keep | SetPiece::Remove => None,
+            })
+            .collect()
+    }
+
     #[test]
-    fn the_grid_lists_every_equippable_item_worn_first_then_in_bag_order() {
-        // A bronze dagger, a body piece, brass knuckles and a worn dagger. Item
-        // 4112 is a potion, which fits no slot.
+    fn the_grid_lists_bag_order_until_a_slot_list_was_opened() {
+        // A bronze dagger, a body piece, brass knuckles and a worn brass
+        // dagger. Item 4112 is a potion, which fits no slot.
         let mut snap = snapshot_with(vec![
             item(0, 4, 16449),
             item(0, 1, 16448),
@@ -469,17 +479,78 @@ mod tests {
             container: 0,
             container_index: 4,
         });
-        let rows = grid_rows(&snap, &EquipmentItemOrder::default());
-        let listed: Vec<(u8, bool)> = rows
+        let mut order = EquipmentItemOrder::default();
+        order.insert(16391, 10091, "Brass Knuckles");
+        order.insert(16449, 10191, "Brass Dagger");
+        order.insert(16448, 10199, "Bronze Dagger");
+        order.insert(12631, 20000, "Hume Tunic");
+        let fresh = grid_rows(&snap, EditList::default(), &order);
+        assert_eq!(
+            listed(&fresh),
+            [(1, false), (2, false), (3, false), (4, true)],
+            "the worn piece keeps its bag place"
+        );
+        assert_eq!(fresh[0].label, REMOVE_ROW);
+        assert_eq!(fresh[1].label, KEEP_ROW);
+        let sorted = EditList {
+            sorted: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            listed(&grid_rows(&snap, sorted, &order)),
+            [(3, false), (4, true), (1, false), (2, false)]
+        );
+    }
+
+    #[test]
+    fn both_lists_show_one_container() {
+        let wardrobe = ffxi_proto::map::container::LOC_WARDROBE;
+        let mut snap = snapshot_with(vec![item(0, 1, 16448)]);
+        snap.containers.push(ContainerView {
+            id: wardrobe,
+            items: vec![item(wardrobe, 2, 16449)],
+            ..Default::default()
+        });
+        let order = EquipmentItemOrder::default();
+        assert_eq!(listed(&piece_rows(&snap, 0, 0, &order)), [(1, false)]);
+        assert_eq!(
+            listed(&piece_rows(&snap, 0, wardrobe, &order)),
+            [(2, false)]
+        );
+        let chosen = EditList {
+            container: wardrobe,
+            sorted: true,
+        };
+        assert_eq!(listed(&grid_rows(&snap, chosen, &order)), [(2, false)]);
+    }
+
+    #[test]
+    fn the_container_list_runs_inventory_safes_lockers_bags_wardrobes() {
+        let names: Vec<&str> = STORAGE_CHOICES
             .iter()
-            .filter_map(|row| match row.piece {
-                SetPiece::Item { index, .. } => Some((index, row.worn)),
-                SetPiece::Keep | SetPiece::Remove => None,
-            })
+            .filter_map(|&id| ffxi_proto::map::container::name(id))
             .collect();
-        assert_eq!(listed, [(4, true), (1, false), (2, false), (3, false)]);
-        assert_eq!(rows[0].label, REMOVE_ROW);
-        assert_eq!(rows[1].label, KEEP_ROW);
+        assert_eq!(
+            names,
+            [
+                "Inventory",
+                "Mog Safe",
+                "Mog Safe 2",
+                "Storage",
+                "Mog Locker",
+                "Mog Satchel",
+                "Mog Sack",
+                "Mog Case",
+                "Mog Wardrobe",
+                "Mog Wardrobe 2",
+                "Mog Wardrobe 3",
+                "Mog Wardrobe 4",
+                "Mog Wardrobe 5",
+                "Mog Wardrobe 6",
+                "Mog Wardrobe 7",
+                "Mog Wardrobe 8",
+            ]
+        );
     }
 
     fn snapshot_with(items: Vec<InventoryItem>) -> SceneSnapshot {

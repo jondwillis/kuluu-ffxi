@@ -353,6 +353,10 @@ mod tests {
             "Select an item."
         );
         assert_eq!(
+            help(MenuKind::EquipSetStorage { set: 0, slot: 0 }),
+            "Select a form of storage."
+        );
+        assert_eq!(
             help(MenuKind::EquipSetEdit { set: 0 }),
             super::super::equipment_screen::slot_help(
                 kuluu_render_core::equip_slot::EquipmentIndex::Main

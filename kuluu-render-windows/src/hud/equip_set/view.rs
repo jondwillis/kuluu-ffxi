@@ -991,8 +991,8 @@ mod tests {
         let order = EquipmentItemOrder::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let ammo = EquipmentIndex::Ammo as u8;
-        let rows = piece_rows(&snapshot, ammo, &order);
-        let page = piece_list(&snapshot, rows, Some(0), &mut icon);
+        let rows = piece_rows(&snapshot, ammo, 0, &order);
+        let page = piece_list(&snapshot, 0, rows, Some(0), &mut icon);
         let heading = &page.list.rows[0];
         assert!(heading.header);
         assert_eq!(heading.label, list_view::header_label(STORAGE_ROW));
@@ -1091,6 +1091,61 @@ mod tests {
         assert_eq!(world.query::<&DetailCell>().iter(world).count(), 1);
     }
 
+    #[test]
+    fn the_container_list_draws_pill_rows_that_take_a_click() {
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_windows)
+            .add_systems(Update, present_storage.before(menu_list::MenuListSet));
+        menu_list::probe::add_draw(&mut app);
+        app.update();
+        let window = app
+            .world_mut()
+            .query_filtered::<Entity, With<StorageWindow>>()
+            .single(app.world())
+            .unwrap();
+        let hidden = app.world().get::<Node>(window).unwrap().display;
+        assert_eq!(hidden, Display::None);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::EquipSetStorage { set: 0, slot: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        app.update();
+        let labels: Vec<_> = menu_list::probe::shown(app.world(), window)
+            .into_iter()
+            .map(|shown| shown.label)
+            .collect();
+        assert_eq!(labels.len(), STORAGE_CHOICES.len());
+        assert_eq!(labels.first().map(String::as_str), Some("Inventory"));
+        assert_eq!(labels.last().map(String::as_str), Some("Mog Wardrobe 8"));
+        let list = app.world().get::<MenuList>(window).expect("the list");
+        assert_eq!(list.cursor, Some(0));
+        assert!(list.rows.iter().all(|row| row.pill));
+        let clickable = app
+            .world_mut()
+            .query::<(&ProviderMenuRow, &ChildOf)>()
+            .iter(app.world())
+            .filter(|(_, parent)| parent.parent() == window)
+            .count();
+        assert_eq!(clickable, STORAGE_CHOICES.len());
+    }
+
+    #[test]
+    fn the_first_wardrobe_numbers_its_heading_picture() {
+        let snapshot = kuluu_snapshot::SceneSnapshot::default();
+        let order = EquipmentItemOrder::default();
+        let mut icon = |_: SetPiece| Handle::<Image>::default();
+        let wardrobe = ffxi_proto::map::container::LOC_WARDROBE;
+        let mut heading = |container| {
+            let rows = piece_rows(&snapshot, 0, container, &order);
+            piece_list(&snapshot, container, rows, Some(0), &mut icon).counts[0].clone()
+        };
+        assert_eq!(heading(wardrobe), Some("1".to_string()));
+        assert_eq!(heading(0), None);
+        assert_eq!(heading(ffxi_proto::map::container::LOC_MOGSATCHEL), None);
+    }
+
     /// An ammunition stack of 98 and the set piece list open on the ammo slot.
     fn ammo_snapshot() -> kuluu_snapshot::SceneSnapshot {
         let item = serde_json::from_value(serde_json::json!({
@@ -1112,15 +1167,15 @@ mod tests {
         let order = EquipmentItemOrder::default();
         let ammo = EquipmentIndex::Ammo as u8;
         let mut icon = |_: SetPiece| Handle::<Image>::default();
-        let rows = piece_rows(&snapshot, ammo, &order);
-        let page = piece_list(&snapshot, rows, Some(2), &mut icon);
+        let rows = piece_rows(&snapshot, ammo, 0, &order);
+        let page = piece_list(&snapshot, 0, rows, Some(2), &mut icon);
         assert_eq!(page.counts, [None, None, None, Some("98".to_string())]);
 
         let at = |kind, cursor| {
             let mut stack = MenuStack::root();
             stack.push(kind);
             stack.current_mut().unwrap().cursor = cursor;
-            piece_under_cursor(&InputMode::Menu(stack), &snapshot, &order)
+            piece_under_cursor(&InputMode::Menu(stack), 0, &snapshot, &order)
         };
         let list = MenuKind::EquipSetPiece { set: 0, slot: ammo };
         assert_eq!(at(list, 3), Some((17326, (0, 1))));
@@ -1134,8 +1189,8 @@ mod tests {
         let snapshot = kuluu_snapshot::SceneSnapshot::default();
         let mut icon = |_: SetPiece| Handle::<Image>::default();
         let order = EquipmentItemOrder::default();
-        let rows = || piece_rows(&snapshot, 0, &order);
-        let page = piece_list(&snapshot, rows(), Some(1), &mut icon);
+        let rows = || piece_rows(&snapshot, 0, 0, &order);
+        let page = piece_list(&snapshot, 0, rows(), Some(1), &mut icon);
         assert_eq!((page.start, page.total), (0, 2));
         let list = page.list;
         assert!(
@@ -1163,6 +1218,10 @@ mod tests {
                 .all(|row| row.label_tint == Some(item_ui::USABLE)),
             "the two actions read in pale yellow"
         );
-        assert!(!piece_list(&snapshot, rows(), None, &mut icon).list.focused);
+        assert!(
+            !piece_list(&snapshot, 0, rows(), None, &mut icon)
+                .list
+                .focused
+        );
     }
 }

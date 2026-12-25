@@ -589,13 +589,6 @@ mod tests {
         tap(&mut app, Key::ArrowRight);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app), (MenuKind::EquipSetPiece { set: 2, slot: 1 }, 0));
-        // The list opens on Storage Options, which chooses no piece.
-        tap(&mut app, Key::Enter);
-        assert_eq!(top(&app), (MenuKind::EquipSetPiece { set: 2, slot: 1 }, 0));
-        tap(&mut app, Key::ArrowUp);
-        assert_eq!(top(&app).1, 2, "Up wraps to the last piece row");
-        tap(&mut app, Key::ArrowDown);
-        assert_eq!(top(&app).1, 0, "Down wraps back to Storage Options");
         tap(&mut app, Key::ArrowDown);
         tap(&mut app, Key::Enter);
         assert_eq!(top(&app), (MenuKind::EquipSetEdit { set: 2 }, 1));
@@ -766,5 +759,153 @@ mod tests {
         assert_eq!(lines[1], "Set #1 equipped.");
         let first = &state.local_toasts[0];
         assert_eq!(first.spans[1].kind, kuluu_snapshot::ChatSpanKind::Item);
+    }
+
+    /// Holds one item of `item_no` at `index` of bag `container`.
+    fn hold(app: &mut App, container: u8, index: u8, item_no: u16) {
+        let item = serde_json::from_value(serde_json::json!({
+            "container": container, "index": index, "item_no": item_no, "quantity": 1
+        }))
+        .unwrap();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: container,
+                capacity: 80,
+                items: vec![item],
+            });
+    }
+
+    const BRONZE_DAGGER: u16 = 16448;
+    const BRASS_DAGGER: u16 = 16449;
+    const MOG_WARDROBE: u8 = ffxi_proto::map::container::LOC_WARDROBE;
+    /// The Mog Wardrobe row of the container list, from Inventory at 0.
+    const WARDROBE_ROW: usize = 8;
+
+    /// The grid of set 3, its cursor on Main, then Enter: the Main piece list.
+    fn main_piece_list(app: &mut App) -> (MenuKind, usize) {
+        tap(app, Key::Enter);
+        top(app)
+    }
+
+    fn downs(app: &mut App, taps: usize) {
+        for _ in 0..taps {
+            tap(app, Key::ArrowDown);
+        }
+    }
+
+    fn main_piece(app: &App) -> SetPiece {
+        sets(app).get(2).unwrap().pieces[0]
+    }
+
+    #[test]
+    fn enter_on_storage_options_opens_a_level_and_escape_returns_to_the_row() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        let list = main_piece_list(&mut app);
+        assert_eq!(list, (MenuKind::EquipSetPiece { set: 2, slot: 0 }, 0));
+        tap(&mut app, Key::Enter);
+        assert_ne!(top(&app).0, list.0, "the container list is a level above");
+        assert_eq!(top(&app).1, 0, "it opens on Inventory");
+        tap(&mut app, Key::Escape);
+        assert_eq!(top(&app), list);
+    }
+
+    #[test]
+    fn choosing_a_container_lists_its_pieces_for_the_slot() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold(&mut app, 0, 1, BRONZE_DAGGER);
+        hold(&mut app, MOG_WARDROBE, 2, BRASS_DAGGER);
+        let list = main_piece_list(&mut app);
+        tap(&mut app, Key::Enter);
+        downs(&mut app, WARDROBE_ROW);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), list, "back on Storage Options");
+        downs(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            main_piece(&app),
+            SetPiece::Item {
+                item_no: BRASS_DAGGER,
+                container: MOG_WARDROBE,
+                index: 2
+            }
+        );
+    }
+
+    #[test]
+    fn a_slot_list_opened_again_goes_back_to_inventory() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold(&mut app, 0, 1, BRONZE_DAGGER);
+        hold(&mut app, MOG_WARDROBE, 2, BRASS_DAGGER);
+        main_piece_list(&mut app);
+        tap(&mut app, Key::Enter);
+        downs(&mut app, WARDROBE_ROW);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::Escape);
+        main_piece_list(&mut app);
+        downs(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            main_piece(&app),
+            SetPiece::Item {
+                item_no: BRONZE_DAGGER,
+                container: 0,
+                index: 1
+            }
+        );
+    }
+
+    #[test]
+    fn right_jumps_to_the_last_row_and_left_to_storage_options() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold(&mut app, 0, 1, BRONZE_DAGGER);
+        let list = main_piece_list(&mut app);
+        tap(&mut app, Key::ArrowRight);
+        assert_eq!(top(&app), (list.0, 3), "Right opens no container list");
+        tap(&mut app, Key::ArrowLeft);
+        assert_eq!(top(&app), list);
+    }
+
+    #[test]
+    fn the_piece_list_does_not_wrap() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        let list = main_piece_list(&mut app);
+        tap(&mut app, Key::ArrowUp);
+        assert_eq!(top(&app), list);
+        downs(&mut app, 5);
+        assert_eq!(top(&app), (list.0, 2), "Keep same piece. is the last row");
+    }
+
+    #[test]
+    fn a_slot_list_holds_inventory_items_only() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold(&mut app, MOG_WARDROBE, 2, BRASS_DAGGER);
+        main_piece_list(&mut app);
+        downs(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(main_piece(&app), SetPiece::Keep);
+    }
+
+    #[test]
+    fn the_edit_window_forgets_its_container_and_order_when_it_closes() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        main_piece_list(&mut app);
+        tap(&mut app, Key::Enter);
+        downs(&mut app, WARDROBE_ROW);
+        tap(&mut app, Key::Enter);
+        tap(&mut app, Key::Escape);
+        assert_eq!(
+            sets(&app).editor,
+            kuluu_render::hud::equip_set::EditList {
+                container: MOG_WARDROBE,
+                sorted: true
+            },
+            "the grid keeps the last list"
+        );
+        tap(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(sets(&app).editor, Default::default());
     }
 }
