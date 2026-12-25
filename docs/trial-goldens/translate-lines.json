@@ -1,0 +1,48 @@
+{
+ "name": "translate-lines",
+ "specs": [
+  {
+   "name": "unknown_en",
+   "path": "chat",
+   "contains": "The item Zzqqx does not exist. (E)⇒(E)"
+  },
+  {
+   "name": "unknown_ja",
+   "path": "chat",
+   "contains": "The item Zzqqx does not exist. (J)⇒(E)"
+  },
+  {
+   "name": "found_other_case",
+   "path": "chat",
+   "contains": "{Potion} has been added to your Auto-Translate dictionary."
+  },
+  {
+   "name": "found_quoted",
+   "path": "chat",
+   "contains": "{Onion Sword} has been added to your Auto-Translate dictionary."
+  },
+  {
+   "name": "first_word_only",
+   "path": "chat",
+   "contains": "The item onion does not exist. (E)⇒(E)"
+  },
+  {
+   "name": "bare",
+   "path": "chat",
+   "contains": "...A command error occurred."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798217129,
+ "ref": {
+  "unknown_en": true,
+  "unknown_ja": true,
+  "found_other_case": true,
+  "found_quoted": true,
+  "first_word_only": true,
+  "bare": true
+ },
+ "ref_missing": []
+}
