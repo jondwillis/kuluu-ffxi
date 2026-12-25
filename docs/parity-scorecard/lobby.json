@@ -46,12 +46,10 @@
   {
    "family": "lobby",
    "scenario": "Title menu: Select / Create / Delete Character, Config, Back with help bar",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.109",
-   "evidence": "2026-12-25 MacBookPro, Kuluu e00492145, docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json surface 'title menu'; artifacts/implement-084c-w394/title_kuluu.png against artifacts/survey-568a-lobby-title/title-start-ref.png (title_ref_vs_kuluu_4x.png)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same five rows in order with the same help text, but placement and two widths are outside tolerance: menu centre x 640 and first row y 325 against x 531 and y 421; Config 0.71 and Back 0.74 of the reference width; lettering shadow about 1 px against about 2; unselected pills absent (kuluu-next-zqlo.31.108). A fix is written on branch implement-084c-w401, not yet compiled."
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/10-title_720.png vs artifacts/implement-084c-w414/02-title.png",
+   "identity": "084c-w425-0675659b8"
   },
   {
    "family": "lobby",
@@ -261,10 +259,12 @@
   {
    "family": "lobby",
    "scenario": "Character list: Settings Management Load / Save affordances",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "2026-12-14 MacBookPro local slot 0, ref sv7ref1114/Surveysevr vs Kuluu sv7nat1114/Surveysevn, baseline menu profile, Kuluu commit 15deb95bf; build/implement-6f5f-w71/frames (worktree agent-a3796c7f46320314c, MacBookPro); ref 02-roster_ref vs 32-roster-v4_kuluu: Options box at top right, \"+ : Settings Management\", Load stacked above Save",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.31.129",
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/25-picker-focus_720.png vs artifacts/implement-084c-w414/10-slot-picker.png",
+   "identity": "084c-w425-0675659b8",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 0675659b8 draws Load and Save as flat grey rows with a blue outline cursor; the reference draws pills with an orange cursor and pointer. Order and placement match."
   },
   {
    "family": "lobby",
@@ -312,14 +312,15 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/batch16-title-music-engage-macro-check-implement-084c-w284-20261225.json; artifacts/implement-084c-w284/title_audio.log; docs/lobby-check-batch11-implement-084c-w237-20261224.json",
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/11-title-config_720.png; docs/lobby-check-batch11-implement-084c-w237-20261224.json; docs/batch16-title-music-engage-macro-check-implement-084c-w284-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "2026-12-25 on 324cc2919: choice * fades track 034 at 131.62 s and starts 108 at 137.95 s (reference frame rule 131.6 and 138.0; reference wall times on this laptop 142.7-146.5 s); choice 6 has no later change. Window rows, music icons, title-volume fade, menu cues (6078dbc7d) and choices 0-5 and persistence (63e11bedc) matched. Differ: aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9).",
-   "identity": "november",
+   "reason": "Window rows, music choices, volume fade, menu cues and persistence matched (2026-12-25, 324cc2919, 63e11bedc). Differ: aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9); Title Music has the .5 residue; on 0675659b8 the window is 1.56 times the reference height and covers the title pills (zqlo.31.128).",
+   "identity": "084c-w425-0675659b8",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
     "kuluu-next-f6s0.32.1.8",
-    "kuluu-next-f6s0.32.1.9"
+    "kuluu-next-f6s0.32.1.9",
+    "kuluu-next-zqlo.31.128"
    ]
   },
   {
@@ -1202,16 +1203,10 @@
   {
    "family": "lobby",
    "scenario": "Title menu entries: one line each, text width, shadow and row pills",
-   "needs": [
-    "kuluu-next-zqlo.31.108",
-    "kuluu-next-zqlo.31.109"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu e00492145: no wrap; Config 0.71 and Back 0.74 wide, shadow 1 px vs 2, no pills behind unselected rows, menu placed elsewhere",
-   "bead": "kuluu-next-zqlo.31.96",
-   "evidence": "docs/lobby-status-equipset-kuluu-check-implement-084c-w394-20261225.json; artifacts/implement-084c-w394/title_kuluu.png",
-   "identity": "november"
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.109",
+   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/title-pills-kuluu-vs-ref.png",
+   "identity": "084c-w425-0675659b8"
   },
   {
    "family": "lobby",

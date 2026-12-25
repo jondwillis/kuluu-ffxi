@@ -588,6 +588,17 @@
    "server": "shared xi-trial",
    "host": "MacBook",
    "date": "2026-12-25"
+  },
+  "084c-w425-0675659b8": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored frames, baseline, 1280x720 (w414, w336, w213, b978-w39)",
+   "kuluu_commit": "0675659b8",
+   "kuluu_profile": "run-client.py minimal-ui, 1280x720, 15 FPS",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-25"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
