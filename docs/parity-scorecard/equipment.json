@@ -212,9 +212,9 @@
    "family": "equipment",
    "scenario": "Equipment window: empty slot label weight and brightness",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "Reference labels are heavier and brighter (bold glyphs, dark edge); Kuluu draws a thin regular weight in muted grey-blue.",
-   "bead": "kuluu-next-zqlo.31.42",
+   "bead": "kuluu-next-zqlo.31.56",
    "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/equip_labels_pair.png",
    "identity": "november"
   }
