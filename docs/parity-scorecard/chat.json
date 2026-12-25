@@ -1561,6 +1561,15 @@
    "bead": "kuluu-next-vxne.86",
    "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "A new say line shows in the log bar after one, two or four Escape presses in the world",
+   "status": "matched",
+   "reason": "Five sequences: Escape clears the bar and the next partner say line shows in both (Kuluu 6b7cc771f).",
+   "bead": "kuluu-next-vxne.88",
+   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item2_escape; artifacts/implement-0e8f-w91/",
+   "identity": "november"
   }
  ]
 }

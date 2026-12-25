@@ -676,9 +676,9 @@
    "family": "ui",
    "scenario": "Multi-window Horizontal: party panel draws over Window 2",
    "status": "matched",
-   "reason": "Solo party panel is on top of Window 2 on both.",
-   "bead": "kuluu-next-vxne.13",
-   "evidence": "docs/chat-log-layout-leftovers-and-screenshot-name-observations-implement-0e8f-w84-20261225.json; artifacts/implement-0e8f-w84/",
+   "reason": "Solo and two-member party panels draw on top of Window 2 on both.",
+   "bead": "kuluu-next-vxne.88",
+   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item3_party_panel; artifacts/implement-0e8f-w91/",
    "identity": "november"
   },
   {

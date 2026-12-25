@@ -12,11 +12,15 @@
   {
    "family": "config",
    "scenario": "Config page Chat Filters opens with reference fields",
-   "status": "matched",
-   "bead": "kuluu-next-vxne.2",
-   "evidence": "Reference artifacts/vxne2-spec/frames cf0, cf_l2, ef0, ef_end (pin 4cb22de, game 30261102_0, baseline, 2026-11-15); Kuluu artifacts/zdd67-kuluu (build sha256 5d4c5746ed9b38f1, source 2e9361f5, baseline menu profile, Shadenative, 2026-11-16) cf_top.png, cf_bottom.png, ef_top.png",
-   "reason": "Help title 'Filter', help line, rows, order, defaults and the clamp at both ends match (re-trial 2026-11-16). Filter effects are separate rows.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-vxne.89",
+   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
+   "reason": "A fresh reference USER folder shows all 55 rows OFF; a fresh Kuluu 6b7cc771f profile shows Hold on Tell, Party and Linkshell.",
+   "identity": "november",
+   "needs": [
+    "kuluu-next-vxne.89"
+   ],
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",
@@ -3512,6 +3516,19 @@
    "bead": "kuluu-next-vxne.85",
    "evidence": "artifacts/implement-0e8f-w79/a1_kuluu.png, artifacts/implement-0e8f-w79/a2_kuluu.png, artifacts/implement-0e8f-w79/a4_kuluu.png, artifacts/implement-0e8f-w79/a5_kuluu.png, artifacts/implement-0e8f-w79/d1_kuluu.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
    "identity": "0e8f-w79-8b5af1cf7"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Left and Right page the row list",
+   "needs": [
+    "kuluu-next-vxne.90"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Right and Left page 15 rows; Kuluu 6b7cc771f ignores them.",
+   "bead": "kuluu-next-vxne.90",
+   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
+   "identity": "november"
   }
  ]
 }
