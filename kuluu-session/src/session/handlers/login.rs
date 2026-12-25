@@ -23,6 +23,7 @@ pub(super) fn handle(
         kind_cache,
         current_zone_id,
         current_zone_sub_no,
+        zone_songs,
         deferred_zone_lines,
         self_pos,
         self_pos_seeded,
@@ -206,6 +207,7 @@ pub(super) fn handle(
                 }
 
                 if let Some(music) = login.music_num {
+                    zone_songs.enter_zone(&music);
                     for (slot, track_id) in music.iter().enumerate() {
                         tracing::info!(slot, track_id, "LOGIN MusicNum");
                         let _ = event_tx.send(AgentEvent::MusicChanged {

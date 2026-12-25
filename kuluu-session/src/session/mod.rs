@@ -841,6 +841,7 @@ async fn run_map_session(
         name_miss_dedup,
         current_zone_id,
         current_zone_sub_no: None,
+        zone_songs: Default::default(),
         deferred_zone_lines: None,
         self_pos,
         self_pos_seeded,

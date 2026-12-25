@@ -1066,6 +1066,11 @@ impl ClientGameClock {
         }
     }
 
+    /// The Vana'diel hour of the day at `at`.
+    pub fn vana_hour(&self, at: std::time::Instant) -> u32 {
+        self.now(at) % VANA_DAY_SECS / VANA_HOUR_SECS
+    }
+
     fn now(&self, at: std::time::Instant) -> u32 {
         let elapsed = self
             .synced_at
@@ -1428,10 +1433,10 @@ struct EventSignals {
     /// The 0x9D case 2 tables. The master and its request tasks share them;
     /// event start clears them.
     string_tables: [Option<RegisteredTable>; STRING_TABLE_COUNT],
-    /// The last song an 0x5C MUSIC case set in this event, or `None` before
-    /// the first. The reference has one music server for the client, so every
-    /// actor task sees the same song. It starts a load only when the song
-    /// changes, and the song playing at event start is not known here.
+    /// The song that plays: the host's song at event start, then the last one
+    /// an 0x5C MUSIC case set. `None` when the host named none. The reference
+    /// has one music server for the client, so every actor task sees the same
+    /// song. It starts a load only when the song changes.
     music_track: Option<u16>,
     /// The item the event's item-information card shows, or `None` when it
     /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
@@ -2814,8 +2819,14 @@ impl EventVm {
         StepResult::Waiting
     }
 
+    /// Name the song that plays when the event starts, so the first 0x5C with
+    /// another song starts a music load. Call it before the first step.
+    pub fn set_playing_song(&mut self, track: u16) {
+        self.event_signals.lock().unwrap().music_track = Some(track);
+    }
+
     /// Record the song an 0x5C MUSIC case sets, and start a music load when it
-    /// changes a song this event set before.
+    /// changes the song that plays.
     fn start_music_load(&mut self, track: u16) {
         let mut signals = self.event_signals.lock().unwrap();
         if signals.music_track.is_some_and(|last| last != track) {

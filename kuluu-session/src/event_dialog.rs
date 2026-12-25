@@ -359,6 +359,8 @@ pub struct DialogSession {
     /// The client game clock 0x83 stores, synced from the zone-in `GameTime`
     /// and nowhere else. `None` before the first zone-in.
     game_clock: Option<ffxi_event::vm::ClientGameClock>,
+    /// The songs of the zone's music slots, which name the song that plays when an event starts.
+    zone_songs: crate::zone_songs::ZoneSongs,
     /// The work store every event of this character session runs in.
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
@@ -463,6 +465,7 @@ impl DialogSession {
             group: Default::default(),
             weather_forecast: None,
             game_clock: None,
+            zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
             chocobo_race_data: None,
@@ -726,6 +729,12 @@ impl DialogSession {
                     runner.set_group_roster(self.group.clone());
                 }
                 runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
+                let hour = self
+                    .game_clock
+                    .map(|clock| clock.vana_hour(std::time::Instant::now()));
+                if let Some(track) = self.zone_songs.playing(hour) {
+                    runner.set_playing_song(track);
+                }
             },
         ) else {
             return undriveable(UndriveableReason::NoEventEntry);
@@ -753,6 +762,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
+        self.zone_songs.note_cues(&raw_cues);
         let raw_cues = self.take_auto_confirm(raw_cues);
         let raw_cues = arm_motion_holds(
             &mut runner,
@@ -1442,6 +1452,7 @@ impl DialogSession {
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
         note_local_mode(&mut self.secondary_flags, &raw_cues);
+        self.zone_songs.note_cues(&raw_cues);
         let zone = active.event_zone;
         let raw_cues = arm_motion_holds(
             runner,
@@ -1620,6 +1631,16 @@ impl DialogSession {
     /// Sync the client game clock from the zone-in `GameTime`.
     pub fn sync_game_clock(&mut self, clock: ffxi_event::vm::ClientGameClock) {
         self.game_clock = Some(clock);
+    }
+
+    /// Take the zone's songs from the packets that reached the session before this one began.
+    pub(crate) fn set_zone_songs(&mut self, songs: crate::zone_songs::ZoneSongs) {
+        self.zone_songs = songs;
+    }
+
+    /// The zone's songs, for the packets that change them.
+    pub(crate) fn zone_songs_mut(&mut self) -> &mut crate::zone_songs::ZoneSongs {
+        &mut self.zone_songs
     }
 
     /// Remember the player's server id: the wire id a LocalPlayer emote cue
