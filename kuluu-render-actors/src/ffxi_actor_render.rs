@@ -7669,6 +7669,7 @@ pub fn apply_self_body_fade(
 mod self_body_fade_tests {
     use super::*;
     use bevy::asset::{AssetApp, AssetPlugin};
+    use kuluu_render_gfx::skinned_ffxi_material::FadeAlpha;
 
     #[test]
     fn a_partial_fade_blends_the_self_body_and_an_opaque_one_restores_it() {
@@ -7833,6 +7834,8 @@ mod self_body_fade_tests {
         let (far_slot, _) = actor(world, false, 1.0);
         let (event_slot, event_wire) = actor(world, false, 1.0);
         world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
+        let (edge_slot, edge_wire) = actor(world, false, 1.0);
+        world.entity_mut(edge_wire).insert(CutsceneOpacity(0.9));
         world
             .resource_mut::<kuluu_render_core::view_camera::SelfBodyFade>()
             .opacity = 0.5;
@@ -7840,13 +7843,29 @@ mod self_body_fade_tests {
         let registry = app.world().resource::<FfxiSkinRegistry>();
         assert_eq!(
             registry.instance_opacity(self_slot),
-            0.5 * near_fade_blend_alpha(0.5)
+            0.5 * near_fade_blend_alpha(0.5).stored_bytes
         );
         assert_eq!(
             registry.instance_opacity(npc_slot),
-            near_fade_blend_alpha(0.25)
+            near_fade_blend_alpha(0.25).stored_bytes
         );
-        assert_eq!(near_fade_blend_alpha(0.85), 1.0, "opaque below factor 1");
+        assert_eq!(
+            near_fade_blend_alpha(0.85),
+            FadeAlpha::OPAQUE,
+            "opaque below factor 1"
+        );
+        // The camera fade has no exponent; the near and event fades keep theirs.
+        for (slot, linear_light) in [
+            (self_slot, 0.5 * 0.765),
+            (npc_slot, 0.516),
+            (event_slot, 0.572),
+            (edge_slot, 0.942),
+            (far_slot, 1.0),
+        ] {
+            let got = registry.instance(slot).linear_opacity;
+            assert!((got - linear_light).abs() < 0.001, "{slot}: {got}");
+        }
+        assert_eq!(registry.instance_opacity(edge_slot), 1.0);
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
         assert!(
             (registry.instance_opacity(event_slot) - 0.469).abs() < 1e-3,
@@ -7867,6 +7886,16 @@ mod self_body_fade_tests {
             }
         }
         assert_eq!(eligible, [true, true, true, false]);
+        let mut parts = app
+            .world_mut()
+            .query::<(&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>)>();
+        let world = app.world();
+        let materials = world.resource::<Assets<FfxiSkinnedMaterial>>();
+        let edge = parts.iter(world).find(|(slot, _)| slot.0 == edge_slot);
+        assert!(
+            materials.get(&edge.unwrap().1 .0).unwrap().fading,
+            "an event opacity that only linear light shows still blends"
+        );
     }
 }
 

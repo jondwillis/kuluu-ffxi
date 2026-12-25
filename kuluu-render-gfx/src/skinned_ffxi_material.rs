@@ -1601,6 +1601,27 @@ mod tests {
         assert_eq!(format!("{shadow:?}"), before, "shadow pass");
     }
 
+    /// The specializer's linear-light def is what selects the linear-light record fields.
+    #[test]
+    fn the_linear_light_def_draws_the_linear_light_alphas_of_the_record() {
+        let src = include_str!("skinned_ffxi.wesl");
+        let start = src.find("fn presented_alpha(").unwrap();
+        let function = &src[start..start + src[start..].find("\n}\n").unwrap()];
+        let linear = &function[function
+            .find(&format!("@if({LINEAR_LIGHT_FADE_DEF})"))
+            .unwrap()..];
+        let block = &linear[..linear.find('}').unwrap()];
+        assert!(
+            block.contains("opacity = rec.linear_opacity;"),
+            "{function}"
+        );
+        assert!(
+            block.contains("gain = rec.linear_composite_gain;"),
+            "{function}"
+        );
+        assert!(!function.contains("pow("), "{function}");
+    }
+
     #[test]
     fn the_actor_shader_declares_both_fade_blend_spaces() {
         let src = include_str!("skinned_ffxi.wesl");

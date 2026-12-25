@@ -963,6 +963,29 @@ mod tests {
         assert!(body.contains("rec.composite_gain") && body.contains("rec.opacity"));
     }
 
+    /// Only the visibility opacity has a linear-light value of its own; the ramp and the
+    /// routine colour draw the same gain in both blends.
+    #[test]
+    fn a_composite_gain_keeps_the_ramp_and_routine_colour_in_linear_light() {
+        let colour = RoutineActorColour::starting([128.0; 4], [128, 128, 128, 25], 0, false);
+        for kind in [WholeActorFadeKind::Arrival, WholeActorFadeKind::Departure] {
+            let fade = WholeActorFade {
+                elapsed: 0.1,
+                actor_root: Entity::PLACEHOLDER,
+                kind,
+            };
+            let ramp = fade.gain().unwrap();
+            let faded = fade.composed_gain(Some(&colour), None).unwrap();
+            assert_eq!(faded.stored_bytes, ramp * colour.drawn_opacity());
+            assert_eq!(faded.linear_light, faded.stored_bytes);
+            let invisible = fade
+                .composed_gain(None, Some(&ActorVisibility::SelfTranslucent))
+                .unwrap();
+            assert!((invisible.stored_bytes - ramp * 0.381).abs() < 0.001);
+            assert!((invisible.linear_light - ramp * 0.577).abs() < 0.001);
+        }
+    }
+
     #[test]
     fn a_baseline_arrival_composites_for_fifteen_frames_then_draws_opaque() {
         let mut app = arrival_app(ActorArrivalPlugins, false);

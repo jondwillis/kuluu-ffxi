@@ -161,6 +161,7 @@ mod tests {
                 NEAR_CAMERA_FADE_NEAR,
                 NEAR_CAMERA_FADE_FAR,
             ))
+            .stored_bytes
         };
         for (horizontal, recorded) in [(0.406, 0.83), (0.356, 0.62), (0.306, 0.42), (0.256, 0.21)] {
             let alpha = drawn(horizontal);
@@ -182,9 +183,43 @@ mod tests {
             (0.83, 1.0),
             (48.0 / 128.0, 0.469),
         ] {
-            let drawn = actor_colour_blend_alpha(alpha);
+            let drawn = actor_colour_blend_alpha(alpha).stored_bytes;
             assert!((drawn - want).abs() < 0.001, "{alpha}: {drawn}");
         }
+    }
+
+    /// An HDR view without the byte-space target draws `linear_light`. The expected values are
+    /// the alphas of the linear-light blend that came before the stored-byte one: exponent 0.57
+    /// on the near, event and invisible fades, none on a routine colour
+    /// (docs/near-camera-fade-check-implement-084c-w283-20261225.json).
+    #[test]
+    fn a_view_without_the_byte_space_target_keeps_the_linear_light_alphas() {
+        use crate::ffxi_actor_render::CutsceneOpacity;
+        use crate::routine_colour::RoutineActorColour;
+        let pin = |what: &str, fade: FadeAlpha, stored_bytes: f32, linear_light: f32| {
+            assert!(
+                (fade.stored_bytes - stored_bytes).abs() < 0.001
+                    && (fade.linear_light - linear_light).abs() < 0.001,
+                "{what}: {fade:?}"
+            );
+        };
+        for (factor, stored_bytes, linear_light) in [
+            (0.5, 0.625, 0.765),
+            (1.0 / 3.0, 0.417, 0.607),
+            (1.0 / 6.0, 0.208, 0.409),
+        ] {
+            let fade = actor_colour_blend_alpha(factor);
+            pin("near camera", fade, stored_bytes, linear_light);
+        }
+        let invisible = ActorVisibility::SelfTranslucent.body_fade();
+        pin("own invisible body", invisible, 0.381, 0.577);
+        for (opacity, stored_bytes, linear_light) in [(0.375, 0.469, 0.572), (0.9, 1.0, 0.942)] {
+            let fade = CutsceneOpacity(opacity).fade_alpha();
+            pin("event opacity", fade, stored_bytes, linear_light);
+        }
+        // Colour alpha byte 25 is the routine value 0.244.
+        let routine = RoutineActorColour::starting([128.0; 4], [128, 128, 128, 25], 0, false);
+        pin("routine colour", routine.fade_alpha(), 0.244, 0.244);
     }
 
     #[test]
