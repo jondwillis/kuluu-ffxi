@@ -279,6 +279,28 @@
    "host": "mac mini",
    "date": "2026-12-24"
   },
+  "0e8f-w75-7e37b86d8": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS, 1280x720",
+   "kuluu_commit": "7e37b86d8",
+   "kuluu_profile": "run-client.py minimal-ui",
+   "server": "local lazy slot (--why zone-busy), West Ronfaure",
+   "host": "mac mini",
+   "date": "2026-12-25"
+  },
+  "0e8f-w75-d8c87e268": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS, 1280x720",
+   "kuluu_commit": "d8c87e268",
+   "kuluu_profile": "run-client.py minimal-ui",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-25"
+  },
   "0e8f-w69-ba3471e5d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
