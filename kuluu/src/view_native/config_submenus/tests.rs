@@ -524,16 +524,39 @@ fn log_window_routes_modes_by_their_rows_and_log_default_resets_them() {
     assert!(log.route(LogWindow::Two).shows(ChatChannel::Say));
 }
 
+fn shows_say(app: &App, window: LogWindow) -> bool {
+    app.world()
+        .resource::<ChatLogSettings>()
+        .route(window)
+        .shows(ChatChannel::Say)
+}
+
 #[test]
-fn a_list_switch_reaches_the_chat_log_at_once() {
+fn a_log_switch_reaches_the_chat_log_when_the_list_page_is_left() {
+    for leave in [Key::ArrowRight, Key::ArrowLeft, Key::Escape] {
+        let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
+        assert!(!shows_say(&app, LogWindow::One));
+        press(&mut app, &[Key::Enter]);
+        app.update();
+        assert!(
+            !shows_say(&app, LogWindow::One),
+            "the list is still open ({leave:?})"
+        );
+        press(&mut app, std::slice::from_ref(&leave));
+        assert!(shows_say(&app, LogWindow::One), "left with {leave:?}");
+    }
+}
+
+#[test]
+fn the_log_default_box_reaches_the_chat_log_at_once() {
     let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
-    let shows_say = |app: &App| {
-        app.world()
-            .resource::<ChatLogSettings>()
-            .route(LogWindow::One)
-            .shows(ChatChannel::Say)
-    };
-    assert!(!shows_say(&app));
     press(&mut app, &[Key::Enter]);
-    assert!(shows_say(&app), "Say ON in Window 1");
+    press(&mut app, &[Key::Escape]);
+    assert!(shows_say(&app, LogWindow::One));
+    if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+        stack.push(MenuKind::ConfigList(ConfigListId::Reset(ResetTarget::Log)));
+    }
+    press(&mut app, &[Key::ArrowUp]);
+    press(&mut app, &[Key::Enter]);
+    assert!(!shows_say(&app, LogWindow::One));
 }

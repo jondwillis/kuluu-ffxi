@@ -3485,12 +3485,11 @@
   {
    "family": "config",
    "scenario": "Font Colors defaults: tint of HP/MP recover lines for self and another player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Mean bright RGB other: reference 212,227,243, Kuluu 211,216,219; self: reference 211,247,253, Kuluu 167,221,223.",
+   "status": "matched",
+   "reason": "Kuluu d8c87e268 against the stored reference half, mean bright RGB: own 209,228,246 (reference 211,247,253), other player 227,235,246 (212,227,243); within 20 per channel.",
    "bead": "kuluu-next-vxne.83",
-   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json",
-   "identity": "0e8f-w68-62c6934ff"
+   "evidence": "docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json; artifacts/implement-0e8f-w75/cure_own_and_other_default.jpg",
+   "identity": "0e8f-w75-d8c87e268"
   },
   {
    "family": "config",
@@ -3507,12 +3506,12 @@
    "needs": [
     "kuluu-next-vxne.85"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference redraws on leaving the window's list page; Kuluu redraws at the toggle.",
+   "reason": "Kuluu 8b5af1cf7: a toggle draws nothing with the list open; Right redraws Window 1 and Escape redraws Window 2; Default > Yes applies at once.",
    "bead": "kuluu-next-vxne.85",
-   "evidence": "docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
-   "identity": "0e8f-w76-c5413a14b"
+   "evidence": "artifacts/implement-0e8f-w79/a1_kuluu.png, artifacts/implement-0e8f-w79/a2_kuluu.png, artifacts/implement-0e8f-w79/a4_kuluu.png, artifacts/implement-0e8f-w79/a5_kuluu.png, artifacts/implement-0e8f-w79/d1_kuluu.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
+   "identity": "0e8f-w79-8b5af1cf7"
   }
  ]
 }

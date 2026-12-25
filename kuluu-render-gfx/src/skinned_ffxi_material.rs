@@ -209,6 +209,9 @@ pub struct FfxiInstance {
     pub linear_opacity: f32,
     /// What [`Self::composite_gain`] is for a view that blends the fade in linear light.
     pub linear_composite_gain: f32,
+    /// Added to each channel of the lit colour before the texture stage, which then
+    /// saturates. The sub-target pulse drives it. Zero at rest.
+    pub select_lift: f32,
     /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
     /// One at rest. It does not scale the diffuse term.
     pub ambient_tint: Vec3,
@@ -234,6 +237,7 @@ impl Default for FfxiInstance {
             overlay_offset: Vec2::ZERO,
             linear_opacity: 1.0,
             linear_composite_gain: 0.0,
+            select_lift: 0.0,
             ambient_tint: Vec3::ONE,
             area_pulse: 0.0,
         }
@@ -1655,12 +1659,12 @@ mod tests {
             (MAX_JOINTS * 64) as u64
         );
         assert_eq!(FfxiSkin::min_size().get(), 9072);
-        assert_eq!(FfxiInstance::min_size().get(), 112);
+        assert_eq!(FfxiInstance::min_size().get(), 128);
 
         assert_eq!(SKIN_STRIDE, 9072);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
-        assert_eq!(INSTANCE_STRIDE, 112);
+        assert_eq!(INSTANCE_STRIDE, 128);
     }
 
     fn reference_skin_bytes(reg: &FfxiSkinRegistry) -> Vec<u8> {

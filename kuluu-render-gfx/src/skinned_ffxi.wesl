@@ -111,6 +111,8 @@ struct FfxiInstance {
     overlay_offset: vec2<f32>,
     linear_opacity: f32,
     linear_composite_gain: f32,
+    // Sub-target pulse, added to the lit colour, 0 at rest.
+    select_lift: f32,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
     // Phase of the area-cursor pulse, 0 at rest.
@@ -429,7 +431,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         let albedo = texel.rgb * in.color.rgb * rec.tint.rgb;
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
-        let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR)) * pulse;
+        let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR + rec.select_lift)) * pulse;
         let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
         return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
     }
@@ -448,6 +450,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
             rec.ambient_tint,
         );
     }
+    lit = saturate(lit + vec3<f32>(rec.select_lift));
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb * pulse));
     let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
