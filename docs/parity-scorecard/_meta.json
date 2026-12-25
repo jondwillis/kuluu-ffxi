@@ -633,6 +633,17 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "d433-w24-9641e01e5": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored d433-w9 reference rows and frames, baseline, 1280x720, 30 FPS",
+   "kuluu_commit": "9641e01e5",
+   "kuluu_profile": "run-client.py --timing, 1280x720, 30 FPS",
+   "server": "shared xi-trial",
+   "host": "mini",
+   "date": "2026-12-25"
+  },
   "d433-w9-8c645b35d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
