@@ -234,4 +234,18 @@ mod tests {
         world.run_system_once(sync_rename_view).unwrap();
         assert!(roots(&mut world).is_empty());
     }
+
+    #[test]
+    fn the_notice_and_the_refusal_answer_with_the_lobby_ok_pill() {
+        use super::super::super::cursor_row::pill_fills;
+        for stage in [Stage::Notice, Stage::Refused("Refused.".into())] {
+            let mut world = World::new();
+            let mut rename = Rename::new(CharSlot::default());
+            rename.stage = stage;
+            world.insert_resource(RenameState(Some(rename)));
+            world.run_system_once(sync_rename_view).unwrap();
+            world.flush();
+            assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
+        }
+    }
 }

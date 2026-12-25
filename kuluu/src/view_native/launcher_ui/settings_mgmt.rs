@@ -1119,4 +1119,44 @@ mod tests {
             ["Save settings file to the PlayOnline HDD storage slot A."]
         );
     }
+
+    /// The rename box leaves the roster drawn, so its Load and Save buttons
+    /// stay on screen; neither a click nor the pad ring may use them.
+    #[test]
+    fn load_and_save_are_out_of_reach_under_a_prompt_over_the_roster() {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<KeyboardInput>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<DefaultCharName>()
+            .insert_resource(CharListData(vec![CharSlot::default()]))
+            .insert_resource(CharCursor(0))
+            .init_resource::<LobbyPromptOpen>()
+            .add_plugins(SettingsManagementPlugin);
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::CharList);
+        let load = app
+            .world_mut()
+            .spawn((ListButton(SettingsMode::Load), TabIndex(0)))
+            .id();
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = true;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_none());
+        app.world_mut()
+            .run_system_cached_with(start, SettingsMode::Load)
+            .unwrap();
+        app.world_mut().flush();
+        assert!(!app.world().contains_resource::<SettingsTask>());
+
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = false;
+        app.update();
+        assert!(app.world().get::<TabIndex>(load).is_some());
+    }
 }

@@ -248,4 +248,15 @@ mod tests {
         assert_eq!(boxes(&mut app), 0);
         assert!(!app.world().resource::<NoticeChecked>().0);
     }
+
+    #[test]
+    fn the_notice_answers_with_the_lobby_ok_pill() {
+        use super::super::cursor_row::pill_fills;
+        let mut app = app();
+        app.add_systems(Startup, |mut commands: Commands| {
+            spawn_box(&mut commands, FALLBACK_TEXT, None);
+        });
+        app.update();
+        assert_eq!(pill_fills(app.world_mut()), [theme::PILL_CURSOR_FILL]);
+    }
 }

@@ -798,4 +798,49 @@ mod tests {
         *world.resource_mut::<CreationStage>() = CreationStage::Name;
         assert_eq!(drawn_stats(&mut world), monk);
     }
+
+    fn redrawn(world: &mut World) {
+        world.run_system_once(rebuild_stage).unwrap();
+        world.flush();
+        world.run_system_once(redraw).unwrap();
+    }
+
+    #[test]
+    fn the_stage_rows_are_the_lobby_pills_and_the_chosen_one_is_lit() {
+        use super::super::super::cursor_row::pill_fills;
+        let mut world = World::new();
+        world.insert_resource(CreationStage::Job);
+        world.insert_resource(model::initial_form());
+        world.init_resource::<CreationWorlds>();
+        world.init_resource::<CreationRefusal>();
+        world.spawn(CreationRoot);
+        redrawn(&mut world);
+
+        let rows = CreationStage::Job.choices().unwrap().1.len();
+        let mut want = vec![theme::PILL_FILL; rows - 1];
+        want.push(theme::PILL_CURSOR_FILL);
+        assert_eq!(pill_fills(&mut world), want);
+
+        model::cycle(
+            &mut world.resource_mut::<CharCreateForm>(),
+            CreationStage::Job,
+            1,
+        );
+        world.run_system_once(redraw).unwrap();
+        assert_eq!(pill_fills(&mut world), want, "one lit pill after a move");
+    }
+
+    #[test]
+    fn a_refusal_box_answers_with_the_lobby_ok_pill() {
+        use super::super::super::cursor_row::pill_fills;
+        let mut world = World::new();
+        let mut form = model::initial_form();
+        let refusal = super::super::requests::refusal_box(None, 0, &mut form);
+        world.insert_resource(CreationRefusal(Some(refusal)));
+        world.init_resource::<LobbyRequest>();
+        world.spawn(CreationRoot);
+        world.run_system_once(redraw_box).unwrap();
+        world.flush();
+        assert_eq!(pill_fills(&mut world), [theme::PILL_CURSOR_FILL]);
+    }
 }
