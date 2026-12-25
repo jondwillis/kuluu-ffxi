@@ -1,0 +1,227 @@
+{
+ "record": "lobby-stage4-kuluu-check",
+ "actor": "implement-084c-w447",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "beads": [
+  "kuluu-next-zqlo.31.117",
+  "kuluu-next-zqlo.31.110",
+  "kuluu-next-zqlo.31.128",
+  "kuluu-next-zqlo.31.129",
+  "kuluu-next-zqlo.31.130",
+  "kuluu-next-zqlo.31.131"
+ ],
+ "build": {
+  "commit": "a8490daa9",
+  "executable": "build/implement-084c-stage4/bin/kuluu-a8490daa9"
+ },
+ "setup": "run-client.py baseline, 1280x720 logical (2560x1440 halved with sips), 15 FPS; shared xi-trial behind scripts/lobby_provider.py with roster-states.json plus login.expansions 16383 (artifacts/implement-084c-w447/fx.json); account lease jwnat1102; a second launch with a nonexistent user for the sign-in refusal. No reference launch: stored frames only. No character registered or deleted.",
+ "evidence_storage": "local only (not published)",
+ "surfaces": [
+  {
+   "surface": "expansion notice at sign-in",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "pill matched; box differs (.144)",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/01-notice2_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/01-signin-expansion-notice.png"
+    ]
+   },
+   "measured": {
+    "ok_pill": "86x15 vs 88x15",
+    "box": "606x148 vs 512x208"
+   }
+  },
+  {
+   "surface": "title expansion banner column",
+   "bead": "kuluu-next-zqlo.31.131",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/02-title2_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/02-title.png"
+    ]
+   },
+   "measured": {
+    "column": "x960..1199 y75..543 vs x960..1200 y75..542",
+    "pitch": "43.1 vs about 43",
+    "banners": "rounded corners, plain lettering; reference rectangles with logo art"
+   }
+  },
+  {
+   "surface": "title Config window",
+   "bead": "kuluu-next-zqlo.31.128",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/03-title-config_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/03-title-config-open.png"
+    ]
+   },
+   "measured": {
+    "window": "x103..473 y101..375 vs x100..466 y101..385",
+    "height_ratio": 0.96,
+    "overlap": "none; bottom y375, pills start y407",
+    "logout_labels": "one line",
+    "aspect_note": "(16:9) below the slider, clear of 'Gamepad Settings'",
+    "other": "Gamepad, Display and the unchosen choice are not pills (.147)"
+   }
+  },
+  {
+   "surface": "character list Load/Save box",
+   "bead": "kuluu-next-zqlo.31.129",
+   "verdict": "pills matched; box wider (.146)",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/06-roster_720.png",
+     "artifacts/implement-084c-w447/07-load-focus_720.png",
+     "artifacts/implement-084c-w447/08-picker_720.png",
+     "artifacts/implement-084c-w447/17-grid_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/10-slot-picker.png",
+     "artifacts/implement-084c-w414/06-roster.png"
+    ]
+   },
+   "measured": {
+    "pill": "88x15 vs 88x16, pitch 17 vs 16",
+    "lettering": "width 0.97, cap 1.11, stem 1.15",
+    "cursor": "orange with pointer on Load; both blue when the cursor is on the grid; Enter on Load opens File Slot",
+    "box": "216x80 vs 112x54"
+   }
+  },
+  {
+   "surface": "File Slot picker, save confirm and result notice over the character list",
+   "bead": "kuluu-next-zqlo.31.110",
+   "verdict": "matched",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/08-picker_720.png",
+     "artifacts/implement-084c-w447/14-confirm_720.png",
+     "artifacts/implement-084c-w447/20-result2_720.png",
+     "artifacts/implement-084c-w447/21-after-ok_720.png",
+     "artifacts/implement-084c-w447/22-server-notice_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/11-slot-a-confirm.png",
+     "artifacts/implement-084c-w414/13-slot-a-confirm.png",
+     "artifacts/implement-084c-w414/14-save-result.png",
+     "artifacts/implement-084c-w414/15-after-failure-ok.png"
+    ]
+   },
+   "measured": {
+    "behind": "models, roster grid, info block and count lines stay; File Slot window stays with the chosen row lit; help bar keeps the slot line",
+    "confirm_box": "504x144 vs 512x144",
+    "yes_no_pill": "117x22 vs 120x22",
+    "after_ok": "roster, no character chosen",
+    "result_text_slot_a": "'Settings file saved.' vs reference 'File not found' failure (.148)",
+    "lobby_song": "not checked: client muted"
+   }
+  },
+  {
+   "surface": "lone OK pill in notices",
+   "bead": "kuluu-next-zqlo.31.130",
+   "verdict": "pill size matched; lettering larger (.145)",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/22-server-notice_720.png",
+     "artifacts/implement-084c-w447/51b-refusal_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/14-save-result.png"
+    ]
+   },
+   "measured": {
+    "pill": "86x15 vs 88x15 (ratio 0.98x1.0)",
+    "lettering": "centred; width 1.24, cap 1.22, stem 1.13",
+    "sign_in_refusal": "reads OK; box 504x208 vs 512x208; Escape and Enter each return to sign-in (52-esc_720.png, 54-enter_720.png)"
+   }
+  },
+  {
+   "surface": "rename notice",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "pill matched; box differs (.144)",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/26-rename-notice_720.png",
+     "artifacts/implement-084c-w447/29-rename-pad_720.png",
+     "artifacts/implement-084c-w447/32-load-after_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-084c-w414/07-rename-first.png"
+    ]
+   },
+   "measured": {
+    "ok_pill": "87x15 vs 88x15",
+    "box": "404x100 vs 512x208",
+    "focus": "gamepad d-pad and numpad+ do not light Load or Save while open; numpad+ lights Load after it closes",
+    "pointer_click": "not checked: cmux-cua unavailable"
+   }
+  },
+  {
+   "surface": "creation race, face, hair, size, job and nation pills",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "states and alignment matched; size differs",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/35-create2_720.png",
+     "artifacts/implement-084c-w447/36-face_720.png",
+     "artifacts/implement-084c-w447/39-job_720.png",
+     "artifacts/implement-084c-w447/49b_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/race1_ref.png",
+     "artifacts/implement-b978-w39/ref/s-job_ref.png",
+     "artifacts/implement-b978-w39/ref/e2_ref.png"
+    ]
+   },
+   "measured": {
+    "pill": "162x22 to 24 vs 88x14 (width 1.84, height 1.6)",
+    "pitch": "24 vs 16 (1.5)",
+    "panel_width": "167 vs 112",
+    "states": "unselected blue-violet, one selected orange with gold text and pointer, labels left aligned"
+   }
+  },
+  {
+   "surface": "creation world stage",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "plain rows",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/43-ab_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/n-world_ref.png"
+    ]
+   },
+   "measured": {
+    "rows": "plain text, one filled, no pill; reference marks with a pointer and no fill"
+   }
+  },
+  {
+   "surface": "creation name refusal (FFXI-3110)",
+   "bead": "kuluu-next-zqlo.31.117",
+   "verdict": "pill matched; box differs (.144)",
+   "frames": {
+    "kuluu": [
+     "artifacts/implement-084c-w447/45b_720.png",
+     "artifacts/implement-084c-w447/46-after-ok_720.png"
+    ],
+    "reference": [
+     "artifacts/implement-b978-w39/ref/a-check_ref.png"
+    ]
+   },
+   "measured": {
+    "ok_pill": "86x15 vs 88x15",
+    "box": "166x127 vs 512x208"
+   }
+  }
+ ]
+}

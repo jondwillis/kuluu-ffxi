@@ -617,7 +617,7 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(theme::CELL_BG),
+            BackgroundColor(list_bar_colors().0),
         ))
         .with_children(|track| {
             track.spawn((
@@ -631,7 +631,7 @@ pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, th
                     height: Val::Percent(100.0),
                     ..default()
                 },
-                BackgroundColor(theme::FRAME_EDGE),
+                BackgroundColor(list_bar_colors().1),
             ));
         });
 }
@@ -700,9 +700,9 @@ fn spawn_page_thumb(
         });
 }
 
-/// Track and thumb colours of the docked list bar.
+/// Track and thumb colours of every list bar.
 pub(crate) const fn list_bar_colors() -> (Color, Color) {
-    (theme::CELL_BG, theme::FRAME_EDGE)
+    (theme::SCROLL_TRACK, theme::SCROLL_THUMB)
 }
 
 /// [`spawn_page_scrollbar`] docked on a list frame's right edge, in the list colours.
@@ -805,6 +805,37 @@ mod tests {
         assert!(!app.is_plugin_added::<super::super::menu_cell_art::MenuCellArtPlugin>());
         app.add_plugins(super::super::menu_cell_art::MenuCellArtPlugin);
         assert!(app.is_plugin_added::<super::super::menu_cell_art::SharedCursorArtPlugin>());
+    }
+
+    #[test]
+    fn list_bars_draw_the_reference_track_and_thumb() {
+        assert_eq!(
+            list_bar_colors(),
+            (Color::srgb_u8(118, 114, 166), Color::srgb_u8(255, 222, 228))
+        );
+        #[derive(Component)]
+        struct Track;
+        #[derive(Component)]
+        struct Thumb;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                spawn_scrollbar(parent, Track, Thumb);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let track = world
+            .query_filtered::<&BackgroundColor, With<Track>>()
+            .single(world)
+            .unwrap()
+            .0;
+        let thumb = world
+            .query_filtered::<&BackgroundColor, With<Thumb>>()
+            .single(world)
+            .unwrap()
+            .0;
+        assert_eq!((track, thumb), list_bar_colors());
     }
 
     #[test]

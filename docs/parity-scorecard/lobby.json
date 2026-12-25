@@ -236,9 +236,9 @@
    "scenario": "Title screen: expansion banners and version text",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.1.4",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; Kuluu lists expansions as a sentence; names malformed (kuluu-next-7m8.27.2) ; Kuluu check docs/lobby-title-banners-kuluu-check-20261217.json (commit b9007655c, version text at lower right, baseline, 1280x720)",
-   "reason": "2026-12-17 Kuluu check: eleven banners in the reference order at the right, lit or dim from the registered and installed masks as the stored reference frames (RoZ gate k=4..6 included); version text ver.30261102_0. Banner art is Kuluu-owned text panels.",
-   "identity": "november"
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "reason": "Banner column x960..1199 y75..543, pitch 43, as the reference. Corners are rounded.",
+   "identity": "084c-w447-a8490daa9"
   },
   {
    "family": "lobby",
@@ -259,12 +259,12 @@
   {
    "family": "lobby",
    "scenario": "Character list: Settings Management Load / Save affordances",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.129",
-   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/25-picker-focus_720.png vs artifacts/implement-084c-w414/10-slot-picker.png",
-   "identity": "084c-w425-0675659b8",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8 draws Load and Save as flat grey rows with a blue outline cursor; the reference draws pills with an orange cursor and pointer. Order and placement match."
+   "reason": "Load and Save are 88x15 pills, cursor orange with pointer. The Options box itself is wider (kuluu-next-zqlo.31.146)."
   },
   {
    "family": "lobby",
@@ -312,10 +312,10 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/11-title-config_720.png; docs/lobby-check-batch11-implement-084c-w237-20261224.json; docs/batch16-title-music-engage-macro-check-implement-084c-w284-20261225.json",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Window rows, music choices, volume fade, menu cues and persistence matched (2026-12-25, 324cc2919, 63e11bedc). Differ: aspect ratio has no consumer (.8); Gamepad and Display do nothing (.9); Title Music has the .5 residue; on 0675659b8 the window is 1.56 times the reference height and covers the title pills (zqlo.31.128).",
-   "identity": "084c-w425-0675659b8",
+   "reason": "Window is 0.96 of the reference height, covers no title pill and keeps Logout Destination on one line. Differ: aspect ratio has no consumer; Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5) and are plain text, not pills (kuluu-next-zqlo.31.147).",
+   "identity": "084c-w447-a8490daa9",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
     "kuluu-next-f6s0.32.1.8",
@@ -432,16 +432,16 @@
    "family": "lobby",
    "scenario": "Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
    "status": "matched",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
-   "identity": "november",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9",
    "reason": "Both list Server and Slot A-D with the per-row lobby help; numpad + reaches Load and Escape returns to the Options button. Kuluu draws the rows as owned buttons."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
    "status": "matched",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
-   "identity": "november",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9",
    "reason": "Both name the character and slot, show the dashed or timestamped slot line, default to No, and report 'Settings file saved.' with OK."
   },
   {
@@ -472,8 +472,8 @@
    "family": "lobby",
    "scenario": "Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
    "status": "matched",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
-   "identity": "november",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9",
    "reason": "Both refuse at once with 'Unable to save settings file.' A real server round trip remains unobserved in both."
   },
   {
@@ -551,12 +551,12 @@
   {
    "family": "lobby",
    "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
-   "status": "matched",
-   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/implement-3417/lobby/ref/{prompt,entry,esc}.png against artifacts/implement-3417/lobby/prompt.png, artifacts/implement-3417/lobby/entry.png, artifacts/implement-3417/lobby/random.png, artifacts/implement-3417/lobby/esc.png",
-   "reason": "Kuluu shows the prompt with OK, then the name entry at the top left with Namingway's hint and the scrolling help line. The + key fills a random name and Escape returns to the roster, as the reference frames show. Checked with the roster-states lobby fixture.",
+   "status": "different",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "reason": "Prompt, order and OK pill match. Differs: the notice box is 404x100 against 512x208.",
    "reason_class": "needs-fix",
-   "identity": "november",
-   "bead": "kuluu-next-7m8.27.7"
+   "identity": "084c-w447-a8490daa9",
+   "bead": "kuluu-next-zqlo.31.144"
   },
   {
    "family": "lobby",
@@ -1216,6 +1216,44 @@
    "bead": "kuluu-next-f6s0.32.7.8",
    "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: File Slot picker, save confirm and result notice keep the character list behind them",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.110",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in expansion notice: framed box with one OK pill",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Text and 86x15 OK pill match. Box 606x148 against 512x208.",
+   "bead": "kuluu-next-zqlo.31.144",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: stage rows are left-aligned pills (size and pitch)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Pill states and left alignment match; world rows are plain. Differs: pills 162x22-24 at pitch 24 against 88x14 at 16.",
+   "bead": "kuluu-next-zqlo.31.117",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: save result for a never-logged-in character",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu reports 'Settings file saved.'; the reference reports 'File not found'. USER folders were not equal.",
+   "bead": "kuluu-next-zqlo.31.148",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
   }
  ]
 }

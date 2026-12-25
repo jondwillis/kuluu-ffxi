@@ -1576,6 +1576,11 @@ fn self_state_facts<'a>(
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
+        mog_house_layout: snapshot
+            .dialog
+            .as_ref()
+            .and_then(|dialog| dialog.mog_house_menu_level())
+            .is_some_and(kuluu_snapshot::MogHouseMenuLevel::is_layout_view),
         in_event: snapshot.dialog.is_some(),
         fishing: self_is_fishing(snapshot),
         in_mog_house: snapshot.self_in_mog_house(),

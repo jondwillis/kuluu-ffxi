@@ -67,6 +67,16 @@
    "bead": "kuluu-next-zqlo.31.11",
    "evidence": "docs/ui-check-round2-record-implement-084c-w153-20261224.json; artifacts/implement-084c-w153/titles_top.png",
    "identity": "november"
+  },
+  {
+   "family": "menu",
+   "scenario": "List scroll bar: track and thumb colours",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 0675659b8 drew track (27,33,65) and a blue thumb; the stored reference draws a violet track (118,114,166) and a pink-white thumb. Fix 482fe12bd is uncompiled and unchecked.",
+   "bead": "kuluu-next-zqlo.31.135",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json; artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+   "identity": "084c-w427-0675659b8"
   }
  ]
 }

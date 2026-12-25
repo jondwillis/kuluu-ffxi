@@ -32,9 +32,6 @@ use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
 /// The text color of the cursor row in the lists, sampled from the reference
 /// (artifacts/parity-survey-20261111/ref-r1/r08r.png).
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
-/// The scroll thumb of a list that outgrows its window.
-const THUMB: Color = Color::Srgba(Srgba::new(1.0, 0.88, 0.89, 1.0));
-const TRACK: Color = Color::Srgba(Srgba::new(0.47, 0.50, 0.70, 1.0));
 /// The arrows at both ends of an entry list's header.
 const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
 
@@ -548,7 +545,7 @@ fn spawn_surface(
                 list_view::spawn_page_scrollbar(
                     panel,
                     scrollbar_track(),
-                    (TRACK, THUMB),
+                    list_view::list_bar_colors(),
                     GRIP,
                     start,
                     total,
@@ -568,7 +565,7 @@ fn spawn_wrapped_scrollbar(panel: &mut ChildSpawnerCommands) {
                 display: Display::None,
                 ..scrollbar_track()
             },
-            BackgroundColor(TRACK),
+            BackgroundColor(list_view::list_bar_colors().0),
         ))
         .with_children(|track| {
             track.spawn((
@@ -578,7 +575,7 @@ fn spawn_wrapped_scrollbar(panel: &mut ChildSpawnerCommands) {
                     width: Val::Percent(100.0),
                     ..default()
                 },
-                BackgroundColor(THUMB),
+                BackgroundColor(list_view::list_bar_colors().1),
             ));
         });
 }
@@ -888,7 +885,7 @@ mod tests {
         assert_eq!(count::<HandFrame>(&mut app), list_view::POINTER_FRAMES);
         assert_eq!(count::<CoversCompassClock>(&mut app), 1);
         assert_eq!(
-            list_view::drawn_bar_width(app.world_mut(), THUMB),
+            list_view::drawn_bar_width(app.world_mut(), list_view::list_bar_colors().1),
             Some(space::SCROLL_BAR_WIDTH.val())
         );
     }

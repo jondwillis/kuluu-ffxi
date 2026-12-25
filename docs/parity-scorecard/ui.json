@@ -588,15 +588,10 @@
    "scenario": "Lobby notice, settings save confirm and File Slot picker: framed box, pill buttons and text face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8: pills on every picker and answer row with orange cursor; notice OK width 0.98, dashed Slot A line 0.97. Differs: the save-failure notice hides the character list; Load/Save are flat rows; notice OK pill about 1.4 times as tall; 'Player data registered.' not checked live.",
-   "bead": "kuluu-next-zqlo.31.94",
-   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/30-server-notice_720.png",
-   "identity": "084c-w425-0675659b8",
-   "needs": [
-    "kuluu-next-zqlo.31.110",
-    "kuluu-next-zqlo.31.129",
-    "kuluu-next-zqlo.31.130"
-   ]
+   "reason": "Character list stays behind, Load/Save are pills, notice OK pill 86x15. Differs: OK lettering cap 1.22 and width 1.24 of the reference. 'Player data registered.' not checked live.",
+   "bead": "kuluu-next-zqlo.31.145",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
   },
   {
    "family": "ui",
@@ -727,10 +722,10 @@
    "scenario": "Lobby login refusal box chrome: framed box and pill OK",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8: framed box 504x208 against 512x208 with a pill and left-aligned block. Differs: pill 22 px high against about 16, and labelled 'Back to login' (133 px) where the lobby refusal reads OK (88 px).",
-   "bead": "kuluu-next-zqlo.31.130",
-   "evidence": "2026-12-25 MacBook, Kuluu 0675659b8, docs/lobby-stage2-kuluu-check-implement-084c-w425-20261225.json; artifacts/implement-084c-w425/04-refusal_kuluu.png vs artifacts/implement-084c-w336/name_refused_ok_box_ref.png",
-   "identity": "084c-w425-0675659b8"
+   "reason": "Box 504x208, pill 86x15 reading OK, Escape and Enter return to sign-in. Differs: OK lettering cap 1.22 of the reference.",
+   "bead": "kuluu-next-zqlo.31.145",
+   "evidence": "2026-12-25 MacBook, Kuluu a8490daa9, docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json",
+   "identity": "084c-w447-a8490daa9"
   },
   {
    "family": "ui",
@@ -816,40 +811,40 @@
    "scenario": "Edit Equip. Set piece list: Storage Options row arrow, gap and placement",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Small arrow with no gap, label right-aligned; the reference centres it with a larger arrow after a 5 px gap.",
+   "reason": "Label left x 223 against 239 (not centred); arrow 7 px against 8, gap 6 against 5, white text, width 0.96.",
    "bead": "kuluu-next-zqlo.31.119",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Edit Equip. Set piece list: item row face and icon plate",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Item names are bold italic and icons have no plate; the reference rows are upright with a grey plate.",
+   "reason": "Within tolerance: upright names, grey plate on every row, gap 3 px, pitch 18; stem 0.78.",
    "bead": "kuluu-next-zqlo.31.125",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Party Member List and Search Results: italic names and header",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws names and the Search Results header upright; the reference draws them italic.",
+   "reason": "Within tolerance: names, rank digit and header italic; header width 0.97, bracket-to-name 1.02 and 0.98.",
    "bead": "kuluu-next-zqlo.31.126",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Config Gameplay: Sound group title and Sound Effects Volume label placement",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Title and label share one baseline and read as one phrase; the reference offsets them.",
+   "reason": "Within tolerance: label 8 px below the group title as the reference, left x 97 as the reference.",
    "bead": "kuluu-next-zqlo.31.127",
-   "evidence": "docs/alignment-stage2-kuluu-check-implement-084c-w426-20261225.json; artifacts/implement-084c-w426/",
-   "identity": "084c-w426-0675659b8"
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
   },
   {
    "family": "ui",
@@ -900,6 +895,36 @@
    "bead": "kuluu-next-zqlo.31.140",
    "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
    "identity": "084c-w424-0675659b8"
+  },
+  {
+   "family": "ui",
+   "scenario": "Equipment Storage Options header: centred label",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Label left-aligned at x 318 against 353; centred in the 0675659b8 frame. Regression from the NoWrap shared style.",
+   "bead": "kuluu-next-zqlo.31.119",
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Search Results header: result count position",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Count at x 303 beside 'more'; the reference draws it at x 175, right of the title.",
+   "bead": "kuluu-next-zqlo.31.141",
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config Gameplay: gap from the title to the first group",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "28 px against 19.",
+   "bead": "kuluu-next-zqlo.31.142",
+   "evidence": "docs/alignment-stage4-kuluu-check-implement-084c-w449-20261225.json; artifacts/implement-084c-w449/",
+   "identity": "084c-w449-a8490daa9"
   }
  ]
 }

@@ -66,7 +66,6 @@ const HEADING_BAR: Color = Color::srgba_u8(115, 102, 140, 140);
 const CHIP_FILL: Color = Color::srgb_u8(110, 92, 80);
 const CHIP_EDGE: Color = Color::srgb_u8(60, 48, 40);
 const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
-const SCROLL_THUMB: Color = Color::srgb_u8(200, 200, 230);
 const BUTTON_FILL: Color = Color::srgb_u8(102, 110, 168);
 /// The reference fills the button under the cursor orange, as it does pills.
 const BUTTON_FOCUS_FILL: Color = Color::srgb_u8(204, 107, 36);
@@ -411,7 +410,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                         margin: UiRect::left(INDENT.val()),
                         ..default()
                     },
-                    BackgroundColor(TRACK_FILL),
+                    BackgroundColor(theme::SCROLL_TRACK),
                 ))
                 .with_child((
                     ColorScrollThumb,
@@ -420,7 +419,7 @@ fn spawn_color_panel(panel: &mut ChildSpawnerCommands) {
                         width: Val::Percent(100.0),
                         ..default()
                     },
-                    BackgroundColor(SCROLL_THUMB),
+                    BackgroundColor(theme::SCROLL_THUMB),
                 ));
             });
     });

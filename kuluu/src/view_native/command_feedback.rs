@@ -681,6 +681,17 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(
+            line(
+                MessageResource::Errors,
+                error_message::WHILE_CHANGING_LAYOUT,
+                None
+            ),
+            [(
+                Some(123),
+                "You cannot use that command while changing the layout of your room.".to_owned()
+            )]
+        );
+        assert_eq!(
             line(MessageResource::Errors, error_message::WHILE_HEALING, None),
             [(
                 Some(123),

@@ -734,6 +734,12 @@ pub mod theme {
     /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
     pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
+    /// The unfilled track and the thumb of a list scroll bar, sampled from the
+    /// reference's RoE, item, equipment set and Config lists
+    /// (docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json,
+    /// kuluu-next-zqlo.31.135).
+    pub const SCROLL_TRACK: Color = Color::srgb_u8(118, 114, 166);
+    pub const SCROLL_THUMB: Color = Color::srgb_u8(255, 222, 228);
     /// The lobby's pill buttons, sampled from the reference: a blue-violet
     /// pill, an orange one with gold lettering on the cursor
     /// (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
@@ -851,6 +857,13 @@ pub mod theme {
     pub const HEALTH_HIGH: Color = Color::srgb(0.30, 0.85, 0.30);
     pub const HEALTH_MID: Color = Color::srgb(0.95, 0.75, 0.20);
     pub const HEALTH_LOW: Color = Color::srgb(0.95, 0.20, 0.20);
+    /// The network arrows by health band, as the reference draws them at
+    /// 60-100, 30-59, 1-29 and 0 percent
+    /// (docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
+    pub const NETWORK_GOOD: Color = Color::srgb_u8(115, 152, 94);
+    pub const NETWORK_FAIR: Color = Color::srgb_u8(163, 157, 99);
+    pub const NETWORK_POOR: Color = Color::srgb_u8(139, 89, 82);
+    pub const NETWORK_DOWN: Color = Color::srgb_u8(135, 88, 80);
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.
