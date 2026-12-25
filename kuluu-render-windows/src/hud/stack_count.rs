@@ -514,6 +514,57 @@ mod tests {
             .is_empty());
     }
 
+    /// Sizes are the reference triangles and marks at 1280x720
+    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png), each within 0.9
+    /// to 1.1: side arrows 9.4 by 10.25, up and down 10.6 by 9.75, plus 5.6 by 7.9, minus
+    /// 6 by 2.5.
+    #[test]
+    fn the_arrows_and_step_marks_are_drawn_shapes_at_the_reference_sizes() {
+        use bevy::ecs::system::RunSystemOnce;
+        use std::collections::BTreeSet;
+        #[derive(Component)]
+        struct Part;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn(parent, |_| Part));
+            })
+            .unwrap();
+        let spans: Vec<(Entity, Color)> = world
+            .query::<(&ChildOf, &BackgroundColor)>()
+            .iter(&world)
+            .map(|(child, fill)| (child.parent(), fill.0))
+            .collect();
+        let shapes = |color: Color| {
+            let owners: BTreeSet<Entity> = spans
+                .iter()
+                .filter(|(_, fill)| *fill == color)
+                .map(|(owner, _)| *owner)
+                .collect();
+            owners
+                .into_iter()
+                .map(|owner| {
+                    let node = world.get::<Node>(owner).unwrap();
+                    (node.width, node.height)
+                })
+                .collect::<Vec<_>>()
+        };
+        let arrows = shapes(ARROW);
+        assert_eq!(arrows.len(), 4);
+        for size in [(9.5, 11.0), (11.0, 10.0)] {
+            let size = (style::pt(size.0), style::pt(size.1));
+            assert_eq!(arrows.iter().filter(|&&arrow| arrow == size).count(), 2);
+        }
+        let marks = shapes(theme::TEXT);
+        assert_eq!(marks.len(), 2);
+        for size in [(6.0, 8.0), (6.0, 2.5)] {
+            assert!(marks.contains(&(style::pt(size.0), style::pt(size.1))));
+        }
+    }
+
     #[test]
     fn the_count_captions_take_the_slanted_menu_face() {
         use bevy::ecs::system::RunSystemOnce;
@@ -548,7 +599,6 @@ mod tests {
         ] {
             assert_eq!(of(part), (true, text_size::TITLE.into()), "{part:?}");
         }
-        assert!(!of(StackCountPart::Less).0, "the arrows are not captions");
     }
 
     #[test]
@@ -557,16 +607,14 @@ mod tests {
         count.up();
         let row: String = [
             StackCountPart::All,
-            StackCountPart::Less,
             StackCountPart::Value,
             StackCountPart::Max,
-            StackCountPart::More,
             StackCountPart::One,
         ]
         .into_iter()
         .map(|part| part_style(Some(&count), part).0)
         .collect();
-        assert_eq!(row, "All\u{25c4}2/ 12\u{25ba}1");
+        assert_eq!(row, "All2/ 121");
         assert!(part_style(None, StackCountPart::Value).0.is_empty());
     }
 }

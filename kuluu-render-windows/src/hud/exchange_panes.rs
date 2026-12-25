@@ -320,6 +320,32 @@ pub(super) fn gil_amount_node() -> Node {
 mod tests {
     use super::*;
 
+    /// The box over Current Gil is a striped menu window over an opaque backing.
+    #[test]
+    fn the_gil_cover_takes_the_menu_chrome_over_an_opaque_backing() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Component)]
+        struct Cover;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn_gil_cover(parent, Cover, |_| {}));
+            })
+            .unwrap();
+        let mut covers = world.query_filtered::<(Entity, &BackgroundColor), With<Cover>>();
+        let (cover, fill) = covers.single(&world).unwrap();
+        assert_eq!(fill.0.alpha(), 1.0);
+        let framed = world
+            .get::<Children>(cover)
+            .into_iter()
+            .flat_map(|children| children.iter())
+            .any(|child| world.get::<PanelChrome>(child).is_some());
+        assert!(framed);
+    }
+
     #[test]
     fn the_grid_and_its_buttons_fit_the_pane() {
         let grid = f32::from(GRID_COLS) * CELL_PX + f32::from(GRID_COLS - 1) * GAP_PX;
