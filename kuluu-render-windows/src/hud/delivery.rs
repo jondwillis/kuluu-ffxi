@@ -1535,11 +1535,12 @@ pub(crate) fn update_delivery_screen(
         }
     }
 
-    // While the cursor is in the Recipient pane, the Send grid keeps its
-    // tint on the slot it remembers: slot 1 at open, then the slot Escape
-    // left.
+    // While the cursor is away from the Send grid it keeps its tint on one
+    // slot: the one Escape left (slot 1 at open), or the one the item list
+    // is filling.
     let resting_slot = resting_slot(&screen, outgoing);
     let resting_send_ok = outgoing && screen.resting_send_ok && in_recipient_pane(focus);
+    let resting_recipient_ok = resting_recipient_ok(d, focus);
 
     // Frames: visibility + focus highlight.
     let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
@@ -1555,6 +1556,7 @@ pub(crate) fn update_delivery_screen(
             resting_slot,
         );
         focused |= resting_send_ok && tag.0 == FrameId::Button(BtnId::Send);
+        focused |= resting_recipient_ok && tag.0 == FrameId::Button(BtnId::RecipientOk);
         let want = if visible {
             Display::Flex
         } else {
@@ -1579,7 +1581,9 @@ pub(crate) fn update_delivery_screen(
     }
 
     for (bar, mut visibility) in &mut bar_q {
-        let want = if focus == DeliveryFocus::InvRow(inv_start + bar.0) {
+        // The count prompt takes the cursor, so no row stays lit under it.
+        let want = if screen.selector.is_none() && focus == DeliveryFocus::InvRow(inv_start + bar.0)
+        {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -1672,8 +1676,9 @@ fn text_value(
             let list_idx = inv_start + i;
             match rows.get(list_idx) {
                 Some(r) => {
-                    let cursor =
-                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
+                    let cursor = screen.selector.is_none()
+                        && matches!(screen.focus, DeliveryFocus::InvRow(_))
+                        && list_idx == inv_cursor;
                     (r.name.clone(), inv_row_color(r, cursor), true)
                 }
                 None => (String::new(), theme::TEXT, false),
@@ -1713,10 +1718,25 @@ fn in_recipient_pane(focus: DeliveryFocus) -> bool {
     )
 }
 
-/// The Send slot the grid keeps tinted while the Recipient pane has focus.
+/// The Send slot the grid keeps tinted while the cursor is in the Recipient
+/// pane or in the item list.
 fn resting_slot(screen: &DeliveryScreenState, outgoing: bool) -> Option<usize> {
-    (outgoing && !screen.resting_send_ok && in_recipient_pane(screen.focus))
-        .then_some(screen.last_out_slot)
+    if !outgoing {
+        return None;
+    }
+    if matches!(screen.focus, DeliveryFocus::InvRow(_)) {
+        return screen.pick_slot;
+    }
+    (!screen.resting_send_ok && in_recipient_pane(screen.focus)).then_some(screen.last_out_slot)
+}
+
+/// Whether the Recipient pane's OK stays tinted. The reference keeps it lit
+/// once the name is accepted and the cursor is on the grid, its buttons, the
+/// item list or the count prompt.
+fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
+    d.box_no == DeliveryBoxNo::Outgoing
+        && matches!(d.recipient_status, RecipientStatus::Ok { .. })
+        && !in_recipient_pane(focus)
 }
 
 /// "Recipient", with the state of the parcel under the grid cursor. A staged

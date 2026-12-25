@@ -1352,3 +1352,66 @@ fn the_list_scrollbar_shows_only_when_the_bag_overflows_the_page() {
     app.world_mut().resource_mut::<DeliveryInventory>().rows = list_rows(40);
     assert_eq!(track(&mut app), Display::Flex);
 }
+
+#[test]
+fn the_item_list_and_count_prompt_keep_the_filled_slot_and_recipient_ok_lit() {
+    let mut app = delivery_app();
+    let mut d = status_of(
+        Some("Surveysixr"),
+        RecipientStatus::Ok {
+            same_account: false,
+        },
+    );
+    d.slots = vec![None; GRID_SLOTS];
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .delivery_box = Some(d);
+    app.world_mut().run_schedule(EnterGame);
+    app.update();
+    app.world_mut().resource_mut::<DeliveryInventory>().rows = list_rows(3);
+    app.world_mut()
+        .resource_mut::<DeliveryScreenState>()
+        .enter_item_list(1, 3);
+
+    let lit = |app: &mut App| {
+        app.world_mut()
+            .run_system_cached(update_delivery_screen)
+            .unwrap();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&DeliveryFrame, &MenuCellFocus)>();
+        let cells: Vec<FrameId> = frames
+            .iter(world)
+            .filter_map(|(frame, focus)| focus.0.then_some(frame.0))
+            .collect();
+        let mut bars = world.query::<(&DeliveryRowBar, &Visibility)>();
+        let rows = bars
+            .iter(world)
+            .filter(|(_, shown)| **shown != Visibility::Hidden)
+            .count();
+        (cells, rows)
+    };
+    let want = [FrameId::Cell(1), FrameId::Button(BtnId::RecipientOk)];
+    let (cells, rows) = lit(&mut app);
+    assert!(
+        cells.len() == 2 && want.iter().all(|id| cells.contains(id)),
+        "{cells:?}"
+    );
+    assert_eq!(rows, 1);
+
+    app.world_mut()
+        .resource_mut::<DeliveryScreenState>()
+        .selector = Some(SpinnerBinding {
+        spinner: DigitSpinner::item(12),
+        target: SpinnerTarget::ItemQty {
+            inv_slot: 1,
+            out_slot: 1,
+        },
+    });
+    let (cells, rows) = lit(&mut app);
+    assert!(
+        cells.len() == 2 && want.iter().all(|id| cells.contains(id)),
+        "{cells:?}"
+    );
+    assert_eq!(rows, 0);
+}
