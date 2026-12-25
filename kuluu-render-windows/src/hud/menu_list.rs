@@ -1463,9 +1463,12 @@ pub(super) mod probe {
         pub pointer: bool,
     }
 
-    /// The font size, letter spacing and menu-face tag of each row label under
-    /// the list on `list`.
-    pub fn label_styles(world: &World, list: Entity) -> Vec<(bevy::text::FontSize, f32, bool)> {
+    /// The font size, letter spacing, menu-face tag and proportional-face tag of
+    /// each row label under the list on `list`.
+    pub fn label_styles(
+        world: &World,
+        list: Entity,
+    ) -> Vec<(bevy::text::FontSize, f32, bool, bool)> {
         fn walk(world: &World, entity: Entity, out: &mut Vec<Entity>) {
             out.push(entity);
             for child in world.get::<Children>(entity).into_iter().flatten() {
@@ -1483,7 +1486,14 @@ pub(super) mod probe {
                     Some(LetterSpacing::Px(px)) => *px,
                     _ => 0.0,
                 };
-                (size, spacing, world.get::<MenuLabelFace>(e).is_some())
+                (
+                    size,
+                    spacing,
+                    world.get::<MenuLabelFace>(e).is_some(),
+                    world
+                        .get::<crate::hud::typography::ProportionalFace>(e)
+                        .is_some(),
+                )
             })
             .collect()
     }
