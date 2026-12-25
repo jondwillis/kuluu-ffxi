@@ -1,0 +1,598 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-yxn4.125",
+ "scope": "Live check of the reference map transport repeat rule on Home Point #1 touches in Southern San d'Oria (zone 230). Reference client only.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_root": "build/reference-november",
+  "reference_profile": "baseline, 1280x720, --timing (30 FPS divisor)",
+  "game": "30261102_0",
+  "server": "xi-trial",
+  "character": "Shadecheck (charid 7)",
+  "date": "2026-12-25"
+ },
+ "method": {
+  "bytes": "scripts/reference_packet_tap.py install --direction c2s --ids 0x015,0x01A,0x05B --payload",
+  "connection_numbers": "artifacts/implement-d433-w18/conn_tap.py: read-only xi.memory and xi.events listener. Connection pointer at 0x104E0F48; u16 +6 next datagram number, u16 +0xA acknowledged number, u32 +0x417C send interval ms. Sampled each frame and at each c2s 0x015/0x01A/0x05B and s2c 0x032/0x034/0x052/0x05C.",
+  "address_provenance": "Offsets from the static note of implement-d433-w4; the values behaved as that note names them in this run.",
+  "tap_agreement": "The 0x01A and 0x05B hex sequences of both taps are equal in all 8 steps.",
+  "load": "Coarse. 1-minute host load 11.5 to 24.8 during the repeat touches; a build was running. Game frames took about 34 to 45 ms."
+ },
+ "host_load_1min": {
+  "repeat touch 1": {
+   "load1_start": 14.27734375,
+   "load1_end": 11.5390625
+  },
+  "repeat touch 2": {
+   "load1_start": 11.5390625,
+   "load1_end": 13.10400390625
+  },
+  "repeat touch 3": {
+   "load1_start": 13.10400390625,
+   "load1_end": 16.94091796875
+  },
+  "repeat touch 4": {
+   "load1_start": 16.94091796875,
+   "load1_end": 20.513671875
+  },
+  "repeat touch 5": {
+   "load1_start": 20.513671875,
+   "load1_end": 24.76513671875
+  }
+ },
+ "idle_base_interval_ms": 400,
+ "results": {
+  "bytes": "9 requests were sent more than once (27 sends, 18 repeats). Every repeat has the same hex as the first send, bytes 2-3 included. Bytes 2-3 hold the datagram number of the first send; each repeat left in the next consecutive datagram.",
+  "stop_rule": "No 0x01A or 0x05B left after the acknowledged number reached or passed its number (0 of 18 requests). Acknowledged equal to the number stopped it (332, 358); one below did not (346 was repeated with acknowledged 345).",
+  "answer_and_ack": "The first answer packet was dispatched before the listener saw the acknowledgement; the acknowledgement showed within 40 ms after. An acknowledgement without an answer was not seen.",
+  "count_and_gaps": "1 to 5 sends. 17 of 18 repeat gaps are 0 to 41 ms over the interval in force. One (0x05B number 362, second send) left 183 ms before it (1867 ms with 2050 ms in force).",
+  "keyed_0x015": "114 sends, 109 distinct numbers. 109 sends carried a new number and new bytes. 5 were identical repeats of an unacknowledged 0x015 (numbers 354 and 369), sent while the event was open and no newer 0x015 was queued.",
+  "server_repeats": "s2c 0x052 and 0x05C often arrived two or three times for one request. Once the pair arrived again 3.6 s later, after the request was acknowledged."
+ },
+ "deviations_from_static_reading": [
+  "Some datagram intervals were shorter than the interval at +0x417C: 1400 ms with 2000 ms in force, 1444 with 1950, 1586 with 1900 (repeat touch 4), and 274 ms (8 frames) at interval 400 in two places. The cause was not identified. The interval value itself always moved by +50 ms or down by the base 400 ms.",
+  "0x015 does repeat unchanged when no newer 0x015 is queued. The static text 'those send fresh bytes, not a repeat' holds only when a new one is queued."
+ ],
+ "requests": [
+  {
+   "id": "0x1a",
+   "number": 113,
+   "sends": 1,
+   "identical": true,
+   "hex": "1a0e710087600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    113
+   ],
+   "ack_at_each_send": [
+    112
+   ],
+   "gaps": [],
+   "ack_passed_ms": 248,
+   "ack_value": 113,
+   "answer_first_ms": 239,
+   "ack_at_answer_dispatch": 112,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 248,
+   "step": "1st touch, talk"
+  },
+  {
+   "id": "0x5b",
+   "number": 155,
+   "sends": 1,
+   "identical": true,
+   "hex": "5b0a9b0087600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    155
+   ],
+   "ack_at_each_send": [
+    154
+   ],
+   "gaps": [],
+   "ack_passed_ms": 81,
+   "ack_value": 155,
+   "answer_first_ms": 70,
+   "ack_at_answer_dispatch": 154,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 81,
+   "step": "1st touch, event update"
+  },
+  {
+   "id": "0x5b",
+   "number": 204,
+   "sends": 1,
+   "identical": true,
+   "hex": "5b0acc0087600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    204
+   ],
+   "ack_at_each_send": [
+    203
+   ],
+   "gaps": [],
+   "ack_passed_ms": 40,
+   "ack_value": 204,
+   "answer_first_ms": 35,
+   "ack_at_answer_dispatch": 203,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 40,
+   "step": "1st touch, event end"
+  },
+  {
+   "id": "0x1a",
+   "number": 228,
+   "sends": 1,
+   "identical": true,
+   "hex": "1a0ee40087600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    228
+   ],
+   "ack_at_each_send": [
+    227
+   ],
+   "gaps": [],
+   "ack_passed_ms": 39,
+   "ack_value": 228,
+   "answer_first_ms": 34,
+   "ack_at_answer_dispatch": 227,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 39,
+   "step": "repeat touch 1"
+  },
+  {
+   "id": "0x5b",
+   "number": 229,
+   "sends": 1,
+   "identical": true,
+   "hex": "5b0ae50087600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    229
+   ],
+   "ack_at_each_send": [
+    228
+   ],
+   "gaps": [],
+   "ack_passed_ms": 39,
+   "ack_value": 229,
+   "answer_first_ms": 34,
+   "ack_at_answer_dispatch": 228,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 39,
+   "step": "repeat touch 1"
+  },
+  {
+   "id": "0x5b",
+   "number": 259,
+   "sends": 1,
+   "identical": true,
+   "hex": "5b0a030187600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    259
+   ],
+   "ack_at_each_send": [
+    258
+   ],
+   "gaps": [],
+   "ack_passed_ms": 113,
+   "ack_value": 259,
+   "answer_first_ms": 106,
+   "ack_at_answer_dispatch": 258,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 113,
+   "step": "repeat touch 1"
+  },
+  {
+   "id": "0x1a",
+   "number": 290,
+   "sends": 1,
+   "identical": true,
+   "hex": "1a0e220187600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    290
+   ],
+   "ack_at_each_send": [
+    289
+   ],
+   "gaps": [],
+   "ack_passed_ms": 110,
+   "ack_value": 290,
+   "answer_first_ms": 105,
+   "ack_at_answer_dispatch": 289,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 110,
+   "step": "repeat touch 2"
+  },
+  {
+   "id": "0x5b",
+   "number": 291,
+   "sends": 1,
+   "identical": true,
+   "hex": "5b0a230187600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    291
+   ],
+   "ack_at_each_send": [
+    290
+   ],
+   "gaps": [],
+   "ack_passed_ms": 73,
+   "ack_value": 291,
+   "answer_first_ms": 69,
+   "ack_at_answer_dispatch": 290,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 73,
+   "step": "repeat touch 2"
+  },
+  {
+   "id": "0x5b",
+   "number": 317,
+   "sends": 3,
+   "identical": true,
+   "hex": "5b0a3d0187600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    317,
+    318,
+    319
+   ],
+   "ack_at_each_send": [
+    313,
+    315,
+    315
+   ],
+   "gaps": [
+    {
+     "ms": 727,
+     "interval_in_force": 700,
+     "frames": 21,
+     "over_ms": 27
+    },
+    {
+     "ms": 770,
+     "interval_in_force": 750,
+     "frames": 22,
+     "over_ms": 20
+    }
+   ],
+   "ack_passed_ms": 1820,
+   "ack_value": 318,
+   "answer_first_ms": 1809,
+   "ack_at_answer_dispatch": 315,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 323,
+   "step": "repeat touch 2"
+  },
+  {
+   "id": "0x1a",
+   "number": 331,
+   "sends": 1,
+   "identical": true,
+   "hex": "1a0e4b0187600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    331
+   ],
+   "ack_at_each_send": [
+    328
+   ],
+   "gaps": [],
+   "ack_passed_ms": 158,
+   "ack_value": 331,
+   "answer_first_ms": 138,
+   "ack_at_answer_dispatch": 328,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 158,
+   "step": "repeat touch 3"
+  },
+  {
+   "id": "0x5b",
+   "number": 332,
+   "sends": 3,
+   "identical": true,
+   "hex": "5b0a4c0187600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    332,
+    333,
+    334
+   ],
+   "ack_at_each_send": [
+    331,
+    331,
+    331
+   ],
+   "gaps": [
+    {
+     "ms": 563,
+     "interval_in_force": 550,
+     "frames": 16,
+     "over_ms": 13
+    },
+    {
+     "ms": 621,
+     "interval_in_force": 600,
+     "frames": 18,
+     "over_ms": 21
+    }
+   ],
+   "ack_passed_ms": 1405,
+   "ack_value": 332,
+   "answer_first_ms": 1393,
+   "ack_at_answer_dispatch": 331,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 221,
+   "step": "repeat touch 3"
+  },
+  {
+   "id": "0x5b",
+   "number": 346,
+   "sends": 5,
+   "identical": true,
+   "hex": "5b0a5a0187600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    346,
+    347,
+    348,
+    349,
+    350
+   ],
+   "ack_at_each_send": [
+    342,
+    342,
+    345,
+    345,
+    345
+   ],
+   "gaps": [
+    {
+     "ms": 1254,
+     "interval_in_force": 1250,
+     "frames": 36,
+     "over_ms": 4
+    },
+    {
+     "ms": 1305,
+     "interval_in_force": 1300,
+     "frames": 34,
+     "over_ms": 5
+    },
+    {
+     "ms": 1350,
+     "interval_in_force": 1350,
+     "frames": 36,
+     "over_ms": 0
+    },
+    {
+     "ms": 1422,
+     "interval_in_force": 1400,
+     "frames": 32,
+     "over_ms": 22
+    }
+   ],
+   "ack_passed_ms": 5669,
+   "ack_value": 348,
+   "answer_first_ms": 5596,
+   "ack_at_answer_dispatch": 345,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 338,
+   "step": "repeat touch 3"
+  },
+  {
+   "id": "0x1a",
+   "number": 354,
+   "sends": 4,
+   "identical": true,
+   "hex": "1a0e620187600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    354,
+    355,
+    356,
+    357
+   ],
+   "ack_at_each_send": [
+    351,
+    353,
+    353,
+    353
+   ],
+   "gaps": [
+    {
+     "ms": 1667,
+     "interval_in_force": 1650,
+     "frames": 38,
+     "over_ms": 17
+    },
+    {
+     "ms": 1722,
+     "interval_in_force": 1700,
+     "frames": 43,
+     "over_ms": 22
+    },
+    {
+     "ms": 1767,
+     "interval_in_force": 1750,
+     "frames": 44,
+     "over_ms": 17
+    }
+   ],
+   "ack_passed_ms": 5957,
+   "ack_value": 355,
+   "answer_first_ms": 5945,
+   "ack_at_answer_dispatch": 353,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 801,
+   "step": "repeat touch 4"
+  },
+  {
+   "id": "0x5b",
+   "number": 358,
+   "sends": 2,
+   "identical": true,
+   "hex": "5b0a660187600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    358,
+    359
+   ],
+   "ack_at_each_send": [
+    355,
+    355
+   ],
+   "gaps": [
+    {
+     "ms": 1880,
+     "interval_in_force": 1850,
+     "frames": 47,
+     "over_ms": 30
+    }
+   ],
+   "ack_passed_ms": 2793,
+   "ack_value": 358,
+   "answer_first_ms": 2760,
+   "ack_at_answer_dispatch": 355,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 913,
+   "step": "repeat touch 4"
+  },
+  {
+   "id": "0x5b",
+   "number": 362,
+   "sends": 3,
+   "identical": true,
+   "hex": "5b0a6a0187600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    362,
+    363,
+    364
+   ],
+   "ack_at_each_send": [
+    358,
+    360,
+    360
+   ],
+   "gaps": [
+    {
+     "ms": 1867,
+     "interval_in_force": 2050,
+     "frames": 50,
+     "over_ms": -183
+    },
+    {
+     "ms": 2118,
+     "interval_in_force": 2100,
+     "frames": 55,
+     "over_ms": 18
+    }
+   ],
+   "ack_passed_ms": 4151,
+   "ack_value": 363,
+   "answer_first_ms": 4129,
+   "ack_at_answer_dispatch": 360,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 166,
+   "step": "repeat touch 4"
+  },
+  {
+   "id": "0x1a",
+   "number": 369,
+   "sends": 3,
+   "identical": true,
+   "hex": "1a0e710187600e018700000000000000000000000000000000000000",
+   "datagram_next_at_each_send": [
+    369,
+    370,
+    371
+   ],
+   "ack_at_each_send": [
+    366,
+    368,
+    368
+   ],
+   "gaps": [
+    {
+     "ms": 1963,
+     "interval_in_force": 1950,
+     "frames": 47,
+     "over_ms": 13
+    },
+    {
+     "ms": 2011,
+     "interval_in_force": 2000,
+     "frames": 46,
+     "over_ms": 11
+    }
+   ],
+   "ack_passed_ms": 4334,
+   "ack_value": 370,
+   "answer_first_ms": 4312,
+   "ack_at_answer_dispatch": 368,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 361,
+   "step": "repeat touch 5"
+  },
+  {
+   "id": "0x5b",
+   "number": 372,
+   "sends": 2,
+   "identical": true,
+   "hex": "5b0a740187600e010800000087000100e600fc21",
+   "datagram_next_at_each_send": [
+    372,
+    373
+   ],
+   "ack_at_each_send": [
+    370,
+    370
+   ],
+   "gaps": [
+    {
+     "ms": 2141,
+     "interval_in_force": 2100,
+     "frames": 45,
+     "over_ms": 41
+    }
+   ],
+   "ack_passed_ms": 2158,
+   "ack_value": 372,
+   "answer_first_ms": 2144,
+   "ack_at_answer_dispatch": 370,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 17,
+   "step": "repeat touch 5"
+  },
+  {
+   "id": "0x5b",
+   "number": 375,
+   "sends": 2,
+   "identical": true,
+   "hex": "5b0a770187600e010000004087000000e600fc21",
+   "datagram_next_at_each_send": [
+    375,
+    376
+   ],
+   "ack_at_each_send": [
+    374,
+    374
+   ],
+   "gaps": [
+    {
+     "ms": 1823,
+     "interval_in_force": 1800,
+     "frames": 42,
+     "over_ms": 23
+    }
+   ],
+   "ack_passed_ms": 2655,
+   "ack_value": 375,
+   "answer_first_ms": 2647,
+   "ack_at_answer_dispatch": 374,
+   "sends_after_ack": 0,
+   "last_send_to_ack_ms": 832,
+   "step": "repeat touch 5"
+  }
+ ],
+ "not_run": [
+  "server replies delayed on an isolated server",
+  "the 3400 ms interval cap (highest seen 2200)",
+  "the queue across a zone change",
+  "an acknowledgement that arrives without the answer",
+  "a Kuluu client"
+ ],
+ "fixture": "First touch registered Home Point #1 for charid 7. After logout, char_unlocks.homepoints was set back from 0108 to 0008 (other bytes unchanged). The character was returned to zone 243 (47.321, 9.955, -73).",
+ "evidence": "artifacts/implement-d433-w18/: per step *.json (listener) and *_tap.json (packet tap), requests.json, an.py, frames t1.png and t1b.png, reference-profile.json, ref.log"
+}
