@@ -449,6 +449,23 @@ mod tests {
         assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
     }
 
+    /// The reference draws the name and the party number italic, and the details upright
+    /// (artifacts/implement-084c-w351/r19_ref.png).
+    #[test]
+    fn a_row_name_and_party_number_are_italic() {
+        use crate::hud::typography::CatalogueItalic;
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(spawn_row);
+        });
+        app.update();
+        let world = app.world_mut();
+        for (part, italic) in world.query::<(&Part, Has<CatalogueItalic>)>().iter(world) {
+            let want = matches!(part, Part::Name | Part::EmblemRank);
+            assert_eq!(italic, want);
+        }
+    }
+
     /// The reference starts a row's name 133 px right of its opening bracket and draws the
     /// sixteen characters of a shown row's details 107 px wide
     /// (artifacts/implement-084c-w351/r19_ref.png).

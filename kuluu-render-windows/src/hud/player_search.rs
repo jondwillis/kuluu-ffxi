@@ -1051,6 +1051,34 @@ mod tests {
         }
     }
 
+    /// The reference draws the header bold italic, and each row's name and party number italic
+    /// (artifacts/implement-084c-w351/r21_ref.png).
+    #[test]
+    fn the_results_header_names_and_party_number_are_italic() {
+        use crate::hud::typography::{CatalogueItalic, MenuLabelFace};
+        use bevy::text::LetterSpacing;
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window);
+        app.update();
+        let world = app.world_mut();
+        for (part, italic) in world.query::<(&Part, Has<CatalogueItalic>)>().iter(world) {
+            let want = matches!(part, Part::Name | Part::EmblemRank);
+            assert_eq!(italic, want);
+        }
+        let header = world
+            .query_filtered::<(&Text, &LetterSpacing), With<MenuLabelFace>>()
+            .iter(world)
+            .map(|(text, spacing)| (text.0.clone(), *spacing))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            header,
+            [(
+                "Search Results".to_string(),
+                LetterSpacing::Px(style::text_size::FORM_TRACKING_PX)
+            )]
+        );
+    }
+
     #[test]
     fn the_results_window_takes_the_menu_chrome() {
         let mut app = App::new();
