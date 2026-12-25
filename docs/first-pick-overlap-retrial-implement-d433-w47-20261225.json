@@ -1,0 +1,34 @@
+{
+ "bead": "kuluu-next-q48qy",
+ "actor": "implement-d433-w47",
+ "date": "2026-12-25",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "build": "FFXiMain 2026-11-02, unpacked sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "baseline, 15 FPS, 1280x720",
+  "host": "JonathaMini8044, macOS Metal"
+ },
+ "kuluu": "main 9466a341e, baseline profile",
+ "pose": "observer (158.5,-2,154.9) rotation 192; the other client's character on Fulchia (158.522,-2,164.928); roles swapped; 3 Tab and 3 Enter per variant",
+ "variants": [
+  {
+   "variant": "the player appears on the NPC (new actor)",
+   "reference": "player",
+   "kuluu": "player",
+   "both_roles": true
+  },
+  {
+   "variant": "the player moved onto the NPC from 5 yalms on the observer side",
+   "reference": "player (drawn 0.000046 yalm nearer than the NPC)",
+   "kuluu": "player"
+  },
+  {
+   "variant": "the player moved onto the NPC from 5 yalms beyond it",
+   "reference": "NPC (drawn z 164.928040 against 164.927994: 0.000046 yalm farther, not an exact tie); 3 of 3 repeats",
+   "kuluu": "player"
+  }
+ ],
+ "note": "The reference uses the drawn position, which stops about 0.00005 yalm short of the server position for a moved character. Kuluu uses the server position.",
+ "evidence": "artifacts/implement-d433-w47/ (overlap.jsonl, o.log, o2.log, o.py, o2.py)"
+}
