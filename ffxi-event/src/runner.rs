@@ -1942,6 +1942,30 @@ mod tests {
         }
     }
 
+    /// 0xC1 yields its frame (docs/reference-citation-events-vm2-contracts.json), so the
+    /// host's next tick must run the VM on, whether or not the actor resolves.
+    #[test]
+    fn a_tick_resumes_the_event_after_the_0xc1_yield() {
+        const NPC: u32 = 0x010E_6032;
+        const OP_KILL_LAST_ACTION: u8 = 0xC1;
+        let strings = empty_strings();
+        for published in [true, false] {
+            let mut data = vec![OP_KILL_LAST_ACTION];
+            data.extend_from_slice(&NPC.to_le_bytes());
+            data.push(0x21); // ENDEVENT
+            let mut runner = DialogRunner::start(&one_event_block(data, vec![]), 1, 0, vec![])
+                .expect("synthetic block has event 1");
+            if published {
+                runner.set_actor_types(&std::collections::HashMap::from([(NPC, 2u8)]));
+            }
+            assert_eq!(runner.advance(None, &strings), DialogStep::Waiting);
+            assert_eq!(!runner.take_cues().is_empty(), published);
+            let ended =
+                (0..4).any(|_| matches!(runner.tick(0.1, &strings), DialogStep::Ended { .. }));
+            assert!(ended, "published {published}: the event never resumes");
+        }
+    }
+
     /// Minimal valid DialogTable with a single zero-length entry, in the dmsg
     /// header layout ([`StringDat::parse`] validating it pins the format —
     /// magic = 0x1000_0000 + data_len, offsets XOR 0x8080_8080).
