@@ -46,6 +46,7 @@ impl Plugin for NetworkStatusPlugin {
                         load_network_arrow_art,
                         update_network_arrow_art,
                         update_owned_arrow_art,
+                        update_owned_arrow_motion,
                     )
                         .chain(),
                     apply_net_status_visibility,
@@ -196,12 +197,6 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
 }
 
 #[derive(Component)]
-struct OwnedArrowSegment {
-    send: bool,
-    segment: usize,
-}
-
-#[derive(Component)]
 struct OwnedArrowShaft {
     send: bool,
 }
@@ -209,6 +204,18 @@ struct OwnedArrowShaft {
 #[derive(Component)]
 struct OwnedArrowHead {
     send: bool,
+}
+
+#[derive(Component)]
+struct OwnedArrowHeadFill {
+    send: bool,
+}
+
+/// A dark break in the shaft that travels toward the head.
+#[derive(Component)]
+struct OwnedArrowNotch {
+    send: bool,
+    index: usize,
 }
 
 /// A dark break that splits the shaft into dashes at zero health.
@@ -220,6 +227,60 @@ struct OwnedArrowGap {
 /// Each gap's left edge along the dashed shaft, as a percentage of its width.
 const GAP_LEFTS: [f32; 2] = [23.0, 65.0];
 const GAP_WIDTH: f32 = 8.0;
+
+/// The owned arrow's length from tail to tip, as a percentage of the arrow slot.
+const OWNED_ARROW_LENGTH: f32 = 88.0;
+/// A notch's width, as a fraction of the arrow length.
+const NOTCH_WIDTH: f32 = 0.1;
+/// Where each notch starts in each phase, as a fraction of the arrow length
+/// from the tail. The reference moves it a notch width per phase, 0.4 of the
+/// arrow apart, so only one phase shows two
+/// (docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json).
+const NOTCH_STARTS: [&[f32]; ARROW_PHASE_COUNT] = [&[0.3], &[0.0, 0.4], &[0.1], &[0.2]];
+const NOTCHES_PER_ARROW: usize = 2;
+/// The notch and the two head tones against the shaft colour. The reference
+/// was read at 100 percent; the other bands take the same ratios.
+const NOTCH_SHADE: f32 = 0.69;
+const HEAD_BRIGHT: f32 = 1.13;
+const HEAD_DIM: f32 = 0.875;
+
+fn scaled(color: Color, factor: f32) -> Color {
+    let c = color.to_srgba();
+    Color::from(Srgba {
+        red: (c.red * factor).min(1.0),
+        green: (c.green * factor).min(1.0),
+        blue: (c.blue * factor).min(1.0),
+        alpha: c.alpha,
+    })
+}
+
+fn head_color(base: Color, band: HealthBand, phase: usize) -> Color {
+    match band {
+        HealthBand::Down => base,
+        _ if phase % 2 == 0 => scaled(base, HEAD_BRIGHT),
+        _ => scaled(base, HEAD_DIM),
+    }
+}
+
+/// Places a notch of the shaft that spans `shaft_width` percent of the slot.
+/// The send arrow's tail is at its left, the receive arrow's at its right.
+fn owned_notch_node(send: bool, start: f32, shaft_width: f32) -> Node {
+    let of_shaft =
+        |fraction: f32| Val::Percent(fraction * OWNED_ARROW_LENGTH * 100.0 / shaft_width);
+    let (left, right) = if send {
+        (of_shaft(start), Val::Auto)
+    } else {
+        (Val::Auto, of_shaft(start))
+    };
+    Node {
+        position_type: PositionType::Absolute,
+        left,
+        right,
+        width: of_shaft(NOTCH_WIDTH),
+        height: Val::Percent(100.0),
+        ..default()
+    }
+}
 
 /// The owned shaft's left edge and width, as percentages of the arrow slot.
 /// At zero health it covers the whole arrow, which has no head.
@@ -274,17 +335,23 @@ fn load_owned_arrow_art(
                         BackgroundColor(health_color(100)),
                     ))
                     .with_children(|shaft| {
-                        for segment in 0..4 {
+                        for index in 0..NOTCHES_PER_ARROW {
+                            let start = NOTCH_STARTS[0].get(index);
                             shaft.spawn((
-                                Node {
-                                    width: Val::Percent(25.0),
-                                    height: Val::Percent(100.0),
-                                    ..default()
+                                owned_notch_node(
+                                    slot.send,
+                                    start.copied().unwrap_or_default(),
+                                    width,
+                                ),
+                                BackgroundColor(scaled(health_color(100), NOTCH_SHADE)),
+                                if start.is_some() {
+                                    Visibility::Inherited
+                                } else {
+                                    Visibility::Hidden
                                 },
-                                BackgroundColor(health_color(100)),
-                                OwnedArrowSegment {
+                                OwnedArrowNotch {
                                     send: slot.send,
-                                    segment,
+                                    index,
                                 },
                             ));
                         }
@@ -329,35 +396,36 @@ fn load_owned_arrow_art(
                             },
                             UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4)),
                             BorderColor::all(Color::BLACK),
-                            BackgroundColor(health_color(100)),
-                            OwnedArrowSegment {
-                                send: slot.send,
-                                segment: 4,
-                            },
+                            BackgroundColor(head_color(health_color(100), HealthBand::Good, 0)),
+                            OwnedArrowHeadFill { send: slot.send },
                         ));
                     });
             });
     }
 }
 
+fn band_health(state: &SceneState, send: bool) -> u8 {
+    shown_health(if send {
+        state.snapshot.net_stats.send_health
+    } else {
+        state.snapshot.net_stats.recv_health
+    })
+}
+
+type ShaftParts<'a> = (&'a OwnedArrowShaft, &'a mut Node, &'a mut BackgroundColor);
+type HeadOnly = (Without<OwnedArrowGap>, Without<OwnedArrowNotch>);
+type GapOnly = (Without<OwnedArrowHead>, Without<OwnedArrowNotch>);
+
+/// The parts that follow the health band: shaft, head and dashes.
 fn update_owned_arrow_art(
-    time: Res<Time>,
     state: Res<SceneState>,
-    mut segments: Query<(&OwnedArrowSegment, &mut BackgroundColor)>,
-    mut shafts: Query<(&OwnedArrowShaft, &mut Node)>,
-    mut heads: Query<(&OwnedArrowHead, &mut Visibility), Without<OwnedArrowGap>>,
-    mut gaps: Query<(&OwnedArrowGap, &mut Visibility), Without<OwnedArrowHead>>,
+    mut shafts: Query<ShaftParts>,
+    mut heads: Query<(&OwnedArrowHead, &mut Visibility), HeadOnly>,
+    mut gaps: Query<(&OwnedArrowGap, &mut Visibility), GapOnly>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
-    let health_of = |send: bool| {
-        shown_health(if send {
-            state.snapshot.net_stats.send_health
-        } else {
-            state.snapshot.net_stats.recv_health
-        })
-    };
-    for (shaft, mut node) in &mut shafts {
-        let band = HealthBand::of(health_of(shaft.send));
+    for (shaft, mut node, mut fill) in &mut shafts {
+        let health = band_health(&state, shaft.send);
+        let band = HealthBand::of(health);
         let (left, width) = owned_shaft_span(shaft.send, band);
         let (left, width, border) = (
             Val::Percent(left),
@@ -369,34 +437,69 @@ fn update_owned_arrow_art(
             node.width = width;
             node.border = border;
         }
+        fill.set_if_neq(BackgroundColor(health_color(health)));
     }
     for (head, mut visibility) in &mut heads {
-        visibility.set_if_neq(
-            if HealthBand::of(health_of(head.send)) == HealthBand::Down {
-                Visibility::Hidden
-            } else {
-                Visibility::Inherited
-            },
-        );
+        let down = HealthBand::of(band_health(&state, head.send)) == HealthBand::Down;
+        visibility.set_if_neq(if down {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
     }
     for (gap, mut visibility) in &mut gaps {
-        visibility.set_if_neq(if HealthBand::of(health_of(gap.send)) == HealthBand::Down {
+        let down = HealthBand::of(band_health(&state, gap.send)) == HealthBand::Down;
+        visibility.set_if_neq(if down {
             Visibility::Inherited
         } else {
             Visibility::Hidden
         });
     }
-    for (segment, mut color) in &mut segments {
-        let health = health_of(segment.send);
-        let base = health_color(health);
-        let shaft_phase = if segment.send { phase } else { 3 - phase };
-        let highlighted = HealthBand::of(health) != HealthBand::Down
-            && (segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1));
-        color.set_if_neq(BackgroundColor(if highlighted {
-            base.mix(&Color::WHITE, 0.35)
+}
+
+type NotchParts<'a> = (
+    &'a OwnedArrowNotch,
+    &'a mut Node,
+    &'a mut BackgroundColor,
+    &'a mut Visibility,
+);
+type HeadFillParts<'a> = (&'a OwnedArrowHeadFill, &'a mut BackgroundColor);
+
+/// The parts that follow the animation phase: notches and head tone.
+fn update_owned_arrow_motion(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut notches: Query<NotchParts, Without<OwnedArrowHeadFill>>,
+    mut head_fills: Query<HeadFillParts, Without<OwnedArrowNotch>>,
+) {
+    let phase = arrow_phase(time.elapsed_secs_f64());
+    for (notch, mut node, mut fill, mut visibility) in &mut notches {
+        let health = band_health(&state, notch.send);
+        let band = HealthBand::of(health);
+        let start = NOTCH_STARTS[phase]
+            .get(notch.index)
+            .filter(|_| band != HealthBand::Down);
+        visibility.set_if_neq(if start.is_some() {
+            Visibility::Inherited
         } else {
-            base
-        }));
+            Visibility::Hidden
+        });
+        fill.set_if_neq(BackgroundColor(scaled(health_color(health), NOTCH_SHADE)));
+        if let Some(&start) = start {
+            let (_, width) = owned_shaft_span(notch.send, band);
+            let want = owned_notch_node(notch.send, start, width);
+            if (node.left, node.right, node.width) != (want.left, want.right, want.width) {
+                *node = want;
+            }
+        }
+    }
+    for (head, mut fill) in &mut head_fills {
+        let health = band_health(&state, head.send);
+        fill.set_if_neq(BackgroundColor(head_color(
+            health_color(health),
+            HealthBand::of(health),
+            phase,
+        )));
     }
 }
 
