@@ -1,0 +1,52 @@
+{
+ "title": "Mog House floor change and exit: the six trial log stamps appear",
+ "bead": "kuluu-next-o1jr",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w48",
+ "host": "Mac mini, shared xi-trial",
+ "kuluu_commit": "a3c496591",
+ "profile": "baseline, minimal-ui, --timing (30 FPS), 1280x720",
+ "character": "Surveynat (charid 10), account svnat1111",
+ "reference": "not launched",
+ "rust_log": "info,event_trace=trace,kuluu::view_native::zone_transition=debug",
+ "fixture": "offline UPDATE: zone 230, pos (0,-0.01,0), rot 192, moghouse 10, mhflag 167",
+ "stamps": {
+  "T0": "info kuluu_session::session::keepalive 'sending 0x05E MAPRECT (zmrq mog-house exit)'",
+  "T1": "info kuluu_session::session::keepalive '0x00B LOGOUT zone change decoded'",
+  "T2": "info kuluu_session::session 'map login sent'",
+  "T3": "info kuluu_session::session::handlers::login '0x00A LOGIN decoded'",
+  "T4": "debug kuluu::view_native::zone_transition 'zone-in: overlay state' fade=FadingIn",
+  "T5": "same line, fade=Idle"
+ },
+ "transitions": [
+  {
+   "name": "Change floors 1F to 2F",
+   "kind": "Mog2F",
+   "times": [
+    "22:23:18.274657",
+    "22:23:19.267469",
+    "22:23:22.028861",
+    "22:23:22.275994",
+    "22:23:22.789151",
+    "22:23:23.245542"
+   ]
+  },
+  {
+   "name": "Area you entered from, from 2F",
+   "kind": "Home",
+   "times": [
+    "22:24:09.819996",
+    "22:24:10.361736",
+    "22:24:13.573654",
+    "22:24:13.598910",
+    "22:24:14.197437",
+    "22:24:14.550274"
+   ]
+  }
+ ],
+ "counts": "each stamp appears once per transition, in order T0 to T5",
+ "t0_floor_change": "confirmed: T0 fires for the floor change, with kind=Mog2F",
+ "note": "Loaded host; these times are not a timing score.",
+ "result": "pass (log stamps only)",
+ "evidence": "artifacts/implement-d433-w48/k2.log"
+}

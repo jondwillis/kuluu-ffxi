@@ -5206,6 +5206,9 @@ fn track_actor_positions(
 /// A 0x51 zone-routine stop releases the hold its 0x2D armed and becomes a
 /// stop of that routine on the actor the 0x2D cue played it on, in the same
 /// place in the cue order. A stop with no armed routine plays nothing.
+///
+/// An actor stop releases the holds of the routines it kills
+/// ([`release_stopped_holds`]).
 fn arm_motion_holds(
     runner: &mut DialogRunner,
     raw_cues: Vec<EventCue>,
@@ -5219,6 +5222,9 @@ fn arm_motion_holds(
         if let EventCue::ZoneSchedulerStop { key } = cue {
             routed.extend(stop_zone_routine(runner, pending, key));
             continue;
+        }
+        if let EventCue::ActorStopAction { actor, key } = cue {
+            release_stopped_holds(runner, pending, resolve_actor(actor, event_entity), key);
         }
         arm_motion_hold(runner, &cue, root, event_entity, zone, pending);
         routed.push(cue);
@@ -5257,6 +5263,31 @@ fn stop_zone_routine(
             }
         })
         .collect()
+}
+
+/// Release the holds of the routines a stop cue kills on `wire`: the ones named
+/// `key`, or every one. The renderer removes a stopped routine without a finish
+/// report. The reference stop kills the routine
+/// (docs/reference-citation-events-vm2-contracts.json), and a routine wait only
+/// asks whether it still exists
+/// (docs/event-0x55-wait-count-static-trace-implement-0e8f-w23-20261224.json).
+/// A turn is not a routine, and a zone routine stops through 0x51.
+fn release_stopped_holds(
+    runner: &mut DialogRunner,
+    pending: &mut PendingMotionHolds,
+    wire: CutsceneActor,
+    key: Option<FourCc>,
+) {
+    pending.retain(|&(actor, routine), &mut ((lookup, vm_key), ..)| {
+        let stopped = actor == wire
+            && key.is_none_or(|key| key == routine)
+            && vm_key != ffxi_event::TURN_HOLD_KEY
+            && lookup != ActorLookup::ZONE;
+        if stopped {
+            runner.release_action_hold(lookup, vm_key);
+        }
+        !stopped
+    });
 }
 
 /// Arm the hold for one motion cue; see [`arm_motion_holds`].
@@ -8178,6 +8209,46 @@ pub(crate) mod tests {
             matches!(session.tick(0.0), Advance::Ended { .. }),
             "the renderer's finish report releases it; the 0x53 advances next tick"
         );
+    }
+
+    /// Event 758 stops each camera routine with 0x52 before it starts the next, so the stopped
+    /// one is never reported. Its hold goes with the stop, and the 0x53 behind it runs on.
+    #[test]
+    fn a_stop_releases_the_hold_of_the_routine_it_kills() {
+        use crate::test_support::NPC;
+        const KEY: [u8; 4] = *b"kue0";
+        let routine_op = |op: u8| {
+            let mut data = vec![op];
+            data.extend(NPC.to_le_bytes()); // actor1 @1
+            data.extend(0u32.to_le_bytes()); // actor2 @5
+            data.extend(KEY); // key @9
+            data
+        };
+        let mut stop_all = vec![0x5F, 0x02]; // stops every routine, without a yield
+        stop_all.extend(NPC.to_le_bytes()); // actor @2
+        let mut kill_last = vec![0xC1];
+        kill_last.extend(NPC.to_le_bytes()); // actor @1
+        for stop in [routine_op(0x50), stop_all, kill_last] {
+            let program = [
+                routine_op(0x2C),
+                vec![0x58], // YIELD: the stop runs on the next tick
+                stop,
+                routine_op(0x53),
+                vec![0x21],
+            ]
+            .concat();
+            let mut session = schedulor_session(program);
+            // 0x5F 02 and 0xC1 emit nothing for an actor no 0x0E has published.
+            session.note_entity_type(NPC, (NPC & 0xFFF) as u16, 2);
+            assert!(matches!(
+                session.begin_ready(schedulor_trigger()).unwrap(),
+                Begin::Waiting
+            ));
+            assert_eq!(session.pending_motion_holds.len(), 1);
+            let ended = (0..4).any(|_| matches!(session.tick(0.1), Advance::Ended { .. }));
+            assert!(ended, "the 0x53 does not wait on the stopped routine");
+            assert!(session.pending_motion_holds.is_empty());
+        }
     }
 
     /// The gathering event 901 opens with 0x6E on the player and 0x99 after it
