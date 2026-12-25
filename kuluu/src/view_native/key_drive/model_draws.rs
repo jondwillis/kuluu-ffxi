@@ -294,7 +294,11 @@ mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
+    use kuluu_render::ffxi_actor_render::CutsceneOpacity;
     use kuluu_render::hud::config_page::ConfigKeyExt;
+    use kuluu_render::skinned_ffxi_material::{
+        FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial,
+    };
     use kuluu_snapshot::EntityKind;
 
     #[test]
@@ -362,6 +366,60 @@ mod tests {
         assert_eq!(actors[0]["visible_meshes"], 1);
         assert_eq!(actors[0]["submitted"], true);
         assert_eq!(actors[1]["submitted"], false);
+    }
+
+    /// An actor that is submitted can still draw nothing, so the reply names what its parts'
+    /// draw records and materials do to the pixels.
+    #[test]
+    fn an_actor_reports_the_alpha_its_parts_draw_with() {
+        let mut world = World::new();
+        world.spawn((OperatorCamera, VisibleEntities::default()));
+        let mut registry = FfxiSkinRegistry::default();
+        let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut parts = Vec::new();
+        for (opacity, tint_alpha, fading) in [(0.25, 1.0, true), (1.0, 0.5, false)] {
+            let slot = registry.alloc_instance(FfxiInstance {
+                opacity,
+                tint: Vec4::new(1.0, 1.0, 1.0, tint_alpha),
+                ..default()
+            });
+            let material = materials.add(FfxiSkinnedMaterial {
+                base_color_texture: None,
+                fading,
+                depth_only: false,
+                overlay_texture: None,
+            });
+            parts.push((FfxiInstanceSlot(slot), MeshMaterial3d(material)));
+        }
+        world.insert_resource(registry);
+        world.insert_resource(materials);
+        let owner = |id| WorldEntity {
+            id,
+            act_index: 1,
+            kind: EntityKind::Npc,
+        };
+        let drawn = world.spawn((owner(1), CutsceneOpacity(0.25))).id();
+        for part in parts {
+            world.spawn((FfxiActorMeshChild, part, ChildOf(drawn)));
+        }
+        let bare = world.spawn(owner(2)).id();
+        world.spawn((FfxiActorMeshChild, ChildOf(bare)));
+
+        let out = read(&mut world);
+        assert_eq!(
+            out["actors"][0]["draw_alpha"],
+            serde_json::json!({
+                "opacity": [0.25, 1.0],
+                "tint_alpha": [0.5, 1.0],
+                "reveal": [1.0, 1.0],
+                "composite_gain": [0.0, 0.0],
+            })
+        );
+        assert_eq!(out["actors"][0]["blended_meshes"], 1);
+        assert_eq!(out["actors"][0]["event_opacity"], 0.25);
+        assert_eq!(out["actors"][1]["draw_alpha"], serde_json::Value::Null);
+        assert_eq!(out["actors"][1]["blended_meshes"], 0);
+        assert_eq!(out["actors"][1]["event_opacity"], serde_json::Value::Null);
     }
 
     #[test]
