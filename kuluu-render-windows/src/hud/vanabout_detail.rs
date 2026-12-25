@@ -425,7 +425,7 @@ mod tests {
             count: 2,
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
-            done: false,
+            state: DetailState::Plain,
             repeatable: false,
             prompt: true,
             question: if hold {
@@ -565,6 +565,63 @@ mod tests {
             .query::<&Text>()
             .iter(world)
             .any(|text| text.0 == "Number Required :  2/1"));
+    }
+
+    /// The reference draws a green title and a large mark for a record in the
+    /// log (artifacts/implement-084c-w336/roe_remove_ref.png), a yellow title
+    /// and a small mark for a claimable one (roe_claim_ref.png), and a white
+    /// title for one not in the log (roe_set_ref.png).
+    #[test]
+    fn the_title_colour_and_mark_follow_the_record_state() {
+        let in_log = VanaboutRowClass::InLog.look();
+        let claimable = VanaboutRowClass::Completable.look();
+        let done = VanaboutRowClass::Done.look();
+        for (state, colour, size, orb) in [
+            (
+                DetailState::Plain,
+                theme::TITLE,
+                in_log.orb_size,
+                in_log.orb,
+            ),
+            (DetailState::InLog, in_log.text, in_log.orb_size, in_log.orb),
+            (
+                DetailState::Claimable,
+                claimable.text,
+                claimable.orb_size,
+                claimable.orb,
+            ),
+            (DetailState::Done, done.text, done.orb_size, done.orb),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.state = state;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let surface = world
+                .query_filtered::<Entity, With<Surface>>()
+                .single(world)
+                .unwrap();
+            let pane = world.get::<Children>(surface).unwrap()[0];
+            let title_row = world.get::<Children>(pane).unwrap()[0];
+            let parts = world.get::<Children>(title_row).unwrap();
+            let (mark, title) = (parts[0], parts[1]);
+            assert_eq!(
+                world.get::<TextColor>(title).unwrap().0,
+                colour,
+                "{state:?}"
+            );
+            assert_eq!(
+                world.get::<Node>(mark).unwrap().width,
+                size.val(),
+                "{state:?}"
+            );
+            assert_eq!(
+                world.get::<BackgroundColor>(mark).unwrap().0,
+                orb,
+                "{state:?}"
+            );
+        }
     }
 
     #[test]

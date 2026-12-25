@@ -1100,7 +1100,7 @@ mod tests {
 
     #[test]
     fn an_open_detail_replaces_the_vanabout_list() {
-        use super::super::vanabout_detail::{DetailQuestion, VanaboutDetail};
+        use super::super::vanabout_detail::{DetailQuestion, DetailState, VanaboutDetail};
         let mut app = app_with_cursor_at_top();
         app.init_resource::<VanaboutDetailView>();
         app.update();
@@ -1111,7 +1111,7 @@ mod tests {
             count: 1,
             required: 80,
             rewards: String::new(),
-            done: false,
+            state: DetailState::Plain,
             repeatable: false,
             prompt: false,
             question: DetailQuestion::Remove,

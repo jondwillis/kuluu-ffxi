@@ -8,7 +8,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuRowAction, MenuRowId, MenuRowSelection, MenuSurface, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::vanabout_detail::{
-    DetailQuestion, QuestsDetailOverlay, VanaboutDetailPresentationAvailable,
+    DetailQuestion, DetailState, QuestsDetailOverlay, VanaboutDetailPresentationAvailable,
 };
 use kuluu_render::hud::vanabout_list::{
     QuestsListPages, VanaboutListPresentationAvailable, VanaboutRowClass,
@@ -17,8 +17,8 @@ use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, Stage};
 
 use super::model::{
-    category_page, rewards_text, EminenceRequest, CURRENT_PAGE, DETAIL_PAGE, NO, NO_CURRENT,
-    NO_CURSOR, YES, YES_CURSOR,
+    category_page, rewards_text, EminenceRequest, ObjectiveStatus, CURRENT_PAGE, DETAIL_PAGE, NO,
+    NO_CURRENT, NO_CURSOR, YES, YES_CURSOR,
 };
 use super::EminencePlugin;
 use crate::view_native::text_input::provider_menu::ProviderMenuAction;
@@ -573,6 +573,21 @@ fn leaving_the_zone_closes_the_detail_and_clears_the_pages() {
     assert_eq!(overlay_question(&app), None);
     assert!(projection(&app, CURRENT_PAGE).is_none());
     assert!(app.world().resource::<QuestsListPages>().0.is_empty());
+}
+
+#[test]
+fn the_detail_state_follows_the_log_and_the_count() {
+    let current = |count| ObjectiveStatus::Current {
+        count,
+        fixed: false,
+    };
+    assert_eq!(current(0).detail_state(1), DetailState::InLog);
+    assert_eq!(current(1).detail_state(1), DetailState::Claimable);
+    assert_eq!(ObjectiveStatus::Done.detail_state(1), DetailState::Done);
+    assert_eq!(
+        ObjectiveStatus::Available { full: false }.detail_state(1),
+        DetailState::Plain
+    );
 }
 
 #[test]
