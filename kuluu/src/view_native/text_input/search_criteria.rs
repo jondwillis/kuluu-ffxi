@@ -621,26 +621,41 @@ mod tests {
 
     #[test]
     fn a_picked_list_row_sends_its_criterion() {
+        use PlayerSearchScope::{AllAreas, CurrentArea, Region};
         let unity = |cursor, own| pick_confirm(SearchPickKind::Unity, cursor, own);
-        assert_eq!(unity(0, Some(1)), Some((SearchCriterion::Unity(1), false)));
-        assert_eq!(unity(2, Some(1)), Some((SearchCriterion::Unity(2), false)));
-        assert_eq!(unity(11, None), Some((SearchCriterion::Unity(11), false)));
+        let leader = |id| Some((SearchCriterion::Unity(id), CurrentArea, false));
+        assert_eq!(unity(0, Some(1)), leader(1));
+        assert_eq!(unity(2, Some(1)), leader(2));
+        assert_eq!(unity(11, None), leader(11));
         assert_eq!(unity(0, Some(0)), None);
         assert_eq!(unity(0, None), None);
         let monstrosity = |cursor| pick_confirm(SearchPickKind::Monstrosity, cursor, None);
-        assert_eq!(
-            monstrosity(0),
-            Some((SearchCriterion::Monstrosity, true)),
-            "the list stays open"
-        );
-        assert_eq!(monstrosity(1), None);
-        assert_eq!(monstrosity(2), None);
-        let comment = |cursor| pick_confirm(SearchPickKind::Comment, cursor, None);
-        assert_eq!(
-            comment(2),
-            Some((SearchCriterion::Comment(Genre::MissionsAndQuests), false))
-        );
-        assert_eq!(comment(3), None);
+        for (cursor, scope) in [(0, CurrentArea), (1, Region), (2, AllAreas)] {
+            assert_eq!(
+                monstrosity(cursor),
+                Some((SearchCriterion::Monstrosity, scope, true)),
+                "the list stays open"
+            );
+        }
+        assert_eq!(monstrosity(3), None);
+        for (cursor, genre) in Genre::ALL.into_iter().enumerate() {
+            assert_eq!(
+                pick_confirm(SearchPickKind::Comment, cursor, None),
+                Some((SearchCriterion::Comment(genre), CurrentArea, false))
+            );
+        }
+    }
+
+    #[test]
+    fn the_comment_list_reopens_on_the_last_category() {
+        let mut memory = SearchCriteriaMemory::default();
+        let mut nav = memory.open_pick(SearchPickKind::Comment);
+        for _ in 0..3 {
+            nav.step(true);
+        }
+        memory.remember_pick(&nav);
+        assert_eq!(memory.open_pick(SearchPickKind::Comment).focus.cursor, 3);
+        assert_eq!(memory.open_pick(SearchPickKind::Unity).focus.cursor, 0);
     }
 
     #[test]

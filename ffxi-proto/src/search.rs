@@ -2505,16 +2505,61 @@ mod tests {
     }
 
     #[test]
-    fn unobserved_comment_categories_have_no_request() {
+    fn comment_item_row() {
         use crate::map::search_comment::Genre;
-        for genre in [
-            Genre::Item,
-            Genre::Linkshell,
-            Genre::LookingForFriends,
-            Genre::Others,
-        ] {
-            let criterion = SearchCriterion::Comment(genre);
-            assert_eq!(PlayerSearchRequest::criterion(230, criterion), None);
-        }
+        assert_recorded_conditions(SearchCriterion::Comment(Genre::Item), "0014e6091000000400");
+    }
+
+    #[test]
+    fn comment_linkshell_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::Linkshell),
+            "0014e6091000000500",
+        );
+    }
+
+    #[test]
+    fn comment_looking_for_friends_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::LookingForFriends),
+            "0014e6091000000600",
+        );
+    }
+
+    #[test]
+    fn comment_others_row() {
+        use crate::map::search_comment::Genre;
+        assert_recorded_conditions(
+            SearchCriterion::Comment(Genre::Others),
+            "0014e6091000000700",
+        );
+    }
+
+    /// The Monstrosity region and All Areas picks, recorded from zone 230
+    /// (docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json).
+    fn assert_recorded_all_type(request: PlayerSearchRequest, recorded: &str) {
+        assert!(request.fits_frame());
+        let (request_type, conditions) = request.wire();
+        assert_eq!(request_type, TCP_SEARCH_ALL);
+        let hex: String = conditions.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(hex, recorded);
+    }
+
+    #[test]
+    fn monstrosity_current_region_row() {
+        assert_recorded_all_type(
+            PlayerSearchRequest::MonstrosityRegion(vec![233, 232, 231, 230]),
+            "0014e90a740539c29cc10c80005800c00000",
+        );
+    }
+
+    #[test]
+    fn monstrosity_all_areas_row() {
+        assert_recorded_all_type(
+            PlayerSearchRequest::MonstrosityAllAreas,
+            "00640002c006000000",
+        );
     }
 }

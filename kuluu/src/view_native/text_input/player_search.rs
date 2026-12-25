@@ -823,6 +823,38 @@ mod tests {
     }
 
     #[test]
+    fn a_monstrosity_region_or_all_areas_pick_asks_beyond_the_zone() {
+        let command = |scope, zones: Vec<u16>| {
+            let submit = PlayerSearchSubmit {
+                scope,
+                origin: SearchOrigin::Menu,
+                filter: SearchFilter::default(),
+                zone: None,
+                name: None,
+                list: SearchList::Criterion(SearchCriterion::Monstrosity),
+            };
+            search_command(&submit, 1, zones, &SceneSnapshot::default())
+        };
+        for (scope, zones) in [
+            (PlayerSearchScope::Region, vec![233, 232, 231, 230]),
+            (PlayerSearchScope::AllAreas, Vec::new()),
+        ] {
+            assert!(matches!(
+                command(scope, zones.clone()),
+                AgentCommand::PlayerMonstrositySearch { scope: s, zones: z, .. }
+                    if s == scope && z == zones
+            ));
+        }
+        assert!(matches!(
+            command(PlayerSearchScope::CurrentArea, Vec::new()),
+            AgentCommand::PlayerCriterionSearch {
+                criterion: SearchCriterion::Monstrosity,
+                ..
+            }
+        ));
+    }
+
+    #[test]
     fn the_scope_rows_send_their_queries() {
         let (table, snapshot) = areas();
         let mut stack = search_stack();
