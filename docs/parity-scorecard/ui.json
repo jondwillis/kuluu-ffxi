@@ -237,12 +237,11 @@
   {
    "family": "ui",
    "scenario": "Size and alignment: Edit Equip Set grid window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Grid, labels, piece actions and first page match; on the last page of the piece list the scroll thumb is drawn outside the pane.",
+   "status": "matched",
+   "reason": "2026-12-25 Kuluu d40dabfad: grid, list, strip, rows, icons and scroll thumb on first and last page agree; remaining slot editor behaviour differences are on the slot editor row.",
    "bead": "kuluu-next-zqlo.31.24",
-   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/eqpiece_bottom_kuluu.png",
-   "identity": "084c-w228-ff6675e15"
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/scroll_thumb.png",
+   "identity": "084c-w249-d40dabfad"
   },
   {
    "family": "ui",
@@ -410,12 +409,11 @@
   {
    "family": "ui",
    "scenario": "Edit Equip. Set: Options box is drawn on every open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "In one client the Options level was open and no box was drawn.",
+   "status": "matched",
+   "reason": "2026-12-25 Kuluu d40dabfad: drawn on Set001 and Set003 after the Emote List, Edit Macro and ten !additem.",
    "bead": "kuluu-next-zqlo.31.45",
-   "evidence": "docs/ui-check-batch11b-record-implement-084c-w228-20261224.json; artifacts/implement-084c-w228/eqaction_kuluu.png",
-   "identity": "084c-w228-ff6675e15"
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/options_after_additem.png",
+   "identity": "084c-w249-d40dabfad"
   },
   {
    "family": "ui",
@@ -424,6 +422,24 @@
    "bead": "kuluu-next-zqlo.31.13",
    "evidence": "docs/ui-check-components-delivery-equipset-implement-084c-w222-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Edit Equip. Set piece list: each slot lists the same items, labels and order",
+   "status": "matched",
+   "reason": "All 16 slot lists match the recorded reference lists.",
+   "bead": "kuluu-next-zqlo.31.49",
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/pieces_slots_1.png artifacts/implement-084c-w249/pieces_slots_2.png",
+   "identity": "084c-w249-d40dabfad"
+  },
+  {
+   "family": "ui",
+   "scenario": "Edit Equip. Set piece list: item detail box under the grid and ammo stack counts",
+   "status": "matched",
+   "reason": "Box describes the item under the list cursor; ammo icons carry 98, 96, 9.",
+   "bead": "kuluu-next-zqlo.31.54",
+   "evidence": "docs/ui-check-batch13a-record-implement-084c-w249-20261225.json; artifacts/implement-084c-w249/card_pair.png artifacts/implement-084c-w249/ammo_pair.png",
+   "identity": "084c-w249-d40dabfad"
   }
  ]
 }
