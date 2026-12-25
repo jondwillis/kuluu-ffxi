@@ -705,9 +705,9 @@ impl EntityMotion {
 /// placement, not travel; the fastest event walk is far below it.
 const EVENT_SNAP_YPS: f32 = 60.0;
 
-/// Seconds that a cutscene-moved actor reads as moving after its last event step. The reference
-/// holds wlk0 0.41 s past the last step of a 1.06 yalm/s event walk
-/// (docs/cs955-player-and-move-speed-20261221.json).
+/// Seconds that a cutscene-moved actor reads as moving after its last event step, unless an event
+/// placement ends the walk. The reference holds wlk0 0.41 s past the last step of a 1.06 yalm/s
+/// event walk (docs/cs955-player-and-move-speed-20261221.json).
 pub const EVENT_WALK_TAIL_SECS: f32 = 0.4;
 
 /// Smallest one-frame ground displacement of a cutscene-moved actor that counts as an event step.
@@ -849,6 +849,11 @@ pub fn track_entity_motion_system(
 
         // An event walk sets the reference moving flag on its first step and holds the walk a
         // fixed time past its last step, so neither end follows the smoothed speed.
+        // A placement ends the walk at once
+        // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json placement_rule).
+        if placed {
+            last_event_step.remove(&world.id);
+        }
         let moving = if cutscene_owned {
             let now = time.elapsed_secs();
             if (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM {
