@@ -119,6 +119,7 @@ fn random_name_key(
     mut keys: MessageReader<KeyboardInput>,
     mut state: ResMut<RenameState>,
     mut fields: Query<&mut TextField>,
+    dat: Option<Res<DatRootRes>>,
 ) {
     let pressed = keys
         .read()
@@ -132,7 +133,8 @@ fn random_name_key(
     let seed = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos() as u64);
-    let name = random_name(seed);
+    let root = dat.as_deref().and_then(DatRootRes::get);
+    let name = random_name(rename.character.race, root, seed);
     for mut field in &mut fields {
         field.cursor = name.len();
         field.value.clone_from(&name);
