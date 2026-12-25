@@ -24,6 +24,7 @@ use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
 use super::style::{self, pt};
+use super::tinted_text::TintedText;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
 use kuluu_render_ui::input_mode::InputMode;
@@ -151,7 +152,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 for line in 0..=DETAIL_LINES {
                     text.spawn((
                         CardLine(line),
-                        Text::new(""),
+                        TintedText::default(),
                         detail_text_style(),
                         TextLayout::default(),
                         TextColor(theme::TEXT),
@@ -243,7 +244,7 @@ pub(super) struct CardParts<'w, 's> {
         's,
         (
             &'static CardLine,
-            &'static mut Text,
+            &'static mut TintedText,
             &'static mut Node,
             &'static mut TextLayout,
         ),
@@ -405,7 +406,7 @@ pub(super) fn update_layout_list(
         } else {
             lines.get(line - 1).map(String::as_str)
         };
-        text.set_if_neq(Text(value.unwrap_or_default().to_string()));
+        text.set_if_neq(TintedText(value.unwrap_or_default().to_string()));
         let justify = if *line > 0 && footer == Some(line - 1) {
             Justify::Right
         } else {

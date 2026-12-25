@@ -162,7 +162,8 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         Some(rows.len() - 1)
     } else if let Some(furnishing) = s.furnishing {
         kuluu_render_ui::ui_font::ElementIcon::from_index(furnishing.element).map(|element| {
-            rows.push(format!("<{} STG:{}>", element.glyph(), furnishing.storage));
+            // The cell, not the bare glyph, so the card draws the element's icon.
+            rows.push(format!("<{} STG:{}>", element.cell(), furnishing.storage));
             rows.len() - 1
         })
     } else {

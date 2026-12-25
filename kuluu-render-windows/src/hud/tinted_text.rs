@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 
 use crate::hud::icon_cell::{
     add_icon_cells, fit_icon_cells, sync_line_runs, LineRun, RunChild, RunStyle,
@@ -81,13 +81,14 @@ type TintedRoot = (
     Option<&'static TextColor>,
     Option<&'static TextFont>,
     Option<&'static LineHeight>,
+    Option<&'static LetterSpacing>,
     Option<&'static Children>,
 );
 
 /// Sets each changed root to its leading text run, and its children to the
 /// later runs through [`sync_line_runs`]. A text without an element icon
-/// stays whole in the root. The children take the root's font and line
-/// height, so an icon line keeps the pitch of the other lines.
+/// stays whole in the root. The children take the root's font, line height
+/// and letter spacing, so an icon line matches the other lines.
 pub fn sync_tinted_text(
     mut commands: Commands,
     roots: Query<
@@ -100,7 +101,7 @@ pub fn sync_tinted_text(
     mut texts: Query<&mut Text>,
     mut spans: Query<RunChild, With<TintedSpan>>,
 ) {
-    for (entity, source, color, font, line_height, children) in &roots {
+    for (entity, source, color, font, line_height, letter_spacing, children) in &roots {
         let base = color.map_or(theme::TEXT, |color| color.0);
         let mut runs = tint_runs(source);
         let root = match runs.first() {
@@ -125,7 +126,7 @@ pub fn sync_tinted_text(
         let style = RunStyle {
             font: font.cloned().unwrap_or_default(),
             line_height: line_height.copied().unwrap_or_default(),
-            letter_spacing: default(),
+            letter_spacing: letter_spacing.copied().unwrap_or_default(),
         };
         sync_line_runs(
             &mut commands,
