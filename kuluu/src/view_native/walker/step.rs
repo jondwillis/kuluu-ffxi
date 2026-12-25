@@ -10,6 +10,7 @@
 //!    envelope at `speed_yps * dt`; Airborne integrates `FallModel` and lands
 //!    when a floor enters the swept band; every rise is gated by the ceiling
 //!    hold and sanity-capped at STEP_MAX per tick.
+//!
 //! The retail contact check is an identified binary read: docs/reference-citation-actors-walker-contracts.json.
 
 use bevy::math::{Vec2, Vec3};
