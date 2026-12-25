@@ -1,5 +1,7 @@
 //! The Layout furnishing list and its detail card
-//! (docs/mog-layout-reference-observations-20261216.json).
+//! (docs/mog-layout-reference-observations-20261216.json). The names of placed
+//! furnishings are pale green
+//! (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
 //!
 //! Layout > Mog Safe drew the safe's furnishings in slot order, ten rows at a
 //! time with their icons, at the upper left, and a detail card for the row
@@ -231,6 +233,7 @@ type WindowFilter = (
     Or<(With<MogLayoutListWindow>, With<MogLayoutDetailCard>)>,
     Without<CardLine>,
 );
+type NameParts = (&'static ListName, &'static mut Text, &'static mut TextColor);
 type NameFilter = (Without<CardLine>, Without<ListCount>);
 type CountFilter = (
     With<ListCount>,
@@ -246,7 +249,7 @@ pub(super) struct ListParts<'w, 's> {
     windows: Query<'w, 's, &'static mut Node, WindowFilter>,
     bars: Query<'w, 's, (&'static ListBar, &'static mut Visibility)>,
     icons: Query<'w, 's, (&'static ListIcon, &'static mut ImageNode), Without<CardIcon>>,
-    names: Query<'w, 's, (&'static ListName, &'static mut Text), NameFilter>,
+    names: Query<'w, 's, NameParts, NameFilter>,
     counts: Query<'w, 's, (&'static ListCount, &'static mut Text, &'static mut Node), CountFilter>,
 }
 
@@ -267,11 +270,22 @@ pub(super) struct CardParts<'w, 's> {
     icon: Query<'w, 's, &'static mut ImageNode, With<CardIcon>>,
 }
 
-/// One row of an open list: the item and the count its icon shows.
+/// The colour of a row's name.
+fn name_colour(placed: bool, under_cursor: bool) -> Color {
+    match (placed, under_cursor) {
+        (false, _) => theme::TEXT,
+        (true, false) => theme::PLACED_FURNISHING_TEXT,
+        (true, true) => theme::PLACED_FURNISHING_CURSOR_TEXT,
+    }
+}
+
+/// One row of an open list: the item, the count its icon shows, and whether it
+/// is a furnishing that stands in the room.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ListedItem {
     item: u16,
     count: String,
+    placed: bool,
 }
 
 /// The rows of the open list frame, or `None` when no list is open. The
@@ -306,6 +320,16 @@ fn listed_items(
             .find(|item| item.index == slot)?;
         crate::hud::item_screen::stack_count_label(stack.item_no, stack.quantity)
     };
+    // The session lists no furnishing that stands on the other floor.
+    let placed = |row: usize| {
+        dialog
+            .layout_list_slot(row)
+            .is_some_and(|(container, slot)| {
+                snap.furnishings
+                    .iter()
+                    .any(|placed| (placed.container, placed.slot) == (container, slot))
+            })
+    };
     Some(
         dialog
             .item_rows
@@ -315,6 +339,7 @@ fn listed_items(
             .map(|(row, &item)| ListedItem {
                 item,
                 count: count(row).unwrap_or_default(),
+                placed: placed(row),
             })
             .collect(),
     )
@@ -363,9 +388,11 @@ pub(super) fn update_layout_list(
         let handle = row_item(*slot).and_then(|item| art.icon(item));
         item_ui::set_icon(&mut image, handle);
     }
-    for (ListName(slot), mut text) in &mut list.names {
+    for (ListName(slot), mut text, mut colour) in &mut list.names {
         let name = row_item(*slot).map(|item| art.name(item));
         text.set_if_neq(Text(name.unwrap_or_default()));
+        let placed = items.get(*top + slot).is_some_and(|row| row.placed);
+        colour.set_if_neq(TextColor(name_colour(placed, *top + slot == cursor)));
     }
     for (ListCount(slot), mut text, mut node) in &mut list.counts {
         let count = items
@@ -476,6 +503,80 @@ mod tests {
         };
         assert_eq!(list_title(1, 2, &snapshot), "Mog Safe 2/50");
         assert_eq!(list_title(9, 0, &snapshot), "Mog Safe 2");
+    }
+
+    /// Placed furnishings read in pale green, paler still under the cursor, and
+    /// the rest in the body colour
+    /// (docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json).
+    #[test]
+    fn placed_furnishings_read_apart_from_unplaced_ones() {
+        use kuluu_render_ui::input_mode::DialogCursor;
+        use kuluu_snapshot::{DialogState, FurnishingPlacement, MOG_MENU_NPC_ID};
+        let placed = |slot, item| FurnishingPlacement {
+            container: 1,
+            slot,
+            item,
+            floor: 0,
+            column: 0,
+            level: 0,
+            row: 0,
+            rotation: 0,
+            growth: 0,
+            seed: 0,
+            mannequin: None,
+        };
+        let level = MogHouseMenuLevel::LayoutList;
+        // Rows: a placed bed, an unplaced table, a placed flowerpot.
+        let snapshot = SceneSnapshot {
+            dialog: Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                nums: vec![1, 1, 2, 4],
+                item_rows: vec![Some(2), Some(23), Some(217)],
+                ..Default::default()
+            }),
+            furnishings: vec![placed(1, 2), placed(4, 217)],
+            ..SceneSnapshot::default()
+        };
+        let mut app = App::new();
+        app.insert_resource(Assets::<Image>::default())
+            .insert_resource(ItemDatRoot::default())
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(MogHouseMenuOwned)
+            .add_systems(Startup, spawn_layout_list)
+            .add_systems(Update, update_layout_list);
+        let colours = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut names = world.query::<(&ListName, &TextColor)>();
+            let mut rows: Vec<(usize, Color)> = names
+                .iter(world)
+                .map(|(ListName(row), colour)| (*row, colour.0))
+                .collect();
+            rows.sort_by_key(|(row, _)| *row);
+            rows.into_iter()
+                .take(3)
+                .map(|(_, colour)| colour)
+                .collect::<Vec<_>>()
+        };
+        let on_bed = colours(&mut app);
+        assert_eq!(on_bed[1], theme::TEXT);
+        assert_ne!(on_bed[2], theme::TEXT);
+        assert_ne!(on_bed[0], theme::TEXT);
+        assert_ne!(on_bed[0], on_bed[2], "the cursor row is paler");
+
+        app.insert_resource(InputMode::Dialog(DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        }));
+        let on_table = colours(&mut app);
+        assert_eq!(on_table[0], on_table[2]);
+        assert_eq!(on_table[1], theme::TEXT);
     }
 
     /// The seed list badges each stack with its size; the pot list does not

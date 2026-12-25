@@ -3679,8 +3679,8 @@ pub enum MogHouseMenuLevel {
     /// The Layout view with no menu, after Escape from the Layout menu.
     LayoutPlace,
     /// The furnishings of one safe, which a Layout safe row opens.
-    /// [`DialogState::nums`] holds the container and [`DialogState::item_rows`]
-    /// the item of each row.
+    /// [`DialogState::nums`] holds the container and then the slot of each row,
+    /// and [`DialogState::item_rows`] the item of each row.
     LayoutList,
     /// The grid where a furnishing is moved to a cell, with no menu.
     /// [`DialogState::nums`] holds the [`LayoutEdit`].
@@ -4164,6 +4164,13 @@ impl DialogState {
         (self.mog_house_menu_level() == Some(MogHouseMenuLevel::LayoutList))
             .then(|| self.nums.first().and_then(|&n| u8::try_from(n).ok()))
             .flatten()
+    }
+
+    /// The safe and slot of row `row`, when this frame is the Layout list.
+    pub fn layout_list_slot(&self, row: usize) -> Option<(u8, u8)> {
+        let container = self.layout_list_container()?;
+        let slot = u8::try_from(*self.nums.get(row + 1)?).ok()?;
+        Some((container, slot))
     }
 
     /// Whether this frame draws as one Yes / No row, where Left and Right

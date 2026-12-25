@@ -60,7 +60,8 @@ pub(super) fn layout_place_menu() -> Menu {
 }
 
 /// The furnishings of `container` in slot order, as (slot, item). The viewer
-/// draws each row's name and icon from [`DialogState::item_rows`].
+/// draws each row's name and icon from [`DialogState::item_rows`], and finds
+/// the placed ones by the slots in [`DialogState::nums`].
 pub(super) fn layout_list_menu(container: u8, rows: &[(u8, u16)]) -> Menu {
     let mut menu = mog_level(
         MogHouseMenuLevel::LayoutList,
@@ -78,7 +79,9 @@ pub(super) fn layout_list_menu(container: u8, rows: &[(u8, u16)]) -> Menu {
             })
             .collect(),
     );
-    menu.view.nums = vec![i32::from(container)];
+    menu.view.nums = std::iter::once(i32::from(container))
+        .chain(rows.iter().map(|&(slot, _)| i32::from(slot)))
+        .collect();
     menu.view.item_rows = rows.iter().map(|&(_, item)| Some(item)).collect();
     menu
 }
