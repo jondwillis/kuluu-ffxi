@@ -296,6 +296,8 @@ fn slot_tops(app: &mut App) -> Vec<(usize, Val)> {
         .collect()
 }
 
+/// The reference answers stand twice as far from the frame as the question
+/// does (artifacts/implement-084c-w412/06-keyitem-question.png).
 #[test]
 fn examine_answers_sit_right_of_the_question_and_inside_the_frame() {
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
@@ -308,7 +310,7 @@ fn examine_answers_sit_right_of_the_question_and_inside_the_frame() {
         .left;
     assert_eq!(list, QUESTION_INDENT.val());
     for (_, _, margin) in slot_nodes(&mut app) {
-        assert_eq!(margin, LIST_INDENT.plus(-QUESTION_INDENT).val());
+        assert_eq!(margin, style::space::MARGIN.times(1.5).val());
     }
 }
 
