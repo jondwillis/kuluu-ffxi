@@ -22,8 +22,8 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute, MenuRowId};
 use kuluu_render::hud::vanabout_detail::DetailQuestion;
+use kuluu_render::keybinds::{Action, Bindings};
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
-use kuluu_render_ui::keybinds::{Action, Bindings};
 use kuluu_session::state::AgentCommand;
 
 use super::model::{

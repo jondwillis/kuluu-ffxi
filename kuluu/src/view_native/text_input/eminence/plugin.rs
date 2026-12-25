@@ -4,7 +4,7 @@ use ffxi_dat::roe_category::{RoeCategoryTree, ROE_ROOT_KEY};
 use kuluu_render::hud::menu_navigation::MenuNavigationSet;
 use kuluu_render::hud::vanabout_detail::QuestsDetailOverlay;
 use kuluu_render::hud::vanabout_list::QuestsListPages;
-use kuluu_render_ui::keybinds::Bindings;
+use kuluu_render::keybinds::Bindings;
 
 use super::input::{apply_actions, send_requests, turn_detail_page, validate, OpenDetail};
 use super::model::{category_page, EminenceEntry, EminenceRequest, RoeCategories, CURRENT_PAGE};
