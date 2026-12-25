@@ -1,5 +1,6 @@
-//! The chat line and `/equip` with the Equipment window open
-//! (kuluu-next-1yjl.106, kuluu-next-1yjl.107).
+//! The chat line with the Equipment window open, and the gear commands that
+//! an open window refuses (kuluu-next-1yjl.106, kuluu-next-1yjl.107,
+//! kuluu-next-1yjl.117).
 
 use super::macros::MacroRun;
 use super::*;
@@ -149,4 +150,42 @@ fn a_macro_equip_over_the_commands_menu_runs() {
     app.update();
     assert!(!feedback(&mut app).contains(&close_window_line()));
     assert!(sent_equip(&mut rx));
+}
+
+fn run_macro_line(app: &mut App, line: &str) -> Vec<CommandFeedback> {
+    app.world_mut()
+        .resource_mut::<MacroRun>()
+        .start(&[line.to_string()]);
+    app.update();
+    feedback(app)
+}
+
+#[test]
+fn equipset_over_the_equipment_window_is_refused() {
+    let (mut app, mut rx) = app(equipment());
+    assert_eq!(
+        run_macro_line(&mut app, "/equipset 1"),
+        [close_window_line()]
+    );
+    assert!(!sent_equip(&mut rx));
+    assert!(app.world().resource::<InputMode>().equipment_window_open());
+}
+
+#[test]
+fn a_macro_equip_over_the_items_window_or_the_status_screen_is_refused() {
+    for kind in [MenuKind::Items, MenuKind::Status] {
+        let mut stack = MenuStack::root();
+        stack.push(kind);
+        let (mut app, mut rx) = app(stack);
+        assert_eq!(
+            run_macro_line(&mut app, REMOVE_BODY),
+            [close_window_line()],
+            "{kind:?}"
+        );
+        assert!(!sent_equip(&mut rx), "{kind:?}");
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("{kind:?}: the window stays up after the line");
+        };
+        assert_eq!(stack.current().map(|l| l.kind), Some(kind));
+    }
 }
