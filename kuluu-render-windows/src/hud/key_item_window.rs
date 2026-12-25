@@ -43,6 +43,9 @@ const QUESTION_INDENT: style::Length = style::Length::points(22.0);
 const EXAMINE_TOP: style::Length = style::space::MARGIN.times(1.5);
 const EXAMINE_ROW_HEIGHT: style::Length = style::space::MARGIN.times(2.5);
 const EXAMINE_ANSWER_GAP: style::Length = style::space::MARGIN;
+/// Room that sets the examine answers right of their question. The reference
+/// answers stand twice as far from the frame as the question does.
+const EXAMINE_ANSWER_INDENT: style::Length = style::space::MARGIN.times(1.5);
 /// Orb mark of a not yet examined item: diameter, and room left of it in its
 /// row. The reference orb is yellow (sampled 213, 213, 98 from
 /// artifacts/parity-survey-61fc/g5/pairs/k2c.png).
@@ -482,7 +485,7 @@ fn update_key_item_window(
 }
 
 /// Row pitch and marks that follow the drawn list: the detail text uses the
-/// plain menu pitch, the examine answers sit in the bullet column, and orb
+/// plain menu pitch, the examine answers stand right of their question, and orb
 /// rows show their mark.
 fn style_key_item_rows(
     mode: Res<InputMode>,
@@ -499,9 +502,7 @@ fn style_key_item_rows(
     };
     let (height, margin) = match kind {
         Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
-        Some(MenuKind::KeyItemExamine { .. }) => {
-            (EXAMINE_ROW_HEIGHT, LIST_INDENT.plus(-QUESTION_INDENT))
-        }
+        Some(MenuKind::KeyItemExamine { .. }) => (EXAMINE_ROW_HEIGHT, EXAMINE_ANSWER_INDENT),
         _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
     };
     let examining = matches!(kind, Some(MenuKind::KeyItemExamine { .. }));
