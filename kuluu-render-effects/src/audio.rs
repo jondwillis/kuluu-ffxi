@@ -234,6 +234,10 @@ pub struct BgmSlots {
 
     /// A 0x5D ramp in flight on each slot; it moves `slot_gain`.
     pub slot_ramp: [Option<SlotRamp>; SLOT_COUNT],
+    /// The s2c 0x060 level of the stream that plays now; a track switch drops it.
+    pub live_gain: f32,
+    /// A 0x060 ramp in flight; it moves `live_gain`.
+    pub live_ramp: Option<SlotRamp>,
     /// The slot gain at the last 0x5C song change; the old track's switch fade starts there.
     pub switch_from_gain: Option<f32>,
 
@@ -256,6 +260,8 @@ impl Default for BgmSlots {
             tracks: [None; SLOT_COUNT],
             slot_gain: [UNITY_SLOT_GAIN; SLOT_COUNT],
             slot_ramp: [None; SLOT_COUNT],
+            live_gain: UNITY_SLOT_GAIN,
+            live_ramp: None,
             switch_from_gain: None,
             install_root: resolve_install_root(),
             event_cursor: 0,
@@ -652,12 +658,14 @@ pub fn apply_bgm_system(
             if let Ok(mut ent) = commands.get_entity(e) {
                 let fade = AudioFade::db_fade_out(fade_secs);
                 ent.insert(
-                    fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN))
+                    fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN) * slots.live_gain)
                         .holding_title(held_title),
                 );
             }
             *fade_clear_at = now + fade_secs + BGM_SWITCH_GAP_SECS;
         }
+        slots.live_gain = UNITY_SLOT_GAIN;
+        slots.live_ramp = None;
         let ramp_in = is_return_to_field(slots.active, resolved);
         slots.active = resolved;
         slots.bgm_loop_counter = None;
@@ -726,7 +734,7 @@ pub fn apply_bgm_system(
             PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if ramp_in {
                 0.0
             } else {
-                mute.bgm_gain() * slot_gain(&slots, slot)
+                mute.bgm_gain() * slot_gain(&slots, slot) * slots.live_gain
             })),
         ))
         .id();

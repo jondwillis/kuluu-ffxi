@@ -27,11 +27,13 @@ pub fn millibel_to_gain(millibel: f32) -> f32 {
 
 use super::*;
 
-/// The gain of the slot whose track plays now; unity with none.
+/// The gain of the stream that plays now: its slot's gain, or unity with none, under the
+/// 0x060 level.
 pub fn active_slot_gain(slots: &BgmSlots) -> f32 {
-    slots
-        .active
-        .map_or(UNITY_SLOT_GAIN, |(slot, _)| slot_gain(slots, slot))
+    slots.live_gain
+        * slots
+            .active
+            .map_or(UNITY_SLOT_GAIN, |(slot, _)| slot_gain(slots, slot))
 }
 
 /// A slot's gain. The title track has no wire slot and plays at unity.
@@ -43,7 +45,7 @@ pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
         .unwrap_or(UNITY_SLOT_GAIN)
 }
 
-/// Moves each running 0x5D ramp and applies the active slot's gain to its stream. A switch
+/// Moves each running 0x5D or 0x060 ramp and applies the active slot's gain to its stream. A switch
 /// fade owns its stream's volume while it runs, so a faded entity is left alone.
 pub fn drive_slot_gain_system(
     time: Res<Time>,
@@ -64,6 +66,13 @@ pub fn drive_slot_gain_system(
         let millibel = gain_to_millibel(gain * mute.bgm_gain()).round() as i32;
         info!(target: "audio::fade", slot = s, millibel, "slot gain ramp step");
     }
+    if let Some(mut ramp) = slots.live_ramp {
+        let (gain, done) = ramp.step(dt);
+        slots.live_gain = gain;
+        slots.live_ramp = (!done).then_some(ramp);
+        let millibel = gain_to_millibel(gain * mute.bgm_gain()).round() as i32;
+        info!(target: "audio::fade", millibel, "live stream volume ramp step");
+    }
     let Some(entity) = slots.active_entity.filter(|e| fades.get(*e).is_err()) else {
         *applied = None;
         return;
@@ -78,13 +87,21 @@ pub fn drive_slot_gain_system(
     }
 }
 
-/// Applies a 0x5D volume to a slot: a ramp over `fade_frames`, or at once for none.
+/// Applies a 0x5D volume to a slot, or a 0x060 volume to the live stream: a ramp over
+/// `fade_frames`, or at once for none.
 pub(super) fn start_slot_ramp(slots: &mut BgmSlots, slot: u8, volume: u8, fade_frames: u16) {
+    let target = (f32::from(volume) / 127.0).clamp(0.0, 1.0);
+    if slot == kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT {
+        slots.live_ramp = SlotRamp::new(slots.live_gain, target, fade_frames);
+        if slots.live_ramp.is_none() {
+            slots.live_gain = target;
+        }
+        return;
+    }
     let s = slot as usize;
     if s >= SLOT_COUNT {
         return;
     }
-    let target = (f32::from(volume) / 127.0).clamp(0.0, 1.0);
     slots.slot_ramp[s] = SlotRamp::new(slots.slot_gain[s], target, fade_frames);
     if slots.slot_ramp[s].is_none() {
         slots.slot_gain[s] = target;
