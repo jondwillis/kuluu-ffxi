@@ -4,8 +4,11 @@
 //! This plugin draws it while the owner's detail page or the Vana'Bout list is
 //! the top menu level:
 //! the objective title, the description, `Number Required count/required`,
-//! the reward line with the repeatable flag, then the question over a
-//! Yes | No row. The reference shows two questions in turn: `Remove
+//! the reward heading with the repeatable flag, and the rewards. The last
+//! three stay at the window's foot while the description clips above them. The
+//! question stands in a second box under it, with pill Yes and No answers
+//! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
+//! reference shows two questions in turn: `Remove
 //! objective?` with the cursor on Yes, then a hold prompt with the cursor on
 //! No and a gauge that fills while Yes stays pressed (see
 //! docs/lock-bundle-ak76-paired-observations-w103-20261203.json and
@@ -19,9 +22,12 @@
 //! with the shared spacing tokens; no reference pixel positions are used.
 
 use bevy::prelude::*;
+use bevy::text::{LetterSpacing, LineHeight};
 
+use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
+use super::typography::ProportionalFace;
 use super::vanabout_list::{rgb8, TEXT_DONE, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -44,6 +50,13 @@ pub const REWARDS_LABEL: &str = "Rewards:";
 pub const NOT_REPEATABLE: &str = "(Not Repeatable)";
 
 const PANE_WIDTH: Length = Length::points(366.0);
+/// The question box, narrower than the detail window and level with its right
+/// edge. The reference draws it 252 by 88 at 1280x720.
+const QUESTION_WIDTH: Length = Length::points(252.0);
+const QUESTION_HEIGHT: Length = Length::points(88.0);
+/// The reference line pitch of the pane's text.
+const LINE_PITCH: f32 = 16.0;
+const NOT_REPEATABLE_COLOR: Color = rgb8(255, 140, 190);
 const GAUGE_WIDTH: Length = Length::points(120.0);
 const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
@@ -96,16 +109,6 @@ impl VanaboutDetail {
     pub fn required_line(&self) -> String {
         format!("{REQUIRED_LABEL}  {}", self.count_text())
     }
-
-    /// The reward line, with the repeatable flag when the objective cannot repeat.
-    pub fn rewards_line(&self) -> String {
-        let flag = if self.repeatable {
-            String::new()
-        } else {
-            format!(" {NOT_REPEATABLE}")
-        };
-        format!("{REWARDS_LABEL}{flag} {}", self.rewards)
-    }
 }
 
 /// The open objective, or `None` while no detail is open.
@@ -132,6 +135,10 @@ pub struct VanaboutDetailPresentationAvailable;
 #[derive(Component)]
 struct Surface(DrawKey);
 
+/// The description's share of the detail window, which clips a long one.
+#[derive(Component)]
+struct DescriptionViewport;
+
 #[derive(Clone, PartialEq)]
 struct DrawKey {
     detail: VanaboutDetail,
@@ -145,7 +152,15 @@ impl Plugin for VanaboutDetailPresentationPlugin {
         app.insert_resource(VanaboutDetailPresentationAvailable)
             .init_resource::<VanaboutDetailView>()
             .init_resource::<QuestsDetailOverlay>()
-            .add_systems(Update, update_surface.before(chrome::apply_panel_chrome));
+            .add_systems(
+                Update,
+                update_surface
+                    .before(chrome::apply_panel_chrome)
+                    .before(menu_list::MenuListSet),
+            );
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
     }
 }
 
@@ -215,19 +230,15 @@ fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
     (
         Text::new(text),
         style::text_font(text_size::BODY),
+        ProportionalFace,
+        LetterSpacing::Px(text_size::LIST_ROW_TRACKING_PX),
+        LineHeight::RelativeToFont(LINE_PITCH / text_size::BODY.pt()),
         style::text_outline(),
         TextColor(colour),
     )
 }
 
 fn spawn_surface(commands: &mut Commands, key: DrawKey) {
-    let (mut node, background, border) = chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = space::MARGIN.val();
-    node.top = space::BELOW_TOP_ROW.val();
-    node.width = PANE_WIDTH.val();
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = SECTION_GAP.val();
     let detail = key.detail.clone();
     let cursor = key.cursor;
     commands
@@ -235,50 +246,109 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
             kuluu_render_core::components::InGameEntity,
             Surface(key),
             CoversCompassClock,
-            node,
-            background,
-            border,
+            Node {
+                position_type: PositionType::Absolute,
+                left: space::MARGIN.val(),
+                top: space::BELOW_TOP_ROW.val(),
+                width: PANE_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexEnd,
+                row_gap: space::GUTTER.val(),
+                ..default()
+            },
             GlobalZIndex(style::WINDOW_Z),
         ))
+        .with_children(|surface| {
+            spawn_detail_window(surface, &detail);
+            if detail.prompt {
+                spawn_question(surface, &detail, cursor);
+            }
+        });
+}
+
+fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.width = Val::Percent(100.0);
+    node.height = space::LIST_PANE_HEIGHT.val();
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = SECTION_GAP.val();
+    surface
+        .spawn((node, background, border))
         .with_children(|pane| {
             let title = if detail.done { TEXT_DONE } else { theme::TITLE };
             pane.spawn(line(detail.title.clone(), title));
-            if !detail.description.is_empty() {
-                pane.spawn(line(detail.description.clone(), theme::TEXT));
-            }
+            pane.spawn((
+                DescriptionViewport,
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    flex_grow: 1.0,
+                    min_height: Val::ZERO,
+                    overflow: Overflow::clip_y(),
+                    ..default()
+                },
+            ))
+            .with_children(|viewport| {
+                if !detail.description.is_empty() {
+                    viewport.spawn(line(detail.description.clone(), theme::TEXT));
+                }
+            });
             if detail.done {
                 pane.spawn(line(format!("{REQUIRED_LABEL}  "), theme::TEXT))
                     .with_child((
                         TextSpan::new(detail.count_text()),
                         style::text_font(text_size::BODY),
+                        ProportionalFace,
                         TextColor(DONE_COUNT),
                     ));
             } else {
                 pane.spawn(line(detail.required_line(), theme::TEXT));
             }
-            pane.spawn(line(detail.rewards_line(), theme::TEXT));
-            if !detail.prompt {
-                return;
-            }
-            pane.spawn(line(detail.question(), theme::TEXT));
-            if detail.question == DetailQuestion::Hold {
-                spawn_gauge(pane, detail.hold);
-            }
             pane.spawn(Node {
                 flex_direction: FlexDirection::Row,
-                justify_content: JustifyContent::SpaceEvenly,
+                justify_content: JustifyContent::SpaceBetween,
                 ..default()
             })
-            .with_children(|answers| {
-                for (index, label) in ["Yes", "No"].into_iter().enumerate() {
-                    let colour = if index == cursor {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    };
-                    answers.spawn(line(label, colour));
+            .with_children(|heading| {
+                heading.spawn(line(REWARDS_LABEL, theme::TEXT));
+                if !detail.repeatable {
+                    heading.spawn(line(NOT_REPEATABLE, NOT_REPEATABLE_COLOR));
                 }
             });
+            pane.spawn(line(detail.rewards.clone(), theme::TEXT));
+        });
+}
+
+/// The question box: the shared list window with its question over pill
+/// answers.
+fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, cursor: usize) {
+    let (mut list, mut node, background, border) = menu_list::frame();
+    menu_list::present_unspawned(
+        &mut node,
+        &mut list,
+        Some(MenuList {
+            question: Some(detail.question().to_owned()),
+            rows: vec![MenuListRow::pill("Yes"), MenuListRow::pill("No")],
+            cursor: Some(cursor),
+            focused: true,
+        }),
+    );
+    node.width = QUESTION_WIDTH.val();
+    node.min_width = QUESTION_WIDTH.val();
+    node.min_height = QUESTION_HEIGHT.val();
+    node.align_content = AlignContent::SpaceBetween;
+    surface
+        .spawn((list, node, background, border, WrappedQuestion))
+        .with_children(|window| {
+            menu_list::spawn_slots(window, 2, |_, _| {});
+            if detail.question == DetailQuestion::Hold {
+                window
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    })
+                    .with_children(|holder| spawn_gauge(holder, detail.hold));
+            }
         });
 }
 

@@ -409,6 +409,8 @@ fn detail_page(owned: bool) -> MenuPageContent {
             } else {
                 MenuSurface::Generic
             },
+            // The reference keeps Commands drawn behind the question.
+            retain_root_backdrop: owned,
             ..default()
         },
     }
