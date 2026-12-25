@@ -941,6 +941,14 @@
    "bead": "kuluu-next-vxne.77",
    "evidence": "docs/key-assignment-commands-chords-observations-20261223.json (observed and kuluu_live); artifacts/implement-b978-w57/vxne.77/ (reference), artifacts/implement-b978-w62/vxne.77/ (Kuluu); reference pin 4cb22de1 game 30261102_0; Kuluu 7b86d2926",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Config Gameplay page: virtual gamepad moves the field cursor, toggles an option and backs out",
+   "status": "matched",
+   "bead": "kuluu-next-rmo.2",
+   "evidence": "docs/menu-observations-party-search-concierge-gamepad-implement-084c-w261-20261225.json",
+   "identity": "november-virtual-gamepad"
   }
  ]
 }

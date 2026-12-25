@@ -1,0 +1,145 @@
+{
+ "actor": "implement-084c-w261",
+ "date": "2026-12-24",
+ "host": "MacBookPro (laptop)",
+ "identities": {
+  "kuluu": "build/implement-084c-w253/bin/kuluu-a6fcff479 (commit a6fcff479), baseline menu profile",
+  "reference_party_search_pad": "build/reference-vpad-p3ap (runtime 0.2.40 commit 128034859f2465bf0c1cd0873df624cb9d85e738: pin 4cb22de plus the virtual-gamepad and rumble-log patches), game 30261102_0, --virtual-gamepad --controller-trial-seed; no reference address table for this build, so readbacks are frames, chat_log and packet taps",
+  "reference_concierge": "build/reference-november baseline, game 30261102_0",
+  "servers": "party, search and pad: shared xi-trial; concierge: local slot 3 (lazy), discarded after the run"
+ },
+ "beads": {
+  "kuluu-next-zdd.6.11": {
+   "fixture": "sv4ref1114 Surveyfour (reference, leader), sv4nat1114 Surveyfoun and svnat1111 Surveynat (Kuluu), Southern San d'Oria. Three members are needed: the player's own row cannot be picked.",
+   "inputs": [
+    "Commands > Party > Rearrange (leader menu row 7) or Focus (row 8)",
+    "Down/Up move the list pointer, Enter picks, Escape"
+   ],
+   "reference_rearrange": {
+    "pick_mode": "Menus close. A job column such as [GEO99/BLM49] ([     /     ] when the job is unknown) is drawn left of the party list, a pointer is on the own row and the help bar is empty. The pointed member's name is drawn right of the compass.",
+    "own_row": "Enter on the own row does nothing, both as first and as second pick.",
+    "first_pick": "Enter marks the member with a second (red) pointer; the list pointer keeps moving.",
+    "second_pick": "Enter on another member swaps the two list rows and the job column rows. Pick mode stays. No chat line, no c2s packet other than 0x015.",
+    "escape": "With a first pick marked, Escape drops the mark. With none, Escape returns to the Party rows.",
+    "persistence": "The new order stays after the menus close and through later party updates in this session (about 2 minutes)."
+   },
+   "reference_focus": {
+    "pick_mode": "Same pick mode as Rearrange. Enter on the own row does nothing.",
+    "pick": "Enter on a member prints chat mode 121 'Focus targeting is enabled. (<Name>)' and returns to the Party rows, cursor on Focus. '<Name>' is drawn right of the compass and stays with all menus closed. No c2s packet other than 0x015.",
+    "same_member_again": "prints 'Focus targeting is disabled.' and removes the name.",
+    "other_member": "prints 'Focus targeting is enabled. (<OtherName>)' and replaces the name."
+   },
+   "kuluu": "Enter on Rearrange does nothing: the Party rows stay (member menu). Focus shares PartyIntent::Unobserved in party_menu.rs.",
+   "unobserved": [
+    "member-role reference run",
+    "alliance lists",
+    "what a later action does with the focus target",
+    "persistence across zoning or a member leaving"
+   ],
+   "frames": "artifacts/implement-084c-w261/party/"
+  },
+  "kuluu-next-zdd.7.10": {
+   "fixture": "sv4ref1114 Surveyfour: no friends, linkshell 5 equipped, no second linkshell, Unity leader 1 (Pieuje). Zone 230.",
+   "decode": "c2s TCP search (port 58002) captured with FFXI_NET_TRACE=2, decrypted by artifacts/implement-084c-w261/search/searchdec.py; every integrity hash matched. Condition bytes are frame[0x11 : 0x11+frame[0x10]]; request type 0x03. Entry grammar follows vendor LSB search_handler.cpp: type(5), sort(1), present(1), value; Linkshell, Comment and Flags2 have no sort/present bits.",
+   "rows": [
+    {
+     "row": "Request",
+     "reference": "sends at once, results window",
+     "cond": "0014e608640002c200000000",
+     "entries": "no name; area 230; area end; flags1=0; flags2=0x10000000"
+    },
+    {
+     "row": "Unity",
+     "reference": "opens a list 'Unity', Pieuje, Ayame, Invincible Shield, Apururu, Maat, Aldo, Jakoh Wahcondalo, Naja Salaheem, Flaviria, Yoran-Oran, Sylvie (help 'Select a Unity.'); Enter sends",
+     "cond": {
+      "Unity (own)": "0014e608640002c008000000",
+      "Ayame": "0014e608640002c010000000",
+      "Sylvie": "0014e608640002c058000000"
+     },
+     "entries": "same as Request with flags2 = unity leader id << 22"
+    },
+    {
+     "row": "Friend",
+     "reference": "dim; Enter sends nothing",
+     "enabling_fixture": "a friend list entry"
+    },
+    {
+     "row": "Linkshell",
+     "reference": "sends at once when a linkshell is equipped",
+     "cond": "0014e608b000000050",
+     "entries": "area 230; area end; linkshell(0x0B)=5 (the linkshell id)"
+    },
+    {
+     "row": "Linkshell 2",
+     "reference": "dim; Enter sends nothing",
+     "enabling_fixture": "a second linkshell equipped"
+    },
+    {
+     "row": "Ballista",
+     "reference": "dim; Enter sends nothing; help 'Search for people who have entered, or are currently participating in Ballista.'",
+     "enabling_fixture": "an active Ballista match"
+    },
+    {
+     "row": "Monstrosity",
+     "reference": "opens Current Area / Current Region / All Areas (help 'Select area to search.'); Current Area sends and the list stays open",
+     "cond": "0014e608640002c006000000",
+     "entries": "flags2=0x00300000",
+     "unobserved": "Current Region and All Areas bytes"
+    },
+    {
+     "row": "Comment",
+     "reference": "opens Options: EXP Party, Battle Content, Missions & Quests, Item, Linkshell, Looking for Friends, Others; Enter sends",
+     "cond": {
+      "EXP Party": "0014e6091000000100",
+      "Battle Content": "0014e6091000000200",
+      "Missions & Quests": "0014e6091000000300"
+     },
+     "entries": "area 230; area end; comment(0x11) = (row index + 1) << 4",
+     "unobserved": "the other four categories"
+    }
+   ],
+   "criteria_bytes": {
+    "Race Elvaan": "0054429cc100 (race=1, before area)",
+    "Country Windurst": "00260a7304 (nation=2, before area; the frame ends after the area entry, no area end)",
+    "Rank 5": "0014e609041414 (area 230; area end; rank min=5 max=5, after area)",
+    "Master Level 3 to 3": "00740c0c29cc10 (mlevel min=3 max=3, before area)"
+   },
+   "kuluu": "Request: Enter does nothing. Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity and Comment map to no criteria window (CriteriaKind::from_search_label). Country, Race, Rank and Master Level send nothing, so there are no Kuluu bytes to compare. Friend, Linkshell, Linkshell 2 and Ballista draw dim (this Kuluu character has no linkshell).",
+   "frames": "artifacts/implement-084c-w261/search/"
+  },
+  "kuluu-next-rmo.2": {
+   "fixture": "same pair and launch; virtual gamepad in both (reference control gamepad_attach, Kuluu key-drive gamepad)",
+   "inputs": [
+    "keyboard: open Commands page 2 > Config",
+    "pad south",
+    "dpad_down, dpad_left, dpad_right, dpad_up",
+    "dpad_right, south (set OFF)",
+    "dpad_left, south (set ON)",
+    "east"
+   ],
+   "reference": "south opens Gameplay with the cursor on Auto-target ON; dpad_down moves to Sound Effects Volume; left/right leave the full bar unchanged; dpad_up returns; dpad_right moves to OFF; south moves the underline to OFF; dpad_left, south restore ON; east returns to the Config list on Gameplay.",
+   "kuluu": "identical at every step (cursor, underline, help text).",
+   "unobserved": [
+    "opening the Commands menu by pad",
+    "slider value change by pad",
+    "left-stick navigation"
+   ],
+   "frames": "artifacts/implement-084c-w261/pad/"
+  },
+  "kuluu-next-d69im": {
+   "fixture": "local slot: linkshells 101 AlphaShell, 102 BetaShell; linkshell_concierge zone 231 slot0 ls5 lang2 members5 active1, slot1 ls101 lang2 members3, slot4 ls102 lang1 members8 active2. Retried with group_key = 4660+slot_index.",
+   "inputs": [
+    "!pos 78.5 0 9.7 231",
+    "talk id 17723854 index 462",
+    "Enter, Enter",
+    "Down, Enter, Enter (list opens with the pointer on the header row)",
+    "Down (and Down again for AlphaShell)",
+    "Enter"
+   ],
+   "reference": "The list closes and the event stays blocked: no chat line, no window, no c2s after the list-open 0x05B, no search-server connection, further Enter does nothing. Same for Surveyls (group_key 0 and 4660) and AlphaShell (4660). The confirm line and detail dialog are NOT observed. Cause unknown; a reference translation defect or an unmet fixture value are both open.",
+   "kuluu": "'Linkshell Concierge : , correct?' then 'Information for :' / 'Language: ..' / 'Number of New Members Wanted: 0.' / 'Active Members: 1-6.'",
+   "lead": "ffxi-event submit_list_selection stores argument, group id and a zero third word for 0x71 0x41; what the original writes as the third word is not established.",
+   "frames": "artifacts/implement-084c-w261/concierge/"
+  }
+ }
+}
