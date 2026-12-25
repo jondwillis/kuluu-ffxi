@@ -298,6 +298,8 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
     };
     let mut content = page("RoE", rows, surface);
     content.vertical = MenuVerticalPolicy::Wrap;
+    // The reference keeps Commands drawn while the list is open.
+    content.presentation.retain_root_backdrop = owned;
     content
 }
 
@@ -727,6 +729,10 @@ mod tests {
         let page = projection(&app, VANABOUT_PAGE);
         assert_eq!(page.title, "RoE");
         assert_eq!(page.presentation.surface, MenuSurface::FeatureOwned);
+        assert!(
+            page.presentation.retain_root_backdrop,
+            "Commands stays drawn under the list"
+        );
     }
 
     #[test]
