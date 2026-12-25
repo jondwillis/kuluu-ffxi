@@ -250,11 +250,50 @@ fn detail_text_uses_the_plain_menu_pitch() {
     for (_, height, _) in slot_nodes(&mut app) {
         assert_eq!(height, menu_list::ROW_HEIGHT.val());
     }
-    // The lists keep the reference key-item pitch.
+    // The examine answers stand further apart than the list rows.
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
     for (_, height, _) in slot_nodes(&mut app) {
-        assert_eq!(height, KEY_ITEM_ROW_HEIGHT.val());
+        assert_eq!(height, EXAMINE_ROW_HEIGHT.val());
     }
+}
+
+/// The reference stands the question and its answers lower in the window than
+/// the lists, with the answers further apart
+/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+#[test]
+fn the_examine_question_stands_lower_with_open_answers() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    assert_eq!(list_padding(&mut app).top, EXAMINE_TOP.val());
+    for (slot, top) in slot_tops(&mut app) {
+        let want = if slot == 0 {
+            EXAMINE_ANSWER_GAP.val()
+        } else {
+            Val::ZERO
+        };
+        assert_eq!(top, want, "slot {slot}");
+    }
+    // A list keeps neither gap.
+    open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
+    assert_eq!(list_padding(&mut app).top, Val::ZERO);
+    assert!(slot_tops(&mut app).iter().all(|&(_, top)| top == Val::ZERO));
+}
+
+fn list_padding(app: &mut App) -> UiRect {
+    let world = app.world_mut();
+    world
+        .query_filtered::<&Node, With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap()
+        .padding
+}
+
+fn slot_tops(app: &mut App) -> Vec<(usize, Val)> {
+    let world = app.world_mut();
+    world
+        .query::<(&KeyItemWindowRow, &Node)>()
+        .iter(world)
+        .map(|(row, node)| (row.0, node.margin.top))
+        .collect()
 }
 
 #[test]
