@@ -64,5 +64,63 @@
       {"zone": 231, "events": [581, 582], "why": "a REQWAIT on the actor between the requests holds the parent until the wait task ends"}
     ],
     "next_check": "From artifacts/implement-0e8f-w47/strict.json pick an event whose wait task has an action after 0x53 or 0x55 and whose preempting task does not start the same routine; check the parent WAIT is shorter than the routine; then pair it with a per-frame routine elapsed listener."
+  },
+  "case_2_paired": {
+    "actor": "implement-0e8f-w52",
+    "date": "2026-12-24",
+    "identity": {
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_version": "30261102_0",
+      "reference_profile": "baseline, --timing (30 FPS)",
+      "kuluu_commit": "bad1c4171 (implement-0e8f-w41 build, contains d919d79e9)",
+      "kuluu_profile": "run-client.py defaults with --timing, RUST_LOG=info,event_trace=trace",
+      "server": "shared xi-trial, accounts jwref1102 (Shadecheck) and jwnat1102 (Shadenative)"
+    },
+    "witness": "Fei'Yin (204) event 14 (w51 witness 1): !pos -186 0 190 204, !cs 14, no Enter before the wait. S is the update on which routine s000 starts (reference 'new' record; Kuluu exec_pointer reaches 840).",
+    "method": {
+      "reference": "reference_routine_trace.py --per-frame-all --wall; third run adds the w47 per-frame listener (artifacts/implement-0e8f-w47/probe.py) for the actor's selected VM task slot, exec pointer and model position",
+      "kuluu": "'prepared event step' trace lines; third run samples actor_joints root of 17613240 on the key-drive port",
+      "load": "host load 6.7 to 18.5 on 8 CPUs across the runs; counts are in updates"
+    },
+    "reference": {
+      "preemption": "Third run: the actor's task slot 15 (tag 11, exec 630 then 632) is selected from S+121 to S+158 and walks the model from (-194.133, 0.015, 191.077) to (-192.975, 0.073, 189.916). Slot 0 is back at 867 (0x55) from S+160.",
+      "routine_clock": "s000 elapsed grows 2 ticks on every frame from S to S+189, through S+121 to S+158 (cold and warm runs).",
+      "release": {
+        "update": 190,
+        "s001_start": "S+190 in all three runs",
+        "wall_s": {
+          "cold": 6.536,
+          "warm": 6.503,
+          "third": 6.541
+        },
+        "nominal_s_at_30fps": 6.333
+      },
+      "dialog": "\"Qu'est-ce que c'est?\" reaches the chat log at S+190 (cold, warm, third).",
+      "s000_end": "S+190"
+    },
+    "kuluu": {
+      "release": {
+        "updates_s000_to_exec_past_867": {
+          "cold": 192,
+          "warm": 190,
+          "third": 193
+        },
+        "wall_s": {
+          "cold": 6.528,
+          "warm": 6.461,
+          "third": 6.561
+        }
+      },
+      "wait_first_polled": "S+120 (exec_pointer 867), as the reference",
+      "preempting_walk": "Third run: the drawn actor leaves its start at S+4.18 s and reaches (-192.975, 189.916) by S+5.48 s, the same walk as the reference.",
+      "not_measured": "The dialog line has no timestamp in the Kuluu log, so the secondary mark was not timed on Kuluu."
+    },
+    "predictions": {
+      "clock_runs": "S+190, 6.33 s",
+      "clock_paused": "S+228, 7.60 s"
+    },
+    "verdict": "matched. The reference keeps the routine clock while the waiting task is preempted and releases at S+190. Kuluu releases at S+190 to S+193; the scored warm run differs by 0.042 s (other runs 0.008 and 0.020 s), inside 0.1 s.",
+    "evidence": "artifacts/implement-0e8f-w52/",
+    "restore": "chars rows 7 and 8 restored by UPDATE from the pre-run dump; after-dumps are byte-identical"
   }
 }
