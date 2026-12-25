@@ -1107,6 +1107,27 @@ mod tests {
             .contains(&"Error code: FFXI-3101\nTransmission error with lobby server.".to_owned()));
     }
 
+    /// The reference's sign-in refusal box has one button, OK
+    /// (docs/lobby-refusal-paired-observations-20261202.json, the login path).
+    #[test]
+    fn a_sign_in_refusal_answers_with_ok() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.insert_resource(LoginErrorMsg("diagnostic".into()));
+        world.insert_resource(LoginErrorReturn::Login);
+        world.insert_resource(super::super::LoginErrorHeading(None));
+        world.run_system_once(spawn_error_ui).unwrap();
+        world.flush();
+
+        let texts: Vec<String> = world
+            .query::<&Text>()
+            .iter(&world)
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts.contains(&"OK".to_owned()), "{texts:?}");
+    }
+
     fn escape_app() -> App {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()

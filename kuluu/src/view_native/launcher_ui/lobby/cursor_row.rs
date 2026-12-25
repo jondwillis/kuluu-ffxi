@@ -242,4 +242,25 @@ mod tests {
             (theme::PILL_CURSOR_FILL, theme::PILL_CURSOR_TEXT)
         );
     }
+
+    /// The reference's notice OK body is 15 of its 720 rows, as its File Slot
+    /// pills are (artifacts/implement-084c-w336/registered_ref.png).
+    #[test]
+    fn a_lone_ok_takes_the_small_pill_height() {
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(answers()).with_children(|row| {
+                    spawn_ok(row, "OK", true);
+                });
+            })
+            .unwrap();
+        world.flush();
+        let heights: Vec<Val> = world
+            .query_filtered::<&Node, With<AnswerRow>>()
+            .iter(&world)
+            .map(|node| node.height)
+            .collect();
+        assert_eq!(heights, [Length::points(15.0).val()]);
+    }
 }
