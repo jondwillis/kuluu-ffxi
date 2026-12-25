@@ -1,0 +1,314 @@
+{
+  "beads": [
+    "kuluu-next-zdd.135",
+    "kuluu-next-zdd.93"
+  ],
+  "actor": "implement-084c-w484",
+  "date": "2026-12-25",
+  "identity": {
+    "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720, 15 FPS",
+    "character": "Surveysixr (charid 20), Southern San d'Oria (-110,0,-55)",
+    "server": "private local server slot 0 (--why db, copy of the shared trial database); search port relayed 54002 to 57002 and logged"
+  },
+  "fixture": "Private database only, removed at release: Linkpearl (515) added to char_equip slot 17 with linkshell id 7; slot 1 stays linkshell id 5. unity_leader set to 1 for the last Unity reading only.",
+  "evidence": {
+    "frames": "artifacts/implement-084c-w484/ref/",
+    "relay_log": "artifacts/implement-084c-w484/ref/search_requests_slot0.log",
+    "decoder": "artifacts/implement-084c-w261/search/searchdec.py (48 requests, every hash matched)"
+  },
+  "search_rows": [
+    {
+      "input": "Linkshell (slot 1, id 5)",
+      "type": "0x03",
+      "cond": "0014e608b000000050",
+      "after": "results window, 'Add condition to search.'"
+    },
+    {
+      "input": "Linkshell 2 (slot 2, id 7)",
+      "type": "0x03",
+      "cond": "0014e6093000000070",
+      "after": "results window, 'Add condition to search.'"
+    }
+  ],
+  "refine_rows_after_current_area": [
+    {
+      "input": "Country: opens San d'Oria, Bastok, Windurst; San d'Oria",
+      "type": "0x03",
+      "cond": "00240a7304",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Level: opens the Min-Max window; OK with 10-10 (after Country)",
+      "type": "0x03",
+      "cond": "004428284814e608",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Rank: opens Rank 1 to Rank 10; Rank 2",
+      "type": "0x03",
+      "cond": "004428284814e609040808",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Request: sends at once",
+      "type": "0x03",
+      "cond": "004428284814e6086400020810158400000000",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Unity with no Unity leader",
+      "type": "0x03",
+      "cond": null,
+      "after": "inert: the menu stays; no request"
+    },
+    {
+      "input": "Linkshell: sends at once",
+      "type": "0x03",
+      "cond": "004428284814e608640002081012c00000016c20000000",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Linkshell 2: sends at once; both linkshell entries are kept",
+      "type": "0x03",
+      "cond": "004428284814e608640002081012c0000001660000000f6100000000",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Comment: opens the category list (EXP Party first); EXP Party",
+      "type": "0x03",
+      "cond": "004428284814e608640002081012c0000001660000000f100000010b0800000000",
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Comment, later rows (conditions reset): category values 32, 48, 64",
+      "type": "0x03",
+      "cond": [
+        "0014e6091000000200",
+        "0014e6091000000300",
+        "0014e6091000000400"
+      ],
+      "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+    },
+    {
+      "input": "Unity with unity_leader 1 on /sea all results: opens 'Select a Unity.' (Unity, Pieuje, Ayame, Invincible Shield, Apururu, ...); Unity",
+      "type": "0x00",
+      "cond": "0010c800058010000000",
+      "after": "results window, 'Add condition to search.'"
+    }
+  ],
+  "cases": {
+    "level_then_master_level": [
+      {
+        "input": "Level 5-10",
+        "type": "0x03",
+        "cond": "0044142829cc10",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "then Master Level 0-0",
+        "type": "0x03",
+        "cond": "00440000e80000539820",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'",
+        "note": "Level is now 0-0 too"
+      },
+      {
+        "input": "then Race Elvaan",
+        "type": "0x03",
+        "cond": "00440000e80001510a7304",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      }
+    ],
+    "race_master_level_level": [
+      {
+        "input": "Race Elvaan",
+        "type": "0x03",
+        "cond": "0054429cc100",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "then Master Level 0-0",
+        "type": "0x03",
+        "cond": "00740000a885398200",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "then Level 5-10",
+        "type": "0x03",
+        "cond": "00441428e82851510a7304",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'",
+        "note": "Master Level is now 5-10 too"
+      }
+    ],
+    "all_areas": [
+      {
+        "input": "Area > All Areas",
+        "type": "0x00",
+        "cond": "00",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Race Elvaan",
+        "type": "0x00",
+        "cond": "005440",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Master Level 0-0",
+        "type": "0x00",
+        "cond": "00740000a880",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      }
+    ],
+    "current_region": [
+      {
+        "input": "Area > Current Region",
+        "type": "0x00",
+        "cond": "0014e90a740539c29cc100",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Race Elvaan",
+        "type": "0x00",
+        "cond": "0054429d214e80a738539820",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Job WAR",
+        "type": "0x00",
+        "cond": "0034254429d214e80a7385398200",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      }
+    ],
+    "job_then_country_then_rank": [
+      {
+        "input": "Job WAR",
+        "type": "0x03",
+        "cond": "0034214e6080",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "Country San d'Oria",
+        "type": "0x03",
+        "cond": "00342240a73040",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      },
+      {
+        "input": "Rank 2",
+        "type": "0x03",
+        "cond": "00342240a73048204040",
+        "after": "menu closes; results window with the 17 Search rows, 'Add condition to search.'"
+      }
+    ],
+    "mute_list": [
+      {
+        "input": "/mutelist",
+        "type": "0x00",
+        "cond": "00640002c400000000",
+        "after": "results window, 'Add condition to search.' (main menu behind)"
+      },
+      {
+        "input": "refine Job WAR",
+        "type": "0x00",
+        "cond": "00342640002c40000000",
+        "after": "results window, 'Add condition to search.'"
+      }
+    ],
+    "view_request": [
+      {
+        "input": "/recruitlist",
+        "type": "0x00",
+        "cond": "0180",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Job WAR",
+        "type": "0x00",
+        "cond": "003438",
+        "after": "results window, 'Add condition to search.'",
+        "note": "the held-request condition is dropped"
+      }
+    ],
+    "sea_all": [
+      {
+        "input": "/sea all",
+        "type": "0x00",
+        "cond": "0010",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Job WAR",
+        "type": "0x00",
+        "cond": "00342100",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "/sea all war 1-10",
+        "type": "0x00",
+        "cond": "00440428684200",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Race Elvaan",
+        "type": "0x00",
+        "cond": "00440428684a8840",
+        "after": "results window, 'Add condition to search.'"
+      }
+    ],
+    "find_member": [
+      {
+        "input": "Party > Find Member",
+        "type": "0x00",
+        "cond": "0014e90a740539c29cc10cc0105800020080",
+        "after": "results window, 'Add condition to search.'"
+      },
+      {
+        "input": "refine Job WAR",
+        "type": "0x00",
+        "cond": "0034214e90a740539c29cc10cc01058000200800",
+        "after": "results window, 'Add condition to search.'"
+      }
+    ]
+  },
+  "rules": {
+    "entry_order": "name, level, master level, job, race, country, areas, tag 4, request flags, rank, linkshell, linkshell 2, comment. Race against country and Unity against the other entries were not captured together.",
+    "linkshell_entries": "5-bit tag 01011 (slot 1) or 10011 (slot 2), then the 32-bit linkshell id. Both can be in one query.",
+    "comment_entry": "5-bit tag 10001, then the 32-bit category: EXP Party 16, then 32, 48, 64 on the following rows.",
+    "level_and_master_level": "One range serves both conditions: with both present, each carries the range sent last.",
+    "dim_rows": {
+      "area, region, all areas, /sea, View Request": [
+        "Friend",
+        "Ballista"
+      ],
+      "Mute List, Find Member": [
+        "Request",
+        "Friend",
+        "Ballista"
+      ]
+    },
+    "row_memory": "The refine menu reopens on the row where the cursor was left, also when Escape closed it without Enter.",
+    "dialogs": "Area opens on Current Area each time. The Level window opens on the control last used; Down on Min or Max in edit changes the value by 5."
+  },
+  "writer_choices_of_9899dfe4d": {
+    "confirmed": [
+      "Level is encoded before master level and race",
+      "Race or master level on All Areas results is a World query (type 0x00)",
+      "Friend and Ballista are dim under Mute List and /sea results",
+      "View Request list: the held-request condition is not kept (the new job query is sent without it)"
+    ],
+    "refuted": [
+      "A Country or Rank refine sends that criterion alone: the reference keeps Job and the other conditions",
+      "Region queries take no conditions: Race and Job extend the region query",
+      "Find Member and Mute List keep no conditions: both keep their flags and areas",
+      "Request, Unity, Linkshell, Linkshell 2 and Comment are inert in refine: each sends or opens a list (Unity needs a Unity leader)",
+      "Level and master level are independent ranges: one range serves both",
+      "The menu reopens on the row last chosen with Enter: it reopens where the cursor was left",
+      "Mute List dims only Friend and Ballista: Request is dim too"
+    ]
+  },
+  "not_observed": [
+    "request bytes for a Name refine after Linkshell or Comment",
+    "Unity rows other than Unity",
+    "a non-zero master level range",
+    "Country together with Race"
+  ]
+}
