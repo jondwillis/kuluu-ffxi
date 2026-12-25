@@ -6,7 +6,9 @@
 //! the objective title after a round mark, the indented description,
 //! `Number Required : count/required`, the reward heading with the repeatable
 //! flag, and the rewards. The last three stay at the window's foot while the
-//! description clips above them. The question stands in a second box under it,
+//! description clips above them. A down triangle beside the last description
+//! line marks a second page; the pane does not page to it, because what the
+//! reference shows there is unobserved. The question stands in a second box under it,
 //! with pill Yes and No answers
 //! (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json). The
 //! reference shows two questions in turn: `Remove
@@ -27,9 +29,10 @@ use bevy::text::{LetterSpacing, LineHeight};
 
 use super::menu_list::{self, MenuList, MenuListRow, WrappedQuestion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
+use super::pixel_shape::{apex_triangle, spawn_shape};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
-use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, TEXT_DONE, VANABOUT_PAGE};
+use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -73,6 +76,11 @@ const TITLE_GAP: Length = space::MARGIN;
 const MARK_LEFT: Length = space::GUTTER.times(6.0);
 const TITLE_INDENT: Length = space::GUTTER.times(14.0);
 const DESCRIPTION_INDENT: Length = space::MARGIN.plus(space::GUTTER);
+// The next-page triangle, sized and inset as the reference draws it.
+const NEXT_ARROW_WIDTH: f32 = 13.0;
+const NEXT_ARROW_ROWS: u8 = 12;
+const NEXT_ARROW_RIGHT: Length = space::GUTTER.times(2.0);
+const NEXT_ARROW_BOTTOM: Length = space::GUTTER;
 
 /// The question over the Yes | No row.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -83,6 +91,20 @@ pub enum DetailQuestion {
     /// The Vana'Bout hold question, drawn with its gauge.
     Hold,
     Claim,
+}
+
+/// Where the objective stands, which sets the title colour and the mark.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DetailState {
+    /// A white title: the record is not in the log, or the pane's colour for
+    /// it has not been observed, as for Vana'Bout.
+    #[default]
+    Plain,
+    InLog,
+    /// In the log with its count reached, so the rewards can be claimed.
+    Claimable,
+    /// Completed and not repeatable: the title dims and the count reads as done.
+    Done,
 }
 
 /// What the pane shows. `prompt` is false for a fixed Vana'Bout Domain row,
@@ -96,8 +118,9 @@ pub struct VanaboutDetail {
     pub required: u32,
     pub rewards: String,
     pub repeatable: bool,
-    /// Completed and not repeatable: the title dims and the count reads as done.
-    pub done: bool,
+    pub state: DetailState,
+    /// The description has a second page, marked by the down triangle.
+    pub has_next_page: bool,
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
@@ -145,6 +168,10 @@ pub struct VanaboutDetailPresentationAvailable;
 
 #[derive(Component)]
 struct Surface(DrawKey);
+
+/// The down triangle of a description with a second page.
+#[derive(Component)]
+struct NextPageArrow;
 
 /// The description's share of the detail window, which clips a long one.
 #[derive(Component)]
@@ -306,10 +333,10 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
             ))
             .with_children(|viewport| {
                 if !detail.description.is_empty() {
-                    viewport.spawn(line(detail.description.clone(), theme::TEXT));
+                    spawn_description(viewport, detail);
                 }
             });
-            if detail.done {
+            if detail.state == DetailState::Done {
                 pane.spawn(line(format!("{REQUIRED_LABEL} :  "), theme::TEXT))
                     .with_child((
                         TextSpan::new(detail.count_text()),
@@ -335,14 +362,55 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         });
 }
 
+/// The description, with the next-page triangle beside its last line. The
+/// triangle takes no room from the text, so the text wraps as it does without
+/// one.
+fn spawn_description(viewport: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
+    viewport
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|block| {
+            block.spawn(line(detail.description.clone(), theme::TEXT));
+            if !detail.has_next_page {
+                return;
+            }
+            block
+                .spawn((
+                    NextPageArrow,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: NEXT_ARROW_RIGHT.val(),
+                        bottom: NEXT_ARROW_BOTTOM.val(),
+                        ..default()
+                    },
+                ))
+                .with_children(|slot| {
+                    spawn_shape(
+                        slot,
+                        NEXT_ARROW_WIDTH,
+                        f32::from(NEXT_ARROW_ROWS),
+                        &apex_triangle(NEXT_ARROW_WIDTH, NEXT_ARROW_ROWS, false),
+                        theme::TEXT,
+                    );
+                });
+        });
+}
+
 /// The title line: the round objective mark, then the title.
 fn spawn_title(pane: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
-    let (colour, class) = if detail.done {
-        (TEXT_DONE, VanaboutRowClass::Done)
-    } else {
-        (theme::TITLE, VanaboutRowClass::InLog)
+    let class = match detail.state {
+        DetailState::Plain | DetailState::InLog => VanaboutRowClass::InLog,
+        DetailState::Claimable => VanaboutRowClass::Completable,
+        DetailState::Done => VanaboutRowClass::Done,
     };
     let look = class.look();
+    let colour = match detail.state {
+        DetailState::Plain => theme::TITLE,
+        DetailState::InLog | DetailState::Claimable | DetailState::Done => look.text,
+    };
     pane.spawn(Node {
         flex_shrink: 0.0,
         margin: UiRect::bottom(TITLE_GAP.plus(LINE_GAP.times(-1.0)).val()),
@@ -425,8 +493,9 @@ mod tests {
             count: 2,
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
-            done: false,
+            state: DetailState::Plain,
             repeatable: false,
+            has_next_page: false,
             prompt: true,
             question: if hold {
                 DetailQuestion::Hold
@@ -565,6 +634,83 @@ mod tests {
             .query::<&Text>()
             .iter(world)
             .any(|text| text.0 == "Number Required :  2/1"));
+    }
+
+    /// The reference draws a green title and a large mark for a record in the
+    /// log (artifacts/implement-084c-w336/roe_remove_ref.png), a yellow title
+    /// and a small mark for a claimable one (roe_claim_ref.png), and a white
+    /// title for one not in the log (roe_set_ref.png).
+    #[test]
+    fn the_title_colour_and_mark_follow_the_record_state() {
+        let in_log = VanaboutRowClass::InLog.look();
+        let claimable = VanaboutRowClass::Completable.look();
+        let done = VanaboutRowClass::Done.look();
+        for (state, colour, size, orb) in [
+            (
+                DetailState::Plain,
+                theme::TITLE,
+                in_log.orb_size,
+                in_log.orb,
+            ),
+            (DetailState::InLog, in_log.text, in_log.orb_size, in_log.orb),
+            (
+                DetailState::Claimable,
+                claimable.text,
+                claimable.orb_size,
+                claimable.orb,
+            ),
+            (DetailState::Done, done.text, done.orb_size, done.orb),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.state = state;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let surface = world
+                .query_filtered::<Entity, With<Surface>>()
+                .single(world)
+                .unwrap();
+            let pane = world.get::<Children>(surface).unwrap()[0];
+            let title_row = world.get::<Children>(pane).unwrap()[0];
+            let parts = world.get::<Children>(title_row).unwrap();
+            let (mark, title) = (parts[0], parts[1]);
+            assert_eq!(
+                world.get::<TextColor>(title).unwrap().0,
+                colour,
+                "{state:?}"
+            );
+            assert_eq!(
+                world.get::<Node>(mark).unwrap().width,
+                size.val(),
+                "{state:?}"
+            );
+            assert_eq!(
+                world.get::<BackgroundColor>(mark).unwrap().0,
+                orb,
+                "{state:?}"
+            );
+        }
+    }
+
+    /// The reference draws a down triangle beside the last description line of
+    /// an objective with a second page
+    /// (artifacts/implement-084c-w336/roe_set_ref.png) and none otherwise.
+    #[test]
+    fn only_a_detail_with_a_next_page_draws_the_down_arrow() {
+        for has_next_page in [false, true] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.has_next_page = has_next_page;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let arrows = app
+                .world_mut()
+                .query::<&NextPageArrow>()
+                .iter(app.world())
+                .count();
+            assert_eq!(arrows, usize::from(has_next_page));
+        }
     }
 
     #[test]

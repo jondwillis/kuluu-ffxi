@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use ffxi_dat::roe_category::{RoeCategoryTree, RoeChildKey, RoeState as RoeConditions};
 use ffxi_dat::roe_objective::{RoeObjective, RoeObjectiveTable};
 use kuluu_render::hud::menu_navigation::{MenuActionId, MenuPageId, MenuRowAction, MenuRowId};
-use kuluu_render::hud::vanabout_detail::DetailQuestion;
+use kuluu_render::hud::vanabout_detail::{DetailQuestion, DetailState};
 use kuluu_render::hud::vanabout_list::{VanaboutListRow, VanaboutRowClass};
 use kuluu_snapshot::{RoeActiveLog, SceneSnapshot};
 
@@ -97,6 +97,16 @@ impl ObjectiveStatus {
             None => Self::Available {
                 full: set_count(snapshot) >= CURRENT_LIMIT,
             },
+        }
+    }
+
+    /// How the detail pane draws the title and mark.
+    pub fn detail_state(self, required: u32) -> DetailState {
+        match self {
+            Self::Current { count, .. } if count >= required => DetailState::Claimable,
+            Self::Current { .. } => DetailState::InLog,
+            Self::Done => DetailState::Done,
+            Self::Available { .. } => DetailState::Plain,
         }
     }
 
