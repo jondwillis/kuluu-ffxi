@@ -356,6 +356,26 @@ mod tests {
     }
 
     #[test]
+    fn the_card_name_and_rows_take_the_proportional_list_face() {
+        let mut app = app_with_card();
+        app.update();
+        let mut texts = app.world_mut().query_filtered::<(
+            &LetterSpacing,
+            Has<crate::hud::typography::ProportionalFace>,
+        ), Or<(With<EventItemCardName>, With<EventItemCardRow>)>>(
+        );
+        let texts: Vec<_> = texts.iter(app.world()).collect();
+        assert_eq!(texts.len(), CARD_ROWS + 1);
+        for (spacing, proportional) in texts {
+            assert_eq!(
+                *spacing,
+                LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX)
+            );
+            assert!(proportional);
+        }
+    }
+
+    #[test]
     fn the_card_fills_the_item_name_and_rows_from_the_dat() {
         let Some(root) = ffxi_dat::archive::open_retail_test_install() else {
             return;

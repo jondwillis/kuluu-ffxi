@@ -593,6 +593,19 @@ mod tests {
     use ab_glyph::FontArc;
 
     #[test]
+    fn a_long_list_title_shrinks_until_its_tracked_width_fits() {
+        let name = "Adventurer Certificate of Commendation";
+        let chars = name.chars().count() as f32;
+        let full = list_text_width_px(name, 15.0) + 0.3 * chars;
+        assert_eq!(fit_list_font_size(name, 15.0, 10.0, full + 1.0, 0.3), 15.0);
+        let size = fit_list_font_size(name, 15.0, 10.0, full * 0.8, 0.3);
+        let width = list_text_width_px(name, size) + 0.3 * chars;
+        assert!((width - full * 0.8).abs() < 0.01, "{width}");
+        assert_eq!(fit_list_font_size(name, 15.0, 10.0, 1.0, 0.3), 10.0);
+        assert_eq!(fit_list_font_size("", 15.0, 10.0, 1.0, 0.3), 15.0);
+    }
+
+    #[test]
     fn bundled_font_parses_for_ab_glyph() {
         assert!(FontArc::try_from_slice(DEJAVU_SANS_MONO).is_ok());
     }

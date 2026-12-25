@@ -102,6 +102,39 @@ fn the_hud_host_keeps_the_shared_item_state_without_the_window() {
     assert!(world.contains_resource::<ItemListViewport>());
 }
 
+#[test]
+fn the_detail_card_name_and_rows_take_the_proportional_list_face() {
+    fn spawn_card(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+        let placeholder = item_ui::transparent_placeholder(&mut images);
+        commands.spawn_empty().with_children(|col| {
+            spawn_item_detail_card_as_child(col, placeholder);
+        });
+    }
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .add_systems(Startup, spawn_card);
+    app.update();
+    let world = app.world_mut();
+    let mut texts = world.query::<(
+        &ItemText,
+        &bevy::text::LetterSpacing,
+        Has<crate::hud::typography::ProportionalFace>,
+    )>();
+    let mut seen = 0;
+    for (tag, spacing, proportional) in texts.iter(world) {
+        if !matches!(tag.0, ItemRole::DetailName | ItemRole::DetailRow(_)) {
+            continue;
+        }
+        assert_eq!(
+            *spacing,
+            bevy::text::LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX)
+        );
+        assert!(proportional);
+        seen += 1;
+    }
+    assert_eq!(seen, style::DETAIL_ROWS + 1);
+}
+
 /// The detail card builds with DetailBadgesPlugin omitted, as a host can omit
 /// that presentation member.
 #[test]
