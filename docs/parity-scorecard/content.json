@@ -156,11 +156,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
-   "reason_class": "needs-fix",
-   "reason": "Model 268, species nameplate and camera seat match (63e11bedc). Kuluu d7bf330db still differs: own nameplate icon is a red '?' (reference Monstrosity icon); party box shows the character name (reference 'A.M. Ra...').",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
+   "reason": "Rabbit model, nameplate, Monstrosity icon and A.M. Ra... party name match the reference frame.",
    "identity": "november"
   },
   {
@@ -882,12 +881,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Faculties Type and Refine by cost filters",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.15",
-   "evidence": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json",
-   "reason": "Kuluu d7bf330db: both filter windows, lists with all instincts owned, Cancel, Unsort and persistence match. Differs: Type rows grey by owned instincts (reference greys by family data), and Other lists racial instincts all I then all II (reference I, II per race).",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
+   "reason": "Type greying with starter instincts and Other list order now match; cost window matched in the w351 check.",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -1617,9 +1615,9 @@
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
    "status": "different",
    "bead": "kuluu-next-zdd.23.19",
-   "evidence": "artifacts/implement-c399-w39/bes/p1_campaign_ref.png, artifacts/implement-c399-w39/bes/p2_ref.png, artifacts/implement-c399-w39/bes/k_p1_campaign_kuluu.png, artifacts/implement-c399-w39/bes/k_p2_kuluu.png",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
    "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: same injection; Kuluu draws no Controlled Areas, Allied Notes, owner colours or area panel.",
+   "reason": "Boxes, values, colours and area panel match. Kuluu draws no sword over areas in battle (State bit 0).",
    "identity": "november"
   },
   {
@@ -3233,21 +3231,19 @@
   {
    "family": "content",
    "scenario": "Besieged Region Info stronghold hover panel: layout and labels",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24: values agree (forces 120, Lv 7, mirrors 5, prisoners 8); title, rows, labels and alignment differ.",
+   "status": "matched",
+   "reason": "Same rows, order and values as the reference.",
    "bead": "kuluu-next-zdd.23.18",
-   "evidence": "artifacts/implement-c399-w39/bes/n4_halvung_ref.png, artifacts/implement-c399-w39/bes/k_h4_kuluu.png",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
    "identity": "november"
   },
   {
    "family": "content",
    "scenario": "Colonization Region Info top panel follows the marker under the cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24: reference shows Coalition Rank on the city, Col. Rate and Bivouacs on an area and no panel on empty map; Kuluu always shows Coalition Rank.",
+   "status": "matched",
+   "reason": "City, area and empty map panels as the reference; nonzero area values not observed on the reference.",
    "bead": "kuluu-next-zdd.23.18",
-   "evidence": "artifacts/implement-c399-w39/bes/q1_colon_ref.png, artifacts/implement-c399-w39/bes/q2_ref.png, artifacts/implement-c399-w39/bes/q3_ref.png, artifacts/implement-c399-w39/bes/k_q2_kuluu.png",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
    "identity": "november"
   },
   {

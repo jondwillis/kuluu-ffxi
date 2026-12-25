@@ -396,12 +396,11 @@
   {
    "family": "instances",
    "scenario": "Ballista: scoreboard widget under rendered self 0x037 allegiance 8 and 9 in zone 286 (synthetic shim, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.39",
-   "evidence": "docs/ballista-zone286-0x072-hud-observations-implement-084c-w362-20261225.json ; artifacts/implement-084c-w362/ (b8_zero, t1, t2, s8, s9, s0 pairs); Kuluu d7bf330db, synthetic provider with xi-survey-shim:73e01519, implement-084c-w362 2026-12-25",
+   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25: the scoreboard matches. The reference also draws a Base HUD fed by s2c 0x072 type 0 (two Base rows with a percent bar and a timer bar, a share gauge, a star count); Kuluu draws none. Field map in the record."
+   "reason": "Base rows, share gauge and star count show for allegiance 8 and 9; hidden for 0 and in zone 104."
   },
   {
    "family": "instances",

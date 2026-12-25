@@ -1,0 +1,23 @@
+{
+  "actor": "implement-084c-w403",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-f6s0.27.23.15", "kuluu-next-fk50.4", "kuluu-next-f6s0.27.2.39", "kuluu-next-zdd.23.18", "kuluu-next-zdd.23.19", "kuluu-next-zdd.23.22"],
+  "label": "synthetic provider with shims and packet injection (not LSB-produced behaviour)",
+  "identities": {
+    "host": "MacBook",
+    "kuluu": "b74c69bff (build/implement-084c-w389/bin/kuluu-b74c69bff), baseline menu profile, minimal-ui, 15 FPS, character Surveyfoun (charid 16, private copy)",
+    "server": "local slot 2, --why inject, image xi-survey-shim:73e01519; shims besieged-0x05e-region-info, colonization-0x071-mode3, ballista-zone286-0x00a-map104; released",
+    "reference": "not launched; stored halves of pin 4cb22de1, game 30261102_0 (implement-c399-w39/bes and c399-w65/log copied from the Mac mini share, implement-084c-w77, w351, w362)"
+  },
+  "frames": "artifacts/implement-084c-w403/ (stored reference copies under stored/)",
+  "results": {
+    "chat_log_over_region_pages": "Besieged, Conquest, Campaign, Colonization: a system line sent before opening shows over the page (translucent log above markers); after about 25 s it is gone; a line arriving while open shows it; opening with the log hidden shows none. Matched.",
+    "besieged_stronghold_panel": "Halvung Territory: Enemy Base, dot, Halvung, Enemy Forces, bar with 120, Troll Mercenaries, Lv 7, Attacking, gap, Archaic Mirrors 5, Prisoners 8. Same rows, order and values as stored n4_halvung_ref. Within tolerance: reference indents faction rows and draws a pale blue bar; Kuluu is flush left with a yellow and green bar. Matched.",
+    "colonization_top_panel": "City marker: Coalition Rank 2,3,4,5,6,7 and Bayld 123456 (fixture values). Empty map: no top panel. Yahse: Col. Rate 50%, Bivouacs 2/3. Ceizak: 100%, 1/3. Fixture values match. The reference half holds only zero values (q1-q3). Marker gating and layout matched; nonzero area values are not observed on the reference.",
+    "campaign_0x071_mode2": "camp-0x071-z00 and z13 with the page open: Controlled Areas 7/6/5/8, Allied Notes 12345, owner colours as p1_campaign_ref. Rolanberry Fields: owner emblem, Fortifications 210/400, Resources 105/500, Influence with four bars, gauge under the marker; Controlled Areas hides; panel changes side with the cursor. camp-0x071-hdr: Allied Notes 54321. Different: the reference draws a sword over the two areas with State bit 0 (battle); Kuluu draws a plain dot. Nation marker panel still unobserved.",
+    "monstrosity_feretory": "Model 268, nameplate Rabbit with the Monstrosity icon, party box A.M. Ra..., same framing as w351 r25_ref. After zoning out as a normal job the human look returns; re-entry shows one rabbit, one nameplate. Passage 17944591 route not run. Observation, not compared: after !changejob 1 99 !changesjob 3 49 without zoning, the party name returns but the model stays 268 until the next zone.",
+    "monstrosity_filters": "Five starter instincts: Type enables Aquans, Amorphs, Vermin, Birds, Beasts, Plantoids, Lizards, Other, Unsort (as w351 r28_ref). All instincts, Type > Other: A. Slime I-III, E. Spriggan I-III, Hume I, II, Elvaan I, II, Taru I, II, Mithra I, II, Galka I, II, then job instincts (w77 139, 140). Matched.",
+    "ballista_zone286": "0x072 A = pct 50, v 100, second 9000; B = pct 75, v 300, second 15000; flags 10. Allegiance 8 and 9 show the same element: blue Base 50% and 0.42, share 0.25 blue, red Base 75% and 0.69, x 05. Nation 0x0E6 hides only the scoreboard. Allegiance 0 hidden. After re-zone: empty bars, red gauge, x 00. Zone 104: hidden. Layout and rows as w362 reference frames. Matched."
+  },
+  "golden": "None. No key-drive query reads these panels; feretory-rabbit-model names a character not in this run."
+}
