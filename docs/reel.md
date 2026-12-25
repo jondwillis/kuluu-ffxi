@@ -21,6 +21,7 @@ reel/
   footage/<shot>/<take>/<side>/        camera originals: fNNNNNN.png or .jpg, timestamps.json, frames.ffconcat
   clips/<shot>__<take>__<side>.mov     one constant-rate movie per take side, from `reel.py encode`
   stills/<shot>/                       single frames and pairs
+  rejected/<shot>/                     takes and stills that `reel.py drop` took off the list
   audio/                               sound captures
   edit/                                the editor's project files and exports
 ```
@@ -53,7 +54,11 @@ reel/
 4. File the take: `python3 scripts/reel.py take <id> --capture DIR --kuluu DIR --kuluu-commit <rev> [--note "..."]`.
    `--capture` takes the window recorder's output directory. `--kuluu` and `--reference` take a frame directory.
    The command prints, for each side, the rate and whether it is `video` or `stills`.
+   Add `--from SECONDS --to SECONDS` to file only the good part of a long capture. The source stays whole.
 5. File single frames with `python3 scripts/reel.py still <id> FILE... --side kuluu|reference`.
+   A second file with the same name gets a numbered name. The same file again adds no second entry.
+6. Take a bad take or still off the list with `python3 scripts/reel.py drop <id> --take TAKE` or `--still FILE`.
+   The files move to `reel/rejected/`. The command deletes nothing.
 
 Existing evidence can enter the reel the same way. A stored burst in `artifacts/` is a take; a stored frame pair is two stills.
 

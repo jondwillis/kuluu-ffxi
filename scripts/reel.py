@@ -6,8 +6,9 @@ usage: reel.py init
                            [--bead ID] [--row SCENARIO] [--tag TAG]...
        reel.py shot list [--json]
        reel.py take SHOT [--kuluu DIR] [--reference DIR] [--capture DIR] [--kuluu-commit REV]
-                         [--note TEXT] [--move]
+                         [--note TEXT] [--move] [--from SECONDS] [--to SECONDS]
        reel.py still SHOT FILE... [--side SIDE] [--note TEXT]
+       reel.py drop SHOT (--take TAKE | --still FILE)
        reel.py encode [SHOT] [--take TAKE] [--codec prores|h264] [--fps N]
        reel.py status
 
@@ -19,7 +20,9 @@ docs/reel.md gives the layout, the quality bar and the capture commands.
   take     copy one capture into reel/footage/SHOT/TAKE/SIDE/ and write take.json beside it
            --kuluu and --reference take a frame directory (a capture_keydrive.py burst, or any fNNNNNN files)
            --capture takes a capture_windows.py output directory and files each label under its side
-  still    copy single frames into reel/stills/SHOT/
+           --from and --to file only that excerpt of a long capture, in seconds after its first frame
+  still    copy single frames into reel/stills/SHOT/; a second file of the same name gets a numbered name
+  drop     move one take or still to reel/rejected/SHOT/ and take it off the shot list; nothing is deleted
   encode   write one constant-rate movie for each take side into reel/clips/ (needs a working ffmpeg)
   status   print counts and disk use
 
@@ -28,6 +31,7 @@ Other sides are `stills`: the frames are kept, and `encode` leaves them out.
 """
 import argparse
 import datetime
+import itertools
 import json
 import os
 from pathlib import Path
@@ -115,8 +119,11 @@ def frame_times(meta):
     return None
 
 
-def measure(directory):
-    """Describe one frame directory: count, size, achieved rate, largest gap and the video verdict."""
+def measure(directory, start=None, end=None):
+    """Describe one frame directory: count, size, achieved rate, largest gap and the video verdict.
+
+    start and end, in seconds after the first frame, keep only that excerpt of a long capture.
+    """
     directory = Path(directory)
     files = sorted(p.name for p in directory.iterdir() if FRAME.match(p.name))
     if not files:
@@ -124,6 +131,16 @@ def measure(directory):
     meta_path = directory / "timestamps.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     times = frame_times(meta)
+    skipped = 0.0
+    if start is not None or end is not None:
+        if not times or len(times) != len(files):
+            raise SystemExit(f"reel: {directory} has no per-frame times, so --from and --to cannot cut it")
+        low, high = times[0] + (start or 0.0), times[0] + end if end is not None else times[-1]
+        kept = [i for i, t in enumerate(times) if low <= t <= high]
+        if not kept:
+            raise SystemExit(f"reel: no frame of {directory} lies between --from and --to")
+        skipped = times[kept[0]] - times[0]
+        files, times = [files[i] for i in kept], [times[i] for i in kept]
     if times and len(times) == len(files) and len(times) > 1:
         gaps = [b - a for a, b in zip(times, times[1:])]
         span = times[-1] - times[0]
@@ -140,13 +157,15 @@ def measure(directory):
             reasons.append(f"largest gap {max_gap * 1000:.0f} ms is over {MAX_GAP_S * 1000:.0f} ms")
     first = meta.get("frames", [{}])[0] if isinstance(meta, dict) and meta.get("frames") else {}
     size = image_size(directory / files[0])
+    start_wall = meta.get("started_unix_s", first.get("t_wall")) if isinstance(meta, dict) else None
     return {
         "frames": len(files), "first": files[0], "extension": files[0].rsplit(".", 1)[1].lower(),
         "size": list(size) if size else None,
         "fps": round(fps, 2) if fps is not None else None,
         "max_gap_s": round(max_gap, 4) if max_gap is not None else None,
         "seconds": round(times[-1] - times[0], 2) if times else None,
-        "start_wall": meta.get("started_unix_s", first.get("t_wall")) if isinstance(meta, dict) else None,
+        "start_wall": start_wall + skipped if start_wall is not None else None,
+        "excerpt_s": [start, end] if start is not None or end is not None else None,
         "use": "stills" if reasons else "video",
         "reasons": reasons,
         "source": str(directory),
@@ -190,7 +209,16 @@ def reference_pin(root):
     return out.stdout.strip()[:8] if out.returncode == 0 else None
 
 
-def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False):
+def settle_status(shot):
+    """Set a shot's status from what is filed for it: captured, stills or planned."""
+    takes, wanted = shot.get("takes", []), shot.get("sides") or list(SIDES)
+    if takes and all(any(t["sides"].get(side) == "video" for t in takes) for side in wanted):
+        shot["status"] = "captured"
+    else:
+        shot["status"] = "stills" if takes or shot.get("stills") else "planned"
+
+
+def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False, start=None, end=None):
     data = load(root)
     shot = data["shots"].get(shot_id)
     if shot is None:
@@ -198,7 +226,9 @@ def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False):
     if not sources:
         raise SystemExit("reel: give --kuluu DIR, --reference DIR or --capture DIR")
     init(root)
-    measured = {side: measure(directory) for side, directory in sources.items()}
+    if move and (start is not None or end is not None):
+        raise SystemExit("reel: --move takes a whole capture; file an excerpt without it")
+    measured = {side: measure(directory, start, end) for side, directory in sources.items()}
     take_id = next_take(root / "footage" / shot_id)
     take_dir = root / "footage" / shot_id / take_id
     sides = {}
@@ -206,12 +236,13 @@ def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False):
         target = take_dir / side
         target.mkdir(parents=True)
         source = Path(info["source"])
-        names = info.pop("_files") + [n for n in ("timestamps.json",) if (source / n).exists()]
-        times = info.pop("_times")
-        for name in names:
+        frames, times = info.pop("_files"), info.pop("_times")
+        # An excerpt keeps its times in frames.ffconcat only: the source's timestamps.json lists every frame.
+        whole = info["excerpt_s"] is None and (source / "timestamps.json").exists()
+        for name in frames + (["timestamps.json"] if whole else []):
             (shutil.move if move else shutil.copy2)(str(source / name), str(target / name))
         if times:
-            write_concat(target, [n for n in names if FRAME.match(n)], times)
+            write_concat(target, frames, times)
         sides[side] = info
     starts = {s: i["start_wall"] for s, i in sides.items() if i.get("start_wall")}
     record = {
@@ -225,13 +256,24 @@ def take(root, shot_id, sources, kuluu_commit=None, note=None, move=False):
     (take_dir / "take.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n")
     shot.setdefault("takes", []).append(
         {"take": take_id, "sides": {s: i["use"] for s, i in sides.items()}, "note": note})
-    wanted = shot.get("sides") or list(SIDES)
-    if all(any(t["sides"].get(side) == "video" for t in shot["takes"]) for side in wanted):
-        shot["status"] = "captured"
-    elif shot.get("status") != "captured":
-        shot["status"] = "stills"
+    settle_status(shot)
     save(root, data)
     return record
+
+
+def still_name(target, file, side):
+    """Return the name to file a still under, and whether that exact file is already there.
+
+    Two sources often share a name, such as frame.png of two trials. The later one gets a numbered name.
+    """
+    stem = f"{side}__{file.stem}" if side else file.stem
+    content = file.read_bytes()
+    for n in itertools.count(1):
+        name = f"{stem}{'' if n == 1 else f'-{n}'}{file.suffix}"
+        if not (target / name).exists():
+            return name, False
+        if (target / name).read_bytes() == content:
+            return name, True
 
 
 def still(root, shot_id, files, side=None, note=None):
@@ -241,16 +283,49 @@ def still(root, shot_id, files, side=None, note=None):
         raise SystemExit(f"reel: no shot {shot_id}")
     target = init(root) / "stills" / shot_id
     target.mkdir(parents=True, exist_ok=True)
-    added = []
+    listed = {entry["file"]: entry for entry in shot.setdefault("stills", [])}
+    filed = []
     for file in map(Path, files):
-        name = f"{side}__{file.name}" if side else file.name
-        shutil.copy2(file, target / name)
-        added.append(name)
-    shot.setdefault("stills", []).extend({"file": n, "side": side, "note": note} for n in added)
-    if shot.get("status", "planned") == "planned":
-        shot["status"] = "stills"
+        name, present = still_name(target, file, side)
+        if not present:
+            shutil.copy2(file, target / name)
+        if name in listed:
+            # The same file again: keep one entry, and take the newer note when one is given.
+            listed[name].update({"side": side, "note": note or listed[name].get("note")})
+        else:
+            listed[name] = {"file": name, "side": side, "note": note}
+            shot["stills"].append(listed[name])
+        filed.append(name)
+    settle_status(shot)
     save(root, data)
-    return added
+    return filed
+
+
+def drop(root, shot_id, take_id=None, still_file=None):
+    """Take one take or still out of a shot. The files move to rejected/, so nothing is deleted."""
+    data = load(root)
+    shot = data["shots"].get(shot_id)
+    if shot is None:
+        raise SystemExit(f"reel: no shot {shot_id}")
+    if (take_id is None) == (still_file is None):
+        raise SystemExit("reel: give one of --take ID or --still FILE")
+    kind, key, name = ("takes", "take", take_id) if take_id else ("stills", "file", still_file)
+    if not any(entry[key] == name for entry in shot.get(kind, [])):
+        raise SystemExit(f"reel: shot {shot_id} lists no {key} {name}")
+    source = root / ("footage" if take_id else "stills") / shot_id / name
+    bin_dir = root / "rejected" / shot_id
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    target = bin_dir / name
+    for n in itertools.count(2):
+        if not target.exists():
+            break
+        target = bin_dir / f"{name}.{n}"
+    if source.exists():
+        shutil.move(str(source), str(target))
+    shot[kind] = [entry for entry in shot[kind] if entry[key] != name]
+    settle_status(shot)
+    save(root, data)
+    return target
 
 
 def ffmpeg_command(side_dir, info, out, codec, fps):
@@ -329,11 +404,17 @@ def main(argv=None):
     tk.add_argument("--kuluu-commit")
     tk.add_argument("--note")
     tk.add_argument("--move", action="store_true", help="move the frames instead of copying them")
+    tk.add_argument("--from", dest="start", type=float, help="file only the frames from this second of the capture")
+    tk.add_argument("--to", dest="end", type=float, help="file only the frames up to this second of the capture")
     st = sub.add_parser("still")
     st.add_argument("shot")
     st.add_argument("files", nargs="+")
     st.add_argument("--side")
     st.add_argument("--note")
+    dr = sub.add_parser("drop", help="move one take or still to rejected/ and unlist it")
+    dr.add_argument("shot")
+    dr.add_argument("--take")
+    dr.add_argument("--still")
     en = sub.add_parser("encode")
     en.add_argument("shot", nargs="?")
     en.add_argument("--take")
@@ -368,13 +449,15 @@ def main(argv=None):
     elif args.command == "take":
         sources = capture_sides(args.capture) if args.capture else {}
         sources.update({s: Path(d) for s, d in (("kuluu", args.kuluu), ("reference", args.reference)) if d})
-        record = take(root, args.shot, sources, args.kuluu_commit, args.note, args.move)
+        record = take(root, args.shot, sources, args.kuluu_commit, args.note, args.move, args.start, args.end)
         for side, info in record["sides"].items():
             why = f" ({'; '.join(info['reasons'])})" if info["reasons"] else ""
             print(f"{record['shot']} {record['take']} {side}: {info['frames']} frames, {info['fps']} fps, "
                   f"{info['size']}, use as {info['use']}{why}")
     elif args.command == "still":
         print("\n".join(still(root, args.shot, args.files, args.side, args.note)))
+    elif args.command == "drop":
+        print(f"moved to {drop(root, args.shot, args.take, args.still)}")
     elif args.command == "encode":
         written = encode(root, args.shot, args.take, args.codec, args.fps)
         print("\n".join(written) if written else "reel: nothing to encode")
