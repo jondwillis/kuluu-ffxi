@@ -448,6 +448,9 @@ pub(super) enum Crest {
     Jeuno,
     /// An area whose controller has not been received.
     Unknown,
+    /// A region of the Besieged map whose data the server marks unavailable:
+    /// the unknown marker on a round badge.
+    Unavailable,
     /// The holder of the Astral Candescence on the Besieged map.
     Candescence,
     /// A name with no marker.
@@ -497,10 +500,16 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
         Crest::Nation(control) => (control_color(Some(control)), Color::BLACK.with_alpha(0.7)),
         Crest::Jeuno => (Color::WHITE, style::theme::COIN_EDGE),
         Crest::Unknown => (Color::BLACK.with_alpha(0.8), style::theme::MUTED),
+        Crest::Unavailable => (Color::BLACK.with_alpha(0.8), Color::BLACK.with_alpha(0.9)),
         Crest::Candescence => (style::theme::COIN_FACE, style::theme::TEXT),
         Crest::Blank => (Color::NONE, Color::NONE),
     };
     let ink = style::theme::DANGER.darker(0.35);
+    let border_radius = if crest == Crest::Unavailable {
+        BorderRadius::MAX
+    } else {
+        BorderRadius::ZERO
+    };
     point
         .spawn((
             Node {
@@ -508,6 +517,7 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
                 height: size.val(),
                 flex_shrink: 0.0,
                 border: UiRect::all(Length::points(1.0).val()),
+                border_radius,
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -564,7 +574,7 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
                 face.spawn(crest_bar(44.0, 14.0, grey));
                 face.spawn(crest_bar(18.0, 22.0, grey));
             }
-            Crest::Unknown => {
+            Crest::Unknown | Crest::Unavailable => {
                 face.spawn((
                     Text::new("?"),
                     style::text_font(Length::points(9.0)),

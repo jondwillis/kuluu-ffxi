@@ -122,13 +122,15 @@ impl RegionMarkerSet {
     /// Draws the markers that show with `selected` under the cursor. A zone
     /// of the Besieged and Colonization maps shows only while its region or
     /// one of that region's zones is selected. A Campaign area always shows,
-    /// and names itself only under the cursor.
+    /// and names itself only under the cursor. With `unavailable` Besieged
+    /// data, a region takes the unknown marker.
     pub fn spawn(
         &self,
         parent: &mut ChildSpawnerCommands,
         map: RegionMap,
         selected: Option<usize>,
         candescence: Option<u8>,
+        unavailable: bool,
     ) {
         let region = selected
             .and_then(|index| self.markers.get(index))
@@ -155,13 +157,18 @@ impl RegionMarkerSet {
                 Vec2::new(marker.map_x, marker.map_y),
                 label,
                 marker.label_side,
-                marker_style(marker, campaign_area, holds_candescence),
+                marker_style(marker, campaign_area, holds_candescence, unavailable),
             );
         }
     }
 }
 
-fn marker_style(marker: &RegionMarker, campaign_area: bool, candescence: bool) -> MarkerStyle {
+fn marker_style(
+    marker: &RegionMarker,
+    campaign_area: bool,
+    candescence: bool,
+    unavailable: bool,
+) -> MarkerStyle {
     let orb = |crest| MarkerStyle {
         size: ORB,
         round: true,
@@ -199,6 +206,7 @@ fn marker_style(marker: &RegionMarker, campaign_area: bool, candescence: bool) -
         },
         _ if candescence => emblem(Crest::Candescence, style::theme::TEXT),
         _ if campaign_area => orb(Some(Crest::Unknown)),
+        RegionMarkerKind::Territory if unavailable => orb(Some(Crest::Unavailable)),
         RegionMarkerKind::Territory | RegionMarkerKind::Zone => orb(None),
     }
 }
@@ -233,6 +241,21 @@ mod tests {
             marker(2, None, 0.3, RegionMarkerKind::Territory),
             marker(2, Some(48), 0.5, RegionMarkerKind::Zone),
         ])
+    }
+
+    #[test]
+    fn unavailable_data_marks_each_region_unknown() {
+        let set = set();
+        let (seat, region) = (&set.markers[0].0, &set.markers[1].0);
+        assert_eq!(
+            marker_style(region, false, false, true).crest,
+            Some(Crest::Unavailable)
+        );
+        assert_eq!(marker_style(region, false, false, false).crest, None);
+        assert_eq!(
+            marker_style(seat, false, false, true).crest,
+            marker_style(seat, false, false, false).crest
+        );
     }
 
     #[test]
