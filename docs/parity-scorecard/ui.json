@@ -795,12 +795,10 @@
   {
    "family": "ui",
    "scenario": "Mog House Layout list title for Mog Safe 2",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Title marquee-scrolls; no reference frame of Mog Safe 2 stored.",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.123",
-   "evidence": "docs/config-items-mogsafe-party-kuluu-check-implement-084c-w397-20261225.json; artifacts/implement-084c-w397/",
-   "identity": "084c-w397-e00492145"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe2_t0720.png; artifacts/implement-084c-w412/",
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",
@@ -876,30 +874,47 @@
    "scenario": "Shop, trade and equipment item cards: face and name colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Cards draw a fixed-pitch face; trade and equipment names are tinted; the reference is proportional and white.",
+   "reason": "Shop and trade cards match. The equipment card (and the Storage window card) still draw a fixed-pitch face.",
    "bead": "kuluu-next-zqlo.31.138",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/eq0720.png",
+   "identity": "084c-w450-a8490daa9",
+   "needs": [
+    "kuluu-next-zqlo.31.152"
+   ]
   },
   {
    "family": "ui",
    "scenario": "Blue Magic set window: Total Points/Max title and value size",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Title width 0.87 and cap 0.78, value width 0.77 of the reference.",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.139",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/blue_set720.png",
+   "identity": "084c-w450-a8490daa9"
   },
   {
    "family": "ui",
    "scenario": "Mog House furnishing card: Ex badge",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.140",
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/clock720.png",
+   "identity": "084c-w450-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House furnishing card: element icon before the storage number",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.124",
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe1_list720.png; artifacts/implement-084c-w315/l-bed1.png",
+   "identity": "084c-w450-a8490daa9"
+  },
+  {
+   "family": "ui",
+   "scenario": "Mog House Layout empty list cursor",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference Vana'clock card draws an Ex badge; Kuluu draws none.",
-   "bead": "kuluu-next-zqlo.31.140",
-   "evidence": "docs/windows-stage2-kuluu-check-implement-084c-w424-20261225.json",
-   "identity": "084c-w424-0675659b8"
+   "reason": "The reference highlights the first empty slot; Kuluu draws no cursor.",
+   "bead": "kuluu-next-zqlo.31.153",
+   "evidence": "docs/windows-stage4-kuluu-check-implement-084c-w450-20261225.json; artifacts/implement-084c-w450/safe2_t0720.png; artifacts/implement-084c-w412/03-mogsafe2-list-t0.png",
+   "identity": "084c-w450-a8490daa9"
   }
  ]
 }
