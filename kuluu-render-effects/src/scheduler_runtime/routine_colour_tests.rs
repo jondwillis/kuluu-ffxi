@@ -264,9 +264,9 @@ fn a_later_stage_replaces_the_colour_from_the_value_it_had_reached() {
     rig.frames(20);
     let restored = rig.colour().expect("replacement");
     assert_eq!(restored.to, OPAQUE);
-    // The fade started from the initial alpha 255, so the value reached lies between it and 0.
+    // The fade started from the initial alpha 128, so the value reached lies between it and 0.
     let reached = restored.from[3];
-    assert!(reached < 255.0 && reached > 0.0, "{reached}");
+    assert!(reached < 128.0 && reached > 0.0, "{reached}");
     assert_eq!(restored.alpha(), 1.0);
     assert_eq!(rig.gain(), 0.0, "the ordinary opaque draw again");
 }
@@ -344,8 +344,12 @@ fn the_routine_alpha_multiplies_with_the_despawn_fade() {
             false,
         ));
     rig.frames(2);
-    let half = rig.gain();
-    assert!((half - 0.5).abs() < 0.01, "routine alpha alone: {half}");
+    // Colour alpha 64 draws at 0.625.
+    let alone = rig.gain();
+    assert!(
+        (alone - 0.625).abs() < 0.001,
+        "routine alpha alone: {alone}"
+    );
 
     rig.app
         .world_mut()
@@ -357,7 +361,7 @@ fn the_routine_alpha_multiplies_with_the_despawn_fade() {
         });
     rig.frames(1);
     let both = rig.gain();
-    assert!((both - 0.25).abs() < 0.05, "both fades: {both}");
+    assert!((both - alone * 0.5).abs() < 0.05, "both fades: {both}");
 }
 
 #[test]

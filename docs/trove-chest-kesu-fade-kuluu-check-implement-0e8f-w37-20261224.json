@@ -1,0 +1,30 @@
+{
+ "id": "trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224",
+ "date": "2026-12-24",
+ "bead": "kuluu-next-8g2j",
+ "kind": "Kuluu-only check against stored reference frames. Synthetic provider on a local slot, not LSB behaviour. Mac mini, loaded host (load 16 to 106).",
+ "build": "Branch implement-0e8f-w37: routine start alpha 128, routine opacity min(1, 1.25 * alpha/128) used as the composite gain without the display exponent. --timing.",
+ "method": "capture_burst frames. Per chest crop, projection of each frame on the difference between the mean frame before the first s2c 0x038 and the mean frame after the fade (1 full, 0 gone). Seconds from the 0x038 receipt in the client log. Death fade: the same projection, seconds from the death s2c 0x00E.",
+ "chest_near_left": {
+  "kuluu_gain_7fps": {"0.21": 1.0, "0.31": 0.93, "0.57": 0.8, "0.72": 0.68, "0.91": 0.5, "1.22": 0.27, "1.39": 0.15, "1.61": 0.0},
+  "kuluu_with_display_exponent_22fps": {"0.50": 0.93, "0.71": 0.86, "0.95": 0.73, "1.20": 0.57, "1.39": 0.35, "1.48": 0.1, "1.52": 0.0},
+  "reference_m2b": {"0.33": 1.0, "0.37": 0.66, "0.58": 0.55, "0.91": 0.39, "1.21": 0.21, "1.41": 0.1, "1.54": 0.04, "1.66": 0.0}
+ },
+ "chest_result": {
+  "onset_s": {"kuluu": 0.27, "reference": 0.35},
+  "half_s": {"kuluu": "0.83 to 0.91", "reference": "0.69 to 0.81"},
+  "end_s": {"kuluu": 1.55, "reference": 1.6},
+  "verdict": "Onset and end agree within 0.15 s. Half opacity is not shown within 0.15 s: the near left chest differs by about 0.2 s, and the burst ran at 7.3 fps, below the 20 fps the acceptance asks for. A second burst at 4.7 fps read half at about 1.1 s.",
+  "open": "The reference drops from 1.0 to about 0.66 at the onset and then fades. The stage rule alone is continuous there. After the step the reference stays near 0.66 to 0.8 of the rule value."
+ },
+ "display_exponent": "With linear_blend_alpha applied to the routine factor, the chest read 0.57 at 1.20 s against 0.21 in the reference and 0.24 from the rule. Measured Kuluu display opacity is about the blend alpha to the power 0.7 on these frames, so the exponent below 1 was not applied to routine colours.",
+ "synmob_2804_death": {
+  "reference_stored": "artifacts/implement-e757-w41/run2 frames, death 0x00E at 0.65 s after setHP 0",
+  "reference": {"0.12": 0.94, "0.57": 0.52, "0.77": 0.37, "0.97": 0.24, "1.25": 0.1, "1.45": 0.03, "1.65": 0.0},
+  "kuluu": {"0.11": 0.96, "0.46": 0.72, "0.71": 0.48, "0.84": 0.38, "0.95": 0.25, "1.15": 0.14, "1.36": 0.07, "1.51": 0.04, "1.66": 0.01},
+  "verdict": "Agrees within about 0.1 s. The matched row holds."
+ },
+ "death_rows_others": "Models 1829, 29, 2814, 2815 and 2092 were not compared frame by frame. Their rows were scored from a Kuluu build with start alpha 128 and no gain (implement-e757-w41). The fade end is unchanged and the onset is now later than in that build, toward the reference.",
+ "opaque_check": "The idle player, the closed chests and a live synmob draw fully opaque.",
+ "evidence": "artifacts/implement-0e8f-w37"
+}

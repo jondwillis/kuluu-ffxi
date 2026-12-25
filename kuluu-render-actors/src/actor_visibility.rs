@@ -38,9 +38,15 @@ pub(crate) fn linear_blend_alpha(opacity: f32) -> f32 {
     opacity.powf(DISPLAY_OPACITY_BLEND_EXPONENT)
 }
 
+/// The opacity the reference draws for an actor colour alpha of `alpha`, where 1 is the
+/// neutral byte 0x80.
+pub(crate) fn actor_colour_opacity(alpha: f32) -> f32 {
+    (alpha * ACTOR_COLOUR_ALPHA_GAIN).min(1.0)
+}
+
 /// The linear-light blend alpha of an actor whose reference colour alpha is `alpha`.
 pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> f32 {
-    linear_blend_alpha((alpha * ACTOR_COLOUR_ALPHA_GAIN).min(1.0))
+    linear_blend_alpha(actor_colour_opacity(alpha))
 }
 
 /// How an actor is drawn.
