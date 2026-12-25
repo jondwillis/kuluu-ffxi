@@ -3,16 +3,103 @@
 
 use bevy::prelude::*;
 
-/// Whether the Layout view is open this frame, and the floor point it looks
-/// down at.
+/// The views of the Layout, in the order the view key steps through them
+/// (docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum LayoutViewMode {
+    /// Straight down on the selection, north at the top of the frame.
+    #[default]
+    TopDown,
+    /// Tilted, from south of the selection, looking north.
+    FromSouth,
+    /// Tilted, from north of the selection, looking south.
+    FromNorth,
+}
+
+impl LayoutViewMode {
+    /// The view one press of the view key opens.
+    pub fn next(self) -> Self {
+        match self {
+            Self::TopDown => Self::FromSouth,
+            Self::FromSouth => Self::FromNorth,
+            Self::FromNorth => Self::TopDown,
+        }
+    }
+
+    /// The world step, (east, north), of an arrow given as it points on the
+    /// screen. The view from the north has south at the top of the frame.
+    pub fn screen_arrow(self, right: i8, up: i8) -> (i8, i8) {
+        match self {
+            Self::TopDown | Self::FromSouth => (right, up),
+            Self::FromNorth => (-right, -up),
+        }
+    }
+}
+
+/// Whether the Layout view is open this frame, the point it looks at and the
+/// view it is in.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
 pub struct MogLayoutView {
     pub active: bool,
-    /// Offset from the room centre. The placement cursor's owner moves it so
-    /// the cursor stays at the frame centre, as the reference camera did.
+    /// Offset from the room centre of the selected furnishing or the cursor,
+    /// held inside the room across the floor; `y` is its height. The cursor's
+    /// owner writes it.
     pub centre: Vec3,
+    /// Stays through leaving and re-entering Layout, until the zone changes.
+    pub mode: LayoutViewMode,
     /// Whether the room is the second floor, whose view stands higher.
     pub upper_floor: bool,
     /// Where the cursor mark stands in this view, if it draws one.
     pub cursor_mark: Option<Vec3>,
+}
+
+impl MogLayoutView {
+    /// Whether the view hides the placements that stand between a view from
+    /// above and the floor. Only the top-down view does (`FFXiMain.dll`
+    /// 30261102_0 VA 0x101D66A3). The tilted views showing them was not
+    /// confirmed in a live frame.
+    pub fn hides_roof(&self) -> bool {
+        self.active && self.mode == LayoutViewMode::TopDown
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_view_key_cycles_three_views() {
+        let mut mode = LayoutViewMode::default();
+        for want in [
+            LayoutViewMode::FromSouth,
+            LayoutViewMode::FromNorth,
+            LayoutViewMode::TopDown,
+        ] {
+            mode = mode.next();
+            assert_eq!(mode, want);
+        }
+    }
+
+    #[test]
+    fn arrows_reverse_only_in_the_view_from_the_north() {
+        assert_eq!(LayoutViewMode::TopDown.screen_arrow(1, 0), (1, 0));
+        assert_eq!(LayoutViewMode::FromSouth.screen_arrow(0, 1), (0, 1));
+        assert_eq!(LayoutViewMode::FromNorth.screen_arrow(1, 0), (-1, 0));
+        assert_eq!(LayoutViewMode::FromNorth.screen_arrow(0, -1), (0, 1));
+    }
+
+    #[test]
+    fn only_the_open_top_down_view_hides_the_roof() {
+        let mut view = MogLayoutView {
+            active: true,
+            ..Default::default()
+        };
+        assert!(view.hides_roof());
+        for mode in [LayoutViewMode::FromSouth, LayoutViewMode::FromNorth] {
+            view.mode = mode;
+            assert!(!view.hides_roof());
+        }
+        view = MogLayoutView::default();
+        assert!(!view.hides_roof());
+    }
 }
