@@ -737,6 +737,7 @@ pub(super) fn select_motion(
     let FfxiRenderActor {
         animations,
         battle_clips,
+        routines,
         coordinator,
         inputs,
         current_clip,
@@ -958,10 +959,13 @@ pub(super) fn select_motion(
         && action.as_ref().is_some_and(|a| a.turn);
     engage_overlay_progress.settle(tier, turn_over_draw);
     let stage = match tier {
-        PoseTier::EngageOverlay => engage_overlay.iter().rfind(|motion| motion.clip == id),
+        PoseTier::EngageOverlay => engage_overlay
+            .iter()
+            .rfind(|motion| motion.clip == id)
+            .copied(),
+        PoseTier::Rest => stage_motion::rest_stage(routines, id),
         _ => None,
-    }
-    .copied();
+    };
     MotionSelection {
         id,
         is_idle,
