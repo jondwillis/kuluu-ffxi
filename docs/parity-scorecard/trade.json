@@ -237,6 +237,15 @@
    "bead": "kuluu-next-f6s0.29.24",
    "evidence": "artifacts/implement-1462-w22/kuluu-trade-nocursor.png",
    "identity": "november"
+  },
+  {
+   "family": "trade",
+   "scenario": "NPC Trade window: Escape moves focus to Cancel, keeps the window, and returns from the item list to the slot",
+   "status": "matched",
+   "reason": "Slot to Cancel, no-op on Cancel, item list to slot, Enter on Cancel closes to Commands on Trade, as the w443 reading.",
+   "bead": "kuluu-next-zqlo.31.143",
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-4ca91164f"
   }
  ]
 }

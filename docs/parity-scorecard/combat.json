@@ -2487,6 +2487,16 @@
    "bead": "kuluu-next-w7r7.165",
    "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json; artifacts/implement-084c-w422/",
    "identity": "084c-w422-b74c69bff"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise: Revival question box size, stacked pills and default cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Box 128x73 against 112x64 (1.14), question text 1.13 to 1.15 wider, answers are plain list rows instead of stacked pills. Line break, cursor Yes and help match.",
+   "bead": "kuluu-next-zqlo.31.151",
+   "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
+   "identity": "084c-w457-4ca91164f"
   }
  ]
 }
