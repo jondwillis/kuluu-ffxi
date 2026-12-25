@@ -3148,9 +3148,9 @@
    "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-8g2j",
-   "evidence": "artifacts/implement-0e8f-w27/trove/; docs/trove-chest-residual-survey-8d0c-w139-20261210.json; artifacts/implement-b978-w40/recheck40/trove-kesu-reveal-timed.png",
+   "evidence": "artifacts/implement-0e8f-w37/trove/ (burst, kuluu-alpha.txt); docs/trove-chest-kesu-fade-kuluu-check-implement-0e8f-w37-20261224.json; docs/trove-chest-kesu-fade-static-trace-implement-0e8f-w30-20261224.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu ba4aa9e7f, 20 fps burst (10.8 fps achieved): the unopened chests stay opaque to about 0.6 s after the first s2c 0x038, are a faint ghost at 1.29 s and are first absent at 1.38 s, 0.38 s over the 1 s line. Re-read of the stored reference frames (run m2b): the reference also fades, from about 0.4 s, and the chests are gone at about 0.9 s. One cast each; the earlier 6 to 12 s lag is gone.",
+   "reason": "Kuluu d658bccfa (start alpha 128, gain 1.25): after the first s2c 0x038 the chests start to fade at about 0.27 s and are gone at about 1.55 s; stored reference run m2b 0.35 s and 1.6 s, both within 0.15 s. Half opacity is about 0.83-0.91 s against 0.69-0.81 s and is not shown within 0.15 s: the reference drops to about 0.66 at the onset, a step the stage rule does not give. Burst at 7.3 fps on a loaded host, below the 20 fps asked.",
    "identity": "november",
    "needs": [
     "kuluu-next-8g2j"
