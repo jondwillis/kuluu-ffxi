@@ -2648,12 +2648,11 @@
    "needs": [
     "kuluu-next-1yjl.124"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the command error; Kuluu prints 'Unable to see any qualified targets.'.",
+   "status": "matched",
+   "reason": "Both clients print the command error in mode 157 with no cursor (Kuluu 4ca91164f, not on main, against the stored w86 reference half).",
    "bead": "kuluu-next-1yjl.124",
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "identity": "november"
+   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json; docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "084c-w453-4ca91164f"
   },
   {
    "family": "slash-commands",
@@ -2701,12 +2700,11 @@
    "needs": [
     "kuluu-next-1yjl.123"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens Layout mode or the furnishing chooser; Kuluu prints the command error.",
+   "status": "matched",
+   "reason": "Both open Layout mode with the Moogle line and the Mog Safe furnishing chooser (Kuluu 4ca91164f, not on main, against stored reference halves).",
    "bead": "kuluu-next-1yjl.123",
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "identity": "november"
+   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json; docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "identity": "084c-w453-4ca91164f"
   },
   {
    "family": "slash-commands",
@@ -2723,12 +2721,11 @@
    "needs": [
     "kuluu-next-1yjl.125"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25: the reference keeps the self target after one Escape; Kuluu clears it.",
+   "status": "matched",
+   "reason": "One Escape closes the window and keeps the self target; a second clears it (Kuluu 4ca91164f, not on main, against the stored w93 reference half).",
    "bead": "kuluu-next-1yjl.125",
-   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
-   "identity": "0e8f-w89-2ddb5046f"
+   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json; docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json",
+   "identity": "084c-w453-4ca91164f"
   },
   {
    "family": "slash-commands",
@@ -2736,12 +2733,11 @@
    "needs": [
     "kuluu-next-1yjl.126"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25: the reference draws installed Simple Bed and Brass Flowerpot white; Kuluu draws them grey.",
+   "status": "matched",
+   "reason": "Installed furniture names are white outdoors in both; grey inside the Mog House (Kuluu 4ca91164f, not on main, against the stored w93 reference frame).",
    "bead": "kuluu-next-1yjl.126",
-   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
-   "identity": "0e8f-w89-2ddb5046f"
+   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json; artifacts/implement-084c-w453/ref/bank_ref.png; artifacts/implement-084c-w453/bank_open_kuluu.png",
+   "identity": "084c-w453-4ca91164f"
   },
   {
    "family": "slash-commands",
@@ -2772,6 +2768,16 @@
    "bead": "kuluu-next-1yjl.11.2",
    "evidence": "docs/network-tints-translate-paired-implement-084c-w445-20261225.json; artifacts/implement-084c-w445/at_items_after_excalibur_ref.png; artifacts/implement-084c-w445/at_kuluu_sheet.png",
    "identity": "084c-w445-0675659b8"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Command typed while Layout or a furnishing chooser is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You cannot use that command while changing the layout of your room.' (mode 123); Kuluu 4ca91164f prints 'You cannot use that command at this time.' for /bank in Layout.",
+   "bead": "kuluu-next-1yjl.123",
+   "evidence": "docs/command-sweep-followups-kuluu-check-implement-084c-w453-20261225.json",
+   "identity": "084c-w453-4ca91164f"
   }
  ]
 }
