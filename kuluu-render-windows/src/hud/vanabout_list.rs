@@ -24,7 +24,9 @@
 //! Eminence Current list and Objective List levels share the reference list
 //! layout (docs/roe-observations.json). Such a page sets its own heading and
 //! an optional text for an empty list. A row with a name and no progress,
-//! such as a category, draws the small row mark and its name.
+//! such as a category, draws the small row mark and its name. A completed or
+//! claimable Records of Eminence record draws the small tan dot
+//! (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
 //!
 //! An open objective detail takes the list's place, so no row shows under it.
 
@@ -174,6 +176,9 @@ pub struct VanaboutListRow {
     /// to 62 hold fixed ones.
     pub removable: bool,
     pub class: VanaboutRowClass,
+    /// A completed or claimable Records of Eminence record, which draws the
+    /// small tan dot in place of its class mark. Vana'Bout rows never set it.
+    pub record_dot: bool,
 }
 
 impl VanaboutListRow {
@@ -639,7 +644,12 @@ fn spawn_row(
                 return;
             };
             let look = row.class.look();
-            line.spawn(objective_mark(look.orb_size, look.orb));
+            let (orb_size, orb) = if row.record_dot {
+                ROE_DOT_MARK
+            } else {
+                (look.orb_size, look.orb)
+            };
+            line.spawn(objective_mark(orb_size, orb));
             line.spawn(row_name(
                 &row.name.clone().unwrap_or_default(),
                 row.class.text_colour(selected),

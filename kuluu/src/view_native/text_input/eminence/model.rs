@@ -224,7 +224,7 @@ impl ListPage {
     }
 }
 
-fn objective_row(objective: &RoeObjective, status: ObjectiveStatus) -> ListRow {
+fn objective_row(objective: &RoeObjective, status: ObjectiveStatus, completed: bool) -> ListRow {
     let count = status.count(objective.required);
     let class = if matches!(status, ObjectiveStatus::Current { .. }) && count >= objective.required
     {
@@ -243,6 +243,7 @@ fn objective_row(objective: &RoeObjective, status: ObjectiveStatus) -> ListRow {
             required: Some(objective.required),
             removable: false,
             class,
+            record_dot: completed || class == VanaboutRowClass::Completable,
         },
         id: MenuRowId(u64::from(objective.id)),
         action: MenuRowAction::Domain(MenuActionId(u64::from(objective.id))),
@@ -268,6 +269,7 @@ pub fn current_page(snapshot: &SceneSnapshot, objectives: &RoeObjectiveTable) ->
                     count: slot.count,
                     fixed,
                 },
+                snapshot.roe.is_completed(objective.id),
             ))
         })
         .collect();
@@ -321,6 +323,7 @@ pub fn category_pages(
                             required: None,
                             removable: false,
                             class: VanaboutRowClass::InLog,
+                            record_dot: false,
                         },
                         id: MenuRowId(CATEGORY_PAGE_BASE + u64::from(child_key)),
                         action: MenuRowAction::OpenPage(category_page(child_key)),
@@ -331,6 +334,7 @@ pub fn category_pages(
                         rows.push(objective_row(
                             objective,
                             ObjectiveStatus::of(snapshot, objective),
+                            snapshot.roe.is_completed(id),
                         ));
                     }
                 }
