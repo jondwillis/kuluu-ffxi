@@ -301,6 +301,34 @@ pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotic
     spawn_notice_screen(&mut commands, LobbyDialogRoot, &notice);
 }
 
+/// A notice box on its screen: the box centred on the window and the help bar
+/// at the foot.
+fn spawn_notice_box_screen(
+    commands: &mut Commands,
+    root: impl Bundle,
+    help: Option<&str>,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) -> Entity {
+    commands
+        .spawn((root, lobby_screen_root()))
+        .with_children(|screen| {
+            screen.spawn(Node {
+                flex_grow: 1.0,
+                ..default()
+            });
+            if let Some(line) = help {
+                help_bar::spawn(screen, line);
+            }
+            screen
+                .spawn(question_box::notice_area())
+                .with_children(|area| {
+                    area.spawn((question_box::notice_frame(), TabGroup::default()))
+                        .with_children(body);
+                });
+        })
+        .id()
+}
+
 /// The OK box of the pending notice under `root`.
 pub(super) fn spawn_notice_screen(
     commands: &mut Commands,
@@ -313,8 +341,7 @@ pub(super) fn spawn_notice_screen(
         .map(|n| n.text.clone())
         .unwrap_or_default();
     let help = notice.0.as_ref().and_then(|n| n.help.clone());
-    let frame = question_box::notice_frame();
-    spawn_box_screen(commands, root, frame, help.as_deref(), |panel| {
+    spawn_notice_box_screen(commands, root, help.as_deref(), |panel| {
         panel.spawn(question_box::notice_body((
             dialog_text(text),
             TextLayout::justify(Justify::Center),
