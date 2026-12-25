@@ -2456,28 +2456,20 @@
   {
    "family": "slash-commands",
    "scenario": "/equip with the Equipment window open is refused with the close-window line",
-   "needs": [
-    "kuluu-next-1yjl.106"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You must close the currently open window to use that command.' and keeps the slot, for a running macro line and a typed line; Kuluu runs the macro line and removes the item.",
+   "status": "matched",
+   "reason": "Kuluu 6b7cc771f against the stored reference half (w82): a typed line and a running macro line print the mode 123 close-window line and keep the slot; with the window closed or only the Commands menu open the line runs (artifacts/implement-0e8f-w85/a5-refused_kuluu.png, a7-macro-refused_kuluu.png, a8-commands-menu-runs_kuluu.png).",
    "bead": "kuluu-next-1yjl.106",
-   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w85/a5-refused_kuluu.png",
+   "identity": "0e8f-w85-6b7cc771f"
   },
   {
    "family": "slash-commands",
    "scenario": "Chat line opens with / while the Equipment window is open",
-   "needs": [
-    "kuluu-next-1yjl.107"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the Say chat line over the window; Kuluu 96b186dcb opens nothing.",
+   "status": "matched",
+   "reason": "Kuluu 6b7cc771f against the stored reference half (w82 t4, t5): / opens the Say chat line over the window, the window stays, and Escape closes only the line (artifacts/implement-0e8f-w85/a3-slash-window_kuluu.png, a9-after-escape_kuluu.png).",
    "bead": "kuluu-next-1yjl.107",
-   "evidence": "docs/macro-equip-equipment-window-paired-observations-implement-0e8f-w82-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-0e8f-w85/a3-slash-window_kuluu.png",
+   "identity": "0e8f-w85-6b7cc771f"
   }
  ]
 }
