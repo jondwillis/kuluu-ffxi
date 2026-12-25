@@ -646,6 +646,38 @@ mod tests {
             .any(|text| text.0 == "Number Required :  2/1"));
     }
 
+    /// The reference detail title is white outside the log and mint green in
+    /// it, where the list rows keep their own inks
+    /// (docs/question-roe-stage4-kuluu-check-implement-084c-w448-20261225.json).
+    /// Each channel of the title ink is within the 0.9 tolerance of it.
+    #[test]
+    fn the_detail_title_takes_the_reference_inks() {
+        for (state, reference) in [
+            (DetailState::Plain, [255.0, 255.0, 255.0]),
+            (DetailState::InLog, [208.0, 255.0, 212.0]),
+            (DetailState::Claimable, [255.0, 255.0, 184.0]),
+        ] {
+            let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+            let mut detail = sample(false);
+            detail.state = state;
+            app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+            app.update();
+            let world = app.world_mut();
+            let surface = world
+                .query_filtered::<Entity, With<Surface>>()
+                .single(world)
+                .unwrap();
+            let pane = world.get::<Children>(surface).unwrap()[0];
+            let title_row = world.get::<Children>(pane).unwrap()[0];
+            let title = world.get::<Children>(title_row).unwrap()[1];
+            let ink = world.get::<TextColor>(title).unwrap().0.to_srgba();
+            for (channel, want) in [ink.red, ink.green, ink.blue].into_iter().zip(reference) {
+                let ratio = channel * 255.0 / want;
+                assert!((0.9..=1.1).contains(&ratio), "{state:?} {ratio}");
+            }
+        }
+    }
+
     /// The title colour follows the log state and the mark size follows
     /// completion: a large mark until the record has been completed once or can
     /// be claimed, a small one after
@@ -659,10 +691,10 @@ mod tests {
         let claim = (claimable.orb_size, claimable.orb);
         let small = (done.orb_size, done.orb);
         for (state, completed, colour, mark_look) in [
-            (DetailState::Plain, false, theme::TITLE, large),
-            (DetailState::Plain, true, theme::TITLE, small),
-            (DetailState::InLog, false, in_log.text, large),
-            (DetailState::InLog, true, in_log.text, small),
+            (DetailState::Plain, false, theme::DETAIL_TITLE, large),
+            (DetailState::Plain, true, theme::DETAIL_TITLE, small),
+            (DetailState::InLog, false, theme::DETAIL_TITLE_IN_LOG, large),
+            (DetailState::InLog, true, theme::DETAIL_TITLE_IN_LOG, small),
             (DetailState::Claimable, false, claimable.text, claim),
             (DetailState::Claimable, true, claimable.text, claim),
             (DetailState::Done, true, done.text, small),
