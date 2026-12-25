@@ -1570,6 +1570,15 @@
    "bead": "kuluu-next-1yjl.113",
    "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "A new say line shows in the log bar after one, two or four Escape presses in the world",
+   "status": "matched",
+   "reason": "Five sequences: Escape clears the bar and the next partner say line shows in both (Kuluu 6b7cc771f).",
+   "bead": "kuluu-next-vxne.88",
+   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item2_escape; artifacts/implement-0e8f-w91/",
+   "identity": "november"
   }
  ]
 }
