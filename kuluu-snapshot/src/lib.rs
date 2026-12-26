@@ -5474,6 +5474,14 @@ pub enum ViewerEvent {
         zone: u16,
         pos: Vec3,
     },
+    /// The pose an ending event committed to an actor. It comes before the
+    /// [`ViewerEvent::CutsceneEnded`] of that event, and can come before the snapshot that
+    /// carries the pose.
+    EventActorPlaced {
+        id: u32,
+        pos: Vec3,
+        heading: u8,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

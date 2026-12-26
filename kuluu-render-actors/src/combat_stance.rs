@@ -1216,6 +1216,18 @@ impl PredictSample {
         }
     }
 
+    /// Keeps the drawn pose on the received one while an event owns the transform. The release
+    /// restores that pose, so a drawn pose from before the event would show for a frame and
+    /// then turn or glide back to it.
+    fn rest_at_wire_pose(&mut self) {
+        self.rendered_pos = self.server_pos;
+        self.relay_from = self.server_pos;
+        self.rendered_heading_rad = heading_to_rad(self.wire_heading);
+        self.target_heading = self.wire_heading;
+        self.segment_started = false;
+        self.sample_dirty = false;
+    }
+
     /// Takes a pose that no position packet carried: the one an ended event committed to the
     /// entity. The event already moved the actor there, so it neither walks nor turns to it
     /// (docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json).
@@ -1816,6 +1828,7 @@ pub fn predict_entities_system(
             if let Some(arrival) = sample.npc_arrival.as_mut() {
                 arrival.note_heading_at_rest(heading);
             }
+            sample.rest_at_wire_pose();
             continue;
         }
         if !sample.initialized {
@@ -3362,6 +3375,54 @@ mod tests {
             app.update();
         }
         assert!(!app.world().resource::<EntityMotion>().is_moving(9));
+    }
+
+    /// An event owns the transform, then releases it: the drawn pose from before the event
+    /// must not come back to turn or glide toward the received one.
+    #[test]
+    fn a_released_actor_draws_the_received_pose_at_once() {
+        const BEFORE: u8 = 79;
+        const RECEIVED: u8 = 68;
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EntityPrediction>()
+            .init_resource::<crate::cutscene_actor_state::CutsceneActorState>();
+        app.world_mut().insert_resource(MotionProbe::init());
+        app.add_systems(Update, predict_entities_system);
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 9,
+                    act_index: 31,
+                    kind: EntityKind::Npc,
+                },
+                Transform::default(),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .observe(9, Vec3::ZERO, BEFORE, 40, 40);
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .touch(9);
+        app.world_mut()
+            .resource_mut::<EntityPrediction>()
+            .observe(9, Vec3::X, RECEIVED, 40, 40);
+        app.update();
+        app.world_mut()
+            .resource_mut::<crate::cutscene_actor_state::CutsceneActorState>()
+            .clear();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+        app.update();
+
+        let transform = app.world().get::<Transform>(actor).unwrap();
+        assert_eq!(transform.translation, Vec3::X);
+        assert!(transform
+            .rotation
+            .abs_diff_eq(Quat::from_rotation_y(-heading_to_rad(RECEIVED)), 1e-5));
     }
 
     fn cutscene_sampler_app() -> (App, Entity) {
