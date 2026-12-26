@@ -1,0 +1,22 @@
+{
+ "id": "event-758-half-dissolve-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-yxn4.23",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, 30 FPS --timing, 1280x720",
+  "reference": "stored frame artifacts/parity-survey-61fc/g4/pairs/cs16_69243.png, not relaunched",
+  "server": "shared xi-trial, character Surveythrn"
+ },
+ "run": "zone 230, !pos 80 0 113, !cs 758, Enter 2.5 s after each event line; 12 FPS key-drive burst from the line 'If you had not ruined the trap...'.",
+ "result": "The high-angle to wide cut shows a double exposure with both player names over frames f000062-f000064; the outgoing high-angle layer is visibly soft. No shader or pipeline error in the client log. The event ran through to the end (also a regression run of 758 for kuluu-next-yxn4.137).",
+ "limits": [
+  "Softness is judged by eye; the held texture size was not read back.",
+  "The reference frame shows the pose pair, not a measure of its sharpness at 640x360; that evidence is the kuluu-next-f6s0.18.108 draw log.",
+  "Launcher title scene: see the Bead note."
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w72/ev758/frames/f000063.png",
+  "artifacts/implement-d433-w72/ev758/lines.jsonl"
+ ]
+}
