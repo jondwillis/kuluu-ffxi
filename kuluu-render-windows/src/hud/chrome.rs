@@ -77,6 +77,12 @@ const BOTTOM_RULE: Color = Color::srgb_u8(206, 206, 247);
 /// rule breaks for 34 of 112 px; this room gives the native Solo title about
 /// the same break.
 const TITLE_RULE_GAP: Length = Length::points(5.0);
+/// How far a rule takes to fade out on each side of a label that breaks it, and
+/// to fade in from an end of the frame beside such a break.
+const RULE_GAP_FADE: Length = Length::points(15.0);
+const RULE_GAP_END_FADE: Length = Length::points(16.0);
+/// Where a gapped rule is solid again toward its far, left end, as [`rule`].
+const RULE_FAR_END_PERCENT: f32 = 96.0;
 /// Rule thickness in UI pixels.
 const RULE_HEIGHT: f32 = 2.0;
 
@@ -623,6 +629,57 @@ fn rule(color: Color) -> BackgroundGradient {
         ColorStop::percent(clear, 100.0),
     ])
     .into()
+}
+
+/// A break in an untitled panel's top rule, for a label that another owner
+/// draws over the frame. The distances run from the panel's right edge, in
+/// points: the label's near side, then its far side. `None` draws the whole
+/// rule.
+#[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
+pub struct TopRuleGap(pub Option<[f32; 2]>);
+
+/// The full-width top rule layer of a panel without a title row.
+#[derive(Component)]
+struct TopRuleLayer;
+
+/// [`rule`] broken between `near` and `far` points from the right end, fading
+/// out toward the break from both sides.
+fn gapped_rule(color: Color, [near, far]: [f32; 2]) -> BackgroundGradient {
+    let clear = color.with_alpha(0.0);
+    let solid_to = (near - RULE_GAP_FADE.pt()).max(0.0);
+    LinearGradient::to_left(vec![
+        ColorStop::new(clear, pt(0.0)),
+        ColorStop::new(color, pt(solid_to.min(RULE_GAP_END_FADE.pt()))),
+        ColorStop::new(color, pt(solid_to)),
+        ColorStop::new(clear, pt(near.max(0.0))),
+        ColorStop::new(clear, pt(far)),
+        ColorStop::new(color, pt(far + RULE_GAP_FADE.pt())),
+        ColorStop::percent(color, RULE_FAR_END_PERCENT),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
+/// Redraws the top rule of each panel with a [`TopRuleGap`] to match it. Runs
+/// after [`apply_panel_chrome`], which spawns that rule whole.
+pub fn sync_top_rule_gap(
+    panels: Query<(&PanelChrome, &TopRuleGap, &Children)>,
+    mut rules: Query<&mut BackgroundGradient, With<TopRuleLayer>>,
+) {
+    for (chrome, gap, children) in &panels {
+        let Some((_, kind)) = chrome.applied else {
+            continue;
+        };
+        let color = kind.rule_colour().unwrap_or(TOP_RULE);
+        let want = gap
+            .0
+            .map_or_else(|| rule(color), |gap| gapped_rule(color, gap));
+        for &child in children {
+            if let Ok(mut gradient) = rules.get_mut(child) {
+                gradient.set_if_neq(want.clone());
+            }
+        }
+    }
 }
 
 fn title_rule_gradient(color: Color, from: f32, to: f32) -> BackgroundGradient {
@@ -1229,6 +1286,7 @@ pub fn apply_panel_chrome(
                                 ..default()
                             }),
                             rule(kind.rule_colour().unwrap_or(TOP_RULE)),
+                            TopRuleLayer,
                         ))
                         .id();
                     added.insert(2, top);
@@ -1680,6 +1738,49 @@ mod tests {
         assert_eq!(
             PanelChrome::CHAT_LOG.fill,
             [(CHAT_LOG_FILL_TOP, 0.0), (FILL_BOTTOM, 80.0)]
+        );
+    }
+
+    #[test]
+    fn a_rule_gap_fades_the_top_rule_out_on_both_sides_and_closes_again() {
+        let mut app = app();
+        app.add_systems(Update, sync_top_rule_gap.after(apply_panel_chrome));
+        let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
+        app.world_mut()
+            .entity_mut(panel)
+            .insert(TopRuleGap(Some([45.0, 70.0])));
+        let top_rule = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&BackgroundGradient, With<TopRuleLayer>>()
+                .single(world)
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(top_rule(&mut app), gapped_rule(TOP_RULE, [45.0, 70.0]));
+
+        app.world_mut().entity_mut(panel).insert(TopRuleGap(None));
+        assert_eq!(top_rule(&mut app), rule(TOP_RULE));
+    }
+
+    #[test]
+    fn a_gapped_rule_is_clear_across_the_label_and_solid_past_the_fades() {
+        let BackgroundGradient(parts) = gapped_rule(TOP_RULE, [45.0, 70.0]);
+        let [Gradient::Linear(linear)] = parts.as_slice() else {
+            panic!("one linear gradient");
+        };
+        let clear = TOP_RULE.with_alpha(0.0);
+        let stops: Vec<(Color, Val)> = linear.stops.iter().map(|s| (s.color, s.point)).collect();
+        assert_eq!(
+            stops[1..6],
+            [
+                (TOP_RULE, pt(16.0)),
+                (TOP_RULE, pt(30.0)),
+                (clear, pt(45.0)),
+                (clear, pt(70.0)),
+                (TOP_RULE, pt(85.0)),
+            ]
         );
     }
 }

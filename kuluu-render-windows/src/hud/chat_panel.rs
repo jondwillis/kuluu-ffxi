@@ -897,6 +897,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
         .spawn((
             ChatPanel { kind },
             crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::CHAT_LOG),
+            crate::hud::chrome::TopRuleGap::default(),
             ChatPanelDecay::default(),
             super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
