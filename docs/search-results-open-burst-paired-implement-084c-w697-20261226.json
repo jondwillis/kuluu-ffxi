@@ -1,0 +1,76 @@
+{
+ "title": "kuluu-next-zdd.7.9: paired Search Results open burst",
+ "actor": "implement-084c-w697",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-zdd.7.9",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing (30 FPS)",
+  "kuluu": "build/implement-084c-stage27/bin/kuluu-5434f66d7, baseline menu, --timing"
+ },
+ "setup": "Shared server, /sea all sur, five measured runs per client, one client captured at a time. The characters were in different zones; the list and window do not depend on the zone. Window Effect ON. The Window Effect OFF run was not made.",
+ "frame_rate": "Reference capture 30 FPS, frame gaps up to 45 ms. Kuluu burst 17 to 24 FPS, frame gaps up to 108 ms; host load 24 to 32 on 10 CPUs.",
+ "ms": {
+  "T3_minus_T1": {
+   "reference": [
+    447,
+    390,
+    417,
+    416,
+    519
+   ],
+   "kuluu": [
+    331,
+    339,
+    338,
+    388,
+    439
+   ]
+  },
+  "T1_minus_T0": {
+   "reference": [
+    -531,
+    -445,
+    -445,
+    -443,
+    -602
+   ],
+   "kuluu": [
+    124,
+    138,
+    98,
+    31,
+    36
+   ]
+  },
+  "rows_after_command": {
+   "reference_after_send_returned": [
+    524,
+    499,
+    501,
+    491,
+    602
+   ],
+   "kuluu_after_chat_input_closed": [
+    774,
+    570,
+    577,
+    627,
+    642
+   ]
+  }
+ },
+ "limits": {
+  "T3_minus_T1_330_to_470": "medians 417 and 339 pass. One reference run reads 519: the window finished opening and waited for the reply.",
+  "T2_equals_T3": "pass in every run of both clients",
+  "T1_minus_T0_within_67_ms": "FAIL: medians -445 and +98"
+ },
+ "reading": [
+  "The transition is the same shape in both: growing empty panel with echo, oversized panel, then title and rows in one frame.",
+  "The reference opens the window about 0.08 s after the command, before the reply. It shows Downloading data on the help bar and an empty window until the reply. The result line draws after the window.",
+  "Kuluu opens the window only when the reply arrives, after the result line."
+ ],
+ "decision": "Only T1-T0 fails: the owner is when the window opens (hud/player_search.rs and the search session events), not the shared transition.",
+ "smallest_fix": "Open the Search Results window when the search request is sent, with the Downloading data indicator. Fill title and rows at the later of the transition end and the reply (kuluu-render-windows/src/hud/player_search.rs and the event kuluu-session/src/session/keepalive/character_commands.rs publishes).",
+ "unit_test": "A sent search opens the window before any reply; the 12-step transition runs once; rows appear at the later of step 12 and the reply.",
+ "evidence": "artifacts/implement-084c-w697/zdd.7.9/"
+}
