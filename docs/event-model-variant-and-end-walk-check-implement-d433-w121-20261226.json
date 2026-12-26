@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-ty5rs", "kuluu-next-3pv3f"],
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w121",
+ "identity": {
+  "kuluu": "1c04e2582 (stage 21), --timing, baseline menu profile",
+  "reference": "stored only: docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json, artifacts/implement-d433-w111/ty5rs/",
+  "server": "xi-trial shared; character Surveyfoun (charid 16), restored to its saved row"
+ },
+ "zone_252_cs_189_idx_58": {
+  "start": "PASS. wlk0, then the 0x95 rebuild, then one lau0 loop. wlk0 to lau0 0.92 and 0.69 s; reference 1.07 s. One filmed run (z189-run1) played no start wlk0; cause not examined.",
+  "end": "FAIL. wlk0 (custom_end, from frame 10 to 11) plays again: 17.26 to 18.08 s and 16.98 to 17.74 s after the send. The reference plays idl0 only.",
+  "rebuild_marks": "Variant 0 during and cleared at the end. The idle clock restarts at each swap. No cleared +0x128 bits 29/31 were sampled, also at about 60 ms intervals in one run; the reference holds them cleared about 0.5 s.",
+  "actor_visibility": "Film of both swaps: each falls under a black fade and the actor is drawn when the fade lifts.",
+  "pace": "PASS, no new pause over 0.5 s. 0x95 to dialog page 0.49 and 0.57 s (reference 0.51 and 0.68). Enter to player status 0: 2.44 and 2.28 s (reference 2.47)."
+ },
+ "end_walk_lead": "Not proven. drive_event_actor_turns takes the rebuilt set on each call, and the idle clock restarts about 0.13 s before the turn-back step. A 0x96 cue drained before CutsceneEnded would be forgotten while the new model is already published.",
+ "zone_143_cs_132_idx_453": {
+  "result": "PASS on state. The event runs 0x95 value 1 at its tail; after the end +0x12C is 0x1A0000 with model_variant 1 (reference 0x201a0000) and stays 35 s. No entry after !zone 230 and back.",
+  "limits": "The actor is cutscene-only and variant 1 is its own set, so no picture separates kept from dropped. event_state reads the session copy, not the renderer copy.",
+  "also_seen": "+0x128 reads 0x20001 on Kuluu after the end (reference 0xa0020011): no ready marks on the actor the event leaves."
+ },
+ "zone_257_cs_115_idx_200": "PASS on state: variant 0 (+0x12C 0xB0000) during, cleared by 0x96 at the end with +0x128 bits set, idl0 only from the end to +80 s. No stored reference motion trace exists for this event, so motion was not compared.",
+ "not_run": "Close-up idle pose pair (head and torso angle) with the reference.",
+ "result": "different, needs-fix (end walk)",
+ "evidence": "artifacts/implement-d433-w121/"
+}
