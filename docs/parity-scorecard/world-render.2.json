@@ -11796,6 +11796,26 @@
    "bead": "kuluu-next-fk50.200",
    "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
    "identity": "084c-w655-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server no longer has: it stays gone and Tab skips it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference deletes the record: not drawn, Tab skips it. Kuluu creates it again: Tab targets an invisible actor, and a partial that carries model bytes draws it.",
+   "bead": "kuluu-next-w7r7.68",
+   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/kz-strip.png, k-strip.png)",
+   "identity": "084c-w651-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server still has: the client requests it and draws it again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends c2s 0x016 and the full reply redraws the actor. Kuluu sends none and keeps a model-less record.",
+   "bead": "kuluu-next-w7r7.68",
+   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/j-strip.png, km-strip.png)",
+   "identity": "084c-w651-e7d827663"
   }
  ]
 }

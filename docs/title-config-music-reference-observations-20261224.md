@@ -60,3 +60,23 @@ under the cursor, and a red underline marks the selection. The help line follows
 - Music on the create and delete screens.
 - Which sound effect ids the lobby cursor, confirm and cancel play.
 - Cursor behavior on the Logout Destination and Background Aspect Ratio rows, and the aspect step.
+
+## Background Aspect Ratio (2026-12-26)
+
+Beads: kuluu-next-f6s0.32.1.5 and .8. Laptop, pin `4cb22de1`, root `build/reference-november`, game `30261102_0`,
+baseline profile at 1280x720, local LandSandBoat slot 2. Evidence: `artifacts/implement-084c-w651/`
+(`c01.png`, `c02.png`, `a-*.png`, `b2-strip.png`, `w05.png`).
+
+Local change for this observation: the host's per-frame `fix_aspect` was stopped in the running process.
+The command was `lldb`, setting `g_aspect_global` to `0xFFFFFFFF`.
+An unchanged baseline launch rewrites the projection to the window shape each frame, so the setting shows no effect there.
+
+- Left and Right do nothing on the row until Confirm enters the slider.
+- Six steps, Min to Max: `4:3`, `15:9`, `15:10`, `16:9`, `16:10`, `5:4`. Each press moves one step and both ends clamp.
+  The bar fill is the step index divided by 5. The default shown is `(16:9)`.
+- Each press changes the lobby 3D scene at once, with the window open. Only the horizontal scale changes.
+  At 16:9 window size, `4:3` draws the scene 4/3 as wide about the screen centre as `16:9` does. UI and logo do not move.
+  The projection value (camera object +0x2F0) reads `4/3 / ratio`: 1.0, 0.8, 0.889, 0.75, 0.833 and 1.067 in step order.
+- After world entry, Config > Misc. 2 Background Aspect Ratio reads the same step (`4:3` was set), and the world projection value stays 1.0.
+  One setting serves both screens.
+- Not observed: the default in a window that is not 16:9, and persistence across a relaunch.

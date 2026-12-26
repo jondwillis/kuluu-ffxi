@@ -312,9 +312,9 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "2026-12-25 MacBook, Kuluu f037a74a7 (stage 6, not on main), docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Window is 0.95 of the reference height; the four entries are pills and the chosen destination is underlined. Differ: aspect ratio has no consumer; Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
+   "reason": "Window is 0.95 of the reference height; the four entries are pills and the chosen destination is underlined. Differ: aspect ratio has no consumer (reference: six steps 4:3, 15:9, 15:10, 16:9, 16:10, 5:4, applied at once, shared with Config > Misc. 2); Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
    "identity": "084c-w474-f037a74a7",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
