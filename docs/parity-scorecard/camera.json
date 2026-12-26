@@ -288,11 +288,12 @@
   {
    "family": "camera",
    "scenario": "Horizontal projection scale at a matched camera and focal 350, 1280x720: scene and overhead name widths",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Paired 2026-11-24: the reference projects x at scale 1.0815 (aspect 1.686) and Kuluu at 1.0254; reference overhead names are 7-11% wider at all four depths, heights match. A reference host artifact is suspected, not established (reason class undecided). Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Paired 2026-12-25, Southern San d'Oria, camera matched to 0-1 px (scene features), focal 350, Kuluu 839504a3c. Scene horizontal scale Kuluu/reference 1.000: the da3a23335 projection fix holds. Overhead names are still narrower in Kuluu: own-size PC name 189 vs 212-215 px (0.88-0.89), Deraquien 78 vs 83 (0.94), Glenne 24 vs 26 (0.92). The rest is the name lettering's letter spacing, not projection.",
    "bead": "kuluu-next-tmsm",
-   "evidence": "docs/combat-popup-observations.md; artifacts/91aj-c7a1/pair-f350-L3-before.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w561/tmsm_c_ref.png, tmsm_c_kuluu720.png, tmsm_d_ref.png, tmsm_d_kuluu720.png (Kuluu halved to 1280x720)",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "camera",
