@@ -132,6 +132,34 @@ class Verdict(unittest.TestCase):
 
 
 
+class NearBlack(unittest.TestCase):
+    def doc(self, d, levels):
+        frames = []
+        for i, level in enumerate(levels):
+            png(f"{d}/f{i:06d}.png", level)
+            frames.append({"file": f"f{i:06d}.png", "request_s": 5.0 + i * 0.5})
+        return {"requested_count": len(levels), "frames": frames,
+                "summary": {"written": len(levels), "achieved_fps": 30.0, "max_gap_s": 0.04}}
+
+    def test_names_count_and_times_without_failing(self):
+        with tempfile.TemporaryDirectory() as d:
+            doc = self.doc(d, [120, 3, 3, 120, 7, 62])
+            note = ck.near_black_note(doc, d)
+            self.assertTrue(note.startswith("near-black frames 3 of 6, first 0.500s, last 2.000s"), note)
+            # The fixture frames are one colour and 0.5 s apart; a game frame has a HUD.
+            self.assertEqual(ck.verdict(doc, d, long_gap_s=1.0, is_flat=lambda p: False), (True, []))
+
+    def test_a_dim_burst_has_no_note(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(ck.near_black_note(self.doc(d, [ck.NEAR_BLACK_LEVEL, 62, 120]), d), "")
+
+    def test_an_unreadable_frame_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            doc = self.doc(d, [120, 120])
+            Path(f"{d}/f000001.png").write_bytes(b"nope")
+            self.assertEqual(ck.near_black_note(doc, d), "near-black check could not read 1 of 2 frames")
+
+
 class GapRule(unittest.TestCase):
     def doc(self, gaps):
         t = [0.0]

@@ -172,6 +172,42 @@ def png_is_flat(path):
     return True
 
 
+NEAR_BLACK_LEVEL = 10  # mean luminance out of 255; a screen fade to black reads under it, a dim zone does not
+
+
+def png_level(path):
+    """Mean luminance of a PNG, or None when the file or Pillow is not available."""
+    try:
+        from PIL import Image, ImageStat
+        with Image.open(path) as im:
+            return ImageStat.Stat(im.convert("L")).mean[0]
+    except (ImportError, OSError, SyntaxError):
+        return None
+
+
+def near_black_note(doc, out, level=png_level):
+    """Name the near-black frames of a burst, or "" when there are none. Reads every frame.
+
+    The note never fails a burst: a screen that is black in game records the same pixels.
+    Times are seconds from the first frame.
+    """
+    frames = doc.get("frames", [])
+    levels = [level(os.path.join(out, f["file"])) for f in frames]
+    unread = sum(v is None for v in levels)
+    dark = [f for f, v in zip(frames, levels) if v is not None and v < NEAR_BLACK_LEVEL]
+    notes = []
+    if dark:
+        key = "request_s" if frames[0].get("request_s") is not None else "t_mono"
+        start = frames[0].get(key)
+        when = [f"{f[key] - start:.3f}s" if start is not None and f.get(key) is not None else f["file"]
+                for f in (dark[0], dark[-1])]
+        notes.append(f"near-black frames {len(dark)} of {len(frames)}, first {when[0]}, last {when[1]}: "
+                     "compare a screenshot of the same moment")
+    if unread:
+        notes.append(f"near-black check could not read {unread} of {len(frames)} frames")
+    return "; ".join(notes)
+
+
 MIN_FPS, MAX_GAP_S = 29.5, reel.MAX_GAP_S  # the largest gap reel.py still files as video
 # The client captures on app updates, so some gaps on a clean 30 FPS burst pass 50 ms (about 7%, kuluu-next-0b0bo).
 LONG_GAP_S, MAX_LONG_SHARE = 0.050, 0.10
@@ -283,7 +319,8 @@ def main():
         if ok and len(names) >= 3 and frames_identical([names[0], names[len(names) // 2], names[-1]], a.out):
             print("WARNING first, middle and last frames are byte-identical: the window is not updating "
                   "(occluded, hidden or frozen) or the scene is static. Compare with another source.", file=sys.stderr)
-        print("verdict=" + ("PASS" if ok else "FAIL " + "; ".join(reasons)))
+        note = near_black_note(doc, a.out)
+        print("verdict=" + ("PASS" if ok else "FAIL " + "; ".join(reasons)) + (f" [{note}]" if note else ""))
         sys.exit(exit_code(ok, reasons, s["written"]))
     frames = run("127.0.0.1", a.port, a.out, a.fps, a.seconds)
     doc = {"method": "key-drive screenshot", "target_fps": a.fps, "seconds": a.seconds,
