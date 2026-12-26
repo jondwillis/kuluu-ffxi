@@ -311,7 +311,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 268
+    "kuluu-render-windows": 267
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -412,7 +412,7 @@
     "kuluu-render-windows/src/hud/stair_debug.rs": 1,
     "kuluu-render-windows/src/hud/status_ribbon.rs": 3,
     "kuluu-render-windows/src/hud/synthesis.rs": 5,
-    "kuluu-render-windows/src/hud/target_panel.rs": 7,
+    "kuluu-render-windows/src/hud/target_panel.rs": 6,
     "kuluu-render-windows/src/hud/trade.rs": 8,
     "kuluu-render-windows/src/hud/treasure_pool.rs": 1,
     "kuluu-render-windows/src/hud/treasure_roll.rs": 2,
@@ -441,8 +441,13 @@
     "kuluu-render-windows/src/hud/map_screen/widescan_dots.rs": "dots placed at map coordinates",
     "kuluu-render-windows/src/hud/map_teleport_markers.rs": "icons placed at map coordinates, and their art",
     "kuluu-render-windows/src/hud/menu_cell_art.rs": "cell art layers and the pointer that overhangs the next cell",
+    "kuluu-render-windows/src/hud/party_frame.rs": "invite icon on the frame corner, row pointer outside the row, MP and TP numerals over the MP gauge",
+    "kuluu-render-windows/src/hud/party_frame/owned_art.rs": "pointer and invite sign art drawn from its own coordinates",
+    "kuluu-render-windows/src/hud/party_frame/pick_columns.rs": "pick mark over the row pointer and job column outside the window",
     "kuluu-render-windows/src/hud/pixel_shape.rs": "shape art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/pool_marker.rs": "mark drawn over its row",
+    "kuluu-render-windows/src/hud/status_ribbon.rs": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
+    "kuluu-render-windows/src/hud/target_panel.rs": "lock frame, arrows and marker drawn over the panel and its edges",
     "kuluu-render-windows/src/hud/window_effect.rs": "ghost frame over a window"
    }
   },

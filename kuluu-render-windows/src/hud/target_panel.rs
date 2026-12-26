@@ -67,6 +67,13 @@ impl Plugin for TargetPanelPlugin {
 /// Puts the gauge's right end over the Solo HP gauge's right end, as on the
 /// reference.
 const HP_BAR_RIGHT_INSET_PX: f32 = 11.0;
+const PANEL_PAD_X_PX: f32 = 4.0;
+/// The gauge's bottom above the panel's padding edge.
+const HP_BAR_BOTTOM_PX: f32 = 5.0;
+/// The room the gauge's row takes under the name. The gauge stands on the
+/// row's bottom edge and reaches above it, so this does not follow the gauge's
+/// own height.
+const HP_ROW_PX: f32 = 4.0;
 /// "Target" title straddling the top rule, as on the reference.
 #[derive(Component)]
 pub struct TargetTitle;
@@ -501,10 +508,10 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 margin: UiRect::top(style::space::TITLE_PROTRUSION.val()),
                 min_height: pt(42.0),
                 padding: UiRect {
-                    left: pt(4.0),
-                    right: pt(4.0),
+                    left: pt(PANEL_PAD_X_PX),
+                    right: pt(PANEL_PAD_X_PX),
                     top: pt(4.0),
-                    bottom: pt(12.0),
+                    bottom: pt(HP_BAR_BOTTOM_PX),
                 },
                 border: UiRect::all(pt(1.0)),
                 flex_direction: FlexDirection::Column,
@@ -650,13 +657,12 @@ pub fn spawn_target_panel(mut commands: Commands) {
 
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
-                align_items: AlignItems::Center,
+                align_items: AlignItems::FlexEnd,
                 justify_content: JustifyContent::FlexEnd,
-                column_gap: pt(4.0),
-                position_type: PositionType::Absolute,
-                left: pt(0.0),
-                right: pt(0.0),
-                bottom: pt(5.0),
+                height: pt(HP_ROW_PX),
+                flex_shrink: 0.0,
+                // The row runs to the frame's side edges, past the panel padding.
+                margin: UiRect::horizontal(pt(-PANEL_PAD_X_PX)),
                 padding: UiRect::right(pt(HP_BAR_RIGHT_INSET_PX)),
                 ..default()
             })
@@ -1012,6 +1018,27 @@ mod plugin_tests {
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+
+    /// The gauge sits in the column's flow, its row ending on the panel's
+    /// bottom padding.
+    #[test]
+    fn the_hp_gauge_row_is_a_flex_row_of_the_panel() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_target_panel);
+        app.update();
+        let world = app.world_mut();
+        let gauge = world
+            .query_filtered::<Entity, With<TargetHpGauge>>()
+            .single(world)
+            .unwrap();
+        let row = world.get::<ChildOf>(gauge).unwrap().parent();
+        let node = world.get::<Node>(row).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.height, pt(HP_ROW_PX));
+        let panel = world.get::<ChildOf>(row).unwrap().parent();
+        let panel = world.get::<Node>(panel).unwrap();
+        assert_eq!(panel.padding.bottom, pt(HP_BAR_BOTTOM_PX));
+    }
 
     #[test]
     fn the_panel_rests_on_the_plain_chrome_edge() {

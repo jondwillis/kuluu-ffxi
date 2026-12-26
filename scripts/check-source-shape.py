@@ -98,8 +98,13 @@ ABSOLUTE_NODE_REASONS = {
         "map_screen/widescan_dots": "dots placed at map coordinates",
         "map_teleport_markers": "icons placed at map coordinates, and their art",
         "menu_cell_art": "cell art layers and the pointer that overhangs the next cell",
+        "party_frame": "invite icon on the frame corner, row pointer outside the row, MP and TP numerals over the MP gauge",
+        "party_frame/owned_art": "pointer and invite sign art drawn from its own coordinates",
+        "party_frame/pick_columns": "pick mark over the row pointer and job column outside the window",
         "pixel_shape": "shape art drawn from its own coordinates",
         "pool_marker": "mark drawn over its row",
+        "status_ribbon": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
+        "target_panel": "lock frame, arrows and marker drawn over the panel and its edges",
         "window_effect": "ghost frame over a window",
     }.items()
 }
