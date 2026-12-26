@@ -391,15 +391,17 @@ pub fn spawn_outlined_wrapped_with_line_height(
     });
 }
 
-/// [`spawn_outlined`] with text that wraps to `container`'s width. The layers are direct
-/// children of `container`, so its automatic width has to be bounded by the parent.
-pub fn spawn_outlined_bounded(
+/// [`spawn_outlined`] with text that wraps to `container`'s width, at a set line height. Later
+/// lines hang `indent` logical pixels in from the first. The layers are direct children of
+/// `container`, so its automatic width has to be bounded by the parent.
+pub fn spawn_outlined_hanging(
     parent: &mut ChildSpawnerCommands,
     container: Node,
     main: impl Bundle,
     text: &str,
     size: impl Into<FontSize>,
     color: Color,
+    (line_height, indent): (LineHeight, f32),
 ) {
     let size = size.into();
     parent
@@ -417,8 +419,11 @@ pub fn spawn_outlined_bounded(
                 text,
                 size,
                 color,
-                Some(LineHeight::default()),
-                OutlineSpacing::default(),
+                Some(line_height),
+                OutlineSpacing {
+                    letter_spacing: LetterSpacing::default(),
+                    continuation_indent: indent,
+                },
             );
         });
 }
