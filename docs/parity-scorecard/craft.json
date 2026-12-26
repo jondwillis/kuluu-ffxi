@@ -949,7 +949,7 @@
    "status": "different",
    "bead": "kuluu-next-dwfc.2.16",
    "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w64-20261225.json",
-   "reason": "implement-d433-w64 2026-12-25 d58be4bf0: status 59 to idle Kuluu 5.61 s (median, n=5), reference 5.01 s (n=3), 0.60 s apart. Forced during the cast wait, not the fight. Retune ROD_BREAK_FINISH_SECS.",
+   "reason": "implement-d433-w64 2026-12-25 d58be4bf0: status 59 to idle Kuluu 5.61 s (median, n=5), reference 5.01 s (n=3), 0.60 s apart. Forced during the cast wait, not the fight. Release now follows ROD_BREAK_ROUTINE_TICKS (e089a1802); not re-measured.",
    "identity": "november",
    "reason_class": "needs-fix"
   },

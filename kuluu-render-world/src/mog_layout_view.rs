@@ -41,7 +41,8 @@ const TILTED_EYE_BACK: f32 = 4.0;
 const TILTED_EYE_LIMIT: f32 = 5.2;
 
 /// The vertical field of view of the Layout view, wider than the chase
-/// camera's: a focal length of 250 in every view (table 0x1037FC60).
+/// camera's: a focal length of 250 in every view
+/// (docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json).
 pub const LAYOUT_FOV_DEG: f32 = 75.0;
 
 /// The floor centre of the observed room, the first floor of the San d'Oria
