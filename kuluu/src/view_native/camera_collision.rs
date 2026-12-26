@@ -159,6 +159,61 @@ pub struct LeashState {
     feet: Option<Vec3>,
     /// The placement pose of the latest seat, still to be tested against the zone collision.
     placement: Option<Placement>,
+    /// The pose an event's camera lock kept, until the released player stands at home.
+    event_return: Option<EventReturn>,
+}
+
+/// How long after a camera lock ends the player's return still restores the locked pose.
+const EVENT_RETURN_WAIT_SECS: f32 = 1.0;
+
+/// The ground distance from the player's own position at which the drawn player counts as home.
+const EVENT_RETURN_HOME_YALMS: f32 = 1.0;
+
+/// The chase pose an event's camera lock kept. A script can release the lock shortly before the
+/// event ends, while the player is still drawn at the scene spot. The free eye would then be
+/// dragged by the player's return, but the reference shows the view from before the event
+/// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json, `dwfc_5_49`).
+#[derive(Clone, Copy)]
+struct EventReturn {
+    yaw: f32,
+    pitch: f32,
+    distance: f32,
+    seconds_left: f32,
+    /// The player was drawn away from home after the release.
+    away: bool,
+}
+
+impl EventReturn {
+    fn kept_by(chase: &ChaseCamera) -> Self {
+        Self {
+            yaw: chase.yaw,
+            pitch: chase.pitch,
+            distance: chase.distance,
+            seconds_left: EVENT_RETURN_WAIT_SECS,
+            away: false,
+        }
+    }
+
+    fn restore(self, chase: &mut ChaseCamera) {
+        chase.yaw = self.yaw;
+        chase.pitch = self.pitch;
+        chase.distance = self.distance;
+        chase.turn_owed = 0.0;
+    }
+
+    /// Whether the player came home this frame, and the pose to keep waiting with otherwise.
+    fn advance(self, off_home: f32, dt: f32) -> (bool, Option<Self>) {
+        if off_home <= EVENT_RETURN_HOME_YALMS {
+            return (self.away, None);
+        }
+        let seconds_left = self.seconds_left - dt;
+        let waiting = (seconds_left > 0.0).then_some(Self {
+            seconds_left,
+            away: true,
+            ..self
+        });
+        (false, waiting)
+    }
 }
 
 /// The pose a seat placed the camera in: the player's feet (the seed, on a seed above the floor)
@@ -859,7 +914,8 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// advance_cutscene_camera_task) owns the operator camera, and a chase write
 /// would pull the scripted view back behind the player every frame. The leash
 /// resets while held, so on release the chase starts from a clean state with its
-/// kept yaw, pitch and distance. The events that instead seat it behind the
+/// kept yaw, pitch and distance. A player who returns from the scene spot just
+/// after the release starts it from that state again ([`EventReturn`]). The events that instead seat it behind the
 /// player do so through [`ChaseCamera`] (kuluu-render's
 /// apply_cutscene_camera_seats).
 ///
@@ -953,7 +1009,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         ..
     } = inputs;
     let chase = &mut **chase;
-    let previous_pose = rig.drawn.take().map(|[_, newer]| newer);
+    let mut previous_pose = rig.drawn.take().map(|[_, newer]| newer);
     let CameraRig {
         leash: leash_state,
         smoothed_effective,
@@ -973,7 +1029,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // chase must not attach to the player while the script owns the view.
     if cutscene.camera_locked {
         *smoothed_effective = None;
-        *leash_state = LeashState::default();
+        *leash_state = LeashState {
+            event_return: Some(EventReturn::kept_by(chase)),
+            ..Default::default()
+        };
         chase.turn_owed = 0.0;
         return;
     }
@@ -1016,6 +1075,24 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         furniture: &furniture,
     });
     let player_pos = frame.map_or(self_t.translation, |frame| frame.position);
+    let routed = route_seed.as_deref().is_some_and(|seed| seed.0.is_some());
+    let mut event_return = None;
+    if let Some(kept) = leash_state
+        .event_return
+        .take()
+        .filter(|_| !chase.snap_to_anchor && !routed)
+    {
+        let home = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
+        let seconds = frame.map_or_else(|| time.delta_secs(), |frame| frame.seconds);
+        let (returned, waiting) = kept.advance(player_pos.xz().distance(home.xz()), seconds);
+        event_return = waiting;
+        if returned {
+            kept.restore(chase);
+            *leash_state = LeashState::default();
+            *smoothed_effective = None;
+            previous_pose = None;
+        }
+    }
     let anchor_rise = third_person_anchor_y(baked);
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
@@ -1614,6 +1691,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         feet: Some(player_pos),
         seat_drop,
         placement: placement.filter(|_| settled.is_none()),
+        event_return,
     };
     chase.snap_to_anchor = false;
 }
@@ -2103,6 +2181,8 @@ pub fn draw_camera_collision_debug(
 
 #[cfg(test)]
 mod chase_swing_tests;
+#[cfg(test)]
+mod event_return_tests;
 #[cfg(test)]
 mod lift_tests;
 #[cfg(test)]
