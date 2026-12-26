@@ -4840,6 +4840,15 @@
    "bead": "kuluu-next-yxn4.137",
    "evidence": "artifacts/implement-d433-w72/ev200/pairs_ref_left_kuluu_right.png; docs/event-200-participants-check-implement-d433-w72-20261225.json",
    "identity": "d433-w72-3b8ae6dac"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 0x9A holds the event until the event song has loaded (Port San d'Oria cs 4)",
+   "status": "matched",
+   "reason": "Kuluu c63702114: song change to first line reference 29.76 and 29.94 s, Kuluu 29.92 and 29.79 s.",
+   "bead": "kuluu-next-zm81.24",
+   "evidence": "artifacts/implement-084c-w568/summary.json",
+   "identity": "november"
   }
  ]
 }
