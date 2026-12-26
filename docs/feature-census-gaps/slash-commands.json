@@ -179,6 +179,80 @@
    "feature_id": "slash-commands.volunteer-text-with-and-without-a-target-774514",
    "needs": "kuluu-next-1yjl.77",
    "blocker_note": "Row differs; fix Bead kuluu-next-1yjl.77 filed."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation",
+   "basis": "Reference not observed. Only the non-monster refusal is paired (docs/action-shorthand-observations.json). Kuluu has no Monstrosity form.",
+   "reachability": "Local server; enter Monstrosity with !monstrosity or the Feretory, then type /monsterskill \"<skill>\" <t> in both clients and record the request, log line and motion.",
+   "owner_bead": "kuluu-next-1yjl.11.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "unsupported-content-provider",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/action-shorthand-observations.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands before /sit in command order (/ver to /returntrust) while resting and while engaged: chat lines, status and menu",
+   "basis": "Not observed in either client; the 2026-12-25 sweeps covered /sit to /jobemote only.",
+   "reachability": "Local or shared server, West Ronfaure; repeat the sweep of docs/command-sweep-20261111.json rows before /sit with /heal and with an engaged mob, in both clients.",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Commands with a valid and an invalid argument, including party commands with two and three members: chat lines and effect per command",
+   "basis": "Only bare forms and a first batch of argument forms are paired; the remaining per-command argument sweep was not run.",
+   "reachability": "Local or shared server with a party pair; for each command in the sweep list type one valid and one invalid argument in both clients and compare log lines and status.",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed commands while Mog House Layout mode is open: refusal lines and whether the command runs",
+   "basis": "Not observed in either client (named as remaining on 2026-12-25).",
+   "reachability": "Own Mog House, open Layout mode, type the sweep commands in both clients.",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump own hop start time after Enter, hop count, and the motion when the server refuses the jump",
+   "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. Kuluu plays on s2c 0x11E; delay not measured. Refused case not observed.",
+   "reachability": "Both clients outdoors, type /jump and capture frames with send times; repeat in a state where the server refuses the jump.",
+   "owner_bead": "kuluu-next-1yjl.131",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

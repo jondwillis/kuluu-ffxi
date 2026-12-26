@@ -2547,6 +2547,110 @@
     "config: Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
     "config: Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring"
    ]
+  },
+  {
+   "family": "config",
+   "scenario": "/localsettings blureffect off: outline aura and fixed ambient of a 0x5E model such as Atomos, against on",
+   "basis": "Kuluu off state checked 2026-12-24 (outline stops; ambient not checked). Reference off state not observed; the single gate is a static reading.",
+   "reachability": "Local server synmob Atomos model 2325 in Cirdas Caverns 270; type /localsettings blureffect in both clients and capture on and off.",
+   "owner_bead": "kuluu-next-3fzl",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/atomos-rim-cause-implement-084c-w49-20261224.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25",
+   "basis": "Paired e410e0d0 left it unresolved: Kuluu faint ellipse under Crowd038, none in the reference at that range.",
+   "reachability": "Synthetic crowd with limit 25; place a hidden body near the camera and capture both clients.",
+   "owner_bead": "kuluu-next-agai.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "crowd-fixture",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect OFF on an observer: a partner character glowing weapon after the partner next draw",
+   "basis": "2026-12-02 survey-e1c4-zj: unobserved, the partner was not rendered in the reference.",
+   "reachability": "Two leased characters; partner NIN99 with a Fermion Sword sub, observer toggles Weapon Effect OFF, partner sheathes and redraws; bring into view by walking or a real zone change. Mob with !mobhere unkillable NO_MOVE.",
+   "owner_bead": "kuluu-next-vxne.6.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect re-arm after a zone-in or a re-equip while sheathed: flash and glow on the next draw",
+   "basis": "2026-12-02 survey-e1c4-zj: case F unobserved on either client.",
+   "reachability": "Fermion Sword fixture; change the toggle, zone or re-equip while sheathed, then engage and burst capture the draw on both clients.",
+   "owner_bead": "kuluu-next-vxne.6.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   },
+   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect with a fishing rod drawn by a fishing cast (!f01 routine), ON and OFF",
+   "basis": "2026-12-02 survey-e1c4-zj: case G unobserved on either client. Static lead in the weapon effect research doc.",
+   "reachability": "Rod and bait fixture at a fishing spot; cast with Weapon Effect ON and OFF, compare rod visuals.",
+   "owner_bead": "kuluu-next-vxne.6.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "lsb"
+   },
+   "evidence": "docs/weapon-effect-research-20261202.md"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Clipping Plane 12 in zone 291: whether the distant en_ya ridge below the dome is culled",
+   "basis": "2026-12-23 implement-084c-w11: reference draw log culls the ridge between 364 and 370 yalms of view depth at 0x3e 12; the Kuluu lowered-slider result is a source reading only.",
+   "reachability": "Local server synthetic provider, !exec player:setPos(-250,-85,430,123,291), weather 1, look-rot 123, pitch 0.1; reference /localsettings distance 5, Kuluu clipping_plane 12; compare frames and draw sets.",
+   "owner_bead": "kuluu-next-vxne.15.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/zone291-dome-ridge-clipping-paired-observations-implement-084c-w11-20261223.json"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag in first person",
+   "basis": "Not observed as a pair. Type 2 rows are third person.",
+   "reachability": "Set Type 2, enter first person, right-drag from corrected reference cursor points at 30 FPS; compare turn.",
+   "owner_bead": "kuluu-next-znnrh",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
+   },
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
   }
  ]
 }

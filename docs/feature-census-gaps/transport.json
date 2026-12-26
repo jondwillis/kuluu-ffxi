@@ -748,6 +748,94 @@
     "provider": "synthetic-provider",
     "staging": "Local lock server slot with synpvp staged and a map restart; third PC as attacker; victim mounted by !chocobo at West Ronfaure 147 -49.7 116; !synpvp <attacker> <victim> hit 12 then miss; on-foot control; record pose, mount, icon, lines; label synthetic."
    }
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina-Mhaura ferry ticket counter: fare prompt, decline and re-entry, accept, and gil and inventory delta",
+   "basis": "implement-084c-w633 evidence mapping 2026-12-26: unproven; no paired run.",
+   "reachability": "Natural ferry schedule; at the Selbina counter decline once then accept in both clients; read gil and inventory before and after.",
+   "owner_bead": "kuluu-next-f6s0.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "LSB Selbina/Mhaura ferry"
+   },
+   "evidence": "docs/transport-paired-observations-20261128.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Missed boarding at the Selbina pier: departure announcement, player position and the attendant's next-trip reply for a ticketed character outside the boarding area",
+   "basis": "Only other routes are paired (Nashmau pier 2026-11-28). The November w6 Selbina frames were at different clocks.",
+   "reachability": "Natural schedule; keep a ticketed character stationary outside Selbina cuboid 485 through departure, then talk to the attendant; expect zone 248.",
+   "owner_bead": "kuluu-next-f6s0.15",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "LSB Selbina ferry"
+   },
+   "evidence": "docs/transport-paired-observations-20261128.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal refusals: interaction with no permit or unlocked route, and with Assault orders that do not match the staging route",
+   "basis": "Rows cover permit travel, cancel and matching orders only. Refusal branches not observed in either client.",
+   "reachability": "Zone 50 portal (125,-4.213,62.5); runic_portal=0 for the refusal, then orders for another area; capture lines, menu rows and position.",
+   "owner_bead": "kuluu-next-f6s0.20.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "LSB Runic_Portal.lua"
+   },
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun droplet travel beyond the first hop: No at the confirm keeps the droplet, then hops from Portal #2 onward and the #15 to #1 wrap",
+   "basis": "survey-503c-t2 2026-11-30 paired #1 to #2 only; later hops not run.",
+   "reachability": "Escha Ru'Aun; !addtempitem 9148 after each final !pos; at the portal choose the droplet row, decline once, then accept; repeat at #15; compare menus, arrival, item and silt.",
+   "owner_bead": "kuluu-next-f6s0.20.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "LSB eschan_portals.lua"
+   },
+   "evidence": "docs/npc-service-paired-observations-20261130.json"
+  },
+  {
+   "family": "transport",
+   "scenario": "Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame",
+   "basis": "implement-c399-w42 2026-12-24: Kuluu about 16 s on a loaded host against about 10 s in the stored 2026-11-28 reference half; not measured as a pair.",
+   "reachability": "Local transport server on a host with no builds queued: 2 Dhalmel Rock tour boardings per client with --timing; measure black from ride exit to ship shot.",
+   "owner_bead": "kuluu-next-f6s0.30.22",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "transport",
+   "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
+   "basis": "Unnamed case matched ('Debug menu for :'). Named case: reference not observed; operand roles unknown.",
+   "reachability": "A character with a named chocobo (chocobo raising or a staged fixture, source of the name not yet identified), then the Bastok Mines Chocobo NPC (index 47) in both clients; record the header line.",
+   "owner_bead": "kuluu-next-f6s0.48",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "no-provider"
+   }
   }
  ]
 }

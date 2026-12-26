@@ -268,6 +268,78 @@
     "delivery: Equipment lists with a temporary Bronze sword and Leather gloves staged: no temporary row and no Tmp badge"
    ],
    "evidence": "docs/delivery-paired-observations-survey-67d9-p6-20261205.json"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery recipient lookup with two quick entries and with a missing reply: request order, text shown and timeout",
+   "basis": "Reference not observed. Kuluu uses one in flight, newest waiting wins, 5 s deadline (commit e56ac4c).",
+   "reachability": "Local server delivery counter; enter two names quickly, then drop the reply through a private proxy; capture packets and screen in both clients.",
+   "owner_bead": "kuluu-next-8k3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box packet order on open, re-list after a failed Get and receiving several parcels, with the receive pacing",
+   "basis": "Reference 2026-10-27 (feca21f): Work and Check in one datagram, N Recv at 0.4 s. Kuluu order is known from code only.",
+   "reachability": "Two waiting parcels; open and take them in both clients with packet logs.",
+   "owner_bead": "kuluu-next-bls",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send gil entry: amount clamp at large values and a second staged gil slot, cancelled before commit",
+   "basis": "2026-11-24 reference trial saw gil preview and simultaneous staging; 2026-11-28 pair did not test the one-million boundary. Kuluu not observed.",
+   "reachability": "Isolated leased pair with matching delivery routes and disposable gil (2,000,000); open Delivery send, enter 1,000,001 and a second gil slot, then cancel; restore wallets.",
+   "owner_bead": "kuluu-next-f6s0.28.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/delivery-capacity-observations-20261122.json"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send of an Alt item to a recipient on the same account: send-list row colour, acceptance and inventory after cancel and after send",
+   "basis": "Only other-account recipients paired (2026-12-03 and Kuluu check after c7cb28149). Same-account rule is static research only; reference not observed.",
+   "reachability": "Two characters on one trial account and world (docs/item-badge-research-20261202.md): log in B once, then from A stage Wing Egg 117 and an 'A' Egg, open the send box to B, send, cancel. Sample row colour, lines and both bags.",
+   "owner_bead": "kuluu-next-f6s0.28.23",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "delivery-fixture",
+    "provider": "reachable"
+   },
+   "evidence": "docs/item-badge-research-20261202.md"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Alt, Rare and Ex badges on the bazaar browse and bazaar price-setting item detail cards",
+   "basis": "Other detail cards paired 2026-12-02 to 2026-12-04; no bazaar card badge record, reference not observed.",
+   "reachability": "Two-client pair: seller prices an item with flag 0x0010 and one without; buyer uses Check > View Wares and focuses each; seller opens Set Prices. Sample badge presence, order and position.",
+   "owner_bead": "kuluu-next-f6s0.28.23",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   }
   }
  ]
 }

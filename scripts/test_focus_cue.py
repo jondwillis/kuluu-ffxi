@@ -142,9 +142,22 @@ class FocusCue(unittest.TestCase):
         run_hold(fake, inner)
         self.assertEqual([c[0] for c in fake.calls], ['acquire', 'release'])
 
+    def test_input_span_inside_a_silent_hold_shows_the_cue_without_a_second_lease(self):
+        fake = Fake()
+        helper = []
+
+        def inner():
+            with focus_cue.hold('inner', runner=fake, sleep=lambda s: None, indicator=lambda flag: helper.append(flag)):
+                self.assertEqual(os.environ[focus_cue.HELD_ENV], focus_cue.CUED)
+            self.assertEqual(os.environ[focus_cue.HELD_ENV], focus_cue.SILENT)
+
+        notices, _, _ = run_hold(fake, inner, cue=False)
+        self.assertEqual([c[0] for c in fake.calls], ['acquire', 'release'])
+        self.assertEqual((len(helper), len(notices)), (1, 2))
+
     def test_inherited_env_skips_the_lease(self):
         fake = Fake()
-        with patch.dict(os.environ, {focus_cue.HELD_ENV: '1'}):
+        with patch.dict(os.environ, {focus_cue.HELD_ENV: focus_cue.CUED}):
             with focus_cue.hold('x', runner=fake):
                 pass
         self.assertEqual(fake.calls, [])

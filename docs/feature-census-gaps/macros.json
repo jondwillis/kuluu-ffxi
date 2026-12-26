@@ -255,6 +255,51 @@
     "macros: Edit Macros line editor: no route copies a chat draft into a macro line",
     "macros: Chat line: a Ctrl chord (Ctrl+V) leaves the draft unchanged"
    ]
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro held-palette cursor Enter and Prev/Next Enter in the macro edit window",
+   "basis": "2026-12-24 static audit: Enter does nothing in Kuluu; reference outcome not observed.",
+   "reachability": "Hold Ctrl or Alt, move the cursor, press Enter; open the edit window, focus Prev and Next and press Enter; compare.",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro copy clipboard lifetime across editor close, zone change and logout, with a six-line copy, paste and reopen compared line by line",
+   "basis": "2026-12-24 static audit: Kuluu keeps the clipboard across logout and character change; reference not observed. No six-line copy row.",
+   "reachability": "Copy a six-line button, close the editor, zone, then relog, pasting after each; compare every line and label.",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro started before or during a cutscene: whether its lines run, wait or are dropped",
+   "basis": "2026-12-24 static audit: Kuluu holds the macro; reference not observed.",
+   "reachability": "Start a macro with /wait lines, trigger a GM event during it, and also press the macro inside the event; compare log lines and timing.",
+   "owner_bead": "kuluu-next-zdd.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
   }
  ]
 }

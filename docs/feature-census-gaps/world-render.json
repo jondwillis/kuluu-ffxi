@@ -4481,6 +4481,456 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.11",
    "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
+   "basis": "Kuluu only, 2026-11-10 (minimal-ui graphics): long blocky shadow at 3:55. Reference seen only at 17:12, elsewhere.",
+   "reachability": "Both clients at the same Bastok Markets spot; set Vana time with !addtime on a local server, capture both hours, restore time.",
+   "owner_bead": "kuluu-next-2abi",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior activation on leaving: the position where the interior and shell swap back, walking out through the doorway",
+   "basis": "Reference not observed; Kuluu latch set and clear rules are inference (ffxi-dat/src/sub_area.rs).",
+   "reachability": "Zone 231 or 236 house interior; walk in and out on a fixed line in both clients and record draw set and position per frame.",
+   "owner_bead": "kuluu-next-7r2t",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Undeclared placeholder shell link in a zone that has one: drawn geometry and collision on approach and entry",
+   "basis": "Reference not observed; Kuluu names these a gap in its own module.",
+   "reachability": "List zones with undeclared placeholder links from the installed DATs, walk to one in both clients and compare frames and contact.",
+   "owner_bead": "kuluu-next-7r2t",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
+   "basis": "Static original-binary research only; affected file ids not identified; neither client compared.",
+   "reachability": "First identify the file-id domain, then stage one affected actor and one control and capture paired motion traces.",
+   "owner_bead": "kuluu-next-16kj",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High on a mob with cut-out texture edges: whether holes show in the ground silhouette, and the silhouette edge",
+   "basis": "Static reading only 2026-12-25 (implement-084c-w386): reference draws silhouettes solid; Kuluu uses texture coverage. Not observed.",
+   "reachability": "Config Shadows High, hold a synmob with cut-out edges at 3 yalms, camera pitched down, capture both clients.",
+   "owner_bead": "kuluu-next-ctw2.3.1.5",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hume male with alternate armor sets (model 1 and model 7 in all five slots) and a gun: idle and run body and ranged-subtree pose",
+   "basis": "Original matrix evaluation only, 2026-11-23; no paired rendered pixels for these armor fixtures.",
+   "reachability": "Set the two armor looks on a Hume male with gun 9559, stand and run in both clients, capture the same camera.",
+   "owner_bead": "kuluu-next-djvk",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/ranged-weapon-scale-observations.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Surfaces drawn from textures with IMGINFO flag 0x80 or 0x81: colour and transparency",
+   "basis": "Not observed; Kuluu routes both through the palettized decoder.",
+   "reachability": "Scan the installed DATs for the two flags, pick a visible asset for each and compare frames in both clients.",
+   "owner_bead": "kuluu-next-dr9d",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
+   "basis": "Static reading only (reference falls back to slot << 12); neither client observed.",
+   "reachability": "GM look change on a PC to an out-of-range equipment model id, compare the drawn slot in both clients.",
+   "owner_bead": "kuluu-next-dwfc.5.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/reference-citation-formats-dat-contracts.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
+   "basis": "Not covered 2026-12-03 (survey-f8a8-w102): the remote runner moved only after the rings ended.",
+   "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
+   "owner_bead": "kuluu-next-dwfc.5.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/particle-scheduler-paired-w102-20261203.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount departure and cutscene program durations at a low frame rate",
+   "basis": "Unmeasured in the reference; Kuluu uses host time.",
+   "reachability": "Dismount and play one timed cutscene program in both clients at normal and lowered frame rate.",
+   "owner_bead": "kuluu-next-dwfc.5.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount models with ids outside 1-4, 6-8, 10, 11, 17, 21, 29 and 30 (crawler, red crab, goobbue, raaz and later ids): model, scale and rider seat",
+   "basis": "Paired 2026-12-01 for ids 3,4,6,7,8,10,11,17,21,29,30 and 2026-11-28 for Raptor; no other id observed on either client.",
+   "reachability": "xi-trial, two-client pair: !mount <id> per id from the server xi.mount enum, !deleffect 252 between mounts (never same-zone !pos). Sample side and rear frames of the own rider.",
+   "owner_bead": "kuluu-next-f6s0.30.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   },
+   "evidence": "docs/world-zones-paired-observations-20261201c.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
+   "basis": "Run pose matched 2026-12-01; idle and camera pitch were 'not strictly compared'.",
+   "reachability": "xi-trial, two-client pair: !mount 3, 8 and 10, stand still 20 s, sample video of own rider and of the other player mounted.",
+   "owner_bead": "kuluu-next-f6s0.30.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable"
+   },
+   "evidence": "docs/world-zones-paired-observations-20261201c.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Docked Selbina ferry after a late zone-in: wake foam under the pier and over the hull during the first 40 seconds",
+   "basis": "Kuluu f6b75306f draws foam 18 to 24 s after zone-in (implement-c399-w47); reference not observed.",
+   "reachability": "Both clients with --timing: enter Selbina at least 60 s after the ferry docks, !pos 46 1.04 -47.5 248, look-rot 121, one frame a second from 0 to 40 s.",
+   "owner_bead": "kuluu-next-f6s0.30.21",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "reachable"
+   },
+   "evidence": "docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cross-zone placement off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): landing position, first grounded frame and position updates",
+   "basis": "Seen in survey trial w13 on Kuluu; not re-run on current Kuluu, reference not compared. The Carpenters' Landing case is matched.",
+   "reachability": "xi-trial, leased pair: from another zone !pos 60.5 -16 -125 232; sample position, frames and sent positions before any movement input.",
+   "owner_bead": "kuluu-next-f6s0.62",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins",
+   "basis": "Kuluu main ba4aa9e7f gave 2434, 2530 or 2614 placements (2026-12-24); stage 23 build 5114af0e3 gave 2434 three times (2026-12-26, not on main); reference not observed",
+   "reachability": "Zone 102, !pos 383 41.718 272, three zone-ins per client; reference placement draw count via the reference-client draw log; Kuluu placement census",
+   "owner_bead": "kuluu-next-f6s0.67.96",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
+   "basis": "survey-485f-w22 2026-12-01 reference draw log: actors carried directionals only, chunks at most 2 point lights; Kuluu per-draw lights not read",
+   "reachability": "Northern San d'Oria zone 231 at Vana 22:00 beside two lamps; reference draw log, Kuluu per-draw light readback",
+   "owner_bead": "kuluu-next-fk50.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "client-local"
+   },
+   "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json",
+   "needs": "kuluu-next-5idj"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected shadows falling onto an actor's model",
+   "basis": "kuluu-next-fk50.36 lists shadow receive (faithful_shadow_receive) as unknown; reference not observed",
+   "reachability": "Stand one character so that another actor's projected shadow crosses it, daytime outdoors, same pose on both clients",
+   "owner_bead": "kuluu-next-fk50.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "client-local"
+   },
+   "evidence": "docs/graphics-presets.md"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
+   "basis": "implement-6500-r6 2026-11-28: reference 4cb22de1 drew nothing for a GM-mounted rider; Kuluu draws it at once; a survey-8409-a reference frame shows the rider; /mount Raptor not issued",
+   "reachability": "Two characters in West Ronfaure with the mount key item; reference as observer; rider uses /mount Raptor, then !mount 2; log 0x00D mask, byte 0x1F and dword 0x44 on the observer",
+   "owner_bead": "kuluu-next-fk50.54",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Thunder bolt (thd1) screen size, peak brightness and fade-out distance at matched element distance",
+   "basis": "Paired capture r30 2026-11-29 (172a41bb): three Kuluu bolts looked smaller and dimmer than near reference bolts; distances not matched; reference fades between 262 and 308 units",
+   "reachability": "Weather 14 (!setweather) at the r30 pose in Behemoth's Dominion; log element distance per visible bolt with the reference generator element logs and Kuluu particle trace",
+   "owner_bead": "kuluu-next-fk50.78",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "lsb"
+   },
+   "evidence": "docs/thunder-lightning-paired-observations-20261129.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
+   "basis": "survey-c8a2-wc 2026-11-30 Southern San d'Oria: reference watcher drew the returner shortly after return, Kuluu had not after 14 s; host load 12-36",
+   "reachability": "Unloaded host; watcher in each client; departer leaves by !zone and returns by walking and by !zone; record 0x00D receipt and first drawn frame, three runs each",
+   "owner_bead": "kuluu-next-fk50.85",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation for batched 0x4001 and for 0x4000-alone generators at two camera pitches",
+   "basis": "implement-e757-w42 draw log: batched 0x4001 fire sheets keep a vertical edge at 17.9 degrees pitch; 0x4000-alone world matrix stays unrotated; Kuluu uses Xz for both, not compared",
+   "reachability": "Zone 137 f_xa fir1..fir9 and zone 125 f_ri/effe/inst/in10; reference draw log (xi-ref-fog) and Kuluu particle_census view_axes at two pitches",
+   "owner_bead": "kuluu-next-fk50.151",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placements drawn when the camera eye and the player stand over different collision objects, and on a second floor (visibility list selection)",
+   "basis": "Static read 2026-12-23: reference picks the list under the camera eye; Kuluu code now does the same; no paired drawn-set comparison",
+   "reachability": "Third person on a Mount Zhayolm ridge and a multi-floor pose in zone 230; compare the Kuluu drawn placements against the reference draw log",
+   "owner_bead": "kuluu-next-fk50.157",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   },
+   "evidence": "docs/cutscene-timing-specs-implement-8d80-w9-20261223.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)",
+   "basis": "implement-084c-w503 2026-12-25: near water 0.71 to 0.86 Kuluu/reference over three pairs with unaligned surf phase; night 1.007",
+   "reachability": "Zone 103 pose of kuluu-next-fk50.194 at Vana 12; at least 10 pairs or pairs matched by surf phase",
+   "owner_bead": "kuluu-next-fk50.198",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   },
+   "evidence": "docs/valkurm-night-far-water-paired-check-implement-084c-w503-20261225.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant lamp halos at the report movie's opening vista: outline, quad edges, alpha and size at two distances",
+   "basis": "User movie 2026-11-07 (Kuluu only, build and settings unknown) shows rectangular halos; reference not observed",
+   "reachability": "Both clients at the opening vista of the movie, hold the camera on the lamps, then from twice the distance",
+   "owner_bead": "kuluu-next-lwfe",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge",
+   "basis": "User screenshots 2026-11-07/08 (Kuluu only): straight boundary divides the shadow; reference not observed at this pose",
+   "reachability": "Zone 248 at X 17.75 Y -14.56 Z 59.99 rot 71, Vana 19:35, matched shadow settings; still pose and slow steps across the stair lip on both clients",
+   "owner_bead": "kuluu-next-lxgn",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine drawn weather against the s2c 0x057 weather id on one server tick",
+   "basis": "w-pair-4 2026-12-11, local slot 1: Kuluu drew Rain while the reference drew none, noted in passing",
+   "reachability": "Both clients in La Theine (102); record 0x057 and the drawn weather on the same tick, after zone-in and after a weather change",
+   "owner_bead": "kuluu-next-n3hr",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: live footmark particle element count and element ages behind a running character while both clients run at once",
+   "basis": "2026-12-13 impl-cc-w-p3 paired night census, local server: reference peak 15-19 under paired load with extra elements at irregular ages, reference solo run peak 7 at 20-frame spacing, Kuluu peak 9. Cause unexplained; extra elements may be a host-load effect.",
+   "reachability": "Local server, night, pitched camera, 4.5 s run with Config > Misc. 2 Footstep Effects ON; take reference_particle_census --elements in a solo and a paired run and compare element ages with the Kuluu census.",
+   "owner_bead": "kuluu-next-uv3r",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor lighting on hair and face parts and the shadow floor: paired crops at noon and 16:55 sunny weather",
+   "basis": "Reference not observed for hair or face draw state. 2026-12-25 stale sweep confirms FFXI_SHADOW_FLOOR 0.45 is still in Kuluu; torso matched after bd6d46e.",
+   "reachability": "Record reference material, vertex colour and light state on hair and face draws first, then capture both clients at noon and 16:55 sunny with the same character and pose; compare crops within 6/255.",
+   "owner_bead": "kuluu-next-uv06",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
+   "basis": "Paired special-move rows exist for about twenty families (skeleton, yagudo, antica, bat, worm and others). The remaining-groups sweep scored model, idle, melee and death; its earlier legs record signature actions as not run.",
+   "reachability": "Take families with a reachable fixture from the inventory and the monster-family docs; spawn each on a local or trial server, force its mob skill with the existing GM staging, and capture both clients at matched camera.",
+   "owner_bead": "kuluu-next-w7r7",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   },
+   "evidence": "docs/monster-animation-resource-inventory-20261127.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
+   "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
+   "owner_bead": "kuluu-next-wxysh",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
+   "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
+   "reachability": "Capture the zone 130 title scene on both clients at 30 fps with the saved graphics profile for 5 s, low-sun scene.",
+   "owner_bead": "kuluu-next-zf1e",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "client-local"
+   },
+   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json"
   }
  ]
 }

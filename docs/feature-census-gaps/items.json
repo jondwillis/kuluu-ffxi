@@ -443,6 +443,35 @@
     "items: Interaction pair: Item list with the item information card open when a playable event starts (!cs 324): list and card close, the menu key opens nothing during the lock, nothing reopens after !release",
     "items: Interaction pair: Item list with the item information card open when fishing begins: list, Options box and card close and do not reopen at lock end"
    ]
+  },
+  {
+   "family": "items",
+   "scenario": "Using a Little Comet: caster item motion on self, its start and length against the log line and the burst",
+   "basis": "November paired record covers log and burst only; implement-0e8f-w50 2026-12-24 did not record the motion because frame captures were too slow.",
+   "reachability": "xi-trial, West Ronfaure, pair with two Little Comets: /item \"Little Comet\" <me>, burst capture of caster frames (scripts/burst_capture.py) on a lightly loaded host, plus one ordinary item use as control.",
+   "owner_bead": "kuluu-next-f6s0.38.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "reachable"
+   },
+   "evidence": "docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card of a validly signed item and an unsigned control: signature line text, alignment and height",
+   "basis": "2026-11-03 reference (feca21f0) showed a right-aligned bracketed line for artificially signed Lauan Shield and others; Kuluu has no signature row. No current-pin pair.",
+   "reachability": "Craft a naturally signed item, hold an unsigned copy of the same item, open Items and Equipment cards on both clients.",
+   "owner_bead": "kuluu-next-zy7y",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "lsb"
+   }
   }
  ]
 }

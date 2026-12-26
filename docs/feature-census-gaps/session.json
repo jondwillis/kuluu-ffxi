@@ -171,6 +171,49 @@
    "scorecard_rows": [
     "session: Login-time 0x04D server message (one fragment) printed once after login"
    ]
+  },
+  {
+   "family": "session",
+   "scenario": "Map login against a server with no pending session yet: 0x00A send count, interval and the screen shown",
+   "basis": "2026-11-30 (survey-c8a2-wd): Kuluu sent one 0x00A and failed twice; the reference logged in each time, retries not captured.",
+   "reachability": "Delay session creation on a local server or proxy; log in with both clients and count 0x00A datagrams and intervals.",
+   "owner_bead": "kuluu-next-b6ax",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "session",
+   "scenario": "Login-time 0x04D server message sent in two fragments: joined text, line breaks and print count after login",
+   "basis": "One-fragment case paired and matched 2026-12-04 (survey-2xn8-w44); the two-fragment fixture is registered but never run.",
+   "reachability": "Lock server held with --settings login-servmes-0x04d-two-fragments; log in both clients and sample the chat log lines after zone-in.",
+   "owner_bead": "kuluu-next-f6s0.32.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json"
+  },
+  {
+   "family": "session",
+   "scenario": "Session stays connected when a second client behind the same relay address logs in to the map server",
+   "basis": "2026-11-30 twice on Kuluu: map server rejected every packet ('bad packet'), once right after a second host logged in from the same relay address; not reproduced on a local slot 2026-12-25; reference not observed",
+   "reachability": "Run one client, log a second host in through the same relay address, read the map log for 'bad packet'; repeat with each client as the first one",
+   "owner_bead": "kuluu-next-luq3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "lsb"
+   }
   }
  ]
 }

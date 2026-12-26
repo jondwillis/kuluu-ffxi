@@ -2401,6 +2401,408 @@
    "basis": "Square Enix November 10, 2025 update revises hint timing and probability. Horlais messages 7994–8001 are known.",
    "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json, aman-hint-lines-7993-8001; docs/aman-trove-research-20261202.md, Horlais text and open question 5.",
    "reason": "The unknown input is which chest outcomes and sequence make the retail server send each hint. Synthetic injection already pairs the known text. Reopen after a retail run records orb, ordered chest opens and results, and timestamped hint message IDs."
+  },
+  {
+   "family": "content",
+   "scenario": "First Burning Circle item trade after a Charming Trio win or loss exit without re-zoning: event release, status and first trade response",
+   "basis": "artifacts/parity-survey-e366p/b18 (November): Kuluu trades rejected as InEvent after the win warp; reference not observed.",
+   "reachability": "Run Charming Trio, exit by win and by loss, then trade the entry item to the circle without re-zoning in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "LSB battlefield"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point fellow menus in Port Bastok (events 347/350/351), Windurst Waters (903/914/915), Windurst Woods 243 (10069/10071/10072) and zone 50 (964-966): rows, lines and option order",
+   "basis": "Only Northern San d'Oria (zone 231) paired, 2026-12-02 to 12-04. Other cities not observed.",
+   "reachability": "Synthetic provider rendezvous fixtures for zones 236, 238, 243 and 50 (rpScen presets); capture c2s 0x05B option order in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.15.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic provider"
+   },
+   "evidence": "docs/adventuring-fellow-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point branches in zone 231: top-menu and combat-style hide masks, headwear kept, fashion None and not sure, and the level report two-update lines",
+   "basis": "docs/adventuring-fellow-research-20261202.md proposes these rows; the w17 run took first rows only.",
+   "reachability": "rpScen presets 2 to 8 on rendezvous-point-talk-779-781 (zone 231, actor 17723650) in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.15.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic provider"
+   },
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
+   "basis": "Static research 2026-12-02 (survey-e1c4-zz8, pin 4cb22de); reference not observed.",
+   "reachability": "Event overlay on the Rendezvous Point actors Dem 16851305 (zone 18, event 53), Holla 16843081 (zone 16), Mea 16859510 (zone 20); map events and texts from the DAT first (ids 14002 onward). Talk in both clients and capture lines, rows and update options.",
+   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fellow-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/adventuring-fellow-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: battle submenus for combat signals and weapon skills (rows, defaults, update options and return to the top menu)",
+   "basis": "Static research 2026-12-02 (text ids 13683-13743); reference not observed.",
+   "reachability": "Extend fixture rendezvous-point-talk-779-781 with an update reply for each submenu; open the battle menu and the two submenus in both clients with the packet log on.",
+   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fellow-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/adventuring-fellow-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: quests submenu, chat topics and the lost key item row at the Rendezvous Point",
+   "basis": "Static research 2026-12-02 (13949 quests menu, 13804-13947 lines); reference not observed.",
+   "reachability": "Extend fixture rendezvous-point-talk-779-781; open quests and Let's chat from the top menu and stage the lost key item bit; capture rows and lines in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fellow-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/adventuring-fellow-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Dremi \"View grisly trinket notes\": note rows and required item lists for a staged bit set",
+   "basis": "Static research 2026-12-02; no paired observation recorded, reference not observed.",
+   "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Choose View grisly trinket notes and reply option 8 with trinket bits in p7.",
+   "owner_bead": "kuluu-next-f6s0.27.17.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/escha-vorseal-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Dremi events 9702-9704: trinket key item pick rows, hidden rows and end option word",
+   "basis": "Static research 2026-12-02; 9701-9704 were unknown at zero params (2026-12-02); no paired observation recorded.",
+   "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Talk through 9702, 9703 and 9704 with non-zero hide masks and pick one row each.",
+   "owner_bead": "kuluu-next-f6s0.27.17.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/escha-vorseal-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Dremi key item menu: tribulens price for purchase counts 3 to 5 and the new area blessing zone line",
+   "basis": "Static research 2026-12-02 gives the price formula and line ids 7621/7740/7670; only one tribulens price line was paired.",
+   "reachability": "Stateful Lua overlay on fixture dremi-talk-9700-9704, Escha Ru'Aun zone 289, Dremi 17961711 at (-10,-34,-457,64); scenarios per the research doc staging recipe. Reply option 3 with p0 = 3, 4 and 5 and read the price; inject zone message 7740 and compare the line.",
+   "owner_bead": "kuluu-next-f6s0.27.17.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay + packet-injection)"
+   },
+   "evidence": "docs/escha-vorseal-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Ru'Aun and Reisenjima ??? Proffer menu rows and accept lines against the zone message ids",
+   "basis": "Static research 2026-12-02; paired runs covered Zi'Tah only, reference not observed in zones 289 and 291.",
+   "reachability": "Geas Fete synthetic overlay (event 9200 family) extended to zones 289 and 291; open the ??? menu and accept one row in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.18.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? refusal lines for not party leader and the other server refusals (7689-7696, 7718), colour and return to the menu",
+   "basis": "Static research 2026-12-02; only the missing key item refusal was paired.",
+   "reachability": "Geas Fete synthetic overlay at a Zi'Tah ???; reply p0 = -1 with each refusal zone message and compare the line and reopened menu.",
+   "owner_bead": "kuluu-next-f6s0.27.18.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Grimslight event 900 with key item held: break, success, nothing and inventory-full lines (7333-7339)",
+   "basis": "Only the zero-param refusal line was paired (2026-12-02); reference not observed with other params.",
+   "reachability": "Event overlay on the Zi'Tah Grimslight 0x0112022c, event 900 with non-zero params per outcome; compare lines in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chests: combination lock and high/low prompts and result lines (7620-7633, 7727-7746)",
+   "basis": "Static research 2026-12-02; reference not observed.",
+   "reachability": "LSB has no Escha chest script; map the chest events from the Escha DAT, then drive them by event overlay or zone message injection.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay + packet-injection)"
+   },
+   "evidence": "docs/geas-fete-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds: Victory tallies result lines with Domain Invasion boss defeat counts (7685/7804/7831)",
+   "basis": "Static research 2026-12-02; the query rows were paired (2026-12-04) but the tally lines were not observed.",
+   "reachability": "Event 9708 on the Register of Deeds (288 id 17957450) with staged counts; choose Victory tallies in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/domain-invasion-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity defeat prompt: K.O. window text, Time Limit, Retry and Cancel rows and the packet each sends",
+   "basis": "Reference 2026-12-02: K.O. window, \"Retry in the same area?\", Time Limit 59:53, Retry/Cancel, Retry sends c2s 0x01A category 0x0B param 2. Kuluu not observed; Cancel unexercised.",
+   "reachability": "Shared xi-trial, leased pair with before-dumps; !monstrosity on own characters, enter a field zone in monster form, die, capture the window and choose Retry, then Cancel.",
+   "owner_bead": "kuluu-next-f6s0.27.23.11",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: menu windows the client reopens or drops after switching to and from monster form (monipulator-only and normal-only window flags)",
+   "basis": "Static research 2026-12-02 (restore flags 0x04000000 and 0x08000000 at 0x101609b0); reference not observed. Kuluu has no window-restore feature (2026-12-26).",
+   "reachability": "First list the menu layouts whose window flags hold either bit. On a MON-capable reference character open such a window, become MON and back without closing it, and record which windows reopen and when; repeat in Kuluu.",
+   "owner_bead": "kuluu-next-f6s0.27.23.12",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/monstrosity-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: party-list name of another party member in monster form (species name)",
+   "basis": "2026-12-02: unobserved, Party greyed in monster form and no invite obtained.",
+   "reachability": "xi-trial leased pair; form the party before one character enters monster form with !monstrosity, then capture the party list on the other client in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.23.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: model drawn for another player in monster form",
+   "basis": "Reference 2026-12-02 drew a small dark raptor-like model; Kuluu was not framed (lockon unsupported).",
+   "reachability": "xi-trial leased pair in one zone, one in monster form; frame the remote actor by camera in each observer client.",
+   "owner_bead": "kuluu-next-f6s0.27.23.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box: Yes on the confirmation, award lines and repeat-claim or already-held dialogue (events 3002, 893, 897)",
+   "basis": "Selection and default No paired 2026-12-01; claim unstaged, events 893/897 not observed in either client.",
+   "reachability": "Event overlay on box actor 17723820 (zone 231): answer Yes on event 3002, replay 893 and 897 with resource args 18368-18371, inject the key item receipt; compare in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.25",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest: refusal or reduced gift list when the gifts were already claimed (event 362 params)",
+   "basis": "2026-12: paired with all-ones params only; \"First claim versus repeat refusal is server state and was not exercised\".",
+   "reachability": "Decode event 362 branches, then event overlay on actor 17784983 (zone 246) with cleared gift bits; complete quest 8/160 first; compare lines in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.26",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove chests (events 451-453) with a Shami's Key held: prompts, choice, reward and already-used lines",
+   "basis": "2026-12: zero-param Coffer and Crate/Chest animation paired; key-held and used states not observed.",
+   "reachability": "Decode events 451-453 params; event overlay on actors 17784990-92 (zone 246), setStatus(0) then !zone 246; stage key and no-key params and compare.",
+   "owner_bead": "kuluu-next-f6s0.27.30",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
+   "basis": "2026-12: only greetings and the unregistered refusal were paired (w53); menu untrialled.",
+   "reachability": "Lock server overlay coalition-task-delegator-2007 with registered params; Western Adoulin (-86.6, 3.324, 18.0), Talk to Task Delegator in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/adoulin-assignments-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri (7600) and Ornery Dhole (7599) exchange menus: header with Mweya Plasm or Obsidian Fragments balance and item rows",
+   "basis": "2026-12: only the refusal lines and Proceed prompt were paired; exchange header untrialled.",
+   "reachability": "Lock server overlays delve-forri-porri-7600 and skirmish-ornery-dhole-7599 with eligible params; Forri-Porri (59.3, -0.75, -68.5), Ornery Dhole (72.5, -0.75, -82.5).",
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/adoulin-assignments-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Arbiter (Bastok Markets [S]) main menu and information submenu rows and lines",
+   "basis": "Research doc 2026-12-02: proposed row untested; neither client observed.",
+   "reachability": "xi-trial leased pair if the image ships the [S] NPC scripts, else event overlay on xi-survey; Talk to the Arbiter and open Information on the Allied Campaign.",
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/campaign-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union registration and transfer menus: rows, confirmations and lines",
+   "basis": "Research doc 2026-12-02: proposed row untested; neither client observed.",
+   "reachability": "Talk to a union NPC in a [S] city on xi-trial if scripted, else event overlay; compare registration and transfer paths (zone text 7369-7381).",
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/campaign-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar reservation chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11",
+   "basis": "Research doc 2026-12-02; paired runs recorded Wing I masks only (w63, p95). Open question 6 unanswered.",
+   "reachability": "Lock server fixture einherjar-runtime-enable with feather key items per wing; trade the Smoldering Lamp, pick each chamber, record rows and c2s 0x05B option.",
+   "owner_bead": "kuluu-next-f6s0.27.69.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   },
+   "evidence": "docs/einherjar-entry-research-20261202.md"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 4 fade-in from black: time below luma 0.01 and the luma curve over the first 0.5 s",
+   "basis": "2026-12-24: reference 1.08-1.17 s, stored Kuluu frames 1.02-1.63 s on a loaded host; black hold at 0.001 matched.",
+   "reachability": "Host with no builds queued; 5 timed Kuluu runs of event 4 (frame gaps under 50 ms) against the stored reference runs.",
+   "owner_bead": "kuluu-next-f6s0.27.69.8",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (event-overlay)"
+   }
   }
  ]
 }

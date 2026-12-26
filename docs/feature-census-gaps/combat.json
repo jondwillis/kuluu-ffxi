@@ -946,6 +946,269 @@
    "scorecard_rows": [
     "combat: Interaction pair: NPC shop window open when the player engages a mob: the shop closes and the engaged command menu opens"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Light Shot with the same race in both clients: time the gun shrinks out and the empty-hands gap",
+   "basis": "2026-12-20: Hume male reference gap 0.35 to 0.45 s; Kuluu Mithra gap 0.65 to 0.75 s. Same-race pair not captured.",
+   "reachability": "Hume male COR engaged on an awake mob, /ja \"Light Shot\" <t>, 30 fps capture from the back in both clients.",
+   "owner_bead": "kuluu-next-dwfc.4.40",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Knock-back shove, actor turn and rotation-drive durations at a low frame rate",
+   "basis": "Reference routine clock measured 2026-12-19; these runtimes unmeasured. Kuluu uses host time.",
+   "reachability": "Run each in both clients at normal and lowered frame rate; time with scripts/reference_routine_trace.py --wall.",
+   "owner_bead": "kuluu-next-dwfc.5.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
+   "basis": "Kuluu rule is inherited and unverified (skeleton_instance.rs); only front-view spark rows paired.",
+   "reachability": "Engage a mob, attack from front, side and back at a fixed camera, capture spark position in both clients.",
+   "owner_bead": "kuluu-next-dwfc.7.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/reference-citation-actors-camera-contracts.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
+   "basis": "Reference static reading only (pin 4cb22de) contradicts parts of Kuluu; no live record.",
+   "reachability": "Local server; hits from front and back on a PC and a mob in both clients, read clip ids and frames.",
+   "owner_bead": "kuluu-next-dwfc.7.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/reference-citation-actors-render-contracts.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback and stand-up motion clips when knocked back from front and from behind",
+   "basis": "Static reading only: reference picks bf0 or bb0; Kuluu has no bb0 variant.",
+   "reachability": "Local server, a mob with a knockback skill, facing toward and away, both clients.",
+   "owner_bead": "kuluu-next-dwfc.7.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/reference-citation-actors-render-contracts.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Pull (reversed shove) on the player from a mob draw-in skill: distance, time and input lock",
+   "basis": "Not checked live (2026-12-24, implement-084c-w129).",
+   "reachability": "Local server, held mob with a pull skill used on the player with m:useMobAbility; record displacement per frame in both clients with an open sample window.",
+   "owner_bead": "kuluu-next-dwfc.7.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Authored-path knockback (knockback level row with nonzero stage velocity): path, distance and time",
+   "basis": "Not checked live (2026-12-24).",
+   "reachability": "Local server, a mob skill whose level uses the authored path; record displacement per frame in both clients.",
+   "owner_bead": "kuluu-next-dwfc.7.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback shove of another actor as seen by the player: distance and time",
+   "basis": "Not checked live (2026-12-24).",
+   "reachability": "Two clients or a mob target that is knocked back; sample the other actor position per frame in both clients.",
+   "owner_bead": "kuluu-next-dwfc.7.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack wind-up and shot timing for throwing, bow and gun within 0.3 s",
+   "basis": "docs/ranged-attack-motion-observations.json lists timing within 0.3 s as open; matched motion rows compare order only (Kuluu frames about 0.45 s apart).",
+   "reachability": "/ra on a held mob in West Ronfaure with Chakram, bow and gun; record both clients at full frame rate from the start line to the shot.",
+   "owner_bead": "kuluu-next-f6s0.22.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "LSB ranged attack"
+   },
+   "evidence": "docs/ranged-attack-motion-observations.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
+   "basis": "kuluu-next-f6s0.22.2 work: Kuluu does not implement them; muzzle flash was not compared.",
+   "reachability": "Same /ra fixture; capture a burst and sound requests at the shot in both clients.",
+   "owner_bead": "kuluu-next-f6s0.22.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "LSB ranged attack"
+   },
+   "evidence": "docs/ranged-attack-motion-observations.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Repeat interval of 'Unable to see' and 'out of range' log lines over a 25 s engage",
+   "basis": "survey-61fc w10 saw the reference print Unable to see twice, Kuluu once in 6 s; survey-485f-w28 2026-12-01 did not measure the interval.",
+   "reachability": "West Ronfaure or East Ronfaure hare; engage with /attack, keep the mob out of view or out of range for 25 s or more; record timestamped log lines in both clients.",
+   "owner_bead": "kuluu-next-f6s0.22.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "LSB GM mob setPos and setUnkillable"
+   },
+   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start relative to the result line for kills by spell, weapon skill and ranged attack, per target",
+   "basis": "Reference not observed; Kuluu keeps only the basic-attack Defeated boundary and HP transitions",
+   "reachability": "Held mob in West Ronfaure; kill by spell, weapon skill and ranged attack; record line time and collapse start on both clients",
+   "owner_bead": "kuluu-next-gyh8.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse timing and single play for periodic damage and for the own character's death",
+   "basis": "Reference not observed; self death can arrive through self and party HP feeds rather than entity HP",
+   "reachability": "Kill a held mob with damage over time, then let the own character be killed; record collapse start, repeats and revival on both clients",
+   "owner_bead": "kuluu-next-gyh8.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage and recovery number echo colour over a very dark background (below 40 per channel)",
+   "basis": "implement-084c-w407 2026-12-25 Kuluu b74c69bff draws (64,125,244) over (25,27,17); a constant sRGB add would give about (46,78,206); reference not measured there",
+   "reachability": "Recovery on a target in front of a very dark surface on both clients; compare echo pixels",
+   "owner_bead": "kuluu-next-jyaae",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   },
+   "evidence": "docs/landed-check-popups-filter-packets-check-implement-084c-w407-20261225.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Waist slot (animation slot 2) on a skirted body in engaged idle and one swing: motion trace and rendered waist",
+   "basis": "implement-3471-w226 2026-12-21: Kuluu plays btl2/at02/at12 on slot 2 where the reference trace shows none, on a Hume male; skirted body not observed",
+   "reachability": "Elvaan or Hume female in a robe, hand-to-hand, West Ronfaure; motion_trace and frames on both clients",
+   "owner_bead": "kuluu-next-ou4k",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage popup behind scenery (tree trunk): covered or drawn on top",
+   "basis": "Reference spell2 frames show a trunk covering a popup; Kuluu depth test against scenery not paired at this scene (2026-12-22 partial)",
+   "reachability": "West Ronfaure, place a held mob behind a tree trunk and deal damage, frame both clients at the same camera",
+   "owner_bead": "kuluu-next-ptu4.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Order and spacing of the own and another player's 'attains level' lines from one experience award",
+   "basis": "Earlier !givexp run: reference printed the peer line about 0.4 s before the own line, Kuluu own then peer 0.26 s apart; one paired Combo kill (w36, 2026-12-20) matched",
+   "reachability": "MNK pair in one party on Tunnel Worm in West Ronfaure; three Combo kills with a 250 ms capture on both clients",
+   "owner_bead": "kuluu-next-ptu4.33",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "party-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Own K.O. and Raise sequence: whether a second translucent standing figure shows above the corpse",
+   "basis": "Kuluu build cb25f54d showed it (frames of the K.O. check); reference not observed; 2026-12-25 stale sweep found no fix.",
+   "reachability": "Southern San d'Oria, !hp 0, record 10 s, then Raise, on both clients.",
+   "owner_bead": "kuluu-next-zm81.22",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
   }
  ]
 }
