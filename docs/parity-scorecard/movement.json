@@ -1022,11 +1022,10 @@
   {
    "family": "movement",
    "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83: the run heading now matches (124-130 degrees, reference 127.5). The camera leads by 5 to 8 degrees, so run minus camera at 0.55/0.7/1.0 s is 68/64-66/49-52 (reference 75/68/56).",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: at a turn of 1.05 to 1.07 s, run minus camera at 0.55/0.7/1.0 s is 74-76/66-69/55-57 (reference 75/68/56) and camera heading is within 1 degree, both read to the look direction.",
    "bead": "kuluu-next-xc79",
-   "evidence": "artifacts/implement-084c-w682/xc79 docs/stage26-checks-implement-084c-w682-20261226.json",
+   "evidence": "artifacts/implement-084c-w700/xc79 docs/autorun-camera-check-implement-084c-w700-20261226.json",
    "identity": "november"
   },
   {

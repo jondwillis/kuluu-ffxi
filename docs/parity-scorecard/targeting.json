@@ -997,6 +997,54 @@
    "bead": "kuluu-next-sa5jc",
    "evidence": "docs/tab-target-collinear-tie-implement-084c-w699-20261226.json",
    "identity": "084c-w691-102dc2e83"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Name colour of a static town NPC sent with allegiance 1 (s2c 0x00E)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Selbina Humilitie after setAllegiance(1): the reference draws the name white (ordinary PC row), Kuluu 5434f66d7 keeps NPC green.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w700/dwfc/a-ref-allegiance0-then-1.png artifacts/implement-084c-w700/dwfc/a-kuluu-allegiance0-then-1.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Name colour of a server-spawned dynamic NPC (targid 0x800 up, standard look) with allegiance 0",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "insertDynamicEntity NPC in Valkurm: the reference draws the name NPC green, Kuluu 5434f66d7 draws it monster cream because classify_char_npc takes every dynamic targid as a mob.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w700/dwfc/a-npc0.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Name colour of another player's avatar pet when the master is outside your party",
+   "status": "matched",
+   "reason": "Surveythrn Carbuncle seen without a party, master /anon: both clients draw the pet name in the same pale cyan, not the master plate colour. Kuluu 5434f66d7.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w700/dwfc/b-crop.png artifacts/implement-084c-w700/dwfc/b2-ref.png artifacts/implement-084c-w700/dwfc/b1-kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Linkshell pearl icon tint on another player's nameplate with a saturated linkshell colour",
+   "status": "matched",
+   "reason": "Linkshells coloured 0xF00F and 0xF0F0: both clients draw the plate pearl in the same untinted white. Kuluu 5434f66d7.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w700/dwfc/c-crop.png artifacts/implement-084c-w700/dwfc/c-ref.png artifacts/implement-084c-w700/dwfc/c4-kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Nameplate with two icons (team flag plus seeking): size, placement and brightness of the second icon",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Second icon width and height are 0.64 of the team flag in the reference, 0.80 by 0.75 in Kuluu 5434f66d7; its left edge is at 0.60 of the flag width against 0.50, its top at 0.42 of the flag height against 0.50 to 0.55. Brightness matches.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w700/dwfc/d-crop.png artifacts/implement-084c-w700/dwfc/d4-ref.png artifacts/implement-084c-w700/dwfc/d5-kuluu.png",
+   "identity": "november"
   }
  ]
 }
