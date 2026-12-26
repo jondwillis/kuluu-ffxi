@@ -2,12 +2,41 @@
 
 use std::time::{Duration, Instant};
 
-use super::{EventCue, EventVm};
+use super::{EventCue, EventVm, CASTING_TIME_READ, TIMER_CLOSE, TIMER_OPEN, TIMER_READ};
+
+/// The operand of the open and read cases.
+const UNITS_OFS: usize = 2;
 
 /// The window counts its operand down at this rate.
 const UNITS_PER_SECOND: u32 = 60;
 
 impl EventVm {
+    /// Run one countdown case of the window opcode. The caller advances.
+    pub(super) fn step_countdown_window(&mut self, sub: u8, now: Instant) {
+        match sub {
+            TIMER_OPEN => {
+                let units = u32::try_from(self.getworkofs(UNITS_OFS, 0)).unwrap_or(0);
+                self.open_event_timer(units, now);
+            }
+            TIMER_CLOSE => self.close_event_timer(),
+            TIMER_READ => {
+                let units = self.event_timer_units(now);
+                self.setworkofs(UNITS_OFS, units, 0);
+            }
+            // The remaining units of the Casting Time pane, or 0 when the pane
+            // is closed, whatever kind opened it.
+            CASTING_TIME_READ => {
+                let units = self
+                    .casting_time
+                    .as_ref()
+                    .and_then(crate::CastingTimeReadout::remaining)
+                    .unwrap_or(0);
+                self.setworkofs(UNITS_OFS, i32::try_from(units).unwrap_or(i32::MAX), 0);
+            }
+            _ => {}
+        }
+    }
+
     /// Open the window at `units`, or restart the open one.
     pub(super) fn open_event_timer(&mut self, units: u32, now: Instant) {
         let length = Duration::from_secs(u64::from(units)) / UNITS_PER_SECOND;
@@ -70,6 +99,37 @@ mod tests {
         let open = vm.actor_state.lock().unwrap().work_local[0];
         assert!((3500..=3600).contains(&open), "{open}");
         assert_eq!(vm.actor_state.lock().unwrap().work_local[1], 0);
+    }
+
+    /// The Game Table clock task: open the window, then read it until it is 0.
+    #[test]
+    fn a_loop_that_polls_the_countdown_yields_on_each_case() {
+        const LOOP_START: u8 = 4;
+        const LOOP_END: u8 = 19;
+        const IF_GREATER: u8 = 0x02;
+        let mut vm = vm(
+            vec![
+                0xB4, 0x0A, 0x00, 0x80, // open at reference 0
+                0x02, 0x00, 0x00, 0x01, 0x80, IF_GREATER, LOOP_END, 0x00, // leave at 0
+                0xB4, 0x0C, 0x00, 0x00, // read into work 0
+                0x01, LOOP_START, 0x00, // repeat
+                0xB4, 0x0B, // close
+                OP_END,
+            ],
+            vec![3600, 0],
+        );
+        vm.actor_state.lock().unwrap().work_local[0] = 3600;
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer, usize::from(LOOP_START));
+        for _ in 0..3 {
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.exec_pointer, usize::from(LOOP_END) - 3);
+        }
+        vm.event_signals.lock().unwrap().timer_ends = Some(Instant::now());
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer, usize::from(LOOP_END) + 2);
+        assert_eq!(vm.step(), StepResult::Done);
     }
 
     #[test]

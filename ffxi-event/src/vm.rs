@@ -5469,25 +5469,13 @@ impl EventVm {
                             name[15] = 0;
                             self.setworkstr(2, name);
                         }
-                        // [`OP_WINDOW`] case 9: the Casting Time pane's
-                        // remaining units go to the +2 destination, or 0
-                        // when the pane is closed, whatever kind opened it.
-                        (OP_WINDOW, CASTING_TIME_READ) => {
-                            let units = self
-                                .casting_time
-                                .as_ref()
-                                .and_then(crate::CastingTimeReadout::remaining)
-                                .unwrap_or(0);
-                            self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
-                        }
-                        (OP_WINDOW, TIMER_OPEN) => {
-                            let units = u32::try_from(self.getworkofs(2, 0)).unwrap_or(0);
-                            self.open_event_timer(units, std::time::Instant::now());
-                        }
-                        (OP_WINDOW, TIMER_CLOSE) => self.close_event_timer(),
-                        (OP_WINDOW, TIMER_READ) => {
-                            let units = self.event_timer_units(std::time::Instant::now());
-                            self.setworkofs(2, units, 0);
+                        // The countdown cases advance, then end the update. A
+                        // script polls the clock in a loop with no other wait.
+                        (OP_WINDOW, CASTING_TIME_READ | TIMER_OPEN | TIMER_CLOSE | TIMER_READ) => {
+                            self.step_countdown_window(sub, std::time::Instant::now());
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
                         }
                         // Case 0x14 moves the open map window's view
                         // (docs/event-picture-view-implement-b978-w36-20261223.json).
@@ -14393,7 +14381,7 @@ mod tests {
             if installed {
                 e.set_casting_time_readout(readout.clone());
             }
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Waiting, "the read ends the update");
             assert_eq!(e.exec_pointer(), 4);
             let written = if dest[1] == 0x10 {
                 e.work_zone.lock().unwrap()[5]
