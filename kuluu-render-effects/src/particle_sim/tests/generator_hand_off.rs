@@ -141,6 +141,92 @@ fn hand_off_takes_only_the_source_actors_instances() {
     assert_eq!(generators_named(sim, caster, REPLACEMENT).count(), 1);
 }
 
+// A generator the zone itself started from the chunk `directory`/`REPLACED`, after its first
+// update emitted.
+fn start_zone_instance(app: &mut App, def: ParticleGeneratorDef, directory: [u8; 4]) {
+    let mut g = live(def, 0.0);
+    g.auto_run = true;
+    g.chunk_label = Some(ChunkLabel {
+        directory,
+        name: REPLACED,
+    });
+    advance_generator(&mut g, 1.0);
+    assert_eq!(g.particles.len(), 1, "the zone instance emitted");
+    app.world_mut()
+        .resource_mut::<ParticleSimulator>()
+        .generators
+        .push(g);
+}
+
+// An actor whose routine directory holds the replaced name as an unattached auto-run generator,
+// with the element life `life`, as a door's glow mark is.
+fn hand_off_template_actor(app: &mut App, life: f32) -> (Entity, ParticleGeneratorDef) {
+    let actor = hand_off_actor(app, Vec3::ZERO);
+    let mut template = synthetic_attached_def();
+    template.attach_mode = ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+    template.auto_run = true;
+    template.max_life_frames = life;
+    let mut entity = app.world_mut().entity_mut(actor);
+    let mut assets = entity
+        .get_mut::<crate::scheduler_runtime::ActionAssets>()
+        .expect("actor assets");
+    assets.particle_defs.insert(REPLACED, template);
+    (actor, template)
+}
+
+fn zone_instance_elements(sim: &ParticleSimulator) -> usize {
+    sim.generators
+        .iter()
+        .filter(|g| g.chunk_label.is_some())
+        .map(|g| g.particles.len())
+        .sum()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn hand_off_replaces_the_zone_instance_of_an_unattached_persistent_generator() {
+    let mut app = particle_app();
+    let (actor, template) = hand_off_template_actor(&mut app, 0.0);
+    let stage = hand_off_stage(REPLACED, REPLACEMENT);
+    start_zone_instance(&mut app, template, stage.stage.local_dir);
+    // The door routine also started its own copy of the same generator.
+    start_replaced(&mut app, actor);
+
+    write_stage(&mut app, actor, stage);
+    let sim = app.world().resource::<ParticleSimulator>();
+    assert_eq!(zone_instance_elements(sim), 0);
+    assert!(generators_named(sim, actor, REPLACED).all(|g| g.particles.is_empty()));
+    let replacement = generators_named(sim, actor, REPLACEMENT)
+        .next()
+        .expect("the replacement starts");
+    assert_eq!(replacement.hand_off_emissions, 1, "one template instance");
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn hand_off_leaves_zone_instances_of_another_directory_or_a_finite_life() {
+    for (life, same_directory) in [(60.0, true), (0.0, false)] {
+        let mut app = particle_app();
+        let (actor, template) = hand_off_template_actor(&mut app, life);
+        let stage = hand_off_stage(REPLACED, REPLACEMENT);
+        let directory = if same_directory {
+            stage.stage.local_dir
+        } else {
+            *b"othr"
+        };
+        start_zone_instance(&mut app, template, directory);
+
+        write_stage(&mut app, actor, stage);
+        let sim = app.world().resource::<ParticleSimulator>();
+        assert_eq!(
+            zone_instance_elements(sim),
+            1,
+            "life {life} dir {directory:?}"
+        );
+        assert_eq!(generators_named(sim, actor, REPLACEMENT).count(), 0);
+    }
+}
+
 // A replacement's unlimited elements go with their owner, because nothing else would end them.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]

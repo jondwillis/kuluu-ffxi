@@ -465,25 +465,59 @@ impl ParticleSimulator {
         }
     }
 
-    /// Stage 0x3F: deletes every live instance of generator `gen_id` that a routine on `owner`
-    /// started, with its elements, and returns how many elements they held. `None` when no
-    /// such instance exists, so no replacement appears
+    /// Ends every live instance of `gen_id` that the stage 0x3F on `owner` replaces and returns
+    /// how many elements it took over, or `None` when no instance is live. `template` is the
+    /// routine directory's own generator of that name. When it is unattached and persistent, the
+    /// hand-off also reaches the instance the zone itself started from that chunk
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
-    fn take_hand_off_elements(&mut self, owner: Entity, gen_id: [u8; 4]) -> Option<u32> {
-        let mut elements = None;
+    fn take_hand_off_elements(
+        &mut self,
+        owner: Entity,
+        local_dir: [u8; 4],
+        gen_id: [u8; 4],
+        template: Option<&ParticleGeneratorDef>,
+    ) -> Option<u32> {
+        let template = template.filter(|def| {
+            ActorAutoStart::of(def) == Some(ActorAutoStart::ResourceBuild)
+                && (def.continuous || def.max_life_frames == 0.0)
+        });
+        let label = ChunkLabel {
+            directory: local_dir,
+            name: gen_id,
+        };
+        let mut routine_elements = None;
+        let mut zone_elements = None;
         for g in &mut self.generators {
-            if !g.addressed_by(owner, gen_id)
+            let zone_instance = template.is_some_and(|t| {
+                g.auto_run
+                    && g.auto_owner.is_none()
+                    && g.stage_origin().is_none()
+                    && g.chunk_label == Some(label)
+                    && g.def.mesh_id == t.mesh_id
+                    && g.def.base_position == t.base_position
+            });
+            if !(zone_instance || g.addressed_by(owner, gen_id))
                 || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0)
             {
                 continue;
             }
+            let elements = if zone_instance {
+                &mut zone_elements
+            } else {
+                &mut routine_elements
+            };
             // A replacement that has not run its first update yet still owes its emissions.
             *elements.get_or_insert(0) += g.particles.len() as u32 + g.hand_off_emissions;
             g.stopped = true;
             g.hand_off_emissions = 0;
             g.particles.clear();
         }
-        elements
+        // The reference has one template instance. A routine start of it is the same
+        // instance there, so its copy here adds no emissions of its own.
+        zone_elements
+            .filter(|n| *n > 0)
+            .or(routine_elements)
+            .or(zone_elements)
     }
 
     fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
@@ -2396,7 +2430,14 @@ pub fn spawn_particle_generators(
             let Some(replacement) = ev.stage.stage.hand_off_to else {
                 continue;
             };
-            match sim.take_hand_off_elements(ev.actor, ev.stage.stage.id) {
+            let (local_dir, replaced) = (ev.stage.stage.local_dir, ev.stage.stage.id);
+            let template = crate::scheduler_runtime::stage_dat_assets(
+                ev,
+                q_scheds.get(ev.actor).ok(),
+                entity_assets,
+            )
+            .and_then(|assets| assets.particle_def(local_dir, &replaced));
+            match sim.take_hand_off_elements(ev.actor, local_dir, replaced, template) {
                 Some(elements) if elements > 0 => Some((replacement, elements)),
                 _ => continue,
             }
