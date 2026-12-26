@@ -21,6 +21,7 @@
 pub mod cancel_enable;
 pub mod cue;
 mod dialog_text;
+pub mod op_trace;
 pub mod opcode_meta;
 pub mod runner;
 pub mod server_cancel;

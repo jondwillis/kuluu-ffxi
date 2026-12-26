@@ -81,6 +81,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | `screenshot` | `path` (default null) | `{"cmd":"screenshot","path":"/tmp/f.png"}` |
 | `particle_census` | `id` (default null) | `{"cmd":"particle_census","id":"wata"}` |
 | `motion_trace` | `op` (`start`, `read`, `stop`, `clock`); `ids`, `capacity`, `keep` optional | `{"cmd":"motion_trace","op":"start","ids":[17203367]}` |
+| `event_trace` | `op` (`start`, `read`, `stop`, `clock`); `capacity`, `keep` optional | `{"cmd":"event_trace","op":"start"}` |
 | `disconnect` | none | `{"cmd":"disconnect"}` |
 
 Other commands exist for shops, auction house, bazaar, linkshell, fishing, delivery box, mog house, config flags and search.
@@ -192,6 +193,12 @@ The decoder answers at once with one `{"type":"motion_trace",...}` line; it does
 - `stage` is the completion motion that a routine Motion stage started, or null.
 - A full buffer drops its oldest sample and counts it in `dropped`.
 - `scripts/motion_trace.py kuluu` reads it into the shared trace shape. `scripts/motion_trace.py reference` is the reference counterpart.
+
+### Event trace
+
+`event_trace` records each instruction that an event VM task moves to. It changes nothing and is off until `start`.
+`read` returns `transitions` rows with `host_s`, `index`, `id`, `pc`, `thread` (the queue slot) and `op`, and drains them.
+`capacity` defaults to 4096 rows. It needs no window host. `scripts/reference_event_trace.py --socket` reads it.
 
 ## Key-drive commands
 

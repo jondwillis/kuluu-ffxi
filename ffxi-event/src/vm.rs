@@ -3524,6 +3524,10 @@ impl EventVm {
                 );
                 return StepResult::Spun(op);
             }
+            if crate::op_trace::active() {
+                let (actor, thread) = self.trace_task();
+                crate::op_trace::record(actor, thread, self.exec_pointer, op);
+            }
             if let Some(cue) = self.talk_start_cue(op) {
                 self.cues.push(cue);
             }

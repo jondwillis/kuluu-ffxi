@@ -780,7 +780,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
             | AgentCommand::ParticleCensus { .. }
-            | AgentCommand::MotionTrace { .. } => self.zone_command(cmd).await,
+            | AgentCommand::MotionTrace { .. }
+            | AgentCommand::EventTrace { .. } => self.zone_command(cmd).await,
         }
     }
 
