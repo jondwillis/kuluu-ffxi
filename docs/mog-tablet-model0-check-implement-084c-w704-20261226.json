@@ -1,0 +1,12 @@
+{
+ "schema": "kuluu-live-check",
+ "id": "mog-tablet-model0-check-implement-084c-w704-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w704",
+ "bead": "kuluu-next-f6s0.27.36.1",
+ "kuluu_commit": "3e710153b",
+ "reference": "stored frame artifacts/implement-084c-w684/m0_ref.png (no reference client launched)",
+ "packet_as_recorded": "mog-model0.bin, hpp 0: Kuluu draws model 0 lying dead with a grey label; reference stands (filed kuluu-next-3vkl0)",
+ "packet_with_hpp_100": "Kuluu draws the same orc with banner standing, green-blue Mog-Tablet label above it",
+ "evidence": "artifacts/implement-084c-w704/mog-pair-hp.png, mog-pair.png, mog-model0-hp100.bin"
+}

@@ -1,0 +1,55 @@
+{
+ "schema": "kuluu-live-check",
+ "id": "yilbegan-leg-fit-check-implement-084c-w704-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w704",
+ "bead": "kuluu-next-w7r7.168",
+ "kuluu_commit": "3e710153b",
+ "reference": "stored poses artifacts/implement-084c-w684/yilbegan_{alive,dead}_pose.json (no reference client launched)",
+ "yilbegan_at_(-701,116)": {
+  "alive_lean_deg": 0.052,
+  "dead_lean_deg": 2.544,
+  "dead_up": [
+   -0.0441,
+   -0.999,
+   0.0048
+  ],
+  "reference_dead_up": [
+   -0.04423,
+   -0.99901,
+   0.00486
+  ],
+  "dead_joint_world_error_yalm": {
+   "joints": 116,
+   "mean": 0.0008,
+   "max": 0.0031
+  }
+ },
+ "slope_at_(-692,121)": {
+  "floor_lean_deg": [
+   20.0,
+   19.3
+  ],
+  "method": "one pinned mob, model set with setModelId; no reference capture",
+  "lean_deg_at_rotation_0_and_64": {
+   "2174": [
+    3.29,
+    18.46
+   ],
+   "395": [
+    2.53,
+    9.68
+   ],
+   "2222": [
+    3.17,
+    9.08
+   ],
+   "1806": [
+    4.71,
+    23.44
+   ]
+  },
+  "reading": "each model pitches along its leg line and not across the slope, as the rule says; no anomaly"
+ },
+ "evidence": "artifacts/implement-084c-w704/yilbegan-dead-joints.json"
+}

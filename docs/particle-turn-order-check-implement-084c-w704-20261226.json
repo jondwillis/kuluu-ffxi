@@ -1,0 +1,56 @@
+{
+ "schema": "kuluu-live-check",
+ "id": "particle-turn-order-check-implement-084c-w704-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w704",
+ "bead": "kuluu-next-dwfc.4.30",
+ "kuluu_commit": "3e710153b",
+ "reference": "stored samples artifacts/implement-084c-w645/z261.json (pin 4cb22de; no reference client launched)",
+ "scene": "zone 261, !pos 359 0.9 -254, weather directory fis1, particle_census with elements",
+ "median_speed_yalm_per_frame_ref_kuluu": {
+  "d000": [
+   0.0436,
+   0.0461
+  ],
+  "d001": [
+   0.0504,
+   0.0469
+  ],
+  "g000": [
+   0.0676,
+   0.0677
+  ],
+  "c000": [
+   0.0051,
+   0.0049
+  ],
+  "h000": [
+   0.0154,
+   0.016
+  ],
+  "a000": [
+   0.0123,
+   0.0099
+  ]
+ },
+ "median_cos_local_x_to_motion_ref_kuluu": {
+  "d000": [
+   0.999,
+   0.998
+  ],
+  "g000": [
+   0.999,
+   0.997
+  ],
+  "a000": [
+   1.0,
+   1.0
+  ],
+  "h000": [
+   0.999,
+   0.999
+  ]
+ },
+ "open": "c000 reference draw matrix is not a plain basis, so its quad direction is not compared. a000 median speed differs by 20 percent; a000 is not the 0x2F case this check names.",
+ "evidence": "artifacts/implement-084c-w704/fis1-kuluu.json"
+}

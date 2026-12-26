@@ -11704,12 +11704,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Cause measured at (-701,116): clip, frame, heading, root position and all 116 local joint matrices agree. Kuluu's root floor alignment is 30 deg where the reference's is 2.5 deg (stacked floor faces; Kuluu takes the highest).",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b leg-pair floor fit: the settled body leans 2.54 degrees and all 116 joint world positions are within 0.0031 yalm of the reference pose.",
    "bead": "kuluu-next-w7r7.168",
-   "evidence": "artifacts/implement-084c-w684/yilbegan_dead_pose.json",
-   "identity": "084c-w671-2b0a693c4-local"
+   "evidence": "docs/yilbegan-leg-fit-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/yilbegan-dead-joints.json; artifacts/implement-084c-w684/yilbegan_dead_pose.json",
+   "identity": "084c-w704-local-3e710153b"
   },
   {
    "family": "world-render",
@@ -11810,12 +11809,11 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift descent: the rider stands on the drawn deck during the ride",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5114af0e3: the drawn deck lags the rider on the descent, so the rider is drawn sinking into it. The reference rider stands on the deck.",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: rider and second player stand on the drawn deck through a 7.2 s descent and the ascent; the two drawn heights agree within 0.11 yalm.",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
-   "identity": "084c-w659-5114af0e3"
+   "evidence": "docs/lift-ride-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/ghelsba-down.json, ghelsba-down-sheet.png",
+   "identity": "084c-w704-3e710153b"
   },
   {
    "family": "world-render",
@@ -11896,6 +11894,15 @@
    "bead": "kuluu-next-yjb4j",
    "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
    "identity": "084c-w701-5434f66d7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 261 fis1 d000: particle path speed and movement billboard direction",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: d000 moves 0.046 yalm a frame against the reference 0.044, with local +X along the motion in both.",
+   "bead": "kuluu-next-dwfc.4.30",
+   "evidence": "docs/particle-turn-order-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w645/z261.json",
+   "identity": "084c-w704-3e710153b"
   }
  ]
 }
