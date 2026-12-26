@@ -11687,6 +11687,25 @@
    "bead": "kuluu-next-fk50.89",
    "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): chase and melee (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both clients frame the approach and melee swings with hit effect and damage lines. Magic disabled and HP_STANDBACK -1 to make it walk.",
+   "bead": "kuluu-next-w7r7.14",
+   "evidence": "artifacts/implement-084c-w636/b/{chase,chase-ref,chase-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Head, left wing and timing agree. On the settled corpse Kuluu draws more of the right wing, over the rising hillside, with a hanging tip. Cause not isolated: entity state reads height -15.75 in the reference and -17 (server value) in Kuluu, so floor snap or terrain occlusion is possible.",
+   "bead": "kuluu-next-w7r7.14",
+   "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
   }
  ]
 }
