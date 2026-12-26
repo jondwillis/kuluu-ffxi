@@ -587,11 +587,12 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.29.4",
-   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference 3.2-4.3 s from status 62 to idle, Kuluu 3.6-4.0 s; the 3.25 s constant plus server turnaround stays inside 0.5 s.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.16",
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8 releases early: give-up before the bite 3.24 s median (n=7) against reference 3.71 s; natural no-bite 3.23 s median (n=28) against stored 3.58-3.85 s. About 0.5 s short, outside the 0.3 s acceptance.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "craft",
@@ -946,20 +947,19 @@
   {
    "family": "craft",
    "scenario": "Fishing: release after a server-set status 59 (rod break) during the fight, Hume M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.16",
-   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w64-20261225.json",
-   "reason": "implement-d433-w64 2026-12-25 d58be4bf0: status 59 to idle Kuluu 5.61 s (median, n=5), reference 5.01 s (n=3), 0.60 s apart. Forced during the cast wait, not the fight. Retune ROD_BREAK_FINISH_SECS.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8, status forced by !exec during the cast wait (the method that scored it different): 4.87 s median (n=5, 4.80-5.02) against reference 5.01 s. Forcing it inside a fight was not re-run.",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing: release after a server-set status 60 (line break) during the fight, Hume M",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.29.20",
-   "evidence": "docs/fishing-paired-observations-implement-cc5-p23-20261207.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu build/implement-cc5-p23/kuluu-bin sha256 3fa72b36, local slot 0, Hume M chars 7/8, West Ronfaure bank, implement-cc5-p23 2026-12-07; docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
-   "reason": "Re-trial implement-cc5-p23 (load 4.8-8.7, no mode 3 on either client): Release ref 4.34 s, Kuluu 4.63 s (n=1 each), 0.29 s apart; idle ref 4.84, Kuluu 5.15. Was Kuluu no Release, idle about 27 s. | Reference idle 5.0 s (n=2) after the injected 60. Kuluu sends no Release and idles 26.9-27.2 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "bead": "kuluu-next-dwfc.2.16",
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8, status forced during the cast wait: 4.80 s median (n=5, 4.79-5.00) against reference 4.92 s.",
    "identity": "november"
   },
   {
@@ -984,9 +984,9 @@
    "family": "craft",
    "scenario": "Fishing: release delay after a natural caught fish (status 58), Hume M",
    "status": "matched",
-   "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-caught; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
-   "reason": "Reference 5.54-6.06 s (n=12, mean 5.77), Kuluu 5.92-6.05 s (n=5, mean 5.99); 0.2 s apart. Re-trial 2026-12-05 (survey-131d-w36): reference 5.80 s (n=14), Kuluu 5.97 s (n=23); still inside 0.5 s.",
+   "bead": "kuluu-next-dwfc.2.16",
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8 natural catches 5.61 s median (n=5, 5.60-5.79; full inventory, catch released by the server) against stored reference 5.80 s.",
    "identity": "november"
   },
   {
@@ -1002,9 +1002,9 @@
    "family": "craft",
    "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
    "status": "matched",
-   "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-linebreak-natural; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
-   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s. Re-trial 2026-12-05 (survey-131d-w36): reference 4.98 s (n=26), Kuluu 4.96 s (n=10). Re-trial 2026-12-06 (survey-131d-w225, docs/fishing-release-delay-paired-survey-131d-w225-20261206.json): reference 4.87 s (4.75-4.92, n=5), Kuluu 4.91 s (4.77-5.13, n=6), load 6.8-8.5.",
+   "bead": "kuluu-next-dwfc.2.16",
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8 natural line breaks 4.86 s median (n=7, 4.80-4.93) against stored reference 4.92 s.",
    "identity": "november"
   },
   {

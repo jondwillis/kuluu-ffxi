@@ -1,0 +1,503 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w78",
+ "beads": [
+  "kuluu-next-vxne.18"
+ ],
+ "identities": {
+  "kuluu": "c6c862cd8, sha256 abfbedd88131ec6dbe4274e7f190d0b18b9f83f6cf5a90218c89ba4e75cffdc7, baseline menu profile, --timing (30 FPS), 1280x720, Mouse Control Type 2, third-person axes Inverted (default), Camera View Normal",
+  "reference": "stored only: docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json and artifacts/vxne.7-ref-c7a1/t2-{rdrag,rdragv}.json; not launched",
+  "character": "Surveysixn, shared server, West Ronfaure !pos -426 -50 375 100"
+ },
+ "fixture_readback": {
+  "chase_distance": 4.0,
+  "chase_pitch": 0.35877,
+  "eye_height_above_feet": 2.6403,
+  "reference_eye_height": 2.6396,
+  "horizontal_distance": 4.0
+ },
+ "method": "Right press, then absolute cursor (and equal raw motion) points through the key drive. Camera eye and yaw from world_input; step is the fitted slope per 1/30 s. Kuluu cursor = reference cursor + (3.5, 15) px, because the reference origin is offset and Kuluu does not copy it. Kuluu yaw sign is opposite to the reference.",
+ "five_presses": {
+  "presses": [
+   "640,360",
+   "640,560",
+   "640,130",
+   "340,360",
+   "940,360"
+  ],
+  "table": [
+   {
+    "kuluu_cursor": [
+     640.0,
+     350.0
+    ],
+    "reference_cursor": [
+     636,
+     335
+    ],
+    "field": "dup",
+    "reference_step": -0.0148,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     -0.01471,
+     -0.01489,
+     -0.01473,
+     -0.01489,
+     -0.01489
+    ],
+    "median_magnitude_difference_percent": 0.6
+   },
+   {
+    "kuluu_cursor": [
+     640.0,
+     370.0
+    ],
+    "reference_cursor": [
+     636,
+     355
+    ],
+    "field": "dup",
+    "reference_step": 0.01334,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     0.0147,
+     0.01449,
+     0.01485,
+     0.01507,
+     0.01473
+    ],
+    "median_magnitude_difference_percent": 10.4
+   },
+   {
+    "kuluu_cursor": [
+     640.0,
+     358.0
+    ],
+    "reference_cursor": [
+     636,
+     343
+    ],
+    "field": "dup",
+    "reference_step": -0.00298,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     -0.00294,
+     -0.00296,
+     -0.00294,
+     -0.00297,
+     -0.00294
+    ],
+    "median_magnitude_difference_percent": -1.3
+   },
+   {
+    "kuluu_cursor": [
+     640.0,
+     362.0
+    ],
+    "reference_cursor": [
+     636,
+     347
+    ],
+    "field": "dup",
+    "reference_step": 0.00296,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     0.00294,
+     0.003,
+     0.00295,
+     0.00303,
+     0.00297
+    ],
+    "median_magnitude_difference_percent": 0.3
+   },
+   {
+    "kuluu_cursor": [
+     630.0,
+     360.0
+    ],
+    "reference_cursor": [
+     626,
+     345
+    ],
+    "field": "dyaw",
+    "reference_step": -0.0024,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     0.00219,
+     0.00222,
+     0.0022,
+     0.00216,
+     0.00218
+    ],
+    "median_magnitude_difference_percent": -8.7
+   },
+   {
+    "kuluu_cursor": [
+     650.0,
+     360.0
+    ],
+    "reference_cursor": [
+     646,
+     345
+    ],
+    "field": "dyaw",
+    "reference_step": 0.00218,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     -0.00217,
+     -0.00217,
+     -0.00216,
+     -0.00215,
+     -0.00219
+    ],
+    "median_magnitude_difference_percent": -0.5
+   },
+   {
+    "kuluu_cursor": [
+     638.0,
+     360.0
+    ],
+    "reference_cursor": [
+     634,
+     345
+    ],
+    "field": "dyaw",
+    "reference_step": -0.00066,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     0.00043,
+     0.00044,
+     0.00043,
+     0.00044,
+     0.00043
+    ],
+    "median_magnitude_difference_percent": -34.8
+   },
+   {
+    "kuluu_cursor": [
+     642.0,
+     360.0
+    ],
+    "reference_cursor": [
+     638,
+     345
+    ],
+    "field": "dyaw",
+    "reference_step": 0.00043,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     -0.00043,
+     -0.00044,
+     -0.00043,
+     -0.00044,
+     -0.00044
+    ],
+    "median_magnitude_difference_percent": 2.3
+   },
+   {
+    "kuluu_cursor": [
+     640.0,
+     360.0
+    ],
+    "reference_cursor": [
+     636,
+     345
+    ],
+    "field": "dyaw",
+    "reference_step": 0.00043,
+    "kuluu_steps_by_press_mid_below_above_left_right": [
+     0.0,
+     -0.0,
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "median_magnitude_difference_percent": -100.0
+   }
+  ]
+ },
+ "larger_offsets_and_still_presses": {
+  "reference_c_series_by_reference_cursor": {
+   "640,360": [
+    0.0237,
+    0.00087
+   ],
+   "640,300": [
+    -0.06963,
+    0.00087
+   ],
+   "640,420": [
+    0.11409,
+    0.00087
+   ],
+   "640,320": [
+    -0.0385,
+    0.00087
+   ],
+   "640,400": [
+    0.08444,
+    0.00087
+   ],
+   "600,360": [
+    0.0237,
+    -0.00807
+   ],
+   "680,360": [
+    0.0237,
+    0.0096
+   ]
+  },
+  "kuluu": {
+   "c-1": [
+    {
+     "cursor": [
+      644.0,
+      375.0
+     ],
+     "dup": 0.02289,
+     "dyaw": -0.0009
+    },
+    {
+     "cursor": [
+      644.0,
+      315.0
+     ],
+     "dup": -0.06842,
+     "dyaw": -0.00089
+    },
+    {
+     "cursor": [
+      644.0,
+      435.0
+     ],
+     "dup": 0.1171,
+     "dyaw": -0.00092
+    },
+    {
+     "cursor": [
+      644.0,
+      335.0
+     ],
+     "dup": -0.03691,
+     "dyaw": -0.00087
+    },
+    {
+     "cursor": [
+      644.0,
+      415.0
+     ],
+     "dup": 0.08199,
+     "dyaw": -0.00088
+    },
+    {
+     "cursor": [
+      604.0,
+      375.0
+     ],
+     "dup": 0.02077,
+     "dyaw": 0.00734
+    },
+    {
+     "cursor": [
+      684.0,
+      375.0
+     ],
+     "dup": 0.0213,
+     "dyaw": -0.0092
+    }
+   ],
+   "c-2": [
+    {
+     "cursor": [
+      644.0,
+      375.0
+     ],
+     "dup": 0.02165,
+     "dyaw": -0.00085
+    },
+    {
+     "cursor": [
+      644.0,
+      315.0
+     ],
+     "dup": -0.06806,
+     "dyaw": -0.00089
+    },
+    {
+     "cursor": [
+      644.0,
+      435.0
+     ],
+     "dup": 0.11002,
+     "dyaw": -0.00086
+    },
+    {
+     "cursor": [
+      644.0,
+      335.0
+     ],
+     "dup": -0.03825,
+     "dyaw": -0.0009
+    },
+    {
+     "cursor": [
+      644.0,
+      415.0
+     ],
+     "dup": 0.07797,
+     "dyaw": -0.00084
+    },
+    {
+     "cursor": [
+      604.0,
+      375.0
+     ],
+     "dup": 0.02109,
+     "dyaw": 0.00746
+    },
+    {
+     "cursor": [
+      684.0,
+      375.0
+     ],
+     "dup": 0.02228,
+     "dyaw": -0.00962
+    }
+   ],
+   "still-604": [
+    {
+     "cursor": [
+      604,
+      375
+     ],
+     "dup": 0.02216,
+     "dyaw": 0.00783
+    }
+   ],
+   "still-684": [
+    {
+     "cursor": [
+      684,
+      375
+     ],
+     "dup": 0.02217,
+     "dyaw": -0.00958
+    }
+   ],
+   "still-640": [
+    {
+     "cursor": [
+      640,
+      350
+     ],
+     "dup": -0.01484,
+     "dyaw": 0.0
+    }
+   ]
+  }
+ },
+ "still_press_delay_s": {
+  "kuluu": [
+   0.487,
+   0.521,
+   0.52
+  ],
+  "reference": "about 0.5 (first changed frame 15 after the press, centre press)"
+ },
+ "centre_press_traces": {
+  "vertical_pitch_change": {
+   "kuluu": [
+    0.737,
+    0.736,
+    0.735
+   ],
+   "reference": 0.659
+  },
+  "horizontal_yaw_change": {
+   "kuluu": [
+    0.475,
+    0.48,
+    0.49
+   ],
+   "reference": 0.498
+  },
+  "first_last_changed_frame": {
+   "kuluu_yaw": [
+    [
+     13,
+     33
+    ],
+    [
+     13,
+     34
+    ],
+    [
+     13,
+     34
+    ]
+   ],
+   "reference_yaw": [
+    12,
+    33
+   ]
+  },
+  "note": "Kuluu vertical main motion ends by frame 35; a settle of about -0.005 rad continues to frame 42."
+ },
+ "second_press_without_mouse_motion": {
+  "run": "Window focused (--focus), grab mode Locked in the log. Right press at the centre, drag by raw motion (+100,0) or (0,+80), release, press again with no mouse event and hold 1.5 s.",
+  "observed": "The camera moves during the second hold. The aim trace shows cursor (740,360) or (640,440) against anchor (640,360): the virtual position of the previous locked drag stays in cursor_pos. Yaw step -0.0223 rad per 1/30 s after +100 px; eye height step +0.073 after +80 px.",
+  "segments": {
+   "relock-100-0": {
+    "0": {
+     "dyaw": 0.0,
+     "dup": 0.0
+    },
+    "1": {
+     "dyaw": -0.2992,
+     "dup": 0.0
+    },
+    "2": {
+     "dyaw": -0.0232,
+     "dup": 0.0
+    },
+    "3": {
+     "dyaw": -0.685,
+     "dup": 0.0,
+     "yaw_step": -0.02233,
+     "up_step": 0.0
+    },
+    "4": {
+     "dyaw": -0.0303,
+     "dup": 0.0
+    }
+   },
+   "relock-0-100": {
+    "0": {
+     "dyaw": 0.0,
+     "dup": 0.0
+    },
+    "1": {
+     "dyaw": 0.0,
+     "dup": 1.5858
+    },
+    "2": {
+     "dyaw": 0.0,
+     "dup": 0.1628
+    },
+    "3": {
+     "dyaw": 0.0,
+     "dup": 2.5506,
+     "yaw_step": 0.0,
+     "up_step": 0.07309
+    },
+    "4": {
+     "dyaw": 0.0,
+     "dup": -0.6635
+    }
+   }
+  },
+  "reference": "not observed",
+  "scored": false,
+  "limit": "Key-drive events only. Real hardware may send a cursor event when the lock ends."
+ },
+ "score": {
+  "rule": "10% per step",
+  "result": "All five press positions give equal steps (spread within 4%). Against the stored steps: within 10% except the +10 px vertical point (0.0147 against 0.01334, about +10%; the reference value equals 9 px of its own per-pixel step, its 1 px quantisation) and the yaw point 2.5 px from the reference origin (3 px or less, which w66 records as irregular; so is the 0.5 px point, 0 in Kuluu against 0.00043). Larger offsets and still presses are within 10% except the 0.6 s hold at (604,375)/(644,375) (down to -12%; the 2 s still holds at the same height give -6.5%).",
+  "rows": "Type 2 vertical right-drag: different/undecided (centre-press total change 0.736 against 0.659, the offset row's cause only). 15 px origin offset: stays different/undecided."
+ },
+ "golden": "none: camera angle is not a pair_drive state path",
+ "evidence": "artifacts/implement-d433-w78/vxne18/"
+}
