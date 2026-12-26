@@ -14,6 +14,8 @@ pub mod actor_diag;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_draw_budget;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod actor_highlight;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_outline;
