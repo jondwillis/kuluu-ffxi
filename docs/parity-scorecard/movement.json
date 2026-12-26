@@ -1195,9 +1195,9 @@
   {
    "family": "movement",
    "scenario": "Camera rest distance after a wall stop in Selbina (22.9, 82.5)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both clients rest near or full at this stop, but near in 4 of 5 Kuluu runs and 2 of 5 reference runs (stops within 0.3 yalm, 30 FPS). At the same stop the first difference is the eye direction: Kuluu more often rests turned to azimuth -129 to -166 deg, where the eye is 0.4 to 0.7 yalm from the player.",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Both clients end near or full at this stop. With the turn key held 2.6 s they agree: near in 2 of 3 reference runs and 3 of 4 Kuluu runs. With shorter holds (2.0 to 2.3 s) the reference was full in 3 of 3 and Kuluu near in 6 of 7, but no hold time has enough runs in both clients. Needs 5 stops per client at one hold time of 2.0 or 2.3 s.",
    "bead": "kuluu-next-wws.34",
    "evidence": "artifacts/implement-d433-w149/runs.json; docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json; Kuluu build 232c006cc",
    "identity": "november"
