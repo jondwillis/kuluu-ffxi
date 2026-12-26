@@ -5,7 +5,7 @@ mod source;
 
 use bevy::prelude::*;
 use kuluu_render::{
-    add_hud_spawners, setup_world, spawn_camera, HudPlugin, MousePlugin, ViewerCorePlugin,
+    add_hud_spawners, setup_world, spawn_camera, HudPlugins, MousePlugin, ViewerCorePlugin,
 };
 use wasm_bindgen::prelude::*;
 use web_sys::UrlSearchParams;
@@ -56,9 +56,10 @@ pub fn run() {
     .add_plugins(kuluu_render::hud::command_menu::CommandMenuPlugins)
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
+        kuluu_render::entity_typography::EntityTypographyPlugin::default(),
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,
-        HudPlugin,
+        HudPlugins,
         MousePlugin,
     ));
     add_hud_spawners(&mut app, Startup);

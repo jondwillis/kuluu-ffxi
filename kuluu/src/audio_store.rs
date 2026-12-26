@@ -109,22 +109,27 @@ pub fn load_or_default() -> (AudioMuteState, AudioStore) {
         }
     };
     let store = AudioStore::new(path);
+    (load_or_default_from(&store), store)
+}
+
+/// The state `store` holds, or the defaults when its file is missing or unreadable.
+pub fn load_or_default_from(store: &AudioStore) -> AudioMuteState {
     match store.load() {
-        Ok(Some(state)) => (state, store),
-        Ok(None) => (AudioMuteState::default(), store),
+        Ok(Some(state)) => state,
+        Ok(None) => AudioMuteState::default(),
         Err(e) => {
             tracing::warn!(
                 path = %store.path().display(),
                 error = %e,
                 "audio: parse failed; falling back to unmuted defaults",
             );
-            (AudioMuteState::default(), store)
+            AudioMuteState::default()
         }
     }
 }
 
 /// Persist system: flushes `AudioMuteState` to disk whenever it changes.
-/// Registered on `Update` alongside `persist_graphics_on_change`. Bevy's
+/// Registered on `Update`, as `persist_graphics_on_change` is. Bevy's
 /// change detection fires exactly once per mutation regardless of how many
 /// systems set the same value, so this is idempotent and cheap.
 pub fn persist_audio_on_change(state: Res<AudioMuteState>, store: Res<AudioStateRes>) {
