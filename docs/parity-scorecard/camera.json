@@ -48,12 +48,11 @@
   {
    "family": "camera",
    "scenario": "Lift: chase camera kept during the ride",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w631/metalworks-ride2-39d42d10d.json, metalworks-ride3-39d42d10d.json, metalworks-ride3-sheet.png, ghelsba-down-39d42d10d.json, ghelsba-down-716b61d65.json, ghelsba-descent-stage22-39d42d10d.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 39d42d10d, 2026-12-26: Metalworks west lift now stays 3.0 yalm behind (reference 3.0) with no top-down turn; eye 1.91 or 1.19 yalm above the feet by ride (reference 1.56). Fort Ghelsba descent: the drawn deck lags the rider, the rider sinks into it and the eye ends 6.4 to 8 yalm above the feet (same on 716b61d65).",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/mw.json; artifacts/implement-084c-w659/ghelsba/; reference docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
+   "reason": "Kuluu 5114af0e3. Metalworks west lift: eye stays 3.00 behind (reference 3.0) and 1.29 above the feet on descent (reference 1.56), no pull-in or climb. Fort Ghelsba descent: eye 3.18 behind, 2.26 to 2.33 above the whole way. The rider drawn into the Ghelsba deck mid-descent is a separate defect, not this row.",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "camera",

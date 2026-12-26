@@ -1687,12 +1687,11 @@
   {
    "family": "chat",
    "scenario": "Chat log: a new line in the idle-hidden log after a wrapped line draws only the new line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu e7d827663 draws the second line of the old wrapped row above the new line for about 0.3 s, then shrinks. The reference shows only the new line.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3: wrapping /echo, 24 s idle, short /echo at 36 fps capture: no frame has two rows; the row slides in within 0.2 s (reference about 0.17 s).",
    "bead": "kuluu-next-e2rd",
-   "evidence": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json; artifacts/implement-084c-w647/e2rd/strip_sck_kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/e2rd/; artifacts/implement-084c-w659/e2rd-slide.png; reference half docs/evidence-map-final-steps-implement-084c-w647-20261226.json",
+   "identity": "084c-w659-5114af0e3"
   }
  ]
 }

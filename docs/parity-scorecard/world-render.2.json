@@ -11723,12 +11723,11 @@
   {
    "family": "world-render",
    "scenario": "Ceizak Battlegrounds weather sheets on point lists (weat fis1 d000, g000, b000): element motion along the authored path",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-084c-w645 2026-12-26: reference elements move on sak1..sak4 point lists (d000 0.04 units a frame); Kuluu keeps them at the generator origin, speed 0.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3: d000, g000, g001, d001, b000 elements move on their point lists. d000 at age 36 is at (385.57, 6.54, -239.47), reference (385.52, 6.54, -239.49); 0.044 units a frame, reference 0.04; g000 within 0.04. d001, g001, b000 differ 1 to 4 units, as Kuluu differs between its own spawns (random spread).",
    "bead": "kuluu-next-dwfc.4.46",
-   "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/dwfc-fresh.json; artifacts/implement-084c-w659/dwfc-late.json; reference artifacts/implement-084c-w645/z261.json",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "world-render",

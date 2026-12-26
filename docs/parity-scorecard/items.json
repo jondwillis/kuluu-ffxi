@@ -910,12 +910,11 @@
   {
    "family": "items",
    "scenario": "Equipment view: enchanted item charge line colour and alignment",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the charge line pale blue and right aligned; Kuluu draws the same text white and left aligned.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3, Warp Ring 28540 on the Equipment card: <1/1 0:00/[10:00, 0:08]> pale blue and right aligned, as the reference.",
    "bead": "kuluu-next-f9jx",
-   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json charge_line",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/f9jx-equip.png; reference artifacts/implement-084c-w641/equip-warp_ref.png",
+   "identity": "084c-w659-5114af0e3"
   }
  ]
 }
