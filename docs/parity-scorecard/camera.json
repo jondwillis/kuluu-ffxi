@@ -340,6 +340,15 @@
    "bead": "kuluu-next-htkkp",
    "evidence": "docs/event-end-camera-check-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Mounted camera pivot height and own nameplate anchor: Bastok Markets, pitch 0.359, distance 4, Hume male on a chocobo",
+   "status": "matched",
+   "reason": "Eye 2.640 on foot and 2.760 mounted, as the reference reads; own nameplate within 0.006 screen heights.",
+   "bead": "kuluu-next-fk50.205",
+   "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json fk50_205_mounted_pivot",
+   "identity": "084c-w674-01b8d8a1f"
   }
  ]
 }
