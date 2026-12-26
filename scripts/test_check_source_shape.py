@@ -148,6 +148,42 @@ class Ratchet(unittest.TestCase):
         self.git("add", ".")
         self.assertEqual(self.chrome_rises(), [])
 
+    def test_new_absolute_hud_node_fails_and_names_file(self):
+        self.write("kuluu-render-windows/Cargo.toml", "[package]\n")
+        hud = "kuluu-render-windows/src/hud"
+        node = "fn a() { let _ = PositionType::Absolute; }\n"
+        self.write(f"{hud}/panel.rs", node)
+        self.git("add", ".")
+        self.assertEqual(self.run_check("--update"), 0)
+        self.assertEqual(self.run_check(), 0)
+        for path, text in ((f"{hud}/panel.rs", node + node), (f"{hud}/new.rs", node)):
+            before = (self.root / path).read_text() if (self.root / path).exists() else None
+            self.write(path, text)
+            self.git("add", ".")
+            rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
+            self.assertEqual(self.run_check(), 1, path)
+            self.assertTrue(any(r.startswith(f"hud_absolute_nodes {path}:") for r in rises), rises)
+            if before is None:
+                self.git("rm", "-qf", path)
+            else:
+                self.write(path, before)
+
+    def test_absolute_nodes_in_tests_and_outside_hud_are_not_counted(self):
+        self.write("kuluu-render-windows/Cargo.toml", "[package]\n")
+        node = "fn a() { let _ = PositionType::Absolute; }\n"
+        self.write("kuluu-render-windows/src/hud/a.rs", f"#[cfg(test)]\nmod tests {{\n    {node}}}\n")
+        self.write("kuluu-render-windows/src/hud/a/tests.rs", node)
+        self.write("kuluu/src/view_native/a.rs", node)
+        self.git("add", ".")
+        self.assertEqual(shape.measure(self.root)["hud_absolute_nodes"]["files"], {})
+
+    def test_every_permanent_absolute_entry_still_has_nodes(self):
+        root = SCRIPT.parent.parent
+        for path, reason in shape.ABSOLUTE_NODE_REASONS.items():
+            self.assertTrue(reason, path)
+            text = (root / path).read_text()
+            self.assertGreater(shape.metric_hud_absolute(path, "", text, shape.mask(text)), 0, path)
+
     def test_lower_chrome_count_passes(self):
         self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); framed_box(); }\n")
         self.git("add", ".")
