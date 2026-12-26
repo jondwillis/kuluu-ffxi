@@ -1039,6 +1039,16 @@ impl ActiveScheduler {
             )
     }
 
+    /// Whether a 0xB5 stage covers `frame`, so the routine's actor starts no blink on it.
+    pub fn blink_held_at(&self, frame: u32) -> bool {
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::BlinkHold
+                && t.frame <= frame
+                && frame < t.frame + t.stage.duration_u32()
+        })
+    }
+
     pub fn actor_rotation_intervals_at(
         &self,
         frame: u32,
@@ -1398,6 +1408,14 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.item_motion && r.movement_locks_at(r.current_frame()))
+    }
+
+    /// Whether a running routine holds this entity's eye blink ([`ActiveScheduler::blink_held_at`]).
+    /// The hold lasts only while its routine runs, so a stopped or replaced routine releases it.
+    pub fn holds_blink_now(&self) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.blink_held_at(r.current_frame()))
     }
 
     /// Every 0x89 LockLookAt interval this entity's running routines cover, each read at its own

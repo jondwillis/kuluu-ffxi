@@ -485,8 +485,9 @@ pub enum EventCue {
     /// 0x5B/0x66 LOADEXTSCHEDULER: load the motion resource into `actor1`'s
     /// skeleton, then play action `key` on it with `actor2` as partner
     /// (research/XiEvents/OpCodes/0x005B.md, 0x0066.md). `motion` is `None`
-    /// for the 0x66 out-of-range package, where retail logs and loads nothing
-    /// and the host plays `key` on the actor's own resources.
+    /// for the 0x66 out-of-range package and for an actor whose Type refuses
+    /// the load: nothing loads and the host plays `key` on the actor's own
+    /// resources.
     ExtScheduler {
         motion: Option<ExtSchedulerMotion>,
         actor1: ActorLookup,

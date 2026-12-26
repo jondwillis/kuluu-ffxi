@@ -161,6 +161,9 @@ const ELEVATOR_TRAVEL_OPCODE: u8 = 0x1D;
 // RVA 0x5C647) builds a 0x7C-byte task whose constructor (RVA 0x61E00) raises the override and whose destructor (RVA
 // 0x61DB0) drops it, so the hand holds for the stage's duration; 0xA7 (case 0xA5, RVA 0x5C697) raises it and 0xA8 (case
 // 0xA6, RVA 0x5C6D0) drops it, each at once.
+// The stage that holds its actor's eye blink for its duration. Every shipped record is two dwords
+// (header, delay and duration).
+const BLINK_HOLD_OPCODE: u8 = 0xB5;
 const WEAPON_HOLD_FOR_OPCODE: u8 = 0x9B;
 const WEAPON_HOLD_OPCODE: u8 = 0xA7;
 const WEAPON_RELEASE_OPCODE: u8 = 0xA8;
@@ -1293,6 +1296,10 @@ pub enum StageKind {
     /// step while any of these runs, so a draw raises the engaged flag only as its own busy stages end.
     BusyFor,
 
+    /// 0xB5 - the routine's actor starts no eye blink for `duration_frames`; the blink timer keeps drawing its
+    /// gaps (see `BLINK_HOLD_OPCODE`).
+    BlinkHold,
+
     /// 0x20 - the routine's target is busy for `duration_frames` (see `TARGET_BUSY_FOR_OPCODE`): the 0x1F hold on the
     /// target instead of the actor.
     TargetBusyFor,
@@ -1500,6 +1507,7 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | SHOT_DISSOLVE_OPCODE
             | ADDITIONAL_EFFECT_OPCODE
             | BEARING_SWING_OPCODE
+            | BLINK_HOLD_OPCODE
     )
 }
 
@@ -1643,6 +1651,7 @@ impl StageKind {
             WEAPON_RELEASE_OPCODE => Self::WeaponRelease,
             HAND_ROUTINE_OPCODE => Self::HandRoutine,
             BUSY_FOR_OPCODE => Self::BusyFor,
+            BLINK_HOLD_OPCODE => Self::BlinkHold,
             TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
             MOTION_END_HOLD_OPCODE => Self::MotionEndHold,
             ACTOR_CAMERA_OPCODE => Self::ActorCamera,
@@ -4699,6 +4708,26 @@ mod vehicle_contract_tests {
         stage.extend_from_slice(&duration.to_le_bytes());
         stage.extend_from_slice(&payload);
         stage
+    }
+
+    #[test]
+    fn a_two_dword_blink_hold_stage_decodes_with_its_duration() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend([BLINK_HOLD_OPCODE, 0x02, 0, 0]);
+        body.extend(0u16.to_le_bytes());
+        body.extend(298u16.to_le_bytes());
+
+        let s = Scheduler::parse(*b"dead", &body).unwrap();
+        let stage = &s.stages[0];
+        assert_eq!(
+            (
+                stage.frame,
+                stage.stage.kind,
+                stage.stage.duration_u32(),
+                stage.stage.id
+            ),
+            (0, StageKind::BlinkHold, 298, NO_STAGE_ID)
+        );
     }
 
     #[test]

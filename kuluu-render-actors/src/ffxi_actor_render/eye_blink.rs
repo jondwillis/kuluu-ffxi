@@ -21,6 +21,9 @@ pub(super) struct BlinkTimer {
     draws: Draws,
     /// An event holds this actor's blinks (event opcode 0x81), which stops the countdown.
     held: bool,
+    /// A running routine holds this actor's blink (scheduler stage 0xB5). The countdown runs on and
+    /// draws its gaps, but no blink starts.
+    routine_held: bool,
 }
 
 impl BlinkTimer {
@@ -29,11 +32,16 @@ impl BlinkTimer {
             remaining: FIRST_BLINK_FRAMES,
             draws: Draws::new(u64::from(world_id)),
             held: false,
+            routine_held: false,
         }
     }
 
     pub(super) fn set_held(&mut self, held: bool) {
         self.held = held;
+    }
+
+    pub(super) fn set_routine_held(&mut self, held: bool) {
+        self.routine_held = held;
     }
 
     /// Steps the countdown and answers whether a blink starts now. The countdown stands still while
@@ -48,7 +56,7 @@ impl BlinkTimer {
             return false;
         }
         self.remaining = (self.draws.unit() * BLINK_GAP_FRAMES).floor();
-        true
+        !self.routine_held
     }
 }
 

@@ -3404,7 +3404,7 @@ pub fn dispatch_cutscene_motion(
                         tracing::debug!(
                             target: "kuluu_render::scheduler_runtime",
                             key = %fourcc(key),
-                            "0x66 out-of-range package: no container and no owned routine; nothing to play"
+                            "ext scheduler cue with no motion resource: the actor owns no routine under the key"
                         );
                     }
                     (None, Some(ExtSchedulerMotion::Event(file_id))) => {
@@ -8405,6 +8405,30 @@ mod tests {
         let now = probe.lock_look_at_intervals_now();
         assert_eq!(now.len(), 1);
         assert_eq!((now[0].fire_frame, now[0].end_frame), (6, 30));
+    }
+
+    #[test]
+    fn a_blink_hold_stage_holds_only_while_its_routine_runs_it() {
+        let mut hold = stage(6, StageKind::BlinkHold, 0xB5, *b"    ");
+        hold.stage.duration_frames = 24;
+        let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"dead",
+            vec![hold],
+        )));
+        for (frame, held) in [(5u32, false), (6, true), (29, true), (30, false)] {
+            assert_eq!(
+                scheds.routines[0].blink_held_at(frame),
+                held,
+                "frame {frame}"
+            );
+        }
+        scheds.routines[0].elapsed = 6.0 / ROUTINE_FPS;
+        assert!(scheds.holds_blink_now());
+        scheds.routines.clear();
+        assert!(
+            !scheds.holds_blink_now(),
+            "a stopped routine releases the hold"
+        );
     }
 
     /// Two instances of one routine running at once must keep separate look-lock identities: retiring

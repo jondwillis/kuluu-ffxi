@@ -9154,6 +9154,15 @@ pub fn tick_live_ffxi_actors(
         .map(|(id, _)| *id)
         .collect();
 
+    // World ids whose running routine holds the eye blink (scheduler stage 0xB5). Read from the live
+    // routines each frame, so the hold ends with its stage, its routine or its actor.
+    let blink_held_by_routine: std::collections::HashSet<u32> = tracked
+        .by_id
+        .iter()
+        .filter(|(_id, e)| q_scheds.get(**e).is_ok_and(|s| s.holds_blink_now()))
+        .map(|(id, _)| *id)
+        .collect();
+
     // The 0x89 LockLookAt intervals each entity's running routines currently cover, keyed by world id and
     // read at the routine clock; the parallel pass below turns them into per-actor suppression tasks.
     let mut lock_look_at_intervals: HashMap<u32, Vec<LockLookAtInterval>> = HashMap::new();
@@ -9587,6 +9596,9 @@ pub fn tick_live_ffxi_actors(
             actor
                 .blink
                 .set_held(event_flags.is_some_and(|flags| flags.blink_held));
+            actor
+                .blink
+                .set_routine_held(blink_held_by_routine.contains(&world_id));
             let event_look = actor.event_head_look.advance(
                 event_flags.and_then(event_head_look::event_look_target),
                 event_listener_point_by_id.get(&world_id).copied(),
