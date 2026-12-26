@@ -23,11 +23,11 @@
   {
    "family": "performance",
    "scenario": "Second frame stall about 1 s after an event map load or restore: camera BVH build",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: In the w26 runs (2026-12-24) Kuluu stalls a second time, 2.0 to 3.3 s (debug, loaded host), after each event map load and restore, while the reference holds 30 fps. The inline camera BVH build is the inferred cause; release cost is not measured. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Zone 82 event 214: the BVH build samples only on the async compute pool, so this stall is gone. Other frames over 100 ms belong to kuluu-next-f6s0.67.98 and are not scored here.",
    "bead": "kuluu-next-f6s0.67.98.1",
-   "evidence": "Bead kuluu-next-f6s0.67.98.1 description and notes",
-   "identity": "november"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#collision_bvh; artifacts/implement-084c-w545/event214_sample.txt",
+   "identity": "084c-w545-85b1cd17b"
   }
  ]
 }

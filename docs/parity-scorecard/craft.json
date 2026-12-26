@@ -1272,11 +1272,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis menus: material list cursor memory and crystal list order",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference keeps the material cursor on the last placed row; Kuluu resets to row 1 on each open. Kuluu's crystal list order differs from the reference for the same bag. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Both clients keep the material cursor on the last placed row within one window, start at row 1 in a new window, and list crystals in arrival order. Worn-first material order is on the item list order row.",
    "bead": "kuluu-next-zdd.23.5.12",
-   "evidence": "docs/synthesis-order-impl-syn-w25-20261205.json; artifacts/impl-syn-w25/",
-   "identity": "november"
+   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/y2_ref.png",
+   "identity": "084c-w540-540f623d1"
   }
  ]
 }

@@ -1,0 +1,205 @@
+{
+ "beads": [
+  "kuluu-next-0x8c.21",
+  "kuluu-next-7cm6",
+  "kuluu-next-75s2",
+  "kuluu-next-6jnz",
+  "kuluu-next-s25e",
+  "kuluu-next-caxl",
+  "kuluu-next-1gn1",
+  "kuluu-next-1gn1.2",
+  "kuluu-next-1gn1.3",
+  "kuluu-next-7vt4"
+ ],
+ "actor": "implement-084c-w544",
+ "date": "2026-12-25",
+ "host": "laptop (MacBook)",
+ "identity": {
+  "kuluu": "540f623d1 (build/implement-084c-stage13), run-client.py baseline menu profile, minimal-ui, --timing, 2560x1440 capture resized to 1280x720",
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, --timing, baseline profile, 1280x720, local build/reference-november",
+  "server": "private local slot 0, --why transport (full); !addtime and !setweather on it; not shared-server behaviour",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)",
+  "frames": "artifacts/implement-084c-w544"
+ },
+ "camera": {
+  "note": "Field of view: focal 350 on both (pair_drive preflight). Kuluu chase pitch and yaw read back over key-drive; reference pitch and yaw are those after zone-in (character rotation), adjusted only by arrow keys where stated, and have no numeric readback."
+ },
+ "cases": {
+  "chat_backdrop": {
+   "scene": "Southern San d'Oria !pos 159.4 -2 159.1 230, Vana 9:55, stone floor, scene colour about (142,140,130); Kuluu pitch 0.359 yaw -1.571; reference zone-in view, frames identical outside the windows",
+   "frames": [
+    "c1_ref.png",
+    "c1_kuluu.png",
+    "c2_ref.png (reference, log hidden: bare scene)",
+    "c2_kuluu.png",
+    "c0_ref.png (two-line box)"
+   ],
+   "method": "median RGB of x 850-1100 per 4 rows at 1280x720; alpha = (scene-out)/(scene-fill)",
+   "reference": {
+    "box_top_y": 552,
+    "box_bottom_y": 702,
+    "fill_rgb_at_bottom": [
+     38,
+     34,
+     76
+    ],
+    "alpha_by_height_fraction": {
+     "0.05": 0.52,
+     "0.27": 0.69,
+     "0.48": 0.82,
+     "0.69": 0.95,
+     "0.80": 1.0
+    },
+    "short_box_same_fractions": {
+     "0.21": 0.69,
+     "0.42": 0.81,
+     "0.63": 0.93,
+     "0.74": 0.98
+    }
+   },
+   "kuluu": {
+    "box_top_y": 540,
+    "box_bottom_y": 702,
+    "fill_rgb_at_bottom": [
+     40,
+     36,
+     76
+    ],
+    "gradient": "alpha 0.55 at the top to 1.0 at 60 percent of the height (chrome.rs PanelChrome::PLAIN)",
+    "mid_box_R_kuluu_over_reference": 0.81
+   },
+   "observed_also": "the Kuluu box had an empty first row, so it was 12 px taller; not measured further",
+   "result": "different"
+  },
+  "chat_mode_label": {
+   "frames": [
+    "c1_ref.png",
+    "c1_kuluu.png",
+    "label.png"
+   ],
+   "reference": "italic; rule fades to background over about 15 px on each side of the word (grey level 255 at x 1067 to 112 at x 1082, row 555); rule peak 255, three rows",
+   "kuluu": "italic; rule stays at 185 up to the glyph outline, no fade; heavier black outline (font weight, not proposed)",
+   "result": "different"
+  },
+  "log_focus": {
+   "keys": "F on both",
+   "frames": [
+    "f1_ref.png",
+    "f1_kuluu.png",
+    "marker.png"
+   ],
+   "reference": {
+    "outline": "none",
+    "marker": "down-pointing triangle about 8x9 px at x 17-24, y 540-548 (inside the top-left corner, under the top rule), colour about (162,147,143)",
+    "fill": "changes while focused: near opaque from the top and darker; row medians top (42,40,64), y 588 (22,19,55), bottom (31,27,81) over scene (146,142,132)"
+   },
+   "kuluu": {
+    "outline": "none (gold outline is gone)",
+    "marker": "none",
+    "fill": "unchanged from unfocused: (94,91,102) at y 552, (40,36,76) at bottom"
+   },
+   "help_bar": "same title and text on both",
+   "result": "different"
+  },
+  "raminel": {
+   "zone": 230,
+   "vana": "about 12:50 to 15:35",
+   "weather": "zone default, not set",
+   "frames": [
+    "r1_raminel_pair.jpg",
+    "r3_raminel_pair.jpg",
+    "r4_raminel_pair.jpg",
+    "r6_raminel_pair.jpg"
+   ],
+   "observed": "Raminel walking at several distances; in r6 Kuluu has him targeted. No plume in either client in any frame.",
+   "kuluu_camera": "pitch 0.359, yaw -1.571; pitched down in r6",
+   "result": "matched"
+  },
+  "ronfaure_swirl": {
+   "zone": 100,
+   "vana": "8:27 to 11:00",
+   "weather": "suny",
+   "frames": [
+    "w1_ronfaure_pair.jpg",
+    "rift_yaws_kuluu.jpg",
+    "p1_ronfaure_pair.jpg",
+    "rift_base.jpg",
+    "rift_census_ref.json",
+    "rift_census_kuluu.json"
+   ],
+   "finding": "The swirl is the Planar Rift NPC (17187554, model 2415) at (-360,-50.5,270), 3 yalms from the recorded pose. Its generators are in directory echo. From !pos -366 -50.5 269.5 the reference draws the same column; element counts per generator agree except dis0 and tub0 by one. In w1 it was off the reference screen and at the left edge of the Kuluu screen (the two cameras differed there).",
+   "ground_disk": {
+    "reference": "dark disk with a black halo, navy-purple centre, cyan-green rings",
+    "kuluu": "pink-red disk, little dark halo",
+    "candidates": "pou0 (black, alpha about 0.46) and pou4 (red, scale 1.2) in both censuses; blend and order not read"
+   },
+   "result": "matched for the swirl; the ground disk is a new differing row"
+  },
+  "conflux": {
+   "zone": 248,
+   "vana": "15:50 to 17:00",
+   "weather": "fog",
+   "frames": [
+    "s7_selbina_fog_pair.jpg",
+    "conflux_crops.jpg"
+   ],
+   "kuluu_camera": "yaw 0, pitch -0.2",
+   "observed": "Upper and lower crystals opaque with the same texture, no cutout holes; same purple glow, sparkles and fragments, over three later captures",
+   "result": "matched"
+  },
+  "selbina_day_fog": {
+   "zone": 248,
+   "vana": "15:42 and 17:50",
+   "weather": "fog (!setweather 3)",
+   "frames": [
+    "s7_selbina_fog_pair.jpg",
+    "q1_selbina_day_fog_pair.jpg",
+    "q3_selbina_day_fog_pair.jpg",
+    "chimney_smoke_crops.jpg",
+    "ferry_fog_crops.jpg"
+   ],
+   "observed": "Chimney smoke in both clients, both at the house and at the dock chimney. Docked ferry silhouette matches at 15:42; neither client showed smoke from the ship itself. No bright quad in any Kuluu frame.",
+   "plume_contrast": {
+    "q3_blurred_p95_over_sky": {
+     "reference": 18,
+     "kuluu": 15
+    },
+    "note": "one sample of an animated plume"
+   },
+   "result": "matched"
+  },
+  "selbina_far_water": {
+   "pose": "!exec setPos(0,1.04,-80,64,248), Vana 4:06, weather sunshine, Kuluu yaw pi pitch 0.359",
+   "frames": [
+    "f10_selbina_sea_pair.jpg",
+    "far_water_crops.jpg"
+   ],
+   "observed": "Both clients draw water to the horizon (row 121 reference, 120 Kuluu); patch medians within 2 levels. The recorded premise that the reference stops the water at z=-260 does not show on screen.",
+   "result": "matched"
+  },
+  "selbina_dock_lamps": {
+   "pose": "!exec setPos(60,1.04,-60,128,248), Vana 3:05 and 3:31 (not 23:00), fog then sunshine",
+   "frames": [
+    "n5_selbina_night_pair.jpg",
+    "n6_selbina_night_pair.jpg",
+    "dock_lamps_crops.jpg"
+   ],
+   "observed": "Four-point and eight-ray star glints on the dock lamps in both, same size and colour",
+   "result": "matched"
+  },
+  "selbina_night_bands": {
+   "vana": "2:00 to 4:06",
+   "frames": [
+    "n5_selbina_night_pair.jpg",
+    "f10_selbina_sea_pair.jpg",
+    "far_water_crops.jpg"
+   ],
+   "observed": "No vertical bands in either client; 8 px column means of the far water step by at most 0.35 (reference) and 0.25 (Kuluu) levels; water patch medians within 2 levels",
+   "result": "matched"
+  }
+ },
+ "harness_notes": [
+  "After a large !addtime jump both clients lost the server session (FFXI-4001 in the reference); relaunching both picked up the new time.",
+  "The reference camera pitch has no readback; camera_view.py reference returned arrow_frames 0 for a 0.359 rad change."
+ ]
+}

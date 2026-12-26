@@ -1,0 +1,293 @@
+{
+ "schema": "kuluu.paired-trial.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w62",
+ "beads": [
+  "kuluu-next-o1jr"
+ ],
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, Surveythrr (charid 13)",
+  "kuluu": "d58be4bf0 (sha256 1e7c91bbe590e186deb1467af90bdc8042fdfb9d35d7e631fb32491e2ad111f6), baseline menu, --timing, Surveythrn (charid 14)",
+  "server": "shared xi-trial",
+  "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 1.96 to 5.27"
+ },
+ "paired_measurement": {
+  "T0": "reference: time.monotonic() just before the Enter. Kuluu: log 'sending 0x05E MAPRECT'.",
+  "T1": "reference: s2c 0x00B packet tap. Kuluu: log '0x00B LOGOUT zone change decoded'.",
+  "T2": "reference: map server log 'IncreaseZoneCounter' time minus the server-to-host offset 0.039 s, taken as the median of that difference over the Kuluu runs (0.021 to 0.200 s). Kuluu: log 'map login sent'.",
+  "T3": "reference: s2c 0x00A packet tap. Kuluu: log '0x00A LOGIN decoded'.",
+  "T4": "reference: first video frame brighter than black. Kuluu: log overlay fade=FadingIn (video agrees within 0.05 s).",
+  "T5": "reference: first video frame at 97 percent of the settled brightness. Kuluu: log fade=Idle (video agrees on floor runs; on exit runs 1 and 2 later scene changes make the video value unusable).",
+  "resends": "none seen: no resend line in the Kuluu logs. The reference resend count was not observed."
+ },
+ "capture_rate_fps": {
+  "reference": "29.0 to 29.1",
+  "kuluu": [
+   27.86,
+   27.89,
+   27.97,
+   27.43,
+   27.31,
+   27.78
+  ]
+ },
+ "runs": {
+  "ref-floor1": {
+   "T0_T1": 2.717,
+   "A": 3.197,
+   "B": 0.035,
+   "C": 0.554,
+   "D": 0.946,
+   "A+C+D": 4.697,
+   "T0_T5": 7.449,
+   "black_video": 4.288,
+   "T0_black": 2.216,
+   "fadeout_start_T0": 1.351,
+   "video_T4_rel": 6.503,
+   "video_T5_rel": 7.449,
+   "log_T4_rel": 6.503,
+   "log_T5_rel": 7.449
+  },
+  "ref-floor2": {
+   "T0_T1": 2.901,
+   "A": 3.183,
+   "B": 0.035,
+   "C": 0.551,
+   "D": 0.961,
+   "A+C+D": 4.695,
+   "T0_T5": 7.631,
+   "black_video": 4.421,
+   "T0_black": 2.25,
+   "fadeout_start_T0": 1.362,
+   "video_T4_rel": 6.671,
+   "video_T5_rel": 7.631,
+   "log_T4_rel": 6.671,
+   "log_T5_rel": 7.631
+  },
+  "ref-floor3": {
+   "T0_T1": 2.866,
+   "A": 3.197,
+   "B": 0.037,
+   "C": 0.554,
+   "D": 0.941,
+   "A+C+D": 4.693,
+   "T0_T5": 7.596,
+   "black_video": 4.406,
+   "T0_black": 2.249,
+   "fadeout_start_T0": 1.361,
+   "video_T4_rel": 6.655,
+   "video_T5_rel": 7.596,
+   "log_T4_rel": 6.655,
+   "log_T5_rel": 7.596
+  },
+  "ref-exit1": {
+   "T0_T1": 3.404,
+   "A": 3.171,
+   "B": 0.016,
+   "C": 0.647,
+   "D": 0.844,
+   "A+C+D": 4.661,
+   "T0_T5": 8.081,
+   "black_video": 5.022,
+   "T0_black": 2.215,
+   "fadeout_start_T0": 1.342,
+   "video_T4_rel": 7.237,
+   "video_T5_rel": 8.081,
+   "log_T4_rel": 7.237,
+   "log_T5_rel": 8.081
+  },
+  "ref-exit2": {
+   "T0_T1": 2.77,
+   "A": 3.179,
+   "B": 0.018,
+   "C": 0.634,
+   "D": 0.86,
+   "A+C+D": 4.673,
+   "T0_T5": 7.461,
+   "black_video": 4.373,
+   "T0_black": 2.227,
+   "fadeout_start_T0": 1.361,
+   "video_T4_rel": 6.6,
+   "video_T5_rel": 7.461,
+   "log_T4_rel": 6.6,
+   "log_T5_rel": 7.461
+  },
+  "ref-exit3": {
+   "T0_T1": 3.439,
+   "A": 3.189,
+   "B": 0.042,
+   "C": 0.649,
+   "D": 0.893,
+   "A+C+D": 4.731,
+   "T0_T5": 8.212,
+   "black_video": 5.074,
+   "T0_black": 2.246,
+   "fadeout_start_T0": 1.359,
+   "video_T4_rel": 7.319,
+   "video_T5_rel": 8.212,
+   "log_T4_rel": 7.319,
+   "log_T5_rel": 8.212
+  },
+  "kul-floor1": {
+   "T0_T1": 0.736,
+   "A": 3.02,
+   "B": 0.128,
+   "C": 0.513,
+   "D": 0.405,
+   "A+C+D": 3.937,
+   "T0_T5": 4.801,
+   "black_video": 2.186,
+   "T0_black": 2.252,
+   "fadeout_start_T0": 1.304,
+   "video_T4_rel": 4.438,
+   "video_T5_rel": 4.774,
+   "log_T4_rel": 4.396,
+   "log_T5_rel": 4.801
+  },
+  "kul-floor2": {
+   "T0_T1": 0.663,
+   "A": 3.093,
+   "B": 0.031,
+   "C": 0.531,
+   "D": 0.41,
+   "A+C+D": 4.033,
+   "T0_T5": 4.728,
+   "black_video": 2.129,
+   "T0_black": 2.231,
+   "fadeout_start_T0": 1.291,
+   "video_T4_rel": 4.36,
+   "video_T5_rel": 4.683,
+   "log_T4_rel": 4.318,
+   "log_T5_rel": 4.728
+  },
+  "kul-floor3": {
+   "T0_T1": 0.231,
+   "A": 3.524,
+   "B": 0.025,
+   "C": 0.522,
+   "D": 0.408,
+   "A+C+D": 4.454,
+   "T0_T5": 4.71,
+   "black_video": 2.127,
+   "T0_black": 2.212,
+   "fadeout_start_T0": 1.31,
+   "video_T4_rel": 4.339,
+   "video_T5_rel": 4.666,
+   "log_T4_rel": 4.301,
+   "log_T5_rel": 4.71
+  },
+  "kul-exit1": {
+   "T0_T1": 0.752,
+   "A": 3.004,
+   "B": 0.205,
+   "C": 0.507,
+   "D": 0.427,
+   "A+C+D": 3.938,
+   "T0_T5": 4.895,
+   "black_video": 2.265,
+   "T0_black": 2.237,
+   "fadeout_start_T0": 1.302,
+   "video_T4_rel": 4.502,
+   "video_T5_rel": 8.892,
+   "log_T4_rel": 4.468,
+   "log_T5_rel": 4.895
+  },
+  "kul-exit2": {
+   "T0_T1": 0.397,
+   "A": 3.359,
+   "B": 0.042,
+   "C": 0.525,
+   "D": 0.413,
+   "A+C+D": 4.296,
+   "T0_T5": 4.735,
+   "black_video": 2.129,
+   "T0_black": 2.22,
+   "fadeout_start_T0": 1.299,
+   "video_T4_rel": 4.348,
+   "video_T5_rel": 10.819,
+   "log_T4_rel": 4.322,
+   "log_T5_rel": 4.735
+  },
+  "kul-exit3": {
+   "T0_T1": 0.695,
+   "A": 3.057,
+   "B": 0.027,
+   "C": 0.535,
+   "D": 0.413,
+   "A+C+D": 4.006,
+   "T0_T5": 4.728,
+   "black_video": 2.102,
+   "T0_black": 2.241,
+   "fadeout_start_T0": 1.307,
+   "video_T4_rel": 4.343,
+   "video_T5_rel": 4.724,
+   "log_T4_rel": 4.315,
+   "log_T5_rel": 4.728
+  }
+ },
+ "medians_s": {
+  "floor": {
+   "ref": {
+    "T0_T1": 2.866,
+    "A": 3.197,
+    "B": 0.035,
+    "C": 0.554,
+    "D": 0.946,
+    "A+C+D": 4.695,
+    "T0_T5": 7.596,
+    "T0_black": 2.249,
+    "black_video": 4.406
+   },
+   "kul": {
+    "T0_T1": 0.663,
+    "A": 3.093,
+    "B": 0.031,
+    "C": 0.522,
+    "D": 0.408,
+    "A+C+D": 4.033,
+    "T0_T5": 4.728,
+    "T0_black": 2.231,
+    "black_video": 2.129
+   }
+  },
+  "exit": {
+   "ref": {
+    "T0_T1": 3.404,
+    "A": 3.179,
+    "B": 0.018,
+    "C": 0.647,
+    "D": 0.86,
+    "A+C+D": 4.673,
+    "T0_T5": 8.081,
+    "T0_black": 2.227,
+    "black_video": 5.022
+   },
+   "kul": {
+    "T0_T1": 0.695,
+    "A": 3.057,
+    "B": 0.042,
+    "C": 0.525,
+    "D": 0.413,
+    "A+C+D": 4.006,
+    "T0_T5": 4.735,
+    "T0_black": 2.237,
+    "black_video": 2.129
+   }
+  }
+ },
+ "stages_that_differ": {
+  "D": "fade-in: reference 0.946 (floor), 0.860 (exit); Kuluu 0.408, 0.413. Over the 0.25 s limit in both cases.",
+  "T0_to_0x05E": "the map server received 0x05E 2.27 to 2.59 s after the confirm from the reference and at the confirm (-0.04 to 0.11 s) from Kuluu. The reference sends after its door fade-out; the black screen starts at 2.2 s in both. The Bead segments A, C and D do not include this time.",
+  "black_screen": "reference 4.41 s (floor), 5.02 s (exit) of black; Kuluu 2.13 s and 2.13 s.",
+  "A_C": "A differs by 0.10 and 0.12 s, C by 0.03 and 0.12 s; both inside the limit."
+ },
+ "score": {
+  "row": "Mog House exit and floor change: fade and black screen duration",
+  "status": "unverified (not changed)",
+  "rule": "All six Kuluu captures ran at 27.3 to 28.0 FPS, under the brief's 28 FPS discard limit, so no score rests on them. No capture stalled (660 of 660 frames, largest gap 0.25 s).",
+  "would_be": "different: A+C+D differs by 0.66 s (floor) and 0.67 s (exit) against max(0.5, 10 percent), and D by 0.54 and 0.45 s.",
+  "recommended_reason_class": "needs-fix, not chosen here: the fade-in length and the send time of 0x05E are reference behaviour that Kuluu can follow (static record: fade-in 60 units)."
+ },
+ "evidence": "artifacts/implement-d433-w62/a2/",
+ "golden": "none: timing"
+}

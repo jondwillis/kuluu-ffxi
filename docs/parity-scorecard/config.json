@@ -12,15 +12,12 @@
   {
    "family": "config",
    "scenario": "Config page Chat Filters opens with reference fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.89",
-   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
-   "reason": "A fresh reference USER folder shows all 55 rows OFF; a fresh Kuluu 6b7cc771f profile shows Hold on Tell, Party and Linkshell.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-vxne.89"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#chat_filter_defaults; artifacts/implement-084c-w545/cf_local_fresh.png",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: a fresh profile shows all rows OFF, as the stored w91 reference record; a set Hold survives relaunch.",
+   "identity": "084c-w545-85b1cd17b",
+   "reason_class": "none"
   },
   {
    "family": "config",
@@ -3559,6 +3556,25 @@
    "reason": "Kuluu 9b08a54a8 (stage 8), 10 min: no warning 728 s after the accepted raise; after the next zone entry the warning came at 539.6 s (reference 540.04 s).",
    "bead": "kuluu-next-no2u",
    "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: right-button drag release: turn and tilt go on and stop at the reference frame (Type 1 both axes, Type 2 turn)",
+   "status": "matched",
+   "reason": "Kuluu d58be4bf0: median change and first and last changed frames inside 10 percent and 3 frames.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 vertical right-drag tilt stops at the release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference stops at release (0.659 rad, last change frame 33). Kuluu goes on to frame 44 and tilts 0.735 rad.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json",
    "identity": "november"
   }
  ]
