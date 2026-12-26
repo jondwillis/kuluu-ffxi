@@ -217,6 +217,7 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
             kuluu_render_core::components::InGameEntity,
             PageSurface { key },
             CoversCompassClock,
+            super::menu::CoversCommandMenu,
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::ZERO,
@@ -320,8 +321,10 @@ mod tests {
             .init_resource::<PrimerPageImages>()
             .insert_resource(ItemDatRoot(Some(Arc::new(root))))
             .add_systems(Update, update_page);
+        let pane = crate::hud::menu::probe_covered_pane(&mut app);
         app.world_mut().resource_mut::<PrimerPageView>().show(1, 3);
         app.update();
+        assert_eq!(app.world().get(pane), Some(&Visibility::Hidden));
         let world = app.world_mut();
         let mut surfaces = world.query::<(
             &PageSurface,
@@ -354,5 +357,8 @@ mod tests {
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&PageSurface>().iter(world).count(), 0);
+        app.world_mut().resource_mut::<PrimerPageView>().close();
+        app.update();
+        assert_eq!(app.world().get(pane), Some(&Visibility::Inherited));
     }
 }

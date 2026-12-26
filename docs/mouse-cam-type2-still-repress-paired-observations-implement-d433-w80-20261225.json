@@ -1,0 +1,27 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w80",
+  "beads": ["kuluu-next-jupb6"],
+  "question": "Mouse Control Type 2: after a right-drag and release, from which cursor position does a right-press with no mouse movement measure, and where is the cursor after the release?",
+  "identities": {
+    "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing, 1280x720",
+    "kuluu": "not relaunched; implement-d433-w78 values for c6c862cd8 (docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json, artifacts/implement-d433-w78/vxne18/relock-*.json)",
+    "character": "Shadecheck, shared xi-trial, West Ronfaure !pos -426 -50 375 100; rows restored and compared equal",
+    "settings": "Mouse Control Type 2 from the --user-dir of implement-d433-w66, confirmed by the still centre press (up +0.0237, yaw +0.00087 per frame)"
+  },
+  "method": "SDL button and motion events pushed in the reference process. Drag from (640,360) by +100 px x or +80 px y, hold 30 frames, release, wait 20 frames, then a right press with no motion event, held 60 frames. The press event carried the drag end, the first press point or a third point. The real OS cursor was parked at window (200,150) and read every frame.",
+  "observed": {
+    "horizontal": "The second press turns yaw +0.02269 rad and raises 0.0237 per frame, equal to the drag, for press coordinates (740,360), (640,360) and (340,360). The camera starts on frame 14 after the press (still-press hold).",
+    "vertical": "The second press keeps raising the camera for press coordinates (640,440), (640,360) and (640,200): first step 0.119 to 0.121 per frame at height 6.4, falling as it nears the 7.46 limit.",
+    "button_coordinates": "Ignored. The position is the one of the last mouse-move event.",
+    "cursor_after_release": "The game draws its pointer at the drag end (artifacts/implement-d433-w80/jupb6/s2.png). The real OS cursor never moved: no cursor warp during the drag, the release or the second press.",
+    "kuluu_w78": "yaw -0.02233 rad per frame after +100 px (opposite yaw sign by convention); rise 0.073 per frame mean after +80 px at a different start height."
+  },
+  "answer": "The second press measures from where the drag ended, not from the first press. Kuluu does the same. This is not a defect of the camera. The horizontal rates differ by 1.6%, which the 3.5 px origin offset explains.",
+  "rule": "Type 2: the drag aim uses the last reported pointer position minus the window origin. A button event does not move that position. A release neither moves nor resets it. A still re-press engages on the hold delay and aims from that position.",
+  "remaining_difference": "Inferred from code, not observed: Kuluu locks the OS cursor during a drag (kuluu-render-world/src/cursor.rs apply_cursor_lock_system), so the visible pointer reappears at the press point while the measured position stays at the drag end. In the reference the visible pointer is at the drag end.",
+  "fix_design": "Owner: apply_cursor_lock_system in kuluu-render-world/src/cursor.rs, the only owner of the grab. On unlock after a locked drag, move the OS cursor to MousePointer.cursor_pos (clamped to the window), so the visible and measured positions agree. Do not reset cursor_pos on release. Unit test: locked drag, release, still re-press keeps the drag-end position and requests that warp.",
+  "not_tested": "Synthetic events on both clients. Real hardware: the OS cursor position after a drag on either client, cursor motion the OS reports at unlock in Kuluu, a drag that leaves the window, and a release outside the window. A warp the reference might issue only when its window is focused was not excluded.",
+  "evidence": "artifacts/implement-d433-w80/jupb6/"
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "kuluu.static-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w85",
+ "beads": ["kuluu-next-yxn4.140"],
+ "question": "Which 0x00A field makes the reference start a zone-in event, and from which own statuses do /heal and /sit send?",
+ "identity": "xi-on-anything generated C for FFXiMain at 30261102_0 (evidence only, not copied). Offsets count from the packet start, four bytes before Kuluu's body offsets.",
+ "zone_in_event": {
+  "copy": "f_100fae40 copies 0x00A words 0x62 (EventNum), 0x64 (EventPara) and 0x66 (EventMode) to the session object at +0x40e40, +0x40e42 and +0x40e44.",
+  "start": "f_10096640 at 0x10096781 starts the event only when +0x40e40 (EventNum) is nonzero: it sets the event flag 0x10488ff8 and passes EventNum, EventPara and two more words to the event starter f_100aed00. EventPara is not tested.",
+  "zone_init": "f_10094190 at 0x100952e7 also tests only EventNum before it sets the event flag and reads EventMode bit 0x80.",
+  "not_established": "Whether any reader also tests status 4. LSB writes a nonzero EventNum only with status 4, so Kuluu keeps both tests."
+ },
+ "rest_requests": {
+  "heal": "f_1007c220 reads the own actor status at +0x170 and builds 0x0E8 only for 0, 7 or 33 (test at 0x1007c279-0x1007c285). The on, off and toggle argument is read after the packet is built, so every mode shares the test.",
+  "sit": "f_1007c2f0 builds 0x0EA only for 0 or 47 (0x1007c349-0x1007c350).",
+  "shown_on_refusal": "Both handlers jump past the send and return the same value as on success, with no print call (0x1007c2de, 0x1007c387).",
+  "not_established": "Whether the command dispatcher prints a line at status 4 before it reaches the handler. The paired trial docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json records no packet and no line. The server name of status 7. /sitchair (next function, 0x1007c390) has a longer test and was not read."
+ }
+}

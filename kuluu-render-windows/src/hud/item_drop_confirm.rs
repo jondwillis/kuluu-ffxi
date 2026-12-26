@@ -45,6 +45,7 @@ fn spawn_item_drop_confirm(mut commands: Commands) {
             ItemDropConfirmPanel,
             // Below the general menu, which holds the Item submenu.
             HudPlace::at(HudRegion::RightMenus).order(1),
+            style::command_menu_layer(),
             list,
             node,
             fill,

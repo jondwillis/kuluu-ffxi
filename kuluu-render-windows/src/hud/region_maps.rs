@@ -429,6 +429,7 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMarkerSe
         .spawn((
             InGameEntity,
             Surface(key.clone()),
+            super::menu::CoversCommandMenu,
             HudPlace::at(HudRegion::Window),
             Node {
                 width: Val::Percent(100.0),
@@ -947,7 +948,9 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(page(RegionMap::Besieged.page()))
             .add_plugins(RegionMapsPresentationPlugin);
+        let pane = crate::hud::menu::probe_covered_pane(&mut app);
         app.update();
+        assert_eq!(app.world().get(pane), Some(&Visibility::Hidden));
         assert_eq!(sorted_texts(&mut app), ["Battle Status:", "Orders:"]);
         // The map layer and the context panel.
         assert_eq!(surfaces(&mut app), 2);
@@ -962,10 +965,12 @@ mod tests {
         app.insert_resource(page(RegionMap::Colonization.page()));
         app.update();
         assert_eq!(texts(&mut app), ["Bayld"]);
+        assert_eq!(app.world().get(pane), Some(&Visibility::Hidden));
 
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+        assert_eq!(app.world().get(pane), Some(&Visibility::Inherited));
     }
 
     #[test]

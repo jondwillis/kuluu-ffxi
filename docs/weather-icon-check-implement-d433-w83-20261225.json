@@ -1,0 +1,71 @@
+{
+ "id": "weather-icon-check-implement-d433-w83-20261225",
+ "bead": "kuluu-next-hnb3t",
+ "author": "implement-d433-w83",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "9d8c492e0, baseline profile, 15 FPS, 1280x720",
+  "reference": "stored frames artifacts/survey-c8a2/wn/ref/wx6.png, wx10.png, wx14.png (pin 4cb22de1, game 30261102_0), not relaunched",
+  "server": "local slot 0, --why weather; West Ronfaure"
+ },
+ "method": "!setweather 14, 10, 6; key-drive screenshot. Kuluu box: pixels at half coverage or more of the icon colour. Reference box: pixels that differ from the row background by more than 25.",
+ "measured_px": {
+  "thunder": {
+   "reference": [
+    16,
+    16
+   ],
+   "kuluu": [
+    16,
+    16
+   ],
+   "kuluu_with_soft_edges": [
+    18,
+    18
+   ]
+  },
+  "wind": {
+   "reference": [
+    15,
+    15
+   ],
+   "kuluu": [
+    16,
+    16
+   ]
+  },
+  "rain": {
+   "reference": [
+    13,
+    15
+   ],
+   "kuluu": [
+    14,
+    15
+   ]
+  },
+  "position": "Thunder icon x 20 to 35 in both; the icon sits 65.5 px above the clock text row in both."
+ },
+ "result": "Thunder, wind and rain are within 0.9 in size, shape class and position. Wind and rain are unchanged from implement-d433-w72.",
+ "not_observed": [
+  "Snow icons (weather 12, 13): no stored reference frame."
+ ],
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png",
+   "sha256": "67360f838a2e7f09f4c52e2535589d93770ddda53654e9eadffdc0d5265c1504"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/wx14_kuluu.png",
+   "sha256": "c3eb110651209e4654e8dd11f7b2ac4514f830718705ac4a3c92fa69ad1213b1"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/wx10_kuluu.png",
+   "sha256": "5c35d53cbd38451602c683ddfb8a73b2b754fd01ca0aba86628cc601fcc65228"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/wx6_kuluu.png",
+   "sha256": "c61e6376482a3f2bd6f4a244f922b854d5b64ff85f064247cafb097d0c51cd53"
+  }
+ ]
+}
