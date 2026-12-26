@@ -6,6 +6,7 @@ usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open
 Reads docs/parity-scorecard/, docs/feature-census-gaps/, `bd list --all --json`, and `bd blocked --json`.
 The "Decisions and questions" section reads scripts/decisions.py and the trial's workflow changes.
 The "Flow and trial" section comes from scripts/flow_report.py: rows settled and left, tokens, slot waits, flags, and the trial verdict.
+The "Open Beads that the scorecard does not count" section comes from scripts/bead_coverage.py.
 The output embeds its data and needs no server. scripts/goal rebuilds it while a goal session runs.
 """
 from collections import Counter
@@ -18,6 +19,7 @@ import sys
 import webbrowser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import bead_coverage  # noqa: E402
 import census_gaps_store  # noqa: E402
 import census_wait  # noqa: E402
 import flow_report  # noqa: E402
@@ -172,6 +174,8 @@ def build(out):
     unresolved = {id(gap) for gap in parity_scorecard.open_gaps(gaps)}
     beads = load_beads()
     records = {bead['id']: bead for bead in beads}
+    for name, entry in bead_coverage.coverage(beads, scorecard['rows'], gaps).items():
+        records[name].update(entry)
     bundles = census_wait.load_bundles(ROOT)
     data = {
         'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes'),
@@ -184,6 +188,7 @@ def build(out):
         'wait_classes': WAIT_TEXT,
         'open_gaps': len(unresolved),
         'beads': beads,
+        'behaviour_kinds': bead_coverage.BEHAVIOUR,
         'flow': flow_data(),
         'landed': landed_data(scorecard['rows'], records),
     }
