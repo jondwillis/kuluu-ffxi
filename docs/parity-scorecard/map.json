@@ -698,11 +698,10 @@
   {
    "family": "map",
    "scenario": "Wide Scan list: long names (Explorer Moogle, Porter Moogle, Proto-Waypoint) stay inside the list window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 91c4d761c, 2026-12-25: names wrap inside the window. Still differs: wrapped rows get no extra gap, so one name reads as two entries (reference row pitch 24 px, line pitch 12 px at 720p). Thunder Hawk wraps; the reference draws it on one line.",
+   "status": "matched",
+   "reason": "implement-084c-w629, Kuluu 716b61d65: names stay inside the list, Explorer Moogle, Proto-Waypoint and Veridical Conflux wrap as the reference, Thunder Hawk, Tunnel Worm and the town names keep one row, rows 24 apart. Porter Moogle keeps one row where the reference wraps it (font face, within tolerance).",
    "bead": "kuluu-next-dn6eo",
-   "evidence": "artifacts/implement-084c-w590/dn6eo/ws_p_kuluu.png; artifacts/implement-084c-w590/dn6eo/ws_kuluu.png; artifacts/implement-084c-w580/dn6eo/sel_ref.png; artifacts/implement-084c-w580/dn6eo/ws1_ref.png",
+   "evidence": "artifacts/implement-084c-w629/s21_widescan_selbina_long.png; artifacts/implement-084c-w629/s21_widescan_selbina_top.png; artifacts/implement-084c-w629/s21_widescan_ronfaure.png; artifacts/implement-084c-w580/dn6eo/sel_ref.png; artifacts/implement-084c-w580/dn6eo/ws1_ref.png",
    "identity": "november"
   },
   {
@@ -732,6 +731,16 @@
    "reason": "Stage 20 build fb1488e79 breaks 'Tunnel Worm' and 'Lobbyrtwo' into two rows. The reference shows 'Tunnel Worm' on one row.",
    "bead": "kuluu-next-rvly.46",
    "evidence": "artifacts/implement-084c-w623/widescan_list_entry.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers party page: a nine-letter member name stays on one line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 716b61d65 breaks Lobbyrtwo into two lines in the pill; the reference lists a name of nine letters or fewer whole on one line. Fix 6769b9680 is not yet built.",
+   "bead": "kuluu-next-rvly.46",
+   "evidence": "artifacts/implement-084c-w629/s21_markers_party_wraps.png; docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json",
    "identity": "november"
   }
  ]
