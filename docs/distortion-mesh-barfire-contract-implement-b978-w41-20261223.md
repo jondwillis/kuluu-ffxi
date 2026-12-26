@@ -22,18 +22,25 @@ Fitting `after = (1 - a) * before + a * before(x + d)` over windows of one mesh 
 - `d` is a uniform screen shift across the whole mesh. The picture is displaced, not mapped by the mesh UVs.
 - The pixel shows the scene from left of itself: the mesh is drawn right of the place it samples.
 - The x shift grows with the element size: 8, 14, 18 and 26 px for visible radii of 51, 104, 143 and 125 px (the last one fading).
-- The y shift stays near 6 px at every size. Kuluu does not model it.
+- The y shift stays near 6 px at every size.
 - `a` is about 0.7 at the centre and lower toward the rim.
 
 ## What Kuluu implements
 
-- The mesh triangles are drawn moved along the element's local x. They sample the scene copy at the screen position they have without that move.
-- The local shift is 2 times the op 0x32 offset. This gain is fitted to the shifts above, not traced.
+- The mesh is drawn with the world matrix `T(d, d, 0) * element`, where `d` is the op 0x32 offset. It samples the scene copy at the screen position each vertex has without that move.
+- The element sorts by its view depth plus the generator's sort offset term, as every other element does.
 - Colour is the particle shader's textured stages with the copy as texture and copy alpha 0x80.
 - A weighted-mesh template doubles its colour bytes. The draw halves them again: the reference draws with the authored bytes (measured gain 1.0).
 - Weather, camera-relative and camera-space generators stay undrawn. The reference draws nothing for the Heat Wave mesh.
 
+## Shift and order, from the draw call (implement-084c-w586 and w595, 2026-12-25)
+
+- Static reading of the mesh draw `0x10043590`: the two floats of an identity matrix's translation x and y are set to the element field at `+0x1c0`, then multiplied onto the element world matrix.
+- Barblizzard (DAT 2861 `dis0`, offset 0.1) live draw: the mesh's world translation is (0.045, 0.084, -4.443), the unshifted draws at the same place have (0, 0.107, -4.443), and the world x and y rows are (0.342, 0.111) and (0.111, -0.342). `0.1 * (x + y)` is (0.0453, -0.0231).
+- The same frame draws the copy and the mesh after every other effect at that place. DAT 2861 `dis0` has sort offset -0.6 and its siblings -0.3 to -0.5; DAT 2860 `dis0` has -1.2.
+- This replaces an earlier fit of 2 times the offset along local x only. That fit reproduced the Barfire x shifts above if the visible radius equals the mesh radius (2 units for `mor1`); the draw call gives about half of them in that case, and it also gives the y shift. The element rolls (op 0x0B, z -0.014 per frame), and the visible radius was not measured against the mesh radius. A Barfire draw log that reads the mesh world translation settles it.
+
 ## Not covered
 
 - Paralyze (2858) and Bind (3058) on a mob were not captured. Their draws use this pass.
-- The fit does not explain the constant y shift.
+- The draw call's y shift follows the element scale and roll. It was not compared with the near-constant 6 px above.
