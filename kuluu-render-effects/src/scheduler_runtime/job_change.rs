@@ -216,6 +216,10 @@ mod job_change_tests {
             .count();
         assert_eq!(caster_colours, 2, "one fade-out and one fade-in stage");
         assert!(
+            kuluu_render_actors::held_look_change::restores_actor_after_hold(&active),
+            "a held look ends this routine"
+        );
+        assert!(
             report.unknown_stages.is_empty(),
             "unknown stages: {:?}",
             report.unknown_stages

@@ -7611,7 +7611,10 @@ pub fn poll_load_actor_tasks(
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
-    q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
+    (q_travel, builds_held): (
+        Query<&crate::unbuilt_travel::UnbuiltTravel>,
+        Query<(), With<crate::held_look_change::HeldLookBuild>>,
+    ),
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     withheld: crate::actor_visibility::WithheldActors,
@@ -7715,9 +7718,15 @@ pub fn poll_load_actor_tasks(
         });
         // Publish the complete look only after every part and image is resident.
         // Until then, an existing render root continues to own the visible look.
-        if gpu_assets.as_ref().is_some_and(|gpu| {
-            !gpu.images_ready(&pending.images) || !gpu.meshes_ready(mesh_handles)
-        }) {
+        let build_held = tracked
+            .by_id
+            .get(&pending.entity_id)
+            .is_some_and(|&wire| builds_held.contains(wire));
+        if build_held
+            || gpu_assets.as_ref().is_some_and(|gpu| {
+                !gpu.images_ready(&pending.images) || !gpu.meshes_ready(mesh_handles)
+            })
+        {
             in_flight.ready.push_back(pending);
             continue;
         }
@@ -11352,6 +11361,21 @@ mod mesh_dedup_tests {
     fn a_model_that_loads_for_a_hidden_player_spawns_hidden() {
         assert!(loads_hidden(true));
         assert!(!loads_hidden(false));
+    }
+
+    #[test]
+    fn a_held_look_build_delays_the_publication() {
+        let (mut app, wire) = arrival_app(false);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(crate::held_look_change::HeldLookBuild::default());
+        app.update();
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
+        app.world_mut()
+            .entity_mut(wire)
+            .remove::<crate::held_look_change::HeldLookBuild>();
+        app.update();
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_some());
     }
 
     #[test]

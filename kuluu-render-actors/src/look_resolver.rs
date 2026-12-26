@@ -3,12 +3,16 @@ use bevy::prelude::*;
 use ffxi_dat::main_dll::MainDll;
 use kuluu_snapshot::EntityLook;
 
-use crate::held_look_change::{HeldLookAbsent, HeldLooks};
-use crate::routine_timeline::ActiveSchedulers;
+use crate::held_look_change::{
+    restores_actor_after_hold, HeldLookAbsent, HeldLookBuild, HeldLooks,
+};
+use crate::routine_colour::RoutineActorColour;
+use crate::routine_timeline::{ActionTarget, ActiveSchedulers};
 use crate::scene::TrackedEntities;
 use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_gfx::action_assets::ActionAssets;
 
 const EQUIP_SLOT_ORDER_LEN: usize = 8;
 
@@ -728,6 +732,19 @@ pub fn dispatch_look_driven_models(
                 if let (true, Some(old_root)) = (look_changed, render_root) {
                     if was_held.remove(&we.id) {
                         commands.entity(bevy_e).try_insert(HeldLookAbsent);
+                        if routines.is_some_and(|running| {
+                            running.routines.iter().any(restores_actor_after_hold)
+                        }) {
+                            commands
+                                .entity(bevy_e)
+                                .try_remove::<(
+                                    ActiveSchedulers,
+                                    ActionAssets,
+                                    ActionTarget,
+                                    RoutineActorColour,
+                                )>()
+                                .try_insert(HeldLookBuild::default());
+                        }
                     }
                     commands.entity(old_root.0).try_despawn();
                     commands
@@ -791,6 +808,7 @@ pub fn dispatch_look_driven_models(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::message::Messages;
 
     #[test]
     fn a_chocobo_look_that_differs_only_in_unread_words_draws_the_same_model() {
@@ -1414,12 +1432,32 @@ mod tests {
     }
 
     /// The job-change shape: the look arrives during a 250-frame busy stage of a longer routine.
-    #[test]
-    fn a_look_change_waits_for_the_busy_stage_of_its_actor() {
-        use crate::ffxi_actor_render::{FfxiRenderRoot, LoadActorRequest};
+    /// A PC with body 0 and a drawn root, running `main` made of `records` and holding a routine
+    /// colour. `None` without a test install.
+    fn busy_pc(tag: &str, records: &[[u8; 12]]) -> Option<(App, Entity, Entity)> {
+        use crate::ffxi_actor_render::FfxiRenderRoot;
         use crate::routine_timeline::{ActiveScheduler, RoutineLookup};
-        use bevy::ecs::message::Messages;
-        let equipped = |body: u16| EntityLook::Equipped {
+        let (mut app, wire) = pc_dispatch_app(tag, equipped_body(0))?;
+        assert_eq!(requests_sent(&mut app), 1);
+        let root = app.world_mut().spawn_empty().id();
+        let mut body = vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        body.extend(records.iter().flatten());
+        body.extend([0, 1, 0, 0]);
+        let main = ffxi_dat::scheduler::Scheduler::parse(*b"main", &body)
+            .expect("the authored routine parses");
+        let routine =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&[main]), b"main")
+                .expect("main is in the lookup");
+        app.world_mut().entity_mut(wire).insert((
+            FfxiRenderRoot(root),
+            ActiveSchedulers::one(routine),
+            RoutineActorColour::transparent(),
+        ));
+        Some((app, wire, root))
+    }
+
+    fn equipped_body(body: u16) -> EntityLook {
+        EntityLook::Equipped {
             face: 0,
             race: 1,
             head: 0,
@@ -1430,49 +1468,98 @@ mod tests {
             main: 0,
             sub: 0,
             ranged: 0,
-        };
-        let Some((mut app, wire)) = pc_dispatch_app("pc-busy-look", equipped(0)) else {
-            return;
-        };
-        // One update without a snapshot change; returns the requests it sent.
-        let sent = |app: &mut App| {
-            app.update();
-            app.world_mut().resource_mut::<SceneState>().dirty = false;
-            app.world_mut()
-                .resource_mut::<Messages<LoadActorRequest>>()
-                .drain()
-                .count()
-        };
-        assert_eq!(sent(&mut app), 1);
-        let root = app.world_mut().spawn_empty().id();
-        // One 0x1F busy record: opcode, three words, no delay, 250 frames. Then the end record.
-        let mut body = vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
-        body.extend([0x1F, 3, 0, 0, 0, 0, 250, 0, 0, 0, 0, 0, 0, 1, 0, 0]);
-        let main = ffxi_dat::scheduler::Scheduler::parse(*b"main", &body)
-            .expect("a two-record routine parses");
-        let routine =
-            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&[main]), b"main")
-                .expect("main is in the lookup");
-        app.world_mut()
-            .entity_mut(wire)
-            .insert((FfxiRenderRoot(root), ActiveSchedulers::one(routine)));
+        }
+    }
 
+    /// One update without a snapshot change; returns the requests it sent.
+    fn requests_sent(app: &mut App) -> usize {
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().dirty = false;
         app.world_mut()
-            .entity_mut(wire)
-            .insert(LookComp(equipped(8)));
-        assert_eq!(sent(&mut app), 0);
-        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
-        assert!(app.world().get::<HeldLookAbsent>(wire).is_none());
+            .resource_mut::<Messages<crate::ffxi_actor_render::LoadActorRequest>>()
+            .drain()
+            .count()
+    }
 
+    fn pass_the_busy_stage(app: &mut App, wire: Entity) {
         app.world_mut()
             .get_mut::<ActiveSchedulers>(wire)
             .unwrap()
             .routines[0]
             .elapsed = 250.5 / kuluu_render_core::frame_clock::ROUTINE_FPS;
-        assert_eq!(sent(&mut app), 1);
+    }
+
+    /// A 0x1F busy record of 250 frames; the next record starts `delay` frames after it.
+    fn busy_record(delay: u16) -> [u8; 12] {
+        let [lo, hi] = delay.to_le_bytes();
+        [0x1F, 3, 0, 0, lo, hi, 250, 0, 0, 0, 0, 0]
+    }
+
+    /// A 0x29 caster colour record that fades to the neutral colour over 26 frames.
+    const FADE_IN_RECORD: [u8; 12] = [0x29, 3, 0, 0, 0, 0, 26, 0, 0x80, 0x80, 0x80, 0x80];
+
+    /// The job-change shape: the look arrives during a 250-frame busy stage of a routine that
+    /// fades its actor back in at frame 287.
+    #[test]
+    fn a_released_job_change_look_ends_the_routine_and_delays_the_new_body() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-job-look", &[busy_record(287), FADE_IN_RECORD])
+        else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(8)));
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_none());
+
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 1);
         assert!(app.world().get_entity(root).is_err());
         assert!(app.world().get::<HeldLookAbsent>(wire).is_some());
-        assert_eq!(sent(&mut app), 0);
+        assert!(app.world().get::<HeldLookBuild>(wire).is_some());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_none());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_none());
+        assert_eq!(requests_sent(&mut app), 0);
+    }
+
+    #[test]
+    fn a_job_change_with_the_same_look_keeps_its_routine() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-same-look", &[busy_record(287), FADE_IN_RECORD])
+        else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(0)));
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok());
+        assert!(app.world().get::<HeldLookBuild>(wire).is_none());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_some());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_some());
+    }
+
+    #[test]
+    fn a_look_held_by_a_stage_without_a_later_fade_in_keeps_its_timing() {
+        let Some((mut app, wire, root)) = busy_pc("pc-busy-look", &[busy_record(0)]) else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(8)));
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
+
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 1);
+        assert!(app.world().get_entity(root).is_err());
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_some());
+        assert!(app.world().get::<HeldLookBuild>(wire).is_none());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_some());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_some());
     }
 
     #[test]
