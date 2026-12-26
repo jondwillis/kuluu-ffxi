@@ -233,7 +233,7 @@
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 48,
-    "kuluu-render-windows": 48,
+    "kuluu-render-windows": 47,
     "kuluu-render-world": 10
    },
    "files": {
@@ -249,7 +249,7 @@
     "kuluu-render-ui/src/ui_style.rs": 21,
     "kuluu-render-windows/src/hud/casting_time/tests.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 7,
-    "kuluu-render-windows/src/hud/chrome.rs": 6,
+    "kuluu-render-windows/src/hud/chrome.rs": 5,
     "kuluu-render-windows/src/hud/compass.rs": 7,
     "kuluu-render-windows/src/hud/delivery.rs": 2,
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,

@@ -895,7 +895,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
     parent
         .spawn((
             ChatPanel { kind },
-            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
+            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::CHAT_LOG),
             ChatPanelDecay::default(),
             super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
@@ -2734,6 +2734,11 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(fill.0, Color::NONE);
+        let chrome = world
+            .query_filtered::<&crate::hud::chrome::PanelChrome, With<ChatPanel>>()
+            .single(world)
+            .unwrap();
+        assert!(chrome.draws_like(&crate::hud::chrome::PanelChrome::CHAT_LOG));
 
         for auto in [false, true] {
             app.insert_resource(ChatAutoSwitch(auto));

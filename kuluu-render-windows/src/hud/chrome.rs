@@ -25,12 +25,23 @@ use crate::hud::window_pattern::{
 };
 use kuluu_render_ui::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
+/// A measured fill colour from its sRGB bytes and alpha.
+const fn fill_colour([r, g, b]: [u8; 3], alpha: f32) -> Color {
+    Color::srgba(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, alpha)
+}
+
 /// Measured reference fill: about half opaque under the top rule, near
 /// opaque at the bottom. The color is the bright scanline row.
-const FILL_TOP: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 0.55);
-const FILL_BOTTOM: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 1.0);
+const FILL_RGB: [u8; 3] = [45, 44, 83];
+const FILL_TOP: Color = fill_colour(FILL_RGB, 0.55);
+const FILL_BOTTOM: Color = fill_colour(FILL_RGB, 1.0);
 /// The reference fill is near opaque from about 60% of the panel height down.
 const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
+/// The chat log box clears the scene later than other HUD panels: it starts a
+/// little more translucent and is opaque only from about 80% down
+/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+const CHAT_LOG_FILL_TOP: Color = fill_colour(FILL_RGB, 0.50);
+const CHAT_LOG_FILL_OPAQUE_AT_PERCENT: f32 = 80.0;
 /// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
 /// dark navy that brightens toward the bottom. It is translucent only in the
 /// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
@@ -85,6 +96,14 @@ impl PanelChrome {
         shape: ChromeShape::Plain,
         applied: None,
     };
+    /// The chat log windows.
+    pub const CHAT_LOG: Self = Self {
+        fill: &[
+            (CHAT_LOG_FILL_TOP, 0.0),
+            (FILL_BOTTOM, CHAT_LOG_FILL_OPAQUE_AT_PERCENT),
+        ],
+        ..Self::PLAIN
+    };
     /// A menu window body rather than a HUD panel.
     pub const MENU: Self = Self {
         fill: &[
@@ -123,6 +142,11 @@ impl PanelChrome {
     /// the Window Effect.
     pub(crate) fn is_menu_window(&self) -> bool {
         matches!(self.shape, ChromeShape::Menu | ChromeShape::MenuUnfocused)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn draws_like(&self, other: &Self) -> bool {
+        self.fill == other.fill && self.shape == other.shape
     }
 
     #[cfg(test)]
@@ -1576,5 +1600,21 @@ mod tests {
         let mut tiles = world.query::<&ImageNode>();
         assert_eq!(tiles.iter(world).count(), 0);
         let _ = panel;
+    }
+
+    /// The chat log fill is its own: every other HUD panel keeps the shared stops.
+    #[test]
+    fn only_the_chat_log_takes_the_later_opaque_stop() {
+        for chrome in [
+            PanelChrome::PLAIN,
+            PanelChrome::HELP_BAR,
+            PanelChrome::FOLLOWS_HELP_BAR,
+        ] {
+            assert_eq!(chrome.fill, [(FILL_TOP, 0.0), (FILL_BOTTOM, 60.0)]);
+        }
+        assert_eq!(
+            PanelChrome::CHAT_LOG.fill,
+            [(CHAT_LOG_FILL_TOP, 0.0), (FILL_BOTTOM, 80.0)]
+        );
     }
 }
