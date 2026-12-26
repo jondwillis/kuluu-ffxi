@@ -39,6 +39,11 @@ const SETTLED_ANGLE: f32 = 1e-4;
 /// The difference from the event heading at or below which 0x76 no longer waits: 16 of 4096.
 const TURN_DONE_ANGLE: f32 = 16.0 * TAU / 4096.0;
 
+/// How long an actor has no model after an event asks for a rebuild: 15 updates at the 30 a second
+/// of the baseline. A measured value; sites took 12 to 15 updates
+/// (docs/event36-loadwait-hold-reference-implement-084c-w306-20261225.json).
+const MODEL_LOAD_SECS: f32 = 15.0 / 30.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TurnPhase {
     /// The event holds the NPC at the turn's target.
@@ -68,9 +73,10 @@ pub struct EventActorTurns {
     by_id: HashMap<u32, EventTurn>,
     /// Turn cues with no report yet: the actor as the cue names it, and its id where it has one.
     awaiting: Vec<(kuluu_snapshot::CutsceneActor, Option<u32>)>,
-    /// NPCs that a model cue rebuilds since the last drive. The renderer can publish the new
-    /// model within an update, so its build mark alone does not show the rebuild.
-    rebuilt: HashSet<u32>,
+    /// The seconds until the reference has a model again, for each NPC that a model cue rebuilds.
+    /// The renderer can publish the new model within an update, so its build mark alone does not
+    /// show the rebuild.
+    rebuilt: HashMap<u32, f32>,
 }
 
 impl EventActorTurns {
@@ -122,12 +128,13 @@ impl EventActorTurns {
                         ..
                     },
             } => {
-                self.rebuilt.insert(*server_id);
+                self.rebuilt.insert(*server_id, MODEL_LOAD_SECS);
             }
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
             | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
                 self.by_id.clear();
                 self.awaiting.clear();
+                self.rebuilt.clear();
             }
             _ => {}
         }
@@ -217,7 +224,13 @@ pub fn drive_event_actor_turns(
     mut commands: Commands,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
-    let rebuilt = std::mem::take(&mut turns.rebuilt);
+    // A cue of this update holds its whole load time, so the check comes before the countdown.
+    let rebuilt: HashSet<u32> = turns.rebuilt.keys().copied().collect();
+    let elapsed = time.delta_secs();
+    turns.rebuilt.retain(|_, left| {
+        *left -= elapsed;
+        *left > 0.0
+    });
     if turns.by_id.is_empty() && turns.awaiting.is_empty() {
         return;
     }
