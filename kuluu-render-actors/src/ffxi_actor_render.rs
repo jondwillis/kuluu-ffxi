@@ -16543,9 +16543,10 @@ mod pose_resolution_tests {
             "the raised mob returns to idle within the death-clip length"
         );
 
-        // Self case: self's entity hp_pct stays 100 (it only updates when CHAR_PC carries
-        // UPDATE_HP), so death and raise both arrive through the party row / homepoint timer
-        // channel that self_dead reads (snapshot.rs resolve_self).
+        // Self case after a login on a corpse: self's entity hp_pct keeps the login value 0 (it
+        // only updates when CHAR_PC carries UPDATE_HP), so death and raise both arrive through
+        // the party row / homepoint timer channel that self_dead reads (snapshot.rs
+        // resolve_self).
         let loaded = load_pc(&install_root, 1, false, &[], None, None, None)
             .expect("installed retail PC DAT");
         let skin = app
@@ -16576,7 +16577,7 @@ mod pose_resolution_tests {
                 z: 0.0,
             },
             heading: 0,
-            hp_pct: Some(100),
+            hp_pct: Some(0),
             bt_target_id: 0,
             face_target: 0,
             position_update: None,
@@ -16641,6 +16642,12 @@ mod pose_resolution_tests {
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot
             .death_homepoint_secs = None;
+        tick(&mut app);
+        tick(&mut app);
+        // A later snapshot still carries the login hp_pct and must not latch the death again.
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .set_changed();
         tick(&mut app);
         tick(&mut app);
         assert!(
@@ -16871,6 +16878,35 @@ mod pose_resolution_tests {
         actor.transition_to_idle(20.0);
         advance_actor_pose_standalone(&mut actor, 1.0, None);
         assert!(!actor.has_action(), "idle takes the pose at once");
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
+    // A job ability routine holds its last Motion stage with no loop limit and ends it only with
+    // stage 0x28: DAT 4692 `mot1` loops `cm1?`, then carries a transition time of 30.
+    #[test]
+    fn a_transition_to_idle_stage_ends_an_ability_pose_with_no_loop_limit() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.begin_completion_motion(
+            DatId::from_str("mi3?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 120.0,
+                max_loops: 0,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        for _ in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(actor.has_action(), "the pose holds without the stage");
+        actor.transition_to_idle(30.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action());
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 

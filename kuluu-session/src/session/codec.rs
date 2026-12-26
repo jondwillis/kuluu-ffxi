@@ -1966,6 +1966,18 @@ pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
     build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, &bytes)
 }
 
+/// c2s 0x0D2, asking for member positions in `zone` for the Full Map.
+pub(crate) fn build_subpacket_map_group(sync: u16, zone: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::MAP_GROUP,
+        2,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&u32::from(zone).to_le_bytes());
+    buf
+}
+
 /// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
 /// With no name it is 8 bytes (reference capture, kuluu-next-1yjl.12).
 pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -> Vec<u8> {
@@ -2938,6 +2950,14 @@ mod tests {
         // The party commands keep the party kind byte.
         assert_eq!(build_subpacket_group_kick(0x073d, "Surveyfivr")[10], 0);
         assert_eq!(build_subpacket_group_leader(1, "Surveyfivr")[20..], [0; 4]);
+    }
+
+    #[test]
+    fn a_map_position_request_carries_the_zone() {
+        assert_eq!(
+            build_subpacket_map_group(0x00f2, 230),
+            [0xd2, 0x04, 0xf2, 0x00, 230, 0, 0, 0]
+        );
     }
 
     #[test]

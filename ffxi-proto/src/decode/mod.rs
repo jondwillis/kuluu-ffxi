@@ -97,6 +97,8 @@ mod objective_utility;
 pub use objective_utility::*;
 mod treasure;
 pub use treasure::*;
+mod map_group;
+pub use map_group::*;
 mod auction;
 pub use auction::*;
 mod chocobo_racing;

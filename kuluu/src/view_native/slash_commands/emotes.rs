@@ -70,10 +70,15 @@ pub(super) fn resolve_job_id(arg: &str) -> Option<u16> {
     if let Ok(id) = arg.parse::<u16>() {
         return ffxi_vocab::job_names::lookup(id).map(|_| id);
     }
-    (1..=u8::MAX as u16).find(|&id| {
-        ffxi_vocab::job_names::abbrev(id).is_some_and(|a| a.eq_ignore_ascii_case(arg))
-            || ffxi_vocab::job_names::lookup(id).is_some_and(|n| n.eq_ignore_ascii_case(arg))
-    })
+    (1..=u8::MAX as u16)
+        .find(|&id| {
+            ffxi_vocab::job_names::abbrev(id).is_some_and(|a| a.eq_ignore_ascii_case(arg))
+                || ffxi_vocab::job_names::lookup(id).is_some_and(|n| n.eq_ignore_ascii_case(arg))
+        })
+        .or_else(|| {
+            arg.eq_ignore_ascii_case(ffxi_vocab::job_names::SCRAPED_PUPPETMASTER)
+                .then_some(18)
+        })
 }
 
 /// `/bell` with no argument rings the default C4 note (Param 6); the
@@ -96,4 +101,16 @@ pub(super) fn parse_bell(ctx: &SlashCtx) -> SlashOutcome {
 /// A bell note spelling as its wire Param (the reference's 51-entry table).
 pub(super) fn parse_bell_note(arg: &str) -> Option<u16> {
     ffxi_proto::map::emote::bell_note_param(arg)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_job_id;
+
+    #[test]
+    fn job_18_is_named_by_both_spellings() {
+        for arg in ["Puppetmaster", "puppermaster", "PUP", "18"] {
+            assert_eq!(resolve_job_id(arg), Some(18), "{arg}");
+        }
+    }
 }

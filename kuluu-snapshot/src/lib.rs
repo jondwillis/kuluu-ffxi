@@ -5456,6 +5456,12 @@ pub enum ViewerEvent {
 
     /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
     EventMusicRestart,
+    /// One party or alliance member's position, from s2c 0x0A0 after the Full Map asked.
+    MapGroupMember {
+        id: u32,
+        zone: u16,
+        pos: Vec3,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

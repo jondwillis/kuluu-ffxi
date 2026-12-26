@@ -394,6 +394,10 @@ pub mod c2s {
     // padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
     pub const POLL_PROPOSE: u16 = 0x0A0;
 
+    // Full Map member positions, vendor/server/src/map/packets/c2s/0x0d2_map_group.h:
+    // the client's zone id as a u32. The server answers one s2c 0x0A0 per member.
+    pub const MAP_GROUP: u16 = 0x0D2;
+
     // /vote: u8 choice (0 for none), then the remembered proposer name NUL
     // terminated and padded to 4 bytes (reference capture, kuluu-next-1yjl.12).
     pub const POLL_VOTE: u16 = 0x0A1;
@@ -1245,6 +1249,9 @@ pub mod s2c {
     pub const GROUP_SOLICIT_REQ: u16 = 0x0DC;
 
     pub const GROUP_LIST: u16 = 0x0DD;
+
+    // [`crate::decode::MapGroup`], vendor/server/src/map/packets/s2c/0x0a0_map_group.h.
+    pub const MAP_GROUP: u16 = 0x0A0;
 
     // Another character asked to join your party,
     // [`crate::decode::PartyRequestReceived`]

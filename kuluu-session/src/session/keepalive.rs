@@ -576,6 +576,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::WidescanRequest
             | AgentCommand::WidescanTrack { .. }
             | AgentCommand::WidescanEnd
+            | AgentCommand::RequestMapGroup
             | AgentCommand::FishingRequest { .. }
             | AgentCommand::Fish
             | AgentCommand::FishingInput { .. }

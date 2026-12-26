@@ -647,6 +647,22 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::RequestMapGroup => {
+                let payload = build_subpacket_map_group(self.sub_seq, self.ctx.current_zone_id);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    // The Map keeps its loaded members, so this needs no chat line.
+                    tracing::warn!(error = %e, "map member position request send failed");
+                }
+            }
             AgentCommand::WidescanEnd => {
                 let payload = build_subpacket_tracking_end(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);

@@ -160,6 +160,12 @@ pub struct SelfFloorMapNumber(pub u8);
 #[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
 pub struct MemberFloorMapNumbers(pub std::collections::HashMap<u32, u8>);
 
+/// Member positions the server reported for the open Full Map (s2c 0x0A0), in Bevy
+/// coordinates, by member id. The map plugin writes it; [`SelfFloorMapNumberSet`] reads it to
+/// give a member without an actor a map number.
+#[derive(Resource, Debug, Default)]
+pub struct ServerMemberPositions(pub std::collections::HashMap<u32, Vec3>);
+
 /// The systems that write [`SelfFloorMapNumber`] and [`MemberFloorMapNumbers`].
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SelfFloorMapNumberSet;

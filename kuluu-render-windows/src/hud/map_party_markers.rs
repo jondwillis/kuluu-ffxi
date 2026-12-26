@@ -1,5 +1,9 @@
 //! Party and alliance members on the Full Map.
 //!
+//! A member without a loaded actor is placed from the server's answer to the
+//! request the Map sends when it opens (s2c 0x0A0,
+//! docs/alliance-map-marker-research-20261202.md, F3).
+//!
 //! The reference draws no member marker when the Map opens. Entering the
 //! Markers list names the members and draws a square for each, blue for the
 //! player's own party and teal for the other alliance parties. Positions and
@@ -10,13 +14,13 @@
 //! positions and is not touched here.
 
 use bevy::prelude::*;
-use kuluu_snapshot::PartyMember;
+use kuluu_snapshot::{PartyMember, ViewerEvent};
 
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::map_state::{
-    MemberFloorMapNumbers, SelfFloorMapNumber, SelfFloorMapNumberSet,
+    MemberFloorMapNumbers, SelfFloorMapNumber, SelfFloorMapNumberSet, ServerMemberPositions,
 };
-use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_ui::input_mode::InputMode;
 
 use crate::hud::map_screen::{
@@ -81,20 +85,22 @@ pub struct MapPartyMarkerPlugin;
 
 impl Plugin for MapPartyMarkerPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MapPartySnapshot>().add_systems(
-            Update,
-            (snapshot_map_party, draw_map_party_pins)
-                .chain()
-                .after(crate::hud::map_screen::reset_map_screen_on_open)
-                .after(SelfFloorMapNumberSet),
-        );
+        app.init_resource::<MapPartySnapshot>()
+            .init_resource::<ServerMemberPositions>()
+            .add_systems(
+                Update,
+                (snapshot_map_party, add_server_pins, draw_map_party_pins)
+                    .chain()
+                    .after(crate::hud::map_screen::reset_map_screen_on_open)
+                    .after(SelfFloorMapNumberSet),
+            );
     }
 }
 
 /// The members to hold: those in the player's zone with a loaded actor on the
-/// player's map, the player's own party first. The reference also skips a member
-/// without an actor on a server that answers no position request, and one who
-/// stands on another map of the zone
+/// player's map, the player's own party first. A member without an actor joins
+/// when the server reports its position ([`server_pins`]). The reference skips
+/// one who stands on another map of the zone
 /// (docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json).
 pub fn party_pins(
     party: &[PartyMember],
@@ -103,26 +109,59 @@ pub fn party_pins(
     on_players_map: impl Fn(u32) -> bool,
     position_of: impl Fn(u32) -> Option<Vec3>,
 ) -> Vec<PartyPin> {
-    let own_party = party
-        .iter()
-        .find(|m| Some(m.id) == self_id)
-        .map_or(0, |m| m.party_no);
+    let own_party = own_party_no(party, self_id);
     let mut pins: Vec<PartyPin> = party
         .iter()
         // The server sends zone 0 for a member in the player's own zone.
         .filter(|m| m.id != 0 && Some(m.id) != self_id && (m.zone_no == 0 || m.zone_no == zone))
         .filter(|m| on_players_map(m.id))
-        .filter_map(|m| {
-            Some(PartyPin {
-                id: m.id,
-                name: m.name.clone().unwrap_or_default(),
-                position: position_of(m.id)?,
-                allied: m.party_no != own_party,
-            })
-        })
+        .filter_map(|m| Some(pin(m, own_party, position_of(m.id)?)))
         .collect();
     pins.sort_by_key(|pin| pin.allied);
     pins
+}
+
+/// Adds a pin for each member that the server placed and that has none yet, so a
+/// loaded member keeps one pin at its actor. Returns whether any pin was added.
+pub fn server_pins(
+    pins: &mut Vec<PartyPin>,
+    party: &[PartyMember],
+    self_id: Option<u32>,
+    reported: &std::collections::HashMap<u32, Vec3>,
+    on_players_map: impl Fn(u32) -> bool,
+) -> bool {
+    let own_party = own_party_no(party, self_id);
+    let before = pins.len();
+    for member in party {
+        let Some(&position) = reported.get(&member.id) else {
+            continue;
+        };
+        if Some(member.id) == self_id
+            || pins.iter().any(|pin| pin.id == member.id)
+            || !on_players_map(member.id)
+        {
+            continue;
+        }
+        pins.push(pin(member, own_party, position));
+    }
+    pins.sort_by_key(|pin| pin.allied);
+    pins.len() != before
+}
+
+fn own_party_no(party: &[PartyMember], self_id: Option<u32>) -> u8 {
+    party
+        .iter()
+        .find(|m| Some(m.id) == self_id)
+        .map_or(0, |m| m.party_no)
+}
+
+fn pin(member: &PartyMember, own_party: u8, position: Vec3) -> PartyPin {
+    PartyPin {
+        id: member.id,
+        name: member.name.clone().unwrap_or_default(),
+        position,
+        allied: member.party_no != own_party,
+    }
 }
 
 /// A row of a party page of the Markers list. An empty row has no icon.
@@ -185,8 +224,71 @@ fn snapshot_map_party(
     *was_open = open;
 }
 
+/// Takes the s2c 0x0A0 replies that arrive while the Map is open and pins the
+/// members that have no loaded actor. Older replies are ignored, and a zone
+/// change drops the held ones.
+fn add_server_pins(
+    mode: Res<InputMode>,
+    scene: Res<SceneState>,
+    events: Option<Res<EventLog>>,
+    self_floor: Option<Res<SelfFloorMapNumber>>,
+    member_floors: Option<Res<MemberFloorMapNumbers>>,
+    mut reported: ResMut<ServerMemberPositions>,
+    mut snapshot: ResMut<MapPartySnapshot>,
+    mut state: ResMut<MapScreenState>,
+    mut open_since: Local<Option<(u64, u16)>>,
+) {
+    let zone = scene.snapshot.zone_id.unwrap_or(0);
+    let Some(events) = events.filter(|_| map_open(&mode)) else {
+        if open_since.take().is_some() {
+            reported.0.clear();
+        }
+        return;
+    };
+    let (cursor, open_zone) = *open_since.get_or_insert((events.pushed_total, zone));
+    if open_zone != zone {
+        reported.0.clear();
+        snapshot.pins.clear();
+        state.party_rows = 0;
+        state.party_page = None;
+    }
+    for (index, event) in events.recent_with_index() {
+        if index < cursor {
+            continue;
+        }
+        if let ViewerEvent::MapGroupMember {
+            id,
+            zone: member_zone,
+            pos,
+        } = event
+        {
+            if *member_zone == zone {
+                reported
+                    .0
+                    .insert(*id, kuluu_render_core::coords::ffxi_to_bevy(*pos));
+            }
+        }
+    }
+    *open_since = Some((events.pushed_total, zone));
+    let own_map = self_floor.map(|floor| floor.0);
+    let added = server_pins(
+        &mut snapshot.pins,
+        &scene.snapshot.party,
+        scene.snapshot.self_char_id,
+        &reported.0,
+        // The map number of a reported position arrives a frame after the reply.
+        |id| match (member_floors.as_ref(), own_map) {
+            (Some(floors), Some(own_map)) => floors.0.get(&id) == Some(&own_map),
+            _ => true,
+        },
+    );
+    if added {
+        state.party_rows = snapshot.pins.len();
+    }
+}
+
 #[derive(Component)]
-struct MapPartyPin(usize);
+struct MapPartyPin(u32);
 
 fn draw_map_party_pins(
     mode: Res<InputMode>,
@@ -203,15 +305,13 @@ fn draw_map_party_pins(
         && state.mode == MapSubMode::Markers
         && state.viewed_override(live_zone).is_none();
     let aabb = view.visible_aabb.filter(|_| shown);
-    let at = |index: usize| {
-        let pin = snapshot.pins.get(index)?;
-        aabb?.world_to_uv_or_offscreen(pin.position)
-    };
-    let mut present = vec![false; snapshot.pins.len()];
-    for (entity, pin, mut node) in &mut drawn {
-        match at(pin.0) {
+    let at = |pin: &PartyPin| aabb?.world_to_uv_or_offscreen(pin.position);
+    let mut present = std::collections::HashSet::new();
+    for (entity, drawn_pin, mut node) in &mut drawn {
+        let held = snapshot.pins.iter().find(|pin| pin.id == drawn_pin.0);
+        match held.and_then(&at) {
             Some(uv) => {
-                present[pin.0] = true;
+                present.insert(drawn_pin.0);
                 let (left, top) = (Val::Percent(uv.x * 100.0), Val::Percent(uv.y * 100.0));
                 if node.left != left || node.top != top {
                     node.left = left;
@@ -224,13 +324,13 @@ fn draw_map_party_pins(
     let Ok(layer) = layer.single() else {
         return;
     };
-    for (index, pin) in snapshot.pins.iter().enumerate() {
-        let Some(uv) = at(index).filter(|_| !present[index]) else {
+    for pin in &snapshot.pins {
+        let Some(uv) = at(pin).filter(|_| !present.contains(&pin.id)) else {
             continue;
         };
         commands.spawn((
             InGameEntity,
-            MapPartyPin(index),
+            MapPartyPin(pin.id),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Percent(uv.x * 100.0),
@@ -303,6 +403,31 @@ mod tests {
             [3, 6],
             "a member on another map of the zone is not listed"
         );
+    }
+
+    #[test]
+    fn a_reported_member_without_an_actor_gets_one_pin() {
+        let party = [
+            member(1, 1, 234),
+            member(2, 1, 234),
+            member(3, 2, 234),
+            member(4, 1, 234),
+        ];
+        let loaded = |id| (id == 2).then_some(Vec3::ZERO);
+        let mut pins = party_pins(&party, Some(1), 234, |_| true, loaded);
+        let reported = [1, 2, 3, 4, 9]
+            .map(|id| (id, Vec3::X))
+            .into_iter()
+            .collect();
+        assert!(server_pins(&mut pins, &party, Some(1), &reported, |id| id != 4));
+        assert_eq!(
+            pins.iter()
+                .map(|p| (p.id, p.allied, p.position))
+                .collect::<Vec<_>>(),
+            [(2, false, Vec3::ZERO), (3, true, Vec3::X)],
+            "self, a stranger and a member on another map get no pin; a loaded member keeps one"
+        );
+        assert!(!server_pins(&mut pins, &party, Some(1), &reported, |id| id != 4));
     }
 
     #[test]
