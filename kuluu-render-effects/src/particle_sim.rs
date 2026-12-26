@@ -16,7 +16,7 @@ mod weighted;
 pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
 pub use haze::{project_zone_haze_fields, spawn_zone_haze_generator};
 pub use screen_flash::accumulate_screen_flash;
-pub(crate) use specular::is_specular_element;
+use specular::is_specular_element;
 use specular::specular_layer;
 
 use bevy::platform::time::Instant;
@@ -6290,7 +6290,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
         cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
-        light: element_lit(&g.def).then(|| clock.element_light.key()),
+        light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
             .particles
             .iter()
@@ -6674,7 +6674,7 @@ fn rebuild_mesh_shifted(
                 if let Some(normals) = normals.as_mut() {
                     normals.push(normal.map_or(Vec3::ZERO, &orient).to_array());
                 }
-                let color = match normal.filter(|_| element_lit(&g.def)) {
+                let color = match normal.filter(|_| g.def.lit) {
                     Some(n) => {
                         let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * frame.model_fit;
                         let mesh_n = lit_element_normal(n, scale);
@@ -6709,11 +6709,6 @@ fn rebuild_mesh_shifted(
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, factors);
     mesh.insert_indices(Indices::U32(indices));
-}
-
-/// Whether the element's vertex colour takes the area lights. The specular class draws unlit.
-fn element_lit(def: &ParticleGeneratorDef) -> bool {
-    def.lit && !is_specular_element(def)
 }
 
 /// The mesh normal a lit element hands to the lights. The reference transforms it by the
@@ -12220,11 +12215,12 @@ mod tests {
         assert!(lit.abs_diff_eq(Vec4::new(0.5, 0.125, 0.5, 1.0), 1e-6));
     }
 
-    // The Ice Elemental (model 9) draws its crystal body as lit D3m elements. Its resident
-    // `ele0` body generator enables lighting, and the linked `ele_` mesh supplies unit normals
-    // in several directions, so the faces take different shades. Skips without a retail install.
+    // The Ice Elemental (model 9) draws its crystal body as D3m elements. Its resident `ele0`
+    // body generator sets the lighting bit, but the specular class draws it unlit. The linked
+    // `ele_` mesh supplies the unit normals that the class reads for its environment layer.
+    // Skips without a retail install.
     #[test]
-    fn real_dat_ice_elemental_body_is_a_lit_d3m_with_normals() {
+    fn real_dat_ice_elemental_body_is_an_unlit_specular_d3m_with_normals() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
@@ -12242,7 +12238,7 @@ mod tests {
         let ele0 = chunk(ffxi_dat::ChunkKind::Generator, b"ele0")
             .and_then(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
             .expect("model 9 declares ele0");
-        assert!(ele0.lit && ele0.auto_run);
+        assert!(ele0.specular_element && !ele0.lit && ele0.auto_run);
         assert_eq!(ele0.mesh_id, *b"ele_");
 
         let mesh = chunk(ffxi_dat::ChunkKind::D3m, b"ele_")
@@ -12254,20 +12250,6 @@ mod tests {
             .normals
             .iter()
             .all(|n| (n.length() - 1.0).abs() < 1e-3));
-        let light = ElementLight {
-            ambient: Vec3::splat(0.25),
-            lights: [(Vec3::Y, Vec3::splat(0.75)), (Vec3::Y, Vec3::ZERO)],
-        };
-        let shades: Vec<f32> = template
-            .colors
-            .iter()
-            .zip(&template.normals)
-            .map(|(c, n)| light.shade(*c, *n).x)
-            .collect();
-        let (lo, hi) = shades
-            .iter()
-            .fold((f32::MAX, f32::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
-        assert!(hi - lo > 0.1, "faces shade alike: {lo}..{hi}");
     }
 
     // At 13:45 in sunny weather, Batallia Downs (zone 105) has a landscape ambient near 0.43.
