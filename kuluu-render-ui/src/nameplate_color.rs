@@ -18,6 +18,9 @@ const NCOL_GROUP: &str = "menu    ncol    ";
 // (docs/conflict-nameplate-colour-research-20261202.md F1).
 pub const NAME_COLOR_COUNT: usize = 23;
 
+/// ALLEGIANCE_TYPE::PLAYER (vendor/server/data/enums/allegiance.yaml).
+const PLAYER_ALLEGIANCE: u8 = 1;
+
 /// The belligerence bit LSB ORs into the allegiance byte while a monstrosity is
 /// outside the Ferretory (`Flags3.BallistaTeam |= 0x08`, char_update.cpp;
 /// `Flags2.BallistaFlg |= 0x08`, char_status.cpp), on top of the base
@@ -299,6 +302,13 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
     // — draws in the party colour.
     if flags.charm && !flags.pet {
         return Row(ncol::PARTY);
+    }
+
+    // The reference gives a non-player of the player allegiance the PC row, after its
+    // claim, party and pet rows
+    // (docs/nameplate-rules-paired-implement-084c-w700-20261226.json).
+    if flags.allegiance == PLAYER_ALLEGIANCE && !flags.charm && entity.kind != EntityKind::Pet {
+        return Row(ncol::PC);
     }
 
     // The session classifies Flags1.MonsterFlag (bit 0 of the status byte)
@@ -796,6 +806,41 @@ mod tests {
         assert_eq!(
             name_color_choice(&charmed, solo(&[])),
             NameColorChoice::Row(ncol::MOB)
+        );
+    }
+
+    #[test]
+    fn a_non_player_of_the_player_allegiance_takes_the_pc_row() {
+        let mut npc = entity(EntityKind::Npc, 0x0100_0100);
+        npc.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        // LSB writes its triggerable bit where a mob carries the pet bit.
+        npc.char_flags.pet = true;
+        assert_eq!(
+            name_color_choice(&npc, solo(&[])),
+            NameColorChoice::Row(ncol::PC)
+        );
+
+        let mut claimed = mob(STRANGER_ID);
+        claimed.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        assert_eq!(
+            name_color_choice(&claimed, solo(&[])),
+            NameColorChoice::Row(ncol::CLAIMED_BY_OTHER)
+        );
+
+        let mut charmed = mob(0);
+        charmed.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        charmed.char_flags.charm = true;
+        charmed.char_flags.pet = true;
+        assert_eq!(
+            name_color_choice(&charmed, solo(&[])),
+            NameColorChoice::Row(ncol::MOB)
+        );
+
+        let mut pet = entity(EntityKind::Pet, 0x0200_0009);
+        pet.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        assert_eq!(
+            name_color_choice(&pet, solo(&[])),
+            NameColorChoice::Row(ncol::NPC)
         );
     }
 
