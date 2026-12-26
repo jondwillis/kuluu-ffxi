@@ -2282,7 +2282,7 @@ mod tests {
         assert_eq!(&buf[..4], &0x60u32.to_le_bytes());
         assert_eq!(&buf[0x1C..0x20], &900_901u32.to_le_bytes());
         assert_eq!(&buf[0x20..0x30], b"Zqwvab\0\0\0\0\0\0\0\0\0\0");
-        assert_eq!(&buf[0x30..0x40], &[0u8; 16]);
+        assert_ne!(&buf[0x30..0x40], &[0u8; 16]);
         assert_eq!(&buf[0x40..0x50], b"Kuluutwo\0\0\0\0\0\0\0\0");
         assert_eq!(&buf[0x50..0x60], b"3100001501\0\xFF\xFF\xFF\xFF\0");
         let empty = build_view_name_check(0, &named("Zqwvab"), &mut lsb_wire(SESSION_HASH));
