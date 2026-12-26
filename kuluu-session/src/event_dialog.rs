@@ -4817,7 +4817,7 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
         let worded = index
             .parse::<usize>()
             .ok()
-            .and_then(|i| u16::try_from(*params.get(i)?).ok())
+            .and_then(|i| name_id(params, i))
             .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
@@ -4846,28 +4846,37 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
     out
 }
 
+/// The item or key-item id in `params[index]`. A parameter the message does not
+/// carry reads 0, as in [`substitute_nums`]: the reference leaves the key item
+/// name of event 200 blank when the event starts without parameters.
+/// `None` for a value that is no id.
+fn name_id(params: &[i32], index: usize) -> Option<u16> {
+    u16::try_from(params.get(index).copied().unwrap_or(0)).ok()
+}
+
 /// Resolve `{KeyItem:N}` / `{Item:N}` (dmsg control codes 0x1a / 0x19):
 /// `params[N]` is a key-item / item id. An item prints the install's singular
 /// log name, as the reference does ("a good Orcish armor plate"), else the
 /// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
 /// prints the install's article and in-text name ("a chocobo license").
 /// A key-item or item id with no name (including id 0) prints nothing, as the
-/// reference does (High Wind event 164).
+/// reference does (High Wind event 164). So does a parameter the message does
+/// not carry ([`name_id`]).
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
     let text = substitute_status_names(text, params, items);
     let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
-        let id = u16::try_from(*params.get(i)?).ok()?;
+        let id = name_id(params, i)?;
         Some(items.log_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_ITEM_PLURAL_LOG, &|i| {
-        let id = u16::try_from(*params.get(i)?).ok()?;
+        let id = name_id(params, i)?;
         Some(items.plural_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(
             items
                 .articled_key_item(id)
@@ -4876,14 +4885,15 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         )
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
-        items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = name_id(params, index)?;
+        Some(items.key_item_plural_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(items.key_item_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(items.slot_name(id).unwrap_or_default())
     });
     ffxi_dat::dmsg::strip_case_markers(&text)
@@ -5160,7 +5170,7 @@ pub fn spanned_entity_names(
                 .find(|marker| *open == format!("{{{marker}:"));
             let id = match literal {
                 Some(_) => u16::try_from(index).ok()?,
-                None => u16::try_from(*params.get(index)?).ok()?,
+                None => name_id(params, index)?,
             };
             // The reference colours only the name; the article stays text.
             let name = match kind {
@@ -10248,13 +10258,39 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn leaves_entity_markers_when_unresolvable() {
-        let text = "Got {KeyItem:0} and {Item:3}.".to_string();
+    fn leaves_an_entity_marker_for_a_negative_id() {
+        let text = "Got {KeyItem:0}.".to_string();
         assert_eq!(
             substitute_entity_names(text, &[-1], &ItemWording::default()),
-            "Got {KeyItem:0} and {Item:3}.",
-            "negative id and out-of-range param both stay visible"
+            "Got {KeyItem:0}."
         );
+    }
+
+    /// The reference prints no name for the key item of event 200 when a GM starts it without
+    /// parameters (paired check of 2026-12-26).
+    #[test]
+    fn a_name_without_its_parameter_prints_nothing() {
+        for marker in [
+            "KeyItem",
+            "KeyItemArticled",
+            "KeyItemPlural",
+            "Item",
+            "ItemLog",
+            "ItemPluralLog",
+        ] {
+            let text = format!("Got {{{marker}:0}}.");
+            let items = ItemWording::default();
+            assert_eq!(
+                substitute_entity_names(text.clone(), &[], &items),
+                "Got .",
+                "{marker}"
+            );
+            let spans: String = spanned_entity_names(&text, &[], &items)
+                .into_iter()
+                .map(|span| span.text)
+                .collect();
+            assert_eq!(spans, "Got .", "{marker}");
+        }
     }
 
     #[test]
