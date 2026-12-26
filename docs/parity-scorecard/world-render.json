@@ -290,10 +290,10 @@
    "scenario": "Lift ride: camera keeps the chase view at the top stop",
    "status": "different",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png, ride2.json",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w631/metalworks-ride2-39d42d10d.json, metalworks-ride3-39d42d10d.json, metalworks-ride3-sheet.png, ghelsba-down-39d42d10d.json, ghelsba-down-716b61d65.json, ghelsba-descent-stage22-39d42d10d.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Metalworks west lift, Kuluu 3b8fe867c, 2026-12-26: at the top stop the reference eye is level with the player; Kuluu keeps it 6.34 yalm above the feet, also after walking off the lift."
+   "reason": "Kuluu 39d42d10d, 2026-12-26: Metalworks west lift top stop after an ascent keeps the eye 3.0 behind and 1.91 yalm above the feet; the reference eye stops rising near the top and ends 0.54 yalm below the feet. The 6.34 yalm top-down view is gone."
   },
   {
    "family": "world-render",
