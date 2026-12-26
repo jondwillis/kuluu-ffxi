@@ -26,6 +26,18 @@ const SUB_KIND_EVOLITH: u8 = 0x80;
 /// Kind 2 sub-kind bit of the world serial.
 const SUB_KIND_SERIAL: u8 = 0x10;
 
+/// Kind 2 sub-kind bit of the cap-15 rank layout.
+const SUB_KIND_RANK15: u8 = 0x20;
+/// The highest rank of the cap-15 layout.
+const RANK15_CAP: u8 = 15;
+/// Token string id of the first stat, STR; a stat mask's bit k is this id + k.
+const FIRST_STAT: u16 = 0x0B;
+/// Token string ids of the pet and automaton prefixes.
+const PET_PREFIX: u16 = 0x80;
+const AUTOMATON_PREFIX: u16 = 0x7FD;
+/// Summary format of the cap-15 layout in the rank format table.
+const RANK15_FORMAT: u16 = 0x3F;
+
 /// VTABLE/FTABLE file id of the rank summary formats (`ROM/187/69.DAT`).
 pub const RANK_FORMAT_FILE_ID: u32 = 55688;
 /// VTABLE/FTABLE file id of the world names (`ROM/333/34.DAT`).
@@ -102,6 +114,7 @@ enum Builder {
     EvolithItem,
     EvolithSlots,
     WorldSerial,
+    Rank15,
 }
 
 fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> Option<Builder> {
@@ -115,6 +128,7 @@ fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> O
     match kind {
         KIND_AUGMENTS if sub_kind & SUB_KIND_EVOLITH != 0 => Some(Builder::EvolithSlots),
         KIND_AUGMENTS if sub_kind & SUB_KIND_SERIAL != 0 => Some(Builder::WorldSerial),
+        KIND_AUGMENTS if sub_kind & SUB_KIND_RANK15 != 0 => Some(Builder::Rank15),
         _ => None,
     }
 }
@@ -133,6 +147,7 @@ pub fn detail_text(
         Builder::EvolithItem => evolith_item(tables, strings, extdata, element),
         Builder::EvolithSlots => evolith_slots(tables, strings, extdata, element),
         Builder::WorldSerial => world_serial(strings, extdata),
+        Builder::Rank15 => rank15(tables, strings, extdata),
     })
 }
 
@@ -268,6 +283,101 @@ fn world_serial(strings: &dyn DetailStrings, extdata: &[u8; DETAIL_EXTDATA_LEN])
     }
 }
 
+/// A rank format with its `%c` and `%d` fields filled in order.
+fn fill_rank_format(format: &str, fields: &[String]) -> String {
+    let mut fields = fields.iter();
+    let mut out = String::new();
+    let mut chars = format.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match (ch, chars.peek()) {
+            ('%', Some('c' | 'd')) => {
+                chars.next();
+                out.push_str(fields.next().map(String::as_str).unwrap_or_default());
+            }
+            ('%', Some('%')) => {
+                chars.next();
+                out.push('%');
+            }
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// The path letter of path number `path`.
+fn path_letter(path: u8) -> String {
+    char::from(b'A' + path).to_string()
+}
+
+/// The line tokens of one cap-15 augment code and raw value (section 4), or an
+/// empty string for a code that emits nothing.
+fn rank15_slot(tables: &ExtdataTables, strings: &dyn DetailStrings, code: u8, raw: u8) -> String {
+    const STRING_BITS: u16 = 0x7FF;
+    const STAT_MASK_BIT: u16 = 0x800;
+    const NEGATE_BIT: u16 = 0x1000;
+    const STAT_BITS: u16 = 0x7F;
+    let Some(&entry) = tables.rank15_augments.get(usize::from(code)) else {
+        return String::new();
+    };
+    let is_mask = entry & STAT_MASK_BIT != 0;
+    let part = entry & if is_mask { STAT_BITS } else { STRING_BITS };
+    if part == 0 {
+        return String::new();
+    }
+    let mut value = i32::from(raw) + 1;
+    if code % 2 == 1 && (0x02..=0x5F).contains(&code) {
+        value += 256;
+    }
+    if entry & NEGATE_BIT != 0 {
+        value = -value;
+    }
+    let mut text = match entry >> 14 {
+        1 => token(strings, AUTOMATON_PREFIX, 0),
+        2 => token(strings, PET_PREFIX, 0),
+        _ => String::new(),
+    };
+    if is_mask {
+        for bit in (0..7).filter(|bit| part & (1 << bit) != 0) {
+            text += &token(strings, FIRST_STAT + bit, value);
+        }
+    } else {
+        text += &token(strings, part, value);
+    }
+    text
+}
+
+/// Rank augments capped at 15: a header and three code and value pairs. A line
+/// keeps the number of its slot, so an empty slot leaves a gap.
+fn rank15(
+    tables: &ExtdataTables,
+    strings: &dyn DetailStrings,
+    extdata: &[u8; DETAIL_EXTDATA_LEN],
+) -> DetailText {
+    let path = extdata[2] & 0x3;
+    let rank = extdata[2] >> 2 & 0x1F;
+    let next = if rank == RANK15_CAP {
+        0
+    } else {
+        tables
+            .rank15_rp
+            .get(usize::from(rank))
+            .map_or(0, |&needed| needed.saturating_sub(word(extdata, 4)))
+    };
+    let page = (0..3)
+        .filter_map(|slot| {
+            let at = 6 + slot * 2;
+            let text = rank15_slot(tables, strings, extdata[at], extdata[at + 1]);
+            (!text.is_empty()).then(|| format!("[{}]{text}", slot + 1))
+        })
+        .collect();
+    let fields = [path_letter(path), rank.to_string(), next.to_string()];
+    let format = strings.rank_format(RANK15_FORMAT).unwrap_or("%c/%d/%d");
+    DetailText {
+        page,
+        summary: Some(fill_rank_format(format, &fields)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -288,12 +398,21 @@ mod tests {
                 0x400 => "Vs. beasts: ",
                 0x013 => "Attack%+d ",
                 0x009 => "HP%+d ",
+                0x029 => "Damage taken %+d%% ",
+                0x00B => "STR%+d ",
+                0x00C => "DEX%+d ",
+                0x00D => "VIT%+d ",
+                0x00E => "AGI%+d ",
+                0x00F => "INT%+d ",
+                0x010 => "MND%+d ",
+                0x011 => "CHR%+d ",
+                PET_PREFIX => "Pet: ",
                 _ => return None,
             })
         }
 
-        fn rank_format(&self, _id: u16) -> Option<&str> {
-            None
+        fn rank_format(&self, id: u16) -> Option<&str> {
+            (id == RANK15_FORMAT).then_some("Type:%c/Rank:%d/RP:%d")
         }
 
         fn world(&self, index: u16) -> Option<&str> {
@@ -329,9 +448,16 @@ mod tests {
         let mut effects = vec![effect(0, 0, &[0]); 0x136];
         effects[1] = effect(0x400, 0x013, &[4, 5, 6, 7, 8, 9, 10, 12]);
         effects[0x135] = effect(EMPTY_VALUE, 0x009, &[2, 4, 6, 9, 12, 16, 20, 25]);
+        let mut rank15_rp = vec![0u16; 32];
+        rank15_rp[5] = 220;
+        let mut rank15_augments = vec![0u16; 256];
+        rank15_augments[0x08] = 0x013;
+        rank15_augments[0x99] = 0x9029;
+        rank15_augments[0xCE] = 0x087F;
         ExtdataTables {
             effects,
-            ..Default::default()
+            rank15_rp,
+            rank15_augments,
         }
     }
 
@@ -368,6 +494,28 @@ mod tests {
         let text = run(BRONZE_CAP, ARMOR, extdata).unwrap();
         assert!(text.page.is_empty());
         assert_eq!(text.summary.as_deref(), Some("Bahamut No. 00042"));
+    }
+
+    const RANK15_R1: [u8; 12] = [0x02, 0x20, 0x15, 0, 0x64, 0, 0x08, 4, 0x99, 2, 0xCE, 1];
+    const RANK15_R2: [u8; 12] = [0x02, 0x20, 0x3C, 0, 0, 0, 0x08, 4, 0, 0, 0, 0];
+    const RANK15_R1_PAGE: [&str; 3] = [
+        "[1]Attack+5 ",
+        "[2]Pet: Damage taken -3% ",
+        "[3]STR+2 DEX+2 VIT+2 AGI+2 INT+2 MND+2 CHR+2 ",
+    ];
+
+    #[test]
+    fn rank15_augments_keep_their_slot_numbers_and_count_rp_to_the_next_rank() {
+        let text = run(BRONZE_CAP, ARMOR, RANK15_R1).unwrap();
+        assert_eq!(text.page, RANK15_R1_PAGE);
+        assert_eq!(text.summary.as_deref(), Some("Type:B/Rank:5/RP:120"));
+        let text = run(BRONZE_CAP, ARMOR, RANK15_R2).unwrap();
+        assert_eq!(text.page, ["[1]Attack+5 "]);
+        assert_eq!(text.summary.as_deref(), Some("Type:A/Rank:15/RP:0"));
+        let mut third_only = RANK15_R2;
+        third_only[6..].copy_from_slice(&[0, 0, 0, 0, 0x08, 4]);
+        let text = run(BRONZE_CAP, ARMOR, third_only).unwrap();
+        assert_eq!(text.page, ["[3]Attack+5 "]);
     }
 
     #[test]
@@ -410,5 +558,17 @@ mod tests {
         };
         assert!(text.page.is_empty());
         assert_eq!(text.summary.as_deref(), Some("Bahamut No. 00042"));
+    }
+
+    #[test]
+    fn installed_tables_reproduce_the_rank15_examples() {
+        let Some(text) = installed_text(BRONZE_CAP, ARMOR, RANK15_R1) else {
+            return;
+        };
+        assert_eq!(text.page, RANK15_R1_PAGE);
+        assert_eq!(text.summary.as_deref(), Some("Type:B/Rank:5/RP:120"));
+        let text = installed_text(BRONZE_CAP, ARMOR, RANK15_R2).unwrap();
+        assert_eq!(text.page, ["[1]Attack+5 "]);
+        assert_eq!(text.summary.as_deref(), Some("Type:A/Rank:15/RP:0"));
     }
 }
