@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w556",
+ "beads": ["kuluu-next-dwfc.6.2", "kuluu-next-fk50.197"],
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, Surveyref (charid 9)",
+  "kuluu": "839504a3c (stage15) and 85b1cd17b (stage14), baseline, Surveynat (charid 10)",
+  "subject": "headless Shadenative (charid 8), new adventurer, MON",
+  "server": "shared xi-trial, Feretory (zone 285)"
+ },
+ "evidence_root": "artifacts/implement-084c-w556/mon/ (s15_*, s15b_*, s14_*; _k Kuluu, _r reference)",
+ "steps": [
+  "Observers in the Feretory. The subject left and returned: !pos 0 0 0 285, then !pos -356 -3.4 -446 285. Capture after 12 s (spawn state).",
+  "The subject sent !hp 100 (a General-only 0x00D with MonstrosityFlags 0). Capture after 6 s."
+ ],
+ "observed": {
+  "spawn_state": {
+   "reference": "actor +0x210 = 0x8001; plate of the other monipulator is the monster icon and 'Rabbit' (two spawns)",
+   "kuluu": "'? Shadenative' on both builds"
+  },
+  "after_general_only_update": {
+   "reference": "actor +0x210 = 0; plate '? Shadenative'",
+   "kuluu": "'? Shadenative' on both builds"
+  }
+ },
+ "conclusion": "The reference draws the monster icon and species name for another monipulator while its MonstrosityFlags word is set, and the normal marks after a General-only update clears it. entity_to_wire_in (kuluu-session/src/wire_translate.rs) clears wire.monstrosity for every other player, so Kuluu differs in the spawn state. Not a stage 15 regression: stage 14 and main have the same override. The d433-w27 observation that the reference never draws the icon was captured after General-only updates (setPos, delStatusEffect, setNewPlayer), which clear the word.",
+ "not_observed": "A non-new-adventurer target; which packet field supplies the name 'Rabbit' for another player; the Target header in the spawn state.",
+ "restore": "chars, char_stats, char_jobs, char_equip rows of 8, 9 and 10 restored with UPDATE/REPLACE."
+}
