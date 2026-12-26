@@ -13,6 +13,13 @@
 //! (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json). The 0x39 facing is still
 //! set at once.
 //!
+//! An actor whose model is not ready when a step would start plays none, and the step is not
+//! played later; the yaw still eases. Identified binary 30261102_0: the turn selector
+//! (0x1008AF60) returns while the model-ready bit (+0x120 bit 0x200, cleared by the teardown
+//! 0x10092900) is clear, and its caller (0x1008CDF0 block) records the new heading regardless.
+//! So the turn back of an actor that 0x96 rebuilds at the event end has no step: zone 252 event
+//! 189 (docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json).
+//!
 //! The event script waits at 0x76 for a turn. Each turn cue gets one report, when the drawn
 //! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
@@ -61,6 +68,9 @@ pub struct EventActorTurns {
     by_id: HashMap<u32, EventTurn>,
     /// Turn cues with no report yet: the actor as the cue names it, and its id where it has one.
     awaiting: Vec<(kuluu_snapshot::CutsceneActor, Option<u32>)>,
+    /// NPCs that a model cue rebuilds since the last drive. The renderer can publish the new
+    /// model within an update, so its build mark alone does not show the rebuild.
+    rebuilt: HashSet<u32>,
 }
 
 impl EventActorTurns {
@@ -100,6 +110,19 @@ impl EventActorTurns {
                 if let kuluu_snapshot::CutsceneActor::Entity { server_id } = actor {
                     self.by_id.remove(server_id);
                 }
+            }
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::ActorFlag {
+                        target: kuluu_snapshot::CutsceneActor::Entity { server_id },
+                        flag:
+                            kuluu_snapshot::EventActorFlag::ModelMode
+                            | kuluu_snapshot::EventActorFlag::ModelVariantLow
+                            | kuluu_snapshot::EventActorFlag::ModelVariantHigh,
+                        ..
+                    },
+            } => {
+                self.rebuilt.insert(*server_id);
             }
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
             | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
@@ -188,10 +211,12 @@ pub fn drive_event_actor_turns(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
+    q_building: Query<(), With<kuluu_render_actors::routine_timeline::ActorBuildPending>>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
+    let rebuilt = std::mem::take(&mut turns.rebuilt);
     if turns.by_id.is_empty() && turns.awaiting.is_empty() {
         return;
     }
@@ -236,7 +261,9 @@ pub fn drive_event_actor_turns(
         }
         !returning || turn.drawn != turn.target
     });
-    let EventActorTurns { by_id, awaiting } = &mut *turns;
+    let EventActorTurns {
+        by_id, awaiting, ..
+    } = &mut *turns;
     awaiting.retain(|&(actor, id)| {
         let turning = id.and_then(|id| by_id.get(&id)).is_some_and(|turn| {
             turn.phase == TurnPhase::Event
@@ -256,7 +283,7 @@ pub fn drive_event_actor_turns(
             .entities
             .iter()
             .any(|wire| wire.id == id && wire.char_flags.no_turn_routine);
-        if flagged {
+        if flagged || rebuilt.contains(&id) || q_building.contains(entity) {
             continue;
         }
         run_routine_on(
