@@ -1,0 +1,173 @@
+{
+ "actor": "implement-084c-w545",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-fk50.199",
+  "kuluu-next-fk50.30",
+  "kuluu-next-xgt2",
+  "kuluu-next-ucg3.28",
+  "kuluu-next-vxne.89",
+  "kuluu-next-f6s0.67.98.1",
+  "kuluu-next-fk50.138"
+ ],
+ "setup": {
+  "kuluu": "build/implement-084c-stage14/bin/kuluu-85b1cd17b (stage 14, not on main), baseline, 1280x720, --timing, MacBook, host loaded",
+  "reference": "pin 4cb22de1, game 30261102_0; live for the campfire pops and Zhayolm, stored records elsewhere",
+  "servers": "shared xi-trial for the golden and pops; local lazy slot 1 for regressions, arrow and Zhayolm"
+ },
+ "campfire_and_special_mode": {
+  "golden": "yahse-campfire-fk50-199 --require-match (Kuluu only): match true, NPC subs 5 and 5, kag0 2 live in 2 instances",
+  "regressions_none": {
+   "mhaura_sign_17797183": "subs 1,0,4,1,4 draw knot, blue, blue, knot, blue, as recorded",
+   "synergy_furnace_17739943": "sub 5 lid open, 6 closed with steam, 5 open",
+   "tunnel_worm_17190928": "sub 1 sinks and stays gone; sub 0 rises and is visible",
+   "trove_mimic": "emulated on the worm (models 966 then 259, sub 5, engage); lid opens; no battlefield run"
+  },
+  "pop": {
+   "trigger": "positionSpecial(pos,3) then positionSpecial(pos,6) on NPC 17842642; both clients at the campfire",
+   "kag0_live_instances": {
+    "reference": {
+     "before": 2,
+     "mode3": 4,
+     "mode6": 4
+    },
+    "kuluu": {
+     "before": 2,
+     "mode3": 5,
+     "mode6": 8
+    }
+   },
+   "hon0_instances": {
+    "reference": 2,
+    "kuluu": 2
+   },
+   "note": "A first Kuluu-only run also gave 2, 5, 8. Kuluu pop0, pop1 and ini1 each ran once."
+  }
+ },
+ "network_arrow": {
+  "method": "map container of local slot 1 paused; Kuluu PNG crops at about 17 fps",
+  "frames_per_step_30fps": {
+   "rule": "ceil((100-pct)/10)+1",
+   "100": "1 (rule 1)",
+   "58": "6 (6)",
+   "40": "fit 7-9 over 8 frames (7)",
+   "34": "8 (8)",
+   "16": "10 (10)",
+   "10": "fit 10-12 (10)",
+   "0": "static"
+  },
+  "colours_rgb_kuluu_vs_reference": {
+   "good_shaft": [
+    [
+     84,
+     167,
+     84
+    ],
+    [
+     80,
+     163,
+     80
+    ]
+   ],
+   "fair_shaft": [
+    [
+     157,
+     163,
+     80
+    ],
+    [
+     157,
+     163,
+     80
+    ]
+   ],
+   "poor_shaft": [
+    [
+     157,
+     83,
+     80
+    ],
+    [
+     157,
+     83,
+     80
+    ]
+   ],
+   "crimson_shaft_top_to_bottom": [
+    "(166,68,84) (166,40,84) (166,21,84)",
+    "(166,73,84) to (166,16,84)"
+   ],
+   "crimson_head_bright_top_to_bottom": [
+    "(181,56,92) to (160,32,81)",
+    "(190,67,96) to (157,29,80)"
+   ]
+  },
+  "crimson": "poor band phases 1 and 2 only; gradient runs top to bottom on the head",
+  "not_drawn": "the two-tone shaft rows (inside tolerance)",
+  "evidence": "artifacts/implement-084c-w545/pause/"
+ },
+ "chat_filter_defaults": {
+  "fresh_profile": "server words 0/0 and new HOME: all 55 rows OFF, Tell chime value 4",
+  "persistence": "Party set to Hold survived a relaunch",
+  "evidence": "artifacts/implement-084c-w545/cf_local_fresh.png, artifacts/implement-084c-w545/cf_party_hold.png"
+ },
+ "collision_bvh": {
+  "zone": 82,
+  "event": 214,
+  "sample": "CollisionBvh::build only on the Async Compute pool: about 1.25 s after the load, 1.1 s after the restore; no build on the main thread",
+  "other_frames_over_100ms": {
+   "load_ms": [
+    182,
+    135,
+    136,
+    349
+   ],
+   "restore_ms": [
+    535,
+    171,
+    141
+   ],
+   "owner": "kuluu-next-f6s0.67.98; causes not attributed here"
+  },
+  "launcher_backdrop": "draws; character select stands the character on the ground",
+  "evidence": "artifacts/implement-084c-w545/event214_sample.txt, artifacts/implement-084c-w545/event214_restore_sample.txt, artifacts/implement-084c-w545/launcher.png"
+ },
+ "zhayolm": {
+  "live_kaz1_hne1": {
+   "about_12:35": {
+    "reference": [
+     3,
+     4
+    ],
+    "kuluu": [
+     3,
+     4
+    ]
+   },
+   "about_13:20": {
+    "reference": [
+     3,
+     1
+    ],
+    "kuluu": [
+     3,
+     1
+    ]
+   },
+   "about_16:14": {
+    "reference": [
+     0,
+     0
+    ],
+    "kuluu": [
+     0,
+     0
+    ]
+   }
+  },
+  "frames": "no visible plume difference at 13:25 and 16:00 (look-rot 128) or 18:10 (look-rot 0)",
+  "kuluu_only_column_13:02": "Kuluu had zoned in before the 12:00 bks1 gate; no reference ridge frame at that time",
+  "open": "reference runs kaza generators wsm1-wsm9 (1 live each); Kuluu lists none. No visible effect established.",
+  "evidence": "artifacts/implement-084c-w545/z1250_r128_pair.png, artifacts/implement-084c-w545/z1600_r128_pair.png, artifacts/implement-084c-w545/z1800_r0_pair.png"
+ }
+}

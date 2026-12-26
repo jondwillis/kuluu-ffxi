@@ -11135,12 +11135,12 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-25 Kuluu 461346ed7: the crater smoke matches (no bks1 away from 00:00 and 12:00; both openings start within 2 s and last within 2%). Remaining: weat kaza kaz1 and hne1 have live particles in Kuluu and 0 in the reference, a pale puff and red glow above the ridge. Look-rot 0 not captured.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: kaz1 and hne1 live counts equal the reference at three Vana windows; frames show no plume difference. A 13:02 Kuluu-only column has no reference frame; it fits the 12:00 bks1 opening.",
    "bead": "kuluu-next-fk50.138",
-   "evidence": "docs/scheduler-0x52-gate-check-implement-084c-w518-20261225.json; artifacts/implement-084c-w518/zh_post_pair.png, gate0000_sheet.png",
-   "identity": "november"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#zhayolm; artifacts/implement-084c-w545/z1600_r128_pair.png, z1800_r0_pair.png",
+   "identity": "084c-w545-85b1cd17b"
   },
   {
    "family": "world-render",
@@ -11465,12 +11465,12 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds campfires (NPC model 2411 at 324,-192 and 324,-208): poles, pile, flame and smoke",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Server animationsub 5: the reference draws both campfires; Kuluu reads mode 1 and runs the stop routine taki/st01, so it draws nothing. With the sub forced to 0 both clients draw them alike.",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: golden yahse-campfire-fk50-199 matches with server sub 5; both campfires draw.",
    "bead": "kuluu-next-fk50.199",
-   "evidence": "docs/yahse-campfire-model-2411-paired-implement-084c-w524-20261225.json | artifacts/implement-084c-w524/fire_day_pair.png, fire_both0_pair.png",
-   "identity": "084c-w524-461346ed7"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode; artifacts/implement-084c-w545/fire_sub5_kuluu.png",
+   "identity": "084c-w545-85b1cd17b"
   },
   {
    "family": "world-render",
@@ -11480,6 +11480,16 @@
    "bead": "kuluu-next-fk50.185",
    "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds campfire pop routines: server positionSpecial modes 3 and 6 on NPC 17842642",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Live kag0 instances before, after mode 3 and after mode 6: reference 2, 4, 4; Kuluu 2, 5, 8 (Kuluu 85b1cd17b).",
+   "bead": "kuluu-next-fk50.30",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
+   "identity": "084c-w545-85b1cd17b"
   }
  ]
 }
