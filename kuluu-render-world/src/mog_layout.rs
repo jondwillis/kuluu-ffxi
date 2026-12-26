@@ -2,14 +2,15 @@
 //! (docs/mog-layout-reference-observations-20261216.json).
 //!
 //! While the snapshot's frame is the Layout placement level, this module keeps
-//! the placement cursor and draws the blue cell grid on the floor. At the
-//! cursor it draws a bright, translucent copy of the furnishing's model and the
-//! footprint's cell lines. Rearrange draws the footprint as
-//! red cells while it is over the furnishing's old cell. The cell lines and
-//! the cursor mark draw over every model; the floor grid does not. The module moves
-//! the Layout camera so the cursor stays at the frame centre. The dialog input
-//! owner steps the cursor and sends the placement; the session owns the
-//! levels and the packets. Placed furniture is drawn without this plugin.
+//! the placement cursor and draws the blue cell grid on the floor's free
+//! cells. At the cursor it draws a bright, translucent copy of the
+//! furnishing's model and the footprint: red cells where Enter would place it,
+//! grey cell lines where it would not. The footprint draws over every model;
+//! the floor grid does not. The cursor mark stands over the footprint. The
+//! module moves the Layout camera so the cursor stays at the frame centre. The
+//! dialog input owner steps the cursor and sends the placement; the session
+//! owns the levels and the packets.
+//! Placed furniture is drawn without this plugin.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{MeshVertexBufferLayoutRef, PrimitiveTopology};
@@ -35,24 +36,12 @@ use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::ffxi_zone_material::FfxiZoneMaterial;
 
-/// Floor cells along the column axis, west to east.
-pub const GRID_COLUMNS: i8 = 20;
-/// Floor cells along the row axis, south to north.
-pub const GRID_ROWS: i8 = 24;
+/// Height of the floor grid above the floor (VA 0x101D0920).
+const LIFT: f32 = 0.04;
 
-/// The cells at the floor centre that no furnishing may cover. This rule is
-/// inferred: the reference refused Enter at the start cell of a 4x6 bed and of
-/// a 3x5 table, whose footprints both cover these cells, and placed both at
-/// column 0. Its reason was not observed.
-const CENTRE_COLUMNS: std::ops::RangeInclusive<i8> = 9..=10;
-const CENTRE_ROWS: std::ops::RangeInclusive<i8> = 11..=12;
-
-/// Height of the floor grid above the floor. The reference rug hid the grid,
-/// so the grid sits below the rug's top.
-const LIFT: f32 = 0.005;
-
-/// How far each red cell is drawn inside its cell edges.
-const CELL_INSET: f32 = 0.03;
+/// How far the second square of a red cell is drawn inside the first
+/// (VA 0x101D0920).
+const CELL_INSET: f32 = 0.05;
 
 /// Moves the always-on-top parts to the end of the translucent draw order,
 /// after the preview model.
@@ -77,8 +66,8 @@ const UPPER_WALL_FRAMES: [(f32, f32); 2] = [(1.0, 0.65), (0.85, 0.5)];
 const VIEW_LIMIT_X: f32 = 4.0;
 const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 
-const OLD_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
-/// The outlines of the slot under the cursor, redder than the old cell's.
+const FREE_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
+/// The outlines of the slot under the cursor, redder than a free cell.
 const WALL_CURSOR_TINT: LinearRgba = LinearRgba::new(1.0, 0.25, 0.25, 0.9);
 
 /// The preview model's tint over its lit colour, and its opacity. The
@@ -111,26 +100,33 @@ impl Footprint {
             && other.row < self.row + self.depth
     }
 
-    fn covers_centre(self) -> bool {
-        self.columns()
-            .any(|column| CENTRE_COLUMNS.contains(&column))
-            && self.rows().any(|row| CENTRE_ROWS.contains(&row))
+    fn covers_closed_cell(self, floor: u8) -> bool {
+        self.columns().any(|column| {
+            self.rows()
+                .any(|row| ffxi_dat::furnishing::floor_cell_closed(floor, column, row))
+        })
+    }
+
+    fn contains(self, column: i8, row: i8) -> bool {
+        self.columns().contains(&column) && self.rows().contains(&row)
     }
 }
 
-/// The cell a new placement starts at: the footprint centred on the grid,
-/// rounded west. The column rule is inferred from the 4x6 bed, which the
-/// reference started at column 7, not 8. The 3x5 table's start column was not
-/// measured.
-pub fn start_cell(width: i8, depth: i8) -> (i8, i8) {
-    ((GRID_COLUMNS - width - 1) / 2, (GRID_ROWS - depth) / 2)
+/// The cell a new placement starts at: the footprint centred on the grid of
+/// `floor`, rounded west. The column rule is inferred from the 4x6 bed, which
+/// the reference started at column 7, not 8. The 3x5 table's start column was
+/// not measured.
+pub fn start_cell(width: i8, depth: i8, floor: u8) -> (i8, i8) {
+    let (columns, rows) = ffxi_dat::furnishing::floor_cells(floor);
+    ((columns - width - 1) / 2, (rows - depth) / 2)
 }
 
-/// `footprint` moved by `columns` and `rows`, kept on the grid. The reference
-/// cursor stopped at the grid edge and did not wrap.
-pub fn step(footprint: Footprint, columns: i8, rows: i8) -> Footprint {
-    let last_column = (GRID_COLUMNS - footprint.width).max(0);
-    let last_row = (GRID_ROWS - footprint.depth).max(0);
+/// `footprint` moved by `columns` and `rows`, kept on the grid of `floor`. The
+/// reference cursor stopped at the grid edge and did not wrap.
+pub fn step(footprint: Footprint, columns: i8, rows: i8, floor: u8) -> Footprint {
+    let (grid_columns, grid_rows) = ffxi_dat::furnishing::floor_cells(floor);
+    let last_column = (grid_columns - footprint.width).max(0);
+    let last_row = (grid_rows - footprint.depth).max(0);
     Footprint {
         column: footprint
             .column
@@ -141,10 +137,10 @@ pub fn step(footprint: Footprint, columns: i8, rows: i8) -> Footprint {
     }
 }
 
-/// Whether Enter is refused at `footprint`: it covers the floor centre or
-/// another furnishing on the floor.
-pub fn blocked(footprint: Footprint, others: &[Footprint]) -> bool {
-    footprint.covers_centre() || others.iter().any(|other| footprint.overlaps(*other))
+/// Whether Enter is refused at `footprint`: it covers a cell the room closes
+/// or another furnishing on the floor.
+pub fn blocked(footprint: Footprint, others: &[Footprint], floor: u8) -> bool {
+    footprint.covers_closed_cell(floor) || others.iter().any(|other| footprint.overlaps(*other))
 }
 
 /// The placement cursor of the open placement level.
@@ -189,7 +185,7 @@ impl MogLayoutCursor {
             wall.slot = ffxi_dat::furnishing::wall_step(self.floor, wall.slot, columns, rows);
         }
         if let Some(footprint) = self.footprint.as_mut() {
-            *footprint = step(*footprint, columns, rows);
+            *footprint = step(*footprint, columns, rows, self.floor);
         }
     }
 
@@ -272,7 +268,7 @@ impl MogLayoutCursor {
             });
         }
         let footprint = self.footprint?;
-        (!blocked(footprint, &self.others)).then_some(LayoutCell {
+        (!blocked(footprint, &self.others, self.floor)).then_some(LayoutCell {
             column: footprint.column,
             row: footprint.row,
             rotation: self.rotation(),
@@ -397,10 +393,11 @@ fn sync_layout_cursor(
     }
     let rotation = edit.from.map_or(0, |cell| cell.rotation);
     let size = footprint_at(record, 0, 0, rotation);
+    let floor = current_floor(snapshot);
     let (column, row) = edit
         .from
         .map(|cell| (cell.column, cell.row))
-        .unwrap_or_else(|| start_cell(size.width, size.depth));
+        .unwrap_or_else(|| start_cell(size.width, size.depth, floor));
     let others = shown_placements(snapshot)
         .filter(|placed| (placed.container, placed.slot) != (edit.container, edit.slot))
         .filter_map(|placed| {
@@ -423,7 +420,7 @@ fn sync_layout_cursor(
             ..size
         }),
         others,
-        floor: current_floor(snapshot),
+        floor,
         object: cursor.object,
         ..Default::default()
     };
@@ -479,8 +476,6 @@ fn room_view(centre: Vec3, floor: u8) -> Vec3 {
     )
 }
 
-/// The furnishings on this floor as the object cursor reads them, in container
-/// and slot order.
 fn cursor_objects(
     table: &ffxi_dat::furnishing::FurnishingTable,
     snapshot: &SceneSnapshot,
@@ -531,12 +526,13 @@ fn cursor_objects(
 /// The parts this plugin draws besides the preview model.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 enum LayoutPart {
-    /// The floor's cell lines. Furnishings and the rug hide them.
+    /// The cell lines of the floor's free cells. Furnishings hide them.
     Grid,
-    /// The footprint's cell lines, drawn over everything.
+    /// The footprint's cell lines where Enter is refused, drawn over
+    /// everything.
     Cells,
-    /// The footprint as separate red cells, shown instead of [`Self::Cells`]
-    /// while the footprint is over the furnishing's old cell.
+    /// The footprint as red cells, shown instead of [`Self::Cells`] where
+    /// Enter would place the furnishing.
     RedCells,
     /// The outlines round the wall slot under the cursor.
     WallFrame,
@@ -569,20 +565,43 @@ fn line_mesh(positions: Vec<[f32; 3]>) -> Mesh {
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
 }
 
-/// The cell lines of the whole floor as a line list, in Bevy space.
-fn grid_mesh(floor: u8) -> Option<Mesh> {
+/// The floor and the furnishings the grid mesh was built for.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+struct GridCells {
+    floor: u8,
+    others: Vec<Footprint>,
+}
+
+/// The cells of the grid: those the room leaves open and no other furnishing
+/// covers (VA 0x101D06E0).
+fn free_cells(floor: u8, others: &[Footprint]) -> Vec<(i8, i8)> {
+    let (columns, rows) = ffxi_dat::furnishing::floor_cells(floor);
+    (0..columns)
+        .flat_map(|column| (0..rows).map(move |row| (column, row)))
+        .filter(|&(column, row)| {
+            !ffxi_dat::furnishing::floor_cell_closed(floor, column, row)
+                && !others.iter().any(|other| other.contains(column, row))
+        })
+        .collect()
+}
+
+/// The square of each free cell as a line list, in Bevy space.
+fn grid_mesh(floor: u8, others: &[Footprint]) -> Option<Mesh> {
     let corner = |column: i8, row: i8| {
         ffxi_dat::furnishing::cell_corner(floor, f32::from(column), f32::from(row))
             .map(|[x, y, z]| [x, -y + LIFT, -z])
     };
     let mut positions = Vec::new();
-    for column in 0..=GRID_COLUMNS {
-        positions.push(corner(column, 0)?);
-        positions.push(corner(column, GRID_ROWS)?);
-    }
-    for row in 0..=GRID_ROWS {
-        positions.push(corner(0, row)?);
-        positions.push(corner(GRID_COLUMNS, row)?);
+    for (column, row) in free_cells(floor, others) {
+        let corners = [
+            corner(column, row)?,
+            corner(column + 1, row)?,
+            corner(column + 1, row + 1)?,
+            corner(column, row + 1)?,
+        ];
+        for side in 0..4 {
+            positions.extend([corners[side], corners[(side + 1) % 4]]);
+        }
     }
     Some(line_mesh(positions))
 }
@@ -603,26 +622,28 @@ fn cell_lines_mesh(width: i8, depth: i8) -> Mesh {
     line_mesh(positions)
 }
 
-/// Each cell of a `width` by `depth` footprint as its own square, inset so a
-/// gap shows between neighbours, centred on the origin.
+/// Each cell of a `width` by `depth` footprint as a square with a second one
+/// inside it, centred on the origin.
 fn cell_squares_mesh(width: i8, depth: i8) -> Mesh {
     let cell = ffxi_dat::furnishing::CELL;
     let (half_x, half_z) = (f32::from(width) * cell / 2.0, f32::from(depth) * cell / 2.0);
     let mut positions = Vec::new();
     for column in 0..width {
         for row in 0..depth {
-            let west = f32::from(column) * cell - half_x + CELL_INSET;
-            let east = west + cell - 2.0 * CELL_INSET;
-            let north = f32::from(row) * cell - half_z + CELL_INSET;
-            let south = north + cell - 2.0 * CELL_INSET;
-            let corners = [
-                [west, 0.0, north],
-                [east, 0.0, north],
-                [east, 0.0, south],
-                [west, 0.0, south],
-            ];
-            for side in 0..4 {
-                positions.extend([corners[side], corners[(side + 1) % 4]]);
+            for inset in [0.0, CELL_INSET] {
+                let west = f32::from(column) * cell - half_x + inset;
+                let east = west + cell - 2.0 * inset;
+                let north = f32::from(row) * cell - half_z + inset;
+                let south = north + cell - 2.0 * inset;
+                let corners = [
+                    [west, 0.0, north],
+                    [east, 0.0, north],
+                    [east, 0.0, south],
+                    [west, 0.0, south],
+                ];
+                for side in 0..4 {
+                    positions.extend([corners[side], corners[(side + 1) % 4]]);
+                }
             }
         }
     }
@@ -730,6 +751,7 @@ fn draw_layout_grid(
         &mut Transform,
         &mut Visibility,
         &PartShape,
+        Option<&GridCells>,
     )>,
 ) {
     let placing = cursor.footprint;
@@ -778,6 +800,7 @@ fn draw_layout_grid(
         spawn_parts(
             &mut commands,
             cursor.floor,
+            &cursor.others,
             footprint,
             &mut meshes,
             &mut materials,
@@ -785,19 +808,31 @@ fn draw_layout_grid(
         );
         return;
     }
-    let over_old = cursor.over_old_cell();
-    for (entity, part, mut transform, mut visibility, shape) in &mut parts {
+    let refused = placing.is_some_and(|footprint| blocked(footprint, &cursor.others, cursor.floor));
+    for (entity, part, mut transform, mut visibility, shape, grid) in &mut parts {
         let want_shape = match (part, placing) {
-            (LayoutPart::Grid, _) => PartShape(cursor.floor as i8, 0),
-            (LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _) | (_, None) => *shape,
+            (LayoutPart::Grid | LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _)
+            | (_, None) => *shape,
             (_, Some(footprint)) => PartShape(footprint.width, footprint.depth),
         };
+        if let (Some(grid), Some(_)) = (grid, placing) {
+            if grid.floor != cursor.floor || grid.others != cursor.others {
+                if let Some(mesh) = grid_mesh(cursor.floor, &cursor.others) {
+                    commands.entity(entity).insert((
+                        Mesh3d(meshes.add(mesh)),
+                        GridCells {
+                            floor: cursor.floor,
+                            others: cursor.others.clone(),
+                        },
+                    ));
+                }
+            }
+        }
         if placing.is_some() && *shape != want_shape {
             let mesh = match part {
-                LayoutPart::Grid => grid_mesh(cursor.floor),
                 LayoutPart::Cells => Some(cell_lines_mesh(want_shape.0, want_shape.1)),
                 LayoutPart::RedCells => Some(cell_squares_mesh(want_shape.0, want_shape.1)),
-                LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
+                LayoutPart::Grid | LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
             };
             if let Some(mesh) = mesh {
                 commands
@@ -808,8 +843,8 @@ fn draw_layout_grid(
         let at_footprint = || on_floor.map(|(centre, _)| Transform::from_translation(centre));
         let pose = match part {
             LayoutPart::Grid => placing.map(|_| Transform::IDENTITY),
-            LayoutPart::Cells => at_footprint().filter(|_| !over_old),
-            LayoutPart::RedCells => at_footprint().filter(|_| over_old),
+            LayoutPart::Cells => at_footprint().filter(|_| refused),
+            LayoutPart::RedCells => at_footprint().filter(|_| !refused),
             LayoutPart::WallFrame => cursor
                 .wall
                 .as_ref()
@@ -842,17 +877,22 @@ fn draw_layout_grid(
 fn spawn_parts(
     commands: &mut Commands,
     floor: u8,
+    others: &[Footprint],
     footprint: Footprint,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     on_top: &mut Assets<OnTopMaterial>,
 ) {
-    let Some(grid) = grid_mesh(floor) else {
+    let Some(grid) = grid_mesh(floor, others) else {
         return;
     };
     commands.spawn((
         LayoutPart::Grid,
-        PartShape(floor as i8, 0),
+        PartShape(0, 0),
+        GridCells {
+            floor,
+            others: others.to_vec(),
+        },
         Mesh3d(meshes.add(grid)),
         MeshMaterial3d(materials.add(overlay_material(GRID_TINT))),
         Transform::IDENTITY,
@@ -863,7 +903,7 @@ fn spawn_parts(
         (LayoutPart::Cells, CELL_TINT, cell_lines_mesh(width, depth)),
         (
             LayoutPart::RedCells,
-            OLD_CELL_TINT,
+            FREE_CELL_TINT,
             cell_squares_mesh(width, depth),
         ),
     ] {
@@ -1104,8 +1144,8 @@ mod tests {
 
     #[test]
     fn a_new_placement_starts_centred_on_the_grid() {
-        assert_eq!(start_cell(4, 6), (7, 9));
-        assert_eq!(start_cell(3, 5), (8, 9));
+        assert_eq!(start_cell(4, 6, 0), (7, 9));
+        assert_eq!(start_cell(3, 5, 0), (8, 9));
     }
 
     #[test]
@@ -1118,30 +1158,50 @@ mod tests {
 
     #[test]
     fn the_cursor_stops_at_the_grid_edges() {
-        let west = step(BED, -20, 0);
+        let west = step(BED, -20, 0, 0);
         assert_eq!((west.column, west.row), (0, 9));
-        let north_east = step(BED, 20, 20);
+        let north_east = step(BED, 20, 20, 0);
         assert_eq!((north_east.column, north_east.row), (16, 18));
-        let south = step(BED, 0, -1);
+        let south = step(BED, 0, -1, 0);
         assert_eq!((south.column, south.row), (8, 8));
+        assert_eq!(step(BED, 0, 20, 1).row, 20);
     }
 
     #[test]
-    fn the_floor_centre_and_other_furnishings_block_enter() {
-        // The start cell covers columns 9-10 and rows 11-12.
-        assert!(blocked(BED, &[]));
-        let west = step(BED, -1, 0);
-        assert!(blocked(west, &[]));
-        let clear = step(BED, -8, 0);
-        assert!(!blocked(clear, &[]));
+    fn closed_cells_and_other_furnishings_block_enter() {
+        assert!(blocked(BED, &[], 0));
+        assert!(!blocked(BED, &[], 1));
+        let beside = Footprint { column: 2, ..BED };
+        assert!(!blocked(beside, &[], 0));
+        assert!(blocked(Footprint { column: 3, ..BED }, &[], 0));
+        assert!(!blocked(Footprint { row: 18, ..BED }, &[], 0));
         let placed = Footprint {
-            column: 2,
+            column: 0,
             row: 12,
             width: 3,
             depth: 5,
         };
-        assert!(blocked(clear, &[placed]));
-        assert!(!blocked(step(clear, 0, -4), &[placed]));
+        assert!(blocked(beside, &[placed], 0));
+        assert!(!blocked(step(beside, 0, -4, 0), &[placed], 0));
+    }
+
+    #[test]
+    fn the_grid_leaves_out_closed_and_furnished_cells() {
+        let bed = Footprint {
+            column: 0,
+            row: 6,
+            width: 4,
+            depth: 6,
+        };
+        let cells = free_cells(0, &[bed]);
+        assert_eq!(cells.len(), 20 * 24 - 8 * 18 - 4 * 6);
+        for closed in [(6, 0), (13, 17), (0, 6), (3, 11)] {
+            assert!(!cells.contains(&closed), "{closed:?}");
+        }
+        for free in [(5, 0), (14, 0), (6, 18), (4, 6), (0, 12)] {
+            assert!(cells.contains(&free), "{free:?}");
+        }
+        assert_eq!(free_cells(1, &[]).len(), 20 * 26);
     }
 
     #[test]
@@ -1160,11 +1220,11 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(cursor.target(), None);
-        cursor.step(-8, 0);
+        cursor.step(-6, 0);
         assert_eq!(
             cursor.target(),
             Some(LayoutCell {
-                column: 0,
+                column: 2,
                 row: 9,
                 rotation: 0
             })
@@ -1202,7 +1262,7 @@ mod tests {
                 from: Some(from),
                 mannequin: None,
             }),
-            footprint: Some(step(BED, -8, 0)),
+            footprint: Some(step(BED, -8, 0, 0)),
             ..Default::default()
         };
         assert_eq!(cursor.rotation(), 3);
@@ -1211,7 +1271,7 @@ mod tests {
 
     #[test]
     fn the_grid_spans_the_floor_around_the_room_centre() {
-        let mesh = grid_mesh(0).unwrap();
+        let mesh = grid_mesh(0, &[]).unwrap();
         let Some(bevy::mesh::VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
