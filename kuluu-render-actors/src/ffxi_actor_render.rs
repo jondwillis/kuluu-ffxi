@@ -543,7 +543,8 @@ pub struct LoadedActor {
     /// The draw and sheathe this actor plays, named by its main-hand weapon's Info ([`EngageRoutines`]).
     pub engage_routines: EngageRoutines,
 
-    /// The weapon DATs' `!w01`/`!w02`/`!w11`/`!w12` routines ([`kuluu_render_effects::weapon_effect`]).
+    /// The weapon DATs' `!w01`/`!w02`/`!w11`/`!w12` routines ([`kuluu_render_effects::weapon_effect`])
+    /// and the equipment DATs' idle routines ([`equipment_idle`]).
     pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
     /// The ranged slot model's Info range byte, which names the ranged charge and release
@@ -1601,6 +1602,7 @@ fn retain_weapon_families(
 }
 
 /// Append each equipment file's meshes and textures to the PC's model, recording the mesh ranges.
+/// Returns the files' idle routines in slot order.
 fn load_equipment_meshes(
     root: &DatRoot,
     race: u8,
@@ -1609,7 +1611,8 @@ fn load_equipment_meshes(
     textures: &mut Vec<NamedTexture>,
     anim_dirs: &mut Vec<ResourceDir>,
     weapon_mesh_slots: &mut WeaponMeshSlots,
-) {
+) -> Vec<crate::weapon_routines::HandRoutines> {
+    let mut idle = Vec::new();
     let mut equip_trace: Vec<(u32, &'static str)> = Vec::new();
     for &file_id in equipment {
         let Some(bytes) = read_dat(root, file_id) else {
@@ -1629,6 +1632,7 @@ fn load_equipment_meshes(
             .files
             .push((file_id, first..skel_meshes.len()));
         collect_textures(&walk_tree(&bytes), textures);
+        idle.extend(crate::weapon_routines::idle_routines(&dir, &bytes));
         anim_dirs.push(ResourceDir::from_bytes(bytes));
     }
     debug!("load_pc race={race}: equipment {equip_trace:?}");
@@ -1643,6 +1647,7 @@ fn load_equipment_meshes(
     if !dropped.is_empty() {
         warn!("load_pc race={race}: equipment files resolved but unrendered {dropped:?}");
     }
+    idle
 }
 
 /// A PC's model and motion sets. `sub_model` is the look's sub slot word, which decides dual wield ([`pc_dual_wields`]).
@@ -1780,7 +1785,7 @@ pub fn load_pc_with_sub_model(
     };
 
     let mut weapon_mesh_slots = WeaponMeshSlots::default();
-    load_equipment_meshes(
+    let idle = load_equipment_meshes(
         root,
         race,
         equipment,
@@ -1815,6 +1820,7 @@ pub fn load_pc_with_sub_model(
         WeaponEffects {
             main: hand(main_weapon, WeaponHand::Main),
             sub: hand(sub_weapon, WeaponHand::Sub),
+            idle,
         }
     };
     // What retail loads for the weapons in hand, then the race-wide block kuluu keeps behind them.
@@ -9093,6 +9099,12 @@ pub fn tick_live_ffxi_actors(
                 scheds.routines.clear();
             }
             commands.entity(wire_e).try_insert(PopTeardown);
+        }
+        // The pop is a new build, so its equipment starts the idle routine again.
+        if let Some((root, ..)) = q_actors.iter().find(|(_, a, ..)| a.world_id == pop.0) {
+            commands
+                .entity(root)
+                .try_remove::<equipment_idle::EquipmentIdle>();
         }
         pop_routine::start_pop(&mut ready_routines, pop, sub);
     }
@@ -21399,6 +21411,8 @@ mod mouth_talk;
 use eye_blink::{advance_blink, BlinkTimer};
 pub use mouth_talk::feed_event_mouth;
 use mouth_talk::{advance_mouth, MouthTalk};
+#[path = "ffxi_actor_render/equipment_idle.rs"]
+pub mod equipment_idle;
 #[path = "ffxi_actor_render/native_layers.rs"]
 mod native_layers;
 #[path = "ffxi_actor_render/pop_routine.rs"]

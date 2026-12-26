@@ -118,6 +118,12 @@ impl Default for CharacterModelsLimit {
 #[derive(Component, Debug, Clone, Copy, Default)]
 pub struct BudgetCulled;
 
+/// On an actor whose body passed the reference view test last. An actor behind the camera keeps
+/// the answer it had. The idle equipment effects
+/// ([`crate::ffxi_actor_render::equipment_idle`]) read it.
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub struct BodyInView;
+
 /// Near-to-far ranking kept across frames, plus the actors whose body has
 /// already been shown once.
 #[derive(Resource, Debug, Default)]
@@ -203,6 +209,11 @@ struct ViewTest {
 }
 
 impl ViewTest {
+    /// True when the middle of `min`..`max` lies behind the camera.
+    fn behind(&self, min: Vec3, max: Vec3) -> bool {
+        ((min + max) * 0.5 - self.eye).dot(self.forward) < 0.0
+    }
+
     /// True when a body with world bounds `min`..`max` passes the reference test.
     fn admits(&self, min: Vec3, max: Vec3) -> bool {
         let rel = (min + max) * 0.5 - self.eye;
@@ -302,6 +313,7 @@ fn apply_actor_draw_budget(
         With<OperatorCamera>,
     >,
     marked: Query<Entity, With<BudgetCulled>>,
+    in_view: Query<(), With<BodyInView>>,
     mut commands: Commands,
 ) {
     let BudgetInputs {
@@ -387,6 +399,17 @@ fn apply_actor_draw_budget(
         })
         .map(|(e, _)| *e)
         .collect();
+    for (e, body) in &bodies {
+        let admitted = !out_of_view.contains(e);
+        if admitted == in_view.contains(*e) || (!admitted && test.behind(body.min, body.max)) {
+            continue;
+        }
+        if admitted {
+            commands.entity(*e).insert(BodyInView);
+        } else {
+            commands.entity(*e).remove::<BodyInView>();
+        }
+    }
 
     let beyond: HashSet<Entity> = bodies
         .keys()
@@ -578,6 +601,25 @@ mod tests {
             .insert(FfxiRenderRoot(root));
         s.limit(25);
         assert_eq!(s.settle(), vec![0, 24, 25]);
+    }
+
+    #[test]
+    fn a_body_behind_the_camera_keeps_its_view_answer() {
+        let mut s = scene(1);
+        let mut in_view_at = |at: Vec3| {
+            s.app
+                .world_mut()
+                .entity_mut(s.parts[0])
+                .insert(GlobalTransform::from_translation(at));
+            s.step();
+            s.app.world().get::<BodyInView>(s.actors[0]).is_some()
+        };
+        let behind = Vec3::new(0.0, -1.0, 20.0);
+        assert!(!in_view_at(behind), "no answer yet");
+        assert!(in_view_at(Vec3::new(0.0, -1.0, -5.0)));
+        assert!(in_view_at(behind));
+        assert!(!in_view_at(Vec3::new(-50.0, -1.0, -5.0)));
+        assert!(!in_view_at(behind));
     }
 
     #[test]
