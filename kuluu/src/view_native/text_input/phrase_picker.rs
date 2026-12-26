@@ -433,6 +433,7 @@ fn snapshot_runtime_lists(
     state: Res<SceneState>,
     cache: Res<ItemNameCache>,
     mut key_names: Local<Option<KeyItemTable>>,
+    mut listed: Local<Option<Vec<u16>>>,
     mut picker: ResMut<PhrasePicker>,
 ) {
     if picker.open.is_some() {
@@ -446,8 +447,11 @@ fn snapshot_runtime_lists(
     if cache.is_changed() {
         picker.items = cache.listed();
     }
-    if let Some(table) = key_names.as_ref().filter(|_| state.is_changed()) {
-        picker.key_items = key_item_rows(&state.snapshot.key_items, table);
+    let owned = &state.snapshot.key_items;
+    let changed = state.is_changed() && listed.as_ref() != Some(owned);
+    if let Some(table) = key_names.as_ref().filter(|_| changed) {
+        picker.key_items = key_item_rows(owned, table);
+        *listed = Some(owned.clone());
     }
 }
 
