@@ -556,10 +556,10 @@
   {
    "family": "quests-roe",
    "scenario": "Feretory GM !pos: no 'You have undertaken the timed record 0.' line",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: After !pos to zone 285 Kuluu prints 'You have undertaken the timed record 0.'. The reference showed no such line (survey-485f-w8, 2026-12-01). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 839504a3c, shared server, 2026-12-25: two !pos entries into zone 285 printed no timed-record line. !exec messageBasic(705,4018) printed 'You have undertaken the limited-time Records of Eminence challenge \"Vanquish Arcana.\"' on mode 121, the install wording with the record name, so the '0' fallback line is gone.",
    "bead": "kuluu-next-f6s0.27.68",
-   "evidence": "docs/survey-485f-w8-instance-paired-observations-20261201.json",
+   "evidence": "artifacts/implement-084c-w560/feretory-705-chat.json",
    "identity": "november"
   },
   {

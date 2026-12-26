@@ -1719,11 +1719,12 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge list: the character's own listing name colour",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the character's own listing name in a different colour. Kuluu does not read the header SlotIndex and Registered fields and does not (2026-12-23). Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Reference stored frame (implement-b978-w39 g2_ref) draws the own listing name light green, brightest pixels RGB (169,249,197), and another listing white (245,244,252). Kuluu 839504a3c has no own-listing path: ffxi-proto ConciergePacket::decode drops the header's SlotIndex (body offset 4) and Registered (24), and hud/linkshell_concierge.rs colours every row with list_view::row_color. Scored from the source and the stored frame; no new Kuluu frame.",
    "bead": "kuluu-next-f6s0.66.28",
-   "evidence": "artifacts/implement-b978-w39/concierge-pick/notes.txt",
-   "identity": "november"
+   "evidence": "artifacts/implement-b978-w39/concierge-pick/pick.png; artifacts/implement-084c-w560/concierge-ref-crop.png",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",

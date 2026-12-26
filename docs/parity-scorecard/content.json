@@ -3267,10 +3267,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle instance entry: event 51 runs without a cutscene error (zone 77)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-8d0c-w89 2026-12-08: about 5 s after !instance 7704 Kuluu logs that event 51 stalled at 0x43 and cancels it; the reference prints nothing. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired !instance 7704 on the shared server, Kuluu 839504a3c and reference 4cb22de1, 2026-12-25. Kuluu opened event 51 at 03:07:38.8 and closed it at 03:07:47.9 with exit=ScriptEnded; no stall or cancel line. Reference held player status 4 and printed the same three start lines. Kuluu's end-of-event frame and the reference's show the same floor view.",
    "bead": "kuluu-next-nq8z",
-   "evidence": "docs/nyzul-coffer-survey-8d0c-w89-20261208.json",
+   "evidence": "artifacts/implement-084c-w560/nq8z-kuluu-event51.log; artifacts/implement-084c-w560/nq-sheet.png",
    "identity": "november"
   },
   {
