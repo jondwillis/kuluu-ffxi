@@ -1,0 +1,1019 @@
+{
+ "beads": [
+  "kuluu-next-fk50.41",
+  "kuluu-next-fk50.106"
+ ],
+ "worker": "implement-084c-w529",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "run-reference.py baseline, 15 FPS, 1280x720"
+  },
+  "kuluu": {
+   "commit": "b6f58ce1c",
+   "exe": "build/implement-084c-stage12/bin/kuluu-b6f58ce1c",
+   "profile": "run-client.py default: baseline menu, minimal-ui (Reference Minimum), 15 FPS"
+  },
+  "server": "xi-trial, shared"
+ },
+ "fixture": {
+  "zone": "Metalworks (237), !pos -47 2 -30",
+  "pair": "tp29ref1225/Trialacr (charid 100) and tp29nat1225/Trialack (101), Hume male, provisioned for this trial (gmlevel 5 set by UPDATE)",
+  "camera": "same eye position; 8 azimuths 45 deg apart, distance 4.0 or 3.4 yalms, default pitch; views 0 behind, 2 and 6 side, 4 front, odd views three-quarter; extra reference-only sweep at two higher pitches",
+  "partner": "the other character stood at another spot so it was not in frame"
+ },
+ "gate": {
+  "question": "[[0x1045781c]+0x921] under baseline",
+  "live": "1 (read with xi.memory in the baseline reference; code signature words at 0x1002250d and 0x100092e4 matched the unpacked image)",
+  "static": "Written at device setup 0x100092df-0x100092e4 when D3DCAPS8.TextureCaps (+0x3C) has 0x800 (D3DPTEXTURECAPS_CUBEMAP). The platform layer's CAPS8 reports 0x0001ecc5, which has that bit. It is a device capability, not a user setting.",
+  "answer": "ON. fk50.106 is applicable."
+ },
+ "method": "Reference A/B in one pose: the gate byte was written 0 then back to 1 in the owned reference process (a diagnostic; restored and read back as 1). Gain = median(gate 1 frames) - median(gate 0 frames). Noise = gate-1 frames before minus gate-1 frames after. Kuluu has no toggle; its frames are compared with the reference pair.",
+ "materials": {
+  "note": "0x8010 block fields read from the DAT meshes. flag3 is 0 in every block.",
+  "opo_opo_crown_head105_HumeM": {
+   "dat": "ROM/136/82.DAT",
+   "textures": [
+    "hm_mt2_1 64x64 (base)",
+    "evev crown_ev 64x64 (sphere map, gold, alpha 255)"
+   ],
+   "mesh": "hh_m",
+   "blocks": [
+    {
+     "flag2": 0,
+     "spec_enabled": 0,
+     "spec_power": 128
+    },
+    {
+     "flag2": 1,
+     "spec_enabled": 0,
+     "spec_power": 146
+    }
+   ],
+   "path": "custom sphere map, camera-space normal"
+  },
+  "banded_mail_body12_HumeM": {
+   "dat": "ROM/28/19.DAT",
+   "textures": [
+    "hm_b61_1 128x256"
+   ],
+   "blocks": [
+    {
+     "mesh": "hh_b",
+     "flag2": 0,
+     "spec_enabled": 1.0,
+     "spec_power": 64
+    },
+    {
+     "mesh": "hh_1",
+     "spec_enabled": 0
+    },
+    {
+     "mesh": "hh_2",
+     "spec_enabled": 0
+    }
+   ],
+   "path": "default cube. Not the custom path: this HumeM DAT has flag2=0 and no evev texture. HumeF (ROM/32/123.DAT) has flag2=1 blocks but no evev chunk of its own."
+  },
+  "star_rod_main240_HumeM": {
+   "dat": "ROM/30/85.DAT",
+   "textures": [
+    "hf_sti5_ 64x64"
+   ],
+   "blocks": [
+    {
+     "mesh": "wep0",
+     "flag2": 0,
+     "spec_enabled": 4.0,
+     "spec_power": 32
+    }
+   ],
+   "path": "default cube"
+  },
+  "hume_tunic_body8": {
+   "dat": "ROM/28/15.DAT",
+   "textures": [
+    "hm_b01_1"
+   ],
+   "blocks": [
+    {
+     "spec_enabled": 0,
+     "flag2": 0
+    }
+   ],
+   "path": "none (control)"
+  },
+  "cubemap_spec": {
+   "dat": "ROM/0/0.DAT chunk spec, name 'cubemap spec    '",
+   "format": "one 64x64 DXT3 image",
+   "content": "black with one round white spot right of centre; mean RGB 15, max 255. How the reference builds cube faces from it was not established (texture matrix 0x10458348)."
+  }
+ },
+ "results": {
+  "units": "8-bit RGB. Box means include background pixels inside the box; reflective = pixels with luma gain > 8.",
+  "opo_opo_crown": {
+   "summary": "Gain on every view. Box mean about +3.5..6 R, +2.4..4.3 G, +1.3..2.5 B; on reflective pixels about +24..31 R, +15..23 G, +8..9 B (gold). Views 1-7; view 0 had a stale first burst, its later gate-1 burst gives about +3.1,+2.2,+1.3. The highlight area changes with the camera azimuth. Kuluu draws the crown without it.",
+   "views": {
+    "view0": {
+     "gain": [
+      -4.5,
+      -0.2,
+      0.0
+     ],
+     "noise": [
+      -7.6,
+      -2.4,
+      -1.3
+     ],
+     "ref_on": [
+      51.2,
+      29.6,
+      21.5
+     ],
+     "ref_off": [
+      55.7,
+      29.7,
+      21.4
+     ],
+     "kuluu": [
+      56.5,
+      31.2,
+      21.7
+     ],
+     "reflective_px": 110,
+     "gain_reflective": [
+      23.8,
+      17.6,
+      7.7
+     ]
+    },
+    "view1": {
+     "gain": [
+      3.5,
+      2.7,
+      1.3
+     ],
+     "noise": [
+      -0.3,
+      -0.2,
+      -0.3
+     ],
+     "ref_on": [
+      85.0,
+      49.6,
+      33.7
+     ],
+     "ref_off": [
+      81.5,
+      46.9,
+      32.4
+     ],
+     "kuluu": [
+      81.6,
+      50.5,
+      35.8
+     ],
+     "reflective_px": 198,
+     "gain_reflective": [
+      27.7,
+      19.7,
+      9.0
+     ]
+    },
+    "view2": {
+     "gain": [
+      3.5,
+      2.6,
+      1.4
+     ],
+     "noise": [
+      -0.4,
+      -0.2,
+      -0.2
+     ],
+     "ref_on": [
+      66.3,
+      36.4,
+      23.8
+     ],
+     "ref_off": [
+      62.8,
+      33.9,
+      22.4
+     ],
+     "kuluu": [
+      69.1,
+      39.5,
+      25.8
+     ],
+     "reflective_px": 268,
+     "gain_reflective": [
+      24.5,
+      15.9,
+      9.2
+     ]
+    },
+    "view3": {
+     "gain": [
+      3.4,
+      2.4,
+      1.3
+     ],
+     "noise": [
+      -0.2,
+      -0.1,
+      -0.1
+     ],
+     "ref_on": [
+      65.6,
+      36.3,
+      24.7
+     ],
+     "ref_off": [
+      62.2,
+      33.9,
+      23.3
+     ],
+     "kuluu": [
+      61.8,
+      35.2,
+      24.2
+     ],
+     "reflective_px": 234,
+     "gain_reflective": [
+      25.0,
+      15.3,
+      9.0
+     ]
+    },
+    "view4": {
+     "gain": [
+      3.7,
+      2.7,
+      1.6
+     ],
+     "noise": [
+      -0.1,
+      -0.3,
+      -0.1
+     ],
+     "ref_on": [
+      63.0,
+      32.8,
+      22.4
+     ],
+     "ref_off": [
+      59.3,
+      30.1,
+      20.8
+     ],
+     "kuluu": [
+      58.6,
+      31.5,
+      21.0
+     ],
+     "reflective_px": 173,
+     "gain_reflective": [
+      25.9,
+      16.2,
+      8.7
+     ]
+    },
+    "view5": {
+     "gain": [
+      5.5,
+      4.2,
+      2.3
+     ],
+     "noise": [
+      0.3,
+      0.1,
+      0.0
+     ],
+     "ref_on": [
+      65.5,
+      34.8,
+      23.7
+     ],
+     "ref_off": [
+      60.0,
+      30.6,
+      21.4
+     ],
+     "kuluu": [
+      61.8,
+      33.7,
+      23.5
+     ],
+     "reflective_px": 262,
+     "gain_reflective": [
+      27.6,
+      18.8,
+      9.1
+     ]
+    },
+    "view6": {
+     "gain": [
+      6.1,
+      4.3,
+      2.5
+     ],
+     "noise": [
+      0.6,
+      0.3,
+      0.2
+     ],
+     "ref_on": [
+      87.1,
+      49.7,
+      34.0
+     ],
+     "ref_off": [
+      81.0,
+      45.4,
+      31.5
+     ],
+     "kuluu": [
+      85.3,
+      52.0,
+      36.4
+     ],
+     "reflective_px": 289,
+     "gain_reflective": [
+      26.9,
+      17.5,
+      8.8
+     ]
+    },
+    "view7": {
+     "gain": [
+      4.5,
+      3.5,
+      1.8
+     ],
+     "noise": [
+      0.4,
+      0.1,
+      0.0
+     ],
+     "ref_on": [
+      67.9,
+      37.1,
+      27.0
+     ],
+     "ref_off": [
+      63.4,
+      33.5,
+      25.1
+     ],
+     "kuluu": [
+      66.9,
+      37.7,
+      27.5
+     ],
+     "reflective_px": 163,
+     "gain_reflective": [
+      30.9,
+      23.2,
+      9.4
+     ]
+    }
+   }
+  },
+  "banded_mail": {
+   "summary": "No measurable gain at the 8 default-pitch views (box mean within 0.7 of noise). A local highlight appears where the reflection vector meets the white spot: see highlight. It moves with the camera. Kuluu draws none.",
+   "views": {
+    "view0": {
+     "gain": [
+      -6.3,
+      -4.3,
+      -2.1
+     ],
+     "noise": [
+      -6.5,
+      -4.5,
+      -2.3
+     ],
+     "ref_on": [
+      44.2,
+      36.2,
+      31.3
+     ],
+     "ref_off": [
+      50.5,
+      40.5,
+      33.4
+     ],
+     "kuluu": [
+      50.9,
+      41.2,
+      34.4
+     ]
+    },
+    "view1": {
+     "gain": [
+      0.2,
+      0.3,
+      0.3
+     ],
+     "noise": [
+      0.2,
+      0.1,
+      -0.0
+     ],
+     "ref_on": [
+      62.5,
+      48.7,
+      39.4
+     ],
+     "ref_off": [
+      62.3,
+      48.5,
+      39.1
+     ],
+     "kuluu": [
+      60.9,
+      47.8,
+      38.7
+     ]
+    },
+    "view2": {
+     "gain": [
+      1.1,
+      1.0,
+      1.0
+     ],
+     "noise": [
+      0.4,
+      0.3,
+      0.3
+     ],
+     "ref_on": [
+      73.6,
+      56.6,
+      43.9
+     ],
+     "ref_off": [
+      72.5,
+      55.5,
+      43.0
+     ],
+     "kuluu": [
+      73.3,
+      56.4,
+      43.7
+     ]
+    },
+    "view3": {
+     "gain": [
+      -0.4,
+      -0.3,
+      -0.2
+     ],
+     "noise": [
+      -0.5,
+      -0.4,
+      -0.3
+     ],
+     "ref_on": [
+      64.7,
+      48.8,
+      38.1
+     ],
+     "ref_off": [
+      65.1,
+      49.1,
+      38.4
+     ],
+     "kuluu": [
+      66.8,
+      50.6,
+      39.8
+     ]
+    },
+    "view4": {
+     "gain": [
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "noise": [
+      -0.1,
+      -0.1,
+      -0.1
+     ],
+     "ref_on": [
+      57.7,
+      44.5,
+      36.0
+     ],
+     "ref_off": [
+      57.8,
+      44.5,
+      36.0
+     ],
+     "kuluu": [
+      58.4,
+      45.1,
+      36.8
+     ]
+    },
+    "view5": {
+     "gain": [
+      0.4,
+      0.3,
+      0.2
+     ],
+     "noise": [
+      -0.0,
+      -0.1,
+      -0.1
+     ],
+     "ref_on": [
+      52.5,
+      40.9,
+      34.3
+     ],
+     "ref_off": [
+      52.0,
+      40.6,
+      34.1
+     ],
+     "kuluu": [
+      53.7,
+      42.1,
+      35.5
+     ]
+    },
+    "view6": {
+     "gain": [
+      -0.2,
+      -0.2,
+      -0.2
+     ],
+     "noise": [
+      -0.1,
+      -0.2,
+      -0.2
+     ],
+     "ref_on": [
+      53.2,
+      43.1,
+      37.0
+     ],
+     "ref_off": [
+      53.5,
+      43.3,
+      37.2
+     ],
+     "kuluu": [
+      55.1,
+      44.9,
+      38.8
+     ]
+    },
+    "view7": {
+     "gain": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "noise": [
+      0.1,
+      0.0,
+      -0.0
+     ],
+     "ref_on": [
+      51.4,
+      41.1,
+      34.2
+     ],
+     "ref_off": [
+      51.1,
+      40.8,
+      34.0
+     ],
+     "kuluu": [
+      52.1,
+      42.0,
+      35.2
+     ]
+    }
+   },
+   "highlight_sweep": {
+    "p0_y1": {
+     "pixels": 16,
+     "bbox": [
+      639,
+      336,
+      643,
+      345
+     ],
+     "on": [
+      146.89999389648438,
+      128.10000610351562,
+      106.80000305175781
+     ],
+     "off": [
+      108.5999984741211,
+      90.0,
+      68.5999984741211
+     ],
+     "gain": [
+      38.20000076293945,
+      38.099998474121094,
+      38.099998474121094
+     ],
+     "peak": [
+      51.0,
+      50.0,
+      50.0
+     ]
+    },
+    "p0_y2": {
+     "pixels": 40,
+     "bbox": [
+      632,
+      337,
+      639,
+      350
+     ],
+     "on": [
+      167.10000610351562,
+      146.1999969482422,
+      122.0
+     ],
+     "off": [
+      122.9000015258789,
+      101.69999694824219,
+      78.19999694824219
+     ],
+     "gain": [
+      44.20000076293945,
+      44.5,
+      43.79999923706055
+     ],
+     "peak": [
+      138.0,
+      109.0,
+      86.0
+     ]
+    },
+    "p1_y5": {
+     "pixels": 183,
+     "bbox": [
+      631,
+      334,
+      646,
+      350
+     ],
+     "on": [
+      163.3000030517578,
+      144.39999389648438,
+      119.69999694824219
+     ],
+     "off": [
+      126.9000015258789,
+      106.4000015258789,
+      81.0
+     ],
+     "gain": [
+      36.400001525878906,
+      38.0,
+      38.599998474121094
+     ],
+     "peak": [
+      58.0,
+      64.0,
+      65.0
+     ]
+    }
+   }
+  },
+  "star_rod": {
+   "summary": "Drawn, star head, 6 views with it in sight: on - off within 0.6 on views 0,3,4,6,7 and about -2 on view 2 (mostly hidden, motion). No highlight was sampled. Not swept at other pitches, so its highlight gain is not observed; the formula predicts about half the mail's, from spec_power 32 against 64.",
+   "views": {
+    "0": {
+     "blue_px": [
+      150,
+      144,
+      158
+     ],
+     "on": [
+      32.0,
+      33.1,
+      49.7
+     ],
+     "off": [
+      31.4,
+      32.5,
+      49.1
+     ],
+     "on2": [
+      30.7,
+      31.7,
+      47.9
+     ]
+    },
+    "2": {
+     "blue_px": [
+      117,
+      116,
+      115
+     ],
+     "on": [
+      42.7,
+      40.7,
+      55.3
+     ],
+     "off": [
+      44.4,
+      42.0,
+      57.4
+     ],
+     "on2": [
+      46.8,
+      44.4,
+      60.5
+     ]
+    },
+    "3": {
+     "blue_px": [
+      305,
+      306,
+      295
+     ],
+     "on": [
+      42.1,
+      40.2,
+      55.1
+     ],
+     "off": [
+      42.6,
+      40.6,
+      55.6
+     ],
+     "on2": [
+      42.2,
+      40.2,
+      55.1
+     ]
+    },
+    "4": {
+     "blue_px": [
+      485,
+      463,
+      402
+     ],
+     "on": [
+      42.3,
+      40.3,
+      55.5
+     ],
+     "off": [
+      42.5,
+      40.6,
+      55.9
+     ],
+     "on2": [
+      42.4,
+      40.5,
+      55.6
+     ]
+    },
+    "6": {
+     "blue_px": [
+      808,
+      841,
+      863
+     ],
+     "on": [
+      31.3,
+      32.4,
+      50.1
+     ],
+     "off": [
+      31.6,
+      32.6,
+      50.5
+     ],
+     "on2": [
+      31.6,
+      32.6,
+      50.4
+     ]
+    },
+    "7": {
+     "blue_px": [
+      838,
+      804,
+      798
+     ],
+     "on": [
+      31.0,
+      32.0,
+      49.1
+     ],
+     "off": [
+      31.5,
+      32.4,
+      49.8
+     ],
+     "on2": [
+      31.4,
+      32.4,
+      49.7
+     ]
+    }
+   }
+  },
+  "hume_tunic_control": {
+   "summary": "No gain: box mean within noise on all 8 views. Kuluu's torso is 0..5 levels darker than the reference on the same views, a general lighting offset.",
+   "views": {
+    "view0": {
+     "gain": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "noise": [
+      0.0,
+      0.1,
+      0.2
+     ],
+     "ref_off": [
+      60.1,
+      48.8,
+      40.4
+     ],
+     "kuluu": [
+      57.3,
+      46.6,
+      38.3
+     ]
+    },
+    "view1": {
+     "gain": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "noise": [
+      -0.1,
+      -0.2,
+      -0.2
+     ],
+     "ref_off": [
+      71.0,
+      56.5,
+      45.3
+     ],
+     "kuluu": [
+      66.5,
+      52.8,
+      42.2
+     ]
+    },
+    "view2": {
+     "gain": [
+      -0.0,
+      0.1,
+      0.2
+     ],
+     "noise": [
+      0.1,
+      0.3,
+      0.6
+     ],
+     "ref_off": [
+      83.4,
+      69.6,
+      56.6
+     ],
+     "kuluu": [
+      78.9,
+      64.5,
+      51.0
+     ]
+    },
+    "view3": {
+     "gain": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "noise": [
+      -0.7,
+      -0.6,
+      -0.3
+     ],
+     "ref_off": [
+      71.1,
+      58.4,
+      47.3
+     ],
+     "kuluu": [
+      70.7,
+      57.3,
+      45.6
+     ]
+    },
+    "view4": {
+     "gain": [
+      -0.3,
+      -0.2,
+      -0.2
+     ],
+     "noise": [
+      -0.0,
+      0.0,
+      0.1
+     ],
+     "ref_off": [
+      71.8,
+      57.6,
+      47.0
+     ],
+     "kuluu": [
+      69.5,
+      55.2,
+      44.6
+     ]
+    },
+    "view5": {
+     "gain": [
+      -0.1,
+      -0.1,
+      -0.0
+     ],
+     "noise": [
+      -0.4,
+      -0.3,
+      -0.2
+     ],
+     "ref_off": [
+      64.7,
+      52.3,
+      44.2
+     ],
+     "kuluu": [
+      62.5,
+      50.1,
+      42.1
+     ]
+    },
+    "view6": {
+     "gain": [
+      0.3,
+      0.2,
+      0.1
+     ],
+     "noise": [
+      0.6,
+      0.6,
+      0.6
+     ],
+     "ref_off": [
+      63.3,
+      54.0,
+      47.2
+     ],
+     "kuluu": [
+      59.6,
+      50.5,
+      43.7
+     ]
+    },
+    "view7": {
+     "gain": [
+      -0.7,
+      -0.6,
+      -0.4
+     ],
+     "noise": [
+      -1.1,
+      -1.0,
+      -0.8
+     ],
+     "ref_off": [
+      60.9,
+      50.0,
+      42.3
+     ],
+     "kuluu": [
+      57.7,
+      47.4,
+      40.1
+     ]
+    }
+   }
+  },
+  "alpha_coverage": "No silhouette cut or growth is visible between gate 1 and gate 0 frames for crown, mail or rod. Kuluu's crown, mail and sheathed rod outlines match the reference frames by inspection (frames sheet_vs.png). Coverage and colour were judged separately."
+ },
+ "formula_for_implementation": "Static reading (docs/particle-rotator-reflection-static-research-20261202.md section B): colour = base + base_alpha x spec_power/255 x reflection, on the custom path (evev sampled by camera-space normal) and the default path (cubemap spec sampled by camera-space reflection vector). This trial confirms the gate, the selectors and the additive sign; it did not fit the scale.",
+ "side_observation": "GM setAnimation(1) with status 1 drew the weapon in the reference; Kuluu reported status 1 and kept the rod sheathed. A real engage was not tested.",
+ "evidence": "artifacts/implement-084c-w529/"
+}

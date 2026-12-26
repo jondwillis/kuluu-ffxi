@@ -11480,6 +11480,35 @@
    "bead": "kuluu-next-fk50.185",
    "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Opo-opo Crown (head 105) sphere-map RGB from the actor evev texture, Hume male, camera orbit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference adds gold reflection on every view (about +24..31 R, +15..23 G, +8..9 B on reflective pixels); gate byte 1 under baseline. Kuluu adds none.",
+   "bead": "kuluu-next-fk50.106",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Banded Mail (body 12) default cube-spec highlight, Hume male, camera orbit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a local neutral highlight (about +36..45 per channel) where the reflection vector meets the white spot of cubemap spec; seen at raised camera pitch. Kuluu adds none.",
+   "bead": "kuluu-next-fk50.106",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Hume Tunic (no reflection block) gains no RGB, control",
+   "status": "matched",
+   "reason": "Reference on minus off is within noise on 8 views; Kuluu draws no reflection. Kuluu torso is 0..5 levels darker overall, not a reflection effect.",
+   "bead": "kuluu-next-fk50.41",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
   }
  ]
 }
