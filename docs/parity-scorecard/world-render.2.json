@@ -11846,6 +11846,24 @@
    "bead": "kuluu-next-y333e",
    "evidence": "docs/altaieu-horizon-band-research-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/z33/h1_ref.png; artifacts/implement-d433-w123/z33/h1_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC animation byte 0 to 0x22 and back: ntoe and eton run once with their fade (model 960)",
+   "status": "matched",
+   "reason": "Both run ntoe (1.55 s against 1.48 s) and eton (1.78 s against 1.68 s) once; the chest fades out and back alike.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC in animation byte 0x22 leaving and re-entering range: inte only, stays invisible (model 960)",
+   "status": "matched",
+   "reason": "Both run inte once and no ntoe on return; the chest stays invisible until the byte is 0.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
+   "identity": "november"
   }
  ]
 }
