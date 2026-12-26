@@ -10,6 +10,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
+use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::{menu_frame, unfocused_menu_frame, PanelChrome};
 use super::exchange_panes;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -524,6 +525,9 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
+        if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
+            app.add_plugins(CatalogueLayoutPlugin);
+        }
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -531,6 +535,7 @@ impl Plugin for SynthesisPresentationPlugin {
                 Update,
                 (
                     spawn_surfaces,
+                    place_crystal_card,
                     (
                         update_crystal_list,
                         update_window,
@@ -553,6 +558,10 @@ struct CrystalViewport(ListViewport);
 
 #[derive(Component)]
 struct CrystalSurface;
+
+/// The crystal list's description card, at the foot of the screen.
+#[derive(Component)]
+struct CrystalCard;
 
 #[derive(Component)]
 struct SynthScrollTrack;
@@ -636,6 +645,15 @@ fn spawn_surfaces(
     }
     if want_window && window.is_empty() {
         spawn_window_surface(&mut commands, &placeholder);
+    }
+}
+
+fn place_crystal_card(
+    chat: Res<CatalogueChatAnchor>,
+    mut cards: Query<&mut HudPlace, With<CrystalCard>>,
+) {
+    for mut place in &mut cards {
+        place.set_if_neq(HudPlace::at(chat.foot_region()));
     }
 }
 
@@ -731,10 +749,11 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 spawn_list_scrollbar(rows);
             });
         });
-    // The card covers the chat log's lower left corner, apart from the list.
+    // The card stands apart from the list; `place_crystal_card` moves it.
     commands
         .spawn((
             CrystalSurface,
+            CrystalCard,
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::OnChat),
             Node::default(),
@@ -1874,6 +1893,32 @@ mod tests {
             world.get::<Node>(plates[0]).map(|node| node.display),
             Some(Display::Flex)
         );
+    }
+
+    /// The card never covers a chat line: it stands on the log while it shows.
+    #[test]
+    fn the_crystal_card_follows_the_chat_log() {
+        use super::super::catalogue_layout::CatalogueChatGeometry;
+        fn region(app: &mut App) -> HudRegion {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&HudPlace, With<CrystalCard>>()
+                .single(world)
+                .expect("one card")
+                .region
+        }
+        let mut app = app_on(SynthesisPage::Crystals);
+        app.update();
+        assert_eq!(region(&mut app), HudRegion::OnChat);
+        app.world_mut()
+            .resource_mut::<CatalogueChatAnchor>()
+            .geometry = Some(CatalogueChatGeometry {
+            viewport: Vec2::new(1280.0, 720.0),
+            exposed_top: Some(682.0),
+            collapsed_bottom: 704.0,
+        });
+        app.update();
+        assert_eq!(region(&mut app), HudRegion::AboveChat);
     }
 
     #[test]

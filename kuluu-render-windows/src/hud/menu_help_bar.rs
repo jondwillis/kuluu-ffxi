@@ -7,6 +7,7 @@
 
 mod marquee;
 mod pick_fade;
+mod remove_all;
 mod spend_question;
 
 use crate::hud::style::pt;
@@ -936,18 +937,8 @@ pub fn update_menu_help_bar(
         InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
             (None, false)
         }
-        // The Remove All prompt hides the help bar while it is open.
-        InputMode::Menu(stack)
-            if stack
-                .active_level()
-                .is_some_and(|l| l.kind == MenuKind::Automaton)
-                && sources
-                    .automaton_screen
-                    .as_ref()
-                    .is_some_and(|screen| screen.0.prompt.is_some()) =>
-        {
-            (None, false)
-        }
+        // A Remove All prompt hides the help bar while it is open.
+        InputMode::Menu(stack) if remove_all::open(stack, &sources) => (None, false),
         // The reference hides the help bar while a spend question shows.
         InputMode::Menu(stack) if spend_question::open(stack, &dynamic) => (None, false),
         // The Emote List helps the focused emote and names its sort steps,

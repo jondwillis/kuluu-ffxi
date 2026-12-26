@@ -79,6 +79,16 @@ impl<T> Ramp<T> {
     }
 }
 
+/// Routine frames left on each running part of an overlay. Zero where nothing runs.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct OverlayFramesLeft {
+    /// The attached texture's hold.
+    pub texture: f32,
+    pub colour: f32,
+    /// The offset moves as (U, V).
+    pub offset: [f32; 2],
+}
+
 /// The body overlay state of an actor, on its wire entity.
 #[derive(Component, Debug, Clone, Default, PartialEq)]
 pub struct RoutineBodyOverlay {
@@ -103,6 +113,26 @@ impl RoutineBodyOverlay {
 
     pub fn offset(&self) -> [f32; 2] {
         self.offset
+    }
+
+    pub fn frames_left(&self) -> OverlayFramesLeft {
+        fn left<T>(ramp: &Option<Ramp<T>>) -> f32 {
+            ramp.as_ref().map_or(0.0, |ramp| {
+                (f32::from(ramp.frames) - ramp.elapsed_frames).max(0.0)
+            })
+        }
+        let texture = self.attached.as_ref().map_or(0.0, |attached| {
+            self.texture_tasks
+                .iter()
+                .filter(|task| task.name == attached.name)
+                .map(|task| f32::from(task.frames) - task.elapsed_frames)
+                .fold(0.0, f32::max)
+        });
+        OverlayFramesLeft {
+            texture,
+            colour: left(&self.colour_ramp),
+            offset: std::array::from_fn(|i| left(&self.offset_ramps[i])),
+        }
     }
 
     /// Attaches `texture` for `frames`, replacing any attached texture.
