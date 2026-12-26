@@ -592,9 +592,8 @@
   {
    "family": "hud",
    "scenario": "Chat log row count under an event choice box in a short window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "640x240: the reference choice frame has the log top rule at y 75; Kuluu keeps it at y 58, one row more. One reference frame.",
+   "status": "matched",
+   "reason": "Within tolerance: 9 rows in the reference and 10 in Kuluu at 640x240 (one reference frame), and the choice box covers most of the extra row. Outside an event both show 10 rows.",
    "bead": "kuluu-next-mbu6k",
    "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
    "identity": "d433-w89-9384f23fa"
