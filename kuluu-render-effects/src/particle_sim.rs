@@ -7741,6 +7741,7 @@ mod tests {
             clock: CelestialClock::default(),
             camera_pos: None,
             camera_rot: None,
+            voyage_frame: Mat4::IDENTITY,
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -18651,6 +18652,7 @@ mod tests {
             clock: CelestialClock::default(),
             camera_pos: None,
             camera_rot: None,
+            voyage_frame: Mat4::IDENTITY,
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -18690,6 +18692,7 @@ mod tests {
             clock: CelestialClock::default(),
             camera_pos: None,
             camera_rot: None,
+            voyage_frame: Mat4::IDENTITY,
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();

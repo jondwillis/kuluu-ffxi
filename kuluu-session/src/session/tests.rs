@@ -401,7 +401,7 @@ fn char_pc_monstrosity_follows_the_general_block() {
         let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
             .into_iter()
             .find_map(|event| match event {
-                AgentEvent::EntityUpserted { entity } => Some(entity.monstrosity),
+                AgentEvent::EntityUpserted { entity, .. } => Some(entity.monstrosity),
                 _ => None,
             });
         assert_eq!(
