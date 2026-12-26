@@ -2554,10 +2554,10 @@
    "scenario": "Level-up body glow on a second or later level-up in one session",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Night, West Ronfaure, paired 30 fps: peak body-box blue gain Kuluu/reference 13.5/15.5 (0.87) and 12.5/15.6 (0.80); mean over the glow 10.1/11.2 (0.90) and 10.0/11.2 (0.89). The glow scrolls and covers the body. No first level-up control in this scene.",
+   "reason": "w664 body-box peak blue gain 0.80 to 0.87. w669: the box is mostly banner and sparkle pixels; on the legs below the banner, second level-up: peak 0.84, median of strong frames 0.94 (Kuluu rendered about 3.5 fps, so peaks are sampled coarsely). Kuluu exposes no overlay readback. Not scored matched.",
    "bead": "kuluu-next-ptu4.32",
-   "evidence": "artifacts/implement-084c-w664/ptu432",
-   "identity": "084c-w664-1aa804447"
+   "evidence": "artifacts/implement-084c-w669/ptu432/l4/burst.json, artifacts/implement-084c-w669/ptu432/l4_overlay.json, artifacts/implement-084c-w664/ptu432",
+   "identity": "w669-1aa804447"
   }
  ]
 }
