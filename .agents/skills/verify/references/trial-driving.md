@@ -70,6 +70,10 @@ Event 36 (Ceizak Battlegrounds) has three stored reference halves:
 
 `compare` and `golden` read state paths on both sides. `golden NAME --path P...` with the reference attached writes `docs/trial-goldens/NAME.json`. With only Kuluu attached it checks Kuluu against that file, so a landed check needs no reference.
 
+With the reference attached, `golden NAME` writes over the file. To compare without a write, add `--check` (`"check": true` in a step).
+`--check` compares each attached `--side` with the stored golden, for example `golden NAME --side ref --check`.
+It never writes the golden, needs no `--path`, and exits 6 on a state difference.
+
 When a stored observation record already holds the reference values, do not write the golden by hand.
 Run `golden NAME --from-record SPEC` (or `"from_record"` in a golden step). It needs no reference.
 SPEC is a JSON file:
