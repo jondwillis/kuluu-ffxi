@@ -11066,12 +11066,12 @@
   {
    "family": "world-render",
    "scenario": "Remote player after Clarion Call or Mikage: return to idle from the ability end pose",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference character is back in idle by about 4.5 s; in Kuluu the other player still holds both arms out until the next action. implement-b978-w36 2026-12-22.",
+   "status": "matched",
+   "reason_class": "None",
+   "reason": "Paired Mikage (Kuluu 1aa804447, reference 4cb22de1): both show the other player idle by 3.5 s after use. Clarion Call idle at about 3.5 s on Kuluu 91c4d761c against the 4.5 s reference observation.",
    "bead": "kuluu-next-8sqm",
-   "evidence": "artifacts/implement-b978-w36/spells/mikage_before.jpg, clarion_call_after.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w664/8sqm; artifacts/implement-084c-w590/8sqm",
+   "identity": "084c-w664-1aa804447"
   },
   {
    "family": "world-render",

@@ -308,10 +308,10 @@
    "family": "camera",
    "scenario": "Lock-on camera aim height on the target actor",
    "status": "matched",
-   "reason": "Kuluu 91c4d761c locked first-person aim against reference 4cb22de1: Matildie 1.3995/1.3993, Guilerme 1.4875/1.4836, Anieuvansand 1.4780/1.4847, Home Point 0.008/0.000 yalm; Wild Rabbit paired at one eye, within 0.018 yalm.",
+   "reason": "Kuluu 91c4d761c stationary NPCs against reference 4cb22de1: all within 0.02 yalm. Kuluu 1aa804447: walking player target stopped at three positions, ray height 0.000 yalm apart; after removal both unlock, stay in first person, same eye and ray.",
    "bead": "kuluu-next-wws.16.3",
-   "evidence": "artifacts/implement-084c-w592/aim; docs/first-person-eye-pose.md",
-   "identity": "084c-w592-91c4d761c"
+   "evidence": "artifacts/implement-084c-w664/wws163; artifacts/implement-084c-w592/aim; docs/first-person-eye-pose.md",
+   "identity": "084c-w664-1aa804447"
   },
   {
    "family": "camera",
