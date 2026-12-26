@@ -15,6 +15,8 @@
 
 mod row_badge;
 mod slot_pill;
+#[cfg(test)]
+pub(super) use slot_pill::slot_label_room;
 
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
@@ -1278,7 +1280,11 @@ fn draw_menu_lists(
             let row = list.rows.get(slot);
             let pill = row.is_some_and(|row| row.pill);
             let pill_bar = pill && list.question.is_none();
-            let (indent, end) = if pill && stacked && list.question.is_some() {
+            let (indent, end) = if row.is_some_and(|row| row.slot_pill.is_some()) {
+                // The reference starts a Markers slot near the window edge,
+                // party member or marker alike.
+                (POINTER_ROOM, PILL_ROW_END)
+            } else if pill && stacked && list.question.is_some() {
                 (STACKED_ANSWER_INDENT, PILL_ROW_END)
             } else if pill_bar && row.is_some_and(|row| row.centered) {
                 (PILL_ROW_INDENT, PILL_ROW_INDENT)
@@ -2378,6 +2384,12 @@ mod tests {
             assert_eq!(
                 world.get::<Node>(*cell).unwrap().padding.left,
                 slot_pill::PILL_LABEL_INSET.val()
+            );
+            let row = world.get::<ChildOf>(*cell).unwrap().parent();
+            let padding = world.get::<Node>(row).unwrap().padding;
+            assert_eq!(
+                (padding.left, padding.right),
+                (POINTER_ROOM.val(), PILL_ROW_END.val())
             );
         }
 
