@@ -1279,11 +1279,18 @@ pub struct ParticleGeneratorDef {
     // specular element's color.
     pub specular_color_a_track: Option<[u8; 4]>,
 
-    // sec2 0x79 ParentRotateConfig: a no-payload marker — xim maps 0x79 to the same
-    // class as 0x47 (research/xim ParticleGeneratorParser.kt sec2Handler, comment
-    // "How does it differ from 0x47?"); a second slot so a generator carrying both
-    // keeps both. Parsed but not applied: the child path copies rotation on the 0x47 slot only.
-    pub parent_rotate_2: bool,
+    // sec2 0x79: a no-payload marker — the child element adds its parent's rotation to its own
+    // (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops").
+    pub parent_rotate_add: bool,
+
+    // sec2 0x7A: a no-payload marker — the child element adds its parent's scale to its own
+    // (same source).
+    pub parent_scale_add: bool,
+
+    // sec2 0x98: a no-payload marker — the child element takes its parent's remaining and full
+    // life, so it dies with the parent, and its parent's x oscillation amplitude and heading
+    // (same source). No shipped 0x99 or 0x9A exists.
+    pub parent_life: bool,
 
     // sec2 0x56 BatchingSetup: one expectZero32 word — xim's apply sets the particle's
     // batched flag, which skips movement-orientation (research/xim ParticleInitializers.kt
@@ -1550,7 +1557,9 @@ const SEC2_OPCODE_REVERSE_DISPLACEMENT: u8 = 0x67;
 const SEC2_OPCODE_VELOCITY_DAMPENER_TRACK: u8 = 0x69;
 const SEC2_OPCODE_CHILD_GENERATOR_3: u8 = 0x6A;
 const SEC2_OPCODE_PROJECTION_BIAS: u8 = 0x72;
-const SEC2_OPCODE_PARENT_ROTATE_2: u8 = 0x79;
+const SEC2_OPCODE_PARENT_ROTATE_ADD: u8 = 0x79;
+const SEC2_OPCODE_PARENT_SCALE_ADD: u8 = 0x7A;
+const SEC2_OPCODE_PARENT_LIFE: u8 = 0x98;
 const SEC2_OPCODE_CAMERA_SHAKE_SETUP: u8 = 0x82;
 const SEC2_OPCODE_FOOT_MARK: u8 = 0x8E;
 const SEC3_OPCODE_POSITION: u8 = 0x02;
@@ -1785,7 +1794,9 @@ pub(crate) struct GeneratorSections {
     pub(crate) child_generator_2: Option<[u8; 4]>,
     pub(crate) specular_rot_z_track: Option<[u8; 4]>,
     pub(crate) specular_color_a_track: Option<[u8; 4]>,
-    pub(crate) parent_rotate_2: bool,
+    pub(crate) parent_rotate_add: bool,
+    pub(crate) parent_scale_add: bool,
+    pub(crate) parent_life: bool,
     pub(crate) batching_setup: bool,
     pub(crate) parent_tex_coord: bool,
     pub(crate) point_list_updater: bool,
@@ -2023,7 +2034,9 @@ impl ParticleGeneratorDef {
             child_generator_2: s.child_generator_2,
             specular_rot_z_track: s.specular_rot_z_track,
             specular_color_a_track: s.specular_color_a_track,
-            parent_rotate_2: s.parent_rotate_2,
+            parent_rotate_add: s.parent_rotate_add,
+            parent_scale_add: s.parent_scale_add,
+            parent_life: s.parent_life,
             batching_setup: s.batching_setup,
             parent_tex_coord: s.parent_tex_coord,
             point_list_updater: s.point_list_updater,
@@ -2194,7 +2207,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut ring = None;
     let mut environment_lit = false;
     let mut parent_rotate = false;
-    let mut parent_rotate_2 = false;
+    let mut parent_rotate_add = false;
+    let mut parent_scale_add = false;
+    let mut parent_life = false;
     let mut batching_setup = false;
     let mut parent_tex_coord = false;
     let mut point_list_position = None;
@@ -2720,9 +2735,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // research/xim ParticleInitializers.kt ParentRotateConfig: the marker that
             // makes a child particle copy its parent's rotation.
             SEC2_OPCODE_PARENT_ROTATE => parent_rotate = true,
-            // research/xim ParticleGeneratorParser.kt sec2Handler: xim maps this opcode
-            // to the same ParentRotateConfig as SEC2_OPCODE_PARENT_ROTATE.
-            SEC2_OPCODE_PARENT_ROTATE_2 => parent_rotate_2 = true,
+            SEC2_OPCODE_PARENT_ROTATE_ADD => parent_rotate_add = true,
+            SEC2_OPCODE_PARENT_SCALE_ADD => parent_scale_add = true,
+            SEC2_OPCODE_PARENT_LIFE => parent_life = true,
             // research/xim ParticleInitializers.kt BatchingSetup: the word is an
             // expectZero32; only the marker is kept.
             SEC2_OPCODE_BATCHING_SETUP if payload + 4 <= body.len() => batching_setup = true,
@@ -3472,7 +3487,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             child_generator_2,
             specular_rot_z_track,
             specular_color_a_track,
-            parent_rotate_2,
+            parent_rotate_add,
+            parent_scale_add,
+            parent_life,
             batching_setup,
             parent_tex_coord,
             point_list_updater,
@@ -5737,22 +5754,42 @@ mod tests {
         assert!(!plain.parent_rotate);
     }
 
-    // 0x79 ParentRotateConfig: the 0x47 marker — xim maps both opcodes to the same
-    // class (research/xim ParticleGeneratorParser.kt sec2Handler).
+    // 0x79 adds the parent's rotation; it is not the 0x47 copy.
     #[test]
-    fn parent_rotate_twin_is_a_no_payload_marker() {
+    fn parent_rotate_add_is_kept_apart_from_the_copy() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
         let mut sec2 = setup.clone();
         sec2.extend(op(0x79, 1, &[]));
         sec2.extend(op(OPCODE_END, 0, &[]));
         let body = build(&sec2, 1, 1);
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
-        assert!(def.parent_rotate_2);
+        assert!(def.parent_rotate_add);
         assert!(!def.parent_rotate);
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
-        assert!(!plain.parent_rotate_2);
+        assert!(!plain.parent_rotate_add);
+    }
+
+    // 0x7A adds the parent's scale and 0x98 takes its life; both are no-payload markers.
+    #[test]
+    fn parent_scale_add_and_parent_life_are_no_payload_markers() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        sec2.extend(op(0x7A, 1, &[]));
+        sec2.extend(op(0x98, 1, &[]));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let def = ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(def.parent_scale_add);
+        assert!(def.parent_life);
+        assert!(!def.parent_scale);
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(!plain.parent_scale_add);
+        assert!(!plain.parent_life);
     }
 
     // 0x56 BatchingSetup: one expectZero32 word (research/xim ParticleInitializers.kt

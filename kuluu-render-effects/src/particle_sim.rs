@@ -5264,6 +5264,12 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // (research/xim ParticleInitializers.kt VelocityVarianceSetup — the shipped blocks all
     // sit after their 0x02, so base-plus-variance is the authored order).
     let mut vel = Vec3::from_array(g.def.init_velocity);
+    // sec2 0x46 ParentVelocity replaces the 0x02 velocity with the anchor's velocity slot times the
+    // multiplier. In shipped data it follows 0x02 and precedes every 0x03, 0x08, 0x41 and 0x67, so
+    // those still add to it. `vel` is in the DAT frame and `vel_basis` is its own inverse.
+    if let (Some(a), Some(mult)) = (g.anchor, g.def.parent_velocity) {
+        vel = a.vel * mult * g.vel_basis;
+    }
     if let Some(var) = g.def.velocity_variance {
         vel += Vec3::new(
             (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
@@ -7388,7 +7394,9 @@ mod tests {
             child_emit_billboard: false,
             specular_rot_z_track: None,
             specular_color_a_track: None,
-            parent_rotate_2: false,
+            parent_rotate_add: false,
+            parent_scale_add: false,
+            parent_life: false,
             batching_setup: false,
             parent_tex_coord: false,
             point_list_position: None,
@@ -17627,10 +17635,7 @@ mod tests {
             assert_eq!(anchor.pos, drawn);
             assert_ne!(anchor.pos, parent.origin + p.pos);
             let carried = anchor.frame.rotation * anchor.vel;
-            let expected = parent
-                .entity_world
-                .affine()
-                .transform_vector3(p.vel + p.rel_vel);
+            let expected = parent.entity_world.affine().transform_vector3(p.vel);
             assert!(carried.distance(expected) < 1e-5, "{carried} {expected}");
         }
     }
@@ -17966,8 +17971,8 @@ mod tests {
         let cp = &c[0];
         // 0x45: the parent's position adds to the child's own base; both then moved equally.
         assert_eq!(cp.pos, p.pos + c_base);
-        // 0x46: the parent's total velocity is added through the multiplier.
-        assert_eq!(cp.vel, p.vel + p.rel_vel);
+        // 0x46: the parent's velocity slot replaces the child's through the multiplier.
+        assert_eq!(cp.vel, p.vel);
         // 0x47/0x48/0x49: rotation, color and scale are copied wholesale (the anchor carries
         // the parent's rescaled rgb).
         assert_eq!(cp.rotation, p.rotation);
@@ -18025,6 +18030,124 @@ mod tests {
         assert_eq!(burst.rgb, before.rgb);
         assert_eq!(burst.scale, before.scale);
         assert_eq!(burst.scale_z, before.scale_z);
+    }
+
+    // A parent element with a velocity slot, a turned velocity, scale, life and oscillation for the
+    // parent-copy blocks to read.
+    fn anchor_parent() -> LiveGenerator {
+        let mut parent = live(def(60.0, 1.0, 0), 0.0);
+        emit(&mut parent, 60.0);
+        let p = &mut parent.particles[0];
+        p.vel = Vec3::new(1.0, 2.0, 3.0);
+        p.rel_vel = Vec3::new(0.5, 0.0, 0.0);
+        p.vel_rot = Vec3::new(0.0, std::f32::consts::FRAC_PI_2, 0.0);
+        p.rotation = Vec3::new(0.1, 0.2, 0.3);
+        p.scale = Vec2::new(0.3, 0.4);
+        p.scale_z = 0.5;
+        p.age_frames = 10.0;
+        p.osc = Some(Oscillation {
+            amplitude: [0.7, 0.8, 0.9],
+            heading: 1.25,
+        });
+        parent
+    }
+
+    fn anchored_child(parent: &LiveGenerator, cd: ParticleGeneratorDef) -> LiveGenerator {
+        let mut child = live(cd, 0.0);
+        child.anchor = Some(AnchorState::from_particle(
+            parent,
+            &parent.particles[0],
+            child.vel_basis,
+        ));
+        emit(&mut child, 30.0);
+        child
+    }
+
+    // sec2 0x46 replaces the 0x02 velocity with the anchor's unrotated velocity slot; a later 0x08
+    // still adds to it (ROM9/3/73.DAT gl07 carries 0x46).
+    #[test]
+    fn parent_velocity_replaces_the_authored_velocity_and_later_blocks_add() {
+        const MULTIPLIER: f32 = 2.0;
+        const RELATIVE_SPEED: f32 = 3.0;
+        let parent = anchor_parent();
+        let mut cd = def(60.0, 1.0, 0);
+        cd.init_velocity = [5.0, 5.0, 5.0];
+        cd.parent_velocity = Some(MULTIPLIER);
+        let replaced = anchored_child(&parent, cd);
+        assert_eq!(
+            replaced.particles[0].vel,
+            parent.particles[0].vel * MULTIPLIER
+        );
+
+        cd.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 0.0,
+            base_radius: 1.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            offsets_batched_element: false,
+        });
+        cd.relative_velocity = Some(RELATIVE_SPEED);
+        let added = anchored_child(&parent, cd);
+        let relative = added.particles[0].vel - parent.particles[0].vel * MULTIPLIER;
+        assert!(
+            (relative.length() - RELATIVE_SPEED).abs() < 1e-5,
+            "{relative}"
+        );
+    }
+
+    // sec2 0x79 adds the anchor's rotation and 0x7A its scale (ROM/337/59.DAT mx08 and
+    // ROM/226/20.DAT kma3); 0x49 copies all three scale components.
+    #[test]
+    fn parent_rotate_add_scale_add_and_scale_copy_follow_the_anchor() {
+        let parent = anchor_parent();
+        let anchor = &parent.particles[0];
+        let mut cd = def(60.0, 1.0, 0);
+        cd.init_rotation = [0.5, 0.0, 0.0];
+        cd.init_scale = [1.0, 2.0, 3.0];
+        cd.parent_rotate_add = true;
+        cd.parent_scale_add = true;
+        let added = anchored_child(&parent, cd);
+        let p = &added.particles[0];
+        assert_eq!(p.rotation, Vec3::new(0.5, 0.0, 0.0) + anchor.rotation);
+        assert_eq!(p.scale, Vec2::new(1.0, 2.0) + anchor.scale);
+        assert_eq!(p.scale_z, 3.0 + anchor.scale_z);
+
+        cd.parent_scale_add = false;
+        cd.parent_scale = true;
+        let copied = anchored_child(&parent, cd);
+        assert_eq!(copied.particles[0].scale, anchor.scale);
+        assert_eq!(copied.particles[0].scale_z, anchor.scale_z);
+    }
+
+    // sec2 0x98 copies the anchor's age and life, so the child dies with its parent, and the x
+    // oscillation amplitude and heading (ROM4/0/21.DAT d_ri/effe/lake/ppp1). An endless parent has
+    // no remaining life to copy.
+    #[test]
+    fn parent_life_copies_life_and_x_oscillation() {
+        let mut parent = anchor_parent();
+        let mut cd = def(30.0, 1.0, 0);
+        cd.parent_life = true;
+        let mut child = anchored_child(&parent, cd);
+        let p = &child.particles[0];
+        assert_eq!((p.age_frames, p.life_frames), (10.0, 60.0));
+        let osc = p.osc.as_ref().expect("oscillation slot");
+        assert_eq!(osc.amplitude, [0.7, 0.0, 0.0]);
+        assert_eq!(osc.heading, 1.25);
+
+        child.stopped = true;
+        advance_generator(&mut child, 49.0);
+        assert_eq!(child.particles.len(), 1);
+        advance_generator(&mut child, 1.0);
+        assert!(
+            child.particles.is_empty(),
+            "the child expires with its parent"
+        );
+
+        parent.particles[0].life_frames = f32::INFINITY;
+        let endless = anchored_child(&parent, cd);
+        assert_eq!(endless.particles[0].life_frames, 30.0);
+        assert!(endless.particles[0].osc.is_none());
     }
 
     // The weather transition fades a whole celestial set through its root generator. The
