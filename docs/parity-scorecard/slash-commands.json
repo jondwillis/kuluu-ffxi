@@ -582,17 +582,20 @@
    "family": "slash-commands",
    "scenario": "/invite with no argument, outdoors",
    "status": "matched",
-   "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
-   "identity": "november"
+   "bead": "kuluu-next-cysvf",
+   "evidence": "docs/seek-party-invite-paired-implement-084c-w710-20261226.json",
+   "identity": "084c-w710-d601a0203",
+   "reason": "Both print nothing and toggle the seek-party flag; the reference sends c2s 0x0DC (corrects the earlier 'sends nothing' reading)."
   },
   {
    "family": "slash-commands",
    "scenario": "/autogroup with no argument, outdoors",
-   "status": "matched",
-   "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-november-gate4-observations.json; Kuluu check 2026-12-15 build of implement-e684-w36 (Surveythrn, shared trial server): the bare command printed no chat line and sent nothing; frame build/implement-e684-w36/silent_kuluu.png",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-d2lh7",
+   "evidence": "docs/seek-party-invite-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/cysvf/tap-invite.json",
+   "identity": "084c-w710-d601a0203",
+   "reason_class": "needs-fix",
+   "reason": "The reference sends c2s 0x0DC (0x8000) and toggles the automatic party flag; Kuluu d601a0203 sends nothing. Both print nothing."
   },
   {
    "family": "slash-commands",
@@ -2791,6 +2794,15 @@
    "bead": "kuluu-next-1yjl.40.1",
    "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "typed /invite on, /invite off and bare /invite switch the seek-party flag",
+   "status": "matched",
+   "reason": "Same c2s effect, server flag, own icon, Party row 1 label and silent chat in both clients.",
+   "bead": "kuluu-next-cysvf",
+   "evidence": "docs/seek-party-invite-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/cysvf/invite_sheet.png, party_off.png, party_on.png",
+   "identity": "084c-w710-d601a0203"
   }
  ]
 }
