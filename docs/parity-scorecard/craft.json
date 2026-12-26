@@ -587,12 +587,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.16",
-   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
-   "reason": "Kuluu c6c862cd8 releases early: give-up before the bite 3.24 s median (n=7) against reference 3.71 s; natural no-bite 3.23 s median (n=28) against stored 3.58-3.85 s. About 0.5 s short, outside the 0.3 s acceptance.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-result-to-idle-recheck-kuluu-implement-d433-w84-20261225.json",
+   "reason": "Kuluu 0cc2880b9: result to idle give-up 3.65 s median (n=10) against reference 3.71 s; natural no-bite 3.62 s (n=11) against stored 3.58-3.85 s. All 21 releases left on the 8th datagram, at least 0.027 s past the 7th. Timeout not run.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -949,8 +948,8 @@
    "scenario": "Fishing: release after a server-set status 59 (rod break) during the fight, Hume M",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.16",
-   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
-   "reason": "Kuluu c6c862cd8, status forced by !exec during the cast wait (the method that scored it different): 4.87 s median (n=5, 4.80-5.02) against reference 5.01 s. Forcing it inside a fight was not re-run.",
+   "evidence": "docs/fishing-result-to-idle-recheck-kuluu-implement-d433-w84-20261225.json",
+   "reason": "Kuluu 0cc2880b9, status forced by !exec during the cast wait: 4.80 s median (n=3, 4.80-5.17) against reference 5.01 s. Forcing it inside a fight was not re-run.",
    "identity": "november"
   },
   {
@@ -958,8 +957,8 @@
    "scenario": "Fishing: release after a server-set status 60 (line break) during the fight, Hume M",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.16",
-   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
-   "reason": "Kuluu c6c862cd8, status forced during the cast wait: 4.80 s median (n=5, 4.79-5.00) against reference 4.92 s.",
+   "evidence": "docs/fishing-result-to-idle-recheck-kuluu-implement-d433-w84-20261225.json",
+   "reason": "Kuluu 0cc2880b9, status forced during the cast wait: 4.84 s median (n=3, 4.80-4.86) against reference 4.92 s.",
    "identity": "november"
   },
   {
@@ -1003,8 +1002,8 @@
    "scenario": "Fishing: release delay after a natural line break (status 60), Hume M",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.16",
-   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
-   "reason": "Kuluu c6c862cd8 natural line breaks 4.86 s median (n=7, 4.80-4.93) against stored reference 4.92 s.",
+   "evidence": "docs/fishing-result-to-idle-recheck-kuluu-implement-d433-w84-20261225.json",
+   "reason": "Kuluu 0cc2880b9 natural line breaks 4.81 s median (n=6, 4.74-5.20) against stored reference 4.92 s.",
    "identity": "november"
   },
   {
