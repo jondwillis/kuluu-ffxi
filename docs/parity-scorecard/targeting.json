@@ -906,11 +906,11 @@
   {
    "family": "targeting",
    "scenario": "Typed /bow <stnpc> while not engaged: sub-target cursor",
-   "status": "different",
-   "reason": "Typed /bow <stnpc> and /target <stnpc> open a sub-target cursor in the reference. Kuluu emotes /bow with no pick and ignores /target <stnpc>.",
+   "status": "matched",
+   "reason": "Within tolerance: /bow and /target <stnpc> open the sub-target cursor on the nearest NPC, Tab moves it, Enter confirms with the same lines and main-target rule, Escape cancels.",
    "bead": "kuluu-next-n2df.28",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/c8_ref.png",
-   "identity": "084c-w540-540f623d1",
+   "evidence": "artifacts/implement-084c-w578/k2_2_ref.png; artifacts/implement-084c-w578/tga_0_kuluu.png",
+   "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
   },
   {

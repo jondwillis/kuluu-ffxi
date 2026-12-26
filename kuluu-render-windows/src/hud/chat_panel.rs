@@ -216,9 +216,6 @@ pub struct ChatPanelDecay {
     pub hidden_lines: usize,
     /// When the next text line is hidden.
     pub next_drop_secs: f32,
-    /// A settings change opened the window at its maximum, and no line has arrived since.
-    /// Those rows are not counted lines, so the next line restarts the count.
-    pub redrawn: bool,
     /// Text lines drawn now; eases to the shown lines one line per
     /// [`ROW_STEP_SECS`]. A hidden log, and a gain of more than one line,
     /// apply at once: neither is observed in the reference.
@@ -243,10 +240,6 @@ impl ChatPanelDecay {
         if lines == 0 {
             return;
         }
-        if std::mem::take(&mut self.redrawn) {
-            self.shown_rows = 0;
-            self.hidden_lines = 0;
-        }
         if self.shown_rows + lines > cap {
             // The oldest shown row is a different, older one now.
             self.hidden_lines = 0;
@@ -264,7 +257,6 @@ impl ChatPanelDecay {
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
         self.hidden_lines = 0;
-        self.redrawn = false;
         self.next_drop_secs = now + self.window.secs_per_row();
     }
 
@@ -273,8 +265,7 @@ impl ChatPanelDecay {
     /// reference does for any value change on a Window page. Switching
     /// Reactive ON therefore starts the shrink. A Multi-window switch
     /// redraws the windows too: the reference showed them at once after
-    /// Vertical, Horizontal and OFF. The next line after a redraw leaves a
-    /// one-row window (kuluu-next-8q16, seen once).
+    /// Vertical, Horizontal and OFF.
     pub fn view(&mut self, view: PanelView, cap: usize, now: f32) {
         self.window = view.settings;
         let changed = self.seen_view.is_some_and(|seen| {
@@ -285,7 +276,6 @@ impl ChatPanelDecay {
         self.seen_view = Some(view);
         if changed {
             self.hold(cap, now);
-            self.redrawn = true;
         }
     }
 
