@@ -1191,6 +1191,16 @@
    "bead": "kuluu-next-9a3lw",
    "evidence": "artifacts/implement-d433-w144/pair_table.json, docs/remote-pc-paired-observations-implement-d433-w144-20261226.json",
    "identity": "d433-w144-03aa94b6c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera rest distance after a wall stop in Selbina (22.9, 82.5)",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Kuluu 03aa94b6c stayed near the player (0.3 to 0.65 yalm) in 6 of 7 runs; the only reference run at that stop settled at 4.70 yalm. Needs 5 reference runs.",
+   "bead": "kuluu-next-wws.34",
+   "evidence": "docs/camera-nan-float-and-corner-jitter-check-implement-d433-w146-20261226.json",
+   "identity": "november"
   }
  ]
 }
