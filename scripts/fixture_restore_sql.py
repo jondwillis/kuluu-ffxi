@@ -1,4 +1,4 @@
-"""Build an UPDATE-only character restore from a complete UTF-8 SQL dump row."""
+"""Build an UPDATE-only character restore from a complete SQL dump row."""
 
 import re
 
@@ -9,7 +9,17 @@ _ESCAPES = {"0": b"\0", "b": b"\b", "n": b"\n", "r": b"\r", "t": b"\t",
             "Z": b"\x1a", "'": b"'", '"': b'"', "\\": b"\\"}
 
 
-def _values(source):
+def _string_literal(value):
+    """CONVERT turns bytes that are not UTF-8 into NULL, so those stay a binary literal."""
+    hexadecimal = "X'" + value.hex() + "'"
+    try:
+        value.decode("utf-8")
+    except UnicodeDecodeError:
+        return hexadecimal
+    return f"CONVERT({hexadecimal} USING utf8mb4)"
+
+
+def _values(source, encoding):
     result = []
     position = 0
     while position < len(source):
@@ -35,10 +45,10 @@ def _values(source):
                     value.extend(_ESCAPES[source[position]])
                     position += 1
                 else:
-                    value.extend(char.encode("utf-8"))
+                    value.extend(char.encode(encoding))
             else:
                 raise ValueError("Unterminated dump string")
-            result.append("CONVERT(X'" + value.hex() + "' USING utf8mb4)")
+            result.append(_string_literal(bytes(value)))
             while position < len(source) and source[position].isspace():
                 position += 1
             if position < len(source) and source[position] != ",":
@@ -62,21 +72,25 @@ def _values(source):
 def character_update_from_dump(dump, *, char_id, account_id):
     """Restore one existing character without activating INSERT or DELETE triggers.
 
-    Only column-listed, single-row UTF-8 mysqldump INSERT records are supported.
+    Only column-listed, single-row mysqldump INSERT records are supported. Pass the dump as `bytes`
+    to keep bytes that are not UTF-8; a `str` dump is encoded as UTF-8.
     Hexadecimal UTF-8 expressions preserve strings across session quoting modes and character sets.
     Callers own offline checks, transactional row locks, trigger audits and exact readback.
     Missing rows are never recreated. The caller must detect them during readback.
     """
     if any(type(value) is not int or not 0 < value <= 0xffffffff for value in (char_id, account_id)):
         raise ValueError("Expected positive character and account identifiers")
-    inserts = [line.strip() for line in dump.splitlines() if re.match(r"\s*INSERT\b", line, re.I)]
+    # Latin-1 maps each byte to one character. `str.splitlines` would also break at bytes such as 0x85.
+    encoding, lines = (("latin-1", dump.decode("latin-1").split("\n")) if isinstance(dump, bytes)
+                       else ("utf-8", dump.splitlines()))
+    inserts = [line.strip(" \t\r") for line in lines if re.match(r"\s*INSERT\b", line, re.I)]
     if len(inserts) != 1:
         raise ValueError("Expected exactly one complete INSERT row")
     row = re.fullmatch(r"INSERT INTO `chars` \((.+)\) VALUES \((.+)\);", inserts[0])
     if row is None or not _COLUMNS.fullmatch(row[1]):
         raise ValueError("Expected a complete chars INSERT row")
     names = re.findall(r"`([^`]+)`", row[1])
-    values = _values(row[2])
+    values = _values(row[2], encoding)
     if len(names) != len(set(names)) or len(names) != len(values):
         raise ValueError("Duplicate columns or mismatched value count")
     fields = dict(zip(names, values))
