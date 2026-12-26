@@ -196,8 +196,10 @@ fn read_words(dll: &[u8], head: &[u16], count: usize) -> Vec<u16> {
     table_at(dll, &head, count * 2)
         .map(|table| {
             table
-                .chunks_exact(2)
-                .map(|word| u16::from_le_bytes([word[0], word[1]]))
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|word| u16::from_le_bytes(*word))
                 .collect()
         })
         .unwrap_or_default()
@@ -208,7 +210,9 @@ fn read_effects(dll: &[u8]) -> Vec<EvolithEffect> {
         return Vec::new();
     };
     table
-        .chunks_exact(EFFECT_STRIDE)
+        .as_chunks::<EFFECT_STRIDE>()
+        .0
+        .iter()
         .map(|entry| {
             let mut values = [0i8; EFFECT_VALUES];
             for (value, byte) in values.iter_mut().zip(&entry[4..]) {
