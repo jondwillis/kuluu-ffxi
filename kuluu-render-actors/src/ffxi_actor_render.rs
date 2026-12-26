@@ -16543,9 +16543,10 @@ mod pose_resolution_tests {
             "the raised mob returns to idle within the death-clip length"
         );
 
-        // Self case: self's entity hp_pct stays 100 (it only updates when CHAR_PC carries
-        // UPDATE_HP), so death and raise both arrive through the party row / homepoint timer
-        // channel that self_dead reads (snapshot.rs resolve_self).
+        // Self case after a login on a corpse: self's entity hp_pct keeps the login value 0 (it
+        // only updates when CHAR_PC carries UPDATE_HP), so death and raise both arrive through
+        // the party row / homepoint timer channel that self_dead reads (snapshot.rs
+        // resolve_self).
         let loaded = load_pc(&install_root, 1, false, &[], None, None, None)
             .expect("installed retail PC DAT");
         let skin = app
@@ -16576,7 +16577,7 @@ mod pose_resolution_tests {
                 z: 0.0,
             },
             heading: 0,
-            hp_pct: Some(100),
+            hp_pct: Some(0),
             bt_target_id: 0,
             face_target: 0,
             position_update: None,
@@ -16641,6 +16642,12 @@ mod pose_resolution_tests {
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot
             .death_homepoint_secs = None;
+        tick(&mut app);
+        tick(&mut app);
+        // A later snapshot still carries the login hp_pct and must not latch the death again.
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .set_changed();
         tick(&mut app);
         tick(&mut app);
         assert!(
