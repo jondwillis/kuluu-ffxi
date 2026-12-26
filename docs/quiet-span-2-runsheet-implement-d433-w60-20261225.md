@@ -361,12 +361,12 @@ EOF
 python3 build/<A>/kmouse.py <KD> <MAIN>/artifacts/vxne.7-ref-c7a1/t1-rdrag.json build/<A>/t1-rdrag-1.json
 ```
 
-Three runs of each of the four traces. Reset the camera between runs with
-`{"camera":{"pitch":P,"yaw":Y}}` on key-drive, using the first sample of run 1.
+Three runs of each of the four traces. Before every run send `!pos` again and wait 14 s. Checked
+(implement-d433-w62): `{"camera":...}` does not reset the pitch and sends no reply, so do not wait for one.
 
 Known trap (Bead description): key-drive cursor moves are ignored while the cursor is locked, so a second right
-drag can do nothing. If a run shows no change, relaunch for that run. `unchecked:` whether `{"motion":[dx,dy]}`
-works instead. `unchecked:` the sign of Kuluu pitch; compare the size of the change.
+drag can do nothing. If a run shows no change, relaunch for that run. No drag was ignored in 24 runs. Kuluu yaw has the opposite
+sign to the reference trace; pitch has the same sign. Compare the size of the change.
 
 Reference values (read from the traces):
 
@@ -604,6 +604,6 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
 - A2: re-entry by walking (the relaunch was used). Run by implement-d433-w62; its Kuluu captures ran 27.3 to
   28.0 FPS.
 - A3: run by implement-d433-w62 (see the section).
-- A4: the motion fallback for a locked cursor; the sign of Kuluu pitch.
+- A4: run by implement-d433-w62.
 - B1: the tcpdump container command; clear header bytes; event order around the idle status.
 - B2: the Selbina line text; departure legs other than 08:00.
