@@ -4,6 +4,7 @@
 //! only and covers every sender: the keys, the typed commands and the movement stand-up
 //! (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
 
+use ffxi_proto::decode::animation;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -26,6 +27,25 @@ impl RestSendGate {
         }
         admitted
     }
+}
+
+/// An own animation byte the reference's `/heal` accepts beside standing and resting. Its
+/// server name is unknown.
+const UNNAMED_CAMP_STATUS: u8 = 7;
+
+/// Whether the reference builds c2s 0x0E8 while the own animation byte is `status`, for every
+/// `/heal` mode. Otherwise its handler returns without a packet or a line
+/// (docs/zone-in-event-and-rest-status-gate-static-implement-d433-w85-20261225.json).
+pub(super) fn camp_admitted_at(status: u8) -> bool {
+    matches!(
+        status,
+        animation::NONE | UNNAMED_CAMP_STATUS | animation::HEALING
+    )
+}
+
+/// The same test for `/sit` and c2s 0x0EA.
+pub(super) fn sit_admitted_at(status: u8) -> bool {
+    matches!(status, animation::NONE | animation::SIT)
 }
 
 #[cfg(test)]
@@ -64,6 +84,14 @@ mod tests {
         assert!(gate.admit(codec::SIT, start));
         assert!(!gate.admit(codec::SIT, start + Duration::from_millis(800)));
         assert!(gate.admit(codec::SIT, start + Duration::from_millis(1100)));
+    }
+
+    #[test]
+    fn rest_requests_pass_only_from_their_own_statuses() {
+        let admitted =
+            |gate: fn(u8) -> bool| (0..=u8::MAX).filter(|&s| gate(s)).collect::<Vec<_>>();
+        assert_eq!(admitted(camp_admitted_at), [0, 7, animation::HEALING]);
+        assert_eq!(admitted(sit_admitted_at), [0, animation::SIT]);
     }
 
     #[test]
