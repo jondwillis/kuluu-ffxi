@@ -1,0 +1,36 @@
+{
+ "beads": ["kuluu-next-cm1hd", "kuluu-next-lfmpq", "kuluu-next-dwfc.26"],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w632",
+ "identities": {"kuluu": "39d42d10d (implement-084c stage 22)", "control": "716b61d65 (stage 21)", "reference": "pin 4cb22de1, game 30261102_0"},
+ "mamook_saka": {
+  "server": "shared xi-trial, zone 65",
+  "result": "match",
+  "kuluu_positions": "sak1..sak3 elements lie on the point-list path (about -127..-74, 15, -35..-89); the origin stays at base 0,15,0 but no element draws there",
+  "age_paired_distance_yalm": {"sak1": [1.32, 1.66, 7], "sak2": [0.33, 1.02, 12], "sak3": [0.2, 0.89, 17]},
+  "distance_columns": "median, maximum, samples; the Kuluu path is interpolated between samples 8 s apart",
+  "frames": "artifacts/implement-084c-w632/mamook_ref.png, mamook_kuluu_39d42.png, mamook_fish_kuluu_39d42.png",
+  "zone_165": "27 maou/mao2/mao3 rows equal in 39d42 and 716b61 and the frames look the same. The 54 moved generators (g001-g006, gk, gs) do not run on a GM visit, so they are not checked."
+ },
+ "rod_shadow_high": {
+  "server": "shared xi-trial, zone 248, player:setPos(44.5,1.04142,-44.5,64,248), Willow Fishing Rod, Little Worm, /fish",
+  "result": "match",
+  "kuluu": "39d42 under High: one thin continuous line from the hand shadow to the tip, apart from the body silhouette; same shape as the reference frame artifacts/implement-084c-w628/rod_high_selbina_ref.png",
+  "normal": "39d42 and 716b61 look the same under Normal",
+  "control_high": "716b61 also draws one continuous, slightly beaded line at this pose, so the dashed line of the report was not reproduced here",
+  "frames": "artifacts/implement-084c-w632/rod_shadow_sheet.png, rod_s22_high.png, rod_s21_high.png"
+ },
+ "barge_voyage": {
+  "server": "local slot, --why transport, zones 1 and 230, host load about 45",
+  "result": "fail: the acceptance of 0.5 s is not met on two zone-ins",
+  "sign": "positive is Kuluu ahead of the reference at the same point of the path",
+  "rides": [
+   {"ride": 2, "sampler": "reference script as a subprocess", "first_30_s": -0.16, "at_150_185_s": 0.56, "reference_login_later_s": 1.19},
+   {"ride": 3, "sampler": "reference script as a subprocess", "first_30_s": 0.79, "note": "zoned in near the arrival, 40 s of samples", "reference_login_later_s": 0.82},
+   {"ride": 4, "sampler": "reference script as a subprocess", "first_30_s": -1.49, "at_60_90_s": -1.13, "reference_login_later_s": 0.24},
+   {"ride": 5, "sampler": "reference census in process, median read 57 ms, curve distance 0.05 yalm", "first_30_s": 1.18, "at_30_60_s": 1.45, "at_90_120_s": 1.78, "reference_login_later_s": 1.82}
+  ],
+  "read": "Before the change the lag was 4.6 to 7.3 s. Ride 5 grows 0.006 s for each second, as the 34 ms against 34.2 ms frame predicts, from a start offset of 1.2 s. The cause of the start offset is not measured. Candidates: the two clients seed from the whole-second server clock at different instants, and each holds the progress for its own load time.",
+  "evidence": "artifacts/implement-084c-w632/barge_ride2..5.json with .tap.json, barge_lag.py, barge_ride_sampler.py"
+ }
+}

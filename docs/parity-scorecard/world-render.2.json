@@ -11652,6 +11652,15 @@
    "bead": "kuluu-next-fk50.203",
    "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
    "identity": "084c-w628-3b8fe867c-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mamook: saka fish particles swim on their point-list path",
+   "status": "matched",
+   "reason": "Elements at the same age lie on the same path in both clients, and the paired frame shows the fish in the water.",
+   "bead": "kuluu-next-cm1hd",
+   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json; artifacts/implement-084c-w632/mamook_ref.png",
+   "identity": "w632-39d42d10d"
   }
  ]
 }
