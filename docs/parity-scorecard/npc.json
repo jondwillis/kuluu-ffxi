@@ -4849,6 +4849,15 @@
    "bead": "kuluu-next-zm81.24",
    "evidence": "artifacts/implement-084c-w568/summary.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 758: ground and sky brightness at the same Vana hour and weather",
+   "status": "matched",
+   "reason": "Lockstep pair at night (Vana 22.75 to 2.0, suny): seven ground, sky and wall patches agree within 2.2 screen values; the high-angle and later shots look the same.",
+   "bead": "kuluu-next-yxn4.138",
+   "evidence": "docs/event-758-brightness-paired-implement-d433-w96-20261226.json; artifacts/implement-d433-w96/highangle.png",
+   "identity": "d433-w96-bb2e88e0c"
   }
  ]
 }
