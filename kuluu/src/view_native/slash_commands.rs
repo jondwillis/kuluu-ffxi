@@ -36,6 +36,7 @@ pub use emotes::EmoteCommandsPlugin;
 use emotes::*;
 mod chat;
 use chat::chat_or_error;
+pub(crate) use chat::tell_outcome;
 pub use chat::ChatCommandsPlugin;
 #[cfg(test)]
 use chat::*;
@@ -6116,6 +6117,17 @@ pub(crate) mod tests {
             let out = parse_slash_t(line, &empty_entities(), origin(), None, None);
             assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
+    }
+
+    #[test]
+    fn tell_takes_a_name_of_fifteen_letters_and_refuses_sixteen() {
+        let parse = |line| parse_slash_t(line, &empty_entities(), origin(), None, None);
+        assert!(matches!(
+            parse("/tell Abcdefghijklmno hi"),
+            SlashOutcome::Command(AgentCommand::Tell { .. })
+        ));
+        let line = "/tell Abcdefghijklmnop hi";
+        assert!(is_command_error(&parse(line), line));
     }
 
     #[test]
