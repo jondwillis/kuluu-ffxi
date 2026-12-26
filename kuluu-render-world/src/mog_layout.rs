@@ -36,6 +36,10 @@ use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::ffxi_zone_material::FfxiZoneMaterial;
 
+/// The cell the reference centres a new furnishing on when no floor
+/// furnishing is selected (`FFXiMain.dll` 30261102_0 VA 0x101CE980).
+const DEFAULT_START: (i8, i8) = (9, 12);
+
 /// Height of the floor grid above the floor (VA 0x101D0920).
 const LIFT: f32 = 0.04;
 
@@ -112,13 +116,20 @@ impl Footprint {
     }
 }
 
-/// The cell a new placement starts at: the footprint centred on the grid of
-/// `floor`, rounded west. The column rule is inferred from the 4x6 bed, which
-/// the reference started at column 7, not 8. The 3x5 table's start column was
-/// not measured.
-pub fn start_cell(width: i8, depth: i8, floor: u8) -> (i8, i8) {
-    let (columns, rows) = ffxi_dat::furnishing::floor_cells(floor);
-    ((columns - width - 1) / 2, (rows - depth) / 2)
+/// The cell a new `width` by `depth` placement starts at: the footprint centred
+/// on `selected`, the cell of the selected floor furnishing, or on
+/// [`DEFAULT_START`] without one, and kept on the grid of `floor` (VA
+/// 0x101CE980, 0x101CE720).
+pub fn start_cell(selected: Option<(i8, i8)>, width: i8, depth: i8, floor: u8) -> (i8, i8) {
+    let (column, row) = selected.unwrap_or(DEFAULT_START);
+    let at_base = Footprint {
+        column,
+        row,
+        width,
+        depth,
+    };
+    let start = step(at_base, -(width / 2), -(depth / 2), floor);
+    (start.column, start.row)
 }
 
 /// `footprint` moved by `columns` and `rows`, kept on the grid of `floor`. The
@@ -357,15 +368,24 @@ fn sync_layout_cursor(
                 .and_then(|dialog| dialog.layout_item())
                 .map(|item| (item.container, item.slot));
             let listed = |id: &(u8, u8)| idle.objects.iter().any(|(other, _)| other == id);
-            idle.object = item
-                .filter(listed)
-                .or_else(|| cursor.object.filter(listed))
-                .or_else(|| idle.objects.first().map(|(id, _)| *id));
+            idle.object = object_under_cursor(
+                &idle.objects,
+                &cursor.objects,
+                [idle.confirmed, item, cursor.object],
+            );
             idle.focus = idle
                 .objects
                 .iter()
                 .find(|(id, _)| Some(*id) == idle.object)
                 .and_then(|(_, object)| view_point(object.position));
+            // Until then the view stays on the cell Enter sent.
+            if idle.confirmed.is_some_and(|id| !listed(&id)) {
+                idle.focus = cursor
+                    .footprint
+                    .and_then(|footprint| footprint_on_floor(cursor.floor, footprint))
+                    .map(|(centre, _)| centre)
+                    .or(cursor.focus);
+            }
         }
         if *cursor != idle {
             *cursor = idle;
@@ -397,7 +417,17 @@ fn sync_layout_cursor(
     let (column, row) = edit
         .from
         .map(|cell| (cell.column, cell.row))
-        .unwrap_or_else(|| start_cell(size.width, size.depth, floor));
+        .unwrap_or_else(|| {
+            let selected = shown_placements(snapshot)
+                .find(|placed| Some((placed.container, placed.slot)) == cursor.object)
+                .filter(|placed| {
+                    table
+                        .record(placed.item)
+                        .is_some_and(|record| !record.is_wall())
+                })
+                .map(|placed| (placed.column, placed.row));
+            start_cell(selected, size.width, size.depth, floor)
+        });
     let others = shown_placements(snapshot)
         .filter(|placed| (placed.container, placed.slot) != (edit.container, edit.slot))
         .filter_map(|placed| {
@@ -476,6 +506,24 @@ fn room_view(centre: Vec3, floor: u8) -> Vec3 {
     )
 }
 
+/// The furnishing the object cursor stands on. `confirmed`, the one whose new
+/// cell Enter sent, takes it when it first shows among `objects`, then the
+/// menu's `named` furnishing, the `previous` one and the first.
+fn object_under_cursor(
+    objects: &[((u8, u8), CursorObject)],
+    seen: &[((u8, u8), CursorObject)],
+    [confirmed, named, previous]: [Option<(u8, u8)>; 3],
+) -> Option<(u8, u8)> {
+    let listed = |id: &(u8, u8)| objects.iter().any(|(other, _)| other == id);
+    confirmed
+        .filter(|id| listed(id) && !seen.iter().any(|(other, _)| other == id))
+        .or_else(|| named.filter(listed))
+        .or_else(|| previous.filter(listed))
+        .or_else(|| objects.first().map(|(id, _)| *id))
+}
+
+/// The furnishings on this floor as the object cursor reads them, in container
+/// and slot order.
 fn cursor_objects(
     table: &ffxi_dat::furnishing::FurnishingTable,
     snapshot: &SceneSnapshot,
@@ -1142,10 +1190,15 @@ mod tests {
         depth: 6,
     };
 
+    /// The reference started a mannequin from storage on the selected bed's
+    /// cell, and a 4x6 bed in an empty room at column 7.
     #[test]
-    fn a_new_placement_starts_centred_on_the_grid() {
-        assert_eq!(start_cell(4, 6, 0), (7, 9));
-        assert_eq!(start_cell(3, 5, 0), (8, 9));
+    fn a_new_placement_starts_centred_on_the_selected_furnishing() {
+        assert_eq!(start_cell(None, 4, 6, 0), (7, 9));
+        assert_eq!(start_cell(None, 3, 5, 0), (8, 10));
+        assert_eq!(start_cell(Some((0, 6)), 2, 1, 0), (0, 6));
+        assert_eq!(start_cell(Some((5, 8)), 3, 2, 0), (4, 7));
+        assert_eq!(start_cell(Some((19, 25)), 4, 6, 1), (16, 20));
     }
 
     #[test]
@@ -1202,6 +1255,29 @@ mod tests {
             assert!(cells.contains(&free), "{free:?}");
         }
         assert_eq!(free_cells(1, &[]).len(), 20 * 26);
+    }
+
+    #[test]
+    fn enter_leaves_the_placed_furnishing_selected() {
+        let object = |slot| {
+            let object = CursorObject {
+                position: [0.0; 3],
+                wall_rotation: None,
+                half: [0.3; 2],
+                level: 0,
+                carries: false,
+            };
+            ((1, slot), object)
+        };
+        let (bed, placed) = (object(1), object(2));
+        let pick = |objects: &[_], seen: &[_], previous| {
+            object_under_cursor(objects, seen, [Some(placed.0), None, Some(previous)])
+        };
+        // Until the server's placement arrives the bed keeps the cursor.
+        assert_eq!(pick(&[bed], &[], bed.0), Some(bed.0));
+        assert_eq!(pick(&[bed, placed], &[bed], bed.0), Some(placed.0));
+        // A later step off the placed furnishing stays.
+        assert_eq!(pick(&[bed, placed], &[bed, placed], bed.0), Some(bed.0));
     }
 
     #[test]
