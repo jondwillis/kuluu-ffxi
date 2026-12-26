@@ -281,9 +281,9 @@
    "scenario": "Held left turn beside a Mog House 1F bookshelf: frame-to-frame chase eye distance",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference motion log alternates the eye between 0.6 and 2.9 in consecutive samples (1.2, 2.6, 1.4, 0.6, 2.3) at azimuth -80 to -105; Kuluu holds 0.54 to 0.68.",
+   "reason": "Kuluu 77c2d1965 (2026-12-25) now alternates like the reference (-80..-105: 0.60 to 2.9; the old 0.54..0.68 hold is gone). Two runs of 8 held turns against the w39 reference turns: at -75..-55, 85% of samples lie within 0.2 yalm of a reference sample within 1 degree (reference against itself 94%); at -110..-80 only 61% (82%), with in-between distances 0.8 to 1.8 that the reference does not show there. Sample phase can cause part of this; no per-frame replay yet.",
    "bead": "kuluu-next-i6k9",
-   "evidence": "artifacts/implement-b978-w39/furcc/ref_cont_on_*.json; artifacts/implement-b978-w48/ku_cont_*.json",
+   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/bookshelf/compare.txt; artifacts/implement-084c-w573/bookshelf/turns1.json; artifacts/implement-084c-w573/bookshelf/turns2.json",
    "identity": "november"
   },
   {
