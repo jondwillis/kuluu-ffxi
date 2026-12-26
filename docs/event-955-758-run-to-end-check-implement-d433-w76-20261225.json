@@ -1,0 +1,9 @@
+{
+ "id": "event-955-758-run-to-end-check-implement-d433-w76-20261225",
+ "actor": "implement-d433-w76",
+ "beads": ["kuluu-next-yxn4.137"],
+ "identities": {"kuluu": "c6c862cd8, baseline, --timing, 1280x720, Surveysixn", "server": "shared xi-trial", "reference": "not run"},
+ "method": "Zone 230, !cs 758 (three runs, see the yxn4.24 record) and !cs 955 (Enter 0.7 s after each line).",
+ "result": {"758": "three runs, each exit=ScriptEnded, 0 deadline releases", "955": "ran 69 s to exit=ScriptEnded, 12 lines, 1974 event steps, 0 deadline releases"},
+ "evidence": "artifacts/implement-d433-w76/e955, artifacts/implement-d433-w76/a1"
+}
