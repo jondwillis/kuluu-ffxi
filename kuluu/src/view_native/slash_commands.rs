@@ -8455,7 +8455,7 @@ pub(crate) mod tests {
         ));
     }
 
-    /// Commands that open their own picker on a sub-target token keep it.
+    /// Commands that open their own picker on a sub-target token keep it. `/ws` needs a battle.
     #[test]
     fn action_commands_still_open_the_picker_on_a_sub_target_token() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
@@ -8467,7 +8467,7 @@ pub(crate) mod tests {
         ] {
             assert!(
                 matches!(
-                    parse_slash_as(line, &entities, Some(7), None, &[], None, None),
+                    parse_slash_as(line, &entities, Some(7), None, &[], Some(7), None),
                     SlashOutcome::OpenSubTarget { .. }
                 ),
                 "{line}"
