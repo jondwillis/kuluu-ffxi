@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 use super::super::cues::{Cue, LobbyCues};
 use super::super::input::{self, LobbyKey};
+use super::super::{PadConfigOpen, PadConfigRequested};
 use super::model::{ConfigCursor, ConfigEvent, ConfigRow, TitleSettings};
 use super::TitleConfigOpen;
 use crate::launcher_store::TitleConfig;
@@ -19,6 +20,8 @@ pub(super) fn title_config_keys_system(
     mut keys: MessageReader<KeyboardInput>,
     mut pad: MessageReader<LauncherNav>,
     open: Option<Res<TitleConfigOpen>>,
+    pad_config: Option<Res<PadConfigOpen>>,
+    mut pad_config_requests: MessageWriter<PadConfigRequested>,
     mut cursor: ResMut<ConfigCursor>,
     mut settings: ResMut<TitleSettings>,
     mut display_return: ResMut<GraphicsReturn>,
@@ -27,7 +30,7 @@ pub(super) fn title_config_keys_system(
     mut cues: LobbyCues,
 ) {
     let pressed = input::read(&mut keys, &mut pad);
-    if open.is_none() {
+    if open.is_none() || pad_config.is_some() {
         return;
     }
     for key in pressed {
@@ -41,6 +44,10 @@ pub(super) fn title_config_keys_system(
             ConfigEvent::Changed => {
                 settings.0 = values;
                 persist(&settings);
+            }
+            ConfigEvent::OpenGamepad => {
+                pad_config_requests.write(PadConfigRequested);
+                return;
             }
             ConfigEvent::OpenDisplay => {
                 display_return.0 = Some(LauncherState::TitleMenu);
@@ -130,6 +137,7 @@ mod tests {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()
             .add_message::<LauncherNav>()
+            .add_message::<PadConfigRequested>()
             .insert_resource(TitleConfigOpen)
             .init_resource::<ConfigCursor>()
             .init_resource::<TitleSettings>()
@@ -157,6 +165,7 @@ mod tests {
         let mut app = App::new();
         app.add_message::<KeyboardInput>()
             .add_message::<LauncherNav>()
+            .add_message::<PadConfigRequested>()
             .insert_resource(TitleConfigOpen)
             .insert_resource(ConfigCursor {
                 row: 5,

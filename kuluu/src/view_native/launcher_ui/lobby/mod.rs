@@ -14,6 +14,7 @@ mod feature_icons;
 pub(super) mod help_bar;
 mod input;
 mod login_confirm;
+mod pad_config;
 pub(super) mod question_box;
 mod rename;
 mod roster;
@@ -30,6 +31,7 @@ use bevy::ui::Node;
 pub(crate) use creation::CharacterCreationPlugin;
 pub(crate) use expansion_notice::ExpansionNoticePlugin;
 pub(crate) use login_confirm::LoginConfirmPlugin;
+pub(crate) use pad_config::PadConfigPlugin;
 pub(crate) use rename::RosterRenamePlugin;
 pub(crate) use roster::CharacterRosterPlugin;
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
@@ -46,6 +48,7 @@ impl PluginGroup for LobbyPlugins {
             .add(LobbyContractsPlugin)
             .add(TitleMenuPlugin)
             .add(TitleConfigPlugin)
+            .add(PadConfigPlugin)
             .add(CharacterRosterPlugin)
             .add(LoginConfirmPlugin)
             .add(RosterRenamePlugin)
@@ -63,12 +66,14 @@ impl bevy::prelude::Plugin for LobbyContractsPlugin {
         use bevy::prelude::IntoScheduleConfigs;
         app.add_message::<LoginRequested>()
             .add_message::<RenameRequested>()
+            .add_message::<PadConfigRequested>()
             .init_resource::<LobbyPromptOpen>()
             .init_resource::<RosterMode>()
             .configure_sets(
                 bevy::prelude::Update,
                 (
-                    LobbyInputSet::Config.before(LobbyInputSet::Screen),
+                    LobbyInputSet::Config.before(LobbyInputSet::ConfigPage),
+                    LobbyInputSet::ConfigPage.before(LobbyInputSet::Screen),
                     LobbyInputSet::Screen.before(LobbyInputSet::Prompt),
                 ),
             );
@@ -122,9 +127,19 @@ pub(crate) struct LobbyPromptOpen(pub bool);
 pub(crate) enum LobbyInputSet {
     /// The title Config window, which reads keys before the title menu.
     Config,
+    /// A window the title Config window opens over itself.
+    ConfigPage,
     Screen,
     Prompt,
 }
+
+/// Title Config asks for the button-assignment window.
+#[derive(bevy::prelude::Message, Clone, Copy, Debug)]
+pub(crate) struct PadConfigRequested;
+
+/// Present while the button-assignment window is open. Title Config ignores keys meanwhile.
+#[derive(bevy::prelude::Resource, Debug)]
+pub(crate) struct PadConfigOpen;
 
 /// What the roster does with Enter on an occupied slot. The title menu
 /// chooses it before it opens the roster.

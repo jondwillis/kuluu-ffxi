@@ -15,6 +15,7 @@ use kuluu_render::{Bindings, GraphicsSettings, PadBindings};
 use crate::audio_store::{AudioStateRes, AudioStore};
 use crate::graphics_store::{GraphicsStateRes, GraphicsStore};
 use crate::keybinds_store::{KeybindsStateRes, KeybindsStore, PersistedKeybinds};
+use crate::padbinds_store::{PadBindsStore, PadBindsStoreRes};
 use crate::platform::PlatformProfile;
 
 /// The saved graphics settings, loaded before the window exists. As a plugin it publishes them
@@ -165,11 +166,32 @@ impl Plugin for KeybindsPersistencePlugin {
 
 struct PadBindsConfigurationPlugin {
     bindings: PadBindings,
+    store: PadBindsStore,
+}
+
+impl PadBindsConfigurationPlugin {
+    fn load() -> Self {
+        let (bindings, store) = crate::padbinds_store::load_or_default();
+        Self { bindings, store }
+    }
 }
 
 impl Plugin for PadBindsConfigurationPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.bindings.clone());
+        app.insert_resource(self.bindings.clone())
+            .insert_resource(PadBindsStoreRes(self.store.clone()));
+    }
+}
+
+pub(super) struct PadBindsPersistencePlugin;
+
+impl Plugin for PadBindsPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            crate::padbinds_store::persist_padbinds_on_change
+                .run_if(resource_exists::<PadBindsStoreRes>),
+        );
     }
 }
 
@@ -200,9 +222,7 @@ impl ClientConfigurationPlugins {
             graphics,
             audio: AudioConfigurationPlugin::new(audio, audio_store, mute),
             keybinds: KeybindsConfigurationPlugin::load(),
-            pad: PadBindsConfigurationPlugin {
-                bindings: crate::padbinds_store::load_or_default(),
-            },
+            pad: PadBindsConfigurationPlugin::load(),
         }
     }
 }
@@ -217,6 +237,7 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(self.keybinds)
             .add(KeybindsPersistencePlugin)
             .add(self.pad)
+            .add(PadBindsPersistencePlugin)
             .add(OverlayRegistryPlugin)
             .add(crate::marker_store::MarkerStorePlugin)
             .add(crate::item_order_store::ItemOrderStorePlugin)
@@ -235,7 +256,7 @@ impl PluginGroup for ClientConfigurationPlugins {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::padbinds_store::{PadBindsStore, PersistedPadBinds};
+    use crate::padbinds_store::PersistedPadBinds;
     use crate::platform::FormFactor;
     use kuluu_render::Preset;
     use std::path::{Path, PathBuf};
@@ -455,6 +476,7 @@ mod tests {
             },
             pad: PadBindsConfigurationPlugin {
                 bindings: PadBindings::retail(),
+                store: PadBindsStore::new(&path),
             },
         }
         .build()

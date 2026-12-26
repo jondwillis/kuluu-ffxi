@@ -5,7 +5,7 @@ use super::input::{drop_pad_presses_on_return, title_config_keys_system};
 use super::model::{ConfigCursor, TitleSettings};
 use super::title_audio::publish_title_audio;
 use super::view::{despawn_title_config, sync_title_config_view};
-use crate::view_native::launcher_ui::LauncherState;
+use crate::view_native::launcher_ui::{common, LauncherState};
 use kuluu_render::audio::AudioSet;
 
 /// The title Config window over the title menu: title music, volume, Logout
@@ -31,6 +31,9 @@ impl Plugin for TitleConfigPlugin {
                 (
                     title_config_keys_system
                         .in_set(LobbyInputSet::Config)
+                        // Reads a pad press and its synthesized key in one frame, so a
+                        // window over this one closes without closing this one too.
+                        .after(common::launcher_focus_nav_system)
                         .before(AudioSet::Play),
                     sync_title_config_view.after(LobbyInputSet::Screen),
                 )
