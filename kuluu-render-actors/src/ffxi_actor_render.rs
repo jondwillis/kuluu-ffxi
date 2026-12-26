@@ -8472,7 +8472,8 @@ pub struct FrameScratch {
     /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
     /// [`take_due_death_routines`].
     dying_routines: Vec<u32>,
-    /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
+    /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`] and
+    /// [`settled_state_routine`].
     prev_animation: HashMap<u32, u8>,
     /// The actor root each entity's model-ready step last ran on. Cross-frame memory like
     /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
@@ -8608,9 +8609,18 @@ const ENGAGE_ROUTINE: [u8; 4] = *b"ntob";
 const DISENGAGE_ROUTINE: [u8; 4] = *b"bton";
 const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUTINE];
 
+/// The routine that takes a model into the state of [`SETTLED_STATE_ANIMATION`]: a chest opens or
+/// fades out.
+const ENTER_SETTLED_STATE_ROUTINE: [u8; 4] = *b"ntoe";
+/// The routine that takes a model out of that state.
+const LEAVE_SETTLED_STATE_ROUTINE: [u8; 4] = *b"eton";
+/// Animation byte 7 ends the settled state too. What the byte means is not identified.
+const UNIDENTIFIED_LEAVE_ANIMATION: u8 = 7;
+
 /// The timeline a model routine runs as. The engage and disengage routines also name a clip
-/// (`ina?`, `in0?`, `ot0?`), which the reference plays. `inte` keeps its motion too, since the
-/// pose pass holds no pose for its state. The other model routines only drive effects here:
+/// (`ina?`, `in0?`, `ot0?`), which the reference plays. `inte`, `ntoe` and `eton` keep their
+/// motion too, since the pose pass holds no pose for their state. The other model routines only
+/// drive effects here:
 /// their pose comes from the special-pose state. So does the pose of a `bton` started by a
 /// death (`at_death`): which pose wins there is not observed.
 /// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
@@ -8619,9 +8629,13 @@ fn model_routine_timeline(
     routine: &[u8; 4],
     at_death: bool,
 ) -> Option<crate::routine_timeline::ActiveScheduler> {
-    if *routine == SETTLED_STATE_ROUTINE
-        || (!at_death && BATTLE_TRANSITION_ROUTINES.contains(routine))
-    {
+    let settled_state = [
+        SETTLED_STATE_ROUTINE,
+        ENTER_SETTLED_STATE_ROUTINE,
+        LEAVE_SETTLED_STATE_ROUTINE,
+    ]
+    .contains(routine);
+    if settled_state || (!at_death && BATTLE_TRANSITION_ROUTINES.contains(routine)) {
         crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
     } else {
         crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
@@ -8641,6 +8655,33 @@ fn battle_transition_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4
         (NONE, ATTACK) => Some(ENGAGE_ROUTINE),
         (ATTACK, NONE | DEATH) => Some(DISENGAGE_ROUTINE),
         _ => None,
+    }
+}
+
+/// The model routine a built actor starts when its animation byte enters or leaves
+/// [`SETTLED_STATE_ANIMATION`]. Only an idle actor enters it with a routine, and only the listed
+/// bytes leave it with one: a change to attack or death runs that state's own routine instead.
+/// `previous` is `None` for an actor whose model was not built before this change, which takes the
+/// model-ready step ([`InitialMotion::LoadThenSettled`]) alone.
+/// docs/settled-state-transition-reading-implement-084c-w643-20261226.json
+fn settled_state_routine(previous: Option<u8>, current: u8) -> Option<[u8; 4]> {
+    use ffxi_proto::decode::animation::{CHOCOBO, EVENT, HEALING, MOUNT, NONE};
+    match (previous?, current) {
+        (NONE, SETTLED_STATE_ANIMATION) => Some(ENTER_SETTLED_STATE_ROUTINE),
+        (
+            SETTLED_STATE_ANIMATION,
+            NONE | EVENT | CHOCOBO | UNIDENTIFIED_LEAVE_ANIMATION | HEALING | MOUNT,
+        ) => Some(LEAVE_SETTLED_STATE_ROUTINE),
+        _ => None,
+    }
+}
+
+/// The running model routines that `routine` ends before it starts.
+fn routines_ended_by(routine: &[u8; 4]) -> &'static [[u8; 4]] {
+    match *routine {
+        ENTER_SETTLED_STATE_ROUTINE => &[SETTLED_STATE_ROUTINE, LEAVE_SETTLED_STATE_ROUTINE],
+        LEAVE_SETTLED_STATE_ROUTINE => &[SETTLED_STATE_ROUTINE, ENTER_SETTLED_STATE_ROUTINE],
+        _ => &[],
     }
 }
 
@@ -8828,6 +8869,10 @@ pub fn tick_live_ffxi_actors(
                     } else {
                         special_routines.push((e.id, routine));
                     }
+                }
+                let built_before = previous.filter(|_| !prev.hidden && !step.pose.hidden);
+                if let Some(routine) = settled_state_routine(built_before, e.animation) {
+                    special_routines.push((e.id, routine));
                 }
             }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
@@ -9117,6 +9162,7 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
+        crate::routine_timeline::end_routines(&mut commands, wire_e, routines_ended_by(&routine));
         let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
         let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;

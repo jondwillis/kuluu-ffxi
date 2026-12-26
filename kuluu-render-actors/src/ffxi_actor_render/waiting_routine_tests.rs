@@ -166,6 +166,86 @@ fn engage_and_disengage_start_the_model_battle_routines() {
 }
 
 #[test]
+fn entering_and_leaving_the_settled_state_start_its_routines() {
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, HEALING, NONE};
+    const SETTLED: u8 = SETTLED_STATE_ANIMATION;
+    let enter = Some(*b"ntoe");
+    let leave = Some(*b"eton");
+    assert_eq!(settled_state_routine(Some(NONE), SETTLED), enter);
+    for current in [NONE, 4, 5, 7, HEALING, 0x55] {
+        assert_eq!(
+            settled_state_routine(Some(SETTLED), current),
+            leave,
+            "leaves to {current:#x}"
+        );
+    }
+    for current in [ATTACK, DEATH, SETTLED, 8, 0x23, 0x2F] {
+        assert_eq!(
+            settled_state_routine(Some(SETTLED), current),
+            None,
+            "{current:#x} has no leave routine"
+        );
+    }
+    assert_eq!(settled_state_routine(Some(ATTACK), SETTLED), None);
+    assert_eq!(settled_state_routine(Some(NONE), NONE), None);
+    assert_eq!(
+        settled_state_routine(None, SETTLED),
+        None,
+        "a model built in the state only settles"
+    );
+}
+
+#[test]
+fn a_settled_state_routine_ends_the_other_two() {
+    use crate::routine_timeline::{end_routines, enqueue_routine, ActiveScheduler};
+    let routine = |name: &[u8; 4]| {
+        ActiveScheduler::from_scheduler(&ffxi_dat::scheduler::Scheduler {
+            name: *name,
+            stages: Vec::new(),
+        })
+    };
+    let running_after = |started: [u8; 4]| {
+        let mut world = World::new();
+        let actor = world.spawn_empty().id();
+        let mut commands = world.commands();
+        for name in [b"init", b"inte", b"ntoe", b"eton"] {
+            if *name != started {
+                enqueue_routine(&mut commands, actor, routine(name));
+            }
+        }
+        end_routines(&mut commands, actor, routines_ended_by(&started));
+        enqueue_routine(&mut commands, actor, routine(&started));
+        world.flush();
+        world
+            .get::<crate::routine_timeline::ActiveSchedulers>(actor)
+            .expect("queued routines")
+            .routine_names()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(running_after(*b"ntoe"), [*b"init", *b"ntoe"]);
+    assert_eq!(running_after(*b"eton"), [*b"init", *b"eton"]);
+    assert!(routines_ended_by(b"init").is_empty());
+}
+
+// Chest model 322 names `op0?` and `op1?` in `ntoe` and `clo?` in `eton`.
+#[test]
+fn the_settled_state_routines_keep_their_motion_stages() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(322)).expect("model 322");
+    let routines = loaded.all_routines();
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(&routines);
+    for routine in [ENTER_SETTLED_STATE_ROUTINE, LEAVE_SETTLED_STATE_ROUTINE] {
+        assert!(model_routine_timeline(&lookup, &routine, false)
+            .expect("the model ships the routine")
+            .stages
+            .iter()
+            .any(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion));
+    }
+}
+
+#[test]
 fn a_deferred_death_holds_its_routine_until_the_action_ends() {
     let mut dying = vec![7, 8];
     assert_eq!(
