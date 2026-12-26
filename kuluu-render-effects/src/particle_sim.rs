@@ -7500,6 +7500,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
+    mod pipeline_variant_census;
+    #[cfg(not(target_arch = "wasm32"))]
     mod point_spawn;
     #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
