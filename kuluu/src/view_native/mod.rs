@@ -95,7 +95,7 @@ use kuluu_render::{
     hud::zone_flash::ZoneNameResolver,
     scene::TrackedEntities,
     setup_world, setup_zone_line_assets, spawn_camera, system_cursor_icon, CursorStyle, EventLog,
-    HudPlugin, InGameEntity, MousePlugin, SceneState, ViewerPlugins, ZoneLineDescriptor,
+    HudPlugins, InGameEntity, MousePlugin, SceneState, ViewerPlugins, ZoneLineDescriptor,
     ZoneLineResolver,
 };
 use kuluu_session::auth_client::AuthClient;
@@ -810,7 +810,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
         kuluu_render::hud::casting_time::CastingTimePlugins,
-        HudPlugin,
+        HudPlugins,
         MousePlugin,
         menu_right_click::MenuRightClickCancelPlugin,
         chord_nav::ChordNavPlugin,

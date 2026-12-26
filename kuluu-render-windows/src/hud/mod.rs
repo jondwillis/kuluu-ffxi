@@ -384,6 +384,19 @@ pub(crate) fn format_grouped_u32(value: u32) -> String {
     grouped
 }
 
+/// The HUD composition: [`HudPlugin`] and the faces of the observed HUD roles.
+/// `set` the [`typography::HudTypographyPlugin`] member to change the face, or
+/// disable it to keep the body face.
+pub struct HudPlugins;
+
+impl PluginGroup for HudPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(HudPlugin)
+            .add(typography::HudTypographyPlugin::default())
+    }
+}
+
 pub struct HudPlugin;
 
 impl Plugin for HudPlugin {
@@ -394,7 +407,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<HudPanels>();
         app.add_plugins((
             gil_panel::CurrentGilPlugin,
-            typography::HudTypographyPlugin::default(),
             // The list cursor row's slot focus and side pointer.
             list_view::ListCursorPlugin,
             vana_clock::HostClockPlugin,
@@ -556,6 +568,17 @@ mod tests {
                 .filter(|(_, system)| system.name().as_string().ends_with(name))
                 .count()
         })
+    }
+
+    #[test]
+    fn the_hud_group_exposes_its_typography_as_a_member() {
+        use typography::HudTypographyPlugin;
+        let group = HudPlugins.build();
+        assert!(group.enabled::<HudPlugin>());
+        assert!(group.enabled::<HudTypographyPlugin>());
+        let group = group.disable::<HudTypographyPlugin>();
+        assert!(!group.enabled::<HudTypographyPlugin>());
+        assert!(group.enabled::<HudPlugin>());
     }
 
     /// The HUD composes one Items window owner whose stages order without a
