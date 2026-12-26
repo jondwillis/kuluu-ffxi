@@ -1,0 +1,29 @@
+{
+ "id": "selbina-far-water-paired-implement-d433-w108-20261226",
+ "bead": "kuluu-next-7vt4.1",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+  "kuluu": "87d7505a4, baseline",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "Both clients setPos(17.981,-14.5586,60,64,248), default zone-in view, pairs at Vana 3:57, 9:35 and 11:57. Reference eye (17.981,-17.26,64); Kuluu eye (17.981,-17.26,64). Mean RGB per box on 1280x720 frames. Water sheets on (the live default).",
+ "results": {
+  "far_sea [470,155,590,200] reference_kuluu": {
+   "0357": [[66.6, 82.6, 79.0], [68.0, 81.7, 77.5]],
+   "1157": [[48.6, 103.2, 108.9], [47.4, 98.4, 103.9]],
+   "ratio": "0.95 to 1.02 per channel"
+  },
+  "tiles": "no grey panels and no per-tile bands in either client; both seas are smooth at this distance, with no visible wave pattern",
+  "horizon_strip [470,143,590,152] reference_kuluu": {
+   "0357": [[78.5, 76.4, 68.1], [42.0, 44.1, 50.4]],
+   "1157": [[130.8, 157.5, 184.6], [67.4, 81.5, 88.6]],
+   "note": "Kuluu draws a dark strip from row 143 where the reference shows sky down to its sea horizon at row 153. Also seen at 9:35."
+  },
+  "lamps": "the three sea lamps match in place and level (box [465,160,580,195] within 0.99 to 1.02); the star rays differ in shape; not scored here"
+ },
+ "not_run": "Sheets-off pairs: they need a diagnostic build.",
+ "result": "far sea matched; horizon strip different, needs-fix",
+ "evidence": "artifacts/implement-d433-w108/ (sel_0357_*.png, sel_0940_*.png, sel_1200_*.png)"
+}
