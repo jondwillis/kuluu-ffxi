@@ -11,6 +11,7 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod voyage;
 mod weighted;
 
 pub use census::{CensusElement, ChunkLabel, GeneratorCensus, GeneratorKind};
@@ -69,6 +70,8 @@ pub struct ParticleSimulator {
     camera_pos: Option<Vec3>,
     // The rotation of that same camera, for the census view-space axes.
     camera_rot: Option<Quat>,
+    // The zone's voyage matrix in Bevy axes (`VoyageState::frame`), for attach mode 20.
+    voyage_frame: Mat4,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -969,8 +972,11 @@ struct LiveGenerator {
     model_fit: Vec3,
     /// The sec2 0x01 setup position in the DAT frame, an element offset inside the attach frame
     /// rather than an origin shift. Zero for the zone, weather, camera and unattached auto-run
-    /// kinds, whose spawn sites fold it into the origin.
+    /// kinds, whose spawn sites fold it into the origin. A voyage-frame generator takes it back
+    /// on its first update.
     setup_position: Vec3,
+    /// Set once the first update has put a voyage-frame generator in the voyage matrix.
+    voyage_placed: bool,
     /// Set for an attached actor auto-run generator: `track_attached_origins` rebuilds its
     /// attach frame in the actor root's frame. None for every other kind.
     actor_attach: Option<ActorAttach>,
@@ -1323,6 +1329,7 @@ impl LiveGenerator {
             position_fit: Vec3::ONE,
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
+            voyage_placed: false,
             actor_attach: None,
             entity_world: GlobalTransform::IDENTITY,
             bounds_half_extent: Vec3::ZERO,
@@ -3777,6 +3784,10 @@ pub fn track_attached_origins(
             place_actor_auto_run(g, placement, &attach, frames);
             continue;
         }
+        // `voyage::place` follows these.
+        if g.voyage_placed {
+            continue;
+        }
         let Some(origin_routine) = g.origin_routine else {
             continue;
         };
@@ -3812,6 +3823,7 @@ pub fn track_attached_origins(
 
 pub fn tick_particle_simulator(
     time: Res<Time>,
+    voyage_state: Option<Res<kuluu_render_gfx::zone_spawn_tags::VoyageState>>,
     mut sim: ResMut<ParticleSimulator>,
     mut suppressed: Local<std::collections::BTreeSet<Entity>>,
     mut commands: Commands,
@@ -3840,6 +3852,7 @@ pub fn tick_particle_simulator(
         );
     }
     let frames = time.delta_secs() * ROUTINE_FPS;
+    sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
     release_lingering_parents(&mut sim);
@@ -3894,6 +3907,7 @@ fn sync_halo_suppression(
 fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     let light = sim.clock.environment_light;
     let day_fraction = sim.clock.day_fraction;
+    let voyage_frame = sim.voyage_frame;
     for g in &mut sim.generators {
         g.day_fraction = day_fraction;
         g.environment_light = light.filter(|_| g.def.environment_lit);
@@ -3908,6 +3922,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     if parents.is_empty() {
         for index in 0..sim.generators.len() {
             refresh_child(sim, index, frames);
+            voyage::place(&mut sim.generators[index], voyage_frame, frames);
             advance_generator(&mut sim.generators[index], frames);
         }
         return;
@@ -3917,6 +3932,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     for index in 0..sim.generators.len() {
         refresh_child(sim, index, frames);
         let g = &mut sim.generators[index];
+        voyage::place(g, voyage_frame, frames);
         let before = g.elements_emitted;
         advance_generator(g, frames);
         if g.immediate_parent.is_some() {
@@ -4741,7 +4757,14 @@ fn out_of_emit_range(g: &LiveGenerator, eye: Vec3, zone_draw: f32) -> Option<boo
     let emitter = if g.actor_local {
         g.entity_world.transform_point(g.origin)
     } else {
-        g.origin + g.setup_position * g.vel_basis
+        let setup = g.setup_position * g.vel_basis;
+        // The voyage matrix turns the authored position; no other zone frame here does.
+        g.origin
+            + if g.voyage_placed {
+                g.frame_rot * setup
+            } else {
+                setup
+            }
     };
     Some(cull.out_of_range(eye.distance(emitter), zone_draw))
 }
@@ -7375,6 +7398,7 @@ mod tests {
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
+    mod voyage_frame;
     mod wall_wash_capture;
     mod weighted_colour;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
@@ -7643,6 +7667,7 @@ mod tests {
             position_fit: Vec3::ONE,
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
+            voyage_placed: false,
             actor_attach: None,
             entity_world: GlobalTransform::IDENTITY,
             bounds_half_extent: Vec3::ZERO,

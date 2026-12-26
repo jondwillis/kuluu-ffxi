@@ -5842,6 +5842,36 @@ mod tests {
         assert_eq!(def.position_track_day, [false, true, true]);
     }
 
+    // The ship zones' particle generators on attach mode 20, the voyage matrix
+    // (docs/particle-voyage-attach-reference-implement-084c-w533-20261226.json).
+    #[test]
+    fn real_dat_ship_zones_carry_voyage_frame_particles() {
+        for (file_id, particles, followed) in [(101, 241, 195), (103, 216, 216)] {
+            let Some(bytes) = real_zone_dat(file_id) else {
+                return;
+            };
+            let voyage: Vec<ParticleGeneratorDef> = crate::chunk::walk(&bytes)
+                .flatten()
+                .filter(|c| {
+                    crate::kind::ChunkKind::from_u8(c.kind)
+                        == Some(crate::kind::ChunkKind::Generator)
+                })
+                .filter_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+                .filter(|d| d.attach_mode == attach_mode::VOYAGE_FRAME)
+                .collect();
+            assert_eq!(voyage.len(), particles, "file {file_id}");
+            let follow = voyage
+                .iter()
+                .filter(|d| {
+                    d.association
+                        .is_some_and(|a| a.follow_position && a.follow_facing)
+                })
+                .count();
+            assert_eq!(follow, followed, "file {file_id}");
+            assert!(voyage.iter().all(|d| !d.birth_frame), "file {file_id}");
+        }
+    }
+
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + the section-3 ClockValueUpdater 0x43 —
     // the shipped river sound authors 'kota'.
     #[test]
