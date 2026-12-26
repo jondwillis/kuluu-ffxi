@@ -1306,6 +1306,17 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "084c-w620-716b61d65": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, 1280x720, stored frames of w493, w589 and w622",
+   "kuluu_commit": "716b61d65",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "private local slot, synthetic provider",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "d433-w100-2c3750874": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

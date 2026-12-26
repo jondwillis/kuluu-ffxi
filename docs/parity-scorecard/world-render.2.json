@@ -11181,11 +11181,11 @@
   {
    "family": "world-render",
    "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
-   "status": "different",
-   "reason": "tobi/wbi0 to wbi8 agree. smk1 differs in this build: the reference holds 4 to 6 live from the barge model's effect and Kuluu has none. Stage 18 (91c4d761c) ran it at 5 to 6, but that change also gave the docked Selbina ferry wake foam, so it is held back until its second version is checked.",
+   "status": "matched",
+   "reason": "tobi/wbi0 to wbi8 agree. smk1 on the barge: the reference holds 4 to 6 live, Kuluu stage 21 holds 5 to 7 (median 6) while docked and 3 to 7 (median 5) during departure.",
    "bead": "kuluu-next-vfq67",
-   "evidence": "artifacts/implement-084c-w589/landing_barge_stage18.png | artifacts/implement-084c-w561/igdd_samples_suny.json",
-   "identity": "084c-w589-91c4d761c",
+   "evidence": "artifacts/implement-084c-w620/bg1.json | artifacts/implement-084c-w561/igdd_samples_suny.json",
+   "identity": "084c-w620-716b61d65",
    "reason_class": "needs-fix"
   },
   {
