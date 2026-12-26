@@ -1,5 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::{
@@ -7,6 +8,7 @@ use ffxi_dat::{
     vehicle::{hull_mesh_chunks, size4_model, PointList, Size4Model, Spline, POINT_LIST_KIND},
     walk, ChunkKind, DatRoot,
 };
+use kuluu_render_actors::routine_timeline::{routine_delta_secs, RoutineClock};
 pub use kuluu_render_gfx::zone_spawn_tags::{VoyageBackdrop, VoyageState};
 use kuluu_snapshot::{status_type, EntityLook};
 use std::collections::HashMap;
@@ -528,48 +530,84 @@ impl Plugin for TransportPlugin {
     }
 }
 
-fn voyage_progress(zone: u16, now: f64, timing: Option<kuluu_snapshot::Voyage>) -> (f32, bool, u8) {
-    if let Some(timing) = timing.filter(|t| t.duration != 0) {
-        return (
-            ((now - timing.start as f64) / f64::from(timing.duration)).clamp(0.0, 1.0) as f32,
-            timing.reverse,
-            timing.route,
-        );
+/// The crossing that the zone login timed. The server clock sets it once, on arrival; the paced
+/// update clock then runs it, and only while the scenery is loaded. So it does not follow the
+/// server clock, and past its end it starts the route again
+/// (docs/voyage-phase-clock-static-implement-084c-w619-20261226.json).
+#[derive(Default)]
+struct Crossing {
+    /// The start, the duration and the clock sync of the login that timed it.
+    timed_by: Option<(u32, u16, Option<Instant>)>,
+    progress: f64,
+}
+
+impl Crossing {
+    /// Takes the progress from the server clock when a new login timed the crossing.
+    fn seed(&mut self, now: f64, login: Option<Instant>, timing: kuluu_snapshot::Voyage) {
+        let timed_by = (timing.start, timing.duration, login);
+        if self.timed_by != Some(timed_by) {
+            self.timed_by = Some(timed_by);
+            self.progress = (now.floor() - f64::from(timing.start)) / f64::from(timing.duration);
+        }
     }
-    // vendor/server/src/map/transports/ship_handler.cpp ShipHandler::tick; LSB LOGIN leaves
-    // ShipStart/ShipEnd empty, so the crossing is timed from the ship's own cycle: the
+
+    /// The progress to draw now. Then adds one update of `seconds`.
+    fn step(&mut self, seconds: f32) -> f32 {
+        let drawn = self.progress.clamp(0.0, 1.0) as f32;
+        if let Some((_, duration, _)) = self.timed_by {
+            self.progress += f64::from(seconds) / f64::from(duration);
+            if self.progress > 1.0 {
+                self.progress = 0.0;
+            }
+        }
+        drawn
+    }
+}
+
+/// The progress of a crossing that the login did not time.
+fn scheduled_progress(zone: u16, now: f64) -> f32 {
+    // vendor/server/src/map/transports/ship_handler.cpp ShipHandler::tick; a server that leaves
+    // ShipStart/ShipEnd empty has the crossing timed from the ship's own cycle: the
     // backdrop holds at the berth from the moment boarding closes until the ship is hidden,
     // then runs until riders are put ashore.
     let Some(s) = ffxi_vocab::transport::voyage(zone) else {
-        return (0.0, false, 0);
+        return 0.0;
     };
     let every = f64::from(s.every);
     let into = (now - f64::from(s.offset)).rem_euclid(every);
     let held = (f64::from(s.departs) - f64::from(s.boarding_ends)).rem_euclid(every);
     if (into - f64::from(s.boarding_ends)).rem_euclid(every) < held {
-        return (0.0, false, 0);
+        return 0.0;
     }
     let elapsed = (into - f64::from(s.departs)).rem_euclid(every);
     let duration = (f64::from(s.disembark) - f64::from(s.departs)).rem_euclid(every);
-    ((elapsed / duration).clamp(0.0, 1.0) as f32, false, 0)
+    (elapsed / duration).clamp(0.0, 1.0) as f32
 }
 
 fn pose_voyage(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     clock: Res<VanaClock>,
+    time: Res<Time>,
+    routine_clock: Option<Res<RoutineClock>>,
+    mut crossing: Local<Crossing>,
     mut voyage: ResMut<VoyageState>,
     mut query: Query<(&VoyageBackdrop, &mut Transform)>,
 ) {
+    let epoch = kuluu_render_core::vana_time::EARTH_EPOCH_UNIX as f64;
+    let timing = scene.snapshot.voyage.filter(|timing| timing.duration != 0);
+    match timing {
+        Some(timing) => crossing.seed(
+            clock.live_earth_unix_now() - epoch,
+            clock.synced_at(),
+            timing,
+        ),
+        None => *crossing = Crossing::default(),
+    }
     if voyage.file_id != kuluu_render_core::snapshot::effective_zone_file_id(&scene.snapshot) {
         *voyage = VoyageState::default();
         return;
     }
-    let now = clock.earth_unix_now() - kuluu_render_core::vana_time::EARTH_EPOCH_UNIX as f64;
-    let (progress, reverse, selector) = voyage_progress(
-        scene.snapshot.zone_id.unwrap_or_default(),
-        now,
-        scene.snapshot.voyage,
-    );
+    let (reverse, selector) = timing.map_or((false, 0), |timing| (timing.reverse, timing.route));
     let name = if selector <= 3 {
         [b'c', b'0', b'0', b'0' + selector]
     } else {
@@ -582,6 +620,14 @@ fn pose_voyage(
         .or_else(|| voyage.routes.iter().find(|(key, _)| *key == *b"c000"))
     else {
         return;
+    };
+    let progress = if timing.is_some() {
+        crossing.step(routine_delta_secs(&time, routine_clock.as_deref()))
+    } else {
+        scheduled_progress(
+            scene.snapshot.zone_id.unwrap_or_default(),
+            clock.earth_unix_now() - epoch,
+        )
     };
     let t = if reverse { 1.0 - progress } else { progress };
     let position = Vec3::from_array(route.position.sample(t));
@@ -1214,15 +1260,6 @@ mod tests {
         assert_eq!(playback.elapsed(18, Some(300), 600.0), 600.0);
         voyage_frame_contract();
 
-        let timing = kuluu_snapshot::Voyage {
-            start: 1000,
-            duration: 900,
-            reverse: true,
-            route: 2,
-        };
-        assert_eq!(voyage_progress(228, 1450.0, Some(timing)), (0.5, true, 2));
-        assert_eq!(voyage_progress(228, 999.0, Some(timing)).0, 0.0);
-        assert_eq!(voyage_progress(228, 2000.0, Some(timing)).0, 1.0);
         // vendor/server/data/zones/mhaura/zone.yaml mhaura_selbina_boat: every 1152,
         // offset 920, docked ends at 233, departing hides the ship at 272, riders
         // ashore at 26.
@@ -1232,15 +1269,119 @@ mod tests {
             (1152, 920, 233, 272, 26)
         );
         let cycle = |into: f64| f64::from(s.offset) + into;
-        assert_eq!(voyage_progress(228, cycle(233.0), None).0, 0.0);
-        assert_eq!(voyage_progress(228, cycle(271.0), None).0, 0.0);
-        assert_eq!(voyage_progress(228, cycle(272.0), None).0, 0.0);
-        assert_eq!(voyage_progress(228, cycle(1152.0 + 26.0), None).0, 1.0);
-        let halfway = voyage_progress(228, cycle(272.0 + 453.0), None).0;
+        assert_eq!(scheduled_progress(228, cycle(233.0)), 0.0);
+        assert_eq!(scheduled_progress(228, cycle(271.0)), 0.0);
+        assert_eq!(scheduled_progress(228, cycle(272.0)), 0.0);
+        assert_eq!(scheduled_progress(228, cycle(1152.0 + 26.0)), 1.0);
+        let halfway = scheduled_progress(228, cycle(272.0 + 453.0));
         assert!((halfway - 0.5).abs() < 0.0001);
-        assert!(
-            (voyage_progress(228, cycle(1152.0 + 272.0 + 453.0), None).0 - halfway).abs() < 0.0001
+        assert!((scheduled_progress(228, cycle(1152.0 + 272.0 + 453.0)) - halfway).abs() < 0.0001);
+    }
+
+    #[test]
+    fn a_timed_crossing_takes_the_server_clock_once_then_runs_on_paced_updates() {
+        let timing = kuluu_snapshot::Voyage {
+            start: 1000,
+            duration: 900,
+            reverse: false,
+            route: 1,
+        };
+        let mut crossing = Crossing::default();
+        crossing.seed(1450.9, None, timing);
+        assert_eq!(crossing.step(0.0), 0.5, "whole seconds of the server clock");
+        crossing.seed(1540.0, None, timing);
+        assert_eq!(crossing.step(9.0), 0.5, "the draw comes before the update");
+        assert!((crossing.step(0.0) - 0.51).abs() < 1e-6);
+
+        let next = kuluu_snapshot::Voyage {
+            start: 2000,
+            ..timing
+        };
+        crossing.seed(1910.0, None, next);
+        assert_eq!(crossing.step(180.0), 0.0, "before the start");
+        assert!((crossing.step(0.0) - 0.1).abs() < 1e-6);
+
+        crossing.step(801.0);
+        assert!((crossing.step(18.0) - 0.99).abs() < 1e-6);
+        assert_eq!(
+            crossing.step(0.0),
+            0.0,
+            "past the end the route starts again"
         );
+
+        crossing.seed(2450.0, Some(Instant::now()), next);
+        assert_eq!(crossing.step(0.0), 0.5, "a new login times it again");
+    }
+
+    #[test]
+    fn a_paced_crossing_falls_behind_the_server_clock_at_the_original_rate() {
+        const RIDE_SECS: f32 = 200.0;
+        const HOST_FPS: f32 = 30.0;
+        let timing = kuluu_snapshot::Voyage {
+            start: 1000,
+            duration: 900,
+            reverse: false,
+            route: 1,
+        };
+        let mut crossing = Crossing::default();
+        let mut clock = RoutineClock::paced();
+        crossing.seed(1000.0, None, timing);
+        for _ in 0..(RIDE_SECS * HOST_FPS) as u32 {
+            clock.advance(1.0 / HOST_FPS);
+            crossing.step(clock.delta_secs());
+        }
+        // Two sixtieths for each 34 ms of host time.
+        let expected = RIDE_SECS * (2.0 / 60.0) / 0.034;
+        assert!((crossing.step(0.0) * 900.0 - expected).abs() < 0.1);
+    }
+
+    #[test]
+    fn a_crossing_waits_for_its_scenery() {
+        use kuluu_render_core::snapshot::SceneState;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(100),
+            ))
+            .insert_resource(VanaClock::anchored_at_hour(6.0))
+            .insert_resource(SceneState {
+                snapshot: kuluu_snapshot::SceneSnapshot {
+                    zone_id: Some(228),
+                    voyage: Some(kuluu_snapshot::Voyage {
+                        start: 864,
+                        duration: 10,
+                        reverse: false,
+                        route: 0,
+                    }),
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+            .init_resource::<VoyageState>()
+            .add_systems(Update, pose_voyage);
+        for _ in 0..10 {
+            app.update();
+        }
+        app.insert_resource(VoyageState::new(
+            328,
+            vec![(
+                *b"c000",
+                ffxi_dat::vehicle::VoyageRoute {
+                    position: Spline::new(vec![[100.0, 0.0, 200.0], [110.0, 0.0, 210.0]]).unwrap(),
+                    facing: Spline::new(vec![[100.0, 0.0, 210.0], [110.0, 0.0, 220.0]]).unwrap(),
+                },
+            )],
+        ));
+        let from_start = |app: &App| {
+            let frame = app.world().resource::<VoyageState>().frame;
+            frame
+                .transform_point3(Vec3::new(100.0, 0.0, -200.0))
+                .length()
+        };
+        app.update();
+        assert!(from_start(&app) < 0.001, "no update ran while it loaded");
+        app.update();
+        assert!(from_start(&app) > 0.05);
     }
 
     fn voyage_frame_contract() {

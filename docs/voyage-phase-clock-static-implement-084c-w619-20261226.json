@@ -1,0 +1,51 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.26"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w619",
+ "question": "Which clock and which start does each client use for the voyage phase, and does that give the 5.7 s offset of the zone 1 barge ride?",
+ "label": "Static research. No client was launched and no code was compiled for this record.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+  "image": "FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "read_reference": [
+  "The zone login stores the start (ShipStart) and the end (ShipStart + the low word of ShipEnd): 0x100fb4f7.",
+  "The first entity update after a zone reset, once the login is there, sets the progress one time: (server clock - start) / (end - start), in whole server seconds (0x10094190, 0x10178c20 forward, 0x10178c90 reverse).",
+  "After that no code reads the server clock for the voyage. The scene update draws the progress, then adds frame step / (60 x duration) (0x1017a100).",
+  "The step is added only while the scene is active and the zone has a route. While the zone loads, the progress stands still.",
+  "The frame step is the pacer's value at +0x28: the mean of the last four frame lengths cut to whole sixtieths, at least 2 at the baseline divisor, at most 20.",
+  "Progress below 0 draws as 0. Progress above 1 goes back to 0, so the route starts again."
+ ],
+ "read_kuluu": "pose_voyage took (server clock - start) / duration on every frame. It never fell behind and it held at 1 after the end.",
+ "computed": {
+  "source": "artifacts/implement-084c-w603/ship/hd08_z1.json; build/implement-084c-w603/kuluu.log for the zone login",
+  "lag_fit": {
+   "samples": 73,
+   "lag_at_first_sample_s": 4.64,
+   "growth_s_per_s": 0.0255,
+   "residual_sd_s": 0.18,
+   "max_residual_s": 0.55
+  },
+  "zone_login_utc": "08:31:50.75",
+  "first_sample_utc": "08:34:36",
+  "ride_before_first_sample_s": 165.5,
+  "drift_predicted_at_first_sample_s": 4.22,
+  "remainder_s": 0.42,
+  "remainder_cause": "Inferred: the load time in which the progress stands still, and the whole-second seed. Not measured.",
+  "mean_reference_frame_ms_implied": 34.2,
+  "ideal_34_ms_pacer": {
+   "growth_s_per_s": 0.0196,
+   "at_first_sample_s": 3.25
+  },
+  "note": "The 5.7 s median is not a constant offset. The lag grows from 4.8 s to 7.3 s in 91 s. The growth accounts for about 90 percent of it."
+ },
+ "limits": [
+  "The reference login time was not logged. The computation assumes that it is the Kuluu login time.",
+  "The fit uses samples with a lag of 4.8 to 7.4 s and a curve distance below 3 yalms. The others lie where the curve crosses itself or after the last reference sample."
+ ],
+ "fix": "Kuluu seeds the progress once from the server clock, holds it while the scenery loads, and runs it on the shared paced clock (34 ms for 2 sixtieths). At the measured 34.2 ms the reference still falls behind Kuluu by about 0.006 s for each second.",
+ "live_check": "Two zone-ins on the zone 1 barge. Sample owlb/hd08 in both clients for 60 s from the first minute, then after 160 s. Expect a lag below 0.5 s in the first minute and about 1 s or less at 165 s, against 4.6 s before.",
+ "deciding_measurement_if_it_fails": "Read the progress word 0x1065dbe4 and the step word 0x103780b8 in the reference with wall time, from the login on."
+}
