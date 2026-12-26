@@ -1819,6 +1819,16 @@
    "bead": "kuluu-next-0u71g",
    "evidence": "artifacts/implement-084c-w703/tell_row_mode.png, tell_row_target.png, tell_row_relogin.png, tell_row_loaded.png, acq.dat vs docs/tell-names-observation-implement-084c-w692-20261226.md",
    "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands list on the player's own pet: no Chat row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4cb22de1, 2026-12-26, local server: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items. Kuluu d6955c7a0 also listed Chat. Fix in the implement-084c-w728 branch is not compiled.",
+   "bead": "kuluu-next-44xxs",
+   "evidence": "artifacts/implement-084c-w728/44xxs/pet_menus.png",
+   "identity": "november"
   }
  ]
 }

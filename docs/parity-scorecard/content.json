@@ -1659,12 +1659,11 @@
   {
    "family": "content",
    "scenario": "Campaign Region Info: 0x071 mode 2 partial packet (offset 13) is silent and the offset-26 header packet redraws boxes and markers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.19",
-   "evidence": "docs/stale-rows-recheck-implement-b978-w40-20261223.json; artifacts/implement-b978-w40/campaign-0x071-kuluu.png; earlier: docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
+   "evidence": "artifacts/implement-084c-w728/zdd.23.19/z00.png; hdr.png; z13.png; reference docs/lock-bundle-4y3c-chunk1-paired-observations-20261203.json member R2",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-check 2026-12-23 (main 700509b01): still 'Now obtaining information from server.' after every 0x071 mode 2 fixture. Earlier: Reference: z00 alone draws nothing; offset-26 header draws Controlled Areas, Allied Notes 54321 and recoloured markers; later z13 recolours more. Kuluu receives the packets and draws nothing because it has no 0x071 mode 2 decoder."
+   "reason": "Kuluu d6955c7a0, 2026-12-26, local server: z00 alone draws nothing; the offset-26 header packet draws Controlled Areas 7/6/5/8, Allied Notes 54321 and recoloured markers; z13 recolours more and sets 12345, as the reference did in R2."
   },
   {
    "family": "content",
