@@ -1394,6 +1394,17 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "084c-w671-2b0a693c4-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "2b0a693c4",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 24 build",
+   "server": "local synthetic provider slot 1 (--why transport), from baseline",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w636-39d42d10d-local": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
