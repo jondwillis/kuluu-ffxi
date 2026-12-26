@@ -950,6 +950,8 @@ struct LiveGenerator {
     // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
     vel_basis: Vec3,
     origin_routine: Option<RoutineOrigin>,
+    /// The fixed height of the target that the generator follows; see [`AttachTarget`].
+    target_height: Option<f32>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
     /// it, with the child's own name as `gen_id`. Stop, dampen and owner stages reach the child
     /// by the resource they name, not by its parent (rule B of
@@ -1348,6 +1350,7 @@ impl LiveGenerator {
             // the attach matrix carries them to world at draw time.
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
+            target_height: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -2032,7 +2035,7 @@ fn generator_frame(
     assets: &ActionAssets,
     def: &ParticleGeneratorDef,
     owner: Entity,
-    target: Option<Entity>,
+    target: AttachTarget,
     q: &AttachQueries<'_, '_>,
     fallback: Vec3,
 ) -> AttachFrame {
@@ -2044,10 +2047,21 @@ fn generator_frame(
     attach_frame(def, owner, target, q).unwrap_or(AttachFrame::at(fallback))
 }
 
+/// What a generator is attached to as its target.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct AttachTarget {
+    entity: Option<Entity>,
+    /// The fixed height of [`ffxi_dat::scheduler::SchedulerStage::target_height`].
+    height: Option<f32>,
+}
+
 fn attach_frame(
     def: &ParticleGeneratorDef,
     owner: Entity,
-    target: Option<Entity>,
+    AttachTarget {
+        entity: target,
+        height: target_height,
+    }: AttachTarget,
     q: &AttachQueries<'_, '_>,
 ) -> Option<AttachFrame> {
     use ffxi_dat::particle_gen::attach_mode as mode;
@@ -2080,10 +2094,15 @@ fn attach_frame(
         });
     }
     let caster = attach_actor(owner, q)?;
-    let target = target
+    let mut target = target
         .filter(|t| *t != owner)
         .and_then(|t| attach_actor(t, q))
         .unwrap_or(caster);
+    if let Some(height) = target_height {
+        // FFXI heights grow downward.
+        target.world.y = -height;
+        target.pose = None;
+    }
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2171,7 +2190,7 @@ fn actor_auto_run_frame(
 ) -> Option<(AttachFrame, bool)> {
     let (actor, _) = render_holder(owner, q)?;
     let root = attach_pose(owner, q)?.root;
-    let world = attach_frame(def, owner, None, q)?;
+    let world = attach_frame(def, owner, AttachTarget::default(), q)?;
     Some((
         actor_root_frame(world, root),
         actor.current_clip_id().is_some(),
@@ -2280,7 +2299,7 @@ fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f
 fn generator_sound_origin(
     sound: &ffxi_dat::particle_gen::SoundGeneratorDef,
     owner: Entity,
-    target: Option<Entity>,
+    target: AttachTarget,
     q: &AttachQueries<'_, '_>,
 ) -> Option<Vec3> {
     if sound.attach_type != ffxi_dat::particle_gen::AttachType::None {
@@ -2299,7 +2318,7 @@ fn generator_sound_origin(
             return Some(frame.point(Vec3::from_array(sound.base_position)));
         }
     }
-    q.xf.get(target.unwrap_or(owner))
+    q.xf.get(target.entity.unwrap_or(owner))
         .ok()
         .map(|xf| xf.translation)
 }
@@ -2426,6 +2445,10 @@ pub fn spawn_particle_generators(
         if !exempt && attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
             continue;
         }
+        let target = AttachTarget {
+            entity: q_action_target.get(ev.actor).ok().and_then(|t| t.0),
+            height: ev.stage.stage.target_height,
+        };
         let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {
             continue;
         };
@@ -2500,7 +2523,6 @@ pub fn spawn_particle_generators(
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
                 if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
-                    let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
                         Some(origin) => play_generator_sound(
                             se_id,
@@ -2545,6 +2567,7 @@ pub fn spawn_particle_generators(
                                     gen_id,
                                     routine: ev.scheduler,
                                 },
+                                target_height: ev.stage.stage.target_height,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
                             },
@@ -2564,12 +2587,11 @@ pub fn spawn_particle_generators(
                     }
                     // A world-space haze emits elements like a particle generator, and each
                     // element draws its own fan over its own scene copy.
-                    let target_ent = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
                     let frame = generator_frame(
                         dist_assets,
                         &dist.generator_view,
                         ev.actor,
-                        target_ent,
+                        target,
                         &attach,
                         actor_xf.translation,
                     );
@@ -2588,6 +2610,7 @@ pub fn spawn_particle_generators(
                                 gen_id,
                                 routine: ev.scheduler,
                             },
+                            target_height: ev.stage.stage.target_height,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
                         },
@@ -2670,7 +2693,6 @@ pub fn spawn_particle_generators(
             ) else {
                 continue;
             };
-            let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
             let frame = generator_frame(
                 assets,
                 &def,
@@ -2727,7 +2749,6 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
-        let target = q_action_target.get(ev.actor).ok().and_then(|t| t.0);
         let frame = generator_frame(
             assets,
             &def,
@@ -2813,6 +2834,7 @@ pub fn spawn_particle_generators(
                 gen_id,
                 routine: ev.scheduler,
             }),
+            target_height: ev.stage.stage.target_height,
             def_directory: def_dir,
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
@@ -3863,10 +3885,13 @@ pub fn track_attached_origins(
             AttachType::None | AttachType::Sun | AttachType::Moon => continue,
             _ => {}
         }
-        let target = q_action_target
-            .get(origin_routine.owner)
-            .ok()
-            .and_then(|t| t.0);
+        let target = AttachTarget {
+            entity: q_action_target
+                .get(origin_routine.owner)
+                .ok()
+                .and_then(|t| t.0),
+            height: g.target_height,
+        };
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
             continue;
         };
@@ -3874,7 +3899,8 @@ pub fn track_attached_origins(
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
-        if follow.follow_facing {
+        // A target with a fixed height keeps the yaw it started with.
+        if follow.follow_facing && g.target_height.is_none() {
             g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
         }
     }
@@ -7794,6 +7820,7 @@ mod tests {
             actor_local: false,
             vel_basis: Vec3::ONE,
             origin_routine: None,
+            target_height: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -15478,6 +15505,7 @@ mod tests {
             stage: ffxi_dat::scheduler::SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
+                target_height: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
                 raw_type: 0,
@@ -16884,6 +16912,67 @@ mod tests {
             element.distance(expected) < FRAME_TOLERANCE,
             "element {element:?} must sit at {expected:?}: 0.3 above the waist and 0.5 along the caster's x"
         );
+    }
+
+    // The target of a stage with a fixed height keeps its actor's x and z, at the start and as
+    // the actor moves. The two player places and the disk height are from
+    // docs/altaieu-grd-target-object-observations-implement-d433-w128-20261226.json.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_fixed_height_target_follows_its_actor_on_the_ground_plane_only() {
+        use bevy::ecs::system::RunSystemOnce;
+        const DISK_HEIGHT: f32 = 0.02;
+        const TOLERANCE: f32 = 1e-3;
+        const PLAYER: [[f32; 3]; 2] = [[199.946, 3.033, 349.583], [-636.0, -1.0, 165.0]];
+        let ffxi = |[x, height, z]: [f32; 3]| Vec3::new(x, -height, -z);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        for target_height in [Some(0.0), Some(5.0), None] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = ffxi_dat::particle_gen::attach_mode::TARGET;
+            d.attach_type = ffxi_dat::particle_gen::AttachType::TargetActor;
+            d.attach_target_reference = 0;
+            d.base_position = [0.0, DISK_HEIGHT, 0.0];
+            d.association = Some(ffxi_dat::particle_gen::AssociationFollow {
+                follow_position: true,
+                follow_facing: true,
+                factor: 0x3FF,
+            });
+            let mut app = particle_app();
+            app.init_resource::<Time>();
+            let player =
+                spawn_turned_actor(&mut app, &skeleton, &pose, ffxi(PLAYER[0]), Quat::IDENTITY);
+            app.world_mut().entity_mut(player).insert((
+                synthetic_assets(d, SYNTHETIC_GENERATOR),
+                crate::scheduler_runtime::ActionTarget(None),
+            ));
+            let mut stage = particle_stage(SYNTHETIC_GENERATOR);
+            stage.stage.target_height = target_height;
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: Default::default(),
+                actor: player,
+                target: None,
+                stage,
+                scheduler: SYNTHETIC_GENERATOR,
+            });
+            app.update();
+            for place in PLAYER {
+                app.world_mut()
+                    .entity_mut(player)
+                    .insert(Transform::from_translation(ffxi(place)));
+                app.world_mut()
+                    .run_system_once(track_attached_origins)
+                    .unwrap();
+                let g = &app.world().resource::<ParticleSimulator>().generators[0];
+                let disk = g.origin + g.frame_rot * (g.setup_position * WORLD_PARTICLE_VEL_BASIS);
+                let height = target_height.unwrap_or(place[1]) + DISK_HEIGHT;
+                let expected = ffxi([place[0], height, place[2]]);
+                assert!(
+                    disk.distance(expected) < TOLERANCE,
+                    "height {target_height:?}: disk {disk:?}, expected {expected:?}"
+                );
+            }
+        }
     }
 
     // Starts the auto-run generators of `assets` on the actor root under `wire` and places them

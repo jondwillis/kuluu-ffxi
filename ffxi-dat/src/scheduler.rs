@@ -801,6 +801,29 @@ fn motion_timing(
     }
 }
 
+fn knockback_payload(kind: StageKind, record: &[u8]) -> Option<KnockbackStage> {
+    if kind != StageKind::Knockback || record.len() < KNOCKBACK_PAYLOAD_END {
+        return None;
+    }
+    let read_u32 = |off: usize| {
+        u32::from_le_bytes([
+            record[off],
+            record[off + 1],
+            record[off + 2],
+            record[off + 3],
+        ])
+    };
+    let mode = read_u32(KNOCKBACK_MODE_OFFSET);
+    Some(KnockbackStage {
+        authored: (mode & 0xFFFF != 0).then(|| AuthoredShove {
+            velocity: f32::from_bits(read_u32(KNOCKBACK_VELOCITY_OFFSET)),
+            damper: f32::from_bits(read_u32(KNOCKBACK_DAMPER_OFFSET)),
+            timer: f32::from_bits(read_u32(KNOCKBACK_TIMER_OFFSET)),
+        }),
+        reverse: mode >> 16 != 0,
+    })
+}
+
 /// Decodes a defend-pose stage record, header included. `None` for any other kind or a short record.
 fn defend_pose_payload(kind: StageKind, record: &[u8]) -> Option<DefendPose> {
     if !matches!(
@@ -1017,6 +1040,11 @@ pub struct SchedulerStage {
 
     /// `Some` exactly for [`StageKind::GeneratorHandOff`]: the generator that replaces `id`.
     pub hand_off_to: Option<[u8; 4]>,
+
+    /// The fixed height of the stage's target, in FFXI axes, from the last
+    /// [`TARGET_FIXED_HEIGHT_OPCODE`] before the stage. The target then keeps its actor's x and z
+    /// and stands at this height. `None` leaves the target at its actor.
+    pub target_height: Option<f32>,
 
     // `Some` for CONTROL_FLOW_CONDITION stages (ROM/0/0.DAT dam0/daml/crtl switch tests); payload, not a DatId.
     pub control_flow: Option<ControlFlowArg>,
@@ -1482,7 +1510,11 @@ pub const fn is_structural_opcode(raw_type: u8) -> bool {
     is_control_flow_opcode(raw_type)
         || matches!(
             raw_type,
-            END_ROUTINE_OPCODE | RANDOM_BLOCK_OPEN | RANDOM_BLOCK_CLOSE | RANDOM_BLOCK_GATED_OPEN
+            END_ROUTINE_OPCODE
+                | RANDOM_BLOCK_OPEN
+                | RANDOM_BLOCK_CLOSE
+                | RANDOM_BLOCK_GATED_OPEN
+                | TARGET_FIXED_HEIGHT_OPCODE
         )
 }
 
@@ -1522,6 +1554,14 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
 /// express: sweeping this range is how a consumer discovers the handled opcode set without
 /// restating the match arms.
 pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_MASK as usize;
+
+/// Gives the routine's target a fixed height, the f32 at +8, for the stages after it; see
+/// [`SchedulerStage::target_height`]. Al'Taieu's `spec/on00` holds its two horizon disks at
+/// height 0 this way (docs/altaieu-doll-target-creators-static-implement-d433-w130-20261226.json).
+pub const TARGET_FIXED_HEIGHT_OPCODE: u8 = 0x9D;
+/// The commands that replace the target after [`TARGET_FIXED_HEIGHT_OPCODE`] and so end its
+/// height: a frozen copy, the plain actor, and a copy that follows every axis.
+const TARGET_REPLACING_OPCODES: [u8; 3] = [0x16, 0x18, 0x23];
 
 /// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
 pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
@@ -1974,21 +2014,9 @@ fn parse_stage_fields(
         ),
         _ => None,
     };
-    let knockback =
-        (kind == StageKind::Knockback && stage_bytes >= KNOCKBACK_PAYLOAD_END).then(|| {
-            let mode = read_u32(KNOCKBACK_MODE_OFFSET);
-            KnockbackStage {
-                authored: (mode & 0xFFFF != 0).then(|| AuthoredShove {
-                    velocity: f32::from_bits(read_u32(KNOCKBACK_VELOCITY_OFFSET)),
-                    damper: f32::from_bits(read_u32(KNOCKBACK_DAMPER_OFFSET)),
-                    timer: f32::from_bits(read_u32(KNOCKBACK_TIMER_OFFSET)),
-                }),
-                reverse: mode >> 16 != 0,
-            }
-        });
-    let defend_pose = body
-        .get(cursor..cursor + stage_bytes)
-        .and_then(|record| defend_pose_payload(kind, record));
+    let record = &body[cursor..cursor + stage_bytes];
+    let knockback = knockback_payload(kind, record);
+    let defend_pose = defend_pose_payload(kind, record);
     // Flinch and knockback payloads are floats/ints from +8 on (research/xim
     // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
     let non_id_payload = model_transform.is_some()
@@ -2078,6 +2106,7 @@ fn parse_stage_fields(
             light_multiplier,
             clock_window,
             hand_off_to,
+            target_height: None,
             sound_range,
             control_flow,
             random_group: member_of_group,
@@ -2112,6 +2141,7 @@ impl Scheduler {
         let mut block_gate_bit: Option<u32> = None;
         let mut block_frame: u32 = 0;
         let mut next_group: u16 = 0;
+        let mut target_height: Option<f32> = None;
 
         while cursor + 4 <= body.len() {
             let raw_type = body[cursor];
@@ -2151,7 +2181,16 @@ impl Scheduler {
                 } else {
                     None
                 };
-                let (delay, _duration, random_gate_bit, stage) = parse_stage_fields(
+                if raw_type == TARGET_FIXED_HEIGHT_OPCODE && stage_bytes >= STAGE_WITH_ID_LEN {
+                    let operand = cursor + ID_OFFSET;
+                    target_height = body[operand..operand + 4]
+                        .try_into()
+                        .ok()
+                        .map(f32::from_le_bytes);
+                } else if TARGET_REPLACING_OPCODES.contains(&raw_type) {
+                    target_height = None;
+                }
+                let (delay, _duration, random_gate_bit, mut stage) = parse_stage_fields(
                     body,
                     cursor,
                     stage_bytes,
@@ -2160,6 +2199,7 @@ impl Scheduler {
                     member_gate_bit,
                     local_dir,
                 );
+                stage.target_height = target_height;
                 let in_block_member = member_of_group.is_some();
                 // A random block's opener and members dispatch at the opener's frame. The block
                 // charges only the closer delay, added when the opener dispatches; member delays
@@ -3390,6 +3430,37 @@ mod tests {
             }),
             "every sound in vatk is an alternative, not an unconditional stage"
         );
+    }
+
+    // The first record holds the shipped bytes of zone 33 `f_si/effe/spec/on00`
+    // (docs/altaieu-doll-target-creators-static-implement-d433-w130-20261226.json).
+    #[test]
+    fn a_fixed_target_height_holds_until_the_target_is_replaced() {
+        let shipped = [0x9D, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        let mut particle = timed_stage_bytes(0x02, 3, 0, 0);
+        particle.extend(b"grd2");
+        body.extend(&particle);
+        body.extend(shipped);
+        body.extend(&particle);
+        for replacing in TARGET_REPLACING_OPCODES {
+            let mut raised = timed_stage_bytes(TARGET_FIXED_HEIGHT_OPCODE, 3, 0, 0);
+            raised.extend(5.0f32.to_le_bytes());
+            body.extend(raised);
+            body.extend(&particle);
+            body.extend(timed_stage_bytes(replacing, 2, 0, 0));
+            body.extend(&particle);
+        }
+        let heights: Vec<_> = Scheduler::parse(*b"on00", &body)
+            .unwrap()
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Particle)
+            .map(|t| t.stage.target_height)
+            .collect();
+        let mut expected = vec![None, Some(0.0)];
+        expected.extend([Some(5.0), None].repeat(TARGET_REPLACING_OPCODES.len()));
+        assert_eq!(heights, expected);
     }
 
     // research/xim EffectRoutineParser.kt parseSection2 AnimationLockEffect — an argument-less opcode,

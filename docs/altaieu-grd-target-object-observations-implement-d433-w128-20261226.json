@@ -1,0 +1,122 @@
+{
+ "id": "altaieu-grd-target-object-observations-implement-d433-w128-20261226",
+ "bead": "kuluu-next-y333e",
+ "author": "implement-d433-w128",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, character Surveyref",
+  "static": "generated/images/2026-11-02/FFXiMain.unpacked.dll, sha256 9ffe724cc88e61a1...",
+  "probe": "artifacts/implement-d433-w125/y333e/target_probe.py (read-only: memory reads and entity getters through one lua control action)"
+ },
+ "live": {
+  "target_object": {
+   "vtable": "0x10330938",
+   "class": "CXiDollActor, base CXiActor, object size 0x440 (class descriptor 0x10330910)",
+   "entity_record": 0,
+   "server_id": 0,
+   "same_pointer": "one object for grd1 and grd2, and the same pointer at all poses in zone 33"
+  },
+  "caster": {
+   "vtable": "0x10331f40",
+   "class": "CXiSkeletonActor, the local player"
+  },
+  "layout_read": "48 points of (x, height, z, 1) from +0x104, stride 0x10; point 0 equals the player x and z; every point height is 0",
+  "poses_x_z_height": [
+   {
+    "setpos": "(200,3,350,128,33)",
+    "player": [
+     199.946,
+     349.583,
+     3.033
+    ],
+    "target_point0": [
+     199.946,
+     349.583,
+     0
+    ]
+   },
+   {
+    "setpos": "(200,-1,350,128): the client returned the player to the floor, height 3.035",
+    "player": [
+     199.993,
+     349.609,
+     3.035
+    ],
+    "target_point0": [
+     199.993,
+     349.609,
+     0
+    ]
+   },
+   {
+    "setpos": "(-636,-1,165,0)",
+    "player": [
+     -636,
+     165,
+     -1.0
+    ],
+    "target_point0": [
+     -636,
+     165,
+     0
+    ]
+   },
+   {
+    "state": "during a walk, one sample",
+    "player": [
+     -632.216,
+     165,
+     -0.919
+    ],
+    "target_point0": [
+     -632.778,
+     165,
+     0
+    ],
+    "note": "0.56 behind in x; the two values come from one lua call"
+   },
+   {
+    "state": "after the walk, 8.2 along x",
+    "player": [
+     -627.77,
+     164.999,
+     -0.762
+    ],
+    "target_point0": [
+     -627.77,
+     164.999,
+     0
+    ]
+   }
+  ],
+  "element": "both disks: local (0, 0.02, 0), frame translation = target point 0"
+ },
+ "static": {
+  "constructor": "0x100abcc0 region stores vtable 0x10330938, zeroes the 48 points from +0x108 and three flag bytes +0x424..+0x426",
+  "update": "0x100ac0f0 (vtable slot 8): for each axis whose flag byte is set (+0x424 x, +0x425 height, +0x426 z) copy the tracked actor position component into +0x404/+0x408/+0x40c and add the change to all 48 points; an axis with a clear flag keeps its value",
+  "reading": "the live height 0 with x and z following matches flag bytes x=1, height=0, z=1; the flag bytes were not read live (+0x424 is past the probe's 0x400 bytes)"
+ },
+ "observable_specification": [
+  "In zone 33 the target of grd1 and grd2 is a doll actor, not an entity.",
+  "It takes the local player's x and z and stays at world height 0.",
+  "Its x and z follow the player without a visible delay at rest; one mid-walk sample lagged 0.56.",
+  "Each disk is drawn at that point plus its local (0, 0.02, 0)."
+ ],
+ "zone_8": {
+  "pose": "setPos(-709.508,18.066,456.241,24,8), the zone entry",
+  "result": "bm00 in f_el/effe/s1ti and s2ti: one node each, not running, no links; no routine in the reply. The generator was not live at the entry, so no target was read."
+ },
+ "uncertain": [
+  "What creates the doll actor and sets its axis flags (routine command or zone code) was not traced.",
+  "Whether zone 8 bm00 and the zone 208 generators use the same class."
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w128/y333e/probe_y3.json",
+  "artifacts/implement-d433-w128/y333e/probe_ym1.json",
+  "artifacts/implement-d433-w128/y333e/probe_pos2.json",
+  "artifacts/implement-d433-w128/y333e/probe_walking.json",
+  "artifacts/implement-d433-w128/y333e/probe_walked.json",
+  "artifacts/implement-d433-w128/y333e/probe_bm00.json"
+ ]
+}

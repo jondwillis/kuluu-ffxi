@@ -117,6 +117,7 @@ mod tests {
                 sound_range: None,
                 clock_window: None,
                 hand_off_to: None,
+                target_height: None,
                 control_flow: None,
                 random_group: None,
                 local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,

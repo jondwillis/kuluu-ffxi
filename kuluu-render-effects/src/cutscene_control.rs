@@ -1046,6 +1046,7 @@ pub mod test_support {
                 stage: SchedulerStage {
                     clock_window: None,
                     hand_off_to: None,
+                    target_height: None,
                     stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                     kind: StageKind::ScreenColorDrive,
                     raw_type: 0x0F,

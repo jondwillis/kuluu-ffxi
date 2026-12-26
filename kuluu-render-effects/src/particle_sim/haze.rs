@@ -162,6 +162,8 @@ pub(super) struct HazeStage {
     pub directory: [u8; 4],
     /// Names the generator as `(owner, gen_id)`, so the routine's stop and dampen stages reach it.
     pub origin: RoutineOrigin,
+    /// See [`LiveGenerator::target_height`]. A camera-space haze has no target.
+    pub target_height: Option<f32>,
     pub duration: u16,
     /// The starting message id.
     pub message: usize,
@@ -227,6 +229,7 @@ pub(super) fn start_world_haze(
     let mut generator = LiveGenerator {
         emit_window_frames: routine_emit_window(&def, stage.duration),
         origin_routine: Some(stage.origin),
+        target_height: stage.target_height,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
         setup_position: Vec3::from_array(def.base_position),
@@ -801,6 +804,7 @@ mod tests {
                     gen_id: *b"gds0",
                     routine: *b"str0",
                 },
+                target_height: None,
                 duration: 0,
                 message: 1,
             },
