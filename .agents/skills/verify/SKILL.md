@@ -274,7 +274,7 @@ The Kuluu executable accepts `play --character Example` with the same environmen
 
 `scripts/run-client.py` launches with `play --unfocused`, so the window opens without keyboard focus.
 Pass `--focus` (or `KULUU_LAUNCH_FOCUS=1`) only when a person will operate the window.
-`--focus` keeps the launcher as the parent. It holds the focus lease and shows the hands-off cue until the client exits.
+`--focus` keeps the launcher as the parent. It holds the focus lease and shows the hands-off cue until the client window is in front.
 See [Focus lease and hands-off cue](#focus-lease-and-hands-off-cue).
 Explicit character arguments override `KULUU_CHARACTER`.
 Legacy positional `play USER PASSWORD CHARACTER` remains supported; avoid it for private credentials.
@@ -405,18 +405,28 @@ Resolve CUA discovery failures through application identifiers, process ownershi
 
 ### Focus lease and hands-off cue
 
-A span that needs keyboard focus or an unoccluded window takes the lease `focus:<host>`. Two such spans on one host never overlap.
-While the lease is held, the host shows a notification on acquire and release, a menu-bar item "HANDS OFF", and a terminal title.
-The cue draws nothing over a client window, so it never changes a captured frame.
+A span that takes the keyboard, the mouse, or window focus takes the lease `focus:<host>`. Two such spans on one host never overlap.
+The menu bar shows "HANDS OFF" during the span. The cue draws nothing over a client window, so it never changes a captured frame.
 The user must not touch the keyboard, the mouse, or the windows during the span.
 
-- Focus-sensitive spans: `run-client.py --focus`, `run-reference.py --focus`, `capture_keydrive.py --burst`, and `pointer_window.py` (any command that raises the window; `check --no-raise` and `--dry-run --no-raise` do not).
-- Window grabs of an unfocused, covered window drop or blank frames. Hold the lease for them, for example `focus_cue.py hold -- COMMAND`.
-- Not sensitive: key-drive `screenshot` requests and GPU-target reads of a client with `KULUU_WINDOW_HIDDEN=1`, and `game_screenshot` or `game_keys` calls to the reference.
-- Wrap another command: `python3 scripts/focus_cue.py hold --note <bead> -- COMMAND...`. Nested holds do nothing.
+When a person used the machine in the last 60 s, the span starts with a warning:
+
+1. A notification names what the trial needs, and the menu bar counts down 10 s.
+2. If the person still types or moves the mouse, the span waits up to 20 s more for a 2 s pause.
+3. A second notification says when the machine is free.
+
+With no recent input there is no notification and no delay. Input that the last span posted does not count as a person.
+
+- Spans with the cue: `pointer_window.py` (any command that raises the window or moves the mouse; `check --no-raise` and `--dry-run --no-raise` do not),
+  and `run-client.py --focus` and `run-reference.py --focus` until the client window is in front.
+- Lease without a cue: `capture_keydrive.py --burst`. A burst takes no input, and Kuluu records a covered window through its offscreen route.
+  A client built before c9975ab79 gives blank frames when its window is covered.
+- No lease: key-drive input and `screenshot` requests, GPU-target reads, and `game_screenshot` or `game_keys` calls to the reference.
+- Do not show the cue for a span that takes no input or focus. Use `hold(cue=False)`, or `focus_cue.py hold --quiet`, when it needs only the lease.
+- Wrap another command: `python3 scripts/focus_cue.py hold --note <bead> --needs 'the mouse' -- COMMAND...`. Nested holds do nothing.
 - A busy lease makes the next needer wait (poll every 5 s, default limit 30 min, exit 75). Each hold ends at exit, on an exception, or on SIGINT, SIGTERM, or SIGHUP.
-- The lease store can be unreachable. The span then runs with the cue only. `KULUU_FOCUS_LEASE=off` skips lease and cue.
-- `run-client.py --focus` sets `KULUU_TRIAL_TITLE_TAG` so Kuluu appends ` [trial: hands off]` to its window title (kuluu-next-jf1i.1). The reference title has no such hook.
+- The lease store can be unreachable. The span then runs without the lease. `KULUU_FOCUS_LEASE=off` skips lease and cue.
+- Kuluu appends ` [<text>]` to its window title when `KULUU_TRIAL_TITLE_TAG=<text>` is set. No launcher sets it.
 - `pointer_window.py check` and `capture` test a grid over the whole content area, not only its centre. Check again just before a capture that must not lose frames; a window can cover the client during the span.
 
 ### Real pointer and cursor capture for an owned window

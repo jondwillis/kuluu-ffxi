@@ -258,7 +258,8 @@ def main(argv=None):
         needs_focus = False
     if not needs_focus:
         return run(args)
-    with hold(f"pointer_window {args.cmd} {os.environ.get('BEADS_ACTOR', '')}".strip()):
+    needs = "the mouse" if args.cmd in ("move", "edge") else "to bring a game window to the front"
+    with hold(f"pointer_window {args.cmd} {os.environ.get('BEADS_ACTOR', '')}".strip(), needs=needs):
         return run(args)
 
 

@@ -219,8 +219,8 @@ python3 scripts/vana_step.py --status --ref-port P                              
 - A gap is the time between two capture requests in `timestamps.json`.
 - PASS does not test for new pictures. `reel.py` also does that before it files a take as video.
 - For a 2 to 4 s cast, use `pair_drive.py cast` (`scripts/cast_capture.py`). It records the reference with ScreenCaptureKit and Kuluu with one `capture_burst` request.
-  It then sends the reference `chat_send` line and the Kuluu agent `cast_magic` together and writes stamped frame pairs to `cast_capture.json`. Run `--help` for the fields. Live 2026-12-09 (survey-131d-w544): 20 fps Kuluu and 15 to 24 fps reference frames, both fresh. Pass `--kuluu-pid PID`: it raises the Kuluu window first, because an occluded window gives blank frames. Use `--window 7` for a 2.5 s blue spell. A self cast uses the entity `act_index` (1024 for the first PC), not `id & 0xff`.
-- Focus-sensitive steps hold the `focus:<host>` lease and show the hands-off cue: `--focus` launches, `capture_keydrive.py --burst`, and `pointer_window.py` raise or grab steps.
+  It then sends the reference `chat_send` line and the Kuluu agent `cast_magic` together and writes stamped frame pairs to `cast_capture.json`. Run `--help` for the fields. Live 2026-12-09 (survey-131d-w544): 20 fps Kuluu and 15 to 24 fps reference frames, both fresh. Leave out `--kuluu-pid`: it raises the Kuluu window and takes the user's focus. Only a client built before c9975ab79 needs it. Use `--window 7` for a 2.5 s blue spell. A self cast uses the entity `act_index` (1024 for the first PC), not `id & 0xff`.
+- `--focus` launches and `pointer_window.py` raise, move, or grab steps hold the `focus:<host>` lease and show the hands-off cue. `capture_keydrive.py --burst` holds the lease silently.
   A `pair_drive.py` step that calls one of them waits when another pair holds the lease. Do not wrap key-drive `screenshot` or `key` steps; they need no focus.
   See [Focus lease and hands-off cue](../SKILL.md#focus-lease-and-hands-off-cue).
 
