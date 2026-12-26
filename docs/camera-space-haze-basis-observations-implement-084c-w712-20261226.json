@@ -1,0 +1,28 @@
+{
+ "actor": "implement-084c-w712",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-f6s0.27.5.6",
+ "corrects": "camera-space-distortion-observations-20261220.json draw_matrix",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, --timing, 1280x720",
+  "game": "30261102_0",
+  "scenario": "zone 31, GM !cs 15, gef2 gds0; shared xi-trial server",
+  "kuluu": "build a32ee3516 (implement-084c-stage32), same scenario"
+ },
+ "reference": {
+  "draw_matrix": "7319 element samples: translation / census position = +1.667 on x, -1.667 on y, -1.667 on z",
+  "ring": "young elements lie on rays that meet at census (0, +0.02), the DAT base, so the ring centre draws below the screen centre",
+  "screen_sign": "one frame: the haze ghost of the ceiling light sits about 70 px right of and 65 px above its source, the +0.02 x/y offset added to the draw matrix, so matrix +y is up on screen"
+ },
+ "kuluu_before": "distortion census field centres (first field per row, 60 distinct): each matches a reference element at the same DAT x with DAT y = Bevy y, e.g. (0, -0.0341 reference) against Bevy y -0.0341 in the FFXI-frame origin (0, 0.0341). Kuluu therefore drew DAT +y above the centre, mirrored",
+ "not_measured": [
+  "fan roll direction",
+  "a Kuluu frame at the same dialogue page as the reference frame"
+ ],
+ "evidence": [
+  "artifacts/implement-084c-w712/haze_reference_cs15.png",
+  "artifacts/implement-084c-w712/haze_reference_census_gds0.jsonl",
+  "artifacts/implement-084c-w712/haze_kuluu_census.jsonl",
+  "artifacts/implement-084c-w712/haze_kuluu_a32ee3516_cs15.png"
+ ]
+}

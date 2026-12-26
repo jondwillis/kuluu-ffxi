@@ -21,7 +21,7 @@
   "older_builds": "implement-b978-w41/kuluu-mesh1 (2026-12-23), implement-3417/kuluu-main64, stage 24 and stage 25 all draw START flipped."
  },
  "not_measured": [
-  "The camera-space haze path (0x22, gds0) keeps DAT +y above the centre. The 2026-12-20 draw log copy rects (y 454..590 of 720) lie on the side that the base y +0.02 takes with +y below the centre if the rect origin is at the top. Settle it with one reference frame of the zone 31 scene 134 ghost and the census."
+  "The camera-space haze path (0x22, gds0) was not measured here. It was measured later the same day and is mirrored too (docs/camera-space-haze-basis-observations-implement-084c-w712-20261226.json). The 454..590 figures of the 2026-12-20 record are copy heights, not screen positions."
  ],
  "evidence": "artifacts/implement-084c-w712/ (untracked frames: reference_banner_sheet.png, kuluu banner sheets, census summaries)"
 }

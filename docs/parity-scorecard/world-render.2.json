@@ -11939,6 +11939,16 @@
    "bead": "kuluu-next-dwfc.8.11",
    "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
    "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): vertical side of each element about the screen centre",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws census (DAT) +y below the screen centre; Kuluu a32ee3516 drew it above. Fixed on the branch, not built.",
+   "bead": "kuluu-next-f6s0.27.5.6",
+   "evidence": "docs/camera-space-haze-basis-observations-implement-084c-w712-20261226.json; artifacts/implement-084c-w712/",
+   "identity": "084c-w712-a32ee3516"
   }
  ]
 }
