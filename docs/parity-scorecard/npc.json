@@ -1627,10 +1627,10 @@
    "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.36.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "artifacts/implement-084c-w684/mog_model0_pair.png, mog3_ref.png, mog3_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference."
+   "reason": "With the fixture's model 50 (file 1350, a 0.01-box dummy mesh) both clients draw no visible body and no label. With model 0 the reference draws file 1300 and the name label above it; Kuluu draws no body and only a low grey label."
   },
   {
    "family": "npc",

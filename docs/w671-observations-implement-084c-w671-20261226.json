@@ -1,0 +1,52 @@
+[
+ {
+  "bead": "kuluu-next-w7r7.167",
+  "date": "2026-12-26",
+  "kuluu": "2b0a693c4",
+  "server": "local slot (synthetic provider), zone 105, mob 17207711 at setPos(-701,-17,116,128)",
+  "drawn_root_height_up": {
+   "reference": 15.05,
+   "kuluu": 15.05,
+   "samples": "alive, +3 s, +8 s, +17 s, +21 s after death"
+  },
+  "ground_height_up_player_at_same_xz": {
+   "reference": 15.278,
+   "kuluu": 15.302
+  },
+  "server_height_up": 17.0,
+  "verdict": "root heights do not differ (0.0 yalm); no floor-rule change. Settled wing pose still differs; row stays different/needs-fix.",
+  "evidence": "artifacts/implement-084c-w671/w7r7167/"
+ },
+ {
+  "bead": "kuluu-next-dwfc.26",
+  "kuluu": "2b0a693c4",
+  "server": "local slot --why transport, zone 1, ShipStart 788491322 duration 840 (0x00A)",
+  "lag_definition": "server clock progress minus drawn progress, seconds; server clock is Kuluu's synced estimate",
+  "kuluu_lag_s": {
+   "at_first_draw": 0.9,
+   "login_to_first_draw": 0.94,
+   "slope_s_per_s": 0.0242,
+   "residual_s": 0.12
+  },
+  "reference_lag_s": {
+   "median_30_60": 0.27,
+   "median_60_90": 0.93,
+   "median_90_120": 1.62,
+   "median_120_150": 2.32,
+   "login_to_first_element_upper_bound": 0.7,
+   "slope_s_per_s": 0.023,
+   "residual_s": 0.04
+  },
+  "kuluu_minus_reference_s": "0.6 to 1.0 (Kuluu drawn behind), slope 0.0012",
+  "verdict": "constancy clause (0.006 s/s) fails in both clients by the same amount; the two clients agree in drift. Row not moved.",
+  "evidence": "artifacts/implement-084c-w671/dwfc26/"
+ },
+ {
+  "bead": "kuluu-next-zdd.23.24",
+  "kuluu": "2b0a693c4",
+  "method": "camp-0x071-z00 and z13 injected in both clients with Region Info > Campaign open",
+  "result": "sword on the same two markers (grey and yellow owners), point lower left in both; Controlled Areas 7/6/5/8, Allied Notes 12345 in both",
+  "aside": "the reference draws the map darker than Kuluu in these frames; not scored here",
+  "evidence": "artifacts/implement-084c-w671/zdd2324/"
+ }
+]

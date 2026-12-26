@@ -1436,10 +1436,10 @@
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.49",
-   "evidence": "docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json; docs/scene-camera-fade-focal-check-implement-846d-w56-20261221.json; docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json; artifacts/dwfc-5-1-retrial-846d-r50-20261221; golden docs/trial-goldens/scene-camera-cs955-k010-focal-846d-w56.json",
-   "identity": "november",
+   "evidence": "artifacts/implement-084c-w677/cs955_run1.json artifacts/implement-084c-w677/cs955.json artifacts/implement-084c-w677/cs955_m1.png; docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json",
+   "identity": "084c-w677-2b0a693c4",
    "reason_class": "needs-fix",
-   "reason": "Opening chunk is k010, not k020 (scenario text kept as the row key). 30 FPS paired check 2026-12-21 (implement-846d-w56): after the 0x7F07 entity-race fix the Enter run matches the reference: same 12 shots in order, k100 cut 3.31 vs 3.12 s after press 1, message 2 at 5.49 vs 5.21 s, message 9 at 52.74 vs 52.49 s, event end 83.12 vs 82.78 s; no press ahead. The r50 timing ran at 15 FPS and is superseded. Remaining: first k010 cut 4.05-4.13 s after the GM line vs 5.04 s on the reference (0.9 s early, before the first scene frame); dialog typewriter not modelled; event chat lines mode 9 vs 150+152 (f6s0.67.19); post-event camera yaw -1.31 and focal 350 vs the reference pre-event view focal 494; brightness not re-measured."
+   "reason": "Opening chunk is k010, not k020 (scenario text kept as the row key). Kuluu-only check on 2b0a693c4 against the w56 reference run, two runs: same 12 shots in order, k070 roll 0.0123 in size, one mode 152 line per message, close-up mean RGB 28.6/22.7/15.3 vs 28.6/21.8/13.9. Times after press 1 (reference 3.12, 5.21, 52.49, 82.78): run 1 3.50, 5.59, 52.86, 83.36; run 2 3.61, 5.80, 52.71, 83.22 (host load 25; limit 0.5 s). After the event, run 2 ends with chase yaw -1.10 and eye (-87.26,8.07,-89.57), not the pre-event -1.57 and (-88.40,9.64,-91.10): the chase eye is dragged when the player returns to the start one sample after the camera unlock. Run 1 returned correctly."
   },
   {
    "family": "world-render",

@@ -142,7 +142,9 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     # Codegen + link, so strictly heavier than clippy's check-mode pass.
-    timeout-minutes: 60
+    # A warm run takes about 45 minutes. The limit covers a run without a cache, as after a
+    # toolchain change: a cancelled job saves no cache, so a lower limit would fail every run.
+    timeout-minutes: 120
     env:
       CXXFLAGS: ""
     steps:

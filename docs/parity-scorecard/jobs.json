@@ -606,6 +606,34 @@
    "bead": "kuluu-next-f6s0.23.1.6",
    "evidence": "artifacts/implement-084c-w667/whm_gift_kuluu.png, smn_end_kuluu.png vs artifacts/implement-b978-w71 *_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: Remove All confirmation placement",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: bottom left, help bar hidden. Kuluu: top right under the help bar.",
+   "bead": "kuluu-next-ifpcl",
+   "evidence": "artifacts/implement-084c-w669/blu/m7.png",
+   "identity": "w669-1aa804447"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: Remove All, Yes empties the set",
+   "status": "matched",
+   "reason": "Two set spells, Yes: both editors show empty slots and 0/45. The reference sends one c2s 0x102 (164 bytes, command 0, job 16 main, indices 05 23); the server set is empty for both.",
+   "bead": "kuluu-next-xfr0.1",
+   "evidence": "artifacts/implement-084c-w669/blu/m9.png, artifacts/implement-084c-w669/blu/tap_removeall.json",
+   "identity": "w669-1aa804447"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor with Blue Mage as the sub job (WAR75/BLU37)",
+   "status": "matched",
+   "reason": "Same learned rows and dim states, job lines, stats and 0/25 points.",
+   "bead": "kuluu-next-xfr0.1",
+   "evidence": "artifacts/implement-084c-w669/blu/n7.png",
+   "identity": "w669-1aa804447"
   }
  ]
 }

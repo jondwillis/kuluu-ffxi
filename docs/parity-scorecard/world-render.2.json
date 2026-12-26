@@ -11516,14 +11516,10 @@
   {
    "family": "world-render",
    "scenario": "Status effect on a monster: Lethargic Daze after a landed Quickstep",
-   "needs": [
-    "kuluu-next-ptu4.39"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 540f623d1 keeps generators gnm0/gnm1 (yellow dots, orange streaks) on the hare for the whole capture; reference gnm0 ends at once. One sample.",
+   "status": "matched",
+   "reason": "Kuluu 2b0a693c4: ready sparks gnm0/gnm1 end with the hare finish and are gone by 3.6 s in 3 samples; reference showed only a gnm0 tail.",
    "bead": "kuluu-next-ptu4.39",
-   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
+   "evidence": "docs/quickstep-ready-sparks-check-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/qs6-sheet.png",
    "identity": "november"
   },
   {
@@ -11712,10 +11708,10 @@
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Head, left wing and timing agree. On the settled corpse Kuluu draws more of the right wing, over the rising hillside, with a hanging tip. Cause not isolated: entity state reads height -15.75 in the reference and -17 (server value) in Kuluu, so floor snap or terrain occlusion is possible.",
-   "bead": "kuluu-next-w7r7.167",
-   "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
-   "identity": "084c-w636-39d42d10d-local"
+   "reason": "Cause measured at (-701,116): clip, frame, heading, root position and all 116 local joint matrices agree. Kuluu's root floor alignment is 30 deg where the reference's is 2.5 deg (stacked floor faces; Kuluu takes the highest).",
+   "bead": "kuluu-next-w7r7.168",
+   "evidence": "artifacts/implement-084c-w684/yilbegan_dead_pose.json",
+   "identity": "084c-w671-2b0a693c4-local"
   },
   {
    "family": "world-render",
@@ -11858,6 +11854,24 @@
    "bead": "kuluu-next-dwfc.8.11",
    "evidence": "artifacts/implement-084c-w667/s190cl17_kuluu.png (180,177,160 at 17:00) vs r190b_ref.png (188,178,154 at 17:23, on the 17:00-17:44 ramp) (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC animation byte 0 to 0x22 and back: ntoe and eton run once with their fade (model 960)",
+   "status": "matched",
+   "reason": "Both run ntoe (1.55 s against 1.48 s) and eton (1.78 s against 1.68 s) once; the chest fades out and back alike.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC in animation byte 0x22 leaving and re-entering range: inte only, stays invisible (model 960)",
+   "status": "matched",
+   "reason": "Both run inte once and no ntoe on return; the chest stays invisible until the byte is 0.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
+   "identity": "november"
   }
  ]
 }

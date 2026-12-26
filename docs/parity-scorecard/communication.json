@@ -1800,6 +1800,16 @@
    "bead": "kuluu-next-zdd.137",
    "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/l9_ref.png",
    "identity": "084c-w540-540f623d1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands menu Linkshell row after a job change with a shell equipped",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference enabled, Kuluu dim. Seen once.",
+   "bead": "kuluu-next-ovjwu",
+   "evidence": "artifacts/implement-084c-w669/blu/n1.png",
+   "identity": "w669-1aa804447"
   }
  ]
 }
