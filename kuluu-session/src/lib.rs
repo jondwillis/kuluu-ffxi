@@ -33,6 +33,7 @@ pub mod style_lock_record;
 #[cfg(test)]
 mod test_support;
 
+pub mod event_trace;
 pub mod lobby_client;
 pub mod lobby_wire;
 pub mod map_client;
