@@ -7,6 +7,8 @@
 //! The view eases from the pose it takes over, to the selection and between
 //! views. The chase camera takes the transform back on the first frame without
 //! such a level, which covers Back, Escape, a zone change and a disconnect.
+//! Leaving the view in its own zone visit seats that camera behind the player
+//! again (docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json).
 
 use bevy::prelude::*;
 use kuluu_snapshot::MogHouseMenuLevel;
@@ -15,7 +17,7 @@ use kuluu_render_core::components::IsSelf;
 pub use kuluu_render_core::mog_view_state::{LayoutViewMode, MogLayoutView};
 pub use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
-use kuluu_render_core::view_camera::OperatorCamera;
+use kuluu_render_core::view_camera::{CameraMode, OperatorCamera};
 
 /// The key the reference reads as the view key in the Layout, besides the
 /// first-person toggle.
@@ -63,6 +65,7 @@ impl Plugin for MogLayoutViewPlugin {
             (
                 track_layout_view,
                 place_layout_camera.in_set(MogLayoutCameraSet),
+                seat_chase_camera_on_leaving,
                 widen_layout_fov.after(crate::camera::apply_view_fov_system),
                 hide_self_in_layout_view
                     .after(crate::camera::self_visibility_for_camera_mode_system),
@@ -297,6 +300,34 @@ fn place_layout_camera(
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
+    }
+}
+
+/// Puts the chase camera behind the player when the Layout view closes,
+/// whatever its orbit was before. A zone change seats it on its own.
+fn seat_chase_camera_on_leaving(
+    view: Res<MogLayoutView>,
+    state: Res<SceneState>,
+    mode: Option<Res<CameraMode>>,
+    chase: Option<ResMut<crate::camera::ChaseCamera>>,
+    mut opened_in: Local<Option<u64>>,
+) {
+    let generation = state.snapshot.zone_generation;
+    if view.active {
+        *opened_in = Some(generation);
+        return;
+    }
+    if opened_in.take() != Some(generation) {
+        return;
+    }
+    if mode.is_some_and(|mode| *mode == CameraMode::FirstPerson) {
+        return;
+    }
+    if let Some(mut chase) = chase {
+        crate::cutscene::seat_resting_behind(
+            &mut chase,
+            kuluu_render_core::coords::yaw_for_heading(state.snapshot.drawn_self_pos().heading),
+        );
     }
 }
 
@@ -671,6 +702,60 @@ mod tests {
         }
         show(&mut app, None);
         assert!(!app.world().resource::<MogLayoutView>().eye_north);
+    }
+
+    /// The recorded exit: with the character facing north, the eye at guest
+    /// (0, -2.64, -4.0) behind it, whatever the orbit before the Layout.
+    #[test]
+    fn leaving_the_view_seats_the_chase_camera_behind_the_player() {
+        let mut app = app();
+        app.init_resource::<crate::camera::ChaseCamera>();
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default(), Projection::default()));
+        let turned = |app: &mut App| {
+            let mut chase = app.world_mut().resource_mut::<crate::camera::ChaseCamera>();
+            (chase.yaw, chase.pitch, chase.distance) = (2.0, -0.1, 7.0);
+        };
+        turned(&mut app);
+        show(&mut app, Some(MogHouseMenuLevel::Root));
+        assert_eq!(
+            app.world().resource::<crate::camera::ChaseCamera>().yaw,
+            2.0
+        );
+
+        show(&mut app, Some(MogHouseMenuLevel::LayoutPlace));
+        show(&mut app, Some(MogHouseMenuLevel::Root));
+        let chase = app.world().resource::<crate::camera::ChaseCamera>();
+        let heading = app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .drawn_self_pos()
+            .heading;
+        assert_eq!(
+            chase.yaw,
+            kuluu_render_core::coords::yaw_for_heading(heading)
+        );
+        // The chase distance is the horizontal standoff.
+        let flat = chase.distance;
+        let up = chase.distance * chase.pitch.tan();
+        assert!(
+            (flat - 4.0).abs() < 1e-4 && (up - 1.5).abs() < 1e-4,
+            "{flat} {up}"
+        );
+
+        // A zone change closes the view without a new seat.
+        show(&mut app, Some(MogHouseMenuLevel::LayoutPlace));
+        turned(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        show(&mut app, None);
+        assert_eq!(
+            app.world().resource::<crate::camera::ChaseCamera>().yaw,
+            2.0
+        );
     }
 
     #[test]
