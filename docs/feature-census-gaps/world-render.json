@@ -4915,6 +4915,21 @@
     "provider": "client-local"
    },
    "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.206",
+   "confidence": "exists",
+   "basis": "Static reading 2026-12-26 (implement-084c-w661): the reference takes skeleton box 1 for a rider at server status 5 or 85, Kuluu main takes box 0. The fix e9f93101e is not checked live. Matched rows cover the chocobo silhouette and the Normal setting only; neither client was read for the rider's extent.",
+   "reachability": "Two leased characters on xi-trial, one mounted (!mount 0, then !mount 3), observer beside it on flat ground and on a slope; Config Shadows High; same camera in both clients; compare rider and mount shadow extent within 0.9.",
+   "evidence": "docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
   }
  ]
 }
