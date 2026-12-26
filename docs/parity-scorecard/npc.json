@@ -318,10 +318,10 @@
    "family": "npc",
    "scenario": "Treasure coffer with a key: trade and result lines",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.40",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/tr10.png, pairs/ke8.png + notes.md",
-   "identity": "november",
-   "reason": "Same UI route (Commands > Trade, key, OK) in both; both print 'You unlock the chest!' then the obtain line (reference item, Kuluu gil: server random). Kuluu 16:42 build 27a2f450806fcb38."
+   "bead": "kuluu-next-yxn4.123",
+   "evidence": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json; artifacts/implement-d433-w96/coffer/ref_sheet.png, artifacts/implement-d433-w96/coffer/kuluu_sheet_success.png",
+   "identity": "d433-w96-bb2e88e0c",
+   "reason": "Fresh pair with a gil result on both: Trade window, kneel, coffer opens, 'You unlock the chest!' then the obtain line, key consumed, coffer fades. Gil amount is server random."
   },
   {
    "family": "npc",
@@ -4849,6 +4849,24 @@
    "bead": "kuluu-next-zm81.24",
    "evidence": "artifacts/implement-084c-w568/summary.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Treasure coffer key trade, illusion result: line, key kept, coffer removed, Commands menu stays open",
+   "status": "matched",
+   "reason": "Both print 'The chest was but an illusion...' with no kneel, remove the coffer, keep the key, and keep the Commands menu open on Trade.",
+   "bead": "kuluu-next-yxn4.123",
+   "evidence": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json; artifacts/implement-d433-w96/coffer/ref_sheet_illusion.png, artifacts/implement-d433-w96/coffer/kuluu_sheet_illusion.png",
+   "identity": "d433-w96-bb2e88e0c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 758: ground and sky brightness at the same Vana hour and weather",
+   "status": "matched",
+   "reason": "Lockstep pair at night (Vana 22.75 to 2.0, suny): seven ground, sky and wall patches agree within 2.2 screen values; the high-angle and later shots look the same.",
+   "bead": "kuluu-next-yxn4.138",
+   "evidence": "docs/event-758-brightness-paired-implement-d433-w96-20261226.json; artifacts/implement-d433-w96/highangle.png",
+   "identity": "d433-w96-bb2e88e0c"
   }
  ]
 }
