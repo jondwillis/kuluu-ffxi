@@ -16,6 +16,7 @@
 
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 use bevy::ui_widgets::Button;
 
 use super::menu::{DynamicMenu, MenuRowActivated};
@@ -461,6 +462,26 @@ fn window_padding(content: &Drawn) -> UiRect {
     }
 }
 
+/// The letter spacing of a root value. The reference draws these numbers on a
+/// closer digit pitch than the list face sets them
+/// (docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json).
+const VALUE_TRACKING_PX: f32 = -0.8;
+
+/// Draws a root value: an [`unbroken_line`] with [`VALUE_TRACKING_PX`]. The
+/// margin gives back the spacing taken from the last digit, so that a value
+/// that ends its column keeps its right edge.
+fn spawn_value(column: &mut ChildSpawnerCommands, value: &str, colour: Color) {
+    column.spawn(unbroken_line(value, colour)).insert((
+        LetterSpacing::Px(VALUE_TRACKING_PX),
+        Node {
+            margin: UiRect::right(
+                Length::points(text_size::LIST_ROW_TRACKING_PX - VALUE_TRACKING_PX).val(),
+            ),
+            ..default()
+        },
+    ));
+}
+
 /// A counter's label at the left of its column and its value at the right. A
 /// column without a `width` takes the room that is left.
 fn spawn_counter(
@@ -487,7 +508,7 @@ fn spawn_counter(
         .with_children(|column| {
             if let Some((label, value)) = counter {
                 column.spawn(unbroken_line(format!("{label} :"), theme::TEXT));
-                column.spawn(unbroken_line(value.clone(), theme::TEXT));
+                spawn_value(column, value, theme::TEXT);
             }
         });
 }
@@ -778,7 +799,7 @@ fn spawn_row(
                             ..default()
                         })
                         .with_children(|column| {
-                            column.spawn(unbroken_line(value.to_owned(), colour));
+                            spawn_value(column, value, colour);
                         });
                 }
                 Some(side) => spawn_counter(entry, side.beside, None),
@@ -990,6 +1011,26 @@ mod tests {
     }
 
     #[test]
+    fn root_values_close_up_their_digits_and_keep_their_right_edge() {
+        let mut app = root_app();
+        let world = app.world_mut();
+        let values: Vec<_> = world
+            .query::<(&Text, &LetterSpacing, &Node)>()
+            .iter(world)
+            .filter(|(text, ..)| text.0 == "1/30" || text.0 == "0")
+            .map(|(_, spacing, node)| (*spacing, node.margin.right))
+            .collect();
+        assert_eq!(values.len(), 4, "the count and three counters");
+        for (spacing, margin) in values {
+            assert_eq!(spacing, LetterSpacing::Px(VALUE_TRACKING_PX));
+            assert_eq!(
+                margin,
+                Length::points(text_size::LIST_ROW_TRACKING_PX - VALUE_TRACKING_PX).val()
+            );
+        }
+    }
+
+    #[test]
     fn the_records_heading_is_centred_in_a_row_and_the_root_has_a_top_gap() {
         let mut app = root_app();
         let world = app.world_mut();
@@ -1011,7 +1052,6 @@ mod tests {
     #[test]
     fn the_journal_text_takes_the_proportional_list_face() {
         use crate::hud::typography::ProportionalFace;
-        use bevy::text::LetterSpacing;
         let mut app = App::new();
         app.add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Node::default()).with_children(|panel| {
