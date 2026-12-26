@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.24.42",
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w124",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "c303f6c2d, baseline profile, --timing",
+ "server": "xi-trial shared",
+ "host": "Mac mini, other workers ran; load to 35",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "c303f6c2d, baseline profile, --timing",
+  "server": "xi-trial shared",
+  "host": "Mac mini, other workers ran; load to 35"
+ },
+ "characters": "Surveythrr 13 (reference), Surveythrn 14 (Kuluu), own Southern San d'Oria Mog House 1F; restored and read back",
+ "fixture": "Placed bed (2), Brass Flowerpot (217), armor box (46), Hume male mannequin (256) were already there; none added. For the run the bed exdata of 14 was copied from 13 and the mannequin race byte (18) set to 1 on both.",
+ "axes": "guest: x east, y down, z north; yalms",
+ "cases": [
+  {
+   "case": "placement arrows, view mode 2",
+   "result": "different",
+   "reference": "Up z -0.6, Down z +0.6, Left x +0.4 (Right at the west limit)",
+   "kuluu": "Up z +0.6, Down z -0.6, Right x +1.0 to +1.2 per press, Left x -0.6",
+   "bead": "kuluu-next-59ts5"
+  },
+  {
+   "case": "placement arrows, view modes 0 and 1",
+   "result": "matched",
+   "note": "Up moves z +0.6 in both; both clamp at the west wall"
+  },
+  {
+   "case": "placement option 0xC1",
+   "result": "not observed; the option name is not resolved"
+  },
+  {
+   "case": "mannequin dress view camera",
+   "result": "different",
+   "reference": {
+    "eye": [
+     -2.34,
+     -1.247,
+     -4.679
+    ],
+    "target": [
+     -3.3,
+     -1.16,
+     -6.6
+    ]
+   },
+   "kuluu": {
+    "eye": [
+     -5.52,
+     -1.79,
+     -6.6
+    ],
+    "focal": 350
+   },
+   "bead": "kuluu-next-k28qi"
+  },
+  {
+   "case": "gardening close view camera",
+   "result": "different",
+   "reference": {
+    "eye": [
+     -4.745,
+     -0.4,
+     -5.744
+    ],
+    "target": [
+     -5.7,
+     -0.4,
+     -6.9
+    ]
+   },
+   "kuluu": {
+    "eye": [
+     -4.929,
+     -0.4,
+     -5.615
+    ]
+   },
+   "note": "the frames of this pot look alike; the fixed offset is 8.6 degrees off and grows wrong elsewhere",
+   "bead": "kuluu-next-42x24"
+  },
+  {
+   "case": "link-999 roof in view modes 1 and 2",
+   "result": "matched",
+   "note": "No frame can show a difference on 1F: the mesh spans y -7.4 to -5.0, above the eye at -4.5, and every view ray points down (pitch about 46 deg, half vertical field 37.5 deg). The mode-change ease was not compared."
+  },
+  {
+   "case": "exit from Layout",
+   "result": "different",
+   "reference": "one eased Layout row, then the chase camera behind the character: eye (0,-2.64,-4.0), whatever the orbit before Layout; look height settles from -0.44 to -1.14 over about 0.3 s",
+   "kuluu": "restores the pre-Layout orbit unchanged",
+   "before_layout": {
+    "reference_eye": [
+     -1.575,
+     -1.21,
+     3.677
+    ],
+    "kuluu_eye": [
+     1.929,
+     -1.937,
+     -2.298
+    ]
+   },
+   "bead": "kuluu-next-26kh9",
+   "inside_tolerance": "the one eased row and the height settle"
+  },
+  {
+   "case": "mannequin with race byte 0",
+   "result": "different",
+   "reference": "Hume male mannequin drawn",
+   "kuluu": "nothing drawn; log 'prop model load failed: mannequin race 0'",
+   "bead": "kuluu-next-26wjh"
+  }
+ ],
+ "not_observed": [
+  "2F pose values",
+  "gamepad view button",
+  "option 0xC1"
+ ],
+ "other": "In one top-down frame pair the reference drew a round dark patch near the Moogle and Kuluu did not; the Moogle position was not compared.",
+ "evidence": "artifacts/implement-d433-w124/mog/, artifacts/implement-d433-w124/fixture-before.tsv, fixture-after.tsv"
+}

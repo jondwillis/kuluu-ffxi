@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-ty5rs",
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w124",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "c303f6c2d, baseline profile, --timing",
+ "server": "xi-trial shared",
+ "host": "Mac mini, other workers ran; load to 35",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "c303f6c2d, baseline profile, --timing",
+  "server": "xi-trial shared",
+  "host": "Mac mini, other workers ran; load to 35"
+ },
+ "characters": "Shadecheck (reference), Shadenative (Kuluu), restored",
+ "scenario": "zone 252 !cs 189, actor 17809466 (index 58, Ryoma), dialog page held and after the event end",
+ "method": "reference motion_trace with world matrices of all 94 joints; Kuluu actor_joints query; FFXI_MOTIONLOG and world_input cameras; matched frames",
+ "camera": "matched: eye and target agree within 0.01 yalm at equal time after the close-up cut; the camera eases for about 16 s",
+ "torso_and_clip": "matched: joints 1 and 2 identical throughout; at the settled hold only joint 50 (neck) differs locally; same idl0",
+ "neck": {
+  "reference": "constant world orientation from the cut, about 10 degrees from the unlooked pose",
+  "kuluu_degrees_from_unlooked_by_seconds_after_cut": {
+   "0.5": 22.1,
+   "1": 18.5,
+   "2": 15.3,
+   "4": 19.3,
+   "8": 15.8,
+   "12": 9.8,
+   "18": 10.2
+  },
+  "settled_difference_degrees": "4 to 8"
+ },
+ "after_event_end_5s": "matched: all 93 joints within 0.33 degrees and 1 mm",
+ "decides": "joint 50 local rotation (talk look bend of the neck); not the camera, clip, motion set or phase",
+ "result": "different, needs-fix",
+ "fix_bead": "kuluu-next-v0uln",
+ "evidence": "artifacts/implement-d433-w124/ty5rs/"
+}

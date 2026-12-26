@@ -732,6 +732,14 @@
    "bead": "kuluu-next-zm81.56",
    "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone message code 0E nn: sound requested for the parameter's value, silent with no value (Horlais Peak 7989, Upper Jeuno 13806)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.126",
+   "evidence": "docs/message-cue-paired-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/msgcue/ref_summary.txt; artifacts/implement-d433-w123/msgcue/kuluu_audio_lines.log",
+   "identity": "november"
   }
  ]
 }

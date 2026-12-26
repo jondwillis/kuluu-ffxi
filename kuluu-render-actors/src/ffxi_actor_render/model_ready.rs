@@ -30,7 +30,7 @@ pub(super) fn is_fixture_look(look: Option<&EntityLook>) -> bool {
 
 impl ActorLoadInFlight {
     /// Whether a model build for this actor is between its request and its publication.
-    fn is_building(&self, entity_id: u32) -> bool {
+    pub(super) fn is_building(&self, entity_id: u32) -> bool {
         self.tasks.contains_key(&entity_id)
             || self.queued.iter().any(|req| req.entity_id == entity_id)
             || self.uploads.iter().any(|up| up.entity_id == entity_id)

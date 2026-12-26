@@ -11227,9 +11227,9 @@
    "family": "world-render",
    "scenario": "First monster death of a Kuluu process (garuda): frame stall and late body removal",
    "status": "matched",
-   "reason": "Cold-cache first death: longest frame 43 to 99 ms; body gone at 2.43 and 2.48 s against 2.26 to 2.37 s.",
+   "reason": "Kuluu 4c239fdcf --timing, two fresh processes: body gone 2.43 and 2.48 s after hpp=0 against reference 2.26-2.37 s; longest frame 43 ms in 0-3 s, no new pipeline. Spell-effect first-use stalls are kuluu-next-llgea.",
    "bead": "kuluu-next-w7r7.158",
-   "evidence": "kuluu-next-w7r7.158 notes 2026-12-26 (w109, w111 runs)",
+   "evidence": "docs/garuda-first-death-end-time-implement-d433-w111-20261226.json; artifacts/implement-d433-w111/w7r7.158/",
    "identity": "november"
   },
   {
@@ -11738,11 +11738,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier (248, 17.981 -14.559 60): sky just above the sea horizon",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 87d7505a4 draws a dark strip about 10 px high above the reference sea horizon: 42/44/50 against 79/76/68 at 3:57, 67/82/89 against 131/158/185 at 11:57.",
+   "reason": "Kuluu 15a43fdc8: box 79/77/68 against 79/76/68 at 3:57, 128/155/181 against 131/158/185 at 11:57; sea horizon at row 153.",
    "bead": "kuluu-next-7vt4.1",
-   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/selbina/",
    "identity": "november"
   },
   {
@@ -11822,6 +11822,34 @@
    "bead": "kuluu-next-f6s0.31.3",
    "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
    "identity": "084c-w659-5114af0e3"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Nashmau (53, 0 0 -60 facing -z): far water and skyline with tiles past the zone draw distance",
+   "status": "matched",
+   "reason": "Kuluu 15a43fdc8 culls the 6 water_low tiles past 160; skyline equal to the reference, nothing lost.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/z53/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu (33, 200 3 350 facing -x): far mountains and skyline past the zone draw distance",
+   "status": "matched",
+   "reason": "Kuluu 15a43fdc8 culls 10 md_mnt pieces that 87d7505a4 drew; skyline equal to the reference.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/z33/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu (33, 200 3 350 facing -x): dark translucent haze band just above the horizon (zone generators spec grd1 and grd2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu runs both disks at the player's height; the reference places them at world height 0, so the band above the horizon is absent in Kuluu",
+   "bead": "kuluu-next-y333e",
+   "evidence": "docs/altaieu-horizon-band-research-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/z33/h1_ref.png; artifacts/implement-d433-w123/z33/h1_kuluu.png",
+   "identity": "november"
   }
  ]
 }

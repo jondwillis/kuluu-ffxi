@@ -297,11 +297,11 @@
   {
    "family": "camera",
    "scenario": "Settled standing first-person eye position and pitch",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference Hume eye sits about 0.508 yalm behind the actor, 1.649 above the feet, pitched slightly down. Kuluu places it over the feet at 1.739 yalm with level pitch. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 Kuluu 15a43fdc8: Hume M rise 1.647/1.649, behind 0.500/0.509; Elvaan M 1.902/1.904, 0.500/0.508; pitch 0.050/0.051 rad.",
    "bead": "kuluu-next-wws.16",
-   "evidence": "docs/first-person-eye-pose.md; artifacts/first-person-pose-20261103/research-verification.json",
-   "identity": "october"
+   "evidence": "docs/first-person-standing-eye-paired-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/fp/",
+   "identity": "november"
   },
   {
    "family": "camera",

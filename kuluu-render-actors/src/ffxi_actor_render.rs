@@ -9,6 +9,7 @@ pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
 use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};
+use crate::routine_timeline::ActorBuildPending;
 use std::collections::HashMap;
 use std::fs;
 use std::sync::Arc;
@@ -7413,6 +7414,7 @@ impl Plugin for ActorLoadPlugin {
                         tick_look_change_gap,
                         crate::unbuilt_travel::track_unbuilt_travel,
                         poll_load_actor_tasks,
+                        mark_actor_builds,
                     )
                         .chain()
                         .in_set(ZoneLoadSet::Actors),
@@ -7423,6 +7425,27 @@ impl Plugin for ActorLoadPlugin {
                         .after(poll_load_actor_tasks),
                 ),
             );
+    }
+}
+
+/// Keeps [`ActorBuildPending`] on each wire entity that has a model build in flight. It runs
+/// after the publish, so the marker leaves no earlier than the new model arrives.
+fn mark_actor_builds(
+    mut commands: Commands,
+    tracked: Res<crate::scene::TrackedEntities>,
+    in_flight: Res<ActorLoadInFlight>,
+    marked: Query<(), With<ActorBuildPending>>,
+) {
+    for (&id, &wire) in &tracked.by_id {
+        match (in_flight.is_building(id), marked.contains(wire)) {
+            (true, false) => {
+                commands.entity(wire).try_insert(ActorBuildPending);
+            }
+            (false, true) => {
+                commands.entity(wire).try_remove::<ActorBuildPending>();
+            }
+            _ => {}
+        }
     }
 }
 

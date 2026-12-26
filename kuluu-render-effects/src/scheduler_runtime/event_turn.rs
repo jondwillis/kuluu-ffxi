@@ -13,6 +13,13 @@
 //! (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json). The 0x39 facing is still
 //! set at once.
 //!
+//! An actor whose model is not ready when a step would start plays none, and the step is not
+//! played later; the yaw still eases. Identified binary 30261102_0: the turn selector
+//! (0x1008AF60) returns while the model-ready bit (+0x120 bit 0x200, cleared by the teardown
+//! 0x10092900) is clear, and its caller (0x1008CDF0 block) records the new heading regardless.
+//! So the turn back of an actor that 0x96 rebuilds at the event end has no step: zone 252 event
+//! 189 (docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json).
+//!
 //! The event script waits at 0x76 for a turn. Each turn cue gets one report, when the drawn
 //! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
@@ -31,6 +38,11 @@ const SETTLED_ANGLE: f32 = 1e-4;
 
 /// The difference from the event heading at or below which 0x76 no longer waits: 16 of 4096.
 const TURN_DONE_ANGLE: f32 = 16.0 * TAU / 4096.0;
+
+/// How long an actor has no model after an event asks for a rebuild: 15 updates at the 30 a second
+/// of the baseline. A measured value; sites took 12 to 15 updates
+/// (docs/event36-loadwait-hold-reference-implement-084c-w306-20261225.json).
+const MODEL_LOAD_SECS: f32 = 15.0 / 30.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TurnPhase {
@@ -61,6 +73,10 @@ pub struct EventActorTurns {
     by_id: HashMap<u32, EventTurn>,
     /// Turn cues with no report yet: the actor as the cue names it, and its id where it has one.
     awaiting: Vec<(kuluu_snapshot::CutsceneActor, Option<u32>)>,
+    /// The seconds until the reference has a model again, for each NPC that a model cue rebuilds.
+    /// The renderer can publish the new model within an update, so its build mark alone does not
+    /// show the rebuild.
+    rebuilt: HashMap<u32, f32>,
 }
 
 impl EventActorTurns {
@@ -101,10 +117,24 @@ impl EventActorTurns {
                     self.by_id.remove(server_id);
                 }
             }
+            kuluu_snapshot::ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::ActorFlag {
+                        target: kuluu_snapshot::CutsceneActor::Entity { server_id },
+                        flag:
+                            kuluu_snapshot::EventActorFlag::ModelMode
+                            | kuluu_snapshot::EventActorFlag::ModelVariantLow
+                            | kuluu_snapshot::EventActorFlag::ModelVariantHigh,
+                        ..
+                    },
+            } => {
+                self.rebuilt.insert(*server_id, MODEL_LOAD_SECS);
+            }
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
             | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
                 self.by_id.clear();
                 self.awaiting.clear();
+                self.rebuilt.clear();
             }
             _ => {}
         }
@@ -189,10 +219,18 @@ pub fn drive_event_actor_turns(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
+    q_building: Query<(), With<kuluu_render_actors::routine_timeline::ActorBuildPending>>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
+    // A cue of this update holds its whole load time, so the check comes before the countdown.
+    let rebuilt: HashSet<u32> = turns.rebuilt.keys().copied().collect();
+    let elapsed = time.delta_secs();
+    turns.rebuilt.retain(|_, left| {
+        *left -= elapsed;
+        *left > 0.0
+    });
     if turns.by_id.is_empty() && turns.awaiting.is_empty() {
         return;
     }
@@ -237,7 +275,9 @@ pub fn drive_event_actor_turns(
         }
         !returning || turn.drawn != turn.target
     });
-    let EventActorTurns { by_id, awaiting } = &mut *turns;
+    let EventActorTurns {
+        by_id, awaiting, ..
+    } = &mut *turns;
     awaiting.retain(|&(actor, id)| {
         let turning = id.and_then(|id| by_id.get(&id)).is_some_and(|turn| {
             turn.phase == TurnPhase::Event
@@ -260,7 +300,8 @@ pub fn drive_event_actor_turns(
             .as_ref()
             .and_then(|cutscene| cutscene.event_flags_of(id))
             .is_some_and(|flags| flags.op_86);
-        if flagged || turns_stepless {
+        let rebuilding = rebuilt.contains(&id) || q_building.contains(entity);
+        if flagged || turns_stepless || rebuilding {
             continue;
         }
         run_routine_on(

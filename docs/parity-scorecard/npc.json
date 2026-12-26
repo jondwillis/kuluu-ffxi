@@ -3504,10 +3504,13 @@
    "scenario": "Reference sets +0x128 bits 0x20000000 and 0x80000000 on loaded actors a second after spawn",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.43",
-   "evidence": "docs/actor-model-ready-marks-paired-implement-d433-w105-20261226.json; artifacts/implement-d433-w105/",
+   "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
    "identity": "november",
-   "reason": "Kuluu af95da8d9 matches the reference order at spawn, on a door and through zone 50 event 3036. On a 0x95/0x96 model rebuild (zone 252 event 189) the reference clears bits 29 and 31 and sets them again; Kuluu rebuilds no model and keeps them set.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu 1c04e2582: no cleared bits were sampled at either rebuild of zone 252 event 189 (reference holds them cleared about 0.5 s). After zone 143 event 132 ends, Kuluu reads 0x20001 on actor 453 where the reference reads 0xa0020011.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-ty5rs"
+   ]
   },
   {
    "family": "npc",
@@ -4900,6 +4903,16 @@
    "reason": "Walk, turn and menu work after !zone 230 on both.",
    "bead": "kuluu-next-yxn4.135",
    "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x95 model variant: idle, walk and event emote of the rebuilt actor (zone 252 !cs 189, Ryoma)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Clip, motion set, camera and torso match; the talk-look neck rotation differs for the first seconds and settles 4 to 8 degrees off.",
+   "bead": "kuluu-next-v0uln",
+   "evidence": "docs/event-model-variant-look-paired-implement-d433-w124-20261226.json",
    "identity": "november"
   }
  ]
