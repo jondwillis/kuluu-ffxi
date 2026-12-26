@@ -385,6 +385,7 @@ fn hold_new_lines(
             seq, frame, now, ?tag, "battle-log line held"
         );
         state.chat_hidden.insert(seq);
+        state.chat_held.insert(seq);
     }
     held.scanned = total;
 }

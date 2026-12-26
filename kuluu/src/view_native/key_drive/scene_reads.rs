@@ -37,10 +37,12 @@ impl Read {
                     chat_log::Toasts {
                         lines: &[],
                         pushed: 0,
+                        held: None,
                     },
                     |scene| chat_log::Toasts {
                         lines: &scene.local_toasts,
                         pushed: scene.local_toasts_pushed,
+                        held: Some(&scene.chat_held),
                     },
                 ),
                 since,
