@@ -11706,6 +11706,16 @@
    "bead": "kuluu-next-w7r7.14",
    "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
    "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ceizak Battlegrounds weather sheets on point lists (weat fis1 d000, g000, b000): element motion along the authored path",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-084c-w645 2026-12-26: reference elements move on sak1..sak4 point lists (d000 0.04 units a frame); Kuluu keeps them at the generator origin, speed 0.",
+   "bead": "kuluu-next-dwfc.4.46",
+   "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
+   "identity": "november"
   }
  ]
 }
