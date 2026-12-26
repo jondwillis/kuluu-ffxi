@@ -101,6 +101,8 @@ pub(super) struct MapConnectionContext {
     pub(super) vana_clock: ServerVanaClock,
     /// The Casting Time readout the host's gauge publishes; each event VM reads it.
     pub(super) casting_time: ffxi_event::CastingTimeReadout,
+    /// The music player the host's renderer publishes; each event VM reads it.
+    pub(super) music: ffxi_event::MusicReadout,
     /// The zone collision the host's renderer publishes; each event VM grounds on it.
     pub(super) event_ground: crate::event_ground::EventGroundSlot,
     /// The host's style lock record, which the zone-in burst sends.
@@ -164,6 +166,7 @@ impl MapConnectionContext {
             blue_magic_receipts: BlueMagicReceiptScope::new(false),
             vana_clock: Default::default(),
             casting_time: Default::default(),
+            music: Default::default(),
             event_ground: Default::default(),
             style_lock: Default::default(),
             job_mastery: Default::default(),

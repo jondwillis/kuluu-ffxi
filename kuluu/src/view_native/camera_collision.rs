@@ -1300,9 +1300,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         _ => (focus, None),
     };
     let pivot = Vec3::new(focus.x, pivot_y, focus.y);
-    let zoomed = leash_state
-        .distance
-        .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
+    let zoomed = std::mem::take(&mut chase.seat_pose)
+        || leash_state
+            .distance
+            .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
     let held_axis = frame.map_or(0.0, |_| chase.tilt_axis);
     let tilt_rise = tilt_rise(
         leash_state.pitch.map(|last| (last, chase.pitch)),
@@ -1532,13 +1533,9 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     };
     let keep = SEATED_LOOK_KEEP.powf(dt * kuluu_render::frame_clock::ROUTINE_FPS);
     let seat_drop = drop_to + (leash_state.seat_drop - drop_to) * keep;
-    let (drawn_eye, drawn_look, roll) = match route_frame {
-        Some(frame) => (frame.eye, frame.target, frame.roll),
-        None => (view_eye, view_look - Vec3::Y * seat_drop, 0.0),
-    };
-    let up = match (drawn_look - drawn_eye).try_normalize() {
-        Some(dir) if roll != 0.0 => Quat::from_axis_angle(dir, roll) * Vec3::Y,
-        _ => Vec3::Y,
+    let (drawn_eye, drawn_look, up) = match route_frame {
+        Some(frame) => (frame.eye, frame.target, frame.up()),
+        None => (view_eye, view_look - Vec3::Y * seat_drop, Vec3::Y),
     };
     cam_t.translation = drawn_eye;
     cam_t.look_at(drawn_look, up);

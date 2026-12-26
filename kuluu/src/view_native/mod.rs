@@ -50,6 +50,7 @@ pub mod launcher_ui;
 mod local_settings;
 pub mod locked_camera;
 pub mod logout_flow;
+mod map_group_request;
 pub mod map_marker_request;
 pub mod map_ownership_notice;
 mod menu_right_click;
@@ -692,6 +693,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             slash_commands::ActionShorthandPlugin,
             slash_commands::ItemActionDispatchPlugin,
             player_screenshot::PlayerScreenshotPlugin,
+            map_group_request::MapGroupRequestPlugin,
         ));
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
@@ -889,10 +891,14 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .run_if(in_state(AppPhase::InGame)),
     );
 
-    app.add_plugins(kuluu_render::first_person_aim::FirstPersonAimPlugin);
+    app.add_plugins((
+        kuluu_render::first_person_aim::FirstPersonAimPlugin,
+        kuluu_render::lock_target_anchor::LockTargetAnchorPlugin,
+    ));
     app.add_systems(
         Update,
         input::camera_polish_system
+            .after(kuluu_render::lock_target_anchor::LockTargetAnchorSet)
             .after(kuluu_render::npc_presentation_motion::NpcPresentationMotionSet::Apply)
             .before(kuluu_render::first_person_aim::FirstPersonAimSet)
             .before(kuluu_render::chase_camera_system)

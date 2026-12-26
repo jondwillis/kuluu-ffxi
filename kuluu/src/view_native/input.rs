@@ -3456,6 +3456,7 @@ fn wrap_signed_pi(x: f32) -> f32 {
 
 const FP_LOCK_PITCH_RATE: f32 = 3.0;
 
+/// The aim height above the target's feet where no sampled height is published.
 const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
 
 /// Publishes the locked target point when the first-person aim plugin is selected.
@@ -3463,6 +3464,7 @@ const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
 pub fn camera_polish_system(
     time: Res<Time>,
     mut aim_target: Option<ResMut<kuluu_render::first_person_aim::FirstPersonAimTarget>>,
+    anchor: Option<Res<kuluu_render::lock_target_anchor::LockTargetAnchor>>,
     mode: Res<InputMode>,
     camera_mode: Res<CameraMode>,
     lock_on: Res<LockOn>,
@@ -3507,7 +3509,10 @@ pub fn camera_polish_system(
     };
 
     let eye = kuluu_render::camera::first_person_eye(self_t, locator, 0.0);
-    let head = target_pos + Vec3::Y * TARGET_HEAD_OFFSET_Y;
+    let rise = anchor
+        .and_then(|anchor| anchor.rise_for(target_id))
+        .unwrap_or(TARGET_HEAD_OFFSET_Y);
+    let head = target_pos + Vec3::Y * rise;
     if let Some(target) = aim_target.as_deref_mut() {
         target.0 = Some(head);
         return;

@@ -1174,8 +1174,8 @@ fn push_system_msg(
 }
 
 /// Re-sample the already-pooled MMB textures when the Texture Filtering setting
-/// changes. Only the sampler's anisotropy varies live; the bilinear+mip data is
-/// baked at load, so we patch the sampler in place rather than rebuild images.
+/// changes. Only the sampler varies live; the texel and mip data is baked at
+/// load, so we patch the sampler in place rather than rebuild images.
 /// The applied-value guard skips the GPU re-upload when an unrelated graphics
 /// setting triggered the change. When a pool image's pixel data is already
 /// consumed, its asset usage drops to the default first, so the sampler patch
@@ -1196,7 +1196,7 @@ pub fn apply_texture_filtering_system(
                 img.asset_usage = RenderAssetUsages::default();
             }
             img.sampler = bevy::image::ImageSampler::Descriptor(
-                crate::zone_texture::sampler_descriptor(aniso),
+                crate::zone_texture::zone_sampler_descriptor(aniso),
             );
         }
     };

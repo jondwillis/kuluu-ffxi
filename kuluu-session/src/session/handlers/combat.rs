@@ -59,7 +59,9 @@ pub(super) fn handle(
                 .collect();
             events.extend(battle_message_audio_event(sub.data, is_029));
             match battle_message_number(sub.data) {
-                Some((target_id, level_up_hold::LEVEL_UP_MESSAGE)) => {
+                Some((target_id, message_num))
+                    if level_up_hold::HELD_MESSAGES.contains(&message_num) =>
+                {
                     chat_receipts.level_ups_mut().hold(
                         std::time::Instant::now(),
                         target_id,

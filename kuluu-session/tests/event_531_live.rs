@@ -188,6 +188,7 @@ async fn event_531_stages_authored_owner_cues_against_live_lsb() {
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),

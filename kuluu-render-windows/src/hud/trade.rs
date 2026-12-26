@@ -1,3 +1,4 @@
+use crate::hud::chrome::PanelChrome;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::prelude::*;
@@ -252,6 +253,7 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
                     close_trade_on_lifecycle_loss,
                     load_trade_art,
                     update_trade_window,
+                    update_trade_pane_input,
                     update_trade_scrollbar,
                 )
                     .chain(),
@@ -623,6 +625,14 @@ pub fn close_trade_on_lifecycle_loss(
 #[derive(Component)]
 pub struct TradePanel;
 
+/// The trade window's grid pane.
+#[derive(Component)]
+pub(crate) struct TradeGridPane;
+
+/// The Items list pane beside the trade window.
+#[derive(Component)]
+pub(crate) struct TradeListPane;
+
 /// A grid, gil, OK, or Cancel cell; grid cells hold an icon plate and a count.
 #[derive(Component, Clone, Copy)]
 pub struct TradeCell {
@@ -766,7 +776,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             exchange_panes::spawn_upper(
                 root,
                 |left| {
-                    left.spawn(exchange_panes::pane(menu_frame()))
+                    left.spawn((TradeGridPane, exchange_panes::pane(menu_frame())))
                         .with_children(|grid| {
                             // The own name sits left of the gil field in the
                             // player pane; the NPC pane has none.
@@ -801,6 +811,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                         .with_children(|lower| spawn_partner_box(lower, &placeholder));
                 },
                 |list| {
+                    let pane = list.target_entity();
+                    list.commands().entity(pane).insert(TradeListPane);
                     for i in 0..TRADE_LIST_ROWS {
                         list_view::spawn_compact_item_row(
                             list,
@@ -1317,6 +1329,22 @@ fn detail_slot(trade: &TradeState, rows: &[TradeItemRow]) -> Option<(u8, u8)> {
     slot.map(|inv_slot| (ffxi_proto::map::container::LOC_INVENTORY, inv_slot))
 }
 
+/// The window without input draws the translucent body: the Items list while
+/// the trade window has input, and the trade window while the list does
+/// (docs/scorecard-unverified-rows-implement-084c-w540-20261225.json).
+fn update_trade_pane_input(
+    trade: Res<TradeState>,
+    mut panes: Query<
+        (&mut PanelChrome, Has<TradeListPane>),
+        Or<(With<TradeGridPane>, With<TradeListPane>)>,
+    >,
+) {
+    let list_has_input = trade.picker.is_some();
+    for (mut chrome, is_list) in &mut panes {
+        crate::hud::chrome::set_menu_input(&mut chrome, is_list == list_has_input);
+    }
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn update_trade_window(
     state: Res<SceneState>,
@@ -1629,6 +1657,38 @@ pub(crate) fn update_trade_scrollbar(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn input_moves_the_translucent_body_between_the_trade_and_item_panes() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<TradeState>();
+        world.run_system_once(spawn_trade_window).unwrap();
+        world.flush();
+        // (grid translucent, list translucent)
+        let translucent = |world: &mut World| {
+            world.run_system_once(update_trade_pane_input).unwrap();
+            let body = |chrome: &PanelChrome| format!("{chrome:?}").contains("MenuUnfocused");
+            let grid = world
+                .query_filtered::<&PanelChrome, With<TradeGridPane>>()
+                .single(world)
+                .map(body)
+                .unwrap();
+            let list = world
+                .query_filtered::<&PanelChrome, With<TradeListPane>>()
+                .single(world)
+                .map(body)
+                .unwrap();
+            (grid, list)
+        };
+        assert_eq!(translucent(&mut world), (false, true));
+        world.resource_mut::<TradeState>().picker = Some(0);
+        assert_eq!(translucent(&mut world), (true, false));
+        world.resource_mut::<TradeState>().picker = None;
+        assert_eq!(translucent(&mut world), (false, true));
+    }
 
     #[test]
     fn trade_item_rows_take_the_item_list_text_style() {

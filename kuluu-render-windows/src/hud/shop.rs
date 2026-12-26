@@ -991,7 +991,7 @@ pub(super) fn update_shop_panel_system(
         (&ShopList, &mut Node, &mut MenuList),
         (Without<ShopRowIcon>, Without<ShopGilBox>),
     >,
-    mut gil_box: Query<&mut Node, (With<ShopGilBox>, Without<ShopRowIcon>)>,
+    mut gil_box: Query<&mut Visibility, (With<ShopGilBox>, Without<ShopRowBar>)>,
     mut quantity_box: Query<
         &mut Node,
         (
@@ -1045,12 +1045,16 @@ pub(super) fn update_shop_panel_system(
     if !list_active {
         return;
     }
-    // The answers take the place of the purse.
-    let purse = display(!matches!(screen.focus, ShopFocus::Confirm));
-    for mut node in &mut gil_box {
-        if node.display != purse {
-            node.display = purse;
-        }
+    // The answers take the place of the purse. It keeps its space, so the item
+    // detail box beside it stays put
+    // (docs/scorecard-unverified-rows-implement-084c-w540-20261225.json).
+    let purse = if matches!(screen.focus, ShopFocus::Confirm) {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut visibility in &mut gil_box {
+        visibility.set_if_neq(purse);
     }
 
     let sizing = display(screen.quantity.is_some());
@@ -1783,6 +1787,39 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_answers_hide_the_purse_without_giving_up_its_space() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .insert_resource(SceneState {
+                snapshot: SceneSnapshot {
+                    shop: Some(shop_with(&[(0, 4096, 100)])),
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+            .insert_resource(ShopScreenState {
+                focus: ShopFocus::Confirm,
+                ..Default::default()
+            })
+            .add_systems(Startup, spawn_shop_panel)
+            .add_systems(Update, update_shop_panel_system);
+        let purse = |app: &mut App| {
+            let mut boxes = app
+                .world_mut()
+                .query_filtered::<(&Node, &Visibility), With<ShopGilBox>>();
+            let (node, visibility) = boxes.single(app.world()).expect("one gil box");
+            (node.display, *visibility)
+        };
+        app.update();
+        assert_eq!(purse(&mut app), (Display::Flex, Visibility::Hidden));
+        app.world_mut().resource_mut::<ShopScreenState>().focus = ShopFocus::List;
+        app.update();
+        assert_eq!(purse(&mut app), (Display::Flex, Visibility::Inherited));
     }
 
     #[test]

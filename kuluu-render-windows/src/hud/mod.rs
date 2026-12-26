@@ -415,7 +415,11 @@ impl Plugin for HudPlugin {
         app.init_resource::<chrome::ScanlineTexture>();
         app.add_systems(
             Update,
-            (chrome::apply_panel_chrome, style::sync_title_strokes),
+            (
+                chrome::apply_panel_chrome,
+                chrome::sync_top_rule_gap.after(chrome::apply_panel_chrome),
+                style::sync_title_strokes,
+            ),
         );
         app.add_systems(
             PostUpdate,

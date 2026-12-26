@@ -294,6 +294,34 @@ fn a_changed_model_releases_the_old_models_routine_effects() {
     assert!(!app.world().entity(actor).contains::<ActionAssets>());
 }
 
+// A pop tears the actor down, so the elements its routines started go with it and the rebuilt
+// actor's routines start their own, instead of adding one more copy on each pop.
+#[test]
+fn a_popped_actor_releases_its_routine_effects_each_time() {
+    use kuluu_render_actors::ffxi_actor_render::PopTeardown;
+    let mut app = auto_run_app();
+    app.add_systems(Update, release_effects_of_popped_actors);
+    let actor = glow_actor(&mut app, false);
+    for _ in 0..2 {
+        write_stages(&mut app, actor, &[StageKind::Particle]);
+        advance_all(&mut app, 2);
+        assert_eq!(
+            glows(&app)
+                .iter()
+                .filter(|g| !g.particles.is_empty())
+                .count(),
+            1
+        );
+        app.world_mut().entity_mut(actor).insert(PopTeardown);
+        app.update();
+        assert!(glows(&app)
+            .iter()
+            .all(|g| g.stopped && g.particles.is_empty()));
+        assert!(!app.world().entity(actor).contains::<PopTeardown>());
+        assert!(app.world().entity(actor).contains::<ActionAssets>());
+    }
+}
+
 // The Strange Apparatus screen `yaz1` (routine `mntr`): a continuous template of life 450 on a
 // stage of duration 50 (docs/routine-particle-window-census-implement-084c-w525-20261225.json).
 #[test]

@@ -12,6 +12,7 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
+use crate::hud::chrome::{set_log_focus, spawn_focus_mark, FocusMark, PanelChrome};
 use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
@@ -215,6 +216,9 @@ pub struct ChatPanelDecay {
     pub hidden_lines: usize,
     /// When the next text line is hidden.
     pub next_drop_secs: f32,
+    /// A settings change opened the window at its maximum, and no line has arrived since.
+    /// Those rows are not counted lines, so the next line restarts the count.
+    pub redrawn: bool,
     /// Text lines drawn now; eases to the shown lines one line per
     /// [`ROW_STEP_SECS`]. A hidden log, and a gain of more than one line,
     /// apply at once: neither is observed in the reference.
@@ -239,6 +243,10 @@ impl ChatPanelDecay {
         if lines == 0 {
             return;
         }
+        if std::mem::take(&mut self.redrawn) {
+            self.shown_rows = 0;
+            self.hidden_lines = 0;
+        }
         if self.shown_rows + lines > cap {
             // The oldest shown row is a different, older one now.
             self.hidden_lines = 0;
@@ -256,6 +264,7 @@ impl ChatPanelDecay {
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
         self.hidden_lines = 0;
+        self.redrawn = false;
         self.next_drop_secs = now + self.window.secs_per_row();
     }
 
@@ -264,7 +273,8 @@ impl ChatPanelDecay {
     /// reference does for any value change on a Window page. Switching
     /// Reactive ON therefore starts the shrink. A Multi-window switch
     /// redraws the windows too: the reference showed them at once after
-    /// Vertical, Horizontal and OFF.
+    /// Vertical, Horizontal and OFF. The next line after a redraw leaves a
+    /// one-row window (kuluu-next-8q16, seen once).
     pub fn view(&mut self, view: PanelView, cap: usize, now: f32) {
         self.window = view.settings;
         let changed = self.seen_view.is_some_and(|seen| {
@@ -275,6 +285,7 @@ impl ChatPanelDecay {
         self.seen_view = Some(view);
         if changed {
             self.hold(cap, now);
+            self.redrawn = true;
         }
     }
 
@@ -885,7 +896,8 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
     parent
         .spawn((
             ChatPanel { kind },
-            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::PLAIN),
+            crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::CHAT_LOG),
+            crate::hud::chrome::TopRuleGap::default(),
             ChatPanelDecay::default(),
             super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
@@ -949,6 +961,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                     ));
                 });
             }
+            spawn_focus_mark(p);
         });
 }
 
@@ -1025,6 +1038,49 @@ fn event_frame_holds_log(snapshot: &SceneSnapshot) -> bool {
     })
 }
 
+/// Over the Map window and the Region Info maps the reference keeps the log's usual idle
+/// hide: a new line shows it and it idles out again (kuluu-next-zdd.23.22).
+fn log_visibility(input_bar_open: bool, shown: bool) -> Visibility {
+    if !input_bar_open && shown {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    }
+}
+
+type FocusMarks<'w, 's> =
+    Query<'w, 's, &'static mut Visibility, (With<FocusMark>, Without<ChatPanel>, Without<ChatRow>)>;
+
+/// Gives a log window the fill and corner mark of a held log, or takes them
+/// back. The reference shows both on the compact log; the held full-screen log
+/// was not observed and keeps the resting chrome.
+fn show_log_focus(
+    held: bool,
+    border: &mut Mut<BorderColor>,
+    chrome: Option<Mut<PanelChrome>>,
+    panel_children: &Children,
+    marks: &mut FocusMarks,
+) {
+    // A held log takes no outline.
+    let edge = crate::hud::chrome::PANEL_EDGE;
+    if border.left != edge {
+        **border = BorderColor::all(edge);
+    }
+    if let Some(mut chrome) = chrome {
+        set_log_focus(&mut chrome, held);
+    }
+    let want = if held {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for child in panel_children.iter() {
+        if let Ok(mut mark) = marks.get_mut(child) {
+            mark.set_if_neq(want);
+        }
+    }
+}
+
 pub fn update_chat_panel(
     mut commands: Commands,
     time: Res<Time>,
@@ -1043,6 +1099,7 @@ pub fn update_chat_panel(
         &RelativeCursorPosition,
         &Children,
         &super::speaker_panel::SpeakerPanel,
+        Option<&mut PanelChrome>,
     )>,
     mut rows: Query<
         (
@@ -1055,6 +1112,7 @@ pub fn update_chat_panel(
         ),
         Without<ChatPanel>,
     >,
+    mut focus_marks: FocusMarks,
     mut body_q: Query<
         (
             Option<&Children>,
@@ -1114,6 +1172,7 @@ pub fn update_chat_panel(
         rel_cursor,
         panel_children,
         speaker,
+        chrome,
     ) in &mut panel_q
     {
         let (chat_expanded, log_window_held) = log_window_focus(&mode, panel.kind, full_kind);
@@ -1126,11 +1185,15 @@ pub fn update_chat_panel(
             ChatKind::Debug => debug_scroll.rows,
         };
 
+        show_log_focus(
+            log_window_held && !chat_expanded,
+            &mut border,
+            chrome,
+            panel_children,
+            &mut focus_marks,
+        );
+
         let focused = scroll_offset != 0 || log_window_held;
-        let want_border = crate::hud::chrome::PANEL_EDGE; // no focus outline
-        if border.left != want_border {
-            *border = BorderColor::all(want_border);
-        }
 
         // Bottom-up logical row heights: the newest line is the last slot.
         let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
@@ -1225,17 +1288,8 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        // Over the Map window and the Region Info maps the reference keeps the
-        // log's usual idle hide: a new line shows it and it idles out again
-        // (kuluu-next-zdd.23.22).
-        let want_visibility = if input_bar_open {
-            Visibility::Hidden
-        } else if chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0 {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        };
-        visibility.set_if_neq(want_visibility);
+        let shown = chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0;
+        visibility.set_if_neq(log_visibility(input_bar_open, shown));
 
         // Hidden rows retain their intrinsic text height so clipping cannot change the next capacity calculation.
         let filled_rows = if chat_expanded {
@@ -2724,6 +2778,11 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(fill.0, Color::NONE);
+        let chrome = world
+            .query_filtered::<&crate::hud::chrome::PanelChrome, With<ChatPanel>>()
+            .single(world)
+            .unwrap();
+        assert!(chrome.draws_like(&crate::hud::chrome::PanelChrome::CHAT_LOG));
 
         for auto in [false, true] {
             app.insert_resource(ChatAutoSwitch(auto));
@@ -5603,5 +5662,34 @@ mod tests {
                 ChatKind::Battle.accepts(ChatChannel::System)
             );
         }
+    }
+
+    /// Log Window mode gives the compact log the held fill and its corner mark,
+    /// and both go when the mode ends.
+    #[test]
+    fn a_held_compact_log_takes_the_focus_fill_and_mark() {
+        let mut app = chat_layout_app();
+        let look = |app: &mut App| {
+            let world = app.world_mut();
+            let chrome = *world
+                .query_filtered::<&PanelChrome, With<ChatPanel>>()
+                .single(world)
+                .unwrap();
+            let mark = *world
+                .query_filtered::<&Visibility, With<FocusMark>>()
+                .single(world)
+                .unwrap();
+            (chrome, mark)
+        };
+        app.update();
+        let (chrome, mark) = look(&mut app);
+        assert!(chrome.draws_like(&PanelChrome::CHAT_LOG_FOCUSED));
+        assert_eq!(mark, Visibility::Inherited);
+
+        app.insert_resource(InputMode::World);
+        app.update();
+        let (chrome, mark) = look(&mut app);
+        assert!(chrome.draws_like(&PanelChrome::CHAT_LOG));
+        assert_eq!(mark, Visibility::Hidden);
     }
 }

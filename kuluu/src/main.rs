@@ -448,6 +448,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
 
                 event_end: session::EventEndPolicy::Immediate,
                 casting_time: Default::default(),
+                music: Default::default(),
                 event_ground: Default::default(),
                 style_lock: Default::default(),
                 job_mastery: Default::default(),

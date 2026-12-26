@@ -20,8 +20,8 @@ pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
 
 pub use kuluu_render_core::graphics_settings::TextureQuality;
 
-/// Build a render-ready [`Image`] from a decoded FFXI texture: remap alpha →
-/// optional sRGB-correct mip chain → bilinear (+ optional anisotropic) sampler.
+/// Build a render-ready [`Image`] from a decoded FFXI zone texture: remap alpha →
+/// optional sRGB-correct mip chain → the [`zone_sampler_descriptor`] sampler.
 ///
 /// RGB is never modified. FFXI palettized/DXT3 textures store the real surface
 /// colour in their low-alpha texels (which render opaque on non-cutout models),
@@ -31,7 +31,9 @@ pub use kuluu_render_core::graphics_settings::TextureQuality;
 /// The actor (`ffxi_actor_render`) and `dat_vos2` paths have their own,
 /// simpler converters; they are intentional future adopters of this one.
 pub fn decoded_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    convert(t, q, false, true)
+    let mut img = convert(t, q, false, true);
+    img.sampler = ImageSampler::Descriptor(zone_sampler_descriptor(q.anisotropy));
+    img
 }
 
 /// [`decoded_texture_to_image`] plus [`ffxi_dat::texture::resolve_dxt3_alpha_dither`], for
@@ -128,8 +130,24 @@ pub fn image_with_mips(
     img
 }
 
-/// The sampler an MMB texture uses: bilinear min/mag + trilinear mips, repeat
-/// wrap. `anisotropy > 1` raises the anisotropy clamp (filters stay Linear,
+/// The sampler a zone (MMB) texture uses. With anisotropy off it is the
+/// reference's baseline: point minification and linear magnification over its one
+/// level (docs/zone-render-gap-research-20261202.md, item 3). Distant ground
+/// therefore speckles as the camera moves. Anisotropy above 1 needs linear
+/// filters, so those settings take [`sampler_descriptor`] unchanged.
+pub fn zone_sampler_descriptor(anisotropy: u16) -> ImageSamplerDescriptor {
+    let linear = sampler_descriptor(anisotropy);
+    if anisotropy > 1 {
+        return linear;
+    }
+    ImageSamplerDescriptor {
+        min_filter: ImageFilterMode::Nearest,
+        ..linear
+    }
+}
+
+/// The linear sampler of every other DAT texture: bilinear min/mag + trilinear
+/// mips, repeat wrap. `anisotropy > 1` raises the anisotropy clamp (filters stay Linear,
 /// which anisotropy requires).
 pub fn sampler_descriptor(anisotropy: u16) -> ImageSamplerDescriptor {
     ImageSamplerDescriptor {
@@ -393,6 +411,30 @@ mod tests {
         let img = decoded_texture_to_image(&t, TextureQuality::default());
         let data = img.data.unwrap();
         assert_eq!(&data[4..7], &[0, 0, 0], "transparent texel RGB untouched");
+    }
+
+    fn filters(sampler: &ImageSamplerDescriptor) -> (bool, bool) {
+        (
+            matches!(sampler.min_filter, ImageFilterMode::Nearest),
+            matches!(sampler.mag_filter, ImageFilterMode::Linear),
+        )
+    }
+
+    #[test]
+    fn a_vanilla_zone_texture_minifies_by_point_and_magnifies_linearly() {
+        let t = tex(4, 4, vec![255; 4 * 4 * 4]);
+        let img = decoded_texture_to_image(&t, TextureQuality::default());
+        let ImageSampler::Descriptor(sampler) = &img.sampler else {
+            panic!("a zone texture names its sampler");
+        };
+        assert_eq!(filters(sampler), (true, true));
+        assert_eq!(sampler.anisotropy_clamp, 1);
+    }
+
+    #[test]
+    fn anisotropic_zone_samplers_and_other_textures_stay_linear() {
+        assert_eq!(filters(&zone_sampler_descriptor(4)), (false, true));
+        assert_eq!(filters(&sampler_descriptor(1)), (false, true));
     }
 
     #[test]

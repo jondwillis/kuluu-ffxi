@@ -485,8 +485,9 @@ pub enum EventCue {
     /// 0x5B/0x66 LOADEXTSCHEDULER: load the motion resource into `actor1`'s
     /// skeleton, then play action `key` on it with `actor2` as partner
     /// (research/XiEvents/OpCodes/0x005B.md, 0x0066.md). `motion` is `None`
-    /// for the 0x66 out-of-range package, where retail logs and loads nothing
-    /// and the host plays `key` on the actor's own resources.
+    /// for the 0x66 out-of-range package and for an actor whose Type refuses
+    /// the load: nothing loads and the host plays `key` on the actor's own
+    /// resources.
     ExtScheduler {
         motion: Option<ExtSchedulerMotion>,
         actor1: ActorLookup,
@@ -774,6 +775,9 @@ pub enum EventCue {
     /// it with [`crate::vm::scene::EVENT_ANIMATION_SPEED_SCALE`]
     /// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
     ActorAnimationSpeed { actor: ActorLookup, speed: i32 },
+    /// 0x5C sub 0xB1: start the selected song again when its stream stopped
+    /// (docs/event-music-research-20261202.md).
+    MusicRestart,
 }
 
 impl EventCue {

@@ -315,6 +315,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. } => false,
             AgentEvent::VoyageSynced { voyage } => {
@@ -391,6 +392,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
+            | AgentEvent::EventMusicRestart
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }

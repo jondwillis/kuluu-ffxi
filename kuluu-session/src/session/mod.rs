@@ -33,6 +33,7 @@ pub(crate) use battle_text::{
 };
 mod codec;
 mod context;
+mod equipset;
 mod handlers;
 mod inbound_services;
 mod keepalive;
@@ -75,6 +76,7 @@ pub use codec::{
     build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
+use equipset::*;
 
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
@@ -488,6 +490,11 @@ pub struct Config {
     /// default, which reads as a closed pane.
     pub casting_time: ffxi_event::CastingTimeReadout,
 
+    /// The music player that event scripts read (0x5C, 0x9A). The host's music
+    /// owner publishes into it; a host without one keeps the default, and its
+    /// events do not wait for a song to load.
+    pub music: ffxi_event::MusicReadout,
+
     /// The zone collision that running events ground their actors on. The host's
     /// renderer publishes into it.
     pub event_ground: crate::event_ground::EventGroundSlot,
@@ -872,6 +879,7 @@ async fn run_map_session(
         blue_magic_receipts,
         vana_clock,
         casting_time: cfg.casting_time.clone(),
+        music: cfg.music.clone(),
         event_ground: cfg.event_ground.clone(),
         style_lock: cfg.style_lock.clone(),
         job_mastery: cfg.job_mastery.clone(),

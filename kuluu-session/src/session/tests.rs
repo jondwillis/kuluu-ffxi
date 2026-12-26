@@ -288,6 +288,39 @@ fn level_up_battle_packets_preserve_the_leveling_caster_through_viewer_dispatch(
     }
 }
 
+/// The held set of docs/level-up-presentation-reference-observations-20261207.md, and
+/// message 45, which the reference queues with them but presents at once.
+#[test]
+fn each_held_battle_message_waits_and_message_45_does_not() {
+    const BODY_LEN: usize = 24;
+    let is_line = |event: &AgentEvent| matches!(event, AgentEvent::ChatLine { .. });
+    for (message, held) in [
+        (1u16, true),
+        (9, true),
+        (11, true),
+        (45, false),
+        (50, true),
+        (719, true),
+        (811, true),
+        (813, true),
+    ] {
+        let mut body = [0u8; BODY_LEN];
+        body[..4].copy_from_slice(&0x1234_5678u32.to_le_bytes());
+        body[4..8].copy_from_slice(&0x8765_4321u32.to_le_bytes());
+        body[20..22].copy_from_slice(&message.to_le_bytes());
+        for opcode in [
+            ffxi_proto::map::s2c::BATTLE_MESSAGE,
+            ffxi_proto::map::s2c::BATTLE_MESSAGE2,
+        ] {
+            for present in [false, true] {
+                let (immediate, released) = held_level_up_events(opcode, &body, present);
+                assert_eq!(!immediate.iter().any(is_line), held, "{message}");
+                assert_eq!(released.iter().any(is_line), held, "{message}");
+            }
+        }
+    }
+}
+
 fn sub_packet_events_with_names(
     opcode: u16,
     body: &[u8],
@@ -409,6 +442,37 @@ fn char_pc_monstrosity_follows_the_general_block() {
             Some(expected),
             "send_flag {send_flag:#04x} word {word:#06x}"
         );
+    }
+}
+
+/// A team code reaches an already listed player on a General-only s2c 0x0D.
+#[test]
+fn a_general_only_update_carries_a_new_team_code_to_the_snapshot() {
+    use crate::state::SessionState;
+    use crate::wire_translate::state_to_snapshot;
+    const SEND_FLAGS: usize = 6;
+    const GENERAL: u8 = 0x04;
+    // The team byte is the second byte of the third flag word.
+    const TEAM_BYTE: usize = 37;
+    const BODY_LEN: usize = 0x3C;
+    const FIRST_TEAM_CODE: u8 = 0x22;
+
+    let mut state = SessionState::default();
+    for code in [0, FIRST_TEAM_CODE] {
+        let mut body = [0u8; BODY_LEN];
+        body[0] = 1;
+        body[SEND_FLAGS] = GENERAL;
+        body[TEAM_BYTE] = code;
+        for event in &sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+            state.apply_event(event);
+        }
+        let snapshot = state_to_snapshot(&state);
+        let player = snapshot
+            .entities
+            .iter()
+            .find(|entity| entity.id == 1)
+            .expect("listed player");
+        assert_eq!(player.char_flags.allegiance, code);
     }
 }
 
@@ -7121,6 +7185,41 @@ fn equip_set_packet_layout_matches_server_struct() {
 }
 
 #[test]
+fn equipset_packet_holds_the_count_and_one_entry_per_slot() {
+    let entry = |container_index, equip_slot, container| crate::state::EquipSetEntry {
+        container_index,
+        equip_slot,
+        container,
+    };
+    let buf = build_subpacket_equipset(0xBEEF, &[entry(7, 1, 0), entry(0, 2, 0), entry(3, 5, 8)]);
+    assert_eq!(buf.len(), 0x48);
+    let hdr_word = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(
+        hdr_word & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::EQUIPSET_SET
+    );
+    assert_eq!(
+        (hdr_word >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+        18
+    );
+    assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0xBEEF, "sync");
+    assert_eq!(buf[4..8], [3, 0, 0, 0], "count and padding");
+    assert_eq!(buf[8..20], [7, 1, 0, 0, 0, 2, 0, 0, 3, 5, 8, 0]);
+    assert!(buf[20..].iter().all(|b| *b == 0));
+}
+
+#[test]
+fn equipset_packet_stops_at_sixteen_entries() {
+    let entries = [crate::state::EquipSetEntry {
+        container_index: 1,
+        equip_slot: 2,
+        container: 0,
+    }; 20];
+    let buf = build_subpacket_equipset(1, &entries);
+    assert_eq!((buf.len(), buf[4]), (0x48, 16));
+}
+
+#[test]
 fn item_stack_packet_layout_matches_server_struct() {
     // GP_CLI_COMMAND_ITEM_STACK (vendor/server/src/map/packets/c2s/0x03a_item_stack.h):
     // a single u32 Category (container id) after the 4-byte subpacket header.
@@ -7748,6 +7847,7 @@ fn fixture_config() -> Config {
         event_end: EventEndPolicy::PlayerDrivenWithDevRelease,
         dat_root: None,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),

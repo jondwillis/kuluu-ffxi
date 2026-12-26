@@ -1414,7 +1414,8 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // touching ExecPointer at all — a hang, so authored data cannot contain
         // one; fall back rather than encode a width retail never advances by.
         OP_MUSIC => match sub {
-            0x00..=0x07 => Some(4),
+            0x00..=0x07 | 0xB0 => Some(4),
+            0xB1 => Some(2),
             0x80..=0x87 | 0xA0 | 0xA1 => Some(6),
             _ => None,
         },
@@ -1805,6 +1806,8 @@ mod tests {
         assert_eq!(sub_size(0x5C, 0x80), Some(6));
         assert_eq!(sub_size(0x5C, 0x87), Some(6));
         assert_eq!(sub_size(0x5C, 0xA1), Some(6));
+        assert_eq!(sub_size(0x5C, 0xB0), Some(4));
+        assert_eq!(sub_size(0x5C, 0xB1), Some(2));
         assert_eq!(sub_size(0x5C, 0x40), None, "undocumented sub falls back");
         // 0x00C2.md
         assert_eq!(sub_size(0xC2, 1), Some(4));
