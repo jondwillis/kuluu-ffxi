@@ -3129,7 +3129,7 @@ mod tests {
         const CLUSTER_PX: f32 = 70.0;
         for (width, height) in [(640, 240), (800, 600), (1280, 720)] {
             let mut app = App::new();
-            app.insert_resource(GraphicsSettings::default())
+            app.insert_resource(HudSettings::default())
                 .insert_resource(UiScale(1.0))
                 .insert_resource(InputMode::World)
                 .add_systems(Update, apply_chat_layout);
