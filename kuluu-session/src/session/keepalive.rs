@@ -1692,12 +1692,7 @@ impl<'a> Keepalive<'a> {
                     crate::event_dialog::EventSessionExit::ZoneChanged,
                     &self.event_tx,
                 );
-                let _ = self.event_tx.send(AgentEvent::ZoneChanged {
-                    from: None,
-                    to: kuluu_snapshot::ZONE_UNKNOWN,
-                    myroom: None,
-                    mog_zone_flag: false,
-                });
+                report_zone_out(&self.event_tx);
                 self.reconnect_addr = Some(new_addr);
 
                 // The crossing is answered; the watchdog must not
@@ -2371,14 +2366,43 @@ impl<'a> Keepalive<'a> {
     }
 }
 
+/// Reports that the character left its zone. The stage goes first: the viewer's loading screen
+/// starts on it and takes over the black that the zone change clears.
+fn report_zone_out(event_tx: &EventSender) {
+    emit_stage(event_tx, Stage::Zoning);
+    let _ = event_tx.send(AgentEvent::ZoneChanged {
+        from: None,
+        to: kuluu_snapshot::ZONE_UNKNOWN,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+}
+
 #[cfg(test)]
 mod zone_report_tests {
     use std::time::Duration;
 
     use super::{
-        login_pause, zone_report_hold, EXIT_LOGIN_AFTER_LOGOUT, RECONNECT_LOGIN_PAUSE,
-        ZONE_OUT_HOLD,
+        login_pause, report_zone_out, zone_report_hold, AgentEvent, EventSender, Stage,
+        EXIT_LOGIN_AFTER_LOGOUT, RECONNECT_LOGIN_PAUSE, ZONE_OUT_HOLD,
     };
+
+    #[test]
+    fn leaving_a_zone_reports_the_zoning_stage_before_the_zone_change() {
+        let sender = EventSender::new(4);
+        let mut events = sender.subscribe();
+        report_zone_out(&sender);
+        assert!(matches!(
+            events.try_recv(),
+            Ok(AgentEvent::StageChanged {
+                stage: Stage::Zoning
+            })
+        ));
+        assert!(matches!(
+            events.try_recv(),
+            Ok(AgentEvent::ZoneChanged { .. })
+        ));
+    }
 
     #[test]
     fn a_fading_exit_reports_its_zone_change_no_earlier_than_black() {

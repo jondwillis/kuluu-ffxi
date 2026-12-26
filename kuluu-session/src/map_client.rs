@@ -292,7 +292,8 @@ impl MapClient {
         let out = self.decode_datagram(buf, src)?;
         self.heard.store(true, std::sync::atomic::Ordering::Relaxed);
         let header = framing::Header::read(&out[..framing::FFXI_HEADER_SIZE]);
-        self.ledger_mut().acked(header.sync_in);
+        self.ledger_mut()
+            .server_datagram(header.id_and_size, header.sync_in);
         if let Some(ring) = self.retention_mut().as_mut() {
             ring.server_datagram(header.id_and_size, header.sync_in);
         }
@@ -609,11 +610,15 @@ fn _unused() -> Result<()> {
 
 /// Ids of sent client datagrams that the server has not acknowledged. Bytes
 /// 2-3 of a server header carry the id of the newest client datagram the
-/// server has taken. A resent server datagram repeats an older value, so it
-/// acknowledges nothing new.
+/// server has taken. The reference reads them only from a server datagram newer
+/// than the last one it accepted. A repeat can carry a newer id, and counting
+/// it would shorten the send interval while the server is still behind
+/// (kuluu-next-yxn4.136).
 #[derive(Debug, Default)]
 struct DatagramLedger {
     unacked: std::collections::VecDeque<u16>,
+    /// The number of the last accepted server datagram.
+    server_id: Option<u16>,
 }
 
 impl DatagramLedger {
@@ -625,6 +630,18 @@ impl DatagramLedger {
             self.unacked.pop_front();
         }
         self.unacked.push_back(id);
+    }
+
+    /// Takes the acknowledgement of a server datagram, unless it repeats or
+    /// precedes the last accepted one.
+    fn server_datagram(&mut self, id: u16, ack: u16) {
+        let newer = self
+            .server_id
+            .is_none_or(|last| (id.wrapping_sub(last) as i16) > 0);
+        if newer {
+            self.server_id = Some(id);
+            self.acked(ack);
+        }
     }
 
     fn acked(&mut self, ack: u16) {
@@ -655,10 +672,24 @@ mod tests {
         assert_eq!(ledger.outstanding(), 3);
         ledger.acked(12);
         assert_eq!(ledger.outstanding(), 1);
-        // A resent server datagram carries an older acknowledgement.
         ledger.acked(10);
         assert_eq!(ledger.outstanding(), 1);
         ledger.acked(13);
+        assert_eq!(ledger.outstanding(), 0);
+    }
+
+    #[test]
+    fn a_repeated_server_datagram_acknowledges_nothing() {
+        let mut ledger = DatagramLedger::default();
+        for id in [10, 11, 12] {
+            ledger.sent(id);
+        }
+        ledger.server_datagram(0xFFFF, 10);
+        assert_eq!(ledger.outstanding(), 2);
+        ledger.server_datagram(0xFFFF, 12);
+        ledger.server_datagram(0xFFFE, 12);
+        assert_eq!(ledger.outstanding(), 2);
+        ledger.server_datagram(0, 12);
         assert_eq!(ledger.outstanding(), 0);
     }
 

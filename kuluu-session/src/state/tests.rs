@@ -8704,6 +8704,33 @@ fn an_event_end_releases_the_lock_unless_the_event_kept_it() {
     }
 }
 
+#[test]
+fn a_reset_position_releases_a_kept_control_lock() {
+    use ffxi_proto::decode::PosMode;
+    let moved = |mode: PosMode| AgentEvent::ForcedMove {
+        mode: mode as u8,
+        target: crate::state::Position::default(),
+        duration_ms: 0,
+    };
+
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::CutsceneStarted { event_id: 214 });
+    for cue in [
+        crate::state::CutsceneCue::PlayerControl { locked: true },
+        crate::state::CutsceneCue::PresentationKeep,
+    ] {
+        s.apply_event(&AgentEvent::CutsceneCue { cue });
+    }
+    s.apply_event(&AgentEvent::CutsceneEnded);
+
+    for mode in [PosMode::Normal, PosMode::Event, PosMode::Materialize] {
+        s.apply_event(&moved(mode));
+        assert!(s.control_lock.locked, "{mode:?}");
+    }
+    s.apply_event(&moved(PosMode::Reset));
+    assert!(!s.control_lock.locked);
+}
+
 const FURROW_DOOR: u32 = 7;
 
 fn furrow_door(animation: u8) -> AgentEvent {

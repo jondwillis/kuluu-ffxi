@@ -87,17 +87,58 @@ fn a_rebuilt_posed_actor_replays_its_pose_routine_after_init() {
 }
 
 #[test]
-fn only_other_model_assets_than_at_the_last_init_are_a_model_change() {
-    let old = std::sync::Arc::new(kuluu_render_gfx::action_assets::ActionAssets::default());
-    let new = std::sync::Arc::new(kuluu_render_gfx::action_assets::ActionAssets::default());
-    let mut init_models = HashMap::new();
-    assert!(
-        !model_changed(&init_models, 7, &new),
-        "no init has run yet, so the special-pose trigger owes the first"
+fn the_model_ready_step_picks_the_initial_motion_by_animation_byte() {
+    assert_eq!(initial_motion(false, 0), InitialMotion::Load);
+    assert_eq!(initial_motion(false, 1), InitialMotion::Load);
+    assert_eq!(initial_motion(false, 0x22), InitialMotion::LoadThenSettled);
+    assert_eq!(initial_motion(false, 0x40), InitialMotion::Seated);
+    assert_eq!(initial_motion(false, 0x32), InitialMotion::FishingReplay);
+    assert_eq!(initial_motion(true, 0x22), InitialMotion::Fixture);
+    assert_eq!(InitialMotion::Load.routines(), [INIT]);
+    assert_eq!(InitialMotion::LoadThenSettled.routines(), [INIT, *b"inte"]);
+    assert!(InitialMotion::Seated.routines().is_empty());
+    assert!(InitialMotion::FishingReplay.routines().is_empty());
+    assert!(InitialMotion::Fixture.routines().is_empty());
+}
+
+#[test]
+fn a_model_rebuild_repeats_the_model_ready_step() {
+    let first = Entity::from_raw_u32(10).unwrap();
+    let rebuilt = Entity::from_raw_u32(11).unwrap();
+    let mut init_roots = HashMap::new();
+    let settled = |_: u32| InitialMotion::LoadThenSettled;
+
+    let ready = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
+    let again = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    assert_eq!(
+        again,
+        vec![(7, INIT)],
+        "a later init on the same root is not a build"
     );
-    init_models.insert(7, old.clone());
-    assert!(!model_changed(&init_models, 7, &old));
-    assert!(model_changed(&init_models, 7, &new));
+
+    let owed = rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 0);
+    let ready = model_ready_routines(&mut init_roots, owed, |_| Some(rebuilt), settled);
+    assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
+}
+
+#[test]
+fn a_seated_build_records_its_root_without_init() {
+    let first = Entity::from_raw_u32(10).unwrap();
+    let rebuilt = Entity::from_raw_u32(11).unwrap();
+    let mut init_roots = HashMap::new();
+    let ready = model_ready_routines(
+        &mut init_roots,
+        vec![(7, INIT), (7, INI1)],
+        |_| Some(first),
+        |_| InitialMotion::Seated,
+    );
+    assert_eq!(ready, vec![(7, INI1)]);
+    assert_eq!(
+        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 0),
+        vec![(7, INIT)],
+        "a later build still owes the step"
+    );
 }
 
 #[test]
