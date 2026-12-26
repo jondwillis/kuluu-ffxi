@@ -108,9 +108,23 @@ fn a_model_rebuild_repeats_the_model_ready_step() {
     let mut init_roots = HashMap::new();
     let settled = |_: u32| InitialMotion::LoadThenSettled;
 
-    let ready = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    let mut stepped = Vec::new();
+
+    let ready = model_ready_routines(
+        &mut init_roots,
+        vec![(7, INIT)],
+        |_| Some(first),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
-    let again = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    let again = model_ready_routines(
+        &mut init_roots,
+        vec![(7, INIT)],
+        |_| Some(first),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(
         again,
         vec![(7, INIT)],
@@ -118,8 +132,15 @@ fn a_model_rebuild_repeats_the_model_ready_step() {
     );
 
     let owed = rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 0);
-    let ready = model_ready_routines(&mut init_roots, owed, |_| Some(rebuilt), settled);
+    let ready = model_ready_routines(
+        &mut init_roots,
+        owed,
+        |_| Some(rebuilt),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
+    assert_eq!(stepped, [first, rebuilt], "one step for each build");
 }
 
 #[test]
@@ -132,6 +153,7 @@ fn a_seated_build_records_its_root_without_init() {
         vec![(7, INIT), (7, INI1)],
         |_| Some(first),
         |_| InitialMotion::Seated,
+        |_| {},
     );
     assert_eq!(ready, vec![(7, INI1)]);
     assert_eq!(
