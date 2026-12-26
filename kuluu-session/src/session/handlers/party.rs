@@ -17,11 +17,25 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::BALLISTA,
     s2c::BALLISTA_GAUGES,
     s2c::GROUP_LIST,
+    s2c::GROUP_LIST2,
     s2c::GROUP_ATTR,
     s2c::PARTY_REQUEST_RECEIVED,
     s2c::POLL_START,
     s2c::POLL_RESULTS,
 ];
+
+/// The row of an s2c 0x0E2. Its ZoneNo is the member's zone, so 0 is no zone here rather than the
+/// recipient's zone that a GROUP_LIST 0 means.
+fn group_list2_member(
+    attrs: &decode::PartyAttrs,
+    extra: &decode::PartyListExtra,
+) -> crate::state::PartyMember {
+    let mut member = party_member_from_attrs(attrs, Some(extra));
+    if member.zone_no == 0 {
+        member.zone_no = kuluu_snapshot::PARTY_ZONE_NOWHERE;
+    }
+    member
+}
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
@@ -233,6 +247,24 @@ pub(super) fn handle(
                 });
             }
         }
+        s2c::GROUP_LIST2 => {
+            if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(
+                    id = attrs.unique_no,
+                    zone_no = attrs.zone_no,
+                    "0x0E2 GROUP_LIST2"
+                );
+                if !GROUP_ZERO_KINDS.contains(&attrs.kind) {
+                    return true;
+                }
+                party_names.add(attrs.unique_no, extra.name.is_some());
+                let _ = event_tx.send(AgentEvent::PartyMemberAdded {
+                    member: group_list2_member(&attrs, &extra),
+                });
+            }
+        }
         s2c::GROUP_ATTR => {
             if let Ok(attrs) = decode::PartyAttrs::decode_group_attr(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -292,4 +324,23 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_list2_zone_of_0_is_no_zone_and_another_zone_is_kept() {
+        let mut body = [0u8; 52];
+        body[36..40].copy_from_slice(b"Aaaa");
+        let (attrs, extra) = decode::PartyAttrs::decode_group_list(&body).unwrap();
+        assert_eq!(
+            group_list2_member(&attrs, &extra).zone_no,
+            kuluu_snapshot::PARTY_ZONE_NOWHERE
+        );
+        body[28..30].copy_from_slice(&230u16.to_le_bytes());
+        let (attrs, extra) = decode::PartyAttrs::decode_group_list(&body).unwrap();
+        assert_eq!(group_list2_member(&attrs, &extra).zone_no, 230);
+    }
 }

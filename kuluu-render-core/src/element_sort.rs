@@ -84,6 +84,21 @@ pub fn constant_key_distance(key: f32, chunk_rank: usize) -> f32 {
     -key - chunk_rank as f32 * CONSTANT_KEY_ORDER_STEP
 }
 
+// The view depth from which an element's offset no longer moves its near plane.
+const NEAR_PLANE_FADE_DEPTH: f32 = 32.0;
+// The near-plane move per yalm of offset at the eye, as a fraction of the camera's near plane.
+const NEAR_PLANE_SHIFT_GAIN: f32 = 0.3;
+
+/// The factor that an element's near plane, and so its reverse-Z clip depth, takes for
+/// `near_shift` (minus the element's offset) at view depth `view_depth`. A positive shift passes
+/// the depth test against geometry a little nearer than the element, and the screen position does
+/// not move. The particle vertex shader `ffxi_particle.wesl` applies the same rule.
+/// Reference observation: `docs/particle-depth-offset-observations-20261221.json`.
+pub fn near_plane_scale(near_shift: f32, view_depth: f32) -> f32 {
+    let fade = (1.0 - view_depth / NEAR_PLANE_FADE_DEPTH).max(0.0);
+    1.0 + NEAR_PLANE_SHIFT_GAIN * near_shift * fade.powi(3)
+}
+
 /// Stable pinned-priority order for the lamp glow sheets: depth-sorted halos re-sort against
 /// each other frame to frame as the camera moves (the under/over "dancing"), so they pin in
 /// chunk order like retail's fixed-lane glows.

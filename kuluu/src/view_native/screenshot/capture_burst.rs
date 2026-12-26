@@ -1,5 +1,5 @@
 //! Harness-only burst capture for effects trials: one `capture_burst` key-drive request
-//! reads the primary window back every frame at a target rate and encodes the PNGs on the
+//! reads a frame back at a target rate and encodes the PNGs on the
 //! burst's own threads. The client stamps each frame itself, so no host polling is needed.
 //!
 //! Bevy maps every screenshot readback on the async compute pool, so encoding there delays
@@ -7,8 +7,9 @@
 //! written are capped at [`MAX_IN_FLIGHT`]; past the cap, requests wait and the burst runs
 //! longer instead of losing frames.
 //!
-//! Only the primary-window route is used. An occluded window has no swapchain texture;
-//! keep it visible, or use the per-request `screenshot` route.
+//! A visible window is read directly. An occluded or locked one has no swapchain texture, so
+//! the burst holds the screenshot request's offscreen route ([`OccludedCapture`]) and reads
+//! the capture image; the window shows nothing until the burst ends.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -21,6 +22,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::PrimaryWindow;
 
+use super::{process_screenshot_requests, BurstRoute, OccludedCapture};
 use crate::view_native::qos::{classify_current_thread, ThreadClass};
 
 pub(crate) const MAX_FPS: f32 = 240.0;
@@ -89,6 +91,8 @@ struct FrameStamp {
     request_s: f64,
     readback_s: f64,
     written_s: Option<f64>,
+    /// Read from the offscreen capture image rather than the window.
+    offscreen: bool,
 }
 
 struct Sink {
@@ -301,6 +305,17 @@ pub(crate) fn start_burst(
     }
 }
 
+/// Asks the screenshot route to stay set up while a burst runs.
+fn hold_capture_target(burst: Res<BurstCapture>, capture: Option<ResMut<OccludedCapture>>) {
+    let Some(mut capture) = capture else {
+        return;
+    };
+    let active = burst.active.is_some();
+    if capture.capture_burst_hold != active {
+        capture.capture_burst_hold = active;
+    }
+}
+
 /// Issue at most one readback per frame, on a fixed grid from the burst start. A slow
 /// frame is made up on following frames rather than shifting the grid.
 pub(crate) fn step_burst(
@@ -309,6 +324,7 @@ pub(crate) fn step_burst(
     frame: Res<FrameCount>,
     real: Res<Time<Real>>,
     windows: Query<(), With<PrimaryWindow>>,
+    capture: Option<Res<OccludedCapture>>,
 ) {
     let Some(active) = burst.active.as_mut() else {
         return;
@@ -320,9 +336,18 @@ pub(crate) fn step_burst(
         active.finished_seen = finished;
         active.last_progress = Instant::now();
     }
-    let due = !windows.is_empty() && elapsed >= f64::from(active.requested) * active.step;
+    let route = capture.map_or(BurstRoute::Primary, |capture| capture.burst_route());
+    let pending = matches!(route, BurstRoute::Pending);
+    let due =
+        !pending && !windows.is_empty() && elapsed >= f64::from(active.requested) * active.step;
     let idle = active.last_progress.elapsed();
-    match next_step(active.requested, finished, sink.count, due, idle) {
+    // With nothing outstanding `next_step` would wait for an offscreen target forever.
+    let step = if pending && active.requested < sink.count && idle >= STALL_TIMEOUT {
+        Step::Abandon
+    } else {
+        next_step(active.requested, finished, sink.count, due, idle)
+    };
+    match step {
         Step::Request => {
             let index = active.requested;
             active.requested += 1;
@@ -335,10 +360,17 @@ pub(crate) fn step_burst(
                 request_s: elapsed,
                 readback_s: 0.0,
                 written_s: None,
+                offscreen: matches!(route, BurstRoute::Offscreen(_)),
             };
-            commands
-                .spawn(Screenshot::primary_window())
-                .observe(queue_for_writing(sink, active.encode.clone(), stamp));
+            let screenshot = match route {
+                BurstRoute::Offscreen(target) => Screenshot(target),
+                BurstRoute::Primary | BurstRoute::Pending => Screenshot::primary_window(),
+            };
+            commands.spawn(screenshot).observe(queue_for_writing(
+                sink,
+                active.encode.clone(),
+                stamp,
+            ));
         }
         Step::Hold => {
             if sink.held_frames.fetch_add(1, Ordering::AcqRel) == 0 {
@@ -400,13 +432,24 @@ pub(crate) fn finish_on_exit(mut exits: MessageReader<AppExit>, burst: Res<Burst
 pub(crate) fn configure(app: &mut App) {
     app.init_resource::<BurstCapture>()
         .add_message::<BurstRequest>()
-        .add_systems(Update, (start_burst, step_burst).chain())
+        .add_systems(
+            Update,
+            (
+                start_burst,
+                hold_capture_target.before(process_screenshot_requests),
+                step_burst.after(process_screenshot_requests),
+            )
+                .chain(),
+        )
         .add_systems(Last, finish_on_exit);
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::burst_tests::capture_app;
     use super::*;
+    use bevy::camera::RenderTarget;
+    use bevy::window::WindowRef;
 
     fn parse(line: &str) -> Option<BurstRequest> {
         BurstRequest::parse(&serde_json::from_str(line).unwrap())
@@ -458,6 +501,7 @@ mod tests {
             request_s,
             readback_s: request_s + 0.01,
             written_s: Some(request_s + 0.05),
+            offscreen: false,
         };
         let doc = timestamps_document(&sink, &[stamp(0, 0.0), stamp(1, 0.03), stamp(2, 0.1)]);
         assert_eq!(doc["complete"], true);
@@ -539,6 +583,7 @@ mod tests {
                 request_s: 0.0,
                 readback_s: 0.0,
                 written_s: None,
+                offscreen: false,
             };
             encode.send((stamp, Image::default())).unwrap();
         }
@@ -555,5 +600,73 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(doc["complete"], true);
         assert_eq!(doc["frames"].as_array().map(Vec::len), Some(8));
+    }
+
+    /// A capture app whose window is occluded or not, running a burst into `dir`.
+    fn bursting_app(occluded: bool, dir: &Path) -> (App, Entity) {
+        let (mut app, _, camera) = capture_app(false, false);
+        {
+            let mut capture = app.world_mut().resource_mut::<OccludedCapture>();
+            capture.parked = occluded;
+            capture.occluded = occluded;
+        }
+        configure(&mut app);
+        app.world_mut().write_message(BurstRequest {
+            dir: dir.to_owned(),
+            fps: MAX_FPS,
+            count: 3,
+        });
+        (app, camera)
+    }
+
+    fn shot_targets(app: &mut App) -> Vec<RenderTarget> {
+        app.world_mut()
+            .query::<&Screenshot>()
+            .iter(app.world())
+            .map(|shot| shot.0.clone())
+            .collect()
+    }
+
+    #[test]
+    fn an_occluded_burst_reads_the_capture_image_and_restores_after() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut app, camera) = bursting_app(true, dir.path());
+        app.update();
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Image(_))
+        ));
+        assert!(
+            shot_targets(&mut app).is_empty(),
+            "no frame before the cameras have rendered to the image"
+        );
+        app.update();
+        let shots = shot_targets(&mut app);
+        assert!(!shots.is_empty());
+        assert!(shots
+            .iter()
+            .all(|target| matches!(target, RenderTarget::Image(_))));
+        app.world_mut().resource_mut::<BurstCapture>().active = None;
+        app.update();
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Window(WindowRef::Primary))
+        ));
+    }
+
+    #[test]
+    fn a_visible_burst_reads_the_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut app, camera) = bursting_app(false, dir.path());
+        app.update();
+        let shots = shot_targets(&mut app);
+        assert!(!shots.is_empty());
+        assert!(shots
+            .iter()
+            .all(|target| matches!(target, RenderTarget::Window(WindowRef::Primary))));
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Window(WindowRef::Primary))
+        ));
     }
 }

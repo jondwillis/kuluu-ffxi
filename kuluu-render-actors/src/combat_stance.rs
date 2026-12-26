@@ -1271,6 +1271,11 @@ impl PredictSample {
         self.relay_from.lerp(self.server_pos, ramp)
     }
 
+    /// The report position of a relayed player, or `None` for an actor the server walks.
+    pub(crate) fn relayed_report(&self) -> Option<Vec3> {
+        matches!(self.mover, Mover::Client { .. }).then(|| self.relay_position())
+    }
+
     /// Draws a relayed player one frame on: the report position moves to the latest report,
     /// and the drawn point closes a fixed share of the gap to it, so the player surges and
     /// settles once for each report. Height comes from the report itself.

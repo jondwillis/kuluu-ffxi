@@ -32,6 +32,8 @@ Verbs (--side ref|kuluu|both, default both):
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it.
                        --from-record SPEC builds NAME from a stored observation record, with no reference
+                       --check compares each attached --side with the stored golden, never writes it, and
+                       exits 6 on a difference, also with the reference attached
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
                        (--kuluu-label / --reference-label override LABEL per side)
   menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
@@ -92,6 +94,7 @@ optional "side". Fields by verb:
   {"do":"compare","paths":[{"name":"readies","path":"chat","contains":"readies Ka-thwack"}]}
      The same projection works in golden. It checks a literal fragment in any text row.
   {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
+  {"do":"golden","name":"equip-menu-open","check":true,"side":"ref"}   (compares only, never writes)
   {"do":"audio","phase":"calibrate","logs":{"ref":"REF.log","kuluu":"KULUU.log"},
    "health":{"ref":"1234abcd","kuluu":2},"cue":{"ref":"8765abcd","kuluu":3}}
   {"do":"audio","phase":"start"}   {"do":"audio","phase":"end"}   {"do":"audio","phase":"verify"}
@@ -444,6 +447,17 @@ def write_golden(path, name, specs, values, loose=False, tol=0.0, note="", recor
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     return data
+
+
+def load_golden(path, loose=False, tol=0.0):
+    """Read a golden as (specs, values, loose, tol). The caller's `loose` and `tol` can only widen the recorded ones."""
+    if not path.exists():
+        raise DriveError(f"no golden {path}; record it on a paired run first")
+    data = json.loads(path.read_text())
+    if "specs" not in data or "ref" not in data:
+        raise DriveError(f"{path} is an evidence record, not a pair_drive golden (no specs/ref); record one on a paired run")
+    values = {k: (MISSING if k in data.get("ref_missing", []) else v) for k, v in data["ref"].items()}
+    return data["specs"], values, data.get("loose", loose) or loose, max(tol, data.get("tol", 0.0))
 
 
 def _json_object(path, what):
@@ -1824,14 +1838,20 @@ class Pair:
         return result
 
     def golden(self, name, specs=None, loose=False, require_match=False, directory=None, note="", tol=0.0,
-               from_record=None):
+               from_record=None, check=False, side="both"):
         """Record the reference side, or check Kuluu against an earlier record.
 
         With the reference attached it writes the golden, then compares Kuluu when that is attached too.
         With only Kuluu attached it loads the golden and compares, so a re-check needs no reference client.
         With `from_record` it writes the golden from a stored observation and reads no reference client.
+        With `check` it writes nothing: it compares each attached `side` with the golden and raises
+        StateMismatch on a difference. `side` applies to `check` only.
         """
         path = golden_path(name, directory)
+        if check:
+            if from_record is not None:
+                raise DriveError("--check compares and never writes; do not pass a record spec with it")
+            return self._check_golden(path, loose, tol, side)
         if from_record is not None:
             if specs or loose or tol or note:
                 raise DriveError("a record spec gives the paths, loose, tol and note; do not pass them with it")
@@ -1846,14 +1866,7 @@ class Pair:
             write_golden(path, name, specs, values, loose, tol, note)
             mode = "record"
         else:
-            if not path.exists():
-                raise DriveError(f"no golden {path}; record it on a paired run first")
-            data = json.loads(path.read_text())
-            if "specs" not in data or "ref" not in data:
-                raise DriveError(f"{path} is an evidence record, not a pair_drive golden (no specs/ref); record one on a paired run")
-            specs, loose = data["specs"], data.get("loose", loose) or loose
-            tol = max(tol, data.get("tol", 0.0))
-            values = {k: (MISSING if k in data.get("ref_missing", []) else v) for k, v in data["ref"].items()}
+            specs, values, loose, tol = load_golden(path, loose, tol)
             mode = "check"
         result = {"mode": mode, "golden": str(path)}
         if self.kuluu:
@@ -1861,6 +1874,20 @@ class Pair:
             result.update(match=not diffs, paths=len(specs), diffs=diffs)
             if diffs and require_match:
                 raise StateMismatch(json.dumps(result))
+        return result
+
+    def _check_golden(self, path, loose, tol, side):
+        specs, values, loose, tol = load_golden(path, loose, tol)
+        diffs = []
+        sides = [name for name, _ in self.sides(side)]
+        for name in sides:
+            for diff in diff_values(values, self.side_values(name, specs), loose, tol):
+                diffs.append({"side": name, "path": diff["path"], "golden": diff["ref"], "live": diff["kuluu"],
+                              "missing": ["golden" if s == "ref" else "live" for s in diff["missing"]]})
+        result = {"mode": "check", "golden": str(path), "sides": sides, "match": not diffs, "paths": len(specs),
+                  "diffs": diffs}
+        if diffs:
+            raise StateMismatch(json.dumps(result))
         return result
 
     def capture(self, out_dir, name, settle=None, expect_change=False, min_luma=DARK_LUMA, max_skew=None, retries=2):
@@ -2012,7 +2039,7 @@ def run_step(pair, step):
     elif verb == "golden":
         return {"golden": pair.golden(step["name"], step.get("paths"), step.get("loose", False),
                                       step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0),
-                                      step.get("from_record"))}
+                                      step.get("from_record"), step.get("check", False), side)}
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
     elif verb == "menu_seek":
@@ -2302,6 +2329,8 @@ def build_parser():
     g.add_argument("--path", action="append", help="as for compare; needed to record; ignored on check")
     g.add_argument("--loose", action="store_true")
     g.add_argument("--require-match", action="store_true")
+    g.add_argument("--check", action="store_true",
+                   help="compare each attached --side with the stored golden; never write it; exit 6 on a difference")
     g.add_argument("--tol", type=float, default=0.0)
     g.add_argument("--dir")
     g.add_argument("--note", default="")
@@ -2408,7 +2437,7 @@ def _run_verb(args):
                 return EXIT_MISMATCH
         elif args.verb == "golden":
             print(json.dumps(pair.golden(args.name, cli_path_specs(args.path), args.loose, args.require_match, args.dir, args.note, args.tol,
-                                         args.from_record)))
+                                         args.from_record, args.check, args.side)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "menu-seek":

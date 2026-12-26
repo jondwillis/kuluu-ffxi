@@ -171,10 +171,7 @@ fn spawn_footer(
     loaded: Option<Res<crate::view_native::DatRootRes>>,
 ) {
     let icons = upload_brand_icons(&mut images);
-    let install = client_era_check::active_install(
-        &crate::launcher_store::load().settings,
-        loaded.as_ref().and_then(|r| r.0.as_deref()),
-    );
+    let install = client_era_check::active_install(loaded.as_ref().and_then(|r| r.0.as_deref()));
     let install_text = install
         .map(|i| i.label())
         .unwrap_or_else(|| "Install: none selected".to_string());

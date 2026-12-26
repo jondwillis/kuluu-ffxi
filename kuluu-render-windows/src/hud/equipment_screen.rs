@@ -1025,6 +1025,7 @@ fn update_equipment_screen(
     let card_page = card.page(0, style::DETAIL_ROWS, Vec::new());
     let detail_rows = card_page.rows_with_arrow();
     let right_row = card_page.right_aligned_with_arrow();
+    let charge_row = card_page.charge;
     if focused_item.is_none() {
         detail_name.clear();
     }
@@ -1107,6 +1108,9 @@ fn update_equipment_screen(
                 }
             }
         }
+        if let Some(color) = charge_color(tag.0, charge_row) {
+            want_color = color;
+        }
         if tag.0 == EquipRole::StorageBadge {
             want = super::menu::EQUIPMENT_STORAGE_IDS
                 .iter()
@@ -1124,7 +1128,7 @@ fn update_equipment_screen(
             node.display = display;
         }
         if let EquipRole::DetailRow(i) = tag.0 {
-            let align = if right_row == Some(i) {
+            let align = if right_row == Some(i) || charge_row == Some(i) {
                 AlignSelf::FlexEnd
             } else {
                 AlignSelf::Auto
@@ -1188,6 +1192,12 @@ fn cell_look(focused: bool, art_ready: bool) -> (Color, Color) {
     }
     let (fill, edge) = grid_cell_colors(focused, focused);
     (fill.0, edge.left)
+}
+
+/// The Items window's timer colour on the card's charge line
+/// (docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json).
+fn charge_color(role: EquipRole, charge_row: Option<usize>) -> Option<Color> {
+    matches!(role, EquipRole::DetailRow(row) if charge_row == Some(row)).then_some(theme::TIMER)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2090,6 +2100,17 @@ mod tests {
             ],
             "without the install's item table the rows stay in id order"
         );
+    }
+
+    #[test]
+    fn only_the_charge_line_takes_the_timer_colour() {
+        assert_eq!(
+            charge_color(EquipRole::DetailRow(2), Some(2)),
+            Some(theme::TIMER)
+        );
+        assert_eq!(charge_color(EquipRole::DetailRow(1), Some(2)), None);
+        assert_eq!(charge_color(EquipRole::DetailRow(2), None), None);
+        assert_eq!(charge_color(EquipRole::DetailName, Some(2)), None);
     }
 
     #[test]

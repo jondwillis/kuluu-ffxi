@@ -30,7 +30,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
         StateQuery::MenuStack => menu_stack::response(None, None, false, None, None),
         StateQuery::UnityInfo => unity_info::response(None, None, None),
         StateQuery::Recasts => recasts::response(None, 0),
-        StateQuery::Entities => entities::response(None),
+        StateQuery::Entities => entities::response(None, |_| None),
         StateQuery::EventState => event_state::response(None, None, &Default::default()),
         StateQuery::ChatLog { since, limit } => chat_log::response(
             None,
@@ -38,6 +38,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
             chat_log::Toasts {
                 lines: &[],
                 pushed: 0,
+                held: None,
             },
             since,
             limit,

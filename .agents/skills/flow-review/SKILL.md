@@ -21,8 +21,10 @@ The report states the age of each host's data. Say so when a host is missing or 
 
 Lead with the answer to the user's question. Then give, in this order:
 
-- Rows fixed per day against the baseline. A fixed row moved from `different` or `missing` to `matched`. Do not report matched rows divided by recorded rows.
-- Weighted tokens per fixed row against the baseline, and the share that workers used. Name the largest model, effort, and thread entry.
+- Unsettled rows left, and rows settled per day. A settled row is matched, or different by decision.
+  Settled rows include the rows that a bug Bead added with its fix. Do not report matched rows divided by recorded rows.
+- Beads closed per day. When closures rise and settled rows fall, the work has moved to Beads that own no row.
+- Weighted tokens per settled row and per closed Bead, and the share that workers used. Name the largest model, effort, and thread entry.
 - Slot wait: the share of scripted trial time that clients spent waiting for capacity.
 - Each flag, with its measured value and threshold, and the session or host it names.
 - The trial day, each rule's value, and the running verdict.

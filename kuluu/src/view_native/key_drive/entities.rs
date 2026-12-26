@@ -1,17 +1,38 @@
 //! The `entities` read-only query: every entity in the published scene snapshot, each as
-//! [`kuluu_session::entity_query::entity_json`] writes it.
+//! [`kuluu_session::entity_query::entity_json`] writes it, plus the motion tags of its render actor.
+//!
+//! `anim` and `anim_set` have the meaning `scripts/pair_state.py` reads from the reference: the
+//! ten names of [`FfxiRenderActor::motion_name_tags`], and `anim` is the first. `drawn_motion` is
+//! [`FfxiRenderActor::drawn_motion_tag`]. All three are null for an entity with no render actor.
 
+use kuluu_render::ffxi_actor_render::FfxiRenderActor;
 use kuluu_session::entity_query::entity_json;
-use kuluu_snapshot::SceneSnapshot;
+use kuluu_snapshot::{Entity, SceneSnapshot};
 
-pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
+fn row(entity: &Entity, actor: Option<&FfxiRenderActor>) -> serde_json::Value {
+    let mut row = entity_json(entity);
+    let names = actor.map(FfxiRenderActor::motion_name_tags);
+    row["anim"] = serde_json::json!(names.as_ref().map(|names| &names[0]));
+    row["anim_set"] = serde_json::json!(names);
+    row["drawn_motion"] = serde_json::json!(actor.and_then(FfxiRenderActor::drawn_motion_tag));
+    row
+}
+
+pub(super) fn response<'a>(
+    snapshot: Option<&SceneSnapshot>,
+    actor_of: impl Fn(u32) -> Option<&'a FfxiRenderActor>,
+) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
         return serde_json::json!({"query": "entities", "status": "scene_unavailable", "entities": []});
     };
     serde_json::json!({
         "query": "entities",
         "status": "ok",
-        "entities": snapshot.entities.iter().map(entity_json).collect::<Vec<_>>(),
+        "entities": snapshot
+            .entities
+            .iter()
+            .map(|entity| row(entity, actor_of(entity.id)))
+            .collect::<Vec<_>>(),
     })
 }
 
@@ -64,7 +85,7 @@ mod tests {
 
     #[test]
     fn missing_scene_is_reported() {
-        let reading = response(None);
+        let reading = response(None, |_| None);
         assert_eq!(reading["status"], "scene_unavailable");
         assert!(reading["entities"].as_array().unwrap().is_empty());
     }
@@ -94,7 +115,8 @@ mod tests {
             ],
             ..SceneSnapshot::default()
         };
-        let reading = response(Some(&snapshot));
+        let actor = kuluu_render::ffxi_actor_render::render_actor_stub(7);
+        let reading = response(Some(&snapshot), |id| (id == 7).then_some(&actor));
         assert_eq!(reading["status"], "ok");
         let list = reading["entities"].as_array().unwrap();
         assert_eq!(list.len(), 3);
@@ -106,7 +128,17 @@ mod tests {
             list[0]["pos"],
             serde_json::json!({"x": 1.0, "y": -2.0, "z": 3.5})
         );
-        assert_eq!(list[0]["anim"], 33);
+        assert_eq!(list[0]["server_anim"], 33);
+        assert_eq!(list[0]["anim"], "idl");
+        assert_eq!(
+            list[0]["anim_set"],
+            serde_json::json!([
+                "idl", "si1", "wlk", "run", "ci1", "idl", "idl", "idl", "wlk", "run"
+            ])
+        );
+        assert!(list[0]["drawn_motion"].is_null());
+        assert!(list[1]["anim"].is_null());
+        assert!(list[1]["anim_set"].is_null());
         assert!(list[0]["hp_pct"].is_null());
         assert_eq!(list[0]["heading"], 0);
         assert_eq!(list[0]["status"], 0);

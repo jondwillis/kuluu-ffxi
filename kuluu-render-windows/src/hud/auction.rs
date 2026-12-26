@@ -349,9 +349,10 @@ pub fn chat_bid_bought(item: &str, price: u32) -> String {
 }
 
 /// The question Price Set asks before a bid is sent, as in
-/// "Make a bid of 3 gil for the rabbit hide?".
+/// "Make a bid of 3 gil / for the rabbit hide?". The reference breaks it after
+/// the price, where the next word still has room on the first line.
 pub fn bid_confirm_text(item: &str, price: u32) -> String {
-    format!("Make a bid of {} gil for the {item}?", group_digits(price))
+    format!("Make a bid of {} gil\nfor the {item}?", group_digits(price))
 }
 
 /// Single-item wording from the baseline reference prompt (kuluu-next-ed7,
@@ -1732,7 +1733,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         });
 
     // The question and its answers stand on the chat log, as the reference
-    // Sell/Cancel and Yes/No boxes do.
+    // Sell/Cancel and Yes/No boxes do. [`present_confirm`] shapes the frame.
     let (list, mut n, bg, bd) = menu_list::frame();
     n.margin = UiRect::bottom(style::space::GUTTER.val());
     commands
@@ -1744,6 +1745,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             n,
             bg,
             bd,
+            menu_list::WrappedQuestion,
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
@@ -2501,6 +2503,32 @@ fn confirm_list(confirm: &ConfirmModel) -> MenuList {
     }
 }
 
+/// Shows the Confirm frame. A question takes the shared question box in the
+/// list column, which keeps it clear of the compass and clock; the Sell/Cancel
+/// rows alone keep the narrow list frame at the margin.
+fn present_confirm(node: &mut Mut<Node>, list: &mut Mut<MenuList>, want: Option<MenuList>) {
+    let Some(want) = want else {
+        menu_list::present(node, list, None);
+        return;
+    };
+    let asks = want.question.is_some();
+    let mut shaped = Node::clone(node);
+    let width = if asks {
+        menu_list::shape_column_question_box(&mut shaped);
+        menu_list::QUESTION_BOX_WIDTH
+    } else {
+        let plain = Node::default();
+        shaped.width = plain.width;
+        shaped.min_height = plain.min_height;
+        shaped.align_content = plain.align_content;
+        shaped.margin.left = plain.margin.left;
+        style::space::PANEL_WIDTH
+    };
+    shaped.min_width = width.val();
+    node.set_if_neq(shaped);
+    menu_list::present_with_min_width(node, list, Some(want), width.val());
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn update_auction_screen(
     state: Res<SceneState>,
@@ -2574,7 +2602,11 @@ fn update_auction_screen(
                 FrameId::Dock => model.dock.as_ref().map(dock_list),
                 _ => model.confirm.as_ref().map(confirm_list),
             });
-            menu_list::present(&mut node, &mut list, want);
+            if tag.0 == FrameId::Confirm {
+                present_confirm(&mut node, &mut list, want);
+            } else {
+                menu_list::present(&mut node, &mut list, want);
+            }
             continue;
         }
         let visible = model.is_some_and(|model| match tag.0 {

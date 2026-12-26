@@ -977,6 +977,16 @@
    "bead": "kuluu-next-zqlo.31.156",
    "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json",
    "identity": "084c-w487-43c251d9f"
+  },
+  {
+   "family": "ui",
+   "scenario": "Unfocused menu window body: synthesis grid and ingredient list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference grays the synthesis pane without input: list (366,130) 95,90,92 unfocused and 22,20,60 focused; grid (140,58) 134,127,102 and 51,47,62. Kuluu 1aa804447 keeps the focused body: 24,20,61 and about 27,25,52 in both states.",
+   "bead": "kuluu-next-tyq",
+   "evidence": "artifacts/implement-084c-w664/tyq",
+   "identity": "084c-w664-1aa804447"
   }
  ]
 }

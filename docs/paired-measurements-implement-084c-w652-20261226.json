@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-26",
+  "kuluu": {"commit": "e7d827663", "profile": "baseline"},
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline", "pacing": "30 fps"},
+  "server": "shared xi-trial",
+  "characters": {"reference": "Surveythrr", "kuluu": "Surveythrn"},
+  "evidence": "artifacts/implement-084c-w652/",
+  "scenarios": [
+    {
+      "bead": "kuluu-next-n2df.29",
+      "inputs": "!exec player:setPos(-2,-2,Z,64,230), /target <stnpc>, one Tab from Ephauge",
+      "reference": {"Z=51": "Rouva", "Z=55": "Rouva", "Z=55.5": "Gizel", "Z=56": "Gizel"},
+      "kuluu": {"Z=51": "Rouva", "Z=55": "Rouva", "Z=55.5": "Rouva", "Z=56": "Rouva"},
+      "rouva_distance_yalms": {"Z=55": {"from_player": 45.66, "from_camera_eye": 49.75}, "Z=55.5": {"from_player": 46.12, "from_camera_eye": 50.22}},
+      "verdict": "different: the reference ring takes candidates below 50 yalms from the camera eye; Kuluu measures from the player"
+    },
+    {
+      "bead": "kuluu-next-0cy.47",
+      "inputs": "zone 103, !exec player:setPos(-752,-6,216,138), then movement keys",
+      "reference": {"drawn_height": -6, "c2s_0x015": [-752, -6, 216], "after_input": "turns, position unchanged"},
+      "kuluu": {"drawn_height": -11.646, "c2s_0x015": [-752, -11.646, 216], "after_one_step": [-754.18, -10.118, 215.79]},
+      "verdict": "different; reason class undecided"
+    },
+    {
+      "bead": "kuluu-next-f6s0.67.123",
+      "inputs": "mob 17186887: updateEnmity, setAnimation(33), setAnimation(1)",
+      "reference": {"0_to_1": "ntob", "33_to_1": "ntob", "1_to_33": "none"},
+      "kuluu": {"0_to_1": "ntob", "33_to_1": "none", "1_to_33": "none"},
+      "verdict": "different: start the engage routine on any known non-attack byte changing to attack"
+    },
+    {
+      "bead": "kuluu-next-8pi3",
+      "inputs": "/shutdown with gmlevel 0",
+      "reference": {"kneel_from_s": 1.39, "window_closed_s": 34.26, "rises_before_close": false},
+      "kuluu": {"status_33_from_s": 0.55, "kneel_from_s": 0.75, "window_closed_s": 30.56, "rises_before_close": false},
+      "note": "Times are from the Kuluu send; the reference send went later. A GM account exits at once.",
+      "verdict": "matches"
+    }
+  ]
+}

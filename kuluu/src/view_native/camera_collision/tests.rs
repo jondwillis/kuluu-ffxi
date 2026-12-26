@@ -1165,6 +1165,111 @@ fn cutscene_camera_lock_holds_the_chase_off_the_camera() {
     );
 }
 
+/// The Fellow name page's shot, route c051 of event 10031: a world-space point the camera holds
+/// after the route has drained (docs/parity-scorecard/npc.json, "Luto Mewrilah stays visible").
+fn fellow_naming_shot() -> CameraFrame {
+    CameraFrame {
+        eye: Vec3::new(-51.718, 1.132, -41.548),
+        target: Vec3::new(-50.564, 1.127, -46.120),
+        roll: 0.0,
+        focal_length: 1200.0,
+    }
+}
+
+/// A locked event view, with the chase registered and the cutscene camera owner registered only
+/// when `with_owner`. Returns the app, the camera and the player.
+fn event_camera_app(with_owner: bool) -> (App, Entity, Entity) {
+    let mut app = App::new();
+    app.add_plugins(MinimalPlugins)
+        .insert_resource(CameraMode::Chase)
+        .insert_resource(kuluu_render::GraphicsSettings::default())
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
+            ..Default::default()
+        })
+        .insert_resource(SceneState::default())
+        .init_resource::<ZoneCollisionBvh>()
+        .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
+        .insert_resource(kuluu_render::cutscene::CutsceneMode::active_locked())
+        .init_resource::<kuluu_render::lock_on::LockOn>()
+        .init_resource::<kuluu_render::ViewFov>()
+        .insert_resource(ChaseCamera::default())
+        .init_resource::<CutsceneCameraOverride>()
+        .add_systems(Update, resolve_camera);
+    if with_owner {
+        let mut tasks = kuluu_render::cutscene_camera::CutsceneCameraTasks::default();
+        tasks.set_held(fellow_naming_shot());
+        app.init_resource::<kuluu_render::snapshot::EventLog>()
+            .insert_resource(tasks)
+            .add_systems(
+                Update,
+                kuluu_render::cutscene_camera::advance_cutscene_camera_task.before(resolve_camera),
+            );
+    }
+    let player = app
+        .world_mut()
+        .spawn((IsSelf, Transform::from_xyz(-50.0, 0.0, -44.0)))
+        .id();
+    let cam = app
+        .world_mut()
+        .spawn((
+            OperatorCamera,
+            Transform::from_xyz(999.0, 500.0, -999.0),
+            Projection::Perspective(PerspectiveProjection::default()),
+        ))
+        .id();
+    (app, cam, player)
+}
+
+fn eye_of(app: &App, cam: Entity) -> Vec3 {
+    app.world().get::<Transform>(cam).unwrap().translation
+}
+
+/// Ends the event's lock and checks that the chase takes the camera back beside the player.
+fn assert_cutscene_camera_returns_to_chase(app: &mut App, cam: Entity, player: Entity) {
+    app.insert_resource(kuluu_render::cutscene::CutsceneMode::default());
+    for _ in 0..5 {
+        app.update();
+    }
+    let body = app.world().get::<Transform>(player).unwrap().translation;
+    let eye = eye_of(app, cam);
+    assert!(
+        eye.distance(body) < 20.0,
+        "the chase did not take the camera back: eye {eye}, player {body}"
+    );
+    assert!(app.world().resource::<CutsceneCameraOverride>().0.is_none());
+}
+
+#[test]
+fn the_cutscene_camera_is_the_only_writer_of_a_locked_event_view() {
+    let (mut app, cam, player) = event_camera_app(true);
+    for step in 0..5 {
+        app.world_mut()
+            .get_mut::<Transform>(player)
+            .unwrap()
+            .translation
+            .x += step as f32;
+        app.update();
+        let eye = eye_of(&app, cam);
+        assert!(
+            eye.abs_diff_eq(fellow_naming_shot().eye, 1e-4),
+            "frame {step}: another writer moved the event camera to {eye}"
+        );
+    }
+    assert_cutscene_camera_returns_to_chase(&mut app, cam, player);
+}
+
+#[test]
+fn omitting_the_cutscene_camera_leaves_the_chase_camera_alone() {
+    let (mut app, cam, player) = event_camera_app(false);
+    for _ in 0..5 {
+        app.update();
+    }
+    assert_eq!(eye_of(&app, cam), Vec3::new(999.0, 500.0, -999.0));
+    assert!(app.world().resource::<CutsceneCameraOverride>().0.is_none());
+    assert_cutscene_camera_returns_to_chase(&mut app, cam, player);
+}
+
 /// Inside the dead zone the focus does not move: a pivot wobbling 5 cm
 /// every frame never reaches the camera. This is the jitter the old
 /// follow passed straight through.
@@ -2103,6 +2208,10 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
     let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
+    // A rider who has outrun the falling deck by more than a boarding step is still carried.
+    lifts.set_destination(u32::from_le_bytes(SHAFT), 0.0);
+    let ahead = lift_carry(&lifts, Vec3::new(0.0, 24.1, 0.0), Vec3::new(0.0, 24.0, 0.0)).unwrap();
+    assert!((ahead + 0.1).abs() < 1e-5, "{ahead}");
     // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
     let outside = lift_carry(
         &lifts,

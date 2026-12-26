@@ -10,8 +10,11 @@ use tokio::sync::oneshot;
 use super::model::CreationStage;
 use crate::view_native::launcher_ui::async_work::{char_create_spec, NameChecked, CHECK_HOLD_SECS};
 use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
+use crate::view_native::launcher_ui::login::forget_sign_in;
+use crate::view_native::launcher_ui::refusal::DATA_UPDATED_CODE;
 use crate::view_native::launcher_ui::{
-    CharCreateError, CharCreateForm, LauncherState, OpenedLobby, RuntimeHandle,
+    CharCreateError, CharCreateForm, Credentials, LauncherState, LoginForm, OpenedLobby,
+    RuntimeHandle,
 };
 use crate::view_native::DatRootRes;
 
@@ -46,39 +49,54 @@ fn local_refusal(form: &CharCreateForm) -> Option<u16> {
 #[derive(Resource, Default, Debug)]
 pub(super) struct CreationWorlds(pub Option<Vec<LobbyWorld>>);
 
+/// Where OK on a refusal box leads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AfterOk {
+    Stage(CreationStage),
+    /// Out of creation and out of the lobby, to the login form.
+    LeaveLobby,
+}
+
 /// A refusal box with one OK.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Refusal {
     pub text: String,
-    back_to: CreationStage,
+    after_ok: AfterOk,
 }
 
 #[derive(Resource, Default, Debug)]
 pub(super) struct CreationRefusal(pub Option<Refusal>);
 
 impl CreationRefusal {
-    /// OK on the box: the stage it leads to.
-    pub(super) fn dismiss(&mut self) -> Option<CreationStage> {
-        self.0.take().map(|refusal| refusal.back_to)
+    /// OK on the box: closes it and goes where it leads.
+    pub(super) fn dismiss(&mut self, stage: &mut CreationStage, request: &mut LobbyRequest) {
+        match self.0.take().map(|refusal| refusal.after_ok) {
+            Some(AfterOk::Stage(back_to)) => *stage = back_to,
+            Some(AfterOk::LeaveLobby) => *request = LobbyRequest::Leave,
+            None => {}
+        }
     }
 }
 
 /// The box for a refused name check. A refused pass is cleared and leads to
-/// the world stage; any other refusal leads to the name stage, name kept.
+/// the world stage; [`DATA_UPDATED_CODE`] leaves the lobby; any other refusal
+/// leads to the name stage, name kept.
 pub(super) fn refusal_box(
     dat: Option<&DatRootRes>,
     code: u16,
     form: &mut CharCreateForm,
 ) -> Refusal {
-    let back_to = if PASS_REFUSALS.contains(&code) {
+    let after_ok = if PASS_REFUSALS.contains(&code) {
         form.gold_world_pass.clear();
-        CreationStage::World
+        AfterOk::Stage(CreationStage::World)
+    } else if code == DATA_UPDATED_CODE {
+        AfterOk::LeaveLobby
     } else {
-        CreationStage::Name
+        AfterOk::Stage(CreationStage::Name)
     };
     Refusal {
         text: PendingLobbyNotice::name_refused(dat, code).text,
-        back_to,
+        after_ok,
     }
 }
 
@@ -97,6 +115,8 @@ pub(super) enum LobbyRequest {
         reply: oneshot::Receiver<CheckReply>,
         sent_at: f64,
     },
+    /// OK on a box that leaves the lobby; [`drive`] goes to the login form.
+    Leave,
 }
 
 impl LobbyRequest {
@@ -138,6 +158,8 @@ pub(super) fn drive(
     runtime: Res<RuntimeHandle>,
     time: Res<Time<Real>>,
     dat: Option<Res<DatRootRes>>,
+    login_form: Option<ResMut<LoginForm>>,
+    creds: Option<ResMut<Credentials>>,
 ) {
     // The reference puts the cursor on the first world each time the world
     // stage opens.
@@ -177,6 +199,13 @@ pub(super) fn drive(
                 fail(&mut error, &mut next, &mut request, message);
             }
         },
+        LobbyRequest::Leave => {
+            if let (Some(mut login_form), Some(mut creds)) = (login_form, creds) {
+                forget_sign_in(&mut login_form, &mut creds);
+            }
+            next.set(LauncherState::Login);
+            *request = LobbyRequest::Idle;
+        }
         LobbyRequest::CheckWanted => {
             if let Some(code) = local_refusal(&form) {
                 refusal.0 = Some(refusal_box(dat.as_deref(), code, &mut form));
@@ -217,8 +246,12 @@ pub(super) fn drive(
                     }),
                     auth,
                 )) => {
-                    return_lobby(&opened, handle, auth);
-                    refusal.0 = Some(refusal_box(dat.as_deref(), no.code, &mut form));
+                    let shown = refusal_box(dat.as_deref(), no.code, &mut form);
+                    // A refusal that leaves the lobby drops the handle here.
+                    if shown.after_ok != AfterOk::LeaveLobby {
+                        return_lobby(&opened, handle, auth);
+                    }
+                    refusal.0 = Some(shown);
                     *request = LobbyRequest::Idle;
                 }
                 Ok((Err(err), _)) => {
@@ -268,7 +301,7 @@ mod tests {
         for code in PASS_REFUSALS {
             let mut chosen = form();
             let refusal = refusal_box(None, code, &mut chosen);
-            assert_eq!(refusal.back_to, CreationStage::World);
+            assert_eq!(refusal.after_ok, AfterOk::Stage(CreationStage::World));
             assert!(chosen.gold_world_pass.is_empty());
             assert_eq!(chosen.world_name, "Kuluutwo");
         }
@@ -289,10 +322,24 @@ mod tests {
     }
 
     #[test]
+    fn a_name_check_331_leaves_the_lobby() {
+        let mut chosen = form();
+        let mut shown = CreationRefusal(Some(refusal_box(None, DATA_UPDATED_CODE, &mut chosen)));
+        let (mut stage, mut request) = (CreationStage::Pass, LobbyRequest::Idle);
+        shown.dismiss(&mut stage, &mut request);
+        assert!(matches!(request, LobbyRequest::Leave));
+        assert_eq!(stage, CreationStage::Pass);
+        assert!(shown.0.is_none());
+    }
+
+    #[test]
     fn a_refused_name_returns_to_the_name_stage_with_the_name_kept() {
         let mut chosen = form();
         let mut shown = CreationRefusal(Some(refusal_box(None, 313, &mut chosen)));
-        assert_eq!(shown.dismiss(), Some(CreationStage::Name));
+        let (mut stage, mut request) = (CreationStage::Pass, LobbyRequest::Idle);
+        shown.dismiss(&mut stage, &mut request);
+        assert_eq!(stage, CreationStage::Name);
+        assert!(request.is_idle());
         assert_eq!(chosen.name, "Zqwvab");
         assert_eq!(chosen.gold_world_pass, "ZZZZ9999QQ");
     }

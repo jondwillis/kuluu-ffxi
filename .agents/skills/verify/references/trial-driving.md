@@ -70,6 +70,10 @@ Event 36 (Ceizak Battlegrounds) has three stored reference halves:
 
 `compare` and `golden` read state paths on both sides. `golden NAME --path P...` with the reference attached writes `docs/trial-goldens/NAME.json`. With only Kuluu attached it checks Kuluu against that file, so a landed check needs no reference.
 
+With the reference attached, `golden NAME` writes over the file. To compare without a write, add `--check` (`"check": true` in a step).
+`--check` compares each attached `--side` with the stored golden, for example `golden NAME --side ref --check`.
+It never writes the golden, needs no `--path`, and exits 6 on a state difference.
+
 When a stored observation record already holds the reference values, do not write the golden by hand.
 Run `golden NAME --from-record SPEC` (or `"from_record"` in a golden step). It needs no reference.
 SPEC is a JSON file:
@@ -86,9 +90,11 @@ SPEC is a JSON file:
 - With Kuluu attached, the same command also compares Kuluu. Add `--require-match` to fail on a difference.
 Beyond the base state, three scene sections have one schema on both sides (`scripts/pair_state.py` owns the adapters, and reference field names stay there):
 
-- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`.
+- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`. Both are null for a Kuluu entity with no render actor.
   - `anim` is the base idle motion tag (`Animations[0]`, for example `idl`). It is not the playing motion.
-  - `anim_set` lists the 10 tags: slots 0-4 are the base set, slots 5-9 are the active set chosen by state. Compare 5-9 and `Status` for motion.
+  - `anim_set` lists the 10 tags: slots 0-4 are the fixed idle, sit, walk, run and chair names. Slots 5-9 are the actor's idle (three times), walk and run.
+  - Engage and death do not change the table. For the drawn motion, read `drawn_motion` from the Kuluu key-drive `entities` query, or use `motion_trace.py` on both clients.
+  - The key-drive `server_anim` field is the server animation byte. The reference has no such field here.
   - A Type 7 NPC has no PC look block. Its `model.look` holds one value, the model number from the word at `+0x10E` with `0x9000` removed, and `race` is null.
 - `chat[i]`: `mode` (the numeric chat-log mode) and `text`, oldest first, last 50 lines.
 - `config.OPTION`: a selected option value. The reference side reads options through `scripts/reference_readback.py` (code-signature checked, no addresses in `pair_state.py`) and converts raw values to Kuluu values.

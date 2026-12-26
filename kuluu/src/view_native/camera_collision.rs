@@ -440,7 +440,8 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, or `None` when no lift deck under them carries them.
+/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The Fort
+/// Ghelsba rider descends faster than its deck, so the test is the span of the ride, not the deck.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
 fn lift_carry(
     elevators: &kuluu_render::elevators::ZoneElevators,
@@ -448,8 +449,7 @@ fn lift_carry(
     now: Vec3,
 ) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
-    (elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)))
-        .then_some(now.y - last.y)
+    (elevators.in_shaft(wire(now)) && elevators.in_shaft(wire(last))).then_some(now.y - last.y)
 }
 
 /// A lock in play: the target and the locked camera.

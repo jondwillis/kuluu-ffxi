@@ -35,7 +35,7 @@ use kuluu_render::hud::monster_list::{
     MonsterDetail, MonsterList, MonsterListModel, MonsterListRow, MonsterRowKind, MONSTER_LIST_ROWS,
 };
 use kuluu_render::hud::status_text::StatusText;
-use kuluu_render::hud::yes_no_prompt::{YesNoPrompt, YesNoPromptInListColumn};
+use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::nameplate_marker::{MonsterNameplateText, OwnNameplateText};
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
@@ -108,7 +108,6 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<OwnNameplateText>()
             .init_resource::<MonsterNameplateText>()
             .init_resource::<YesNoPrompt>()
-            .init_resource::<YesNoPromptInListColumn>()
             .add_systems(
                 Update,
                 load_species.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -424,13 +423,11 @@ fn sync_page_open(
 const REMOVE_ALL_QUESTION: &str = "Remove all?";
 
 /// Asks the species or the Remove All question in the shared Yes | No window
-/// while its page is on top, in the list column, and clears only those
-/// questions.
+/// while its page is on top, and clears only those questions.
 fn publish_question(
     mode: Option<Res<InputMode>>,
     text: Option<Res<StatusText>>,
     prompt: Option<ResMut<YesNoPrompt>>,
-    column: Option<ResMut<YesNoPromptInListColumn>>,
 ) {
     let (Some(mut prompt), Some(text)) = (prompt, text) else {
         return;
@@ -455,12 +452,6 @@ fn publish_question(
         };
         Some((question.to_owned(), level.cursor))
     });
-    if let Some(mut column) = column {
-        let asked = want.as_ref().map(|(question, _)| question.clone());
-        if column.0 != asked {
-            column.0 = asked;
-        }
-    }
     let owned = prompt
         .0
         .as_ref()
@@ -2309,7 +2300,6 @@ mod tests {
         let mut app = menu_app(FACULTIES_GRID_PAGE);
         app.init_resource::<WordCursor>()
             .init_resource::<MonsterList>()
-            .init_resource::<YesNoPromptInListColumn>()
             .add_systems(Update, project_list.after(sync_page_open));
         publish_long_instinct_list(&mut app);
         confirm(&mut app);
@@ -2330,13 +2320,16 @@ mod tests {
         };
         assert_eq!((at(&app), start(&app)), ((FACULTIES_PAGE, 2), 2));
         confirm(&mut app);
-        let column = |app: &App| app.world().resource::<YesNoPromptInListColumn>().0.clone();
-        assert_eq!(column(&app).as_deref(), Some(REMOVE_ALL_QUESTION));
+        let asked = |app: &App| {
+            let prompt = &app.world().resource::<YesNoPrompt>().0;
+            prompt.as_ref().map(|(question, _)| question.clone())
+        };
+        assert_eq!(asked(&app).as_deref(), Some(REMOVE_ALL_QUESTION));
         left(&mut app);
         confirm(&mut app);
         assert_eq!(at(&app).0, FACULTIES_GRID_PAGE);
         assert_eq!(start(&app), 2);
-        assert_eq!(column(&app), None);
+        assert_eq!(asked(&app), None);
     }
 
     #[test]

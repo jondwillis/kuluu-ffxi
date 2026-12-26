@@ -371,6 +371,7 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
     let mut store = launcher_store::load();
     let existing = form.editing_index.and_then(|idx| store.servers.get(idx));
     let terms_acknowledged = existing.is_some_and(|existing| existing.terms_acknowledged);
+    let chosen_install = carried_choice(existing, form.preferred_client.as_deref());
     let mut profile = ServerProfile {
         name: form.name.clone(),
         host: form.host.clone(),
@@ -383,6 +384,7 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
         client_ver,
         ver_lock: form.ver_lock,
         preferred_client: form.preferred_client.clone(),
+        chosen_install,
         terms_acknowledged,
         cert_sha256: None,
         search_port: existing.and_then(|existing| existing.search_port),
@@ -398,6 +400,14 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
         tracing::warn!(error = %e, "launcher_store: save failed");
     }
     next.set(LauncherState::ServerSelect);
+}
+
+/// The entry's install choice survives an edit unless the edit changes the
+/// preferred install, which is then the newer choice.
+fn carried_choice(existing: Option<&ServerProfile>, preferred: Option<&str>) -> Option<String> {
+    existing
+        .filter(|e| e.preferred_client.as_deref() == preferred)
+        .and_then(|e| e.chosen_install.clone())
 }
 
 fn spawn_field(
@@ -650,6 +660,19 @@ mod tests {
         let mut form = ServerEditForm::from_profile(&profile);
         form.select_flavor(AuthFlavorKind::Binary);
         assert_eq!(form.xiloader_version, profile.xiloader_version.unwrap());
+    }
+
+    #[test]
+    fn changing_the_preferred_install_drops_the_entrys_earlier_choice() {
+        let existing = ServerProfile {
+            preferred_client: Some("HorizonXI".into()),
+            chosen_install: Some("Game".into()),
+            ..ServerProfile::lsb_defaults("Test", "localhost")
+        };
+        let carried = |preferred| carried_choice(Some(&existing), preferred);
+        assert_eq!(carried(Some("HorizonXI")).as_deref(), Some("Game"));
+        assert_eq!(carried(Some("retail")), None);
+        assert_eq!(carried(None), None);
     }
 
     #[test]

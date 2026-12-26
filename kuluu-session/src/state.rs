@@ -740,9 +740,6 @@ pub struct SessionState {
     /// The linkshell concierge's recruitment list, in slot order (s2c 0x048).
     #[serde(default)]
     pub concierge_listing: Vec<ffxi_proto::linkshell_concierge::ConciergeEntry>,
-    /// The slot of the character's own listing, from the list's header packet.
-    #[serde(default)]
-    pub concierge_own_slot: Option<u8>,
 
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).
@@ -3045,6 +3042,7 @@ impl SessionState {
             | AgentEvent::PartyTableReset { .. }
             | AgentEvent::PartyMemberUpdated { .. }
             | AgentEvent::PartyListReceived { .. }
+            | AgentEvent::PartyMemberAdded { .. }
             | AgentEvent::PartyGroupId { .. }
             | AgentEvent::PartyStatusEffectsUpdated { .. }
             | AgentEvent::PartyMemberListRequested
@@ -3879,6 +3877,11 @@ pub enum AgentEvent {
     /// GROUP_LIST (s2c 0x0DD). It fills the record that GROUP_TBL created and
     /// creates none, except the local player's own.
     PartyListReceived {
+        member: PartyMember,
+    },
+
+    /// GROUP_LIST2 (s2c 0x0E2). It fills the record, or creates it.
+    PartyMemberAdded {
         member: PartyMember,
     },
 

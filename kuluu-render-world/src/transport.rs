@@ -544,6 +544,11 @@ impl Crossing {
         if self.timed_by != Some(timed_by) {
             self.timed_by = Some(timed_by);
             self.progress = (now.floor() - f64::from(timing.start)) / f64::from(timing.duration);
+            debug!(
+                now,
+                progress = self.progress,
+                "voyage: the login timed the crossing"
+            );
         }
     }
 
@@ -618,7 +623,13 @@ fn pose_voyage(
         return;
     };
     let progress = if timing.is_some() {
-        crossing.step(routine_delta_secs(&time, routine_clock.as_deref()))
+        let drawn = crossing.step(routine_delta_secs(&time, routine_clock.as_deref()));
+        trace!(
+            now = clock.live_earth_unix_now() - epoch,
+            drawn,
+            "voyage: drawn progress"
+        );
+        drawn
     } else {
         scheduled_progress(
             scene.snapshot.zone_id.unwrap_or_default(),

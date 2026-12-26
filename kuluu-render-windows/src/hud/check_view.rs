@@ -39,19 +39,18 @@ pub struct CheckTarget {
 }
 
 impl CheckTarget {
-    /// The window opens with the cursor on View Wares whenever that entry is
-    /// live (reference observation:
-    /// docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json).
-    pub fn open(&mut self, target_id: u32, wares_enabled: bool) {
+    /// The window opens with the cursor on View Wares whenever the cursor can
+    /// take that entry (see [`wares_focusable`]).
+    pub fn open(&mut self, target_id: u32, wares_focusable: bool) {
         *self = Self {
             open: true,
             target_id: Some(target_id),
-            slot: if wares_enabled {
+            slot: if wares_focusable {
                 EquipmentIndex::Back
             } else {
                 EquipmentIndex::Main
             } as u8,
-            on_wares: wares_enabled,
+            on_wares: wares_focusable,
             caller: None,
         };
     }
@@ -59,10 +58,10 @@ impl CheckTarget {
     pub fn open_from_commands(
         &mut self,
         target_id: u32,
-        wares_enabled: bool,
+        wares_focusable: bool,
         caller: &kuluu_render_ui::input_mode::MenuStack,
     ) {
-        self.open(target_id, wares_enabled);
+        self.open(target_id, wares_focusable);
         self.caller = Some(caller.clone());
     }
 
@@ -80,9 +79,9 @@ impl CheckTarget {
     }
 
     /// Move the cursor. The grid wraps like the Equipment window; leaving the
-    /// bottom row downwards lands on View Wares when that entry is live, and
+    /// bottom row downwards lands on View Wares when the cursor can take it, and
     /// the button hands focus back to the row it came from.
-    pub fn move_focus(&mut self, dx: i32, dy: i32, wares_enabled: bool) {
+    pub fn move_focus(&mut self, dx: i32, dy: i32, wares_focusable: bool) {
         if self.on_wares {
             if dy < 0 {
                 self.on_wares = false;
@@ -91,7 +90,7 @@ impl CheckTarget {
         }
         let bottom_row = EQUIP_GRID[EQUIP_GRID.len() - 1];
         let leaving_grid = dy > 0 && bottom_row.iter().any(|&s| s as u8 == self.slot);
-        if leaving_grid && wares_enabled {
+        if leaving_grid && wares_focusable {
             self.on_wares = true;
             return;
         }
@@ -486,7 +485,8 @@ struct CheckModel<'a> {
     check: Option<&'a kuluu_snapshot::CheckResult>,
     chevrons: Option<kuluu_snapshot::CheckBallista>,
     message: Option<&'a str>,
-    wares_enabled: bool,
+    /// View Wares is drawn lit rather than grey.
+    wares_lit: bool,
 }
 
 /// The checked PC's name as the scene knows it; the 0x0C9/0x0CA answers carry
@@ -499,19 +499,35 @@ pub fn target_name(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> Stri
         .unwrap_or_else(|| UNKNOWN_NAME.to_string())
 }
 
-/// Whether View Wares is live for `target_id`. On a check of another player
-/// it is live whether or not that player sells anything (reference
-/// observation:
-/// docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json).
-/// A check of oneself was not observed and follows [`has_wares`]. Shared with
-/// the input layer so the rendered state and the cursor cannot disagree.
-pub fn wares_enabled(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bool {
+/// Whether the cursor can take View Wares for `target_id`: on a check of any
+/// player, whether or not that player sells anything. The player's own check
+/// opens on it too (reference observations:
+/// docs/check-comment-and-assist-delivery-paired-observations-implement-0e8f-w58-20261224.json,
+/// docs/observe-check-self-rod-shadow-implement-084c-w628-20261226.json).
+/// Shared with the input layer so the rendered state and the cursor cannot
+/// disagree.
+pub fn wares_focusable(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bool {
     has_wares(snap, target_id)
-        || (snap.self_char_id != Some(target_id)
-            && snap
-                .entities
-                .iter()
-                .any(|e| e.id == target_id && e.kind == kuluu_snapshot::EntityKind::Pc))
+        || snap.self_char_id == Some(target_id)
+        || snap
+            .entities
+            .iter()
+            .any(|e| e.id == target_id && e.kind == kuluu_snapshot::EntityKind::Pc)
+}
+
+/// Whether View Wares is drawn lit. Another player's entry is lit whenever the
+/// cursor can take it. The player's own is grey until an item is priced, which
+/// the inventory slots tell; the own nameplate flag may not.
+fn wares_lit(snap: &kuluu_snapshot::SceneSnapshot, target_id: u32) -> bool {
+    if snap.self_char_id != Some(target_id) {
+        return wares_focusable(snap, target_id);
+    }
+    has_wares(snap, target_id)
+        || snap
+            .containers
+            .iter()
+            .flat_map(|container| &container.items)
+            .any(|item| item.bazaar_price > 0)
 }
 
 /// Whether confirming View Wares has a wares list to open: the target's
@@ -539,7 +555,7 @@ fn model<'a>(target: &CheckTarget, snap: &'a kuluu_snapshot::SceneSnapshot) -> C
         check: snap.check.as_ref().filter(|c| c.target_id == target_id),
         chevrons: chevron_row(target, snap.check.as_ref(), own_team(snap)),
         message,
-        wares_enabled: wares_enabled(snap, target_id),
+        wares_lit: wares_lit(snap, target_id),
     }
 }
 
@@ -779,7 +795,7 @@ fn update_check_view(
 
     if let Ok(mut wares) = wares_q.single_mut() {
         let mut want = view_wares_button(target.on_wares);
-        want.rows[0].enabled = m.wares_enabled;
+        want.rows[0].enabled = m.wares_lit;
         wares.set_if_neq(want);
     }
 }
@@ -912,7 +928,7 @@ mod tests {
             check: None,
             chevrons: None,
             message: None,
-            wares_enabled: false,
+            wares_lit: false,
         };
         let (_, drawn, shown) = role_value(
             CheckRole::CellLabel(EquipmentIndex::Head),
@@ -959,7 +975,7 @@ mod tests {
             check: None,
             chevrons: None,
             message: Some("Survey goods"),
-            wares_enabled: true,
+            wares_lit: true,
         };
         let (_, color, shown) =
             role_value(CheckRole::Message, &m, EquipmentIndex::Main, true, "", &[]);
@@ -1029,13 +1045,42 @@ mod tests {
             ..default()
         };
         assert_eq!(
-            [1, 2, 3, 4].map(|id| wares_enabled(&snap, id)),
+            [1, 2, 3, 4].map(|id| wares_focusable(&snap, id)),
+            [true, true, false, true]
+        );
+        assert_eq!(
+            [1, 2, 3, 4].map(|id| wares_lit(&snap, id)),
             [true, true, false, false]
         );
         assert_eq!(
             [1, 2, 3, 4].map(|id| has_wares(&snap, id)),
             [false, true, false, false]
         );
+    }
+
+    #[test]
+    fn a_self_check_opens_on_view_wares_and_lights_it_once_an_item_is_priced() {
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(4),
+            ..default()
+        };
+        let mut t = CheckTarget::default();
+        t.open(4, wares_focusable(&snap, 4));
+        assert!(t.on_wares, "the own check opens on View Wares, not on Main");
+        assert!(!wares_lit(&snap, 4));
+        snap.containers = vec![serde_json::from_value(serde_json::json!({
+            "id": 0,
+            "capacity": 30,
+            "items": [{
+                "container": 0,
+                "index": 1,
+                "item_no": 4096,
+                "quantity": 1,
+                "bazaar_price": 100,
+            }],
+        }))
+        .unwrap()];
+        assert!(wares_lit(&snap, 4));
     }
 
     #[test]
@@ -1125,7 +1170,7 @@ mod tests {
             check: Some(&check),
             chevrons: chevron_row(&t, Some(&check), Some(2)),
             message: None,
-            wares_enabled: false,
+            wares_lit: false,
         };
         assert_eq!(m.chevrons.map(|c| c.chevrons), Some(12));
         let row = |role| role_value(role, &m, EquipmentIndex::Main, false, "", &[]);

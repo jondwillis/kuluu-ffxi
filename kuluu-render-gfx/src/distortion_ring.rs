@@ -44,6 +44,7 @@ use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue};
 use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
 use bevy::render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 
+use kuluu_render_core::element_sort::near_plane_scale;
 use kuluu_render_core::scene_copy::{
     PhaseSlot, SceneCopyClass, SceneCopyDraw, SceneCopyDrawers, SceneCopyPlugin, SceneCopyQueue,
 };
@@ -82,6 +83,9 @@ pub struct RingElement {
     pub kind: RingElementKind,
     /// The generator's `element_sort::transparent_sort_bias`, added to the element's view depth.
     pub sort_bias: f32,
+    /// The element's near-plane shift ([`near_plane_scale`]). A lens at a caster's centre then
+    /// passes the depth test against the caster's near side. 0 keeps the true depth.
+    pub near_shift: f32,
 }
 
 /// The ring triangles of the current frame, three vertices each, and the vertex range of each
@@ -104,6 +108,7 @@ impl DistortionRingDraws {
         &mut self,
         kind: RingElementKind,
         sort_bias: f32,
+        near_shift: f32,
         triangles: impl IntoIterator<Item = RingVertex>,
     ) {
         let start = self.vertices.len() as u32;
@@ -114,6 +119,7 @@ impl DistortionRingDraws {
                 range: start..end,
                 kind,
                 sort_bias,
+                near_shift,
             });
         }
     }
@@ -204,6 +210,7 @@ pub fn ring_element_records(
                 range,
                 kind,
                 sort_bias,
+                ..
             } = element;
             let verts = &draws.vertices[range.start as usize..range.end as usize];
             let centroid = verts.iter().map(|v| v.world).sum::<Vec3>() / verts.len().max(1) as f32;
@@ -244,20 +251,25 @@ pub fn ring_element_records(
 const GPU_VERTEX_FLOATS: usize = 16;
 const GPU_VERTEX_BYTES: usize = GPU_VERTEX_FLOATS * std::mem::size_of::<f32>();
 
-/// Projects the ring vertices to clip space and packs them for `distortion_ring.wesl`.
-pub fn pack_ring_vertices(clip_from_world: Mat4, vertices: &[RingVertex], out: &mut Vec<u8>) {
+/// Projects the vertices of every element to clip space, moves their depth by the element's
+/// near-plane shift, and packs them for `distortion_ring.wesl` in element order.
+pub fn pack_ring_vertices(clip_from_world: Mat4, draws: &DistortionRingDraws, out: &mut Vec<u8>) {
     out.clear();
-    for v in vertices {
-        let clip = clip_from_world * v.world.extend(1.0);
-        let sample = clip_from_world * v.sample.extend(1.0);
-        for f in clip
-            .to_array()
-            .into_iter()
-            .chain(v.diffuse)
-            .chain(sample.to_array())
-            .chain(v.factor)
-        {
-            out.extend_from_slice(&f.to_le_bytes());
+    for element in &draws.elements {
+        let range = element.range.start as usize..element.range.end as usize;
+        for v in &draws.vertices[range] {
+            let mut clip = clip_from_world * v.world.extend(1.0);
+            clip.z *= near_plane_scale(element.near_shift, clip.w);
+            let sample = clip_from_world * v.sample.extend(1.0);
+            for f in clip
+                .to_array()
+                .into_iter()
+                .chain(v.diffuse)
+                .chain(sample.to_array())
+                .chain(v.factor)
+            {
+                out.extend_from_slice(&f.to_le_bytes());
+            }
         }
     }
 }
@@ -651,7 +663,7 @@ fn prepare_distortion_rings(
 
     pack_ring_vertices(
         ev.clip_from_view * view_from_world,
-        &data.draws.vertices,
+        &data.draws,
         &mut packed,
     );
     let buffer = gpu.vertex_buffer(&device, packed.len());
@@ -810,6 +822,7 @@ impl Plugin for DistortionRingPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::camera::CameraProjection;
 
     fn vertex(world: Vec3) -> RingVertex {
         RingVertex {
@@ -823,9 +836,9 @@ mod tests {
     #[test]
     fn each_element_keeps_its_own_vertex_range() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element(RingElementKind::Ring, 0.0, [vertex(Vec3::X); 6]);
-        draws.push_element(RingElementKind::Ring, 0.0, []);
-        draws.push_element(RingElementKind::Ring, 0.0, [vertex(Vec3::Y); 3]);
+        draws.push_element(RingElementKind::Ring, 0.0, 0.0, [vertex(Vec3::X); 6]);
+        draws.push_element(RingElementKind::Ring, 0.0, 0.0, []);
+        draws.push_element(RingElementKind::Ring, 0.0, 0.0, [vertex(Vec3::Y); 3]);
         assert_eq!(
             draws
                 .elements
@@ -846,6 +859,7 @@ mod tests {
         draws.push_element(
             RingElementKind::Ring,
             0.0,
+            0.0,
             [
                 vertex(Vec3::new(-1.0, -1.0, -4.0)),
                 vertex(Vec3::new(1.0, 1.0, -4.0)),
@@ -855,6 +869,7 @@ mod tests {
         draws.push_element(
             RingElementKind::Ring,
             0.5,
+            0.0,
             [vertex(Vec3::new(0.0, 0.0, -10.0)); 3],
         );
         // An orthographic-like clip that keeps x and y and puts w at 1.
@@ -875,6 +890,7 @@ mod tests {
         draws.push_element(
             RingElementKind::Ring,
             0.0,
+            0.0,
             [vertex(Vec3::new(0.0, 0.0, 2.0)); 3],
         );
         let clip = Mat4::from_cols(Vec4::X, Vec4::Y, -Vec4::W, Vec4::ZERO);
@@ -890,8 +906,10 @@ mod tests {
             diffuse: [0.5, 0.25, 0.125, 1.0],
             factor: [1.0, 0.5, 0.25, 0.125],
         };
+        let mut draws = DistortionRingDraws::default();
+        draws.push_element(RingElementKind::Mesh, 0.0, 0.0, [v, v]);
         let mut out = Vec::new();
-        pack_ring_vertices(Mat4::from_scale(Vec3::splat(2.0)), &[v, v], &mut out);
+        pack_ring_vertices(Mat4::from_scale(Vec3::splat(2.0)), &draws, &mut out);
         assert_eq!(out.len(), 2 * GPU_VERTEX_BYTES);
         let floats: Vec<f32> = out
             .as_chunks::<4>()
@@ -906,5 +924,42 @@ mod tests {
                 0.125
             ]
         );
+    }
+
+    /// Barblizzard's `dis0` (offset -0.6) at the reference draw's view depth: the lens passes the
+    /// depth test against the caster's back 0.3 yalms in front of it, and its screen position and
+    /// its sample position do not move.
+    #[test]
+    fn a_near_shift_draws_the_lens_over_the_near_side_of_the_caster() {
+        const LENS_DEPTH: f32 = 4.443;
+        const BACK_DEPTH: f32 = LENS_DEPTH - 0.3;
+        const NEAR: f32 = 0.1;
+        let clip_from_view = PerspectiveProjection {
+            fov: 1.0,
+            aspect_ratio: 16.0 / 9.0,
+            near: NEAR,
+            ..default()
+        }
+        .get_clip_from_view();
+        let lens = vertex(Vec3::new(0.5, 0.25, -LENS_DEPTH));
+        let packed = |near_shift: f32| {
+            let mut draws = DistortionRingDraws::default();
+            draws.push_element(RingElementKind::Mesh, 0.6, near_shift, [lens; 3]);
+            let mut out = Vec::new();
+            pack_ring_vertices(clip_from_view, &draws, &mut out);
+            out.as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b))
+                .collect::<Vec<_>>()
+        };
+        let (still, shifted) = (packed(0.0), packed(0.6));
+        let depth = |v: &[f32]| v[2] / v[3];
+        let back = NEAR / BACK_DEPTH;
+        assert!(depth(&still) < back, "{} {back}", depth(&still));
+        assert!(depth(&shifted) > back, "{} {back}", depth(&shifted));
+        for n in (0..GPU_VERTEX_FLOATS).filter(|n| *n != 2) {
+            assert_eq!(still[n], shifted[n], "float {n}");
+        }
     }
 }

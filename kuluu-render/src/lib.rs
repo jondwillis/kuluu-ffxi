@@ -508,6 +508,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(chair_seat::ChairSeatPlugin)
             .add(jump::JumpPlugin)
             .add(weapon_effect::WeaponEffectPlugin)
+            .add(ffxi_actor_render::equipment_idle::EquipmentIdlePlugin)
             .add(water_ripple::WaterRipplePlugin)
             .add(footmark::FootmarkPlugin)
             .add(target_strobe::TargetHighlightPlugin)

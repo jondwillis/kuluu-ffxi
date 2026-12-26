@@ -129,6 +129,11 @@ impl ActorMotionPresentations {
             .map(|(_, sample)| sample)
     }
 
+    /// The gait of another world id, for a mount that takes its rider's.
+    pub(crate) fn gait_of(&self, world_id: u32) -> Option<&ActorMotionPresentation> {
+        self.gaits.get(&world_id).map(|(_, sample)| sample)
+    }
+
     /// The filter output of an actor, whoever owns its pose clock.
     pub(crate) fn filtered(&self, actor: ActorMotionIdentity) -> Option<&ActorMotionPresentation> {
         self.get(actor).or_else(|| self.gait(actor))

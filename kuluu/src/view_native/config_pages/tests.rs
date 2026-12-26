@@ -1359,3 +1359,154 @@ fn the_gamma_is_kept_per_character_across_a_restart() {
         }
     );
 }
+
+const ISOLATION_CHAR: u32 = 7;
+
+/// The Config app with every setting file Config can reach kept below `dir`, each written by the
+/// store that owns it.
+fn persisted_app(dir: &std::path::Path) -> App {
+    use crate::audio_store::{AudioStateRes, AudioStore};
+    use crate::graphics_store::{GraphicsStateRes, GraphicsStore};
+    use crate::option_store::{sync_client_options, OptionStore, OptionStoreRes};
+    use crate::view_native::client_configuration::{
+        AudioPersistencePlugin, GraphicsPersistencePlugin,
+    };
+    use crate::view_native::client_options::{OptionCommandSet, OptionCommandsPlugin};
+
+    std::fs::write(
+        dir.join("client-config.json"),
+        r#"{"version":1,"chars":{}}"#,
+    )
+    .unwrap();
+    let lists = dir.join("ffxiuser");
+    std::fs::create_dir(&lists).unwrap();
+    std::fs::write(lists.join("prohibited.txt"), "a").unwrap();
+    std::fs::write(lists.join("allowed.txt"), "b").unwrap();
+
+    let mut app = keyboard_app(&dir.join("keybinds.json"), None);
+    app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(
+        dir.join("client-config.json"),
+    ))))
+    .insert_resource(AudioStateRes {
+        store: AudioStore::new(dir.join("audio.json")),
+    })
+    .insert_resource(GraphicsStateRes {
+        store: GraphicsStore::new(dir.join("graphics.json")),
+        preserved_chat_layout: None,
+        stored_camera: Default::default(),
+    })
+    .init_resource::<kuluu_render::GraphicsSettings>()
+    .init_resource::<kuluu_render::InputFeedbackSettings>()
+    .init_resource::<HudSettings>()
+    .insert_resource(OptionStoreRes::new(Some(OptionStore::new(
+        dir.join("client-options.json"),
+    ))))
+    .insert_resource(Time::<Real>::default())
+    .add_plugins((
+        AudioPersistencePlugin,
+        GraphicsPersistencePlugin,
+        OptionCommandsPlugin,
+        term_filter::TermFilterPlugin::at_path(lists.join("prohibited.txt")),
+    ))
+    .add_systems(Update, sync_client_options.after(OptionCommandSet));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(ISOLATION_CHAR);
+    app.update();
+    // The options file is written only on a change: move the timestamp and put it back.
+    for value in [0, 2] {
+        edit_window(&mut app, CHAT_TIMESTAMP, value);
+        app.update();
+    }
+    app
+}
+
+/// Every persisted value, as "file/key/..." to its JSON text.
+fn persisted(dir: &std::path::Path) -> BTreeMap<String, String> {
+    fn flatten(path: String, value: &serde_json::Value, out: &mut BTreeMap<String, String>) {
+        match value {
+            serde_json::Value::Object(map) => {
+                for (name, value) in map {
+                    flatten(format!("{path}/{name}"), value, out);
+                }
+            }
+            value => {
+                out.insert(path, value.to_string());
+            }
+        }
+    }
+    let mut out = BTreeMap::new();
+    for file in [
+        "client-config.json",
+        "client-options.json",
+        "audio.json",
+        "graphics.json",
+        "keybinds.json",
+    ] {
+        let Ok(bytes) = std::fs::read(dir.join(file)) else {
+            continue;
+        };
+        let value = serde_json::from_slice(&bytes).unwrap();
+        flatten(file.to_owned(), &value, &mut out);
+    }
+    out
+}
+
+/// The one persisted value an edit of `key` may change. Keyboard Size selects a whole key
+/// preset, so it owns every value in the keybind file.
+fn owned_setting(key: ConfigKey) -> String {
+    let option = |name: &str| format!("client-options.json/chars/{ISOLATION_CHAR}/{name}");
+    match key {
+        ConfigKey::EFFECTS_VOLUME => "audio.json/effects".into(),
+        ConfigKey::MUSIC_VOLUME => "audio.json/music".into(),
+        MULTI_WINDOW => "graphics.json/chat_layout".into(),
+        ConfigKey::KEYBOARD_SIZE => "keybinds.json/".into(),
+        CHAT_TIMESTAMP => option("timestamp"),
+        ConfigKey::AUTO_TARGET => option("switches/auto_target"),
+        AREA_DISPLAY => option("switches/area_effect"),
+        TARGET_EXPRESSIONS => option("switches/target_effects"),
+        PARTY_ICON_DISPLAY => option("switches/party_status_icons"),
+        TIMER_DISPLAY => option("switches/status_timers"),
+        FURNITURE_CAMERA_COLLISION => option("switches/furnishing_camera_collision"),
+        key => format!("client-config.json/chars/{ISOLATION_CHAR}/{}", key.name()),
+    }
+}
+
+#[test]
+fn an_edit_of_each_field_changes_no_other_persisted_setting() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = persisted_app(dir.path());
+    let mut failures = Vec::new();
+    let mut without_value = Vec::new();
+    for key in ConfigKey::all() {
+        let current = value(&app, key);
+        let Some(next) = (0..=1000).find(|v| *v != current && key.admit(*v) == Some(*v)) else {
+            without_value.push(key);
+            continue;
+        };
+        let before = persisted(dir.path());
+        edit_window(&mut app, key, next);
+        app.update();
+        let after = persisted(dir.path());
+        let changed: Vec<&String> = before
+            .keys()
+            .chain(after.keys().filter(|path| !before.contains_key(*path)))
+            .filter(|path| before.get(*path) != after.get(*path))
+            .collect();
+        let owned = owned_setting(key);
+        let within = |path: &&String| match owned.strip_suffix('/') {
+            Some(_) => path.starts_with(&owned),
+            None => **path == owned,
+        };
+        if changed.is_empty() || !changed.iter().all(within) {
+            failures.push(format!(
+                "{} -> {next}: owns {owned}, changed {changed:?}",
+                key.name()
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    // The Key Assignment row holds buttons, which open a window and edit nothing.
+    assert_eq!(without_value, [KEY_ASSIGNMENT]);
+}

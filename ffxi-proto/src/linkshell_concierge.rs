@@ -17,11 +17,6 @@ const HEADER_SENTINEL: [u8; 4] = [0xFE; 4];
 /// The slot id of an empty entry.
 const EMPTY_SLOT: u8 = 0xFF;
 
-/// The header's own slot (u16) and registration flag, both from the sentinel's start. The server
-/// writes them only for a character with a listing.
-const OWN_SLOT_OFFSET: usize = 4;
-const REGISTERED_OFFSET: usize = 24;
-
 const BODIES_OFFSET: usize = 12;
 const BODY_LEN: usize = 24;
 const NAME_OFFSET: usize = 9;
@@ -66,24 +61,15 @@ pub struct ConciergeEntry {
 /// One s2c 0x048 packet.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ConciergePacket {
-    /// A new list starts; every earlier entry is stale. `own_slot` is the slot of the
-    /// character's own listing.
-    Header {
-        own_slot: Option<u8>,
-    },
+    /// A new list starts; every earlier entry is stale.
+    Header,
     Records(Vec<ConciergeEntry>),
 }
 
 impl ConciergePacket {
     pub fn decode(body: &[u8]) -> Option<Self> {
         if body.get(..4)? == HEADER_SENTINEL {
-            let registered = body.get(REGISTERED_OFFSET).is_some_and(|&flag| flag != 0);
-            let own_slot = body
-                .get(OWN_SLOT_OFFSET..OWN_SLOT_OFFSET + 2)
-                .map(|b| u16::from_le_bytes([b[0], b[1]]))
-                .filter(|&slot| registered && usize::from(slot) < SLOT_COUNT)
-                .map(|slot| slot as u8);
-            return Some(Self::Header { own_slot });
+            return Some(Self::Header);
         }
         let body = body.get(..RECORD_LEN)?;
         let mut entries = Vec::new();
@@ -118,7 +104,7 @@ impl ConciergePacket {
     /// record replaces the entry in its slot.
     pub fn apply_to(&self, listing: &mut Vec<ConciergeEntry>) {
         match self {
-            Self::Header { .. } => listing.clear(),
+            Self::Header => listing.clear(),
             Self::Records(entries) => {
                 for entry in entries {
                     listing.retain(|e| e.slot != entry.slot);
@@ -221,7 +207,7 @@ mod tests {
         }
         let slots: Vec<u8> = listing.iter().map(|e| e.slot).collect();
         assert_eq!(slots, [1, 4, 7]);
-        ConciergePacket::Header { own_slot: None }.apply_to(&mut listing);
+        ConciergePacket::Header.apply_to(&mut listing);
         assert!(listing.is_empty());
     }
 
@@ -231,24 +217,7 @@ mod tests {
         body.resize(124, 0);
         assert_eq!(
             ConciergePacket::decode(&body),
-            Some(ConciergePacket::Header { own_slot: None })
-        );
-    }
-
-    #[test]
-    fn a_registered_header_names_the_own_slot() {
-        let mut body = vec![0xFE; 4];
-        body.resize(124, 0);
-        body[OWN_SLOT_OFFSET] = 7;
-        assert_eq!(
-            ConciergePacket::decode(&body),
-            Some(ConciergePacket::Header { own_slot: None }),
-            "slot 7 without the registration flag is not an own listing"
-        );
-        body[REGISTERED_OFFSET] = 1;
-        assert_eq!(
-            ConciergePacket::decode(&body),
-            Some(ConciergePacket::Header { own_slot: Some(7) })
+            Some(ConciergePacket::Header)
         );
     }
 }

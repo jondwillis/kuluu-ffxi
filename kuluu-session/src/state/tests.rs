@@ -844,6 +844,30 @@ fn party_member_upsert_preserves_name_across_attr_only_update() {
     assert_eq!(s.party[0].hp_pct, 75);
 }
 
+/// s2c 0x0E2 creates an absent record with its name, which a 0x0DD does not.
+#[test]
+fn a_group_list2_row_is_created_and_a_group_list_row_is_not() {
+    let mut s = SessionState {
+        zone_id: Some(100),
+        ..Default::default()
+    };
+    let mut peer = party_member(43, "Surveytwon", 700);
+    peer.zone_no = 230;
+    s.apply_event(&AgentEvent::PartyListReceived {
+        member: peer.clone(),
+    });
+    assert!(s.party.is_empty());
+
+    let mut nameless = peer.clone();
+    nameless.name = None;
+    assert!(!s.apply_event(&AgentEvent::PartyMemberAdded { member: nameless }));
+    assert!(s.party.is_empty());
+
+    assert!(s.apply_event(&AgentEvent::PartyMemberAdded { member: peer }));
+    assert_eq!(s.party[0].name.as_deref(), Some("Surveytwon"));
+    assert_eq!(s.party[0].zone_no, 230);
+}
+
 /// An away member keeps its zone through the zone-less GROUP_ATTR vitals LSB
 /// sends across zones; only GROUP_LIST brings it back to "here" (zone 0).
 #[test]
@@ -4210,6 +4234,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::NetStats { .. } => (),
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyListReceived { .. } => (),
+        AgentEvent::PartyMemberAdded { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
         AgentEvent::PartyRequestReceived { .. } => (),

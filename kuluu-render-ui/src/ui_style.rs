@@ -819,8 +819,8 @@ pub mod theme {
     pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
     pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
 
-    /// The name of the character's own linkshell recruitment listing.
-    pub const OWN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
+    /// The name of a recruitment listing of the linkshell in slot 1.
+    pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);

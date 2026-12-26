@@ -15,6 +15,7 @@ mod model;
 mod plugin;
 mod progress;
 
+pub use countdown::ObjectiveCountdownShown;
 pub use help::ObjectiveHelpText;
 pub use plugin::{
     ObjectiveCountdownPlugin, ObjectiveHelpPlugin, ObjectiveProgressPlugin,
