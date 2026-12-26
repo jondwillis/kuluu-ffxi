@@ -1692,6 +1692,16 @@
    "bead": "kuluu-next-e2rd",
    "evidence": "artifacts/implement-084c-w659/e2rd/; artifacts/implement-084c-w659/e2rd-slide.png; reference half docs/evidence-map-final-steps-implement-084c-w647-20261226.json",
    "identity": "084c-w659-5114af0e3"
+  },
+  {
+   "family": "chat",
+   "scenario": "Japanese characters in event and chat text (GM Home event 210:76 gender word): drawn glyph or missing-glyph box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the kanji; Kuluu draws a missing-glyph box because no bundled face has CJK glyphs. The fallback font choice is an open user question on kuluu-next-03q.",
+   "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
+   "identity": "november",
+   "bead": "kuluu-next-03q"
   }
  ]
 }

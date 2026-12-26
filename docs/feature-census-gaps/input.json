@@ -348,6 +348,94 @@
     "provider": "client-local"
    },
    "feature_id": "input.fixed-keyboard-shortcuts-outside-key-ass-e42370"
+  },
+  {
+   "family": "input",
+   "scenario": "Controller vibration when a skillchain lands on the fought monster: onset, duration and level",
+   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330).",
+   "reachability": "Local server with a virtual pad, two weapon skills that chain on a training mob; log rumble calls in both clients.",
+   "owner_bead": "kuluu-next-6fme",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad 8, 2, 4 and 6 while the main menu or an item list is open: cursor moves, paging and whether the character moves",
+   "basis": "Map pan matched 2026-11-23; menu behaviour not recorded in either client (2026-11-29 trial covered the map and Commands only partly)",
+   "reachability": "Full keyboard layout, open the Commands menu then the Items list, press each numpad key singly and held on both clients",
+   "owner_bead": "kuluu-next-n2df.6",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard camera zoom on the Full layout: PageUp, PageDown, Numpad 9, Numpad 3, period and comma, single press and held, with bounds",
+   "basis": "Compact 2 matched 2026-12-22; static read: Kuluu Full layout leaves Numpad 9 and 3 unbound; reference Full layout not observed",
+   "reachability": "Both clients on the Full keyboard layout, same chase camera, tap and hold each key and read focal values",
+   "owner_bead": "kuluu-next-n2df.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "evidence": "docs/config-client-local-paired-observations-20261128.json"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad input that moves focus into and out of the Options box in Items and Magic List",
+   "basis": "Keyboard route checked (w27); controller path not qualified on either client.",
+   "reachability": "Virtual gamepad on both clients; open Items and Magic List, try each pad button, record focus and help.",
+   "owner_bead": "kuluu-next-zdd.99",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "gamepad",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "input",
+   "scenario": "Real window focus loss during a right-drag: whether camera motion stops",
+   "basis": "Not observed; synthetic input cannot show it. Existing focus row covers only the game pointer.",
+   "reachability": "Hold the focus lease for the host; start a right-drag and switch windows with a real OS action on each client; sample camera.",
+   "owner_bead": "kuluu-next-znnrh",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
+   },
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard Size Compact 2 left drag: walk, camera or no action",
+   "basis": "Compact 2 middle drag and Full and Compact 1 left drag are matched; Compact 2 left drag not observed.",
+   "reachability": "Set Compact 2 and left-drag from the same start on both clients at 30 FPS.",
+   "owner_bead": "kuluu-next-znnrh",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
+   },
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
   }
  ]
 }

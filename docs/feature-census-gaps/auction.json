@@ -130,6 +130,77 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid result lines, success and failure, for a paired item such as cesti: counter noun",
+   "basis": "Reference not observed. Kuluu omits pair of; the confirm question keeps it in both clients.",
+   "reachability": "Auction counter with a cesti listing; bid once below and once at the price in both clients and capture the lines.",
+   "owner_bead": "kuluu-next-56mk.17",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction House Open and Sales Status: c2s 0x04C requests and the delay until the window shows",
+   "basis": "kuluu-next-dth reference 2026-10-28: Open cmd 0x02 answered by 0x04E 0x0A after about 334 ms; Sales Status sends 0x05 then 0x0D after about 366 ms; Kuluu answers Open at once; no paired run",
+   "reachability": "Open the Auction House and Sales Status at a counter on both clients; tap 0x04C and 0x04E and time the window",
+   "owner_bead": "kuluu-next-maa",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Level and Job applied on the Body list, row order, tie order and retention after category re-entry",
+   "basis": "2026-11-28 survey-8409-j paired By Resistance only; Job and By Level not paired on either client.",
+   "reachability": "Auction counter, Bid > Armor > Body > Sort; apply By Level and Job separately, capture the first 40 rows, leave and re-enter the category, compare order and ties.",
+   "owner_bead": "kuluu-next-vl4f",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "provider": "lsb"
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: a second sort order chosen after a first one in the same category (stacked keys versus replacement) and its retention on re-entry",
+   "basis": "Reference not observed live. 2026-12-26 source reading: the reference keeps an ordered key list per category and appends; Kuluu keeps one key and replaces it. Source reading note of 2026-12-26 is on a stage branch, not on main (it describes commit 6523c4110, which is not on main).",
+   "reachability": "Bid > Armor > Body > Sort > By Defense, then Sort > By Resistance; compare row order and order after re-entry.",
+   "owner_bead": "kuluu-next-vl4f",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort menu rows in a category without an equipment sort menu (one on/off row versus a two-row menu)",
+   "basis": "Reference not observed live. 2026-12-26 source reading: such categories have one on/off row in the reference and a two-row menu in Kuluu. Source reading note of 2026-12-26 is on a stage branch, not on main (it describes commit 6523c4110, which is not on main).",
+   "reachability": "Bid on a non-equipment category, open Sort, capture the rows, toggle and compare order.",
+   "owner_bead": "kuluu-next-vl4f",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "auction-fixture",
+    "provider": "lsb"
+   }
   }
  ]
 }

@@ -597,6 +597,16 @@
    "bead": "kuluu-next-mbu6k",
    "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
    "identity": "d433-w89-9384f23fa"
+  },
+  {
+   "family": "hud",
+   "scenario": "Item description box and the newest chat log line at the Synthesis crystal list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the description box over the line; the reference draws it above the line.",
+   "bead": "kuluu-next-305qm",
+   "evidence": "artifacts/implement-084c-w669/synth/box.png",
+   "identity": "w669-1aa804447"
   }
  ]
 }

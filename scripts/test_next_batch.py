@@ -329,6 +329,8 @@ class SurveyDue(unittest.TestCase):
         self.assertEqual(counts['needs-fix rows that fail the handoff contract'], 1)
         self.assertEqual(counts['layout names with no reference witness'], 1)
         self.assertEqual(counts['reference pin newer than the discovery audit'], 1)
+        self.assertEqual(counts['behaviour Beads with no open row or gap'], 0)
+        self.assertEqual(self.triggers(rows, [], records)['behaviour Beads with no open row or gap'], 1)
 
     def test_no_survey_is_due_when_every_gate_is_clear(self):
         audit = {'identity': {'reference_commit': 'abc'}, 'surfaces': {'layout-names': {'candidates': []}}}

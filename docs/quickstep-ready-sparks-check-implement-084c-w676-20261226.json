@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "bead": "kuluu-next-ptu4.39",
+  "kuluu": "2b0a693c4 (stage 24), --timing, local server slot 5",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "record": "stored ja158 observation, docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json"},
+  "fixture": "Surveyfoun DNC99, West Ronfaure, Forest Hare 17186877 held NO_MOVE and unkillable; useMobAbility(259) then /ja Quickstep",
+  "method": "particle_census gnm0 and gnm1 for 10 s and routine_census; times in seconds from the Quickstep send",
+  "samples": [
+    {"file": "artifacts/implement-084c-w676/qs4.json", "ready_start": 1.2, "ready_stop_stnm": 1.58, "gnm1": [1.27, 2.6], "gnm0": [1.45, 3.27]},
+    {"file": "artifacts/implement-084c-w676/qs5.json", "ready_start": 0.84, "ready_stop_stnm": 1.21, "gnm1": [1.46, 2.16], "gnm0": [1.46, 2.97]},
+    {"file": "artifacts/implement-084c-w676/qs6.json", "ready_start": 1.23, "ready_stop_stnm": 1.72, "gnm1": [1.47, 2.95], "gnm0": [1.63, 3.54]}
+  ],
+  "note": "gnm1 and gnm0 bounds are the first and first-empty census poll. In all three, the chat order is readies Whirl Claws, uses Quickstep, Lethargic Daze, uses Whirl Claws.",
+  "verdict": "The sparks end by 3.6 s and do not return in the rest of the 10 s. The reference showed only a short gnm0 tail. Matched.",
+  "frames": "artifacts/implement-084c-w676/qs6-sheet.png"
+}

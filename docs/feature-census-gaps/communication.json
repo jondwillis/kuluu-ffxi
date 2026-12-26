@@ -816,6 +816,108 @@
    ],
    "evidence": "survey-131d-w571 2026-12-11: the pinned runtime stubs friend-list slots 167/169 and status slot 271; flmes opens via 101ecd50, mes1rcv via 10200710, mes2frnd via 10200730. LSB has no PlayOnline service, and no route fills accounts_messages.",
    "reason": "These windows need PlayOnline friend-list, presence and message data that only the retail PlayOnline service supplies. The reference stubs those slots, so no synthetic provider route exists. Needs a retail capture of a received message and a friend status change. User decision 2026-12-11: retail-only."
+  },
+  {
+   "family": "communication",
+   "scenario": "/lsmes date line month abbreviation for January to October",
+   "basis": "Reference observed only for Nov. and Dec.; Kuluu uses unverified abbreviations for the rest.",
+   "reachability": "Local server, shell with a stored message; set the message timestamp in the local DB to one date per month, read /lsmes in both clients, restore.",
+   "owner_bead": "kuluu-next-1yjl.83",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell No.2 Link List member menu per rank: rows, To Sack, To Pearl, Kick and the packets sent",
+   "basis": "kuluu-next-mwmc.3.1.1 observed No.1 only; Kuluu offers only Tell on a No.2 Link List; No.2 reference not observed",
+   "reachability": "Disposable shell equipped as No.2 with a second member; record member menu rows and 0x077 and 0x071 bytes on both clients",
+   "owner_bead": "kuluu-next-mwmc.3.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/linkshell-observations.md"
+  },
+  {
+   "family": "communication",
+   "scenario": "New Linkshell row dimming with only No.2 occupied, or with a Pearlsack or Linkpearl in No.1",
+   "basis": "Matched only for a shell in No.1 (artifacts of kuluu-next-mwmc.3.3); the other cases not observed",
+   "reachability": "Equip each case in turn with a disposable shell and open Commands > Linkshell on both clients",
+   "owner_bead": "kuluu-next-qml0",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Name editor: Cancel behaviour and the maximum name length",
+   "basis": "2026-12-24 static audit: no row for Name Cancel or the length cap. Reference not observed.",
+   "reachability": "Search > Name; type past the limit and count accepted characters; reopen, type, choose Cancel, and compare the retained text and focus.",
+   "owner_bead": "kuluu-next-zdd.7",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
+   "basis": "2026-12-26 implement-084c-w658 source review: still owed. Neither client observed.",
+   "reachability": "Private local server; hold the search server comment answer for several seconds, open Options on a result with a comment, close the box before the answer, then repeat with a new /sea before it.",
+   "owner_bead": "kuluu-next-zdd.7.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/implement-b978-w58-observations-20261223.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area region list: scrolling down and up past the visible rows and mouse selection",
+   "basis": "2026-12-01 survey-d4e1: not done.",
+   "reachability": "Open the area list on both clients; scroll past the end and back, then click a row and compare.",
+   "owner_bead": "kuluu-next-zdd.110",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
+   "basis": "Reference long request frame not captured; Kuluu does not send these regions.",
+   "reachability": "Pick the long region and Current Region on the reference with a packet or search-server log, then compare Kuluu.",
+   "owner_bead": "kuluu-next-zdd.110",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   }
   }
  ]
 }

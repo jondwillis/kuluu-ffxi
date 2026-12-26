@@ -465,6 +465,79 @@
     "provider": "lsb"
    },
    "branch_review": "2026-12-09 survey-131d-n526: misread: 'stay open' describes the windows in both clients, not an unpaired branch."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle purchase outcome: Yes on the confirm menu with the deducted-balance reply, the returned list with its new star, and the 16769 not-enough-points line (synS 8)",
+   "basis": "Lines decoded statically 2026-12-02. Paired 2026-12-02/03: menus, list rows, confirm prompt and starred-row refusals. No paired record of the Yes reply or of synS 8 purchase rows.",
+   "reachability": "Lock server, fixture erudite-moogle-talk-3637-3638, zone 230, actor 17719720: synS 7 buy row 1 and choose Yes, then choose it again; synS 8 (4 pt) choose any row. Sample chat lines, balance and list stars.",
+   "owner_bead": "kuluu-next-f6s0.28.17.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "evidence": "docs/erudite-moogle-research-20261202.md"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle Moogle Rod event 3637 lines (synS 1-4), the no-rod Participate refusal 16767 (synS 10) and the synS 5 graduate-moogle lines",
+   "basis": "Lines decoded statically 2026-12-02; reference not observed on these presets in any paired record.",
+   "reachability": "Lock server, fixture erudite-moogle-talk-3637-3638, zone 230, actor 17719720: Talk with synS 1, 2, 3, 4, 5, then synS 10 and pick Participate. Sample chat lines and end of event.",
+   "owner_bead": "kuluu-next-f6s0.28.17.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "evidence": "docs/erudite-moogle-research-20261202.md"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle item trade: trade-window offer of a required and an unrelated item, the resulting event dialogue and the bag afterwards",
+   "basis": "Paired synthetic event 1061 list and requirements 2026-11-29 and later; no trade tested on either client (survey-curator53 2026-11-28 ran Talk only).",
+   "reachability": "Lock server, fixture curator-moogle-talk-1061 (Metalworks actor 17748199, trigger and trade both start 1061 with zero params). Trade each item and sample dialogue, menu and inventory. The overlay grants no reward.",
+   "owner_bead": "kuluu-next-f6s0.28.19",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   }
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami crest retrieval edges: Escape and zero at the Enter number prompt, full-bag refusal and the obtain line with the authoritative balance after each",
+   "basis": "Reference only 2026-11-28/29 (survey-shami49): cancel dialogue and full-inventory refusal. Re-trial 2026-12-07 matched the prompt and over-limit line; obtain line not compared (Kuluu bag full).",
+   "reachability": "xi-trial, zone 246 Port Jeuno Shami, leased pair with stored Kindred Crests: retrieve 5 with free space, then with 80 slots full, then Escape and 0 at the prompt. Read back items and seals, restore.",
+   "owner_bead": "kuluu-next-f6s0.28.20",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vendor-exchange",
+    "provider": "reachable"
+   },
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Held target while an NPC shop window is open: kept or released",
+   "basis": "implement-b978-w56 2026-12-23 Kuluu only: with a mob targeted, exec xi.shop.general leaves no target; the reference reportedly holds it",
+   "reachability": "Target a held mob, open a shop with exec xi.shop.general on both clients and read the target",
+   "owner_bead": "kuluu-next-p9lu",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

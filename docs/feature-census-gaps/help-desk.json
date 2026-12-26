@@ -67,6 +67,36 @@
     "help-desk: Help Desk: Q&A keyword entry without the retail service",
     "help-desk: Help Desk: Q&A row dim and inert without the retail service"
    ]
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Cancel New Adventurer Status answered Yes: request, chat lines, nameplate marker and row state afterwards",
+   "basis": "2026-12-01 survey-d4e1-w1 left the Yes branch open; Kuluu Yes was checked alone with no reference launched.",
+   "reachability": "Disposable character with settings bit 0x01000000; Config, Cancel New Adventurer Status, Yes; compare packets and frames.",
+   "owner_bead": "kuluu-next-zdd.111",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/help-desk-paired-observations-20261201.json"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view scrolled with the pad right or left stick and with the mouse wheel",
+   "basis": "Neither client observed for this input.",
+   "reachability": "Open a primer page on both clients and apply wheel and stick input; compare page movement.",
+   "owner_bead": "kuluu-next-zdd.111",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/help-desk-paired-observations-20261201.json"
   }
  ]
 }

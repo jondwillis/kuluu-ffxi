@@ -178,6 +178,63 @@
    "scorecard_rows": [
     "jobs: Puppetmaster: Master/Automaton choice and automaton head/frame elemental capacity"
    ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state",
+   "basis": "Reference not observed. Kuluu re-sends every 1 s up to 10 sends, an assumption.",
+   "reachability": "BLU main fixture; drop or delay the server reply with scripts/fault_proxy.py, set one spell, record c2s 0x102 times and the editor on both clients.",
+   "owner_bead": "kuluu-next-xfr0.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: choosing a spell already set in another slot, a spell over the points limit and a spell above the job level",
+   "basis": "Reference not observed (kuluu-next-xfr0 spec marks these uncertain). Row dimming by job level is matched; selection outcomes are not.",
+   "reachability": "BLU fixture near the points limit with learned spells above its level; try each choice, record lines, slots, points and any c2s 0x102 on both clients.",
+   "owner_bead": "kuluu-next-xfr0.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   },
+   "evidence": "docs/blue-magic-set-spells-observations.md"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Charge and Next rows for Scholar stratagems below level 99 and with charge-time reductions",
+   "basis": "2026-12-25 stale sweep: Kuluu returns a charge profile only for SCH 99. Reference not observed.",
+   "reachability": "Scholar fixture at several levels; open the recast box before and after using a stratagem on both clients.",
+   "owner_bead": "kuluu-next-zdd.29.65.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "jobs",
+   "scenario": "Charge and Next rows for Corsair Quick Draw and Beastmaster Ready in the ability lists",
+   "basis": "Reference not observed; Kuluu draws no charge row for either.",
+   "reachability": "COR with cards and BST with a jug pet; open each submenu, use a charge and compare rows and times.",
+   "owner_bead": "kuluu-next-zdd.29.65.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "lsb"
+   }
   }
  ]
 }

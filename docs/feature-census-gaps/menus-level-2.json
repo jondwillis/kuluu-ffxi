@@ -166,6 +166,63 @@
    "scorecard_rows": [
     "menus-level-2: Magic: Casting Time gauge fill rate and close at server finish (Cure self-cast, light capture)"
    ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Auto-sort result over the spells from Phalanx to Enaero: row order, focus and help after Yes",
+   "basis": "Named as unchecked on 2026-12-14 and 2026-12-15. Only the rank-0 rows (Paralyga, Slowga, Hastega, Silencega) and ordinary ranks were compared.",
+   "reachability": "Local or shared server, leased pair on a job that lists the stretch, spells staged offline and read back; Magic > keypad Add > Auto > Yes on both clients; capture the full row order.",
+   "owner_bead": "kuluu-next-zdd.29.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Sorting inside a job ability group child list: Option box and whether Auto or Manual sort acts",
+   "basis": "Bead records the reference child list shows the Option box and Kuluu shows it with sort inactive; reference sort action not observed.",
+   "reachability": "Open a group submenu such as Stratagems, use Options > Auto and Manual on both clients and compare order.",
+   "owner_bead": "kuluu-next-zdd.29.65.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "job-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands > Magic submenu rows and order on a Blue Mage with Trust magic learned",
+   "basis": "2026-12-11 implement-cc-w5: reference 8 rows (White Magic to Geomancy and Trust). Kuluu count of 7 comes from an older note; not re-counted.",
+   "reachability": "BLU main fixture with a Trust spell; F1, Enter, Magic; count and compare rows on both clients.",
+   "owner_bead": "kuluu-next-zdd.32.44",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu rows with an NPC, a door and another player targeted, including while mounted",
+   "basis": "docs/quick-commands-observations.json lists these lists as unobserved on the reference (2026-11-11).",
+   "reachability": "Target an NPC, a door and a second character; Enter; record rows and help; repeat on a chocobo; switch targets repeatedly and count dispatches in Kuluu.",
+   "owner_bead": "kuluu-next-zdd.104",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/quick-commands-observations.json"
   }
  ]
 }

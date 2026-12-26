@@ -327,6 +327,49 @@
     "instances: Ballista: zone text 7502 exchange list with valid item parameters: reference prints the item on its slot line, Kuluu prints another message (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/ballista-match-survey-131d-w122-20261206.json"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
+   "basis": "docs/ballista-brenner-match-research-20261202.md: static read; only typed commands and the scoreboard icon were paired.",
+   "reachability": "Zone 104, !setallegiance 3, inject ballista-0x0e6-mode2-petra3 then petra0; open the ability menus and search for the Petra column in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.2.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic provider"
+   },
+   "evidence": "docs/ballista-brenner-match-research-20261202.md"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner island Pursuivant return (event 3): menu, choice and arrival back in Upper Jeuno",
+   "basis": "artifacts/conflict-census-568a 2026-11: no Pursuivant was published at the return point in either client.",
+   "reachability": "Zone 44 after Afdeen travel; publish the Pursuivant actor or start event 3 by GM in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "needs published actor or GM event start"
+   }
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
+   "basis": "LSB Afdeen offers travel only; instruction pages not reached in either client.",
+   "reachability": "Start event 179 with a synthetic overlay that answers the event updates; page each subject in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "synthetic provider overlay needed"
+   }
   }
  ]
 }

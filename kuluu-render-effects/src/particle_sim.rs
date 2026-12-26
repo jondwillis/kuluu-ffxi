@@ -4930,8 +4930,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
-    // FFXiMain.dll 30261102_0 (0x1004a595): a generator whose age has reached its window emits
-    // nothing more, whether or not it ever emitted.
+    // A generator whose age has reached its window emits nothing more, whether or not it ever
+    // emitted (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
     let window_open = pre_age < emit_window_end(g);
     let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
     if g.hand_off_emissions > 0 {

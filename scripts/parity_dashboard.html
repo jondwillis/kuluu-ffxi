@@ -179,6 +179,21 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
   </section>
 </div>
 
+<section id="coverage-section">
+  <h2>Open Beads that the scorecard does not count</h2>
+  <p class="sub">The parity totals count a Bead's work only while the Bead owns an unsettled row or an open census gap. A behaviour Bead without one is a known difference or an open question that those totals leave out. A matched row of another Bead may cover it already.</p>
+  <div class="headline"><span class="n" id="cov-share"></span><span id="cov-text"></span></div>
+  <table id="cov-table"></table>
+  <p class="sub" style="margin-top:8px">Select a number to list its Beads. The kind is a guess from type, labels and title (<span class="mono">scripts/bead_coverage.py</span>); a label corrects it.</p>
+  <div class="filters">
+    <select id="c-kind" aria-label="Bead kind"></select>
+    <select id="c-link" aria-label="Scorecard link"></select>
+    <input type="search" id="c-q" placeholder="Search title, Bead, label, assignee">
+    <span class="muted" id="c-count"></span>
+  </div>
+  <div class="scroll"><table id="cov-list"></table></div>
+</section>
+
 <section id="rows-section">
   <h2>Scorecard rows</h2>
   <div class="filters">
@@ -382,6 +397,7 @@ function renderHeader() {
   const asked = log.filter((e) => e.kind === 'question' && !e.answer).length;
   const latest = log.find((e) => e.kind !== 'question');
   tiles.push(`<button class="tile" data-jump="decisions"><div class="l">Open questions</div><div class="n">${asked}</div><div class="d">${log.length} logged${latest ? `; latest ${esc(latest.date.slice(5))}` : ''}</div></button>`);
+  tiles.push(`<button class="tile" data-jump="coverage"><div class="l">Beads not counted</div><div class="n">${uncounted.length}</div><div class="d">behaviour Beads with no open row or gap</div></button>`);
   $('tiles-wait').innerHTML = tiles.join('');
 }
 
@@ -671,6 +687,44 @@ function renderOwners() {
   }).join('');
 }
 
+const LINKS = { open: 'Owns an open row or gap', settled: 'Only settled rows or gaps', cited: 'Named in row or gap text', none: 'No row or gap' };
+const BEAD_KINDS = { change: 'Kuluu change', question: 'Reference question or trial', support: 'Tools, fixtures, structure', epic: 'Epic', other: 'Not classified' };
+const UNCOUNTED = 'not counted';
+const BEHAVIOUR = 'behaviour';
+const isBehaviour = (b) => DATA.behaviour_kinds.includes(b.kind);
+const cfilter = { kind: BEHAVIOUR, link: UNCOUNTED, q: '' };
+const openBeads = DATA.beads.filter((b) => b.link);
+const uncounted = openBeads.filter((b) => isBehaviour(b) && b.link !== 'open');
+
+function renderCoverage() {
+  $('cov-share').textContent = uncounted.length;
+  $('cov-text').textContent = `of ${openBeads.length} open Beads hold behaviour work that the parity totals do not count. ${uncounted.filter((b) => b.link === 'none').length} of them have no row or gap at all.`;
+  const cell = (kind, link) => {
+    const n = openBeads.filter((b) => b.kind === kind && (!link || b.link === link)).length;
+    return `<td class="num">${n ? `<button class="plain" data-kind="${kind}" data-link="${link}">${n}</button>` : '<span class="muted">0</span>'}</td>`;
+  };
+  $('cov-table').innerHTML = `<tr><th>Open Beads</th>${Object.values(LINKS).map((l) => `<th class="num">${l}</th>`).join('')}<th class="num">Total</th></tr>` +
+    Object.entries(BEAD_KINDS).map(([k, label]) => `<tr><td>${label}</td>${Object.keys(LINKS).map((l) => cell(k, l)).join('')}${cell(k, '')}</tr>`).join('');
+  renderCoverageList();
+}
+
+function renderCoverageList() {
+  const pick = (el, any, first, names, value) => {
+    el.innerHTML = [['', any], first, ...Object.entries(names)].map(([v, l]) => `<option value="${v}"${v === value ? ' selected' : ''}>${l}</option>`).join('');
+  };
+  pick($('c-kind'), 'Any kind', [BEHAVIOUR, 'Behaviour: change or question'], BEAD_KINDS, cfilter.kind);
+  pick($('c-link'), 'Any link', [UNCOUNTED, 'Not counted: no open row or gap'], LINKS, cfilter.link);
+  const words = cfilter.q.toLowerCase().split(/\s+/);
+  const hit = openBeads.filter((b) => (!cfilter.kind || (cfilter.kind === BEHAVIOUR ? isBehaviour(b) : b.kind === cfilter.kind)) &&
+    (!cfilter.link || (cfilter.link === UNCOUNTED ? b.link !== 'open' : b.link === cfilter.link)) &&
+    words.every((w) => `${b.title} ${b.id} ${(b.labels || []).join(' ')} ${b.assignee || ''}`.toLowerCase().includes(w)))
+    .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9) || (b.created_at || '').localeCompare(a.created_at || ''));
+  $('c-count').textContent = `${hit.length} of ${openBeads.length} open Beads`;
+  $('cov-list').innerHTML = `<tr><th class="num">P</th><th>Bead</th><th>Kind</th><th>Scorecard link</th><th>State</th><th>Created</th></tr>` + hit.map((b) =>
+    `<tr><td class="num">${b.priority ?? '?'}</td><td><div>${esc(b.title)}</div><span class="mono muted">${esc(b.id)}${(b.labels || []).length ? ' · ' + esc(b.labels.join(', ')) : ''}</span></td>
+      <td>${BEAD_KINDS[b.kind]}</td><td>${LINKS[b.link]}</td><td class="muted">${esc(beadLine(b.id))}${landedIds.has(b.id) ? '<div>fix landed</div>' : ''}</td><td class="muted" style="white-space:nowrap">${esc((b.created_at || '').slice(0, 10))}</td></tr>`).join('');
+}
+
 function options(el, label, values, current) {
   el.innerHTML = `<option value="">${label}</option>` + values.map((v) => `<option${v === current ? ' selected' : ''}>${esc(v)}</option>`).join('');
 }
@@ -853,11 +907,14 @@ $('g-clear').addEventListener('click', () => { $('g-q').value = ''; gapApply({ s
 $('gap-defs').addEventListener('click', (e) => { const r = e.target.closest('[data-kind]'); if (r) gapApply({ state: gfilter.state === r.dataset.kind ? '' : r.dataset.kind }); });
 $('gap-waits').addEventListener('click', (e) => { const r = e.target.closest('[data-wait]'); if (r) gapApply({ wait: gfilter.wait === r.dataset.wait ? '' : r.dataset.wait, state: NEEDS_SURVEY }); });
 $('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest('[data-needs]'); if (r) gapApply({ needs: gfilter.needs === r.dataset.needs ? '' : r.dataset.needs, state: NEEDS_SURVEY }); });
+$('cov-table').addEventListener('click', (e) => { const c = e.target.closest('[data-kind]'); if (c) { Object.assign(cfilter, { kind: c.dataset.kind, link: c.dataset.link, q: '' }); $('c-q').value = ''; renderCoverageList(); } });
+for (const [id, key] of [['c-kind', 'kind'], ['c-link', 'link']]) $(id).addEventListener('change', (e) => { cfilter[key] = e.target.value; renderCoverageList(); });
+$('c-q').addEventListener('input', (e) => { cfilter.q = e.target.value; renderCoverageList(); });
 $('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
 renderHeader(); renderFlow(); renderStanding(); renderWaits(); renderDecisions(); renderHistory(); renderPool(); renderHistoryTable(); renderFamilies(); renderBeads();
-renderEpics(); renderOwners(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
+renderEpics(); renderOwners(); renderCoverage(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
 
 // scripts/goal rebuilds this file every 15 minutes. Reload only while nobody reads below the summary, so filters and scroll survive.
 const loaded = Date.now();

@@ -993,6 +993,78 @@
     "provider": "reachable-with-staging",
     "staging": "Local lock server slot, w78 staging; assist_mute_sql.py stage on the Kuluu character; relaunch both; Kuluu sends /assistj then /assiste; read the Kuluu log window by frame; reference muted sender as control (mode 219/221 echo); restore by SQL and release."
    }
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-Translate Items category after an auction category view, a treasure-pool drop, a received item token and a logout to relogin: listed names, order, duplicates and lifetime",
+   "basis": "Reference observed 2026-12-02 (survey-e1c4-ym) for auction, received token and lifetime; loot drop not observed. Kuluu 2026-12-22 (implement-b978-w38) paired inventory items only.",
+   "reachability": "Two characters on the local server, zone 230; open Items, view an auction category, take a drop into the pool, receive an item token in say, reopen after each; then /logout, relog in the same process and reopen; compare both clients.",
+   "owner_bead": "kuluu-next-0x8c.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/auto-translate-items-research-20261202.md"
+  },
+  {
+   "family": "chat",
+   "scenario": "Unity line colour in the one-line log bar on a freshly created character with the Unity chat filter OFF, received and own lines",
+   "basis": "Reference 2026-12-02 (survey-19ec-un2, character Trialjr) drew near-white 216,214,213 and Kuluu pale yellow; 2026-12-23 both clients drew pale yellow on another pair and did not repeat it.",
+   "reachability": "Two characters in one Unity, one a fresh account, Unity filter OFF; send /unity both ways and sample line colour in the log bar and the expanded log.",
+   "owner_bead": "kuluu-next-1yjl.73",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist Mute notices 335 to 338 (ROM/165/72.DAT): the trigger that prints each and the line drawn",
+   "basis": "Reference not observed. docs/assist-channel-research-20261202.md: s2c 0x009 and 0x053 cannot print them; no reader is known.",
+   "reachability": "First trace the reader in the pinned reference, then drive that trigger in both clients; if none exists record the lines as unreachable.",
+   "owner_bead": "kuluu-next-1yjl.81",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/assist-channel-research-20261202.md"
+  },
+  {
+   "family": "chat",
+   "scenario": "Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
+   "basis": "Reference not observed. Kuluu sends typed kana as ? by the reference coding rule read statically (944e81ff9); macro non-ASCII text is matched.",
+   "reachability": "Two characters; type the same long and non-ASCII /say lines in each client and capture c2s 0x0B5 bytes and both logs.",
+   "owner_bead": "kuluu-next-29v",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "chat-two-client",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "chat",
+   "scenario": "Inline symbol codes EF 29 and EF 2A in zone 50 dialog entry 6210: glyph shape, colour and width",
+   "basis": "Static read 2026-12-23: Kuluu does not map EF 29 or EF 2A and prints U+FFFD; reference not observed",
+   "reachability": "Find the zone 50 event that prints entry 6210 (or inject that message id) and frame the line on both clients",
+   "owner_bead": "kuluu-next-nvjp6",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "event-dialogue",
+    "provider": "synthetic"
+   }
   }
  ]
 }

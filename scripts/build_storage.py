@@ -297,6 +297,23 @@ def incremental_names(profile):
     return names
 
 
+def idle_incremental_units(profile, before):
+    """Select kache incremental units that no build has written since `before`.
+
+    A unit's key covers the checkout path, so each removed worktree leaves its units behind.
+    An active profile never goes idle as a whole, so these units would stay until disk pressure.
+    """
+    units = []
+    for name in incremental_names(profile)[1:]:
+        for lock in (profile / name).glob('*/*/unit.lock'):
+            unit = lock.parent
+            if unit.is_symlink() or unit.parent.is_symlink():
+                continue
+            if newest(path for path in unit.rglob('*') if not path.is_symlink()) < before:
+                units.append(unit)
+    return units
+
+
 def removable(path):
     """Retain dynamic libraries and their ancestors for existing runnable outputs."""
     if runtime_library(path):
@@ -474,7 +491,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=
     protected = protected_paths(config)
     result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
               'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0,
-              'stale_object_bytes': 0, 'superseded_layout_bytes': 0,
+              'stale_object_bytes': 0, 'superseded_layout_bytes': 0, 'idle_incremental_bytes': 0,
               'pressure_phase_bytes': 0, 'retains_runtime_libraries_and_symlinks': True}
     with contextlib.ExitStack() as stack:
         if apply:
@@ -505,7 +522,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=
                 if apply and not hygiene.local_filesystem(profile):
                     raise ValueError('Refusing network or unrecognized filesystem')
                 try:
-                    # Neither step removes anything the profile's latest build reads, so a build lease does not apply.
+                    # No step here removes anything the profile's latest build reads, so a build lease does not apply.
                     with hygiene.profile_locks(profile, owner):
                         pieces = [piece for path in superseded_layout(profile)
                                   for piece in removable(hygiene.contained(path, owner))]
@@ -519,6 +536,18 @@ def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=
                             if apply:
                                 for path in pieces:
                                     hygiene.remove_cache(path, owner)
+                                result['removed_bytes'] += size
+                        units = idle_incremental_units(
+                            profile, time.time() - config.get('retire_idle_hours', 12) * 3600)
+                        if units:
+                            size = allocated_many(units)
+                            entry['actions'].append({'kind': 'idle-incremental', 'items': len(units), 'bytes': size})
+                            result['idle_incremental_bytes'] += size
+                            earlier_paths.extend(units)
+                            earlier_bytes += size
+                            if apply:
+                                for path in units:
+                                    hygiene.remove_cache(hygiene.contained(path, owner), owner)
                                 result['removed_bytes'] += size
                         objects, _ = stale_objects(profile)
                         objects = [path for path in objects if not any(path.is_relative_to(piece) for piece in pieces)]

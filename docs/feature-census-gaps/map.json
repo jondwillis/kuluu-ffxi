@@ -401,6 +401,107 @@
     "map: Full Map holds the Atmos(S) icon when its registered bit (block +0x34) is set and blinks it when clear, East Ronfaure [S]",
     "map: Full Map draws the Ethereal Ingress icons in Reisenjima"
    ]
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map floor page for a zone with several owned maps: rows and selection",
+   "basis": "kuluu-next-rvly.3 (a86cde91): no reference frame of the Floors page",
+   "reachability": "Own several maps of one zone (Windurst Waters), Map > Change Map > Current Area on both clients",
+   "owner_bead": "kuluu-next-rvly.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "map-markers",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map region list with only some of a region's zone maps owned, and names of the unnamed region ids",
+   "basis": "kuluu-next-rvly.3: partial ownership unobserved; Kuluu lists owned zones in table order; region ids 34-41 partly inferred",
+   "reachability": "Grant a partial set of one region's map key items and compare rows, counts and order",
+   "owner_bead": "kuluu-next-rvly.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "map-markers",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "map",
+   "scenario": "Current Area map scale and margin when the Map window opens",
+   "basis": "kuluu-next-rvly.3 and y646 note: the reference draws the map smaller with parchment around it, Kuluu opens at zoom 2.0; no paired measurement",
+   "reachability": "Open Map and Change Map > Current Area in one zone on both clients at matched window size and measure the map bounds",
+   "owner_bead": "kuluu-next-rvly.7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan tracking clear on despawn of a target 30 to 87 yalms away, with clear latency in frame timestamps",
+   "basis": "implement-b978-w40 2026-12-23 matched clear near the player (3.2-4.4 s) and retention at 151 yalms; Kuluu clears only within an unmeasured 30 yalms; intermediate distance not observed",
+   "reachability": "West Ronfaure, track a Wild Rabbit and despawn it at about 50 and 80 yalms on both clients; timestamp the clear",
+   "owner_bead": "kuluu-next-rvly.16",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "lsb"
+   },
+   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json"
+  },
+  {
+   "family": "map",
+   "scenario": "Marker placement after panning the map away from the player: whether the view recentres, and which keys move the placement cursor",
+   "basis": "survey-uncharted95 2026-11-29 reference trial: no recentre, D moved the placement cursor; settings not read back; Kuluu not compared",
+   "reachability": "Open /map, pan away with D, Markers > empty slot > Markers, move the cursor with each key on both clients",
+   "owner_bead": "kuluu-next-rvly.24",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "map-markers",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "map",
+   "scenario": "Manual map marker rename and deletion retained across relog",
+   "basis": "survey-8409-n 2026-11-28 matched one marker across a zone change and relog; rename and deletion not observed",
+   "reachability": "Place two named markers, rename one and delete one, log out and in, compare slots and labels on both clients",
+   "owner_bead": "kuluu-next-rvly.25",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "map-markers",
+    "provider": "client-local"
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json"
+  },
+  {
+   "family": "map",
+   "scenario": "Southern San d'Oria event 503 map sequence: Escape locked, map opened with the Ailevia marker, held over the coupon line, closed, and marker kept",
+   "basis": "UI-C9 citation audit: Kuluu code and tests claim these from legacy notes; no identified reference capture",
+   "reachability": "Resolve the actor that runs event 503 in zone 230 from ROM/21/39.DAT, start it on both clients, press Escape, then open the map afterwards",
+   "owner_bead": "kuluu-next-rvly.30",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/reference-citation-map-contracts.json"
   }
  ]
 }
