@@ -508,6 +508,7 @@ pub fn apply_ui_scale_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::client_settings::SettingField;
 
     #[test]
     fn hud_scale_keeps_reference_metrics_across_viewports_and_dpi() {
@@ -1891,7 +1892,10 @@ mod tests {
         assert_eq!(quality.header, "Quality");
         assert_eq!(
             quality.fields,
-            &[GraphicsField::Preset, GraphicsField::Fidelity]
+            &[
+                SettingField::Graphics(GraphicsField::Preset),
+                SettingField::Graphics(GraphicsField::Fidelity)
+            ]
         );
         let mut s = GraphicsSettings::default();
         assert_eq!(s.value_label(GraphicsField::Fidelity), VANILLA);

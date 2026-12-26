@@ -6,8 +6,8 @@ use bevy::prelude::*;
 use crate::hud::style;
 use kuluu_render_core::client_settings::SettingField;
 use kuluu_render_core::graphics_settings::{
-    config_rows, dlss_config_rows, graphics_rows, GraphicsField, GraphicsSection, GraphicsSettings,
-    MenuRow, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
+    config_rows, dlss_config_rows, graphics_rows, GraphicsSection, GraphicsSettings, MenuRow,
+    CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
 };
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
 
