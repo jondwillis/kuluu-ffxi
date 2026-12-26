@@ -173,10 +173,12 @@ impl Keepalive<'_> {
     fn party_payload(&self, command: &AgentCommand) -> Option<Vec<u8>> {
         match command {
             AgentCommand::PartyInvite { name } => {
-                match party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id)) {
-                    Some(id) => Some(build_subpacket_group_invite(self.sub_seq, id)),
+                match party_invite_present(name, &self.ctx.name_cache, &self.ctx.kind_cache) {
+                    Some((id, index)) => {
+                        Some(build_subpacket_group_invite(self.sub_seq, id, index))
+                    }
                     None => {
-                        tracing::info!(%name, "party invite: name not known; nothing sent");
+                        self.search_party_invitee(name);
                         None
                     }
                 }
@@ -245,6 +247,54 @@ impl Keepalive<'_> {
             )),
             _ => Some(build_subpacket_group_breakup(self.sub_seq)),
         }
+    }
+
+    /// Asks the search server for an invitee who is not in the zone, as the
+    /// reference does for `/pcmd add`. No exact match invites nobody and
+    /// prints nothing.
+    fn search_party_invitee(&self, name: &str) {
+        let wanted = party_search_name(name);
+        let request = ffxi_proto::search::PlayerSearchRequest::Name(wanted.clone());
+        if !request.fits_frame() {
+            tracing::warn!(name = %wanted, "party invite: name too long to search");
+            return;
+        }
+        let endpoint = self.search_endpoint.clone();
+        let found = self.invitee_found_tx.clone();
+        tokio::spawn(async move {
+            match crate::search_client::player_search(&endpoint, request).await {
+                Ok(page) => {
+                    if let Some(id) = party_invite_search_match(&wanted, &page.players) {
+                        let _ = found.send(id);
+                    }
+                }
+                Err(e) => {
+                    tracing::warn!(error = %format!("{e:#}"), "party invite search failed");
+                }
+            }
+        });
+    }
+
+    /// Invites the character the search server named. It is outside the zone,
+    /// so the request carries no entity index.
+    pub(super) async fn on_invitee_found(&mut self, id: u32) -> Result<Flow> {
+        let payload = build_subpacket_group_invite(self.sub_seq, id, 0);
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                &payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "party invite send failed");
+            let _ = self.event_tx.send(AgentEvent::Error {
+                message: format!("party invite send: {e}"),
+            });
+        }
+        Ok(Flow::Next)
     }
 
     /// Party, linkshell and player search requests.
