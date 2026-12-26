@@ -1,0 +1,21 @@
+{
+ "title": "Chocobo events 823 and 826: kept interior, and the 0x13 activity lines, Kuluu live check",
+ "actor": "implement-084c-w612",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-f6s0.27.7.17", "kuluu-next-f6s0.27.7.3"],
+ "identity": {
+  "host": "MacBook",
+  "server": "private local server slot 0 (synthetic_provider.py local, --why db --zones 230)",
+  "kuluu": "build/implement-084c-stage20/bin/kuluu-fb1488e79, baseline profile, Shadenative (charid 8)",
+  "reference": "not launched; stored frame artifacts/worktree-archive-implement-b978-w46/build/after-event-ref-kuluu.jpg (left half)"
+ },
+ "fixture": "Egg 2312 in bag slot 30, agent npc_trade to Hantileon (826), then char_chocobos created minus 4 days, last_update_age 1, relog, talk (823). Stand at (-2.7,-6.1,-103.2) zone 230.",
+ "observations": {
+  "event_826": "Grey shell before the trade; wooden stable interior (sub-area 328) still drawn after the event ended. Evidence artifacts/implement-084c-w612/kuluu-before-after-event826.jpg.",
+  "event_823": "Fresh login: grey shell. After the report, care actions, naming and CUTSCENE_ENDED: interior still drawn, no 'left the interior' log line. Evidence artifacts/implement-084c-w612/kuluu-before-after-event823.jpg.",
+  "random_draws": "Static scan of the 823 block: six '13 4b00 0c80' sites (25621, 31484, 33869, 37543, 38485, 42741). Each draws 0..1 into work 0x4B and then prints zone string 11822 or 11828 (or another line after 11822) in the hidden-item search, menu 11823 'Search for the chocobo's item. / Watch over the chocobo.'.",
+  "live_variants": "Not reached. A chick's care menu offers Watch over, Scold and a short walk; Watch over printed 11840 on each of five runs and draws from none of the six sites. The search belongs to the White Handkerchief quest (server README hobbies/chocobo_raising).",
+  "test": "ffxi-event/tests/chocobo_scene_variants.rs two_seeds_give_two_activity_lines passed in the coordinator run build/implement-084c/stage16-choco-c63702114.log."
+ },
+ "evidence_dir": "artifacts/implement-084c-w612"
+}

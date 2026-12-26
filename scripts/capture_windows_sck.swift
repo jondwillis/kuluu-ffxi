@@ -2,25 +2,40 @@
 // Usage: capture_windows_sck <fps> <seconds> <scale> <jpegQuality> <windowID>=<outDir>...
 // One process records all windows (concurrent helper processes hang in SCShareableContent).
 // Usage: capture_windows_sck --list   prints a JSON array of windows (id, pid, owner, title, onscreen, w, h).
-// Writes outDir/fNNNNNN.jpg and outDir/timestamps.json. Stops on timeout, SIGINT, or SIGTERM.
+// Usage: capture_windows_sck --wm     prints the on-screen Dock and WindowManager windows (owner, layer, w, h).
+// Writes outDir/fNNNNNN.jpg and outDir/timestamps.json, which counts the sample buffers per SCFrameStatus. Stops on timeout, SIGINT, or SIGTERM.
 import Foundation
 import ScreenCaptureKit
 import CoreImage
 import CoreMedia
 import ImageIO
 
+func statusName(_ raw: Int) -> String {
+    switch SCFrameStatus(rawValue: raw) {
+    case .complete: return "complete"
+    case .idle: return "idle"
+    case .blank: return "blank"
+    case .suspended: return "suspended"
+    case .started: return "started"
+    case .stopped: return "stopped"
+    default: return "status\(raw)"
+    }
+}
+
 final class Out: NSObject, SCStreamOutput {
     let dir: String, scale: Double, quality: Double
     var frames: [[String: Any]] = []
     var size = [0, 0]
+    var statuses: [String: Int] = [:]
     let ctx = CIContext()
     let lock = NSLock()
     init(dir: String, scale: Double, quality: Double) { self.dir = dir; self.scale = scale; self.quality = quality }
     func stream(_ s: SCStream, didOutputSampleBuffer sb: CMSampleBuffer, of t: SCStreamOutputType) {
         guard t == .screen,
               let arr = CMSampleBufferGetSampleAttachmentsArray(sb, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
-              let st = arr.first?[.status] as? Int, st == SCFrameStatus.complete.rawValue,
-              let pb = CMSampleBufferGetImageBuffer(sb) else { return }
+              let st = arr.first?[.status] as? Int else { return }
+        lock.lock(); statuses[statusName(st), default: 0] += 1; lock.unlock()
+        guard st == SCFrameStatus.complete.rawValue, let pb = CMSampleBufferGetImageBuffer(sb) else { return }
         let recv = ProcessInfo.processInfo.systemUptime
         let pts = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sb))
         var ci = CIImage(cvPixelBuffer: pb)
@@ -43,6 +58,17 @@ if a.count == 2 && a[1] == "--list" {
         rows.append(["id": w["kCGWindowNumber"] ?? 0, "pid": w["kCGWindowOwnerPID"] ?? 0,
                      "owner": w["kCGWindowOwnerName"] ?? "", "title": w["kCGWindowName"] ?? "",
                      "onscreen": (w["kCGWindowIsOnscreen"] as? Bool) ?? false,
+                     "w": Int((b["Width"] as? Double) ?? 0), "h": Int((b["Height"] as? Double) ?? 0)])
+    }
+    print(String(data: try! JSONSerialization.data(withJSONObject: rows), encoding: .utf8)!)
+    exit(0)
+}
+if a.count == 2 && a[1] == "--wm" {
+    var rows: [[String: Any]] = []
+    for w in (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]) ?? [] {
+        let owner = w["kCGWindowOwnerName"] as? String ?? ""
+        guard owner == "Dock" || owner == "WindowManager", let b = w["kCGWindowBounds"] as? [String: Any] else { continue }
+        rows.append(["owner": owner, "layer": w["kCGWindowLayer"] ?? 0,
                      "w": Int((b["Width"] as? Double) ?? 0), "h": Int((b["Height"] as? Double) ?? 0)])
     }
     print(String(data: try! JSONSerialization.data(withJSONObject: rows), encoding: .utf8)!)
@@ -97,7 +123,8 @@ DispatchQueue.global().async {
     for (wid, dir, out) in jobs {
         out.lock.lock()
         let fr = out.frames.filter { !$0.isEmpty }
-        let doc: [String: Any] = ["window_id": wid, "frame_size": out.size, "frames": fr]
+        let doc: [String: Any] = ["window_id": wid, "frame_size": out.size, "frames": fr,
+                                  "status_counts": out.statuses]
         try? JSONSerialization.data(withJSONObject: doc).write(to: URL(fileURLWithPath: "\(dir)/timestamps.json"))
     }
     exit(exitCode)
