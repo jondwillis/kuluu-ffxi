@@ -1,5 +1,6 @@
 use super::*;
 
+mod autorun_turn;
 mod placement;
 
 fn fixture_vec(value: &serde_json::Value) -> Vec3 {
