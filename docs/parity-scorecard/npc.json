@@ -4948,6 +4948,16 @@
    "bead": "kuluu-next-f6s0.67.127",
    "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
    "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Unit tests cover the choice of the first motion; no paired run yet.",
+   "bead": "kuluu-next-uwpkc",
+   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
+   "identity": "november"
   }
  ]
 }
