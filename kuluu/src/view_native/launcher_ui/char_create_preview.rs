@@ -1,3 +1,5 @@
+mod movie_actor;
+
 use std::time::{Duration, Instant};
 
 use bevy::camera::visibility::RenderLayers;
@@ -81,6 +83,7 @@ impl PreviewStyle {
 pub(super) fn register(app: &mut App, style: PreviewStyle) {
     app.insert_resource(style)
         .init_resource::<CreationView>()
+        .init_resource::<movie_actor::ActorLoad>()
         .add_observer(tag_create_preview_meshes)
         .add_systems(OnEnter(LauncherState::CharCreate), spawn_preview)
         .add_systems(OnExit(LauncherState::CharCreate), despawn_unless_confirming)
@@ -96,15 +99,22 @@ pub(super) fn register(app: &mut App, style: PreviewStyle) {
                 apply_size,
                 turntable,
                 apply_hidden,
+                movie_actor::load,
+                movie_actor::hide_player_model,
             )
                 .chain()
                 .run_if(in_state(LauncherState::CharCreate)),
         )
         .add_systems(
             PostUpdate,
-            follow_movie
+            (follow_movie, movie_actor::pose)
+                .chain()
                 .before(bevy::transform::TransformSystems::Propagate)
-                .run_if(in_state(LauncherState::CharCreate)),
+                // The movie also plays behind the confirm.
+                .run_if(
+                    in_state(LauncherState::CharCreate)
+                        .or_else(in_state(LauncherState::CharCreateConfirm)),
+                ),
         );
 }
 
@@ -127,6 +137,7 @@ fn follow_movie(
         fov,
         mark,
         heading,
+        ..
     }) = *view
     else {
         return;

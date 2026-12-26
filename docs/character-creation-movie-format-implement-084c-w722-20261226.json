@@ -4,7 +4,8 @@
  "actor": "implement-084c-w722",
  "beads": [
   "kuluu-next-7m8.27.1.2",
-  "kuluu-next-7m8.27.1.8"
+  "kuluu-next-7m8.27.1.8",
+  "kuluu-next-7m8.27.1.9"
  ],
  "identities": {
   "reference": "pin 4cb22de, game 30261102_0; generated code read as evidence, not run",
@@ -144,8 +145,8 @@
   }
  ],
  "kuluu_slice": {
-  "done": "ffxi-dat creation_movie decodes the motion and gives the camera and the hips at a time. launcher_backdrop/creation_movie.rs plays camera 0 in zone 744 for every stage before the nation; the preview model stands on the ground under the hips, turned to their heading, seen from the same camera.",
-  "missing": "The actor stands in its resting pose with the player model, not the movie's joints, model and outfit. No race music, sound cues or camera modes.",
+  "done": "ffxi-dat creation_movie, creation_model and creation_actor decode the movie and the race's body and head, and give the skinned vertices at a time. launcher_backdrop/creation_movie.rs plays camera 0 in zone 744 for every stage before the nation. char_create_preview/movie_actor.rs shows the movie's actor in place of the player model, with the chosen head and hair, and keeps the movie running through a face change.",
+  "missing": "No race music, sound cues or camera modes. The size row uses the player model's size factors. Gloss, highlight and environment maps are not drawn, and hair ends are cut instead of blended. The race and face scale table is not applied.",
   "state": "uncompiled, not launched"
  },
  "model_checks": {
