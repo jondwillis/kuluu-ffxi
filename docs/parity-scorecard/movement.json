@@ -1197,9 +1197,9 @@
    "scenario": "Camera rest distance after a wall stop in Selbina (22.9, 82.5)",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "Kuluu 03aa94b6c stayed near the player (0.3 to 0.65 yalm) in 6 of 7 runs; the only reference run at that stop settled at 4.70 yalm. Needs 5 reference runs.",
+   "reason": "Both clients end near or full at this stop. With the turn key held 2.6 s they agree: near in 2 of 3 reference runs and 3 of 4 Kuluu runs. With shorter holds (2.0 to 2.3 s) the reference was full in 3 of 3 and Kuluu near in 6 of 7, but no hold time has enough runs in both clients. Needs 5 stops per client at one hold time of 2.0 or 2.3 s.",
    "bead": "kuluu-next-wws.34",
-   "evidence": "docs/camera-nan-float-and-corner-jitter-check-implement-d433-w146-20261226.json",
+   "evidence": "artifacts/implement-d433-w149/runs.json; docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json; Kuluu build 232c006cc",
    "identity": "november"
   }
  ]
