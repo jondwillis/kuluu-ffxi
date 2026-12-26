@@ -4959,6 +4959,14 @@
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina at night, ground light under the house beyond the stair (17.752 -14.5586 59.993)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.208",
+   "basis": "w711 2026-12-26: Kuluu d601a0203 draws an orange pool about Vana 20:20, the reference none"
   }
  ]
 }
