@@ -993,10 +993,10 @@
    "scenario": "Tab target cycle: an NPC straight behind the player's figure, with a second PC on the player's spot",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Port Bastok Ancestry Moogle: the reference targets it with Tab; Kuluu 102dc2e83 did not in 14 presses. Computed: the moogle and the second PC have equal screen keys in Kuluu. Not yet read: whether the reference ring returns to the moogle after the first press.",
+   "reason": "Paired 2026-12-26: the reference takes the moogle on the first press and steps moogle then the second PC, both in every lap (2 runs). Kuluu 5434f66d7 takes the PC on the first press (3 runs) and holds only one of the two per lap (equal keys). Without the PC both match. Reference heading for byte 192 is 0.000185 rad off exact.",
    "bead": "kuluu-next-sa5jc",
-   "evidence": "docs/tab-target-collinear-tie-implement-084c-w699-20261226.json",
-   "identity": "084c-w691-102dc2e83"
+   "evidence": "docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json",
+   "identity": "084c-w701-5434f66d7"
   },
   {
    "family": "targeting",
