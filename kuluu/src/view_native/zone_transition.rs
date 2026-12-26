@@ -600,7 +600,8 @@ fn drive_zone_overlay_fade(
     // The zone is left a few frames before the session reports the Zoning stage. The event's
     // screen fade and the zone-line HUD hold end on that frame, so waiting for the stage shows
     // an emptied scene under the HUD.
-    if (stage == Stage::Zoning || kuluu_render::snapshot::between_zones(&scene.snapshot))
+    let zone_emptied = kuluu_render::snapshot::between_zones(&scene.snapshot);
+    if (stage == Stage::Zoning || zone_emptied)
         && matches!(
             *fade,
             ZoneOverlayFade::Idle
@@ -608,7 +609,12 @@ fn drive_zone_overlay_fade(
                 | ZoneOverlayFade::StreamHold { .. }
         )
     {
-        *fade = recent_dark.fade_out_start();
+        // A ramp over an emptied scene shows the clear color through the overlay.
+        *fade = if zone_emptied {
+            ZoneOverlayFade::Holding { elapsed: 0.0 }
+        } else {
+            recent_dark.fade_out_start()
+        };
         // The door hold lasts until this overlay hides the HUD, so it is still set here.
         *fade_in = if door_exit.as_ref().is_some_and(|hold| hold.holds_player()) {
             ArrivalFadeIn(MOG_HOUSE_DOOR_FADE_IN_SECS)
@@ -1511,7 +1517,7 @@ mod tests {
     }
 
     #[test]
-    fn the_overlay_is_up_on_the_frame_the_zone_is_left() {
+    fn the_overlay_is_opaque_on_the_frame_the_zone_is_left() {
         let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), false);
         app.insert_resource(ZoneOverlayFade::Idle);
         {
@@ -1520,8 +1526,8 @@ mod tests {
             scene.snapshot.zone_generation = 1;
             scene.snapshot.zone_id = None;
         }
-        run_secs(&mut app, 0.1);
-        assert_ne!(overlay(&app), ZoneOverlayFade::Idle);
+        app.update();
+        assert_eq!(overlay(&app).alpha(FADE_IN_SECS), 1.0);
     }
 
     #[test]
