@@ -4,7 +4,7 @@
 //! the reference's guest axes (y down), so up is `-Y`.
 
 use ffxi_dat::cib::MovementType;
-use ffxi_dat::skel::BoundingBox;
+use ffxi_dat::skel::{BoundingBox, RIDING_BOX};
 use glam::{Mat3, Quat, Vec3};
 
 const UP: Vec3 = Vec3::NEG_Y;
@@ -19,6 +19,8 @@ const LONG_IN_Z_RATIO: f32 = 0.6;
 const LONG_IN_X_RATIO: f32 = 1.4;
 
 const STATUS_ENGAGED: u8 = 1;
+/// The chocobo and mount server statuses (`ffxi_proto::decode::animation`).
+const STATUSES_RIDING: [u8; 2] = [5, 85];
 const STATUSES_DEAD: [u8; 2] = [2, 3];
 /// The fishing server statuses: the states of the old minigame, its start, and
 /// the states of the present one (`ffxi_proto::decode::animation`).
@@ -40,6 +42,8 @@ pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
 pub const STATUS_BOXES: usize = 3;
 
 /// The index of the skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
+/// A rider takes [`RIDING_BOX`], as the chase camera does
+/// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
 /// The fishing states take box 1: the reference's box table lists them
 /// (docs/monster-model-draws-implement-c399-w66-20261224.json), and status 56
 /// widened another player's blob about 1.7 times
@@ -47,6 +51,7 @@ pub const STATUS_BOXES: usize = 3;
 pub fn status_box_index(server_status: u8) -> usize {
     match server_status {
         status if STATUSES_DEAD.contains(&status) => 2,
+        status if STATUSES_RIDING.contains(&status) => RIDING_BOX,
         STATUS_ENGAGED | STATUS_FISHING_START_OLD => 1,
         status if STATUSES_FISHING_OLD.contains(&status) || STATUSES_FISHING.contains(&status) => 1,
         _ => 0,

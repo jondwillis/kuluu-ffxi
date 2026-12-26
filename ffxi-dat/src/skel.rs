@@ -129,6 +129,10 @@ pub struct LookAtLimit {
     pub scale: f32,
 }
 
+/// The index of the box an actor's chase camera, blob shadow and floor tilt read
+/// while it rides.
+pub const RIDING_BOX: usize = 1;
+
 #[derive(Debug, Clone)]
 pub struct Skeleton {
     pub id: DatId,
@@ -163,7 +167,9 @@ impl Skeleton {
     /// [`Self::height_span`] while the actor rides
     /// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
     pub fn riding_height_span(&self) -> Option<f32> {
-        self.bounding_boxes.get(1).map(|b| b.y_min - b.y_max)
+        self.bounding_boxes
+            .get(RIDING_BOX)
+            .map(|b| b.y_min - b.y_max)
     }
 }
 

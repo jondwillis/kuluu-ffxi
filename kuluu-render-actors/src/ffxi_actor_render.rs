@@ -1344,7 +1344,9 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         chocobo_race: Some(race),
         // The mount's own Info chunk uses the `mount` layout (rotation/poseType at +0x02/+0x0A,
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
-        // layout would misread poseType as a scale byte, so mounts carry no CIB.
+        // layout would misread poseType as a scale byte, so none is read. Its rider camera
+        // lift is unset in every chocobo file
+        // (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
         cib: None,
         body_waist: None,
         fixed_light: None,
@@ -2833,7 +2835,8 @@ impl FfxiRenderActor {
         self.primary_footstep
     }
 
-    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), which carries no Info.
+    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), for which no Info
+    /// is read.
     pub fn is_chocobo(&self) -> bool {
         self.chocobo_race.is_some()
     }
