@@ -6,7 +6,6 @@
 //! chunk names are only unique inside one directory.
 
 use std::collections::{HashMap, HashSet};
-#[cfg(not(target_arch = "wasm32"))]
 use std::sync::Arc;
 
 use bevy::prelude::*;
@@ -410,6 +409,57 @@ fn walk_with_dirs(
     );
 }
 
+/// One point list chunk and the directory path it was read from.
+struct ScopedPointList {
+    path: Vec<[u8; 4]>,
+    name: [u8; 4],
+    points: Arc<[[f32; 3]]>,
+    spline: Option<Arc<ffxi_dat::vehicle::Spline>>,
+}
+
+// FFXiMain.dll (reference-november) 0x100722c0 links a generator's point list (0x3E) by name:
+// its own directory and subdirectories in file order, then each enclosing directory's subtree.
+// Opcodes 0x4E, 0x4F (0x10048418) and 0x54 (0x1004842b) all take that search.
+fn nearest_point_list<'a>(
+    lists: &'a [ScopedPointList],
+    generator_path: &[[u8; 4]],
+    name: [u8; 4],
+) -> Option<&'a ScopedPointList> {
+    (0..=generator_path.len()).rev().find_map(|depth| {
+        lists
+            .iter()
+            .find(|list| list.name == name && list.path.starts_with(&generator_path[..depth]))
+    })
+}
+
+// The list may sit later in the file than the generator, so linking follows the walk. A list the
+// generator's own directory already holds keeps its entry.
+fn link_point_lists(
+    assets: &mut ActionAssets,
+    lists: &[ScopedPointList],
+    references: &[(Vec<[u8; 4]>, [u8; 4])],
+) {
+    for (generator_path, name) in references {
+        let Some(list) = nearest_point_list(lists, generator_path, *name) else {
+            continue;
+        };
+        let dir = generator_path
+            .last()
+            .copied()
+            .unwrap_or(ffxi_dat::scheduler::NO_LOCAL_DIR);
+        assets
+            .point_sets
+            .entry((dir, *name))
+            .or_insert_with(|| list.points.clone());
+        if let Some(spline) = &list.spline {
+            assets
+                .point_lists
+                .entry((dir, *name))
+                .or_insert_with(|| spline.clone());
+        }
+    }
+}
+
 // docs/item-use-particle-lifetime-observations.json density_ancestry_contract: the generator and
 // each enclosing directory up to the loaded root are checked. A `weat` name or header bit 31 on
 // any of them sets the density bits. A generator outside any directory has no checked root.
@@ -532,6 +582,8 @@ pub fn parse_action_tree_reporting(
     let mut assets = ActionAssets::default();
     let mut report = EffectCoverageReport::default();
     let mut cameras = ActionDatCameras::new();
+    let mut point_lists = Vec::new();
+    let mut point_references = Vec::new();
     walk_with_dirs(node, &mut |dir, ancestry, c| {
         let Some(kind) = ChunkKind::from_u8(c.kind) else {
             return;
@@ -596,6 +648,14 @@ pub fn parse_action_tree_reporting(
                         assets.particle_defs.insert(c.name, d);
                         assets.particle_def_dirs.insert(c.name, dir);
                         assets.particle_defs_by_dir.insert((dir, c.name), d);
+                        let lists = [
+                            d.point_list_position.map(|(_, list)| list),
+                            d.point_spawn.map(|spawn| spawn.list),
+                        ];
+                        for list in lists.into_iter().flatten() {
+                            let path: Vec<[u8; 4]> = ancestry.iter().map(|a| a.name).collect();
+                            point_references.push((path, list));
+                        }
                     }
                     Err(ffxi_dat::DatError::UnknownLinkedDataType {
                         name,
@@ -641,18 +701,28 @@ pub fn parse_action_tree_reporting(
             }
             ChunkKind::PointList => {
                 if let Some(list) = ffxi_dat::vehicle::PointList::parse(c.data) {
-                    let points: std::sync::Arc<[[f32; 3]]> = list.0.as_slice().into();
+                    let points: Arc<[[f32; 3]]> = list.0.as_slice().into();
                     assets
                         .point_sets
                         .entry((dir, c.name))
                         .or_insert_with(|| points.clone());
-                    assets.point_sets_by_name.entry(c.name).or_insert(points);
-                    if let Some(path) = ffxi_dat::vehicle::Spline::new(list.0) {
+                    assets
+                        .point_sets_by_name
+                        .entry(c.name)
+                        .or_insert_with(|| points.clone());
+                    let spline = ffxi_dat::vehicle::Spline::new(list.0).map(Arc::new);
+                    if let Some(spline) = &spline {
                         assets
                             .point_lists
                             .entry((dir, c.name))
-                            .or_insert_with(|| path.into());
+                            .or_insert_with(|| spline.clone());
                     }
+                    point_lists.push(ScopedPointList {
+                        path: ancestry.iter().map(|a| a.name).collect(),
+                        name: c.name,
+                        points,
+                        spline,
+                    });
                 }
             }
             ChunkKind::KeyFrame => {
@@ -724,6 +794,7 @@ pub fn parse_action_tree_reporting(
             _ => {}
         }
     });
+    link_point_lists(&mut assets, &point_lists, &point_references);
     #[cfg(not(target_arch = "wasm32"))]
     {
         assets.texture_links = TextureLinks::resolve(node);
@@ -889,6 +960,30 @@ mod tests {
         assert_eq!(merged.parts, [part("suisya1", 9)]);
         assert_eq!(merged.indices.len(), 9);
         assert_eq!(merged.texture_name, "suisya1");
+    }
+
+    #[test]
+    fn a_point_list_links_from_the_nearest_enclosing_directory() {
+        let list = |path: &[&[u8; 4]], x: f32| ScopedPointList {
+            path: path.iter().map(|d| **d).collect(),
+            name: *b"saka",
+            points: vec![[x, 0.0, 0.0], [x + 1.0, 0.0, 0.0]].into(),
+            spline: ffxi_dat::vehicle::Spline::new(vec![[x, 0.0, 0.0], [x + 1.0, 0.0, 0.0]])
+                .map(Arc::new),
+        };
+        let lists = [
+            list(&[b"d_ri", b"mode"], 1.0),
+            list(&[b"d_ri", b"effe"], 2.0),
+        ];
+        let generator = [*b"d_ri", *b"effe", *b"saka"];
+        let found = nearest_point_list(&lists, &generator, *b"saka").unwrap();
+        assert_eq!(found.points[0], [2.0, 0.0, 0.0]);
+        assert!(nearest_point_list(&lists, &generator, *b"none").is_none());
+
+        let mut assets = ActionAssets::default();
+        link_point_lists(&mut assets, &lists, &[(generator.to_vec(), *b"saka")]);
+        assert!(assets.point_lists.contains_key(&(*b"saka", *b"saka")));
+        assert_eq!(assets.point_sets[&(*b"saka", *b"saka")][0], [2.0, 0.0, 0.0]);
     }
 
     // docs/item-use-particle-lifetime-observations.json density_ancestry_contract.

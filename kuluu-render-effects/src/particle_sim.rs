@@ -12959,6 +12959,29 @@ mod tests {
         }
     }
 
+    #[test]
+    fn mamook_fish_link_the_point_lists_of_the_enclosing_directory() {
+        let Some(assets) = retail_assets(165) else {
+            return;
+        };
+        for (name, list, first) in [
+            (b"sak1", b"saka", [-125.45, 0.0, -34.78]),
+            (b"sak2", b"saka", [-125.45, 0.0, -34.78]),
+        ] {
+            let def = assets.particle_def(*b"saka", name).expect("fish generator");
+            assert_eq!(def.point_list_position, Some(([0; 4], *list)));
+            let tracks = GeneratorTracks::resolve(def, *b"saka", &assets, None);
+            let (path, _) = tracks.point_path.expect("linked point list");
+            assert!(Vec3::from_array(path.sample(0.0)).distance(Vec3::from_array(first)) < 0.01);
+        }
+        let def = assets
+            .particle_def(*b"saka", b"sak3")
+            .expect("fish generator");
+        assert_eq!(def.point_list_position, Some(([0; 4], *b"sak1")));
+        let tracks = GeneratorTracks::resolve(def, *b"saka", &assets, None);
+        assert!(tracks.point_path.is_some());
+    }
+
     // The shipped zone DATs put two unrelated kinds of mesh behind a Camera generator. ROM 210's
     // `sun0` links the `suns` MMB dome, a solid authored around its x axis (extent 11.4 x 50.0 x
     // 49.5) — the case the aim-at-eye rotation describes. ROM 230's `bun4` links the `chob`
