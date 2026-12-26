@@ -457,6 +457,9 @@ enum MapOutcome {
     Reconnect {
         new_addr: std::net::SocketAddr,
         via_zoneline: Option<u32>,
+        /// Set by a fading Mog House exit or floor change; see
+        /// [`keepalive::login_pause`].
+        exit_login_at: Option<std::time::Instant>,
     },
 }
 
@@ -673,6 +676,7 @@ pub async fn run(
             MapOutcome::Reconnect {
                 new_addr,
                 via_zoneline,
+                exit_login_at,
             } => {
                 spawn_fallback = via_zoneline
                     .and_then(ffxi_zone::to_pos_for_line)
@@ -704,7 +708,11 @@ pub async fn run(
                 map.retarget(target, current_seed);
                 emit_stage(&event_tx, Stage::Zoning);
 
-                tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                tokio::time::sleep(keepalive::login_pause(
+                    exit_login_at,
+                    std::time::Instant::now(),
+                ))
+                .await;
             }
         }
     }

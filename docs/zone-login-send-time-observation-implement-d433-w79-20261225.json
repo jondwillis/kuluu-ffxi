@@ -1,0 +1,193 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w79",
+ "bead": "kuluu-next-o1jr",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, FFXI_NET_TRACE=1, Surveyref (charid 9), Southern San d'Oria and West Ronfaure",
+  "server": "shared xi-trial",
+  "host": "Mac mini; one Kuluu timing client of another worker ran beside it"
+ },
+ "sources": {
+  "datagrams": "the reference's [net] sendto/recvfrom log lines, stamped with time.monotonic() as read from its stderr",
+  "0x00B_and_0x00A": "scripts/reference_packet_tap.py s2c t_mono, same clock",
+  "login_retry_word": "u16 at datagram offset 34 of the plain 136-byte 0x00A datagram",
+  "raw_log": "not published",
+  "derived": "artifacts/implement-d433-w79/datagram-times.json"
+ },
+ "runs": [
+  {
+   "run": "floor1",
+   "case": "floor change",
+   "s2c_0x00B_to_s2c_0x00A": 3.238,
+   "last_send_before_0x00B": -0.037,
+   "last_old_connection_send": 0.376,
+   "login_send": 3.165,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.789,
+   "answered_after": 0.103
+  },
+  {
+   "run": "floor2",
+   "case": "floor change",
+   "s2c_0x00B_to_s2c_0x00A": 3.191,
+   "last_send_before_0x00B": -0.004,
+   "last_old_connection_send": 0.405,
+   "login_send": 3.187,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.781,
+   "answered_after": 0.035
+  },
+  {
+   "run": "floor3",
+   "case": "floor change",
+   "s2c_0x00B_to_s2c_0x00A": 3.172,
+   "last_send_before_0x00B": -0.002,
+   "last_old_connection_send": 0.412,
+   "login_send": 3.171,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.759,
+   "answered_after": 0.034
+  },
+  {
+   "run": "exit1",
+   "case": "Area you entered from",
+   "s2c_0x00B_to_s2c_0x00A": 3.193,
+   "last_send_before_0x00B": -0.01,
+   "last_old_connection_send": 0.401,
+   "login_send": 3.181,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.78,
+   "answered_after": 0.034
+  },
+  {
+   "run": "exit2",
+   "case": "Area you entered from",
+   "s2c_0x00B_to_s2c_0x00A": 3.483,
+   "last_send_before_0x00B": -0.013,
+   "last_old_connection_send": 0.71,
+   "login_send": 3.47,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.76,
+   "answered_after": 0.035
+  },
+  {
+   "run": "exit3",
+   "case": "Area you entered from",
+   "s2c_0x00B_to_s2c_0x00A": 3.196,
+   "last_send_before_0x00B": -0.019,
+   "last_old_connection_send": 0.392,
+   "login_send": 3.178,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.786,
+   "answered_after": 0.034
+  },
+  {
+   "run": "exit4",
+   "case": "Area you entered from",
+   "s2c_0x00B_to_s2c_0x00A": 3.173,
+   "last_send_before_0x00B": -0.001,
+   "last_old_connection_send": 0.411,
+   "login_send": 3.172,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.761,
+   "answered_after": 0.033
+  },
+  {
+   "run": "mhin1",
+   "case": "walked into the Mog House",
+   "s2c_0x00B_to_s2c_0x00A": 3.247,
+   "last_send_before_0x00B": -0.013,
+   "last_old_connection_send": 0.403,
+   "login_send": 3.233,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.83,
+   "answered_after": 0.035
+  },
+  {
+   "run": "mhin2",
+   "case": "walked into the Mog House",
+   "s2c_0x00B_to_s2c_0x00A": 3.217,
+   "last_send_before_0x00B": -0.029,
+   "last_old_connection_send": 0.385,
+   "login_send": 3.194,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.809,
+   "answered_after": 0.035
+  },
+  {
+   "run": "mhin3",
+   "case": "walked into the Mog House",
+   "s2c_0x00B_to_s2c_0x00A": 3.245,
+   "last_send_before_0x00B": -0.013,
+   "last_old_connection_send": 0.397,
+   "login_send": 3.232,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.834,
+   "answered_after": 0.035
+  },
+  {
+   "run": "zline1",
+   "case": "walked zone line 230 to 100",
+   "s2c_0x00B_to_s2c_0x00A": 3.261,
+   "last_send_before_0x00B": -0.012,
+   "last_old_connection_send": 0.398,
+   "login_send": 3.25,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.851,
+   "answered_after": 0.034
+  },
+  {
+   "run": "zline3",
+   "case": "walked zone line 230 to 100",
+   "s2c_0x00B_to_s2c_0x00A": 3.258,
+   "last_send_before_0x00B": -0.006,
+   "last_old_connection_send": 0.406,
+   "login_send": 3.252,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.846,
+   "answered_after": 0.035
+  },
+  {
+   "run": "zline2",
+   "case": "walked zone line 100 to 230",
+   "s2c_0x00B_to_s2c_0x00A": 3.169,
+   "last_send_before_0x00B": -0.172,
+   "last_old_connection_send": 0.239,
+   "login_send": 3.064,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.825,
+   "answered_after": 0.138
+  },
+  {
+   "run": "zline4",
+   "case": "walked zone line 100 to 230",
+   "s2c_0x00B_to_s2c_0x00A": 3.21,
+   "last_send_before_0x00B": -0.005,
+   "last_old_connection_send": 0.406,
+   "login_send": 3.205,
+   "login_retry_word": 1,
+   "login_after_last_old_send": 2.799,
+   "answered_after": 0.034
+  }
+ ],
+ "result": {
+  "observed": "Every run has exactly one login datagram on the wire before the answer. It carries retry word 1. It leaves 2.759 to 2.852 s after the last datagram on the old connection, and the server answers it. No datagram of any kind goes out in between. The span from 0x00B to that login varies with the old connection's last send: 3.064 to 3.470 s.",
+  "H1_one_login_2s_after_the_last_datagram": "refuted: the gap is 2.8 s, and the word is 1",
+  "H2_login_on_the_wire_at_1.2s_then_resend": "refuted as stated: nothing is on the wire at +1.2 s",
+  "rule": "One login, about 2.8 s after the last datagram on the old connection, marked as a resend (word 1). The old connection sends one more datagram about 0.4 s after 0x00B, so the login leaves about 3.2 s after 0x00B.",
+  "inference": "2.8 s reads as two 0.4 s periods plus the 2.0 s resend period, with the word 0 login counted but never transmitted. Not traced.",
+  "scope": "Mog House floor change (3), 'Area you entered from' (4), walked entry into the Mog House (3) and walked zone lines in both directions between zones 230 and 100 (4) all share it. !pos and !zone, login from the lobby and event-driven zone changes were not measured."
+ },
+ "kuluu_specification": {
+  "applies_to": "a fading Mog House exit or floor change",
+  "rule": "send the new connection's login 3.2 s after the 0x00B; Kuluu sends nothing after the 0x00B, so it counts from the 0x00B",
+  "retry_word": "Kuluu keeps 0 on its first login; the word is not player-visible",
+  "bound": "the wait never exceeds 3.2 s after the 0x00B; the 2 s login resend covers a lost datagram",
+  "not_changed": "walked zone lines keep the 1.5 s pause although the reference shares the rule there"
+ },
+ "not_established": [
+  "why the word 0 login is not transmitted",
+  "the rule's value on a lossy link; one exit had a late leave datagram and kept 2.76 s from it"
+ ]
+}
