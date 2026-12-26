@@ -1,0 +1,96 @@
+{
+ "title": "Fishing result-to-idle after requests moved to the periodic datagram",
+ "bead": "kuluu-next-dwfc.2.16",
+ "identity": {
+  "kuluu": "build/implement-d433/kuluu-d58be4bf0 (main d58be4bf0), baseline menu profile, --timing",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why transport --from trial",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), copies of the sv4 pair",
+  "host": "Mac mini, quiet hold, no build or other client; 1-minute load 3.1 to 9.0",
+  "actor": "implement-d433-w64",
+  "date": "2026-12-25"
+ },
+ "method": "Result status to the first status 0 on one monotonic clock. Kuluu: agent-socket events (b1/fish.py). Reference: control state poll every 20 ms (b1/reffish.py). Selbina bank (44.5,1.04142,-44.5) rot 64, skill 20, Willow rod 17391, Little Worm 17396. 'forced' means !exec player:setAnimation during the cast wait (status 56), about 2 s after it.",
+ "kuluu_s": {
+  "62 release before the bite": [
+   4.001,
+   3.999,
+   4.0,
+   4.338,
+   4.436
+  ],
+  "62 no bite (server)": [
+   3.816,
+   3.999,
+   4.004,
+   3.904,
+   4.016,
+   4.001,
+   3.981,
+   4.029,
+   4.04,
+   4.015,
+   4.024,
+   3.997,
+   4.02,
+   4.001,
+   3.968
+  ],
+  "59 forced": [
+   5.606,
+   5.603,
+   5.303,
+   5.625,
+   5.623
+  ],
+  "60 forced": [
+   5.201,
+   5.255,
+   5.146,
+   5.259,
+   5.201
+  ],
+  "60 natural (Enter 3.2 s into the fight)": [
+   5.617,
+   5.468
+  ],
+  "58 natural (item catch)": [
+   6.616,
+   6.003
+  ]
+ },
+ "reference_s": {
+  "59 forced": [
+   5.006,
+   5.148,
+   4.945
+  ],
+  "60 forced": [
+   4.919,
+   4.882,
+   4.947
+  ],
+  "62 release before the bite": [
+   3.703,
+   3.78,
+   3.709
+  ],
+  "stored means (docs/fishing-paired-observations-survey-131d-w44-20261205.json)": {
+   "58": 5.8,
+   "59": 5.07,
+   "60": 4.92,
+   "62": 3.71
+  }
+ },
+ "medians_and_differences": {
+  "62 release": "Kuluu 4.001, reference 3.709, +0.29 s",
+  "59 forced": "Kuluu 5.606, reference 5.006, +0.60 s",
+  "60 forced": "Kuluu 5.201, reference 4.919, +0.28 s",
+  "60 natural": "Kuluu 5.54 (n=2), stored 4.92, +0.62 s",
+  "58 natural": "Kuluu 6.31 (n=2), stored 5.80, +0.51 s; too few samples"
+ },
+ "score": "Rule: Bead acceptance 0.3 s. 62 holds (0.29). 59 fails (0.60, also outside the rows' 0.5 s). 60 holds forced (0.28) and fails natural (n=2). 58 is not decided (n=2). No constant changed: no-build worker.",
+ "not_measured": "natural rod break 59; 58 with n of 5; 60 natural with n of 5.",
+ "golden": "none: timing has no state path",
+ "evidence": "artifacts/implement-d433-w64/b1/"
+}
