@@ -1,0 +1,15 @@
+{
+ "id": "particle-warmup-stage23-check-parked-implement-d433-w128-20261226",
+ "bead": "kuluu-next-llgea",
+ "author": "implement-d433-w128",
+ "date": "2026-12-26",
+ "host": "Mac mini",
+ "result": "no measurement",
+ "reason": "Time Machine ran (tmutil Running = 1, phase Copying) from 15:57:29 UTC; percent 0.061 at about 08:25 PST and \n\n\n0.06216301578111414 later, its own estimate about 26000 s. The brief requires Running = 0 for every timing run. No client was launched and no character was staged.",
+ "ready": {
+  "build": ".claude/worktrees/implement-d433-w63/build/implement-d433-w63/kuluu-b345b960e (stage 23, stage23.log tests_exit=0)",
+  "baseline": "kuluu-4c239fdcf in the same directory",
+  "scripts": "artifacts/implement-d433-w128/llgea/{run.py,an.py,launch.sh,pd.sh,vis.sh,db.sh}; copies of implement-d433-w118's with this actor, a Time Machine refusal (exit 7), the overlay debug log, and launcher and hold fields in an.py; parsed, not run",
+  "stage": "charid 18 Surveyfivn, account sv5nat1114: from zone 260 (321,0.461,-211) to zone 15 (-227.8,72.4,678.8); restore after"
+ }
+}
