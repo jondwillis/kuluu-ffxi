@@ -782,11 +782,12 @@ const OP_LANGUAGE_CODE: u8 = 0x9C;
 /// (reference handler 0x100ba100; runtime/portable/gamecore_slots.c slot 421).
 const LANGUAGE_CODE_ENGLISH: i32 = 2;
 /// 0xB1: a value from the client's settings word into the +2 operand, picked by the sub byte.
-/// Only [`CLIENT_WORD_CONSTANT`] is written; the settings the other subs read are not identified
-/// (docs/event-client-word-opcodes-reference-implement-084c-w570-20261225.md).
+/// Subs 0 and 1 read setting bits that are clear in the reference baseline, so they store 0
+/// (docs/audio-particle-blink-live-checks-implement-084c-w603-20261226.json).
 const OP_CLIENT_WORD: u8 = 0xB1;
 /// The 0xB1 sub that stores 1 whatever the client's settings are.
 const CLIENT_WORD_CONSTANT: u8 = 2;
+const CLIENT_WORD_SETTINGS: std::ops::RangeInclusive<u8> = 0..=1;
 const CLIENT_WORD_DEST_OFS: usize = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
@@ -5054,8 +5055,11 @@ impl EventVm {
                     self.advance(op);
                 }
                 OP_CLIENT_WORD => {
-                    if self.byte_at(1) == CLIENT_WORD_CONSTANT {
+                    let sub = self.byte_at(1);
+                    if sub == CLIENT_WORD_CONSTANT {
                         self.setworkofs(CLIENT_WORD_DEST_OFS, 1, 0);
+                    } else if CLIENT_WORD_SETTINGS.contains(&sub) {
+                        self.setworkofs(CLIENT_WORD_DEST_OFS, 0, 0);
                     }
                     self.advance(op);
                 }
@@ -11593,13 +11597,15 @@ mod tests {
         assert_eq!(e.work_zone(2), LANGUAGE_CODE_ENGLISH);
     }
 
-    /// 0xB1 sub 2 stores 1 and steps 4; the subs that read unidentified settings leave the
-    /// operand alone and step the same width.
+    /// 0xB1 sub 2 stores 1, subs 0 and 1 store 0, and another sub leaves the operand alone.
+    /// All step 4.
     #[test]
-    fn client_word_sub_two_stores_one() {
+    fn client_word_stores_the_baseline_settings() {
+        const BEFORE: i32 = 7;
         let dest = (WORK_ZONE_BASE as u16 + 2).to_le_bytes();
-        for (sub, stored) in [(CLIENT_WORD_CONSTANT, 1), (0, 0), (1, 0)] {
+        for (sub, stored) in [(CLIENT_WORD_CONSTANT, 1), (0, 0), (1, 0), (3, BEFORE)] {
             let mut e = vm(vec![OP_CLIENT_WORD, sub, dest[0], dest[1], OP_END], vec![]);
+            e.work_zone.lock().unwrap()[2] = BEFORE as _;
             assert_eq!(e.step(), StepResult::Done);
             assert_eq!(e.work_zone(2), stored, "sub {sub}");
             assert_eq!(e.exec_pointer(), 4, "sub {sub}");
