@@ -49,6 +49,12 @@ fn viewer_and_group_select_explicit_nonfinite_policy() {
         };
         let viewer = crate::ViewerCorePlugin::<()>::default().with_pose_policy(policy);
         assert_eq!(viewer.pose_policy, policy);
+        let mut composed = App::new();
+        composed.add_plugins(viewer.actor_pose_plugins());
+        assert_eq!(
+            composed.world().resource::<ActorPoseSettings>().policy,
+            policy
+        );
         let mut app = App::new();
         app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
             policy,

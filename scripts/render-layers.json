@@ -92,6 +92,7 @@
   "fishing_nudge": "actors",
   "chair_seat": "actors",
   "fishing_rod": "actors",
+  "item_use_presentation": "actors",
   "jump": "actors",
   "knockback_shove": "actors",
   "fishing_spot": "world",

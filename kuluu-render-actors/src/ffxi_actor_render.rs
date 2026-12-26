@@ -9783,6 +9783,7 @@ pub fn dispatch_action_overlay(
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
     follow_ups: Option<Res<crate::melee_swing::follow_up_swing::FollowUpSwings>>,
+    item_use: Option<Res<crate::item_use_presentation::ItemUsePresentation>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -9802,6 +9803,12 @@ pub fn dispatch_action_overlay(
         else {
             continue;
         };
+        if !crate::item_use_presentation::ItemUsePresentation::admits(
+            item_use.as_deref(),
+            action_kind,
+        ) {
+            continue;
+        }
         let Some(mut actor) = q_actors.iter_mut().find(|a| a.world_id == actor_id) else {
             continue;
         };
@@ -17250,6 +17257,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             None,
+                            None,
                         )
                     },
                 )
@@ -17424,6 +17432,24 @@ mod pose_resolution_tests {
         assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
     }
 
+    // Retail-DAT guard (skips without an install).
+    #[test]
+    fn an_item_start_without_the_item_plugin_holds_no_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        world.remove_resource::<crate::item_use_presentation::ItemUsePresentation>();
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+    }
+
     pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
         let mut world = World::new();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();
@@ -17431,6 +17457,7 @@ mod pose_resolution_tests {
         world.init_resource::<crate::melee_swing::MeleeTravel>();
         world.init_resource::<ActorDatRoot>();
         world.init_resource::<crate::combat_stance::EntityMotion>();
+        world.insert_resource(crate::item_use_presentation::ItemUsePresentation);
         let ent = world.spawn(actor).id();
         (world, ent)
     }
@@ -17510,6 +17537,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             follow_ups,
+                            None,
                         )
                     },
                 )
@@ -17574,6 +17602,7 @@ mod pose_resolution_tests {
                         last,
                         suffix,
                         root,
+                        None,
                         None,
                     )
                 },
@@ -17857,6 +17886,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             None,
+                            None,
                         )
                     },
                 )
@@ -17971,6 +18001,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                         )
                     },
@@ -18095,6 +18126,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                         )
                     },
