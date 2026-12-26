@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-boad.1", "kuluu-next-boad.2", "kuluu-next-r2sp.1", "kuluu-next-8dq", "kuluu-next-chs5", "kuluu-next-bjyf", "kuluu-next-t7c5"],
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing, 1280x720"},
+  "kuluu": {"commit": "540f623d1", "profile": "run-client.py baseline menu profile, minimal-ui, --timing"},
+  "server": "shared xi-trial",
+  "host": "MacBook (load 25 to 55; Kuluu key-drive bursts ran at 15 to 20 fps, ScreenCaptureKit bursts at 34 to 36 fps)",
+  "characters": {"reference": "Surveyref (charid 9)", "kuluu": "Surveynat (charid 10)"},
+  "evidence_root": "artifacts/implement-084c-w543",
+  "mount_setup": "Bastok Markets. Reference at !pos -342 -10 -154 235; Kuluu 5 yalms ahead at -337, turned to face it. GM !mount 0 and /dismount. Times are seconds after the send stamp; dis/b, remote/m-kuluu and remote/m-ref hold both windows from one ScreenCaptureKit helper.",
+  "cases": {
+    "kuluu-next-boad.1": {
+      "status": "different",
+      "inputs": "!mount 0, wait 8 s, F1, /dismount on both clients",
+      "reference": "Dismount motion starts at 2.03 s. The departing chocobo is opaque to 4.62 s, translucent at 4.64, 4.67, 4.73, 4.76 and 4.78 s, and gone at 4.81 s: a ramp of about 0.17 to 0.2 s that starts about 2.6 s after the first motion (dis/ref-end.png).",
+      "kuluu": "The chocobo is opaque to 4.85 s and gone at 4.88 s, with no translucent frame (dis/kul-end.png). Also k-dismount/fade.png on open capture.",
+      "writer": "kuluu-render-actors/src/mount_departure.rs: mount_schedule returns hide_at = frame + duration/2 of the ActorFadeOnCaster stage (frame 150, duration 12) and present_departing_mounts hides there. Replace with a falling alpha ramp on the mount actor from frame 150 to 162 (1.0 to 0.0, linear), then hide. Reuse the whole-actor composite path of actor_arrival.rs. No other arrival may change."
+    },
+    "kuluu-next-boad.2": {
+      "status": "different",
+      "inputs": "Self target (F1), !mount 0, /dismount",
+      "correction": "The earlier record says the reference drops the self target line and restores it about 3.1 s later. The stored reference-v12 frames hold no target panel, and its own nameplate is visible in every frame. The observed change at 3.1 s is the own nameplate moving from mounted height to standing height. A live run with a self target shows the Target panel on screen through the whole sequence.",
+      "reference": "Target panel present from 0.0 to 7.0 s (dis/ref-panel.png). Own nameplate stays at mounted height from the first motion (2.03 s) to 5.04 s and is at standing height at 5.09 s: 3.06 s after the first motion (dis/ref-drop.png; ref-stored/v12-top.png captures 04 to 22). The other player's plate follows the same rule.",
+      "kuluu": "Target panel present throughout. Own nameplate and target arrow move to standing height on the first dismount frame (k-dismount/sheet3.png, dis/kul-start.png). The other rider's plate does the same.",
+      "writer": "kuluu-render-actors/src/scene.rs removes MountedRider as soon as snap.mount_of(wire) is None, and kuluu-render-core/src/nameplate_locator.rs nameplate_anchor drops MOUNTED_ANCHOR_RISE with it. Keep the mounted anchor, for own and remote riders, until the rider's coff routine ends (its locks run 180 frames, 3.0 s), then lower it in one step. A dismount with no departure routine lowers at once. MountDepartures::departing ends at the chocobo hide (2.6 s), so it alone is too short. MountedRider also feeds target_cursor.rs and combat_popup.rs; check both."
+    },
+    "kuluu-next-r2sp.1": {
+      "status": "matched",
+      "reference_remote": "Reference watches Kuluu's character mount: plate rises at 1.06 s, the rider stays opaque and lifts into the seat from 1.11 to 1.20 s, and only the chocobo fades in from 1.11 to about 1.45 s (remote/ref-remote-zoom.png).",
+      "kuluu_remote": "Kuluu watches the reference character mount: the rider is opaque and seated in one step at 1.61 s and only the chocobo fades in from 1.61 to 2.00 s (remote/kul-remote-mount.png).",
+      "kuluu_self": "Rider opaque and seated in the first changed frame; chocobo ghost, denser, then opaque in about 0.45 s (k-mount/sheet.png), as in the recorded reference self view.",
+      "not_checked": "Equipment change while mounted; the one-frame absence on a first mount of a session."
+    },
+    "kuluu-next-8dq": {
+      "status": "matched",
+      "inputs": "Northern San d'Oria, 6 yalms from Home Point #2 (index 113), untargeted and Tab-targeted",
+      "reference": "Stored names/ref-hp2-targeted.png (2026-11-02): crystal and target cursor, no overhead name.",
+      "kuluu": "No overhead name untargeted or targeted; target panel reads Home Point #2; NPC Bacherume keeps its name (names/k-hp2.png, names/k-hp2t.png)."
+    },
+    "kuluu-next-chs5": {
+      "status": "matched",
+      "inputs": "Offline stage chars.moghouse=10, Bastok Markets, pos 0,0,0 rot 192, then log in and wait for the Moogle; then face 0 0 3 rot 0",
+      "reference": "Stored reference-v30-mh, v32-mh-plates (chs5/ref-40-origin.png, ref-41-pos2.png).",
+      "kuluu": "At the entry pose the player and Moogle plates stack in the same two rows as the reference with no overlapping glyphs (chs5/entry-zoom.png). At the separated pose both plates sit over their actors as in the reference (chs5/pos2.png).",
+      "incidental_unverified": "After a GM setPos back to 0,0,0 inside the house, Kuluu's camera rests farther than at entry and the two plates overlap again (chs5/origin.png). The reference has no capture of a warp back to the origin."
+    },
+    "kuluu-next-bjyf": {
+      "status": "matched",
+      "inputs": "West Ronfaure !pos -20/-30 -53.6 138..142 100, heading east, hold numpad8",
+      "reference": "Stored survey-67d9-p15: crosses in about 3 s.",
+      "kuluu": "Three walks: from x=-20 zone-out at 3.1 s; from x=-30 at 5.4 to 5.5 s. Each walk holds at x about -15.7 for about 2 s (zone-entry lock), then zones to East Ronfaure (101). A further 5 s walk east moves steadily to x=7.25 with no stall."
+    },
+    "kuluu-next-t7c5": {
+      "status": "matched",
+      "inputs": "Offline stage Southern San d'Oria pos 104,-4,-57.35 rot 0; hold numpad8 3 s, turn numpad4 1 s, hold numpad8 3 s",
+      "reference": "Stored Bead observation 2026-11-30: the player turns but cannot move; walk animation in place.",
+      "kuluu": "Position stays 104.00, -4.0, -57.35; heading changes; walk animation plays in place (t7c5/sheet.png).",
+      "not_checked": "The second staged height, -2.127, was not re-run."
+    }
+  },
+  "other_differences_seen": ["With the own character targeted, Kuluu draws the overhead target arrow above it. The reference frames after the dismount show the Target panel and no arrow above the own character (dis/ref-arrow.png, dis/kul.png). No row added."],
+  "not_run": {"beads": ["kuluu-next-wbwy", "kuluu-next-yk0b", "kuluu-next-x7uj"], "reason": "Each needs a local server slot with a fixture: synaggro-mob-231, the packet inject shim, and michaela-talk-404-405. On the shared server Michaela's talk opens no event, so x7uj was not reproduced. The rows stay unverified."}
+}

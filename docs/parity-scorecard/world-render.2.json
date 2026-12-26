@@ -11202,11 +11202,11 @@
   {
    "family": "world-render",
    "scenario": "Mounting a chocobo: rider stays opaque while only the mount fades in",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-11-08: in the reference self mount the rider stays opaque and only the chocobo ghosts in. In a Kuluu (2423462) remote mount rider and chocobo both vanish and fade in together. The reference remote view is not captured. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 2026-12-25 on 540f623d1, self and another player: in both clients the rider stays opaque and only the chocobo fades in over about 0.35 to 0.45 s.",
    "bead": "kuluu-next-r2sp.1",
-   "evidence": "/tmp/kuluu-jw/rmnt/rmnt-sheet.png; /tmp/kuluu-jw/mnt/mnt-sheet.png",
-   "identity": "october"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/remote/ref-remote-zoom.png, remote/kul-remote-mount.png, k-mount/sheet.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "world-render",

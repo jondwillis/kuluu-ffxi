@@ -427,20 +427,20 @@
   {
    "family": "nameplate",
    "scenario": "Home Point crystal: nameplate suppressed",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows no name over Home Point #1; Kuluu draws it. User paired screenshot 2026-11-02. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "2026-12-25 on 540f623d1 against the stored reference frame: Home Point #2 has no overhead name, untargeted or targeted; an ordinary NPC keeps its name.",
    "bead": "kuluu-next-8dq",
-   "evidence": "artifacts/nameplate-visibility-20261102/user-pair.png",
-   "identity": "october"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/names/k-hp2.png, names/k-hp2t.png, names/ref-hp2-targeted.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "nameplate",
    "scenario": "Mog House origin: player and Moogle nameplates stacked without overlap",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the player name and a green Moogle plate one line below; Kuluu draws both at one screen position so they overlap. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "2026-12-25 on 540f623d1 against the stored reference frames: at the entry pose the two plates stack in the same rows with no overlap; a separated pose also agrees. Within tolerance: owned name face.",
    "bead": "kuluu-next-chs5",
-   "evidence": "artifacts/nameplate-size-20261110 reference-v30-mh and native-v104-mh",
-   "identity": "october"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/chs5/entry-zoom.png, chs5/pos2.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "nameplate",
