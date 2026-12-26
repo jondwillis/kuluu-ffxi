@@ -757,7 +757,11 @@ pub fn apply_items_auto_order(
 }
 
 /// The Inventory as last seen in a zone, to tell an arriving item from a
-/// repeated snapshot. `None` until the first look after a zone change.
+/// repeated snapshot. `None` until the first look after a zone change. No
+/// look counts until the login load is complete: the server sends the worn
+/// items ahead of the rest of the bag, and the reference keeps every item at
+/// its slot position
+/// (docs/scorecard-unverified-rows-implement-084c-w540-20261225.json).
 #[derive(Resource, Debug, Default)]
 pub struct InventoryArrivals {
     seen: Option<Vec<(u8, u16, u32)>>,
@@ -838,7 +842,10 @@ pub fn sort_arriving_items_system(
         return;
     }
     let snap = &scene.snapshot;
-    if snap.stage != kuluu_snapshot::Stage::InZone || snap.dialog.is_some() {
+    if snap.stage != kuluu_snapshot::Stage::InZone
+        || snap.dialog.is_some()
+        || !snap.inventory_initial_load_complete
+    {
         return;
     }
     let Some(items) = snap.container(CONTAINER).map(|c| c.items.as_slice()) else {
@@ -1005,6 +1012,7 @@ mod tests {
             .world_mut()
             .resource_mut::<kuluu_render_core::snapshot::SceneState>();
         scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+        scene.snapshot.inventory_initial_load_complete = true;
         scene.snapshot.containers = vec![kuluu_snapshot::ContainerView {
             id: ffxi_proto::map::container::LOC_INVENTORY,
             capacity: 30,
@@ -1017,6 +1025,61 @@ mod tests {
             .resource_mut::<Messages<InventorySortRequested>>()
             .drain()
             .count()
+    }
+
+    /// The server sends the worn items first and marks the load complete after
+    /// the rest of the bag.
+    fn login_app() -> App {
+        let mut app = arrival_app(ItemAutoSort::default());
+        app.insert_resource(InventoryArrivals::default());
+        set_inventory(&mut app, &[slot(5, 12631, 1)]);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .inventory_initial_load_complete = false;
+        app.update();
+        set_inventory(
+            &mut app,
+            &[slot(1, 640, 1), slot(3, 4096, 1), slot(5, 12631, 1)],
+        );
+        app.update();
+        app
+    }
+
+    fn order_of(app: &App) -> Vec<u8> {
+        app.world().resource::<SortOptions>().order.clone()
+    }
+
+    #[test]
+    fn the_login_load_leaves_worn_items_at_their_slots() {
+        let app = login_app();
+        assert!(
+            order_of(&app).is_empty(),
+            "slot order: {:?}",
+            order_of(&app)
+        );
+    }
+
+    #[test]
+    fn after_login_an_arrival_goes_last_and_a_vacated_slot_leaves() {
+        let mut app = login_app();
+        let bag = [
+            slot(1, 640, 1),
+            slot(2, 4098, 1),
+            slot(3, 4096, 1),
+            slot(5, 12631, 1),
+        ];
+        set_inventory(&mut app, &bag);
+        app.update();
+        assert_eq!(order_of(&app), [1, 3, 5, 2]);
+        set_inventory(&mut app, &[bag[0].clone(), bag[1].clone(), bag[3].clone()]);
+        app.update();
+        assert_eq!(order_of(&app), [1, 5, 2]);
+        // A zone change forgets what was seen; the order stays.
+        app.insert_resource(InventoryArrivals::default());
+        set_inventory(&mut app, &[bag[0].clone(), bag[1].clone(), bag[3].clone()]);
+        app.update();
+        assert_eq!(order_of(&app), [1, 5, 2]);
     }
 
     /// Tunic, Copper Ore, then a Fire Crystal arriving in slot 3.

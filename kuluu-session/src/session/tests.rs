@@ -7089,6 +7089,41 @@ fn equip_set_packet_layout_matches_server_struct() {
 }
 
 #[test]
+fn equipset_packet_holds_the_count_and_one_entry_per_slot() {
+    let entry = |container_index, equip_slot, container| crate::state::EquipSetEntry {
+        container_index,
+        equip_slot,
+        container,
+    };
+    let buf = build_subpacket_equipset(0xBEEF, &[entry(7, 1, 0), entry(0, 2, 0), entry(3, 5, 8)]);
+    assert_eq!(buf.len(), 0x48);
+    let hdr_word = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(
+        hdr_word & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::EQUIPSET_SET
+    );
+    assert_eq!(
+        (hdr_word >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+        18
+    );
+    assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0xBEEF, "sync");
+    assert_eq!(buf[4..8], [3, 0, 0, 0], "count and padding");
+    assert_eq!(buf[8..20], [7, 1, 0, 0, 0, 2, 0, 0, 3, 5, 8, 0]);
+    assert!(buf[20..].iter().all(|b| *b == 0));
+}
+
+#[test]
+fn equipset_packet_stops_at_sixteen_entries() {
+    let entries = [crate::state::EquipSetEntry {
+        container_index: 1,
+        equip_slot: 2,
+        container: 0,
+    }; 20];
+    let buf = build_subpacket_equipset(1, &entries);
+    assert_eq!((buf.len(), buf[4]), (0x48, 16));
+}
+
+#[test]
 fn item_stack_packet_layout_matches_server_struct() {
     // GP_CLI_COMMAND_ITEM_STACK (vendor/server/src/map/packets/c2s/0x03a_item_stack.h):
     // a single u32 Category (container id) after the 4-byte subpacket header.

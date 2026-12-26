@@ -427,6 +427,32 @@ pub(super) fn current_context(
             art,
         })
 }
+/// The monipulator's Magic keeps the legacy routing, not these catalogue lists.
+pub(super) fn magic_filtered(snapshot: &SceneSnapshot) -> bool {
+    snapshot.stage == Stage::InZone
+        && snapshot.self_char_id.is_some_and(|id| id != 0)
+        && (snapshot
+            .received_self_login_form
+            .is_some_and(|word| word != 0)
+            || snapshot.received_clistatus_main_job == Some(MONSTROSITY_JOB))
+}
+
+/// Magic opens as soon as the zone-in login packet names an ordinary form. The
+/// job report and the spell list arrive seconds later, and the reference keeps
+/// Magic enabled from zone-in (docs/magic-abilities-availability-observations.json).
+pub(super) fn magic_lists_publishable(snapshot: &SceneSnapshot) -> bool {
+    snapshot.received_self_login_form == Some(0) && !magic_filtered(snapshot)
+}
+
+/// The spells the lists show, in display order: none until the list arrives.
+pub(super) fn listed_spells<'a>(snapshot: &SceneSnapshot, order: &'a [u16]) -> &'a [u16] {
+    if snapshot.spells_known_received {
+        order
+    } else {
+        &[]
+    }
+}
+
 pub(super) fn magic_help(category: MagicCategory) -> CatalogueCategoryHelp {
     match category {
         MagicCategory::White => CatalogueCategoryHelp::WhiteMagic,

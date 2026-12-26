@@ -28,7 +28,7 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::world_commands::WorldCommandsSurface;
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
-use kuluu_snapshot::{SceneSnapshot, Stage};
+use kuluu_snapshot::{SceneSnapshot, Stage, MONSTROSITY_JOB};
 
 mod input;
 mod model;

@@ -3930,6 +3930,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::UseItem { .. } => (),
         AgentCommand::MazeTabulaCommit { .. } => (),
         AgentCommand::Equip { .. } => (),
+        AgentCommand::EquipSet { .. } => (),
         AgentCommand::StackInventory { .. } => (),
         AgentCommand::DeliveryBox { .. } => (),
         AgentCommand::DeliveryTake { .. } => (),

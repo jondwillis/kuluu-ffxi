@@ -4748,6 +4748,15 @@ pub enum MogMenuRow {
     Gardening,
 }
 
+/// One slot of an equipment set request: the item instance to wear, or index 0
+/// of container 0 to empty the slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EquipSetEntry {
+    pub container_index: u8,
+    pub equip_slot: u8,
+    pub container: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum AgentCommand {
@@ -5160,6 +5169,11 @@ pub enum AgentCommand {
         container_index: u8,
 
         equip_slot: u8,
+    },
+
+    /// Wear a stored equipment set: one request for all its slots.
+    EquipSet {
+        entries: Vec<EquipSetEntry>,
     },
 
     /// Ask the server to consolidate same-id partial stacks in a container
