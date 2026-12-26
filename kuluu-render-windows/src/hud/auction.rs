@@ -798,6 +798,14 @@ impl Plugin for AuctionPresentationPlugin {
     }
 }
 
+/// The item menu row last used, and the list row it was used on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemMenuUse {
+    pub item_id: u16,
+    pub stack: bool,
+    pub row: usize,
+}
+
 #[derive(Resource, Debug, Clone, PartialEq)]
 pub struct AuctionScreenState {
     /// The UI is open (the counter menu was triggered and not yet Esc'd out).
@@ -826,6 +834,9 @@ pub struct AuctionScreenState {
     /// The side-menu row last used on a Sales Status listing; the menu reopens
     /// there.
     pub sale_menu_cursor: usize,
+    /// The item menu reopens on this row for the same list row. It ends with
+    /// the screen.
+    pub item_menu_use: Option<ItemMenuUse>,
 }
 
 impl Default for AuctionScreenState {
@@ -843,6 +854,7 @@ impl Default for AuctionScreenState {
             catalog_cursor: 0,
             awaiting_quote: false,
             sale_menu_cursor: SALE_MENU_PRICE_HISTORY,
+            item_menu_use: None,
         }
     }
 }
@@ -865,6 +877,14 @@ impl AuctionScreenState {
             item_facts,
             ..Default::default()
         };
+    }
+
+    /// The row the item menu opens on for this list row: the one last used on
+    /// it, else Price History.
+    pub fn item_menu_row(&self, item_id: u16, stack: bool) -> usize {
+        self.item_menu_use
+            .filter(|used| used.item_id == item_id && used.stack == stack)
+            .map_or(0, |used| used.row)
     }
 
     /// The leaf currently browsed in the catalog.

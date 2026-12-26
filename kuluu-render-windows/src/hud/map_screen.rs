@@ -1764,8 +1764,7 @@ pub(crate) fn update_map_placed_markers(
         .displayed_zone(scene_state.snapshot.zone_id)
         .unwrap_or(0);
     let aabb = map_view.visible_aabb;
-    let (user, landmarks) = (map_markers.slots(zone), map_markers.landmark_slots(zone));
-    let markers: Vec<Option<&MapMarker>> = user.into_iter().chain(landmarks).collect();
+    let markers = map_markers.drawn(zone, map_state.shows_landmarks());
 
     for (dot, mut node) in dot_q.iter_mut() {
         let world = markers

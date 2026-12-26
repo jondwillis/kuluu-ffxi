@@ -2,7 +2,7 @@ use super::*;
 
 use kuluu_render::hud::auction::{
     self, AhNode, AhRegion, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay,
-    HistoryReturn, SaleUnit, SellPick, SortChoice, YesNo,
+    HistoryReturn, ItemMenuUse, SaleUnit, SellPick, SortChoice, YesNo,
 };
 use kuluu_render::hud::digit_spinner::DigitSpinner;
 
@@ -633,10 +633,13 @@ pub(super) fn auction_confirm(
             cursor,
             overlay: None,
         } => {
-            if catalog.get(cursor).is_some() {
+            if let Some(row) = catalog.get(cursor) {
+                let menu_cursor = screen.item_menu_row(row.item_id, row.stack);
                 screen.screen = AhScreen::Catalog {
                     cursor,
-                    overlay: Some(CatalogOverlay::ItemMenu { cursor: 0 }),
+                    overlay: Some(CatalogOverlay::ItemMenu {
+                        cursor: menu_cursor,
+                    }),
                 };
             }
         }
@@ -649,6 +652,17 @@ pub(super) fn auction_confirm(
         } => {
             let row = catalog.get(cursor).copied()?;
             screen.catalog_cursor = cursor;
+            // Bid is dim and inert for a row with no listing.
+            if menu_cursor == auction::ITEM_MENU_BID_ROW
+                && !auction::bid_available(screen, &scene_state.snapshot)
+            {
+                return None;
+            }
+            screen.item_menu_use = Some(ItemMenuUse {
+                item_id: row.item_id,
+                stack: row.stack,
+                row: menu_cursor,
+            });
             match menu_cursor {
                 0 => {
                     send(
@@ -663,9 +677,6 @@ pub(super) fn auction_confirm(
                         return_to: HistoryReturn::Catalog,
                     };
                 }
-                // Bid is dim and inert for a row with no listing.
-                auction::ITEM_MENU_BID_ROW
-                    if !auction::bid_available(screen, &scene_state.snapshot) => {}
                 auction::ITEM_MENU_BID_ROW => {
                     let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
                     screen.screen = AhScreen::BidPrice {
@@ -1138,6 +1149,46 @@ mod tests {
                 AhScreen::BidPrice { item_no: 610, stack: s, .. } if s == stack
             ));
         }
+    }
+
+    #[test]
+    fn the_item_menu_reopens_on_the_row_last_used_on_that_item() {
+        let (mut screen, mut scene, inv, tx, _rx) = fixture();
+        let listing = |item_id| kuluu_snapshot::AhListingView {
+            item_id,
+            singles_for_sale: 1,
+            stacks_for_sale: None,
+        };
+        scene.snapshot.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            category: 0,
+            total: 2,
+            listings: vec![listing(640), listing(641)],
+        });
+        let list = |cursor| AhScreen::Catalog {
+            cursor,
+            overlay: None,
+        };
+        let item_menu = |cursor, row| AhScreen::Catalog {
+            cursor,
+            overlay: Some(CatalogOverlay::ItemMenu { cursor: row }),
+        };
+        for used in [auction::ITEM_MENU_BID_ROW, 0] {
+            screen.screen = item_menu(0, used);
+            auction_confirm(&mut screen, &mut scene, &inv, &tx);
+            screen.screen = list(0);
+            auction_confirm(&mut screen, &mut scene, &inv, &tx);
+            assert_eq!(screen.screen, item_menu(0, used));
+        }
+        screen.screen = item_menu(0, auction::ITEM_MENU_BID_ROW);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        screen.screen = list(1);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, item_menu(1, 0), "another item");
+        screen.close();
+        screen.open();
+        screen.screen = list(0);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, item_menu(0, 0), "a reopened auction");
     }
 
     /// A row with no listing keeps the item menu on Enter at Bid.
