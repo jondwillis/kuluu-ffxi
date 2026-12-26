@@ -358,14 +358,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         graphics_store_obj.path().exists(),
         &mut loaded_graphics,
     );
-    // The baseline profile hides the Chat Layout row, so a layout saved by an
-    // Enhanced session must not reach it; the store writes that layout back.
-    let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline).then(|| {
-        std::mem::replace(
-            &mut loaded_graphics.chat_layout,
-            kuluu_render::graphics_settings::ChatLayout::Unified,
-        )
-    });
+    let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline)
+        .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut loaded_graphics.chat_layout))
+        .flatten();
 
     // FFXI_FULLSCREEN forces exclusive fullscreen so macOS presents Direct instead of Composited
     // (native ⌃⌘F stays Composited); the Metal HUD's Composited/Direct flag then isolates whether

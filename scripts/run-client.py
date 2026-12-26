@@ -26,6 +26,56 @@ ROOT = Path(__file__).resolve().parents[1]
 CHAT_KEEP_VISIBLE = {'log1_reactive': 0, 'log1_min_lines': 4}
 
 
+# Config names that the client reads from client-options.json, by the switch name in that file.
+OPTION_SWITCHES = {
+    'auto_target': 'auto_target', 'area_display': 'area_effect', 'target_expressions': 'target_effects',
+    'party_icon_display': 'party_status_icons', 'timer_display': 'status_timers',
+    'furniture_camera_collision': 'furnishing_camera_collision',
+}
+# Config > Windows > Multi-window values, by the graphics.json chat_layout that holds them.
+MULTI_WINDOW_LAYOUTS = ('Vertical', 'SideBySide', 'Unified')
+# Config names that no seeded file holds, with the route that does work.
+UNSEEDABLE = {
+    'keyboard_size': 'use --keyboard or --keybinds',
+    'effects_volume': 'set it in the running client Config menu',
+    'music_volume': 'set it in the running client Config menu',
+    'chat_timestamp': 'type /timestamp in the running client',
+    'style_lock': 'the server holds it',
+}
+
+
+def route_config(values, chat_layout):
+    """Split --config-set values by the file the client reads them from.
+
+    Returns (client-config values, client-options switches, chat_layout). Raises ValueError for a
+    value that a seeded file cannot give the client."""
+    fields, switches = {}, {}
+    for name, value in values.items():
+        if name in UNSEEDABLE:
+            raise ValueError(f'--config-set {name} has no effect at launch: {UNSEEDABLE[name]}.')
+        if name in OPTION_SWITCHES:
+            if value not in (0, 1):
+                raise ValueError(f'--config-set {name} takes 0 or 1.')
+            switches[OPTION_SWITCHES[name]] = bool(value)
+        elif name == 'multi_window':
+            if not 0 <= value < len(MULTI_WINDOW_LAYOUTS):
+                raise ValueError('--config-set multi_window takes 0 (Vertical), 1 (Horizontal) or 2 (OFF).')
+            layout = MULTI_WINDOW_LAYOUTS[value]
+            if chat_layout not in (None, layout):
+                raise ValueError(f'--config-set multi_window={value} and --chat-layout {chat_layout} disagree.')
+            chat_layout = layout
+        else:
+            fields[name] = value
+    return fields, switches, chat_layout
+
+
+def seed_options(config, char_id, switches):
+    """Write option switches for one character into a fresh isolated client-options.json."""
+    path = config / 'client-options.json'
+    path.write_text(json.dumps({'version': 1, 'chars': {str(char_id): {'switches': switches}}}, indent=2) + '\n')
+    path.chmod(0o600)
+
+
 def character_id(name):
     """The charid the trial registry records for a character name, or None."""
     registry = json.loads((ROOT / 'docs/trial-characters.json').read_text())
@@ -108,7 +158,7 @@ def private_saved_settings(env):
     return runtime
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, padbinds_file=None, master_volume=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None, config_values=None, keybinds_file=None, padbinds_file=None, master_volume=None, option_switches=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -158,6 +208,8 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
     if config_values:
         char_id, values = config_values
         seed_chat_window(config, char_id, values)
+    if option_switches:
+        seed_options(config, *option_switches)
     graphics = config / 'graphics.json'
     graphics.write_text(json.dumps(settings, indent=2) + '\n')
     graphics.chmod(0o600)
@@ -326,7 +378,16 @@ def main():
         chat_char_id = args.chat_char_id if args.chat_char_id is not None else character_id(args.character or '')
         if chat_char_id is None:
             parser.error('--chat-keep-visible needs --chat-char-id or a --character listed in docs/trial-characters.json.')
-    config_values = None
+    if args.graphics_profile == 'saved':
+        ignored = [flag for flag, given in (
+            ('--chat-layout', args.chat_layout), ('--keybinds', args.keybinds), ('--padbinds', args.padbinds),
+            ('--master-volume', args.master_volume is not None),
+            ('--keyboard', args.keyboard.lower() not in ('standard', 'none'))) if given]
+        if ignored:
+            parser.error(f'{", ".join(ignored)} seeds the isolated profile; the saved profile keeps its own settings.')
+    if args.chat_layout == 'Tabbed' and args.menu_profile == 'baseline':
+        parser.error('--chat-layout Tabbed is not a reference layout, so the baseline menu draws Unified; add --menu-profile enhanced.')
+    config_values = option_switches = None
     if args.config_set:
         if args.graphics_profile == 'saved':
             parser.error('--config-set seeds the isolated profile.')
@@ -334,9 +395,15 @@ def main():
         if set_id is None:
             parser.error('--config-set needs --chat-char-id or a --character listed in docs/trial-characters.json.')
         try:
-            config_values = (set_id, {k: int(v) for k, v in (item.split('=', 1) for item in args.config_set)})
+            requested = {k: int(v) for k, v in (item.split('=', 1) for item in args.config_set)}
         except ValueError:
             parser.error('--config-set takes NAME=INTEGER.')
+        try:
+            fields, switches, args.chat_layout = route_config(requested, args.chat_layout)
+        except ValueError as error:
+            parser.error(str(error))
+        config_values = (set_id, fields) if fields else None
+        option_switches = (set_id, switches) if switches else None
     if args.game is None:
         args.game = default_game()
     try:
@@ -377,7 +444,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.padbinds, args.master_volume)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout, config_values, args.keybinds, args.padbinds, args.master_volume, option_switches)
     if runtime and args.graphics_profile == 'saved':
         print(f'[run-client] saved: private copy of the player settings: {runtime}', flush=True)
     elif runtime:
