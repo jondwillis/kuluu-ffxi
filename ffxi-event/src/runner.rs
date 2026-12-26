@@ -569,6 +569,11 @@ impl DialogRunner {
         self.vm.set_playing_song(track);
     }
 
+    /// [`EventVm::set_music_readout`].
+    pub fn set_music_readout(&mut self, readout: crate::MusicReadout) {
+        self.vm.set_music_readout(readout);
+    }
+
     /// Install the local player's display name; see [`EventVm::set_player_name`].
     pub fn set_player_name(&mut self, name: &str) {
         self.vm.set_player_name(name);

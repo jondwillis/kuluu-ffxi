@@ -57,6 +57,9 @@ fn bridge_connecting(
     // Event scripts read the Casting Time pane through this shared readout.
     let casting_time = kuluu_render::hud::preparation_gauge::EventCastingTimeReadout::default();
     commands.insert_resource(casting_time.clone());
+    // Event scripts read the music player through this shared readout.
+    let music = kuluu_render::audio::EventMusicReadout::default();
+    commands.insert_resource(music.clone());
     // The renderer publishes the zone collision here for the session's event scripts.
     let event_ground = kuluu_session::event_ground::EventGroundSlot::default();
     commands.insert_resource(event_ground::EventGroundHandle(event_ground.clone()));
@@ -76,6 +79,7 @@ fn bridge_connecting(
         event_end: event_end_policy(dev_event_release.is_some()),
         dat_root: dat_root_res.0.clone(),
         casting_time: casting_time.0.clone(),
+        music: music.0,
         event_ground,
         style_lock: style_lock
             .map(|record| record.0.clone())

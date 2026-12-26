@@ -7683,6 +7683,7 @@ fn fixture_config() -> Config {
         event_end: EventEndPolicy::PlayerDrivenWithDevRelease,
         dat_root: None,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),

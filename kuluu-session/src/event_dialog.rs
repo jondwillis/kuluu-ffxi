@@ -373,6 +373,8 @@ pub struct DialogSession {
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
+    /// The music player installed on every event VM, once the host names one.
+    music: Option<ffxi_event::MusicReadout>,
     /// The race data installed on every event VM.
     chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
     pending_motion_holds: PendingMotionHolds,
@@ -481,6 +483,7 @@ impl DialogSession {
             zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
+            music: None,
             chocobo_race_data: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
@@ -751,6 +754,9 @@ impl DialogSession {
                     .map(|clock| clock.vana_hour(std::time::Instant::now()));
                 if let Some(track) = self.zone_songs.playing(hour) {
                     runner.set_playing_song(track);
+                }
+                if let Some(music) = &self.music {
+                    runner.set_music_readout(music.clone());
                 }
             },
         ) else {
@@ -1690,6 +1696,10 @@ impl DialogSession {
     }
 
     /// Install the host's race data for every later event VM.
+    pub fn set_music_readout(&mut self, readout: ffxi_event::MusicReadout) {
+        self.music = Some(readout);
+    }
+
     pub fn set_chocobo_race_data(&mut self, data: Option<ffxi_event::ChocoboRaceData>) {
         self.chocobo_race_data = data;
     }

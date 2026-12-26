@@ -45,6 +45,7 @@ pub use dialog_text::{
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;
 pub use ffxi_vocab::chocobo_race_data::ChocoboRaceData;
+pub use ffxi_vocab::music_readout::{MusicReadout, MusicState};
 pub use runner::{DialogFrame, DialogRunner, DialogStep, FrameSegment, EVENT_CANCELLED_END_PARA};
 pub use server_cancel::{EventControl, SERVER_CANCEL_CASE};
 pub use vm::{ModelRequest, ModelResidency};

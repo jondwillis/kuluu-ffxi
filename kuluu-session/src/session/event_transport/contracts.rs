@@ -2338,7 +2338,11 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
 
 /// Ceizak event 36 at 163 s sets song 64 on both zone slots over the zone song 60, and 0x9A holds
 /// the next cues for the load. Returns the seconds from the event start to the line after 0x9A.
-async fn first_song_change_secs(zone_songs: [u16; 2], vana_hour: u32) -> f32 {
+async fn first_song_change_secs(
+    zone_songs: [u16; 2],
+    vana_hour: u32,
+    music: Option<ffxi_event::MusicReadout>,
+) -> f32 {
     const EVENT_SONG: u32 = 64;
     const VANA_HOUR_SECS: u32 = 144;
     const FRAME: f32 = 0.1;
@@ -2372,6 +2376,9 @@ async fn first_song_change_secs(zone_songs: [u16; 2], vana_hour: u32) -> f32 {
         let [low, high] = song.to_le_bytes();
         host.packet(map::s2c::MUSIC, &[slot as u8, 0, low, high]);
     }
+    if let Some(music) = music {
+        host.dialog.set_music_readout(music);
+    }
     host.begin(FARE).await;
     if !take_published_prompt_prefixes(&mut host).is_empty() {
         return 0.0;
@@ -2388,12 +2395,29 @@ async fn first_song_change_secs(zone_songs: [u16; 2], vana_hour: u32) -> f32 {
 /// The reference loads for 38 frames, 1.27 s (docs/music-read-wait-load-hold-20261214.json).
 #[tokio::test]
 async fn the_first_song_change_of_an_event_loads_over_the_song_that_plays() {
-    let held = first_song_change_secs([60, 60], 12).await;
+    let held = first_song_change_secs([60, 60], 12, None).await;
     assert!((1.2..=1.6).contains(&held), "held {held} s");
     for (zone_songs, vana_hour) in [([64, 64], 12), ([64, 60], 12), ([60, 64], 0)] {
-        let held = first_song_change_secs(zone_songs, vana_hour).await;
+        let held = first_song_change_secs(zone_songs, vana_hour, None).await;
         assert!(held <= 0.2, "{zone_songs:?} at {vana_hour}: held {held} s");
     }
+}
+
+/// A session with no renderer never publishes a music player, so its events go on at once.
+/// With a player, its song decides, not the zone's: battle music 101 makes 64 a change.
+#[tokio::test]
+async fn the_song_load_holds_only_a_session_with_a_music_player() {
+    let silent = ffxi_event::MusicReadout::default();
+    let held = first_song_change_secs([60, 60], 12, Some(silent)).await;
+    assert!(held <= 0.2, "no player: held {held} s");
+    let music = ffxi_event::MusicReadout::default();
+    music.publish(ffxi_event::MusicState {
+        playing: true,
+        slot: Some(0),
+        track: Some(101),
+    });
+    let held = first_song_change_secs([64, 64], 12, Some(music)).await;
+    assert!((1.2..=1.6).contains(&held), "held {held} s");
 }
 
 #[tokio::test]

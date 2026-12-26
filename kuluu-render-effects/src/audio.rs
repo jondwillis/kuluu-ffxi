@@ -17,6 +17,8 @@ use kuluu_snapshot::ViewerEvent;
 mod bgm_pipeline_tests;
 mod bgm_switch;
 mod event_gain;
+mod readout;
+pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
 pub mod footstep;
 mod party_cause;
@@ -1379,6 +1381,7 @@ impl Plugin for MusicPlugin {
                 drain_music_events_system,
                 derive_bgm_playback_state,
                 apply_bgm_system,
+                publish_music_readout_system,
                 drive_slot_gain_system,
                 report_bgm_loops_system,
             )

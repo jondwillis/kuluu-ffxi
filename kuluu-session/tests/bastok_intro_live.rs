@@ -316,6 +316,7 @@ async fn bastok_intro_auto_advances_and_event7_stays_manual() {
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),
