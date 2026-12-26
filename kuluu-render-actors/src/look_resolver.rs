@@ -1403,9 +1403,9 @@ mod tests {
         };
         assert_eq!(sent(&mut app), 1);
         let root = app.world_mut().spawn_empty().id();
-        // One 0x1F busy record: opcode, two words, no delay, 250 frames. Then the end record.
+        // One 0x1F busy record: opcode, three words, no delay, 250 frames. Then the end record.
         let mut body = vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
-        body.extend([0x1F, 2, 0, 0, 0, 0, 250, 0, 0, 1, 0, 0]);
+        body.extend([0x1F, 3, 0, 0, 0, 0, 250, 0, 0, 0, 0, 0, 0, 1, 0, 0]);
         let main = ffxi_dat::scheduler::Scheduler::parse(*b"main", &body)
             .expect("a two-record routine parses");
         let routine =
