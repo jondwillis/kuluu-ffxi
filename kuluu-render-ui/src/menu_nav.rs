@@ -512,6 +512,9 @@ pub struct SearchResultsFocus {
     pub unity: bool,
     /// A player row's Options box or its question, while one is up.
     pub row_option: Option<RowOption>,
+    /// The query the window was opened for and still waits on. The window
+    /// draws its empty frame until the answer arrives.
+    pub awaiting: Option<u64>,
 }
 
 /// A player row's flow: the Options box, then the question of its Clear

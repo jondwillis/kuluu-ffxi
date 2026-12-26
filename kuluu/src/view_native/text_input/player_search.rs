@@ -243,6 +243,21 @@ struct PendingSearch {
     mute_list: bool,
     requests: bool,
     seekers: bool,
+    /// The results window was opened for this query. One the player closes
+    /// while it waits stays closed; whether the reference reopens it is
+    /// unobserved.
+    opened: bool,
+}
+
+impl PendingSearch {
+    fn window(&self) -> SearchResultsFocus {
+        SearchResultsFocus {
+            mute_list: self.mute_list,
+            requests: self.requests,
+            seekers: self.seekers,
+            ..Default::default()
+        }
+    }
 }
 
 /// Owns Search > Area, the area list, the results window and the player
@@ -309,18 +324,22 @@ pub(super) fn player_search_input_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     let opened_area = confirmed.read().any(|row| row.label == "Area");
-    let rows = view::row_count(&scene.snapshot.player_search);
+    let answered_rows = view::row_count(&scene.snapshot.player_search);
     let mut close_to_world = false;
     if let InputMode::Menu(stack) = &mut *mode {
         for key in keys {
             if claims.contains(&key) {
                 continue;
             }
+            // A waiting window holds no rows, whatever the last answer left.
+            let waiting = stack
+                .search_results
+                .is_some_and(|focus| focus.awaiting.is_some());
             match search_key(
                 &key,
                 &bindings,
                 stack,
-                rows,
+                if waiting { 0 } else { answered_rows },
                 table,
                 &scene.snapshot,
                 may_remove,
@@ -743,6 +762,7 @@ fn submit_player_search(
                 .conditions
                 .as_ref()
                 .is_some_and(SearchConditionSet::asks_seekers),
+            opened: false,
         });
     }
 }
@@ -817,14 +837,10 @@ fn result_line(scope: PlayerSearchScope, total: u16) -> CommandFeedback {
 #[derive(Debug, PartialEq, Eq)]
 enum Reconciled {
     Wait,
-    /// Print the line and open the window as the query's origin asks.
+    /// Print the line and fill the query's window.
     Answered {
         scope: PlayerSearchScope,
         total: u16,
-        origin: SearchOrigin,
-        mute_list: bool,
-        requests: bool,
-        seekers: bool,
     },
     /// Drop the query without output.
     Dropped,
@@ -842,10 +858,6 @@ fn reconcile(pending: PendingSearch, snapshot: &kuluu_snapshot::SceneSnapshot) -
         PlayerSearchState::Rows => Reconciled::Answered {
             scope: pending.line_scope,
             total: answer.total,
-            origin: pending.origin,
-            mute_list: pending.mute_list,
-            requests: pending.requests,
-            seekers: pending.seekers,
         },
         PlayerSearchState::Unavailable => Reconciled::Dropped,
         PlayerSearchState::Idle | PlayerSearchState::Pending => Reconciled::Wait,
@@ -858,39 +870,40 @@ fn reconcile_player_search(
     mut mode: ResMut<InputMode>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
-    if let Some(pending) = queries.pending {
+    if let Some(mut pending) = queries.pending {
         match reconcile(pending, &scene.snapshot) {
-            Reconciled::Wait => {}
+            // The reference opens the window on the send, before the answer.
+            Reconciled::Wait => {
+                if !pending.opened {
+                    let window = SearchResultsFocus {
+                        awaiting: Some(pending.revision),
+                        ..pending.window()
+                    };
+                    if open_results(&mut mode, pending.origin, window) {
+                        pending.opened = true;
+                        queries.pending = Some(pending);
+                    }
+                }
+            }
+            // A refused, failed or timed-out query closes its window below.
             Reconciled::Dropped => {
                 tracing::info!(revision = pending.revision, "player search dropped");
                 queries.pending = None;
             }
-            Reconciled::Answered {
-                scope,
-                total,
-                origin,
-                mute_list,
-                requests,
-                seekers,
-            } => {
+            Reconciled::Answered { scope, total } => {
                 queries.pending = None;
                 feedback.write(CommandFeedbackEmitted(result_line(scope, total)));
-                open_results(
-                    &mut mode,
-                    origin,
-                    SearchResultsFocus {
-                        mute_list,
-                        requests,
-                        seekers,
-                        ..Default::default()
-                    },
-                );
+                if pending.opened {
+                    fill_results(&mut mode, pending.revision);
+                } else {
+                    open_results(&mut mode, pending.origin, pending.window());
+                }
             }
         }
     }
     // A window whose answer is gone, after a zone change or a newer query,
-    // closes as Escape would.
-    if scene.snapshot.player_search.state != PlayerSearchState::Rows {
+    // closes as Escape would. A window that waits for its query stays.
+    if queries.pending.is_none() && scene.snapshot.player_search.state != PlayerSearchState::Rows {
         close_results(&mut mode);
     }
     let window_open = matches!(&*mode, InputMode::Menu(stack) if stack.search_results.is_some());
@@ -899,9 +912,33 @@ fn reconcile_player_search(
     }
 }
 
+/// Ends the wait of the window that was opened for `revision`, if it is still
+/// open.
+fn fill_results(mode: &mut InputMode, revision: u64) {
+    if let InputMode::Menu(stack) = mode {
+        if let Some(focus) = stack.search_results.as_mut() {
+            if focus.awaiting == Some(revision) {
+                focus.awaiting = None;
+            }
+        }
+    }
+}
+
 /// Opens the window where the query came from, unless the player has since
-/// moved to another menu.
-fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResultsFocus) {
+/// moved to another menu. An open results window takes the new query where it
+/// stands. True when a window took it.
+fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResultsFocus) -> bool {
+    if let InputMode::Menu(stack) = &mut *mode {
+        if let Some(open) = stack.search_results {
+            stack.search_results = Some(SearchResultsFocus {
+                direct: open.direct,
+                over_party: open.over_party,
+                unity: open.unity,
+                ..window
+            });
+            return true;
+        }
+    }
     match (origin, &mut *mode) {
         (SearchOrigin::Menu, InputMode::Menu(stack))
             if stack.current().is_some_and(|l| l.kind == MenuKind::Search)
@@ -946,8 +983,9 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
             });
             *mode = InputMode::Menu(stack);
         }
-        _ => {}
+        _ => return false,
     }
+    true
 }
 
 pub(super) fn close_results(mode: &mut InputMode) {
@@ -1359,6 +1397,7 @@ mod tests {
             mute_list: false,
             requests: false,
             seekers: false,
+            opened: false,
         }
     }
 
@@ -1392,10 +1431,6 @@ mod tests {
             Reconciled::Answered {
                 scope: PlayerSearchScope::CurrentArea,
                 total: 2,
-                origin: SearchOrigin::Command,
-                mute_list: false,
-                requests: false,
-                seekers: false,
             }
         );
         assert_eq!(
@@ -1405,6 +1440,108 @@ mod tests {
         let mut moved = snapshot(PlayerSearchState::Rows, 3);
         moved.zone_id = Some(230);
         assert_eq!(reconcile(query, &moved), Reconciled::Dropped);
+    }
+
+    /// A `/sea` query in flight, stepped by the reconcile system alone.
+    fn waiting_app() -> App {
+        let mut app = App::new();
+        let queries = PlayerSearchQueries {
+            pending: Some(pending(PlayerSearchScope::CurrentArea)),
+            ..Default::default()
+        };
+        let scene = SceneState {
+            snapshot: snapshot(PlayerSearchState::Rows, 2),
+            ..Default::default()
+        };
+        app.add_message::<CommandFeedbackEmitted>()
+            .insert_resource(queries)
+            .insert_resource(scene)
+            .insert_resource(InputMode::World)
+            .add_systems(Update, reconcile_player_search);
+        app.update();
+        app
+    }
+
+    fn window(app: &App) -> Option<SearchResultsFocus> {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.search_results,
+            _ => None,
+        }
+    }
+
+    fn answer(app: &mut App, state: PlayerSearchState) {
+        app.world_mut().resource_mut::<SceneState>().snapshot = snapshot(state, 3);
+        app.update();
+    }
+
+    fn lines(app: &App) -> usize {
+        app.world()
+            .resource::<Messages<CommandFeedbackEmitted>>()
+            .len()
+    }
+
+    #[test]
+    fn a_sent_search_opens_the_window_before_its_answer() {
+        let mut app = waiting_app();
+        assert_eq!(window(&app).and_then(|focus| focus.awaiting), Some(3));
+        answer(&mut app, PlayerSearchState::Pending);
+        assert_eq!(window(&app).and_then(|focus| focus.awaiting), Some(3));
+        assert_eq!(lines(&app), 0);
+        answer(&mut app, PlayerSearchState::Rows);
+        let focus = window(&app).expect("the answered window stays");
+        assert_eq!(focus.awaiting, None);
+        assert_eq!(lines(&app), 1);
+    }
+
+    #[test]
+    fn a_failed_search_closes_its_waiting_window() {
+        let mut app = waiting_app();
+        answer(&mut app, PlayerSearchState::Unavailable);
+        assert_eq!(window(&app), None);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(lines(&app), 0);
+    }
+
+    #[test]
+    fn a_window_closed_while_it_waits_stays_closed() {
+        let mut app = waiting_app();
+        app.insert_resource(InputMode::World);
+        answer(&mut app, PlayerSearchState::Rows);
+        assert_eq!(window(&app), None);
+        assert_eq!(lines(&app), 1);
+    }
+
+    #[test]
+    fn a_newer_search_keeps_the_open_window_where_it_stands() {
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            cursor: 2,
+            direct: true,
+            ..Default::default()
+        });
+        let mut mode = InputMode::Menu(stack);
+        assert!(open_results(
+            &mut mode,
+            SearchOrigin::Menu,
+            SearchResultsFocus {
+                awaiting: Some(4),
+                ..Default::default()
+            },
+        ));
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu expected");
+        };
+        assert_eq!(
+            stack.search_results,
+            Some(SearchResultsFocus {
+                direct: true,
+                awaiting: Some(4),
+                ..Default::default()
+            })
+        );
     }
 
     #[test]
