@@ -11228,10 +11228,10 @@
   {
    "family": "world-render",
    "scenario": "First monster death of a Kuluu process (garuda): frame stall and late body removal",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-24 (implement-084c-w101, Kuluu 3bdcb4df7): the first death stalled about 0.6 s and the body went at +2.73 to 2.84 s against reference +2.26 to 2.37 s; deaths 2 to 6 ended within 0.23 s. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 4c239fdcf --timing, two fresh processes: body gone 2.43 and 2.48 s after hpp=0 against reference 2.26-2.37 s; longest frame 43 ms in 0-3 s, no new pipeline. Spell-effect first-use stalls are kuluu-next-llgea.",
    "bead": "kuluu-next-w7r7.158",
-   "evidence": "artifacts/implement-084c-w101/g1/",
+   "evidence": "docs/garuda-first-death-end-time-implement-d433-w111-20261226.json; artifacts/implement-d433-w111/w7r7.158/",
    "identity": "november"
   },
   {

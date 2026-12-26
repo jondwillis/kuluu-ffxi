@@ -1,0 +1,16 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-w7r7.158",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w111",
+ "scope": "Kuluu only, Mac mini. The reference value is the recorded timeline; no reference ran.",
+ "identity": {"kuluu": "4c239fdcf (stage 18), run-client.py --timing, FFXI_PERF_TRACE=1", "server": "xi-trial, GM-staged garuda 16838674 in zone 15, godmode character"},
+ "method": "One first death per fresh process. capture_windows.py at 30 fps. Time from the hpp=0 log receipt to the first frame without the body (body-box mean luma falls from about 88 to 40). Compile and tests of stage 19 had ended; host quiet hold taken.",
+ "reference_body_end_s": [2.26, 2.37],
+ "runs": [
+  {"run": 1, "body_last_s": 2.40, "body_gone_s": 2.43, "perf_max_ms_0_to_3s": 43, "new_pipelines": 0},
+  {"run": 2, "body_last_s": 2.45, "body_gone_s": 2.48, "perf_max_ms_0_to_3s": 43, "new_pipelines": 0, "note": "MTL_SHADER_CACHE_SIZE=0 set in the launch environment; that it reached the client was not checked."}
+ ],
+ "result": "matched: within 0.3 s of the reference, no frame over 100 ms",
+ "evidence": "artifacts/implement-d433-w111/w7r7.158/"
+}
