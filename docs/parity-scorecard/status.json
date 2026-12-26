@@ -1233,12 +1233,11 @@
   {
    "family": "status",
    "scenario": "Job Points and Merit spend question: top help bar hidden while Yes | No shows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the top help and title boxes while the question shows. Kuluu keeps an empty framed bar (implement-b978-w67, 2026-12-23). Related spend row excludes it.",
+   "status": "matched",
+   "reason": "Bar hidden during the JP question as in the stored frame; merit question rule from docs/merit-spend-packets-20261214.md.",
    "bead": "kuluu-next-f6s0.23.1.7",
-   "evidence": "artifacts/implement-b978-w67/m2_ref.png, artifacts/implement-b978-w67/m2_kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w575/jpq_kuluu.png artifacts/implement-084c-w575/mtq3_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "status",
