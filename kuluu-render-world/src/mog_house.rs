@@ -163,7 +163,7 @@ fn read_furniture_model(root: &ffxi_dat::DatRoot, file_id: u32) -> FurnitureMode
 
 /// The effects of a model file whose generators or sounds run by themselves,
 /// such as the glow of a mature plant.
-fn auto_run_effects(model: &[u8]) -> Option<Arc<ActionAssets>> {
+pub(crate) fn auto_run_effects(model: &[u8]) -> Option<Arc<ActionAssets>> {
     let (_, assets, _) = parse_action_bytes(model);
     let runs = assets.particle_defs.values().any(|def| def.auto_run)
         || assets.sound_defs.values().any(|def| def.auto_run);
