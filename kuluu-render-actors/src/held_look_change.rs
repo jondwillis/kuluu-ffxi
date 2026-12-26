@@ -10,19 +10,18 @@
 //! The job-change routine would fade its actor back in after the busy stage. In the reference a
 //! look change ends it with the old model, and the new model's own arrival is the fade-in
 //! (docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json). For such a routine
-//! ([`restores_actor_after_hold`]) the release also ends the actor's routines and its routine
-//! colour, and [`HeldLookBuild`] holds the publication of the new model.
+//! ([`crate::routine_timeline::ActiveScheduler::ends_on_held_look`]) the release also ends the
+//! actor's routines and its routine colour, and [`HeldLookBuild`] holds the publication of the new
+//! model.
 
 use std::collections::HashSet;
 
 use bevy::prelude::*;
-use ffxi_dat::scheduler::{BusyHold, StageKind};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 
 use crate::ffxi_actor_render::{poll_load_actor_tasks, FfxiRenderRoot};
 use crate::look_resolver::dispatch_look_driven_models;
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
-use crate::routine_timeline::ActiveScheduler;
 
 /// Seconds from the release of a job-change held look to the earliest publication of the new
 /// model. The reference started the new model's ramp 56 routine frames after the release, in three
@@ -46,20 +45,6 @@ pub struct HeldLookBuild {
     /// Seconds since the release. `None` until the first update that sees it, so the time before
     /// the release does not count.
     elapsed: Option<f32>,
-}
-
-/// Whether a routine that holds its actor busy also fades that actor back in after the hold, as
-/// the job-change `main` does. A swing, a cast or an ability holds its actor without one.
-pub fn restores_actor_after_hold(routine: &ActiveScheduler) -> bool {
-    let Some(hold_end) = routine.busy_end_frame(BusyHold::Actor) else {
-        return false;
-    };
-    routine.stages.iter().enumerate().any(|(index, timed)| {
-        routine.branches.stage_admitted(index) != Some(false)
-            && timed.stage.kind == StageKind::ActorFadeOnCaster
-            && timed.stage.actor_fade.is_some_and(|rgba| rgba[3] > 0)
-            && timed.frame >= hold_end
-    })
 }
 
 /// Ends each [`HeldLookBuild`] when its time has passed, and each [`HeldLookAbsent`] when the new
