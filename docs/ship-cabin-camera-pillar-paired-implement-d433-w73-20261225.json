@@ -1,0 +1,36 @@
+{
+ "title": "Ship cabin chase camera at the mast pillar, same spot and heading on both clients",
+ "bead": "kuluu-next-yxn4.139",
+ "identity": {
+  "kuluu": "kuluu-fb56fa054 (fb56fa054), baseline menu profile, --timing, 1280x720",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why transport --from trial",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), private copies",
+  "actor": "implement-d433-w73",
+  "date": "2026-12-25",
+  "host": "Mac mini, another build running; no timing value is evidence"
+ },
+ "method": "Zone 221. player:setPos(x,-2.1,3.25,rot,221) on each client, both at the same spot. x 0.15 (beside the mast pillar) and x 1.15 (one yalm away), rot 64 and 192, three repeats. Reference eye from FFXI_MOTIONLOG, Kuluu eye from key-drive world_input view_translation converted to game coordinates.",
+ "horizontal_eye_distance_yalms": {
+  "rot64_x0.15": {
+   "reference": 1.464,
+   "kuluu": 1.464
+  },
+  "rot64_x1.15": {
+   "reference": 4.0,
+   "kuluu": 4.0
+  },
+  "rot192_x0.15": {
+   "reference": 1.156,
+   "kuluu": 1.156
+  },
+  "rot192_x1.15": {
+   "reference": 4.0,
+   "kuluu": 4.0
+  }
+ },
+ "result": "All 12 samples agree; largest eye-to-eye gap 0.005 yalm. Both cameras pull in at x 0.15 and keep 4.0 one yalm away. The w64 reading was two characters at different x. Row matched.",
+ "other_observation": "In the frames taken about 13 s after the first zone-in at each heading, Kuluu drew open sea where the pillar-spot reference drew the cabin (pillar-64, pillar-192). A frame 40 s after a zone-in drew the cabin (pillar-64-late.jpg). Possibly late cabin loading (kuluu-next-f6s0.30.18); not examined, not scored.",
+ "golden": "none: the camera eye is not a pair_drive state path",
+ "evidence": "artifacts/implement-d433-w73/cabin/ (samples.json, sheet.jpg, pillar-64-late.jpg)"
+}
