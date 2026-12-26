@@ -96,6 +96,7 @@
   "item_use_presentation": "actors",
   "jump": "actors",
   "knockback_shove": "actors",
+  "leg_floor_fit": "actors",
   "fishing_spot": "world",
   "footmark": "effects",
   "frame_clock": "core",

@@ -38,6 +38,37 @@ pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
         )
 }
 
+/// A floor normal nearer to the horizontal than this up component is refused, and the actor keeps
+/// the one it has (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+const MIN_UP_COMPONENT: f32 = 0.7;
+
+/// Whether the reference's floor-normal setter takes `normal`.
+pub fn accepts_floor_normal(normal: Vec3) -> bool {
+    normal.y.abs() > MIN_UP_COMPONENT
+}
+
+/// The skeleton references of the two leg pairs whose midpoints [`leg_line_normal`] joins.
+pub const LEG_PAIRS: [[usize; 2]; 2] = [[10, 11], [8, 9]];
+/// The Info footstep size byte of a model that stands on its leg pairs.
+const LEG_PAIR_FOOTSTEP_SIZE: u8 = 2;
+
+/// Whether the model takes its floor normal from the ground under its two leg pairs, not from the
+/// triangle under its root
+/// (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+pub fn stands_on_leg_pairs(movement: MovementType, footstep_size: u8) -> bool {
+    movement == MovementType::Large && footstep_size == LEG_PAIR_FOOTSTEP_SIZE
+}
+
+/// The normal of the line between two floor points: `up` leaned until it is square to the line.
+/// The floor across the line does not count. `None` for points one above the other.
+pub fn leg_line_normal(from: Vec3, to: Vec3, up: Vec3) -> Option<Vec3> {
+    let line = to - from;
+    if line.x == 0.0 && line.z == 0.0 {
+        return None;
+    }
+    (up * line.length_squared() - line * line.dot(up)).try_normalize()
+}
+
 /// How many skeleton boxes the server status picks from.
 pub const STATUS_BOXES: usize = 3;
 
