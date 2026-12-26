@@ -371,6 +371,21 @@ fn a_flagged_npc_turns_to_the_talker_without_a_step() {
     assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
 }
 
+#[test]
+fn an_actor_whose_event_flag_forbids_the_step_turns_without_one() {
+    let mut talk = Talk::new(SIDE);
+    talk.push(kuluu_snapshot::ViewerEvent::Cutscene {
+        cue: CutsceneCue::ActorFlag {
+            target: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+            flag: kuluu_snapshot::EventActorFlag::Op86,
+            set: true,
+        },
+    });
+    talk.look_at_player();
+    talk.assert_eases(heading_towards(SIDE), -1.5603);
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
+
 const TURN_REPORT: CutsceneMotionDone = CutsceneMotionDone {
     actor: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
     key: ffxi_event::TURN_HOLD_KEY,

@@ -3879,6 +3879,7 @@ pub fn apply_cutscene_actor_cues(
             } => {
                 if let Some(id) = moved(actor) {
                     state.set_spatial_walk(id, spatial);
+                    npc_turn::stop_turn_routines(&tracked, &mut q_scheds, id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -3918,6 +3919,7 @@ pub fn apply_cutscene_actor_cues(
                     placed(&state, id, x, y, z)
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
+                    state.walks_mut().step(id, t.translation, translation);
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
@@ -3979,9 +3981,11 @@ pub fn apply_cutscene_actor_cues(
                 let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
                     continue;
                 };
-                let to = self_target.aim(target_id, self_id, to.translation);
-                let dx = to.x - from.translation.x;
-                let dz = to.z - from.translation.z;
+                let scripted = |id, drawn| state.walks().goal(id).unwrap_or(drawn);
+                let from = scripted(id, from.translation);
+                let to = self_target.aim(target_id, self_id, scripted(target_id, to.translation));
+                let dx = to.x - from.x;
+                let dz = to.z - from.z;
                 if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
                     continue;
                 }
@@ -5826,8 +5830,10 @@ impl Plugin for SchedulerRuntimePlugin {
                     apply_event_actor_rotation,
                     close_opened_objects,
                     release_cutscene_actors,
+                    kuluu_render_actors::event_walk::ease_event_walks,
                 )
                     .chain()
+                    .before(kuluu_render_actors::combat_stance::track_entity_motion_system)
                     // An event routine whose cue arrived with the end must be in place before
                     // the end decides what to remove.
                     .after(poll_action_dat_tasks)

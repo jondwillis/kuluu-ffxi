@@ -1178,7 +1178,7 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use kuluu_snapshot::EntityLook;
     use kuluu_snapshot::Vec3 as WireVec3;
@@ -1757,7 +1757,7 @@ mod tests {
         assert_eq!(last.take_reselect(&[hidden]), None);
     }
 
-    fn pc_entity(id: u32, invis: bool) -> kuluu_snapshot::Entity {
+    pub(crate) fn pc_entity(id: u32, invis: bool) -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
             id,
             act_index: 0,

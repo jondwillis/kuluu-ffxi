@@ -9,7 +9,10 @@
 //! The decision itself is data, not a plugin: it lives with the actor integration that
 //! publishes it.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use kuluu_render_core::components::WorldEntity;
+use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_gfx::fade_alpha::FadeAlpha;
 
 /// Opacity of the own body while the server flags it invisible: actor colour alpha 0x27 over
@@ -50,6 +53,32 @@ pub(crate) fn actor_colour_blend_alpha(alpha: f32) -> FadeAlpha {
     FadeAlpha {
         stored_bytes: opacity,
         linear_light: linear_blend_alpha(opacity),
+    }
+}
+
+/// The owners that withhold an actor's model: the server's invisible flag and the event hide of
+/// other players. A model that loads for a withheld actor must spawn hidden, because
+/// [`crate::scene::apply_invis_flag_system`] can run before it in the same frame.
+#[derive(SystemParam)]
+pub struct WithheldActors<'w> {
+    table: Option<Res<'w, EntityTable>>,
+    event_pcs: Option<Res<'w, crate::event_other_pcs::EventOtherPcHide>>,
+}
+
+impl WithheldActors<'_> {
+    /// Whether the new model of `entity` spawns hidden.
+    pub fn hides_model(&self, entity: &WorldEntity) -> bool {
+        let Some(table) = self.table.as_deref() else {
+            return false;
+        };
+        let hide = self.event_pcs.as_deref();
+        ActorVisibility::decide(
+            table.is_self(entity.id),
+            table.get(entity.id).is_some_and(|r| r.invis_flag()),
+            crate::event_other_pcs::event_withholds(hide, table, entity),
+            hide.is_some_and(|hide| hide.self_participates(table)),
+        )
+        .hides_model()
     }
 }
 

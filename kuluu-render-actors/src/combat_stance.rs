@@ -820,6 +820,11 @@ pub fn track_entity_motion_system(
         let alpha = 1.0 - (-dt / VEL_TAU).exp();
         let smooth_vx = prev.smooth_vx + alpha * (dx / dt - prev.smooth_vx);
         let smooth_vz = prev.smooth_vz + alpha * (dz / dt - prev.smooth_vz);
+        // The drawn velocity of an event walk is already the filtered one.
+        let walk = cutscene.as_ref().and_then(|c| c.walks().motion(world.id));
+        let (smooth_vx, smooth_vz) = walk.map_or((smooth_vx, smooth_vz), |walk| {
+            (walk.velocity.x, walk.velocity.z)
+        });
         let speed = (smooth_vx * smooth_vx + smooth_vz * smooth_vz).sqrt();
         let forward_component = smooth_vx * fwd_x + smooth_vz * fwd_z;
         let strafe_component = smooth_vx * right_x + smooth_vz * right_z;
@@ -841,7 +846,11 @@ pub fn track_entity_motion_system(
         }
         let moving = if cutscene_owned {
             let now = time.elapsed_secs();
-            if (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM {
+            let stepped = walk.map_or_else(
+                || (dx * dx + dz * dz).sqrt() > EVENT_STEP_MIN_YALM,
+                |walk| walk.stepped,
+            );
+            if stepped {
                 last_event_step.insert(world.id, now);
             }
             last_event_step
