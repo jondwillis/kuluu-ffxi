@@ -11790,11 +11790,10 @@
   {
    "family": "world-render",
    "scenario": "Al'Taieu (33, 200 3 350 facing -x): dark translucent haze band just above the horizon (zone generators spec grd1 and grd2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu runs both disks at the player's height; the reference places them at world height 0, so the band above the horizon is absent in Kuluu",
+   "status": "matched",
+   "reason": "implement-d433-w131 2026-12-26: paired frames at two Vana hours with far geometry aligned; column 540 rows 80..120 and column 60 rows 98 and 117 within 1.18x, band visible in both; grd1 and grd2 at height 0.02 under the player.",
    "bead": "kuluu-next-y333e",
-   "evidence": "docs/altaieu-horizon-band-research-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/z33/h1_ref.png; artifacts/implement-d433-w123/z33/h1_kuluu.png",
+   "evidence": "docs/altaieu-horizon-band-check-implement-d433-w131-20261226.json; artifacts/implement-d433-w131/z33-pair6/pair_kuluu.png; artifacts/implement-d433-w131/z33-pair6/pair_ref.png",
    "identity": "november"
   },
   {
