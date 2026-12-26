@@ -1869,6 +1869,10 @@ pub enum CutsceneCue {
     SceneSubArea {
         sub_area: u16,
     },
+    /// 0xAB subs 9 and 10: hold the Weather Effects factor at full, or release it.
+    WeatherFactorHold {
+        hold: bool,
+    },
     /// 0x97: set the scene wind pair for the rest of the event.
     WindOverride {
         base: i32,

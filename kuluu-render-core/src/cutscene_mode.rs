@@ -11,6 +11,8 @@ pub struct CutsceneMode {
     /// The last 0x67/0x68 the running event staged; `None` until one arrives.
     /// research/XiEvents/OpCodes/0x0067.md
     pub hud_event: Option<bool>,
+    /// The running event holds the Weather Effects factor at full.
+    pub weather_factor_held: bool,
     /// The player's movement lock, mirrored from the snapshot.
     pub control_lock: kuluu_snapshot::ControlLock,
 }

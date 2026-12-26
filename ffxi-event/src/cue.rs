@@ -558,6 +558,9 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0xAB subs 9 and 10: while held, the Weather Effects factor reads full
+    /// whatever Config says.
+    WeatherFactorHold { hold: bool },
     /// 0x97: set the scene wind pair from the two work operands. The first
     /// write of an event saves the zone pair; the host restores it when the
     /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,

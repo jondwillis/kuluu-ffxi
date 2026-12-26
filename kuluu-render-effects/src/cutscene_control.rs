@@ -904,6 +904,7 @@ fn apply_cue(
 ) {
     match *cue {
         CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
+        CutsceneCue::WeatherFactorHold { hold } => mode.weather_factor_held = hold,
         CutsceneCue::PresentationKeep => fade.keep_after_end(),
         CutsceneCue::ScreenColourHold => fade.hold_black_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),

@@ -2873,6 +2873,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorAttachmentsReleased => CutsceneCue::ActorAttachmentsReleased,
         EventCue::SceneReset => CutsceneCue::SceneReset,
         EventCue::SceneSubArea { sub_area } => CutsceneCue::SceneSubArea { sub_area },
+        EventCue::WeatherFactorHold { hold } => CutsceneCue::WeatherFactorHold { hold },
         EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
         EventCue::WeatherOverride {
             weather,
