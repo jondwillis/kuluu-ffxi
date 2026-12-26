@@ -8,7 +8,7 @@ use kuluu_render::mog_house::PlacedFurniture;
 use kuluu_render::scene::{BakedActor, SelfMotionCadence, SelfTerrainFacingSystems};
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{
-    third_person_anchor_y, yaw_for_heading, CameraMode, ChaseCamera, OperatorCamera,
+    third_person_anchor_y, yaw_for_server_heading, CameraMode, ChaseCamera, OperatorCamera,
 };
 
 use kuluu_render::ffxi_actor_render::FfxiRenderActor;
@@ -1051,7 +1051,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         // belong to whatever session last ran, so a same-zone reentry would otherwise rebuild on them.
         *smoothed_effective = None;
         *leash_state = LeashState::default();
-        chase.yaw = yaw_for_heading(scene_state.snapshot.self_pos.heading);
+        chase.yaw = yaw_for_server_heading(scene_state.snapshot.self_pos.heading);
         // The self actor can exist before the zone-in placement lands, so the
         // yaw follows the heading while the session is still entering the zone.
         chase.synced_initial = !matches!(

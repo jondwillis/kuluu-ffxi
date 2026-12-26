@@ -935,7 +935,7 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
 
     let chase = app.world().resource::<ChaseCamera>();
     assert!(!chase.snap_to_anchor, "snap flag consumed by the update");
-    let expected_yaw = yaw_for_heading(
+    let expected_yaw = yaw_for_server_heading(
         app.world()
             .resource::<SceneState>()
             .snapshot
@@ -1606,7 +1606,7 @@ fn the_initial_yaw_follows_the_heading_until_zone_entry() {
         app.world().resource::<ChaseCamera>().yaw
     };
     use kuluu_snapshot::Stage;
-    let near = |yaw: f32, heading: u8| (yaw - yaw_for_heading(heading)).abs() < 1e-4;
+    let near = |yaw: f32, heading: u8| (yaw - yaw_for_server_heading(heading)).abs() < 1e-4;
     assert!(near(enter(&mut app, 0, Stage::Zoning), 0));
     assert!(near(enter(&mut app, 192, Stage::InZone), 192));
     assert!(

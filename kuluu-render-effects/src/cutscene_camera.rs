@@ -652,7 +652,7 @@ fn locator_height_fraction(locator: u32) -> Option<f32> {
 /// While a route frame is pending, the reference draws that frame, not the free step: the view
 /// matrix eye is the route eye and it looks at the route target. The free camera that reads this
 /// resource is the single writer of the drawn view. It draws a route frame as is and draws its
-/// own step when the resource is None. When the route ends, nothing holds its last frame. A
+/// own step when the resource is None. When the route ends, nothing holds its eye or look-at. A
 /// MAPLOAD seat only re-seats the free step, which is drawn.
 #[derive(Resource, Default, Debug, Clone, Copy)]
 pub struct CutsceneCameraOverride(pub Option<FreeCameraSeed>);
@@ -706,6 +706,8 @@ pub struct CutsceneCameraTasks {
     actor_camera: Option<Entity>,
     /// The look-at point of the last frame that a route or a camera actor drew.
     look_at: Option<Vec3>,
+    /// The focal length of that frame. It outlives the route: see [`Self::route_focal`].
+    route_focal: Option<f32>,
 }
 
 /// A camera route stage that fires later in its routine. Each stage starts at its own frame and
@@ -787,6 +789,19 @@ impl CutsceneCameraTasks {
         self.held = Some(frame);
     }
 
+    /// The focal length that the event's last drawn route set, if it set one.
+    ///
+    /// Reference observation (docs/camera-space-haze-event-focal-reference-implement-084c-w685-20261226.json):
+    /// each shot of zone 31 event 15 sets the view focal. It stays through the waits after a route
+    /// ends, until the next shot. The view zoom returns after the event.
+    pub fn route_focal(&self) -> Option<f32> {
+        self.route_focal
+    }
+
+    pub fn set_route_focal(&mut self, focal_length: f32) {
+        self.route_focal = Some(focal_length);
+    }
+
     /// The running route's live attach matrix (CameraTask.cpp OnMove recomputes it from the
     /// actors' current state before each lerp); None for a world-space route or when the
     /// attach does not resolve. `self_attach` replaces the local player's rendered Transform,
@@ -848,6 +863,7 @@ impl CutsceneCameraTasks {
         self.queued.clear();
         self.actor_camera = None;
         self.look_at = None;
+        self.route_focal = None;
     }
 }
 
@@ -902,7 +918,8 @@ pub fn capture_current_camera(cam_t: &Transform, proj: &Projection) -> Option<Cu
 ///
 /// Without the lock the frame goes to [`CutsceneCameraOverride`] and the transform is left to
 /// resolve_camera, which runs after this system. It draws that frame and starts its free step from
-/// it. The projection focal length is still written here. Nothing is held when the route ends.
+/// it. The projection focal length is still written here. When the route ends, nothing holds its
+/// eye or look-at. Only its focal stays ([`CutsceneCameraTasks::route_focal`]).
 /// An unlocked MAPLOAD re-seats the free camera through the same override.
 /// An app without the override resource, or a first-person view, has no free camera to seed,
 /// so the route writes the transform itself.
@@ -1045,6 +1062,7 @@ pub fn advance_cutscene_camera_task(
         return;
     };
     tasks.look_at = Some(frame.target);
+    tasks.set_route_focal(frame.focal_length);
     if !*logged_start {
         tracing::debug!(
             target: "kuluu_render::cutscene_camera",
@@ -1926,6 +1944,31 @@ mod tests {
         assert!(
             (fov - default_fov).abs() < 1e-5,
             "focal not restored: {fov}"
+        );
+    }
+
+    #[test]
+    fn a_finished_unlocked_route_keeps_its_focal_until_the_event_ends() {
+        let mut app = hold_app();
+        app.init_resource::<CutsceneCameraOverride>();
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(two_point_route());
+
+        hold_step(&mut app, 180);
+        let tasks = app.world().resource::<CutsceneCameraTasks>();
+        assert!(!tasks.is_active());
+        let focal = tasks.route_focal().expect("the route set a focal");
+        assert!((focal - 682.0).abs() < 1e-2, "{focal}");
+
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        hold_step(&mut app, 1);
+        assert_eq!(
+            app.world().resource::<CutsceneCameraTasks>().route_focal(),
+            None
         );
     }
 

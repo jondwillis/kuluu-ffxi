@@ -381,7 +381,7 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     let in_mog_house = state.snapshot.myroom.is_some();
     let in_room = state.snapshot.entered_by_room_login();
-    let facing_yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
+    let facing_yaw = kuluu_render::yaw_for_server_heading(state.snapshot.self_pos.heading);
     if switched || zoned_in {
         *autorun = AutoRun::default();
         lock_on.target_id = None;
@@ -2530,7 +2530,7 @@ pub fn dispatch_movement_system(
         if let Some((_, heading)) = server_reposition {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
-            let behind = kuluu_render::yaw_for_heading(heading);
+            let behind = kuluu_render::yaw_for_server_heading(heading);
             // A reposition takes the resting seat inside a room too
             // (docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json).
             if matches!(*camera_mode, CameraMode::Chase) {
@@ -3871,7 +3871,7 @@ mod tests {
         app.update();
         assert_eq!(
             app.world().resource::<ChaseCamera>().yaw,
-            kuluu_render::yaw_for_heading(PLACED_HEADING)
+            kuluu_render::yaw_for_server_heading(PLACED_HEADING)
         );
         let prediction = app.world().resource::<LocalPlayerPrediction>();
         assert_eq!(prediction.pos.x, SMALL_MOVE);
@@ -6471,7 +6471,7 @@ mod tests {
             publish(app, Some(TOWN), Some(room), 192);
             app.update();
             let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
-            chase.yaw = kuluu_render::yaw_for_heading(192) + TURN;
+            chase.yaw = kuluu_render::yaw_for_server_heading(192) + TURN;
             chase.distance = ChaseCamera::ROOM_STANDOFF;
             app.update();
         };
@@ -6487,7 +6487,7 @@ mod tests {
             app.update();
             publish(app, Some(TOWN), myroom, 95);
             app.update();
-            app.world().resource::<ChaseCamera>().yaw - kuluu_render::yaw_for_heading(95)
+            app.world().resource::<ChaseCamera>().yaw - kuluu_render::yaw_for_server_heading(95)
         };
 
         turned_in_house(&mut app);
@@ -6605,7 +6605,7 @@ mod tests {
         };
 
         let (yaw, pitch) = zone_in(&mut app, CameraMode::Chase);
-        assert_eq!(yaw, kuluu_render::yaw_for_heading(heading));
+        assert_eq!(yaw, kuluu_render::yaw_for_server_heading(heading));
         assert_eq!(pitch, ChaseCamera::default().pitch);
         let (_, pitch) = zone_in(&mut app, CameraMode::FirstPerson);
         assert_eq!(pitch, kuluu_render::camera::first_person_default_pitch());
@@ -6666,8 +6666,8 @@ mod tests {
         }
         app.update();
         let chase = app.world().resource::<ChaseCamera>();
-        assert_ne!(before, kuluu_render::yaw_for_heading(192));
-        assert_eq!(chase.yaw, kuluu_render::yaw_for_heading(192));
+        assert_ne!(before, kuluu_render::yaw_for_server_heading(192));
+        assert_eq!(chase.yaw, kuluu_render::yaw_for_server_heading(192));
         assert!(chase.snap_to_anchor);
     }
 

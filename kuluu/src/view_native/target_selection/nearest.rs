@@ -6,6 +6,7 @@
 //! beside the player (kuluu-next-f6s0.22.17).
 
 use bevy::prelude::{Camera, GlobalTransform, Quat, Transform, Vec3};
+use kuluu_render::coords::server_heading_radians;
 use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
 use kuluu_snapshot::{Entity, EntityKind, SceneSnapshot, Vec3 as WireVec3};
 
@@ -149,13 +150,10 @@ where
 /// Whether `at` lies in the closed half-plane ahead of the player's body heading.
 /// At exactly 90 degrees and on the player's own spot, the rounding of the plane's
 /// offset to single precision decides, as it does in the reference. The heading
-/// must be taken in [-pi, pi): that reproduces the six exact cases of the
-/// reference record.
+/// is [`server_heading_radians`], which reproduces every exact case of the
+/// reference records.
 fn ahead_inclusive(viewer: Viewer, at: WireVec3) -> bool {
-    let mut radians = f32::from(viewer.heading) * (std::f32::consts::TAU / 256.0);
-    if radians >= std::f32::consts::PI {
-        radians -= std::f32::consts::TAU;
-    }
+    let radians = server_heading_radians(viewer.heading);
     let (sin, cos) = (f64::from(radians.sin()), f64::from(radians.cos()));
     // Wire `x` and `y` are the server's two horizontal axes.
     let along = |p: WireVec3| cos * f64::from(p.x) - sin * f64::from(p.y);
@@ -719,6 +717,39 @@ mod tests {
                 );
                 assert_eq!(pick, picked, "heading {heading} {candidates:?}");
             }
+        }
+    }
+
+    /// Every recorded reference first pick at exactly 90 degrees or on the
+    /// viewer's own spot: viewer x and z, heading byte, actor x and z, accepted
+    /// (`docs/nearest-target-boundary-and-tie-reference-observations-implement-d433-w36-20261225.json`,
+    /// `docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json`).
+    #[test]
+    fn every_recorded_exact_case_matches_the_reference() {
+        const FULCHIA: (f32, f32) = (158.522, 164.928);
+        const NHP9: (f32, f32) = (-432.0, 368.0);
+        const BASTOK: (f32, f32) = (52.0, -223.5);
+        const CASES: [((f32, f32), u8, (f32, f32), bool); 8] = [
+            (FULCHIA, 0, FULCHIA, true),
+            (FULCHIA, 64, FULCHIA, false),
+            (FULCHIA, 128, FULCHIA, true),
+            (FULCHIA, 192, FULCHIA, true),
+            (NHP9, 64, NHP9, false),
+            ((2.0, -6.5), 0, (2.0, -7.5), true),
+            (BASTOK, 192, BASTOK, false),
+            (BASTOK, 192, (52.0, -221.0), true),
+        ];
+        for ((x, z), heading, (at_x, at_z), accepted) in CASES {
+            let at = WireVec3 {
+                x: at_x,
+                y: at_z,
+                z: 0.0,
+            };
+            assert_eq!(
+                ahead_inclusive(at_spot(x, z, heading), at),
+                accepted,
+                "viewer ({x}, {z}) heading {heading}, actor ({at_x}, {at_z})"
+            );
         }
     }
 
