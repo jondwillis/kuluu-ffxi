@@ -83,6 +83,7 @@
   "equip_slot": "core",
   "event_head_look": "actors",
   "event_other_pcs": "actors",
+  "event_walk": "actors",
   "event_target": "world",
   "fade_alpha": "gfx",
   "ffxi_actor_render": "actors",

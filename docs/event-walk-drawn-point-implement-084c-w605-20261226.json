@@ -1,0 +1,50 @@
+{
+ "id": "event-walk-drawn-point-implement-084c-w605-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w605",
+ "beads": [
+  "kuluu-next-f6s0.67.120"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0; stored trace artifacts/implement-084c-w240/run1/trace, r02 and r03; no new run"
+ },
+ "rule": "The drawn point of an event actor closes 1/8 of its gap to the scripted point in each 1/60 s tick, so 0.765625 of the gap stays after a 2-tick update. A placement moves both points at once. The tail after an arrival follows the same filter.",
+ "drawn_steps_yalm": {
+  "782 at trace 384.26 s, cruise 0.1335": [
+   0.031,
+   0.055,
+   0.073,
+   0.088,
+   0.098,
+   0.106,
+   0.113,
+   0.118
+  ],
+  "786 at trace 404.1 s after a placement, cruise 0.300": [
+   0.07,
+   0.124,
+   0.165,
+   0.197,
+   0.221,
+   0.24,
+   0.254
+  ],
+  "781 at trace 16.46 s, cruise 0.0434": [
+   0.01,
+   0.018,
+   0.024,
+   0.028,
+   0.032,
+   0.035,
+   0.037,
+   0.038
+  ]
+ },
+ "coverage": "22 walks from rest of 8 or more steps on 9 actors. 17 fit within 0.6% of the cruise step over 6 steps. 5 have an uneven step in that span and do not test the rule. None starts at full speed.",
+ "gait": "wlk0 starts on the first drawn step. run0 starts 5 updates later on 785 and 3 on 786. The first clip of a sample's slot 0 list is the outgoing one for about 7 updates.",
+ "not_covered": [
+  "the local player's event walk",
+  "the yaw of a scripted move",
+  "a hidden actor's motion stage"
+ ]
+}
