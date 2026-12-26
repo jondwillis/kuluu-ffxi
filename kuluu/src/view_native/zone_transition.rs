@@ -119,23 +119,35 @@ struct EventArrival {
 /// screen stays black until the script starts. A server move with no fade leaves the screen
 /// clear, and the world shows through the wait
 /// (docs/windurst-opening-367-own-hide-rule-implement-084c-w731-20261226.json).
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct LeftBlack(bool);
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct LeftBlack {
+    black: bool,
+    /// How long the loaded world has waited behind the black for the script.
+    waited_secs: f32,
+}
 
 impl LeftBlack {
     fn on_departure(recent: &RecentScreenDark) -> Self {
-        Self(recent.opacity >= LEFT_BLACK_OPACITY)
+        Self {
+            black: recent.opacity >= LEFT_BLACK_OPACITY,
+            waited_secs: 0.0,
+        }
     }
 
     /// Whether the overlay may lift for an event whose script has or has not started.
     fn lets_reveal(self, script_started: bool) -> bool {
-        !self.0 || script_started
+        !self.black || script_started || self.waited_secs >= LEFT_BLACK_MAX_SECS
     }
 }
 
 /// The darkness that counts as black when the zone is left. A departure fade can lack its last
 /// frames there, while a light tint must not hold the screen.
 const LEFT_BLACK_OPACITY: f32 = 0.9;
+
+/// The longest a loaded world stays behind the black. A script waits without a limit for a
+/// participant that the server never sends, and the reference stays black there. Kuluu shows
+/// the world instead. The King NPC wait and the participant requests fit in this time.
+const LEFT_BLACK_MAX_SECS: f32 = 30.0;
 
 impl ZoneOverlayFade {
     fn alpha(&self, fade_in_secs: f32) -> f32 {
@@ -717,6 +729,9 @@ fn drive_zone_overlay_fade(
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;
+    if arrival.phase == ZoneArrivalPhase::Ready {
+        left_black.waited_secs += dt;
+    }
     let event = EventArrival {
         holds: event_holds && pos_real && arrival.event_keeps_black(),
         stream_done: arrival.phase == ZoneArrivalPhase::Ready
@@ -1621,6 +1636,17 @@ mod tests {
     /// at the grey `tint`. Returns whether the world shows while the event waits, and after its
     /// script starts.
     fn reveals_around_the_script_start(tint: f32) -> (bool, bool) {
+        let mut app = arrival_that_waits_for_its_script(tint);
+        let waiting = overlay(&app) == ZoneOverlayFade::Idle;
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(participant(8));
+        run_secs(&mut app, EVENT_REVEAL_SECS + FADE_IN_SECS + 0.5);
+        (waiting, overlay(&app) == ZoneOverlayFade::Idle)
+    }
+
+    /// The part of [`reveals_around_the_script_start`] before the script starts.
+    fn arrival_that_waits_for_its_script(tint: f32) -> App {
         use kuluu_render::cutscene::{FadeProgram, FadeStep, ScreenFade};
         let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), true);
         let mut fade = ScreenFade::default();
@@ -1644,12 +1670,19 @@ mod tests {
             .resource_mut::<kuluu_render::EventLog>()
             .push(ViewerEvent::CutsceneStarted { event_id: 202 });
         run_secs(&mut app, STREAMING_MAX_SECS + 5.0);
-        let waiting = overlay(&app) == ZoneOverlayFade::Idle;
-        app.world_mut()
-            .resource_mut::<kuluu_render::EventLog>()
-            .push(participant(8));
-        run_secs(&mut app, EVENT_REVEAL_SECS + FADE_IN_SECS + 0.5);
-        (waiting, overlay(&app) == ZoneOverlayFade::Idle)
+        app
+    }
+
+    /// A participant the server never sends must not leave the player on a black screen.
+    #[test]
+    fn the_black_ends_when_the_script_never_starts() {
+        let mut app = arrival_that_waits_for_its_script(0.0);
+        assert_ne!(overlay(&app), ZoneOverlayFade::Idle);
+        run_secs(
+            &mut app,
+            LEFT_BLACK_MAX_SECS + EVENT_REVEAL_SECS + FADE_IN_SECS,
+        );
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
     }
 
     /// The ferry arrival leaves the ship on a black screen and stays black through the King NPC
