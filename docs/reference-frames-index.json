@@ -389,6 +389,9 @@
   "mog-house/orchestrion-spinet-list": [
    {"path": "artifacts/implement-d433-w21/s1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "docs/orchestrion-spinet-visitor-paired-observations-20261225.json", "note": "Orchestrion and Spinet placed"}
   ],
+  "monster/yilbegan-corpse": [
+   {"path": "artifacts/implement-084c-w671/w7r7167/dead_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "Yilbegan 17207711 settled corpse at setPos(-701,-17,116,128)"}
+  ],
   "nameplate/moghouse-moogle": [
    {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
   ],
@@ -453,6 +456,9 @@
   ],
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
+  ],
+  "region-info/campaign": [
+   {"path": "artifacts/implement-084c-w671/zdd2324/ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "0x071 z00+z13 injected: swords on two area markers, Controlled Areas and Allied Notes panels"}
   ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}

@@ -40,5 +40,13 @@
   "kuluu_minus_reference_s": "0.6 to 1.0 (Kuluu drawn behind), slope 0.0012",
   "verdict": "constancy clause (0.006 s/s) fails in both clients by the same amount; the two clients agree in drift. Row not moved.",
   "evidence": "artifacts/implement-084c-w671/dwfc26/"
+ },
+ {
+  "bead": "kuluu-next-zdd.23.24",
+  "kuluu": "2b0a693c4",
+  "method": "camp-0x071-z00 and z13 injected in both clients with Region Info > Campaign open",
+  "result": "sword on the same two markers (grey and yellow owners), point lower left in both; Controlled Areas 7/6/5/8, Allied Notes 12345 in both",
+  "aside": "the reference draws the map darker than Kuluu in these frames; not scored here",
+  "evidence": "artifacts/implement-084c-w671/zdd2324/"
  }
 ]
