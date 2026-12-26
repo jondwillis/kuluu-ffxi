@@ -13,6 +13,7 @@ These facts come from past trials. Each one costs a wasted run when you do not k
 - [Capture and hover UI](#capture-and-hover-ui)
 - [Launch state and persistence](#launch-state-and-persistence)
 - [Timing and effects](#timing-and-effects)
+- [Audio and timing protocol](#audio-and-timing-protocol)
 - [Harness limits](#harness-limits)
 
 ## Shared paired driver
@@ -246,6 +247,59 @@ python3 scripts/vana_step.py --status --ref-port P                              
   Abort on `onDisconnected`. Serial retry `movement-dd85/nat2` matched all 5 manual locks. Run `nat1` pressed keys before effect receipt and is not acceptance.
 - Reference and Kuluu runs a few minutes apart differ by about 25x in Vana'diel time (153 s real is 1 h 04 min).
   Do not compare lighting or shadows across them.
+
+## Audio and timing protocol
+
+### What each audio claim needs
+
+The sound event log records what a client asked its audio system to play. It does not record what a speaker plays.
+
+The log is enough for these claims:
+
+- A sound or music file starts, or does not start.
+- The order, count and time of starts, against one action or event.
+- The volume or pan value that a client sets, where the log prints it.
+
+Recorded audio is needed for these claims:
+
+- Loudness or mix as heard.
+- The output shape of a fade or of distance attenuation.
+- Pitch, loop seam, cut-off and distortion.
+
+No tool records audio output from either client yet. Leave a claim of the second kind unverified and say why.
+
+### Sound event log
+
+1. Launch both clients with `--timing`.
+2. Reference: use the instrumented silent root and `FFXI_SOUND_LOG=1`. See [recomp notes](../../reference-client/references/recomp-notes.md).
+3. Kuluu: pass `--sound --master-volume 0.001` with `RUST_LOG=info,audio=info`. Every voice then starts, and you hear nothing.
+4. Send each client's log to its own file.
+5. Run `pair_drive.py` `audio` steps: `calibrate`, health cue, `start`, action, `end`, health cue, `verify`. Its `--help` gives the fields.
+6. A missing health cue voids the window. It does not show that the action is silent.
+7. Normalize a log with `scripts/audio-event-log.py`.
+
+Do not compare buffer hashes across sessions as sound identities. Name a sound from the file open record.
+
+### Frame timing
+
+1. Launch both clients with `--timing`. Hold the host quiet with `host_capacity.py quiet`.
+2. Record with `capture_windows.py`, `burst_capture.py` or `cast_capture.py`. Use `capture_keydrive.py --burst` for Kuluu frames.
+3. Read the achieved fps and the largest gap first. Discard a stale or blank capture.
+4. Take times from the frame stamps, never from a frame count times a nominal period.
+5. State the error of each interval. One frame at each end is 67 ms in total at 30 FPS.
+6. To place a sound log record against a frame, compare its `timestamp_ms` with the frame's `t_wall`, which is the receive time.
+
+| Claim | Start mark | End mark |
+| --- | --- | --- |
+| Animation length | First frame where the pose changes | First frame back at rest, or the loop's repeat of the start pose |
+| Cursor repeat | Hold one direction key. First cursor move | Each later cursor move; report first delay and repeat interval apart |
+| Cast bar | First frame with the bar | First frame without it |
+| Input latency | Send stamp of the key | First changed frame |
+
+- Before a cursor-repeat run, check that a held key repeats on both clients.
+- No tool stamps a key send on the capture clock yet. Leave input latency unverified until one does.
+- The reference harness cannot resolve a transition shorter than about 0.4 s after a key press. See [Harness limits](#harness-limits).
+- For stochastic timings, use the distribution rule in [Timing and effects](#timing-and-effects).
 
 ## Harness limits
 
