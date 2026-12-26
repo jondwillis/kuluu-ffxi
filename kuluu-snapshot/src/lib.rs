@@ -5445,6 +5445,11 @@ pub enum ViewerEvent {
         routine: FourCc,
     },
 
+    /// A sound effect that a shown message's `0x0E` cue requests.
+    MessageSound {
+        se_id: u32,
+    },
+
     /// Event script 0x69/0x6A: the sound groups named by `mask` go to `permille` thousandths of
     /// the player's level over `fade_frames` 60 Hz frames. [`ViewerEvent::CutsceneEnded`] and a
     /// zone change restore them.

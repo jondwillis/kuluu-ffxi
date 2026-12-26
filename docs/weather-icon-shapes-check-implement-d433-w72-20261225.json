@@ -1,0 +1,56 @@
+{
+ "id": "weather-icon-shapes-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-hnb3t",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, 30 FPS --timing, 1280x720",
+  "reference": "stored frames artifacts/survey-c8a2/wn/ref/wx6.png, wx10.png, wx14.png (pin 4cb22de1, game 30261102_0), not relaunched",
+  "server": "local slot 1, --why transport"
+ },
+ "method": "!setweather 6, 10, 14; key-drive screenshot; icon bounding box of pixels differing from the row background by more than 25.",
+ "measured_px": {
+  "rain": {
+   "reference": [
+    13,
+    15
+   ],
+   "kuluu": [
+    14,
+    15
+   ]
+  },
+  "wind": {
+   "reference": [
+    15,
+    15
+   ],
+   "kuluu": [
+    16,
+    16
+   ]
+  },
+  "thunder": {
+   "reference": [
+    16,
+    16
+   ],
+   "kuluu": [
+    15,
+    14
+   ]
+  },
+  "icon_centre_above_compass_centre": {
+   "reference": 34,
+   "kuluu": 35
+  }
+ },
+ "result": "Wind draws a funnel and is within 0.9 in width and height. Rain is within 0.9. Thunder draws a branched bolt; width 0.94, height 14 of 16 (0.875), outside 0.9 by one pixel. No icon overlaps the compass or the clock in the three weathers.",
+ "not_observed": [
+  "Snow icons (weather 12, 13): no stored reference frame."
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png",
+  "artifacts/implement-d433-w72/weather/thunder_zoom_ref_left.png"
+ ]
+}

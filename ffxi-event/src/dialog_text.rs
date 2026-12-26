@@ -24,6 +24,21 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
         .to_string()
 }
 
+/// The sound effect ids that the `{MessageCue:p}` markers of `s` request, in
+/// text order. Message parameter `p` holds the id: the pinned reference's
+/// message processor reads it from the parameter table that `{Num:p}` prints
+/// and requests that sound effect (static read; not yet heard). Parameters
+/// 8..39 are the event work range. An absent, zero or negative parameter
+/// requests nothing.
+pub fn message_sounds(s: &str, params: &[i32]) -> Vec<u32> {
+    s.split(MESSAGE_CUE_MARKER_PREFIX)
+        .skip(1)
+        .filter_map(|rest| rest.split_once('}')?.0.parse::<usize>().ok())
+        .filter_map(|index| u32::try_from(*params.get(index)?).ok())
+        .filter(|&se_id| se_id != 0)
+        .collect()
+}
+
 /// [`clean_display`] for a zone-text log line, which the reference prints with
 /// its leading spaces (docs/ballista-conflict-hud-paired-observations-20261222.json).
 /// Each `{SetColor:n}` stays as a colour mark, which [`text_color_code`] reads.
@@ -280,4 +295,34 @@ fn resolve_brackets(
     }
     out.push_str(rest);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn cue(index: usize) -> String {
+        format!("{MESSAGE_CUE_MARKER_PREFIX}{index}}}")
+    }
+
+    #[test]
+    fn message_cue_requests_the_sound_id_its_parameter_holds() {
+        let mut params = vec![0; 40];
+        for (index, se_id) in [(0, 11), (7, 17), (8, 18), (30, 130), (39, 139)] {
+            params[index] = se_id;
+            let line = format!("Or maybe not!{}", cue(index));
+            assert_eq!(message_sounds(&line, &params), vec![se_id as u32]);
+        }
+        let two = format!("{}text{}", cue(7), cue(0));
+        assert_eq!(message_sounds(&two, &params), vec![17, 11]);
+    }
+
+    #[test]
+    fn message_cue_without_a_sound_id_requests_nothing() {
+        let params = [0, -1];
+        for index in [0, 1, 2, 255] {
+            assert!(message_sounds(&cue(index), &params).is_empty(), "{index}");
+        }
+        assert!(message_sounds("no cue {Num:0}", &[5]).is_empty());
+    }
 }

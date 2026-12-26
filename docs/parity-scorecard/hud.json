@@ -48,9 +48,9 @@
    "scenario": "Weather indicator for rain, snow and thunder",
    "status": "different",
    "bead": "kuluu-next-hnb3t",
-   "evidence": "docs/weather-icon-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/wind-thunder-crops.png",
-   "reason": "Thunder bolt is 10x14 px, reference 16x16 px (width outside 0.9). Rain drop is within tolerance. Snow not re-checked: no stored reference frame.",
-   "identity": "implement-d433-w51-b64e135eb",
+   "evidence": "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png; docs/weather-icon-shapes-check-implement-d433-w72-20261225.json",
+   "reason": "Rain is within tolerance (14x15 px against 13x15). Thunder draws a branched bolt 15x14 px against 16x16 px: height 0.875, outside 0.9. Snow has no stored reference frame.",
+   "identity": "d433-w72-3b8ae6dac",
    "reason_class": "needs-fix"
   },
   {
@@ -503,12 +503,11 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for wind: icon shape",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a teal tornado funnel (15x16 px); Kuluu draws a plain disc (14x14 px). Same hue and place.",
+   "status": "matched",
+   "reason": "Within tolerance: Kuluu 3b8ae6dac draws a funnel 16x16 px against 15x15 px, 35 px above the compass centre against 34 px.",
    "bead": "kuluu-next-hnb3t",
-   "evidence": "docs/weather-icon-kuluu-check-implement-d433-w51-20261225.json; artifacts/implement-d433-w51/wind-thunder-crops.png",
-   "identity": "implement-d433-w51-b64e135eb"
+   "evidence": "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png; docs/weather-icon-shapes-check-implement-d433-w72-20261225.json",
+   "identity": "d433-w72-3b8ae6dac"
   }
  ]
 }

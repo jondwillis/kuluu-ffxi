@@ -1,0 +1,111 @@
+{
+ "id": "event-758-pauses-recheck-implement-d433-w76-20261225",
+ "actor": "implement-d433-w76",
+ "beads": [
+  "kuluu-next-yxn4.24"
+ ],
+ "identities": {
+  "kuluu": "c6c862cd8, sha256 abfbedd88131ec6dbe4274e7f190d0b18b9f83f6cf5a90218c89ba4e75cffdc7, baseline menu, --timing (30 FPS), 1280x720, Surveysixn (sv6nat1114)",
+  "server": "shared xi-trial",
+  "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 2.96 to 5.20 at run boundaries",
+  "reference": "not run; stored medians of implement-d433-w62 and w67"
+ },
+ "method": "Three !cs 758 runs, each from a fresh zone-in to 230 (run 1 the first event after launch; runs 2 and 3 after a hop to 231). Enter 2.5 s after each new line. Pauses and updates from event_trace log stamps (artifacts/implement-d433-w76/a1/an758.py).",
+ "frame_rate": "perf summary lines per run: min 27.7, median 28.0 to 28.2, max 28.9 FPS",
+ "pauses_seconds": {
+  "oh_my": {
+   "kuluu": [
+    0.612,
+    0.578,
+    0.577
+   ],
+   "reference_median": 0.583
+  },
+  "lack_of_reaction": {
+   "kuluu": [
+    3.772,
+    3.775,
+    3.807
+   ],
+   "reference_median": 3.781
+  },
+  "one_thing": {
+   "kuluu": [
+    1.087,
+    1.089,
+    1.089
+   ],
+   "reference_median": 1.097
+  },
+  "0x99_2039_to_message_2059": {
+   "kuluu": [
+    0.985,
+    0.953,
+    0.987
+   ],
+   "reference_median": 0.996
+  }
+ },
+ "updates_held_runs_1_2_3": {
+  "1124": {
+   "kuluu": [
+    7,
+    6,
+    6
+   ],
+   "reference": 6
+  },
+  "1271": {
+   "kuluu": [
+    2,
+    2,
+    2
+   ],
+   "reference": 3
+  },
+  "2039": {
+   "kuluu": [
+    6,
+    5,
+    6
+   ],
+   "reference": 6
+  },
+  "1170": {
+   "kuluu": [
+    3,
+    3,
+    3
+   ],
+   "reference": 3
+  },
+  "1533": {
+   "kuluu": [
+    3,
+    3,
+    3
+   ],
+   "reference": 3
+  },
+  "2285": {
+   "kuluu": [
+    9,
+    9,
+    9
+   ],
+   "reference": 10
+  }
+ },
+ "deadline_releases_per_run": [
+  0,
+  0,
+  0
+ ],
+ "ended": "all three exit=ScriptEnded",
+ "score": {
+  "row": "Event 758 dialogue: pause length before three lines",
+  "status": "matched",
+  "rule": "Each pause within 0.1 s of the reference median; largest difference 0.043 s (2059 pause, run 2)."
+ },
+ "evidence": "artifacts/implement-d433-w76/a1"
+}

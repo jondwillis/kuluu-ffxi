@@ -1,0 +1,39 @@
+{
+ "title": "Server and client datagram resends, both clients with the same map server",
+ "bead": "kuluu-next-yxn4.136",
+ "identity": {
+  "kuluu": "build/implement-d433/kuluu-d58be4bf0 (main d58be4bf0), baseline menu profile, --timing",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why transport --from trial",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), copies of the sv4 pair",
+  "host": "Mac mini, quiet hold, no build or other client; 1-minute load 3.1 to 9.0",
+  "actor": "implement-d433-w64",
+  "date": "2026-12-25"
+ },
+ "method": "tcpdump in the map container network namespace, UDP header bytes 0-1 (sender number) and 2-3 (acknowledged number), clear on the wire. b1/resends.py. Client port 44160 is the reference (only it sent GM chat lines in the idle_ref_gm window), 51811 is Kuluu.",
+ "results": [
+  "capture 1798247453.3 1798248754.2 datagrams 12781",
+  "whole port 44160 s2c 3133 numbers 3057 repeated 74 share 0.0242 maxsends 4 c2s 3134 c2s_repeated 62 ack_lag_med 0.409 ack_lag_p95 0.415 c2s_bytes_med 78 c2s_bytes_max 178",
+  "whole port 51811 s2c 3257 numbers 3198 repeated 56 share 0.0175 maxsends 4 c2s 3257 c2s_repeated 25 ack_lag_med 0.395 ack_lag_p95 0.41 c2s_bytes_med 72 c2s_bytes_max 136",
+  "ref_fights port 44160 s2c 338 numbers 333 repeated 3 share 0.009 maxsends 4 c2s 338 c2s_repeated 0 ack_lag_med 0.397 ack_lag_p95 0.415 c2s_bytes_med 78 c2s_bytes_max 91",
+  "ref_fights port 51811 s2c 353 numbers 346 repeated 5 share 0.0145 maxsends 4 c2s 353 c2s_repeated 0 ack_lag_med 0.346 ack_lag_p95 0.41 c2s_bytes_med 71 c2s_bytes_max 81",
+  "kfight2 port 44160 s2c 59 numbers 59 repeated 0 share 0.0 maxsends 1 c2s 59 c2s_repeated 0 ack_lag_med 0.405 ack_lag_p95 0.414 c2s_bytes_med 78 c2s_bytes_max 78",
+  "kfight2 port 51811 s2c 62 numbers 62 repeated 0 share 0.0 maxsends 1 c2s 62 c2s_repeated 0 ack_lag_med 0.295 ack_lag_p95 0.41 c2s_bytes_med 71 c2s_bytes_max 81",
+  "kfight3 port 44160 s2c 57 numbers 57 repeated 0 share 0.0 maxsends 1 c2s 57 c2s_repeated 0 ack_lag_med 0.396 ack_lag_p95 0.414 c2s_bytes_med 78 c2s_bytes_max 78",
+  "kfight3 port 51811 s2c 59 numbers 59 repeated 0 share 0.0 maxsends 1 c2s 60 c2s_repeated 0 ack_lag_med 0.4 ack_lag_p95 0.41 c2s_bytes_med 72 c2s_bytes_max 83",
+  "kfight4 port 44160 s2c 54 numbers 54 repeated 0 share 0.0 maxsends 1 c2s 55 c2s_repeated 0 ack_lag_med 0.41 ack_lag_p95 0.414 c2s_bytes_med 78 c2s_bytes_max 78",
+  "kfight4 port 51811 s2c 58 numbers 57 repeated 1 share 0.0175 maxsends 2 c2s 59 c2s_repeated 0 ack_lag_med 0.4 ack_lag_p95 0.411 c2s_bytes_med 72 c2s_bytes_max 82",
+  "idle_ref_gm port 44160 s2c 153 numbers 153 repeated 0 share 0.0 maxsends 1 c2s 153 c2s_repeated 0 ack_lag_med 0.41 ack_lag_p95 0.415 c2s_bytes_med 78 c2s_bytes_max 121",
+  "idle_ref_gm port 51811 s2c 159 numbers 159 repeated 0 share 0.0 maxsends 1 c2s 159 c2s_repeated 0 ack_lag_med 0.351 ack_lag_p95 0.41 c2s_bytes_med 72 c2s_bytes_max 72"
+ ],
+ "summary": {
+  "whole capture (1301 s, includes fishing, the ferry event and two zone changes)": {
+   "reference": "server repeated 74 of 3057 numbers (2.4 percent), client repeated 62 numbers, max 4 sends, median ack lag 0.409 s",
+   "kuluu": "server repeated 56 of 3198 numbers (1.8 percent), client repeated 25 numbers, max 4 sends, median ack lag 0.395 s"
+  },
+  "reference three fights (141 s)": "reference 3 of 333 server numbers repeated, Kuluu (casting beside it) 5 of 346; no client repeats"
+ },
+ "limits": "The three Kuluu fight casts and the three reference fight casts are different time windows. Load 4 to 5, not the 13 to 17 of the earlier report.",
+ "reason_class": "unchanged (undecided); the user decides",
+ "evidence": "artifacts/implement-d433-w64/b1/b1.pcap, artifacts/implement-d433-w64/b1/resends.txt"
+}

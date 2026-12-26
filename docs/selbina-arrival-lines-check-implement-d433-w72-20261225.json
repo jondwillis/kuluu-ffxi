@@ -1,0 +1,21 @@
+{
+ "id": "selbina-arrival-lines-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-yxn4.131",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, --timing, RUST_LOG=info,kuluu_session=debug",
+  "reference": "not relaunched; recorded rows in artifacts/parity-survey-61fc/w6/ref4 ar14-ar21",
+  "server": "local slot 1 (--why transport), character Surveythrn with key item 101"
+ },
+ "run": "!pos 0 -3.43 -8 249 before the mod-0 Mhaura departure; rode to Selbina; chat_log and entities polled each second.",
+ "result": "Case: the server sent no zone line at arrival. Of 138 packets received between the Selbina login and control return, none held a 0x02A, 0x036 or 0x027 subpacket. After 'We are now docking in Selbina.' and '=== Area: Selbina ===' the log gained no line until control returned. No forecast, no Assist line, no Humilitie.",
+ "humilitie_loaded": "Not loaded at zone-in; first in the entity list about 40 s later, during the arrival event.",
+ "speaker_line": "A later 0x02A (index 7033) printed as 'Humilitie : All aboard!'.",
+ "not_exercised": "The drop of a zone line whose speaker is not loaded: no such line arrived. A shop greeting was not checked.",
+ "evidence": [
+  "artifacts/implement-d433-w72/arrival/packets.log",
+  "artifacts/implement-d433-w72/arrival/chat_log.json",
+  "artifacts/implement-d433-w72/arrival/poll.jsonl"
+ ]
+}

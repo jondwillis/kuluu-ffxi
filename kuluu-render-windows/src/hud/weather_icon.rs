@@ -15,12 +15,30 @@ const ICON_SIZE_PX: f32 = 16.0;
 const ICON_GAP_PX: f32 = 0.0;
 /// Offset of the icon row from the compass panel's upper left corner.
 const ICON_OFFSET_LEFT_PX: f32 = 4.0;
-const ICON_OFFSET_TOP_PX: f32 = -17.0;
+const ICON_OFFSET_TOP_PX: f32 = -11.0;
 const MAX_ICONS: usize = 2;
 /// Side of the drop's square as a fraction of the cell. Turned on its corner it
 /// draws `side` wide and `side * (1 + sqrt 2) / 2` tall, the reference drop's
 /// proportion within the 0.9 tolerance.
 const DROP_SIDE: f32 = 0.8;
+/// Rounded bands of the wind funnel, top to tail, as left, top, width and height
+/// fractions of the cell. Each overlaps the next, so they read as one tornado.
+const FUNNEL_BANDS: [[f32; 4]; 5] = [
+    [0.03, 0.03, 0.94, 0.25],
+    [0.16, 0.25, 0.75, 0.22],
+    [0.28, 0.44, 0.63, 0.22],
+    [0.31, 0.62, 0.50, 0.19],
+    [0.06, 0.78, 0.63, 0.19],
+];
+/// Strokes of the branched bolt as start, end and thickness in fractions of the
+/// cell: the diagonal trunk, a fork with its twig to the upper right, and a spur
+/// below.
+const BOLT_STROKES: [([f32; 2], [f32; 2], f32); 4] = [
+    ([0.09, 0.09], [0.91, 0.91], 0.22),
+    ([0.56, 0.56], [0.92, 0.08], 0.14),
+    ([0.68, 0.40], [0.60, 0.06], 0.12),
+    ([0.42, 0.42], [0.36, 0.94], 0.12),
+];
 
 const fn rgb(red: f32, green: f32, blue: f32) -> Color {
     Color::Srgba(Srgba {
@@ -51,6 +69,7 @@ pub enum WeatherGlyph {
     Drop,
     Bolt,
     Gem,
+    Funnel,
 }
 
 impl WeatherElement {
@@ -58,6 +77,7 @@ impl WeatherElement {
         match self {
             Self::Water => WeatherGlyph::Drop,
             Self::Lightning => WeatherGlyph::Bolt,
+            Self::Wind => WeatherGlyph::Funnel,
             Self::Earth => WeatherGlyph::Gem,
             _ => WeatherGlyph::Orb,
         }
@@ -192,9 +212,26 @@ fn drop_node() -> Node {
     }
 }
 
+/// A rounded bar from one point of the cell to another: its node, and the turn
+/// in degrees, clockwise, that lays it along that line.
+fn stroke(from: [f32; 2], to: [f32; 2], thickness: f32) -> (Node, f32) {
+    let (dx, dy) = (to[0] - from[0], to[1] - from[1]);
+    let length = dx.hypot(dy);
+    let node = Node {
+        border_radius: BorderRadius::MAX,
+        ..frac(
+            (from[0] + to[0] - length) / 2.0,
+            (from[1] + to[1] - thickness) / 2.0,
+            length,
+            thickness,
+        )
+    };
+    (node, dy.atan2(dx).to_degrees())
+}
+
 /// The parts of every glyph, each placed in fractions of its square cell.
-fn glyph_parts() -> [(WeatherGlyph, Node, f32); 6] {
-    [
+fn glyph_parts() -> Vec<(WeatherGlyph, Node, f32)> {
+    let mut parts = vec![
         (
             WeatherGlyph::Orb,
             Node {
@@ -206,10 +243,19 @@ fn glyph_parts() -> [(WeatherGlyph, Node, f32); 6] {
         (WeatherGlyph::Drop, drop_node(), 45.0),
         // A square turned on its corner.
         (WeatherGlyph::Gem, frac(0.22, 0.22, 0.56, 0.56), 45.0),
-        (WeatherGlyph::Bolt, frac(0.46, 0.04, 0.24, 0.52), 28.0),
-        (WeatherGlyph::Bolt, frac(0.30, 0.44, 0.24, 0.52), 28.0),
-        (WeatherGlyph::Bolt, frac(0.26, 0.42, 0.50, 0.14), 0.0),
-    ]
+    ];
+    parts.extend(FUNNEL_BANDS.map(|[left, top, width, height]| {
+        let band = Node {
+            border_radius: BorderRadius::MAX,
+            ..frac(left, top, width, height)
+        };
+        (WeatherGlyph::Funnel, band, 0.0)
+    }));
+    parts.extend(BOLT_STROKES.map(|(from, to, thickness)| {
+        let (node, turn) = stroke(from, to, thickness);
+        (WeatherGlyph::Bolt, node, turn)
+    }));
+    parts
 }
 
 /// Spawns one element's icon, filling the square cell it is spawned into.
@@ -320,6 +366,7 @@ mod tests {
         assert_eq!(WeatherElement::Ice.glyph(), WeatherGlyph::Orb);
         assert_eq!(WeatherElement::Lightning.glyph(), WeatherGlyph::Bolt);
         assert_eq!(WeatherElement::Earth.glyph(), WeatherGlyph::Gem);
+        assert_eq!(WeatherElement::Wind.glyph(), WeatherGlyph::Funnel);
     }
 
     #[test]
@@ -357,6 +404,71 @@ mod tests {
             let ratio = drawn / reference;
             assert!((0.9..=1.1).contains(&ratio), "{drawn} against {reference}");
         }
+    }
+
+    fn percent(value: Val) -> f32 {
+        let Val::Percent(percent) = value else {
+            panic!("the part is placed in fractions of its cell");
+        };
+        percent / 100.0
+    }
+
+    /// Width and height of the box around a glyph's parts, in fractions of the
+    /// cell, with each turned part counted as its turned rectangle.
+    fn drawn_size(glyph: WeatherGlyph) -> (f32, f32) {
+        let (mut min, mut max) = ([f32::MAX; 2], [f32::MIN; 2]);
+        for (_, node, turn) in glyph_parts().into_iter().filter(|part| part.0 == glyph) {
+            let size = [percent(node.width), percent(node.height)];
+            let center = [
+                percent(node.left) + size[0] / 2.0,
+                percent(node.top) + size[1] / 2.0,
+            ];
+            let (sin, cos) = turn.to_radians().sin_cos();
+            let half = [
+                (size[0] * cos.abs() + size[1] * sin.abs()) / 2.0,
+                (size[0] * sin.abs() + size[1] * cos.abs()) / 2.0,
+            ];
+            for axis in 0..2 {
+                min[axis] = min[axis].min(center[axis] - half[axis]);
+                max[axis] = max[axis].max(center[axis] + half[axis]);
+            }
+        }
+        (max[0] - min[0], max[1] - min[1])
+    }
+
+    #[test]
+    fn wind_funnel_and_thunder_bolt_have_the_reference_proportions() {
+        // Reference icons at 1280x720, in fractions of their 16 px cell.
+        for (glyph, reference) in [
+            (WeatherGlyph::Funnel, (15.0 / 16.0, 16.0 / 16.0)),
+            (WeatherGlyph::Bolt, (16.0 / 16.0, 16.0 / 16.0)),
+        ] {
+            let drawn = drawn_size(glyph);
+            for ratio in [drawn.0 / reference.0, drawn.1 / reference.1] {
+                assert!((0.9..=1.1).contains(&ratio), "{glyph:?} {drawn:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn wind_funnel_narrows_downward_to_a_tail_on_the_left() {
+        let [upper @ .., tail] = FUNNEL_BANDS;
+        for pair in upper.windows(2) {
+            assert!(
+                pair[1][2] < pair[0][2] && pair[1][1] > pair[0][1],
+                "{pair:?}"
+            );
+        }
+        assert!(tail[0] < upper[upper.len() - 1][0]);
+    }
+
+    #[test]
+    fn bolt_stroke_runs_between_its_ends() {
+        let (node, turn) = stroke([0.0, 0.0], [0.6, 0.8], 0.2);
+        assert!((percent(node.width) - 1.0).abs() < 1e-5);
+        assert!((percent(node.left) + 0.2).abs() < 1e-5);
+        assert!((percent(node.top) - 0.3).abs() < 1e-5);
+        assert!((turn - 53.130_1).abs() < 1e-3);
     }
 
     fn app_with_icons() -> App {
@@ -405,7 +517,9 @@ mod tests {
         set(&mut app, Some(Weather::Fog));
         assert!(shown(&mut app).is_empty());
         set(&mut app, Some(Weather::Thunder));
-        assert_eq!(shown(&mut app).len(), 3);
+        assert_eq!(shown(&mut app), vec![(0, WeatherGlyph::Bolt); 4]);
+        set(&mut app, Some(Weather::Wind));
+        assert_eq!(shown(&mut app), vec![(0, WeatherGlyph::Funnel); 5]);
         set(&mut app, None);
         assert!(shown(&mut app).is_empty());
     }

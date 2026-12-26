@@ -1,0 +1,20 @@
+{
+ "id": "message-cue-sound-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-yxn4.126",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, --timing --sound --master-volume 0.001, RUST_LOG=audio::sfx=debug",
+  "reference": "not observed",
+  "server": "local slot 1 (--why transport), zone 139 Horlais Peak"
+ },
+ "run": "GM '!messagespecial 7989 1', then '!messagespecial 7989' with no parameter.",
+ "result": "Parameter 1: the line printed, one 'sfx requested se_id=1' and one 'sfx voice started se_id=1' about 115 ms after the zone message packet (not a timing result: a compile ran on the host). No parameter (nums[0]=0): the line printed, no sound request.",
+ "not_checked": [
+  "Reference audio log for 13806 and one '0E 00' line (Bead acceptance); no reference was launched.",
+  "Event-segment path (covered by unit tests only)."
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w72/msgcue/audio_log.txt"
+ ]
+}

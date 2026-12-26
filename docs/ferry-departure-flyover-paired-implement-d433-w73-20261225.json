@@ -1,0 +1,26 @@
+{
+ "title": "Selbina ferry departure (16:00) deck fly-over: sail generators, camera eye and ship pose",
+ "bead": "kuluu-next-yxn4.11.8",
+ "identity": {
+  "kuluu": "kuluu-fb56fa054 (fb56fa054), baseline menu profile, --timing, 1280x720",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why transport --from trial",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), private copies",
+  "actor": "implement-d433-w73",
+  "date": "2026-12-25",
+  "host": "Mac mini, another build running; no timing value is evidence"
+ },
+ "method": "Kuluu key-drive particle_census, routine_census, transport_pose and world_input polled from zone-in; RUST_LOG particle_sim=debug. Reference FFXI_MOTIONLOG camera eye and look, particle census with routines. One capture_windows run of both clients. Chars were staged with !exec player:addKeyItem(xi.keyItem.FERRY_TICKET) and !pos 10 -2.4 -68 248 after the ship docked, which re-zones: the departure with a cutscene is a zone-in during docking.",
+ "sails": {
+  "ship_file": 31008,
+  "finding": "File 31008 has no ship/prop directory and no stp/sla/mov/slb generator; ship/even seq0 and seq1 start only the hune smoke and wake routines. Masts and sails are in the 'fune' MMB. Neither client runs a sail generator. Kuluu draws masts and sails in the ship side shots and the fly-over, as the reference does.",
+  "supersedes": "The implement-d433-w69 note: its stp/sla D3M generators belong to another transport file, not to this ferry."
+ },
+ "arrival_time": "A first run, zoned in before the ship docked, gave the same generator list (smoke only) through docking and departure; it had no ticket, so no cutscene and no fly-over. Sails drew after both zone-in times.",
+ "camera": "Both clients follow the same world-space camera route: after time alignment the eye positions agree with a median gap of about 1 yalm or less at the poll's sampling. The camera is not attached to the ship.",
+ "ship_pose": "The Kuluu ship pose comes from transport_pose (animation clock). The reference drawn ship pose was not readable (entity position stays at the dock). On the fly-over the reference and Kuluu frames show the same ship-to-camera framing at matching camera positions.",
+ "result": "Not reproduced. The fly-over matched the reference frame by frame except one Kuluu frame that is almost black (inside geometry); the reference frame at that step shows the deck. The reference path this departure also ran at deck level, unlike the implement-d433-w64 24:00 reference frames.",
+ "inference": "The camera route starts with the event and the ship pose follows its own clock. A different gap between the two moves the ship across a fixed camera. So a cut through the cabin in Kuluu and not in the reference points at the ship-to-event phase, not at the eye. Not proven: the w64 case did not recur and the reference ship pose was not read.",
+ "golden": "none: drawn shots are not state paths",
+ "evidence": "artifacts/implement-d433-w73/ (dep2/fly.png, dep2/ref, dep2/kuluu, motion-dep2.log, kuluu-poll.jsonl, ref-poll.jsonl)"
+}

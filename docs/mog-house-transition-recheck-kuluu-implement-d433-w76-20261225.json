@@ -1,0 +1,196 @@
+{
+ "id": "mog-house-transition-recheck-kuluu-implement-d433-w76-20261225",
+ "actor": "implement-d433-w76",
+ "beads": [
+  "kuluu-next-o1jr"
+ ],
+ "identities": {
+  "kuluu": "c6c862cd8, baseline, --timing (30 FPS), 1280x720, Surveysixn",
+  "server": "shared xi-trial",
+  "reference": "not run; stored implement-d433-w62 captures and medians"
+ },
+ "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 2.5 to 3.7 at run confirms",
+ "stamps_seconds": {
+  "kul-floor1": {
+   "T0_send": 2.56,
+   "T0_T1": 3.411,
+   "A": 2.007,
+   "B": 0.021,
+   "C": 0.524,
+   "D": 1.038,
+   "T0_T5": 7.001,
+   "ACD": 3.569,
+   "perf_fps_min": 27.7,
+   "video": {
+    "D": 0.682,
+    "fps": 27.9,
+    "max_gap": 0.043
+   }
+  },
+  "kul-floor2": {
+   "T0_send": 2.321,
+   "T0_T1": 2.772,
+   "A": 2.005,
+   "B": 0.01,
+   "C": 0.541,
+   "D": 1.003,
+   "T0_T5": 6.332,
+   "ACD": 3.549,
+   "perf_fps_min": 27.7,
+   "video": {
+    "D": 0.689,
+    "fps": 28.5,
+    "max_gap": 0.043
+   }
+  },
+  "kul-floor3": {
+   "T0_send": 2.323,
+   "T0_T1": 3.269,
+   "A": 2.003,
+   "B": 0.02,
+   "C": 0.52,
+   "D": 1.006,
+   "T0_T5": 6.818,
+   "ACD": 3.529,
+   "perf_fps_min": 27.8,
+   "video": {
+    "D": 0.689,
+    "fps": 28.0,
+    "max_gap": 0.043
+   }
+  },
+  "kul-exit1": {
+   "T0_send": 2.643,
+   "T0_T1": 3.052,
+   "A": 2.006,
+   "B": 0.017,
+   "C": 0.533,
+   "D": 1.018,
+   "T0_T5": 6.626,
+   "ACD": 3.557,
+   "perf_fps_min": 25.5,
+   "video": {
+    "D": 0.781,
+    "fps": 27.2,
+    "max_gap": 0.253
+   }
+  },
+  "kul-exit2": {
+   "T0_send": 2.264,
+   "T0_T1": 2.741,
+   "A": 2.004,
+   "B": 0.016,
+   "C": 0.524,
+   "D": 0.992,
+   "T0_T5": 6.278,
+   "ACD": 3.52,
+   "perf_fps_min": 26.0,
+   "video": {
+    "D": 0.859,
+    "fps": 27.1,
+    "max_gap": 0.261
+   }
+  },
+  "kul-exit3": {
+   "T0_send": 2.407,
+   "T0_T1": 2.827,
+   "A": 2.006,
+   "B": 0.019,
+   "C": 0.539,
+   "D": 0.952,
+   "T0_T5": 6.344,
+   "ACD": 3.497,
+   "perf_fps_min": 23.1,
+   "video": {
+    "D": 0.885,
+    "fps": 26.4,
+    "max_gap": 0.419
+   }
+  }
+ },
+ "frame_rate": "burst frames: floors 27.9 to 28.5, exit1 27.2, exit2 27.1, exit3 26.4 FPS (exit3 video discarded, under 27). Exit bursts have one gap of 0.25 to 0.42 s outside the fade.",
+ "medians_kuluu_vs_reference": {
+  "floor": {
+   "confirm_to_0x05E": [
+    2.323,
+    "2.27-2.59"
+   ],
+   "A": [
+    2.005,
+    3.2
+   ],
+   "B": [
+    0.02,
+    0.035
+   ],
+   "C": [
+    0.524,
+    0.554
+   ],
+   "D_log": [
+    1.006,
+    null
+   ],
+   "D_video_97pct_of_ramp_peak": [
+    0.907,
+    0.946
+   ],
+   "A+C+D_log": [
+    3.549,
+    4.7
+   ],
+   "T0_T5": [
+    6.818,
+    7.6
+   ]
+  },
+  "exit": {
+   "confirm_to_0x05E": [
+    2.407,
+    "2.27-2.59"
+   ],
+   "A": [
+    2.006,
+    3.18
+   ],
+   "B": [
+    0.017,
+    0.018
+   ],
+   "C": [
+    0.533,
+    0.647
+   ],
+   "D_log": [
+    0.992,
+    null
+   ],
+   "D_video_97pct_of_ramp_peak": [
+    "0.907 (exit1, exit2)",
+    0.893
+   ],
+   "A+C+D_log": [
+    3.52,
+    4.67
+   ],
+   "T0_T5": [
+    6.344,
+    8.08
+   ]
+  }
+ },
+ "method_note": "w62 read D as first light to 97 percent of the median of the last frames. In Kuluu the HUD returns after the fade and lowers the screen mean, which makes that rule read 0.68 to 0.89. fade.py uses 97 percent of the ramp peak on both clients; the reference reads 0.946 floor and 0.893 exit (w62 printed 0.946 and 0.860).",
+ "curve_shape": "Half of peak brightness: reference 0.469 s floor and 0.412 s exit (linear in screen values); Kuluu 0.248 and 0.235 s (fast start, concave).",
+ "other_checks": {
+  "walked_zone_line_town_to_mog_house": "fade-in 0.408 s, unchanged ordinary value",
+  "three_rapid_confirms": "one 'mog-house exit confirmed', one 0x05E, one transition, ends Idle with the menu closed",
+  "black_screen": "every transition reached fade=Idle"
+ },
+ "score": {
+  "row": "Mog House exit and floor change: fade and black screen duration",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "rule": "Bead acceptance 4: D is inside 0.25 s for both cases (and inside 0.9), the send time is inside the reference range, but median A+C+D differs by 1.15 s (limit 0.5 s). Segment A (0x00B to login sent) is 2.0 s against 3.2 s. In w62 the old early send hid this: A was 3.09 s."
+ },
+ "evidence": "artifacts/implement-d433-w76/o1jr"
+}
