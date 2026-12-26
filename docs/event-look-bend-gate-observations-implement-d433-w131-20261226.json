@@ -1,0 +1,44 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-v0uln",
+ "actor": "implement-d433-w131",
+ "date": "2026-12-26",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+ "server": "shared xi-trial",
+ "scenario": "zone 252 !cs 189, actor index 58 (Ryoma), dialog held 24 s, then Enter; control zone 230 Daggao index 207, !cs 60",
+ "question": "why does the reference apply no look bend to actor 58 during the hold",
+ "answer": "The premise is wrong. The reference does apply the bend at full weight, and no gate stops it. It turns only joint 51, by 4.3 degrees. Joint 50 gets no bend.",
+ "look_state_189": {
+  "time": "seconds after the chat send",
+  "t4.6": "source 1, listener slot 1024 (local player, model built, drawn actor), attach 6, look_flags bit0=1 bit1=0",
+  "t5.6": "model rebuild: weight -1.0, bend point reset to (20, 0, 0), then the point chases the listener direction",
+  "t7.6_to_t24.4": "weight 1.0; look_point (x -25.03, height 1.03, north -9.04, w 1); bend_point about (15.5, 3.4, -29.8), a world point",
+  "t26.5": "event end: source 0, flags 0, weight -1.0 then 0.0",
+  "actor_58": "position x -26.276, height -0.542, north -8.323; heading 2.847 rad at record +0x18",
+  "listener_direction": "about 133 degrees off the actor's forward, horizontal distance 1.44 yalms (behind the actor)",
+  "bend_point_distance": "47 yalms, the distance from the actor to (20, 0, 0); the point keeps that distance while its direction turns to the listener"
+ },
+ "control_daggao_cs60": "listener in front; source 1, attach 6, bit0=1; weight 0.32 at 1.0 s and 1.0 from 2.0 s; bend point about 20 yalms toward the listener; weight falls to 0 after the event end",
+ "ab_test": {
+  "method": "during the hold, write 0.0 once to the bend weight (instance +0xBC) through the control port; record joints 49, 50 and 51 per frame with motion_trace",
+  "joint51_local_quat_with_bend": [0.029, -0.005, -0.158, 0.987],
+  "joint51_local_quat_weight_zero": [0.000, -0.005, -0.181, 0.983],
+  "joint51_step_degrees": 4.26,
+  "joint50_step_degrees": "0.18, which is inside the idle clip drift (0.31 on the frame before)",
+  "recovery": "the weight ramps back by 0.04 per frame; joint 51 returns after 25 frames"
+ },
+ "static_reading_evidence_only": [
+  "The bend routine runs only while the weight is neither -1 nor 0 (test before 0x1002c2d0, function 0x1002b6e0).",
+  "0x1002b140 clamps each joint's target to the joint's own limit ellipse. A target behind the joint is pushed to the edge, not dropped. A joint with both limits zero is skipped."
+ ],
+ "consequence_for_kuluu": "Kuluu bends about 17 degrees on joint 50 and 11 more on 51 (implement-d433-w127). The difference is the per-joint limit, not a missing gate. The reference rule to meet: joint 50 no turn, joint 51 about 4 degrees for this model and listener direction.",
+ "not_established": ["the limit values of the two joints of actor 58's model", "where Kuluu gets its limits"],
+ "evidence": [
+  "artifacts/implement-d433-w131/v0uln-ref-look-189.json",
+  "artifacts/implement-d433-w131/v0uln-ref-look-daggao60.json",
+  "artifacts/implement-d433-w131/v0uln-ref-ab-joints.json",
+  "artifacts/implement-d433-w131/look.py",
+  "artifacts/implement-d433-w131/ab.py",
+  "artifacts/implement-d433-w131/an.py"
+ ]
+}
