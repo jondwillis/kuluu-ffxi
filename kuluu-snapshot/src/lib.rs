@@ -5034,6 +5034,9 @@ pub enum CutsceneCue {
     /// Ease the body of `actor` to `heading`, in the units of [`Self::ActorFace`]. The renderer
     /// reports under [`ffxi_event::TURN_HOLD_KEY`] when the drawn heading reaches it.
     ActorTurn { actor: CutsceneActor, heading: i32 },
+    /// Seat the chase camera behind the player: opcode 0x46 sub 0, or (`at_end`) the end of
+    /// an event whose mode words carry the return bit.
+    CameraSeat { at_end: bool },
 }
 
 /// The text one 0x028 result shows over its target.

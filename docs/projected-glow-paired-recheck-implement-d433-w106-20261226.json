@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-fk50.89",
+ "actor": "implement-d433-w106",
+ "date": "2026-12-26",
+ "identity": {
+  "kuluu": "commit 3f53511e4, baseline profile, --timing, 1280x720, Shadenative (charid 8)",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline profile, --timing, Shadecheck (charid 7)",
+  "server": "shared xi-trial; both characters restored by UPDATE and read back"
+ },
+ "pose": "Western Adoulin (256), !exec player:setPos(8.0,0,-2.0,128,256) on both, zone-in camera on both (frames align to 1 px). Waypoint 17825973 is left of the player; the floor under it is unobstructed. Weather and clock are the shared server's, the same for both.",
+ "waypoint": {
+  "method": "12 paired captures at each time (Vana 19:59-20:10 and 21:23-21:34). Per-pixel mean blue minus red, box x 150..600 y 345..500. Excess = that mean minus the same pixel at Vana 18:10 (tma1 about 0.5, glow under one step) minus the median change of the floor to the right of x 480. Footprint = excess over 4 (artifacts/implement-d433-w106/wp/glow.py).",
+  "t2000": {
+   "area_px": {"reference": 13578, "kuluu": 13903},
+   "centroid": {"reference": [284.3, 393.7], "kuluu": [283.2, 393.5]},
+   "br_median_p95": {"reference": [22.5, 36.6], "kuluu": [22.2, 39.7]},
+   "excess_median_p95": {"reference": [10.4, 24.0], "kuluu": [10.2, 26.0]}
+  },
+  "t2130": {
+   "area_px": {"reference": 18058, "kuluu": 18402},
+   "centroid": {"reference": [288.0, 397.8], "kuluu": [287.5, 398.0]},
+   "br_median_p95": {"reference": [45.0, 64.9], "kuluu": [44.1, 65.9]},
+   "excess_median_p95": {"reference": [13.7, 33.8], "kuluu": [12.2, 33.8]}
+  },
+  "floor_only_box_y372": "Same result without the device halo: ratios 0.89 to 1.10 (wp/glow_floor.txt); the lowest is the 21:30 excess median, whose blue minus red median ratio is 0.98.",
+  "verdict": "matched: position, extent and blue minus red within the 0.9 tolerance at both times."
+ },
+ "spell_effect": {
+  "source": "DAT file 87360 is ROM/369/5.DAT, mob-skill animation 2617 (0x14B07 + 2617). No LSB mob_skills row uses mob_anim_id 2617, so it was injected: !exec player:injectActionPacket(player:getID(),11,2617,0,0,0,0,0). Generators with setup dword 0x00200000 in this DAT: fls3 and rng1 (ground ring).",
+  "capture": "scripts/burst_capture.py, one cast by the reference character, both windows at about 28 fps and half scale (640x360), Vana about 00:00 (night) on the Waypoint paving (artifacts/implement-d433-w106/burst). Phase counted from the first effect frame of each client.",
+  "ring_rng1": "Ring width at half scale reference 214, 299, 351, 430, 438 px; Kuluu 226, 316, 371, 403, 432 px, about 0.03 s ahead. Edge lift at equal width: at 300 px 172 against 180; at 351 px 171 against 169; at 430 px 144 to 157 against 136 to 144. Same centre.",
+  "flash_peak": "Mean luma lift in box x 320..960 y 300..640 (full-scale units): reference 90.5, Kuluu 82 (0.91).",
+  "not_resolved": "During the 0.2 s flash, the straight lower edge of the bright area is about 24 px lower at 720 rows in Kuluu (reference y about 448, Kuluu 472). Both clients draw the edge across the screen width. The generator that draws it is not identified (no element census was taken).",
+  "not_isolated": "fls3 was not separated from the other flash generators.",
+  "verdict": "matched for the projected ground ring: extent, brightness and timing."
+ },
+ "not_covered": ["0x198 sprite-sheet variant", "222 blend-mode projected elements", "Vana 5:00-6:50"],
+ "evidence": "artifacts/implement-d433-w106/ (wp/, fx/, burst/, chars_before.txt)"
+}

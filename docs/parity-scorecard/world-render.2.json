@@ -11667,6 +11667,41 @@
    "bead": "kuluu-next-fk50.203",
    "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
    "identity": "084c-w628-3b8fe867c-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mamook: saka fish particles swim on their point-list path",
+   "status": "matched",
+   "reason": "Elements at the same age lie on the same path in both clients, and the paired frame shows the fish in the water.",
+   "bead": "kuluu-next-cm1hd",
+   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json; artifacts/implement-084c-w632/mamook_ref.png",
+   "identity": "w632-39d42d10d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Markets interior at (-158.4, -4.839, -117), Vana 14:40: room floor and wall brightness",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.204",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json bastok_dark_room",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer after a clear-to-rain change at the Selbina dock: drops out at the packet and fades back over offset x 2.4 s",
+   "status": "matched",
+   "reason": "Three Kuluu runs on 3f53511e4 against the stored w507 series, compared at the same transition weight (0x057 offsets 4, 5, 27 against 18): sky std ratio 0.90 to 1.14 in the 66 s run, 0.91 to 1.35 in the two short runs. Sun window fade is a separate row.",
+   "bead": "kuluu-next-67jg",
+   "evidence": "docs/weather-rain-cloud-fade-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/wx/norm.txt",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected spell ground ring (mob-skill animation 2617, ROM/369/5.DAT generator rng1) on flat paving at night",
+   "status": "matched",
+   "reason": "Paired 30 fps capture of one injected action on 3f53511e4: ring width and centre agree at equal phase (Kuluu about 0.03 s ahead), edge lift at equal width 0.92 to 1.05, flash peak lift 0.91. A flash lower edge about 24 px lower in Kuluu is noted on the Bead and not attributed to a generator.",
+   "bead": "kuluu-next-fk50.89",
+   "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
+   "identity": "november"
   }
  ]
 }

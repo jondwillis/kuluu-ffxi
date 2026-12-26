@@ -1587,6 +1587,16 @@
    "bead": "kuluu-next-f6s0.30.18",
    "evidence": "artifacts/implement-084c-w591/ship227_sheet.png; artifacts/implement-084c-w591/ship227/ (build 91c4d761c, local --why transport, !zone 227)",
    "identity": "084c-w591-91c4d761c"
+  },
+  {
+   "family": "transport",
+   "scenario": "Phanauet barge ride: drawn voyage position after a shared zone-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu and the reference differ by -1.5 to +1.8 s of voyage time over four zone-ins (before the change 4.6 to 7.3 s); one ride was within 0.6 s.",
+   "bead": "kuluu-next-dwfc.26",
+   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json",
+   "identity": "w632-39d42d10d"
   }
  ]
 }

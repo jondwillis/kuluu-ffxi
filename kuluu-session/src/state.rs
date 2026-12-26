@@ -2002,6 +2002,11 @@ pub enum CutsceneCue {
         actor: CutsceneActor,
         status: u8,
     },
+    /// Seat the chase camera behind the player: opcode 0x46 sub 0, or (`at_end`) the end of
+    /// an event whose mode words carry the return bit.
+    CameraSeat {
+        at_end: bool,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name

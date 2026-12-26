@@ -840,8 +840,10 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// system writes nothing: the cutscene camera route (kuluu-render's
 /// advance_cutscene_camera_task) owns the operator camera, and a chase write
 /// would pull the scripted view back behind the player every frame. The leash
-/// resets while held, so on release the chase re-seats behind the player from
-/// a clean state (retail's DEFCAMERA release re-seats the chase the same way).
+/// resets while held, so on release the chase starts from a clean state with its
+/// kept yaw, pitch and distance. The events that instead seat it behind the
+/// player do so through [`ChaseCamera`] (kuluu-render's
+/// apply_cutscene_camera_seats).
 ///
 /// An event without that lock leaves this camera running. Reference observation
 /// (docs/event-route-free-camera-cs15-observations-20261220.json): a route frame

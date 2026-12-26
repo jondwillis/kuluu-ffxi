@@ -28,13 +28,15 @@ impl CutsceneMode {
         self.active || self.control_lock.locked
     }
 
-    /// True while the event owns the world keys too, between its frames. A Talk still
-    /// waiting for its answer holds only movement.
+    /// True while the event owns the world keys too, between its frames. The control lock
+    /// alone holds only movement: under a Talk still waiting for its answer, and after an
+    /// event that ended with the lock kept, the menu opens and F1 targets self
+    /// (docs/event-kept-lock-paired-implement-d433-w99-20261226.json).
     ///
     /// Observed in Bastok Mines event 1 on the reference: Tab, Enter, Space and Escape
     /// inside a wait change no target, menu or chat input. Pointer input is unobserved.
     pub fn holds_player(&self) -> bool {
-        self.active || (self.control_lock.locked && self.control_lock.pending_talk.is_none())
+        self.active
     }
 
     /// An active session holding the camera, no 0x67/0x68 staged yet — what tests construct
@@ -71,7 +73,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pending_talk_holds_movement_and_a_kept_lock_holds_the_world_keys_too() {
+    fn the_control_lock_alone_holds_movement_and_leaves_the_world_keys() {
         let mut mode = CutsceneMode {
             control_lock: ControlLock {
                 locked: true,
@@ -82,7 +84,7 @@ mod tests {
         assert!(mode.holds_movement() && !mode.holds_player());
 
         mode.control_lock.pending_talk = None;
-        assert!(mode.holds_movement() && mode.holds_player());
+        assert!(mode.holds_movement() && !mode.holds_player());
 
         mode.control_lock.locked = false;
         assert!(!mode.holds_movement() && !mode.holds_player());

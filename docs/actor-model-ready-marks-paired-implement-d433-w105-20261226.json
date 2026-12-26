@@ -1,0 +1,26 @@
+{
+ "id": "actor-model-ready-marks-paired-implement-d433-w105-20261226",
+ "bead": "kuluu-next-f6s0.67.43",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "af95da8d9",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)"
+ },
+ "method": "Key-drive event_state (model_words and actors[].words.0x128) and reference_readback actor flag words, sampled continuously on both; GM !zone and !cs on each own character.",
+ "results": {
+  "spawn": "matched order on NPC, event actors and PCs in zones 50 and 252: 0x20001 at first sight, then 0xa0020001.",
+  "door": "zone 50 slot 30: reference 0x20020019, Kuluu 0x20020001; bit 29 set and bit 31 clear on both.",
+  "event_3036": "Cacaroon index 236: 0xa0020001 before, 0xa0000001 during the 0x7C hold, 0xa0020001 after on both.",
+  "rebuild_event_189": "zone 252 index 58 (0x95/0x96): the reference clears bits 29 and 31 and sets them again twice (0x20001 then 0xa0020001, one pass through 0xa0020005). Kuluu keeps both set. different."
+ },
+ "cause_by_code": "Nothing in kuluu-render-actors reads event_model_variant, so a 0x95/0x96 cue rebuilds no model; model_ready.rs clears the marks only for a load request or a new root.",
+ "not_run": "A seated or 0x22 NPC first motion pair (acceptance 3); zones 102, 244, 245, 87 and 241.",
+ "result": "different (rebuild only), needs-fix",
+ "evidence": "artifacts/implement-d433-w105/ (z50-rest.jsonl, z50-zonein.jsonl, z50-cs3036.jsonl, z252-cs189.jsonl, db-before.txt)"
+}
