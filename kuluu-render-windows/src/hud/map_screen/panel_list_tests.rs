@@ -55,10 +55,32 @@ fn party_rows_draw_square_icons_and_empty_rows_keep_their_pill() {
 }
 
 #[test]
-fn the_wide_scan_list_shows_the_whole_map_and_keeps_the_players_zoom() {
-    let mut state = MapScreenState::default();
-    assert_eq!(drawn_map_zoom(&state), MapZoom::DEFAULT);
-    state.mode = MapSubMode::WideScan;
-    assert_eq!(drawn_map_zoom(&state), MapZoom::MIN);
-    assert_eq!(state.zoom.get(), MapZoom::DEFAULT);
+fn the_wide_scan_list_keeps_the_zoom_of_the_map() {
+    use bevy::ecs::system::RunSystemOnce;
+    use kuluu_render_ui::input_mode::MenuStack;
+
+    let full = crate::minimap::MinimapAabb {
+        min: Vec2::splat(-50.0),
+        max: Vec2::splat(50.0),
+    };
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::Map);
+    let mut world = World::new();
+    world.init_resource::<SceneState>();
+    world.init_resource::<MapScreenState>();
+    world.init_resource::<MapView>();
+    world.init_resource::<ViewedMap>();
+    world.init_resource::<MinimapMode>();
+    world.insert_resource(InputMode::Menu(stack));
+    world.insert_resource(MinimapState {
+        retail_aabb: Some(full),
+        aabb: Some(full),
+        ..default()
+    });
+    for mode in [MapSubMode::Command, MapSubMode::WideScan] {
+        world.resource_mut::<MapScreenState>().mode = mode;
+        world.run_system_once(update_map_view).unwrap();
+        let shown = world.resource::<MapView>().visible_aabb.unwrap();
+        assert_eq!(shown.max.x - shown.min.x, 100.0 / MapZoom::DEFAULT);
+    }
 }
