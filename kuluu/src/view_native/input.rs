@@ -2192,8 +2192,8 @@ pub fn dispatch_movement_system(
     let rotate_left = bindings.pressed(Action::RotateLeft, keys);
     let rotate_right = bindings.pressed(Action::RotateRight, keys);
 
-    // A Talk waiting for its answer holds the walk alone: the camera and the world keys stay
-    // live, and auto-run resumes at the release
+    // A Talk waiting for its answer, or a lock an ended event kept, holds the walk alone: the
+    // camera and the world keys stay live, and auto-run resumes at the release
     // (docs/event-movement-gate-paired-observations-implement-0e8f-w26-20261224.json).
     if env.cutscene.holds_movement() && !env.cutscene.holds_player() {
         let sweep = qe_sweep(

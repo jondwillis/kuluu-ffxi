@@ -623,6 +623,7 @@ mod tests {
         step(&mut app, 1.0);
         let mode = *app.world().resource::<CutsceneMode>();
         assert!(!mode.active && mode.holds_movement() && mode.control_lock == lock);
+        assert!(!mode.holds_player(), "the kept lock leaves the world keys");
     }
 
     /// Event 503's D1 shows the HUD while the camera stays locked until H7: an explicit
