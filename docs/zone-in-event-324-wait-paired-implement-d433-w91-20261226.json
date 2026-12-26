@@ -1,0 +1,137 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w91",
+ "beads": [
+  "kuluu-next-xxmuo"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, --timing (30 fps)",
+   "character": "Surveyref (charid 9)"
+  },
+  "kuluu": "9384f23fa, baseline profile, --timing, Surveynat (charid 10)",
+  "server": "local slot 0, --full --from trial, Mac mini",
+  "host_note": "Another client ran on the host; times under 1 s are noise."
+ },
+ "fixture": "Quest 8 160 removed and added once; player:setCharVar('Quest[8][160]Prog',0) before each entry; !zone 245, 20 s, !zone 246. The other character stood in zone 246. No key was pressed before the query.",
+ "method": "Seconds after the '!zone 246' send. Reference: a packet_in/packet_out Lua listener and the control port state and chat log. Kuluu: map_packet and event_trace logs, key-drive state and chat log.",
+ "entries": {
+  "columns": [
+   "0x00A",
+   "first actor request",
+   "own actor answered",
+   "last participant present",
+   "first text line",
+   "query open"
+  ],
+  "reference_1": [
+   13.0,
+   24.5,
+   41.7,
+   52.1,
+   53.7,
+   53.9
+  ],
+  "kuluu_1": [
+   9.1,
+   12.5,
+   40.3,
+   82.4,
+   84.1,
+   "not logged apart from the line; dialog mode from 84.1"
+  ],
+  "reference_2": [
+   9.1,
+   20.3,
+   20.7,
+   29.4,
+   31.5,
+   31.6
+  ],
+  "kuluu_2": [
+   4.0,
+   5.1,
+   8.7,
+   18.4,
+   20.2,
+   "not logged apart from the line; dialog mode from 20.4"
+  ]
+ },
+ "answer": {
+  "what_is_waited_for": "Both clients wait until every event participant is loaded. They request actors with 0x016, one per periodic datagram, in DAT order. The own actor is first (index 1024 or 1025). Then 19 zone actors follow.",
+  "participant_indices": [
+   1,
+   4,
+   5,
+   6,
+   10,
+   24,
+   40,
+   63,
+   62,
+   66,
+   67,
+   68,
+   69,
+   73,
+   134,
+   142,
+   143,
+   144,
+   147
+  ],
+  "server": "The local server answers every request with a 0x00D or 0x00E. Every actor exists. No server data is missing.",
+  "after_the_walk": "Kuluu parks in Hold at exec pointer 11 on the LocalPlayer motion holds for about 1.7 s, then shows the line. The reference shows its line about 2 s after its last participant.",
+  "why_entry_1_was_slow": "The local server stalled. It sent a new datagram only every 2.7 to 3.3 s, and repeated it for each queued client datagram. Kuluu saw this also while idle in another zone, during the reference's zone-in. In entry 2 it answered every request within one send interval.",
+  "regression": "None found. Older binaries were not compared: with a responsive server Kuluu is not slower than the reference."
+ },
+ "specification": {
+  "rule": "A zone-in event starts only when each participant actor in the event DAT is present. An absent participant is requested again on each periodic send, in DAT order, with no timeout. The first line appears about 2 s after the last arrival, and the query opens within 0.2 s of the line.",
+  "fix_design": "No change. The owner is EventActorLoad in kuluu-session/src/session (walk and request pacing)."
+ },
+ "observed_differences_not_scored": [
+  "The reference sent its first actor request 11 s after 0x00A in both entries. Kuluu sent it 1.1 to 3.4 s after 0x00A.",
+  "During the stall in entry 1 the reference's request interval stayed at 1.5 to 1.9 s. Kuluu's fell back to 0.41 s after each server datagram, and it sent about 66 own-actor requests against 11. Whether this adds server backlog is not established. The reference had also loaded longer, so the two intervals did not start equal."
+ ],
+ "verdict": {
+  "row": "Port Jeuno Abyssea storyline zone-in event 324",
+  "change": "none; stays matched"
+ },
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w91/ref-e1.jsonl",
+   "sha256": "7a801331e6fa2a5b291e2dec3a9368d9e2484022ea0c7bf374505c6c3b4ca140"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/ref-e2.jsonl",
+   "sha256": "aec221058b21d0d7289b380c185c0aeada9c36068de2689361591f822de2ebd2"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/kuluu-e1.jsonl",
+   "sha256": "ab53a5e66da35b7a6167fb11232529ed3844459bd689b4d26ce130555837fd05"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/kuluu-e2.jsonl",
+   "sha256": "f4e2284062c2ef8cb78fc2b85016233f5cf06a7e06c1dd64551f017334a3ee05"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/kuluu-e1.txt",
+   "sha256": "8bb7b10a3d041fd1c3b986a9bff55d6edeeaff4bd9b1717cebeb031858f5f0e7"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/kuluu-e2.txt",
+   "sha256": "c98bffe661e0357cf2c80cf0adbe3af05e26b7509fd28250dda464c0069641bd"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/kuluu.log",
+   "sha256": "a7917b9f80e83b79874e900112d895a9dbe0f7562d678b93357a5d7bfa955356"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/map.log",
+   "sha256": "d721ed4a2207416f4b6eb0f43c34bdb9f948f1c7bc5815b6411791faa4e325a0"
+  }
+ ]
+}
