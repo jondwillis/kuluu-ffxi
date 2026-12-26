@@ -79,6 +79,10 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     cap = subprocess.run([sys.executable, str(ROOT / "scripts/capture_windows.py"), "--out", str(out), "--fps", str(a.fps),
                           "--seconds", str(a.seconds), f"ref=pid:{a.ref_pid}", f"kuluu=pid:{a.kuluu_pid}"])
+    if cap.returncode == 6:
+        print("capture_windows.py exited 6: ScreenCaptureKit suspended a window; queue and rerun, "
+              "no title_idle.json written", file=sys.stderr)
+        return 6
     if cap.returncode == 4:
         print("capture_windows.py exited 4: blank, off-screen or missing frames (see its WARNING lines); "
               "no title_idle.json written", file=sys.stderr)

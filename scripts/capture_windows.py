@@ -9,10 +9,13 @@ cached in ~/.cache/kuluu-capture). Targets may be labelled, for example: ref=pid
 Both clients record in one helper process. List windows with --list. A target is a window id, pid:N, or an owner name.
 Exits 4 when a window is off screen, has no frames, or gives blank frames. --allow-blank only warns;
 --allow-blank-for LABEL only warns for that target.
+Exits 6 when ScreenCaptureKit delivered only suspended sample buffers for a window: no slower path is
+tried, so wait for the window server and rerun. The message names the Dock and WindowManager windows.
 """
 import argparse, contextlib, fcntl, hashlib, json, os, re, signal, subprocess, sys, time
 
 LOCK_PATH = os.path.expanduser("~/.cache/kuluu-capture/helper.lock")
+EXIT_SUSPENDED = 6
 
 
 @contextlib.contextmanager
@@ -62,6 +65,31 @@ def session_state():
         return parse_session_state(run("-n", "Root", "-d1"), run("-n", "IODisplayWrangler", "-r"))
     except (OSError, subprocess.SubprocessError):
         return []
+
+
+def suspended_only(frame_count, status_counts):
+    """True when SCK sent SCFrameStatus suspended (3) and no complete frame."""
+    return not frame_count and bool((status_counts or {}).get("suspended"))
+
+
+def window_manager_state():
+    """One line on Stage Manager and the on-screen Dock and WindowManager windows. Reads only.
+
+    Every window shown as a thumbnail (Mission Control, Stage Manager, Show Desktop) came with the
+    suspended status once (kuluu-next-fzl9c); no reproduction has tied either one to it.
+    """
+    parts = []
+    try:
+        r = subprocess.run(["defaults", "read", "com.apple.WindowManager", "GloballyEnabled"],
+                           capture_output=True, text=True, timeout=10)
+        parts.append(f"Stage Manager {'on' if r.stdout.strip() == '1' else 'off'}")
+        r = subprocess.run([helper_binary(), "--wm"], capture_output=True, text=True, timeout=30)
+        rows = json.loads(r.stdout)
+        parts.append("Dock/WindowManager on screen: "
+                     + (", ".join(f"{w['owner']} layer {w['layer']} {w['w']}x{w['h']}" for w in rows) or "none"))
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+        parts.append("window manager state unreadable")
+    return "; ".join(parts)
 
 
 def list_windows():
@@ -149,33 +177,39 @@ def unchanged_report(files, min_frames=4):
     return {"hashed": len(digests), "unique": unique, "unchanged": len(digests) >= min_frames and unique == 1}
 
 
-def capture_problems(label, win, frame_count, blank, unchanged):
+def capture_problems(label, win, frame_count, blank, unchanged, status_counts=None):
     """Split cause-bearing lines for one capture into (failures, warnings).
 
-    Failures (exit 4 unless --allow-blank): off-screen window, no frames, blank frames.
-    Identical frames only warn, since a static scene is legitimate.
+    Failures (exit 4 unless --allow-blank): off-screen window, no frames, blank frames; suspended-only
+    windows exit 6. Identical frames and suspended spans between frames only warn, since a static scene is legitimate.
     `win` is the resolved window record, `blank` a `blank_report` result or None, `unchanged` an `unchanged_report`.
     """
     out = []
     if not win.get("onscreen", True):
         out.append(f"{label}: window {win['id']} is not on screen (hidden, minimised or on another Space); "
                    "frames are gray, black or stale. Show the window and rerun.")
-    if frame_count == 0:
+    suspended = (status_counts or {}).get("suspended", 0)
+    if suspended_only(frame_count, status_counts):
+        out.append(f"{label}: ScreenCaptureKit delivered only SCFrameStatus suspended (3): {suspended} samples, "
+                   "0 complete frames. The window server is not rendering the window for capture")
+    elif frame_count == 0:
         out.append(f"{label}: no frames were captured; the window may be hidden or closed, or the helper failed")
     if blank and blank["sampled"] and blank["blank"]:
         out.append(f'{label}: {blank["blank"]}/{blank["sampled"]} sampled frames are blank; '
                    "causes: locked or asleep display, occluded or hidden window, client not rendering, wrong window id. "
                    "Fallback: scripts/capture_keydrive.py (verify skill)")
     soft = []
+    if suspended and frame_count:
+        soft.append(f"{label}: {suspended} samples had SCFrameStatus suspended (3); the frame stamps have gaps")
     if unchanged and unchanged["unchanged"]:
         soft.append(f'{label}: all {unchanged["hashed"]} frames are byte-identical; the window is not updating '
                     "(hidden, occluded, frozen) or the scene is static. Compare with another source before trusting it.")
     return out, soft
 
 
-def capture_warnings(label, win, frame_count, blank, unchanged):
+def capture_warnings(label, win, frame_count, blank, unchanged, status_counts=None):
     """All cause-bearing lines for one capture (failures then warnings). Empty when nothing looks wrong."""
-    fail, soft = capture_problems(label, win, frame_count, blank, unchanged)
+    fail, soft = capture_problems(label, win, frame_count, blank, unchanged, status_counts)
     return fail + soft
 
 
@@ -257,10 +291,13 @@ def main():
                          "max_gap_s": max((y["t_mono"] - x["t_mono"] for x, y in zip(fr, fr[1:])), default=0),
                          "blank_check": blank_report([os.path.join(a.out, label, x["file"]) for x in fr]),
                          "unchanged_check": unchanged_report([os.path.join(a.out, label, x["file"]) for x in fr]),
-                         "frames": fr}
+                         "status_counts": t.get("status_counts", {}), "frames": fr}
     doc = {"host_clock": "t_mono is host uptime seconds (same clock as time.monotonic on macOS); t_wall is receive time", "start_wall": t_wall0,
            "target_fps": a.fps, "requested_fps": a.fps * 1.25, "seconds": a.seconds, "jpeg_quality": a.quality, "scale": a.scale,
            "method": "ScreenCaptureKit, one helper process", "captures": result}
+    suspended = [l for l, r in result.items() if suspended_only(r["frame_count"], r["status_counts"])]
+    if suspended:
+        doc["window_manager"] = window_manager_state()
     json.dump(doc, open(os.path.join(a.out, "capture.json"), "w"), indent=1)
     failures, warnings = [], []
     for label in missing:
@@ -269,13 +306,21 @@ def main():
         print(f'{l}: window {r["window_id"]} {r["owner"]} frames={r["frame_count"]} '
               f'fps={r["achieved_fps"]:.1f} max_gap={r["max_gap_s"]*1000:.0f}ms')
         win = next(w for lab, w in wins if lab == l)
-        fail, soft = capture_problems(l, dict(win, id=r["window_id"]), r["frame_count"], r["blank_check"], r["unchanged_check"])
+        fail, soft = capture_problems(l, dict(win, id=r["window_id"]), r["frame_count"], r["blank_check"], r["unchanged_check"], r["status_counts"])
         if l in a.allow_blank_for:
             fail, soft = [], fail + soft
         failures += fail
         warnings += soft
     for line in failures + warnings:
         print("WARNING " + line, file=sys.stderr)
+    if suspended:
+        print("window manager: " + doc["window_manager"], file=sys.stderr)
+    blocked = [l for l in suspended if l not in a.allow_blank_for]
+    if blocked and not a.allow_blank:
+        print(f"capture suspended (exit {EXIT_SUSPENDED}): {', '.join(blocked)}: ScreenCaptureKit suspended. "
+              "Queue: check that windows are not shown as thumbnails (Mission Control, Stage Manager, Show Desktop), "
+              "then rerun. Do not score a timing row from a slower capture path.", file=sys.stderr)
+        sys.exit(EXIT_SUSPENDED)
     if failures and not a.allow_blank:
         print("capture failed (exit 4): " + "; ".join(failures) + " Pass --allow-blank to accept.", file=sys.stderr)
         sys.exit(4)
