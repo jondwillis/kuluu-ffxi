@@ -1,0 +1,22 @@
+{
+  "schema": "kuluu.trace-analysis.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w66",
+  "beads": ["kuluu-next-vxne.18"],
+  "scope": "Re-read of stored traces only. No client launch and no source change.",
+  "inputs": {
+    "reference": "artifacts/vxne.7-ref-c7a1/{t1,t2}-{rdrag,rdragv}.json",
+    "kuluu": "artifacts/implement-d433-w62/a4/r{1,2}-rdragv-{1,2,3}.json (d58be4bf0)",
+    "record": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json"
+  },
+  "corrects": "That record says the reference stops the Type 2 tilt at release and Kuluu goes on. The traces do not show a difference in release behaviour.",
+  "findings": {
+    "tilt_rate": "Eye height step per frame at full 120 px travel: reference Type 1 0.187 yalm, reference Type 2 0.163 yalm. Ratio 0.873.",
+    "floor": "The reference Type 1 eye reaches the height floor at frame 30, pushes until release, closes in to 2.48 yalm horizontal and settles back to 3.0 (pitch 0.434 at frame 33, 0.377 at frame 45). The reference Type 2 eye reaches the floor only at frame 33, so it stays at 4.0 yalm and ends at 0.300.",
+    "kuluu": "Kuluu uses the Type 1 rate for both types. Its frames after release are the floor settle that the reference Type 1 shows too.",
+    "offset": "A horizontal Type 2 drag lowers the eye 0.024 yalm per frame and a vertical one turns 0.0009 rad per frame. Both fit a constant drag origin about 15 px above and a few px left of the press at the window centre (640,360): 0.187 * 105/120 = 0.164 and 0.187 * 15/120 = 0.023."
+  },
+  "conclusion": "The vertical difference and the Type 2 pitch during a horizontal drag have one cause: the reference Type 2 camera-drag origin. It is the recorded Type 2 cross-coupling, with cause unqualified. Stopping the Kuluu tilt at release would leave about 0.72 to 0.80 rad of change against 0.659, from the angles at frame 33 of the three Kuluu runs.",
+  "not_established": "What the origin follows: a fixed pixel offset, a window fraction, or the character's screen position. Every recorded Type 2 camera drag pressed at the window centre.",
+  "next_check": "Reference, Type 2: (a) press right at (640,360), hold 60 frames without moving; (b) repeat the vertical drag with the press at (900,500); (c) repeat (a) and (b) in a 1920x1080 window. Record eye and look each frame."
+}

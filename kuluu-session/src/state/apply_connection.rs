@@ -391,6 +391,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::LevelUp { .. }
+            | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }

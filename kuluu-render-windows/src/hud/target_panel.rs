@@ -493,7 +493,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
             TargetPanel,
             crate::hud::window_effect::WindowEffectSurface,
             // Over the chat log, as the party window below it, and under the windows.
-            GlobalZIndex(style::WINDOW_Z - 1),
+            GlobalZIndex(style::HUD_PANEL_Z),
             HudPlace::at(HudRegion::RightColumn),
             Node {
                 // The title stands above the frame; the margin keeps it clear

@@ -1,0 +1,43 @@
+{
+ "title": "Fishing bite rate under a client-character swap",
+ "bead": "kuluu-next-dwfc.2.18",
+ "identity": {
+  "kuluu": "build/implement-d433/kuluu-d58be4bf0, --timing, default menu profile",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why db --from trial --zones 248, LSB fishingutils.cpp from build/lsb-server",
+  "characters": "local copies of Surveythrr (13) and Surveythrn (14)",
+  "host": "Mac mini, a compile ran elsewhere on the host; no timing value here is evidence",
+  "actor": "implement-d433-w68",
+  "date": "2026-12-25"
+ },
+ "server_bite_inputs": {
+  "character_or_server_state": "fishing skill and FISH mod, equipped rod, bait and body/waist gear, key items, quest status, chart-quest vars, fish pool stock, moon phase, Vana hour and month, weather, zone type, area difficulty roll, mob state, RNG",
+  "client_influenced": "position (fishing area polygon), equipment changes, and the send time of c2s 0x110 mode 2: before cast + hook_delay - 2 s the server returns no catch without a roll. 0x110 para and para2 must be 0.",
+  "not_inputs": "inventory space is not read at the bite; no daily limit or fatigue is read; no other packet field"
+ },
+ "packets": {
+  "cast_0x01A": "Reference (30 tapped): UniqueNo, ActIndex, ActionID 0x0E, rest zero, 28 bytes. Kuluu encoder build_subpacket_action writes the same fields.",
+  "check_0x110": "Reference (30 tapped): UniqueNo, para 0, ActIndex, mode 2, para2 0, 20 bytes. Kuluu encoder build_subpacket_fishing writes the same layout.",
+  "send_time": "Both wait well past the server limit. Status 56 to result median: Kuluu 13.70 s, reference 14.37 s.",
+  "limit": "Kuluu bytes were read from the encoder source, not captured on the wire."
+ },
+ "method": "Both clients cast at once at Selbina (44.5,1.04142,-44.5) rot 64, so time, moon and pool stock match. Characters normalized by UPDATE and read back: skill 200, Willow rod 17391, Little Worm 17396 x99, no other gear, inventory = gil, rod, bait, identical quests and key items. Half 1: Kuluu with Surveythrn, reference with Surveythrr. Half 2: swapped, bait reset to 99. A bite is status 57 (Enter 1.5 s later); no bite is status 62. 30 casts per cell. Skill read back 200 for both after half 2.",
+ "cells_bites_of_casts": {
+  "kuluu_Surveythrn": "10/30",
+  "reference_Surveythrr": "12/30",
+  "kuluu_Surveythrr": "5/30",
+  "reference_Surveythrn": "12/30"
+ },
+ "statistics": {
+  "test": "Fisher exact, two-sided",
+  "client_kuluu_15_of_60_vs_reference_24_of_60": 0.118,
+  "character_Surveythrr_17_of_60_vs_Surveythrn_22_of_60": 0.436,
+  "half_1_22_of_60_vs_half_2_17_of_60": 0.436,
+  "Surveythrr_kuluu_5_vs_reference_12": 0.084,
+  "Surveythrn_kuluu_10_vs_reference_12": 0.789
+ },
+ "answer": "No difference larger than chance for client or character. The server code gives no path from the observed packets to a lower Kuluu rate. The w64 4/30 against 3/3 is not reproduced as a client rule.",
+ "residual": "Kuluu was lower in both cells (25% against 40%). 60 casts per client cannot rule out a gap of that size; about 150 per client would be needed for 80% power.",
+ "score": "no scorecard row changed; no golden (random outcome)",
+ "evidence": "artifacts/implement-d433-w68/ (casts.jsonl, half*.log, kuluu-half*.jsonl, ref-c2s-*.json, swap.py)"
+}

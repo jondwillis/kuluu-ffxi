@@ -22,8 +22,7 @@ use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
-/// The log's layer: one under the right-column panels.
-pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
+pub use super::style::CHAT_LOG_Z;
 
 pub const VISIBLE_ROWS: usize = 12;
 
@@ -4019,6 +4018,49 @@ mod tests {
         let (log, target, _) = log_target_and_party_layers();
         assert!(log < target, "log {log}, target {target}");
         assert!(target < style::WINDOW_Z, "target {target}");
+    }
+
+    /// The draw-order key of the one root that has `T`: global layer, then
+    /// local order.
+    fn root_layer<T: Component>(world: &mut World) -> (i32, i32) {
+        world
+            .query_filtered::<(Option<&GlobalZIndex>, Option<&ZIndex>), With<T>>()
+            .single(world)
+            .map(|(global, local)| (global.map_or(0, |z| z.0), local.map_or(0, |z| z.0)))
+            .unwrap()
+    }
+
+    /// The Commands menu, the dialog panel and the target panel, as spawned.
+    fn menu_dialog_and_target_layers() -> [(i32, i32); 3] {
+        use crate::hud::dialog::{spawn_dialog_panel, DialogPanel};
+        use crate::hud::menu::{spawn_main_menu, MainMenu};
+        use crate::hud::target_panel::{spawn_target_panel, TargetPanel};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_main_menu).unwrap();
+        world.run_system_once(spawn_dialog_panel).unwrap();
+        world.run_system_once(spawn_target_panel).unwrap();
+        [
+            root_layer::<MainMenu>(&mut world),
+            root_layer::<DialogPanel>(&mut world),
+            root_layer::<TargetPanel>(&mut world),
+        ]
+    }
+
+    #[test]
+    fn the_commands_menu_draws_over_the_target_panel() {
+        let [menu, _, target] = menu_dialog_and_target_layers();
+        assert!(target < menu, "target {target:?}, menu {menu:?}");
+    }
+
+    /// The dialog panel also covers the Commands menu that stays drawn under it.
+    #[test]
+    fn the_dialog_panel_draws_over_the_target_panel() {
+        let [menu, dialog, target] = menu_dialog_and_target_layers();
+        assert!(target < dialog, "target {target:?}, dialog {dialog:?}");
+        assert!(menu < dialog, "menu {menu:?}, dialog {dialog:?}");
     }
 
     #[test]

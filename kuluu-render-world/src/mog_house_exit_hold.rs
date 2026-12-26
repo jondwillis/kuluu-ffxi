@@ -9,9 +9,10 @@
 //! in this span, what a refusal does and what a lost answer does. For those
 //! this plugin does what [`crate::zone_line_hold`] does.
 //!
-//! The session keeps the menu open for the same span and reports the zone
-//! change no earlier than black (`kuluu_session`). This plugin owns the player
-//! hold, the HUD reason, the fade and the release of the target.
+//! The session keeps the menu open for the same span, sends the request only
+//! when the screen is black and reports the zone change no earlier than that
+//! (`kuluu_session`). This plugin owns the player hold, the HUD reason, the
+//! fade and the release of the target.
 
 use bevy::prelude::*;
 use kuluu_snapshot::{ViewerEvent, MOG_HOUSE_EXIT_FADE_SECS, MOG_HOUSE_EXIT_HUD_CLOSE_SECS};

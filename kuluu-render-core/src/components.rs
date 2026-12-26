@@ -126,6 +126,13 @@ pub struct CurrRenderPos(pub Vec3);
 #[derive(Component, Debug, Default)]
 pub struct CutsceneHidden;
 
+/// Server ids of the actors that take part in the running event, which the
+/// distance cull does not hide: an event stages them away from the player's
+/// place (docs/event-distant-participant-actors-20261225.json).
+/// `EventOtherPcPlugin` of kuluu-render-actors writes it; empty outside an event.
+#[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
+pub struct DistanceCullExempt(pub std::collections::BTreeSet<u32>);
+
 /// The per-actor fields event opcodes 0xAE subs 1 to 8 and 0xD8 write. An actor without it holds the
 /// default; the fields go with the actor entity. Nothing draws from them yet.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]

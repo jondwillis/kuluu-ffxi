@@ -231,6 +231,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             HudHideExempt,
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
+            style::window_layer(),
             node,
             fill,
             chrome,

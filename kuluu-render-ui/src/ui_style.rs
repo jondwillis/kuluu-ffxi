@@ -11,6 +11,37 @@ use bevy::text::{FontSize, LetterSpacing, LineHeight};
 /// the other pop-up windows (quick Commands and quick-action at 20, trade at 25).
 pub const WINDOW_Z: i32 = 20;
 
+// Draw order of the root HUD surfaces, back to front. A value is the
+// `GlobalZIndex`, then the root's `ZIndex`.
+//
+// | Value    | Owner                  | Surfaces                                         |
+// |----------|------------------------|--------------------------------------------------|
+// | (0, 17+) | local `ZIndex`         | full-screen pages, under the log                 |
+// | (18, 0)  | [`CHAT_LOG_Z`]         | chat log                                         |
+// | (19, 0)  | [`HUD_PANEL_Z`]        | target and party panels, chat line, map boxes    |
+// | (20, -1) | [`command_menu_layer`] | Commands menu and the command lists beside it    |
+// | (20, 0)  | [`window_layer`]       | dialog panel, pop-up windows                     |
+// | 21 up    | `WINDOW_Z + n`         | boxes over a window, menu pointer, notices       |
+//
+// An open menu or dialog draws over the HUD panels.
+
+/// The chat log's layer: one under the HUD panels.
+pub const CHAT_LOG_Z: i32 = WINDOW_Z - 2;
+
+/// The layer of a HUD panel that stays up during play, such as the target panel.
+pub const HUD_PANEL_Z: i32 = WINDOW_Z - 1;
+
+/// The layer of the dialog panel and of a pop-up window.
+pub const fn window_layer() -> GlobalZIndex {
+    GlobalZIndex(WINDOW_Z)
+}
+
+/// The layer of a command menu: over the HUD panels, under a window that
+/// opens over the menu.
+pub const fn command_menu_layer() -> (GlobalZIndex, ZIndex) {
+    (window_layer(), ZIndex(-1))
+}
+
 /// The map image fills the window over a dark scrim. The two alphas are fitted
 /// to 16:9 reference frames (Bastok Mines, artifacts
 /// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
