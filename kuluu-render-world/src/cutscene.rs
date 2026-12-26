@@ -161,9 +161,10 @@ pub fn drain_cutscene_clock(
 /// [`CutsceneCue::CameraSeat`] puts the eye behind the player at the resting standoff and pitch
 /// (reference observation:
 /// docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; which events seat is a
-/// static reading of the pinned translated client, kuluu-next-htkkp). Mid-event the heading is the one the event drew; at the end it is the
-/// player's own, because an event that seats then has put the player back. First person keeps
-/// its view. [`CutsceneCue::CameraOffset`] seats at the event's offset.
+/// static reading of the pinned translated client, kuluu-next-htkkp). Mid-event the heading is
+/// the one the event drew. At the end it is the player's own, because an event that seats then
+/// has put the player back. First person keeps its view. [`CutsceneCue::CameraOffset`] seats at
+/// the event's offset.
 pub fn apply_cutscene_camera_seats(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
