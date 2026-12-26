@@ -156,6 +156,12 @@ pub fn drain_cutscene_clock(
     *cursor = total;
 }
 
+/// How long a seat at an event's end follows the body back to the player's own position.
+const END_SEAT_WAIT_SECS: f32 = 1.0;
+
+/// The ground distance from that position at which the body counts as back.
+const END_SEAT_HOME_YALMS: f32 = 1.0;
+
 /// Seats the chase camera for the event cues that do so, in cue order.
 ///
 /// [`CutsceneCue::CameraSeat`] puts the eye behind the player at the resting standoff and pitch
@@ -163,8 +169,9 @@ pub fn drain_cutscene_clock(
 /// docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; which events seat is a
 /// static reading of the pinned translated client, kuluu-next-htkkp). Mid-event the heading is
 /// the one the event drew. At the end it is the player's own, because an event that seats then
-/// has put the player back. First person keeps its view. [`CutsceneCue::CameraOffset`] seats at
-/// the event's offset.
+/// has put the player back. The body can stay at the event's place for a frame after the end, so
+/// that seat repeats until the body is home. First person keeps its view.
+/// [`CutsceneCue::CameraOffset`] seats at the event's offset.
 pub fn apply_cutscene_camera_seats(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
@@ -174,6 +181,9 @@ pub fn apply_cutscene_camera_seats(
     #[cfg(not(target_arch = "wasm32"))] placement: Option<
         Res<kuluu_render_effects::cutscene_self_placement::CutsceneSelfPlacement>,
     >,
+    q_self: Query<&Transform, With<kuluu_render_core::components::IsSelf>>,
+    time: Option<Res<Time>>,
+    mut end_seat_left: Local<Option<f32>>,
 ) {
     #[cfg(not(target_arch = "wasm32"))]
     let placed = placement.and_then(|p| p.held());
@@ -193,17 +203,23 @@ pub fn apply_cutscene_camera_seats(
         )
     });
     for g in from..total {
-        let ViewerEvent::Cutscene { cue } = &events.recent[(g - first_global) as usize] else {
-            continue;
+        let cue = match &events.recent[(g - first_global) as usize] {
+            ViewerEvent::Cutscene { cue } => cue,
+            ViewerEvent::CutsceneStarted { .. }
+            | ViewerEvent::ZoneChanged { .. }
+            | ViewerEvent::Disconnected { .. } => {
+                *end_seat_left = None;
+                continue;
+            }
+            _ => continue,
         };
         match *cue {
-            CutsceneCue::CameraSeat { at_end } if !first_person => {
+            CutsceneCue::CameraSeat { at_end: true } => *end_seat_left = Some(END_SEAT_WAIT_SECS),
+            CutsceneCue::CameraSeat { at_end: false } if !first_person => {
                 let Some(scene) = scene.as_deref() else {
                     continue;
                 };
-                let yaw = if at_end {
-                    kuluu_render_core::coords::yaw_for_heading(scene.snapshot.self_pos.heading)
-                } else if let Some((_, rotation)) = placed {
+                let yaw = if let Some((_, rotation)) = placed {
                     let forward = rotation * Vec3::X;
                     (-forward.x).atan2(-forward.z)
                 } else {
@@ -211,11 +227,7 @@ pub fn apply_cutscene_camera_seats(
                         scene.snapshot.drawn_self_pos().heading,
                     )
                 };
-                chase.seat_behind(yaw);
-                chase.seat_rise = 0.0;
-                chase.snap_in_zone = false;
-                chase.seat_shift = Vec2::ZERO;
-                chase.turn_owed = 0.0;
+                seat_for_event(&mut chase, yaw);
             }
             CutsceneCue::CameraOffset {
                 x_milli,
@@ -225,6 +237,34 @@ pub fn apply_cutscene_camera_seats(
             _ => {}
         }
     }
+
+    let Some(left) = end_seat_left.take().filter(|_| !first_person) else {
+        return;
+    };
+    let Some(scene) = scene.as_deref() else {
+        return;
+    };
+    let own = scene.snapshot.self_pos;
+    seat_for_event(
+        &mut chase,
+        kuluu_render_core::coords::yaw_for_heading(own.heading),
+    );
+    let home = kuluu_render_core::coords::ffxi_to_bevy(own.pos);
+    let away = q_self
+        .iter()
+        .next()
+        .is_some_and(|body| body.translation.xz().distance(home.xz()) > END_SEAT_HOME_YALMS);
+    let left = left - time.map_or(0.0, |time| time.delta_secs());
+    *end_seat_left = (away && left > 0.0).then_some(left);
+}
+
+/// The resting seat behind `yaw`, with no placement rise, shift or owed turn left over.
+fn seat_for_event(chase: &mut crate::camera::ChaseCamera, yaw: f32) {
+    chase.seat_behind(yaw);
+    chase.seat_rise = 0.0;
+    chase.snap_in_zone = false;
+    chase.seat_shift = Vec2::ZERO;
+    chase.turn_owed = 0.0;
 }
 
 /// Seats the free camera at the offset a 0x46 case 3 cue names. The Ancestry Moogle event
@@ -860,6 +900,64 @@ mod tests {
         push(&mut app, ViewerEvent::CutsceneEnded);
         app.update();
         assert_seated(&app, SERVER_HEADING);
+    }
+
+    /// Moves the camera away, runs one frame and reports whether that frame seated it.
+    fn seats_again(app: &mut App) -> bool {
+        *app.world_mut().resource_mut::<crate::camera::ChaseCamera>() = moved_camera();
+        app.update();
+        app.world()
+            .resource::<crate::camera::ChaseCamera>()
+            .snap_to_anchor
+    }
+
+    #[test]
+    fn an_end_seat_repeats_until_the_body_leaves_the_events_place() {
+        let mut app = seat_app();
+        let body = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::IsSelf,
+                Transform::from_xyz(-321.0, 0.0, -434.0),
+            ))
+            .id();
+        push(&mut app, seat_cue(true));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_seated(&app, SERVER_HEADING);
+        assert!(seats_again(&mut app), "the body is still away");
+
+        app.world_mut()
+            .entity_mut(body)
+            .insert(Transform::default());
+        assert!(seats_again(&mut app), "the first frame at home");
+        assert!(!seats_again(&mut app), "the seat is done");
+        assert_kept(&app);
+    }
+
+    #[test]
+    fn an_end_seat_stops_when_the_body_never_returns_or_an_event_starts() {
+        let mut app = seat_app();
+        app.init_resource::<Time>();
+        app.world_mut().spawn((
+            kuluu_render_core::components::IsSelf,
+            Transform::from_xyz(-321.0, 0.0, -434.0),
+        ));
+        push(&mut app, seat_cue(true));
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(END_SEAT_WAIT_SECS));
+        assert!(seats_again(&mut app));
+        assert!(!seats_again(&mut app), "the wait is over");
+
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::ZERO);
+        push(&mut app, seat_cue(true));
+        app.update();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 201 });
+        assert!(!seats_again(&mut app), "a new event owns the camera");
     }
 
     #[test]

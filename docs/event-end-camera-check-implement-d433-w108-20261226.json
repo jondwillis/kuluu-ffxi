@@ -1,0 +1,22 @@
+{
+ "id": "event-end-camera-check-implement-d433-w108-20261226",
+ "bead": "kuluu-next-htkkp",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "kuluu": "87d7505a4",
+  "launch": "baseline, --timing",
+  "character": "Shadenative",
+  "reference": "not run; the rule and values are from docs/event-200-end-camera-paired-implement-d433-w99-20261226.json"
+ },
+ "method": "Zone 82 !pos 78 0 278, godmode on, camera set to yaw -2.576, pitch 0.19, distance 4, then !cs 200 with Enter on each dialog. Key-drive world_input rows about every 65 ms. One run also took a 15 FPS capture burst across the release.",
+ "results": {
+  "end_view": "8 of 8 runs at heading 0 end at yaw -1.571, pitch 0.359, distance 4, eye x,z (74,-278); only the height settles, about 1.95 to 2.70. Run 1 was the first event after a fresh login.",
+  "heading_128": "final heading used: yaw -4.712. The eye is obstructed there (x 80.4 to 80.8 instead of 82) and pitch eases from 0.398 to about 0.013 over about 3 s. No reference run; not judged.",
+  "run_note": "run5-tail holds the release of run 5; the driver stopped mid-event on a reply without a camera.",
+  "transient": "Rendered burst frame f000281 (run 9) shows the seat behind the event's placement, about (-325,-434), for one frame before the cut. Its mean luma is 4 of 255 (start of the fade-in). Key-drive rows show a non-player eye with the new yaw in 7 of 9 runs.",
+  "mid_event_turn": "no event that turns or moves the player before its end was found"
+ },
+ "result": "matched within tolerance: no glide and no later movement at heading 0; one near-black frame remains",
+ "evidence": "artifacts/implement-d433-w108/ (ev200-run*.jsonl, ev200-release-frames-x30.png)"
+}
