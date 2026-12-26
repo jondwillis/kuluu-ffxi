@@ -643,9 +643,9 @@
    "family": "map",
    "scenario": "Wide Scan list open: the map shows the whole zone map",
    "status": "matched",
-   "reason": "implement-b978-w39 2026-12-22: with Map > Wide Scan open in West Ronfaure Kuluu draws the map at full window width (zone map with grid), as the reference frame does; the player's own zoom is unchanged for other views.",
+   "reason": "Scenario wording is superseded by kuluu-next-dn6eo (stage 20, f5e4a367e): the reference keeps the map zoom when Wide Scan opens (w580 live, w593 static). The w39 frame showed the whole map; its reference zoom was not recorded. Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
    "bead": "kuluu-next-8nzq.2",
-   "evidence": "artifacts/implement-b978-w39/wide-scan/kuluu_whole_map.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "identity": "november"
   },
   {
@@ -703,6 +703,35 @@
    "reason": "Kuluu 91c4d761c, 2026-12-25: names wrap inside the window. Still differs: wrapped rows get no extra gap, so one name reads as two entries (reference row pitch 24 px, line pitch 12 px at 720p). Thunder Hawk wraps; the reference draws it on one line.",
    "bead": "kuluu-next-dn6eo",
    "evidence": "artifacts/implement-084c-w590/dn6eo/ws_p_kuluu.png; artifacts/implement-084c-w590/dn6eo/ws_kuluu.png; artifacts/implement-084c-w580/dn6eo/sel_ref.png; artifacts/implement-084c-w580/dn6eo/ws1_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map Markers party page gives a party member outside actor range a square and a name",
+   "status": "matched",
+   "reason": "Kuluu fb1488e79 (stage 20), party of two, zone 230, ally 70 yalms: c2s 0x0D2 once on the first page turn, two s2c 0x0A0, party page shows the name and a blue square, as the reference at 83 yalms.",
+   "bead": "kuluu-next-rvly.31",
+   "evidence": "artifacts/implement-084c-w623/rvly31_b3.png; artifacts/implement-084c-w623/rvly31_packets.log; artifacts/implement-084c-w581/rvly31/mk_r2_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map party squares draw only while a party page of the Markers list shows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the square only on the party page. Kuluu fb1488e79 also draws it on the red and green marker pages.",
+   "bead": "kuluu-next-rvly.45",
+   "evidence": "artifacts/implement-084c-w623/rvly31_b2.png; artifacts/implement-084c-w581/rvly31/mk_r1_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map Wide Scan and party page rows keep a name that fits the column on one line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 20 build fb1488e79 breaks 'Tunnel Worm' and 'Lobbyrtwo' into two rows. The reference shows 'Tunnel Worm' on one row.",
+   "bead": "kuluu-next-rvly.46",
+   "evidence": "artifacts/implement-084c-w623/widescan_list_entry.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "identity": "november"
   }
  ]
