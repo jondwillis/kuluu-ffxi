@@ -106,12 +106,10 @@ fn a_pending_route_draws_exactly_the_route_frame() {
             "frame {index}: drawn direction {} is not toward the route target",
             cam_t.forward()
         );
-        let up = Quat::from_axis_angle(dir, seed.roll) * Vec3::Y;
-        let level_right = dir.cross(Vec3::Y).normalize();
-        let rolled_right = dir.cross(up).normalize();
+        let (_, _, drawn_roll) = cam_t.rotation.to_euler(EulerRot::YXZ);
         assert!(
-            cam_t.right().dot(rolled_right) > 0.9999 && cam_t.right().dot(level_right) < 0.99,
-            "frame {index}: drawn roll is not the route roll"
+            (drawn_roll - seed.roll).abs() < 0.002,
+            "frame {index}: drawn roll {drawn_roll} is not the route roll"
         );
     }
 }

@@ -1072,11 +1072,9 @@ pub fn advance_cutscene_camera_task(
     }
 }
 
-/// One route frame onto the operator camera: eye and look-at with roll as an up-axis twist,
-/// focal length inverted into the projection with retail's fixed half-height. The roll
-/// rotates the up vector about the view direction: Bevy's look_at takes an up axis rather
-/// than a roll angle. A positive route roll raises the camera's right side
-/// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json).
+/// One route frame onto the operator camera: eye and look-at with the roll of
+/// [`CameraFrame::up`], focal length inverted into the projection with retail's fixed
+/// half-height.
 fn apply_frame(
     frame: &CameraFrame,
     q_cam: &mut Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
@@ -1087,11 +1085,18 @@ fn apply_frame(
 }
 
 impl CameraFrame {
-    pub fn apply(&self, cam_t: &mut Transform, proj: &mut Projection) {
+    /// The up axis that draws this frame's roll: Bevy's look_at takes an up axis rather than a
+    /// roll angle. A positive route roll raises the camera's right side
+    /// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json). Every camera that draws a
+    /// route frame takes its up axis from here.
+    pub fn up(&self) -> Vec3 {
         let dir = (self.target - self.eye).normalize_or(Vec3::NEG_Z);
-        let up = Quat::from_axis_angle(dir, -self.roll) * Vec3::Y;
+        Quat::from_axis_angle(dir, -self.roll) * Vec3::Y
+    }
+
+    pub fn apply(&self, cam_t: &mut Transform, proj: &mut Projection) {
         cam_t.translation = self.eye;
-        cam_t.look_at(self.target, up);
+        cam_t.look_at(self.target, self.up());
         self.apply_focal(proj);
     }
 
@@ -1356,6 +1361,25 @@ mod tests {
             frame.apply(&mut transform, &mut Projection::default());
             let right = transform.right();
             assert!((right.y - roll.sin()).abs() < 1e-6, "{right:?} at {roll}");
+        }
+    }
+
+    // The two nonzero rolls of the recorded Al Zahbi shots
+    // (docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json): the drawn
+    // view's YXZ roll is the route roll, as the reference's is.
+    #[test]
+    fn a_pitched_and_yawed_route_frame_draws_the_recorded_roll() {
+        for roll in [-0.0571, -0.0142] {
+            let frame = CameraFrame {
+                eye: Vec3::ZERO,
+                target: Vec3::new(-10.0, 2.0, -3.0),
+                roll,
+                focal_length: 350.0,
+            };
+            let mut transform = Transform::default();
+            frame.apply(&mut transform, &mut Projection::default());
+            let (_, _, drawn) = transform.rotation.to_euler(EulerRot::YXZ);
+            assert!((drawn - roll).abs() < 0.002, "{drawn} at {roll}");
         }
     }
 
