@@ -34,7 +34,7 @@ use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKi
 use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::routine_timeline::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
-use crate::scene::{mount_actor_id, TrackedEntities};
+use crate::scene::{mount_actor_id, mount_actor_rider, TrackedEntities};
 use kuluu_render_core::components::WorldEntity;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::snapshot::SceneState;
@@ -377,12 +377,28 @@ fn start_departure_routines(
     }
 }
 
+/// On a mount that this plugin hid at the end of its fade. A mount hidden by another owner has none.
+#[derive(Component)]
+struct HiddenByDeparture;
+
 fn present_departing_mounts(
+    mut commands: Commands,
     time: Res<Time>,
     departures: Res<MountDepartures>,
     tracked: Res<TrackedEntities>,
     mut mounts: Query<(&mut Transform, &mut Visibility), With<WorldEntity>>,
+    hidden: Query<(Entity, &WorldEntity), With<HiddenByDeparture>>,
 ) {
+    // A remount reuses the actor that the departure hid.
+    for (mount_e, owner) in &hidden {
+        if mount_actor_rider(owner.id).is_some_and(|rider| departures.departing(rider)) {
+            continue;
+        }
+        if let Ok((_, mut visibility)) = mounts.get_mut(mount_e) {
+            visibility.set_if_neq(Visibility::default());
+        }
+        commands.entity(mount_e).try_remove::<HiddenByDeparture>();
+    }
     for (&rider_id, departure) in &departures.by_rider {
         let Phase::Running {
             frame,
@@ -406,6 +422,7 @@ fn present_departing_mounts(
         }
         if fade.is_some_and(|fade| frame >= fade.end()) && *visibility != Visibility::Hidden {
             *visibility = Visibility::Hidden;
+            commands.entity(mount_e).try_insert(HiddenByDeparture);
         }
     }
 }
@@ -790,5 +807,28 @@ mod tests {
         assert!(app.world().get::<WholeActorFade>(mount).is_some());
         publish(&mut app, Some(CHOCOBO), 1.0);
         assert!(app.world().get::<WholeActorFade>(mount).is_none());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_remount_shows_only_a_mount_that_the_departure_hid() {
+        let (mut app, mount, _) = fade_app();
+        step(&mut app, 165.0);
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::Hidden)
+        );
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::default())
+        );
+
+        app.world_mut().entity_mut(mount).insert(Visibility::Hidden);
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::Hidden)
+        );
     }
 }
