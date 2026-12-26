@@ -399,8 +399,7 @@ fn scene_fog_leaves_the_fence_alone() {
     }
 }
 
-/// The w439 check record, `verdict`: the reference pillar tips taper, as in
-/// artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png.
+/// The reference pillar tips taper.
 #[test]
 fn a_pillar_tip_narrows_and_fades_out() {
     let mut app = app();
