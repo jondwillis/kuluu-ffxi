@@ -61,6 +61,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::task::Poll;
 
 use bevy::prelude::*;
 use ffxi_dat::archive::DatRoot;
@@ -79,6 +80,7 @@ use kuluu_render_core::components::{IsSelf, LookComp};
 use kuluu_render_core::dat_root::SharedDatRoot;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
+use kuluu_render_gfx::zone_dat::{require_zone_dats, MainThreadWork, ZoneDatSet, ZoneDats};
 
 /// The terrain nibble that keeps the ring running.
 pub const RIPPLE_TERRAIN: TerrainType = TerrainType::DeepWater;
@@ -245,21 +247,24 @@ pub fn footstep_effect_assets(zone_dat: &[u8]) -> Option<ActionAssets> {
 
 fn load_zone_ripple_assets(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
     mut zone: ResMut<ZoneRippleAssets>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene.snapshot);
     if current == zone.file_id {
         return;
     }
+    let Poll::Ready(dat) = dats.poll(current) else {
+        if zone.file_id.is_some() {
+            zone.file_id = None;
+            zone.assets = None;
+        }
+        return;
+    };
+    let _work = MainThreadWork::start("water_ripple", current);
     zone.file_id = current;
-    zone.assets = current
-        .and_then(|file_id| root.resolve(file_id).ok())
-        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        .and_then(|bytes| footstep_effect_assets(&bytes))
+    zone.assets = dat
+        .and_then(|dat| footstep_effect_assets(dat.bytes()))
         .map(Arc::new);
     let ring = zone
         .assets
@@ -406,6 +411,7 @@ pub struct WaterRipplePlugin;
 
 impl Plugin for WaterRipplePlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<ZoneRippleAssets>()
             .init_resource::<ActiveRipples>()
             .init_resource::<EquippedFootInfo>()
@@ -414,6 +420,7 @@ impl Plugin for WaterRipplePlugin {
                 (load_zone_ripple_assets, update_water_ripples)
                     .chain()
                     .run_if(kuluu_render_core::view_camera::in_game)
+                    .after(ZoneDatSet)
                     .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors)
                     .before(crate::particle_sim::tick_particle_simulator),
             );

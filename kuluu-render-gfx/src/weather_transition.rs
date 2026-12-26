@@ -341,6 +341,11 @@ pub fn track_weather_transition(
                 .then(|| zone_weather.resolved_weather_type(weather))
         },
     );
+    // Until the zone's sets land, every weather counts as shipped. Without an observation the
+    // next frame snaps to the weather that is current then, as a zone-in does.
+    if zone_weather.awaiting_dat {
+        transition.observed = None;
+    }
 }
 
 /// The real-second blend toward the weather the scene shows now. An event

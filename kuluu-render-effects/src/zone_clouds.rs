@@ -1,7 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use std::collections::HashMap;
-use std::fs;
+use std::task::Poll;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::Image;
@@ -13,11 +13,12 @@ use ffxi_dat::mmb::{self, parse_models};
 use ffxi_dat::particle_gen::{AttachType, KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
 use ffxi_dat::texture::decode_texture;
 use ffxi_dat::weather::{weather_type_id_or_default, WeatSet, WeatherTypeId};
-use ffxi_dat::{ChunkKind, DatRoot};
+use ffxi_dat::ChunkKind;
 
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_gfx::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
 use kuluu_render_gfx::weather_transition::{SetShare, WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::zone_dat::{require_zone_dats, MainThreadWork, ZoneDatSet, ZoneDats};
 // The reference adds the UV velocity once per 1/60 s of frame time (docs/cloud-uv-scroll-time-base-research-20261203.md).
 use crate::scheduler_runtime::ROUTINE_FPS;
 use kuluu_render_gfx::zone_texture::decoded_canopy_texture_to_image;
@@ -630,11 +631,6 @@ fn cloud_material(
     .with_sort_depth_bias(sort_depth)
 }
 
-fn read_zone_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
-    let location = root.resolve(file_id).ok()?;
-    fs::read(location.path_under(root)).ok()
-}
-
 #[allow(clippy::too_many_arguments)]
 fn rebuild_zone_clouds(
     time: Res<Time>,
@@ -646,11 +642,8 @@ fn rebuild_zone_clouds(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
     mut spawned: Query<&mut CloudLayer>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let file_id = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
     // A zone DAT change replaces every set at once, with no fade. This is an assumption:
     // the reference sky across a zone change is not observed.
@@ -671,11 +664,15 @@ fn rebuild_zone_clouds(
         .filter(|weather| !state.resolved.contains_key(weather))
         .collect();
 
-    if !missing.is_empty() {
-        // A failed read latches: every failure is deterministic for this file id, and
-        // re-probing reloads every VTABLE/FTABLE (DatRoot::open) each frame. The
-        // outgoing canopy still fades on the transition schedule.
-        match read_zone_dat(root, file_id) {
+    // Until the DAT lands, its weathers stay missing and the outgoing canopy keeps fading on
+    // the transition schedule.
+    let landed = match dats.poll(Some(file_id)) {
+        Poll::Ready(dat) if !missing.is_empty() => Some(dat),
+        _ => None,
+    };
+    if let Some(dat) = landed {
+        let _work = MainThreadWork::start("zone_clouds", Some(file_id));
+        match dat {
             None => {
                 warn!(
                     file_id,
@@ -685,8 +682,8 @@ fn rebuild_zone_clouds(
                     state.resolved.insert(weather, None);
                 }
             }
-            Some(bytes) => {
-                let tree = walk_tree(&bytes);
+            Some(dat) => {
+                let tree = walk_tree(dat.bytes());
                 for weather in missing {
                     let weat_set = find_weat_set(&tree, weather);
                     let set = weat_set.map(|found| found.dir.chunk.name);
@@ -907,23 +904,26 @@ fn update_weather_moon(
     current_weather: Res<kuluu_render_gfx::weather_fx::CurrentWeather>,
     mut state: ResMut<ZoneMoonState>,
     mut weather_moon: ResMut<kuluu_render_gfx::sun_moon::WeatherMoon>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let file_id = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
     let want = weather_type_id_or_default(current_weather.0.map(|w| w as u16));
     let key = file_id.map(|f| (f, want));
     if key == state.key {
         return;
     }
-    state.key = key;
-    weather_moon.0 = None;
-    let Some(bytes) = file_id.and_then(|f| read_zone_dat(root, f)) else {
+    if weather_moon.0.is_some() {
+        weather_moon.0 = None;
+    }
+    let Poll::Ready(dat) = dats.poll(file_id) else {
         return;
     };
-    let tree = walk_tree(&bytes);
+    state.key = key;
+    let Some(dat) = dat else {
+        return;
+    };
+    let _work = MainThreadWork::start("weather_moon", file_id);
+    let tree = walk_tree(dat.bytes());
     if let Some(weat_type) = find_weat_type(&tree, want) {
         weather_moon.0 = Some(weather_set_has_moon(weat_type));
     }
@@ -933,6 +933,7 @@ pub struct ZoneCloudsPlugin;
 
 impl Plugin for ZoneCloudsPlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<ZoneCloudState>()
             .init_resource::<ZoneMoonState>()
             .init_resource::<kuluu_render_gfx::sun_moon::WeatherMoon>()
@@ -940,16 +941,52 @@ impl Plugin for ZoneCloudsPlugin {
                 Update,
                 (rebuild_zone_clouds, drive_zone_clouds)
                     .chain()
+                    .after(ZoneDatSet)
                     .after(WeatherTransitionSet),
             )
-            .add_systems(Update, update_weather_moon);
+            .add_systems(Update, update_weather_moon.after(ZoneDatSet));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A late DAT resolves the live weather, and a weather change under the same DAT resolves
+    /// the new one.
+    #[test]
+    fn a_late_dat_and_a_later_weather_both_resolve() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut transition = WeatherTransition::default();
+        transition.snap(*b"fine");
+        let mut app = app_awaiting_a_dat();
+        app.insert_resource(transition)
+            .init_resource::<Time>()
+            .init_resource::<ZoneCloudState>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<FfxiZoneMaterial>>()
+            .add_systems(Update, rebuild_zone_clouds);
+        app.update();
+        assert!(app.world().resource::<ZoneCloudState>().resolved.is_empty());
+        land_empty_dat(&mut app);
+        let resolved = |app: &App, weather: WeatherTypeId| {
+            let state = app.world().resource::<ZoneCloudState>();
+            state.resolved.contains_key(&weather)
+        };
+        assert!(resolved(&app, *b"fine"));
+        app.world_mut()
+            .resource_mut::<WeatherTransition>()
+            .snap(*b"rain");
+        app.update();
+        assert!(resolved(&app, *b"rain"));
+    }
     const RIVERNE_B01_ZONE: u16 = 29;
+
+    fn read_zone_dat(root: &ffxi_dat::DatRoot, file_id: u32) -> Option<Vec<u8>> {
+        let location = root.resolve(file_id).ok()?;
+        std::fs::read(location.path_under(root)).ok()
+    }
 
     fn real_dat_star_layers() -> Option<Vec<CloudLayerBuild>> {
         let root = ffxi_dat::archive::open_test_install()?;

@@ -1186,7 +1186,9 @@ fn drain_motion_probe(mut probe: ResMut<kuluu_render::combat_stance::MotionProbe
 fn drain_mzb_load_state(
     mut mzb_in_flight: ResMut<kuluu_render::dat_mzb::LoadMzbInFlight>,
     mut zone_geom_cache: ResMut<kuluu_render::dat_mzb::ZoneGeomCache>,
+    mut zone_dats: ResMut<kuluu_render::zone_dat::ZoneDats>,
 ) {
+    zone_dats.clear();
     let dropped_tasks = mzb_in_flight.tasks.len();
     let dropped_cache = zone_geom_cache.entries.len();
     mzb_in_flight.tasks.clear();

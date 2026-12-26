@@ -581,8 +581,9 @@ fn drive_zone_overlay_fade(
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
     mut fade_in: ResMut<ArrivalFadeIn>,
     door_exit: Option<Res<kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
-    (screen_fade, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
+    (screen_fade, zone_dats, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
+        Option<Res<kuluu_render::zone_dat::ZoneDats>>,
         Local<RecentScreenDark>,
         Local<FollowOnGrace>,
         ResMut<HudHidden>,
@@ -657,6 +658,8 @@ fn drive_zone_overlay_fade(
         // collision, which lands a frame or two after the mesh. The reference shows no world
         // frame before that pose.
         && collision.source_file_id() == want_file_id
+        // The sky, particles, lights and sounds take the zone DAT after its read lands.
+        && zone_dats.is_none_or(|dats| dats.settled(want_file_id))
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;

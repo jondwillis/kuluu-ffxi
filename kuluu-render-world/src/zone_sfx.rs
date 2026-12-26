@@ -2,6 +2,7 @@
 
 use ffxi_dat::ChunkKind;
 use std::collections::HashMap;
+use std::task::Poll;
 
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
@@ -27,6 +28,7 @@ use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator}
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
 use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
+use kuluu_render_gfx::zone_dat::{require_zone_dats, MainThreadWork, ZoneDatSet, ZoneDats};
 
 /// What an emitter's origin is fixed to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -430,11 +432,8 @@ fn sync_zone_sfx(
     zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
     mut store: ResMut<ZoneSfx>,
     mut commands: Commands,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let file_id = effective_zone_file_id(&scene_state.snapshot);
     let weather = zone_weather
         .active_weather_type()
@@ -451,24 +450,24 @@ fn sync_zone_sfx(
         for e in store.zone_entities.drain(..) {
             commands.entity(e).try_despawn();
         }
-        store.zone_key = Some(file_id);
     }
     if weather_stale {
         for e in store.weather_entities.drain(..) {
             commands.entity(e).try_despawn();
         }
-        store.weather_key = Some((file_id, weather));
     }
 
-    let Some(bytes) = file_id.and_then(|id| {
-        root.resolve(id)
-            .ok()
-            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-    }) else {
+    let Poll::Ready(dat) = dats.poll(file_id) else {
         return;
     };
+    store.zone_key = Some(file_id);
+    store.weather_key = Some((file_id, weather));
+    let Some(dat) = dat else {
+        return;
+    };
+    let _work = MainThreadWork::start("zone_sfx", file_id);
 
-    let tree = ffxi_dat::chunk::walk_tree(&bytes);
+    let tree = ffxi_dat::chunk::walk_tree(dat.bytes());
     let mut flat = HashMap::new();
     flat_sep_index(&tree, &mut flat);
 
@@ -639,12 +638,14 @@ pub struct ZoneSfxPlugin;
 
 impl Plugin for ZoneSfxPlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<ZoneSfx>().add_systems(
             Update,
             (sync_zone_sfx, spawn_actor_auto_run_sounds, update_zone_sfx)
                 .chain()
+                .after(ZoneDatSet)
                 // The weather key comes from the set sample_zone_weather selects; unordered,
-                // zone-in reads the whole DAT once against the `suny` fallback and again the
+                // zone-in builds the set once against the `suny` fallback and again the
                 // next frame. The in-game gate keeps the launcher backdrop's mirrored zone id
                 // from spawning a zone's emitters behind the character-select screen.
                 .after(kuluu_render_gfx::weather::WeatherSampleSet)
@@ -1275,6 +1276,21 @@ mod tests {
         assert!(singletons > 0 && timed > 0, "{singletons} / {timed}");
     }
 
+    #[test]
+    fn the_emitters_load_when_the_zone_dat_lands_late() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut app = app_awaiting_a_dat();
+        app.init_resource::<kuluu_render_gfx::weather::ZoneWeather>()
+            .init_resource::<ZoneSfx>()
+            .add_systems(Update, sync_zone_sfx.after(ZoneDatSet));
+        app.update();
+        assert_eq!(app.world().resource::<ZoneSfx>().zone_key, None);
+        let file_id = land_empty_dat(&mut app);
+        let store = app.world().resource::<ZoneSfx>();
+        assert_eq!(store.zone_key, Some(Some(file_id)));
+        assert!(store.weather_key.is_some());
+    }
+
     // Zone-scoped lifecycle: a zone warp keeps AppPhase::InGame, so the previous zone's
     // emitters — and the looping cues hanging off them — have to be despawned here or a
     // waterfall keeps running in the new zone.
@@ -1293,14 +1309,15 @@ mod tests {
             .insert_resource(kuluu_render_core::dat_root::SharedDatRoot(Some(
                 std::sync::Arc::new(root),
             )))
-            .add_systems(Update, sync_zone_sfx);
+            .add_systems(Update, sync_zone_sfx.after(ZoneDatSet));
+        require_zone_dats(&mut app);
 
         let mut enter = |zone: u16| {
             app.world_mut()
                 .resource_mut::<SceneState>()
                 .snapshot
                 .zone_id = Some(zone);
-            app.update();
+            kuluu_render_gfx::zone_dat::update_until_settled(&mut app);
             app.world_mut()
                 .query::<&ZonePlacedSfx>()
                 .iter(app.world())

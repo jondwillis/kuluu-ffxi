@@ -197,6 +197,7 @@ pub use kuluu_render_gfx::sun_moon;
 pub use kuluu_render_gfx::weather;
 pub use kuluu_render_gfx::weather_fx;
 pub use kuluu_render_gfx::weather_transition;
+pub use kuluu_render_gfx::zone_dat;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_lifts;
 #[cfg(not(target_arch = "wasm32"))]
