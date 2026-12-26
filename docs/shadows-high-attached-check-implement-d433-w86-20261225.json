@@ -1,0 +1,136 @@
+{
+ "id": "shadows-high-attached-check-implement-d433-w86-20261225",
+ "bead": "kuluu-next-ctw2.3.1.4",
+ "author": "implement-d433-w86",
+ "date": "2026-12-25",
+ "identity": {
+  "host": "Mac mini",
+  "kuluu": "cc53f0e44, baseline profile, 15 FPS, 1280x720",
+  "reference": "stored readings only: docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json; rods under High have a static reading only",
+  "server": "local slot 0, zone 102, !addtime 2100, Vana 10:00 to 14:00; released after the run",
+  "clients": "observer Surveythrn (window), partner Surveyfivn (headless_partner.py)"
+ },
+ "method": "/localsettings shadows high|normal|off; frames compared with the Off frame by difference. No luminance ratio was measured.",
+ "cases": [
+  {
+   "case": "own mounted chocobo",
+   "high": "two silhouettes, chocobo and rider, darker where they overlap",
+   "normal": "one silhouette, chocobo only",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/mount_high_kuluu.png",
+     "sha256": "9a1cc7193b116a6a2efba7358cd5d9cd48dad9dedbf39ad71cd00e89606d4b28"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/mounts_high_kuluu.png",
+     "sha256": "5589064d91a73bc0cd590c2eda16cf683f2cbdb378b74beee1c0f47db7d5af00"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/mounts_normal_kuluu.png",
+     "sha256": "c2e72145dc98e206360736b6487bf4dfa047b0044654e7ab1bff4680b431d9e0"
+    }
+   ]
+  },
+  {
+   "case": "partner mounted",
+   "high": "two silhouettes, chocobo and rider, overlapping",
+   "normal": "one small blob under the mount (seen in the difference against Off)",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/mounts_high_kuluu.png",
+     "sha256": "5589064d91a73bc0cd590c2eda16cf683f2cbdb378b74beee1c0f47db7d5af00"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/mounts_normal_kuluu.png",
+     "sha256": "c2e72145dc98e206360736b6487bf4dfa047b0044654e7ab1bff4680b431d9e0"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/mounts_off_kuluu.png",
+     "sha256": "c4d1a0a403aa9d2eb4f8f90e4fedb6c35ceecd11d41f0c1c112acf710394d1dc"
+    }
+   ]
+  },
+  {
+   "case": "own /sitchair",
+   "high": "silhouettes of player and chair",
+   "normal": "silhouettes of player and chair",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/chair_high_kuluu.png",
+     "sha256": "4e0d392f27f71b08129dc6cd1d5aa945c519164910a6c41c9ff61a3231355ef4"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/chair_normal_kuluu.png",
+     "sha256": "813cb2f8b1812cb6c45da0c83eb926387a88a7209035def2d68965dddbccd8af"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/chair_off_kuluu.png",
+     "sha256": "0e73b312401f3cdeda5704aa70428283253df3d37ae79061dcc8145f73f762cd"
+    }
+   ]
+  },
+  {
+   "case": "partner chair (setAnimation 63)",
+   "high": "silhouettes of sitter and chair",
+   "normal": "one small blob",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/chair_high_kuluu.png",
+     "sha256": "4e0d392f27f71b08129dc6cd1d5aa945c519164910a6c41c9ff61a3231355ef4"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/chair_normal_kuluu.png",
+     "sha256": "813cb2f8b1812cb6c45da0c83eb926387a88a7209035def2d68965dddbccd8af"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/chair_off_kuluu.png",
+     "sha256": "0e73b312401f3cdeda5704aa70428283253df3d37ae79061dcc8145f73f762cd"
+    }
+   ]
+  },
+  {
+   "case": "own held rod",
+   "high": "body silhouette and a separate thin rod shadow; the rod line is broken into segments and is shorter than under Normal",
+   "normal": "one long solid rod line with the player silhouette",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/rod_high_kuluu.png",
+     "sha256": "4bcee9517bda5dae25b699011ff592df24dcacc788bfdfec9c61c02d4892088b"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/rod_normal_kuluu.png",
+     "sha256": "c101acdd20256f7fb226de3e5de6b98aaf28311caa93f7392af04edb95fb4e4f"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/rod_off_kuluu.png",
+     "sha256": "5866811cc60d37ea7b41534628c81ec2580414b2d13ad8df2794578aef90940b"
+    }
+   ]
+  },
+  {
+   "case": "partner held rod",
+   "high": "body silhouette and a separate thin rod shadow",
+   "normal": "one blob, wider than standing",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/rod_high_kuluu.png",
+     "sha256": "4bcee9517bda5dae25b699011ff592df24dcacc788bfdfec9c61c02d4892088b"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/rod_normal_kuluu.png",
+     "sha256": "c101acdd20256f7fb226de3e5de6b98aaf28311caa93f7392af04edb95fb4e4f"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/rod_off_kuluu.png",
+     "sha256": "5866811cc60d37ea7b41534628c81ec2580414b2d13ad8df2794578aef90940b"
+    }
+   ]
+  }
+ ],
+ "not_observed": [
+  "25-actor frame time (brief: needs a quiet host)",
+  "more than 32 casters",
+  "a reference frame of a rod under High",
+  "rented chocobo"
+ ]
+}
