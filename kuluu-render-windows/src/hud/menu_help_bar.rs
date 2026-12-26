@@ -8,6 +8,7 @@
 mod marquee;
 mod pick_fade;
 mod remove_all;
+mod search_download;
 mod spend_question;
 
 use crate::hud::style::pt;
@@ -95,6 +96,7 @@ impl Plugin for MenuHelpBarPlugin {
                 exclude_covered_name_box.before(bevy::ui::UiSystems::Prepare),
             );
         marquee::install(app);
+        search_download::install(app);
         pick_fade::install(app);
     }
 }
@@ -216,15 +218,18 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 },
             ))
             .with_children(|body| {
-                body.spawn(Node {
-                    flex_grow: 1.0,
-                    flex_shrink: 1.0,
-                    flex_basis: pt(0.0),
-                    min_width: pt(0.0),
-                    padding: UiRect::horizontal(pt(6.0)),
-                    align_items: AlignItems::Stretch,
-                    ..default()
-                })
+                body.spawn((
+                    search_download::HintSlot,
+                    Node {
+                        flex_grow: 1.0,
+                        flex_shrink: 1.0,
+                        flex_basis: pt(0.0),
+                        min_width: pt(0.0),
+                        padding: UiRect::horizontal(pt(6.0)),
+                        align_items: AlignItems::Stretch,
+                        ..default()
+                    },
+                ))
                 .with_children(marquee::spawn_hint);
                 body.spawn((
                     MenuHelpPaneSwitch,
@@ -243,6 +248,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                         TextColor(theme::MUTED),
                     ));
                 });
+                search_download::spawn_slot(body);
                 spawn_help_caption(body);
             });
             spawn_handle_caption(p);

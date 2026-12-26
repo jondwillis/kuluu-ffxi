@@ -15,6 +15,11 @@
 //! with its cursor. The regions and zone names are read from the install
 //! ([`SearchAreaTable`]); the visited zones come from the zone-in packet.
 //!
+//! The results window opens when a search is sent, as an empty frame with the
+//! "Downloading data" indicator on the help bar, and draws its title and rows
+//! once the answer arrives
+//! (docs/search-results-open-burst-paired-implement-084c-w697-20261226.json).
+//!
 //! The menu stack carries `search_area` while the area list is open,
 //! `search_zones` while a region's zone list is open over it, and
 //! `search_results` while the window is open. The player search owner sets
@@ -229,11 +234,25 @@ pub fn results_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_results.is_some())
 }
 
+/// True while the results window waits for its answer and owns the help line.
+pub fn results_pending(mode: &InputMode) -> bool {
+    search_stack(mode).is_some_and(|stack| {
+        stack
+            .search_results
+            .is_some_and(|focus| focus.awaiting.is_some())
+            && stack.search_area.is_none()
+            && stack.search_pick.is_none()
+            && stack.search_criteria.is_none()
+            && stack.search_refine.is_none()
+    })
+}
+
 /// The help line while the results window is open: the title row's line, and
-/// none while the cursor is on a player row, as the reference shows. The Mute
+/// none while the window waits for its answer or the cursor is on a player row, as the reference shows. The Mute
 /// List's Delete option states whether it can act.
 pub fn results_help(mode: &InputMode, may_remove: bool) -> &'static str {
     match search_stack(mode).and_then(|stack| stack.search_results) {
+        Some(focus) if focus.awaiting.is_some() => "",
         Some(focus) => match focus.removal {
             Some(MuteRemoval::Options) if may_remove => REMOVE_HELP,
             Some(MuteRemoval::Options) => CANNOT_REMOVE_HELP,
@@ -934,14 +953,18 @@ fn update_results_window(
     };
     let presented = mode.menu_presentation();
     let focus_state = search_stack(presented).and_then(|stack| stack.search_results);
-    let view = focus_state.and_then(|focus| {
-        project(
-            &scene.snapshot.player_search,
-            unnamed_zone(focus, scene.snapshot.zone_id),
-            &PartyNames::of(&scene.snapshot),
-        )
-    });
-    let want = if view.is_some() {
+    let view = focus_state
+        .filter(|focus| focus.awaiting.is_none())
+        .and_then(|focus| {
+            project(
+                &scene.snapshot.player_search,
+                unnamed_zone(focus, scene.snapshot.zone_id),
+                &PartyNames::of(&scene.snapshot),
+            )
+        });
+    // The frame stands while it waits, so the open transition runs from the
+    // send and the content shows at the later of its end and the answer.
+    let want = if focus_state.is_some() {
         Display::Flex
     } else {
         Display::None
@@ -949,7 +972,7 @@ fn update_results_window(
     if window.display != want {
         window.display = want;
     }
-    let (Some(view), Some(focus_state)) = (view, focus_state) else {
+    let Some(focus_state) = focus_state else {
         return;
     };
     let ResultsParts {
@@ -965,11 +988,13 @@ fn update_results_window(
         (!dimmed && focus_state.row_option.is_none() && matches!(&*mode, InputMode::Menu(_)))
             .then_some(focus_state.cursor);
     for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
-        let content = if slot.0 == 0 {
-            Some(SlotContent::Title(view.total))
-        } else {
-            view.rows.get(slot.0 - 1).map(SlotContent::Player)
-        };
+        let content = view.as_ref().and_then(|view| {
+            if slot.0 == 0 {
+                Some(SlotContent::Title(view.total))
+            } else {
+                view.rows.get(slot.0 - 1).map(SlotContent::Player)
+            }
+        });
         let display = if content.is_some() {
             Display::Flex
         } else {
@@ -1639,6 +1664,57 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(window.1.display, Display::None);
+    }
+
+    #[test]
+    fn a_waiting_window_is_an_empty_frame_until_its_answer() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window)
+            .add_systems(Update, update_results_window);
+        let mut scene = SceneState::default();
+        // The rows of an older query must not show under the new one.
+        scene.snapshot.player_search = answer(vec![hidden("Surveyref", 107)], 1);
+        app.insert_resource(scene);
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            awaiting: Some(2),
+            ..Default::default()
+        });
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        app.update();
+
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let window = world
+                .query::<(&ResultsWindow, &Node)>()
+                .single(world)
+                .unwrap()
+                .1
+                .display;
+            let rows = world
+                .query::<(&RowSlot, &Node)>()
+                .iter(world)
+                .filter(|(_, node)| node.display == Display::Flex)
+                .count();
+            (window, rows)
+        };
+        assert_eq!(shown(&mut app), (Display::Flex, 0));
+        let mode = app.world().resource::<InputMode>();
+        assert!(results_pending(mode));
+        assert_eq!(results_help(mode, false), "");
+
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            ..Default::default()
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(shown(&mut app), (Display::Flex, 2));
+        let mode = app.world().resource::<InputMode>();
+        assert!(!results_pending(mode));
+        assert_eq!(results_help(mode, false), RESULTS_HELP);
     }
 
     #[test]
