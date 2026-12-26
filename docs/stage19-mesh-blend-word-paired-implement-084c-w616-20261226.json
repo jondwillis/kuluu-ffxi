@@ -1,0 +1,43 @@
+{
+  "id": "stage19-mesh-blend-word-paired-implement-084c-w616-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w616",
+  "beads": ["kuluu-next-4g4t0"],
+  "identities": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "stage19": "3b8fe867c (contains 2bfb4062a)",
+    "control": "stage17 77c2d1965 (lacks 2bfb4062a)",
+    "server": "shared xi-trial",
+    "host": "MacBook, loaded (load average 35 to 55)",
+    "launch": "all three clients --timing, baseline profile, focal 350, at the same time"
+  },
+  "verdict": "No class of 2bfb4062a was found wrong. Do not revert.",
+  "cases": {
+    "0x8064 mesh, distance fade (sec3 0x2E)": {
+      "status": "matched",
+      "setup": "Rabao zone 247, generator efcl/mld8 (table lantern) at world 139.27 7.11 79.48, fade 10 to 20 yalms. Player !exec player:setPos(143,8,Z) looking +z, Z = 76.5, 69, 66, 60.",
+      "observed": "At about 15 and 17.5 yalms from the eye the reference and stage19 draw the lantern solid and stage17 draws it faded or nearly invisible. At about 23.5 yalms none of the three draws it.",
+      "evidence": ["lamp15_ref.png", "lamp15_kuluu19.png", "lamp15_kuluu17.png", "lamp18_ref.png", "lamp18_kuluu19.png", "lamp18_kuluu17.png", "lamp18_crop.png", "lamp24_ref.png"]
+    },
+    "0x8064 mesh, no fade or alpha track (mill)": {
+      "status": "matched, pose cannot discriminate",
+      "setup": "Bastok Markets zone 235, generator bas2/mill, far pose setPos(-413.5,8,0). Kuluu census: authored factor alpha 0.502 on both builds, distance_alpha 1.",
+      "observed": "The reference, stage19 and stage17 draw the vanes solid. The generator has no 0x2E and no alpha track, so the word changes nothing.",
+      "evidence": ["mill_far_ref.png", "mill_far_kuluu19.png", "mill_far_kuluu17.png"]
+    },
+    "0x43 mesh, reverse subtract (Beadeaux kml3)": {
+      "status": "matched",
+      "setup": "Zone 147, setPos(-140,24.3,28) turned toward (-144,19.7); eight frames averaged per client. Reference aligned to Kuluu by -2,-58 pixels (beadeaux_align.py).",
+      "observed": "Mean RGB of the altar centre box: reference 53.0 22.0 25.4, stage19 55.5 23.3 26.6, stage17 46.4 23.1 26.1. Wide box red: 54.3, 54.1, 51.5.",
+      "evidence": ["beadeaux_kml3_avg_ref.png", "beadeaux_kml3_avg_s19.png", "beadeaux_kml3_avg_s17.png", "beadeaux_kml3_crop.png", "beadeaux_kml3_boxes.txt"]
+    }
+  },
+  "not_viewed": [
+    "Keyframed alpha under a fixed word (0x8064 with a sec2 alpha track: ayu fish, saka, tobi): inferred only from the distance-fade case, since the reference replaces the same TEXTUREFACTOR alpha.",
+    "Weighted-mesh words 0x6464 and 0x4664 (Carpenters' Landing aro2) and word 0x68.",
+    "Selbina birds: neither client had a live kamo element at the visit. The generator has no 0x2E or alpha track and authored alpha 0x80."
+  ],
+  "found_outside_the_bead": "Mamook (zone 65) saka fish: reference elements stand near world -122 15 -60; Kuluu census elements stand near 0 15 0 on stage19 and stage17.",
+  "evidence_root": "artifacts/implement-084c-w616/"
+}

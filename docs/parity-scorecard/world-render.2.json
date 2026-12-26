@@ -11617,6 +11617,22 @@
    "bead": "kuluu-next-wxpgx",
    "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone particle with fixed-alpha blend word 0x8064 inside its distance-fade band draws solid (Rabao table lantern mld8)",
+   "status": "matched",
+   "bead": "kuluu-next-4g4t0",
+   "evidence": "docs/stage19-mesh-blend-word-paired-implement-084c-w616-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone particle with blend word 0x43 reverse-subtracts (Beadeaux altar smoke kml3)",
+   "status": "matched",
+   "bead": "kuluu-next-4g4t0",
+   "evidence": "docs/stage19-mesh-blend-word-paired-implement-084c-w616-20261226.json",
+   "identity": "november"
   }
  ]
 }
