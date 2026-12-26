@@ -597,6 +597,15 @@
    "bead": "kuluu-next-mbu6k",
    "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
    "identity": "d433-w89-9384f23fa"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83 at 800x310: Book01-Book16 unbroken; the Commands menu at 640x240 stays under the party box.",
+   "bead": "kuluu-next-zqlo.31.161",
+   "evidence": "artifacts/implement-084c-w682/zqlo.31.161 artifacts/implement-084c-w653/t800_books_ref.png",
+   "identity": "november"
   }
  ]
 }
