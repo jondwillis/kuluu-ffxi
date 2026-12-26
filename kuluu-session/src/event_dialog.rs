@@ -392,9 +392,14 @@ pub struct DialogSession {
     segment_clock: Option<SegmentClock>,
     /// The integer delivery clock for 0xB2 mode 0 and the readiness for mode 1.
     delivery: DeliveryFeed,
-    /// Event motion residency for the 0x5B and 0x66 loads. It outlives each
-    /// event and drops at zone change and login.
+    /// Event motion residency for the 0x5B and 0x66 loads and the 0x6E emote
+    /// files. It outlives each event and drops at zone change and login.
     motion_loader: crate::event_motion_loader::EventMotionLoader,
+    /// Emote cues that wait for their motion file, in the order the VM emitted them.
+    deferred_emotes: Vec<DeferredEmote>,
+    /// First emote file id of each look race, read once from the install's
+    /// FFXiMain.dll. `None` before the first emote needs it.
+    emote_file_bases: Option<std::collections::HashMap<u8, u16>>,
     /// Event actor models that load, for the 0x80 waits. Cleared with the event.
     model_loader: crate::event_model_loader::EventModelLoader,
     /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
@@ -488,6 +493,8 @@ impl DialogSession {
             segment_clock: None,
             delivery: DeliveryFeed::default(),
             motion_loader: Default::default(),
+            deferred_emotes: Vec::new(),
+            emote_file_bases: None,
             model_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
@@ -791,11 +798,12 @@ impl DialogSession {
             &mut self.pending_motion_holds,
         );
         track_actor_positions(&raw_cues, &mut self.entity_positions, unique_no);
-        self.cues.extend(
-            raw_cues
-                .into_iter()
-                .map(|c| resolve_cue(c, unique_no, event_zone, self.player_id)),
-        );
+        let cues = raw_cues
+            .into_iter()
+            .map(|c| resolve_cue(c, unique_no, event_zone, self.player_id))
+            .collect();
+        let cues = self.defer_cold_emotes(cues);
+        self.cues.extend(cues);
         let active = ActiveEvent {
             event_zone,
             unique_no,
@@ -1081,9 +1089,92 @@ impl DialogSession {
         self.delivery.readiness = readiness;
     }
 
+    /// The motion file of an emote that the loader must bring in. `None` when
+    /// the session cannot name it: the cue then leaves at once. Only the
+    /// player's race is known here, so another actor's emote does not wait.
+    fn emote_motion(
+        &mut self,
+        actor_id: u32,
+        wire: CutsceneActor,
+        emote_id: u16,
+        param: u16,
+    ) -> Option<ffxi_event::ExtSchedulerMotion> {
+        if wire != CutsceneActor::LocalPlayer && actor_id != self.player_id {
+            return None;
+        }
+        let race = self.player.race?;
+        let (offset, _) = ffxi_vocab::emote_anim::emote_routine(emote_id, param)?;
+        if self.emote_file_bases.is_none() {
+            self.emote_file_bases = Some(emote_file_bases(self.dat_root.as_deref()?));
+        }
+        let base = *self.emote_file_bases.as_ref()?.get(&race)?;
+        Some(ffxi_event::ExtSchedulerMotion::Event(
+            u32::from(base) + offset,
+        ))
+    }
+
+    /// Hold back each emote cue whose motion file is not resident and request
+    /// the file. The VM's 0x99 hold is already armed, so it waits for the load
+    /// and then for the renderer's report. A later emote of an actor that
+    /// waits stays behind it.
+    fn defer_cold_emotes(&mut self, cues: Vec<ResolvedCue>) -> Vec<ResolvedCue> {
+        let mut ready = Vec::with_capacity(cues.len());
+        for cue in cues {
+            let ResolvedCue::Emote {
+                actor_id,
+                wire,
+                emote_id,
+                param,
+            } = cue
+            else {
+                ready.push(cue);
+                continue;
+            };
+            let Some((_, routine)) = ffxi_vocab::emote_anim::emote_routine(emote_id, param) else {
+                ready.push(cue);
+                continue;
+            };
+            let motion = self.emote_motion(actor_id, wire, emote_id, param);
+            let cold = motion.is_some_and(|motion| !self.motion_loader.is_resident(motion));
+            let queued = self.deferred_emotes.iter().any(|e| e.report.0 == wire);
+            if !cold && !queued {
+                ready.push(cue);
+                continue;
+            }
+            self.motion_loader.request(motion);
+            self.deferred_emotes.push(DeferredEmote {
+                motion,
+                report: (wire, routine),
+                cue,
+            });
+        }
+        ready
+    }
+
+    /// Send the emote cues whose files became resident. A stop cue that
+    /// released an emote's hold drops the emote.
+    fn release_resident_emotes(&mut self) {
+        let mut blocked = Vec::new();
+        for emote in std::mem::take(&mut self.deferred_emotes) {
+            if !self.pending_motion_holds.contains_key(&emote.report) {
+                continue;
+            }
+            let waits = emote
+                .motion
+                .is_some_and(|motion| !self.motion_loader.is_resident(motion));
+            if waits || blocked.contains(&emote.report.0) {
+                blocked.push(emote.report.0);
+                self.deferred_emotes.push(emote);
+            } else {
+                self.cues.push(emote.cue);
+            }
+        }
+    }
+
     /// A zone change or login drops the event motion files.
     pub fn drop_event_motions(&mut self) {
         self.motion_loader.drop_all();
+        self.deferred_emotes.clear();
     }
 
     /// One update: the event pass reads the delivery inputs published earlier,
@@ -1093,6 +1184,7 @@ impl DialogSession {
         // Each update is one motion loader update; a file that is not resident
         // when one update requests it is ready three updates later.
         self.motion_loader.begin_update();
+        self.release_resident_emotes();
         self.model_loader.begin_update();
         if let Some(runner) = self.runner.as_mut() {
             runner.set_delivery_readiness(self.delivery.readiness);
@@ -1614,6 +1706,7 @@ impl DialogSession {
                 ResolvedCue::Scene(crate::state::CutsceneCue::ActorMotion { .. })
             )
         });
+        let cues = self.defer_cold_emotes(cues);
         self.cues.extend(cues);
         if starts_motion {
             self.motion_settle_secs = END_AFTER_MOTION_SECS;
@@ -2149,6 +2242,12 @@ impl DialogSession {
         self.held_requests.clear();
         self.segment_clock = None;
         self.auto_confirm = false;
+        // An event that ends before an emote's file is resident still plays it.
+        for emote in std::mem::take(&mut self.deferred_emotes) {
+            if self.pending_motion_holds.contains_key(&emote.report) {
+                self.cues.push(emote.cue);
+            }
+        }
         self.pending_motion_holds.clear();
         self.model_loader.clear();
         self.liveness = None;
@@ -2462,6 +2561,30 @@ fn segment_sounds<'a>(segments: impl IntoIterator<Item = &'a FrameSegment>) -> V
         .map(ResolvedCue::MessageSound)
         .collect()
 }
+
+/// An emote cue that waits for its motion file.
+#[derive(Debug)]
+struct DeferredEmote {
+    /// `None` for a cue with no file to load, held back to keep its actor's order.
+    motion: Option<ffxi_event::ExtSchedulerMotion>,
+    /// The hold's key in `pending_motion_holds`.
+    report: (CutsceneActor, FourCc),
+    cue: ResolvedCue,
+}
+
+/// The first emote file id of each player race; empty when the install's
+/// FFXiMain.dll does not read.
+fn emote_file_bases(root: &DatRoot) -> std::collections::HashMap<u8, u16> {
+    let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+        return Default::default();
+    };
+    PLAYER_LOOK_RACES
+        .filter_map(|race| Some((race, dll.base_emote_index(race)?)))
+        .collect()
+}
+
+/// The look race bytes of player characters.
+const PLAYER_LOOK_RACES: std::ops::RangeInclusive<u8> = 1..=8;
 
 /// A drained [`EventCue`] with its actors resolved.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -8328,6 +8451,139 @@ pub(crate) mod tests {
         session.motion_done(CutsceneActor::LocalPlayer, routine);
         assert!(matches!(session.tick(0.1), Advance::Waiting));
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    /// Event 758's shape: 0x6E and 0x99 on the player, once per emote id.
+    fn session_with_emotes(emotes: &[u16]) -> DialogSession {
+        use crate::test_support::{NPC, ZONE};
+        const EVENT: u16 = 758;
+        const PLAYER: u32 = 0x7FFF_FFF0;
+        let mut program = Vec::new();
+        for index in 0..emotes.len() as u16 {
+            program.push(0x6E);
+            program.extend(PLAYER.to_le_bytes()); // actor @1
+            program.extend((0x8000 | index).to_le_bytes()); // emote @5
+            program.push(0x99); // ANIMWAIT
+            program.extend(PLAYER.to_le_bytes()); // actor @1
+        }
+        program.push(0x21); // END
+        let references = emotes.iter().map(|&id| u32::from(id)).collect();
+        let block = selected_event(NPC, EVENT, program, references);
+        let mut session = DialogSession::new(None, "Test".into());
+        session.loaded_event_zone = Some(ZONE);
+        session.loaded_string_zone = Some(ZONE);
+        session.event_dat = Some(Arc::new(EventDat {
+            blocks: vec![block],
+        }));
+        session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
+        session.set_player_race(EMOTE_TEST_RACE);
+        // No install is opened: the base names files that do not exist.
+        session.emote_file_bases = Some([(EMOTE_TEST_RACE, 60_000)].into());
+        session
+    }
+
+    const EMOTE_TEST_RACE: u8 = 1;
+    /// Emote 6 (/nod) and emote 7 share one file; emote 34 is in the next one.
+    const NOD: u16 = 6;
+    const SAME_FILE: u16 = 7;
+    const OTHER_FILE: u16 = 34;
+
+    fn begin_emote_event(session: &mut DialogSession) {
+        let trigger = EventTrigger {
+            event_id: 758,
+            ..schedulor_trigger()
+        };
+        assert!(matches!(
+            session.begin_ready(trigger).unwrap(),
+            Begin::Waiting
+        ));
+    }
+
+    fn sent_emotes(session: &mut DialogSession) -> Vec<u16> {
+        take_scene_cues(session)
+            .into_iter()
+            .filter_map(|cue| match cue {
+                ResolvedCue::Emote { emote_id, .. } => Some(emote_id),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Updates until the emote cue leaves. 0 is the update that ran the 0x6E.
+    fn updates_until_sent(session: &mut DialogSession, emote: u16) -> u32 {
+        for update in 0..8 {
+            let sent = sent_emotes(session);
+            if !sent.is_empty() {
+                assert_eq!(sent, [emote]);
+                return update;
+            }
+            assert!(matches!(session.tick(1.0 / 30.0), Advance::Waiting));
+        }
+        panic!("the emote cue never left");
+    }
+
+    fn report_emote(session: &mut DialogSession, emote: u16) {
+        let (_, routine) = ffxi_vocab::emote_anim::emote_routine(emote, 0).unwrap();
+        session.motion_done(CutsceneActor::LocalPlayer, routine);
+    }
+
+    #[test]
+    fn a_cold_emote_file_sends_the_cue_three_updates_later() {
+        let mut session = session_with_emotes(&[NOD]);
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 3);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        report_emote(&mut session, NOD);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    #[test]
+    fn a_resident_emote_file_sends_the_cue_at_once_and_a_second_file_loads() {
+        let mut session = session_with_emotes(&[NOD, SAME_FILE, OTHER_FILE]);
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 3);
+        for (done, next, updates) in [(NOD, SAME_FILE, 0), (SAME_FILE, OTHER_FILE, 3)] {
+            report_emote(&mut session, done);
+            assert!(matches!(session.tick(1.0 / 30.0), Advance::Waiting));
+            assert_eq!(updates_until_sent(&mut session, next), updates);
+        }
+    }
+
+    #[test]
+    fn a_zone_change_makes_the_emote_file_cold_again() {
+        let mut session = session_with_emotes(&[NOD]);
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 3);
+        session.finish();
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 0);
+        session.finish();
+        session.drop_event_motions();
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 3);
+    }
+
+    /// A file that does not read gives no renderer report: the cue still
+    /// leaves, and the hold deadline ends the 0x99.
+    #[test]
+    fn a_missing_emote_file_does_not_hold_the_event() {
+        let mut session = session_with_emotes(&[NOD]);
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 3);
+        let hold = session.pending_motion_holds.values_mut().next().unwrap();
+        hold.2 -= hold.3 + std::time::Duration::from_millis(1);
+        assert!(matches!(session.tick(0.1), Advance::Waiting));
+        assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
+    }
+
+    /// An install that names no emote files leaves the cue on its old timing.
+    #[test]
+    fn an_emote_with_no_known_file_is_sent_at_once() {
+        let mut session = session_with_emotes(&[NOD]);
+        session.emote_file_bases = Some(Default::default());
+        begin_emote_event(&mut session);
+        assert_eq!(updates_until_sent(&mut session, NOD), 0);
     }
 
     /// Event 758's yaw and turn check on the event entity, run up to the 0x76.
