@@ -740,9 +740,6 @@ pub struct SessionState {
     /// The linkshell concierge's recruitment list, in slot order (s2c 0x048).
     #[serde(default)]
     pub concierge_listing: Vec<ffxi_proto::linkshell_concierge::ConciergeEntry>,
-    /// The slot of the character's own listing, from the list's header packet.
-    #[serde(default)]
-    pub concierge_own_slot: Option<u8>,
 
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).

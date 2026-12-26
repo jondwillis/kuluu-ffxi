@@ -1067,8 +1067,6 @@ pub struct ConciergeListingRow {
     pub language: Option<ConciergeLanguageView>,
     /// New members the linkshell still wants.
     pub members_left: u8,
-    /// The character's own listing.
-    pub own: bool,
 }
 
 /// One Blacklist entry.
