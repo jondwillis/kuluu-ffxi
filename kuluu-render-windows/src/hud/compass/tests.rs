@@ -500,6 +500,17 @@ fn compass_art_uses_all_dat_quadrants_and_north_tint_when_available() {
             assert_eq!(color.red, color.blue);
         }
     }
+    let letters: Vec<Entity> = world
+        .query_filtered::<Entity, With<CompassLabel>>()
+        .iter(&world)
+        .collect();
+    for letter in letters {
+        let mut layers = world.get::<Children>(letter).unwrap().iter();
+        assert!(
+            layers.all(|layer| world.get::<ImageNode>(layer).is_some()),
+            "art replaces the whole outlined fallback"
+        );
+    }
     world.run_system_once(update_compass_art).unwrap();
     assert_eq!(
         world
@@ -566,6 +577,28 @@ fn respawn_stack(world: &mut World) {
     spawn_stack(world);
 }
 
+/// The letter of one fallback cardinal, checked to carry the shared outline
+/// under its foreground.
+fn outlined_cardinal(world: &World, wrapper: Entity) -> String {
+    let layers: Vec<Entity> = world
+        .get::<Children>(wrapper)
+        .expect("outlined cardinal")
+        .iter()
+        .collect();
+    let strokes = layers
+        .iter()
+        .filter(|layer| world.get::<style::OutlineStroke>(**layer).is_some())
+        .count();
+    assert_eq!(strokes, style::OUTLINE_OFFSETS.len());
+    assert_eq!(layers.len(), strokes + 1);
+    let text = |layer: &Entity| world.get::<Text>(*layer).expect("text cardinal").0.clone();
+    let letter = text(layers.last().unwrap());
+    for layer in &layers {
+        assert_eq!(text(layer), letter);
+    }
+    letter
+}
+
 #[test]
 fn baseline_draws_owned_rose_and_text_cardinals_without_loading_an_image() {
     use crate::hud::art::OwnedVectorArtPlugin;
@@ -592,17 +625,17 @@ fn baseline_draws_owned_rose_and_text_cardinals_without_loading_an_image() {
         .is_none());
     assert_eq!(world.query::<&CompassArtLoaded>().iter(world).count(), 0);
     let mut labels = world.query::<(&CompassLabel, &Children)>();
-    let mut letters = Vec::new();
-    for (_, children) in labels.iter(world) {
-        assert_eq!(children.len(), 1);
-        letters.push(
-            world
-                .get::<Text>(children[0])
-                .expect("text cardinal")
-                .0
-                .clone(),
-        );
-    }
+    let wrappers: Vec<Entity> = labels
+        .iter(world)
+        .map(|(_, children)| {
+            assert_eq!(children.len(), 1);
+            children[0]
+        })
+        .collect();
+    let mut letters: Vec<String> = wrappers
+        .into_iter()
+        .map(|wrapper| outlined_cardinal(world, wrapper))
+        .collect();
     letters.sort();
     assert_eq!(letters, ["E", "N", "S", "W"]);
 }

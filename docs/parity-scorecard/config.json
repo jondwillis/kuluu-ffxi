@@ -3526,15 +3526,11 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Left and Right page the row list",
-   "needs": [
-    "kuluu-next-vxne.90"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Right and Left page 15 rows; Kuluu 6b7cc771f ignores them.",
+   "status": "matched",
+   "reason": "All recorded Left/Right cases from rows 0 and 3 and the Effects list reproduced.",
    "bead": "kuluu-next-vxne.90",
-   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w575/cf0_kuluu.png artifacts/implement-084c-w575/a.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "config",

@@ -200,14 +200,13 @@ mod tests {
             block[62..64].copy_from_slice(&rank.to_le_bytes());
             let factor = (block[2].count_ones() as i32 - block[11].count_ones() as i32
                 + block[12].count_ones() as i32)
-                % 5;
-            let rotate = match factor {
+                .unsigned_abs();
+            let rotate = match factor % 5 {
                 0 => 7,
                 1 => 1,
                 2 => 6,
                 3 => 2,
-                4 => 5,
-                _ => 0,
+                _ => 5,
             };
             for (offset, byte) in block.iter_mut().enumerate() {
                 if ![2, 11, 12].contains(&offset) {

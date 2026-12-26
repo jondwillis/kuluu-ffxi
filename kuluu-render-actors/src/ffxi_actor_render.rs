@@ -172,6 +172,11 @@ impl LookChangeGap {
     }
 }
 
+/// Marks a wire entity whose built actor a pop (s2c 0x05B mode 3 or 6) tore down this frame. The
+/// effects layer ends what the old actor's routines started, then removes the marker.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct PopTeardown;
+
 /// Marks a wire entity between the old and the new model of a [`LookChangeGap`]: no model, no
 /// nameplate.
 #[derive(Component, Debug, Clone, Copy)]
@@ -8949,7 +8954,18 @@ pub fn tick_live_ffxi_actors(
         },
     );
     for pop in due_pops {
-        let sub = special_mem.get(&pop.0).map_or(0, |pose| pose.sub);
+        let sub = special_mem.get_mut(&pop.0).map_or(0, |pose| {
+            pop_routine::rebuild_history(pose);
+            pose.sub
+        });
+        // The reference frees the built actor before it builds the next one, so the old
+        // actor's routines and the elements they started end here, ahead of the new `init`.
+        if let Some(&wire_e) = tracked.by_id.get(&pop.0) {
+            if let Ok(mut scheds) = q_scheds.get_mut(wire_e) {
+                scheds.routines.clear();
+            }
+            commands.entity(wire_e).try_insert(PopTeardown);
+        }
         pop_routine::start_pop(&mut ready_routines, pop, sub);
     }
     let death_routines = take_due_death_routines(
@@ -9151,6 +9167,15 @@ pub fn tick_live_ffxi_actors(
         .by_id
         .iter()
         .filter(|(_id, e)| q_scheds.get(**e).is_ok_and(|s| s.is_locked_now()))
+        .map(|(id, _)| *id)
+        .collect();
+
+    // World ids whose running routine holds the eye blink (scheduler stage 0xB5). Read from the live
+    // routines each frame, so the hold ends with its stage, its routine or its actor.
+    let blink_held_by_routine: std::collections::HashSet<u32> = tracked
+        .by_id
+        .iter()
+        .filter(|(_id, e)| q_scheds.get(**e).is_ok_and(|s| s.holds_blink_now()))
         .map(|(id, _)| *id)
         .collect();
 
@@ -9587,6 +9612,9 @@ pub fn tick_live_ffxi_actors(
             actor
                 .blink
                 .set_held(event_flags.is_some_and(|flags| flags.blink_held));
+            actor
+                .blink
+                .set_routine_held(blink_held_by_routine.contains(&world_id));
             let event_look = actor.event_head_look.advance(
                 event_flags.and_then(event_head_look::event_look_target),
                 event_listener_point_by_id.get(&world_id).copied(),
@@ -16543,9 +16571,10 @@ mod pose_resolution_tests {
             "the raised mob returns to idle within the death-clip length"
         );
 
-        // Self case: self's entity hp_pct stays 100 (it only updates when CHAR_PC carries
-        // UPDATE_HP), so death and raise both arrive through the party row / homepoint timer
-        // channel that self_dead reads (snapshot.rs resolve_self).
+        // Self case after a login on a corpse: self's entity hp_pct keeps the login value 0 (it
+        // only updates when CHAR_PC carries UPDATE_HP), so death and raise both arrive through
+        // the party row / homepoint timer channel that self_dead reads (snapshot.rs
+        // resolve_self).
         let loaded = load_pc(&install_root, 1, false, &[], None, None, None)
             .expect("installed retail PC DAT");
         let skin = app
@@ -16576,7 +16605,7 @@ mod pose_resolution_tests {
                 z: 0.0,
             },
             heading: 0,
-            hp_pct: Some(100),
+            hp_pct: Some(0),
             bt_target_id: 0,
             face_target: 0,
             position_update: None,
@@ -16641,6 +16670,12 @@ mod pose_resolution_tests {
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot
             .death_homepoint_secs = None;
+        tick(&mut app);
+        tick(&mut app);
+        // A later snapshot still carries the login hp_pct and must not latch the death again.
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .set_changed();
         tick(&mut app);
         tick(&mut app);
         assert!(
@@ -16871,6 +16906,35 @@ mod pose_resolution_tests {
         actor.transition_to_idle(20.0);
         advance_actor_pose_standalone(&mut actor, 1.0, None);
         assert!(!actor.has_action(), "idle takes the pose at once");
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
+    // A job ability routine holds its last Motion stage with no loop limit and ends it only with
+    // stage 0x28: DAT 4692 `mot1` loops `cm1?`, then carries a transition time of 30.
+    #[test]
+    fn a_transition_to_idle_stage_ends_an_ability_pose_with_no_loop_limit() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.begin_completion_motion(
+            DatId::from_str("mi3?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 120.0,
+                max_loops: 0,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        for _ in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(actor.has_action(), "the pose holds without the stage");
+        actor.transition_to_idle(30.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action());
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 

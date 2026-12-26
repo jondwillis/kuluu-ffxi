@@ -537,15 +537,11 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells detail pane: text colour, line indent, facts spacing and face",
-   "needs": [
-    "kuluu-next-f6s0.25.5"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: all white, body indented about one character, two spaces between facts fields, proportional. Kuluu: blue name, grey-blue family and facts, 2 px indent, one space, fixed pitch.",
+   "status": "matched",
+   "reason": "Matched against the stored reference frame: white text, ~12 px body indent, two-space facts, pitch 16, proportional face, same text.",
    "bead": "kuluu-next-f6s0.25.5",
-   "evidence": "docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json; artifacts/implement-0e8f-w94/k_519_kuluu.png; artifacts/build-implement-c262-w43/ref/s09_519_ref.png",
-   "identity": "0e8f-w94-4dcc96f77"
+   "evidence": "artifacts/implement-084c-w575/p519_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "jobs",
@@ -586,22 +582,20 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: spell column height under a Type filter",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the ten-row column; Kuluu shrinks it to nine rows and shows the world above the detail pane.",
+   "status": "matched",
+   "reason": "Filtered column keeps the 10-row height with the recorded rows.",
    "bead": "kuluu-next-f6s0.25.8",
-   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
-   "identity": "0e8f-w95-4dcc96f77"
+   "evidence": "artifacts/implement-084c-w575/filt_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: list cursor on entering the list again",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the cursor on the last chosen spell; Kuluu returns to the Type header.",
+   "status": "matched",
+   "reason": "Cursor lands on the set spell and keeps its screen row after close and reopen, as recorded.",
    "bead": "kuluu-next-f6s0.25.7",
-   "evidence": "docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json",
-   "identity": "0e8f-w95-4dcc96f77"
+   "evidence": "artifacts/implement-084c-w575/slot2_kuluu.png artifacts/implement-084c-w575/reopen5_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   }
  ]
 }

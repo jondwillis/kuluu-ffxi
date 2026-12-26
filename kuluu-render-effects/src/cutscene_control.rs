@@ -60,6 +60,13 @@ impl FadeProgram {
         })
     }
 
+    /// The stage 0x51 steps of `routine`, which drive [`FrameFade`].
+    pub fn frame_from_scheduler(routine: &Scheduler, speed_ratio: f32) -> Self {
+        Self::from_kind(routine, speed_ratio, StageKind::FrameColorDrive, |c| {
+            c.tint()
+        })
+    }
+
     fn from_kind(
         routine: &Scheduler,
         speed_ratio: f32,
@@ -304,6 +311,59 @@ impl ScreenFade {
                 "screen fade outlived its event; clearing"
             );
             self.clear();
+        }
+    }
+}
+
+/// The second screen colour (stage 0x51), laid over the finished frame with the HUD, chat
+/// and windows in it. Events clear it with their own `fdis`; an event end, a zone change or a
+/// lost session clears it here, so the player is never left behind it.
+#[derive(Resource, Debug, Clone)]
+pub struct FrameFade {
+    tint: [f32; 4],
+    run: Option<FadeRun>,
+}
+
+impl Default for FrameFade {
+    fn default() -> Self {
+        Self {
+            tint: SCREEN_TINT_IDENTITY,
+            run: None,
+        }
+    }
+}
+
+impl FrameFade {
+    pub fn tint(&self) -> [f32; 4] {
+        self.run.as_ref().map_or(self.tint, FadeRun::tint)
+    }
+
+    pub fn is_clear(&self) -> bool {
+        rgb_is_identity(self.tint())
+    }
+
+    pub fn start(&mut self, program: &FadeProgram) {
+        if program.is_empty() {
+            return;
+        }
+        self.run = Some(FadeRun {
+            from: self.tint(),
+            program: program.clone(),
+            elapsed: 0.0,
+        });
+    }
+
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn tick(&mut self, dt: f32) {
+        if let Some(run) = self.run.as_mut() {
+            run.elapsed += dt;
+            if run.finished() {
+                self.tint = run.tint();
+                self.run = None;
+            }
         }
     }
 }
@@ -590,6 +650,7 @@ pub struct CutsceneFadeDatRoot(pub Option<std::sync::Arc<ffxi_dat::DatRoot>>);
 #[derive(Resource, Default)]
 pub struct FadePrograms {
     by_tag: HashMap<FourCc, FadeProgram>,
+    frame_by_tag: HashMap<FourCc, FadeProgram>,
 }
 
 impl FadePrograms {
@@ -604,9 +665,25 @@ impl FadePrograms {
     pub fn insert(&mut self, tag: FourCc, program: FadeProgram) {
         self.by_tag.insert(tag, program);
     }
+
+    pub fn frame(&self, tag: FourCc) -> Option<&FadeProgram> {
+        self.frame_by_tag.get(&tag)
+    }
+
+    pub fn insert_frame(&mut self, tag: FourCc, program: FadeProgram) {
+        self.frame_by_tag.insert(tag, program);
+    }
 }
 
-pub fn tick_screen_fade(time: Res<Time>, mut fade: ResMut<ScreenFade>, mut add: ResMut<ScreenAdd>) {
+pub fn tick_screen_fade(
+    time: Res<Time>,
+    mut fade: ResMut<ScreenFade>,
+    mut add: ResMut<ScreenAdd>,
+    mut frame: ResMut<FrameFade>,
+) {
+    if frame.run.is_some() {
+        frame.tick(time.delta_secs());
+    }
     if fade.run.is_some() || fade.pending_release.is_some() {
         let dt = time.delta_secs();
         fade.tick(dt);
@@ -620,7 +697,7 @@ pub fn drain_cutscene_events(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
     (mut mode, state): (ResMut<CutsceneMode>, Option<Res<SceneState>>),
-    (programs, mut fade): (Res<FadePrograms>, ResMut<ScreenFade>),
+    (programs, mut fade, mut frame): (Res<FadePrograms>, ResMut<ScreenFade>, ResMut<FrameFade>),
     (mut add, mut log, real): (
         ResMut<ScreenAdd>,
         ResMut<ScreenColourCueLog>,
@@ -641,6 +718,7 @@ pub fn drain_cutscene_events(
             }
             ViewerEvent::Cutscene { cue } => {
                 apply_cue(cue, &programs, &mut mode, &mut fade);
+                apply_frame_cue(cue, &programs, &mut frame);
                 log_scheduler_cue(cue, now, &mut log);
                 if let CutsceneCue::EntityName { actor, name } = cue {
                     if let Some(id) = cutscene_actor_server_id(table.self_id(), *actor) {
@@ -651,6 +729,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::CutsceneEnded => {
                 mode.end();
                 fade.release(programs.fade_in());
+                frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "cutscene_ended");
                 names.clear();
             }
@@ -659,6 +738,7 @@ pub fn drain_cutscene_events(
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
                 mode.end();
                 fade.clear();
+                frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "zone_changed_or_disconnected");
                 names.clear();
             }
@@ -837,6 +917,31 @@ fn apply_cue(
     }
 }
 
+/// Starts the [`FrameFade`] drive of a fade-DAT cue. A tag may stage either colour.
+fn apply_frame_cue(cue: &CutsceneCue, programs: &FadePrograms, frame: &mut FrameFade) {
+    let CutsceneCue::Scheduler {
+        dat_id,
+        tag,
+        duration,
+        ..
+    } = *cue
+    else {
+        return;
+    };
+    if dat_id != SCHEDULER_FADE_DAT_ID {
+        return;
+    }
+    let Some(program) = programs.frame(tag) else {
+        return;
+    };
+    let ratio = scheduler_speed_ratio(duration, fade_total_frames(program));
+    if ratio == 1.0 {
+        frame.start(program);
+    } else {
+        frame.start(&scaled(program, ratio));
+    }
+}
+
 fn fade_total_frames(program: &FadeProgram) -> u32 {
     (program.total_secs() * ROUTINE_FPS).round() as u32
 }
@@ -872,6 +977,9 @@ pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<F
     for (tag, program) in fade_programs_in(&bytes) {
         programs.insert(tag, program);
     }
+    for (tag, program) in frame_programs_in(&bytes) {
+        programs.insert_frame(tag, program);
+    }
 }
 
 /// Every routine of an already-read [`SCHEDULER_FADE_DAT_ID`] body that stages
@@ -879,12 +987,21 @@ pub fn load_fade_programs(root: Res<CutsceneFadeDatRoot>, mut programs: ResMut<F
 /// `fdi0`: the reference blacks the scene for an event that starts `fdo1` and
 /// clears it on `fdi2`.
 pub fn fade_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
+    programs_in(dat, FadeProgram::from_scheduler)
+}
+
+/// Every routine of a [`SCHEDULER_FADE_DAT_ID`] body that stages the whole-frame colour.
+pub fn frame_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
+    programs_in(dat, FadeProgram::frame_from_scheduler)
+}
+
+fn programs_in(dat: &[u8], read: fn(&Scheduler, f32) -> FadeProgram) -> Vec<(FourCc, FadeProgram)> {
     ffxi_dat::walk(dat)
         .flatten()
         .filter(|chunk| chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8)
         .filter_map(|chunk| {
             let routine = Scheduler::parse(chunk.name, chunk.data).ok()?;
-            let program = FadeProgram::from_scheduler(&routine, 1.0);
+            let program = read(&routine, 1.0);
             (!program.is_empty()).then_some((chunk.name, program))
         })
         .collect()
@@ -970,6 +1087,13 @@ pub mod test_support {
             );
         }
         programs
+    }
+
+    /// A one-stage stage 0x51 program that drives the frame colour to `rgba`.
+    pub fn frame_program(tag: FourCc, rgba: [u8; 4]) -> FadeProgram {
+        let mut routine = screen_color_routine(tag, rgba);
+        routine.stages[0].stage.kind = StageKind::FrameColorDrive;
+        FadeProgram::frame_from_scheduler(&routine, 1.0)
     }
 
     pub const FLASH_DAT_ID: u32 = 30_905;

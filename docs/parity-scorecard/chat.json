@@ -1582,32 +1582,29 @@
   {
    "family": "chat",
    "scenario": "Chat log window backdrop: fill colour over the scene",
-   "status": "different",
-   "reason": "Fill colour at full opacity matches. The reference fill reaches full opacity at about 80 percent of the box height; Kuluu reaches it at 60 percent, so mid-box is darker (R 0.81 of the reference).",
+   "status": "matched",
+   "reason": "Kuluu c63702114: fill alpha by height fraction .10/.27/.48/.69/.85: reference .51/.64/.80/.90/.99, Kuluu .48/.61/.73/.89/1.01.",
    "bead": "kuluu-next-0x8c.21",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/c1_ref.png, c1_kuluu.png, c2_ref.png",
-   "identity": "084c-w544-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w568/c1_kuluu.png",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Log Window focus marker on the compact log (F)",
-   "status": "different",
-   "reason": "Kuluu draws no outline now, but also no marker. The reference draws a small down triangle at the top-left corner and a darker, near opaque fill while focused.",
+   "status": "matched",
+   "reason": "Kuluu c63702114: down triangle inside the top-left corner on both; focused fill row medians agree within 8 levels.",
    "bead": "kuluu-next-75s2",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f1_ref.png, f1_kuluu.png, marker.png",
-   "identity": "084c-w544-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w568/marker.png",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat mode label: italic face and border line fading out beside it",
-   "status": "different",
-   "reason": "Both labels are italic. The reference rule fades out over about 15 px on each side of the word; the Kuluu rule runs unfaded to the glyphs. Outline weight differs (not proposed for change).",
+   "status": "matched",
+   "reason": "Kuluu c63702114: italic label and matching fade on both sides of 'Say'. The shared top rule stays dimmer (185, one row, against 250, three rows).",
    "bead": "kuluu-next-7cm6",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/c1_ref.png, c1_kuluu.png, label.png",
-   "identity": "084c-w544-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w568/label.png",
+   "identity": "november"
   },
   {
    "family": "chat",

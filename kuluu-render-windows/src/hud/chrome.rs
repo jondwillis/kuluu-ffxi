@@ -12,7 +12,7 @@
 //! reference chrome.
 
 use crate::hud::style::{self, pt};
-use crate::hud::{list_view, menu_list};
+use crate::hud::{list_view, menu_list, pixel_shape};
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::observer::IntoEntityObserver;
 use bevy::prelude::*;
@@ -25,12 +25,36 @@ use crate::hud::window_pattern::{
 };
 use kuluu_render_ui::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
+/// A measured fill colour from its sRGB bytes and alpha.
+const fn fill_colour([r, g, b]: [u8; 3], alpha: f32) -> Color {
+    Color::srgba(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, alpha)
+}
+
 /// Measured reference fill: about half opaque under the top rule, near
 /// opaque at the bottom. The color is the bright scanline row.
-const FILL_TOP: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 0.55);
-const FILL_BOTTOM: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 1.0);
+const FILL_RGB: [u8; 3] = [45, 44, 83];
+const FILL_TOP: Color = fill_colour(FILL_RGB, 0.55);
+const FILL_BOTTOM: Color = fill_colour(FILL_RGB, 1.0);
 /// The reference fill is near opaque from about 60% of the panel height down.
 const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
+/// The chat log box clears the scene later than other HUD panels: it starts a
+/// little more translucent and is opaque only from about 80% down
+/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+const CHAT_LOG_FILL_TOP: Color = fill_colour(FILL_RGB, 0.50);
+const CHAT_LOG_FILL_OPAQUE_AT_PERCENT: f32 = 80.0;
+/// The chat log while Log Window mode holds it: darker, near opaque under the
+/// top rule and opaque from about 30% down
+/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+const LOG_FOCUS_UPPER_RGB: [u8; 3] = [24, 24, 56];
+const LOG_FOCUS_TOP: Color = fill_colour(LOG_FOCUS_UPPER_RGB, 0.85);
+const LOG_FOCUS_UPPER: Color = fill_colour(LOG_FOCUS_UPPER_RGB, 1.0);
+const LOG_FOCUS_UPPER_AT_PERCENT: f32 = 30.0;
+const LOG_FOCUS_BOTTOM: Color = fill_colour([35, 33, 89], 1.0);
+/// The mark inside the top left corner of a held log: a triangle that points
+/// down.
+const FOCUS_MARK_COLOUR: Color = fill_colour([162, 147, 143], 1.0);
+const FOCUS_MARK_WIDTH: f32 = 8.0;
+const FOCUS_MARK_ROWS: u8 = 9;
 /// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
 /// dark navy that brightens toward the bottom. It is translucent only in the
 /// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
@@ -53,6 +77,12 @@ const BOTTOM_RULE: Color = Color::srgb_u8(206, 206, 247);
 /// rule breaks for 34 of 112 px; this room gives the native Solo title about
 /// the same break.
 const TITLE_RULE_GAP: Length = Length::points(5.0);
+/// How far a rule takes to fade out on each side of a label that breaks it, and
+/// to fade in from an end of the frame beside such a break.
+const RULE_GAP_FADE: Length = Length::points(15.0);
+const RULE_GAP_END_FADE: Length = Length::points(16.0);
+/// Where a gapped rule is solid again toward its far, left end, as [`rule`].
+const RULE_FAR_END_PERCENT: f32 = 96.0;
 /// Rule thickness in UI pixels.
 const RULE_HEIGHT: f32 = 2.0;
 
@@ -84,6 +114,23 @@ impl PanelChrome {
         fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
         shape: ChromeShape::Plain,
         applied: None,
+    };
+    /// The chat log windows.
+    pub const CHAT_LOG: Self = Self {
+        fill: &[
+            (CHAT_LOG_FILL_TOP, 0.0),
+            (FILL_BOTTOM, CHAT_LOG_FILL_OPAQUE_AT_PERCENT),
+        ],
+        ..Self::PLAIN
+    };
+    /// A chat log window that Log Window mode holds.
+    pub const CHAT_LOG_FOCUSED: Self = Self {
+        fill: &[
+            (LOG_FOCUS_TOP, 0.0),
+            (LOG_FOCUS_UPPER, LOG_FOCUS_UPPER_AT_PERCENT),
+            (LOG_FOCUS_BOTTOM, 100.0),
+        ],
+        ..Self::PLAIN
     };
     /// A menu window body rather than a HUD panel.
     pub const MENU: Self = Self {
@@ -123,6 +170,11 @@ impl PanelChrome {
     /// the Window Effect.
     pub(crate) fn is_menu_window(&self) -> bool {
         matches!(self.shape, ChromeShape::Menu | ChromeShape::MenuUnfocused)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn draws_like(&self, other: &Self) -> bool {
+        self.fill == other.fill && self.shape == other.shape
     }
 
     #[cfg(test)]
@@ -287,6 +339,49 @@ pub(crate) fn set_menu_input(chrome: &mut Mut<PanelChrome>, has_input: bool) {
     if chrome.shape != want.shape {
         **chrome = want;
     }
+}
+
+/// Switches a chat log window between its resting and held fill. Writes only on
+/// a change, so the layers are redrawn once.
+pub(super) fn set_log_focus(chrome: &mut Mut<PanelChrome>, focused: bool) {
+    let want = if focused {
+        PanelChrome::CHAT_LOG_FOCUSED
+    } else {
+        PanelChrome::CHAT_LOG
+    };
+    if chrome.fill != want.fill {
+        **chrome = want;
+    }
+}
+
+/// The mark [`spawn_focus_mark`] adds. Its owner shows it while the panel has
+/// input.
+#[derive(Component)]
+pub struct FocusMark;
+
+/// Adds a hidden [`FocusMark`] inside the panel's top left corner, under the
+/// top rule.
+pub(super) fn spawn_focus_mark(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn((
+            FocusMark,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                ..default()
+            },
+            Visibility::Hidden,
+        ))
+        .with_children(|mark| {
+            pixel_shape::spawn_shape(
+                mark,
+                FOCUS_MARK_WIDTH,
+                f32::from(FOCUS_MARK_ROWS),
+                &pixel_shape::apex_triangle(FOCUS_MARK_WIDTH, FOCUS_MARK_ROWS, false),
+                FOCUS_MARK_COLOUR,
+            );
+        });
 }
 
 /// The width of a message box in percent of the screen, from the reference
@@ -534,6 +629,57 @@ fn rule(color: Color) -> BackgroundGradient {
         ColorStop::percent(clear, 100.0),
     ])
     .into()
+}
+
+/// A break in an untitled panel's top rule, for a label that another owner
+/// draws over the frame. The distances run from the panel's right edge, in
+/// points: the label's near side, then its far side. `None` draws the whole
+/// rule.
+#[derive(Component, Debug, Clone, Copy, Default, PartialEq)]
+pub struct TopRuleGap(pub Option<[f32; 2]>);
+
+/// The full-width top rule layer of a panel without a title row.
+#[derive(Component)]
+pub(super) struct TopRuleLayer;
+
+/// [`rule`] broken between `near` and `far` points from the right end, fading
+/// out toward the break from both sides.
+fn gapped_rule(color: Color, [near, far]: [f32; 2]) -> BackgroundGradient {
+    let clear = color.with_alpha(0.0);
+    let solid_to = (near - RULE_GAP_FADE.pt()).max(0.0);
+    LinearGradient::to_left(vec![
+        ColorStop::new(clear, pt(0.0)),
+        ColorStop::new(color, pt(solid_to.min(RULE_GAP_END_FADE.pt()))),
+        ColorStop::new(color, pt(solid_to)),
+        ColorStop::new(clear, pt(near.max(0.0))),
+        ColorStop::new(clear, pt(far)),
+        ColorStop::new(color, pt(far + RULE_GAP_FADE.pt())),
+        ColorStop::percent(color, RULE_FAR_END_PERCENT),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
+/// Redraws the top rule of each panel with a [`TopRuleGap`] to match it. Runs
+/// after [`apply_panel_chrome`], which spawns that rule whole.
+pub(super) fn sync_top_rule_gap(
+    panels: Query<(&PanelChrome, &TopRuleGap, &Children)>,
+    mut rules: Query<&mut BackgroundGradient, With<TopRuleLayer>>,
+) {
+    for (chrome, gap, children) in &panels {
+        let Some((_, kind)) = chrome.applied else {
+            continue;
+        };
+        let color = kind.rule_colour().unwrap_or(TOP_RULE);
+        let want = gap
+            .0
+            .map_or_else(|| rule(color), |gap| gapped_rule(color, gap));
+        for &child in children {
+            if let Ok(mut gradient) = rules.get_mut(child) {
+                gradient.set_if_neq(want.clone());
+            }
+        }
+    }
 }
 
 fn title_rule_gradient(color: Color, from: f32, to: f32) -> BackgroundGradient {
@@ -1140,6 +1286,7 @@ pub fn apply_panel_chrome(
                                 ..default()
                             }),
                             rule(kind.rule_colour().unwrap_or(TOP_RULE)),
+                            TopRuleLayer,
                         ))
                         .id();
                     added.insert(2, top);
@@ -1576,5 +1723,64 @@ mod tests {
         let mut tiles = world.query::<&ImageNode>();
         assert_eq!(tiles.iter(world).count(), 0);
         let _ = panel;
+    }
+
+    /// The chat log fill is its own: every other HUD panel keeps the shared stops.
+    #[test]
+    fn only_the_chat_log_takes_the_later_opaque_stop() {
+        for chrome in [
+            PanelChrome::PLAIN,
+            PanelChrome::HELP_BAR,
+            PanelChrome::FOLLOWS_HELP_BAR,
+        ] {
+            assert_eq!(chrome.fill, [(FILL_TOP, 0.0), (FILL_BOTTOM, 60.0)]);
+        }
+        assert_eq!(
+            PanelChrome::CHAT_LOG.fill,
+            [(CHAT_LOG_FILL_TOP, 0.0), (FILL_BOTTOM, 80.0)]
+        );
+    }
+
+    #[test]
+    fn a_rule_gap_fades_the_top_rule_out_on_both_sides_and_closes_again() {
+        let mut app = app();
+        app.add_systems(Update, sync_top_rule_gap.after(apply_panel_chrome));
+        let panel = spawn_panel(&mut app, PanelChrome::PLAIN);
+        app.world_mut()
+            .entity_mut(panel)
+            .insert(TopRuleGap(Some([45.0, 70.0])));
+        let top_rule = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&BackgroundGradient, With<TopRuleLayer>>()
+                .single(world)
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(top_rule(&mut app), gapped_rule(TOP_RULE, [45.0, 70.0]));
+
+        app.world_mut().entity_mut(panel).insert(TopRuleGap(None));
+        assert_eq!(top_rule(&mut app), rule(TOP_RULE));
+    }
+
+    #[test]
+    fn a_gapped_rule_is_clear_across_the_label_and_solid_past_the_fades() {
+        let BackgroundGradient(parts) = gapped_rule(TOP_RULE, [45.0, 70.0]);
+        let [Gradient::Linear(linear)] = parts.as_slice() else {
+            panic!("one linear gradient");
+        };
+        let clear = TOP_RULE.with_alpha(0.0);
+        let stops: Vec<(Color, Val)> = linear.stops.iter().map(|s| (s.color, s.point)).collect();
+        assert_eq!(
+            stops[1..6],
+            [
+                (TOP_RULE, pt(16.0)),
+                (TOP_RULE, pt(30.0)),
+                (clear, pt(45.0)),
+                (clear, pt(70.0)),
+                (TOP_RULE, pt(85.0)),
+            ]
+        );
     }
 }

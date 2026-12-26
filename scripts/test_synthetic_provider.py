@@ -651,6 +651,12 @@ class ContentFixtures(unittest.TestCase):
             self.assertEqual(int.from_bytes(packet[8:10], 'little'), actor - 0x1000000 - zone * 0x1000)
             self.assertEqual(packet[0] | (packet[1] & 1) << 8, 0x00E)
 
+    def test_mog_tablet_model_sits_in_the_look_block(self):
+        # The look kind is the word at 0x30 (0 = standard) and its model id the word at 0x32.
+        packet = self.packet('mog-tablet-0x00e-spawn-17187553')
+        self.assertEqual(int.from_bytes(packet[0x30:0x32], 'little'), 0)
+        self.assertEqual(int.from_bytes(packet[0x32:0x34], 'little'), 50)
+
     def test_probe_variants_are_declared(self):
         registry = provider.load_registry()
         for fixture_id in ('temenos-qqq-0x00e', 'trust-ascension-equipment-0x08f-probe', 'title-npc-talk-674-675',

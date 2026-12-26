@@ -231,24 +231,22 @@ pub struct ApplyPlan {
     pub missing: Vec<u16>,
 }
 
-/// Turns a set into equip requests. An item is looked up at its saved bag
-/// and index first, then by id in the equipment bags; a missing item leaves
-/// the slot as worn. Keep and an already worn instance send nothing.
+/// Turns a set into the entries of its equip request. An item is looked up at
+/// its saved bag and index first, then by id in the equipment bags; a missing
+/// item leaves the slot as worn. Only Keep is omitted: a worn instance and an
+/// already empty Remove slot are still listed
+/// (docs/equipment-set-file-static-research-implement-ad37-w49-r-20261216.md).
 pub fn apply_plan(set: &EquipSet, snapshot: &kuluu_snapshot::SceneSnapshot) -> ApplyPlan {
     let mut plan = ApplyPlan::default();
     let mut taken: Vec<(u8, u8)> = Vec::new();
     for (slot, piece) in set.pieces.iter().enumerate() {
         match *piece {
             SetPiece::Keep => {}
-            SetPiece::Remove => {
-                if snapshot.equipped[slot].is_some() {
-                    plan.entries.push(EquipEntry {
-                        equip_slot: slot as u8,
-                        container: 0,
-                        index: 0,
-                    });
-                }
-            }
+            SetPiece::Remove => plan.entries.push(EquipEntry {
+                equip_slot: slot as u8,
+                container: 0,
+                index: 0,
+            }),
             SetPiece::Item {
                 item_no,
                 container,
@@ -278,16 +276,11 @@ pub fn apply_plan(set: &EquipSet, snapshot: &kuluu_snapshot::SceneSnapshot) -> A
                     continue;
                 };
                 taken.push((c, i));
-                let worn = snapshot.equipped_refs[slot]
-                    .is_some_and(|r| r.container == c && r.container_index == i)
-                    && snapshot.equipped[slot] == Some(item_no);
-                if !worn {
-                    plan.entries.push(EquipEntry {
-                        equip_slot: slot as u8,
-                        container: c,
-                        index: i,
-                    });
-                }
+                plan.entries.push(EquipEntry {
+                    equip_slot: slot as u8,
+                    container: c,
+                    index: i,
+                });
             }
         }
     }
@@ -673,6 +666,34 @@ mod tests {
         );
         assert_eq!(plan.missing, vec![12631]);
         assert!(apply_plan(&EquipSet::blank(5), &snap).entries.is_empty());
+    }
+
+    #[test]
+    fn apply_lists_every_slot_but_keep_even_when_nothing_changes() {
+        let mut snap = snapshot_with(vec![item(0, 3, 12631)]);
+        snap.equipped[5] = Some(12631);
+        snap.equipped_refs[5] = Some(EquippedRef {
+            container: 0,
+            container_index: 3,
+        });
+        let entries = apply_plan(&EquipSet::from_worn("Set001".into(), &snap), &snap).entries;
+        assert_eq!(entries.len(), SLOT_COUNT);
+        assert_eq!(
+            entries[5],
+            EquipEntry {
+                equip_slot: 5,
+                container: 0,
+                index: 3
+            }
+        );
+        assert_eq!(
+            entries[0],
+            EquipEntry {
+                equip_slot: 0,
+                container: 0,
+                index: 0
+            }
+        );
     }
 
     #[test]

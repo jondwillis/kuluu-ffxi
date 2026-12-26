@@ -164,14 +164,15 @@ pub enum SpellTableError {
 // key bytes (0x02, 0x0B, 0x0C), which are themselves left un-rotated.
 fn decode_block(block: &mut [u8]) {
     let pop = |b: u8| b.count_ones() as i32;
-    let factor = (pop(block[0x02]) - pop(block[0x0B]) + pop(block[0x0C])) % 5;
-    let rotate = match factor {
+    // The count can be negative; its magnitude selects the rotation
+    // (docs/spell-preparation-budget-observations.json signed_rotation_retrial).
+    let factor = (pop(block[0x02]) - pop(block[0x0B]) + pop(block[0x0C])).unsigned_abs();
+    let rotate = match factor % 5 {
         0 => 7,
         1 => 1,
         2 => 6,
         3 => 2,
-        4 => 5,
-        _ => 0,
+        _ => 5,
     };
     for (i, b) in block.iter_mut().enumerate() {
         if ROTATE_KEY_BYTES.contains(&i) {
@@ -361,14 +362,13 @@ mod tests {
         // Pick a rotate by seeding the three key bytes, then invert (rotate_left) the
         // non-key bytes so decode_block(rotate_right) reproduces `plain`.
         let pop = |b: u8| b.count_ones() as i32;
-        let factor = (pop(plain[0x02]) - pop(plain[0x0B]) + pop(plain[0x0C])) % 5;
-        let rotate = match factor {
+        let factor = (pop(plain[0x02]) - pop(plain[0x0B]) + pop(plain[0x0C])).unsigned_abs();
+        let rotate = match factor % 5 {
             0 => 7,
             1 => 1,
             2 => 6,
             3 => 2,
-            4 => 5,
-            _ => 0,
+            _ => 5,
         };
         let mut enc = plain.clone();
         for (i, b) in enc.iter_mut().enumerate() {
@@ -775,6 +775,28 @@ mod tests {
                 spell_id: 9
             })
         );
+    }
+
+    #[test]
+    fn a_negative_rotation_selector_rotates_by_its_magnitude() {
+        // Rotation for each selector magnitude modulo five.
+        const ROTATION: [u32; 5] = [7, 1, 6, 2, 5];
+        let ones = |count: i32| ((1u16 << count.clamp(0, 8)) - 1) as u8;
+        for selector in -8i32..=16 {
+            let mut plain: Vec<u8> = (0..SPELL_BLOCK_SIZE).map(|i| i as u8).collect();
+            plain[0x02] = ones(selector);
+            plain[0x0B] = ones(-selector);
+            plain[0x0C] = ones(selector - 8);
+            let rotate = ROTATION[selector.unsigned_abs() as usize % ROTATION.len()];
+            let mut block = plain.clone();
+            for (i, b) in block.iter_mut().enumerate() {
+                if !ROTATE_KEY_BYTES.contains(&i) {
+                    *b = b.rotate_left(rotate);
+                }
+            }
+            decode_block(&mut block);
+            assert_eq!(block, plain, "selector {selector}");
+        }
     }
 
     #[test]

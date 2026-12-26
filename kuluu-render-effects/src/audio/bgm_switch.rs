@@ -205,9 +205,63 @@ impl BattleSettle {
     }
 }
 
+/// A stream that does not run, and the 0x5C sub 0xB1 ask to start it again
+/// (docs/event-music-research-20261202.md F5).
+#[derive(Debug, Default, Clone, Copy)]
+pub struct StreamStop {
+    /// The selection whose song could not be decoded.
+    pub(super) failed: Option<(u8, u16)>,
+    pub(super) restart_asked: bool,
+}
+
+/// Queue the selected song again when an event asked and its stream stopped.
+pub(super) fn restart_stopped_stream(
+    slots: &mut BgmSlots,
+    pending: &mut Option<PendingBgm>,
+    now: f32,
+    commands: &mut Commands,
+) {
+    if !std::mem::take(&mut slots.stream.restart_asked) || pending.is_some() {
+        return;
+    }
+    let runs = slots
+        .active_entity
+        .is_some_and(|voice| commands.get_entity(voice).is_ok());
+    let Some((slot, track_id)) = slots.active.filter(|_| !runs) else {
+        return;
+    };
+    slots.active_entity = None;
+    slots.stream.failed = None;
+    *pending = Some(PendingBgm {
+        start_at: now,
+        slot,
+        track_id,
+        ramp_in: false,
+        decode: None,
+        held: false,
+    });
+}
+
+/// The log label of a BGM slot.
+pub(super) fn slot_name(slot: u8) -> &'static str {
+    match slot {
+        0 => "ZoneDay",
+        1 => "ZoneNight",
+        2 => "CombatSolo",
+        3 => "CombatParty",
+        4 => "Mount",
+        5 => "Dead",
+        6 => "MogHouse",
+        7 => "Fishing",
+        TITLE_SLOT => "Title",
+        _ => "?",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
 
     const SELF: Option<BattleCause> = Some(BattleCause::SelfEngage);
 
@@ -354,6 +408,33 @@ mod tests {
             "a zone change starts at full level"
         );
         assert!(!is_return_to_field(Some((MOG_HOUSE_SLOT, 126)), zone));
+    }
+
+    #[test]
+    fn an_asked_restart_queues_only_a_stream_that_stopped() {
+        let mut world = World::new();
+        let voice = world.spawn_empty().id();
+        let queued = |world: &mut World, voice: Option<Entity>| {
+            world
+                .run_system_once(move |mut commands: Commands| {
+                    let mut slots = BgmSlots {
+                        active: Some((0, 107)),
+                        active_entity: voice,
+                        stream: StreamStop {
+                            failed: Some((0, 107)),
+                            restart_asked: true,
+                        },
+                        ..Default::default()
+                    };
+                    let mut pending = None;
+                    restart_stopped_stream(&mut slots, &mut pending, 1.0, &mut commands);
+                    assert!(!slots.stream.restart_asked);
+                    pending.map(|due| (due.slot, due.track_id))
+                })
+                .unwrap()
+        };
+        assert_eq!(queued(&mut world, None), Some((0, 107)));
+        assert_eq!(queued(&mut world, Some(voice)), None, "the stream runs");
     }
 
     #[test]

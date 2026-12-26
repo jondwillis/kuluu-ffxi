@@ -998,11 +998,10 @@ pub fn parse_placements(body: &[u8], header: &MzbHeader) -> Result<Vec<MzbPlacem
                             body[water_off + 3],
                         ]);
                         let signed_26 = (raw.wrapping_shl(6)) >> 10;
-                        if signed_26 == 0 {
-                            None
-                        } else {
-                            Some(signed_26 as f32 / 1024.0)
-                        }
+                        // A zero field is a surface at absolute height 0, unlike the
+                        // legacy record, which has no field
+                        // (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json).
+                        Some(signed_26 as f32 / 1024.0)
                     } else {
                         None
                     };
@@ -2314,6 +2313,13 @@ mod tests {
         assert_eq!(
             parse_placements(&body, &modern).unwrap()[0].water_height,
             Some(0.25)
+        );
+
+        body[water_off..water_off + 4].copy_from_slice(&0u32.to_le_bytes());
+        assert_eq!(
+            parse_placements(&body, &modern).unwrap()[0].water_height,
+            Some(0.0),
+            "a zero field is a surface at height 0, not a missing one"
         );
     }
 

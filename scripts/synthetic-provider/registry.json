@@ -8271,9 +8271,9 @@
             "value": 235.847
           },
           {
-            "offset": 52,
+            "offset": 50,
             "type": "u16",
-            "name": "Model id (body+0x30)",
+            "name": "Model id (look block word at packet 0x32)",
             "value": 50
           },
           {
@@ -8284,7 +8284,7 @@
           }
         ]
       },
-      "layout_source": "The kuluu-next-f6s0.27.36 comment of survey-485f-r2 (2026-12-01) and docs/survey-485f-r2-provider-routes-20261201.json gap 535: actor Mog-Tablet 17187553, zone 100 (ActIndex 0x2E1 = id - 0x1064000). Model 50 from vendor server data npcs.yaml (type standard); the pinned NPC DAT model was not read. Packet offsets other than UniqueNo, ActIndex and the model offset 0x34 follow the LSB entity update convention and are probes.",
+      "layout_source": "The kuluu-next-f6s0.27.36 comment of survey-485f-r2 (2026-12-01) and docs/survey-485f-r2-provider-routes-20261201.json gap 535: actor Mog-Tablet 17187553, zone 100 (ActIndex 0x2E1 = id - 0x1064000). Model 50 from vendor server data npcs.yaml (type standard); NPC DAT file 1350 (ROM/3/24.DAT, game 30261102_0) holds its mesh. The look kind is the u16 at 0x30 and the standard model id the u16 at 0x32. Until implement-084c-w566 the fixture wrote the model at 0x34, so both clients read model 0. Packet offsets other than UniqueNo, ActIndex and the model follow the LSB entity update convention and are probes.",
       "values_note": "Position is 2 yalms from the Mog Cowboy staging point. Not a retail tablet position.",
       "staging": {
         "zone": 100,
