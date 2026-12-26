@@ -7,6 +7,7 @@
  "evidence_dir": "artifacts/implement-084c-w700/dwfc",
  "a_npc_allegiance_1": {"setup": "!exec player:getZone():queryEntitiesByName(\"Humilitie\")[1]:setAllegiance(1)", "reference": "white", "kuluu": "NPC green", "verdict": "different"},
  "a_dynamic_npc_allegiance_0": {"setup": "insertDynamicEntity objtype NPC look 100", "reference": "NPC green", "kuluu": "monster cream", "verdict": "different"},
+ "a_static_monster_bit": {"method": "static read of the pinned 0x00E handler 0x1009b550, implement-084c-w702", "rule": "actor+0x120 bit 13 (monster) = packet byte 0x20 bit 0 (Flags1.MonsterFlag), written at 0x1009bc5f..0x1009bc7c inside the block that SendFlg bit 0 (position) gates at 0x1009ba02; the targid is not read for it"},
  "b_other_players_avatar_pet": {"reference": "pale cyan", "kuluu": "pale cyan", "verdict": "matched"},
  "c_partner_pearl_tint": {"linkshell_colour": ["0xF00F", "0xF0F0"], "reference": "untinted white", "kuluu": "untinted white", "verdict": "matched"},
  "d_second_icon": {"reference": {"size_of_flag": 0.64, "left_of_flag_width": 0.60, "top_of_flag_height": 0.42}, "kuluu": {"size_of_flag": [0.80, 0.75], "left_of_flag_width": 0.50, "top_of_flag_height": [0.50, 0.55]}, "brightness": "equal", "verdict": "different"},

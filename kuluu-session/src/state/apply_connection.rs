@@ -833,6 +833,7 @@ impl SessionState {
                 gm_icon,
                 invis,
                 job_master_display,
+                linkshell,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -938,6 +939,17 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.job_master_display) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.job_master_display = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some((worn, color)) = linkshell {
+                        let held = existing
+                            .char_flags
+                            .map_or((false, [0; 3]), |f| (f.linkshell, f.linkshell_color));
+                        if held != (*worn, *color) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.linkshell = *worn;
+                            flags.linkshell_color = *color;
                             changed = true;
                         }
                     }
