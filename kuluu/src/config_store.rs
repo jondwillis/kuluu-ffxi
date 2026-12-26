@@ -123,6 +123,7 @@ impl ConfigStore {
             char_id,
             values
                 .iter()
+                .filter(|(key, _)| !SHARED_KEYS.contains(key))
                 .map(|(key, value)| (key.name().to_owned(), *value))
                 .collect(),
         );
@@ -161,6 +162,7 @@ mod tests {
         store
             .save_for(7, &BTreeMap::from([(BACKGROUND_ASPECT_RATIO, 5)]))
             .unwrap();
+        assert!(store.load_all().unwrap().chars[&7].is_empty());
         let other = store.load_for(8).unwrap();
         assert_eq!(other.get(&BACKGROUND_ASPECT_RATIO), Some(&5));
         assert_eq!(

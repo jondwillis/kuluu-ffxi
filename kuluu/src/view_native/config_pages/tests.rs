@@ -3,7 +3,7 @@ use kuluu_render::hud::config_page::ConfigPageId;
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 
 use super::*;
-use crate::config_store::ConfigStore;
+use crate::config_store::{ConfigStore, SHARED_KEYS};
 use crate::view_native::gamepad_input::PadKeyEvent;
 use crate::view_native::style_lock::StyleLockState;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
@@ -1469,6 +1469,7 @@ fn owned_setting(key: ConfigKey) -> String {
         PARTY_ICON_DISPLAY => option("switches/party_status_icons"),
         TIMER_DISPLAY => option("switches/status_timers"),
         FURNITURE_CAMERA_COLLISION => option("switches/furnishing_camera_collision"),
+        key if SHARED_KEYS.contains(&key) => format!("client-config.json/shared/{}", key.name()),
         key => format!("client-config.json/chars/{ISOLATION_CHAR}/{}", key.name()),
     }
 }
