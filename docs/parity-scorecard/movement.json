@@ -966,12 +966,11 @@
   {
    "family": "movement",
    "scenario": "Convex faceted wall (zone 232 booth bay): frame stall and 0.6-1.0 yalm walker step about 1 s after reaching the post",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Still present on 9b08a54a8, which holds the kuluu-next-fxes6 fix: 25 of 25 Kuluu runs had a walker step of 0.42 to 0.70 yalm, host load 8 to 12. Reference runs on these paths were mostly clean (7 of 10).",
+   "status": "matched",
+   "reason": "Kuluu 22fb8b4d0, quiet host: 10 of 10 plain runs have no walker request over 0.1667 yalm and no frame over 43.8 ms 0.7 to 1.7 s after the post. Recorded reference runs on this path are mostly clean (7 of 10), with no repeatable stall.",
    "bead": "kuluu-next-0cy.43",
-   "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json; Bead kuluu-next-0cy.43 description and notes",
-   "identity": "084c-w497-9b08a54a8"
+   "evidence": "docs/quiet-host-trials-implement-d433-w153-20261226.json; artifacts/implement-d433-w153/convex/",
+   "identity": "d433-w153-22fb8b4d0"
   },
   {
    "family": "movement",
