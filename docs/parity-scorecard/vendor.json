@@ -776,12 +776,11 @@
   {
    "family": "vendor",
    "scenario": "Guild shop Sell/Cancel: item detail box position while Current Gil is hidden",
-   "status": "different",
-   "reason": "Kuluu removes the gil box from layout, so the detail box slides to the left edge. The reference hides Current Gil and keeps the box in place.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c: at the guild Sell/Cancel answers Current Gil is hidden and the item detail box keeps its x (s10.png), as sell-wolf-quantity.png and m6_ref.png do; regular shop Buy/Cancel is the same (r5.png).",
    "bead": "kuluu-next-f6s0.28.9",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/g7_kuluu.png",
-   "identity": "084c-w540-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w592/shop; artifacts/guild-branches-survey-portal/sell-wolf-quantity.png",
+   "identity": "084c-w592-91c4d761c"
   }
  ]
 }

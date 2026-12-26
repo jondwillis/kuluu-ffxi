@@ -1242,12 +1242,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: rod shadow ends cleanly at the far end of the player silhouette",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-c399-w39 2026-12-24, Kuluu f6b75306f: still differs. The reference rod shadow curves to the rod tip; Kuluu stops short of that curve and continues as a straight tail.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, Shadows Normal, Selbina shallows rod cast: the rod shadow curves to the tip with no straight tail, as reference 4cb22de1 does (rodref3_ref.png, rk2_kuluu.png). Without a rod cast the body shadow has no tail (rodk_kuluu.png).",
    "bead": "kuluu-next-me59l",
-   "evidence": "artifacts/implement-c399-w39/rod/wait_ref.png, artifacts/implement-c399-w39/rod/wait_kuluu.png, artifacts/implement-c399-w39/rod/reel1_ref.png, artifacts/implement-c399-w39/rod/reel1_kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w592/rod",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "craft",

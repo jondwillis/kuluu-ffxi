@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-26",
+  "actor": "implement-084c-w603",
+  "host": "MacBook",
+  "identities": {
+    "kuluu": "91c4d761c (stage 18)",
+    "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, --timing, no audio device",
+    "server": "local slot, --why transport --from trial"
+  },
+  "evidence_root": "artifacts/implement-084c-w603/",
+  "zone_sound_kuluu": {
+    "log": "kuluu-sfx.log",
+    "zone_102_00h": "se 2124 (night owl) logs base 1.0; se 2140 (day bird) logs nothing",
+    "zone_102_12h": "se 2140 logs base 1.0; se 2124 logs nothing after 01:05",
+    "zone_2_12h_to_13h": "no se 2125 clock call in 90 s",
+    "zone_2_00h": "10 se 2125 clock calls from 00:11 to 00:49 (about one each 10 s)",
+    "zone_1_01h": "se 2125 (owl) and se 2081, 2084, 2162, 2163 (voyage calls) start",
+    "reference_gain": "Not read. With no audio device the reference creates no sound elements. --silent-audio needs the FFXI_NULL_AUDIO build, which is only on the unmounted share."
+  },
+  "voyage_particle_gkh84": {
+    "generator": "zone 1 owlb/hd08",
+    "method": "particle census of both clients sampled together for 100 s",
+    "curve_distance_yalm": {"median": 0.39, "p90": 2.01, "max": 3.24, "samples": 73},
+    "voyage_time_offset_s": {"kuluu_ahead_median": 5.7, "p10": 5.2, "p90": 7.2},
+    "file": "ship/hd08_z1.json"
+  },
+  "windows_2i7v1": {
+    "size": "Kuluu 800x310",
+    "result": "Trade opens with a PC targeted; the Target panel hides while it is open, as in the reference. The delivery box hides it too (Kuluu only).",
+    "files": ["2i7v1/t3_kuluu.png", "2i7v1/t3_ref.png", "2i7v1/e2_kuluu.png"]
+  },
+  "settings_word_xzf0": {
+    "read": {"language_word_plus_8": 1, "settings_word_plus_0x18": 128},
+    "stored_by_0xB1": {"sub_0": 0, "sub_1": 0, "sub_2": 1},
+    "file": "xzf0-settings-word.json"
+  },
+  "blink_hold_w7r7_143": {
+    "fixture": "zone 100 mob 17186867 with setModelId(3072), entityAnimationPacket(\"cast\"); the routine holds 0xB5 for 1200 frames",
+    "baseline_20s": {"kuluu_eye3_starts": 6, "reference_eye3_starts": 6},
+    "first_eye3_after_cast_start_s": {"kuluu": [22.0, 27.8], "reference": [22.7, 22.4]},
+    "files": ["w7r7/c1.json", "w7r7/c2.json", "w7r7/base_k.json", "w7r7/base_r.json"]
+  }
+}

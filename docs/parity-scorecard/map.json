@@ -688,11 +688,11 @@
   {
    "family": "map",
    "scenario": "Wide Scan map dots for entities that are spawned near the player (Selbina)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "With Map > Wide Scan open in Selbina the reference draws a dot for Flandiace and the other five entries north of the town. Kuluu 839504a3c draws none there: update_map_widescan_dots skips every entry whose act_index has a local WorldEntity, and no other layer draws it. The crosshair still marks the selected one.",
+   "reason": "Kuluu 91c4d761c, 2026-12-25: dots for spawned entries, including those north of town, as the stored reference frame.",
    "bead": "kuluu-next-dn6eo",
-   "evidence": "artifacts/implement-084c-w560/y9pe-compare.png; artifacts/implement-084c-w560/yf-sheet.png",
+   "evidence": "artifacts/implement-084c-w590/dn6eo/ws_kuluu.png; artifacts/implement-084c-w580/dn6eo/fit1_ref.png",
    "identity": "november"
   },
   {
@@ -700,9 +700,9 @@
    "scenario": "Wide Scan list: long names (Explorer Moogle, Porter Moogle, Proto-Waypoint) stay inside the list window",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Selbina, 2026-12-25: the reference wraps a long name onto two lines inside the list. Kuluu 839504a3c draws it on one line that runs past the list window and under the scroll bar.",
+   "reason": "Kuluu 91c4d761c, 2026-12-25: names wrap inside the window. Still differs: wrapped rows get no extra gap, so one name reads as two entries (reference row pitch 24 px, line pitch 12 px at 720p). Thunder Hawk wraps; the reference draws it on one line.",
    "bead": "kuluu-next-dn6eo",
-   "evidence": "artifacts/implement-084c-w560/yem-sheet.png",
+   "evidence": "artifacts/implement-084c-w590/dn6eo/ws_p_kuluu.png; artifacts/implement-084c-w590/dn6eo/ws_kuluu.png; artifacts/implement-084c-w580/dn6eo/sel_ref.png; artifacts/implement-084c-w580/dn6eo/ws1_ref.png",
    "identity": "november"
   }
  ]
