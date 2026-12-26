@@ -280,8 +280,9 @@ pub fn spawn_party_frames(mut commands: Commands) {
             .spawn((
                 kuluu_render_core::components::InGameEntity,
                 PartyFrameRoot { party_no },
-                // Above the full-screen map, as on the reference.
-                GlobalZIndex(style::HUD_PANEL_Z),
+                // Above the full-screen map and the command menus, as on the
+                // reference.
+                style::party_box_layer(),
                 place,
                 Node {
                     // The title stands above the frame; the margin keeps it

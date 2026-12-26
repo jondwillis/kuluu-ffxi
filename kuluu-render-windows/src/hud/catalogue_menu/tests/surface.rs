@@ -669,6 +669,9 @@ fn empty_surface_tracks_completed_anchor_and_self_panel_without_reserving_chat()
         let mut q = world.query::<(Entity, &Surface)>();
         let (entity, surface) = q.single(world).unwrap();
         assert_ne!(entity, first);
+        let (global, local) = style::command_menu_layer();
+        assert_eq!(world.get::<GlobalZIndex>(entity), Some(&global));
+        assert_eq!(world.get::<ZIndex>(entity), Some(&local));
         assert_eq!(
             surface.self_top,
             Some(664.0 - style::space::TITLE_PROTRUSION.pt())

@@ -14,32 +14,54 @@ pub const WINDOW_Z: i32 = 20;
 // Draw order of the root HUD surfaces, back to front. A value is the
 // `GlobalZIndex`, then the root's `ZIndex`.
 //
-// | Value    | Owner                  | Surfaces                                         |
-// |----------|------------------------|--------------------------------------------------|
-// | (0, 17+) | local `ZIndex`         | full-screen pages, under the log                 |
-// | (18, 0)  | [`CHAT_LOG_Z`]         | chat log                                         |
-// | (19, 0)  | [`HUD_PANEL_Z`]        | target and party panels, chat line, map boxes    |
-// | (20, -1) | [`command_menu_layer`] | Commands menu and the command lists beside it    |
-// | (20, 0)  | [`window_layer`]       | dialog panel, pop-up windows                     |
-// | 21 up    | `WINDOW_Z + n`         | boxes over a window, menu pointer, notices       |
+// | Value    | Owner                  | Surfaces                                          |
+// |----------|------------------------|---------------------------------------------------|
+// | (0, n)   | local `ZIndex` or none | full-screen pages, compass, clock, cast and pet   |
+// | (18, 0)  | [`CHAT_LOG_Z`]         | chat log                                          |
+// | (19, -3) | [`help_bar_layer`]     | menu help bar                                     |
+// | (19, -2) | [`target_panel_layer`] | target panel                                      |
+// | (19, -1) | [`command_menu_layer`] | Commands menu, its submenus and command lists     |
+// | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes                              |
+// | (19, 1)  | [`party_box_layer`]    | solo, party and alliance boxes                    |
+// | (20, 0)  | [`window_layer`]       | dialog panel, pop-up windows                      |
+// | 21 up    | `WINDOW_Z + n`         | boxes over a window, menu pointer, notices        |
 //
-// An open menu or dialog draws over the HUD panels.
+// The order target panel, command menus, party box, and a command list over the
+// chat log and the help bar, are reference observations:
+// docs/hud-draw-order-reference-implement-d433-w74-20261225.json. The other
+// places in the table have no reference observation.
 
 /// The chat log's layer: one under the HUD panels.
 pub const CHAT_LOG_Z: i32 = WINDOW_Z - 2;
 
-/// The layer of a HUD panel that stays up during play, such as the target panel.
+/// The global layer of the HUD panels and command menus. A root's `ZIndex`
+/// orders them within it.
 pub const HUD_PANEL_Z: i32 = WINDOW_Z - 1;
+
+/// The layer of the menu help bar: a command list covers it.
+pub const fn help_bar_layer() -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(-3))
+}
+
+/// The layer of the target panel: a command menu covers it.
+pub const fn target_panel_layer() -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(-2))
+}
+
+/// The layer of a command menu or command list: over the target panel, under
+/// the party box.
+pub const fn command_menu_layer() -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(-1))
+}
+
+/// The layer of the party and alliance boxes.
+pub const fn party_box_layer() -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(1))
+}
 
 /// The layer of the dialog panel and of a pop-up window.
 pub const fn window_layer() -> GlobalZIndex {
     GlobalZIndex(WINDOW_Z)
-}
-
-/// The layer of a command menu: over the HUD panels, under a window that
-/// opens over the menu.
-pub const fn command_menu_layer() -> (GlobalZIndex, ZIndex) {
-    (window_layer(), ZIndex(-1))
 }
 
 /// The map image fills the window over a dark scrim. The two alphas are fitted
