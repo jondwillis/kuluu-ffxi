@@ -7225,6 +7225,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod wall_wash_capture;
+    mod weighted_colour;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
     #[test]
