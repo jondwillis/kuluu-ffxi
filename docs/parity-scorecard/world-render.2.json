@@ -11584,12 +11584,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds campfire pop routines: server positionSpecial modes 3 and 6 on NPC 17842642",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Live kag0 instances before, after mode 3 and after mode 6: reference 2, 4, 4; Kuluu 2, 5, 8 (Kuluu 85b1cd17b).",
+   "status": "matched",
+   "reason": "kag0 live particles 2, 4, 4, 4, 4 on both clients for modes 3, 6, 3, 6.",
    "bead": "kuluu-next-fk50.30",
-   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
-   "identity": "084c-w545-85b1cd17b"
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json",
+   "identity": "084c-w571-77c2d1965"
   },
   {
    "family": "world-render",

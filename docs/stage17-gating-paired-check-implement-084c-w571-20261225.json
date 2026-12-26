@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-boad.1", "kuluu-next-boad.2", "kuluu-next-fk50.30"],
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+  "kuluu": {"boad": "77c2d1965 (stage 17)", "fk50.30": "77c2d1965 (stage 17)", "profile": "run-client.py baseline, --timing"},
+  "server": "shared xi-trial; zone:260 lease for the NPC special mode",
+  "host": "MacBook",
+  "characters": {"reference": "Surveyfour (charid 15)", "kuluu": "Surveyfoun (charid 16)"},
+  "evidence_root": "artifacts/implement-084c-w571",
+  "setup": "Bastok Markets. Reference at !pos -342 -10 -154, Kuluu at -337, facing each other. !mount 0, then /dismount. ScreenCaptureKit on both windows, 33 to 36 fps. A stale Kuluu window (3 unique frames) means the window is covered; raise it under the focus lease and check unique counts.",
+  "cases": {
+    "kuluu-next-boad.2": {
+      "status": "matched",
+      "seconds_from_first_motion_to_standing_plate": {"reference_self": [3.09, 3.09], "reference_remote_view_of_kuluu": 3.12, "kuluu_self": [2.97, 3.0], "kuluu_remote_view_of_reference": 3.03},
+      "runs": ["s17-ref", "s17-kul", "s17-ref2", "s17-kul2"],
+      "note": "Target panel stays through the sequence on both. The reference motion starts gently, so each onset is good to about 0.1 s."
+    },
+    "kuluu-next-boad.1": {
+      "status": "matched",
+      "reference_self": {"translucent_from_s": 4.31, "gone_s": 4.52, "run": "s17-ref2", "sheet": "sheets/fade-ref-self.png"},
+      "kuluu_self": {"translucent_from_s": 4.37, "gone_s": 4.55, "run": "s17-kul2", "sheet": "sheets/fade-kuluu-self.png"},
+      "note": "Both ramp over about 0.2 s. From first motion: reference 2.65 to 2.86 s, Kuluu 2.51 to 2.69 s. Times are seconds after each run's send stamp. In the remote views of these runs the chocobo left the frame toward the camera, so the remote fade was not measured."
+    },
+    "remount_within_dismount_routine": {
+      "status": "different",
+      "inputs": "/dismount, then !mount 0 after the fade ends and before the 3 s routine ends",
+      "kuluu": "Own and remote view draw the chocobo (runs s17-remount and s17-remount-ref).",
+      "reference": "Own view (s17-remount-ref) and remote view (s17-remount) keep the rider standing with no chocobo, while player.status is 5 and the chocobo icon shows. It stayed so for over 6 s.",
+      "sheets": ["sheets/remount-ref-self.png", "sheets/remount-kuluu-remote.png", "sheets/remount-kuluu-self.png"]
+    },
+    "mount_in_first_person": {
+      "status": "matched",
+      "observation": "Mounted before the view change, and mounted while in first person: neither client draws the own chocobo in view; each draws the other mounted rider.",
+      "frames": "fp17/a_*.png, fp17/b_*.png"
+    },
+    "kuluu-next-fk50.30": {
+      "status": "matched",
+      "inputs": "!pos 324 -0.2 -192 260; !exec local n=GetNPCByID(17842642);n:positionSpecial(n:getPos(),M) for M = 3, 6, 3, 6, 8 s apart",
+      "kag0_live_particles": {"reference": [2, 4, 4, 4, 4], "kuluu": [2, 4, 4, 4, 4]}
+    }
+  }
+}
