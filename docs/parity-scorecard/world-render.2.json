@@ -11768,6 +11768,16 @@
    "bead": "kuluu-next-fk50.142",
    "evidence": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server setPos inside terrain: drawn height, position packet and movement",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference keeps the placed height and does not move; Kuluu lifts to the surface and walks.",
+   "bead": "kuluu-next-0cy.47",
+   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
+   "identity": "november"
   }
  ]
 }
