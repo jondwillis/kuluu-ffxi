@@ -1,0 +1,77 @@
+{
+  "schema": "observation",
+  "date": "2026-12-25",
+  "observer": "implement-084c-w532",
+  "host": "MacBook (laptop), other clients and builds running",
+  "beads": ["kuluu-next-fk50.195", "kuluu-next-fk50.31.7"],
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, --timing",
+    "reference_clone": "build/implement-084c-w532/xi-ref-drawlog (local clone, no remote); host relinked from build/reference-november objects",
+    "executable_sha256": "5547113e0fe4c1f79ae6266cf314fb1eec0f971b3c5c3b82a36b7ebfa6133216",
+    "patches_in_order": {
+      "scripts/reference-patches/fog-light-drawlog.patch": "49bbb69e7294fdb782cf43358b29019439df7d6195fc9642d74d99c39174dfba",
+      "scripts/reference-patches/drawlog-material.patch": "ba992ba641b97c94731d03cb26816c69b8c26229940c7516db5521632210419d",
+      "scripts/reference-patches/drawlog-tf-matrix.patch": "952e85e083225ff314b72ad89c83114d4895a19246c562c0576554d1d5a7d12d",
+      "scripts/reference-patches/drawlog-stages.patch": "d8f998962335e918a307fd6b9014519e50f4b8c8b4d35131175f419783889c8d",
+      "scripts/reference-patches/standalone-drawlog-target.patch": "723b7794a9d9ef74472b857f37abfa3902c4591231229c717fd4293eddfd3045",
+      "artifacts/implement-084c-w532/w532-local.patch": "39d0591fb7e396c925edcffb29cf8ca8db09f673e7fd404868ac2079e5a762d4"
+    },
+    "local_patch": "Logs every distinct diffuse colour of a fixed-function draw; writes the target before and after each draw of a texture listed in <log>.match; does not submit the tf rgb 6c6c76 draws of a texture listed in <log>.skip."
+  },
+  "server": "local slot 0 synthetic provider (--why time, zone 260); not LSB-produced behaviour; spell 60 added and job changed to RDM99 by GM commands",
+  "evidence": "artifacts/implement-084c-w532/",
+  "barfire_weighted_mesh": {
+    "scenario": "Barfire (spell 60) on self, two casts, frames captured while the flames show",
+    "identification": "The only 192-corner, 64-triangle draw, 96 corners of one colour and 96 of zero, as w523 read for morp from the DAT. The log has no generator name.",
+    "samples": 2,
+    "vertex_colours_argb": {"ffffffff": 96, "00000000": 96},
+    "authored_bgra": {"200,200,200,128": 96, "0,0,0,0": 96},
+    "draw": {"blend": "SRCALPHA / ONE", "stage0": "MODULATE2X(TEXTURE, CURRENT) colour and alpha", "stage1": "MODULATE2X(CURRENT, TFACTOR) colour and alpha", "texture_factor": ["0a610000", "04610000"], "texture": "64x64", "fog_colour": "00000000"},
+    "other_draws_in_the_same_frames": "Sprite quads carry 80c8c8c8, the authored bytes.",
+    "result": "The reference draws this mesh with the colour bytes doubled and saturated at ff, alpha included.",
+    "kuluu": "kuluu-render-effects/src/particle_sim/weighted.rs stores byte/128 and kuluu-render-effects/src/ffxi_particle.wesl fragment() takes min(colour, 1.0). The drawn diffuse is 1.0, equal to the reference. Code reading only; no Kuluu run."
+  },
+  "yahse_sea_sheet": {
+    "pose": "!exec player:setPos(361,4,-211,0,260), !setweather 0, default zone-in camera looking down (sea horizon at row 122). This is not the w515 pose, which looked up (reference pitch 0.3127).",
+    "element_age_frames": "1enq youngest about 200-290 at each capture",
+    "draws": {
+      "identification": "128x128 texture with tf rgb 6c6c76; each element is two draws (379 and 473 triangles)",
+      "state": "SRCALPHA / INVSRCALPHA, depth test LESSEQUAL without depth write, cull none, lighting off",
+      "stage0": "colour MODULATE(TEXTURE, TFACTOR), alpha MODULATE2X(TEXTURE, TFACTOR)",
+      "stage1": "colour MODULATE4X(CURRENT, DIFFUSE), alpha MODULATE4X(CURRENT, DIFFUSE)",
+      "vertex_colour_bgra_range": {"379_triangle_mesh": "127,127,127,134 to 127,127,127,255", "473_triangle_mesh": "0,0,0,0 to 127,127,127,255"}
+    },
+    "day": {
+      "vana": "about 09:30 to 13:00",
+      "texture_factor_alpha": {"1enq": "0x2d (element 0x2e)", "2enq": "0x1d (element 0x1e or 0x1f)", "older_elements": "0x01"},
+      "fog": [
+        {"capture": "first", "enable": 1, "table_mode": 3, "start": 0.0, "end": 265.56, "colour": "5c6a77"},
+        {"capture": "second", "enable": 1, "table_mode": 3, "start": 0.0, "end": 302.0, "colour": "717c8e"}
+      ],
+      "at_the_draw_1enq": {"changed_pixels": 3962, "mean_rgb_before": [121.0, 134.0, 141.5], "mean_rgb_after": [136.8, 147.7, 160.1], "green_max_up": 70, "green_max_down": 39, "rows": "119-131", "pixel_300_123": {"before": [174, 212, 235], "after": [168, 192, 213]}},
+      "final_frame_with_and_without_the_sheets": {"pairs": 5, "rows_116_122_mean_green": "-0.2 to -1.8", "rows_116_122_extreme_green": -32, "rows_122_128_mean_green": "-0.9 to 3.2 (frame-to-frame noise 2.5 to 4.6)", "visual": "Only the crest above the sea horizon, about 3 rows, is visibly changed."}
+    },
+    "night": {
+      "vana": "about 21:10",
+      "texture_factor_alpha": {"1enq": "0x0a (element 0x2e)"},
+      "fog": {"enable": 1, "table_mode": 3, "start": 1.416, "end": 138.6, "colour": "161528"},
+      "at_the_draw_1enq": {"changed_pixels": 2557, "green_max_up": 4, "green_max_down": 1}
+    },
+    "draw_order": {
+      "observed": "The sheet draws come before the sea surface sheets (lit, vertex rgb 3f3f3f, level y 0), which then change the same rows by up to 79 green levels.",
+      "dat": "Pinned generators of ROM9/0/7.DAT: bas0 sort offset 8700, bas1-6 8600, kwg/tah/tai 8400, enq 8210, tak 280. All but tak clamp to the 512 key, so reverse chunk order decides: tah and tai before enq; kwg and bas after it.",
+      "kuluu": "kuluu-render-core/src/element_sort.rs constant_order_key and kuluu-render-effects/src/ffxi_particle_material.rs extract_constant_sort_keys apply the same rule. Code reading only."
+    },
+    "against_kuluu_w515": {
+      "texture_factor_alpha": "Equal. Day 0.176 against Kuluu 0.180. Night 0.039 against Kuluu 0.043: the reference applies the night multiplier at draw time.",
+      "fog": "Day range 0 to 302 equal. Night: the reference starts at 1.416 (21:10); w515 read Kuluu start 5.03 at 22:00. Different times, not compared further.",
+      "differing_term": "None found in the material state.",
+      "reading": "The reference sheet does change the target by day. Later sea sheets cover it below the horizon, and only the crest above the horizon reaches the frame. The w515 excess is above the sea horizon at a different pose; its cause is not established. The two w515 cameras differ in pitch by 0.03 rad and sit low, where the crest height above the horizon depends on eye height."
+    }
+  },
+  "not_checked": [
+    "No Kuluu run.",
+    "The reference was not captured at the w515 pose.",
+    "3enq was off screen."
+  ]
+}
