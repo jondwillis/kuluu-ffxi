@@ -915,6 +915,91 @@
    "bead": "kuluu-next-f9jx",
    "evidence": "artifacts/implement-084c-w659/f9jx-equip.png; reference artifacts/implement-084c-w641/equip-warp_ref.png",
    "identity": "084c-w659-5114af0e3"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: Evolith equipment slot lines, dash row and element summary (Bronze Cap E2)",
+   "status": "matched",
+   "reason": "Both show [1]HP+9, the dash row and <[1]earth diamond 5 [2]light square 2> on the Items card.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: Evolith item page and element summary (item 2783)",
+   "status": "matched",
+   "reason": "Both show <fire star 3> on page 1 and 'Vs. beasts: Attack+6' on page 2.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/E1",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: world serial summary with no page text",
+   "status": "matched",
+   "reason": "Both show <Bahamut No. 00042> right-aligned under the job lines, no second page.",
+   "bead": "kuluu-next-zdd.120",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: cap-15 rank augment lines and Type/Rank/RP summary",
+   "status": "matched",
+   "reason": "Both show the three slot lines of R1 with the same wrap, Pet prefix and <Type:B/Rank:5/RP:120>.",
+   "bead": "kuluu-next-zdd.121",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: variable-cap rank augment lines, Main hand line and values (file 81)",
+   "status": "matched",
+   "reason": "K1, K2 and K3 page lines and values are equal, including 'Main hand:'.",
+   "bead": "kuluu-next-zdd.122",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m2.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: a long Type/Rank/NextRP summary stays on one line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "K1 and K3: the reference draws <Type:A/Rank:10[30]/NextRP:10300> on one line; Kuluu breaks it into two lines.",
+   "bead": "kuluu-next-zdd.122",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m2.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: the summary of an item at its rank cap is tinted",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "R2 and K2: the reference draws the summary text (175,255,255), nothing else changes; Kuluu draws it white.",
+   "bead": "kuluu-next-zdd.121",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/zoom.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: element tags in Evolith effect text draw as element icons",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Effects 0x0C8 and 0x145: the reference draws earth and dark element icons; Kuluu prints {ERT} and {DKN}.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m3.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment window item card: augment summary and augment page",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference Equipment card shows the summary field and turns to the augment lines; Kuluu shows the base card only.",
+   "bead": "kuluu-next-zdd.118",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/eq4.png",
+   "identity": "november"
   }
  ]
 }

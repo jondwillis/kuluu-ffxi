@@ -3607,6 +3607,15 @@
    "bead": "kuluu-next-lfmpq",
    "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json; artifacts/implement-084c-w632/rod_shadow_sheet.png",
    "identity": "w632-39d42d10d"
+  },
+  {
+   "family": "config",
+   "scenario": "Weather Effects OFF: the chocobo race task holds rain particles on until the event ends",
+   "status": "matched",
+   "reason": "Zone 70 event 210 with rain: both emit no drops before, rain particles during the race and none after.",
+   "bead": "kuluu-next-f6s0.27.5.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/rain/",
+   "identity": "november"
   }
  ]
 }
