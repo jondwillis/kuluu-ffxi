@@ -6,7 +6,11 @@
 //! * The mount actor and the rider's seated model stay loaded ([`presented_mount`]).
 //! * Both actors run their own `coff` routine. The rider's dismount clips and the chocobo's
 //!   step, run and fade stages come from those schedulers.
-//! * The chocobo is released from its rider and travels along its heading.
+//! * The chocobo is released from its rider and travels along its heading. It fades out over
+//!   the actor fade stage of its routine and then stops drawing.
+//!
+//! A remount, a zone change or the rider leaving view ends the departure at once. A death does
+//! not; the departure still ends with its routines.
 //!
 //! Without the plugin the mount is removed on the frame the server clears it.
 //!
@@ -14,12 +18,16 @@
 //! (`docs/mount-dismount-live-observations.json`). Other mounts keep the immediate removal.
 
 use std::collections::HashMap;
+#[cfg(not(target_arch = "wasm32"))]
+use std::collections::HashSet;
 
 use bevy::prelude::*;
 use kuluu_snapshot::{Mount, SceneSnapshot};
 
 #[cfg(not(target_arch = "wasm32"))]
-use crate::ffxi_actor_render::FfxiRenderActor;
+use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::routine_timeline::{enqueue_routine, ActionTarget, ActiveScheduler, RoutineLookup};
 use crate::scene::{mount_actor_id, TrackedEntities};
@@ -55,7 +63,7 @@ pub enum MountDepartureSet {
     Track,
     /// Starts the routines once both models exist.
     Start,
-    /// Moves and hides departing mounts. Runs after mounts are pinned to riders.
+    /// Moves, fades and hides departing mounts. Runs after mounts are pinned to riders.
     Present,
 }
 
@@ -88,7 +96,14 @@ impl Plugin for BaselineMountDeparturePlugin {
         )
         .add_systems(
             Update,
-            start_departure_routines.in_set(MountDepartureSet::Start),
+            (
+                start_departure_routines.in_set(MountDepartureSet::Start),
+                // After the arrival owner, so an arrival fade on a mount that just published
+                // its look does not replace the departure fade.
+                fade_departing_mounts
+                    .in_set(MountDepartureSet::Present)
+                    .after(ActorArrivalSystems),
+            ),
         );
     }
 }
@@ -101,6 +116,19 @@ struct Travel {
     yalms_per_second: f32,
 }
 
+/// The actor fade stage of the mount's routine, in routine frames.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Fade {
+    start: f32,
+    frames: u32,
+}
+
+impl Fade {
+    fn end(self) -> f32 {
+        self.start + self.frames as f32
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Phase {
     /// The routines have not started; the models can still be loading.
@@ -109,8 +137,8 @@ enum Phase {
         frame: f32,
         end: f32,
         travel: Option<Travel>,
-        /// Frame at which the mount stops drawing.
-        hide_at: Option<f32>,
+        /// The mount stops drawing when this ramp ends.
+        fade: Option<Fade>,
     },
 }
 
@@ -126,6 +154,8 @@ pub struct MountDepartures {
     by_rider: HashMap<u32, Departure>,
     /// Each rider's mount on the previous frame, for edge detection.
     last_mount: HashMap<u32, Mount>,
+    /// The zone of the previous snapshot.
+    zone: Option<Option<u32>>,
 }
 
 impl MountDepartures {
@@ -192,6 +222,16 @@ fn track_mount_departures(
 
     if state.dirty {
         let snapshot = &state.snapshot;
+        // A rider's mount state in one zone says nothing about a dismount in the next.
+        let zone = kuluu_render_core::snapshot::effective_zone_file_id(snapshot);
+        if departures
+            .zone
+            .replace(zone)
+            .is_some_and(|previous| previous != zone)
+        {
+            departures.by_rider.clear();
+            departures.last_mount.clear();
+        }
         let mut seen: HashMap<u32, Mount> = HashMap::with_capacity(departures.last_mount.len());
         for entity in &snapshot.entities {
             match snapshot.mount_of(entity) {
@@ -220,11 +260,11 @@ fn track_mount_departures(
     }
 }
 
-/// The travel and the removal frame the mount's own routine names.
-#[cfg(not(target_arch = "wasm32"))]
+/// The travel and the actor fade the mount's own routine names.
 ///
 /// Reads the authored scheduler: the running copy keeps only the stages the runtime plays.
-fn mount_schedule(routine: &ffxi_dat::scheduler::Scheduler) -> (Option<Travel>, Option<f32>) {
+#[cfg(not(target_arch = "wasm32"))]
+fn mount_schedule(routine: &ffxi_dat::scheduler::Scheduler) -> (Option<Travel>, Option<Fade>) {
     use ffxi_dat::scheduler::StageKind;
     let travel = routine
         .stages
@@ -236,13 +276,15 @@ fn mount_schedule(routine: &ffxi_dat::scheduler::Scheduler) -> (Option<Travel>, 
             yalms_per_second: f32::from_le_bytes(t.stage.id),
         })
         .filter(|t| t.yalms_per_second.is_finite());
-    // The fade ramp itself is not drawn; the mount stops drawing at the ramp's midpoint.
-    let hide_at = routine
+    let fade = routine
         .stages
         .iter()
         .find(|t| t.stage.kind == StageKind::ActorFadeOnCaster)
-        .map(|t| t.frame as f32 + t.stage.duration_u32() as f32 * 0.5);
-    (travel, hide_at)
+        .map(|t| Fade {
+            start: t.frame as f32,
+            frames: t.stage.duration_u32(),
+        });
+    (travel, fade)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -275,7 +317,7 @@ fn start_departure_routines(
         let (Some(rider_routine), Some(mount_routine)) = (build(rider), build(mount)) else {
             continue;
         };
-        let (travel, hide_at) = mount
+        let (travel, fade) = mount
             .routines()
             .get(&ffxi_dat::datid::DatId::from_name(&DEPARTURE_ROUTINE))
             .map_or((None, None), mount_schedule);
@@ -284,7 +326,7 @@ fn start_departure_routines(
             frame: 0.0,
             end: if end > 0.0 { end } else { FALLBACK_END_FRAMES },
             travel,
-            hide_at,
+            fade,
         };
         for (entity, actor, routine) in [
             (rider_e, rider, rider_routine),
@@ -309,7 +351,7 @@ fn present_departing_mounts(
         let Phase::Running {
             frame,
             travel,
-            hide_at,
+            fade,
             ..
         } = departure.phase
         else {
@@ -326,8 +368,57 @@ fn present_departing_mounts(
             let forward = transform.rotation * Vec3::X;
             transform.translation += forward * travel.yalms_per_second * time.delta_secs();
         }
-        if hide_at.is_some_and(|at| frame >= at) && *visibility != Visibility::Hidden {
+        if fade.is_some_and(|fade| frame >= fade.end()) && *visibility != Visibility::Hidden {
             *visibility = Visibility::Hidden;
+        }
+    }
+}
+
+/// Puts the routine's actor fade on each departing mount, and takes it off a mount that is no
+/// longer leaving, so a remounted chocobo draws opaque.
+#[cfg(not(target_arch = "wasm32"))]
+fn fade_departing_mounts(
+    mut commands: Commands,
+    departures: Res<MountDepartures>,
+    tracked: Res<TrackedEntities>,
+    mounts: Query<(&FfxiRenderRoot, Option<&WholeActorFade>)>,
+    faded: Query<(Entity, &WholeActorFade)>,
+) {
+    let mut fading = HashSet::new();
+    for (&rider_id, departure) in &departures.by_rider {
+        let Phase::Running {
+            frame,
+            fade: Some(fade),
+            ..
+        } = departure.phase
+        else {
+            continue;
+        };
+        let Some(&mount_e) = tracked.by_id.get(&mount_actor_id(rider_id)) else {
+            continue;
+        };
+        if frame < fade.start {
+            continue;
+        }
+        fading.insert(mount_e);
+        let Ok((root, current)) = mounts.get(mount_e) else {
+            continue;
+        };
+        let kind = WholeActorFadeKind::Dismissal {
+            frames: fade.frames,
+        };
+        if current.is_some_and(|c| c.kind == kind && c.actor_root == root.0) {
+            continue;
+        }
+        commands.entity(mount_e).try_insert(WholeActorFade {
+            elapsed: (frame - fade.start) / ROUTINE_FPS,
+            actor_root: root.0,
+            kind,
+        });
+    }
+    for (entity, fade) in &faded {
+        if matches!(fade.kind, WholeActorFadeKind::Dismissal { .. }) && !fading.contains(&entity) {
+            commands.entity(entity).try_remove::<WholeActorFade>();
         }
     }
 }
@@ -438,7 +529,7 @@ mod tests {
             frame: 0.0,
             end: 180.0,
             travel: None,
-            hide_at: None,
+            fade: None,
         };
         step(&mut app, 179.0);
         assert_eq!(presented(&app), Some(CHOCOBO));
@@ -470,5 +561,172 @@ mod tests {
         state.dirty = true;
         step(&mut app, 1.0);
         assert!(!app.world().resource::<MountDepartures>().departing(RIDER));
+    }
+
+    const MOUNT_FADE: Fade = Fade {
+        start: 150.0,
+        frames: 12,
+    };
+
+    fn run(app: &mut App, end: f32) {
+        app.world_mut()
+            .resource_mut::<MountDepartures>()
+            .by_rider
+            .get_mut(&RIDER)
+            .expect("a departure")
+            .phase = Phase::Running {
+            frame: 0.0,
+            end,
+            travel: None,
+            fade: Some(MOUNT_FADE),
+        };
+    }
+
+    fn dismounted() -> App {
+        let mut app = app();
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        publish(&mut app, None, 1.0);
+        app
+    }
+
+    #[test]
+    fn a_remount_a_despawn_and_a_zone_change_drop_the_departure() {
+        let mut app = dismounted();
+        run(&mut app, 180.0);
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        assert!(!departing(&app));
+
+        let mut app = dismounted();
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.entities.clear();
+        state.dirty = true;
+        step(&mut app, 1.0);
+        assert!(!departing(&app));
+
+        let mut app = app_in_zone(235);
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        publish(&mut app, None, 1.0);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(230);
+        publish(&mut app, None, 1.0);
+        assert!(!departing(&app));
+        assert_eq!(presented(&app), None);
+    }
+
+    fn departing(app: &App) -> bool {
+        app.world().resource::<MountDepartures>().departing(RIDER)
+    }
+
+    fn app_in_zone(zone_id: u16) -> App {
+        let mut app = app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(zone_id);
+        app
+    }
+
+    #[test]
+    fn a_mount_cleared_by_a_zone_change_starts_no_departure() {
+        let mut app = app_in_zone(235);
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(230);
+        publish(&mut app, None, 1.0);
+        assert_eq!(presented(&app), None);
+        assert!(!departing(&app));
+    }
+
+    #[test]
+    fn a_death_does_not_outlast_the_routine() {
+        let mut app = dismounted();
+        run(&mut app, 180.0);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(0);
+        app.world_mut().resource_mut::<SceneState>().dirty = true;
+        step(&mut app, 181.0);
+        assert!(!departing(&app));
+        assert_eq!(presented(&app), None);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fade_app() -> (App, Entity, Entity) {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<MountDepartures>()
+            .init_resource::<TrackedEntities>()
+            .add_systems(
+                Update,
+                (
+                    track_mount_departures,
+                    present_departing_mounts,
+                    fade_departing_mounts,
+                )
+                    .chain(),
+            );
+        let root = app.world_mut().spawn_empty().id();
+        let mount = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: mount_actor_id(RIDER),
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                Transform::default(),
+                Visibility::default(),
+                FfxiRenderRoot(root),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(mount_actor_id(RIDER), mount);
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        publish(&mut app, None, 1.0);
+        run(&mut app, 180.0);
+        (app, mount, root)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_mount_takes_the_routine_fade_and_hides_when_it_ends() {
+        let (mut app, mount, root) = fade_app();
+        step(&mut app, 149.0);
+        assert!(app.world().get::<WholeActorFade>(mount).is_none());
+
+        step(&mut app, 4.0);
+        let fade = *app.world().get::<WholeActorFade>(mount).expect("fading");
+        assert_eq!(fade.kind, WholeActorFadeKind::Dismissal { frames: 12 });
+        assert_eq!(fade.actor_root, root);
+        assert!((fade.elapsed - 3.0 / ROUTINE_FPS).abs() < 1e-4);
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::default())
+        );
+
+        step(&mut app, 10.0);
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::Hidden)
+        );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_remount_takes_the_departure_fade_off_the_mount() {
+        let (mut app, mount, _) = fade_app();
+        step(&mut app, 155.0);
+        assert!(app.world().get::<WholeActorFade>(mount).is_some());
+        publish(&mut app, Some(CHOCOBO), 1.0);
+        assert!(app.world().get::<WholeActorFade>(mount).is_none());
     }
 }
