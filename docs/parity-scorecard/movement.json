@@ -1127,6 +1127,15 @@
    "bead": "kuluu-next-0cy.13",
    "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
    "identity": "084c-w497-9b08a54a8"
+  },
+  {
+   "family": "movement",
+   "scenario": "Linked contact sections: closed and open house door (236 _6ka), interior floor and sub-area settle (231 interior 359)",
+   "status": "matched",
+   "reason": "Closed door rest 55.296 (reference cycle 55.291/55.459); open door passes; floor heights and 231 settle points equal within 0.002 yalm.",
+   "bead": "kuluu-next-0cy.7",
+   "evidence": "docs/linked-contact-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
   }
  ]
 }

@@ -225,7 +225,7 @@
         "type": "0x00",
         "cond": "003438",
         "after": "results window, 'Add condition to search.'",
-        "note": "the held-request condition is dropped"
+        "note": "the held-request condition is kept: 003438 is name absent, job WAR, tag 24; corrected 2026-12-25 by implement-084c-w527 from these bytes"
       }
     ],
     "sea_all": [
@@ -293,7 +293,7 @@
       "Level is encoded before master level and race",
       "Race or master level on All Areas results is a World query (type 0x00)",
       "Friend and Ballista are dim under Mute List and /sea results",
-      "View Request list: the held-request condition is not kept (the new job query is sent without it)"
+      "View Request list: the held-request condition is kept (the refined job query 003438 carries tag 24 after Job); corrected 2026-12-25 by implement-084c-w527"
     ],
     "refuted": [
       "A Country or Rank refine sends that criterion alone: the reference keeps Job and the other conditions",

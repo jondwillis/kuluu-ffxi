@@ -1500,15 +1500,12 @@
   {
    "family": "communication",
    "scenario": "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")",
-   "status": "different",
-   "bead": "kuluu-next-zdd.7",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.134",
+   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
    "reason_class": "needs-fix",
-   "reason": "Rows, help and Escape order match. Reference dims Friend and Ballista, wraps the cursor and reopens on the last row; Kuluu does not.",
-   "identity": "084c-w484-9219f51ea",
-   "needs": [
-    "kuluu-next-zdd.134"
-   ]
+   "reason": "Kuluu b6f58ce1c: 15 rows, Friend and Ballista dim, wrap both ways, reopens where the cursor was left, Escape order as the reference.",
+   "identity": "084c-w527-b6f58ce1c"
   },
   {
    "family": "communication",
@@ -1763,22 +1760,42 @@
   {
    "family": "communication",
    "scenario": "Search: a refine choice adds its condition to the earlier query and closes the refine menu",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sends the earlier conditions plus the new one and returns to the results. Kuluu sends only the new one and keeps the menu open.",
+   "reason": "Kuluu b6f58ce1c: all 46 recorded request cases are byte equal; a choice closes the menu to the results with 17 rows.",
    "bead": "kuluu-next-zdd.134",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
   },
   {
    "family": "communication",
    "scenario": "Search rows: Linkshell 2 is enabled with a shell in linkshell slot 2",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Lit with a shell in slot 2 and dim without; request 0014e6093000000070 equals the reference.",
+   "bead": "kuluu-next-zdd.135",
+   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Level window numeric mode, size of one Up or Down step",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu steps by 1. The w484 record says the reference steps by 5 on Down; the w46 reading (97/98) implies 1. Re-read the reference.",
+   "bead": "kuluu-next-zdd.137",
+   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: title over the comment category list opened from the refine menu",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the row enabled; Kuluu draws it dim with the same Linkpearl equipped.",
-   "bead": "kuluu-next-zdd.135",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "reason": "Reference keeps 'Search'. Kuluu draws a clipped 'Comment Type' in the title box.",
+   "bead": "kuluu-next-zdd.138",
+   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
   }
  ]
 }
