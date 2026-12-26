@@ -41,12 +41,12 @@
     "question": "How many times does the 0x1C handler run on the arming update at exec 0x2520 and 0x2545 of Ceizak event 36?",
     "method": "A per-frame listener read the event task of 17846829: offset u16 +0x256, thread u16 +0x258, counter float +0x3c + 32 * thread, frame step float at [0x10457aac] + 0x28. The handler count is inferred from the counter drop; the calls were not hooked.",
     "sites": [
-      {"exec": "0x2520", "operand": 270, "counter_after_arming_frame": 266, "frame_step": 2.0, "handler_runs": 2, "frames_at_site": 134, "previous": "0x2500 opcode 0x52 (wait on s046), then 0x45 s047"},
-      {"exec": "0x2545", "operand": 120, "counter_after_arming_frame": 118, "frame_step": 2.0, "handler_runs": 1, "frames_at_site": 60, "previous": "0xCD wait, then 0x45 1108"}
+      {"exec": "0x2520", "operand": 270, "counter_after_arming_frame": 266, "frame_step": 2.0, "handler_runs": 2, "frames_at_site": 134, "previous": "pc 0x2500 opcode 0x52 (s046) in the sample before, then 0x45 s047"},
+      {"exec": "0x2545", "operand": 120, "counter_after_arming_frame": 118, "frame_step": 2.0, "handler_runs": 1, "frames_at_site": 60, "previous": "pc 0x2523 opcode 0xCD in the sample before, then 0x45 1108"}
     ],
     "frame_time": "The arming frame at 0x2520 took 38.8 ms against 33 to 35 ms, so its step was not 4.",
     "decides": "The lost delta at 0x2520 is a second 0x1C handler run in the arming frame. It is not a larger frame step.",
-    "not_known": "What calls the handler twice. At 0x2520 a 0x52 wait ended in the same frame; at 0x2545 it did not. That link is one pair of sites and is not tested.",
+    "not_known": "What calls the handler twice. At 0x2520 opcode 0x52 (s046) was left in the same frame; at 0x2545 the previous sample was opcode 0xCD. That link is one pair of sites and is not tested.",
     "kuluu": "No change. At 0x2545 the reference takes one delta. Find the second caller before Kuluu chooses between one and two."
   }
 }
