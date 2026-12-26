@@ -11895,6 +11895,15 @@
    "bead": "kuluu-next-yjb4j",
    "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
    "identity": "084c-w701-5434f66d7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 261 fis1 d000: particle path speed and movement billboard direction",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: d000 moves 0.046 yalm a frame against the reference 0.044, with local +X along the motion in both.",
+   "bead": "kuluu-next-dwfc.4.30",
+   "evidence": "docs/particle-turn-order-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w645/z261.json",
+   "identity": "084c-w704-3e710153b"
   }
  ]
 }
