@@ -20,8 +20,8 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_effects::audio::voice_pool::{SeVoice, SeVoicePool};
 use kuluu_render_effects::audio::{
-    se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache,
-    ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
+    se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, EventSoundGains, PcmAudio,
+    SfxCache, SoundGroup, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
 };
 use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator};
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
@@ -528,6 +528,7 @@ fn update_zone_sfx(
     playing: Query<(), With<AudioPlayer<PcmAudio>>>,
     mut pool: ResMut<SeVoicePool>,
     mut commands: Commands,
+    gains: Option<Res<EventSoundGains>>,
 ) {
     if emitters.is_empty() {
         return;
@@ -544,6 +545,7 @@ fn update_zone_sfx(
     let seconds = time.delta_secs();
     let voyage_frame = voyage.map_or(Mat4::IDENTITY, |voyage| voyage.frame);
     let day_fraction = sim.map_or(0.0, |sim| sim.clock().day_fraction);
+    let event_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
 
     // The playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
     // OnExit(InGame) that reaps the emitter cannot leave a waterfall looping in the void.
@@ -553,7 +555,8 @@ fn update_zone_sfx(
         // and in front: their pan and behind-camera factor are unobserved.
         let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
         let base = em.base_volume(day_fraction);
-        let index = se_mixer::volume_index(base, falloff, false, mute.effects_level());
+        let effects = mute.effects_level() * event_gain;
+        let index = se_mixer::volume_index(base, falloff, false, effects);
         let gain = if mute.sfx {
             0.0
         } else {

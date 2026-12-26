@@ -71,7 +71,7 @@ pub mod glyph {
     pub const NPC_AWAY_5: u8 = 0xAE;
     pub const NPC_AWAY_6: u8 = 0xAF;
     pub const NPC_AWAY_7: u8 = 0xB0;
-    /// Monstrosity marker — `MonstrosityFlags != 0` in the Model block.
+    /// Monstrosity marker — `MonstrosityFlags != 0`.
     pub const MONSTROSITY: u8 = 0xAB;
     /// The blue "i" of an NPC the server marks with [`super::NAMEVIS_ICON`].
     pub const NPC_INFO: u8 = 0xB1;

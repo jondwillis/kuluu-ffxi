@@ -561,7 +561,7 @@ pub struct Entity {
     pub char_flags: CharFlags,
 
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) — the character is a
-    /// monstrosity (Feretory). Written in the Model block only; drives the retail
+    /// monstrosity (Feretory). Read from a General-block update; drives the retail
     /// Monstrosity nameplate marker. See ffxi-proto's `PosHead::monstrosity`.
     /// The snapshot sets it only for the own character: another player's monipulator shows the
     /// normal player marks.
@@ -5443,6 +5443,15 @@ pub enum ViewerEvent {
     ActorPopped {
         actor_id: u32,
         routine: FourCc,
+    },
+
+    /// Event script 0x69/0x6A: the sound groups named by `mask` go to `permille` thousandths of
+    /// the player's level over `fade_frames` 60 Hz frames. [`ViewerEvent::CutsceneEnded`] and a
+    /// zone change restore them.
+    EventSoundVolume {
+        mask: u8,
+        permille: u16,
+        fade_frames: u16,
     },
 }
 

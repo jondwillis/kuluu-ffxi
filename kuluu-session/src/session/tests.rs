@@ -379,6 +379,39 @@ fn sub_packet_events_in_scope(
     out
 }
 
+/// The marker follows the General (0x04) block of s2c 0x0D and ignores the Model (0x10) block
+/// (docs/reference-citation-protocol-decode-contracts.json).
+#[test]
+fn char_pc_monstrosity_follows_the_general_block() {
+    const SEND_FLAGS: usize = 6;
+    const GENERAL: u8 = 0x04;
+    const MODEL: u8 = 0x10;
+    const FLAGS: std::ops::Range<usize> = 0x3A..0x3C;
+    for (send_flag, word, expected) in [
+        (GENERAL, 0x8001u16, Some(true)),
+        (GENERAL, 0, Some(false)),
+        (MODEL, 0x8001, None),
+        (MODEL, 0, None),
+        (GENERAL | MODEL, 0x8001, Some(true)),
+    ] {
+        let mut body = [0u8; FLAGS.end];
+        body[0] = 1;
+        body[SEND_FLAGS] = send_flag;
+        body[FLAGS].copy_from_slice(&word.to_le_bytes());
+        let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
+            .into_iter()
+            .find_map(|event| match event {
+                AgentEvent::EntityUpserted { entity } => Some(entity.monstrosity),
+                _ => None,
+            });
+        assert_eq!(
+            marker,
+            Some(expected),
+            "send_flag {send_flag:#04x} word {word:#06x}"
+        );
+    }
+}
+
 #[test]
 // vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith
 // vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN

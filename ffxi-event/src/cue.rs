@@ -190,6 +190,8 @@ pub const SOUND_TYPE_SYSTEM: u8 = 0x02;
 pub const SOUND_TYPE_ZONE: u8 = 0x04;
 pub const SOUND_TYPE_MASTER: u8 = 0x08;
 pub const SOUND_TYPE_SPECIAL_CHAT: u8 = 0x10;
+/// The unattenuated [`EventCue::SoundVolume::permille`]; 0x6A authors a level in thousandths.
+pub const SOUND_GAIN_UNITY_PERMILLE: u16 = 1000;
 
 /// The folded bands of the scheduler DAT id space that only 0x45 passes its
 /// file operand through (research/XiEvents/OpCodes/0x0045.md). The top band is
@@ -624,12 +626,14 @@ pub enum EventCue {
     /// table, the same table the BGM slot layout reads
     /// (research/XiEvents/OpCodes/0x005C.md).
     MusicSong { slot: u8, track: u16, volume: u8 },
-    /// 0x69/0x6A SET/CHANGE sound volume: set the named retail sound types
-    /// (the `mask` bits) to `volume` over `fade_frames`
-    /// (research/XiEvents/OpCodes/0x0069.md, 0x006A.md).
+    /// 0x69/0x6A SET/CHANGE sound volume: take the named sound types (the
+    /// [`SOUND_TYPE_EFFECT`] family of `mask` bits) to `permille` thousandths of
+    /// the player's level over `fade_frames`
+    /// (docs/reference-citation-events-scene-cue-contracts.json). 0x69 is an
+    /// instant step to 0 or [`SOUND_GAIN_UNITY_PERMILLE`].
     SoundVolume {
         mask: u8,
-        volume: u8,
+        permille: u16,
         fade_frames: u16,
     },
     /// 0x7E CHOCOBO/MOUNT: put the target on or off a mount by writing its
