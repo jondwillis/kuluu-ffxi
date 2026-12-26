@@ -311,6 +311,16 @@
    "bead": "kuluu-next-wws.16.3",
    "evidence": "artifacts/first-person-pose-20261103/lock-target-reference; docs/first-person-eye-pose.md",
    "identity": "october"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 839504a3c and 85b1cd17b set chase pitch to -1.57 (sky only) after zone-in from zone 118 or 273; the reference shows the waterfall. Not caused by stage 15.",
+   "bead": "kuluu-next-u4uws",
+   "evidence": "artifacts/implement-084c-w555/sheet-takm.jpg",
+   "identity": "november"
   }
  ]
 }
