@@ -7,7 +7,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, T
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::map_state::{
     MemberFloorMapNumbers, MinimapAabb, MinimapState, SelfFloorMapNumber, SelfFloorMapNumberSet,
-    ServerMemberPositions, MINIMAP_TEX_SIZE,
+    MINIMAP_TEX_SIZE,
 };
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::dat_mzb::{LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN};
@@ -141,12 +141,11 @@ pub fn update_self_floor_map_number(
 }
 
 /// Re-queries a member's map number when the member moves or the loaded collision
-/// changes. A member without an actor has an entry only when the server reported its position.
+/// changes. A member without an actor has no entry.
 pub fn update_member_floor_map_numbers(
     scene_state: Res<SceneState>,
     collision: Option<Res<MzbCollisionGeometry>>,
     actors: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
-    server: Option<Res<ServerMemberPositions>>,
     mut floors: ResMut<MemberFloorMapNumbers>,
     mut evaluated: Local<std::collections::HashMap<u32, (Vec3, u8)>>,
 ) {
@@ -156,22 +155,17 @@ pub fn update_member_floor_map_numbers(
     let party = &scene_state.snapshot.party;
     let mut next = MemberFloorMapNumbers::default();
     if party.len() > 1 {
-        let loaded = actors
-            .iter()
-            .map(|(transform, actor)| (actor.id, transform.translation));
-        let reported = server
-            .iter()
-            .flat_map(|server| server.0.iter().map(|(id, at)| (*id, *at)));
-        for (id, feet) in loaded.chain(reported) {
-            if next.0.contains_key(&id) || !party.iter().any(|member| member.id == id) {
+        for (transform, actor) in &actors {
+            if !party.iter().any(|member| member.id == actor.id) {
                 continue;
             }
-            let number = match evaluated.get(&id) {
+            let feet = transform.translation;
+            let number = match evaluated.get(&actor.id) {
                 Some(&(at, number)) if at == feet => number,
                 _ => collision.as_ref().map_or(0, |c| c.map_number_at(feet)),
             };
-            evaluated.insert(id, (feet, number));
-            next.0.insert(id, number);
+            evaluated.insert(actor.id, (feet, number));
+            next.0.insert(actor.id, number);
         }
     }
     evaluated.retain(|id, _| next.0.contains_key(id));
