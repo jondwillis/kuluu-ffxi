@@ -24,6 +24,17 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
+  "implement-084c-w534-b6f58ce1c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "b6f58ce1c",
+   "kuluu_profile": "run-client.py baseline, 1280x720, 15 FPS",
+   "server": "shared xi-trial",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
   "october": {
    "reference_commit": "feca21f0",
    "game": "30261006_0"

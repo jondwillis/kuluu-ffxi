@@ -8,7 +8,11 @@
 //! - Up at the first row and Down at the last row clamp; the cursor does not
 //!   wrap.
 //! - Enter on a row changes only that row's state.
-//! - Left and Right do nothing.
+//! - Right and Left move the window and the cursor by the rows shown, keeping
+//!   the cursor's place. The window stops at either end; a press with the
+//!   window already there moves the cursor to the last or first row. PageUp
+//!   and PageDown do nothing
+//!   (docs/config-list-paging-and-pcmd-paired-implement-084c-w534-20261225.json).
 //! - Every row shows the page's one help sentence.
 //! - Escape returns to the Config category row that opened the page.
 
@@ -238,7 +242,8 @@ impl ListCursor {
         match key {
             PageKey::Up => self.row = self.row.saturating_sub(1),
             PageKey::Down => self.row = (self.row + 1).min(last),
-            PageKey::Left | PageKey::Right => {}
+            PageKey::Left => self.page_back(),
+            PageKey::Right => self.page_forward(list.rows.len()),
             PageKey::Confirm => {
                 if let Some(row) = list.row(self.row) {
                     let state = values.get(row.key);
@@ -252,6 +257,29 @@ impl ListCursor {
         }
         self.reveal(list.rows.len());
         PageOutcome::Stay
+    }
+
+    fn page_forward(&mut self, count: usize) {
+        let step = count
+            .saturating_sub(VISIBLE_ROWS)
+            .saturating_sub(self.top)
+            .min(VISIBLE_ROWS);
+        if step == 0 {
+            self.row = count.saturating_sub(1);
+        } else {
+            self.top += step;
+            self.row += step;
+        }
+    }
+
+    fn page_back(&mut self) {
+        let step = self.top.min(VISIBLE_ROWS);
+        if step == 0 {
+            self.row = 0;
+        } else {
+            self.top -= step;
+            self.row = self.row.saturating_sub(step);
+        }
     }
 
     /// Scrolls the least that keeps the cursor row in the window.
@@ -392,6 +420,76 @@ mod tests {
         assert_eq!((cursor.row, cursor.top), (14, 1));
         cursor.press(&CHAT_FILTERS, &values, PageKey::Up);
         assert_eq!((cursor.row, cursor.top), (13, 1));
+    }
+
+    /// Presses `key` from `from` and returns the (row, top) after each press.
+    fn paged(
+        list: &'static ListPage,
+        from: (usize, usize),
+        keys: &[PageKey],
+    ) -> Vec<(usize, usize)> {
+        let values = ConfigFieldValues::default();
+        let mut cursor = ListCursor {
+            row: from.0,
+            top: from.1,
+        };
+        keys.iter()
+            .map(|&key| {
+                assert_eq!(cursor.press(list, &values, key), PageOutcome::Stay);
+                (cursor.row, cursor.top)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn right_and_left_page_the_window_and_keep_the_cursor_place() {
+        use PageKey::{Left, Right};
+        assert_eq!(
+            paged(
+                &CHAT_FILTERS,
+                (0, 0),
+                &[Left, Right, Right, Right, Right, Right]
+            ),
+            [(0, 0), (14, 14), (28, 28), (41, 41), (54, 41), (54, 41)]
+        );
+        assert_eq!(
+            paged(&CHAT_FILTERS, (54, 41), &[Left, Left, Left, Left, Left]),
+            [(40, 27), (26, 13), (13, 0), (0, 0), (0, 0)]
+        );
+        assert_eq!(
+            paged(
+                &CHAT_FILTERS,
+                (3, 0),
+                &[Right, Left, Right, Right, Right, Right]
+            ),
+            [(17, 14), (3, 0), (17, 14), (31, 28), (44, 41), (54, 41)]
+        );
+        assert_eq!(
+            paged(&CHAT_FILTERS, (20, 7), &[Right, Left, Left]),
+            [(34, 21), (20, 7), (13, 0)]
+        );
+        assert_eq!(
+            paged(&CHAT_FILTERS, (45, 32), &[Right, Left]),
+            [(54, 41), (40, 27)]
+        );
+    }
+
+    #[test]
+    fn the_effects_list_pages_over_its_four_hidden_rows() {
+        use PageKey::{Left, Right};
+        assert_eq!(
+            paged(
+                &EFFECTS,
+                (0, 0),
+                &[Left, Right, Right, Right, Left, Left, Left]
+            ),
+            [(0, 0), (4, 4), (17, 4), (17, 4), (13, 0), (0, 0), (0, 0)]
+        );
+        assert_eq!(
+            paged(&EFFECTS, (5, 0), &[Right, Right, Left, Left]),
+            [(9, 4), (17, 4), (13, 0), (0, 0)]
+        );
+        assert_eq!(paged(&EFFECTS, (15, 2), &[Right, Left]), [(17, 4), (13, 0)]);
     }
 
     #[test]
