@@ -30,9 +30,8 @@
 //! the `dead` routine's body fall). That step serves every actor and reads terrain
 //! [`BODY_FALL_TERRAIN`], not the surface under it.
 //!
-//! Not reproduced: the engage step, because Kuluu's idle-to-battle blend slides the foot
-//! without lifting it; and the self step's reference volume (-557..-643 mB). Not reproduced
-//! and not observed in a trial: the wet `fser` table in rain, squall and thunder.
+//! Not reproduced: the self step's reference volume (-557..-643 mB). Not reproduced and not
+//! observed in a trial: the wet `fser` table in rain, squall and thunder.
 
 use std::collections::HashMap;
 
@@ -475,6 +474,21 @@ mod tests {
         assert!(admits_motion_step(false, false, MovementType::Flying));
         assert!(admits_motion_step(true, false, MovementType::Walking));
         assert!(admits_motion_step(false, true, MovementType::Walking));
+    }
+
+    /// Engaging on a standing actor: the stance change lifts a foot and sets it down once, so
+    /// it makes one step. The same feet on an unengaged standing actor make none.
+    #[test]
+    fn a_standing_engage_that_lifts_a_foot_steps_once() {
+        let engage_blend = [0.006, -0.04, -0.09, -0.03, 0.007, 0.008];
+        let mut c = FootContacts::default();
+        let landings = engage_blend
+            .into_iter()
+            .filter(|&right| c.update(biped(Some(right), Some(0.009))).contains(&true))
+            .count();
+        assert_eq!(landings, 1);
+        assert!(admits_motion_step(false, true, MovementType::Walking));
+        assert!(!admits_motion_step(false, false, MovementType::Walking));
     }
 
     // Recorded indices and distances of the reference's Forest Hare steps,
