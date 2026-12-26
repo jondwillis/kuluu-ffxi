@@ -344,9 +344,15 @@ pub fn pick_open(mode: &InputMode) -> Option<SearchPickNav> {
         .flatten()
 }
 
-/// The help-bar title a pick list takes once a search was sent in this Search
-/// menu session, or `None` for the Search title. The Unity list's was not
-/// observed.
+/// True once a pick list may replace the Search title: a search was sent in this
+/// Search menu session, and the refine menu did not open the list
+/// (docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json).
+pub fn pick_titles_itself(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.search_sent && stack.search_refine.is_none())
+}
+
+/// The help-bar title a pick list takes when [`pick_titles_itself`], or `None`
+/// for the Search title. The Unity list's was not observed.
 pub fn pick_title(pick: SearchPickNav, sent: bool) -> Option<&'static str> {
     if !sent {
         return None;

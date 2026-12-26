@@ -847,7 +847,7 @@ pub fn update_menu_help_bar(
             crate::hud::search_criteria::pick_open(mode).map(|pick| BarContent {
                 title: crate::hud::search_criteria::pick_title(
                     pick,
-                    matches!(mode, InputMode::Menu(stack) if stack.search_sent),
+                    crate::hud::search_criteria::pick_titles_itself(mode),
                 )
                 .unwrap_or_else(|| crate::hud::player_search::results_title(mode))
                 .to_string(),
