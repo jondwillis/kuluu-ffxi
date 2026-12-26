@@ -171,6 +171,36 @@ fn a_settings_change_redraws_at_maximum_and_restarts_the_timer() {
     assert_eq!(decay.shown_rows, shown, "a new window identity is no edit");
 }
 
+/// The reference's next line after a Config redraw left a one-row window.
+#[test]
+fn a_line_after_a_settings_redraw_shows_one_row() {
+    let window = settings(true, 0, 10);
+    let mut decay = decay_for(window);
+    let edited = LogWindowSettings {
+        resize_level: 0,
+        ..window
+    };
+    decay.view(view(edited), 10, 1.0);
+    run(&mut decay, 10, 1.0, 1.1);
+    assert_eq!(decay.shown_rows, 10);
+    decay.lines_arrived(1, false, 10, 2.0);
+    run(&mut decay, 10, 2.0, 2.1);
+    assert_eq!(decay.shown_rows, 1);
+    decay.lines_arrived(1, false, 10, 3.0);
+    assert_eq!(decay.shown_rows, 2, "later lines add rows again");
+}
+
+/// Interaction holds rows that lines have filled, so a line after it keeps the window open.
+#[test]
+fn a_line_after_an_interaction_hold_keeps_the_window_open() {
+    let window = settings(true, 0, 10);
+    let mut decay = decay_for(window);
+    decay.view(view(settings(true, 0, 9)), 9, 1.0);
+    decay.hold(9, 2.0);
+    decay.lines_arrived(1, false, 9, 3.0);
+    assert_eq!(decay.shown_rows, 9);
+}
+
 #[test]
 fn each_layout_switch_redraws_both_panels() {
     let one = ChatLogSettings::default();
