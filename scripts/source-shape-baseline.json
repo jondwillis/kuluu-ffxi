@@ -444,6 +444,7 @@
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
+    "kuluu-render-windows/src/hud/key_item_window.rs": "unseen orb drawn in the row's label inset",
     "kuluu-render-windows/src/hud/list_view.rs": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
     "kuluu-render-windows/src/hud/list_view/plates.rs": "item art and stack count drawn over the slot plate",
     "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
