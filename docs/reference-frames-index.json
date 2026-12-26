@@ -486,6 +486,9 @@
   ],
   "world/selbina-water": [
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"}
+  ],
+  "world/size4-furniture": [
+   {"path": "artifacts/implement-084c-w582/yk0b-inj_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, zone 230, !exec setPos(-4.5,1.7,-26,194), nine injected 0x00E status-0 reveals", "date": "2026-12-25", "record": "none", "note": "kuluu-next-yk0b: hex tables and chest of entities 17719847..55"}
   ]
  }
 }

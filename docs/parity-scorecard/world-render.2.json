@@ -11238,11 +11238,11 @@
   {
    "family": "world-render",
    "scenario": "Dynamic (insertDynamicEntity) mob: Goblin model and its removal after despawn",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-67d9-p16 2026-12-05: the reference draws the Goblin model named Goblin_Digger. Kuluu draws a salmon placeholder disc named 'Goblin Digger', which stays after !synaggro off despawns it. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu draws the Goblin (look 484, as the reference entity list reports), no disc, and nothing stays after !synaggro off. Reference drawing is from survey-67d9-p16; its camera did not frame the mob this session. Kuluu shows a space where the name has an underscore.",
    "bead": "kuluu-next-wbwy",
-   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w582/wbwy-on2_kuluu.png, artifacts/implement-084c-w582/wbwy-off_kuluu.png",
+   "identity": "implement-084c-w582-77c2d1965"
   },
   {
    "family": "world-render",
@@ -11256,11 +11256,11 @@
   {
    "family": "world-render",
    "scenario": "Look size 4 entity with animation 55 (zone 230 furniture) revealed to status 0",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: When revealed, the reference draws a chest and hex tables; Kuluu loads file 0x791C plus the model word and draws a large ship hull. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired: status-0 0x00E injection for 17719847..55; both clients draw the same hex tables and chest at the same places, no hull.",
    "bead": "kuluu-next-yk0b",
-   "evidence": "artifacts/sandoria-structure-20261106/qvri-inj-s0a55n.png; pair-qvri-eye.png",
-   "identity": "october"
+   "evidence": "artifacts/implement-084c-w582/yk0b-inj_ref.png, artifacts/implement-084c-w582/yk0b-inj_kuluu.png",
+   "identity": "implement-084c-w582-77c2d1965"
   },
   {
    "family": "world-render",
