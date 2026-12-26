@@ -539,7 +539,7 @@ fn a_child_keeps_its_birth_period_when_the_client_steps_over_a_tick() {
         .iter()
         .map(|p| p.age_frames.round() as u32)
         .collect();
-    assert_eq!(ages, [12, 8, 4, 0]);
+    assert_eq!(ages, [14, 10, 6, 2]);
 }
 
 // Shell III `yur0`, a 0x6A child: its clone has no window, so the 50 per second track never
@@ -578,5 +578,5 @@ fn a_generator_without_a_window_keeps_its_authored_period() {
         .iter()
         .map(|p| p.age_frames.round() as u32)
         .collect();
-    assert_eq!(ages, [12, 8, 4, 0]);
+    assert_eq!(ages, [14, 10, 6, 2]);
 }

@@ -130,7 +130,7 @@ fn flash_sum(
         let weight = flash
             .weight
             .base_value(is_self(owner), is_self(owner.and_then(&target_of)));
-        for p in &g.particles {
+        for p in g.drawn_elements() {
             let draw = particle_draw(g, p, &clock);
             let (view, world) = element_view(g, p, draw.world, camera);
             if draw_distance_alpha(g, &draw, world, cam_pos) <= 0.0 {
