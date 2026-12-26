@@ -694,6 +694,10 @@ const GEN_FLAG_AUTO_RUN: u32 = 0x1000;
 const GEN_FLAG_BATCHED: u32 = 0x2000_0000;
 const BLEND_FUNC_OPAQUE_BIT: u8 = 0x01;
 const BLEND_FUNC_MODE_MASK: u8 = 0x0F;
+// Two 0x1E low bytes whose blend state the low nibble alone does not give: 0x43 reverse-subtracts,
+// as 0x41 and 0x42 do, and 0x47 darkens, as 0x46 does.
+const BLEND_BYTE_SUBTRACT_43: u8 = 0x43;
+const BLEND_BYTE_DARKEN_47: u8 = 0x47;
 // The blend of the zone pass of a projected element. The word has the layout of the 0x1E word.
 const SEC2_OPCODE_GROUND_BLEND: u8 = 0x43;
 
@@ -777,12 +781,16 @@ pub struct ParticleSourceClock {
     pub window: i16,
 }
 
-/// The element alpha that a 0x1E blend word fixes. With the low byte 0x64 or 0x68, twice the high
-/// byte replaces the alpha of the element colour, up to 0xFF
-/// (docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json).
+/// The element alpha that a 0x1E blend word fixes, in place of the alpha of the element colour.
+/// With the low byte 0x64 or 0x68 it is twice the high byte, up to 0xFF. With 0x62 it is the high
+/// byte (docs/particle-mesh-blend-word-observations-implement-084c-w583-20261225.json).
 fn fixed_blend_alpha(word: u16) -> Option<u8> {
     let [low, high] = word.to_le_bytes();
-    matches!(low, 0x64 | 0x68).then(|| high.saturating_mul(2))
+    match low {
+        0x64 | 0x68 => Some(high.saturating_mul(2)),
+        0x62 => Some(high),
+        _ => None,
+    }
 }
 
 impl ParticleSourceClock {
@@ -1276,7 +1284,7 @@ pub struct ParticleGeneratorDef {
     pub zone_projected: bool,
     /// The sec2 0x43 word of a projected element. Read it through [`Self::ground_blend`].
     pub ground_blend_word: Option<u16>,
-    /// The element alpha that the 0x1E word fixes. Kuluu applies it to projected elements only.
+    /// The element alpha that the 0x1E word fixes.
     pub fixed_blend_alpha: Option<u8>,
     /// The position of the chunk among the generators of its file. The asset loader sets it.
     pub chunk_rank: u32,
@@ -3066,8 +3074,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_OSCILLATION_ACCEL_Y if payload + 8 <= body.len() => {
                 oscillation_accel_y = Some([f32_le(body, payload), f32_le(body, payload + 4)]);
             }
-            // BlendFuncInitializer: p0 @payload+0 — high nibble bit 0x01 = opaque, else low
-            // nibble selects (0x8 additive, 0x4 alpha blend, 0x6 darken, 0x1/0x2 reverse-subtract).
+            // BlendFuncInitializer: p0 @payload+0 — high nibble bit 0x01 = opaque, else 0x43
+            // and 0x47 by the whole byte, else the low nibble selects (0x8 additive, 0x4 alpha
+            // blend, 0x6 darken, 0x1/0x2 reverse-subtract).
             0x1E if payload < body.len() => {
                 let p0 = body[payload];
                 blend_byte = p0;
@@ -3076,6 +3085,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     .and_then(fixed_blend_alpha);
                 blend = if (p0 >> 4) & BLEND_FUNC_OPAQUE_BIT != 0 {
                     ParticleBlend::Blend
+                } else if p0 == BLEND_BYTE_SUBTRACT_43 {
+                    ParticleBlend::Subtract
+                } else if p0 == BLEND_BYTE_DARKEN_47 {
+                    ParticleBlend::Darken
                 } else {
                     match p0 & BLEND_FUNC_MODE_MASK {
                         0x8 => ParticleBlend::Additive,
@@ -7858,6 +7871,7 @@ mod tests {
         assert_eq!(fixed_blend_alpha(0x8068), Some(0xFF));
         assert_eq!(fixed_blend_alpha(0x7F64), Some(0xFE));
         assert_eq!(fixed_blend_alpha(0x5068), Some(0xA0));
+        assert_eq!(fixed_blend_alpha(0x2862), Some(0x28));
         assert_eq!(fixed_blend_alpha(0x0044), None);
         let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
         setup.extend(op(0x1E, 2, &[0x64, 0x49, 0, 0]));
@@ -7865,6 +7879,22 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(def.fixed_blend_alpha, Some(0x92));
+    }
+
+    #[test]
+    fn blend_bytes_0x43_and_0x47_are_read_whole() {
+        for (p0, blend) in [
+            (0x03, ParticleBlend::Blend),
+            (0x43, ParticleBlend::Subtract),
+            (0x47, ParticleBlend::Darken),
+        ] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup.extend(op(0x1E, 2, &[p0, 0, 0, 0]));
+            let def = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+                .unwrap()
+                .unwrap();
+            assert_eq!(def.blend, blend, "{p0:#x}");
+        }
     }
 
     // CMoD3m.cpp CMoD3m::Draw keys the TEXTUREFACTOR-alpha promotion on the exact blend byte, which
