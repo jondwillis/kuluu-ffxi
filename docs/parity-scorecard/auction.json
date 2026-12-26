@@ -534,12 +534,12 @@
    "needs": [
     "kuluu-next-56mk.14"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference reopens on the row the cursor was left on; Kuluu on the last activated row.",
+   "reason": "Kuluu fb1488e79, 2026-12-26: after a move closed with Escape the item menu reopened on Sort, then on Price History, as the stored 2026-12-25 reference frames. Visit-then-reopen (Price History) and bid-then-reopen (Bid) also held.",
    "bead": "kuluu-next-56mk.14",
-   "evidence": "artifacts/implement-084c-w575/h14_ref.png artifacts/implement-084c-w575/h14_kuluu.png",
-   "identity": "084c-w575-77c2d1965"
+   "evidence": "artifacts/implement-084c-w615/m14a.png, m14b.png, m14c.png, g13.png against artifacts/implement-084c-w575/h14_ref.png, h14b_ref.png, h15_ref.png, h13_ref.png",
+   "identity": "084c-w615-fb1488e79"
   },
   {
    "family": "auction",
@@ -547,12 +547,12 @@
    "needs": [
     "kuluu-next-56mk.15"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: 'for the pair of cesti?'; Kuluu: 'for the cesti?'.",
+   "reason": "Kuluu fb1488e79, 2026-12-26: 'Make a bid of 1 gil for the pair of cesti?' matches the reference words; a bronze dagger reads 'for the bronze dagger?'. Kuluu draws the question on one line where the reference uses two.",
    "bead": "kuluu-next-56mk.15",
-   "evidence": "artifacts/implement-084c-w575/h11_ref.png artifacts/implement-084c-w575/h11_kuluu.png",
-   "identity": "084c-w575-77c2d1965"
+   "evidence": "artifacts/implement-084c-w615/b4.png, d4.png against artifacts/implement-084c-w575/h11_ref.png",
+   "identity": "084c-w615-fb1488e79"
   }
  ]
 }
