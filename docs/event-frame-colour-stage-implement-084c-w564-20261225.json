@@ -1,0 +1,21 @@
+{
+  "title": "Scheduler stage 0x51 drives a second screen colour over the whole frame, HUD and chat included",
+  "actor": "implement-084c-w564",
+  "date": "2026-12-25",
+  "bead": "kuluu-next-dwfc.3.17",
+  "identity": "game 30261102_0, FFXiMain sha256 9ffe724c (build/reference-november), reference pin 4cb22de",
+  "static": {
+    "note": "Read from the generated reference C as evidence only; no code is copied. Guest addresses locate evidence and are not a Kuluu contract.",
+    "stage": "Dispatcher case 0x51 (handler 0x10058F8F) creates one task in its own slot, separate from the 0x0F screen colour task. Stage duration times the scheduler speed factor gives its length; the dword at +8 is the destination colour, in the same byte order and scale as stage 0x0F. The task starts from the colour applied that frame and latches the destination.",
+    "draw": "The frame pacer copies the pending colour once per frame and draws one full-screen quad with it at present time (0x1000A820). The draw is skipped at identity (0x80808080)."
+  },
+  "dat": "DAT 30904: fdos is one 60-frame stage 0x51 to (0,0,0,0x80); fdis one 60-frame stage to (0x80,0x80,0x80,0x80); fdil one 300-frame stage to (0xFF,0xFF,0xFF,0x80). None stages 0x0F.",
+  "observed": "artifacts/implement-b978-w36/w3/onset-r (zone 102 event 225): the chat and HUD, which stage 0x0F leaves lit, darken at 1.46 to 1.92 s and are black by 2.39 s; the picture ramps from about 3.3 to 4.9 s. The script order is fdo1, wait, 30 ticks, an empty message, fdos, map open (0x89), 60 ticks, map view (0xB4), fdis.",
+  "rule": {
+    "trigger": "A routine stage 0x51, here from a 0x45 cue on DAT 30904.",
+    "state": "One latched colour over the finished frame, independent of the stage 0x0F colour.",
+    "timing": "Linear over the stage duration in 1/60 s frames.",
+    "reset": "A later 0x51 stage. The reference's reset at event end or zone change was not read; Kuluu clears it at both and at a lost session."
+  },
+  "not_settled": "The onset frames show the world black 0.5 s after the first captured frame, although fdo1 is a 1 s drive. The capture's press-to-first-frame delay was not logged."
+}

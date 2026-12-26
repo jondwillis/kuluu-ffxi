@@ -49,8 +49,10 @@
 //! vanish at once or play out is unobserved; Kuluu removes them at once.
 //!
 //! `i900` attaches to reference point 53, the actor's water-surface point. The routine
-//! stores that height on the actor from a zone query whose source is unread. Kuluu takes it
-//! from the water height of the collision object under the feet, which is an inference: at
+//! casts down from above the feet and reads the terrain and the water height from the one
+//! highest face ([`MzbCollisionGeometry::ripple_floor`]); a height of 0 is a surface at
+//! height 0, so a river bed far under it shows no ring
+//! (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json). At
 //! the Selbina spot that surface is 0.34 yalm above the floor, where the observed rings sit
 //! around the ankles. The generic reference-point resolver in `particle_sim.rs` still maps
 //! point 53 to the actor root, so this plugin runs the generator in the world and moves its
@@ -338,9 +340,10 @@ fn update_water_ripples(
     let root: Option<&DatRoot> = dat_root.get().map(AsRef::as_ref);
     for (actor, xf, shown, render, parent) in &actors {
         let feet = xf.translation();
-        let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
-        let running = running_rings.get(&actor).map(|ripple| ripple.mesh);
         let owner = parent.map_or(actor, ChildOf::parent);
+        let floor = geometry.ripple_floor(feet, selves.contains(owner));
+        let terrain = floor.terrain;
+        let running = running_rings.get(&actor).map(|ripple| ripple.mesh);
         let memory = memory.entry(owner).or_insert_with(|| {
             if selves.contains(owner) {
                 RippleMemory::own_character()
@@ -349,7 +352,7 @@ fn update_water_ripples(
             }
         });
         let drawn = effects_on && shown.is_none_or(|shown| shown.get());
-        let point = || water_point(feet, geometry.water_surface_nearest(feet.xz(), feet.y));
+        let point = || water_point(feet, floor.water_surface);
         // An equipped look can read its feet DAT, so ask only where a ring could start.
         let admitted = running.is_none() && drawn && terrain == Some(RIPPLE_TERRAIN) && {
             let look = looks.get(owner).ok();
@@ -759,6 +762,39 @@ mod tests {
             .expect("the surf floor has a water height");
         let lift = ring_lift(feet.y, Some(surface));
         assert!((0.3..0.4).contains(&lift), "lift {lift}");
+    }
+
+    // !pos -200 5.7 459.3 106 stands on the shared edge of two objects with water heights 102
+    // and 3; the Reisenjima river bed (zone 291) carries height 0.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_ripple_floor_at_the_falls_edge_and_the_river() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let surface = |zone: u16, x: f32, north: f32, height: f32| {
+            let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).unwrap();
+            let (submeshes, instances) =
+                kuluu_render_gfx::dat_mzb::load_mzb_placed(&root, file_id, None)
+                    .expect("MZB loads");
+            let geom = MzbCollisionGeometry::from_block(
+                kuluu_render_gfx::dat_mzb::build_collision_geometry(
+                    &submeshes,
+                    &instances,
+                    Some(file_id),
+                ),
+            );
+            let feet = kuluu_render_core::coords::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+                x,
+                y: north,
+                z: height,
+            });
+            geom.ripple_floor(feet, true).water_surface
+        };
+        assert_eq!(surface(106, -200.0, 459.3, 4.9125), Some(-3.0));
+        assert_eq!(surface(106, -200.05, 459.3, 4.9125), Some(-102.0));
+        assert_eq!(surface(291, -577.31, -99.55, -40.2), Some(0.0));
     }
 
     #[test]

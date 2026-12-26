@@ -808,9 +808,32 @@ impl MzbCollisionBlock {
         const RAY_ORIGIN_Y: f32 = 1000.0;
         let orig = Vec3::new(xz.x, RAY_ORIGIN_Y, xz.y);
         let dir = Vec3::new(0.0, -1.0, 0.0);
+        self.for_each_tri_id_in_column(xz, suppressed, |tri_id| {
+            self.visit_tri(orig, dir, tri_id, &mut visit);
+        });
+    }
+
+    fn for_each_triangle_in_column(
+        &self,
+        xz: Vec2,
+        suppressed: Option<u32>,
+        mut visit: impl FnMut(usize, [Vec3; 3]),
+    ) {
+        self.for_each_tri_id_in_column(xz, suppressed, |tri_id| {
+            visit(tri_id, self.corners(tri_id));
+        });
+    }
+
+    /// Each unsuppressed triangle that may cross the vertical column at `xz`, in cell order.
+    fn for_each_tri_id_in_column(
+        &self,
+        xz: Vec2,
+        suppressed: Option<u32>,
+        mut visit: impl FnMut(usize),
+    ) {
         let mut visit_tri = |tri_id: usize| {
             if !self.is_suppressed(tri_id, suppressed) {
-                self.visit_tri(orig, dir, tri_id, &mut visit);
+                visit(tri_id);
             }
         };
 
@@ -839,19 +862,60 @@ impl MzbCollisionBlock {
         tri_id: usize,
         visit: &mut impl FnMut(usize, f32, Vec3),
     ) {
-        let base = tri_id * 3;
-        let v0 = self.positions[self.indices[base] as usize];
-        let v1 = self.positions[self.indices[base + 1] as usize];
-        let v2 = self.positions[self.indices[base + 2] as usize];
+        let corners = self.corners(tri_id);
+        let [v0, v1, v2] = corners;
         if let Some(t) = ray_tri_intersect(orig, dir, v0, v1, v2) {
             let hit_y = orig.y + t * dir.y;
-            let normal = match self.tri_normals.get(tri_id) {
-                Some(n) => *n,
-                None => (v1 - v0).cross(v2 - v0).normalize_or_zero(),
-            };
-            visit(tri_id, hit_y, normal);
+            visit(tri_id, hit_y, self.facing(tri_id, corners));
         }
     }
+
+    fn corners(&self, tri_id: usize) -> [Vec3; 3] {
+        let base = tri_id * 3;
+        std::array::from_fn(|corner| self.positions[self.indices[base + corner] as usize])
+    }
+
+    fn facing(&self, tri_id: usize, [v0, v1, v2]: [Vec3; 3]) -> Vec3 {
+        match self.tri_normals.get(tri_id) {
+            Some(n) => *n,
+            None => (v1 - v0).cross(v2 - v0).normalize_or_zero(),
+        }
+    }
+}
+
+/// The floor the water ripple routine reads; see [`MzbCollisionGeometry::ripple_floor`].
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct RippleFloor {
+    /// `None` without a face, or when the face lies more than [`RIPPLE_TERRAIN_REACH`] below
+    /// the feet.
+    pub terrain: Option<mzb::TerrainType>,
+    /// The face's object water surface in Bevy Y. `None` for a legacy record without it.
+    pub water_surface: Option<f32>,
+}
+
+const RIPPLE_CAST_ABOVE_OWN: f64 = 0.5;
+const RIPPLE_CAST_ABOVE_OTHER: f64 = 2.0;
+const RIPPLE_CAST_DEPTH: f64 = 40.0;
+const RIPPLE_TERRAIN_REACH: f64 = 0.4;
+/// How far outside a triangle, in barycentric weight, still counts as on its edge.
+const RIPPLE_EDGE_TOLERANCE: f64 = 1e-4;
+
+/// The height where the vertical line at `xz` meets the triangle. Computed in f64 so that two
+/// faces 1e-5 apart stay apart.
+fn column_hit_y([v0, v1, v2]: [Vec3; 3], xz: Vec2) -> Option<f64> {
+    let [a, b, c] = [v0.as_dvec3(), v1.as_dvec3(), v2.as_dvec3()];
+    let (px, pz) = (f64::from(xz.x), f64::from(xz.y));
+    let area = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+    if area == 0.0 {
+        return None;
+    }
+    let wa = ((b.z - c.z) * (px - c.x) + (c.x - b.x) * (pz - c.z)) / area;
+    let wb = ((c.z - a.z) * (px - c.x) + (a.x - c.x) * (pz - c.z)) / area;
+    let wc = 1.0 - wa - wb;
+    [wa, wb, wc]
+        .iter()
+        .all(|&w| w >= -RIPPLE_EDGE_TOLERANCE)
+        .then(|| wa * a.y + wb * b.y + wc * c.y)
 }
 
 /// Ranks two step-eligible floors for [`MzbCollisionGeometry::ground_step`].
@@ -1293,8 +1357,56 @@ impl MzbCollisionGeometry {
         mzb::TerrainType::from_nibble(*self.block(slot).tri_terrain.get(tri_id)?)
     }
 
+    /// The collision face the water ripple routine reads under an actor whose feet are at
+    /// `feet`. It casts down from just above the feet and takes the highest face; an exact tie
+    /// keeps the first in slot and triangle order. The own character's cast starts lower and
+    /// meets faces of either side, another actor's only up-facing floors
+    /// (docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json).
+    pub fn ripple_floor(&self, feet: Vec3, own: bool) -> RippleFloor {
+        let above = if own {
+            RIPPLE_CAST_ABOVE_OWN
+        } else {
+            RIPPLE_CAST_ABOVE_OTHER
+        };
+        let (from, to) = (
+            f64::from(feet.y) + above,
+            f64::from(feet.y) - RIPPLE_CAST_DEPTH,
+        );
+        let mut best: Option<(f64, u8, usize)> = None;
+        for (slot, block) in self.slots.iter().enumerate() {
+            block.for_each_triangle_in_column(feet.xz(), self.suppressed, |tri_id, corners| {
+                let Some(hit_y) = column_hit_y(corners, feet.xz()) else {
+                    return;
+                };
+                if hit_y > from || hit_y < to {
+                    return;
+                }
+                if !own && block.facing(tri_id, corners).y < FLOOR_NORMAL_MIN {
+                    return;
+                }
+                if best.is_none_or(|(prev, _, _)| hit_y > prev) {
+                    best = Some((hit_y, slot as u8, tri_id));
+                }
+            });
+        }
+        let Some((hit_y, slot, tri_id)) = best else {
+            return RippleFloor::default();
+        };
+        let block = self.block(slot);
+        let under_reach = f64::from(feet.y) - hit_y <= RIPPLE_TERRAIN_REACH;
+        RippleFloor {
+            terrain: block
+                .tri_terrain
+                .get(tri_id)
+                .filter(|_| under_reach)
+                .and_then(|t| mzb::TerrainType::from_nibble(*t)),
+            water_surface: block.tri_water_height.get(tri_id).copied().flatten(),
+        }
+    }
+
     /// Water surface height, in Bevy Y, of the collision object that owns the floor
-    /// [`Self::terrain_nearest`] reads. `None` when that object carries no water height.
+    /// [`Self::terrain_nearest`] reads. `None` when that object carries no water height, or
+    /// one of 0, which only [`Self::ripple_floor`] treats as a surface.
     pub fn water_surface_nearest(&self, xz: Vec2, ref_y: f32) -> Option<f32> {
         let (slot, tri_id) = self.floor_nearest(xz, ref_y)?;
         self.block(slot)
@@ -1302,6 +1414,7 @@ impl MzbCollisionGeometry {
             .get(tri_id)
             .copied()
             .flatten()
+            .filter(|&surface| surface != 0.0)
     }
 
     /// The up-facing triangle in this column whose hit is nearest `ref_y`.
@@ -4095,6 +4208,49 @@ pub mod ground_tests {
             source_file_id: None,
             visibility: Arc::default(),
         }
+    }
+
+    /// [`slab_block`] with every face on terrain nibble 9 and one water surface per slab.
+    fn water_slabs(slabs: &[(f32, Option<f32>)]) -> MzbCollisionGeometry {
+        let faces: Vec<(f32, Vec3)> = slabs.iter().map(|(h, _)| (*h, Vec3::Y)).collect();
+        let mut block = slab_block(&faces);
+        block.tri_terrain = vec![9; slabs.len() * 2];
+        block.tri_water_height = slabs.iter().flat_map(|(_, w)| [*w; 2]).collect();
+        MzbCollisionGeometry::from_block(block)
+    }
+
+    #[test]
+    fn the_ripple_floor_takes_the_higher_of_two_faces_1e_5_apart() {
+        let low = -4.9125_f32;
+        let geom = water_slabs(&[(low, Some(-102.0)), (low + 1.1e-5, Some(-3.0))]);
+        let feet = Vec3::new(1.0, low, 1.0);
+        assert_eq!(geom.ripple_floor(feet, true).water_surface, Some(-3.0));
+    }
+
+    #[test]
+    fn the_ripple_floor_keeps_the_first_face_of_an_exact_tie() {
+        let geom = water_slabs(&[(1.0, Some(-102.0)), (1.0, Some(-3.0))]);
+        let feet = Vec3::new(1.0, 1.0, 2.0);
+        assert_eq!(geom.ripple_floor(feet, true).water_surface, Some(-102.0));
+    }
+
+    #[test]
+    fn a_zero_water_height_is_a_surface_at_height_zero_for_the_ripple_only() {
+        let geom = water_slabs(&[(40.2, Some(0.0))]);
+        let feet = Vec3::new(1.0, 40.2, 1.0);
+        let floor = geom.ripple_floor(feet, true);
+        assert_eq!(floor.terrain, mzb::TerrainType::from_nibble(9));
+        assert_eq!(floor.water_surface, Some(0.0));
+        assert_eq!(geom.water_surface_nearest(feet.xz(), feet.y), None);
+    }
+
+    #[test]
+    fn a_floor_far_under_the_feet_reads_no_ripple_terrain() {
+        let geom = water_slabs(&[(0.0, Some(-3.0))]);
+        assert_eq!(
+            geom.ripple_floor(Vec3::new(1.0, 0.5, 1.0), true).terrain,
+            None
+        );
     }
 
     /// Two floors, 4 apart: the lower floor's object 0 carries list 0, the upper

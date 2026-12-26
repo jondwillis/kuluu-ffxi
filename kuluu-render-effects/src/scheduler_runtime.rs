@@ -1008,6 +1008,7 @@ fn scale_shot_dissolves(
                 | StageKind::AfterimageDrive
                 | StageKind::ScreenColorAdd
                 | StageKind::ScreenColorDrive
+                | StageKind::FrameColorDrive
         )
     }) {
         timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio)
@@ -13045,6 +13046,7 @@ mod tests {
             .init_resource::<kuluu_render_core::cutscene_mode::CutsceneMode>()
             .init_resource::<crate::cutscene_control::FadePrograms>()
             .init_resource::<crate::cutscene_control::ScreenFade>()
+            .init_resource::<crate::cutscene_control::FrameFade>()
             .init_resource::<crate::cutscene_control::ScreenAdd>()
             .init_resource::<crate::cutscene_control::ScreenColourCueLog>()
             .init_resource::<crate::cutscene_control::EventNameOverrides>()

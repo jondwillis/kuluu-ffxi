@@ -931,7 +931,7 @@ pub struct SchedulerStage {
     pub model_transform: Option<ModelTransform>,
     pub follow_points: Option<FollowPoints>,
 
-    // `Some` exactly for `ScreenColorDrive` and `ScreenColorAdd`: research/XIClient
+    // `Some` exactly for `ScreenColorDrive`, `ScreenColorAdd` and `FrameColorDrive`: research/XIClient
     // HandleTag0x0F reads destination{Red,Green,Blue,Alpha} out of the dword the generic
     // decoder takes `id` from, and stage 0x72 carries its colour in the same dword, so `id`
     // is `NO_STAGE_ID` there for the same reason as a model transform.
@@ -1132,6 +1132,13 @@ pub enum StageKind {
     /// colour and clamps
     /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
     ScreenColorAdd,
+
+    /// Stage 0x51: drive a second persistent screen colour, laid over the finished frame with
+    /// the HUD, chat and windows in it, linearly to [`SchedulerStage::screen_color`] over
+    /// `duration_frames`, then latch there. Event DAT 30904 `fdos` blacks the whole frame with
+    /// it and `fdis` clears it, around event pictures
+    /// (docs/event-frame-colour-stage-implement-084c-w564-20261225.json).
+    FrameColorDrive,
 
     /// Stage 0x0E: drive the global afterimage state to [`SchedulerStage::afterimage`] over
     /// `duration_frames`, then latch there. While the strength is above zero, the pass draws
@@ -1519,10 +1526,16 @@ pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_
 /// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
 pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
 
+/// The whole-frame screen colour stage; see [`StageKind::FrameColorDrive`].
+pub const FRAME_COLOR_OPCODE: u8 = 0x51;
+
 impl StageKind {
     /// Whether the stage's id dword is a [`ScreenColor`].
     pub const fn stages_screen_color(self) -> bool {
-        matches!(self, Self::ScreenColorDrive | Self::ScreenColorAdd)
+        matches!(
+            self,
+            Self::ScreenColorDrive | Self::ScreenColorAdd | Self::FrameColorDrive
+        )
     }
 
     pub fn from_stage(b: u8, length_words: usize) -> Self {
@@ -1549,6 +1562,7 @@ impl StageKind {
             }
             0x0F => Self::ScreenColorDrive,
             SCREEN_COLOR_ADD_OPCODE => Self::ScreenColorAdd,
+            FRAME_COLOR_OPCODE => Self::FrameColorDrive,
             0x27 if length_words * 4 >= FOLLOW_POINTS_PAYLOAD_LEN => Self::FollowPoints,
             // research/xim EffectRoutineParser.kt parseSection2 — StopParticleGeneratorRoutine, id =
             // the generator DatId to stop (ROM/0/0.DAT `stbk` stops the cast aura's gn10..gn13).
@@ -4145,6 +4159,28 @@ mod tests {
         assert_eq!(
             stage.id, NO_STAGE_ID,
             "the destination bytes must not be readable as a DatId"
+        );
+    }
+
+    #[test]
+    fn stage_0x51_drives_the_frame_colour() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            FRAME_COLOR_OPCODE,
+            SCREEN_COLOR_STAGE_WORDS,
+            60,
+            60,
+        ));
+        body.extend_from_slice(&[0x00, 0x00, 0x00, SCREEN_COLOR_UNIT]);
+
+        let stage = Scheduler::parse(*b"fdos", &body).unwrap().stages[0].stage;
+        assert_eq!(stage.kind, StageKind::FrameColorDrive);
+        assert_eq!(stage.duration_frames, 60);
+        assert_eq!(
+            stage.screen_color,
+            Some(ScreenColor {
+                rgba: [0x00, 0x00, 0x00, SCREEN_COLOR_UNIT]
+            })
         );
     }
 

@@ -14,7 +14,7 @@ use bevy::render::{extract_component::ExtractComponent, render_resource::ShaderT
 use bevy::shader::ShaderRef;
 
 use crate::camera::OperatorCamera;
-use crate::cutscene::{CutsceneSet, ScreenAdd, ScreenFade, SCREEN_TINT_IDENTITY};
+use crate::cutscene::{CutsceneSet, FrameFade, ScreenAdd, ScreenFade, SCREEN_TINT_IDENTITY};
 use kuluu_render_core::processed_frame_order::{
     configure_processed_frame_order, ProcessedFramePass,
 };
@@ -99,12 +99,63 @@ fn sync_screen_colour(
     }
 }
 
-/// Presents [`ScreenFade`] and [`ScreenAdd`]. Reads the colours; never drives them.
+/// The full-window node that draws [`FrameFade`] over the HUD and windows.
+#[derive(Component)]
+struct FrameColourOverlay;
+
+/// The UI colour that multiplies the displayed frame by the grey level of `tint`, or `None`
+/// when it would change no pixel. UI blends in linear light, so a darkening takes the linear
+/// value of the level for its alpha. A level above 1 lays white over the frame.
+fn frame_overlay_colour(tint: [f32; 4]) -> Option<Color> {
+    let level = ((tint[0] + tint[1] + tint[2]) / 3.0).max(0.0);
+    if level < 1.0 {
+        let kept = LinearRgba::from(Srgba::new(level, level, level, 1.0)).red;
+        Some(LinearRgba::BLACK.with_alpha(1.0 - kept).into())
+    } else if level > 1.0 {
+        Some(LinearRgba::WHITE.with_alpha((level - 1.0).min(1.0)).into())
+    } else {
+        None
+    }
+}
+
+fn sync_frame_colour(
+    frame: Option<Res<FrameFade>>,
+    mut commands: Commands,
+    mut overlays: Query<(Entity, &mut BackgroundColor), With<FrameColourOverlay>>,
+) {
+    let wanted = frame.and_then(|frame| frame_overlay_colour(frame.tint()));
+    match (wanted, overlays.single_mut()) {
+        (Some(colour), Ok((_, mut current))) => {
+            current.set_if_neq(BackgroundColor(colour));
+        }
+        (Some(colour), Err(_)) => {
+            commands.spawn((
+                FrameColourOverlay,
+                Node {
+                    position_type: PositionType::Absolute,
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(100.0),
+                    ..default()
+                },
+                BackgroundColor(colour),
+                GlobalZIndex(i32::MAX),
+            ));
+        }
+        (None, Ok((entity, _))) => commands.entity(entity).despawn(),
+        (None, Err(_)) => {}
+    }
+}
+
+/// Presents [`ScreenFade`], [`ScreenAdd`] and [`FrameFade`]. Reads the colours; never drives
+/// them.
 pub struct ScreenFadePresentationPlugin;
 
 impl Plugin for ScreenFadePresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, sync_screen_colour.in_set(CutsceneSet::Presentation));
+        app.add_systems(
+            Update,
+            (sync_screen_colour, sync_frame_colour).in_set(CutsceneSet::Presentation),
+        );
         if app.get_sub_app(RenderApp).is_none() {
             return;
         }
@@ -121,6 +172,16 @@ mod tests {
     use super::*;
     use crate::cutscene::{FadeProgram, FadeStep};
     use ffxi_dat::scheduler::ScreenColor;
+
+    // Event DAT 30904 `fdos` lands on black and `fdis` on identity.
+    #[test]
+    fn the_frame_overlay_covers_at_black_and_leaves_at_identity() {
+        let black = frame_overlay_colour([0.0, 0.0, 0.0, 1.0]).expect("black overlay");
+        assert_eq!(black.to_srgba().alpha, 1.0);
+        assert_eq!(frame_overlay_colour(SCREEN_TINT_IDENTITY), None);
+        let half = frame_overlay_colour([0.5, 0.5, 0.5, 1.0]).expect("half overlay");
+        assert!((0.7..0.85).contains(&half.to_srgba().alpha), "{half:?}");
+    }
 
     /// The arithmetic of `screen_add.wesl` on one display-encoded pixel.
     fn drawn(pass: Option<ScreenColourPass>, scene: [f32; 3]) -> [f32; 3] {
