@@ -338,6 +338,7 @@ async fn chocobo_rental_npc_completes_server_handoff() {
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),

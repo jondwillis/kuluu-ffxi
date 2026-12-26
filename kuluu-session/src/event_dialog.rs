@@ -373,6 +373,8 @@ pub struct DialogSession {
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
+    /// The music player installed on every event VM, once the host names one.
+    music: Option<ffxi_event::MusicReadout>,
     /// The race data installed on every event VM.
     chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
     pending_motion_holds: PendingMotionHolds,
@@ -481,6 +483,7 @@ impl DialogSession {
             zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
+            music: None,
             chocobo_race_data: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
@@ -751,6 +754,9 @@ impl DialogSession {
                     .map(|clock| clock.vana_hour(std::time::Instant::now()));
                 if let Some(track) = self.zone_songs.playing(hour) {
                     runner.set_playing_song(track);
+                }
+                if let Some(music) = &self.music {
+                    runner.set_music_readout(music.clone());
                 }
             },
         ) else {
@@ -1690,6 +1696,10 @@ impl DialogSession {
     }
 
     /// Install the host's race data for every later event VM.
+    pub fn set_music_readout(&mut self, readout: ffxi_event::MusicReadout) {
+        self.music = Some(readout);
+    }
+
     pub fn set_chocobo_race_data(&mut self, data: Option<ffxi_event::ChocoboRaceData>) {
         self.chocobo_race_data = data;
     }
@@ -2484,6 +2494,8 @@ pub enum ResolvedCue {
         track: u16,
         volume: u8,
     },
+    /// 0x5C sub 0xB1 rides [`AgentEvent::EventMusicRestart`] instead of the cue stream.
+    MusicRestart,
     /// 0x69/0x6A ride [`AgentEvent::EventSoundVolume`] instead of the cue stream.
     SoundVolume {
         mask: u8,
@@ -2578,6 +2590,7 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
             track,
             volume,
         },
+        EventCue::MusicRestart => ResolvedCue::MusicRestart,
         EventCue::SoundVolume {
             mask,
             permille,
@@ -2853,6 +2866,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         | EventCue::QueryConfirm(_)
         | EventCue::MusicVolume { .. }
         | EventCue::MusicSong { .. }
+        | EventCue::MusicRestart
         | EventCue::SoundVolume { .. } => {
             unreachable!("window and audio cues resolve before this match")
         }
@@ -3157,6 +3171,10 @@ impl CutsceneScope {
                     volume,
                     fade_frames: 0,
                 });
+            }
+            ResolvedCue::MusicRestart => {
+                tracing::debug!("event script asked for the stopped song again (0x5C)");
+                let _ = event_tx.send(AgentEvent::EventMusicRestart);
             }
             ResolvedCue::SoundVolume {
                 mask,
@@ -12257,6 +12275,22 @@ pub(crate) mod tests {
             slots,
             (0..crate::state::MUSIC_SLOT_COUNT).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn a_music_restart_reaches_the_viewer_as_its_own_event() {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        drain(&mut rx);
+        scope.push(
+            resolve_cue(EventCue::MusicRestart, 0x010E_80C8, 232, 1),
+            &tx,
+        );
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentEvent::EventMusicRestart]
+        ));
     }
 
     /// 0x69/0x6A reach the viewer as their own event, and a session closed by any exit still

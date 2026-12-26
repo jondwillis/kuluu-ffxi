@@ -774,6 +774,9 @@ pub enum EventCue {
     /// it with [`crate::vm::scene::EVENT_ANIMATION_SPEED_SCALE`]
     /// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
     ActorAnimationSpeed { actor: ActorLookup, speed: i32 },
+    /// 0x5C sub 0xB1: start the selected song again when its stream stopped
+    /// (docs/event-music-research-20261202.md).
+    MusicRestart,
 }
 
 impl EventCue {
