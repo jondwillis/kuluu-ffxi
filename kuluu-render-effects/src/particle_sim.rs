@@ -1470,10 +1470,6 @@ struct Particle {
     // rotation updater is off (research/xim ParticleUpdaters.kt RotationUpdater — the
     // rotation transform's velocity, which holds the 0x0B + 0x0C sum, is what it integrates).
     spin: Vec3,
-    // Armed by the sec2 0x3B block: the orientation step flips the rotation y
-    // (research/xim Particle.kt — negateRotationY multiplies rotation.y by −1 in the
-    // particle transform, set by IncrementalRotationApplier even for an all-zero payload).
-    negate_rotation_y: bool,
     // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
     // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
     rel_vel: Vec3,
@@ -1597,12 +1593,7 @@ fn apply_color_transform_channel(channel: f32, word: i16, step: f32) -> f32 {
 // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Section 3 0x2F
 // velocity rotation").
 fn velocity_along_local_x(p: &Particle, vel_basis: Vec3) -> Vec3 {
-    let y = if p.negate_rotation_y {
-        -p.rotation.y
-    } else {
-        p.rotation.y
-    };
-    let turn = Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, p.rotation.z);
+    let turn = Quat::from_euler(EulerRot::XYZ, p.rotation.x, p.rotation.y, p.rotation.z);
     turn * (Vec3::X * p.vel.length()) * vel_basis
 }
 
@@ -3623,11 +3614,6 @@ fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
 fn particle_rotation(p: &Particle, def: &ParticleGeneratorDef) -> Quat {
-    let y = if p.negate_rotation_y {
-        -p.rotation.y
-    } else {
-        p.rotation.y
-    };
     // The phase-sheet updater sets screen roll as well as selecting the frame.
     // Clockwise in the viewport is positive Z in the DAT frame, whose Y points down.
     let z = if def.moon_phase_sprite {
@@ -3635,7 +3621,16 @@ fn particle_rotation(p: &Particle, def: &ParticleGeneratorDef) -> Quat {
     } else {
         p.rotation.z
     };
-    element_euler(def, p.rotation.x, y, z)
+    element_euler(def, p.rotation.x, p.rotation.y, z)
+}
+
+// The sec2 0x3B angle: the increment times the element counter, then half a turn back on every
+// axis, the remainder keeping the dividend's sign
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Creation 0x3B
+// rotation shift"). The stored angle is the element's: a later rotation track replaces it and a
+// 0x47 child copies it.
+fn incremental_rotation_angle(angle: f32, increment: f32, counter: f32) -> f32 {
+    (angle + counter * increment) % std::f32::consts::TAU - std::f32::consts::PI
 }
 
 // Distinct per generator so two emitters sharing a def do not spawn identical particle clouds;
@@ -5476,17 +5471,13 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2],
         );
     }
-    // 0x3B IncrementalRotationApplier: the increment × the element's index into this
-    // generator's emission, on top of the base rotation, plus the render-time y-flip
-    // (research/xim ParticleInitializers.kt IncrementalRotationApplier — rotation +=
-    // incr × (1 + the particles emitted before this one); xim verifies the y-flip fires
-    // even for an all-zero payload). The counter above already counts this element, so
-    // its value is exactly xim's multiplier.
-    let mut negate_rotation_y = false;
+    // 0x3B: the counter above already counts this element (N + 1). The shift applies to a zero
+    // payload too.
     if let Some(incr) = g.def.incremental_rotation {
-        let m = g.elements_emitted as f32;
-        rotation += Vec3::new(incr[0] * m, incr[1] * m, incr[2] * m);
-        negate_rotation_y = true;
+        let counter = g.elements_emitted as f32;
+        for (axis, increment) in incr.into_iter().enumerate() {
+            rotation[axis] = incremental_rotation_angle(rotation[axis], increment, counter);
+        }
     }
     // 0x0C VelocityVarianceSetup (rotation): a uniform [-v, v] draw per axis on top of the
     // 0x0B spin rate, per particle (research/xim ParticleInitializers.kt
@@ -5601,7 +5592,6 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         scale_z_vel,
         rotation,
         spin,
-        negate_rotation_y,
         rel_vel: rel_vel * g.vel_basis,
         motion: None,
         osc,
@@ -9565,7 +9555,6 @@ mod tests {
                 scale_z_vel: 0.0,
                 rotation: Vec3::ZERO,
                 spin: Vec3::ZERO,
-                negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
                 motion: None,
                 osc: None,
@@ -10833,7 +10822,6 @@ mod tests {
             scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
-            negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
             motion: None,
             color_transform: None,
@@ -10997,7 +10985,6 @@ mod tests {
                 scale_z_vel: 0.0,
                 rotation: Vec3::ZERO,
                 spin: Vec3::ZERO,
-                negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
                 motion: None,
                 osc: None,
@@ -12079,26 +12066,94 @@ mod tests {
         assert_eq!(g.particles[0].pos, Vec3::from_array([0.0, 0.5, 0.0]));
     }
 
-    // 0x3B IncrementalRotationApplier: element N's rotation gains the increment × (N + 1) on
-    // top of the 0x09 base, and its orientation step flips the rotation y (research/xim
-    // ParticleInitializers.kt IncrementalRotationApplier).
+    // 0x3B: element N's angle gains the increment x (N + 1) on top of the 0x09 base, then every
+    // axis loses half a turn
+    // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Creation
+    // 0x3B rotation shift"). With no later writer that is the orientation with y negated, in
+    // both Euler orders.
     #[test]
-    fn incremental_rotation_scales_with_the_element_index_and_flips_y() {
-        let mut d = def(10.0, 1.0, 1);
-        d.init_rotation = [0.0, 0.05, 0.0];
-        d.incremental_rotation = Some([0.0, 0.1, 0.0]);
-        let mut g = live(d, 30.0);
-        advance(&mut g, 3.0);
-        assert_eq!(g.particles.len(), 6);
-        for (i, p) in g.particles.iter().enumerate() {
-            let y = 0.05 + 0.1 * (i + 1) as f32;
-            assert_eq!(p.rotation, Vec3::new(0.0, y, 0.0));
-            assert!(p.negate_rotation_y);
-            assert_eq!(
-                particle_rotation(p, &g.def),
-                Quat::from_euler(EulerRot::XYZ, 0.0, -y, 0.0)
-            );
+    fn incremental_rotation_shifts_every_axis_by_half_a_turn() {
+        for euler_zyx in [false, true] {
+            let mut d = def(10.0, 1.0, 1);
+            d.init_rotation = [0.3, 0.05, -0.4];
+            d.incremental_rotation = Some([0.0, 0.1, 0.0]);
+            d.euler_zyx = euler_zyx;
+            let mut g = live(d, 30.0);
+            advance(&mut g, 3.0);
+            assert_eq!(g.particles.len(), 6);
+            for (i, p) in g.particles.iter().enumerate() {
+                let y = 0.05 + 0.1 * (i + 1) as f32;
+                let shifted = Vec3::new(0.3, y, -0.4) - Vec3::splat(std::f32::consts::PI);
+                assert!(p.rotation.distance(shifted) < 1e-5, "{}", p.rotation);
+                let flipped = element_euler(&g.def, 0.3, -y, -0.4);
+                assert!(
+                    particle_rotation(p, &g.def).dot(flipped).abs() > 1.0 - 1e-5,
+                    "element {i}"
+                );
+            }
         }
+    }
+
+    // fmod keeps the dividend's sign, so a negative sum wraps below -pi rather than into the
+    // positive turn.
+    #[test]
+    fn incremental_rotation_remainder_keeps_the_sign_of_the_sum() {
+        use std::f32::consts::{PI, TAU};
+        let angle = incremental_rotation_angle(-7.0, 0.0, 1.0);
+        assert!((angle - (-7.0 + TAU - PI)).abs() < 1e-5, "{angle}");
+        assert!((incremental_rotation_angle(7.0, 0.0, 1.0) - (7.0 - TAU - PI)).abs() < 1e-5);
+    }
+
+    // A sec3 0x14 z track replaces the shifted z outright; x and y keep the shift, so the
+    // orientation is not the y-negated form.
+    #[test]
+    fn rotation_track_replaces_an_axis_of_the_shifted_rotation() {
+        use std::f32::consts::PI;
+        let mut d = def(10.0, 100.0, 1);
+        d.init_rotation = [0.5, 0.2, 2.0];
+        d.incremental_rotation = Some([0.1, 0.0, 0.3]);
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        g.tracks.rotation[2] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 0.25)],
+        });
+        advance(&mut g, 1.0);
+        advance(&mut g, 4.0);
+        let p = &g.particles[0];
+        let progress = p.age_frames / p.life_frames;
+        let seed_z = 2.0 + 0.3 - PI;
+        let track_z = seed_z * (1.0 - progress) + 0.25 * PI * progress;
+        let expected = Quat::from_euler(EulerRot::XYZ, 0.5 + 0.1 - PI, 0.2 - PI, track_z);
+        assert!(
+            particle_rotation(p, &g.def).dot(expected).abs() > 1.0 - 1e-5,
+            "{}",
+            p.rotation
+        );
+    }
+
+    // A 0x47 child copies the parent element's stored angles, shift included.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn parent_rotate_child_of_a_shifted_element_draws_its_orientation() {
+        let mut parent_def = def(100.0, 1.0, 0);
+        parent_def.init_rotation = [0.5, 0.2, -0.3];
+        parent_def.incremental_rotation = Some([0.0, 0.0, 0.4]);
+        let mut parent = live(parent_def, 30.0);
+        emit(&mut parent, 100.0);
+        let p = &parent.particles[0];
+
+        let mut child_def = def(100.0, 1.0, 0);
+        child_def.parent_rotate = true;
+        let mut child = live(child_def, 30.0);
+        child.anchor = Some(AnchorState::from_particle(
+            &parent,
+            p,
+            WORLD_PARTICLE_VEL_BASIS,
+        ));
+        emit(&mut child, 100.0);
+        let drawn = particle_rotation(&child.particles[0], &child.def);
+        assert!(drawn.dot(particle_rotation(p, &parent.def)).abs() > 1.0 - 1e-5);
     }
 
     // 0x0A RotationVarianceInitializer: each particle's rotation draws a uniform
@@ -12200,7 +12255,6 @@ mod tests {
             scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
-            negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
             motion: None,
             osc: None,
@@ -14209,7 +14263,6 @@ mod tests {
             scale_z_vel: 0.0,
             rotation: Vec3::ZERO,
             spin: Vec3::ZERO,
-            negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
             motion: None,
             osc: None,
