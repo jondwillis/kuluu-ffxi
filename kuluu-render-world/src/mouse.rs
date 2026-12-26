@@ -160,14 +160,15 @@ pub struct CursorLockRequest {
     pub locked: bool,
 }
 
-/// The Config > Mouse/Cam. Mouse Control choice: where a third-person walk drag measures its
-/// direction from. Both types walk only while the walk button holds and stop on release.
+/// The Config > Mouse/Cam. Mouse Control choice: where a third-person walk drag and right-button
+/// camera drag measure from. Both types walk only while the walk button holds and stop on release.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MouseControl {
     /// From the press point: the drag's own displacement steers.
     #[default]
     Type1,
-    /// From the window centre, wherever the press began.
+    /// From the window centre, wherever the press began. The camera drag's centre is recorded in
+    /// docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json.
     Type2,
 }
 
@@ -644,6 +645,7 @@ pub fn mouse_camera_system(
     mut prev_drag: Local<bool>,
     mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
     roles: Option<Res<MouseButtonRoles>>,
+    control: Option<Res<MouseControl>>,
 ) {
     let mode = *camera_mode;
     let roles = roles.as_deref().copied().unwrap_or_default();
@@ -652,21 +654,31 @@ pub fn mouse_camera_system(
         input.edge = Vec2::ZERO;
     }
     // A held button does not start a drag. Drag aiming begins after engagement (mode byte 4 or 5)
-    // and measures from the press anchor. Which chain wins when a
-    // frame engages both follows retail's mouse handler, which runs the right-button chain first
-    // (`call 0x125170` at RVA 0x1253A6) and the left-button chain last (RVA 0x1253AD), so the byte
-    // ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll retail-2026-09`. The
-    // minimap pan claims the same cursor by clearing `cursor_pos` on the frames it owns. Where the
-    // left button walks ([`pointer_walk_system`]) it leaves the camera alone. First person keeps its
-    // tighter left-drag saturation, which the reference trials did not cover.
+    // and measures from the press anchor, except the third-person Type 2 right drag. Which chain
+    // wins when a frame engages both follows retail's mouse handler, which runs the right-button
+    // chain first (`call 0x125170` at RVA 0x1253A6) and the left-button chain last (RVA 0x1253AD),
+    // so the byte ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll
+    // retail-2026-09`. The minimap pan claims the same cursor by clearing `cursor_pos` on the
+    // frames it owns. Where the left button walks ([`pointer_walk_system`]) it leaves the camera
+    // alone. First person keeps its tighter left-drag saturation, which the reference trials did
+    // not cover.
     let left_saturation = match mode {
         CameraMode::FirstPerson => LEFT_DRAG_SATURATION_FRACTION,
         CameraMode::Chase => DRAG_SATURATION_FRACTION,
     };
+    // The reference's Type 2 origin also sits (-3.5, -15) px off the centre. That offset is not
+    // copied: it is a suspected reference-port defect, not established (`suspected_reference_defect`
+    // in the record [`MouseControl::Type2`] cites). First person and the left-button camera drag
+    // were not observed and keep the press anchor.
+    let window_centre = (mode == CameraMode::Chase
+        && control.as_deref() == Some(&MouseControl::Type2))
+    .then(|| windows.single().ok().map(|window| window.size() * 0.5))
+    .flatten();
     let drag = if pointer.left_dragged && roles.left_aims(mode) {
         Some((pointer.left_track.press_pos, left_saturation))
     } else if pointer.right_dragged {
-        Some((pointer.right_track.press_pos, DRAG_SATURATION_FRACTION))
+        let anchor = window_centre.or(pointer.right_track.press_pos);
+        Some((anchor, DRAG_SATURATION_FRACTION))
     } else {
         None
     };
@@ -2031,6 +2043,185 @@ mod tests {
         app.update();
         let chase = app.world().resource::<ChaseCamera>();
         assert_eq!((chase.yaw, chase.pitch), before);
+    }
+
+    const TYPE2_WINDOW: Vec2 = Vec2::new(1280.0, 720.0);
+    const TYPE2_CENTRE: Vec2 = Vec2::new(640.0, 360.0);
+    // Reference per-frame steps at 30 FPS and 1280x720
+    // (docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json): the yaw step
+    // for a cursor 36.5 px left and 43.5 px right of the reference origin, and the eye height step
+    // in yalms for one 75 px below it.
+    const REF_YAW_36_PX: f32 = 0.00807;
+    const REF_YAW_43_PX: f32 = 0.0096;
+    const REF_RISE_75_PX: f32 = 0.11409;
+
+    fn held_right(press: Vec2, cursor: Vec2) -> MousePointer {
+        MousePointer {
+            right: true,
+            right_dragged: true,
+            right_track: DragTrack {
+                press_pos: Some(press),
+                ..default()
+            },
+            cursor_pos: Some(cursor),
+            ..default()
+        }
+    }
+
+    /// A 1280x720 camera app at 30 FPS with the reference's default inverted axes.
+    fn camera_drag_app(control: MouseControl, pointer: MousePointer) -> App {
+        let mut app = aim_test_app(pointer);
+        app.insert_resource(control)
+            .insert_resource(crate::camera::CameraAxes::default())
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ));
+        set_window_size(&mut app, TYPE2_WINDOW);
+        app.update();
+        app
+    }
+
+    fn set_window_size(app: &mut App, size: Vec2) {
+        let mut windows = app
+            .world_mut()
+            .query_filtered::<&mut Window, With<PrimaryWindow>>();
+        windows
+            .single_mut(app.world_mut())
+            .unwrap()
+            .resolution
+            .set(size.x, size.y);
+    }
+
+    /// One frame's yaw change and eye rise in yalms.
+    fn camera_frame(app: &mut App) -> Vec2 {
+        let (yaw, pitch, radius) = {
+            let chase = app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch, chase.orbit_radius())
+        };
+        app.update();
+        let chase = app.world().resource::<ChaseCamera>();
+        Vec2::new(
+            chase.yaw - yaw,
+            (chase.pitch - pitch) * radius / pitch.cos(),
+        )
+    }
+
+    fn drag_frame(control: MouseControl, press: Vec2, cursor: Vec2) -> Vec2 {
+        camera_frame(&mut camera_drag_app(control, held_right(press, cursor)))
+    }
+
+    #[test]
+    fn a_type_2_right_drag_from_a_centre_press_turns_as_type_1_does() {
+        for offset in [Vec2::new(120.0, 0.0), Vec2::new(0.0, -120.0)] {
+            let cursor = TYPE2_CENTRE + offset;
+            let type_2 = drag_frame(MouseControl::Type2, TYPE2_CENTRE, cursor);
+            assert_eq!(
+                type_2,
+                drag_frame(MouseControl::Type1, TYPE2_CENTRE, cursor)
+            );
+            assert_ne!(type_2, Vec2::ZERO);
+        }
+        let still = drag_frame(MouseControl::Type2, TYPE2_CENTRE, TYPE2_CENTRE);
+        assert_eq!(still, Vec2::ZERO, "the reference offset is not copied");
+    }
+
+    #[test]
+    fn a_type_2_right_drag_turns_from_the_window_centre_after_an_off_centre_press() {
+        let press = Vec2::new(940.0, 360.0);
+        for (dx, step) in [(-36.5, REF_YAW_36_PX), (43.5, -REF_YAW_43_PX)] {
+            let frame = drag_frame(MouseControl::Type2, press, TYPE2_CENTRE + Vec2::X * dx);
+            assert!((frame.x - step).abs() < 3e-4, "{dx} px turned {frame}");
+            assert_eq!(frame.y, 0.0);
+        }
+    }
+
+    #[test]
+    fn a_type_2_right_drag_tilts_from_the_window_centre_after_an_off_centre_press() {
+        for press in [Vec2::new(640.0, 130.0), Vec2::new(640.0, 560.0)] {
+            let cursor = TYPE2_CENTRE + Vec2::Y * 75.0;
+            let frame = drag_frame(MouseControl::Type2, press, cursor);
+            assert!((frame.y - REF_RISE_75_PX).abs() < 4e-3, "{press}: {frame}");
+            assert_eq!(frame.x, 0.0);
+        }
+    }
+
+    /// Both engagement arms run here: a press that never travels engages by the hold countdown, and
+    /// the camera then moves although the cursor stays on the press.
+    #[test]
+    fn a_still_off_centre_type_2_right_press_moves_the_camera_after_the_hold() {
+        let cursor = TYPE2_CENTRE + Vec2::new(-36.5, 75.0);
+        for control in [MouseControl::Type1, MouseControl::Type2] {
+            let mut app = test_app();
+            app.add_message::<MouseMotion>()
+                .add_message::<MouseButtonInput>()
+                .add_message::<MouseWheel>()
+                .add_message::<CursorMoved>()
+                .add_plugins(MousePlugin)
+                .insert_resource(control)
+                .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                    std::time::Duration::from_secs_f64(1.0 / 30.0),
+                ));
+            let mut window = Window::default();
+            window.resolution = bevy::window::WindowResolution::new(1280, 720);
+            let window = app.world_mut().spawn((window, PrimaryWindow)).id();
+            app.world_mut().write_message(CursorMoved {
+                window,
+                position: cursor,
+                delta: None,
+            });
+            app.update();
+            app.world_mut().write_message(MouseButtonInput {
+                button: MouseButton::Right,
+                state: ButtonState::Pressed,
+                window,
+            });
+            for _ in 0..10 {
+                assert_eq!(camera_frame(&mut app), Vec2::ZERO, "before the hold ends");
+            }
+            for _ in 0..5 {
+                camera_frame(&mut app);
+            }
+            let frame = camera_frame(&mut app);
+            match control {
+                MouseControl::Type1 => assert_eq!(frame, Vec2::ZERO),
+                MouseControl::Type2 => {
+                    assert!((frame.x - REF_YAW_36_PX).abs() < 3e-4, "{frame}");
+                    assert!((frame.y - REF_RISE_75_PX).abs() < 4e-3, "{frame}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_resize_during_a_type_2_right_drag_moves_the_origin_with_the_centre() {
+        let cursor = Vec2::new(500.0, 360.0);
+        let mut app = camera_drag_app(MouseControl::Type2, held_right(TYPE2_CENTRE, cursor));
+        let before = camera_frame(&mut app);
+        assert!(before.x > 0.0, "left of the centre: {before}");
+        assert_eq!(before.y, 0.0);
+        set_window_size(&mut app, Vec2::new(800.0, 600.0));
+        let after = camera_frame(&mut app);
+        assert!(after.x < 0.0, "right of the new centre: {after}");
+        assert!(after.y > 0.0, "below the new centre: {after}");
+    }
+
+    #[test]
+    fn type_1_first_person_and_the_left_camera_drag_keep_the_press_anchor() {
+        let press = Vec2::new(940.0, 560.0);
+        assert_eq!(drag_frame(MouseControl::Type1, press, press), Vec2::ZERO);
+        let right_of_press = drag_frame(MouseControl::Type1, press, press + Vec2::X * 43.5);
+        assert!((right_of_press.x + REF_YAW_43_PX).abs() < 3e-4);
+        assert_eq!(right_of_press.y, 0.0);
+
+        let mut first_person = camera_drag_app(MouseControl::Type2, held_right(press, press));
+        first_person.insert_resource(CameraMode::FirstPerson);
+        assert_eq!(camera_frame(&mut first_person), Vec2::ZERO);
+
+        let mut left = held_right(press, press);
+        (left.left, left.left_dragged, left.left_track) = (true, true, left.right_track);
+        (left.right, left.right_dragged) = (false, false);
+        let mut left_drag = camera_drag_app(MouseControl::Type2, left);
+        assert_eq!(camera_frame(&mut left_drag), Vec2::ZERO);
     }
 
     #[test]
