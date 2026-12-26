@@ -1344,12 +1344,11 @@
   {
    "family": "mog-house",
    "scenario": "Job change that removes weapons: hide and fade times",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hide and fade-out match. With a look change the reference fade-in is the rebuilt model's own ramp, 306 to 336 ticks after the routine starts; Kuluu draws the routine's fade-in at 287 on the new model, about 0.3 s early. A job change with the same look matches.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: hide, name and fade-in times are within 0.15 s of the stored reference, with one fade-in. A same-look change is unchanged.",
    "bead": "kuluu-next-smjg.14",
-   "evidence": "docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json",
-   "identity": "november"
+   "evidence": "docs/job-change-fade-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "mog-house",
