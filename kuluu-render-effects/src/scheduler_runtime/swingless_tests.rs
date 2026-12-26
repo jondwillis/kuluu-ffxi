@@ -100,6 +100,50 @@ fn a_swing_during_a_blocking_finish_plays_the_voice_alone() {
     );
 }
 
+/// The Violent Flourish finish shape: `main` waits 150 frames and calls a routine at frame 110 that
+/// runs to frame 230.
+fn flourish(elapsed_secs: f32) -> ActiveScheduler {
+    let schedulers = [
+        scheduler(
+            *b"main",
+            vec![
+                record(StageKind::Motion, 0x05, *b"b10?", 50),
+                record(StageKind::Motion, 0x05, *b"b12?", 60),
+                record(StageKind::SubRoutine, 0x03, *b"proc", 40),
+                end(),
+            ],
+        ),
+        scheduler(
+            *b"proc",
+            vec![
+                record(StageKind::Motion, 0x05, *b"b13?", 120),
+                record(StageKind::Motion, 0x05, *b"b14?", 0),
+                end(),
+            ],
+        ),
+    ];
+    let mut active =
+        ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&schedulers), b"main")
+            .expect("main is in the lookup")
+            .holding_busy_and_swings();
+    active.elapsed = elapsed_secs;
+    active
+}
+
+// Seconds from the finish to the melee result in the paired runs: the reference draws no swing at
+// 1.64 and 2.46 and swings at 2.87.
+#[test]
+fn the_block_ends_with_the_waits_of_the_finish_itself() {
+    assert_eq!(swing_during(flourish(1.64)), (false, true));
+    assert_eq!(swing_during(flourish(2.46)), (false, true));
+    let after = flourish(2.87);
+    assert!(
+        after.holds_busy(ffxi_dat::scheduler::BusyHold::Actor),
+        "the called routine still runs"
+    );
+    assert_eq!(swing_during(after), (true, false));
+}
+
 // A job ability, spell or item finish holds the actor busy without blocking its swing.
 #[test]
 fn a_swing_during_another_finish_plays() {

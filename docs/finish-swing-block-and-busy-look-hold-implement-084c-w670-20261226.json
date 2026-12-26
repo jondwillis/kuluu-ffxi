@@ -1,0 +1,83 @@
+{
+ "title": "Finish swing block and look change hold: observable rules",
+ "actor": "implement-084c-w670",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-ptu4.40",
+  "kuluu-next-smjg.14"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated code read as evidence only",
+  "measurements": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json"
+ },
+ "finish_swing_block": {
+  "rule": "A weapon skill, dance or rune finish blocks its actor's standing swing until its own main routine has waited through its last record. The routine is then deleted and the block goes with it. Stages it started and routines it called do not extend the block. The end is the sum of the main routine's record waits at 60 frames per second.",
+  "proven_by_reading": [
+   "The swing pick looks for a live routine task with the finish tag on its actor.",
+   "Only the finish main carries the tag. A started routine is a separate, untagged task.",
+   "The task is deleted when no record is left and its wait is used up. Stage durations are not read there.",
+   "Opcodes 0x3B and 0x3C can hold a caller until the child ends. No scanned finish main has one: 47 dance (Hume male), 257 low weapon skill (Hume male), 112 weapon skill (Elvaan male files)."
+  ],
+  "prediction": {
+   "routine": "Violent Flourish, animation 26, the same waits in all 7 race files (58067 for Hume male)",
+   "record_waits_frames": [
+    50,
+    20,
+    40,
+    40
+   ],
+   "end_frames": 150,
+   "end_s": 2.5,
+   "measured_window_s": [
+    2.46,
+    2.88
+   ],
+   "accepted": true
+  },
+  "other_stored_cases": {
+   "Enfire 3.46 s and Echo Drops 1.57 s": "categories 4 and 5 never carry the tag, so they never block",
+   "Quickstep": "150 frames, 2.5 s; the stored sample gives no delay, so it is only consistent",
+   "weapon skill 3.4 s": "low weapon skill mains end between 80 and 630 frames; the animation of the stored sample is not recorded, so it is only consistent",
+   "limit": "These stored cases are Kuluu observations against the longer earlier block. A shorter block cannot change them. They do not test the reference."
+  },
+  "open": "In the reference a category 3 finish whose action carries a count above 1 runs its waits at 0.7 of their length. Kuluu does not model that, so such a finish can block for longer in Kuluu."
+ },
+ "look_change_hold": {
+  "rule": "A look change waits while the actor's busy count is above zero. When the count reaches zero, the old model is dropped at once and the new one is built. A new model draws nothing until its files are ready, then ramps in over about 0.5 s.",
+  "scope": "Any busy hold, not only the job-change routine and not because the routine hides the actor. The job-change main holds its player busy for 250 frames from its start.",
+  "proven_by_reading": [
+   "The model rebuild gate refuses while the busy count is nonzero. It also refuses in the motion and event states of docs/actor-appearance-rebuild-execution-20261213.json.",
+   "The 0x1F and 0x59 stages raise the count of the routine's actor for the stage duration. The 0x20 stage raises the count of its target.",
+   "A new character model starts at a neutral colour and ramps in only after its files are ready."
+  ],
+  "measured": {
+   "source": "stored reference frames of artifacts/implement-084c-w662/smjg.14 run1 (36 fps) and run5, seconds from Enter",
+   "body_faded_out": "about 3.9",
+   "own_name_still_drawn_until": 4.46,
+   "own_name_gone": 4.49,
+   "name_and_body_return": [
+    5.36,
+    5.35
+   ],
+   "body_solid": "about 5.85",
+   "name_reading": "The name stays for about 0.6 s after the fade-out has hidden the body. It goes when the old model is dropped and returns on the first frame of the new body. It does not follow the body opacity."
+  },
+  "job_change_main_frames": {
+   "busy_end": 250,
+   "fade_out": [
+    145,
+    210
+   ],
+   "fade_in": [
+    287,
+    313
+   ]
+  },
+  "fade_in_difference_0_4_s": "The routine's stages do not explain it. Kuluu shows the body at the fade-in stage, frame 287. The reference has no built model then: it is absent for 0.87 s after frame 250, which agrees with the 0.90 s first load of docs/world-render-retrial-observations-20261221.json. Kuluu loads faster. No constant was changed.",
+  "inferred": [
+   "The 0.87 s is file load time. A second change to the same look in one session, with the files loaded, would decide it.",
+   "The job-change routine ends with the old model, so its fade-in stage never plays on the new one. The end of attached routines was not read."
+  ],
+  "kuluu_scope": "Kuluu holds the look only for the actor's own authored 0x1F and 0x59 stages. The hold of a whole action, the hold on a target, and the motion and event states are not applied. The name goes with the old model and returns when the new body starts to draw."
+ }
+}
