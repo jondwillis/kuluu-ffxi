@@ -4832,6 +4832,15 @@
    "bead": "kuluu-next-dwfc.3.2",
    "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 0x9A holds the event until the event song has loaded (Port San d'Oria cs 4)",
+   "status": "matched",
+   "reason": "Kuluu c63702114: song change to first line reference 29.76 and 29.94 s, Kuluu 29.92 and 29.79 s.",
+   "bead": "kuluu-next-zm81.24",
+   "evidence": "artifacts/implement-084c-w568/summary.json",
+   "identity": "november"
   }
  ]
 }

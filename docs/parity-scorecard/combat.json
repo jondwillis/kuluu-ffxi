@@ -2504,6 +2504,15 @@
    "bead": "kuluu-next-dwfc.4.45",
    "evidence": "docs/blizzard4-break-body-overlay-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/bz/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-down line (message 11) waits about 10 s for the level display",
+   "status": "matched",
+   "reason": "Kuluu c63702114: own line after the server message, reference 10.22 to 10.29 s, Kuluu 10.0 to 10.04 s.",
+   "bead": "kuluu-next-zm81.35.2",
+   "evidence": "artifacts/implement-084c-w568/summary.json",
+   "identity": "november"
   }
  ]
 }
