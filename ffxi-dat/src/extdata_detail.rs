@@ -38,6 +38,16 @@ const AUTOMATON_PREFIX: u16 = 0x7FD;
 /// Summary format of the cap-15 layout in the rank format table.
 const RANK15_FORMAT: u16 = 0x3F;
 
+/// Extdata kind of the variable-cap rank layout, and its sub-kind bit.
+const KIND_RANKED: u8 = 0x03;
+const SUB_KIND_RANKED: u8 = 0x80;
+/// Summary format of the variable-cap layout in the rank format table.
+const RANKED_FORMAT: u16 = 0x3B;
+/// The highest rank any cap code allows.
+const RANK_LIMIT: u8 = 30;
+/// Token string id of the line above the slots of a main-hand row.
+const MAIN_HAND: u16 = 0x520;
+
 /// VTABLE/FTABLE file id of the rank summary formats (`ROM/187/69.DAT`).
 pub const RANK_FORMAT_FILE_ID: u32 = 55688;
 /// VTABLE/FTABLE file id of the world names (`ROM/333/34.DAT`).
@@ -115,6 +125,7 @@ enum Builder {
     EvolithSlots,
     WorldSerial,
     Rank15,
+    Ranked,
 }
 
 fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> Option<Builder> {
@@ -129,6 +140,7 @@ fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> O
         KIND_AUGMENTS if sub_kind & SUB_KIND_EVOLITH != 0 => Some(Builder::EvolithSlots),
         KIND_AUGMENTS if sub_kind & SUB_KIND_SERIAL != 0 => Some(Builder::WorldSerial),
         KIND_AUGMENTS if sub_kind & SUB_KIND_RANK15 != 0 => Some(Builder::Rank15),
+        KIND_RANKED if sub_kind & SUB_KIND_RANKED != 0 => Some(Builder::Ranked),
         _ => None,
     }
 }
@@ -148,6 +160,7 @@ pub fn detail_text(
         Builder::EvolithSlots => evolith_slots(tables, strings, extdata, element),
         Builder::WorldSerial => world_serial(strings, extdata),
         Builder::Rank15 => rank15(tables, strings, extdata),
+        Builder::Ranked => ranked(tables, strings, extdata),
     })
 }
 
@@ -337,7 +350,7 @@ fn rank15_slot(tables: &ExtdataTables, strings: &dyn DetailStrings, code: u8, ra
         _ => String::new(),
     };
     if is_mask {
-        for bit in (0..7).filter(|bit| part & (1 << bit) != 0) {
+        for bit in (0..7).filter(|bit| part & (1u16 << *bit) != 0) {
             text += &token(strings, FIRST_STAT + bit, value);
         }
     } else {
@@ -378,10 +391,147 @@ fn rank15(
     }
 }
 
+/// The strings and values of the group kinds; bit i of the parameter picks
+/// string i.
+fn group_strings(kind: u16) -> Option<&'static [u16]> {
+    Some(match kind {
+        0x801 => &[0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11],
+        0x803 => &[0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08],
+        0x804 => &[0x12, 0x14, 0x18],
+        0x805 => &[0x13, 0x15, 0x85, 0x16A],
+        0x806 => &[0x17, 0x86, 0x16, 0x19],
+        0x807 => &[0x12, 0x14, 0x13, 0x85, 0x17],
+        0x808 => &[0x18, 0x85, 0x16A, 0x86, 0x19],
+        _ => return None,
+    })
+}
+
+/// The tokens of one definition kind at `value` (section 5 table).
+fn ranked_augment(strings: &dyn DetailStrings, kind: u16, param: u16, value: i32) -> String {
+    /// `TP Bonus`, whose value prints ten times over.
+    const TP_BONUS: u16 = 0x161;
+    const TOKEN_KINDS: u16 = 0x800;
+    const STAT_NAMES: u16 = 0x802;
+    const ALL_STATS: u16 = 0x1000;
+    const ALL_STATS_MASK: u16 = 0x7F;
+    const PREFIXED: std::ops::RangeInclusive<u16> = 0x810..=0x81B;
+    const PREFIXES: [u16; 7] = [
+        PET_PREFIX,
+        0x7FC,
+        0x87,
+        AUTOMATON_PREFIX,
+        0x7FB,
+        0x7FA,
+        PET_PREFIX,
+    ];
+    const DAMAGE: u16 = 0x81C;
+    const DAMAGE_PERCENT: u16 = 0x2F;
+    const ALL_ATTRIBUTES: u16 = 0x7D9;
+    const PLUS_VALUE: u16 = 0x7D0;
+    const FIRST_STAT_NAME: u16 = 0x7D2;
+    const SEPARATOR: u16 = 0x7CF;
+
+    if value == 0 {
+        return token(strings, DASHES, 0);
+    }
+    if let Some(ids) = group_strings(kind) {
+        return ids
+            .iter()
+            .enumerate()
+            .filter(|(bit, _)| param & (1u16 << *bit) != 0)
+            .map(|(_, &id)| token(strings, id, value))
+            .collect();
+    }
+    let all_attributes = || token(strings, ALL_ATTRIBUTES, 0) + &token(strings, PLUS_VALUE, value);
+    match kind {
+        0 => String::new(),
+        TP_BONUS => token(strings, kind, value * 10),
+        k if k < TOKEN_KINDS => token(strings, k, value),
+        STAT_NAMES if param == ALL_STATS_MASK => all_attributes(),
+        STAT_NAMES => {
+            let names: Vec<String> = (0..7u16)
+                .filter(|bit| param & (1u16 << *bit) != 0)
+                .map(|bit| token(strings, FIRST_STAT_NAME + bit, 0))
+                .collect();
+            names.join(&token(strings, SEPARATOR, 0)) + &token(strings, PLUS_VALUE, value)
+        }
+        ALL_STATS => all_attributes(),
+        k if PREFIXED.contains(&k) => {
+            let prefix = PREFIXES[usize::from(k - PREFIXED.start()).min(PREFIXES.len() - 1)];
+            let rest = if PREFIXED.contains(&param) {
+                String::new()
+            } else {
+                ranked_augment(strings, param, param, value)
+            };
+            token(strings, prefix, 0) + &rest
+        }
+        DAMAGE => token(strings, param, 1) + &token(strings, DAMAGE_PERCENT, value),
+        _ => String::new(),
+    }
+}
+
+/// Rank augments whose cap the item's extdata names: a gear row of the rank
+/// data lists up to four definitions.
+fn ranked(
+    tables: &ExtdataTables,
+    strings: &dyn DetailStrings,
+    extdata: &[u8; DETAIL_EXTDATA_LEN],
+) -> DetailText {
+    let header = dword(extdata, 4);
+    let path = (header & 0x3) as u8;
+    let progress = (header >> 2 & 0xFFFF) as i32;
+    let rank = (header >> 18 & 0x1F) as u8;
+    let cap = ((header >> 23 & 0x3) as u8 + 3)
+        .saturating_mul(5)
+        .min(RANK_LIMIT);
+    let table = (header >> 26 & 0x3) as u8;
+    let data = tables.ranks.as_ref();
+    let next = if rank == cap {
+        0
+    } else {
+        data.and_then(|data| data.required_rp(table, rank))
+            .map_or(0, |needed| i32::from(needed) - progress)
+    };
+    let row = usize::try_from(word(extdata, 8) as i16)
+        .ok()
+        .and_then(|row| data.and_then(|data| data.row(row)));
+    let mut page = Vec::new();
+    if let Some(row) = row {
+        if row.flags & 1 != 0 {
+            page.push(token(strings, MAIN_HAND, 0));
+        }
+        let slots = row.augments.iter().take_while(|&&id| id != 0);
+        for (slot, &id) in slots.enumerate() {
+            let Some(augment) = data.and_then(|data| data.augment(id)) else {
+                continue;
+            };
+            let value = augment
+                .values
+                .get(usize::from(rank))
+                .map_or(0, |&v| v.into());
+            let text = ranked_augment(strings, augment.kind, augment.param, value);
+            if !text.is_empty() {
+                page.push(format!("[{}]{text}", slot + 1));
+            }
+        }
+    }
+    let fields = [
+        path_letter(path),
+        rank.to_string(),
+        cap.to_string(),
+        next.to_string(),
+    ];
+    let format = strings.rank_format(RANKED_FORMAT).unwrap_or("%c/%d(%d)/%d");
+    DetailText {
+        page,
+        summary: Some(fill_rank_format(format, &fields)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::extdata_tables::EvolithEffect;
+    use crate::extdata_tables::{EvolithEffect, RankData};
 
     const BRONZE_CAP: u16 = 12448;
     const ARMOR: u8 = 5;
@@ -407,12 +557,29 @@ mod tests {
                 0x010 => "MND%+d ",
                 0x011 => "CHR%+d ",
                 PET_PREFIX => "Pet: ",
+                0x510 => "Chance of double damage %+d%% ",
+                0x08E => "\"Store TP\"%+d ",
+                MAIN_HAND => "Main hand: ",
+                0x12 => "Accuracy%+d ",
+                0x14 => "Rng. Acc.%+d ",
+                0x18 => "Mag. Acc.%+d ",
+                0x2F => "DMG:%+d%% ",
+                0x161 => "TP Bonus %+d ",
+                0x7CF => "/",
+                0x7D0 => "%+d ",
+                0x7D2 => "STR",
+                0x7D3 => "DEX",
+                0x7D9 => "All Attr.",
                 _ => return None,
             })
         }
 
         fn rank_format(&self, id: u16) -> Option<&str> {
-            (id == RANK15_FORMAT).then_some("Type:%c/Rank:%d/RP:%d")
+            match id {
+                RANK15_FORMAT => Some("Type:%c/Rank:%d/RP:%d"),
+                RANKED_FORMAT => Some("Type:%c/Rank:%d[%d]/NextRP:%d"),
+                _ => None,
+            }
         }
 
         fn world(&self, index: u16) -> Option<&str> {
@@ -444,6 +611,28 @@ mod tests {
         }
     }
 
+    /// Table 1 and rows 1 and 2 of the rank data; row 2 is a main-hand row.
+    fn rank_fixture() -> RankData {
+        let mut body = vec![0u8; 0x3080 + 3 * 76];
+        let put = |body: &mut Vec<u8>, at: usize, word: u16| {
+            body[at..at + 2].copy_from_slice(&word.to_le_bytes());
+        };
+        put(&mut body, 0x40 + 2 * 10, 11300);
+        for (row, flags) in [(1usize, 0u16), (2, 1)] {
+            let at = 0x80 + row * 12;
+            put(&mut body, at, 1);
+            put(&mut body, at + 2, 2);
+            put(&mut body, at + 8, flags);
+        }
+        for (id, kind, rank10, rank30) in [(1usize, 0x510, 20, 50), (2, 0x08E, 10, 25)] {
+            let at = 0x3080 + id * 76;
+            put(&mut body, at + 8, kind);
+            put(&mut body, at + 12 + 2 * 10, rank10);
+            put(&mut body, at + 12 + 2 * 30, rank30);
+        }
+        RankData::from_body(body)
+    }
+
     fn tables() -> ExtdataTables {
         let mut effects = vec![effect(0, 0, &[0]); 0x136];
         effects[1] = effect(0x400, 0x013, &[4, 5, 6, 7, 8, 9, 10, 12]);
@@ -458,6 +647,7 @@ mod tests {
             effects,
             rank15_rp,
             rank15_augments,
+            ranks: Some(rank_fixture()),
         }
     }
 
@@ -518,6 +708,43 @@ mod tests {
         assert_eq!(text.page, ["[3]Attack+5 "]);
     }
 
+    const RANKED_K1: [u8; 12] = [0x03, 0x80, 0, 0, 0xA0, 0x0F, 0xA8, 0x05, 1, 0, 0, 0];
+    const RANKED_K2: [u8; 12] = [0x03, 0x80, 0, 0, 0xA0, 0x0F, 0xF8, 0x05, 1, 0, 0, 0];
+    const RANKED_K1_PAGE: [&str; 2] = ["[1]Chance of double damage +20% ", "[2]\"Store TP\"+10 "];
+    const RANKED_K2_PAGE: [&str; 2] = ["[1]Chance of double damage +50% ", "[2]\"Store TP\"+25 "];
+
+    #[test]
+    fn ranked_augments_show_their_rank_values_and_rp_to_next() {
+        let text = run(BRONZE_CAP, ARMOR, RANKED_K1).unwrap();
+        assert_eq!(text.page, RANKED_K1_PAGE);
+        assert_eq!(
+            text.summary.as_deref(),
+            Some("Type:A/Rank:10[30]/NextRP:10300")
+        );
+        let text = run(BRONZE_CAP, ARMOR, RANKED_K2).unwrap();
+        assert_eq!(text.page, RANKED_K2_PAGE);
+        assert_eq!(text.summary.as_deref(), Some("Type:A/Rank:30[30]/NextRP:0"));
+        let mut main_hand = RANKED_K1;
+        main_hand[8] = 2;
+        let text = run(BRONZE_CAP, ARMOR, main_hand).unwrap();
+        assert_eq!(text.page[0], "Main hand: ");
+        assert_eq!(text.page.len(), 3);
+    }
+
+    #[test]
+    fn group_and_prefix_kinds_follow_their_parameter_bits() {
+        let strings = Fixture;
+        let text = |kind, param| ranked_augment(&strings, kind, param, 3);
+        assert_eq!(text(0x804, 0b101), "Accuracy+3 Mag. Acc.+3 ");
+        assert_eq!(text(0x802, 0b11), "STR/DEX+3 ");
+        assert_eq!(text(0x802, 0x7F), "All Attr.+3 ");
+        assert_eq!(text(0x1000, 0), "All Attr.+3 ");
+        assert_eq!(text(0x810, 0x1000), "Pet: All Attr.+3 ");
+        assert_eq!(text(0x161, 0), "TP Bonus +30 ");
+        assert_eq!(text(0x81C, 0x12), "Accuracy+1 DMG:+3% ");
+        assert_eq!(ranked_augment(&strings, 0x012, 0, 0), "----------------");
+    }
+
     #[test]
     fn a_plain_augment_or_an_item_without_augments_has_no_builder() {
         let plain = [0x02, 0x00, 0x0A, 0x50, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -570,5 +797,20 @@ mod tests {
         let text = installed_text(BRONZE_CAP, ARMOR, RANK15_R2).unwrap();
         assert_eq!(text.page, ["[1]Attack+5 "]);
         assert_eq!(text.summary.as_deref(), Some("Type:A/Rank:15/RP:0"));
+    }
+
+    #[test]
+    fn installed_tables_reproduce_the_ranked_examples() {
+        let Some(text) = installed_text(BRONZE_CAP, ARMOR, RANKED_K1) else {
+            return;
+        };
+        assert_eq!(text.page, RANKED_K1_PAGE);
+        assert_eq!(
+            text.summary.as_deref(),
+            Some("Type:A/Rank:10[30]/NextRP:10300")
+        );
+        let text = installed_text(BRONZE_CAP, ARMOR, RANKED_K2).unwrap();
+        assert_eq!(text.page, RANKED_K2_PAGE);
+        assert_eq!(text.summary.as_deref(), Some("Type:A/Rank:30[30]/NextRP:0"));
     }
 }
