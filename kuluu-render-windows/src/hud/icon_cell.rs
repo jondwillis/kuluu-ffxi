@@ -11,19 +11,19 @@
 //! The chat log rows and every [`crate::hud::tinted_text::TintedText`]
 //! consumer write their lines through [`sync_line_runs`].
 
-use ab_glyph::{point, Font as _, FontArc, PxScale};
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::query::QueryFilter;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::text::{LetterSpacing, LineHeight, RemSize};
 
+use crate::hud::element_art::{element_art, ART_PX_PER_EM};
 use crate::hud::info_icon::{self, InfoIconCell, INFO_SEGMENT};
 use crate::hud::rank_icon::{self, RankIconCell};
 use crate::hud::style::theme;
 use ffxi_proto::assist_channel::RankIcon;
 use kuluu_render_ui::byte_space_ui::ByteSpaceGlyphTint;
-use kuluu_render_ui::ui_font::{ElementIcon, DEJAVU_SANS_MONO};
+use kuluu_render_ui::ui_font::ElementIcon;
 
 /// One piece of a line of game text: text in a colour, or an element icon.
 #[derive(Clone, Debug, PartialEq)]
@@ -70,8 +70,7 @@ pub struct IconCell(pub ElementIcon);
 #[derive(Component, Clone, Copy)]
 pub struct IconShadow;
 
-/// The white mask of each icon glyph, in [`ElementIcon`] index order. The
-/// `InlineImage` colour tints it.
+/// The art of each icon, in [`ElementIcon`] index order.
 #[derive(Resource)]
 pub struct ElementIconImages([Handle<Image>; ffxi_dat::dmsg::ELEMENT_ICON_COUNT as usize]);
 
@@ -81,7 +80,7 @@ impl ElementIconImages {
     }
 }
 
-/// Adds the icon masks and [`fit_icon_cells`]. Each consumer adds it
+/// Adds the icon images and [`fit_icon_cells`]. Each consumer adds it
 /// through [`add_icon_cells`].
 pub struct IconCellPlugin;
 
@@ -114,24 +113,13 @@ pub fn add_icon_cells(app: &mut App) {
     }
 }
 
-/// Mask resolution in pixels per em. The mask is drawn scaled to the cell,
-/// so this only bounds how sharp a large UI scale draws the icon.
-const MASK_PX_PER_EM: f32 = 48.0;
-
-/// Blank border around the glyph, as a fraction of the cell height. The
-/// reference icon ink is 14 to 16 px in a 16 px cell.
-const MASK_MARGIN: f32 = 1.0 / 16.0;
-
 fn build_icon_images(mut commands: Commands, images: Option<ResMut<Assets<Image>>>) {
     let Some(mut images) = images else {
         return;
     };
-    let font = FontArc::try_from_slice(DEJAVU_SANS_MONO)
-        .expect("bundled DejaVuSansMono.ttf must parse as a valid TTF for ab_glyph");
     let handles = std::array::from_fn(|index| {
         let icon = ElementIcon::from_index(index as u8).expect("index is below the icon count");
-        let (size, alpha) = icon_mask(&font, icon, MASK_PX_PER_EM);
-        let rgba = alpha.into_iter().flat_map(|a| [255, 255, 255, a]).collect();
+        let (size, rgba) = element_art(icon, ART_PX_PER_EM);
         images.add(Image::new(
             Extent3d {
                 width: size.x,
@@ -145,41 +133,6 @@ fn build_icon_images(mut commands: Commands, images: Option<ResMut<Assets<Image>
         ))
     });
     commands.insert_resource(ElementIconImages(handles));
-}
-
-/// The coverage mask of `icon`'s glyph on a canvas with the aspect of
-/// [`ElementIcon::cell_box_em`], `px_per_em` pixels per em. The glyph is
-/// scaled to fit inside the margin and centred.
-fn icon_mask(font: &FontArc, icon: ElementIcon, px_per_em: f32) -> (UVec2, Vec<u8>) {
-    let canvas = (ElementIcon::cell_box_em() * px_per_em).round().as_uvec2();
-    let room = canvas.as_vec2() - Vec2::splat(2.0 * MASK_MARGIN * canvas.y as f32);
-    let mut alpha = vec![0u8; (canvas.x * canvas.y) as usize];
-    let id = font.glyph_id(icon.glyph());
-    let Some(probe) = font.outline_glyph(id.with_scale(px_per_em)) else {
-        return (canvas, alpha);
-    };
-    let ink = probe.px_bounds();
-    let fit = (room.x / ink.width()).min(room.y / ink.height());
-    let Some(sized) = font.outline_glyph(id.with_scale(PxScale::from(px_per_em * fit))) else {
-        return (canvas, alpha);
-    };
-    let ink = sized.px_bounds();
-    let origin = (canvas.as_vec2() - Vec2::new(ink.width(), ink.height())) / 2.0;
-    let Some(placed) = font.outline_glyph(id.with_scale_and_position(
-        PxScale::from(px_per_em * fit),
-        point(origin.x - ink.min.x, origin.y - ink.min.y),
-    )) else {
-        return (canvas, alpha);
-    };
-    let min = placed.px_bounds().min;
-    placed.draw(|x, y, coverage| {
-        let (x, y) = (min.x as i64 + i64::from(x), min.y as i64 + i64::from(y));
-        if (0..i64::from(canvas.x)).contains(&x) && (0..i64::from(canvas.y)).contains(&y) {
-            let at = (y as u32 * canvas.x + x as u32) as usize;
-            alpha[at] = alpha[at].max((coverage.clamp(0.0, 1.0) * 255.0).round() as u8);
-        }
-    });
-    (canvas, alpha)
 }
 
 /// The laid-out size of an icon cell at `font_size` logical pixels.
@@ -201,7 +154,8 @@ pub fn fit_icon_cells(
             color: if shadow {
                 kuluu_render_ui::ui_style::OUTLINE_STROKE
             } else {
-                theme::element_icon(cell.0)
+                // The image carries the element colours.
+                Color::WHITE
             },
             image: images
                 .as_ref()
@@ -444,34 +398,6 @@ pub(crate) mod tests {
 
     fn icon_char(index: u8) -> char {
         char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE) + u32::from(index)).unwrap()
-    }
-
-    #[test]
-    fn an_icon_mask_fills_the_cell_inside_its_margin_and_is_centred() {
-        let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).unwrap();
-        for index in 0..ffxi_dat::dmsg::ELEMENT_ICON_COUNT as u8 {
-            let icon = ElementIcon::from_index(index).unwrap();
-            let (size, alpha) = icon_mask(&font, icon, MASK_PX_PER_EM);
-            let inked = |x: u32, y: u32| alpha[(y * size.x + x) as usize] > 64;
-            let cols: Vec<u32> = (0..size.x)
-                .filter(|&x| (0..size.y).any(|y| inked(x, y)))
-                .collect();
-            let rows: Vec<u32> = (0..size.y)
-                .filter(|&y| (0..size.x).any(|x| inked(x, y)))
-                .collect();
-            let width = cols[cols.len() - 1] - cols[0] + 1;
-            let height = rows[rows.len() - 1] - rows[0] + 1;
-            // The fit uses the rounded-out pixel bounds, so the ink above
-            // the coverage threshold can fall a few pixels short.
-            let room = size.as_vec2() * (1.0 - 2.0 * MASK_MARGIN) - 6.0;
-            assert!(
-                width as f32 >= room.x || height as f32 >= room.y,
-                "{icon:?} ink {width}x{height} in {size}"
-            );
-            let left = cols[0];
-            let right = size.x - 1 - cols[cols.len() - 1];
-            assert!(left.abs_diff(right) <= 2, "{icon:?} {left} {right}");
-        }
     }
 
     /// A tinted line lays an icon out as one cell, 16/9 of a digit, sets the

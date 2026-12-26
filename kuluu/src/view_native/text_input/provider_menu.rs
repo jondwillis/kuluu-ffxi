@@ -191,6 +191,7 @@ pub struct ProviderMenuBridge<'w> {
     world_right:
         Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
     trust_keys: Option<ResMut<'w, Messages<super::trust_ascension::TrustEditorKey>>>,
+    job_point_side: Option<ResMut<'w, super::progression::SideCursor>>,
     help_desk: Option<Res<'w, super::help_desk_pages::HelpDeskData>>,
     primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
@@ -881,7 +882,12 @@ impl ProviderMenuBridge<'_> {
                 .as_deref()
                 .and_then(|data| data.primer.as_ref())
                 .map_or(0, |primer| primer.topics().len());
-            if step_help_desk_topic(stack, count, step) || step_quest_region(stack, step) {
+            let swapped = self
+                .job_point_side
+                .as_deref_mut()
+                .is_some_and(|memory| super::progression::swap_side(stack, memory));
+            if swapped || step_help_desk_topic(stack, count, step) || step_quest_region(stack, step)
+            {
                 return Some(None);
             }
         }

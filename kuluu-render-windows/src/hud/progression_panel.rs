@@ -20,6 +20,7 @@ const LIST_WIDTH: Length = Length::points(366.0);
 const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
 const DESCRIPTION_WIDTH: Length = Length::points(330.0);
+const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
 /// The cursor row text, sampled from the reference Categories list.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
@@ -44,11 +45,15 @@ pub struct ProgressionPanelView {
     pub values: Vec<String>,
     /// The values drawn dim, by row. The row label keeps its color.
     pub dim_values: Vec<bool>,
+    /// The row labels drawn dim, by row.
+    pub dim_rows: Vec<bool>,
     /// A second right column after the value, by row, drawn dim when its flag
     /// is set.
     pub costs: Vec<Option<(String, bool)>>,
-    /// A title line over the list rows.
+    /// A title line over the list rows, drawn between side arrows.
     pub header: Option<String>,
+    /// A second title on the header line.
+    pub header_note: Option<String>,
     /// The rows of the menu the list opened from, drawn at the top right
     /// while the list is open, and the row the list came from.
     pub menu: Vec<String>,
@@ -64,6 +69,11 @@ pub struct ProgressionPanelView {
 impl ProgressionPanelView {
     pub fn is_empty(&self) -> bool {
         self.counters.is_empty() && self.description.is_empty()
+    }
+
+    /// Rows of the list in view; a header takes one of them.
+    pub fn page_rows(&self) -> usize {
+        LIST_ROWS - usize::from(self.header.is_some())
     }
 }
 
@@ -244,7 +254,7 @@ fn drag_grip(
         window.start,
         level.cursor,
         projection.rows.len(),
-        LIST_ROWS,
+        view.page_rows(),
     ) {
         window.start = start;
         level.cursor = cursor;
@@ -309,12 +319,13 @@ fn update_list(
         window.page = Some(page);
         window.start = 0;
     }
+    let page_rows = view.page_rows();
     if cursor < window.start {
         window.start = cursor;
-    } else if cursor >= window.start + LIST_ROWS {
-        window.start = cursor + 1 - LIST_ROWS;
+    } else if cursor >= window.start + page_rows {
+        window.start = cursor + 1 - page_rows;
     }
-    window.start = window.start.min(total.saturating_sub(LIST_ROWS));
+    window.start = window.start.min(total.saturating_sub(page_rows));
     let key = ListKey {
         projection: projection_key,
         cursor,
@@ -329,7 +340,7 @@ fn update_list(
     for (entity, _) in &surfaces {
         commands.entity(entity).despawn();
     }
-    let end = (key.start + LIST_ROWS).min(total);
+    let end = (key.start + page_rows).min(total);
     let (mut list_node, list_background, list_border) = chrome::menu_frame();
     list_node.width = LIST_WIDTH.val();
     list_node.height = ROW_HEIGHT
@@ -384,17 +395,7 @@ fn update_list(
                 root.spawn((list_node, list_background, list_border))
                     .with_children(|list| {
                         if let Some(header) = &view.header {
-                            list.spawn((
-                                Text::new(header.clone()),
-                                style::text_font(text_size::BODY),
-                                style::text_outline(),
-                                TextColor(theme::TEXT),
-                                Node {
-                                    height: ROW_HEIGHT.val(),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                },
-                            ));
+                            spawn_header(list, header, view.header_note.as_deref());
                         }
                         for (index, (row, enabled)) in
                             rows.iter().enumerate().take(end).skip(key.start)
@@ -402,7 +403,7 @@ fn update_list(
                             let value = view.values.get(index);
                             let color = if index == key.cursor {
                                 CURSOR_ROW
-                            } else if !enabled {
+                            } else if !enabled || view.dim_rows.get(index) == Some(&true) {
                                 DIM_ROW
                             } else {
                                 theme::TEXT
@@ -462,7 +463,7 @@ fn update_list(
                             GRIP,
                             key.start,
                             total,
-                            LIST_ROWS,
+                            page_rows,
                         );
                     });
                 root.spawn(Node {
@@ -493,6 +494,45 @@ fn update_list(
                 spawn_menu(root, &view.menu, view.menu_cursor);
             }
         });
+}
+
+/// The title line: side arrows at its ends, the title, and the second title.
+fn spawn_header(list: &mut ChildSpawnerCommands, title: &str, note: Option<&str>) {
+    list.spawn(Node {
+        height: ROW_HEIGHT.val(),
+        flex_shrink: 0.0,
+        justify_content: JustifyContent::SpaceBetween,
+        column_gap: space::GUTTER.val(),
+        ..default()
+    })
+    .with_children(|line| {
+        let arrow = |line: &mut ChildSpawnerCommands, glyph: &str| {
+            line.spawn((
+                Text::new(glyph),
+                style::text_font(text_size::SMALL),
+                TextColor(HEADER_ARROW),
+            ));
+        };
+        arrow(line, "\u{25C0}");
+        line.spawn(Node {
+            flex_grow: 1.0,
+            justify_content: JustifyContent::SpaceBetween,
+            column_gap: space::GUTTER.val(),
+            padding: UiRect::right(PADDING.val()),
+            ..default()
+        })
+        .with_children(|titles| {
+            for text in std::iter::once(title).chain(note) {
+                titles.spawn((
+                    Text::new(text),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
+        arrow(line, "\u{25B6}");
+    });
 }
 
 /// The menu the lists were opened from, drawn at the top right.
@@ -597,6 +637,10 @@ mod tests {
     #[test]
     fn the_list_window_shows_the_reference_row_count() {
         assert_eq!(LIST_ROWS, 11);
+        let mut view = ProgressionPanelView::default();
+        assert_eq!(view.page_rows(), 11);
+        view.header = Some("Gifts".into());
+        assert_eq!(view.page_rows(), 10);
     }
 
     #[test]

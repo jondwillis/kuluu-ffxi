@@ -1,5 +1,7 @@
-//! The per-job category page of Job Points and its spend question. The
-//! reference flow is in docs/job-points-observations-20261223.md.
+//! The per-job category page of Job Points, its spend question, and the Gifts
+//! page the side arrows open. The reference flows are in
+//! docs/job-points-observations-20261223.md and
+//! docs/job-points-gifts-observations-20261223.md.
 //!
 //! The category levels come from s2c 0x08D, which the server sends only in
 //! answer to c2s 0x0C0; Kuluu asks when a Job Points page opens. Names and
@@ -23,10 +25,14 @@ use crate::view_native::DatRootRes;
 
 const CATEGORY_PAGE_BASE: u64 = 1000;
 pub(super) const PROMPT_PAGE: MenuPageId = MenuPageId(2000);
+const GIFT_PAGE_BASE: u64 = 3000;
 const ACTION_BASE: u64 = 10_000;
 /// The level a category stops at.
 const MAX_CATEGORY_LEVEL: u8 = 20;
 const LIST_HEADER: &str = "Job Points";
+const GIFT_HEADER: &str = "Gifts";
+/// The label before the job points spent on the job.
+const GIFT_TOTAL: &str = "Combo Total:";
 /// The categories in the order the page lists them: the second one-hour
 /// ability (category 2) comes before category 1.
 const ROW_ORDER: [u8; JOB_POINT_CATEGORIES as usize] = [0, 2, 1, 3, 4, 5, 6, 7, 8, 9];
@@ -51,9 +57,54 @@ fn job_of(page: MenuPageId) -> Option<u8> {
     (1..=JOB_COUNT).find(|job| category_page(*job) == page)
 }
 
+fn gift_page(job: u8) -> MenuPageId {
+    MenuPageId(GIFT_PAGE_BASE + u64::from(job))
+}
+
+fn gift_job_of(page: MenuPageId) -> Option<u8> {
+    (1..=JOB_COUNT).find(|job| gift_page(*job) == page)
+}
+
 /// Every page this module publishes.
 pub(super) fn page_ids() -> impl Iterator<Item = MenuPageId> {
-    (1..=JOB_COUNT).map(category_page).chain([PROMPT_PAGE])
+    (1..=JOB_COUNT)
+        .flat_map(|job| [category_page(job), gift_page(job)])
+        .chain([PROMPT_PAGE])
+}
+
+/// The cursor of the job's other page while one of the two is open.
+#[derive(Resource, Default, Debug)]
+pub struct SideCursor(Option<(MenuPageId, usize)>);
+
+impl SideCursor {
+    pub(super) fn forget(&mut self) {
+        self.0 = None;
+    }
+}
+
+/// The side arrows: swaps a job's category page and its Gifts page, each with
+/// its own cursor. False when another page is on top.
+pub(super) fn swap_side(stack: &mut MenuStack, memory: &mut SideCursor) -> bool {
+    let Some(level) = stack.current_mut() else {
+        return false;
+    };
+    let Some(page) = page_of(level.kind) else {
+        return false;
+    };
+    let Some(other) = job_of(page)
+        .map(gift_page)
+        .or_else(|| gift_job_of(page).map(category_page))
+    else {
+        return false;
+    };
+    let cursor = memory
+        .0
+        .filter(|(held, _)| *held == other)
+        .map_or(0, |(_, cursor)| cursor);
+    memory.0 = Some((page, level.cursor));
+    level.kind = kind(other);
+    level.cursor = cursor;
+    true
 }
 
 fn kind(page: MenuPageId) -> MenuKind {
@@ -78,6 +129,8 @@ pub(super) enum JobAction {
     Open(u8),
     /// Enter on a category row; the job is the open page's.
     Select,
+    /// Enter on a gift row.
+    Gift,
     Yes,
     No,
 }
@@ -91,6 +144,7 @@ impl JobAction {
                     Self::Select => 100,
                     Self::Yes => 101,
                     Self::No => 102,
+                    Self::Gift => 103,
                 },
         )
     }
@@ -98,7 +152,7 @@ impl JobAction {
     pub(super) fn of(id: MenuActionId) -> Option<Self> {
         (1..=JOB_COUNT)
             .map(Self::Open)
-            .chain([Self::Select, Self::Yes, Self::No])
+            .chain([Self::Select, Self::Gift, Self::Yes, Self::No])
             .find(|action| action.id() == id)
     }
 }
@@ -179,6 +233,23 @@ pub(super) fn pages(
             (!rows.is_empty()).then(|| (category_page(job), list_page("Categories", rows, false)))
         })
         .collect();
+    pages.extend((1..=JOB_COUNT).filter(|job| open(*job)).filter_map(|job| {
+        let rows: Vec<_> = text
+            .gifts(job)
+            .iter()
+            .zip(1..)
+            .map(|(gift, id)| {
+                row(
+                    id,
+                    gift.name,
+                    JOB_HELP,
+                    true,
+                    MenuRowAction::Domain(JobAction::Gift.id()),
+                )
+            })
+            .collect();
+        (!rows.is_empty()).then(|| (gift_page(job), list_page("Categories", rows, false)))
+    }));
     let answers = vec![
         row(
             1,
@@ -216,7 +287,8 @@ pub(super) fn pages(
 pub(super) fn step(stack: &mut MenuStack, action: JobAction, snap: &SceneSnapshot) -> Effect {
     match action {
         JobAction::Open(job) => stack.push(kind(category_page(job))),
-        JobAction::Select if !snap.self_in_mog_house() => return Effect::Refuse,
+        JobAction::Select | JobAction::Gift if !snap.self_in_mog_house() => return Effect::Refuse,
+        JobAction::Gift => {}
         JobAction::Select => {
             if selected(stack).is_some_and(|at| affordable(snap, at)) {
                 stack.push(kind(PROMPT_PAGE));
@@ -269,6 +341,9 @@ pub(super) fn panel(
         view.description
             .extend(text.job_help(job).map(str::to_owned));
         return Some(view);
+    }
+    if let Some(job) = gift_job_of(top) {
+        return Some(gift_panel(snap, text, job, level.cursor));
     }
     if top != PROMPT_PAGE && job_of(top).is_none() {
         return None;
@@ -328,6 +403,38 @@ pub(super) fn panel(
     Some(view)
 }
 
+/// The Gifts page of one job. A gift is reached when the job points spent on
+/// the job are at or above its points.
+fn gift_panel(
+    snap: &SceneSnapshot,
+    text: &JobPointTable,
+    job: u8,
+    cursor: usize,
+) -> ProgressionPanelView {
+    let spent = snap
+        .progression
+        .job_points
+        .as_ref()
+        .and_then(|points| points.job(job))
+        .map_or(0, |balance| balance.spent);
+    let gifts = text.gifts(job);
+    let mut view = panel_for(snap, JOB_LIST, usize::from(job) - 1);
+    view.values = gifts.iter().map(|gift| gift.points.to_string()).collect();
+    view.dim_rows = gifts.iter().map(|gift| gift.points > spent).collect();
+    view.dim_values.clone_from(&view.dim_rows);
+    view.description = gifts
+        .get(cursor.min(gifts.len().saturating_sub(1)))
+        .map_or_else(Vec::new, |gift| {
+            std::iter::once(gift.name)
+                .chain(gift.effect.iter().copied())
+                .map(str::to_owned)
+                .collect()
+        });
+    view.header = Some(GIFT_HEADER.to_owned());
+    view.header_note = Some(format!("{GIFT_TOTAL} {spent}"));
+    view
+}
+
 /// Asks for the category levels when a Job Points page opens.
 pub(super) fn request_levels(
     mode: Option<Res<InputMode>>,
@@ -339,7 +446,9 @@ pub(super) fn request_levels(
         scene.snapshot.stage == Stage::InZone && job_points_open(&scene.snapshot)
     }) && mode.as_deref().is_some_and(|mode| match mode {
         InputMode::Menu(stack) => stack.levels.iter().any(|level| {
-            page_of(level.kind).is_some_and(|page| page == JOB_LIST || job_of(page).is_some())
+            page_of(level.kind).is_some_and(|page| {
+                page == JOB_LIST || job_of(page).is_some() || gift_job_of(page).is_some()
+            })
         }),
         _ => false,
     });
@@ -473,6 +582,65 @@ mod tests {
         assert_eq!(top(&stack), Some(category_page(WAR)));
     }
 
+    fn gift_text() -> JobPointTable {
+        let mut entries = vec![String::new(); 6];
+        for (slot, name) in ["Low", "Mid", "High"].into_iter().enumerate() {
+            entries[slot * 2] = name.into();
+            entries[slot * 2 + 1] = format!("{name} effect.");
+        }
+        text().with_gifts(entries, vec![vec![5, 25, 30]])
+    }
+
+    #[test]
+    fn a_gift_is_reached_at_the_spent_points_it_needs() {
+        let mut snap = snap(30, &[]);
+        snap.progression.job_points.as_mut().unwrap().jobs[usize::from(WAR)].spent = 25;
+        let mut stack = category_stack(0);
+        stack.current_mut().unwrap().kind = kind(gift_page(WAR));
+        stack.current_mut().unwrap().cursor = 2;
+        let view = panel(&stack, &snap, &gift_text()).unwrap();
+        assert_eq!(view.header.as_deref(), Some("Gifts"));
+        assert_eq!(view.header_note.as_deref(), Some("Combo Total: 25"));
+        assert_eq!(view.values, ["5", "25", "30"]);
+        assert_eq!(view.dim_rows, [false, false, true]);
+        assert_eq!(view.description, ["High", "High effect."]);
+        assert_eq!(view.counters[1].1, "30/500 P");
+    }
+
+    #[test]
+    fn the_side_arrows_swap_pages_and_keep_each_cursor() {
+        let mut memory = SideCursor::default();
+        let mut stack = category_stack(2);
+        assert!(swap_side(&mut stack, &mut memory));
+        assert_eq!(top(&stack), Some(gift_page(WAR)));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.current_mut().unwrap().cursor = 7;
+        assert!(swap_side(&mut stack, &mut memory));
+        assert_eq!(top(&stack), Some(category_page(WAR)));
+        assert_eq!(stack.current().unwrap().cursor, 2);
+        assert!(swap_side(&mut stack, &mut memory));
+        assert_eq!(stack.current().unwrap().cursor, 7);
+
+        stack.pop();
+        assert!(
+            !swap_side(&mut stack, &mut memory),
+            "the job list has no arrows"
+        );
+    }
+
+    #[test]
+    fn enter_on_a_gift_refuses_only_outside() {
+        let mut stack = category_stack(0);
+        assert_eq!(
+            step(&mut stack, JobAction::Gift, &snap(30, &[])),
+            Effect::Refuse
+        );
+        assert_eq!(
+            step(&mut stack, JobAction::Gift, &inside(snap(30, &[]))),
+            Effect::None
+        );
+    }
+
     #[test]
     fn page_and_action_ids_round_trip() {
         for job in 1..=JOB_COUNT {
@@ -482,7 +650,12 @@ mod tests {
                 Some(JobAction::Open(job))
             );
         }
-        for action in [JobAction::Select, JobAction::Yes, JobAction::No] {
+        for action in [
+            JobAction::Select,
+            JobAction::Gift,
+            JobAction::Yes,
+            JobAction::No,
+        ] {
             assert_eq!(JobAction::of(action.id()), Some(action));
         }
     }

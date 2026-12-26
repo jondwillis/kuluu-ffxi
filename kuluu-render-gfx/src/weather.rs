@@ -733,12 +733,13 @@ fn capture_default_clear_color(
 // record's own background color, which is all a windowless interior ever
 // clears to. Fog deliberately stays a touch darker than the horizon band in
 // the authored data, so terrain fading to `fog_landscape` meets a brighter
-// sky. With no record (weatherless zone, wasm, mid-zone-line) the startup
+// sky. A record whose sky is not drawn clears to its own background color even
+// outdoors. With no record (weatherless zone, wasm, mid-zone-line) the startup
 // default is restored.
 pub(crate) fn zone_clear_color(rec: Option<&WeatherRecord>, default: Color) -> Color {
     match rec {
         Some(rec) => {
-            let [r, g, b, _] = if rec.indoors {
+            let [r, g, b, _] = if rec.indoors || !rec.draws_sky() {
                 rec.background_color
             } else {
                 rec.skybox_colors[0]
@@ -967,6 +968,7 @@ mod tests {
             diffuse_mul_landscape: 0.0,
             fog_offset: 0.0,
             max_far_clip: 0.0,
+            sky_bands: 10,
             background_color: [0.0; 4],
             skybox_colors: [[0.0; 4]; 8],
             skybox_altitudes: [0.0; 8],
@@ -1038,15 +1040,18 @@ mod tests {
     }
 
     #[test]
-    fn indoor_record_paints_its_own_background_color() {
+    fn a_record_indoors_or_without_a_sky_paints_its_own_background_color() {
         // xim EnvironmentManager.kt getClearColor — indoors never sees the dome, so
         // the backdrop is the record's background color (@76), not the sky.
-        let mut rec = rec_with_fog([0.5, 0.6, 0.7, 1.0]);
-        rec.indoors = true;
-        rec.background_color = [0.05, 0.04, 0.06, 1.0];
-        rec.skybox_colors[0] = [0.8, 0.7, 0.6, 1.0];
-        let got = zone_clear_color(Some(&rec), DEFAULT);
-        assert_color_close(got, Color::srgb(0.05, 0.04, 0.06));
+        for (indoors, sky_bands) in [(true, 10), (false, 0)] {
+            let mut rec = rec_with_fog([0.5, 0.6, 0.7, 1.0]);
+            rec.indoors = indoors;
+            rec.sky_bands = sky_bands;
+            rec.background_color = [0.05, 0.04, 0.06, 1.0];
+            rec.skybox_colors[0] = [0.8, 0.7, 0.6, 1.0];
+            let got = zone_clear_color(Some(&rec), DEFAULT);
+            assert_color_close(got, Color::srgb(0.05, 0.04, 0.06));
+        }
     }
 
     #[test]

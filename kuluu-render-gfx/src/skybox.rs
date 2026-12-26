@@ -243,11 +243,26 @@ fn dome_ring_colors(rec: &ffxi_dat::weather::WeatherRecord) -> [Vec4; 8] {
     rec.skybox_colors.map(Vec4::from_array)
 }
 
+/// The dome is hidden when the record draws no sky, so the clear colour shows.
+fn dome_visibility(rec: Option<&ffxi_dat::weather::WeatherRecord>) -> Visibility {
+    match rec {
+        Some(rec) if !rec.draws_sky() => Visibility::Hidden,
+        _ => Visibility::Inherited,
+    }
+}
+
 #[allow(clippy::type_complexity)]
 fn update_skybox(
     zone_weather: Res<ZoneWeather>,
     cam_q: Query<&Transform, (With<crate::weather::ZoneViewCamera>, Without<SkyboxSphere>)>,
-    mut sky_q: Query<(&mut Transform, &MeshMaterial3d<SkyboxGradientMaterial>), With<SkyboxSphere>>,
+    mut sky_q: Query<
+        (
+            &mut Transform,
+            &MeshMaterial3d<SkyboxGradientMaterial>,
+            &mut Visibility,
+        ),
+        With<SkyboxSphere>,
+    >,
     mut mats: ResMut<Assets<SkyboxGradientMaterial>>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     mut backdrop: ResMut<SkyBackdrop>,
@@ -257,9 +272,13 @@ fn update_skybox(
 ) {
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
 
-    let sky_mat = if let Ok((mut sky_xf, sky_mat)) = sky_q.single_mut() {
+    let sky_mat = if let Ok((mut sky_xf, sky_mat, mut visibility)) = sky_q.single_mut() {
         if sky_xf.translation != cam_pos {
             sky_xf.translation = cam_pos;
+        }
+        let want = dome_visibility(zone_weather.current.as_ref());
+        if *visibility != want {
+            *visibility = want;
         }
         Some(sky_mat.0.clone())
     } else {
@@ -346,6 +365,15 @@ mod dome_colour_tests {
     const NOON_MINUTES: u32 = 12 * 60;
 
     // Selbina's fine-weather noon record as shipped: the horizon ring's stored bytes.
+    #[test]
+    fn the_dome_is_hidden_only_for_a_record_that_draws_no_sky() {
+        let mut rec = ffxi_dat::weather::WeatherRecord::default();
+        assert_eq!(dome_visibility(Some(&rec)), Visibility::Hidden);
+        rec.sky_bands = 10;
+        assert_eq!(dome_visibility(Some(&rec)), Visibility::Inherited);
+        assert_eq!(dome_visibility(None), Visibility::Inherited);
+    }
+
     #[test]
     fn selbina_noon_horizon_ring_uploads_the_stored_record_colour() {
         let Ok(root) = ffxi_dat::DatRoot::from_env_or_default() else {
