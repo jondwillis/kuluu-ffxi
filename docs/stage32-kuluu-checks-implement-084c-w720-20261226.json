@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "actor": "implement-084c-w720",
+  "beads": ["kuluu-next-f6s0.31.3", "kuluu-next-3vkl0", "kuluu-next-2jj0.35", "kuluu-next-f6s0.67.123", "kuluu-next-fk50.205"],
+  "kuluu": {"commit": "a32ee3516", "profile": "run-client.py minimal-ui, --timing"},
+  "reference": "stored values only; no reference client was launched (pin 4cb22de1, game 30261102_0)",
+  "host": "load average 22 to 25 on 10 CPUs; other clients and builds ran",
+  "evidence_root": "artifacts/implement-084c-w720",
+  "cases": {
+    "metalworks_west_lift": {
+      "server": "shared xi-trial, zone:237 lease, one Kuluu client",
+      "reference_source": "artifacts/implement-084c-w609/ride1.json and ride2.json: eye above feet -0.539 at the top stop, -0.448 after the next descent, 3.0 behind",
+      "rider_at_x_-56.302": {
+        "ride_without_screenshot": {"top_eye_height": 9.444, "top_eye_above_feet": -0.539, "behind": 3.0, "next_descent_eye_above_feet": [-0.60, -0.448], "bottom_eye_above_feet": -0.448},
+        "ride_with_one_screenshot_at_feet_7.53": {"top_eye_height": 9.444, "top_eye_above_feet": -0.539, "behind": 3.0},
+        "first_descent_after_boarding_eye_above_feet": 1.441,
+        "verdict": "pass"
+      },
+      "rider_at_x_-56.632": {"top_eye_height": 11.890, "eye_above_feet": 1.907, "note": "the eye at x -53.63 is outside the upper gate door box, so no ceiling stops it; the reference was not observed at this spot"}
+    },
+    "fort_ghelsba_lift": {
+      "server": "shared xi-trial, zone:141 lease, one Kuluu client, ride started by !exec RunElevator",
+      "up_camera_east_of_player_x_2.43": {"behind": 4.0, "eye_above_feet": [2.602, 2.830], "verdict": "pass"},
+      "down_camera_west_of_player_x_4.5": {"behind": 3.213, "eye_above_feet": [2.224, 2.345], "ride_seconds": 7.6, "verdict": "pass"},
+      "up_camera_west_of_player": "the lower gate closes behind the camera and seats it 0.87 behind, 1.14 above; w704 did not run this direction of view"
+    },
+    "npc_hp0_idle": {
+      "server": "private local stack (--why inject), zone 100",
+      "injected": "artifacts/implement-084c-w684/mog-model0.bin",
+      "drawn_motion": "idl", "name_colour": "NPC green, as m0_ref.png", "tab_targets": true,
+      "block": "six 0.3 s forward taps stop at y 234.67 for hpp 0 and hpp 100 alike (NPC at y 235.85)",
+      "mob_killed_near": "ded, then cor0; name yellow to grey",
+      "mob_first_seen_dead": "cor at once; grey name",
+      "verdict": "pass"
+    },
+    "screenshot_stall": {
+      "frame_source": "FFXI_PERF_TRACE per-frame dt",
+      "ten_requests_1.5s_each_side": {"before": {"p50": 34.1, "p90": 45.9, "max": 108.2, "over_50ms_percent": 8.59}, "after": {"p50": 34.3, "p90": 54.2, "max": 147.4, "over_50ms_percent": 11.03}},
+      "25_requests_against_25_sham_queries_1s": {"shot": {"p50": 34.2, "p99": 68.3, "max": 108.1, "over_50ms": "30 of 707", "windows_with_a_frame_over_50ms_in_first_0.25s": 11}, "sham": {"p50": 33.9, "p99": 60.7, "max": 85.5, "over_50ms": "23 of 720", "windows_with_a_frame_over_50ms_in_first_0.25s": 3}},
+      "request_to_complete_file_seconds": [0.40, 0.57],
+      "files": "10 of 10 decode, not blank, 2560x1440; no .partial file",
+      "bad_path": "one 'Cannot save screenshot' error, client kept running",
+      "screenshot_then_close_after_1s": "file decodes",
+      "verdict": "no sub-second stall; a small excess of 50 to 80 ms frames follows a request on this loaded host, so the 50 ms limit is not shown. Re-run on an idle host."
+    },
+    "non_pc_battle_entry": {
+      "server": "private local stack, mob 17186887",
+      "routine_census_ntob": {"0_to_1": "started", "1_to_33": "none", "33_to_1": "started"},
+      "reference": "docs/paired-measurements-implement-084c-w652-20261226.json",
+      "verdict": "matched"
+    },
+    "mounted_nameplate": {
+      "setup": "!pos -342 -10 -154 235, Hume male, chocobo, focal 350, distance 4",
+      "eye_above_player": {"foot": 2.6397, "mounted": 2.7597, "after_dismount": 2.6397},
+      "glyph_bottom_screen_height": {"pitch_0.359": {"reference": 0.032, "kuluu": 0.0382}, "pitch_0.406": {"reference": 0.042, "kuluu": 0.0465}},
+      "reference_source": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+      "verdict": "matched: within 0.01 screen heights"
+    }
+  }
+}

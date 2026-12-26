@@ -288,12 +288,11 @@
   {
    "family": "world-render",
    "scenario": "Lift ride: camera keeps the chase view at the top stop",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "docs/lift-ride-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/mw1.json",
-   "identity": "084c-w704-3e710153b",
-   "reason_class": "needs-fix",
-   "reason": "Metalworks west lift, Kuluu 3e710153b: top-stop eye 3.0 behind, height 11.04 and 1.05 above the feet; reference 9.44 and 0.54 below. The next descent keeps 1.0 above."
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516",
+   "reason": "Metalworks west, rider at x -56.30: top eye 9.444, 0.539 below the feet, 3.0 behind, as the stored w609 reference, with and without a screenshot on the ride (a32ee3516)."
   },
   {
    "family": "world-render",

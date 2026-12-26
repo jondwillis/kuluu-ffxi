@@ -11769,12 +11769,11 @@
   {
    "family": "world-render",
    "scenario": "Own nameplate while mounted: height on screen at a matched camera",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference raises the camera pivot by 0.12 yalms while mounted; Kuluu does not, so the plate is clipped. The anchor height agrees.",
+   "status": "matched",
+   "reason": "a32ee3516: mounted eye 2.7597; glyph bottom 0.0382 against 0.032 at pitch 0.359 and 0.0465 against 0.042 at 0.406, within 0.01 of the stored w655 reference.",
    "bead": "kuluu-next-fk50.205",
-   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
-   "identity": "084c-w655-e7d827663"
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516"
   },
   {
    "family": "world-render",
