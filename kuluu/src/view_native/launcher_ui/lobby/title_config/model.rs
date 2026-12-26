@@ -35,9 +35,6 @@ pub(super) const MUSIC_CHOICES: usize = 8;
 /// Volume slider step in percent, as the reference steps it.
 const VOLUME_STEP: u8 = 1;
 
-/// Aspect slider step in percent. Unverified lead: the reference step size.
-const ASPECT_STEP: u8 = 5;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ConfigRow {
     TitleMusic,
@@ -92,6 +89,9 @@ pub(super) enum ConfigEvent {
     None,
     /// A value changed; write it to the store.
     Changed,
+    /// Left (`-1`) or Right (`1`) inside the Background Aspect Ratio slider. The level is
+    /// Config > Misc. 2's, not a title value.
+    StepAspect(i8),
     /// The Gamepad button: show the button assignments.
     OpenGamepad,
     /// The Display button: show the graphics screen.
@@ -106,7 +106,7 @@ pub(super) struct ConfigCursor {
     pub row: usize,
     /// The icon under the Title Music cursor. Confirm selects it.
     pub music: u8,
-    /// Whether Confirm entered the volume slider, where Left and Right step it.
+    /// Whether Confirm entered a slider, where Left and Right step it.
     pub editing: bool,
 }
 
@@ -116,7 +116,7 @@ impl ConfigCursor {
     }
 
     /// Applies one key. Up and Down stop at the ends. On Title Music, Left and
-    /// Right move the icon cursor and Confirm selects. On the volume row,
+    /// Right move the icon cursor and Confirm selects. On the volume and aspect rows,
     /// Confirm enters and leaves the slider; inside it, Up and Down do nothing
     /// and Escape leaves the slider only. Unverified lead: whether the
     /// reference wraps at the ends.
@@ -141,7 +141,7 @@ impl ConfigCursor {
                     settings.music = self.music;
                     return ConfigEvent::Changed;
                 }
-                ConfigRow::Volume => self.editing = true,
+                ConfigRow::Volume | ConfigRow::AspectRatio => self.editing = true,
                 ConfigRow::Gamepad => return ConfigEvent::OpenGamepad,
                 ConfigRow::Display => return ConfigEvent::OpenDisplay,
                 _ => {}
@@ -157,7 +157,7 @@ impl ConfigCursor {
                 self.music = next.clamp(0, MUSIC_CHOICES as i16 - 1) as u8;
                 ConfigEvent::None
             }
-            ConfigRow::Volume => ConfigEvent::None,
+            ConfigRow::Volume | ConfigRow::AspectRatio => ConfigEvent::None,
             row => step(row, settings, direction),
         }
     }
@@ -167,9 +167,7 @@ fn step(row: ConfigRow, settings: &mut TitleConfig, direction: i8) -> ConfigEven
     let before = settings.clone();
     match row {
         ConfigRow::Volume => settings.volume = slide(settings.volume, direction, VOLUME_STEP),
-        ConfigRow::AspectRatio => {
-            settings.aspect = slide(settings.aspect, direction, ASPECT_STEP);
-        }
+        ConfigRow::AspectRatio => return ConfigEvent::StepAspect(direction),
         ConfigRow::LogoutDestination => settings.logout_to_roster = direction > 0,
         ConfigRow::TitleMusic | ConfigRow::Gamepad | ConfigRow::Display => {}
     }

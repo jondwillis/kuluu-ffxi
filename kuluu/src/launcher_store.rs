@@ -298,7 +298,7 @@ impl Settings {
 
 /// The title Config values, kept with the launcher store. The lobby plays the
 /// title music at the volume, and the logout destination decides the screen
-/// after `/logout`. The aspect ratio is stored only.
+/// after `/logout`.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct TitleConfig {
     /// 0 is the newest title song, 1 to 6 are the numbered songs, 7 is random.
@@ -307,9 +307,6 @@ pub struct TitleConfig {
     /// Percent of the slider.
     #[serde(default = "TitleConfig::full")]
     pub volume: u8,
-    /// Percent of the slider.
-    #[serde(default = "TitleConfig::default_aspect")]
-    pub aspect: u8,
     /// `/logout` returns to the character roster, not the title menu.
     #[serde(default)]
     pub logout_to_roster: bool,
@@ -319,10 +316,6 @@ impl TitleConfig {
     fn full() -> u8 {
         100
     }
-
-    fn default_aspect() -> u8 {
-        55
-    }
 }
 
 impl Default for TitleConfig {
@@ -330,7 +323,6 @@ impl Default for TitleConfig {
         Self {
             music: 0,
             volume: Self::full(),
-            aspect: Self::default_aspect(),
             logout_to_roster: false,
         }
     }
