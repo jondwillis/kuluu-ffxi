@@ -1,0 +1,52 @@
+{
+ "actor": "implement-d433-w100",
+ "date": "2026-12-26",
+ "host": "Mac mini, not quiet: load average 10 to 29 on 8 CPUs during the samples (compiles and another worker's clients)",
+ "bead": "kuluu-next-56z7y",
+ "subjects": {
+  "reference": "xi-on-anything pinned build, baseline profile, --timing (30 FPS), Surveythrr",
+  "kuluu_fix": "kuluu-2c3750874, baseline profile, --timing, Surveythrn",
+  "kuluu_control": "kuluu-bb2e88e0c (before the fix), baseline profile, --timing, Surveyfoun"
+ },
+ "setup": "Local server slot 0 (--why inject), Selbina (46, 1.04, -47.5), characters idle. zone_settings zoneport to a header-logging wrapper of scripts/fault_proxy.py on udp 54318, then to the map on 57430. Times are client datagram arrivals at the proxy (loopback). Only header numbers, sizes and times were logged; no payload. The local database was discarded at release.",
+ "framing": "Bytes 0..2 (datagram number) and 2..4 (acknowledgement) are in the header, outside the encrypted part (ffxi-proto/src/framing.rs decrypt_in_place starts at FFXI_HEADER_SIZE).",
+ "repeats_carry_newer_ack": {
+  "verdict": "yes, confirmed in the proxy log and in the server source",
+  "source": "LandSandBoat map_networking.cpp MapNetworking::parse: when the client's acknowledgement is behind, it writes the client's newest datagram number into bytes 2..4 of the stored datagram and resends it.",
+  "first_run_repeats_newer_than_first_copy": {"reference": "70 of 70", "kuluu_fix": "71 of 72 (1 older, reordered)", "kuluu_control": "81 of 81"},
+  "stall_run_repeats_newer_than_first_copy": {"reference": "21 of 21", "kuluu_fix": "21 of 21", "kuluu_control": "59 of 59"}
+ },
+ "faults": {
+  "delay": "server to client delay 3000 ms for 40 s, then clear for 20 s",
+  "blackhole": "server to client blackhole 3.0 s every 3.6 s, 11 times",
+  "hold": "server to client datagrams held 3.0 s every 3.6 s, then released together, 11 times",
+  "stall": "client to server datagrams held and released together every 3.0 s, 14 times (the server answers only every 3 s; second launch of each subject)"
+ },
+ "send_gap_s": {
+  "base_idle": {"reference": "0.41 to 0.43", "kuluu_fix": "0.40 to 0.41", "kuluu_control": "0.40 to 0.41"},
+  "delay": {
+   "note": "A plain delay does not separate the builds: acknowledgements still arrive in a steady stream, only late. All three climb about 0.05 s a send, to 2.0 to 2.2 s, and fall by one base a send after the clear.",
+   "reference": {"sends": 33, "median": 1.17, "max": 2.19, "after_clear": [2.01, 2.06, 1.65, 1.27, 0.89, 0.44]},
+   "kuluu_fix": {"sends": 34, "median": 1.18, "max": 2.01, "after_clear": [2.06, 2.11, 1.70, 1.29, 0.89, 0.48]},
+   "kuluu_control": {"sends": 33, "median": 1.16, "max": 1.96, "after_clear": [2.01, 2.06, 1.65, 1.24, 0.84, 0.43]}
+  },
+  "blackhole": {
+   "note": "All three climb to about 0.7 and return to 0.41 in each open gap. It does not separate the builds.",
+   "median": {"reference": 0.55, "kuluu_fix": 0.56, "kuluu_control": 0.56}
+  },
+  "hold": {
+   "note": "The 0.6 s open gap lets one fresh in-sync exchange through, so it separates the builds only weakly.",
+   "median": {"reference": 0.57, "kuluu_fix": 0.56, "kuluu_control": 0.51},
+   "max": {"reference": 0.92, "kuluu_fix": 0.91, "kuluu_control": 0.66}
+  },
+  "stall": {
+   "note": "The discriminating case. Each release delivers one new server datagram and then copies with newer acknowledgements. The reference and the fix keep climbing; the control drops back to about 0.41.",
+   "reference": {"sends": 37, "median": 1.22, "max": 1.77, "after_clear": [1.30, 1.36, 0.98, 0.56, 0.41]},
+   "kuluu_fix": {"sends": 36, "median": 1.23, "max": 1.76, "after_clear": [1.70, 1.75, 1.34, 0.94, 0.52, 0.40]},
+   "kuluu_control": {"sends": 78, "median": 0.53, "max": 0.86, "after_clear": [0.66, 0.40]}
+  }
+ },
+ "unexplained": "The reference alone also sends at 0.27 to 0.38 s gaps for spans of about 10 s with no fault active (both launches). Kuluu never went under 0.39 s apart from the login burst. Cause not traced; not part of the slow-server rule.",
+ "verdict": "matched: kuluu-2c3750874 climbs 0.05 s a send and returns one base a send in sync, as the reference does",
+ "artifacts": "artifacts/implement-d433-w100/network/"
+}
