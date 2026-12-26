@@ -1,0 +1,141 @@
+//! The camera pose the Mog House views share: each eases its eye and look
+//! point toward its goal and hands the pose it drew to the view that takes
+//! over. No close-view builder runs on leaving: the reference's next camera
+//! starts from the close pose, as Kuluu's Layout view does.
+
+use bevy::prelude::*;
+
+use kuluu_render_core::components::IsSelf;
+use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
+use kuluu_render_core::view_camera::OperatorCamera;
+
+/// A camera pose as the reference eases it: the eye and the point it looks at.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub(crate) struct ViewPose {
+    pub(crate) eye: Vec3,
+    pub(crate) target: Vec3,
+}
+
+impl ViewPose {
+    pub(crate) fn transform(self) -> Transform {
+        Transform::from_translation(self.eye).looking_at(self.target, Vec3::Y)
+    }
+}
+
+/// The share of the remaining way a reference view moves toward its goal
+/// each update, at its [`REFERENCE_FPS`].
+const EASE_PER_REFERENCE_FRAME: f32 = 0.3;
+const REFERENCE_FPS: f32 = 30.0;
+pub(crate) const REFERENCE_FRAME_SECONDS: f32 = 1.0 / REFERENCE_FPS;
+
+/// `from` moved toward `to` by the reference's ease over `seconds`, the same
+/// path at any frame rate.
+pub(crate) fn eased(from: Vec3, to: Vec3, seconds: f32) -> Vec3 {
+    let left = (1.0 - EASE_PER_REFERENCE_FRAME).powf(seconds * REFERENCE_FPS);
+    to + (from - to) * left
+}
+
+/// The least distance along the taken-over camera's sight at which its look
+/// target is placed.
+const LEAST_OPENING_REACH: f32 = 1.0;
+
+/// The pose of a camera a view takes over. A transform holds no look target, so
+/// it is put on the line of sight where that line passes the player.
+pub(crate) fn taken_over_pose(camera: &Transform, player: Option<Vec3>) -> ViewPose {
+    let eye = camera.translation;
+    let sight: Vec3 = *camera.forward();
+    let across = sight.xz();
+    let reach = player
+        .filter(|_| across.length_squared() > f32::EPSILON)
+        .map(|player| (player - eye).xz().dot(across) / across.length_squared())
+        .unwrap_or(0.0)
+        .max(LEAST_OPENING_REACH);
+    ViewPose {
+        eye,
+        target: eye + sight * reach,
+    }
+}
+
+/// The pose a Mog House view drew last frame, which the view that takes over
+/// eases from. The chase camera has by then written its own pose again.
+#[derive(Resource, Debug, Default)]
+pub(crate) struct ShownViewPose {
+    pose: Option<ViewPose>,
+    written: bool,
+}
+
+impl ShownViewPose {
+    /// The pose a view that opens this frame starts from.
+    pub(crate) fn take_over(&self, camera: &Transform, player: Option<Vec3>) -> ViewPose {
+        self.pose.unwrap_or_else(|| taken_over_pose(camera, player))
+    }
+
+    pub(crate) fn show(&mut self, pose: ViewPose) {
+        self.pose = Some(pose);
+        self.written = true;
+    }
+}
+
+fn forget_view_pose(mut shown: ResMut<ShownViewPose>) {
+    if !shown.written {
+        shown.pose = None;
+    }
+    shown.written = false;
+}
+
+/// The player's place, for [`taken_over_pose`].
+pub(crate) type PlayerBody<'w, 's> =
+    Query<'w, 's, &'static Transform, (With<IsSelf>, Without<OperatorCamera>)>;
+
+/// Keeps [`ShownViewPose`] for the Mog House views.
+pub(crate) struct ViewPosePlugin;
+
+impl Plugin for ViewPosePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ShownViewPose>()
+            .add_systems(Update, forget_view_pose.after(MogLayoutCameraSet));
+    }
+}
+
+/// Adds [`ViewPosePlugin`] once for all the views that share it.
+pub(crate) fn add_view_pose(app: &mut App) {
+    if !app.is_plugin_added::<ViewPosePlugin>() {
+        app.add_plugins(ViewPosePlugin);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_taken_over_camera_looks_past_the_player() {
+        let pivot = Vec3::new(1.0, 1.15, -2.0);
+        let camera = Transform::from_translation(pivot + Vec3::new(0.0, 1.5, 4.0))
+            .looking_at(pivot, Vec3::Y);
+        let pose = taken_over_pose(&camera, Some(Vec3::new(1.0, 0.0, -2.0)));
+        assert!(pose.eye.distance(camera.translation) < 1e-5, "{pose:?}");
+        assert!(pose.target.distance(pivot) < 1e-5, "{pose:?}");
+        let alone = taken_over_pose(&camera, None);
+        let ahead = camera.translation + *camera.forward() * LEAST_OPENING_REACH;
+        assert!(alone.target.distance(ahead) < 1e-5, "{alone:?}");
+    }
+
+    #[test]
+    fn a_shown_pose_is_forgotten_after_a_frame_without_a_view() {
+        let mut app = App::new();
+        add_view_pose(&mut app);
+        let drawn = ViewPose {
+            eye: Vec3::ONE,
+            target: Vec3::ZERO,
+        };
+        app.world_mut().resource_mut::<ShownViewPose>().show(drawn);
+        app.update();
+        let camera = Transform::from_xyz(0.0, 0.0, 5.0);
+        let held = app.world().resource::<ShownViewPose>();
+        assert_eq!(held.take_over(&camera, None), drawn);
+        app.update();
+        let held = app.world().resource::<ShownViewPose>();
+        assert_eq!(held.take_over(&camera, None).eye, camera.translation);
+    }
+}

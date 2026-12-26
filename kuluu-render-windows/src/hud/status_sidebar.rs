@@ -18,6 +18,10 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 /// these lines, so its labels, job lines and vitals run wider than the bare face.
 const TRACKING: LetterSpacing = LetterSpacing::Px(TRACKING_PX);
 const TRACKING_PX: f32 = 0.75;
+/// Room on each side of a capital I in an all-capital label, as a share of the text
+/// size. The reference gives I about as wide a cell as the other capitals, so VIT
+/// and INT run as wide as STR.
+const CAPITAL_I_BEARING_EM: f32 = 0.18;
 /// The room of a name or job line: [`space::PANEL_WIDTH`] less the frame border and
 /// [`IDENTITY_PADDING`].
 const IDENTITY_LINE_WIDTH: style::Length = style::Length::points(104.0);
@@ -118,6 +122,65 @@ pub(super) fn value_row_margin(label: &str) -> UiRect {
     }
 }
 
+/// A label as runs of one letter spacing each, and the room before its first
+/// letter. Only an all-capital label gives a capital I its side bearings.
+fn label_runs(label: &str) -> (f32, Vec<(String, f32)>) {
+    let bearing = if label.chars().all(|c| c.is_ascii_uppercase()) {
+        TEXT_SIZE.pt() * CAPITAL_I_BEARING_EM
+    } else {
+        0.0
+    };
+    let room = |c: Option<char>| if c == Some('I') { bearing } else { 0.0 };
+    let mut runs: Vec<(String, f32)> = Vec::new();
+    let mut chars = label.chars().peekable();
+    while let Some(c) = chars.next() {
+        // Letter spacing follows its letter, so the room before an I sits on the
+        // letter ahead of it.
+        let spacing = TRACKING_PX + room(Some(c)) + room(chars.peek().copied());
+        match runs.last_mut() {
+            Some((run, last)) if *last == spacing => run.push(c),
+            _ => runs.push((c.to_string(), spacing)),
+        }
+    }
+    (room(label.chars().next()), runs)
+}
+
+/// Writes `label` into a label text entity, one span for each further run of
+/// [`label_runs`].
+fn set_label(entity: &mut EntityCommands, label: &str) {
+    let (lead, runs) = label_runs(label);
+    let mut runs = runs.into_iter();
+    let (first, spacing) = runs.next().unwrap_or_else(|| (String::new(), TRACKING_PX));
+    entity.despawn_related::<Children>().insert((
+        Text::new(first),
+        LetterSpacing::Px(spacing),
+        Node {
+            padding: UiRect::left(style::Length::points(lead).val()),
+            ..default()
+        },
+    ));
+    entity.with_children(|text| {
+        for (run, spacing) in runs {
+            text.spawn((
+                TextSpan::new(run),
+                status_text_style(),
+                TextColor(theme::TEXT),
+            ))
+            .insert(LetterSpacing::Px(spacing));
+        }
+    });
+}
+
+/// The label a sidebar value line shows.
+#[derive(Component, Default)]
+struct LineLabel(&'static str);
+
+fn spell_labels(mut commands: Commands, labels: Query<(Entity, &LineLabel), Changed<LineLabel>>) {
+    for (entity, label) in &labels {
+        set_label(&mut commands.entity(entity), label.0);
+    }
+}
+
 /// One label and value line of a Status column that is drawn once, with the
 /// value's gear or buff bonus in [`theme::GOOD`].
 pub(super) fn spawn_value_line(
@@ -134,11 +197,10 @@ pub(super) fn spawn_value_line(
             ..line(JustifyContent::SpaceBetween)
         })
         .with_children(|row| {
-            row.spawn((
-                Text::new(label),
-                status_text_style(),
-                TextColor(theme::TEXT),
-            ));
+            set_label(
+                &mut row.spawn((status_text_style(), TextColor(theme::TEXT))),
+                label,
+            );
             let mut text = row.spawn((
                 Text::new(base),
                 status_text_style(),
@@ -212,6 +274,7 @@ impl Plugin for StatusSidebarPlugin {
                     (
                         update_status_sidebar,
                         arrange_value_rows,
+                        spell_labels,
                         fit_identity_lines,
                     )
                         .chain(),
@@ -605,7 +668,13 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     panel
                         .spawn((ValueRow(index), line(JustifyContent::SpaceBetween)))
                         .with_children(|row| {
-                            text(row, StatusSidebarText::Label(index), "");
+                            row.spawn((
+                                StatusSidebarText::Label(index),
+                                LineLabel::default(),
+                                Text::new(""),
+                                status_text_style(),
+                                TextColor(theme::TEXT),
+                            ));
                             row.spawn((
                                 StatusSidebarText::Value(index),
                                 Text::new(""),
@@ -758,6 +827,7 @@ fn update_status_sidebar(
     mut sidebar: Query<&mut Node, (With<StatusSidebar>, Without<ExpFill>)>,
     mut texts: Query<(&StatusSidebarText, &mut Text, &mut TextColor)>,
     mut raises: Query<(&ValueRaise, &mut TextSpan)>,
+    mut labels: Query<(&StatusSidebarText, &mut LineLabel)>,
     mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
     mut master: Query<
         &mut Node,
@@ -879,16 +949,25 @@ fn update_status_sidebar(
             StatusSidebarText::Name => model.name.as_str(),
             StatusSidebarText::Job => model.job.as_str(),
             StatusSidebarText::SubJob => model.sub_job.as_str(),
-            StatusSidebarText::Label(index) => model.lines.get(index).map_or("", |l| l.0),
             StatusSidebarText::Level => model.level.as_str(),
             StatusSidebarText::Exp => model.exp.as_str(),
             StatusSidebarText::Next => model.next.as_str(),
             StatusSidebarText::Value(_)
+            | StatusSidebarText::Label(_)
             | StatusSidebarText::ExpLabel
             | StatusSidebarText::NextLabel => continue,
         };
         if **text != want {
             **text = want.to_string();
+        }
+    }
+    for (role, mut label) in &mut labels {
+        let StatusSidebarText::Label(index) = *role else {
+            continue;
+        };
+        let want = model.lines.get(index).map_or("", |line| line.0);
+        if label.0 != want {
+            label.0 = want;
         }
     }
     for (raise, mut span) in &mut raises {
@@ -974,14 +1053,14 @@ fn update_covered_name_box(
 /// level lines above it, and narrows the TP and attribute lines to
 /// [`STAT_COLUMN_WIDTH`], as the reference does.
 fn arrange_value_rows(
-    texts: Query<(&StatusSidebarText, &Text)>,
+    labels: Query<(&StatusSidebarText, &LineLabel)>,
     mut rows: Query<(&ValueRow, &mut Node)>,
 ) {
     for (row, mut node) in &mut rows {
-        let label = texts
+        let label = labels
             .iter()
             .find(|(role, _)| **role == StatusSidebarText::Label(row.0))
-            .map_or("", |(_, text)| text.as_str());
+            .map_or("", |(_, label)| label.0);
         let display = if label.is_empty() {
             Display::None
         } else {
@@ -1387,6 +1466,51 @@ mod tests {
             .filter(|spacing| **spacing != TRACKING)
             .count();
         assert_eq!(untracked, 0);
+    }
+
+    #[test]
+    fn a_capital_i_takes_the_room_of_the_other_capitals() {
+        let bearing = TEXT_SIZE.pt() * CAPITAL_I_BEARING_EM;
+        let (plain, wide) = (TRACKING_PX, TRACKING_PX + bearing);
+        let runs = |runs: &[(&str, f32)]| -> Vec<(String, f32)> {
+            runs.iter().map(|(t, s)| (t.to_string(), *s)).collect()
+        };
+        assert_eq!(label_runs("STR"), (0.0, runs(&[("STR", plain)])));
+        assert_eq!(
+            label_runs("VIT"),
+            (0.0, runs(&[("VI", wide), ("T", plain)]))
+        );
+        assert_eq!(
+            label_runs("INT"),
+            (bearing, runs(&[("I", wide), ("NT", plain)]))
+        );
+        assert_eq!(
+            label_runs("AGI"),
+            (0.0, runs(&[("A", plain), ("GI", wide)]))
+        );
+        assert_eq!(label_runs("ILv"), (0.0, runs(&[("ILv", plain)])));
+    }
+
+    #[test]
+    fn a_status_label_with_an_i_is_drawn_in_spaced_runs() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|column| {
+                spawn_value_line(column, "VIT", "8", UiRect::ZERO);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let mut spans = world.query::<(&TextSpan, &LetterSpacing, &ChildOf)>();
+        let (span, spacing, parent) = spans.single(world).expect("one further run");
+        assert_eq!(span.0, "T");
+        assert_eq!(*spacing, TRACKING);
+        let root = parent.parent();
+        assert_eq!(world.get::<Text>(root).expect("text").0, "VI");
+        assert_ne!(
+            *world.get::<LetterSpacing>(root).expect("spacing"),
+            TRACKING
+        );
     }
 
     /// TP and the attributes end in a column inside the window; ILv and the

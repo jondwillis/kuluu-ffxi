@@ -19,6 +19,10 @@ pub use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::{CameraMode, OperatorCamera};
 
+use crate::mog_view_pose::{
+    add_view_pose, eased, PlayerBody, ShownViewPose, ViewPose, REFERENCE_FRAME_SECONDS,
+};
+
 /// The key the reference reads as the view key in the Layout, besides the
 /// first-person toggle.
 pub const LAYOUT_VIEW_KEY: KeyCode = KeyCode::KeyV;
@@ -51,15 +55,12 @@ pub const LAYOUT_FOV_DEG: f32 = 75.0;
 /// Mog House. Other rooms were not observed.
 const ROOM_CENTRE: Vec3 = Vec3::ZERO;
 
-/// The least distance along the taken-over camera's sight at which its look
-/// target is placed.
-const LEAST_OPENING_REACH: f32 = 1.0;
-
 /// Shows the room while a Layout level is open.
 pub struct MogLayoutViewPlugin;
 
 impl Plugin for MogLayoutViewPlugin {
     fn build(&self, app: &mut App) {
+        add_view_pose(app);
         app.init_resource::<MogLayoutView>().add_systems(
             Update,
             (
@@ -121,23 +122,10 @@ pub fn take_view_key(
     true
 }
 
-/// A camera pose as the reference eases it: the eye and the point it looks at.
-#[derive(Debug, Default, Clone, Copy, PartialEq)]
-struct LayoutPose {
-    eye: Vec3,
-    target: Vec3,
-}
-
-impl LayoutPose {
-    fn transform(self) -> Transform {
-        Transform::from_translation(self.eye).looking_at(self.target, Vec3::Y)
-    }
-}
-
 /// What the view eases toward.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 struct LayoutGoal {
-    pose: LayoutPose,
+    pose: ViewPose,
     /// The distance the eye is held at from the eased target, which only the
     /// top-down view does.
     distance: Option<f32>,
@@ -151,7 +139,7 @@ impl LayoutGoal {
             LayoutViewMode::TopDown => {
                 let target = Vec3::new(at.x, ROOM_CENTRE.y + LOOK_RISE, at.z);
                 return Self {
-                    pose: LayoutPose {
+                    pose: ViewPose {
                         eye: target + TOP_DOWN_OFFSET,
                         target,
                     },
@@ -163,7 +151,7 @@ impl LayoutGoal {
         };
         let back = (side * centre.z + TILTED_EYE_BACK).min(TILTED_EYE_LIMIT);
         Self {
-            pose: LayoutPose {
+            pose: ViewPose {
                 eye: ROOM_CENTRE
                     + Vec3::new(
                         TILTED_EYE_EAST_SHARE * centre.x,
@@ -177,7 +165,7 @@ impl LayoutGoal {
     }
 
     /// `from` moved toward this goal over `seconds`.
-    fn step(self, from: LayoutPose, seconds: f32) -> LayoutPose {
+    fn step(self, from: ViewPose, seconds: f32) -> ViewPose {
         let target = eased(from.target, self.pose.target, seconds);
         let mut eye = eased(from.eye, self.pose.eye, seconds);
         if let Some(distance) = self.distance {
@@ -186,7 +174,7 @@ impl LayoutGoal {
                 .unwrap_or_else(|| TOP_DOWN_OFFSET.normalize());
             eye = target + away * distance;
         }
-        LayoutPose { eye, target }
+        ViewPose { eye, target }
     }
 }
 
@@ -197,20 +185,8 @@ pub fn layout_camera_pose(mode: LayoutViewMode, centre: Vec3, upper_floor: bool)
     goal.step(goal.pose, 0.0).transform()
 }
 
-/// The share of the remaining way the reference view moves toward its goal
-/// each frame, at its [`REFERENCE_FPS`].
-const EASE_PER_REFERENCE_FRAME: f32 = 0.3;
-const REFERENCE_FPS: f32 = 30.0;
-const REFERENCE_FRAME_SECONDS: f32 = 1.0 / REFERENCE_FPS;
 /// Absorbs the rounding of summed frame times.
 const FRAME_SLACK_SECONDS: f32 = 1e-5;
-
-/// `from` moved toward `to` by the reference's ease over `seconds`, the same
-/// path at any frame rate.
-fn eased(from: Vec3, to: Vec3, seconds: f32) -> Vec3 {
-    let left = (1.0 - EASE_PER_REFERENCE_FRAME).powf(seconds * REFERENCE_FPS);
-    to + (from - to) * left
-}
 
 /// The running ease of an open view. Holding the top-down distance is not
 /// linear, so the pose advances in whole reference frames and the time left
@@ -219,14 +195,14 @@ fn eased(from: Vec3, to: Vec3, seconds: f32) -> Vec3 {
 struct LayoutEase {
     goal: LayoutGoal,
     /// The pose at the last whole reference frame.
-    frame: LayoutPose,
-    shown: LayoutPose,
+    frame: ViewPose,
+    shown: ViewPose,
     /// Time since `frame`.
     over: f32,
 }
 
 impl LayoutEase {
-    fn from_pose(pose: LayoutPose, goal: LayoutGoal) -> Self {
+    fn from_pose(pose: ViewPose, goal: LayoutGoal) -> Self {
         Self {
             goal,
             frame: pose,
@@ -235,7 +211,7 @@ impl LayoutEase {
         }
     }
 
-    fn advance(&mut self, goal: LayoutGoal, seconds: f32) -> LayoutPose {
+    fn advance(&mut self, goal: LayoutGoal, seconds: f32) -> ViewPose {
         if goal != self.goal {
             self.goal = goal;
             self.frame = self.shown;
@@ -251,28 +227,12 @@ impl LayoutEase {
     }
 }
 
-/// The pose of the camera the view takes over. A transform holds no look
-/// target, so it is put on the line of sight where that line passes the player.
-fn taken_over_pose(camera: &Transform, player: Option<Vec3>) -> LayoutPose {
-    let eye = camera.translation;
-    let sight: Vec3 = *camera.forward();
-    let across = sight.xz();
-    let reach = player
-        .filter(|_| across.length_squared() > f32::EPSILON)
-        .map(|player| (player - eye).xz().dot(across) / across.length_squared())
-        .unwrap_or(0.0)
-        .max(LEAST_OPENING_REACH);
-    LayoutPose {
-        eye,
-        target: eye + sight * reach,
-    }
-}
-
 fn place_layout_camera(
     mut view: ResMut<MogLayoutView>,
     time: Res<Time>,
     mut ease: Local<Option<LayoutEase>>,
-    player: Query<&Transform, (With<IsSelf>, Without<OperatorCamera>)>,
+    player: PlayerBody,
+    mut shown_pose: ResMut<ShownViewPose>,
     mut cameras: Query<&mut Transform, With<OperatorCamera>>,
 ) {
     if !view.active {
@@ -288,9 +248,10 @@ fn place_layout_camera(
     let goal = LayoutGoal::new(view.mode, view.centre, view.upper_floor);
     let running = ease.get_or_insert_with(|| {
         let player = player.iter().next().map(|body| body.translation);
-        LayoutEase::from_pose(taken_over_pose(camera, player), goal)
+        LayoutEase::from_pose(shown_pose.take_over(camera, player), goal)
     });
     let shown = running.advance(goal, time.delta_secs());
+    shown_pose.show(shown);
     // Bevy south is +Z.
     let eye_north = shown.eye.z <= shown.target.z;
     if view.eye_north != eye_north {
@@ -376,7 +337,7 @@ mod tests {
     /// The record's eye positions are given to three or four places.
     const TOLERANCE: f32 = 2e-3;
 
-    fn settled(mode: LayoutViewMode, centre: Vec3, upper_floor: bool) -> LayoutPose {
+    fn settled(mode: LayoutViewMode, centre: Vec3, upper_floor: bool) -> ViewPose {
         let goal = LayoutGoal::new(mode, centre, upper_floor);
         goal.step(goal.pose, 0.0)
     }
@@ -387,7 +348,7 @@ mod tests {
     }
 
     #[track_caller]
-    fn assert_pose(got: LayoutPose, eye: Vec3, target: Vec3) {
+    fn assert_pose(got: ViewPose, eye: Vec3, target: Vec3) {
         assert_near(got.eye, eye);
         assert_near(got.target, target);
     }
@@ -473,11 +434,11 @@ mod tests {
     /// opening, from the chase camera.
     #[test]
     fn the_first_frames_match_the_reference_rows() {
-        let chase = |height: f32, look: f32| LayoutPose {
+        let chase = |height: f32, look: f32| ViewPose {
             eye: Vec3::new(-0.0007, height, 4.0),
             target: Vec3::new(0.0, look, 0.0),
         };
-        let first = |from: LayoutPose, mode, centre| {
+        let first = |from: ViewPose, mode, centre| {
             let goal = LayoutGoal::new(mode, centre, false);
             LayoutEase::from_pose(from, goal).advance(goal, REFERENCE_FRAME_SECONDS)
         };
@@ -532,17 +493,31 @@ mod tests {
         }
     }
 
+    /// The reference's camera log at leaving a dress view: the top-down view
+    /// takes the close pose over, not the pose the chase camera wrote.
     #[test]
-    fn the_taken_over_camera_looks_past_the_player() {
-        let pivot = Vec3::new(1.0, 1.15, -2.0);
-        let camera = Transform::from_translation(pivot + Vec3::new(0.0, 1.5, 4.0))
-            .looking_at(pivot, Vec3::Y);
-        let pose = taken_over_pose(&camera, Some(Vec3::new(1.0, 0.0, -2.0)));
-        assert_pose(pose, camera.translation, pivot);
-        let alone = taken_over_pose(&camera, None);
-        assert_near(
-            alone.target,
-            camera.translation + *camera.forward() * LEAST_OPENING_REACH,
+    fn the_view_takes_over_the_pose_a_close_view_drew() {
+        let mut app = app();
+        let chase = Transform::from_xyz(0.0, 2.65, 4.0);
+        let camera = app.world_mut().spawn((OperatorCamera, chase)).id();
+        app.world_mut().resource_mut::<MogLayoutView>().centre = Vec3::new(-3.3, 0.0, 5.0);
+        app.world_mut()
+            .resource_mut::<ShownViewPose>()
+            .show(ViewPose {
+                eye: Vec3::new(-2.3396, 1.2471, 4.6791),
+                target: Vec3::new(-3.3, 1.1597, 6.6),
+            });
+        show_for(
+            &mut app,
+            Some(MogHouseMenuLevel::Layout),
+            REFERENCE_FRAME_SECONDS,
+        );
+        let pose = *app.world().get::<Transform>(camera).unwrap();
+        assert_near(pose.translation, Vec3::new(-1.0421, 5.8424, 1.705));
+        let sight = Vec3::new(-3.3, 0.9018, 6.12) - pose.translation;
+        assert!(
+            pose.forward().distance(sight.normalize()) < 1e-4,
+            "{pose:?}"
         );
     }
 
@@ -674,7 +649,7 @@ mod tests {
             REFERENCE_FRAME_SECONDS,
         );
         let goal = LayoutGoal::new(LayoutViewMode::TopDown, Vec3::ZERO, false);
-        let from = LayoutPose {
+        let from = ViewPose {
             eye: chase.translation,
             target: pivot,
         };

@@ -634,15 +634,11 @@
   {
    "family": "quests-roe",
    "scenario": "Quests root: width of the numeric value digits (Sparks 1200)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Sparks value 1200 is 37 px wide in Kuluu 0675659b8 against 32 px in the stored reference frame (1.16); right edges match. Decided 2026-12-26 survey-97b8: needs-fix, because 1.16 is outside the 0.9 to 1.1 tolerance. The width comes from the owned font figures, so the fix waits on the font work of kuluu-next-zqlo.31.98.",
-   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json",
+   "status": "matched",
+   "reason": "Sparks 1200 is 34 px wide against the reference's 32 px (1.06; before 37 px, 1.16). Value right edges stay within 1 px of the earlier build. Only the Quests root values take the closer digit pitch: no numeric text style is shared with other windows.",
+   "evidence": "artifacts/implement-d433-w145/quests_root.png; artifacts/implement-d433-w145/quests_before.png; docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json",
    "identity": "november",
-   "bead": "kuluu-next-zqlo.31.137",
-   "needs": [
-    "kuluu-next-zqlo.31.98"
-   ]
+   "bead": "kuluu-next-zqlo.31.137"
   },
   {
    "family": "quests-roe",

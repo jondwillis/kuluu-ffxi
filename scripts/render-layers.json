@@ -140,6 +140,7 @@
   "mog_layout": "world",
   "mog_layout_view": "world",
   "mog_mannequin_view": "world",
+  "mog_view_pose": "world",
   "mog_view_state": "core",
   "moon_material": "gfx",
   "motion_clock": "core",

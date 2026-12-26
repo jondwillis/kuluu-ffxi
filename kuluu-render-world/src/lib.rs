@@ -41,6 +41,7 @@ pub mod mog_layout;
 pub mod mog_layout_view;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_mannequin_view;
+pub mod mog_view_pose;
 pub mod mouse;
 pub mod nameplate;
 pub mod nameplate_billboard;

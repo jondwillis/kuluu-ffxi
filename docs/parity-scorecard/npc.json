@@ -4605,7 +4605,7 @@
    "scenario": "Event 0x47 position send: the player entity moves on the position reply, not on the send (Qulun Dome event 50)",
    "status": "matched",
    "reason_class": "n/a",
-   "reason": "Kuluu d919d79e9, 2026-12-24: c2s 0x015 stays at the start point through the walk and after c2s 0x05C; after the s2c 0x065 mode 1 reply it is 60.226 / -10.605 / 24.008 and the 0x05B end (EndPara 0) follows, as the stored reference half (implement-c399-w27). On this server the reply precedes the 0x052 release in one datagram. A release that arrives before the reply was not observed; EventVm::ack_server still releases on the release alone (source reading).",
+   "reason": "Kuluu d919d79e9, 2026-12-24: c2s 0x015 stays at the start point through the walk and after c2s 0x05C; after the s2c 0x065 mode 1 reply it is 60.226 / -10.605 / 24.008 and the 0x05B end (EndPara 0) follows, as the stored reference half (implement-c399-w27). On this server the reply precedes the 0x052 release in one datagram. A release that arrives before the reply was not observed; the event scene holds the poll until both arrive (ffxi-event/src/vm/scene.rs OP_POSITION_UPDATE; unit test event_state_contract covers both orders).",
    "bead": "kuluu-next-f6s0.18.11.8.9",
    "evidence": "artifacts/implement-0e8f-w25/q148-order.txt; docs/event-player-walk-collision-observations-implement-c399-w27-20261224.json",
    "identity": "november"
