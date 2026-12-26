@@ -567,6 +567,32 @@ impl MmbParents<'_> {
     }
 }
 
+/// How much model work one frame may take.
+#[derive(Debug, PartialEq, Eq)]
+struct MmbLoadPace {
+    spawn_budget: usize,
+    max_in_flight: usize,
+}
+
+impl MmbLoadPace {
+    /// The small budget keeps frames even while the world shows. Behind the black overlay a long
+    /// frame is unseen, and the overlay waits for the near models, so a small budget there only
+    /// makes the black longer.
+    fn new(world_hidden: bool) -> Self {
+        if world_hidden {
+            Self {
+                spawn_budget: 1024,
+                max_in_flight: 512,
+            }
+        } else {
+            Self {
+                spawn_budget: 96,
+                max_in_flight: 64,
+            }
+        }
+    }
+}
+
 pub fn process_load_mmb_requests(
     mut events: MessageReader<LoadMmbRequest>,
     mut commands: Commands,
@@ -590,7 +616,10 @@ pub fn process_load_mmb_requests(
         Option<Res<kuluu_render_core::snapshot::SceneState>>,
         Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     ),
-    mut in_flight: ResMut<MmbLoadInFlight>,
+    (mut in_flight, arrival): (
+        ResMut<MmbLoadInFlight>,
+        Option<Res<kuluu_render_core::zone_arrival::ZoneArrivalState>>,
+    ),
     actor_root: Res<kuluu_render_core::dat_root::ActorDatRoot>,
 ) {
     let mut newly_parsed: Vec<((u32, usize), Option<LoadedMmb>)> = Vec::new();
@@ -674,9 +703,8 @@ pub fn process_load_mmb_requests(
         }
     };
 
-    const MMB_SPAWN_BUDGET: usize = 96;
     const HEAVY: usize = 8;
-    const MMB_MAX_INFLIGHT: usize = 64;
+    let pace = MmbLoadPace::new(arrival.is_some_and(|arrival| arrival.is_loading()));
     let mut spawned = 0usize;
     let mut newly_pooled: Vec<u32> = Vec::new();
     let mut retained: std::collections::VecDeque<LoadMmbRequest> =
@@ -718,7 +746,7 @@ pub fn process_load_mmb_requests(
 
                 let pool_exists = tex_pools_res.by_file.contains_key(&req.file_id);
                 let cost = if pool_exists { 1 } else { HEAVY };
-                if spawned > 0 && spawned + cost > MMB_SPAWN_BUDGET {
+                if spawned > 0 && spawned + cost > pace.spawn_budget {
                     queue.budget_deferred = true;
                     queue.near_placements_waiting |= is_zone_placement(&req);
                     retained.push_back(req);
@@ -1062,7 +1090,8 @@ pub fn process_load_mmb_requests(
                 }
             }
             None => {
-                if !in_flight.tasks.contains_key(&asset) && in_flight.tasks.len() < MMB_MAX_INFLIGHT
+                if !in_flight.tasks.contains_key(&asset)
+                    && in_flight.tasks.len() < pace.max_in_flight
                 {
                     let pool = AsyncComputeTaskPool::get();
                     let (file_id, chunk_idx) = (req.file_id, req.chunk_idx);
@@ -1239,7 +1268,7 @@ mod tests {
     use super::{
         drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins,
         mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
-        LoadedMmb, MmbLoadOrigins, MmbLoadRadii, MmbParseCache, NamedTexture,
+        LoadedMmb, MmbLoadOrigins, MmbLoadPace, MmbLoadRadii, MmbParseCache, NamedTexture,
         MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
@@ -1254,6 +1283,13 @@ mod tests {
 
     fn player_at(player: Option<Vec3>) -> MmbLoadOrigins {
         MmbLoadOrigins { player, view: None }
+    }
+
+    #[test]
+    fn models_load_faster_while_the_overlay_hides_the_world() {
+        let (hidden, shown) = (MmbLoadPace::new(true), MmbLoadPace::new(false));
+        assert!(hidden.spawn_budget >= 8 * shown.spawn_budget);
+        assert!(hidden.max_in_flight > shown.max_in_flight);
     }
 
     #[test]
