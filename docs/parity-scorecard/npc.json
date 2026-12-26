@@ -4866,6 +4866,46 @@
    "bead": "kuluu-next-yxn4.138",
    "evidence": "docs/event-758-brightness-paired-implement-d433-w96-20261226.json; artifacts/implement-d433-w96/highangle.png",
    "identity": "d433-w96-bb2e88e0c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-kept control lock (zone 44 event 3): walking and turning are refused after the event",
+   "status": "matched",
+   "reason": "Both clients refuse walk and turn.",
+   "bead": "kuluu-next-yxn4.135",
+   "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-kept control lock (zone 44 event 3): the command menu and F1 self target stay available",
+   "needs": [
+    "kuluu-next-yxn4.142"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the menu and targets self; Kuluu 2c3750874 refuses both.",
+   "bead": "kuluu-next-yxn4.135",
+   "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json; artifacts/implement-d433-w99/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-kept control lock: a s2c 0x05B mode 5 position reset releases it",
+   "status": "matched",
+   "reason": "Walk, turn and menu work after the injected reset on both.",
+   "bead": "kuluu-next-yxn4.135",
+   "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-kept control lock: a zone change releases it",
+   "status": "matched",
+   "reason": "Walk, turn and menu work after !zone 230 on both.",
+   "bead": "kuluu-next-yxn4.135",
+   "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json",
+   "identity": "november"
   }
  ]
 }
