@@ -2938,8 +2938,10 @@ impl SessionState {
     fn clear_learned_receipts(&mut self) -> bool {
         let automaton_cleared = self.self_automaton.take().is_some();
         let monstrosity_cleared = self.monstrosity.clear();
+        let merit_cleared = self.progression.merit.take().is_some();
         let changed = automaton_cleared
             || monstrosity_cleared
+            || merit_cleared
             || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()

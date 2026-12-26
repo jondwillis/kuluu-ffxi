@@ -56,8 +56,12 @@ struct Pending {
 }
 
 /// The job the editor binds: main Blue Mage selects the Main table, otherwise sub Blue Mage
-/// the Sub table. The level is the matching CLISTATUS level.
+/// the Sub table. The level is the matching CLISTATUS level. Nothing binds until the
+/// ability recasts have been received.
 fn binding(snapshot: &SceneSnapshot) -> Option<(usize, u8)> {
+    if !snapshot.ability_recasts_received {
+        return None;
+    }
     let jobs = snapshot.received_clistatus_jobs?;
     if jobs.main_job == BLUE_JOB {
         Some((0, jobs.main_level))
@@ -66,6 +70,16 @@ fn binding(snapshot: &SceneSnapshot) -> Option<(usize, u8)> {
     } else {
         None
     }
+}
+
+/// The slot count and point maximum for `level`, with the received point adjustment.
+fn capacity(snapshot: &SceneSnapshot, level: u8) -> (usize, u16) {
+    let (slots, base) = editor::capacity(level);
+    let bonus = snapshot
+        .progression
+        .merit
+        .map_or(0, |merit| merit.blue_magic_points);
+    (slots, base + u16::from(bonus))
 }
 
 /// The received selection of the bound table, when it is a Blue Magic record of the current
@@ -101,7 +115,7 @@ fn editor_data(
 ) -> Option<(Data, usize, [u8; 2])> {
     let (table, level) = binding(snapshot)?;
     let (selected, prefix) = received(snapshot, table)?;
-    let (slots, max_points) = editor::capacity(level);
+    let (slots, max_points) = capacity(snapshot, level);
     let mut learned: Vec<_> = snapshot
         .spells_known
         .iter()
@@ -871,6 +885,7 @@ mod tests {
             stage: Stage::InZone,
             self_char_id: Some(7),
             zone_id: Some(231),
+            ability_recasts_received: true,
             received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
                 main_job: main,
                 main_level: 99,
@@ -897,6 +912,33 @@ mod tests {
             }),
             ..SceneSnapshot::default()
         }
+    }
+
+    #[test]
+    fn the_received_adjustment_raises_the_point_maximum() {
+        let mut snapshot = bound_snapshot(16, 3);
+        assert_eq!(capacity(&snapshot, 8), (6, 10));
+        snapshot.progression.merit = Some(kuluu_snapshot::MeritValues {
+            blue_magic_points: 0,
+            ..Default::default()
+        });
+        assert_eq!(capacity(&snapshot, 99), (20, 55));
+        snapshot.progression.merit = Some(kuluu_snapshot::MeritValues {
+            blue_magic_points: 63,
+            ..Default::default()
+        });
+        assert_eq!(capacity(&snapshot, 99), (20, 118));
+        assert_eq!(capacity(&snapshot, 0), (0, 63));
+    }
+
+    #[test]
+    fn nothing_binds_before_the_ability_recasts_arrive() {
+        let snapshot = SceneSnapshot {
+            ability_recasts_received: false,
+            ..bound_snapshot(16, 3)
+        };
+        assert_eq!(binding(&snapshot), None);
+        assert!(!editable(&snapshot));
     }
 
     #[test]
