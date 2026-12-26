@@ -1,0 +1,54 @@
+{
+ "id": "event-kept-lock-paired-implement-d433-w99-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-yxn4.135",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 15 FPS",
+  "kuluu": "2c3750874, baseline",
+  "server": "own local server slot 1 (--why inject), host Mac mini",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)",
+  "timing": "not evidence: a compile and another trial ran on the host"
+ },
+ "setup": "!zone 44, GM !cs 3, menu 'Teleport to Upper Jeuno?', Up then Enter (Yes). With !cs no NPC owns the event and no warp happens. Keys: numpad8 walk, numpad4 turn, numpad minus menu, F1 self target, Tab.",
+ "lock_kept": {
+  "reference": true,
+  "kuluu": true
+ },
+ "while_locked": {
+  "walk": {
+   "reference": "refused",
+   "kuluu": "refused"
+  },
+  "turn": {
+   "reference": "refused",
+   "kuluu": "refused"
+  },
+  "command_menu": {
+   "reference": "opens",
+   "kuluu": "refused"
+  },
+  "f1_self_target": {
+   "reference": "targets",
+   "kuluu": "refused"
+  },
+  "tab": {
+   "reference": "not observed",
+   "kuluu": "no target"
+  }
+ },
+ "release_mode_5": {
+  "method": "!inject of s2c 0x05B with mode 5, own charid and target index, current position (mode byte at +0x16). !pos sends 0x05B mode 0 (POSMODE NORMAL), so it was not used.",
+  "reference": "walk, turn and menu work",
+  "kuluu": "walk, turn and menu work"
+ },
+ "release_zone_change": {
+  "method": "!zone 230 while locked",
+  "reference": "walk, turn and menu work",
+  "kuluu": "walk, turn, menu and F1 work"
+ },
+ "camera": "This event has no camera shot: both clients kept the pre-event view after it.",
+ "other_events": "267:57 and 11:56 not needed.",
+ "result": "lock and both releases matched; menu and target while locked different, needs-fix",
+ "fix_bead": "kuluu-next-yxn4.142",
+ "evidence": "artifacts/implement-d433-w99/ yxn4-135-menu-locked.jpg, yxn4-135-target-locked.jpg, yxn4-135-after-event.jpg, probe.sh, r_ref.bin, r_nat.bin"
+}
