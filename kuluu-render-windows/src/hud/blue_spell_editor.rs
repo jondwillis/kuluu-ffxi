@@ -28,6 +28,7 @@ use crate::hud::menu_list::{
 };
 use crate::hud::status_sidebar::IDENTITY_PADDING;
 use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length, PanelTitle};
+use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -136,8 +137,9 @@ impl Plugin for BlueSpellEditorUiPlugin {
             app.add_plugins(MenuListPlugin);
         }
         app.init_resource::<BlueSpellView>()
+            .init_resource::<YesNoPrompt>()
             .add_systems(self.spawn_schedule, (spawn_root, spawn_family_root))
-            .add_systems(Update, draw.before(MenuListSet));
+            .add_systems(Update, (draw, publish_prompt).before(MenuListSet));
     }
 }
 
@@ -173,6 +175,36 @@ fn spawn_family_root(mut commands: Commands) {
             ..default()
         },
     ));
+}
+
+const REMOVE_ALL_QUESTION: &str = "Remove all set blue magic spells?";
+
+/// Publishes the Remove All question to the shared Yes | No window and clears it
+/// when the editor or the question closes.
+fn publish_prompt(mode: Res<InputMode>, view: Res<BlueSpellView>, mut prompt: ResMut<YesNoPrompt>) {
+    let want = view
+        .0
+        .as_ref()
+        .filter(|_| editor_open(&mode))
+        .and_then(|view| view.cursor.prompt)
+        .map(|yes| (REMOVE_ALL_QUESTION.to_owned(), usize::from(!yes)));
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        // Another feature may own the prompt; clear only this question.
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| text == REMOVE_ALL_QUESTION)
+            {
+                prompt.0 = None;
+            }
+        }
+    }
 }
 
 /// Icon option the catalogue art qualifies; the editor draws the same icons as the lists.
@@ -494,10 +526,6 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
             .spawn((DetailPane, detail))
             .with_children(|detail| detail_box(detail, data));
     });
-    if let Some(yes) = data.cursor.prompt {
-        root.spawn(frame_parts(LIST_WIDTH))
-            .with_children(|prompt| prompt_box(prompt, yes));
-    }
 }
 
 /// The Type window or the Remove All question holds the cursor.
@@ -683,29 +711,6 @@ fn status_box(
     for (name, value) in &status.lines {
         spawn_value_line(p, name, value, value_row_margin(name));
     }
-}
-
-fn prompt_box(p: &mut ChildSpawnerCommands, yes: bool) {
-    label(p, "Remove all set blue magic spells?", theme::TITLE);
-    p.spawn(Node {
-        column_gap: Length::points(12.0).val(),
-        ..default()
-    })
-    .with_children(|answers| {
-        for (text, chosen) in [("Yes", yes), ("No", !yes)] {
-            let color = if chosen { theme::CURSOR } else { theme::TEXT };
-            let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
-            state.lit = chosen;
-            state.pointed = chosen;
-            node.padding = UiRect::horizontal(space::GUTTER.times(2.0).val());
-            answers
-                .spawn((state, node, fill, edge))
-                .with_children(|plate| {
-                    label(plate, text, color);
-                    menu_field::spawn_pointer(plate);
-                });
-        }
-    });
 }
 
 #[cfg(test)]
@@ -960,8 +965,30 @@ mod tests {
             prompt: Some(false),
             ..default()
         });
-        assert_eq!(asked.len(), 7, "rows plus the Yes and No plates");
-        assert_eq!(asked.iter().filter(|m| m.1).count(), 1);
+        assert_eq!(asked.len(), 5, "rows only: the question has its own window");
+        assert_eq!(asked.iter().filter(|m| m.1).count(), 0);
+    }
+
+    #[test]
+    fn the_remove_all_question_stands_in_the_shared_question_window() {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::default();
+        stack.push(MenuKind::BlueSpells);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(BlueSpellView(Some(data(Cursor {
+                prompt: Some(false),
+                ..default()
+            }))))
+            .init_resource::<YesNoPrompt>()
+            .add_systems(Update, publish_prompt);
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((REMOVE_ALL_QUESTION.to_owned(), 1))
+        );
+        app.world_mut().resource_mut::<BlueSpellView>().0 = None;
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
     }
 
     #[test]
