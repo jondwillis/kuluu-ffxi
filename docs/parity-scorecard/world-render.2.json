@@ -11896,6 +11896,15 @@
    "bead": "kuluu-next-yjb4j",
    "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
    "identity": "084c-w701-5434f66d7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
+   "status": "matched",
+   "reason": "Both clients draw the sky dome in the indoor zone 60 instance; no background outside the dome is visible, so the +76 replacement cannot show. Sky patches at matched maximum pitch (Vana 13:54) differ by 7 to 12 of 255, within 26; dark geometry differs by the same amount. The record's +76 differs from sky ring 0 by 1 of 255, so the sample position stays unobserved.",
+   "bead": "kuluu-next-dwfc.8.11",
+   "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
+   "identity": "084c-w709-d601a0203"
   }
  ]
 }
