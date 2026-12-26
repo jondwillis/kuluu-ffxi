@@ -61,14 +61,34 @@ def user_line(text):
 
 
 class Rows(unittest.TestCase):
+    @staticmethod
+    def rows(**states):
+        return {name: dict(zip(('status', 'reason_class', 'bead'), (*state, None, None)[:3])) for name, state in states.items()}
+
     def test_transitions_separate_fixed_rows_from_rows_born_matched(self):
-        before = {'a': 'different', 'b': 'missing', 'c': 'matched', 'd': 'matched', 'gone': 'matched'}
-        after = {'a': 'matched', 'b': 'missing', 'c': 'different', 'd': 'matched', 'e': 'matched', 'f': 'missing',
-                 'g': 'unverified'}
+        before = self.rows(a=('different',), b=('missing',), c=('matched',), d=('matched',), gone=('matched',))
+        after = self.rows(a=('matched',), b=('missing',), c=('different',), d=('matched',), e=('matched',), f=('missing',),
+                          g=('unverified',))
         counts = flow_report.transitions(before, after)
         self.assertEqual((counts['fixed'], counts['regressed']), (1, 1))
         self.assertEqual((counts['born_matched'], counts['born_open'], counts['born_other']), (1, 1, 1))
         self.assertEqual((counts['removed'], counts['rows']), (1, 7))
+        self.assertEqual((counts['unsettled'], counts['settled_open'], counts['reopened'], counts['born_unsettled']), (4, 1, 1, 2))
+
+    def test_a_decision_settles_a_row_and_an_unverified_row_can_settle(self):
+        before = self.rows(a=('different', 'needs-fix'), b=('unverified',), c=('excluded',))
+        after = self.rows(a=('different', 'intentional'), b=('matched',), c=('excluded',))
+        counts = flow_report.transitions(before, after)
+        self.assertEqual((counts['settled_open'], counts['unsettled'], counts.get('fixed', 0)), (2, 0, 0))
+
+    def test_a_row_added_settled_counts_only_under_a_bug_bead(self):
+        after = self.rows(a=('matched', None, 'k-bug'), b=('matched', None, 'k-task'), c=('matched',), d=('excluded',))
+        cell = flow_report.transitions({}, after)
+        counts = flow_report.settled_counts(cell, {'k-bug'})
+        self.assertEqual((counts['settled'], counts['born_fixed'], counts['born_checked']), (1, 1, 2))
+        counts = flow_report.settled_counts(cell, None)
+        self.assertEqual((counts['settled'], counts['born_fixed'], counts['born_checked']), (0, None, 3))
+        self.assertIn('tracker not reachable', flow_report.rows_text(counts))
 
 
 class Transcripts(unittest.TestCase):
@@ -108,6 +128,8 @@ class Transcripts(unittest.TestCase):
         self.assertEqual(flow_report.weighted(tokens, 'us.anthropic.claude-fable-5-2'), (4000 + 5000 + 100 + 20000, True))
         self.assertEqual(flow_report.weighted({**tokens, 'cw1h': 1000}, 'claude-sonnet-5-5'), (1000 + 2000 + 50 + 5000, True))
         self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5', fast=True), (2 * 7300, True))
+        for name in ('sonnet', 'opus'):
+            self.assertEqual(flow_report.rates(f'claude-{name}-5-6'), flow_report.rates(f'claude-{name}-5-5'))
         self.assertEqual(flow_report.weighted(tokens, 'gpt-6.2-sol'), (7300, False))
         self.assertEqual(flow_report.rates('claude-fable-5')['cr'], 0.5)
         self.assertEqual(flow_report.rates('accounts/fireworks/models/glm-5p3')['out'], 2.2)
@@ -342,7 +364,14 @@ class Trial(unittest.TestCase):
         self.assertEqual([(s['from'], s['change'], s['stats']['fixed_rows_per_day']) for s in status['segments']],
                          [('2026-12-12', 'trial start', 40.0), ('2026-12-13', 'niced builds', 70.0)])
         lines, _ = flow_report.verdict_lines({'trial': status}, check_gates=False)
-        self.assertIn('from 2026-12-13 (niced builds): 70.0 fixed/day', '\n'.join(lines))
+        self.assertIn('from 2026-12-13 (niced builds): 0.0 settled/day', '\n'.join(lines))
+
+    def test_the_window_reports_settled_rows_closed_beads_and_what_is_left(self):
+        days = [dict(self.day('2026-12-05', 1, 0, 30_000_000), settled=10, closed=4, unsettled=90),
+                dict(self.day('2026-12-06', 0, 0, 30_000_000), settled=20, closed=None, unsettled=75)]
+        stats = flow_report.window_stats(days, '2026-12-05', '2026-12-07')
+        self.assertEqual((stats['settled_rows_per_day'], stats['closed_beads_per_day'], stats['tokens_per_settled_row'],
+                          stats['unsettled_rows']), (15.0, 2.0, 2_000_000, 75))
 
     def test_a_rule_without_a_value_leaves_the_verdict_undecided(self):
         status = self.status([self.day('2026-12-12', 50, 0, 0)], '2026-12-15')

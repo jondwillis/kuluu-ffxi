@@ -28,7 +28,9 @@ The implement session collects that evidence itself, closes the request, and con
 Implement mode also ranks the open implementation Beads that block the most census gaps.
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
-Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
+Bead groups that own unsettled scorecard rows come first, because only those rows move the parity goal.
+Within that, groups are ordered by best priority, then by unsettled rows, then by size. Beads in a group follow the same order.
+Implement mode also lists the re-trial queue: unsettled rows whose owner is closed, which no ready Bead brings up.
 A group where another live session holds a Bead comes after every free group, so sessions spread out without a `--parent`.
 Gap groups are ordered by best priority, then by nearness to closure, then by provider reachability, then by size.
 Nearness to closure: a residual gap (one branch split from a scored gap) comes first.
@@ -318,18 +320,23 @@ def busy_parents(records, actor='', live=None):
 
 
 def batches(beads, unsettled, busy=()):
-    """Group Beads by parent and order the groups: free groups, then groups in `busy`, each set ending with the Beads that have no parent."""
+    """Group Beads by parent and order the groups.
+
+    Free groups come before groups in `busy`. In each set, groups with unsettled rows come first, and the Beads
+    that have no parent come last among groups that are otherwise equal.
+    """
     groups = collections.defaultdict(list)
     for bead in beads:
         groups[parent_of(bead)].append(bead)
 
     def group_key(item):
         parent, members = item
-        return (parent in busy, not parent, min(b.get('priority', 4) for b in members),
-                -sum(unsettled[b['id']] for b in members), -len(members), parent)
+        owners = [b for b in members if unsettled[b['id']]]
+        return (parent in busy, not owners, not parent, min(b.get('priority', 4) for b in owners or members),
+                -sum(unsettled[b['id']] for b in owners), -len(members), parent)
 
     def bead_key(bead):
-        return bead.get('priority', 4), -unsettled[bead['id']], bead['id']
+        return not unsettled[bead['id']], bead.get('priority', 4), -unsettled[bead['id']], bead['id']
 
     return [(parent, sorted(members, key=bead_key)) for parent, members in sorted(groups.items(), key=group_key)]
 
@@ -501,6 +508,21 @@ def scorecard_line(rows, states):
             f"undecided reason class {totals['undecided']}; re-trial queue {len(queue)}")
 
 
+def print_ownerless(rows, states, limit):
+    """List the unsettled rows that no ready Bead brings up: a closed owner, an owner not in the tracker, or none."""
+    queue, unknown = scorecard.retrial_queue(rows, states)
+    bare = [row for row in rows if not row.get('bead') and not scorecard.settled(row) and row.get('status') != 'excluded']
+    stray = queue + unknown + bare
+    if not stray:
+        return
+    print(f'Unsettled rows without an open owner: {len(stray)}. Re-trial each row, or reopen its Bead '
+          'or give the row an open one; do not leave it here.')
+    for row in stray[:limit]:
+        print(f"  {row.get('bead') or '(no Bead)':24} {row['status']:10} {row['family']}: {row['scenario'][:80]}")
+    if len(stray) > limit:
+        print(f'  ... {len(stray) - limit} more: python3 scripts/parity_scorecard.py --check-beads')
+
+
 def unsettled_rows(rows):
     return collections.Counter(
         row['bead'] for row in rows
@@ -554,6 +576,9 @@ def main(argv=None):
         if len(free) > args.limit:
             print(f'  ... {len(free) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
 
+    if args.mode == 'implement' and not args.parent:
+        print_ownerless(rows, {name: record.get('status') for name, record in records.items()}, args.limit)
+
     if args.mode == 'implement':
         gaps = census_gaps_store.load_gaps(root=ROOT)
         ranking = implementation_blockers(gaps, records, args.parent)
@@ -586,7 +611,8 @@ def main(argv=None):
     busy = busy_parents(records, actor, census_wait.live_lease_owners())
     grouped = batches(kept, unsettled, busy)
     shared = sum(1 for parent, _ in grouped if parent in busy)
-    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups; '
+    owners = sum(1 for bead in kept if unsettled[bead['id']])
+    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups, {owners} own unsettled rows and come first; '
           f'{shared} groups have a Bead that another session holds and come last')
     for parent, members in grouped[:args.batches]:
         total = sum(unsettled[b['id']] for b in members)
