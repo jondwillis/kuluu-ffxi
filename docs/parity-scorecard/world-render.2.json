@@ -11644,6 +11644,14 @@
    "bead": "kuluu-next-f6s0.31.8",
    "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok ground light across dawn (Vana'diel 5:25 to 6:50, weather none, same pose and minute)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.203",
+   "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
+   "identity": "084c-w628-3b8fe867c-local"
   }
  ]
 }
