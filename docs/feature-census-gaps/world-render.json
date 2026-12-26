@@ -4935,10 +4935,13 @@
   {
    "family": "world-render",
    "scenario": "Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-yjb4j",
-   "basis": "Kuluu sky band 108 against 54 in the reference, but the reference scene hour read 3.0 beside a HUD of 15:00 to 16:00, so the hours may differ"
+   "basis": "Kuluu sky band 108 against 54 in the reference, but the reference scene hour read 3.0 beside a HUD of 15:00 to 16:00, so the hours may differ",
+   "scorecard_rows": [
+    "world-render: Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients"
+   ]
   }
  ]
 }

@@ -11888,6 +11888,15 @@
    "bead": "kuluu-next-f6s0.67.122",
    "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 at equal hours: sky band reference/Kuluu 57.6/55.6 at 3:17 and 107.2/108.3 at 15:17; mid sky 66.3/60.7 and 125.8/126.9. The earlier 2x difference compared a 3:00 sky with a 15:00 sky.",
+   "bead": "kuluu-next-yjb4j",
+   "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
+   "identity": "084c-w701-5434f66d7"
   }
  ]
 }

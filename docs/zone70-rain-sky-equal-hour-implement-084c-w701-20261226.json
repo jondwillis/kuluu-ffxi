@@ -1,0 +1,19 @@
+{
+ "bead": "kuluu-next-yjb4j",
+ "actor": "implement-084c-w701",
+ "date": "2026-12-26",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, 15 FPS"},
+ "kuluu": {"source": "5434f66d7", "profile": "baseline, minimal-ui, 15 FPS"},
+ "server": "local slot 6, --why weather; !addtime offsets 1898 s and 16 s",
+ "scenario": "Zone 70, !pos 144 40 5, !setweather 6 (rain at weight 1.0 for the 3:17 and 15:17 frames), Weather Effects ON, focal 350",
+ "clock_sources": "Reference: scene clock (reference_readback.py clock_of), environment override -1, hold false. Kuluu: VanaSky.hour (key-drive sun_screen), which the skybox and weather lighting read. Read together: 12:45 and 12.755, 12:47 and 12.791, 12:49 and 12.828; 3:16 and 3.28; 15:13 and 15.213. Both HUD clocks agree with them.",
+ "grey_means_1280x720": {
+  "boxes": {"sky_band": [300, 20, 1000, 125], "mid_sky": [100, 300, 500, 500]},
+  "hour_03_17": {"reference": {"band": 57.6, "mid": 66.3}, "kuluu": {"band": 55.6, "mid": 60.7}},
+  "hour_12_55_weather_ramping": {"reference": {"band": 137.5, "mid": 158.2}, "kuluu": {"band": 134.7, "mid": 161.5}},
+  "hour_15_17": {"reference": {"band": 107.2, "mid": 125.8}, "kuluu": {"band": 108.3, "mid": 126.9}}
+ },
+ "verdict": "matched: every box differs by under 10% at an equal hour",
+ "earlier_reading": "The 54 against 108 of docs/weather-effects-off-clouds-paired-implement-084c-w691-20261226.json matches a reference sky at 3:00 (57.6 here) beside a Kuluu sky at 15:00 (108.3 here): two different hours. The reference did read scene hour 3.0 then. Why that reference's HUD was recorded as 15:00 to 16:00 is not established; it did not recur.",
+ "artifacts": "artifacts/implement-084c-w701/zone70_sky_{0317,1255,1517}.jpg"
+}
