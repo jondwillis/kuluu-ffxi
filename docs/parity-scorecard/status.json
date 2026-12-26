@@ -1334,6 +1334,14 @@
    "bead": "kuluu-next-56z7y",
    "evidence": "docs/slow-server-send-gap-paired-implement-d433-w100-20261226.json; artifacts/implement-d433-w100/network/",
    "identity": "d433-w100-2c3750874"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon help: name and description (Protect, Vorseal)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.1",
+   "evidence": "artifacts/implement-084c-w667/st602b_kuluu.png, vorseal_kuluu.png vs rst1_ref.png, rst2_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }

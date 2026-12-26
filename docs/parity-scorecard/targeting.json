@@ -977,6 +977,16 @@
    "bead": "kuluu-next-n2df.29",
    "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring from Ephauge in Southern San d'Oria (-2,-2,56) picks Gizel next",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu picks Tales' Beginning first; the reference skips it and picks Gizel.",
+   "bead": "kuluu-next-n2df.29",
+   "evidence": "artifacts/implement-084c-w667/tab56_kuluu.png, tab555_kuluu.png vs t1_ref.png, u1_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }
