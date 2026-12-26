@@ -1510,6 +1510,17 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "084c-w712-f901c428c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, frames and particle census with draw matrices",
+   "kuluu_commit": "f901c428c",
+   "kuluu_profile": "run-client.py baseline, --timing; stage31 build",
+   "server": "local synthetic provider slot 5 (--why overlay)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w696-5434f66d7": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

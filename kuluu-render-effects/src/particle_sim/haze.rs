@@ -20,6 +20,7 @@ use super::{
     empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
     start_routine_auto_run, ActorAttach, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks,
     LiveGenerator, ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
+    WORLD_PARTICLE_VEL_BASIS,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -90,9 +91,10 @@ fn haze_generator(
     }
 }
 
-/// Maps the DAT frame of a camera-space element to Bevy view space. The reference census puts
-/// `gds0` elements at +z 0.12 ahead of the eye with +y above the centre (`docs/camera-space-distortion-observations-20261220.json`), and Bevy's
-/// view looks down -z with +y up.
+/// Maps the DAT frame of a camera-space haze element to Bevy view space. It keeps DAT +y above the
+/// centre, from a reading of the `gds0` draw matrix
+/// (`docs/camera-space-distortion-observations-20261220.json`). Camera-space mesh elements draw DAT
+/// +y below the centre ([`place_in_camera_space`]); the haze path's y sign is not re-measured.
 const CAMERA_SPACE_BASIS: Vec3 = Vec3::new(1.0, 1.0, -1.0);
 
 /// The live generator for a scheduler-started 0x22 generator whose elements live in camera
@@ -130,9 +132,11 @@ const CAMERA_SPACE_DRAW_DEPTH: f32 = 0.20;
 
 /// Makes `g` a camera-space mesh generator: its elements keep their base and ring offset in view
 /// space (`ParticleGeneratorDef::element_projection`), and the attach frame places nothing.
+/// The mesh and its position draw with DAT +y below the centre, so a glyph quad reads upright
+/// (`docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json`).
 pub(super) fn place_in_camera_space(g: &mut LiveGenerator) {
     g.camera_space = true;
-    g.vel_basis = CAMERA_SPACE_BASIS;
+    g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
     g.origin = Vec3::ZERO;
     g.actor_local = false;
 }
