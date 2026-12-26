@@ -1,0 +1,143 @@
+{
+ "title": "kuluu-next-ptu4.36/.37/.38: paired check of combat popups and reaction effects",
+ "actor": "implement-084c-w535",
+ "date": "2026-12-25",
+ "identity": {
+  "host": "MacBook",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing",
+  "kuluu": "commit 540f623d1 (stage 13), baseline menu profile, minimal-ui --timing",
+  "server": "shared xi-trial under lease zone:100",
+  "characters": "Surveyfour (reference, actor), Surveyfoun (Kuluu, observer); West Ronfaure (-429,-50.4,368); Forest Hare 17186877 held NO_MOVE and unkillable, despawned after"
+ },
+ "method": "Per case: reference_packet_tap s2c 0x028, burst_capture at 30 fps on both windows, particle and routine census polled on both sides. Times are seconds after the 0x028 of that action. Frames, tap.json, census.json and sheets under artifacts/implement-084c-w535/<capture>.",
+ "limits": "One sample per case. Host load 34 to 69 (stage build); accepted captures ran at 35.7 fps with gaps of 31 ms. Census polls about 10 Hz, so routine and particle times are within 0.1 s. Frames were resized to 800 px wide after the reading. Surveyfour was found with GodMode=1; it was off for the captures and restored.",
+ "popups": [
+  {
+   "case": "158",
+   "fixture": "DNC99 Quickstep, hare EVA 3000, engaged",
+   "status": "matched",
+   "reference": "Miss! about 2.0 to 2.6",
+   "kuluu": "Miss! about 2.0 to 2.6",
+   "capture": "ja158",
+   "bead": "kuluu-next-ptu4.36"
+  },
+  {
+   "case": "324",
+   "fixture": "DRG99 Jump, hare EVA 3000, not engaged",
+   "status": "matched",
+   "reference": "Miss! 1.4 to 1.9",
+   "kuluu": "Miss! 1.4 to 1.9",
+   "capture": "jump324",
+   "bead": "kuluu-next-ptu4.36"
+  },
+  {
+   "case": "110",
+   "fixture": "Violent Flourish, hare with STUN immunity",
+   "status": "matched",
+   "reference": "43 from 1.9",
+   "kuluu": "43 from 2.1",
+   "capture": "flourish110",
+   "bead": "kuluu-next-ptu4.36"
+  },
+  {
+   "case": "522",
+   "fixture": "Violent Flourish",
+   "status": "matched",
+   "reference": "42 from 2.0",
+   "kuluu": "42 from 2.2",
+   "capture": "flourish522",
+   "bead": "kuluu-next-ptu4.36"
+  },
+  {
+   "case": "163",
+   "fixture": "Wind Knife +1 melee",
+   "status": "matched",
+   "reference": "35 then 2, second 0.4 after",
+   "kuluu": "35 then 2, second 0.5 after",
+   "capture": "ae163",
+   "bead": "kuluu-next-ptu4.37"
+  },
+  {
+   "case": "229",
+   "fixture": "Enfire with a Bronze Knife",
+   "status": "matched",
+   "reference": "41 at 0.6, 25 at 1.0",
+   "kuluu": "41 at 0.7, 25 at 1.1",
+   "capture": "ae229",
+   "bead": "kuluu-next-ptu4.37"
+  },
+  {
+   "case": "44",
+   "fixture": "Blaze Spikes power 30, hare melee, hare ACC +2000",
+   "status": "matched",
+   "reference": "1 on the player at 0.5; 30 over the hare 1.3 to 2.0",
+   "kuluu": "1 at 0.6; 30 over the hare 1.4 to 2.0",
+   "capture": "spikes44",
+   "bead": "kuluu-next-ptu4.37"
+  }
+ ],
+ "reaction_effects": [
+  {
+   "case": "add-effect 1 (Enfire)",
+   "fixture": "as 229",
+   "status": "matched",
+   "reference": "wapr, hit3 with hit1 at the same poll; g030..g033 peak 20/17/17/6 over the hare",
+   "kuluu": "same routines and peaks; hit3 starts 0.04 s before hit1",
+   "capture": "ae229",
+   "bead": "kuluu-next-ptu4.38"
+  },
+  {
+   "case": "add-effect 3 (Wind Knife +1)",
+   "fixture": "as 163",
+   "status": "matched",
+   "reference": "wapr, hit9; green burst then rings on the hare to about 1.9",
+   "kuluu": "same, to about 1.7",
+   "capture": "ae163",
+   "bead": "kuluu-next-ptu4.38"
+  },
+  {
+   "case": "spikes 1 (Blaze Spikes)",
+   "fixture": "as 44",
+   "status": "matched",
+   "reference": "sb00 with hit2, flames from about 0.7 around the player, hit3 on the hare from about 1.1",
+   "kuluu": "same routines; flames from about 1.0, hit3 about 1.1",
+   "capture": "spikes44",
+   "bead": "kuluu-next-ptu4.38"
+  }
+ ],
+ "start_delay_finding": "The expected 4 tick late start was not seen. In the reference hit3 and hit9 begin at the same poll as hit1; atpr itself is older (elapsed 6 to 10) but its effect child is not. Kuluu starts them within 0.05 s of hit1.",
+ "regression": [
+  {
+   "case": "melee with no added effect",
+   "result": "no atpr, wapr, hit3, hit9 or sb00 routine and no g03x, g09x or gs0x generator on either side",
+   "capture": "melee"
+  },
+  {
+   "case": "critical hit",
+   "result": "number, ring burst and, with Enfire, fire look alike",
+   "capture": "ae229 (tap record 4), dual"
+  },
+  {
+   "case": "miss",
+   "result": "light green Miss!, no spark, on both",
+   "capture": "ae229, ja158"
+  },
+  {
+   "case": "dual wield, Bronze Knife main and Wind Knife +1 sub",
+   "result": "main-hand crit 61 with no wind effect; off-hand 35 with hit9 and its own 2, on both",
+   "capture": "dual"
+  }
+ ],
+ "new_differences": [
+  {
+   "bead": "kuluu-next-ptu4.39",
+   "observation": "Kuluu keeps the Lethargic Daze effect (gnm0, gnm1) on the hare; the reference's ends at once.",
+   "capture": "ja158"
+  },
+  {
+   "bead": "kuluu-next-ptu4.40",
+   "observation": "A melee result during an ability animation: the reference shows the number at the packet with no swing; Kuluu plays the swing and shows it about 0.8 s later.",
+   "capture": "flourish522, flourish110"
+  }
+ ]
+}

@@ -11319,92 +11319,64 @@
   {
    "family": "world-render",
    "scenario": "Job-ability miss: Miss! popup over the target (message 158)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Quickstep, hare EVA 3000, engaged. Reference: Miss! (light green) over the hare, about 1.9 to 2.5 s after the 0x028 (ja-miss3 is the clean swing-free sample). Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: light green Miss! over the hare from about 2.0 to 2.6 s after the 0x028, as the reference.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ja-miss3/; artifacts/implement-084c-w506/ja-miss3.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Job-ability miss naming the target: Miss! popup over the target (message 324)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DRG99 Jump, hare EVA 3000, not engaged. Reference: Miss! over the hare, about 1.35 to 1.95 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: Miss! over the hare from 1.4 to 1.9 s after the 0x028, as the reference.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/jump324/; artifacts/implement-084c-w506/jump324.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/jump324-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Job-ability damage: number popup over the target (message 110)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Violent Flourish, hare made stun immune. Reference: near-white number 167 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 43 over the hare from 2.1 s after the 0x028; reference from 1.9 s.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish110/; artifacts/implement-084c-w506/flourish110.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish110-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Violent Flourish stun: number popup over the target (message 522)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Violent Flourish on a hare. Reference: near-white number 165 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 42 over the hare from 2.2 s after the 0x028; reference from 2.0 s.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish522/; artifacts/implement-084c-w506/flourish522.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Weapon additional-effect damage: second number popup over the target (message 163)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Wind Knife +1 (20568) melee. Reference: 37 then a second number 1 over the hare, second about 0.3 s after the first. Kuluu 9b08a54a8: only 37.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: second number 2 over the hare about 0.5 s after the first; reference about 0.4 s.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae163/; artifacts/implement-084c-w506/ae163.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae163-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Enspell additional damage: second number popup over the target (message 229)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "player Enfire, melee. Reference: 36 then a second number 25 over the hare, second about 0.4 s after the first. Kuluu 9b08a54a8: only 36.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: second number 25 over the hare about 0.4 s after the first, as the reference.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae229/; artifacts/implement-084c-w506/ae229.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae229-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spikes damage: number popup over the attacker (message 44)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "player Blaze Spikes (power 30), hare melee. Reference: salmon 1 over the player at 0.5 s, near-white 30 over the hare at about 1.4 to 2.0 s. Kuluu 9b08a54a8: no 30 (and no flames, see kuluu-next-ptu4.38).",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 30 over the hare from 1.4 to 2.0 s after the 0x028; reference from 1.3 to 2.0 s. Observer view.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/spikes44/; artifacts/implement-084c-w506/spikes44.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/spikes44-sheet.png",
    "identity": "november"
   },
   {
@@ -11509,6 +11481,59 @@
    "bead": "kuluu-next-fk50.41",
    "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
    "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Enspell reaction effect: fire burst on the struck target (Enfire, add-effect kind 1)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same hit3 burst and smoke on the hare, same generator peak counts; also with a critical hit.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae229-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weapon additional-effect reaction effect: wind ring on the struck target (Wind Knife +1, add-effect kind 3)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same hit9 green burst and ring on the hare; a dual-wield off-hand proc draws it with its own number.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae163-sheet.png; artifacts/implement-084c-w535/dual-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spikes reaction effect: flames on a hit from Blaze Spikes (spikes kind 1)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same sb00 flame ring at the player, then hit3 fire on the attacking hare; the flames start about 0.2 s later against the number.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/spikes44-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Status effect on a monster: Lethargic Daze after a landed Quickstep",
+   "needs": [
+    "kuluu-next-ptu4.39"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 540f623d1 keeps generators gnm0/gnm1 (yellow dots, orange streaks) on the hare for the whole capture; reference gnm0 ends at once. One sample.",
+   "bead": "kuluu-next-ptu4.39",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Melee swing during a job-ability animation: swing, spark and number timing",
+   "needs": [
+    "kuluu-next-ptu4.40"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the number at the packet with no swing or spark; Kuluu 540f623d1 plays both and shows the number about 0.8 s later. Two samples.",
+   "bead": "kuluu-next-ptu4.40",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet-swing-after.png",
+   "identity": "november"
   }
  ]
 }
