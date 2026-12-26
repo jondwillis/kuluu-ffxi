@@ -6,6 +6,9 @@ the trial server clock, and build directories. A lease records who holds a
 resource and until when. Leases are advisory: they prevent collisions between
 cooperating agents, not misuse.
 
+A `build:` lease covers a folder, not a spelling: `build:idx-X`, `build:target/idx-X` and the absolute
+path of that folder in the main checkout are one lease. A worktree's own `target` is another folder.
+
 Build directories, ports, and the `local-server` stack belong to one machine. Their leases live in the Git
 common directory, so every worktree on this machine sees them. Every other lease,
 such as trial accounts, the server clock, weather, re-trial Beads, and sessions,
@@ -38,6 +41,7 @@ import argparse
 import base64
 import contextlib
 import fcntl
+import functools
 import io
 import json
 import os
@@ -278,14 +282,48 @@ def launcher_gone(name, lease, host=None):
     return started is None or started > lease.get("acquired", 0) + 5
 
 
+@functools.lru_cache(maxsize=None)
+def build_identity(name, checkout):
+    """The folder a `build:<name>` lease covers: `idx-pool-1` and `target/idx-pool-1` are below `checkout`."""
+    path = Path(name)
+    if not path.is_absolute():
+        if len(path.parts) == 1 and name != "target":
+            path = Path("target") / path
+        path = main_checkout(checkout) / path
+    return os.path.realpath(path)
+
+
+def aliases_of(state, resource):
+    """The names in `state` that lease what `resource` names, `resource` itself first.
+
+    Two names match only for one build folder. A worktree's own `target` is a different folder.
+    """
+    found = [resource] if resource in state else []
+    if resource.startswith("build:"):
+        wanted = build_identity(resource[6:], ROOT)
+        found += [name for name in state
+                  if name != resource and name.startswith("build:") and build_identity(name[6:], ROOT) == wanted]
+    return found
+
+
 def free_for(state, resource, owner):
-    lease = state.get(resource)
-    return lease is None or lease["owner"] == owner
+    """True when nobody holds `resource`, or `owner` already holds it under one of its names.
+
+    Two owners that hold two names of one folder, from before the names matched, both keep theirs.
+    """
+    names = aliases_of(state, resource)
+    return not names or any(state[name]["owner"] == owner for name in names)
 
 
 def grant(state, resources, owner, ttl, note):
     now = time.time()
     for resource in resources:
+        # A holder keeps the name it first took, so one folder stays one lease.
+        held = [name for name in aliases_of(state, resource) if state[name]["owner"] == owner]
+        for other in aliases_of(state, resource):
+            if other != resource and state[other]["owner"] != owner:
+                print(f"warning: {other} is the same folder and {state[other]['owner']} holds it", file=sys.stderr)
+        resource = held[0] if held else resource
         state[resource] = {
             "owner": owner, "note": note, "acquired": now, "expires": now + ttl, "beat": now, "ttl": ttl,
             # KULUU_LEASE_PID names a longer-lived launcher, such as the shell in scripts/goal.
@@ -331,7 +369,7 @@ def has_credentials(group):
 
 def holder_text(state, resources):
     lines = []
-    for resource in resources:
+    for resource in dict.fromkeys(name for r in resources for name in aliases_of(state, r)):
         lease = state.get(resource)
         if lease:
             left = int(lease["expires"] - time.time())
@@ -409,7 +447,7 @@ def acquire_build(args):
     with locked_state(lease_dir()) as state:
         names = [f"build:{name}" for name in BUILD_POOL]
         # A holder gets its own directory back, so one session keeps one warm directory.
-        for name in sorted(names, key=lambda name: state.get(name, {}).get("owner") != args.owner):
+        for name in sorted(names, key=lambda name: all(state[n]["owner"] != args.owner for n in aliases_of(state, name))):
             if free_for(state, name, args.owner):
                 grant(state, [name], args.owner, args.ttl, args.note)
                 print(f"target/{name.removeprefix('build:')}")
@@ -634,15 +672,17 @@ def release(args):
         for name in map(canonical, names):
             if name == LOCK and state.pop(queue_key(args.owner), None):
                 print(f"dequeued {args.owner} from {LOCK}")
-            lease = state.get(name)
-            if lease is None:
+            held = aliases_of(state, name)
+            if not held:
                 continue
-            if lease["owner"] != args.owner and not args.force:
-                print(f"{name}: held by {lease['owner']}; use --force only for a confirmed stale lease",
+            releasing = [n for n in held if args.force or state[n]["owner"] == args.owner]
+            if not releasing:
+                print(f"{held[0]}: held by {state[held[0]]['owner']}; use --force only for a confirmed stale lease",
                       file=sys.stderr)
                 return EXIT_HELD
-            del state[name]
-            print(f"released {name}")
+            for n in releasing:
+                del state[n]
+                print(f"released {n}")
     return 0
 
 
@@ -697,14 +737,16 @@ def clear(args):
 def renew(args):
     with locked_state(lease_dir()) as state:
         for name in map(canonical, args.resources):
-            lease = state.get(name)
-            if lease is None or lease["owner"] != args.owner:
+            held = [n for n in aliases_of(state, name) if state[n]["owner"] == args.owner]
+            if not held:
                 print(f"{name}: not held by {args.owner}", file=sys.stderr)
                 return EXIT_HELD
-            lease["beat"] = time.time()
-            lease["expires"] = lease["beat"] + args.ttl
-            lease["ttl"] = args.ttl
-            print(f"renewed {name}")
+            for n in held:
+                lease = state[n]
+                lease["beat"] = time.time()
+                lease["expires"] = lease["beat"] + args.ttl
+                lease["ttl"] = args.ttl
+                print(f"renewed {n}")
     return 0
 
 

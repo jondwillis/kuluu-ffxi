@@ -38,6 +38,7 @@ python3 scripts/lease.py beat                                         # refresh 
 python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the release of dead workers
 ```
 
+- A `build:` lease covers one folder: `build:idx-X` equals the absolute path of `target/idx-X` in the main checkout.
 - Build directory and port leases belong to one host. Every other lease is shared through the Beads Dolt server.
 - Exit 3: every candidate is held; the holders are printed. Exit 4: the shared store is unreachable.
 - Account leases print character names and the private credential path from `docs/trial-characters.json`.
