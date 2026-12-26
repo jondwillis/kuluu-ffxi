@@ -137,6 +137,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import client_pacing  # noqa: E402
+import key_drive_reply  # noqa: E402
 import pair_audio  # noqa: E402
 import pair_state  # noqa: E402
 import reference_text  # noqa: E402
@@ -871,12 +872,15 @@ class Kuluu:
             s.sendall((json.dumps(m) + "\n").encode())
             sleep(pause)
         if not read:
+            reason = None if s is self._held else key_drive_reply.finish(s)
+            if reason:
+                raise DriveError(f"Kuluu key-drive port {self.key_port}: {reason}")
             return []
         s.settimeout(read)
         held = s is self._held
         buf = self._held_buf if held else b""
         try:
-            while b"\n" not in buf:
+            while all(key_drive_reply.accepted(r) for r in _json_lines(buf.rpartition(b"\n")[0])):
                 chunk = s.recv(1 << 20)
                 if not chunk:
                     break
@@ -888,7 +892,11 @@ class Kuluu:
         lines, newline, rest = buf.rpartition(b"\n")
         if held:
             self._held_buf = rest
-        return _json_lines(lines + newline)
+        replies = [r for r in _json_lines(lines + newline) if not key_drive_reply.accepted(r)]
+        for reply in replies:
+            if key_drive_reply.refusal(reply):
+                raise DriveError(f"Kuluu key-drive port {self.key_port}: {key_drive_reply.refusal(reply)}")
+        return replies
 
     def hold(self, mods, sleep=time.sleep):
         if self._held:

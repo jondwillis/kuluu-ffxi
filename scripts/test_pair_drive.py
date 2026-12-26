@@ -137,16 +137,32 @@ class FakeKuluu:
     def handle_tcp(self, conn):
         buf = b""
         with conn:
-            while data := conn.recv(4096):
+            while True:
+                try:
+                    data = conn.recv(4096)
+                except ConnectionError:
+                    return
+                if not data:
+                    return
                 buf += data
                 while b"\n" in buf:
                     line, buf = buf.split(b"\n", 1)
                     msg = json.loads(line)
                     self.drive_lines.append(msg)
-                    if msg.get("query") == "world_input":
-                        conn.sendall((json.dumps({"query": "world_input", "input_mode": self.input_mode}) + "\n").encode())
                     if "screenshot" in msg:
                         Path(msg["screenshot"]).write_bytes(self.png)
+                    if msg.get("query") == "world_input":
+                        reply = {"query": "world_input", "input_mode": self.input_mode}
+                    elif "query" in msg:
+                        continue
+                    elif msg.get("key") == "nokey":
+                        reply = {"ack": False, "error": "unknown key name: nokey"}
+                    else:
+                        reply = {"ack": True}
+                    try:
+                        conn.sendall((json.dumps(reply) + "\n").encode())
+                    except OSError:
+                        pass
 
     def serve_unix(self):
         while True:
@@ -395,6 +411,19 @@ class ClientTest(Base):
             self.pair.hold_mob(17187262, 0, 0, 0, side="both")
         self.pair.hold_mob(17187262, -429.5, -50.4, 370, side="kuluu")
         self.assertEqual([m["text"] for m in self.kul.agent_lines[-3:]], lines)
+
+    def test_a_query_after_unread_acks_still_gets_its_reading(self):
+        kuluu = self.pair.kuluu
+        kuluu.hold(["ctrl"])
+        kuluu.drive([{"key": "a"}, {"key": "b"}])
+        self.assertEqual(kuluu.query("world_input")["input_mode"], "chat")
+        kuluu.release(["ctrl"])
+        lines = kuluu.drive([{"key": "a"}, {"query": "world_input"}], read=5.0)
+        self.assertEqual([line.get("query") for line in lines], ["world_input"])
+
+    def test_a_refused_request_raises_with_its_reason(self):
+        with self.assertRaisesRegex(pd.DriveError, "unknown key name: nokey"):
+            self.pair.kuluu.drive([{"key": "nokey"}, {"query": "world_input"}], read=5.0)
 
     def test_long_line_is_refused(self):
         with self.assertRaises(pd.DriveError):
