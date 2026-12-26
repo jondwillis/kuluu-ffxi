@@ -2095,7 +2095,7 @@ pub async fn run_event_folder_with_action_receipts(
                 s.ability_recasts_received,
                 s.received_miscdata_job_operands,
             );
-            let pet_ownership = (s.self_pet_targid, s.entity_masters.len());
+            let pet_ownership = s.pet_ownership_receipt();
             let control_lock = s.control_lock;
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
@@ -2104,7 +2104,7 @@ pub async fn run_event_folder_with_action_receipts(
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
-                    || pet_ownership != (s.self_pet_targid, s.entity_masters.len())
+                    || pet_ownership != s.pet_ownership_receipt()
                     || control_lock != s.control_lock
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
