@@ -754,6 +754,7 @@ mod tests {
         let root = root.with_overlays(vec![]);
         bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
         let tolerance = fixture["tolerance_yalms"].as_f64().unwrap() as f32;
+        let mut differences = Vec::new();
         for case in fixture["cases"].as_array().unwrap() {
             let name = case["name"].as_str().unwrap();
             let zone = case["zone"].as_u64().unwrap() as u16;
@@ -866,9 +867,19 @@ mod tests {
                 case["candidate_count"].as_u64().unwrap(),
                 "{name}"
             );
-            assert_eq!(actual.len(), expected.len(), "{name}: candidate count");
-            for (index, (actual, expected)) in actual.iter().zip(&expected).enumerate() {
-                assert_eq!(actual, expected, "{name}: candidate {index}");
+            if actual != expected {
+                let extra: Vec<_> = actual.iter().filter(|f| !expected.contains(f)).collect();
+                let missing: Vec<_> = expected.iter().filter(|f| !actual.contains(f)).collect();
+                let first = actual.iter().zip(&expected).position(|(a, e)| a != e);
+                differences.push(format!(
+                    "{name}: {} candidates for {}, first difference at {first:?}\n  \
+                     extra {}: {extra:?}\n  missing {}: {missing:?}",
+                    actual.len(),
+                    expected.len(),
+                    extra.len(),
+                    missing.len(),
+                ));
+                continue;
             }
 
             let result = resolve_contact(&source, start, requested);
@@ -883,6 +894,7 @@ mod tests {
                 "{name}"
             );
         }
+        assert!(differences.is_empty(), "{}", differences.join("\n"));
     }
 
     /// A grounded idle actor beside a curb edge in zone 230 keeps the reference's height.
