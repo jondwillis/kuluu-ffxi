@@ -48,6 +48,13 @@ const POINTER_ROOM: Length = Length::points(4.0);
 pub(super) const ROW_END: Length = Length::points(6.0);
 pub(super) const LABEL_SIZE: Length = Length::points(12.5);
 const NOTE_SIZE: Length = Length::points(10.0);
+/// The line pitch of a wrapping label, and the hang of its later lines, as the
+/// reference Wide Scan list draws a two-line name at 1280x720.
+pub(super) const WRAPPED_LINE_HEIGHT: Length = Length::points(12.0);
+const WRAPPED_INDENT: Length = Length::points(3.0);
+/// The least height of each row of a list built with [`spawn_wrapping_slots`].
+#[derive(Component, Clone, Copy, PartialEq)]
+pub(super) struct RowPitch(pub Length);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
 const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
@@ -883,13 +890,17 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
     let size = role.label_size();
     let main = (RowPart::Label, LabelRuns::default());
     if wrap {
-        style::spawn_outlined_bounded(
+        style::spawn_outlined_hanging(
             cell,
             Node::default(),
             (main, MenuLabelFace),
             "",
             size,
             theme::TEXT,
+            (
+                LineHeight::Px(WRAPPED_LINE_HEIGHT.pt()),
+                WRAPPED_INDENT.pt(),
+            ),
         );
         return;
     }
@@ -1151,6 +1162,7 @@ type ListRedrawn = Or<(
     Changed<AnswerLayout>,
     Changed<CursorRow>,
     Changed<RowText>,
+    Changed<RowPitch>,
 )>;
 
 #[allow(clippy::type_complexity)]
@@ -1163,6 +1175,7 @@ fn draw_menu_lists(
             Option<&AnswerLayout>,
             Option<&CursorRow>,
             Option<&RowText>,
+            Option<&RowPitch>,
         ),
         (ListRedrawn, Without<MenuListSlot>, Without<RowPart>),
     >,
@@ -1214,7 +1227,7 @@ fn draw_menu_lists(
         ),
     >,
 ) {
-    for (list, mut list_node, list_children, answer_layout, mark, role) in &mut lists {
+    for (list, mut list_node, list_children, answer_layout, mark, role, pitch) in &mut lists {
         let mark = mark.copied().unwrap_or_default();
         let (direction, wrap, justify, gap) =
             if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
@@ -1275,12 +1288,7 @@ fn draw_menu_lists(
                 (POINTER_ROOM, ROW_END)
             };
             let indent = row.and_then(|row| row.indent).unwrap_or(indent).val();
-            if node.padding.left != indent {
-                node.padding.left = indent;
-            }
-            if node.padding.right != end.val() {
-                node.padding.right = end.val();
-            }
+            fit_slot_row(&mut node, indent, end.val(), pitch);
             set_display(
                 &mut node,
                 if row.is_some() {
@@ -1447,6 +1455,21 @@ fn draw_menu_lists(
                     RowPart::Label | RowPart::Heading | RowPart::Trailing | RowPart::Question => {}
                 }
             }
+        }
+    }
+}
+
+/// A slot row's side padding, and its least height where the list sets one.
+fn fit_slot_row(node: &mut Mut<Node>, left: Val, right: Val, pitch: Option<&RowPitch>) {
+    if node.padding.left != left {
+        node.padding.left = left;
+    }
+    if node.padding.right != right {
+        node.padding.right = right;
+    }
+    if let Some(&RowPitch(height)) = pitch {
+        if node.min_height != height.val() {
+            node.min_height = height.val();
         }
     }
 }
