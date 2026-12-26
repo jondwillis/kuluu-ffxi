@@ -565,7 +565,7 @@ fn update_owned_arrow_motion(
             band,
             phase,
         )));
-        let tones = if phase % 2 == 0 {
+        let tones = if phase.is_multiple_of(2) {
             theme::NETWORK_CRIMSON_HEAD_BRIGHT
         } else {
             theme::NETWORK_CRIMSON_HEAD_DIM
