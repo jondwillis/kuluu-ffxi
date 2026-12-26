@@ -10426,9 +10426,9 @@
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-3417-w10 2026-12-23: phase-matched Barblizzard. In the orange sphere phase the reference smears the caster and textures in horizontal streaks; Kuluu draws them sharp with the caster visible. Barfire, Paralyze and Bind match.",
+   "reason": "implement-d433-w129 2026-12-26: Barblizzard and Barfire sphere phase; the reference smears the caster head and hair, Kuluu keeps them sharp. The observer stood at the caster's spot, so a Kuluu self-cast view must confirm it.",
    "bead": "kuluu-next-7q903",
-   "evidence": "artifacts/implement-3417-w10/eqoj/barblizzard-sheet.png, barblizzard-sphere-zoom.png",
+   "evidence": "docs/barblizzard-smear-observations-implement-d433-w129-20261226.json",
    "identity": "november"
   },
   {
