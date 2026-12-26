@@ -11811,12 +11811,11 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift descent: the rider stands on the drawn deck during the ride",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5114af0e3: the drawn deck lags the rider on the descent, so the rider is drawn sinking into it. The reference rider stands on the deck.",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: rider and second player stand on the drawn deck through a 7.2 s descent and the ascent; the two drawn heights agree within 0.11 yalm.",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
-   "identity": "084c-w659-5114af0e3"
+   "evidence": "docs/lift-ride-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/ghelsba-down.json, ghelsba-down-sheet.png",
+   "identity": "084c-w704-3e710153b"
   },
   {
    "family": "world-render",
