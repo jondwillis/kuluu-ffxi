@@ -13,6 +13,7 @@ pub use kuluu_render_core::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
     SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
 };
+use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 pub use kuluu_render_gfx::graphics::operator_camera::build_operator_camera;
 
 /// Vertical offset that the camera systems and the client's collision clamp subtract from the
@@ -639,11 +640,15 @@ impl WheelZoom {
 /// in first person; the third-person zoom stays stored for the return. Skipped while a running
 /// event holds the camera: `cutscene_camera::apply_frame` owns that fov per frame (focal-driven)
 /// and restores `settings.fov_deg` on release, so a zoom write would fight it mid-cutscene.
+///
+/// An event without that lock keeps the focal of its last route shot
+/// ([`CutsceneCameraTasks::route_focal`]); the zoom stays stored for the event's end.
 pub fn apply_view_fov_system(
     mut view_fov: ResMut<ViewFov>,
     settings: Res<GraphicsSettings>,
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
+    routes: Option<Res<CutsceneCameraTasks>>,
     mut last_base: Local<Option<f32>>,
     mut cam_q: Query<&mut Projection, With<OperatorCamera>>,
 ) {
@@ -658,10 +663,13 @@ pub fn apply_view_fov_system(
     let Ok(mut proj) = cam_q.single_mut() else {
         return;
     };
-    let focal = match *mode {
+    let event_focal = routes
+        .and_then(|routes| routes.route_focal())
+        .filter(|_| cutscene.active);
+    let focal = event_focal.unwrap_or(match *mode {
         CameraMode::FirstPerson => ViewFov::FIRST_PERSON_FOCAL,
         CameraMode::Chase => view_fov.focal_length,
-    };
+    });
     if let Projection::Perspective(p) = &mut *proj {
         p.fov = ViewFov::deg_for_focal(focal).to_radians();
     }
@@ -1928,6 +1936,46 @@ mod tests {
         toggle(&mut app);
         assert_eq!(*app.world().resource::<CameraMode>(), CameraMode::Chase);
         assert!((fov_now(&app) - ViewFov::deg_for_focal(422.0)).abs() < 1e-4);
+    }
+
+    #[test]
+    fn an_event_keeps_its_route_focal_over_the_view_zoom() {
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<ViewFov>()
+            .init_resource::<CameraMode>()
+            .init_resource::<CutsceneCameraTasks>()
+            .insert_resource(crate::cutscene::CutsceneMode {
+                active: true,
+                ..Default::default()
+            })
+            .add_systems(Update, apply_view_fov_system);
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Projection::from(PerspectiveProjection::default()),
+            ))
+            .id();
+        let fov_now = |app: &App| {
+            let Projection::Perspective(p) = app.world().get::<Projection>(cam).unwrap() else {
+                panic!("perspective projection expected")
+            };
+            p.fov.to_degrees()
+        };
+        app.update();
+        let zoom = app.world().resource::<ViewFov>().focal_length;
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .set_route_focal(386.74);
+        app.update();
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(386.74)).abs() < 1e-4);
+
+        app.world_mut()
+            .resource_mut::<crate::cutscene::CutsceneMode>()
+            .active = false;
+        app.update();
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(zoom)).abs() < 1e-4);
     }
 
     /// An unrelated `GraphicsSettings` change must not stomp a live view zoom
