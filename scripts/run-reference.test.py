@@ -15,6 +15,9 @@ REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
 REFERENCE['main'].__globals__['log_launch'] = lambda *a, **k: None
 REFERENCE['main'].__globals__['record_pacing'] = lambda *a, **k: None
 REFERENCE['main'].__globals__['record_client_process'] = lambda *a, **k: None
+# No test leases a real control port; a free one is picked, since a real reference may hold 54300.
+REFERENCE['main'].__globals__['choose_control_port'] = lambda environ, pid: (int(environ.get('XI_CONTROL_PORT') or next(
+    port for port in range(54300, 54400) if REFERENCE['main'].__globals__['control_port_free'](port))), None)
 
 
 class ReferenceProfileTests(unittest.TestCase):

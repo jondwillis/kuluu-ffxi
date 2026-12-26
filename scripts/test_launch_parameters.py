@@ -38,7 +38,8 @@ class LaunchParameters(unittest.TestCase):
                 patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
                 patch.object(module, 'keep_user_focus', lambda: None), \
                 patch.object(module, 'admit', lambda kind: None), \
-                patch.object(module, 'control_port_free', lambda port: True):
+                patch.object(module, 'control_port_free', lambda port: True), \
+                patch.object(module, 'choose_control_port', lambda environ, pid: (54300, None)):
             module.main()
             return execute.call_args.args[1], dict(os.environ)
 
@@ -50,7 +51,8 @@ class LaunchParameters(unittest.TestCase):
             other.listen()
             port = other.getsockname()[1]
             self.assertFalse(module.control_port_free(port))
-            with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port)}, clear=True), \
+            leases = str(self.root / 'leases')
+            with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port), 'KULUU_LEASE_DIR': leases}, clear=True), \
                     patch('sys.argv', ['run-reference', '--credentials', str(self.credentials)]), \
                     patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
                     patch.object(module, 'keep_user_focus', lambda: None), \
