@@ -216,7 +216,7 @@ pub enum Focus {
     Choices,
 }
 
-/// Cursor state of the editor. `slot` survives closing so reopening keeps the last slot.
+/// Cursor state of the editor. The slot and the choice cursor's screen row survive closing.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct Cursor {
     pub focus: Focus,
@@ -263,18 +263,26 @@ impl Cursor {
     }
 
     /// Opens the choice list. A filled slot starts on its spell with the list scrolled to put
-    /// that spell first; an empty slot starts on the Type header.
+    /// that spell first. An empty slot keeps the row the list was left on, which is the Type
+    /// header before the list has been used
+    /// (docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json).
+    /// A filled slot whose spell the list does not offer also keeps the row; that case was
+    /// not observed.
     pub fn open_choices(&mut self, data: &Data) {
         let held = data.selected.get(self.slot).copied().unwrap_or(0);
-        let row = data
-            .rows()
+        let rows = data.rows();
+        let spell_row = rows
             .iter()
             .position(|row| matches!(row, Row::Spell(id) if relative_index(*id) == Some(held)))
-            .filter(|_| held != 0)
-            .unwrap_or(0);
+            .filter(|_| held != 0);
         self.focus = Focus::Choices;
-        self.row = row;
-        self.row_offset = row.min(data.rows().len().saturating_sub(VISIBLE_ROWS));
+        match spell_row {
+            Some(row) => {
+                self.row = row;
+                self.row_offset = row.min(rows.len().saturating_sub(VISIBLE_ROWS));
+            }
+            None => self.clamp_row(rows.len()),
+        }
         self.prompt = None;
     }
 
@@ -350,16 +358,23 @@ impl Cursor {
     pub fn clamp(&mut self, slots: usize, rows: usize) {
         self.slot = self.slot.min(slots.saturating_sub(1));
         self.scroll_slots();
+        self.clamp_row(rows);
+    }
+
+    /// Keeps the choice cursor inside a list that may have become shorter.
+    fn clamp_row(&mut self, rows: usize) {
         self.row = self.row.min(rows.saturating_sub(1));
         self.row_offset = self.row_offset.min(rows.saturating_sub(VISIBLE_ROWS));
         self.scroll_rows();
     }
 
-    /// The state a closed editor keeps: only the slot.
+    /// The state a closed editor keeps: the slot, and the choice cursor's screen row with
+    /// the list scrolled back to the top, as the reference reopened it.
     pub fn closed(&self) -> Self {
         Self {
             slot: self.slot,
             slot_offset: self.slot_offset,
+            row: self.row.saturating_sub(self.row_offset),
             ..Self::default()
         }
     }
@@ -455,6 +470,49 @@ mod tests {
         cursor.slot = 2;
         cursor.open_choices(&data);
         assert_eq!((cursor.row, cursor.row_offset), (8, 8));
+    }
+
+    #[test]
+    fn an_empty_slot_keeps_the_row_the_list_was_left_on() {
+        let data = data(20, 55, &[(0, 7)]);
+        let mut cursor = Cursor::default();
+        cursor.open_choices(&data);
+        cursor.move_row(7, data.rows().len());
+        let left_on = (cursor.row, cursor.row_offset);
+        cursor.close_choices();
+        cursor.slot = 1;
+        cursor.open_choices(&data);
+        assert_eq!((cursor.row, cursor.row_offset), left_on);
+        assert_eq!(cursor.focus, Focus::Choices);
+    }
+
+    #[test]
+    fn a_reopened_editor_keeps_the_screen_row_at_the_top_of_the_list() {
+        let data = data(20, 55, &[]);
+        let mut cursor = Cursor::default();
+        cursor.open_choices(&data);
+        cursor.move_row(15, data.rows().len());
+        assert_eq!((cursor.row, cursor.row_offset), (15, 6));
+        let mut reopened = cursor.closed();
+        assert_eq!(reopened.closed(), reopened, "closing twice changes nothing");
+        reopened.open_choices(&data);
+        assert_eq!((reopened.row, reopened.row_offset), (9, 0));
+    }
+
+    #[test]
+    fn the_kept_row_stays_inside_a_list_that_became_shorter() {
+        let mut data = data(20, 55, &[]);
+        let mut cursor = Cursor::default();
+        cursor.open_choices(&data);
+        cursor.move_row(31, data.rows().len());
+        cursor.close_choices();
+        data.learned.truncate(3);
+        cursor.open_choices(&data);
+        assert_eq!((cursor.row, cursor.row_offset), (4, 0));
+        data.filter = Some(18);
+        cursor.close_choices();
+        cursor.open_choices(&data);
+        assert_eq!((cursor.row, cursor.row_offset), (1, 0));
     }
 
     #[test]
@@ -574,7 +632,7 @@ mod tests {
     }
 
     #[test]
-    fn closed_cursor_keeps_only_the_slot() {
+    fn closed_cursor_keeps_only_the_slot_and_the_screen_row() {
         let cursor = Cursor {
             focus: Focus::Choices,
             slot: 12,
@@ -591,6 +649,7 @@ mod tests {
             Cursor {
                 slot: 12,
                 slot_offset: 3,
+                row: 2,
                 ..Cursor::default()
             }
         );
