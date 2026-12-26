@@ -512,50 +512,56 @@
   {
    "family": "hud",
    "scenario": "Draw order: an open Commands menu or submenu draws over the Target panel",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w83/k800-menu.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0",
+   "reason": "Kuluu 9d8c492e0 and the reference both draw the menu over the Target panel at 800x310 and 640x240."
   },
   {
    "family": "hud",
    "scenario": "Draw order: the party box draws over the open Commands menu in a short window",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w83/k640-menu.png; artifacts/implement-d433-w83/k200-menu.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0",
+   "reason": "Both clients draw the party box over the menu at 640x240 and 640x200."
   },
   {
    "family": "hud",
    "scenario": "Draw order: the party box draws over an open Commands submenu in a short window",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w83/k200-partysub.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0",
+   "reason": "Both clients draw the party box over the Party submenu at 640x200."
   },
   {
    "family": "hud",
    "scenario": "Draw order: an open Ability list draws over the chat log and the help bar",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w83/k800-abillist.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0",
+   "reason": "Both clients draw the Ability list over the chat log and help bar at 800x310."
   },
   {
    "family": "hud",
    "scenario": "Draw order: the event choice box draws over the chat log and stays clear of the party box",
    "status": "unverified",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "november",
+   "reason": "Kuluu 9d8c492e0: the box is clear of the party box but ends above the chat log at 800x310, so no overlap with the log was seen."
   },
   {
    "family": "hud",
    "scenario": "Draw order: the chat log and party box draw over the Map screen",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w83/k800-mapscreen.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0",
+   "reason": "Both clients draw the chat log and party box over the map at 800x310."
   }
  ]
 }
