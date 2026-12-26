@@ -29,7 +29,7 @@ use kuluu_render_core::vana_time::{VanaClock, EARTH_EPOCH_UNIX};
 use kuluu_render_effects::scheduler_runtime::{enqueue_routine, ActionAssets, ActiveScheduler};
 pub use kuluu_render_gfx::zone_lifts::{
     load_shafts, platform_height, routine_for, shafts, LiftLegs, LiftRider, Shaft, ShaftDir,
-    ZoneElevators, FORT_GHELSBA_RIDER_PER_FRAME, RIDER_FRAME_HZ, RIDE_CAPTURE_YALMS,
+    ZoneElevators, RIDE_CAPTURE_YALMS,
 };
 
 pub fn sync_zone_elevators(
@@ -112,10 +112,7 @@ pub fn drive_elevators(
         let Some(routine) = routine_for(wire.animation) else {
             continue;
         };
-        let travel = shaft
-            .dir
-            .travel_secs(&routine)
-            .or(travel_secs.map(f32::from));
+        let travel = shaft.dir.leg_secs(&routine, travel_secs);
         let Some(height) = lifts.legs.height(
             four_cc,
             &shaft.rect,
@@ -174,13 +171,15 @@ pub fn drive_elevators(
 
 pub struct ElevatorsPlugin;
 
+/// The deck poses are published before the frame's movement ticks. The rider, the deck's
+/// collision, the other actors and the drawn deck then read one height in each frame.
 impl Plugin for ElevatorsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneElevators>().add_systems(
-            Update,
+            RunFixedMainLoop,
             (sync_zone_elevators, drive_elevators)
                 .chain()
-                .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
+                .in_set(RunFixedMainLoopSystems::BeforeFixedMainLoop),
         );
     }
 }
@@ -327,17 +326,12 @@ mod tests {
         );
         assert_eq!(routine_for(animation::NONE), None);
 
-        // A wire travel byte only stands in when the routine states none.
-        let wire_travel = Some(f32::from(7u8));
         assert_eq!(
-            dir.travel_secs(&ROUTINE_UP).or(wire_travel),
-            Some(8.0),
-            "the DAT's 480 frames win over LSB's rounded seconds"
+            dir.leg_secs(&ROUTINE_UP, Some(7)),
+            Some(7.0),
+            "the server's seconds win over the DAT's 480 frames"
         );
-        assert_eq!(
-            ShaftDir::default().travel_secs(&ROUTINE_UP).or(wire_travel),
-            Some(7.0)
-        );
+        assert_eq!(dir.leg_secs(&ROUTINE_UP, None), Some(8.0));
 
         // Riding: a wire position inside the shaft box within reach of the platform
         // is carried; the landing above an empty shaft is not.
@@ -451,23 +445,20 @@ mod tests {
         lifts.set_destination(cc, UPPER_FLOOR_Y);
         let mut rider = LiftRider::default();
         assert_eq!(
-            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 1.0 / 30.0),
+            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)),
             Some(UPPER_FLOOR_Y)
         );
         lifts.set_destination(cc, LOWER_FLOOR_Y);
         lifts.set_height(cc, -8.0);
         assert_eq!(
-            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 1.0 / 30.0),
+            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)),
             Some(-8.0),
             "the rider is on the deck, not ahead of it at the leg's end"
         );
         lifts.set_height(cc, LOWER_FLOOR_Y);
         lifts.set_destination(cc, UPPER_FLOOR_Y);
         lifts.set_height(cc, -2.0);
-        assert_eq!(
-            lifts.carry(&mut rider, in_box(-8.0), 1.0 / 30.0),
-            Some(-2.0)
-        );
+        assert_eq!(lifts.carry(&mut rider, in_box(-8.0)), Some(-2.0));
         assert!(rider.is_riding());
     }
 
@@ -476,7 +467,7 @@ mod tests {
         let mut lifts = carry_fixture();
         lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
         let mut rider = LiftRider::default();
-        assert_eq!(lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y), 0.1), None);
+        assert_eq!(lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)), None);
         assert!(!rider.is_riding());
         assert!(!lifts.in_shaft(in_box(UPPER_FLOOR_Y)));
         lifts.set_destination(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
@@ -485,6 +476,7 @@ mod tests {
 
     const LEG_STAMP: u32 = 700_000_000;
     const LEG_SECS: f32 = 8.0;
+    const REFERENCE_HZ: f32 = 30.0;
 
     /// The floors a leg leaves and reaches.
     fn floors(animation: u8) -> (f32, f32) {
@@ -517,7 +509,7 @@ mod tests {
         );
         (0..300)
             .map(|frame| {
-                let now = start + f64::from(frame) / f64::from(RIDER_FRAME_HZ);
+                let now = start + f64::from(frame) / f64::from(REFERENCE_HZ);
                 legs.height(cc, &rect, animation, Some(LEG_STAMP), Some(LEG_SECS), now)
                     .unwrap()
             })
@@ -532,9 +524,9 @@ mod tests {
             let heights = watched_leg(animation, LATE);
             assert_eq!(heights[0], from, "no jump on the first drawn height");
             assert!((heights[299] - to).abs() < 1e-4);
-            let left = LEG_SECS - LATE as f32;
-            let step = (to - from) / (left * RIDER_FRAME_HZ);
-            let moving = (left * RIDER_FRAME_HZ) as usize;
+            // Less than a whole second had gone, so the whole leg is left.
+            let step = (to - from) / (LEG_SECS * REFERENCE_HZ);
+            let moving = (LEG_SECS * REFERENCE_HZ) as usize;
             for pair in heights[..moving].windows(2) {
                 assert!(
                     (pair[1] - pair[0] - step).abs() < 1e-4,
@@ -572,9 +564,7 @@ mod tests {
             for deck in watched_leg(animation, 0.66) {
                 lifts.set_height(cc, deck);
                 lifts.set_destination(cc, to);
-                z = lifts
-                    .carry(&mut rider, in_box(z), 1.0 / RIDER_FRAME_HZ)
-                    .unwrap();
+                z = lifts.carry(&mut rider, in_box(z)).unwrap();
                 assert_eq!(z, deck);
             }
             assert!((z - to).abs() < 1e-4);
@@ -586,11 +576,8 @@ mod tests {
         let mut lifts = carry_fixture();
         lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
         let mut rider = LiftRider::default();
-        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y), 0.1).unwrap();
-        assert_eq!(
-            lifts.carry(&mut rider, [-70.0, -12.0, LOWER_FLOOR_Y], 0.1),
-            None
-        );
+        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)).unwrap();
+        assert_eq!(lifts.carry(&mut rider, [-70.0, -12.0, LOWER_FLOOR_Y]), None);
         assert!(!rider.is_riding());
     }
 
@@ -601,17 +588,14 @@ mod tests {
         lifts.set_height(cc, LOWER_FLOOR_Y);
         // Fort Ghelsba: a server height 2.2 under the resting deck draws on it.
         assert_eq!(
-            lifts.remote_deck_height(in_box(LOWER_FLOOR_Y + 0.2)),
+            lifts.deck_under(in_box(LOWER_FLOOR_Y + 0.2)),
             Some(LOWER_FLOOR_Y)
         );
         // A server height that lags the moving deck follows the deck.
         lifts.set_height(cc, -4.0);
-        assert_eq!(lifts.remote_deck_height(in_box(LOWER_FLOOR_Y)), Some(-4.0));
+        assert_eq!(lifts.deck_under(in_box(LOWER_FLOOR_Y)), Some(-4.0));
         lifts.set_height(cc, UPPER_FLOOR_Y);
-        assert_eq!(
-            lifts.remote_deck_height(in_box(LOWER_FLOOR_Y)),
-            Some(UPPER_FLOOR_Y)
-        );
+        assert_eq!(lifts.deck_under(in_box(LOWER_FLOOR_Y)), Some(UPPER_FLOOR_Y));
     }
 
     #[test]
@@ -632,12 +616,9 @@ mod tests {
     fn remote_actor_outside_the_box_keeps_its_ground() {
         let mut lifts = carry_fixture();
         lifts.set_height(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
-        assert_eq!(
-            lifts.remote_deck_height([-70.0, -12.0, UPPER_FLOOR_Y]),
-            None
-        );
+        assert_eq!(lifts.deck_under([-70.0, -12.0, UPPER_FLOOR_Y]), None);
         let empty = ZoneElevators::default();
-        assert_eq!(empty.remote_deck_height(in_box(UPPER_FLOOR_Y)), None);
+        assert_eq!(empty.deck_under(in_box(UPPER_FLOOR_Y)), None);
     }
 
     #[test]
@@ -695,7 +676,7 @@ mod tests {
         );
     }
 
-    /// A box at the Fort Ghelsba and Palborough tags, so the carry reads their rates.
+    /// A box with a lift tag other than the Metalworks one.
     fn tagged_fixture(tag: [u8; 4]) -> (ZoneElevators, u32) {
         let mut rect = shaft_rect();
         rect.source_id = ffxi_dat::datid::DatId(tag);
@@ -709,31 +690,88 @@ mod tests {
         (lifts, u32::from_le_bytes(tag))
     }
 
-    /// Frames a rider needs to cover `from` to `to` at the 30 Hz reference rate.
-    fn ride_frames(lifts: &mut ZoneElevators, cc: u32, from: f32, to: f32) -> u32 {
-        lifts.set_height(cc, from);
-        lifts.set_destination(cc, from);
-        let mut rider = LiftRider::default();
-        lifts.carry(&mut rider, in_box(from), 1.0 / 30.0).unwrap();
-        lifts.set_height(cc, to);
-        lifts.set_destination(cc, to);
-        let mut z = from;
-        let mut frames = 0;
-        while (z - to).abs() > 1e-4 && frames < 1000 {
-            z = lifts.carry(&mut rider, in_box(z), 1.0 / 30.0).unwrap();
-            frames += 1;
-        }
-        frames
+    /// Reference frames a leg of `travel` seconds takes to its end floor when the client
+    /// sees it `late` seconds after its stamp.
+    fn leg_frames(rect: &ZoneInteraction, animation: u8, travel: f32, late: f64) -> i32 {
+        let mut legs = LiftLegs::default();
+        let cc = rect.rect_id();
+        let before = if animation == LEG_TO_UPPER {
+            LEG_TO_LOWER
+        } else {
+            LEG_TO_UPPER
+        };
+        let seen = f64::from(LEG_STAMP) + late;
+        legs.height(cc, rect, before, Some(LEG_STAMP - 100), Some(travel), seen);
+        let end = platform_height(rect, animation, None, None).unwrap();
+        (0..1000)
+            .find(|&frame| {
+                let now = seen + f64::from(frame) / f64::from(REFERENCE_HZ);
+                let height = legs
+                    .height(cc, rect, animation, Some(LEG_STAMP), Some(travel), now)
+                    .unwrap();
+                (height - end).abs() < 1e-3
+            })
+            .unwrap()
     }
 
     #[test]
-    fn fort_ghelsba_rider_takes_180_frames_both_ways() {
-        // Reference ride, both directions: 180 frames at 0.1343, z -28.007 to -52.186.
-        const FORT_LOWER: f32 = -28.0067;
-        const FORT_UPPER: f32 = -52.1864;
+    fn a_leg_lasts_the_server_time_less_the_whole_seconds_gone() {
+        // Reference rides: 180 frames at Fort Ghelsba (7 s stated, 24.18 yalms, 0.1343 a
+        // frame), 240 or 210 at Metalworks (8 s stated).
+        let mut fort = shaft_rect();
+        fort.source_id = ffxi_dat::datid::DatId(*b"@3x0");
+        (fort.elevator_bottom_y, fort.elevator_top_y) = (-28.0067, -52.1864);
+        for animation in [LEG_TO_UPPER, LEG_TO_LOWER] {
+            assert_eq!(leg_frames(&fort, animation, 7.0, 1.2), 180);
+            assert_eq!(leg_frames(&shaft_rect(), animation, 8.0, 0.9), 240);
+            assert_eq!(leg_frames(&shaft_rect(), animation, 8.0, 1.0), 210);
+        }
+    }
+
+    #[test]
+    fn a_leg_stamped_in_the_future_holds_the_deck() {
+        let rect = shaft_rect();
+        let cc = u32::from_le_bytes(SHAFT);
+        let mut legs = LiftLegs::default();
+        let mut at = |animation, start, now| {
+            legs.height(cc, &rect, animation, Some(start), Some(LEG_SECS), now)
+                .unwrap()
+        };
+        let stamp = f64::from(LEG_STAMP);
+        assert_eq!(
+            at(LEG_TO_LOWER, LEG_STAMP - 100, stamp - 0.5),
+            LOWER_FLOOR_Y
+        );
+        assert_eq!(at(LEG_TO_UPPER, LEG_STAMP, stamp - 0.5), LOWER_FLOOR_Y);
+        assert_eq!(at(LEG_TO_UPPER, LEG_STAMP, stamp), LOWER_FLOOR_Y);
+        assert!(at(LEG_TO_UPPER, LEG_STAMP, stamp + 1.0) < LOWER_FLOOR_Y);
+    }
+
+    #[test]
+    fn rider_and_other_actor_share_the_deck_height_at_fort_ghelsba() {
         let (mut lifts, cc) = tagged_fixture(*b"@3x0");
-        assert_eq!(ride_frames(&mut lifts, cc, FORT_LOWER, FORT_UPPER), 180);
-        assert_eq!(ride_frames(&mut lifts, cc, FORT_UPPER, FORT_LOWER), 180);
+        let mut rider = LiftRider::default();
+        lifts.set_height(cc, UPPER_FLOOR_Y);
+        lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)).unwrap();
+        lifts.set_destination(cc, LOWER_FLOOR_Y);
+        let mut z = UPPER_FLOOR_Y;
+        for deck in [-9.0, -6.0, -1.0, LOWER_FLOOR_Y] {
+            lifts.set_height(cc, deck);
+            z = lifts.carry(&mut rider, in_box(z)).unwrap();
+            assert_eq!(z, deck);
+            assert_eq!(lifts.deck_under(in_box(UPPER_FLOOR_Y)), Some(deck));
+        }
+    }
+
+    #[test]
+    fn a_zone_change_drops_every_deck() {
+        let mut lifts = carry_fixture();
+        lifts.set_height(u32::from_le_bytes(SHAFT), -4.0);
+        let mut rider = LiftRider::default();
+        lifts.carry(&mut rider, in_box(-4.0)).unwrap();
+        lifts.clear_zone_state();
+        assert_eq!(lifts.carry(&mut rider, in_box(-4.0)), None);
+        assert!(!rider.is_riding());
     }
 
     #[test]
@@ -742,14 +780,9 @@ mod tests {
         let (mut lifts, cc) = tagged_fixture(*b"@3z0");
         let mut rider = LiftRider::default();
         lifts.set_height(cc, LOWER_FLOOR_Y);
-        lifts
-            .carry(&mut rider, in_box(LOWER_FLOOR_Y), 1.0 / 30.0)
-            .unwrap();
+        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)).unwrap();
         lifts.set_destination(cc, UPPER_FLOOR_Y);
         lifts.set_height(cc, -4.0);
-        assert_eq!(
-            lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y), 1.0 / 30.0),
-            Some(-4.0)
-        );
+        assert_eq!(lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)), Some(-4.0));
     }
 }

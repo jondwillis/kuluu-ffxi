@@ -1987,10 +1987,7 @@ pub fn ground_remote_movers_system(
             -transform.translation.z,
             -sample.server_pos.y,
         ];
-        if let Some(deck) = elevators
-            .as_ref()
-            .and_then(|lifts| lifts.remote_deck_height(wire))
-        {
+        if let Some(deck) = elevators.as_ref().and_then(|lifts| lifts.deck_under(wire)) {
             transform.translation.y = -deck;
             let deck_normal = (!held_by_event(world.id)).then_some(Vec3::Y);
             set_floor_normal(q_children.get(entity).ok(), &mut q_render, deck_normal);

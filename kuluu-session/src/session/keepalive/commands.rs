@@ -81,6 +81,8 @@ impl Keepalive<'_> {
                         .send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
                 }
             }
+            AgentCommand::Move { x, y, .. }
+                if !self.zone_entry.admits(x, y, std::time::Instant::now()) => {}
             AgentCommand::Move { x, y, z, heading } => {
                 // Kuluu interrupts spells on displacement and ignores turns in place.
                 // Instant job ability, weapon skill and ranged locks survive movement.

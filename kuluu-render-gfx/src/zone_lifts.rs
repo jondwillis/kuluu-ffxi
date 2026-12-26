@@ -38,33 +38,8 @@ pub const LEG_TO_LOWER: u8 = animation::ELEVATOR_UP;
 /// actor inside the box; a window around the platform is our inference.
 pub const RIDE_CAPTURE_YALMS: f32 = 1.5;
 
-/// How fast a rider's feet follow the deck, per reference frame at
-/// [`RIDER_FRAME_HZ`], for the lifts whose rides were measured. The rate is a
-/// property of the shaft, not of the leg:
-///
-/// - Fort Ghelsba (`@3x0`): 0.13434 a frame both ways, 180 frames for the 24.18
-///   yalm leg (docs/lift-observations.md, Fort Ghelsba riders). The deck's
-///   routine takes 6.67 s and the server states 7 s; neither sets the rate.
-///
-/// The ride length, the deck's speed over the leg and the frame rate do not
-/// predict this rate. The rider of a lift with no measured rate follows the drawn
-/// deck: Palborough Mines rode as fast as its deck (7.1 to 8.1 s for 33.14 yalms)
-/// and so did Metalworks (11.95 yalms in about 8 s, 1.46 yalm/s both ways, paired
-/// ride 2026-12-15).
-pub const FORT_GHELSBA_RIDER_PER_FRAME: f32 = 0.13434;
-pub const RIDER_FRAME_HZ: f32 = 30.0;
-
-/// The measured rider rate of a lift's shaft tag, per reference frame. `None`
-/// for a lift whose rider follows the drawn deck.
-pub fn measured_rider_rate(tag: [u8; 4]) -> Option<f32> {
-    match &tag {
-        b"@3x0" => Some(FORT_GHELSBA_RIDER_PER_FRAME),
-        _ => None,
-    }
-}
-
 /// Whether the local player is carried by a lift deck. Held across ticks so a
-/// rider stays captured while the deck runs ahead of the feet.
+/// rider stays captured when a slow frame moves the deck far from the feet.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LiftRider {
     riding: bool,
@@ -97,6 +72,17 @@ impl ShaftDir {
             .find(|t| t.stage.kind == StageKind::ElevatorTravel)
             .map(|t| t.stage.duration_u32() as f32 / ROUTINE_FPS)
     }
+
+    /// The length of a leg in seconds. The server's travel time sets it, not the
+    /// routine's stage: the pinned reference moves the deck for the server's time, and
+    /// Fort Ghelsba states 7 s for a 6.67 s stage
+    /// (docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json).
+    /// The stage stands in only when the server states no time.
+    pub fn leg_secs(&self, routine: &[u8; 4], server_secs: Option<u8>) -> Option<f32> {
+        server_secs
+            .map(f32::from)
+            .or_else(|| self.travel_secs(routine))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -110,10 +96,29 @@ pub struct Shaft {
 struct LiftLeg {
     animation: u8,
     start: Option<u32>,
-    /// Clock time the client saw the leg begin, and the seconds it then had left.
+    /// The platform height last published.
+    height: f32,
     /// `None` for a platform first seen with no earlier leg, which is drawn
     /// where the server's stamp puts it.
-    seen: Option<(f64, f32)>,
+    watched: Option<WatchedLeg>,
+}
+
+/// A leg that began while the client watched.
+#[derive(Debug, Clone, Copy)]
+struct WatchedLeg {
+    /// The height the platform left.
+    from: f32,
+    /// Clock time the client saw the leg begin, and the seconds it then had left.
+    seen_at: f64,
+    secs: f32,
+}
+
+/// The seconds a leg has left at `now`. The reference counts them from its clock's
+/// whole seconds, so every ride lasts a whole number of seconds.
+fn secs_left(start: Option<u32>, travel_secs: Option<f32>, now: f64) -> f32 {
+    start.zip(travel_secs).map_or(0.0, |(start, travel)| {
+        (f64::from(start) + f64::from(travel) - now.floor()).max(0.0) as f32
+    })
 }
 
 /// The current leg of each platform, by FourCC.
@@ -122,10 +127,11 @@ pub struct LiftLegs(HashMap<u32, LiftLeg>);
 
 impl LiftLegs {
     /// The platform height at `now` on the leg `animation` names. A leg that
-    /// begins while the client watches starts at the floor it leaves and moves at
-    /// a constant rate over the time the server's stamp says is left, so the
+    /// begins while the client watches starts at the height the platform has and moves
+    /// at a constant rate over the time the server's stamp says is left, so the
     /// seconds gone before the client saw it do not show as a first jump
     /// (docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json).
+    /// A leg stamped later than `now` has not begun.
     /// `start` and `now` are on the server's clock, in seconds.
     pub fn height(
         &mut self,
@@ -136,27 +142,36 @@ impl LiftLegs {
         travel_secs: Option<f32>,
         now: f64,
     ) -> Option<f32> {
-        routine_for(animation)?;
-        let elapsed = start.map(|start| (now - f64::from(start)).max(0.0) as f32);
-        let leg = match self.0.get(&four_cc) {
+        let end = platform_height(rect, animation, None, None)?;
+        let mut leg = match self.0.get(&four_cc) {
             Some(leg) if leg.animation == animation && leg.start == start => *leg,
-            previous => {
-                let left = travel_secs.zip(elapsed).map(|(travel, gone)| travel - gone);
-                let leg = LiftLeg {
-                    animation,
-                    start,
-                    seen: previous.and(left).map(|left| (now, left)),
-                };
-                self.0.insert(four_cc, leg);
-                leg
+            Some(leg) if start.is_some_and(|start| now.floor() < f64::from(start)) => {
+                return Some(leg.height);
+            }
+            previous => LiftLeg {
+                animation,
+                start,
+                height: end,
+                watched: previous.map(|leg| WatchedLeg {
+                    from: leg.height,
+                    seen_at: now,
+                    secs: secs_left(start, travel_secs, now),
+                }),
+            },
+        };
+        leg.height = match leg.watched {
+            Some(watched) if watched.secs > 0.0 => {
+                let progress = ((now - watched.seen_at) as f32 / watched.secs).clamp(0.0, 1.0);
+                between(watched.from, end, progress)
+            }
+            Some(_) => end,
+            None => {
+                let elapsed = start.map(|start| (now - f64::from(start)).max(0.0) as f32);
+                platform_height(rect, animation, elapsed, travel_secs)?
             }
         };
-        match leg.seen {
-            Some((seen_at, left)) => {
-                platform_height(rect, animation, Some((now - seen_at) as f32), Some(left))
-            }
-            None => platform_height(rect, animation, elapsed, travel_secs),
-        }
+        self.0.insert(four_cc, leg);
+        Some(leg.height)
     }
 }
 
@@ -166,10 +181,10 @@ pub struct ZoneElevators {
     /// a zone warp keeps `AppPhase::InGame`, so no `OnExit` runs.
     pub source_file_id: Option<u32>,
     pub shafts: HashMap<u32, Shaft>,
-    /// Current platform height per FourCC, FFXI-native y (grows down).
+    /// Current platform height per FourCC, FFXI-native y (grows down). The rider, the
+    /// other actors, the deck's collision and the drawn deck all take this one height.
     pub heights: HashMap<u32, f32>,
-    /// Floor each platform's current leg ends at. A rider is carried to it at
-    /// the rider rates, whatever the drawn deck is doing.
+    /// Floor each platform's current leg ends at.
     pub destinations: HashMap<u32, f32>,
     pub legs: LiftLegs,
     pub load: Option<Task<HashMap<u32, Shaft>>>,
@@ -231,7 +246,7 @@ impl ZoneElevators {
 
     /// Whether `wire` is on a lift ride: inside a shaft, between the deck and the
     /// floor its current leg ends at. The window is wider than
-    /// [`Self::ride_height`]'s, so a rider lagging the deck is still in it. Without
+    /// [`Self::ride_height`]'s, so feet a frame behind the deck are still in it. Without
     /// a leg it is the deck's capture band alone.
     pub fn in_shaft(&self, wire: [f32; 3]) -> bool {
         let native = [wire[0], wire[2], wire[1]];
@@ -248,48 +263,25 @@ impl ZoneElevators {
 
     /// Where a rider's feet go this tick, or `None` when the player is not on a
     /// lift. A player boards when their feet are within [`RIDE_CAPTURE_YALMS`] of
-    /// the deck, then follows it until they leave the shaft box: at the measured
-    /// rider rate of the shaft ([`measured_rider_rate`]), or with the drawn deck
-    /// where none was measured. `wire` is (x, y, z) as c2s 0x015 carries them.
-    pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3], dt_secs: f32) -> Option<f32> {
-        let native = [wire[0], wire[2], wire[1]];
-        let found = self.shafts.iter().find_map(|(four_cc, shaft)| {
-            if !shaft.rect.contains(native) {
-                return None;
-            }
-            let tag = four_cc.to_le_bytes();
-            let target = if measured_rider_rate(tag).is_some() {
-                self.destinations
-                    .get(four_cc)
-                    .copied()
-                    .or_else(|| self.height(*four_cc))?
-            } else {
-                self.height(*four_cc)?
-            };
-            Some((tag, target))
-        });
-        let Some((tag, deck)) = found else {
+    /// the deck, then stands on it until they leave the shaft box. `wire` is
+    /// (x, y, z) as c2s 0x015 carries them.
+    pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3]) -> Option<f32> {
+        let Some(deck) = self.deck_under(wire) else {
             rider.riding = false;
             return None;
         };
-        let z = wire[2];
-        if !rider.riding && (z - deck).abs() > RIDE_CAPTURE_YALMS {
+        if !rider.riding && (wire[2] - deck).abs() > RIDE_CAPTURE_YALMS {
             return None;
         }
         rider.riding = true;
-        let diff = deck - z;
-        let Some(per_frame) = measured_rider_rate(tag) else {
-            return Some(deck);
-        };
-        let step = per_frame * RIDER_FRAME_HZ * dt_secs.max(0.0);
-        Some(z + diff.clamp(-step, step))
+        Some(deck)
     }
 
-    /// The deck height a remote actor is drawn at, or `None` when it is not in a
-    /// lift box. The reference draws every other actor inside a shaft box on the
+    /// The deck height an actor is drawn at, or `None` when it is not in a
+    /// lift box. The reference puts every actor inside a shaft box on the
     /// deck, whatever its server height (`docs/lift-observations.md`, Fort Ghelsba
     /// riders). `wire` is (x, y, z) with z the vertical, growing down.
-    pub fn remote_deck_height(&self, wire: [f32; 3]) -> Option<f32> {
+    pub fn deck_under(&self, wire: [f32; 3]) -> Option<f32> {
         let native = [wire[0], wire[2], wire[1]];
         self.shafts.iter().find_map(|(four_cc, shaft)| {
             let y = self.height(*four_cc)?;
@@ -324,6 +316,11 @@ impl ZoneElevators {
     }
 }
 
+/// The height `progress` of the way between two floors, exact at both of them.
+fn between(from: f32, to: f32, progress: f32) -> f32 {
+    from * (1.0 - progress) + to * progress
+}
+
 /// Where a platform is `elapsed_secs` into the leg `animation` names, between the
 /// RID entry's two floor heights; `None` when the byte is not a lift leg. A leg
 /// with no known length, or one that has run its course, rests at its destination.
@@ -342,7 +339,7 @@ pub fn platform_height(
         (Some(elapsed), Some(travel)) if travel > 0.0 => (elapsed / travel).clamp(0.0, 1.0),
         _ => 1.0,
     };
-    Some(from + (to - from) * progress)
+    Some(between(from, to, progress))
 }
 
 pub fn routine_for(animation: u8) -> Option<[u8; 4]> {
