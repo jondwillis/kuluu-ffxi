@@ -176,7 +176,8 @@
     {"date": "2026-12-25", "change": "pair_drive golden --from-record builds a golden from a stored observation record with no reference attached"},
     {"date": "2026-12-25", "change": "Harness leases (kuluu-next-2qsh): a build: lease under idx-X and under the main checkout's target/idx-X is one lease; a worktree's target stays separate. Measure: friction entries about build directories held twice or rebuilt under a running client."},
     {"date": "2026-12-25", "change": "Harness leases (kuluu-next-zzo2): run-reference.py leases its control port and refuses a busy or held one by name; pair_drive.py --ref-character and slash_line.py --character (XI_CONTROL_CHARACTER) refuse another character's reference. Measure: friction entries about control commands reaching another client."},
-    {"date": "2026-12-25", "change": "camera_view.py (kuluu-next-su9s): an open-loop reference call reads its start pitch from the view matrix when --start-pitch is not given. Unchecked live. Measure: redone camera setups and pitch compound errors."}
+    {"date": "2026-12-25", "change": "camera_view.py (kuluu-next-su9s): an open-loop reference call reads its start pitch from the view matrix when --start-pitch is not given. Unchecked live. Measure: redone camera setups and pitch compound errors."},
+    {"date": "2026-12-26", "change": "reference_event_trace.py (kuluu-next-2jj0.28): a committed per-frame trace of the reference event VM offset, script bytes and named fields replaces each worker's scratch Lua hook. Measure: friction entries and redone runs about event-timing hooks."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

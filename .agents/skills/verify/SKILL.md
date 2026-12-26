@@ -51,6 +51,13 @@ For per-actor motion playback (clip, frame, completed loops, loop limit, clip mo
 - Both files share one shape. `t_mono` matches `burst_capture.py` stamps. `transitions` lists start, loop, finish and end per layer.
 - Both are read-only. The reference offsets come from static reading only; the first paired run checks them (kuluu-next-4kep).
 
+For event timing in the reference, use `scripts/reference_event_trace.py --port P install|read|remove`.
+- It records the event VM script offset (`pc`), thread, opcode and script bytes of each event actor, per frame, with `t_mono`.
+- Read the event context, work speed or value table with `--field NAME=BASE.OFFSET:TYPE` (`record`, `actor` or `task`), not a scratch hook.
+- Read script data with `hexN`, which is in memory order; a `u32` printed as hex reads byte-swapped.
+- Read-only; `--event-tasks` of `reference_actor_flags_trace.py` adds the model state that opcode 0x80 waits on.
+- Checked live 2026-12-26 on zone 102 event 225: `pc` matched the `task.0x256:hex2` bytes on 16672 of 16672 rows, with 0 listener errors.
+
 For wall contact (no bounce, no facing flip), run `python3 scripts/wall_contact_check.py run --slot N --credentials FILE --character NAME --executable PATH` on a local slot (`list` shows the cases; `analyze LOG --kind headon|oblique` rescores a client log).
 - Four Kuluu-only cases: Port San d'Oria head-on and rot 215 oblique, Bastok Mines head-on and oblique. Limits come from the reference traces; the script header lists them.
 
