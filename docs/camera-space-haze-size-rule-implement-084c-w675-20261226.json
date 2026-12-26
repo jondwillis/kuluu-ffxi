@@ -1,0 +1,47 @@
+{
+ "schema": "static-read",
+ "id": "camera-space-haze-size-rule-implement-084c-w675-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w675",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, FFXiMain.unpacked.dll sha256 9ffe724c...",
+  "method": "static read of the pinned translation plus stored measurements; no client was launched, nothing was compiled"
+ },
+ "bead": "kuluu-next-f6s0.18.98",
+ "extends": "camera-space-distortion-observations-20261220.json",
+ "answers": {
+  "random": "None. Every variance field of gds0 is zero. Size and roll follow from age, and the ring steps through fixed azimuths. The size range is the age range.",
+  "size_fields": "sec2 0x0F scale 0.036, sec2 0x12 scale velocity 0.0004 per frame, sec2 0x0B roll velocity 0.010471 rad per frame, life 90 frames.",
+  "offset_fields": "sec2 0x1F ring and sec2 0x01 base give the centres; sec2 0x32 haze offset 0.02 moves the drawn fan only."
+ },
+ "proven_by_reading": {
+  "draw_depth": "An element nearer than 0.20 is moved out to 0.20. The ratio multiplies x, y and the two diagonal terms of its matrix. The off-diagonal terms stay. This explains the 1.67 factor.",
+  "copy_box": "The copy box is the bounding box of the five fan points projected with the element matrix, before the haze offset, through the stored scene view-projection.",
+  "offset": "The haze offset is added to x and y of the matrix for the draw. Depth does not change."
+ },
+ "measured": {
+  "copy_widths_px": [
+   482,
+   624
+  ],
+  "copy_heights_px": [
+   454,
+   590
+  ],
+  "scene_P5": 2.0142,
+  "element_P": [
+   1.0814,
+   1.8229
+  ]
+ },
+ "inferred": [
+  "The stored scene view-projection keeps P[5] 2.0142 while the element draws with 1.8229. The write that would change it was not traced. The numbers decide it: the rule gives 479 px at age 4 and 620 px at the widest, against 482 and 624; the element projection gives 433 and 561.",
+  "The copy centres then lie 10.5 percent further out than the fan centres. The record's 7 percent is an estimate from the shift at two edges (110 and 25 px about a mean of 68)."
+ ],
+ "kuluu_before": "The recorded 433 to 827 px predates the footprint roll. Current Kuluu turns the fan but projects the copy with the element projection and grows the off-diagonal terms.",
+ "provenance": {
+  "draw": "0x100426F0",
+  "matrix": "0x10045D40",
+  "dat": "ROM3/7/41.DAT gef2/gds0 at chunk offset 0x140"
+ }
+}

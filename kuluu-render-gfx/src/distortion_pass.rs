@@ -139,12 +139,22 @@ pub struct LiveField {
 /// shows 2.0142 (`docs/camera-space-distortion-observations-20261220.json`).
 pub const ELEMENT_PROJECTION_COT_HALF_FOV: f32 = 350.0 / 192.0;
 
-/// How much larger a camera-space element's draw matrix is than its view position. The reference
-/// census puts gef2 `gds0` elements at depth 0.12 while their draw matrices sit at depth 0.20 with
-/// x, y and scale grown by the same ratio, so the projected footprint is unchanged. The haze offset
-/// is added to that matrix: across 20 draw-log fans the drawn shift averages 0.02 at depth 0.20.
-/// The ratio is observed, not derived (`docs/camera-space-distortion-observations-20261220.json`).
-pub const CAMERA_SPACE_DRAW_SCALE: f32 = 0.20 / 0.12;
+/// The view depth at which the reference draws a camera-space element that lies nearer.
+const CAMERA_SPACE_MIN_DRAW_DEPTH: f32 = 0.20;
+
+/// How much larger a camera-space element's draw matrix is than its view position. The pinned
+/// reference moves an element nearer than [`CAMERA_SPACE_MIN_DRAW_DEPTH`] out to that depth and
+/// grows x, y and the matrix diagonal by the same ratio, so its projected centre stays. The haze
+/// offset is added to the grown matrix. The two off-diagonal terms do not grow
+/// (`docs/camera-space-haze-size-rule-implement-084c-w675-20261226.json`).
+fn camera_space_draw_scale(depth: f32) -> f32 {
+    let depth = depth.abs();
+    if depth > 0.0 && depth < CAMERA_SPACE_MIN_DRAW_DEPTH {
+        CAMERA_SPACE_MIN_DRAW_DEPTH / depth
+    } else {
+        1.0
+    }
+}
 
 /// The scene projection with its focal terms replaced by the element projection's. The aspect
 /// ratio and every depth term stay the scene camera's.
@@ -157,10 +167,11 @@ pub fn element_clip(scene_clip: Mat4) -> Mat4 {
 }
 
 /// The view and projection pair a field's fan is built with: the scene's for a world field, and
-/// the identity view with [`element_clip`] for a camera-space field.
+/// the identity view for a camera-space field, whose drawn fan then takes [`element_clip`]
+/// ([`build_fan`]).
 pub fn field_projection(field: &LiveField, world_from_view: Mat4, clip: Mat4) -> (Mat4, Mat4) {
     if field.camera_space {
-        (Mat4::IDENTITY, element_clip(clip))
+        (Mat4::IDENTITY, clip)
     } else {
         (world_from_view, clip)
     }
@@ -443,19 +454,20 @@ fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
 /// Project one footprint point (its local unit axes scaled by the field's authored extent) through the
 /// view, to NDC x, y and depth. `Some` only when the point survives the near plane; a billboard basis
 /// comes from `world_from_view`, so the footprint faces the camera like every other hi14 element.
-/// `offset` is a world-unit shift along the camera's right and up axes, added after the scale.
+/// `turn` is the cosine and sine that turn the scaled footprint. `offset` is a world-unit shift
+/// along the camera's right and up axes, added after the scale.
 fn project_footprint_point(
     world_from_view: Mat4,
     clip: Mat4,
     center: Vec3,
     half: Vec2,
-    roll: f32,
+    turn: Vec2,
     local: [f32; 2],
     offset: Vec2,
 ) -> Option<Vec3> {
     let right = world_from_view.col(0).truncate();
     let up = world_from_view.col(1).truncate();
-    let turned = Vec2::from_angle(roll).rotate(Vec2::from(local) * half);
+    let turned = turn.rotate(Vec2::from(local) * half);
     let point = center + right * (turned.x + offset.x) + up * (turned.y + offset.y);
     let c = clip * world_from_view.inverse() * point.extend(1.0);
     if c.w <= 1e-6 {
@@ -555,29 +567,36 @@ pub fn build_fan(
     }
     // The reference adds the haze offset to the element matrix translation after the scale, so the
     // fan moves the same world distance whatever the footprint size. Both draw axes take it;
-    // sampling must not. A camera-space element's draw matrix is its view position scaled by
-    // CAMERA_SPACE_DRAW_SCALE, and the offset is added in that matrix, so in view units it is smaller.
-    let haze = Vec2::splat(if field.camera_space {
-        field.haze_offset / CAMERA_SPACE_DRAW_SCALE
+    // sampling must not. A camera-space element's offset is added to its grown draw matrix, so in view
+    // units it is smaller. So is the sine of its roll, which the growth leaves out: a turned fan
+    // narrows by the cosine and gains less width from the sine.
+    // Such an element draws with the element projection, but the reference finds its screen copy with
+    // the scene projection of the frame. The copy boxes are therefore larger and further apart than the
+    // fans by the ratio of the two.
+    let mut turn = Vec2::from_angle(field.roll);
+    let (draw_scale, draw_clip) = if field.camera_space {
+        (camera_space_draw_scale(field.center.z), element_clip(clip))
     } else {
-        field.haze_offset
-    });
+        (1.0, clip)
+    };
+    turn.y /= draw_scale;
+    let haze = Vec2::splat(field.haze_offset / draw_scale);
 
     let mut shifted = [Vec3::ZERO; 5];
     let mut unshifted = [Vec2::ZERO; 5];
     for i in 0..5 {
-        let project = |offset| {
+        let project = |clip, offset| {
             project_footprint_point(
                 world_from_view,
                 clip,
                 field.center,
                 field.half_extent,
-                field.roll,
+                turn,
                 FOOTPRINT_LOCAL[i],
                 offset,
             )
         };
-        let (Some(s), Some(u)) = (project(haze), project(Vec2::ZERO)) else {
+        let (Some(s), Some(u)) = (project(draw_clip, haze), project(clip, Vec2::ZERO)) else {
             return None;
         };
         shifted[i] = s;
@@ -619,7 +638,7 @@ pub fn build_fan(
 /// View-space z of a field's anchor, the key its fan sorts by among the transparent items.
 pub fn field_sort_distance(field: &LiveField, world_from_view: Mat4) -> f32 {
     if field.camera_space {
-        field.center.z * CAMERA_SPACE_DRAW_SCALE
+        field.center.z * camera_space_draw_scale(field.center.z)
     } else {
         world_from_view.inverse().transform_point3(field.center).z
     }
@@ -1220,7 +1239,7 @@ mod tests {
     }
 
     /// A camera-space field ignores where the scene camera stands and its field of view: it projects
-    /// from the eye with `P[5]` 350/192 and the scene's aspect.
+    /// from the eye with `P[5]` 350/192 and the scene's aspect. Its screen copy keeps the scene's.
     #[test]
     fn camera_space_field_projects_with_the_element_projection() {
         let aspect = 1280.0 / 720.0;
@@ -1241,11 +1260,17 @@ mod tests {
         let fan = build_fan(view, clip, &f, f.started_at, viewport).expect("in front of the eye");
         let p5 = ELEMENT_PROJECTION_COT_HALF_FOV;
         let p0 = p5 / aspect;
-        let centre = fan[0].sample_ndc;
+        let centre = fan[0].pos_shifted;
         assert!((centre.x - p0 * 0.06 / 0.12).abs() < 1e-4, "{centre:?}");
         assert!((centre.y - p5 * 0.02 / 0.12).abs() < 1e-4, "{centre:?}");
+        let scene_ratio = 2.0142 / p5;
+        let copied = fan[0].sample_ndc;
+        assert!(
+            (copied - centre * scene_ratio).length() < 1e-4,
+            "{copied:?}"
+        );
         let record = field_draw_record(&f, f.started_at, Some(&fan), viewport);
-        let width = 2.0 * p0 * 0.04 / 0.12 * 640.0;
+        let width = 2.0 * p0 * scene_ratio * 0.04 / 0.12 * 640.0;
         assert!((record.footprint_px.x - width).abs() < 0.5, "{record:?}");
 
         // The haze offset 0.02 lands at the draw-matrix depth 0.20. At 1280x720 the reference
@@ -1256,7 +1281,7 @@ mod tests {
             ..f.clone()
         };
         let fan = build_fan(view, clip, &hazy, hazy.started_at, viewport).expect("fan");
-        let shift = (fan[0].pos_shifted - fan[0].sample_ndc) * viewport * 0.5;
+        let shift = (fan[0].pos_shifted - centre) * viewport * 0.5;
         assert!(
             (shift.x - p0 * 0.02 / 0.20 * 640.0).abs() < 0.5,
             "{shift:?}"
@@ -1532,6 +1557,38 @@ mod tests {
         assert!(fan[0].copy_uv.abs_diff_eq(hi * 0.5, 1e-4));
     }
 
+    /// The zone 31 haze `gds0`: scale 0.036 + 0.0004 a frame, roll 0.01047 rad a frame, life 90
+    /// frames, no random term. The reference copy boxes were 482 to 624 px wide over 20 fans, first
+    /// growing with age and then narrowing as the fan turns.
+    #[test]
+    fn camera_space_copy_boxes_grow_then_narrow_with_the_roll() {
+        // The reference's 1280x720 window draws with P[0] 1.0814 against P[5] 1.8229.
+        let aspect = 1.8229 / 1.0814;
+        let scene =
+            bevy::math::proj::perspective(2.0 * (1.0_f32 / 2.0142).atan(), aspect, 0.1, 500.0);
+        let viewport = Vec2::new(1280.0, 720.0);
+        let widths: Vec<f32> = (0..=88)
+            .map(|age| {
+                let age = age as f32;
+                let f = LiveField {
+                    center: Vec3::new(0.0, 0.0, -0.12),
+                    camera_space: true,
+                    roll: 0.01047 * age,
+                    ..field(Vec2::splat(0.036 + 0.0004 * age), 0.02)
+                };
+                let (view, clip) = field_projection(&f, Mat4::IDENTITY, scene);
+                let fan = build_fan(view, clip, &f, f.started_at, viewport).expect("fan");
+                field_draw_record(&f, f.started_at, Some(&fan), viewport)
+                    .footprint_px
+                    .x
+            })
+            .collect();
+        let widest = widths.iter().copied().fold(0.0, f32::max);
+        assert!((widest - 624.0).abs() < 8.0, "{widest}");
+        assert!((widths[4] - 482.0).abs() < 8.0, "{}", widths[4]);
+        assert!(widths[88] < widest - 50.0, "{}", widths[88]);
+    }
+
     /// A fan sorts among the transparent items by its anchor's view-space depth, the key Bevy gives
     /// `Transparent3d` items, so it draws after the effects behind it and before the nearer ones.
     #[test]
@@ -1543,8 +1600,11 @@ mod tests {
         f.camera_space = true;
         f.center = Vec3::new(0.0, 0.0, -2.0);
         assert!(
-            (field_sort_distance(&f, world_from_view) + 2.0 * CAMERA_SPACE_DRAW_SCALE).abs() < 1e-5
+            (field_sort_distance(&f, world_from_view) + 2.0).abs() < 1e-5,
+            "a far element keeps its depth"
         );
+        f.center.z = -0.12;
+        assert!((field_sort_distance(&f, world_from_view) + 0.20).abs() < 1e-5);
     }
 
     #[test]
@@ -1668,7 +1728,7 @@ mod tests {
                 clip,
                 f.center,
                 f.half_extent,
-                f.roll,
+                Vec2::from_angle(f.roll),
                 local,
                 Vec2::ZERO,
             )
