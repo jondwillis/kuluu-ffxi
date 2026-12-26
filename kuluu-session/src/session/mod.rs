@@ -910,36 +910,7 @@ async fn run_map_session(
     )
     .await;
     ctx.zoneline_spawn_fallback = None;
-    tracing::info!(
-        iteration,
-        total_subs = ctx.total_subs,
-        server_last_seq = ctx.server_last_seq,
-        self_pos_seeded = ctx.self_pos_seeded,
-        "zone-in flood drained"
-    );
-    // The self-position seed (CHAR_PC) is the only hard bootstrap requirement:
-    // without it we cannot seed outbound POS. The s2c 0x00A LOGIN (vendor/server/
-    // src/map/packets/c2s/0x00a_login.cpp GP_CLI_COMMAND_LOGIN::process) carries
-    // the voyage timing but rides a second datagram behind the zone-in burst, so
-    // it is not a hard gate — if it did not land in the pre-GAMEOK drain it is
-    // still processed opportunistically by the keepalive loop (handle_sub_packet).
-    if !ctx.self_pos_seeded {
-        tracing::warn!(
-            iteration,
-            current_zone_id = ctx.current_zone_id,
-            "zone-in flood ended without a self-position seed (no CHAR_PC for self \
-             before deadline) — outbound POS suppressed until a CHAR_PC for self lands"
-        );
-    }
-    if !self_login_received {
-        tracing::info!(
-            iteration,
-            total_subs = ctx.total_subs,
-            server_sync = ctx.server_last_seq,
-            "self 0x00A LOGIN not in the pre-GAMEOK drain (voyage timing deferred \
-             to the keepalive loop)"
-        );
-    }
+    log_flood_outcome(iteration, &ctx, self_login_received);
 
     let mut sub_seq: u16 = map_client::BOOTSTRAP_SUB_SYNC.wrapping_add(1);
 
@@ -1047,6 +1018,40 @@ async fn run_map_session(
         chat_receipts,
     )
     .await
+}
+
+/// Reports what the zone-in flood delivered and which seeds the keepalive loop still waits for.
+fn log_flood_outcome(iteration: u32, ctx: &MapConnectionContext, self_login_received: bool) {
+    tracing::info!(
+        iteration,
+        total_subs = ctx.total_subs,
+        server_last_seq = ctx.server_last_seq,
+        self_pos_seeded = ctx.self_pos_seeded,
+        "zone-in flood drained"
+    );
+    // The self-position seed (CHAR_PC) is the only hard bootstrap requirement:
+    // without it we cannot seed outbound POS. The s2c 0x00A LOGIN (vendor/server/
+    // src/map/packets/c2s/0x00a_login.cpp GP_CLI_COMMAND_LOGIN::process) carries
+    // the voyage timing but rides a second datagram behind the zone-in burst, so
+    // it is not a hard gate — if it did not land in the pre-GAMEOK drain it is
+    // still processed opportunistically by the keepalive loop (handle_sub_packet).
+    if !ctx.self_pos_seeded {
+        tracing::warn!(
+            iteration,
+            current_zone_id = ctx.current_zone_id,
+            "zone-in flood ended without a self-position seed (no CHAR_PC for self \
+             before deadline) — outbound POS suppressed until a CHAR_PC for self lands"
+        );
+    }
+    if !self_login_received {
+        tracing::info!(
+            iteration,
+            total_subs = ctx.total_subs,
+            server_sync = ctx.server_last_seq,
+            "self 0x00A LOGIN not in the pre-GAMEOK drain (voyage timing deferred \
+             to the keepalive loop)"
+        );
+    }
 }
 
 /// Appends the settings the zone-in burst sends after 0x061.

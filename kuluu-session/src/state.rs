@@ -4016,15 +4016,16 @@ pub enum AgentEvent {
         duration_ms: u32,
     },
 
-    /// The local player crossed a zone line's trigger. The client holds the
-    /// player and fades out while the 0x05E request waits; the zone change or
-    /// a [`AgentEvent::ZoneLineRefused`] ends the hold.
     /// One member position from s2c 0x0A0.
     MapGroupMember {
         id: u32,
         zone: u16,
         pos: Vec3,
     },
+
+    /// The local player crossed a zone line's trigger. The client holds the
+    /// player and fades out while the 0x05E request waits; the zone change or
+    /// a [`AgentEvent::ZoneLineRefused`] ends the hold.
     ZoneLineEntered {
         line_id: u32,
     },
