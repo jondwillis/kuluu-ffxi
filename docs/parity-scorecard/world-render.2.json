@@ -11021,47 +11021,47 @@
   {
    "family": "world-render",
    "scenario": "Selbina daytime mist: chimney and ferry funnel smoke, and a bright quad near the docked ferry",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows smoke from the cliff chimney and ferry funnel; Kuluu shows none and draws a bright translucent rectangle near the docked ferry. Paired frames, Kuluu ad08064 against reference feca21f. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Fog weather: chimney smoke in both, the docked ferry matches, and Kuluu draws no bright quad.",
    "bead": "kuluu-next-1gn1",
-   "evidence": "/tmp/kuluu-jw/e6-pmist3.png, crop-mist3-sq.png, crop-mistrot.png, e6-pmistfp.png, draws-mist1.txt",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/q3_selbina_day_fog_pair.jpg, chimney_smoke_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina far water tiles: extent past the zone far clip (302)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws water tiles only out to z=-260, consistent with a far cull at the zone max_far_clip; Kuluu draws tiles at z -300 to -380. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Both clients draw water to the horizon; the recorded cull at z=-260 does not show on screen.",
    "bead": "kuluu-next-1gn1.2",
-   "evidence": "Bead kuluu-next-1gn1.2 description",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f10_selbina_sea_pair.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina dock lamps at 23:00: four-point star glints",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws four-point star glints on each dock lamp; Kuluu draws small warm glows with no rays. Matched Selbina 23:00 pair. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Night, 03:05 and 03:31: star glints on the dock lamps match in both clients.",
    "bead": "kuluu-next-1gn1.3",
-   "evidence": "/tmp/kuluu-jw/e6-pnight4.png, crop-night4.png",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/dock_lamps_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria: pale plume around and behind Raminel",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User reports the reference shows no plume; Kuluu draws a pale dense plume around and behind targeted Raminel (user capture 2026-11-07; settings and time unverified). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "No plume in either client around the walking Raminel, targeted in Kuluu or not.",
    "bead": "kuluu-next-6jnz",
-   "evidence": "/Users/jon/Downloads/Screenshot 2026-11-07 at 7.20.04 AM.png",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/r6_raminel_pair.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina night sea: faint vertical panel bands",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows no bands; Kuluu shows faint vertical panel bands across the night sea, about +8 levels per band. Paired captures at (17.98,-14.56,60), 2026-11-02. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Night, 02:00 to 04:06: no vertical bands in either client; water medians within 2 levels.",
    "bead": "kuluu-next-7vt4",
-   "evidence": "artifacts/kuluu-esh-20261102/5m6p (n-sea-lit2.png)",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f10_selbina_sea_pair.jpg, far_water_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11076,11 +11076,11 @@
   {
    "family": "world-render",
    "scenario": "Veridical Conflux crystal: cutout, opacity and glow",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User paired crops show excess cutout and partial opacity in Kuluu's upper Conflux crystal and substantially different glow and lighting from the reference. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Same opaque crystals, texture, glow and sparkles; no cutout holes.",
    "bead": "kuluu-next-caxl",
-   "evidence": "artifacts/conflux-material-20261102",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/conflux_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11211,11 +11211,11 @@
   {
    "family": "world-render",
    "scenario": "West Ronfaure: large pink swirl at camera-left, idle included, at 08:40",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-0a90-w36 (Kuluu fe2818a0): a large pink swirl shows in every Kuluu frame; the reference shows none at 08:40 Vana time. Source unidentified. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "The swirl is the Planar Rift NPC beside the camera; the reference draws the same column. The rift's ground disk colour is a separate row.",
    "bead": "kuluu-next-s25e",
-   "evidence": "Bead kuluu-next-s25e description and notes",
-   "identity": "november"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/p1_ronfaure_pair.jpg, rift_base.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11480,6 +11480,16 @@
    "bead": "kuluu-next-fk50.185",
    "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure Planar Rift: ground disk colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a dark disk with a black halo and cyan-green rings; Kuluu draws a pink-red disk.",
+   "bead": "kuluu-next-8khjj",
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/rift_base.jpg, rift_base_series.jpg",
+   "identity": "084c-w544-540f623d1"
   }
  ]
 }
