@@ -5,6 +5,7 @@ use bevy::prelude::Resource;
 use super::super::text::race_label;
 
 use crate::view_native::launcher_ui::char_create::{FACES, HAIRS, JOBS, NATIONS, RACES, SIZES};
+use crate::view_native::launcher_ui::lobby_dialog::NATION_HELP;
 use crate::view_native::launcher_ui::{CharCreateField, CharCreateForm};
 
 /// Default size of a new character. The reference starts every race at Size S.
@@ -89,7 +90,7 @@ impl CreationStage {
                 113,
                 "Input a password if you have received a \"Gold World Pass\" from a friend.",
             ),
-            Self::Nation => (114, "Select a country to start in."),
+            Self::Nation => NATION_HELP,
         })
     }
 
