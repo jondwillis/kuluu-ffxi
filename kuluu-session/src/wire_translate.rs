@@ -184,7 +184,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         concierge_listing: s
             .concierge_listing
             .iter()
-            .map(concierge_row_to_wire)
+            .map(|e| concierge_row_to_wire(e, s.concierge_own_slot))
             .collect(),
         objective: s.objective.clone(),
         play_time_synced_unix: s.play_time.map_or(0, |(_, at)| at),
@@ -541,6 +541,7 @@ pub fn shop_item_to_wire(i: &ShopItem) -> wire::ShopItem {
 
 fn concierge_row_to_wire(
     e: &ffxi_proto::linkshell_concierge::ConciergeEntry,
+    own_slot: Option<u8>,
 ) -> wire::ConciergeListingRow {
     use ffxi_proto::linkshell_concierge::ConciergeLanguage;
     wire::ConciergeListingRow {
@@ -554,6 +555,7 @@ fn concierge_row_to_wire(
             ConciergeLanguage::Other => wire::ConciergeLanguageView::Other,
         }),
         members_left: e.members_left,
+        own: own_slot == Some(e.slot),
     }
 }
 
