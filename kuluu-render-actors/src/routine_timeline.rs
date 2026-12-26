@@ -1560,6 +1560,21 @@ pub struct CutsceneMotionDone {
     pub key: [u8; 4],
 }
 
+/// A wire entity whose next model is still being built.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct ActorBuildPending;
+
+impl ActiveScheduler {
+    /// Whether a script or an emote asked for this routine and its clock has not started. Such a
+    /// request waits for a model that is being built, so the rebuild cannot drop its motion.
+    /// Identified binary 30261102_0: the model teardown (0x10092900) keeps the actor's pending
+    /// motion slot (+0x1BC).
+    fn waits_for_model(&self) -> bool {
+        self.elapsed == 0.0
+            && (self.cutscene_motion_actor.is_some() || self.cutscene_motion_key.is_some())
+    }
+}
+
 pub fn tick_active_schedulers(
     time: Res<Time>,
     routine_clock: Option<Res<RoutineClock>>,
@@ -1571,6 +1586,7 @@ pub fn tick_active_schedulers(
     #[cfg(not(target_arch = "wasm32"))] q_children: Query<&Children>,
     #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
+    q_building: Query<(), With<ActorBuildPending>>,
 ) {
     let dt = routine_delta_secs(&time, routine_clock.as_deref());
     for (entity, mut scheds) in &mut q {
@@ -1584,7 +1600,11 @@ pub fn tick_active_schedulers(
         let mut context = ModelRoutineContext::default();
         context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
         let mut passes = Vec::new();
+        let building = q_building.contains(entity);
         for sched in &mut scheds.routines {
+            if building && sched.waits_for_model() {
+                continue;
+            }
             let dt = dt * sched.speed;
             sched.elapsed += dt;
             let frame_now = sched.current_frame();

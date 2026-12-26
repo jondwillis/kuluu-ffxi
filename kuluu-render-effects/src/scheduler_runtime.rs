@@ -7398,6 +7398,53 @@ mod tests {
         assert!(!entity.contains::<ActionTarget>());
     }
 
+    /// The emote of zone 252 event 189 is asked for while the actor's next model builds. Its
+    /// motion stage waits for that model. A routine that nothing asked for runs on.
+    #[test]
+    fn a_motion_request_waits_for_a_model_build() {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        let routine = |id: [u8; 4]| {
+            ActiveScheduler::from_scheduler(&make_scheduler(
+                *b"main",
+                vec![stage(0, StageKind::Particle, 0x02, id)],
+            ))
+        };
+        let mut request = routine(*b"emot");
+        request.cutscene_motion_key = Some(*b"lau0");
+        let mut scheds = ActiveSchedulers::one(request);
+        scheds.push(routine(*b"auto"));
+        let actor = app
+            .world_mut()
+            .spawn((
+                scheds,
+                kuluu_render_actors::routine_timeline::ActorBuildPending,
+            ))
+            .id();
+        let step = std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS);
+        let run = |app: &mut App| -> Vec<[u8; 4]> {
+            for _ in 0..3 {
+                app.world_mut().resource_mut::<Time>().advance_by(step);
+                app.update();
+            }
+            app.world()
+                .resource::<CapturedStages>()
+                .0
+                .iter()
+                .map(|e| e.stage.stage.id)
+                .collect()
+        };
+        assert_eq!(run(&mut app), [*b"auto"], "the request waits");
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<kuluu_render_actors::routine_timeline::ActorBuildPending>();
+        assert_eq!(run(&mut app), [*b"auto", *b"emot"]);
+    }
+
     /// A task-graph entry dispatches through the shared stage message, holds its caller across
     /// a blocking link, and retires once its last task is destroyed and the post-finish window
     /// passes.

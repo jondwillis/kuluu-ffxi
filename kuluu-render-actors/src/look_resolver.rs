@@ -1452,7 +1452,7 @@ mod tests {
     }
 
     #[test]
-    fn an_event_model_variant_rebuilds_the_motion_set_until_0x96_or_the_event_end() {
+    fn an_event_model_variant_rebuilds_the_motion_set_until_0x96() {
         use crate::cutscene_actor_state::CutsceneActorState;
         use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};
         use bevy::ecs::message::Messages;
@@ -1505,8 +1505,8 @@ mod tests {
         assert_eq!(requested(&mut app), [true], "0x96");
         model_mode(&mut app, true);
         assert_eq!(requested(&mut app), [false]);
-        *app.world_mut().resource_mut::<CutsceneActorState>() = CutsceneActorState::default();
-        assert_eq!(requested(&mut app), [true], "event end");
+        app.world_mut().resource_mut::<CutsceneActorState>().clear();
+        assert!(requested(&mut app).is_empty(), "the event end keeps it");
     }
 
     #[test]

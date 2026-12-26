@@ -28,6 +28,11 @@ pub struct CutsceneActorState {
     /// ActorFlag cues in stream order, so a placement reads the floor-snap hold
     /// as of its own opcode. Cleared at CutsceneEnded.
     event_flags: HashMap<u32, kuluu_snapshot::EventActorFlags>,
+    /// The model flags that 0x95 and 0x96 left on each actor. They belong to the actor and not
+    /// to the cutscene: the reference keeps +0x12C bit 0x80000 and bits 20-21 after the event
+    /// end, until a script runs 0x96 or another 0x95, or the actor object goes (observed
+    /// 2026-12-26, pin 4cb22de, zone 143 event 132).
+    model_flags: HashMap<u32, kuluu_snapshot::EventActorFlags>,
     /// Server ids whose current event walk is an 0x5A spatial move. That handler
     /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
     spatial_walk: HashSet<u32>,
@@ -89,6 +94,30 @@ impl CutsceneActorState {
                 ..Default::default()
             })
             .assign(flag, set);
+        self.assign_model_flag(id, flag, set);
+    }
+
+    fn assign_model_flag(&mut self, id: u32, flag: kuluu_snapshot::EventActorFlag, set: bool) {
+        use kuluu_snapshot::EventActorFlag::{ModelMode, ModelVariantHigh, ModelVariantLow};
+        if !matches!(flag, ModelMode | ModelVariantLow | ModelVariantHigh) {
+            return;
+        }
+        if flag == ModelMode && !set {
+            self.model_flags.remove(&id);
+            return;
+        }
+        self.model_flags
+            .entry(id)
+            .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                id,
+                ..Default::default()
+            })
+            .assign(flag, set);
+    }
+
+    /// The actor object of `id` is gone, so its model variant is gone too.
+    pub fn forget_model_variant(&mut self, id: u32) {
+        self.model_flags.remove(&id);
     }
 
     /// The flag bits the running cutscene's ActorFlag cues left on `id`, if any.
@@ -98,7 +127,7 @@ impl CutsceneActorState {
 
     /// The event model variant of each actor that 0x95 holds in model mode.
     pub fn event_model_variants(&self) -> HashMap<u32, u8> {
-        self.event_flags
+        self.model_flags
             .iter()
             .filter_map(|(&id, flags)| Some((id, flags.event_model_variant()?)))
             .collect()
@@ -166,7 +195,8 @@ impl CutsceneActorState {
         self.faded.contains(&id)
     }
 
-    /// Forgets every actor the cutscene touched, hid, faded or flagged.
+    /// Forgets every actor the cutscene touched, hid, faded or flagged. The model variants stay
+    /// with their actors.
     pub fn clear(&mut self) {
         self.touched.clear();
         self.hidden.clear();
@@ -211,6 +241,7 @@ pub fn release_cutscene_actors(
     q_models: Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
     mut commands: Commands,
+    mut tracked_variants: Local<HashSet<u32>>,
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
@@ -234,6 +265,24 @@ pub fn release_cutscene_actors(
         }
     }
     *cursor = total;
+    if reset {
+        state.model_flags.clear();
+    }
+    // A despawn takes the actor's model variant. An actor that is not tracked yet keeps it.
+    let gone: Vec<u32> = tracked_variants
+        .iter()
+        .copied()
+        .filter(|id| !tracked.by_id.contains_key(id))
+        .collect();
+    for id in gone {
+        state.forget_model_variant(id);
+    }
+    *tracked_variants = state
+        .model_flags
+        .keys()
+        .copied()
+        .filter(|id| tracked.by_id.contains_key(id))
+        .collect();
     if release_models == Some(false) {
         table.restore_event_actors();
     }
@@ -247,6 +296,7 @@ pub fn release_cutscene_actors(
             tracing::info!(?released, "removing event-spawned actor models");
         }
         for id in released {
+            state.forget_model_variant(id);
             let Some(&entity) = tracked.by_id.get(&id) else {
                 continue;
             };
@@ -411,6 +461,72 @@ mod tests {
         state.clear();
         assert_eq!(state.animation_speed(7), None);
         assert!(state.is_empty());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_model_variant_lasts_until_0x96_or_the_actor_goes() {
+        use kuluu_render_core::entity_table::EntityTable;
+        use kuluu_render_core::snapshot::{EventLog, SceneState};
+        use kuluu_snapshot::{EventActorFlag, ViewerEvent};
+
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<CutsceneActorState>()
+            .init_resource::<EntityTable>()
+            .add_systems(Update, release_cutscene_actors);
+        let wire = app.world_mut().spawn_empty().id();
+        for id in [1, 2] {
+            app.world_mut()
+                .resource_mut::<crate::scene::TrackedEntities>()
+                .by_id
+                .insert(id, wire);
+        }
+        let mode = |app: &mut App, id: u32, set: bool| {
+            app.world_mut()
+                .resource_mut::<CutsceneActorState>()
+                .assign_event_flag(id, EventActorFlag::ModelMode, set);
+        };
+        let end = |app: &mut App, event: ViewerEvent| {
+            app.world_mut().resource_mut::<EventLog>().push(event);
+            app.update();
+            let mut ids: Vec<u32> = app
+                .world()
+                .resource::<CutsceneActorState>()
+                .event_model_variants()
+                .into_keys()
+                .collect();
+            ids.sort_unstable();
+            ids
+        };
+        mode(&mut app, 1, true);
+        mode(&mut app, 2, true);
+        app.world_mut()
+            .resource_mut::<CutsceneActorState>()
+            .assign_event_flag(1, EventActorFlag::ModelVariantLow, true);
+        assert_eq!(end(&mut app, ViewerEvent::CutsceneEnded), [1, 2]);
+        let kept = app.world().resource::<CutsceneActorState>();
+        assert_eq!(kept.event_model_variants()[&1], 1);
+        assert!(kept.event_flags_of(1).is_none(), "the other flag copy ends");
+
+        mode(&mut app, 1, false);
+        assert_eq!(end(&mut app, ViewerEvent::CutsceneEnded), [2], "0x96");
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .remove(&2);
+        assert!(
+            end(&mut app, ViewerEvent::CutsceneEnded).is_empty(),
+            "despawn"
+        );
+        mode(&mut app, 1, true);
+        let zone = ViewerEvent::ZoneChanged {
+            from: Some(1),
+            to: 2,
+        };
+        assert!(end(&mut app, zone).is_empty(), "zone change");
     }
 
     #[cfg(not(target_arch = "wasm32"))]
