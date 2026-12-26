@@ -945,6 +945,26 @@ impl Reactor {
                     derived_events: vec![AgentEvent::SceneSummary { text: summary.text }],
                 }
             }
+            AgentCommand::Entities {
+                id,
+                name,
+                kind,
+                max_distance,
+            } => {
+                let filter = crate::entity_query::EntityFilter {
+                    id,
+                    name,
+                    kind,
+                    max_distance,
+                };
+                CommandRouting {
+                    forward: None,
+                    derived_events: vec![AgentEvent::EntityList {
+                        zone_id: self.state.zone_id,
+                        entities: crate::entity_query::entity_list(&self.state, &filter),
+                    }],
+                }
+            }
             AgentCommand::Fish => {
                 let outs = self.fishing.start();
                 self.route_fishing(outs)
