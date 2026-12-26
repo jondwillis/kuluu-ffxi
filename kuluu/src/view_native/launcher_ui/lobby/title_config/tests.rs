@@ -132,6 +132,27 @@ fn the_volume_steps_by_one_only_inside_the_slider() {
 }
 
 #[test]
+fn the_aspect_slider_steps_only_once_entered() {
+    let mut values = TitleConfig::default();
+    let mut cursor = on_row(3);
+    assert_eq!(cursor.apply(LobbyKey::Left, &mut values), ConfigEvent::None);
+    cursor.apply(LobbyKey::Confirm, &mut values);
+    assert_eq!(
+        cursor.apply(LobbyKey::Left, &mut values),
+        ConfigEvent::StepAspect(-1)
+    );
+    assert_eq!(
+        cursor.apply(LobbyKey::Right, &mut values),
+        ConfigEvent::StepAspect(1)
+    );
+    assert_eq!(
+        cursor.apply(LobbyKey::Cancel, &mut values),
+        ConfigEvent::None
+    );
+    assert!(!cursor.editing);
+}
+
+#[test]
 fn the_help_follows_the_highlighted_choice() {
     let mut values = TitleConfig::default();
     assert_eq!(ConfigRow::TitleMusic.help(&values, 0).0, 251);
@@ -148,7 +169,6 @@ fn the_title_settings_survive_a_store_round_trip() {
     let values = TitleConfig {
         music: 2,
         volume: 58,
-        aspect: 40,
         logout_to_roster: true,
     };
     let text = serde_json::to_string(&values).unwrap();

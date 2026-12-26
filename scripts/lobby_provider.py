@@ -109,8 +109,8 @@ REQ_WORLD_ID = 0x20  # 0x2B: u32 from ctx+0x1a18, set by f_10116650
 #   +0x30 passwd, +0x40 world name (entry +0x1c), +0x50 Gold World Pass (ctx+0xa08).
 # 0x21 register, 0x90 bytes (case 0x101169de): +0x1c slot content id, +0x20 passwd,
 #   +0x30 0x60 bytes copied from entry +0x2c (the character info block).
-# Kuluu sends both as 0x40 bytes with no content id and no world name (lobby_client.rs
-# build_view_name_check, build_view_register_char). LSB reads the 0x22 name and pass and the 0x21 info bytes.
+# Kuluu sends the same two shapes (lobby_client.rs build_view_name_check, build_view_register_char).
+# LSB reads the 0x22 name and pass and the 0x21 info bytes.
 CREATE_NAME = 0x20
 CREATE_WORLD_NAME = 0x40
 CREATE_PASS = 0x50

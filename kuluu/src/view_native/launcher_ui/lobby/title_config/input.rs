@@ -9,7 +9,10 @@ use super::super::input::{self, LobbyKey};
 use super::super::{PadConfigOpen, PadConfigRequested};
 use super::model::{ConfigCursor, ConfigEvent, ConfigRow, TitleSettings};
 use super::TitleConfigOpen;
+use crate::config_store::BACKGROUND_ASPECT_RATIO;
 use crate::launcher_store::TitleConfig;
+use crate::view_native::config_pages::background_aspect::stepped_level;
+use crate::view_native::config_pages::ConfigStoreRes;
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{GraphicsReturn, LauncherState};
 
@@ -24,6 +27,7 @@ pub(super) fn title_config_keys_system(
     mut pad_config_requests: MessageWriter<PadConfigRequested>,
     mut cursor: ResMut<ConfigCursor>,
     mut settings: ResMut<TitleSettings>,
+    mut config: Option<ResMut<ConfigStoreRes>>,
     mut display_return: ResMut<GraphicsReturn>,
     mut next: ResMut<NextState<LauncherState>>,
     mut commands: Commands,
@@ -44,6 +48,15 @@ pub(super) fn title_config_keys_system(
             ConfigEvent::Changed => {
                 settings.0 = values;
                 persist(&settings);
+            }
+            ConfigEvent::StepAspect(direction) => {
+                let Some(config) = config.as_mut() else {
+                    continue;
+                };
+                let chosen = config.shared(BACKGROUND_ASPECT_RATIO);
+                if let Some(level) = stepped_level(chosen, direction) {
+                    config.set_shared(BACKGROUND_ASPECT_RATIO, level);
+                }
             }
             ConfigEvent::OpenGamepad => {
                 pad_config_requests.write(PadConfigRequested);
@@ -215,6 +228,45 @@ mod tests {
         assert!(!app.world().resource::<ConfigCursor>().editing);
         assert!(app.world().contains_resource::<TitleConfigOpen>());
         assert_eq!(cues::played(&mut app), [3]);
+    }
+
+    /// The aspect row is inert until Confirm enters its slider, and each press then moves the
+    /// level Config > Misc. 2 reads.
+    #[test]
+    fn the_aspect_slider_writes_the_shared_level_once_entered() {
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .add_message::<PadConfigRequested>()
+            .insert_resource(TitleConfigOpen)
+            .insert_resource(ConfigCursor {
+                row: 3,
+                ..default()
+            })
+            .insert_resource(ConfigStoreRes::new(None))
+            .init_resource::<TitleSettings>()
+            .init_resource::<GraphicsReturn>()
+            .init_resource::<NextState<LauncherState>>()
+            .add_systems(Update, title_config_keys_system);
+        cues::capture(&mut app);
+        let level = |app: &App| {
+            app.world()
+                .resource::<ConfigStoreRes>()
+                .shared(BACKGROUND_ASPECT_RATIO)
+        };
+        press(&mut app, KeyCode::ArrowLeft);
+        app.update();
+        assert_eq!(level(&app), None);
+        press(&mut app, KeyCode::Enter);
+        app.update();
+        press(&mut app, KeyCode::ArrowLeft);
+        app.update();
+        assert_eq!(level(&app), Some(2));
+        for _ in 0..4 {
+            press(&mut app, KeyCode::ArrowLeft);
+        }
+        app.update();
+        assert_eq!(level(&app), Some(0));
     }
 
     #[test]

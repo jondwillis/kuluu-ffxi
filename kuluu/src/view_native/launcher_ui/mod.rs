@@ -202,9 +202,8 @@ pub(crate) struct CharCreateForm {
     pub world_name: String,
     /// The Gold World Pass; empty sends none.
     pub gold_world_pass: String,
-    /// Skip the opening new-character cutscene. Default on: the CS is a
-    /// client-side playback that Kuluu does not run yet, and leaving it on
-    /// strands fresh characters in their start zone.
+    /// Skip the opening new-character cutscene. A Kuluu port addition, off by
+    /// default so the request matches the reference's.
     pub skip_intro_cs: bool,
     #[allow(dead_code)]
     pub focus: CharCreateField,
@@ -221,7 +220,7 @@ impl Default for CharCreateForm {
             size: 1,
             world_name: String::new(),
             gold_world_pass: String::new(),
-            skip_intro_cs: true,
+            skip_intro_cs: false,
             focus: CharCreateField::default(),
         }
     }

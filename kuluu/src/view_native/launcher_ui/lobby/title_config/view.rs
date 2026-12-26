@@ -11,7 +11,10 @@ use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
 use super::model::{ConfigCursor, ConfigRow, TitleSettings, MUSIC_CHOICES};
 use super::TitleConfigOpen;
+use crate::config_store::BACKGROUND_ASPECT_RATIO;
 use crate::launcher_store::TitleConfig;
+use crate::view_native::config_pages::background_aspect::{fill_percent, level_label, shown_level};
+use crate::view_native::config_pages::ConfigStoreRes;
 use crate::view_native::launcher_ui::{GraphicsReturn, LauncherState};
 use crate::view_native::DatRootRes;
 
@@ -51,6 +54,7 @@ pub(super) fn sync_title_config_view(
     open: Option<Res<TitleConfigOpen>>,
     cursor: Res<ConfigCursor>,
     settings: Res<TitleSettings>,
+    config: Option<Res<ConfigStoreRes>>,
     dat: Option<Res<DatRootRes>>,
     roots: Query<Entity, With<TitleConfigRoot>>,
     mut help: Query<&mut Text, With<LobbyHelpText>>,
@@ -60,7 +64,8 @@ pub(super) fn sync_title_config_view(
     let is_open = open.is_some();
     let changed = open.as_ref().is_some_and(|open| open.is_changed())
         || cursor.is_changed()
-        || settings.is_changed();
+        || settings.is_changed()
+        || config.as_ref().is_some_and(|config| config.is_changed());
     // A trip to the graphics screen despawns an open window.
     let missing = is_open && roots.is_empty();
     if is_open == *was_open && !(is_open && changed) && !missing {
@@ -76,6 +81,11 @@ pub(super) fn sync_title_config_view(
     }
     let line = lobby_entry(dat.as_deref(), cursor.row().help(&settings.0, cursor.music));
     help_bar::show(&mut help, &line);
+    let aspect = shown_level(
+        config
+            .as_deref()
+            .and_then(|config| config.shared(BACKGROUND_ASPECT_RATIO)),
+    );
     commands
         .spawn((
             TitleConfigRoot,
@@ -98,7 +108,14 @@ pub(super) fn sync_title_config_view(
         .with_children(|window| {
             window.spawn(label("Config"));
             for (index, row) in ConfigRow::ALL.into_iter().enumerate() {
-                spawn_row(window, row, index == cursor.row, *cursor, &settings.0);
+                spawn_row(
+                    window,
+                    row,
+                    index == cursor.row,
+                    *cursor,
+                    &settings.0,
+                    aspect,
+                );
             }
         });
 }
@@ -109,6 +126,7 @@ fn spawn_row(
     on_cursor: bool,
     cursor: ConfigCursor,
     settings: &TitleConfig,
+    aspect: u16,
 ) {
     window
         .spawn(Node {
@@ -155,7 +173,7 @@ fn spawn_row(
                             Pickable::IGNORE,
                         ));
                     }
-                    spawn_controls(controls, row, on_cursor, cursor, settings);
+                    spawn_controls(controls, row, on_cursor, cursor, settings, aspect);
                 });
         });
 }
@@ -166,6 +184,7 @@ fn spawn_controls(
     on_cursor: bool,
     cursor: ConfigCursor,
     settings: &TitleConfig,
+    aspect: u16,
 ) {
     match row {
         ConfigRow::TitleMusic => {
@@ -185,7 +204,9 @@ fn spawn_controls(
             }
         }
         ConfigRow::Volume => spawn_slider(controls, settings.volume, None),
-        ConfigRow::AspectRatio => spawn_slider(controls, settings.aspect, Some("(16:9)")),
+        ConfigRow::AspectRatio => {
+            spawn_slider(controls, fill_percent(aspect), Some(level_label(aspect)))
+        }
         ConfigRow::LogoutDestination => {
             spawn_pill(controls, "Title Screen", !settings.logout_to_roster);
             spawn_pill(controls, "Select Character", settings.logout_to_roster);
@@ -342,6 +363,7 @@ mod tests {
                     false,
                     ConfigCursor::default(),
                     &TitleConfig::default(),
+                    shown_level(None),
                 );
             });
         });
@@ -448,6 +470,7 @@ mod tests {
                         false,
                         ConfigCursor::default(),
                         &TitleConfig::default(),
+                        shown_level(None),
                     );
                 });
             })
@@ -496,6 +519,7 @@ mod tests {
                             false,
                             ConfigCursor::default(),
                             &TitleConfig::default(),
+                            shown_level(None),
                         );
                     }
                 });

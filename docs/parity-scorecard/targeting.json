@@ -958,6 +958,15 @@
    "bead": "kuluu-next-lg9.8",
    "evidence": "artifacts/implement-084c-w636/a2/{sheet,foot}.png",
    "identity": "084c-w636-39d42d10d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F8 with moving monsters from no target picks the nearest monster ahead",
+   "status": "matched",
+   "reason": "Three paired passes in West Ronfaure with moving mobs, 2026-12-26: both clients picked the same nearest monster ahead each time.",
+   "bead": "kuluu-next-7m8.13.6",
+   "evidence": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json; artifacts/implement-084c-w647/7m8136/pass1.json",
+   "identity": "november"
   }
  ]
 }

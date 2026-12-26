@@ -70,6 +70,9 @@ pub(super) struct MapConnectionContext {
     /// their c2s 0x0E1 to the GAMEOK datagram; the keepalive loop sends them
     /// after the datagram that reported them.
     pub(super) pending_linkshell_requests: Vec<(u8, bool)>,
+    /// Indices of actors a partial s2c 0x00E named that the table does not hold. Each gets one
+    /// c2s 0x016 on the next periodic datagram.
+    pub(super) pending_actor_requests: std::collections::BTreeSet<u16>,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -140,6 +143,7 @@ impl MapConnectionContext {
             self_server_status: ffxi_proto::decode::animation::NONE,
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
+            pending_actor_requests: Default::default(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),

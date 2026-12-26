@@ -119,8 +119,16 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
         }
         body
     };
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
     let apply = |state: &mut SessionState, body: &[u8]| {
-        for event in sub_packet_events(ffxi_proto::map::s2c::CHAR_NPC, body) {
+        let mut kinds = held_actors(state);
+        for event in sub_packet_events_with_kind_cache(
+            ffxi_proto::map::s2c::CHAR_NPC,
+            body,
+            &names,
+            0,
+            &mut kinds,
+        ) {
             state.apply_event(&event);
         }
     };
@@ -183,13 +191,13 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
         apply(&mut state, &packet(kind, 0x10, 9)[..63]);
         assert_eq!(state.entities[0].look, Some(appearance(kind, 8)));
 
-        for flags in [0x09, 0x01] {
+        for flags in [0x09, 0x01, 0x10] {
             let mut fresh = SessionState::default();
             apply(&mut fresh, &packet(kind, flags, 7));
-            assert_eq!(fresh.entities[0].look, None);
+            assert!(fresh.entities.is_empty(), "flags {flags:#04x}");
         }
         let mut fresh = SessionState::default();
-        apply(&mut fresh, &replacement[..63]);
+        apply(&mut fresh, &packet(kind, 0x57, 7)[..63]);
         assert_eq!(fresh.entities[0].look, None);
 
         let mut despawn = packet(kind, 0x20, 7);
@@ -1543,8 +1551,27 @@ fn worm_body(send_flag: u8, status: u8, m_flags: u32, namevis: u8) -> Vec<u8> {
     b
 }
 
+/// The table of actors a session holding `state` would have.
+fn held_actors(
+    state: &crate::state::SessionState,
+) -> std::collections::HashMap<u32, CachedEntityKind> {
+    state
+        .entities
+        .iter()
+        .map(|entity| (entity.id, EntityKind::Npc.into()))
+        .collect()
+}
+
 fn feed_worm(s: &mut crate::state::SessionState, body: &[u8]) {
-    for ev in sub_packet_events(ffxi_proto::map::s2c::CHAR_NPC, body) {
+    let mut kinds = held_actors(s);
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for ev in sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::CHAR_NPC,
+        body,
+        &names,
+        0,
+        &mut kinds,
+    ) {
         if matches!(ev, AgentEvent::EntityUpserted { .. }) {
             s.apply_event(&ev);
         }
@@ -12001,7 +12028,7 @@ fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     let mut despawn = owned;
     despawn[6] = 0x20;
     assert_eq!(feed(&despawn), None);
-    assert_eq!(feed(&motion), Some(EntityKind::Npc));
+    assert_eq!(feed(&motion), None);
 }
 
 /// c2s 0x10C, 0x10D and 0x10E share one 8-byte layout. The 0x10E fixture is
@@ -12917,7 +12944,7 @@ fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
     let actor = 0x0106_4040_u32;
     let target = 0x0106_4041_u32;
     body[..4].copy_from_slice(&actor.to_le_bytes());
-    body[6] = 0x04;
+    body[6] = 0x07;
     body[36] = 1;
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
     let mut kinds = std::collections::HashMap::new();
@@ -12946,7 +12973,7 @@ fn battle_articles_follow_the_proper_name_bit_and_the_player_id_range() {
     let mut body = [0_u8; 72];
     let notorious = 0x0112_0042_u32;
     body[..4].copy_from_slice(&notorious.to_le_bytes());
-    body[6] = 0x04;
+    body[6] = 0x07;
     body[32..36].copy_from_slice(&PosHead::PROPER_NAME.to_le_bytes());
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
     let mut kinds = std::collections::HashMap::new();
@@ -13317,7 +13344,7 @@ fn apply_npc_packet(
         body,
         &ffxi_dat::autotranslate_names::InstalledNames::default(),
         0,
-        &mut std::collections::HashMap::new(),
+        &mut held_actors(state),
         resolver,
     );
     for event in &events {
@@ -13821,7 +13848,7 @@ fn a_dynamic_0x00e_wire_name_keeps_its_underscore() {
     let id = ffxi_dat::compose_id(100, 0x7D0);
     let mut resolver = npc_name_resolver(100, &[(2, "Zone_Table_Name")]);
     let mut state = crate::state::SessionState::default();
-    let mut body = npc_update_body(id, 0x7D0, 0x08, 0, 0x40);
+    let mut body = npc_update_body(id, 0x7D0, 0x0F, 0, 0x40);
     body[0x30..0x30 + 13].copy_from_slice(b"Synth_Soldier");
     apply_npc_packet(&mut state, &mut resolver, &body);
     assert_eq!(entity_name(&state, id).as_deref(), Some("Synth_Soldier"));

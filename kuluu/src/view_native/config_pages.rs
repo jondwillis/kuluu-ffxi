@@ -71,7 +71,7 @@ use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
 
-mod background_aspect;
+pub(crate) mod background_aspect;
 mod character_models;
 mod clipping_plane;
 mod key_assignment;
@@ -109,6 +109,11 @@ impl Plugin for ConfigPagesPlugin {
             .add_systems(
                 Update,
                 load_config_text.run_if(resource_exists_and_changed::<DatRootRes>),
+            )
+            .add_systems(
+                Update,
+                background_aspect::apply_launcher_background_aspect
+                    .run_if(in_state(AppPhase::Launcher)),
             )
             .add_systems(
                 Update,
@@ -722,7 +727,12 @@ pub(super) fn publish_config_values(
             server_fields::STYLE_LOCK if style_lock.is_some() => style_lock.unwrap_or_default(),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
-        if values.get(key) != value {
+        // A chosen aspect level is written even at its initial value, since an unset one
+        // follows the window.
+        let chosen_unset = key == crate::config_store::BACKGROUND_ASPECT_RATIO
+            && store.values.contains_key(&key)
+            && !values.is_set(key);
+        if values.get(key) != value || chosen_unset {
             values.set(key, value);
         }
     }
@@ -743,15 +753,49 @@ pub struct ConfigStoreRes {
     /// The current character's stored values.
     values: BTreeMap<ConfigKey, u16>,
     saved: BTreeMap<ConfigKey, u16>,
+    /// The values every character shares, readable before one is chosen.
+    shared: BTreeMap<ConfigKey, u16>,
 }
 
 impl ConfigStoreRes {
     pub fn new(store: Option<ConfigStore>) -> Self {
+        let shared = store
+            .as_ref()
+            .and_then(|store| {
+                store
+                    .load_shared()
+                    .inspect_err(|e| {
+                        tracing::warn!(path = %store.path().display(), error = %e, "Config: load failed")
+                    })
+                    .ok()
+            })
+            .unwrap_or_default();
         Self {
+            shared,
             store,
             loaded: StoreLoad::Idle,
             values: BTreeMap::new(),
             saved: BTreeMap::new(),
+        }
+    }
+
+    /// A shared value, or `None` while nothing chose one.
+    pub(crate) fn shared(&self, key: ConfigKey) -> Option<u16> {
+        self.shared.get(&key).copied()
+    }
+
+    /// Stores a shared value, for a loaded character too.
+    pub(crate) fn set_shared(&mut self, key: ConfigKey, value: u16) {
+        self.shared.insert(key, value);
+        if self.loaded != StoreLoad::Idle {
+            self.values.insert(key, value);
+            self.saved.insert(key, value);
+        }
+        let Some(store) = &self.store else {
+            return;
+        };
+        if let Err(e) = store.save_shared(key, value) {
+            tracing::warn!(path = %store.path().display(), error = %e, "Config: save failed");
         }
     }
 
@@ -861,6 +905,11 @@ pub(super) fn sync_config_store(
         return;
     }
     res.saved = res.values.clone();
+    for key in crate::config_store::SHARED_KEYS {
+        if let Some(&value) = res.values.get(&key) {
+            res.shared.insert(key, value);
+        }
+    }
     let Some(store) = res.store.clone() else {
         return;
     };

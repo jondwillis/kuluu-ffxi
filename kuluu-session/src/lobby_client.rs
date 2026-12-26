@@ -134,6 +134,8 @@ pub struct CharSlot {
     /// Position in the account roster, including unoccupied content IDs.
     pub roster_index: usize,
     pub char_id: u32,
+    /// The roster entry's `ffxi_id_world`, the id the character has on its world.
+    pub world_char_id: u16,
     pub name: String,
     /// The world the character is on, as the lobby names it.
     pub world_name: String,
@@ -495,15 +497,8 @@ impl LobbyHandle {
                 "server did not advertise CAP_SKIP_INTRO_CS; register sent without the skip flag"
             );
         }
-        let register_char = build_view_register_char(
-            spec.race,
-            spec.job,
-            spec.nation,
-            spec.size,
-            spec.face,
-            skip_intro_cs,
-            &mut self.wire,
-        );
+        let register_char =
+            build_view_register_char(self.create_content_id, spec, skip_intro_cs, &mut self.wire);
         self.view.write_all(&register_char).await?;
         self.view.flush().await?;
         tracing::debug!(
@@ -609,7 +604,12 @@ impl LobbyHandle {
     }
 
     pub async fn delete_character(mut self, auth: &AuthSession, char_id: u32) -> Result<Self> {
-        let pkt = build_delete_char(char_id, 0, &mut self.wire);
+        let world_char_id = self
+            .chars
+            .iter()
+            .find(|slot| slot.char_id == char_id)
+            .map_or(0, |slot| u32::from(slot.world_char_id));
+        let pkt = build_delete_char(char_id, world_char_id, &mut self.wire);
         self.view.write_all(&pkt).await?;
         self.view.flush().await?;
         tracing::debug!(char_id, "lobby handle: 0x14 delete-char sent");
@@ -915,15 +915,8 @@ impl LobbyClient {
             .context("0x22 name check response")?;
         wire.on_key_advancing_reply();
 
-        let register_char = build_view_register_char(
-            spec.race,
-            spec.job,
-            spec.nation,
-            spec.size,
-            spec.face,
-            spec.skip_intro_cs,
-            &mut wire,
-        );
+        let register_char =
+            build_view_register_char(create_content_id, spec, spec.skip_intro_cs, &mut wire);
         view.write_all(&register_char).await?;
         view.flush().await?;
         tracing::debug!(
@@ -1077,7 +1070,7 @@ fn build_view_select(char_id: u32, char_name: &str, wire: &mut LobbyWire) -> Vec
     buf
 }
 
-// research/XiPackets/lobby/C2S_0x0014_RequestDeleteChr.md
+// The observed layout is in docs/lobby-login-bytes.md, "0x14 (0x34 bytes)".
 const DELETE_CHAR_PACKET_SIZE: u32 = 0x34;
 const DELETE_CHAR_PASSWD_OFFSET: usize = 0x24;
 
@@ -1088,10 +1081,8 @@ pub fn build_delete_char(content_id: u32, world_id: u32, wire: &mut LobbyWire) -
     buf[8..12].copy_from_slice(&VIEW_CMD_DELETE_CHAR.to_le_bytes());
     buf[28..32].copy_from_slice(&content_id.to_le_bytes());
     buf[32..36].copy_from_slice(&world_id.to_le_bytes());
-    if let Some(passwd) = wire.next_playonline_passwd() {
-        buf[DELETE_CHAR_PASSWD_OFFSET..DELETE_CHAR_PASSWD_OFFSET + PASSWD_LEN]
-            .copy_from_slice(&passwd);
-    }
+    buf[DELETE_CHAR_PASSWD_OFFSET..DELETE_CHAR_PASSWD_OFFSET + PASSWD_LEN]
+        .copy_from_slice(&wire.next_passwd());
     wire.seal(&mut buf);
     buf
 }
@@ -1142,16 +1133,14 @@ pub struct CharCreateSpec {
     /// The Gold World Pass typed at creation; empty for none.
     pub gold_world_pass: String,
 
-    /// 1 = skip the opening (new-character) cutscene. Carried in spare byte 58
-    /// of the C2L 0x21 register packet; retail leaves that byte zero, which
-    /// the server reads as "play it".
-    /// vendor/server/src/login/view_session.cpp
-    /// That retail leaves it zero is unverified.
+    /// 1 = skip the opening (new-character) cutscene. A Kuluu port addition: it
+    /// rides the low byte of the 0x21 block's world number, which the reference
+    /// sends as 0, so it is sent only to a server that advertises the flag.
     pub skip_intro_cs: u8,
 }
 
-// Layout of the reference's 0x22 builder, docs/lobby-provider.md "Builder
-// cases". LSB reads the name at +0x20 and the pass at +0x50
+// The observed layout is in docs/lobby-login-bytes.md, "0x22 (0x60 bytes)".
+// LSB reads the name at +0x20 and the pass at +0x50
 // (vendor/server/src/login/view_session.cpp, case 0x22).
 const NAME_CHECK_PACKET_SIZE: u32 = 0x60;
 const NAME_CHECK_CONTENT_ID_OFFSET: usize = 0x1C;
@@ -1161,6 +1150,9 @@ const NAME_CHECK_WORLD_NAME_OFFSET: usize = 0x40;
 const NAME_CHECK_WORLD_PASS_OFFSET: usize = 0x50;
 /// Each text field is 16 bytes and keeps a terminating zero.
 const NAME_CHECK_TEXT_MAX: usize = 15;
+const NAME_CHECK_WORLD_PASS_MAX: usize = 10;
+/// The pass field's bytes after its terminator, except the last.
+const NAME_CHECK_WORLD_PASS_FILL: u8 = 0xFF;
 
 fn build_view_name_check(content_id: u32, spec: &CharCreateSpec, wire: &mut LobbyWire) -> Vec<u8> {
     let mut buf = vec![0u8; NAME_CHECK_PACKET_SIZE as usize];
@@ -1172,15 +1164,19 @@ fn build_view_name_check(content_id: u32, spec: &CharCreateSpec, wire: &mut Lobb
     for (offset, text) in [
         (NAME_CHECK_NAME_OFFSET, &spec.name),
         (NAME_CHECK_WORLD_NAME_OFFSET, &spec.world_name),
-        (NAME_CHECK_WORLD_PASS_OFFSET, &spec.gold_world_pass),
     ] {
         let n = text.len().min(NAME_CHECK_TEXT_MAX);
         buf[offset..offset + n].copy_from_slice(&text.as_bytes()[..n]);
     }
-    if let Some(passwd) = wire.next_playonline_passwd() {
-        buf[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN]
-            .copy_from_slice(&passwd);
-    }
+    let pass = spec.gold_world_pass.as_bytes();
+    let n = pass.len().min(NAME_CHECK_WORLD_PASS_MAX);
+    let field = &mut buf[NAME_CHECK_WORLD_PASS_OFFSET..NAME_CHECK_PACKET_SIZE as usize];
+    field.fill(NAME_CHECK_WORLD_PASS_FILL);
+    field[..n].copy_from_slice(&pass[..n]);
+    field[n] = 0;
+    field[field.len() - 1] = 0;
+    buf[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN]
+        .copy_from_slice(&wire.next_passwd());
     wire.seal(&mut buf);
     buf
 }
@@ -1247,16 +1243,31 @@ fn parse_world_list(packet: &[u8]) -> Result<Vec<LobbyWorld>> {
         .collect())
 }
 
-// research/XiPackets/lobby/C2S_0x0021_RequestCreateChr.md
-const REGISTER_CHAR_PACKET_SIZE: u32 = 0x40;
+// The observed layout is in docs/lobby-login-bytes.md, "0x21 (0x90 bytes)". The
+// creation block's field names follow LSB's `TC_OPERATION_MAKE`.
+const REGISTER_CHAR_PACKET_SIZE: u32 = 0x90;
+const REGISTER_CHAR_CONTENT_ID_OFFSET: usize = 0x1C;
 const REGISTER_CHAR_PASSWD_OFFSET: usize = 0x20;
+const REGISTER_RACE_OFFSET: usize = 0x30;
+const REGISTER_MAIN_JOB_OFFSET: usize = 0x32;
+const REGISTER_FACE_TYPE_OFFSET: usize = 0x34;
+const REGISTER_NATION_OFFSET: usize = 0x36;
+const REGISTER_HAIR_OFFSET: usize = 0x38;
+const REGISTER_SIZE_OFFSET: usize = 0x39;
+/// The world number, which the reference sends as 0. Its low byte carries
+/// [`CharCreateSpec::skip_intro_cs`].
+const REGISTER_WORLD_OFFSET: usize = 0x3A;
+/// Eight u16 look words: face and race, then head to sub.
+const REGISTER_LOOK_OFFSET: usize = 0x3C;
+const REGISTER_LEVEL_OFFSET: usize = 0x4D;
+/// The observed look words after the first, for head, body, hands, legs, feet, main and sub.
+const REGISTER_STARTING_LOOK: [u16; 7] = [0x1000, 0x2008, 0x3008, 0x4008, 0x5008, 0x6000, 0x7000];
+const REGISTER_STARTING_LEVEL: u8 = 1;
 
+/// `spec.face` packs the face and the hair: `face_type * 2 + hair`.
 fn build_view_register_char(
-    race: u8,
-    job: u8,
-    nation: u8,
-    size: u8,
-    face: u8,
+    content_id: u32,
+    spec: &CharCreateSpec,
     skip_intro_cs: u8,
     wire: &mut LobbyWire,
 ) -> Vec<u8> {
@@ -1264,19 +1275,29 @@ fn build_view_register_char(
     buf[0..4].copy_from_slice(&REGISTER_CHAR_PACKET_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
     buf[8..12].copy_from_slice(&VIEW_CMD_REGISTER_CHAR.to_le_bytes());
-    if let Some(passwd) = wire.next_playonline_passwd() {
-        buf[REGISTER_CHAR_PASSWD_OFFSET..REGISTER_CHAR_PASSWD_OFFSET + PASSWD_LEN]
-            .copy_from_slice(&passwd);
+    let mut put = |offset: usize, bytes: &[u8]| {
+        buf[offset..offset + bytes.len()].copy_from_slice(bytes);
+    };
+    put(REGISTER_CHAR_CONTENT_ID_OFFSET, &content_id.to_le_bytes());
+    put(REGISTER_CHAR_PASSWD_OFFSET, &wire.next_passwd());
+    put(REGISTER_RACE_OFFSET, &u16::from(spec.race).to_le_bytes());
+    put(REGISTER_MAIN_JOB_OFFSET, &[spec.job]);
+    put(
+        REGISTER_FACE_TYPE_OFFSET,
+        &u16::from(spec.face / 2).to_le_bytes(),
+    );
+    put(REGISTER_NATION_OFFSET, &[spec.nation]);
+    put(REGISTER_HAIR_OFFSET, &[spec.face % 2]);
+    put(REGISTER_SIZE_OFFSET, &[spec.size]);
+    put(REGISTER_WORLD_OFFSET, &[skip_intro_cs]);
+    let first_look = (u16::from(spec.race) << 8) | u16::from(spec.face);
+    for (i, word) in std::iter::once(first_look)
+        .chain(REGISTER_STARTING_LOOK)
+        .enumerate()
+    {
+        put(REGISTER_LOOK_OFFSET + i * 2, &word.to_le_bytes());
     }
-    buf[48] = race;
-    buf[50] = job;
-    buf[54] = nation;
-    buf[57] = size;
-    // Byte 58 is unused by retail and ignored by the server's field reads —
-    // our kuluu<->LSB extension: 1 = skip the intro cutscene.
-    // That retail leaves it unused is unverified.
-    buf[58] = skip_intro_cs;
-    buf[60] = face;
+    put(REGISTER_LEVEL_OFFSET, &[REGISTER_STARTING_LEVEL]);
     wire.seal(&mut buf);
     buf
 }
@@ -1474,6 +1495,7 @@ fn parse_server_caps(buf: &[u8]) -> u32 {
 const CHR_INFO2_COUNT_OFFSET: usize = 24;
 const CHR_INFO2_SLOTS_OFFSET: usize = 28;
 const CHR_INFO2_SLOT_SIZE: usize = 140;
+const CHR_INFO2_SLOT_WORLD_CHAR_ID_OFFSET: usize = 4;
 const CHR_INFO2_SLOT_NAME_OFFSET: usize = 12;
 /// Roster flag bits (docs/lobby-provider.md "Roster entry").
 const CHR_INFO2_SLOT_FLAGS_OFFSET: usize = 10;
@@ -1591,6 +1613,7 @@ fn decode_chr_info2_slot(record: &[u8], roster_index: usize) -> CharSlot {
     CharSlot {
         roster_index,
         char_id,
+        world_char_id: u16_at(CHR_INFO2_SLOT_WORLD_CHAR_ID_OFFSET),
         name: text_at(CHR_INFO2_SLOT_NAME_OFFSET),
         world_name: text_at(CHR_INFO2_SLOT_WORLD_NAME_OFFSET),
         status,
@@ -1801,6 +1824,7 @@ mod tests {
         CharSlot {
             roster_index: 0,
             char_id,
+            world_char_id: 0,
             name: name.to_owned(),
             world_name: ROSTER_WORLD.to_owned(),
             status: 0,
@@ -1851,6 +1875,8 @@ mod tests {
         for (i, s) in slots.iter().enumerate() {
             let off = CHR_INFO2_SLOTS_OFFSET + i * CHR_INFO2_SLOT_SIZE;
             body[off..off + 4].copy_from_slice(&s.char_id.to_le_bytes());
+            let world_id_at = off + CHR_INFO2_SLOT_WORLD_CHAR_ID_OFFSET;
+            body[world_id_at..world_id_at + 2].copy_from_slice(&s.world_char_id.to_le_bytes());
             body[off + CHR_INFO2_SLOT_FLAGS_OFFSET] = (u8::from(s.rename_required)
                 * SLOT_FLAG_RENAME)
                 | (u8::from(s.race_change) * SLOT_FLAG_RACE_CHANGE);
@@ -2258,13 +2284,89 @@ mod tests {
         assert_eq!(&buf[0x20..0x30], b"Zqwvab\0\0\0\0\0\0\0\0\0\0");
         assert_eq!(&buf[0x30..0x40], &[0u8; 16]);
         assert_eq!(&buf[0x40..0x50], b"Kuluutwo\0\0\0\0\0\0\0\0");
-        assert_eq!(&buf[0x50..0x60], b"3100001501\0\0\0\0\0\0");
+        assert_eq!(&buf[0x50..0x60], b"3100001501\0\xFF\xFF\xFF\xFF\0");
         let empty = build_view_name_check(0, &named("Zqwvab"), &mut lsb_wire(SESSION_HASH));
-        assert_eq!(&empty[0x40..0x60], &[0u8; 32]);
+        assert_eq!(&empty[0x40..0x50], &[0u8; 16]);
+        assert_eq!(
+            &empty[0x50..0x60],
+            b"\0\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\0"
+        );
+    }
+
+    /// The header and passwd an LSB view request of `size` bytes and command `command` carries.
+    fn expected_request(size: usize, command: u8, passwd_offset: usize) -> Vec<u8> {
+        let mut expected = vec![0u8; size];
+        expected[..4].copy_from_slice(&(size as u32).to_le_bytes());
+        expected[4..8].copy_from_slice(b"IXFF");
+        expected[8] = command;
+        expected[0x0C..0x1C].copy_from_slice(&SESSION_HASH);
+        let passwd = lsb_wire(SESSION_HASH).next_passwd();
+        expected[passwd_offset..passwd_offset + PASSWD_LEN].copy_from_slice(&passwd);
+        expected
     }
 
     #[test]
-    fn create_and_delete_packets_carry_the_passwd_only_for_playonline() {
+    fn the_name_check_request_matches_the_observed_bytes() {
+        let spec = CharCreateSpec {
+            world_name: "Kuluutwo".into(),
+            ..named("Zqwvab")
+        };
+        let mut expected = expected_request(0x60, 0x22, 0x30);
+        expected[0x1C..0x20].copy_from_slice(&37u32.to_le_bytes());
+        expected[0x20..0x26].copy_from_slice(b"Zqwvab");
+        expected[0x40..0x48].copy_from_slice(b"Kuluutwo");
+        expected[0x51..0x5F].fill(0xFF);
+        assert_eq!(
+            build_view_name_check(37, &spec, &mut lsb_wire(SESSION_HASH)),
+            expected
+        );
+    }
+
+    /// A Galka, face 6, hair B, size L, Black Mage of Windurst.
+    #[test]
+    fn the_create_request_matches_the_observed_bytes() {
+        let spec = CharCreateSpec {
+            race: 8,
+            job: 4,
+            nation: 2,
+            size: 2,
+            face: 11,
+            ..named("Zqwvab")
+        };
+        let mut expected = expected_request(0x90, 0x21, 0x20);
+        expected[0x1C..0x20].copy_from_slice(&37u32.to_le_bytes());
+        #[rustfmt::skip]
+        let block: [u8; 30] = [
+            8, 0, 4, 0, 5, 0, 2, 0, 1, 2, 0, 0,
+            0x0b, 0x08, 0x00, 0x10, 0x08, 0x20, 0x08, 0x30,
+            0x08, 0x40, 0x08, 0x50, 0x00, 0x60, 0x00, 0x70,
+            0, 1,
+        ];
+        expected[0x30..0x4E].copy_from_slice(&block);
+        assert_eq!(
+            build_view_register_char(37, &spec, 0, &mut lsb_wire(SESSION_HASH)),
+            expected
+        );
+        expected[0x3A] = 1;
+        assert_eq!(
+            build_view_register_char(37, &spec, 1, &mut lsb_wire(SESSION_HASH)),
+            expected
+        );
+    }
+
+    #[test]
+    fn the_delete_request_matches_the_observed_bytes() {
+        let mut expected = expected_request(0x34, 0x14, 0x24);
+        expected[0x1C..0x20].copy_from_slice(&900_901u32.to_le_bytes());
+        expected[0x20..0x24].copy_from_slice(&37u32.to_le_bytes());
+        assert_eq!(
+            build_delete_char(900_901, 37, &mut lsb_wire(SESSION_HASH)),
+            expected
+        );
+    }
+
+    #[test]
+    fn create_and_delete_packets_carry_the_passwd_for_both_lobbies() {
         let mut pol = LobbyWire::for_session(&pol_session(), Some(0x74F0_058F)).unwrap();
         pol.on_login_good(1);
         let mut lsb = lsb_wire(SESSION_HASH);
@@ -2277,21 +2379,19 @@ mod tests {
         );
         assert_eq!(&name[12..28], &md5_with_identifier_nulled(&name));
         let name = build_view_name_check(0, &named("Alpha"), &mut lsb);
-        assert_eq!(
+        assert_ne!(
             &name[NAME_CHECK_PASSWD_OFFSET..NAME_CHECK_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
         );
         assert_eq!(&name[12..28], &SESSION_HASH);
 
-        let reg = build_view_register_char(1, 2, 3, 4, 5, 0, &mut pol);
+        let reg = build_view_register_char(1, &named("Alpha"), 0, &mut pol);
         assert_ne!(
             &reg[REGISTER_CHAR_PASSWD_OFFSET..REGISTER_CHAR_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
         );
-        assert_eq!(reg[48], 1);
-        assert_eq!(reg[60], 5);
-        let reg = build_view_register_char(1, 2, 3, 4, 5, 0, &mut lsb);
-        assert_eq!(
+        let reg = build_view_register_char(1, &named("Alpha"), 0, &mut lsb);
+        assert_ne!(
             &reg[REGISTER_CHAR_PASSWD_OFFSET..REGISTER_CHAR_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
         );
@@ -2304,7 +2404,7 @@ mod tests {
         );
         assert_eq!(&del[28..32], &7u32.to_le_bytes());
         let del = build_delete_char(7, 0, &mut lsb);
-        assert_eq!(
+        assert_ne!(
             &del[DELETE_CHAR_PASSWD_OFFSET..DELETE_CHAR_PASSWD_OFFSET + PASSWD_LEN],
             &[0u8; 16]
         );

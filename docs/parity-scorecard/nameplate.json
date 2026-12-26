@@ -428,9 +428,9 @@
    "family": "nameplate",
    "scenario": "Home Point crystal: nameplate suppressed",
    "status": "matched",
-   "reason": "2026-12-25 on 540f623d1 against the stored reference frame: Home Point #2 has no overhead name, untargeted or targeted; an ordinary NPC keeps its name.",
+   "reason": "2026-12-26 (Kuluu e7d827663): after a zone change out and back, Home Point #2 has no overhead name in either client, untargeted or F8-targeted; NPC names stay.",
    "bead": "kuluu-next-8dq",
-   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/names/k-hp2.png, names/k-hp2t.png, names/ref-hp2-targeted.png",
+   "evidence": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json; artifacts/implement-084c-w647/8dq/back-targeted_kuluu.png | earlier: docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/names/k-hp2.png, names/k-hp2t.png, names/ref-hp2-targeted.png",
    "identity": "084c-w543-540f623d1"
   },
   {
