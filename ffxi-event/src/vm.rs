@@ -3995,7 +3995,11 @@ impl EventVm {
                 // (A + a CIB-waist-selected B) instead of one banded file id, and
                 // an out-of-range package loads nothing. Each load is additionally
                 // gated on actor1's entity Type byte (0x5B: {1,2,7,8}, 0x66:
-                // {0,1,6}); a refused load arms nothing. An accepted load holds
+                // {0,1,6}). A refused load loads nothing and arms nothing, but the
+                // action still starts on the actor's own resources: the model
+                // finds `key` in its own tree or plays nothing
+                // (docs/s2c-038-routine-lookup-research-20261206.md Rules 3 and 4).
+                // An accepted load holds
                 // at the op until the host loader reports its motion resident,
                 // and the cue leaves when the op advances (see `motion_load`).
                 // For 0x5B and 0x66 a ready or refused load still ends the frame after the
@@ -4035,11 +4039,16 @@ impl EventVm {
                             return StepResult::Waiting;
                         }
                     }
-                    if accepted && key != [0; 4] && key != NO_ACTION_KEY {
-                        self.pending_action_starts
-                            .push((self.resolve_hold_actor(actor1), key));
+                    if key != [0; 4] && key != NO_ACTION_KEY {
+                        // A refused load leaves the start in place: the action
+                        // plays only when the actor's own resources hold `key`,
+                        // which the VM cannot know, so it arms no hold.
+                        if accepted {
+                            self.pending_action_starts
+                                .push((self.resolve_hold_actor(actor1), key));
+                        }
                         self.cues.push(EventCue::ExtScheduler {
-                            motion,
+                            motion: motion.filter(|_| accepted),
                             actor1,
                             actor2: ActorLookup(
                                 self.eventgetcode2(LOADEXTSCHEDULER_ACTOR2_OFS + shift),
@@ -7444,7 +7453,10 @@ mod tests {
 
         let mut refused = vm(data.clone(), vec![FILE]);
         assert_eq!(refused.step(), StepResult::Done);
-        assert!(refused.take_cues().is_empty());
+        assert!(matches!(
+            refused.take_cues()[..],
+            [EventCue::ExtScheduler { motion: None, .. }]
+        ));
 
         let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
         let mut late = vm(data, vec![FILE]);
@@ -7615,13 +7627,83 @@ mod tests {
             wait_after_loader_parks(OP_LOADEXTSCHEDULER, &o, &types(2)),
             "an accepted load must arm the same-batch hold"
         );
-        assert!(
-            cues_of_with_types(OP_LOADEXTSCHEDULER, &o, vec![FILE_OPERAND], &types(0)).is_empty()
+        assert_eq!(
+            cues_of_with_types(OP_LOADEXTSCHEDULER, &o, vec![FILE_OPERAND], &types(0)),
+            [refused_start_cue()],
+            "a refused Type starts the key on the actor's own resources"
         );
         assert!(
             !wait_after_loader_parks(OP_LOADEXTSCHEDULER, &o, &types(0)),
             "a refused load must arm no hold"
         );
+    }
+
+    fn refused_start_cue() -> EventCue {
+        EventCue::ExtScheduler {
+            motion: None,
+            actor1: ActorLookup::EVENT_ENTITY,
+            actor2: ActorLookup::EVENT_ENTITY,
+            key: *b"abcd",
+        }
+    }
+
+    /// A refused Type has nothing to load, so a host that still loads does not hold it, and a
+    /// host with no loader never holds an accepted one.
+    #[test]
+    fn a_refused_or_loaderless_load_does_not_wait() {
+        for (op, refused) in [(OP_LOADEXTSCHEDULER, 0u8), (OP_LOADEXTSCHEDULER2, 2u8)] {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+            data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data.push(OP_END);
+            let mut e = vm(data.clone(), vec![5]);
+            e.set_actor_types(&std::collections::HashMap::from([(5u32, refused)]));
+            e.set_motion_residency(MotionResidency::Resident(Default::default()));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.exec_pointer(), 15, "op 0x{op:02X}");
+            assert!(e.take_motion_requests().is_empty(), "op 0x{op:02X}");
+            assert_eq!(e.take_cues(), [refused_start_cue()], "op 0x{op:02X}");
+
+            let accepted = if op == OP_LOADEXTSCHEDULER { 2 } else { 6 };
+            let mut e = vm(data, vec![5]);
+            e.set_actor_types(&std::collections::HashMap::from([(5u32, accepted)]));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.exec_pointer(), 15, "op 0x{op:02X}");
+        }
+    }
+
+    /// An actor that no table holds is Type 0. 0x5B refuses it and does not wait; 0x66 admits
+    /// it and holds only until the loader reports the package resident.
+    #[test]
+    fn a_load_on_an_unknown_actor_cannot_hold_forever() {
+        const ACTOR: u32 = 17_846_787;
+        const PACKAGE: u32 = 20;
+        let program = |op: u8| {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data.push(OP_END);
+            data
+        };
+        let mut e = vm(program(OP_LOADEXTSCHEDULER), vec![PACKAGE]);
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 15);
+
+        let motion =
+            ExtSchedulerMotion::Tpc(tpc_motion_packages(PACKAGE as i32).expect("in range"));
+        let mut e = vm(program(OP_LOADEXTSCHEDULER2), vec![PACKAGE]);
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.take_motion_requests(), [motion]);
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 15);
     }
 
     /// A load whose motion the host reports not resident holds at the op,
@@ -10118,7 +10200,14 @@ mod tests {
         // The loader's frame ends before the wait runs, so the wait sees only
         // the hold the host arms from the drained cue.
         for cue in e.take_cues() {
-            if let EventCue::ExtScheduler { actor1, key, .. } = cue {
+            // As the session does, arm nothing for a cue that carries no motion.
+            if let EventCue::ExtScheduler {
+                actor1,
+                key,
+                motion: Some(_),
+                ..
+            } = cue
+            {
                 e.hold_action_pending(actor1, key);
             }
         }

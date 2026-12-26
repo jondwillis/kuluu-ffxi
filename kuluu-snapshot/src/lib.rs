@@ -4924,9 +4924,9 @@ pub enum CutsceneCue {
         mount_id: Option<u16>,
     },
     /// Load the motion resource into `actor`, then play action `key` on it
-    /// with `partner`. `motion` is `None` for the 0x66 out-of-range package,
-    /// where retail logs and loads nothing and the renderer plays `key` on the
-    /// actor's own resources.
+    /// with `partner`. `motion` is `None` for the 0x66 out-of-range package
+    /// and for an actor whose Type refuses the load: nothing loads and the
+    /// renderer plays `key` on the actor's own resources.
     /// research/XiEvents/OpCodes/0x0066.md
     ExtScheduler {
         motion: Option<ExtSchedulerMotion>,

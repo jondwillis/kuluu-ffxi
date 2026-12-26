@@ -3404,7 +3404,7 @@ pub fn dispatch_cutscene_motion(
                         tracing::debug!(
                             target: "kuluu_render::scheduler_runtime",
                             key = %fourcc(key),
-                            "0x66 out-of-range package: no container and no owned routine; nothing to play"
+                            "ext scheduler cue with no motion resource: the actor owns no routine under the key"
                         );
                     }
                     (None, Some(ExtSchedulerMotion::Event(file_id))) => {
