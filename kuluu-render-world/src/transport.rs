@@ -1142,7 +1142,8 @@ mod tests {
         assert_eq!(named_by(&docked, StageKind::StopParticle), wake);
         assert!(named_by(&docked, StageKind::Particle).is_empty());
 
-        // Still under way: the first wake has expired, and the docking wake is yet to start.
+        // Still under way: the first wake has expired, and the docking wake is yet to start. The
+        // engine sound of frame 0 lives longer and plays on.
         let approaching = ActiveScheduler::from_main(&routines, b"seq0")
             .unwrap()
             .started_at_frame(SEEK_THRESHOLD_FRAMES as u32, &assets);
@@ -1150,7 +1151,7 @@ mod tests {
         assert!(approaching
             .stages
             .iter()
-            .filter(|t| t.stage.kind == StageKind::Particle)
+            .filter(|t| t.stage.kind == StageKind::Particle && wake.contains(&t.stage.id))
             .all(|t| t.frame >= SEEK_THRESHOLD_FRAMES as u32));
     }
 

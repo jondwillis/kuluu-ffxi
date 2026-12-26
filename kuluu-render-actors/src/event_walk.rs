@@ -56,7 +56,11 @@ impl EventWalk {
     fn step(&mut self, goal: Vec3) {
         let step = goal - self.goal;
         if step.length() > LONGEST_STEP_YALMS {
-            *self = Self::at_rest(goal);
+            // A walk at rest would end before its new point is drawn.
+            *self = Self {
+                since_step: 0.0,
+                ..Self::at_rest(goal)
+            };
             return;
         }
         self.goal = goal;

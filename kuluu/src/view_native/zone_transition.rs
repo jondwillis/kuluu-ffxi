@@ -1352,7 +1352,11 @@ mod tests {
             ArrivalFadeIn(MOG_HOUSE_DOOR_FADE_IN_SECS)
         );
 
-        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        {
+            let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+            snapshot.stage = Stage::InZone;
+            snapshot.zone_id = Some(230);
+        }
         frame(&mut app, FADE_OUT_SECS);
         frame(&mut app, MAX_HOLD_SECS);
         assert_eq!(
