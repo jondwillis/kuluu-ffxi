@@ -115,6 +115,7 @@ fn persist(settings: &TitleSettings) {
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::super::input::pad_press;
     use super::*;
     use bevy::input::keyboard::{Key, NativeKey};
     use bevy::input::ButtonState;
@@ -188,6 +189,32 @@ mod tests {
         );
         assert!(app.world().contains_resource::<TitleConfigOpen>());
         assert_eq!(app.world().resource::<ConfigCursor>().row, 5);
+    }
+
+    #[test]
+    fn one_pad_press_enters_the_slider_and_one_cancel_only_leaves_it() {
+        let mut app = App::new();
+        app.add_message::<PadConfigRequested>()
+            .insert_resource(TitleConfigOpen)
+            .insert_resource(ConfigCursor {
+                row: 1,
+                ..default()
+            })
+            .init_resource::<TitleSettings>()
+            .init_resource::<GraphicsReturn>()
+            .init_resource::<NextState<LauncherState>>()
+            .add_systems(Update, title_config_keys_system);
+        pad_press::add_focus_nav(&mut app);
+        cues::capture(&mut app);
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert!(app.world().resource::<ConfigCursor>().editing);
+        assert_eq!(cues::played(&mut app), [2]);
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert!(!app.world().resource::<ConfigCursor>().editing);
+        assert!(app.world().contains_resource::<TitleConfigOpen>());
+        assert_eq!(cues::played(&mut app), [3]);
     }
 
     #[test]

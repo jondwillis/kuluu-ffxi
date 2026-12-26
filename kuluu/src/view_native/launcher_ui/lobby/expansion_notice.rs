@@ -221,6 +221,25 @@ mod tests {
     }
 
     #[test]
+    fn one_pad_press_closes_the_notice() {
+        use super::super::input::pad_press;
+        let mut app = app();
+        pad_press::add_focus_nav(&mut app);
+        app.add_systems(Startup, |mut commands: Commands| {
+            spawn_box(&mut commands, FALLBACK_TEXT, None);
+        });
+        app.world_mut()
+            .resource_mut::<NextState<LauncherState>>()
+            .set(LauncherState::TitleMenu);
+        app.world_mut().resource_mut::<LobbyPromptOpen>().0 = true;
+        app.update();
+        app.update();
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(boxes(&mut app), 0);
+        assert!(!app.world().resource::<LobbyPromptOpen>().0);
+    }
+
+    #[test]
     fn a_sign_in_without_a_lobby_shows_no_box() {
         let mut app = app();
         app.world_mut()

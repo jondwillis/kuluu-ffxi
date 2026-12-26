@@ -105,6 +105,7 @@ impl ChosenSlot<'_> {
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::super::input::pad_press;
     use super::*;
     use bevy::input::keyboard::{Key, KeyboardInput};
     use bevy::input::ButtonState;
@@ -256,5 +257,35 @@ mod tests {
                 "{key_code:?}"
             );
         }
+    }
+
+    /// With a Load or Save pill focused, one pad Cancel only hands the keys
+    /// back to the grid; the next one leaves the roster.
+    #[test]
+    fn one_pad_press_is_one_action_on_the_roster() {
+        let mut app = roster_app();
+        pad_press::add_focus_nav(&mut app);
+        cues::capture(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        let button = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(button, bevy::input_focus::FocusCause::Navigated);
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert!(app.world().resource::<InputFocus>().get().is_none());
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Unchanged
+        ));
+        assert!(cues::played(&mut app).is_empty());
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(cues::played(&mut app), [2]);
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Pending(LauncherState::CharDeleteConfirm)
+        ));
     }
 }

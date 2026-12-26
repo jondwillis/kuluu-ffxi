@@ -31,7 +31,7 @@ impl Plugin for TitleConfigPlugin {
                 (
                     title_config_keys_system
                         .in_set(LobbyInputSet::Config)
-                        // Reads a pad press and its synthesized key in one frame, so a
+                        // Reads the key synthesized from a pad press in that frame, so a
                         // window over this one closes without closing this one too.
                         .after(common::launcher_focus_nav_system)
                         .before(AudioSet::Play),

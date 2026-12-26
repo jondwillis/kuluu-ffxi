@@ -84,6 +84,7 @@ pub(super) fn perform(
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::super::input::pad_press;
     use super::super::model::TitleRow;
     use super::*;
     use bevy::input::keyboard::Key;
@@ -163,6 +164,20 @@ mod tests {
         press(&mut app, KeyCode::Escape);
         app.update();
         assert_eq!(cues::played(&mut app), [1]);
+    }
+
+    #[test]
+    fn one_pad_press_is_one_action_on_the_title_menu() {
+        let mut app = cue_app();
+        pad_press::add_focus_nav(&mut app);
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert_eq!(cues::played(&mut app), [1]);
+        assert_eq!(app.world().resource::<TitleCursor>().row(), TitleRow::Back);
+
+        app.world_mut().resource_mut::<TitleCursor>().0 = 0;
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(cues::played(&mut app), [2]);
+        assert_eq!(pending(&app), Some(LauncherState::CharList));
     }
 
     fn pending(app: &App) -> Option<LauncherState> {
