@@ -713,7 +713,7 @@
    "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
    "status": "matched",
    "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json; docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
-   "reason": "Player and mobs checked by w521; mounts, riders and chairs checked by d433-w86 against the w418 readings. Rods under High have a static reading only.",
+   "reason": "Player and mobs checked by w521; mounts, riders and chairs checked by d433-w86 against the w418 readings. Held rods under High have their own row.",
    "identity": "d433-w86-cc53f0e44",
    "bead": "kuluu-next-ctw2.3.1"
   },
@@ -3602,6 +3602,15 @@
    "bead": "kuluu-next-jupb6",
    "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows High, held fishing rod shadow",
+   "status": "unverified",
+   "reason": "Kuluu cc53f0e44 draws the rod shadow under High as a short dashed line; Normal gives one unbroken line. No reference frame of a held rod under High.",
+   "bead": "kuluu-next-lfmpq",
+   "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; artifacts/implement-d433-w86/rod_high_kuluu.png",
+   "identity": "d433-w86-cc53f0e44"
   }
  ]
 }
