@@ -2,9 +2,9 @@
 //! `font    fontshp ` shape group and kept as raw RGBA so they can be composited
 //! straight into the billboard texture.
 //!
-//! research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp `GetActorNameGlyphData` — the
-//! on-screen size of a glyph is its quad's vertex
-//! span, not the texture crop, and the crop comes off a separate sheet.
+//! A glyph's on-screen size comes from its quad's vertex span, not the texture
+//! crop (docs/nameplate-size-observations.json), and the crop comes off a
+//! separate sheet.
 
 use bevy::prelude::*;
 use ffxi_dat::ui_element::{find_ui_element_group, ui_sprite, UiSprite};

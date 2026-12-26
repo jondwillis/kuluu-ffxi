@@ -796,10 +796,10 @@ pub fn map_open(mode: &InputMode) -> bool {
     )
 }
 
-/// Retail hides a CHAR-typed entry with no name — no list row, no map dot
-/// (research/XiPackets world/server/0x00F4 `Type` note). Shared by the row
-/// builder and the dot layer so the two surfaces never disagree.
-/// The retail hiding rule is unverified (research/XiPackets).
+/// A CHAR-typed entry with no name and no named local actor gets no list row and
+/// no map dot. Shared by the row builder and the dot layer so the two surfaces
+/// never disagree. Unverified: that the reference hides it. Check: inject a
+/// nameless CHAR entry in an s2c 0x0F4 list and look for its row and dot.
 fn widescan_entry_hidden(e: &kuluu_snapshot::WidescanEntry, snap: &SceneSnapshot) -> bool {
     e.kind == ffxi_proto::map::tracking::kind::CHAR
         && e.name.is_empty()
@@ -1108,11 +1108,12 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     commands
         .spawn((
             InGameEntity,
-            // The map is an event-opened window (MAPSCHEDULOR), not HUD chrome:
-            // 0x67 HIDE_HUD only repositions the event-message boxes and sets
-            // CompassDraw (research/XiEvents/OpCodes/0x0067.md), so a cutscene's
-            // camera lock must not hide it — event 503 shows Ailevia's marker on
-            // the map while the HUD stays hidden.
+            // The map is opened by the event, not HUD chrome, so a cutscene's HUD
+            // hide leaves it up. Unverified: that the reference does. Its 0x67 mode
+            // keeps the event message windows and suppresses the HUD ones
+            // (docs/event-hud-hide-owner-observations-20261215.json), and no record
+            // covers the map. Check: run event 503 on the reference and look for the
+            // map and Ailevia's marker while the HUD is hidden.
             MapScreenRoot,
             HudHideExempt,
             HudPlace::at(HudRegion::Window),
@@ -1268,8 +1269,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             InGameEntity,
             // Same exemption as the map surface: the command panel belongs to the
-            // event-opened window, not the HUD that 0x67 hides
-            // (research/XiEvents/OpCodes/0x0067.md).
+            // event-opened window, not to the HUD.
             MapPanelRoot,
             MenuList::default(),
             panel_box(MapSubMode::default()).1,
@@ -2093,7 +2093,7 @@ mod tests {
     fn widescan_unnamed_entries_get_generic_kind_labels() {
         // No name and no local entity (beyond spawn range): npc/mob entries
         // must still be listed and trackable (kuluu-iw58), while an unnamed
-        // CHAR entry is hidden like the reference (unverified lead) (XiPackets 0x00F4 Type note).
+        // CHAR entry is hidden (see `widescan_entry_hidden`).
         let snap = SceneSnapshot {
             widescan: WidescanList {
                 entries: vec![
@@ -2852,10 +2852,8 @@ mod tests {
             assert_eq!(placed_label(app.world_mut()), "Ailevia");
         }
 
-        /// Event 503's A6 HIDE_HUD is live through the map beat; the reference 0x67 only
-        /// repositions the event-message boxes and sets CompassDraw
-        /// (research/XiEvents/OpCodes/0x0067.md), so both map roots must survive
-        /// `apply_hud_hidden` while a plain HUD root hides.
+        /// Event 503's HIDE_HUD is live through the map beat, so both map roots
+        /// must survive `apply_hud_hidden` while a plain HUD root hides.
         #[test]
         fn cutscene_hud_hide_keeps_the_map_roots_visible() {
             use kuluu_render_ui::hud_hide::{apply_hud_hidden, HudHidden, HudHideStash};

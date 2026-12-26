@@ -1,8 +1,9 @@
 //! Nameplates as a final in-view pass — the retired `NameplateOverlayCamera`,
 //! rebuilt on top of the view pipeline instead of as a second camera.
 //!
-//! Retail draws names to the backbuffer AFTER the scene and its effects
-//! (research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp). The old kuluu equivalent was
+//! The reference draws a damage number behind a name and hides both behind
+//! scenery (docs/combat-popup-observations.md), so names draw after the scene.
+//! Unverified: that no post effect touches them. The old kuluu equivalent was
 //! a second `Camera3d` sharing the operator's render target: correct pixel
 //! order, but in Bevy 0.19 every camera owns its own Core3d schedule run
 //! against the target's shared A/B main-texture double buffer — so plates cost
