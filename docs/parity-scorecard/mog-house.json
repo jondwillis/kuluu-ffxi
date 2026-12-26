@@ -1560,6 +1560,16 @@
    "bead": "kuluu-next-dpc04",
    "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
    "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
+   "status": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu refuses the cells of a placed furnishing and draws no green squares. The reference rule comes from static reading; no paired run yet.",
+   "bead": "kuluu-next-8lzur",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json",
+   "identity": "november"
   }
  ]
 }
