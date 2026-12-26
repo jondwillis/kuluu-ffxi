@@ -1208,7 +1208,7 @@ pub struct MainMenuPane;
 #[derive(Component)]
 pub(super) struct CoversCommandMenu;
 
-fn hide_pane_under_pages(
+pub(super) fn hide_pane_under_pages(
     pages: Query<(), With<CoversCommandMenu>>,
     mut panes: Query<&mut Visibility, With<MainMenuPane>>,
 ) {
@@ -1220,6 +1220,15 @@ fn hide_pane_under_pages(
     for mut visibility in &mut panes {
         visibility.set_if_neq(want);
     }
+}
+
+/// A command pane under the cover system, for a page presenter's tests.
+#[cfg(test)]
+pub(super) fn probe_covered_pane(app: &mut App) -> Entity {
+    app.add_systems(PostUpdate, hide_pane_under_pages);
+    app.world_mut()
+        .spawn((MainMenuPane, Visibility::default()))
+        .id()
 }
 
 /// Draws the command menu and turns pointer input on its rows into

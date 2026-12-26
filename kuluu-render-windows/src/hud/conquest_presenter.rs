@@ -1682,7 +1682,9 @@ mod tests {
             PrimaryWindow,
         ));
         app.init_resource::<Time>();
+        let pane = crate::hud::menu::probe_covered_pane(&mut app);
         app.update();
+        assert_eq!(app.world().get(pane), Some(&Visibility::Hidden));
         assert!(app.world().resource::<ConquestPresentationReady>().0);
         // The nation ranking opens first, with no help and no markers.
         assert_eq!(app.world().resource::<ConquestHelp>().0, "");
@@ -1736,6 +1738,7 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+        assert_eq!(app.world().get(pane), Some(&Visibility::Inherited));
         assert_eq!(app.world().resource::<ConquestHelp>().0, "");
         assert!(app.world().resource::<ConquestView>().0.is_none());
     }
