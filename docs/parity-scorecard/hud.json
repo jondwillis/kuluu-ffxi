@@ -601,11 +601,10 @@
   {
    "family": "hud",
    "scenario": "Item description box and the newest chat log line at the Synthesis crystal list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the description box over the line; the reference draws it above the line.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: The card stands above the chat log with the newest line whole; after the log idles out it returns to the lower margin.",
    "bead": "kuluu-next-305qm",
-   "evidence": "artifacts/implement-084c-w669/synth/box.png",
+   "evidence": "artifacts/implement-084c-w694/305qm_card.png; artifacts/implement-084c-w669/synth/box.png",
    "identity": "w669-1aa804447"
   },
   {

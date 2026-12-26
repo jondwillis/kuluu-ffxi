@@ -964,41 +964,47 @@
   {
    "family": "items",
    "scenario": "Item detail: a long Type/Rank/NextRP summary stays on one line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "K1 and K3: the reference draws <Type:A/Rank:10[30]/NextRP:10300> on one line; Kuluu breaks it into two lines.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: K1 and K3 summaries stay on one line inside the card, arrow clear.",
    "bead": "kuluu-next-zdd.122",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m2.png",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/K1",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Item detail: the summary of an item at its rank cap is tinted",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "R2 and K2: the reference draws the summary text (175,255,255), nothing else changes; Kuluu draws it white.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: R2 and K2 draw only the summary cyan; R1, K1 and K3 stay white.",
    "bead": "kuluu-next-zdd.121",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/zoom.png",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/R2,K2",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Item detail: element tags in Evolith effect text draw as element icons",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Effects 0x0C8 and 0x145: the reference draws earth and dark element icons; Kuluu prints {ERT} and {DKN}.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: E3 and E4 page lines draw the earth and dark element icons, as the stored reference frames do.",
    "bead": "kuluu-next-zdd.119",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m3.png",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/E3p2,E4p2",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Equipment window item card: augment summary and augment page",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: Equipment > Head candidate cards show the summary, arrow and numpad-minus page lines for E2, S1, R1, R2, K1, K2, K3, equal to the stored Items and Equipment reference frames.",
+   "bead": "kuluu-next-zdd.118",
+   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items list: Evolith name colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference Equipment card shows the summary field and turns to the augment lines; Kuluu shows the base card only.",
-   "bead": "kuluu-next-zdd.118",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/eq4.png",
+   "reason": "The reference draws the Evolith name white; Kuluu 5434f66d7 draws it grey.",
+   "bead": "kuluu-next-zdd.140",
+   "evidence": "artifacts/implement-084c-w694/evolith_name_colour.png",
    "identity": "november"
   }
  ]
