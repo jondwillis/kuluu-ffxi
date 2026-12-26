@@ -9,6 +9,7 @@
 
 use bevy::prelude::*;
 use ffxi_dat::alter_ego::{spend_question, AlterEgoCategory, AlterEgoGroup, AlterEgoTables};
+use kuluu_render::audio_state::{SfxEvent, SystemSfxTable};
 use kuluu_render::dat_root::SharedDatRoot;
 use kuluu_render::hud::alter_ego_panel::{
     AlterEgoPanelSystems, AlterEgoPanelView, AlterEgoRow, Cell, CellTone,
@@ -117,6 +118,7 @@ impl Plugin for AlterEgoPointsPlugin {
             .init_resource::<AlterEgoPanelView>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CommandFeedbackEmitted>()
+            .add_message::<SfxEvent>()
             .add_message::<OpenAlterEgoPoints>()
             .add_systems(
                 Update,
@@ -484,7 +486,11 @@ fn apply_actions(
     (tables, mut question): (Res<Tables>, ResMut<OpenQuestion>),
     command: Option<Res<CommandTx>>,
     mut mode: Option<ResMut<InputMode>>,
-    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    sounds: Option<Res<SystemSfxTable>>,
+    (mut sfx, mut feedback): (
+        MessageWriter<SfxEvent>,
+        MessageWriter<CommandFeedbackEmitted>,
+    ),
 ) {
     for action in actions.read() {
         if action.selection.projection.route != MenuRoute::AlterEgo
@@ -507,6 +513,9 @@ fn apply_actions(
                     MessageResource::Errors,
                     OUTSIDE_MOG_HOUSE,
                 )));
+                if let Some(se_id) = sounds.as_deref().and_then(|table| table.ui_menu_error) {
+                    sfx.write(SfxEvent::new(se_id));
+                }
             }
             Effect::Send(request) => send(command.as_deref(), request),
         }
