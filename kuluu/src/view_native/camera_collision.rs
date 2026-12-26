@@ -440,8 +440,8 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The Fort
-/// Ghelsba rider descends faster than its deck, so the test is the span of the ride, not the deck.
+/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The test
+/// is the span of the ride, because the feet can be a terrain frame behind the deck.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
 fn lift_carry(
     elevators: &kuluu_render::elevators::ZoneElevators,
@@ -450,6 +450,24 @@ fn lift_carry(
 ) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
     (elevators.in_shaft(wire(now)) && elevators.in_shaft(wire(last))).then_some(now.y - last.y)
+}
+
+/// Moves the eye with the deck under a rider. The pinned reference adds the deck's step to the eye
+/// alone and restarts the height holdoff on each frame that has one. The look point follows the
+/// player as on any ground. While the holdoff runs, the eye keeps its offset instead of its height
+/// over the look point, and an eye that a gate hides moves in front of it instead of walking back
+/// along the trail (docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json).
+fn carry_on_deck(state: &mut LeashState, carried: f32, dt: f32) {
+    if carried == 0.0 {
+        return;
+    }
+    if let Some(eye) = &mut state.eye {
+        eye.y += carried;
+    }
+    if let Some(height) = &mut state.eye_height {
+        // The frame's own ticks come off the count before the eye uses it.
+        height.holdoff = FREE_HEIGHT_HOLDOFF_TICKS + dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    }
 }
 
 /// A lock in play: the target and the locked camera.
@@ -1002,22 +1020,13 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
     // instead of the follow treating it as player motion that the eye's height hold ignores.
-    // A lift deck carries the whole rig: the reference eye keeps its offset from the rider through
-    // a rise and a drop, where the free eye alone would ignore the drop.
     let ride = elevators
         .as_deref()
         .zip(leash_state.feet)
         .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
-    // A rider keeps no trail. Reference observation
-    // (docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json): the
-    // Metalworks lift gate closed between the rider and the eye, and the eye stayed out behind the
-    // rider instead of walking back toward earlier look points, which stay at the old deck height.
-    if ride.is_some() {
-        leash_state.trail.clear();
-    }
     let carried = ride.unwrap_or(0.0);
     if let Some(last) = leash_state.anchor_rise {
-        let reseat = Vec3::Y * (anchor_rise - last + carried);
+        let reseat = Vec3::Y * (anchor_rise - last);
         let state = &mut *leash_state;
         for point in [
             &mut state.lead_focus,
@@ -1037,6 +1046,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut dt = frame
         .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
         .max(1e-4);
+    carry_on_deck(leash_state, carried, dt);
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -1360,15 +1370,17 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     if trail.recovering && (tilted || zoomed || manual_yaw != 0.0 || held_off) {
         trail.clear();
     }
-    // Where the free eye starts this frame, for the settle at the end of it.
+    // Where the free eye starts this frame, for the settle at the end of it. A deck's carry is part
+    // of the frame's move, so a ceiling over a rising deck stops the eye.
     let start = match (eye_prev, previous_focus) {
-        (Some(e), Some(_)) if !zoomed && !locked => Some(e),
+        (Some(e), Some(_)) if !zoomed && !locked => Some(e - Vec3::Y * carried),
         _ => None,
     };
     let eye = match (eye_prev, previous_focus) {
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
-                e + Vec3::Y * (pivot.y - previous.y)
+                // The focus rides the player here, so its rise already holds the deck's.
+                e + Vec3::Y * (pivot.y - previous.y - carried)
             } else if let Some(rise) = tilt_rise {
                 // A tilt lifts the eye by its rise and leaves the standoff alone. Held past the 6.0
                 // band the eye climbs on against the band's pull and eases back on release, as the
@@ -1398,7 +1410,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 }
             } else if let (true, Some(terrain)) = (trail.recovering, terrain) {
                 // Recovery replaces the band for the frame. The terrain test waits until it ends.
-                keep_clearance(e, trail.recover(e, pivot, dt), pivot, &terrain)
+                keep_clearance(
+                    start.unwrap_or(e),
+                    trail.recover(e, pivot, dt),
+                    pivot,
+                    &terrain,
+                )
             } else {
                 let (eye, height) = follow_free_eye_band(
                     e,
@@ -1422,7 +1439,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 eye_holdoff = height.holdoff;
                 match terrain {
                     Some(terrain) => meet_terrain(
-                        e,
+                        start.unwrap_or(e),
                         eye,
                         pivot,
                         eye_holdoff,
@@ -2086,6 +2103,8 @@ pub fn draw_camera_collision_debug(
 
 #[cfg(test)]
 mod chase_swing_tests;
+#[cfg(test)]
+mod lift_tests;
 #[cfg(test)]
 mod route_seed_tests;
 #[cfg(test)]

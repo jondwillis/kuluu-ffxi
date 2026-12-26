@@ -2798,7 +2798,6 @@ pub fn dispatch_movement_system(
             &mut locals.walker,
             [final_x, final_y, res.feet_z],
             basis_pos.z,
-            time.delta_secs(),
         );
         if (feet_z - basis_pos.z).abs() > 1e-3 || res.dx.abs() > 1e-3 || res.dy.abs() > 1e-3 {
             let _ = cmd_tx.0.try_send(AgentCommand::Move {
@@ -2992,7 +2991,6 @@ pub fn dispatch_movement_system(
         &mut locals.walker,
         [final_x, final_y, res.feet_z],
         basis_pos.z,
-        time.delta_secs(),
     );
 
     super::walker::debug::record_tick(
@@ -3041,7 +3039,6 @@ fn ride_lift(
     walker: &mut super::walker::Walker,
     wire: [f32; 3],
     previous_z: f32,
-    dt_secs: f32,
 ) -> f32 {
     // A rider's feet continue from last tick's height, not the walker's probe.
     let from = if walker.lift.is_riding() {
@@ -3049,7 +3046,7 @@ fn ride_lift(
     } else {
         wire
     };
-    let platform = elevators.carry(&mut walker.lift, from, dt_secs);
+    let platform = elevators.carry(&mut walker.lift, from);
     walker.reference.set_carried(platform.is_some());
     match platform {
         Some(platform_z) => {

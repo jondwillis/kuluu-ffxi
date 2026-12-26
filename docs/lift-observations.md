@@ -68,7 +68,8 @@ What sets the reference rider's rate, from the stored rides and a Kuluu re-ride 
 - The deck's routine speed does not set it: the Fort Ghelsba rider is 1.1 times its deck, the Palborough rider about 1.
 - Metalworks: the earlier first-ride rates (0.1991 and 0.3982 a frame) did not reproduce. In a paired ride the reference rider fell with the deck at 1.46 to 1.5 yalm/s in both directions, on later rides too. Kuluu now follows the drawn deck there.
 - The frame rate does not set it: Fort Ghelsba holds one per-frame rate in both directions.
-- The rate is a per-shaft constant. Kuluu holds the measured Fort Ghelsba rate (`kuluu-render-world/src/elevators.rs`, `measured_rider_rate`). A lift with none follows the drawn deck.
+- Superseded 2026-12-26: the rider has no rate of its own in any lift. The deck covers its leg in the server's travel time less the whole seconds gone, and every actor in the shaft box takes the deck height.
+  Fort Ghelsba states 7 s; with 1 s gone the leg lasts 6 s, which is the measured 180 frames. See `lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json`.
 - Kuluu Fort Ghelsba re-ride after the change: ascent 6.0 s, descent about 6.2 s, against 6.1 s in the reference.
 - Kuluu before the camera change: ascent eye 1.01 above the feet at rest, down to 0.6 below mid-ride, 1.14 above at the top stop.
   On the descent the eye stayed about 3.5 above the feet, because the free eye ignores drops.
@@ -87,12 +88,11 @@ Readings: `FFXI_MOTIONLOG` eye and feet heights every frame, from a ride started
 | Descent, lower stop | 1.140 | unchanged |
 
 - The reference eye rides the deck in both directions. It keeps its offset from the rider, with a 0.17 dip on the ascent.
-- Kuluu carries the whole camera rig by the rider's rise while a deck carries the player (`lift_carry` in `view_native/camera_collision.rs`).
+- Kuluu adds the deck's step to the eye alone, as the reference does; the look point follows the player (`carry_on_deck` in `view_native/camera_collision.rs`).
   Ordinary falls off ledges keep the free eye's height hold.
 
 ## Open questions
 
 - Travel start: Palborough `mv10` waits 480 frames before its 480-frame travel; `mv01` travels at once. The reference start delay was not timed.
 - Lifts in Davoi and Pso'Xja were not observed.
-- Rider rate in an unmeasured lift: Davoi and Pso'Xja riders follow the drawn deck in Kuluu until a ride is timed.
 - Own player in the box but off the deck: not observed. Kuluu boards it only within 1.5 of the deck.
