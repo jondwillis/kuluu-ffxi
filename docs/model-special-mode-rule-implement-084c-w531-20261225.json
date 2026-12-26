@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-fk50.199",
+  "kuluu-next-fk50.30"
+ ],
+ "actor": "implement-084c-w531",
+ "date": "2026-12-25",
+ "host": "MacBook",
+ "title": "When an entity update's animationsub byte selects a model's special mode",
+ "evidence_class": "Static reading of the pinned executable, checked against recorded paired outcomes. No client was launched and no guest memory was read for this record. The Kuluu change was not compiled or run.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_build": "build/reference-november (generated 2026-11-02)",
+  "game_build": "30261102_0",
+  "ffximain_retail_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "server_data": "build/lsb-server data/zones/*/npcs.yaml",
+  "addresses_are": "Virtual addresses in the 30261102_0 unpacked FFXiMain.dll"
+ },
+ "wire": {
+  "packet": "s2c 0x00E, General block (update mask bit 0x04). Offsets count from the packet header.",
+  "sub_byte": "0x2A",
+  "status_byte": "0x20; bit 0 is the monster flag",
+  "name_visibility_byte": "0x2B; bit 2 has no known name"
+ },
+ "rule": {
+  "selection": "The sub byte selects the special mode only when status bit 0 or name-visibility bit 2 is set. Then its low 3 bits become the received mode and the stance is unchanged. Otherwise its low 2 bits become the stance and the received mode is unchanged (branch at 0x1009BE45 to 0x1009BE9D).",
+  "start_state": "Received mode 0, stance 0, applied mode 8 (none), previous mode 8 (none).",
+  "first_appearance": "Once the model is loaded, init runs with the received mode as the mode (0x1008C598). The next entity update applies it. A received mode of 4 to 7 then also starts table[mode] when the selection condition holds. A received mode of 0 to 3 starts nothing more.",
+  "later_change": "When the received mode differs from the applied one and the selection condition holds, table[mode] starts and the old applied mode becomes the previous mode. A change between 0 and 4 moves the values and starts nothing (0x1008EF60 to 0x1008F1C3).",
+  "table": "init, ini1, ini2, ini3, init, ini1, ini2, ini3 (0x1035BF50)",
+  "status_6": "The mode update has no test for CUTSCENE_ONLY. Such an actor runs only init when neither bit is set."
+ },
+ "campfire": {
+  "npcs": [
+   17842642,
+   17842643
+  ],
+  "model": 2411,
+  "status": 0,
+  "name_vis": 104,
+  "server_sub": 5,
+  "answer": "Neither bit is set, so sub 5, 1 and 0 reach only the stance. The mode stays 0. init takes mse0, ids0, s000 and s001, which start the fire. ini1 never starts, so ids1 and st01 (stop) are never reached.",
+  "candidates": {
+   "mode not applied on the spawn update": "This one. The mode is never applied, on spawn or later.",
+   "stop routine not reached": "True as a result of the first.",
+   "stop routine runs without effect": "Excluded: no routine starts."
+  },
+  "kag0_count": "st01 does not stop kag0, and ids0 starts it again. Kuluu's 4 elements against 2 come from the extra stop and start, which the reference never runs."
+ },
+ "agreement_with_recorded_outcomes": [
+  {
+   "case": "Yahse campfire, model 2411",
+   "status": 0,
+   "name_vis": 104,
+   "selects": false,
+   "recorded": "Reference fire unchanged at sub 5, 1 and 0",
+   "source": "implement-084c-w524 paired record, 2026-12-25"
+  },
+  {
+   "case": "Mhaura ferry sign, model 1315",
+   "status": 0,
+   "name_vis": 4,
+   "selects": true,
+   "recorded": "Face follows sub 1, 0 and 4",
+   "source": "docs/retrial-vjdu-mhaura-sign-face-implement-e684-w16-20261215.json"
+  },
+  {
+   "case": "Synergy furnace, model 2348",
+   "status": 0,
+   "name_vis": 68,
+   "selects": true,
+   "recorded": "Lid closes at sub 6 and opens at 5",
+   "source": "docs/synergy-furnace-states-effects-paired-implement-08ef-w25-20261219.json"
+  },
+  {
+   "case": "Throne room event actor, model 789",
+   "status": 6,
+   "name_vis": 0,
+   "selects": false,
+   "recorded": "Only init runs at sub 6",
+   "source": "docs/throne-room-32004-timeline-implement-c399-w18-20261223.json"
+  },
+  {
+   "case": "Waist role on Zelala, Fulchia and Proud Beard",
+   "status": 0,
+   "name_vis": 0,
+   "selects": false,
+   "recorded": "Sub 4 leaves the waist role open and 5 closes it: the byte acts as the stance",
+   "source": "kuluu-next-f6s0.66.21"
+  }
+ ],
+ "shipped_models": {
+  "method": "Every standard-look NPC row in the server data with a non-zero mode selector, joined to the routine names and condition fields of its model DAT. Mobs are not in this table: a visible mob has status 1, so its sub always selects.",
+  "still_select": "35 model and sub pairs on 490 rows, all with name_vis bit 2: models 282, 289, 963, 964, 965, 1304, 1305, 2248, 2295, 2348, 2413, 2415, 2447, 2700, 3609 and the Reisenjima Sanctorium set 3507 to 3554.",
+  "no_longer_select": [
+   {
+    "model": 2411,
+    "sub": 5,
+    "rows": 91,
+    "status": "normal",
+    "name_vis": 104
+   },
+   {
+    "model": 608,
+    "sub": 1,
+    "rows": 1,
+    "status": "cutscene_only",
+    "name_vis": 0
+   },
+   {
+    "model": 783,
+    "sub": 2,
+    "rows": 1,
+    "status": "cutscene_only",
+    "name_vis": 0
+   },
+   {
+    "model": 789,
+    "sub": 2,
+    "rows": 5,
+    "status": "cutscene_only",
+    "name_vis": 0
+   }
+  ]
+ },
+ "kuluu_change": {
+  "code": "sub_selects_mode and SpecialPose.stance in ffxi-actor/src/actor_state.rs. next_special_pose takes the name-visibility byte.",
+  "altered": [
+   "Campfires (2411) stay in mode 0.",
+   "CUTSCENE_ONLY actors follow the bit rule instead of a status exception: those with name_vis bit 2 now also start table[sub] after init, and those without it run init in mode 0 instead of the sub's mode.",
+   "The waist gate reads the stance. An actor whose sub selects a mode, such as a mob at sub 1 or 5, now keeps the waist role open.",
+   "Pets, trusts and allied mobs that the server sends at status 0 no longer change mode with their sub."
+  ],
+  "unchanged": [
+   "Mhaura ferry sign",
+   "Synergy furnaces",
+   "Mobs at status 1 or 3: burrowing worms, Om'yovra 1148, orcs 612 and 641",
+   "Gathering sparkle 2423, which ships only init"
+  ],
+  "approximation": "Kuluu tests the bits of the latest snapshot. The reference tests them when a General block arrives, so a status-only update that sets bit 0 would apply an older sub early in Kuluu."
+ },
+ "fk50_30": {
+  "same_rule": "No. Both use the same state word, but the campfire fails on which bytes reach the mode, not on its history or on pop routines.",
+  "history": "Kuluu already keeps the previous mode for field 0x3C (commit e4d46ec17).",
+  "pop": "s2c 0x05B stores its mode byte (0x16) on the entity (0x1009F0A4). After the mode update, 3 starts pop0 and 6 starts pop1, once (0x10090A21 to 0x10090A61). Kuluu starts neither.",
+  "open": "When the actor object is rebuilt, a received mode of 1 to 3 becomes 0, the applied mode becomes the previous one and the applied mode becomes 8 (0x1008FD45). Kuluu keeps the sub and does not move the history on a resurface. No trial has observed this."
+ }
+}

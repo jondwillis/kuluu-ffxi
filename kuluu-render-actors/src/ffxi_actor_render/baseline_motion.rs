@@ -190,18 +190,18 @@ pub(super) fn selection_request(
 }
 
 /// Whether a selection's request leaves out the waist role (role 2). The reference closes it for
-/// a routine's Motion stage on a non-PC actor whose spawn stance is non-zero, where stance is
-/// the 0x00E `animationsub` byte (0x2A) masked with 3. Paired runs flipped it both ways between
-/// raw 4 (open) and 5 (closed); the rule covers values 2 and 3 by inference, untested.
+/// a routine's Motion stage on a non-PC actor whose stance is non-zero
+/// ([`ffxi_actor::actor_state::SpecialPose::stance`]). Paired runs flipped it both ways between
+/// stance 0 (open) and 1 (closed); the rule covers values 2 and 3 by inference, untested.
 /// Idle and hold selections keep every role.
 pub(super) fn waist_gated_selection(
     selection: &MotionSelection,
     action: Option<&ActionPlayback>,
     stance_gates_waist: bool,
-    animationsub: u8,
+    stance: u8,
 ) -> bool {
     stance_gates_waist
-        && animationsub & 3 != 0
+        && stance != 0
         && action.is_some()
         && matches!(selection.tier, PoseTier::Action)
 }
@@ -257,7 +257,7 @@ pub(super) fn request_baseline_motion(
             &selection,
             action,
             actor.routine_stance_gates_waist,
-            actor.inputs.special.sub,
+            actor.inputs.special.stance,
         );
     let Some(prepared) = actor.prepared_motion.as_mut() else {
         return;

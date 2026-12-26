@@ -501,6 +501,16 @@ mod model_wire_tests {
     /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob.
     /// Each step sets the wire animation and sub, then ticks that many frames.
     fn model_wire_run(file_id: u32, steps: &[(u8, u8, u32)]) -> Option<ModelRun> {
+        model_wire_run_with_flags(file_id, 1, None, steps)
+    }
+
+    /// As [`model_wire_run`], for an entity with this wire status and name-visibility byte.
+    fn model_wire_run_with_flags(
+        file_id: u32,
+        status: u8,
+        name_vis: Option<u8>,
+        steps: &[(u8, u8, u32)],
+    ) -> Option<ModelRun> {
         let &(animation, animationsub, _) = steps.first()?;
         let root = ffxi_dat::archive::open_test_install()?;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
@@ -576,11 +586,11 @@ mod model_wire_tests {
                 animation,
                 animationsub,
                 mount: None,
-                status: 1,
+                status,
                 char_flags: Default::default(),
                 monstrosity: false,
                 costume: None,
-                name_vis: None,
+                name_vis,
             });
         let mut clips = Vec::new();
         for &(animation, animationsub, frames) in steps {
@@ -660,6 +670,22 @@ mod model_wire_tests {
                 return;
             };
             assert_eq!(mode, idle, "spawn sub {sub}");
+        }
+    }
+
+    /// The sign stands at status 0 with name-visibility 4, a Yahse campfire with 104. Only the
+    /// first byte lets the sub select the mode, so the same model holds idle mode 0 with 104
+    /// (docs/model-special-mode-rule-implement-084c-w531-20261225.json).
+    #[test]
+    fn mhaura_sign_face_follows_the_sub_only_with_its_name_vis_bit() {
+        for (name_vis, idle) in [(4, 1), (104, 0)] {
+            let steps: [(u8, u8, u32); 2] = [(0, 4, 600), (0, 1, 600)];
+            let Some(run) = model_wire_run_with_flags(MHAURA_SIGN_DAT, 0, Some(name_vis), &steps)
+            else {
+                return;
+            };
+            assert_eq!(run.idle, idle, "name_vis {name_vis}");
+            assert_eq!(run.fired.contains(b"ini1"), idle == 1, "{:?}", run.fired);
         }
     }
 

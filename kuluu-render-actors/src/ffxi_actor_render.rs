@@ -8668,7 +8668,7 @@ pub fn tick_live_ffxi_actors(
                 hidden: true,
                 ..Default::default()
             });
-            let step = next_special_pose(&prev, e.status, e.animationsub);
+            let step = next_special_pose(&prev, e.status, e.name_vis, e.animationsub);
             if let Some(routine) = step.triggered {
                 special_routines.push((e.id, routine));
             }
