@@ -1796,6 +1796,15 @@
    "bead": "kuluu-next-zdd.138",
    "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
    "identity": "084c-w527-b6f58ce1c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Level window: value change per Up/Down press",
+   "status": "matched",
+   "reason": "One press changes the value by 1 in both clients; Left and Right move between Min and Max. Held repeat is not scored: the key drive sends no repeat events.",
+   "bead": "kuluu-next-zdd.137",
+   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/l9_ref.png",
+   "identity": "084c-w540-540f623d1"
   }
  ]
 }

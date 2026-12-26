@@ -855,11 +855,12 @@
   {
    "family": "items",
    "scenario": "Item list display order after items are added to free slots (Items menu and synthesis crystal list)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference lists items added to slots 14 to 17 after those in slots 20 to 24, and Wind Crystal (slot 20) before Lightning Crystal (slot 14). Kuluu lists by server slot. The reference ordering rule is not established (2026-11-30). Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Rule: slot order at login, then each arrival is appended and a vacated slot leaves; order persists across zoning. Kuluu follows it for arrivals but lists worn items first in the Items menu and the material list.",
    "bead": "kuluu-next-oh87",
-   "evidence": "artifacts/kuluu-synthesis-3cb8/retrial/ref/r05.png, r24.png, r25.png, r52.png",
-   "identity": "november"
+   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/i4_ref.png",
+   "identity": "084c-w540-540f623d1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "items",
