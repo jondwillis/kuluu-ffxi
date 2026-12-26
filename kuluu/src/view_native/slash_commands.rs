@@ -117,7 +117,9 @@ const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
 ];
 /// The candidate filter of a sub-target token in any case, such as `<stnpc>`.
 /// `None` for any other word.
-fn sub_target_token(word: &str) -> Option<Option<ffxi_vocab::valid_target::TargetFlags>> {
+pub(super) fn sub_target_token(
+    word: &str,
+) -> Option<Option<ffxi_vocab::valid_target::TargetFlags>> {
     SUB_TARGET_TOKENS
         .iter()
         .find(|(token, _)| word.eq_ignore_ascii_case(token))
