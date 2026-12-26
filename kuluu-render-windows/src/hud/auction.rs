@@ -881,10 +881,8 @@ impl AuctionScreenState {
     /// reads them again at the next open.
     fn reset(&mut self) {
         let item_facts = std::mem::take(&mut self.item_facts);
-        let sort_memory = sort_memory::AuctionSortMemory {
-            stale: true,
-            ..std::mem::take(&mut self.sort_memory)
-        };
+        let mut sort_memory = std::mem::take(&mut self.sort_memory);
+        sort_memory.stale = true;
         *self = AuctionScreenState {
             item_facts,
             sort_memory,

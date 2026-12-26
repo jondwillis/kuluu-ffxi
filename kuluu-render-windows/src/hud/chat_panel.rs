@@ -5688,7 +5688,6 @@ mod tests {
     #[test]
     fn an_icon_on_a_continuation_line_is_indented_with_its_value() {
         use crate::hud::icon_cell::tests::glyph_cell_left;
-        use kuluu_render_ui::ui_font::ElementIcon;
         let mut app = chat_layout_app();
         app.world_mut().spawn(ChatArea {
             panel_height: 600.0,

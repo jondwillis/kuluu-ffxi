@@ -22,7 +22,7 @@ use crate::hud::chrome::{menu_frame, spawn_title_row, TitlePlace};
 use crate::hud::item_screen::DETAIL_LINE_PX;
 use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
-use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
+use crate::hud::menu_field::{self, MenuFieldPlugin};
 use crate::hud::menu_list::{
     self, MenuList, MenuListPlugin, MenuListRow, MenuListSet, LIST_PADDING, TITLED_PANE_PADDING,
 };
