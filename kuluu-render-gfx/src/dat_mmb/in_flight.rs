@@ -77,8 +77,8 @@ impl MmbLoadInFlight {
         let root = root.clone();
         AsyncComputeTaskPool::get().spawn(async move {
             let bytes = file.bytes(|| {
-                read_dat(&resolve_actor_root(root)?, file_id)
-                    .inspect_err(|e| warn!("models of file {file_id}: {e}"))
+                let root = resolve_actor_root(root)?;
+                read_dat(&root, file_id).inspect_err(|e| warn!("models of file {file_id}: {e}"))
             });
             work(bytes.ok())
         })

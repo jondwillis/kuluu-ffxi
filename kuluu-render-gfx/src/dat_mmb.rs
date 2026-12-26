@@ -1607,7 +1607,7 @@ mod zone_shadow_cast_tests {
 /// the zone DAT holds.
 #[cfg(test)]
 mod real_dat_interior_texture_tests {
-    use super::{load_file_textures, load_mmb, pool_textures, submesh_texture};
+    use super::{file_textures, load_mmb, pool_textures, read_dat, submesh_texture};
     use crate::zone_texture::TextureQuality;
     use bevy::prelude::{Assets, Image};
     use ffxi_dat::{walk, ChunkKind};
