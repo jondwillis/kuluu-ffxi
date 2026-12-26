@@ -345,6 +345,15 @@
    "bead": "kuluu-next-f6s0.22.3.3",
    "evidence": "artifacts/implement-084c-w560/pet-grey-sheet.png; artifacts/implement-084c-w560/rburst-sheet.png; artifacts/pet-owner-e2ce/ref4/08-ja-release.png",
    "identity": "november"
+  },
+  {
+   "family": "pets",
+   "scenario": "Summoner: released avatar plays its departure animation and leaves (model removal timing)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Kuluu fb1488e79, Leviathan /ja Release: departure motion gh00 starts 0.14 s (reference) and 0.19 s (Kuluu) after the result packet; wings fold and light shafts in both; frames show the model gone 4.2 s (reference) and 4.4 s (Kuluu) after the packet.",
+   "bead": "kuluu-next-c1itf",
+   "evidence": "artifacts/implement-084c-w627/release_sheet.png, release_ref_trace.json, release_kuluu_trace.json, release_pixel_counts.txt",
+   "identity": "november"
   }
  ]
 }
