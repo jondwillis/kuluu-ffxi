@@ -109,10 +109,9 @@ pub fn persist_keybinds_on_change(
             "keybinds: failed to persist settings",
         );
         if let Some(mut scene) = scene {
-            crate::view_native::text_input::push_system_chat_line(
-                &mut scene,
-                format!("/keybinds: save failed: {e}"),
-            );
+            scene.push_local_toast(kuluu_render::snapshot::system_chat_line(format!(
+                "/keybinds: save failed: {e}"
+            )));
         }
         return;
     }
