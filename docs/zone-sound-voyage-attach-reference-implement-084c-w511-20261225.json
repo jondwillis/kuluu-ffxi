@@ -34,13 +34,13 @@
    "zone 3 Manaclipper": 13
   },
   "made_audible": {
-   "zone 1": 11,
+   "zone 1": 37,
    "zone 3": 13,
    "all other zones": 0
   },
   "file": "artifacts/implement-084c-w511/sound-generators.json"
  },
- "held_back": "26 zone 1 calls (effe/seso ms01 to ms18 and fs01 to fs08) have life 0 and a time-of-day volume track, setm, which is 0 from about 05:18 to 17:54. Kuluu's zone sound path does not apply volume tracks, so they would also sound by day. They stay off until it does. The same gap already affects 1651 unattached zone sounds in 63 zone files, which Kuluu starts at full volume.",
+ "held_back": "None since kuluu-next-229m9. The 26 zone 1 calls (effe/seso ms01 to ms18 and fs01 to fs08) follow the volume track setm, which Kuluu now applies (docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json).",
  "related_gap": "Zone 1 and zone 3 also have mode 20 particles (241 and 216). No Kuluu particle code reads the voyage matrix, so those particles do not follow the scenery. Static reading; not observed.",
  "zone_1": [
   {
@@ -89,7 +89,7 @@
     -521.91
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms02",
@@ -101,7 +101,7 @@
     -475.68
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms03",
@@ -113,7 +113,7 @@
     -413.64
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms04",
@@ -125,7 +125,7 @@
     -444.19
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms05",
@@ -137,7 +137,7 @@
     -320.56
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms06",
@@ -149,7 +149,7 @@
     -254.89
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms07",
@@ -161,7 +161,7 @@
     -374.71
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms08",
@@ -173,7 +173,7 @@
     -258.16
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms09",
@@ -185,7 +185,7 @@
     -142.68
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms10",
@@ -197,7 +197,7 @@
     16.55
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms11",
@@ -209,7 +209,7 @@
     -44.76
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms12",
@@ -221,7 +221,7 @@
     176.45
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms13",
@@ -233,7 +233,7 @@
     84.5
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms14",
@@ -245,7 +245,7 @@
     416.72
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms15",
@@ -257,7 +257,7 @@
     -33.9
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs01",
@@ -269,7 +269,7 @@
     -900.53
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs02",
@@ -281,7 +281,7 @@
     -899.29
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs03",
@@ -293,7 +293,7 @@
     -527.35
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs04",
@@ -305,7 +305,7 @@
     -466.65
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs05",
@@ -317,7 +317,7 @@
     -369.92
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs06",
@@ -329,7 +329,7 @@
     -365.01
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs07",
@@ -341,7 +341,7 @@
     -230.4
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/fs08",
@@ -353,7 +353,7 @@
     3.39
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms16",
@@ -365,7 +365,7 @@
     -1016.25
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms17",
@@ -377,7 +377,7 @@
     -893.07
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "seso/ms18",
@@ -389,7 +389,7 @@
     -886.77
    ],
    "life": 0,
-   "started_by_kuluu": false
+   "started_by_kuluu": true
   },
   {
    "name": "owlb/se08",

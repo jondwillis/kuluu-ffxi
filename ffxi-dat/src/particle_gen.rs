@@ -1772,6 +1772,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) tod_scale_driven: [bool; TOD_SCALE_AXES],
     pub(crate) tod_scale_track_curves: [KeyFrameCurve; TOD_SCALE_AXES],
     pub(crate) tod_volume_track: Option<[u8; 4]>,
+    pub(crate) tod_volume_curve: KeyFrameCurve,
     pub(crate) moon_phase_sprite: bool,
     pub(crate) uv_scroll: [f32; 2],
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
@@ -2208,6 +2209,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
         [None; WEIGHTED_MESH_WEIGHTS];
     let mut tod_volume_track = None;
+    let mut tod_volume_curve = KeyFrameCurve::Linear;
     let mut rotation_track_ids: [Option<[u8; 4]>; 3] = [None; 3];
     let mut rotation_track_curves = [KeyFrameCurve::Linear; 3];
     let mut scale_x_track = None;
@@ -2731,7 +2733,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler — "ToD Volume".
             SEC2_OPCODE_TOD_VOLUME_TRACK if payload + 8 <= body.len() => {
-                tod_volume_track = track_id(body, payload + 4)
+                tod_volume_track = track_id(body, payload + 4);
+                if payload + 12 <= body.len() {
+                    tod_volume_curve = KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
             }
             // research/xim ParticleInitializers.kt ReverseDisplacementSetup: parsed,
             // never read by the effect.
@@ -3442,6 +3447,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             weight_updaters,
             weighted_mesh_weight_tracks,
             tod_volume_track,
+            tod_volume_curve,
             rotation_tracks,
             rotation_track_curves,
             scale_x_track,
@@ -3610,10 +3616,11 @@ pub struct SoundGeneratorDef {
     pub position_fit_factor: f32,
     pub model_fit_factor: f32,
 
-    /// sec2 0x68 KeyFrameValueSetup ("ToD Volume") + section-3 ClockValueUpdater 0x43 — the
-    /// keyframe track sampled at the full-day interpolation that multiplies the emitter's gain
-    /// (research/xim ParticleGeneratorParser.kt — audioConfiguration.volumeMultiplier).
+    /// sec2 0x68 with section-3 0x43: the keyframe track that gives the sound's volume, 0 to 1,
+    /// at the Vana'diel day fraction. Every shipped record has both opcodes
+    /// (docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json).
     pub tod_volume_track: Option<[u8; 4]>,
+    pub tod_volume_curve: KeyFrameCurve,
 
     /// Section 1 updater 0x17, as [`ParticleGeneratorDef::clock_emission_rate_track`].
     pub clock_emission_rate_track: Option<[u8; 4]>,
@@ -3667,6 +3674,7 @@ impl SoundGeneratorDef {
             position_fit_factor: s.position_fit_factor,
             model_fit_factor: s.model_fit_factor,
             tod_volume_track: s.tod_volume_track,
+            tod_volume_curve: s.tod_volume_curve,
             clock_emission_rate_track: s.clock_emission_rate_track,
             clock_emission_rate_curve: s.clock_emission_rate_curve,
             path_ref: s.sound_path_ref,
@@ -5671,20 +5679,24 @@ mod tests {
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + the section-3 ClockValueUpdater 0x43 —
     // the shipped river sound authors 'kota'.
     #[test]
-    fn tod_volume_track_reads_the_keyframe_id() {
-        let mut setup = setup_with_link(LinkedDataKind::AUDIO);
-        setup[4 + 8..4 + 12].copy_from_slice(b"5008");
-        let mut payload = [0u8; 12];
-        payload[4..8].copy_from_slice(b"kota");
-        setup.extend(op(SEC2_OPCODE_TOD_VOLUME_TRACK, 4, &payload));
+    fn tod_volume_track_reads_the_keyframe_id_and_the_curve() {
+        for (selector, curve) in [(0u8, KeyFrameCurve::Linear), (1, KeyFrameCurve::Eased)] {
+            let mut setup = setup_with_link(LinkedDataKind::AUDIO);
+            setup[4 + 8..4 + 12].copy_from_slice(b"5008");
+            let mut payload = [0u8; 12];
+            payload[4..8].copy_from_slice(b"kota");
+            payload[8] = selector;
+            setup.extend(op(SEC2_OPCODE_TOD_VOLUME_TRACK, 4, &payload));
 
-        let body = build(&setup, 30, GEN_FLAG_AUTO_RUN);
-        let def = SoundGeneratorDef::parse(&body).unwrap().unwrap();
-        assert_eq!(def.tod_volume_track, Some(*b"kota"));
-        assert!(
-            ParticleGeneratorDef::parse(&body).unwrap().is_none(),
-            "a sound generator must never reach the particle sim"
-        );
+            let body = build(&setup, 30, GEN_FLAG_AUTO_RUN);
+            let def = SoundGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.tod_volume_track, Some(*b"kota"));
+            assert_eq!(def.tod_volume_curve, curve);
+            assert!(
+                ParticleGeneratorDef::parse(&body).unwrap().is_none(),
+                "a sound generator must never reach the particle sim"
+            );
+        }
 
         let plain = SoundGeneratorDef::parse(&build(
             &setup_with_link(LinkedDataKind::AUDIO),

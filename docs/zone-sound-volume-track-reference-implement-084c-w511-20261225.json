@@ -1,0 +1,123 @@
+{
+  "beads": [
+    "kuluu-next-229m9"
+  ],
+  "date": "2026-12-25",
+  "actor": "implement-084c-w511",
+  "host": "MacBook",
+  "label": "Static research. No client was launched and no code was compiled for this record.",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+    "image": "build/reference-november/generated/images/2026-11-02/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "evidence_root": "artifacts/implement-084c-w511/",
+  "operands": {
+    "+4": "slot, 0 on disk, filled at load",
+    "+8": "keyframe track id",
+    "+12": "curve selector: low nibble 0 is linear, nonzero is eased"
+  },
+  "rule": [
+    "1. Initializer 0x4C gives a sound element the base volume 127. Initializer 0x68 names the volume track. Updater 0x43 applies it.",
+    "2. On each update of the element, 0x43 samples the track at the Vana'diel day fraction, multiplies by 127, rounds to the nearest whole number and stores it as the base volume. It replaces the 127.",
+    "3. The sampler returns 0 when the track did not resolve.",
+    "4. The placement step then multiplies the base volume by the near/far distance factor and truncates. It multiplies by 0.65 and truncates again when the source is behind the camera. The Sound Effects Volume setting applies after that, in the driver.",
+    "5. A changed result goes to the running voice, for a loop and for a one-shot.",
+    "6. A result of 0 before the user setting stops the voice and clears its handle. The element stays when its generator has life 0 or the continuous flag, or when the cue loops. Any other element ends.",
+    "7. When the result rises above 0 again, the element starts a new voice from the beginning of the cue. The loop phase is not kept.",
+    "8. Initializer 0x8A is the only exception: it keeps the voice at volume 0. No auto-run zone sound has it."
+  ],
+  "acceptance_note": "The Bead asks that a loop keep its phase while silent. The reference does the opposite (rules 6 and 7), so the code and the test follow the reference.",
+  "reference_code": {
+    "0x4C initializer": "0x100502d1",
+    "0x68 initializer": "0x10050451, selector store 0x10050cb9",
+    "0x43 updater": "0x1004d67b",
+    "day fraction global": "0x1065DCCC",
+    "sampler": "0x1004e5c0, scale 127.0 at 0x1032b34c; linear 0x10054500, eased 0x100547a0",
+    "round to integer": "0x1004e380",
+    "sound element update": "0x100364e0",
+    "placement": "0x10036c70",
+    "stop voice": "0x10036420",
+    "start voice": "0x100363b0",
+    "send volume": "0x10038470",
+    "element stays test": "0x10036770, generator test 0x100539e0",
+    "0x8A initializer": "0x10050274"
+  },
+  "reference_element_words": {
+    "+0x1BE": "base volume, 16-bit, 0 to 127",
+    "+0x1BC": "last volume sent, 16-bit, after distance and before the user setting",
+    "+0x1E0": "voice handle, 0 while stopped"
+  },
+  "census": {
+    "scope": "every Sep generator chunk in the install, 15131",
+    "with 0x68": 1688,
+    "with 0x43": 1688,
+    "with both": 1688,
+    "auto_run_placed_zone_sounds": {
+      "with a track": 1677,
+      "zone files": 64,
+      "unattached": 1651,
+      "zone 1 voyage": 26,
+      "loops": 700,
+      "one-shots": 977,
+      "eased curve": 162,
+      "track in the same directory": 1677,
+      "element life 0 or continuous": 1677
+    },
+    "range": "Every track reaches at least 64 of 127 at some hour, so none is silent all day. One track never falls to 0: zone 24 f_ta/effe/hota/se01, lowest 14.",
+    "file": "artifacts/implement-084c-w511/sound-volume-tracks.json",
+    "scripts": [
+      "artifacts/implement-084c-w511/scripts/voltrack.py",
+      "artifacts/implement-084c-w511/scripts/volcount.py",
+      "artifacts/implement-084c-w511/scripts/census.py"
+    ]
+  },
+  "checked_by_hand": [
+    {
+      "what": "night call held back until now",
+      "zone": "1 Phanauet Channel",
+      "id": "s_ju/effe/seso/ms01, se 2084, track setm",
+      "of_127": {
+        "00:00": 127,
+        "06:00": 0,
+        "12:00": 0,
+        "18:00": 9
+      }
+    },
+    {
+      "what": "day bird",
+      "zone": "102 La Theine Plateau",
+      "id": "f_la/effe/aotr/ta01, se 2140, track k001",
+      "of_127": {
+        "00:00": 0,
+        "06:00": 0,
+        "12:00": 127,
+        "18:00": 110
+      }
+    },
+    {
+      "what": "constant loop",
+      "zone": "102 La Theine Plateau",
+      "id": "f_la/effe/z_wa/se01, se 2063, no track",
+      "of_127": {
+        "00:00": 127,
+        "06:00": 127,
+        "12:00": 127,
+        "18:00": 127
+      }
+    }
+  ],
+  "direction_check": [
+    "The day and night directions agree with evidence outside the volume tracks.",
+    "La Theine td02 (se 2124, track k002, night only) stands at the same point as ta01. Carpenters' Landing plays se 2124 from its directory owlb, on a clock emission rate that is 0 by day.",
+    "Kazham names its tracks nit0 (night only) and day0 (se 2018, day only).",
+    "The loop se 2024 in f_ro/mode/ligh/taki sounds only from 21:01 to 04:29. Its directory holds fire and smoke generators, so it is a campfire. An older Kuluu test called it a waterfall; the test text is corrected."
+  ],
+  "not_done": [
+    "The reference also moves the volume of an untracked one-shot with the distance while it plays. Kuluu sets that gain once, at the start. This change leaves untracked sounds as they were.",
+    "Kuluu ends a loop when the user setting takes the gain to 0. The reference keeps the voice, because the setting applies later (rule 6).",
+    "The species behind each se id were not identified by ear."
+  ],
+  "unverified": [
+    "No run in either client."
+  ]
+}
