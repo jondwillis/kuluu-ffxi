@@ -178,9 +178,7 @@ pub mod space {
     /// anchors under the row with it.
     pub const BELOW_TOP_ROW: Length = MARGIN.plus(TOP_ROW).plus(GUTTER);
     /// Added under [`BELOW_TOP_ROW`] by the Help Desk and storage windows,
-    /// whose top rules the reference draws at y 48 of 720
-    /// (artifacts/implement-084c-w229/helpdesk_ref.png,
-    /// artifacts/implement-084c-w484/ref/vh_out_add_ref.png).
+    /// whose top rules the reference draws at y 48 of 720.
     pub const WINDOW_TOP_INSET: Length = Length::points(1.0);
 
     /// Start inset of the status icon row inside the left HUD column, as a

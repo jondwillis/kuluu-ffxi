@@ -482,21 +482,8 @@
   },
   "comment_ignored_path_citations": {
    "description": "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
-   "crates": {
-    "kuluu-render-windows": 15
-   },
-   "files": {
-    "kuluu-render-windows/src/hud/equipment_screen.rs": 2,
-    "kuluu-render-windows/src/hud/item_container_access.rs": 1,
-    "kuluu-render-windows/src/hud/item_detail.rs": 2,
-    "kuluu-render-windows/src/hud/item_grid.rs": 1,
-    "kuluu-render-windows/src/hud/item_screen.rs": 1,
-    "kuluu-render-windows/src/hud/item_screen/plugin_tests.rs": 1,
-    "kuluu-render-windows/src/hud/key_item_detail.rs": 1,
-    "kuluu-render-windows/src/hud/key_item_window.rs": 2,
-    "kuluu-render-windows/src/hud/key_item_window/tests.rs": 3,
-    "kuluu-render-windows/src/hud/map_screen.rs": 1
-   }
+   "crates": {},
+   "files": {}
   },
   "comment_task_id_lines": {
    "description": "Comment lines that name a kuluu-next- task",
@@ -512,7 +499,7 @@
     "kuluu-render-effects": 41,
     "kuluu-render-gfx": 7,
     "kuluu-render-ui": 22,
-    "kuluu-render-windows": 73,
+    "kuluu-render-windows": 71,
     "kuluu-render-world": 13,
     "kuluu-session": 77,
     "kuluu-snapshot": 4
@@ -610,10 +597,9 @@
     "kuluu-render-windows/src/hud/death_prompt.rs": 2,
     "kuluu-render-windows/src/hud/delivery.rs": 1,
     "kuluu-render-windows/src/hud/delivery/send_rule.rs": 1,
-    "kuluu-render-windows/src/hud/equipment_screen.rs": 2,
+    "kuluu-render-windows/src/hud/equipment_screen.rs": 1,
     "kuluu-render-windows/src/hud/event_item_help.rs": 1,
     "kuluu-render-windows/src/hud/friend_list.rs": 1,
-    "kuluu-render-windows/src/hud/key_item_detail.rs": 1,
     "kuluu-render-windows/src/hud/log_view.rs": 1,
     "kuluu-render-windows/src/hud/logout_countdown.rs": 1,
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,

@@ -510,8 +510,7 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// Image and backdrop alpha of a map that hides the world: an event map and a
 /// route chart. Linear-light equivalents fitted to the Bastok event frames
 /// (`docs/bastok-opening-map-observations.md`). The reference airship and ferry
-/// charts give the same effective coverage of about 0.2 over black
-/// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
+/// charts give the same effective coverage of about 0.2 over black.
 const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 
 /// Window height over width when the map surface has no layout yet.
