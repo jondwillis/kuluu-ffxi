@@ -1,6 +1,7 @@
-//! The Job Points menu table: each job's help line and category names and
-//! descriptions. The pages it feeds are in
-//! docs/job-points-observations-20261223.md.
+//! The Job Points menu tables: each job's help line, category names and
+//! descriptions, and its gifts. The pages they feed are in
+//! docs/job-points-observations-20261223.md and
+//! docs/job-points-gifts-observations-20261223.md.
 
 use crate::menu_text::MenuTextTable;
 use crate::DatRoot;
@@ -14,6 +15,23 @@ pub const JOB_POINT_CATEGORIES: u8 = 10;
 const ENTRIES_PER_JOB: u16 = 64;
 /// The bits of a category id below the job id.
 const CATEGORY_BITS: u16 = 5;
+/// English gift names and effects (`ROM/324/59.DAT`).
+pub const JOB_GIFT_TEXT_FILE_ID: u32 = 55674;
+/// The points each gift needs: job `j` reads file `base + j`, one `u16` per
+/// gift slot, 0 in a slot that is not listed.
+pub const JOB_GIFT_POINTS_FILE_BASE: u32 = 100407;
+/// Gift slots of one job; a slot takes a name and an effect entry.
+const GIFT_SLOTS: u16 = 256;
+/// Jobs the gift tables cover, from job 1.
+const GIFT_JOBS: u8 = 22;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JobGift<'a> {
+    pub name: &'a str,
+    pub effect: Vec<&'a str>,
+    /// Spent job points that reach the gift.
+    pub points: u16,
+}
 
 /// The id of one category on the wire: `job << 5 | category`.
 pub fn category_id(job: u8, category: u8) -> u16 {
@@ -35,19 +53,62 @@ pub struct JobPointCategory<'a> {
 #[derive(Debug, Clone, Default)]
 pub struct JobPointTable {
     table: MenuTextTable,
+    gift_text: MenuTextTable,
+    /// Indexed by job id minus one.
+    gift_points: Vec<Vec<u16>>,
 }
 
 impl JobPointTable {
     pub fn open(root: &DatRoot) -> Self {
         Self {
             table: MenuTextTable::open_from_root(root, JOB_POINT_TEXT_FILE_ID),
+            gift_text: MenuTextTable::open_from_root(root, JOB_GIFT_TEXT_FILE_ID),
+            gift_points: (1..=GIFT_JOBS)
+                .map(|job| read_gift_points(root, job))
+                .collect(),
         }
     }
 
     pub fn from_entries(entries: Vec<String>) -> Self {
         Self {
             table: MenuTextTable::from_entries(entries),
+            ..Self::default()
         }
+    }
+
+    /// Adds gift tables: the text entries and, from job 1, each job's points.
+    pub fn with_gifts(mut self, entries: Vec<String>, points: Vec<Vec<u16>>) -> Self {
+        self.gift_text = MenuTextTable::from_entries(entries);
+        self.gift_points = points;
+        self
+    }
+
+    /// The gifts of a job in table order, which rises by points.
+    pub fn gifts(&self, job: u8) -> Vec<JobGift<'_>> {
+        let Some(block) = job.checked_sub(1) else {
+            return Vec::new();
+        };
+        let Some(points) = self.gift_points.get(usize::from(block)) else {
+            return Vec::new();
+        };
+        let first = u16::from(block) * GIFT_SLOTS * 2;
+        (0..GIFT_SLOTS)
+            .zip(points)
+            .filter(|(_, points)| **points != 0)
+            .filter_map(|(slot, points)| {
+                let name = self.gift_text.get(first + slot * 2)?.trim_end();
+                let effect = self.gift_text.get(first + slot * 2 + 1)?;
+                (!name.is_empty()).then(|| JobGift {
+                    name,
+                    effect: effect
+                        .lines()
+                        .map(str::trim_end)
+                        .filter(|line| !line.is_empty())
+                        .collect(),
+                    points: *points,
+                })
+            })
+            .collect()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -95,6 +156,24 @@ impl JobPointTable {
     }
 }
 
+/// Empty when the file is missing.
+fn read_gift_points(root: &DatRoot, job: u8) -> Vec<u16> {
+    let bytes = root
+        .resolve(JOB_GIFT_POINTS_FILE_BASE + u32::from(job))
+        .map_err(|e| e.to_string())
+        .and_then(|loc| std::fs::read(loc.path_under(root)).map_err(|e| e.to_string()));
+    match bytes {
+        Ok(bytes) => bytes
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect(),
+        Err(e) => {
+            eprintln!("job gifts: job {job} points unread ({e})");
+            Vec::new()
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,6 +217,25 @@ mod tests {
     }
 
     #[test]
+    fn gifts_skip_unlisted_slots_and_follow_the_job_block() {
+        let mut entries = vec![String::new(); 1024];
+        entries[512] = "Gift A".into();
+        entries[513] = "Does A.".into();
+        entries[516] = "Gift C".into();
+        entries[517] = "Does C.".into();
+        let table = JobPointTable::default().with_gifts(entries, vec![vec![], vec![5, 0, 10]]);
+        let gifts = table.gifts(2);
+        assert_eq!(
+            gifts.iter().map(|g| (g.name, g.points)).collect::<Vec<_>>(),
+            [("Gift A", 5), ("Gift C", 10)]
+        );
+        assert_eq!(gifts[1].effect, ["Does C."]);
+        assert!(table.gifts(0).is_empty());
+        assert!(table.gifts(1).is_empty());
+        assert!(table.gifts(3).is_empty());
+    }
+
+    #[test]
     fn the_install_table_names_every_category() {
         let Some(path) = std::env::var_os("FFXI_DAT_PATH") else {
             eprintln!("skipping: FFXI_DAT_PATH unset");
@@ -153,6 +251,15 @@ mod tests {
                     "job {job} category {category}"
                 );
             }
+            let gifts = table.gifts(job);
+            assert!(!gifts.is_empty(), "job {job} gifts");
+            assert!(gifts
+                .windows(2)
+                .all(|pair| pair[0].points <= pair[1].points));
+            assert!(
+                gifts.iter().all(|gift| !gift.effect.is_empty()),
+                "job {job}"
+            );
         }
     }
 }

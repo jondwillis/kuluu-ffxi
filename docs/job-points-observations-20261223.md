@@ -28,7 +28,8 @@ Southern San d'Oria, WAR 99, 15 FPS pacing. Job points were set with
 - Left and right do not change the job. Each toggles between the `Job Points`
   page and a `Gifts` page of the same job.
 - The `Gifts` page lists gift names with the job points each needs, a
-  `Combo Total` header and a gift description. Kuluu does not build this page.
+  `Combo Total` header and a gift description. See
+  docs/job-points-gifts-observations-20261223.md.
 
 ## Spending
 
