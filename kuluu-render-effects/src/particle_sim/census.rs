@@ -7,9 +7,9 @@
 use bevy::prelude::*;
 
 use super::{
-    depth_scale, draw_distance_alpha, draw_distance_radius, drawn_alpha, element_orient,
-    element_view, is_axial_camera_billboard, particle_draw, particle_frame, particle_world,
-    xz_billboard_basis, CelestialClock, LiveGenerator, ParticleBillboard, ParticleSimulator,
+    depth_scale, draw_basis_matrix, draw_distance_alpha, draw_distance_radius, drawn_alpha,
+    element_orient, element_view, is_axial_camera_billboard, particle_draw, particle_frame,
+    particle_world, CelestialClock, LiveGenerator, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -236,9 +236,8 @@ impl ParticleSimulator {
                     } else {
                         cam.pos
                     };
-                    let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
-                        .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
-                    let orient = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
+                    let draw_basis = draw_basis_matrix(g, cam.rot);
+                    let orient = element_orient(g, p, &draw, cam, eye, draw_basis, axial);
                     let bevy_axes = [Vec3::X, Vec3::Y, Vec3::Z].map(|axis| {
                         g.entity_world
                             .affine()

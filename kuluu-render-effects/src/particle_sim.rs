@@ -28,7 +28,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick,
+    DrawBasis, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick,
     TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
@@ -3574,7 +3574,7 @@ fn spawn_zone_generator(
 // matrix (FFXiMain.dll 30261102_0 per-sub-particle quad writer VA 0x1003EFC0).
 fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     let batched_sheet = is_batched_sheet(def);
-    // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
+    // An Xz element takes its basis from the camera each frame (`draw_basis_matrix`), so it has
     // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
     // its basis from its displacement (`movement_basis`).
     let derived_basis = matches!(
@@ -6557,15 +6557,55 @@ fn axial_camera_rotation(particle_world: Vec3, cam_pos: Vec3, vel_basis: Vec3) -
 // displacement, and takes its velocity. `vel_basis` is an involution, so it folds a mesh-frame
 // vector back into the DAT frame the template lives in.
 fn movement_basis(g: &LiveGenerator, p: &Particle, cam: CameraView) -> Mat3 {
-    let motion = p
-        .motion
-        .unwrap_or_else(|| particle_frame(g, p).rotation * p.vel)
-        * g.vel_basis;
+    let frame = particle_frame(g, p).rotation;
+    let unframe = if g.def.draw_basis.skips_frame() {
+        frame.inverse()
+    } else {
+        Quat::IDENTITY
+    };
+    let motion = unframe * p.motion.unwrap_or_else(|| frame * p.vel) * g.vel_basis;
     if g.def.movement_streak {
-        return streak_basis(motion, cam.rot * Vec3::Z * g.vel_basis);
+        return streak_basis(motion, unframe * (cam.rot * Vec3::Z) * g.vel_basis);
     }
     let horizontal = g.def.billboard == ParticleBillboard::MovementHorizontal;
     Mat3::from_quat(movement_orientation(motion, horizontal))
+}
+
+// A world DAT axis in the frame the mesh is built in. An actor-local mesh sits under the actor
+// root's turn, which a basis that skips the frame must undo.
+fn world_dat_axis(g: &LiveGenerator, axis: Vec3) -> Vec3 {
+    if g.actor_local {
+        g.entity_world.rotation().inverse() * (axis * WORLD_PARTICLE_VEL_BASIS)
+    } else {
+        axis * g.vel_basis
+    }
+}
+
+/// The linear map from a DAT-frame element vector to the mesh frame for a [`DrawBasis`] other than
+/// the world-fixed one, which needs none here
+/// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element
+/// matrices per update"). `cam_rot` is the camera rotation in the generator's frame.
+fn draw_basis_matrix(g: &LiveGenerator, cam_rot: Quat) -> Option<Mat3> {
+    // Element X or Z as the camera heading sees it: the world axis with its screen-vertical part
+    // removed.
+    let heading = |axis: Vec3| {
+        let mut seen = cam_rot.inverse() * world_dat_axis(g, axis);
+        seen.y = 0.0;
+        cam_rot * seen
+    };
+    Some(match g.def.draw_basis {
+        DrawBasis::World => return None,
+        DrawBasis::Identity | DrawBasis::Unframed => {
+            Mat3::from_cols(cam_rot * Vec3::X, cam_rot * Vec3::Y, cam_rot * Vec3::NEG_Z)
+        }
+        DrawBasis::Vertical => xz_billboard_basis(cam_rot, g.vel_basis),
+        DrawBasis::Heading => {
+            Mat3::from_cols(heading(Vec3::X), cam_rot * Vec3::Y, heading(Vec3::Z))
+        }
+        DrawBasis::HeadingVertical => {
+            Mat3::from_cols(heading(Vec3::X), Vec3::Y * g.vel_basis, heading(Vec3::Z))
+        }
+    })
 }
 
 // Maps local +X onto `movement`, pitch first and then yaw; type 2 (`horizontal`) has no pitch
@@ -6612,7 +6652,11 @@ fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
     // In the actor-local frame a billboard must cancel the parent's FFXI->Bevy basis:
     // parent_rot * rot == cam_rot. Fixed-orientation meshes use their DAT rotation directly in
     // the local frame.
-    let rot = match (g.orientation, g.actor_local) {
+    // A fixed-orientation mesh with a view basis still follows the camera.
+    let fixed = g
+        .orientation
+        .filter(|_| g.def.draw_basis == DrawBasis::World);
+    let rot = match (fixed, g.actor_local) {
         (Some(q), _) => q,
         (None, true) => g.entity_world.rotation().inverse() * cam_rot,
         (None, false) => cam_rot,
@@ -6622,8 +6666,21 @@ fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
 
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
 // `rebuild_mesh` applies to every template vertex. The census applies it to the unit axes.
+//
+// The order is that of
+// docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element matrices
+// per update", in column terms, first applied first:
+// 1. the element scale and Euler rotation: scale then rotation, or with word bit 0x02 rotation
+//    then scale. Word bit 0x200 picks the Euler order. The 0x3B half-turn shift is already in the
+//    stored angles.
+// 2. the BillBoardType builder basis (movement or aim), in the element's frame.
+// 3. the draw basis (`DrawBasis`): a screen or camera-space element draws in view space; a view
+//    basis replaces the generator frame, except `Identity`, which keeps it; otherwise the frame
+//    turns the element and it stays world-fixed.
+// 4. the view.
 struct ElementOrient {
-    xz_basis: Option<Mat3>,
+    /// The [`DrawBasis`] map, with the generator frame folded in where it applies.
+    draw_basis: Option<Mat3>,
     /// The element's own Euler rotation.
     spin: Quat,
     /// The billboard basis that applies after the element's own scale and rotation.
@@ -6665,10 +6722,10 @@ impl ElementOrient {
 
     /// Carries an element-space vector through the billboard basis into the generator's frame.
     fn place(&self, v: Vec3) -> Vec3 {
-        if let Some(m) = self.xz_basis {
+        let v = self.basis * v;
+        if let Some(m) = self.draw_basis {
             return m * v;
         }
-        let v = self.basis * v;
         if let Some((view, flip)) = self.screen {
             return view * (v * flip);
         }
@@ -6690,7 +6747,7 @@ fn element_orient(
     draw: &ParticleDraw,
     cam: CameraView,
     eye: Vec3,
-    xz_basis: Option<Mat3>,
+    draw_basis: Option<Mat3>,
     axial: bool,
 ) -> ElementOrient {
     // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
@@ -6700,8 +6757,14 @@ fn element_orient(
         g.def.billboard,
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
+    let frame = particle_frame(g, p).rotation;
     let basis = if axial {
-        Mat3::from_quat(axial_camera_rotation(draw.world, eye, g.vel_basis))
+        if g.def.draw_basis.skips_frame() {
+            let to_eye = frame.inverse() * (eye - draw.world);
+            Mat3::from_quat(axial_camera_rotation(Vec3::ZERO, to_eye, g.vel_basis))
+        } else {
+            Mat3::from_quat(axial_camera_rotation(draw.world, eye, g.vel_basis))
+        }
     } else if g.orientation.is_some() {
         Mat3::IDENTITY
     } else if movement_bb {
@@ -6723,6 +6786,10 @@ fn element_orient(
     // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
     // set it in the root's frame, so it applies on both paths.
     let turned_by_frame = g.orientation.is_some();
+    let draw_basis = draw_basis.map(|m| match g.def.draw_basis {
+        DrawBasis::Identity => m * Mat3::from_quat(dat_frame_rotation(frame, g.vel_basis)),
+        _ => m,
+    });
     // The reference turns a screen billboard by its Euler rotation, then half a turn about the
     // view X axis, then by the inverse view, so a positive DAT roll is clockwise on screen
     // (docs/point-list-spawn-observations-20261222.json). `cam.rot` already cancels an actor root's own basis, so an actor-local element
@@ -6736,13 +6803,13 @@ fn element_orient(
         (cam.rot, flip)
     });
     ElementOrient {
-        xz_basis,
+        draw_basis,
         spin: particle_rotation(p, &g.def),
         basis,
         screen,
         world_basis,
         vel_basis: g.vel_basis,
-        frame_rot: turned_by_frame.then_some(particle_frame(g, p).rotation),
+        frame_rot: turned_by_frame.then_some(frame),
         scale_after_rotation: g.def.scale_after_rotation,
     }
 }
@@ -6776,8 +6843,7 @@ fn rebuild_mesh_shifted(
     } else {
         cam.pos
     };
-    let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
-        .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
+    let draw_basis = draw_basis_matrix(g, cam.rot);
 
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
@@ -6800,7 +6866,7 @@ fn rebuild_mesh_shifted(
         let tpl = flipbook_template(g, draw.flipbook_frame);
 
         let sz = depth_scale(g, axial, &draw);
-        let orient_map = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
+        let orient_map = element_orient(g, p, &draw, cam, eye, draw_basis, axial);
         let orient = |v: Vec3| orient_map.apply(v);
         let element_scale = draw.scale.extend(sz) * particle_frame(g, p).model_fit;
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
@@ -7446,6 +7512,7 @@ mod tests {
             euler_zyx: false,
             scale_after_rotation: false,
             movement_streak: false,
+            draw_basis: DrawBasis::World,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -13013,7 +13080,15 @@ mod tests {
             rot: Quat::IDENTITY,
             pos: Vec3::ZERO,
         };
-        element_orient(g, p, &draw, cam, Vec3::ZERO, None, false)
+        element_orient(
+            g,
+            p,
+            &draw,
+            cam,
+            Vec3::ZERO,
+            draw_basis_matrix(g, cam.rot),
+            false,
+        )
     }
 
     fn fixed_element(mut d: ParticleGeneratorDef, rotation: Vec3) -> LiveGenerator {
@@ -13093,6 +13168,125 @@ mod tests {
         emit(&mut g, 60.0);
         g.stopped = true;
         g
+    }
+
+    // Element 0's local axes as the camera sees them (x right, y up, z toward the viewer).
+    fn view_axes(g: &LiveGenerator, cam_rot: Quat, scale: Vec3) -> [Vec3; 3] {
+        let p = &g.particles[0];
+        let draw = particle_draw(g, p, &CelestialClock::default());
+        let cam = view(cam_rot);
+        let orient = element_orient(
+            g,
+            p,
+            &draw,
+            cam,
+            Vec3::ZERO,
+            draw_basis_matrix(g, cam_rot),
+            false,
+        );
+        [Vec3::X, Vec3::Y, Vec3::Z].map(|axis| cam_rot.inverse() * orient.element(axis, scale))
+    }
+
+    fn pitched_camera(heading: f32, pitch_degrees: f32) -> Quat {
+        Quat::from_rotation_y(heading) * Quat::from_rotation_x(-pitch_degrees.to_radians())
+    }
+
+    fn basis_element(basis: DrawBasis, rotation: Vec3) -> LiveGenerator {
+        let mut d = def(60.0, 1.0, 0);
+        d.draw_basis = basis;
+        let mut g = fixed_element(d, rotation);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g
+    }
+
+    // Word bit 0x2000: element Y stays on the screen vertical at any pitch, and element X follows
+    // the camera heading with its screen-vertical part removed
+    // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Setup
+    // dword").
+    #[test]
+    fn heading_basis_keeps_element_y_vertical_on_screen() {
+        let g = basis_element(DrawBasis::Heading, Vec3::ZERO);
+        for pitch in [0.0, 30.0] {
+            for heading in [0.0, 0.7] {
+                let cam = pitched_camera(heading, pitch);
+                // The fixed mesh still follows the camera under a view basis.
+                assert_eq!(element_view(&g, cam, Vec3::ZERO).rot, cam);
+                let [x, y, _] = view_axes(&g, cam, Vec3::ONE);
+                assert!(y.distance(Vec3::Y) < 1e-5, "{pitch} {heading}: {y}");
+                let world_x = cam.inverse() * Vec3::X;
+                let expected = Vec3::new(world_x.x, 0.0, world_x.z);
+                assert!(
+                    x.distance(expected) < 1e-5,
+                    "{pitch} {heading}: {x} {expected}"
+                );
+            }
+        }
+    }
+
+    // Both bits: X and Z take the heading reduction and Y the world vertical. With word bit 0x02
+    // the scale applies after the element's rotation, so a quarter roll that lays X onto Y takes
+    // Y's scale, not X's.
+    #[test]
+    fn heading_vertical_basis_composes_with_scale_after_rotation() {
+        let mut g = basis_element(
+            DrawBasis::HeadingVertical,
+            Vec3::new(0.0, 0.0, std::f32::consts::FRAC_PI_2),
+        );
+        g.def.scale_after_rotation = true;
+        let cam = pitched_camera(0.7, 30.0);
+        let [x, _, _] = view_axes(&g, cam, Vec3::new(2.0, 1.0, 1.0));
+        let world_down = cam.inverse() * Vec3::NEG_Y;
+        assert!(x.distance(world_down) < 1e-5, "{x} {world_down}");
+    }
+
+    // The Identity basis keeps the generator frame and lays the element on the screen axes;
+    // the unframed one drops the frame as well.
+    #[test]
+    fn identity_basis_turns_with_the_frame_and_unframed_does_not() {
+        let quarter = Quat::from_rotation_z(std::f32::consts::FRAC_PI_2);
+        let cam = pitched_camera(0.7, 30.0);
+        for (basis, expected) in [
+            (DrawBasis::Identity, Vec3::Y),
+            (DrawBasis::Unframed, Vec3::X),
+        ] {
+            let mut g = basis_element(basis, Vec3::ZERO);
+            g.vel_basis = Vec3::ONE;
+            g.frame_rot = quarter;
+            let [x, _, _] = view_axes(&g, cam, Vec3::ONE);
+            assert!(x.distance(expected) < 1e-5, "{basis:?}: {x}");
+        }
+    }
+
+    // Word 0x4040: the movement basis lays element +X along the motion, and the Vertical draw
+    // basis then reads that vector: X is camera right and Z camera forward, whatever the heading.
+    #[test]
+    fn movement_type_with_the_vertical_basis_applies_the_builder_first() {
+        for (velocity, expected) in [([1.0, 0.0, 0.0], Vec3::X), ([0.0, 0.0, 1.0], Vec3::NEG_Z)] {
+            let mut d = def(60.0, 1.0, 0);
+            d.init_velocity = velocity;
+            d.draw_basis = DrawBasis::Vertical;
+            let mut g = movement_element(d);
+            advance(&mut g, 1.0);
+            for heading in [0.0, 0.7] {
+                let [x, _, _] = view_axes(&g, pitched_camera(heading, 30.0), Vec3::ONE);
+                assert!(x.distance(expected) < 1e-5, "{velocity:?} {heading}: {x}");
+            }
+        }
+    }
+
+    // The 0x3B shifted angles, then the movement builder, then the Vertical basis: a quarter turn
+    // about y lays element X onto Z, the builder for motion along -Z turns that to +X, and the
+    // basis draws it as camera right.
+    #[test]
+    fn shifted_rotation_applies_before_the_builder_and_the_draw_basis() {
+        let mut d = def(60.0, 1.0, 0);
+        d.init_velocity = [0.0, 0.0, -1.0];
+        d.incremental_rotation = Some([0.0, std::f32::consts::FRAC_PI_2, 0.0]);
+        d.draw_basis = DrawBasis::Vertical;
+        let mut g = movement_element(d);
+        advance(&mut g, 1.0);
+        let [x, _, _] = view_axes(&g, pitched_camera(0.7, 30.0), Vec3::ONE);
+        assert!(x.distance(Vec3::X) < 1e-5, "{x}");
     }
 
     // The element's drawn local +X without its own Euler: where the movement basis puts it.
@@ -13190,6 +13384,7 @@ mod tests {
     fn xz_billboard_keeps_world_vertical_and_faces_the_camera_horizontally() {
         let mut d = def(10.0, 1.0, 1);
         d.billboard = ParticleBillboard::Xz;
+        d.draw_basis = DrawBasis::Vertical;
         d.camera_billboard = false;
         d.init_velocity = [0.0; 3];
         d.base_position = [0.0; 3];
