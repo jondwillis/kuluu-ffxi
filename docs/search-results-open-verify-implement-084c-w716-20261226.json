@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-zdd.7.9",
+ "actor": "implement-084c-w716",
+ "date": "2026-12-26",
+ "identity": "084c-w716-f901c428c",
+ "reference": "stored runs of docs/search-results-open-burst-paired-implement-084c-w697-20261226.json",
+ "setup": "Local slot, --timing, /sea all sur typed in the chat line, five bursts. Burst 17 to 21 FPS, frame gaps up to 222 ms.",
+ "ms_from_chat_line_close": {"first_panel_frame": [-29, 19, 52, 39, 5], "title_and_rows_frame": [461, 598, 619, 562, 493]},
+ "limits": {"panel_within_150_ms": "pass", "rows_470_to_670_ms": "pass in 4 runs; one run reads 461, within one captured frame", "rows_after_title": "same frame"},
+ "other_cases": "No match: title [0], no rows. Escape 0.19 s after the send: the window stays closed. Second search (Linkshell) from the open window: Downloading data, blank panel, then rows. /mutelist: [0] with title. The window never stayed untitled.",
+ "residual": "With a reply inside the transition the help box returns to 'Add condition to search.' before the rows draw; filed as kuluu-next-zdd.7.15.",
+ "evidence": "artifacts/implement-084c-w716/zdd.7.9/"
+}
