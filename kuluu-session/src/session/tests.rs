@@ -288,6 +288,39 @@ fn level_up_battle_packets_preserve_the_leveling_caster_through_viewer_dispatch(
     }
 }
 
+/// The held set of docs/level-up-presentation-reference-observations-20261207.md, and
+/// message 45, which the reference queues with them but presents at once.
+#[test]
+fn each_held_battle_message_waits_and_message_45_does_not() {
+    const BODY_LEN: usize = 24;
+    let is_line = |event: &AgentEvent| matches!(event, AgentEvent::ChatLine { .. });
+    for (message, held) in [
+        (1u16, true),
+        (9, true),
+        (11, true),
+        (45, false),
+        (50, true),
+        (719, true),
+        (811, true),
+        (813, true),
+    ] {
+        let mut body = [0u8; BODY_LEN];
+        body[..4].copy_from_slice(&0x1234_5678u32.to_le_bytes());
+        body[4..8].copy_from_slice(&0x8765_4321u32.to_le_bytes());
+        body[20..22].copy_from_slice(&message.to_le_bytes());
+        for opcode in [
+            ffxi_proto::map::s2c::BATTLE_MESSAGE,
+            ffxi_proto::map::s2c::BATTLE_MESSAGE2,
+        ] {
+            for present in [false, true] {
+                let (immediate, released) = held_level_up_events(opcode, &body, present);
+                assert_eq!(!immediate.iter().any(is_line), held, "{message}");
+                assert_eq!(released.iter().any(is_line), held, "{message}");
+            }
+        }
+    }
+}
+
 fn sub_packet_events_with_names(
     opcode: u16,
     body: &[u8],
