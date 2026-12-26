@@ -1,0 +1,203 @@
+{
+ "title": "Network arrow colour per health band, and the 0 percent shape, reference and Kuluu in one map pause",
+ "actor": "implement-084c-w526",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-xgt2",
+  "kuluu-next-zdd.136"
+ ],
+ "identity": {
+  "host": "MacBook (laptop)",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing, 1280x720, character Surveysixr, zone 100",
+  "kuluu": "build/implement-084c-stage12/bin/kuluu-b6f58ce1c (b6f58ce1c, not on main), baseline, --timing, 2560x1440, Surveysixn",
+  "server": "own local slot 2 (--why restart); only its map container paused"
+ },
+ "inputs": "docker pause xi-local-2-map-1 for 76 s. Reference: xi.ui.capture backbuffer (XIF, not JPEG), 16 frames every other game frame, one burst every 2.6 s. Kuluu: key-drive screenshot PNG about once a second.",
+ "evidence_dir": "artifacts/implement-084c-w526/pause/",
+ "percent_seen": {
+  "reference_good": [
+   100,
+   94,
+   88,
+   82,
+   76,
+   70,
+   64
+  ],
+  "reference_fair": [
+   58,
+   52,
+   46,
+   40,
+   34
+  ],
+  "reference_poor": [
+   28,
+   22,
+   16,
+   10,
+   4
+  ],
+  "down": [
+   0
+  ]
+ },
+ "note_on_values": "Reference rows are (shaft rows 1-2 / rows 3-4 of the 4 row shaft). Kuluu pixels are reference pixels at 2x scale.",
+ "bands": {
+  "good": {
+   "reference": {
+    "shaft": "(84,171,84)/(75,155,75) in dim head phases; (80,163,80) in bright head phases",
+    "bright_head": "(96,187,96)/(80,155,80)",
+    "dim_head": "(67,134,67), highlight (80,159,80)",
+    "notch": "(48,95,48)/(40,77,40) and (50,98,50)/(40,81,40)"
+   },
+   "kuluu": {
+    "shaft": [
+     84,
+     167,
+     84
+    ],
+    "bright_head": [
+     95,
+     189,
+     95
+    ],
+    "dim_head": [
+     73,
+     146,
+     73
+    ],
+    "notch": [
+     58,
+     115,
+     58
+    ]
+   }
+  },
+  "fair": {
+   "reference": {
+    "shaft": "(166,171,84)/(149,155,75) in dim head phases; (157,163,80) in bright head phases",
+    "bright_head": "(190,187,96)/(157,155,80)",
+    "dim_head": "(133,134,67), highlight (157,159,80)",
+    "notch": "(95,95,48)/(78,77,40) and (98,98,50)/(78,81,40)"
+   },
+   "kuluu": {
+    "shaft": [
+     163,
+     157,
+     99
+    ],
+    "bright_head": [
+     184,
+     177,
+     112
+    ],
+    "dim_head": [
+     143,
+     137,
+     87
+    ],
+    "notch": [
+     112,
+     108,
+     68
+    ]
+   }
+  },
+  "poor": {
+   "reference": {
+    "plain_phases": {
+     "shaft": "(166,87,84)/(149,79,75) in the dim head phase; (157,83,80) in the bright head phase",
+     "bright_head": "(190,95,96)/(157,79,80)",
+     "dim_head": "(133,68,67), highlight (157,81,80)",
+     "notch": "(95,46,48)/(78,39,40) and (98,50,50)/(78,41,40)"
+    },
+    "crimson_phases": {
+     "shaft": "vertical gradient, rows 1-4 (166,73,84) (166,54,84) (166,35,84) (166,16,84)",
+     "bright_head": "(190,67,96) to (157,29,80), top to bottom",
+     "dim_head": "(133,48,67) to (133,33,67)",
+     "notch": "(87,37,44) / (95,43,48) top, (78,17,40) lower"
+    }
+   },
+   "kuluu": {
+    "shaft": [
+     139,
+     89,
+     82
+    ],
+    "bright_head": [
+     157,
+     101,
+     93
+    ],
+    "dim_head": [
+     122,
+     78,
+     72
+    ],
+    "notch": [
+     96,
+     61,
+     57
+    ]
+   }
+  },
+  "down": {
+   "reference": {
+    "shaft": "(166,87,84)/(149,79,75)",
+    "dash_end_column": "(182,91,92)/(157,79,80)",
+    "gap": "(95,46,48)/(78,39,40)",
+    "shape": "two headless bars, 20 px long, 4 rows: dash 4, gap 2, dash 8, gap 2, dash 4; static in 96 frames"
+   },
+   "kuluu": {
+    "shaft": [
+     135,
+     88,
+     80
+    ],
+    "gap": [
+     107,
+     59,
+     52
+    ],
+    "shape": "two headless bars, 18.5 reference px long, 4 rows: dashes about 4.5, 6 and 5 px with 1.5 px gaps; static"
+   }
+  }
+ },
+ "phases": "All three arrow bands cycle four phases. Notch offset from the tail per phase: 2-3 px, 4-5, 6-7, then 0-1 with 8-9. The head is bright at 2-3 and 6-7 and dim at 4-5 and 0/8. In the poor band the phases with notch at 2-3 and 0/8 are the crimson gradient ones; 4-5 and 6-7 are plain. One step lasted about 2 game frames at 94 percent and about 10 at 22 percent. 0 percent does not animate.",
+ "proposed_constants": {
+  "NETWORK_GOOD": "keep (84,167,84); reference mean (80,163,80)",
+  "NETWORK_FAIR": [
+   157,
+   163,
+   80
+  ],
+  "NETWORK_POOR": [
+   157,
+   83,
+   80
+  ],
+  "NETWORK_DOWN": [
+   157,
+   83,
+   80
+  ],
+  "NETWORK_DOWN_GAP": [
+   87,
+   43,
+   44
+  ]
+ },
+ "not_covered": [
+  "Kuluu has one poor colour in all four phases; the reference's two crimson gradient phases need art, not a constant.",
+  "Step rate below 100 percent: Kuluu is fixed at 30 Hz by source (w494), not measured here."
+ ],
+ "scorecard": "Colour band row stays different/needs-fix. Shape at 0 percent row scored matched.",
+ "zdd136": {
+  "result": "not a defect",
+  "trial": "Items window, Standard preset: numpadadd moved focus to Options, again back to the list, again to Options; f toggled both ways. menu_stack reads the same in both focus states, so it cannot show the focus.",
+  "frames": "artifacts/implement-084c-w526/zdd136/",
+  "code": "kuluu/src/view_native/key_drive.rs:515 maps numpadadd to KeyCode::NumpadAdd with Character(\"+\"); kuluu-render-ui/src/keybinds/mod.rs:565 resolves + to NumpadAdd; kuluu/src/view_native/text_input/inventory_menu.rs:195 toggles focus.",
+  "earlier_observation": "artifacts/implement-084c-w517/items_numpadadd_1.png already shows Options focused."
+ }
+}

@@ -209,6 +209,19 @@ class ParticleCensus(unittest.TestCase):
         self.assertIn("if true then", code)
         self.assertNotIn("@", code)
 
+    def test_volume_words_come_only_on_request(self):
+        element = [1.0, 2.0, 3.0, 30.0, 40.0, 1, 1.0, 1.0, 1.0, 0x80808080]
+        row = {"id": "se06", "directory": "owl_", "nodes": 1, "clones": 0, "instances": 1,
+               "running": 1, "live_particles": 1, "elements": [element],
+               "volume": [{"base": 127, "placed": 82, "playing": True}]}
+        reply = {"sig": GOOD_SIG, "root": 1234, "generators": 1, "rows": [row]}
+        out = pc.census_of(reply, PIN, want_elements=True, want_volume=True)
+        elements = out["generators"][0]["elements"]
+        self.assertEqual(elements[0]["volume"], {"base": 127, "placed": 82, "playing": True})
+        self.assertNotIn("volume", pc.census_of(reply, PIN, want_elements=True)["generators"][0]["elements"][0])
+        self.assertIn("local want_volume = false", pc.build_code(PIN))
+        self.assertIn("local want_volume = true", pc.build_code(PIN, None, True, False, False, True))
+
     def test_scroll_adds_offsets_and_view_only_on_request(self):
         element = [1.0, 2.0, 3.0, 30.0, 40.0, 1, 1.0, 1.0, 1.0, 0x80808080, 0.25, -0.5]
         row = {"id": "wta4", "directory": "wata", "nodes": 1, "clones": 0, "instances": 1,

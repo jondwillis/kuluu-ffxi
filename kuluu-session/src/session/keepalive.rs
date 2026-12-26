@@ -680,6 +680,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::LinkshellRoster { .. }
             | AgentCommand::PlayerSearch { .. }
             | AgentCommand::PlayerCriterionSearch { .. }
+            | AgentCommand::PlayerRefinedSearch { .. }
             | AgentCommand::PlayerMonstrositySearch { .. }
             | AgentCommand::PlayerSearchEmptyList { .. }
             | AgentCommand::PlayerSearchIds { .. }

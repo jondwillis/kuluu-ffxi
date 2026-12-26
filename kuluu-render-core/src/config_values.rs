@@ -45,10 +45,11 @@ impl ConfigKey {
 /// bit. Older stores hold only OFF and Hold.
 pub const STATE_CHIME: u16 = 4;
 
-/// The Tell row before any edit: Hold with the chime. The reference keeps the
-/// chime in its own option, which starts at 1
+/// The Tell row before any edit: OFF with the chime
+/// (docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json).
+/// The reference keeps the chime in its own option, which starts at 1
 /// (docs/config-option-ids-static-research-20261204.md, option `0x47`).
-pub const TELL_FILTER_INITIAL: u16 = 2 | STATE_CHIME;
+pub const TELL_FILTER_INITIAL: u16 = STATE_CHIME;
 
 /// The current value of every key, as the owners report it. The host writes
 /// it before the presenter runs; a key it does not report shows its initial

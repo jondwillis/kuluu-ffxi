@@ -9,10 +9,11 @@ lines it printed. Kuluu: a key-drive `text` that starts with `/` opens the chat 
 submits it. `Enter` first would open the command menu, so the tool never sends it first.
 Quote item and ability names. Reference GM lines (`!...`) work too: the tool waits for an empty chat input and 2 s since its last line.
 """
-import argparse, json, socket, sys, tempfile, time
+import argparse, json, os, socket, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import client_pacing  # noqa: E402
 import world_state_guard  # noqa: E402
 
 # Seconds between two lines to one reference; a GM line sent sooner is dropped.
@@ -88,12 +89,17 @@ def wait_chat_idle(sock, buf, timeout=5.0, sleep=time.sleep):
         waited += 0.25
 
 
-def run_reference(port, line, wait):
+def run_reference(port, line, wait, character=None):
     world_state_guard.check(line, port)
     pace(port)
     sock = socket.create_connection(("127.0.0.1", port), timeout=30)
     buf = [b""]
     with sock:
+        if character:
+            state = checked(ask(sock, buf, {"id": 11, "cmd": "state", "args": {}}, 11), "state")
+            refusal = client_pacing.character_refusal(state, port, character)
+            if refusal:
+                raise RuntimeError(refusal)
         log = checked(ask(sock, buf, {"id": 1, "cmd": "chat_log", "args": {"since": 0, "limit": 1}}, 1), "chat_log")
         since = log["last"]
         wait_chat_idle(sock, buf)
@@ -125,6 +131,8 @@ def main(argv=None):
     sub = p.add_subparsers(dest="side", required=True)
     r = sub.add_parser("reference")
     r.add_argument("--port", type=int, required=True, help="control port you own")
+    r.add_argument("--character", default=os.environ.get("XI_CONTROL_CHARACTER"),
+                   help="refuse unless that reference is in zone as this character [XI_CONTROL_CHARACTER]")
     k = sub.add_parser("kuluu")
     k.add_argument("--key-drive", type=int, required=True, help="FFXI_KEY_DRIVE port you own")
     for s in (r, k):
@@ -142,7 +150,7 @@ def main(argv=None):
 
 def send(a):
     if a.side == "reference":
-        for seq, text in run_reference(a.port, a.line, a.wait):
+        for seq, text in run_reference(a.port, a.line, a.wait, a.character):
             print(seq, text.replace("\n", " | "))
     else:
         print("input_mode after submit:", run_kuluu(a.key_drive, a.line, a.wait))

@@ -37,6 +37,7 @@ For per-generator particle counts, send `{"cmd":"particle_census","id":"wata"}` 
 The window host replies with one `particle_census` line: instances, live elements, and the first element position per generator id.
 Run `python3 scripts/reference_particle_census.py --port PORT --id wata` for the same counts in the reference.
 Add `--scroll` for each element's scroll offset `uv` and the camera view matrix.
+Add `--volume` for the base and placed volume (0 to 127) of a zone sound generator's elements.
 Add `--routines` to list the effect routines and option 0x92 when a hit-phase generator shows no instances.
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
 Checked live in both clients 2026-12-05 (survey-67d9-p4). For per-age pairing send `{"query":"particle_census","id":"wta4","elements":true}` on key-drive and run the reference script with `--elements`.

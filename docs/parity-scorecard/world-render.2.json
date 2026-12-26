@@ -11021,47 +11021,47 @@
   {
    "family": "world-render",
    "scenario": "Selbina daytime mist: chimney and ferry funnel smoke, and a bright quad near the docked ferry",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows smoke from the cliff chimney and ferry funnel; Kuluu shows none and draws a bright translucent rectangle near the docked ferry. Paired frames, Kuluu ad08064 against reference feca21f. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Fog weather: chimney smoke in both, the docked ferry matches, and Kuluu draws no bright quad.",
    "bead": "kuluu-next-1gn1",
-   "evidence": "/tmp/kuluu-jw/e6-pmist3.png, crop-mist3-sq.png, crop-mistrot.png, e6-pmistfp.png, draws-mist1.txt",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/q3_selbina_day_fog_pair.jpg, chimney_smoke_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina far water tiles: extent past the zone far clip (302)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws water tiles only out to z=-260, consistent with a far cull at the zone max_far_clip; Kuluu draws tiles at z -300 to -380. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Both clients draw water to the horizon; the recorded cull at z=-260 does not show on screen.",
    "bead": "kuluu-next-1gn1.2",
-   "evidence": "Bead kuluu-next-1gn1.2 description",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f10_selbina_sea_pair.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina dock lamps at 23:00: four-point star glints",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws four-point star glints on each dock lamp; Kuluu draws small warm glows with no rays. Matched Selbina 23:00 pair. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Night, 03:05 and 03:31: star glints on the dock lamps match in both clients.",
    "bead": "kuluu-next-1gn1.3",
-   "evidence": "/tmp/kuluu-jw/e6-pnight4.png, crop-night4.png",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/dock_lamps_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria: pale plume around and behind Raminel",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User reports the reference shows no plume; Kuluu draws a pale dense plume around and behind targeted Raminel (user capture 2026-11-07; settings and time unverified). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "No plume in either client around the walking Raminel, targeted in Kuluu or not.",
    "bead": "kuluu-next-6jnz",
-   "evidence": "/Users/jon/Downloads/Screenshot 2026-11-07 at 7.20.04 AM.png",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/r6_raminel_pair.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "Selbina night sea: faint vertical panel bands",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows no bands; Kuluu shows faint vertical panel bands across the night sea, about +8 levels per band. Paired captures at (17.98,-14.56,60), 2026-11-02. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Night, 02:00 to 04:06: no vertical bands in either client; water medians within 2 levels.",
    "bead": "kuluu-next-7vt4",
-   "evidence": "artifacts/kuluu-esh-20261102/5m6p (n-sea-lit2.png)",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f10_selbina_sea_pair.jpg, far_water_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11076,11 +11076,11 @@
   {
    "family": "world-render",
    "scenario": "Veridical Conflux crystal: cutout, opacity and glow",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: User paired crops show excess cutout and partial opacity in Kuluu's upper Conflux crystal and substantially different glow and lighting from the reference. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Same opaque crystals, texture, glow and sparkles; no cutout holes.",
    "bead": "kuluu-next-caxl",
-   "evidence": "artifacts/conflux-material-20261102",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/conflux_crops.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11135,12 +11135,12 @@
   {
    "family": "world-render",
    "scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-25 Kuluu 461346ed7: the crater smoke matches (no bks1 away from 00:00 and 12:00; both openings start within 2 s and last within 2%). Remaining: weat kaza kaz1 and hne1 have live particles in Kuluu and 0 in the reference, a pale puff and red glow above the ridge. Look-rot 0 not captured.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: kaz1 and hne1 live counts equal the reference at three Vana windows; frames show no plume difference. A 13:02 Kuluu-only column has no reference frame; it fits the 12:00 bks1 opening.",
    "bead": "kuluu-next-fk50.138",
-   "evidence": "docs/scheduler-0x52-gate-check-implement-084c-w518-20261225.json; artifacts/implement-084c-w518/zh_post_pair.png, gate0000_sheet.png",
-   "identity": "november"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#zhayolm; artifacts/implement-084c-w545/z1600_r128_pair.png, z1800_r0_pair.png",
+   "identity": "084c-w545-85b1cd17b"
   },
   {
    "family": "world-render",
@@ -11202,20 +11202,20 @@
   {
    "family": "world-render",
    "scenario": "Mounting a chocobo: rider stays opaque while only the mount fades in",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-11-08: in the reference self mount the rider stays opaque and only the chocobo ghosts in. In a Kuluu (2423462) remote mount rider and chocobo both vanish and fade in together. The reference remote view is not captured. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 2026-12-25 on 540f623d1, self and another player: in both clients the rider stays opaque and only the chocobo fades in over about 0.35 to 0.45 s.",
    "bead": "kuluu-next-r2sp.1",
-   "evidence": "/tmp/kuluu-jw/rmnt/rmnt-sheet.png; /tmp/kuluu-jw/mnt/mnt-sheet.png",
-   "identity": "october"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/remote/ref-remote-zoom.png, remote/kul-remote-mount.png, k-mount/sheet.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "world-render",
    "scenario": "West Ronfaure: large pink swirl at camera-left, idle included, at 08:40",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-0a90-w36 (Kuluu fe2818a0): a large pink swirl shows in every Kuluu frame; the reference shows none at 08:40 Vana time. Source unidentified. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "The swirl is the Planar Rift NPC beside the camera; the reference draws the same column. The rift's ground disk colour is a separate row.",
    "bead": "kuluu-next-s25e",
-   "evidence": "Bead kuluu-next-s25e description and notes",
-   "identity": "november"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/p1_ronfaure_pair.jpg, rift_base.jpg",
+   "identity": "084c-w544-540f623d1"
   },
   {
    "family": "world-render",
@@ -11319,92 +11319,64 @@
   {
    "family": "world-render",
    "scenario": "Job-ability miss: Miss! popup over the target (message 158)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Quickstep, hare EVA 3000, engaged. Reference: Miss! (light green) over the hare, about 1.9 to 2.5 s after the 0x028 (ja-miss3 is the clean swing-free sample). Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: light green Miss! over the hare from about 2.0 to 2.6 s after the 0x028, as the reference.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ja-miss3/; artifacts/implement-084c-w506/ja-miss3.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Job-ability miss naming the target: Miss! popup over the target (message 324)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DRG99 Jump, hare EVA 3000, not engaged. Reference: Miss! over the hare, about 1.35 to 1.95 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: Miss! over the hare from 1.4 to 1.9 s after the 0x028, as the reference.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/jump324/; artifacts/implement-084c-w506/jump324.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/jump324-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Job-ability damage: number popup over the target (message 110)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Violent Flourish, hare made stun immune. Reference: near-white number 167 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 43 over the hare from 2.1 s after the 0x028; reference from 1.9 s.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish110/; artifacts/implement-084c-w506/flourish110.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish110-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Violent Flourish stun: number popup over the target (message 522)",
-   "needs": [
-    "kuluu-next-ptu4.36"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "DNC99 Violent Flourish on a hare. Reference: near-white number 165 over the hare, about 2.0 to 2.55 s after the 0x028. Kuluu 9b08a54a8: no popup.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 42 over the hare from 2.2 s after the 0x028; reference from 2.0 s.",
    "bead": "kuluu-next-ptu4.36",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/flourish522/; artifacts/implement-084c-w506/flourish522.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Weapon additional-effect damage: second number popup over the target (message 163)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Wind Knife +1 (20568) melee. Reference: 37 then a second number 1 over the hare, second about 0.3 s after the first. Kuluu 9b08a54a8: only 37.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: second number 2 over the hare about 0.5 s after the first; reference about 0.4 s.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae163/; artifacts/implement-084c-w506/ae163.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae163-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Enspell additional damage: second number popup over the target (message 229)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "player Enfire, melee. Reference: 36 then a second number 25 over the hare, second about 0.4 s after the first. Kuluu 9b08a54a8: only 36.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: second number 25 over the hare about 0.4 s after the first, as the reference.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/ae229/; artifacts/implement-084c-w506/ae229.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae229-sheet.png",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Spikes damage: number popup over the attacker (message 44)",
-   "needs": [
-    "kuluu-next-ptu4.37"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "player Blaze Spikes (power 30), hare melee. Reference: salmon 1 over the player at 0.5 s, near-white 30 over the hare at about 1.4 to 2.0 s. Kuluu 9b08a54a8: no 30 (and no flames, see kuluu-next-ptu4.38).",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: near-white 30 over the hare from 1.4 to 2.0 s after the 0x028; reference from 1.3 to 2.0 s. Observer view.",
    "bead": "kuluu-next-ptu4.37",
-   "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/spikes44/; artifacts/implement-084c-w506/spikes44.tap.json",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/spikes44-sheet.png",
    "identity": "november"
   },
   {
@@ -11455,22 +11427,169 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Falling Star hos2 and Protect III pik3 live element counts",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Peak live: hos2 reference 12, Kuluu 15; pik3 reference 12, Kuluu 13.",
+   "reason": "hos2 peak 12 in both, 3 of 3 casts. pik3 has 21 births in the reference order in 3 of 3 casts, ages within 1.5 frames; its peak of 13 against a sampled 12 is a sampling limit of the reference census.",
    "bead": "kuluu-next-l8xvr",
-   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json; artifacts/implement-084c-w498/",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds campfires (NPC model 2411 at 324,-192 and 324,-208): poles, pile, flame and smoke",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: golden yahse-campfire-fk50-199 matches with server sub 5; both campfires draw.",
+   "bead": "kuluu-next-fk50.199",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode; artifacts/implement-084c-w545/fire_sub5_kuluu.png",
+   "identity": "084c-w545-85b1cd17b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 230 floor at (60,-2,-40): the flat tan polygon under the player draws as the reference does",
+   "status": "matched",
+   "reason": "Both clients draw the same flat untextured floor, RGB (227,179,116) against (226,178,117).",
+   "bead": "kuluu-next-fk50.185",
+   "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure Planar Rift: ground disk colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Server animationsub 5: the reference draws both campfires; Kuluu reads mode 1 and runs the stop routine taki/st01, so it draws nothing. With the sub forced to 0 both clients draw them alike.",
-   "bead": "kuluu-next-fk50.199",
-   "evidence": "docs/yahse-campfire-model-2411-paired-implement-084c-w524-20261225.json | artifacts/implement-084c-w524/fire_day_pair.png, fire_both0_pair.png",
-   "identity": "084c-w524-461346ed7"
+   "reason": "The reference draws a dark disk with a black halo and cyan-green rings; Kuluu draws a pink-red disk.",
+   "bead": "kuluu-next-8khjj",
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/rift_base.jpg, rift_base_series.jpg",
+   "identity": "084c-w544-540f623d1"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Opo-opo Crown (head 105) sphere-map RGB from the actor evev texture, Hume male, camera orbit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference adds gold reflection on every view (about +24..31 R, +15..23 G, +8..9 B on reflective pixels); gate byte 1 under baseline. Kuluu adds none.",
+   "bead": "kuluu-next-fk50.106",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Banded Mail (body 12) default cube-spec highlight, Hume male, camera orbit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a local neutral highlight (about +36..45 per channel) where the reflection vector meets the white spot of cubemap spec; seen at raised camera pitch. Kuluu adds none.",
+   "bead": "kuluu-next-fk50.106",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character reflection colour: Hume Tunic (no reflection block) gains no RGB, control",
+   "status": "matched",
+   "reason": "Reference on minus off is within noise on 8 views; Kuluu draws no reflection. Kuluu torso is 0..5 levels darker overall, not a reflection effect.",
+   "bead": "kuluu-next-fk50.41",
+   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
+   "identity": "084c-w529-b6f58ce1c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Enspell reaction effect: fire burst on the struck target (Enfire, add-effect kind 1)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same hit3 burst and smoke on the hare, same generator peak counts; also with a critical hit.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae229-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weapon additional-effect reaction effect: wind ring on the struck target (Wind Knife +1, add-effect kind 3)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same hit9 green burst and ring on the hare; a dual-wield off-hand proc draws it with its own number.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ae163-sheet.png; artifacts/implement-084c-w535/dual-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spikes reaction effect: flames on a hit from Blaze Spikes (spikes kind 1)",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: same sb00 flame ring at the player, then hit3 fire on the attacking hare; the flames start about 0.2 s later against the number.",
+   "bead": "kuluu-next-ptu4.38",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/spikes44-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Status effect on a monster: Lethargic Daze after a landed Quickstep",
+   "needs": [
+    "kuluu-next-ptu4.39"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 540f623d1 keeps generators gnm0/gnm1 (yellow dots, orange streaks) on the hare for the whole capture; reference gnm0 ends at once. One sample.",
+   "bead": "kuluu-next-ptu4.39",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Melee swing during a job-ability animation: swing, spark and number timing",
+   "needs": [
+    "kuluu-next-ptu4.40"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the number at the packet with no swing or spark; Kuluu 540f623d1 plays both and shows the number about 0.8 s later. Two samples.",
+   "bead": "kuluu-next-ptu4.40",
+   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet-swing-after.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Falling Star shoo/hos2 birth count and ages",
+   "status": "matched",
+   "reason": "Both clients: 6 births at age 0 and 6 at age 2, peak 12, 3 casts.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Protect III prot/pik3 birth ages under the rate track",
+   "status": "matched",
+   "reason": "21 births in both; Kuluu ages within 1.5 frames of the reference in 3 casts.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Item effect particles: Apple Pie up_i/kir3 and Potion poti/kir0 birth count and window",
+   "status": "matched",
+   "reason": "Pie 2 births 12 frames apart in both; Potion 25 births to age 119 or 120 in both.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Routine effect particles: a continuous generator with a stage duration keeps replacing its element (Strange Apparatus yaz1, naz1)",
+   "status": "matched",
+   "reason": "Both clients keep one live element and replace it at life 450 (yaz1) and 580 (naz1) while event 3 holds.",
+   "bead": "kuluu-next-fk50.81",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds campfire pop routines: server positionSpecial modes 3 and 6 on NPC 17842642",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Live kag0 instances before, after mode 3 and after mode 6: reference 2, 4, 4; Kuluu 2, 5, 8 (Kuluu 85b1cd17b).",
+   "bead": "kuluu-next-fk50.30",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
+   "identity": "084c-w545-85b1cd17b"
   }
  ]
 }

@@ -1243,6 +1243,7 @@ fn s11_missing_routine_falls_through_on_a_model_without_ini1() {
         let mut state = app.world_mut().resource_mut::<SceneState>();
         for e in &mut state.snapshot.entities {
             if e.id == RARAB_W {
+                e.status = kuluu_snapshot::status_type::UPDATE;
                 e.animationsub = 1;
             }
         }
@@ -1319,6 +1320,7 @@ fn s12_worm_special_cycle_hides_only_on_status() {
         let mut state = app.world_mut().resource_mut::<SceneState>();
         for e in &mut state.snapshot.entities {
             if e.id == WORM_W {
+                e.status = kuluu_snapshot::status_type::UPDATE;
                 e.animationsub = 1;
             }
         }
@@ -1349,7 +1351,7 @@ fn s12_worm_special_cycle_hides_only_on_status() {
         let mut state = app.world_mut().resource_mut::<SceneState>();
         for e in &mut state.snapshot.entities {
             if e.id == WORM_W {
-                e.status = 0;
+                e.status = kuluu_snapshot::status_type::UPDATE;
             }
         }
     }

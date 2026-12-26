@@ -878,17 +878,29 @@ pub mod theme {
     pub const HEALTH_MID: Color = Color::srgb(0.95, 0.75, 0.20);
     pub const HEALTH_LOW: Color = Color::srgb(0.95, 0.20, 0.20);
     /// The network arrows by health band, as the reference draws them at
-    /// 60-100, 30-59, 1-29 and 0 percent
-    /// (docs/network-tints-translate-paired-implement-084c-w445-20261225.json).
-    /// The good band is the reference backbuffer colour
-    /// (docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json);
-    /// the other bands were read from window captures.
+    /// 60-100, 30-59, 1-29 and 0 percent: reference backbuffer colours
+    /// (docs/network-arrow-bands-paired-implement-084c-w526-20261225.json).
     pub const NETWORK_GOOD: Color = Color::srgb_u8(84, 167, 84);
-    pub const NETWORK_FAIR: Color = Color::srgb_u8(163, 157, 99);
-    pub const NETWORK_POOR: Color = Color::srgb_u8(139, 89, 82);
-    pub const NETWORK_DOWN: Color = Color::srgb_u8(135, 88, 80);
+    pub const NETWORK_FAIR: Color = Color::srgb_u8(157, 163, 80);
+    pub const NETWORK_POOR: Color = Color::srgb_u8(157, 83, 80);
+    pub const NETWORK_DOWN: Color = Color::srgb_u8(157, 83, 80);
     /// The breaks between the dashes the reference draws at 0 percent.
-    pub const NETWORK_DOWN_GAP: Color = Color::srgb_u8(107, 59, 52);
+    pub const NETWORK_DOWN_GAP: Color = Color::srgb_u8(87, 43, 44);
+    /// The crimson the reference draws over the poor band in the two phases
+    /// with its notch at 2-3 and at 0-1 and 8-9 px from the tail. Each pair is
+    /// the top and bottom of a vertical gradient
+    /// (docs/network-arrow-bands-paired-implement-084c-w526-20261225.json).
+    pub const NETWORK_CRIMSON_SHAFT: [Color; 2] =
+        [Color::srgb_u8(166, 73, 84), Color::srgb_u8(166, 16, 84)];
+    /// The crimson head on a bright tone phase.
+    pub const NETWORK_CRIMSON_HEAD_BRIGHT: [Color; 2] =
+        [Color::srgb_u8(190, 67, 96), Color::srgb_u8(157, 29, 80)];
+    /// The crimson head on a dim tone phase.
+    pub const NETWORK_CRIMSON_HEAD_DIM: [Color; 2] =
+        [Color::srgb_u8(133, 48, 67), Color::srgb_u8(133, 33, 67)];
+    /// The crimson notch.
+    pub const NETWORK_CRIMSON_NOTCH: [Color; 2] =
+        [Color::srgb_u8(95, 43, 48), Color::srgb_u8(78, 17, 40)];
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
     /// Tint on an item icon whose delivery slot is already sent.

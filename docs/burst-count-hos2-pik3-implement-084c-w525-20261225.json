@@ -1,0 +1,56 @@
+{
+ "label": "Which rule ends the hos2 and pik3 bursts, read from stored censuses, DAT fields and the reference static code",
+ "actor": "implement-084c-w525",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-l8xvr",
+ "scope": "Behaviour descriptions only; no recomp output is reproduced. No client was launched and nothing was compiled.",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "kuluu_measured": "9b08a54a8 (s8) and e9d545869 (s10), 30 FPS",
+  "censuses": "artifacts/implement-084c-w498/{ref,s8,s10}_{star,prot3}_*.json"
+ },
+ "generators": {
+  "note": "All have a zero source age, countdown and window, flags without continuous, auto-run or batched bits, and no interval variance. Period is the interval field plus 1; count is the encoded count plus 1.",
+  "hos2": {"dat": "ROM/263/44.DAT (file 56594) shoo", "stage": "tgt1, frame 20, duration 4, item task graph", "period": 1, "count": 3, "life": "58 plus 0..15", "rate_track": null},
+  "pik3": {"dat": "ROM/11/7.DAT (file 2929) prot, Protect III", "stage": "tgt0, frame 140, duration 90", "period": 8, "count": 1, "life": "36 plus 0..7", "rate_track": "p3gn, linear, per second: 30 to 0.2318, 12 at 0.5818, 1 at 1.0"},
+  "yur1": {"dat": "ROM/11/10.DAT (file 2932) shel", "stage": "tgt0, frame 2, duration 10", "period": 150, "count": 1, "life": 140, "rate_track": null}
+ },
+ "births": {
+  "clock": "Frames of generator age before the update that creates the element.",
+  "hos2_reference": "6 at age 0 and 6 at age 2, in 3 of 3 casts: 12",
+  "hos2_kuluu_s10": "6 at 0, 6 near 2, 3 near 4: 15, in 5 of 5 readable casts",
+  "pik3_reference": [0, 4, 6, 10, 12, 16, 18, 22, 24, 28, 30, 34, 36, 40, 44, 48, 52, 58, 64, 70, 80],
+  "pik3_reference_casts": "Casts 1 and 3 complete and equal; cast 2 stops at age 34 and agrees to there.",
+  "pik3_kuluu_s10_update_index": {
+   "casts_1_and_6": "0, 1, 3, 4, 6, 7, 9, 10, 12, 13: one update early after the first burst",
+   "casts_2_3_5": "0, 2, 3, 5, 6, 8, 9, 11, 12, 14: the reference order",
+   "cast_4": "Host stall; not usable."
+  },
+  "pik3_totals": "21 births per complete cast in both clients",
+  "yur0": "0, 4, 8 in both clients"
+ },
+ "rule": {
+  "window": "A Particle stage sets the clone's emission window to its signed duration times the routine time scale. Only a result of exactly 0 is replaced, by 1.0. Nothing is added for an item stage. The window is tested against the age before the update, and its end is exclusive.",
+  "window_provenance": "Stage handler VA 0x10059B52 to 0x10059B88: duration read 0x1005E590, window write 0x1005E160, comparison constant 0.0 at 0x103295D8. Generator update VA 0x1004A595 to 0x1004A7E9.",
+  "correction": "docs/item-use-pie-generator-window-observations.json and the window line of docs/item-use-rate-track-observations.json read the zero replacement as an addition of 1. No live observation supported it. hos2 is an item stage: a window of 5 gives 15 elements, a window of 4 gives the 12 that the reference holds.",
+  "rate_wait": "The rate record clamps a longer pending wait to the new interval at the update's whole-tick age. The next burst is due that interval after the tick."
+ },
+ "prediction_check": {
+  "method": "A Python model of each client's rule, run over the live steps that the Kuluu censuses record.",
+  "reference_rule": "Whole 2-frame updates give the reference births of hos2, pik3 (all 21) and yur0 exactly.",
+  "kuluu_before": "The s10 rule reproduces all 21 births of the 5 clean pik3 casts. Casts 1 and 6 need a first update of 1.95 to 1.99 and 1.88 to 1.92 frames. The live clamp then ran from the fractional age, so the burst fell due before its tick.",
+  "kuluu_after": "hos2 gives 6 and 6 for every first step from 1.75 to 2.25. pik3 casts 1 and 6 give the reference order."
+ },
+ "pik3_peak": {
+  "finding": "The peak of 12 is not a fixed property of the reference. It depends on random lives and on the sampling rate of the census.",
+  "sampling": "The reference census read every second update (age steps of 4); Kuluu's read every update.",
+  "cast_3": "Its element lives give 13 live at age 38, an update that the census did not read. Cast 1 gives 12.",
+  "random_lives": "The reference births with uniform lives of 36 to 43 peak at 12 in 8 percent of casts, 13 in 82 percent and 14 in 11 percent when every update is read.",
+  "newborn": "The reference census reads the youngest hos2 and pik3 element at age 2; Kuluu reads it at age 0. A Kuluu element is therefore visible for one more update, which raises the peak by about half an element. Not changed here.",
+  "acceptance": "Compare pik3 birth ages and the total of 21, not a peak of 12."
+ },
+ "not_settled": [
+  "No reference census of Apple Pie kir3 or Potion kir0 exists. The window rule predicts two kir3 births, 12 frames apart, where Kuluu made three. The earlier paired Pie tail needs a new check.",
+  "The newborn reading differs, and no trace shows which update first draws the element."
+ ]
+}

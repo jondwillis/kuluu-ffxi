@@ -4,8 +4,10 @@
 //! guest layouts, ECS state, input ownership, or internal clock. Its registration
 //! as the active terrain policy remains separate from query verification.
 
+use super::door_contact;
+use super::obstacles::DoorObstacle;
 use bevy::math::{Vec2, Vec3};
-use kuluu_render::dat_mzb::MzbCollisionGeometry;
+use kuluu_render::dat_mzb::{MzbCollisionGeometry, TerrainContactFace};
 
 const RADIUS: f32 = 0.5;
 const DISTANCE_SQUARED_LIMIT: f32 = 0.249;
@@ -27,6 +29,25 @@ pub struct ContactFace {
 /// Supplies authored faces in contact order. `None` means geometry is unavailable.
 pub trait ContactSource {
     fn candidates(&self, start_center: Vec3, end_center: Vec3) -> Option<Vec<ContactFace>>;
+
+    /// [`Self::candidates`] with the closed doors' sections. A source without contact cells
+    /// puts the sections of the near doors after its own faces.
+    fn candidates_with_doors(
+        &self,
+        start_center: Vec3,
+        end_center: Vec3,
+        doors: &[DoorObstacle],
+    ) -> Option<Vec<ContactFace>> {
+        let mut faces = self.candidates(start_center, end_center)?;
+        faces.extend(
+            doors
+                .iter()
+                .filter(|door| door_contact::near(door, start_center, end_center))
+                .filter_map(|door| door.section.as_ref())
+                .flat_map(|section| section.faces.iter().copied()),
+        );
+        Some(faces)
+    }
 
     /// Highest up-facing floor under the feet's column that lies at most `ceiling` above them.
     fn ground_below(&self, _feet: Vec3, _ceiling: f32) -> Option<f32> {
@@ -58,21 +79,35 @@ impl ContactSource for MzbCollisionGeometry {
     }
 
     fn candidates(&self, start: Vec3, end: Vec3) -> Option<Vec<ContactFace>> {
-        self.terrain_contact_candidates(start, end).map(|faces| {
-            faces
-                .into_iter()
-                .map(|face| {
-                    let mut vertices = face.vertices;
-                    if face.reverse_winding {
-                        vertices.swap(1, 2);
-                    }
-                    ContactFace {
-                        vertices,
-                        normal: face.normal,
-                    }
-                })
-                .collect()
+        self.candidates_with_doors(start, end, &[])
+    }
+
+    fn candidates_with_doors(
+        &self,
+        start: Vec3,
+        end: Vec3,
+        doors: &[DoorObstacle],
+    ) -> Option<Vec<ContactFace>> {
+        self.terrain_contact_candidates_linked(start, end, contact_face, |grid, cell, faces| {
+            faces.extend(
+                doors
+                    .iter()
+                    .filter_map(|door| door.section.as_ref())
+                    .filter(|section| section.touches(start, end) && section.covers(grid, cell))
+                    .flat_map(|section| section.faces.iter().copied()),
+            );
         })
+    }
+}
+
+fn contact_face(face: &TerrainContactFace) -> ContactFace {
+    let mut vertices = face.vertices;
+    if face.reverse_winding {
+        vertices.swap(1, 2);
+    }
+    ContactFace {
+        vertices,
+        normal: face.normal,
     }
 }
 
@@ -417,7 +452,11 @@ pub fn resolve_contact(source: &impl ContactSource, feet: Vec3, requested: Vec3)
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+    use crate::view_native::walker::door_contact::GeometryWithDoors;
+    use crate::view_native::walker::obstacles::rid_obstacle;
+    use kuluu_render::dat_mzb::{
+        build_collision_geometry, load_mzb_placed, MzbInstance, MzbSubMesh, ZONE_SLOT_SUB_AREA,
+    };
     use sha2::{Digest, Sha256};
 
     struct Faces(Vec<ContactFace>);
@@ -632,6 +671,217 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn json_vector(value: &serde_json::Value) -> Vec3 {
+        Vec3::new(
+            value[0].as_f64().unwrap() as f32,
+            value[1].as_f64().unwrap() as f32,
+            value[2].as_f64().unwrap() as f32,
+        )
+    }
+
+    /// One MZB file's collision, or `None` when the installed file differs from the recorded one.
+    fn recorded_block(
+        root: &ffxi_dat::DatRoot,
+        fixture: &serde_json::Value,
+        file_id: u32,
+    ) -> Option<(Vec<u8>, Vec<MzbSubMesh>, Vec<MzbInstance>)> {
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(root)).unwrap();
+        let digest: String = Sha256::digest(&bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        if digest
+            != fixture["asset_sha256"][file_id.to_string()]
+                .as_str()
+                .unwrap()
+        {
+            eprintln!("SKIP linked-contact case: DAT {file_id} hash differs ({digest})");
+            return None;
+        }
+        let (meshes, instances) = load_mzb_placed(root, file_id, None).unwrap();
+        Some((bytes, meshes, instances))
+    }
+
+    /// The interior grid's column or row at a main grid's. The grids share their centre,
+    /// and either can be the larger one.
+    fn interior_index(main: u16, main_size: u16, own_size: u16) -> u16 {
+        let offset = (i32::from(main_size) - i32::from(own_size)) / 2;
+        u16::try_from(i32::from(main) - offset).unwrap()
+    }
+
+    /// The contact face of triangle `triangle` of the `pair`-th object of `cell`.
+    fn mesh_face(
+        meshes: &[MzbSubMesh],
+        instances: &[MzbInstance],
+        cell: (u16, u16),
+        pair: usize,
+        triangle: usize,
+    ) -> ContactFace {
+        let instance = instances
+            .iter()
+            .filter(|instance| instance.contact.is_some_and(|c| c.source_cell == cell))
+            .nth(pair)
+            .unwrap();
+        let contact = instance.contact.unwrap();
+        let mesh = &meshes[instance.submesh_idx];
+        let mut vertices: [Vec3; 3] = std::array::from_fn(|corner| {
+            let index = mesh.indices[triangle * 3 + corner] as usize;
+            contact
+                .world_transform
+                .transform_point3(Vec3::from_array(mesh.positions[index]))
+        });
+        if contact.reverse_winding {
+            vertices.swap(1, 2);
+        }
+        ContactFace {
+            vertices,
+            normal: contact.normal_transform * Vec3::from_array(mesh.tri_normal[triangle]),
+        }
+    }
+
+    /// Queries over cells with linked door and interior sections. The fixture's `route` says
+    /// which cases were observed live and which follow from static reading of the reference.
+    #[test]
+    fn real_dat_matches_recorded_reference_contact_queries_over_linked_sections() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("../testdata/reference_linked_contact.json"))
+                .unwrap();
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = root.with_overlays(vec![]);
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let tolerance = fixture["tolerance_yalms"].as_f64().unwrap() as f32;
+        let mut differences = Vec::new();
+        for case in fixture["cases"].as_array().unwrap() {
+            let name = case["name"].as_str().unwrap();
+            let zone = case["zone"].as_u64().unwrap() as u16;
+            let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).unwrap();
+            let Some((bytes, meshes, instances)) = recorded_block(&root, &fixture, file_id) else {
+                continue;
+            };
+            let mut geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
+                &meshes,
+                &instances,
+                Some(file_id),
+            ));
+            let grid = instances.iter().find_map(|i| i.contact).unwrap().grid;
+            let interior = match case["interior"].as_u64() {
+                Some(id) => {
+                    let id = id as u32;
+                    let file_id = ffxi_dat::sub_area::sub_area_file_id(id);
+                    let Some((_, meshes, instances)) = recorded_block(&root, &fixture, file_id)
+                    else {
+                        continue;
+                    };
+                    geometry.set_block(
+                        ZONE_SLOT_SUB_AREA,
+                        build_collision_geometry(&meshes, &instances, Some(file_id)),
+                    );
+                    geometry.set_suppressed(Some(id));
+                    Some((meshes, instances))
+                }
+                None => None,
+            };
+            let open = case["door"].as_str().unwrap().strip_suffix(" open");
+            let doors: Vec<_> = ffxi_dat::zone_interaction::from_dat(&bytes)
+                .unwrap()
+                .iter()
+                .filter(|rect| rect.is_door())
+                .filter(|rect| {
+                    open.is_none_or(|name| {
+                        rect.source_id.0 != ffxi_dat::datid::DatId::from_str(name).0
+                    })
+                })
+                .map(rid_obstacle)
+                .collect();
+            let source = GeometryWithDoors {
+                geom: &geometry,
+                doors: &doors,
+            };
+
+            let start = json_vector(&case["start"]);
+            let requested = json_vector(&case["requested"]);
+            // The recorded lists take the two points as sphere centres; the recorded
+            // resolved positions take the same points as feet.
+            let ray = MovementRay::new(start, requested);
+            let actual: Vec<_> = source
+                .candidates(start, requested)
+                .unwrap()
+                .into_iter()
+                .filter(|face| ray.intersects(*face, start))
+                .map(|face| (face.vertices, face.normal))
+                .collect();
+
+            let mut expected = Vec::new();
+            for entry in case["candidates"].as_array().unwrap() {
+                let (column, row) = entry[0].as_str().unwrap().split_once(',').unwrap();
+                let cell: (u16, u16) = (column.parse().unwrap(), row.parse().unwrap());
+                let pair = entry[3].as_u64().unwrap() as usize;
+                for triangle in entry[5].as_array().unwrap() {
+                    let triangle = triangle.as_u64().unwrap() as usize;
+                    let face = match entry[2].as_str().unwrap() {
+                        "main" => mesh_face(&meshes, &instances, cell, pair, triangle),
+                        "area" => {
+                            let (meshes, instances) = interior.as_ref().unwrap();
+                            let own = instances.iter().find_map(|i| i.contact).unwrap().grid;
+                            let cell = (
+                                interior_index(cell.0, grid.width, own.width),
+                                interior_index(cell.1, grid.depth, own.depth),
+                            );
+                            mesh_face(meshes, instances, cell, pair, triangle)
+                        }
+                        _ => {
+                            // Every recorded door entry is its cell's first door.
+                            assert_eq!(entry[1].as_u64(), Some(1), "{name}");
+                            doors
+                                .iter()
+                                .filter_map(|door| door.section.as_ref())
+                                .find(|section| {
+                                    section.touches(start, requested) && section.covers(grid, cell)
+                                })
+                                .unwrap()
+                                .faces[triangle]
+                        }
+                    };
+                    expected.push((face.vertices, face.normal));
+                }
+            }
+            assert_eq!(
+                expected.len() as u64,
+                case["candidate_count"].as_u64().unwrap(),
+                "{name}"
+            );
+            if actual != expected {
+                let extra: Vec<_> = actual.iter().filter(|f| !expected.contains(f)).collect();
+                let missing: Vec<_> = expected.iter().filter(|f| !actual.contains(f)).collect();
+                let first = actual.iter().zip(&expected).position(|(a, e)| a != e);
+                differences.push(format!(
+                    "{name}: {} candidates for {}, first difference at {first:?}\n  \
+                     extra {}: {extra:?}\n  missing {}: {missing:?}",
+                    actual.len(),
+                    expected.len(),
+                    extra.len(),
+                    missing.len(),
+                ));
+                continue;
+            }
+
+            let result = resolve_contact(&source, start, requested);
+            let error = (result.feet - json_vector(&case["resolved"]["feet"])).abs();
+            assert!(
+                error.max_element() <= tolerance,
+                "{name}: error={error}, result={result:?}"
+            );
+            assert_eq!(
+                result.grounded,
+                case["resolved"]["grounded"].as_bool().unwrap(),
+                "{name}"
+            );
+        }
+        assert!(differences.is_empty(), "{}", differences.join("\n"));
     }
 
     /// A grounded idle actor beside a curb edge in zone 230 keeps the reference's height.

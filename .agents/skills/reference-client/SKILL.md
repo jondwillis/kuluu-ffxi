@@ -186,8 +186,11 @@ The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
 For direct launches, use `SDL_AUDIODRIVER=dummy` for this build's no-device path, or use the patched app with `FFXI_NULL_AUDIO=1` for silent streaming.
 `FFXI_CONTROL=1` enables port 54300; larger values select another loopback port.
 `scripts/run-reference.py` sets `FFXI_CONTROL` from `XI_CONTROL_PORT` and ignores an inherited `FFXI_CONTROL`.
-When `XI_CONTROL_PORT` is unset, it picks your leased port or the first free unleased port from 54300, and prints it.
-Set `XI_CONTROL_PORT` to the leased port. Drivers use the same variable.
+When `XI_CONTROL_PORT` is unset, it picks your leased port or the first free unheld port from 54300, and prints it.
+It leases that `reference-port:<port>` itself, so two launches never share a port.
+It refuses a port that something listens on, or that another owner or launch holds, and names the holder.
+Set `XI_CONTROL_PORT` to the printed port. Drivers use the same variable.
+Set `XI_CONTROL_CHARACTER` to your character name. `pair_drive.py` and `slash_line.py` then refuse another client.
 The macOS app keeps stdout on its pipe when started from one, so `--pol-status stdio` reaches the launcher.
 Keep reading that pipe, or redirect stdout to a file, so the game never blocks on a full pipe.
 Control starts on the first game frame, after authentication; it cannot operate the host sign-in form.

@@ -1261,21 +1261,21 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
-   "status": "different",
-   "reason": "Kuluu 461346ed7: the 60-100 band matches the backbuffer (shaft equal, bright head within 2 per channel). Remaining: the 30-59, 1-29 and 0 tokens come from the w445 JPEG window capture and are not yet read against a reference backbuffer.",
+   "status": "matched",
+   "reason": "Within tolerance: 2026-12-25 Kuluu 85b1cd17b shaft colours equal or within 4 levels of the stored reference in each band; the two-tone shaft rows are not drawn.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/burst/f000000.png; artifacts/implement-084c-w489/net/01.png",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; artifacts/implement-084c-w545/pause/",
+   "identity": "084c-w545-85b1cd17b",
+   "reason_class": "none"
   },
   {
    "family": "status",
    "scenario": "Network indicator: arrow shape at 0 percent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws faded dashes with no arrow head at 0%; Kuluu baseline owned art keeps solid arrows with heads in the matching colour.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu b6f58ce1c (stage 12, not on main): headless three-dash static bars, same height as the live w526 reference; dash lengths differ only in rough proportion.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
+   "evidence": "docs/network-arrow-bands-paired-implement-084c-w526-20261225.json; artifacts/implement-084c-w526/pause/bands_compare.png",
    "identity": "november"
   },
   {
@@ -1297,6 +1297,24 @@
    "bead": "kuluu-next-f6s0.27.23.20",
    "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
    "identity": "084c-w502-e9d545869"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: crimson arrow phases in the 1-29 percent band",
+   "status": "matched",
+   "reason": "Phases 1 and 2 of 4 draw crimson with a top-to-bottom gradient, as in the stored w526 reference; other bands stay plain.",
+   "bead": "kuluu-next-ucg3.28",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; artifacts/implement-084c-w545/pause/",
+   "identity": "084c-w545-85b1cd17b"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: arrow animation step rate by percentage",
+   "status": "matched",
+   "reason": "Frames per step follow ceil((100-pct)/10)+1 at 100, 58, 40, 34, 16 and 10 percent; 0 percent is static (stored w528 reference rule).",
+   "bead": "kuluu-next-ucg3.28",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; docs/network-arrow-step-rate-implement-084c-w528-20261225.json",
+   "identity": "084c-w545-85b1cd17b"
   }
  ]
 }

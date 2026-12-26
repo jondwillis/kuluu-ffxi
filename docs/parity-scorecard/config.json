@@ -12,15 +12,12 @@
   {
    "family": "config",
    "scenario": "Config page Chat Filters opens with reference fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.89",
-   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
-   "reason": "A fresh reference USER folder shows all 55 rows OFF; a fresh Kuluu 6b7cc771f profile shows Hold on Tell, Party and Linkshell.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-vxne.89"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#chat_filter_defaults; artifacts/implement-084c-w545/cf_local_fresh.png",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: a fresh profile shows all rows OFF, as the stored w91 reference record; a set Hold survives relaunch.",
+   "identity": "084c-w545-85b1cd17b",
+   "reason_class": "none"
   },
   {
    "family": "config",
@@ -715,10 +712,10 @@
    "family": "config",
    "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
    "status": "different",
-   "evidence": "docs/config-visuals-paired-observations-20261201.json; docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json; docs/misc-stage2-kuluu-check-implement-084c-w429-20261225.json",
-   "reason": "Off and Normal match in Kuluu 0675659b8 (kuluu-next-ctw2.3.1.1). At High the reference gives every actor a silhouette; Kuluu draws High as Normal.",
+   "evidence": "docs/config-visuals-paired-observations-20261201.json; docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json",
+   "reason": "On Kuluu 046d1f263 (branch implement-084c-shadow) Off, Normal and High actor silhouettes match: player and mobs, near and at 47 yalms. High on mounts, rods and chairs is not yet checked in a client, and the branch is not on the hub.",
    "reason_class": "needs-fix",
-   "identity": "084c-w429-0675659b8",
+   "identity": "084c-w521-046d1f263",
    "bead": "kuluu-next-ctw2.3.1",
    "needs": [
     "kuluu-next-ctw2.3.1.4"

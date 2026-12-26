@@ -6,6 +6,7 @@ launched with run-reference.py and run-client.py. It never launches, stops, or l
 
 Connections (flags, or the environment variable in brackets):
   --ref-port PORT      reference control port [XI_CONTROL_PORT]. There is no default port.
+  --ref-character NAME refuse unless that reference is in zone as NAME [XI_CONTROL_CHARACTER].
   --agent PATH         Kuluu agent socket, a Unix path of 103 bytes or less [FFXI_AGENT_LISTEN]
   --key-drive PORT     Kuluu key-drive TCP port [FFXI_KEY_DRIVE]
 
@@ -135,6 +136,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import client_pacing  # noqa: E402
 import pair_audio  # noqa: E402
 import pair_state  # noqa: E402
 import reference_text  # noqa: E402
@@ -2212,6 +2214,11 @@ def build_pair(args):
     if agent == "auto":
         agent = None
     ref = Reference(ref_port) if ref_port else None
+    expected = getattr(args, "ref_character", None) or os.environ.get("XI_CONTROL_CHARACTER")
+    if ref and expected and args.side != "kuluu":
+        refusal = client_pacing.character_refusal(ref.state(), ref.port, expected)
+        if refusal:
+            raise DriveError(refusal)
     kuluu = Kuluu(agent, key_port) if (agent or key_port) else None
     return Pair(ref, kuluu)
 
@@ -2220,6 +2227,8 @@ def build_parser():
     # The connection flags work before or after the verb; SUPPRESS keeps a value given first.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--ref-port", type=int, default=argparse.SUPPRESS)
+    common.add_argument("--ref-character", default=argparse.SUPPRESS,
+                        help="refuse unless the reference on the control port is in zone as this character")
     common.add_argument("--agent", default=argparse.SUPPRESS)
     common.add_argument("--key-drive", type=int, default=argparse.SUPPRESS)
     common.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", default=argparse.SUPPRESS,

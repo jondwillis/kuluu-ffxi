@@ -564,6 +564,39 @@ fn death_menu_packet_emits_the_server_offer() {
     ));
 }
 
+/// s2c 0x05B mode 3 starts `pop0` and mode 6 `pop1` on any entity. The player gets the pop as
+/// well as the position; another entity's position is not applied.
+#[test]
+fn a_pop_position_starts_the_pop_routine_of_its_entity() {
+    const PLAYER: u32 = 0x1234;
+    const NPC: u32 = 17_842_642;
+    let events = |id: u32, mode: u8| {
+        let mut body = [0u8; 24];
+        body[12..16].copy_from_slice(&id.to_le_bytes());
+        body[18] = mode;
+        sub_packet_events_for_actor(
+            ffxi_proto::map::s2c::WPOS,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            PLAYER,
+        )
+    };
+    for (mode, expected) in [(3, *b"pop0"), (6, *b"pop1")] {
+        assert!(matches!(
+            events(NPC, mode).as_slice(),
+            [AgentEvent::ActorPop { actor_id: NPC, routine }] if *routine == expected
+        ));
+        assert!(matches!(
+            events(PLAYER, mode).as_slice(),
+            [AgentEvent::ForcedMove { .. }, AgentEvent::ActorPop { actor_id: PLAYER, routine }]
+                if *routine == expected
+        ));
+    }
+    for mode in [0, 1, 2, 5, 8, 9, 10] {
+        assert!(events(NPC, mode).is_empty(), "mode {mode}");
+    }
+}
+
 #[test]
 fn death_menu_packet_rejects_a_truncated_body() {
     let events = sub_packet_events(ffxi_proto::map::s2c::DEATH_MENU, &[0; 7]);
@@ -8967,6 +9000,35 @@ fn battle2_follow_up_swings_carry_the_results_after_the_first() {
         }]
     );
     assert!(super::decode_battle2_follow_up_swings(&two_swing_round(3)).is_none());
+}
+
+#[test]
+fn battle2_result_reactions_carry_the_tapped_add_effect_and_spikes_kinds() {
+    // s2c 0x028 packets tapped on the reference, header included
+    // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
+    let decode = |hex: &str| {
+        let bytes: Vec<u8> = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).expect("hex"))
+            .collect();
+        super::decode_battle2_result_reactions(&bytes[4..])
+    };
+    let kinds = |add_effect_kind, spikes_kind| {
+        vec![kuluu_snapshot::ResultReaction {
+            add_effect_kind,
+            spikes_kind,
+        }]
+    };
+    let enfire = "2814e807270d000000014418dd1a0c000000400f9041402000008304400000000080016400280700";
+    let wind_knife =
+        "28147307270d000000014418dd1a0c000000400f904140200010e305c01000000080030800180500";
+    let blaze_spikes =
+        "2814a606273d400601014418dd1a0c0000004003000040200000200040000000000003f000580000";
+    let plain_hit = "28128107233d400601014418dd1a0c000000400300004020000000004000000000000000";
+    assert_eq!(decode(enfire), Some((13, kinds(1, 0))));
+    assert_eq!(decode(wind_knife), Some((13, kinds(3, 0))));
+    assert_eq!(decode(blaze_spikes), Some((17186877, kinds(0, 1))));
+    assert_eq!(decode(plain_hit), None);
 }
 
 #[test]

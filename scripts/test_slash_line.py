@@ -31,6 +31,14 @@ class Fake:
                     conn.sendall((json.dumps(out) + "\n").encode())
 
 
+class CharacterCheck(unittest.TestCase):
+    def test_a_line_is_not_sent_to_another_characters_reference(self):
+        fake = Fake(lambda m: {"id": m["id"], "ok": True, "result": {"player": {"name": "Other"}} if m["cmd"] == "state" else {"last": 0, "lines": []}})
+        with self.assertRaisesRegex(RuntimeError, "answers for Other, not Mine"):
+            sl.run_reference(fake.port, "/item x", 0, "Mine")
+        self.assertNotIn("chat_send", [m["cmd"] for m in fake.seen])
+
+
 class SlashLineTest(unittest.TestCase):
     def test_kuluu_steps_reject_gm_and_never_start_with_enter(self):
         with self.assertRaises(ValueError):

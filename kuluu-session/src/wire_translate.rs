@@ -738,6 +738,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             target_id,
             swings,
         }),
+        AgentEvent::ResultReactions { actor_id, swings } => {
+            Some(wire::ViewerEvent::ResultReactions { actor_id, swings })
+        }
         AgentEvent::AdditionalEffect(effect) => Some(wire::ViewerEvent::AdditionalEffect {
             actor_id: effect.actor_id,
             target_id: effect.target_id,
@@ -800,6 +803,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             zone_id,
             zone_dat,
         }),
+        AgentEvent::ActorPop { actor_id, routine } => {
+            Some(wire::ViewerEvent::ActorPopped { actor_id, routine })
+        }
         AgentEvent::ChocoboDigStart { actor_id } => {
             Some(wire::ViewerEvent::ChocoboDigStarted { actor_id })
         }
@@ -1545,6 +1551,17 @@ mod tests {
             event,
             Some(wire::ViewerEvent::SelfRepositioned { pos, heading })
                 if pos.x == 10.19 && pos.y == -117.2 && heading == target_heading
+        ));
+    }
+
+    #[test]
+    fn an_actor_pop_reaches_the_viewer() {
+        assert!(matches!(
+            event_to_viewer_event(AgentEvent::ActorPop {
+                actor_id: 7,
+                routine: *b"pop1",
+            }),
+            Some(wire::ViewerEvent::ActorPopped { actor_id: 7, routine }) if &routine == b"pop1"
         ));
     }
 

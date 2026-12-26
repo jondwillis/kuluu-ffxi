@@ -1,0 +1,38 @@
+{
+ "schema": "paired-check",
+ "id": "shadows-high-paired-check-implement-084c-w521-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w521",
+ "beads": ["kuluu-next-ctw2.3.1.4"],
+ "identity": {
+  "host": "MacBook (laptop), macOS Metal",
+  "kuluu": "commit 046d1f263, branch implement-084c-shadow, not on main; kuluu-046d1f263 sha256 c2543510a8ea32bebe97c632556868c19b7c89cf69f9bbc821d29b1eeeaff34c; run-client.py baseline, --fps-cap 60, FFXI_PERF_TRACE=1",
+  "reference": "stored readings only: docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json (pin 4cb22de1, game 30261102_0); no reference client was launched",
+  "server": "ephemeral local server slot 1 (--why time), released; 'mobs' are synthetic synmobs (2340 arch model, 1383 goblin), not LSB-produced behaviour"
+ },
+ "method": "Zone 270. Ratio = luminance of a frame divided by the Off frame of the same pose and camera. Covered pixels are connected patches with ratio below 0.75. The local map server was paused with docker pause during the Off, High and Normal captures, because held synmobs still drift.",
+ "evidence_root": "artifacts/implement-084c-w521 (local only, not published)",
+ "startup": "no panic, no schedule cycle, no shader error in the client log for the whole run",
+ "normal_regression": {
+  "player_q50": 0.47,
+  "mob_2340_at_4_yalms": "blob drawn under the arch, q50 0.64 (box threshold 0.85); no silhouette",
+  "frames": ["a_normal_kuluu.png", "a_off_kuluu.png", "near_normal_kuluu.png", "near_off_kuluu.png"]
+ },
+ "high": [
+  {"pose": "player (-223,30.25,111), mob 2340 at about 4 yalms", "player_q10_q50_q90": [0.46, 0.47, 0.49], "mob_q10_q50_q90": [0.46, 0.47, 0.56], "frames": ["near_high_kuluu.png", "near_off_kuluu.png"]},
+  {"pose": "player (-241,30.2,126), camera level, mob at about 8 yalms and mob at about 47 yalms (the stored far pose)", "player_q10_q50_q90": [0.48, 0.51, 0.54], "near_mob_q10_q50_q90": [0.46, 0.47, 0.56], "far_mob_q10_q50_q90": [0.24, 0.48, 0.57], "far_mob_pixels": 31, "far_under_normal": "no patch", "frames": ["far_high_kuluu.png", "far_normal_kuluu.png", "far_off_kuluu.png"]}
+ ],
+ "reference_compared": {"player": 0.509, "far_mob_median": 0.29, "far_mob_shape": "lattice silhouette at 44.7 yalms", "normal_far": "no patch"},
+ "over_the_slot_limit": {"actors": "player and 37 synmobs", "result": "no panic; nearby mobs cast silhouettes under High and blobs under Normal. Which far actors fell back was not separable in the frames.", "frames": ["many_lvl_high_kuluu.png", "many_lvl_normal_kuluu.png", "many_lvl_off_kuluu.png"]},
+ "frame_time_25_actors": {
+  "scene": "player and 24 held synmobs (model 1383), camera level, player at (-223,30.25,111), frame cap 60",
+  "host_load": "noisy: 1 minute load average 24 to 35 on 10 CPUs from other sessions, with a host_capacity quiet hold",
+  "windows_30s_each": "normal, high, normal, high",
+  "normal_ms": {"frames": 2146, "median": 23.1, "p95": 52.0, "worst": 187.1, "render_total_median": 11.6},
+  "high_ms": {"frames": 1286, "median": 34.7, "p95": 107.7, "worst": 231.8, "render_total_median": 32.6},
+  "first_run_25_mobs_load_70_to_108": {"normal_median_worst": [39.7, 202.0], "high_median_worst": [71.2, 279.2]},
+  "reference": "not measured: no reference client slot was used, so --fps-divisor 1 has no reading",
+  "frames": ["crowd_high_kuluu.png", "frame_trace_windows.log"]
+ },
+ "not_checked": ["High on mount, rider, rod and chair, own and another player, in the client", "High on a place-code floor"]
+}

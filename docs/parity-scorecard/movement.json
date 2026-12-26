@@ -976,11 +976,11 @@
   {
    "family": "movement",
    "scenario": "Walking the West to East Ronfaure zone line through the gate arch",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference crosses in about 3 s; Kuluu stalled in and just east of the arch and crossed after about 25 s of repeated key holds. survey-67d9-p15 2026-12-05. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "2026-12-25 on 540f623d1 against the recorded reference crossing of about 3 s: three walks cross with no stall beyond the 2 s zone-entry lock, and a walk east after arrival is steady.",
    "bead": "kuluu-next-bjyf",
-   "evidence": "docs/network-zone-change-paired-observations-survey-67d9-p15-20261205.json",
-   "identity": "november"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/bjyf/start.png, bjyf/east.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "movement",
@@ -995,11 +995,11 @@
   {
    "family": "movement",
    "scenario": "Off-ground login pose at Southern San d'Oria (104,-4,-57.35): whether the player can walk",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Paired 2026-11-30: the reference player turns but cannot move (walk animation in place); Kuluu walks east to x=111.75 at once. The staged height is 4 yalms off the ground. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "2026-12-25 on 540f623d1 against the recorded reference: the player turns but cannot move and the walk animation plays in place.",
    "bead": "kuluu-next-t7c5",
-   "evidence": "Bead kuluu-next-t7c5 description and notes",
-   "identity": "november"
+   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/t7c5/sheet.png",
+   "identity": "084c-w543-540f623d1"
   },
   {
    "family": "movement",
@@ -1127,6 +1127,15 @@
    "bead": "kuluu-next-0cy.13",
    "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
    "identity": "084c-w497-9b08a54a8"
+  },
+  {
+   "family": "movement",
+   "scenario": "Linked contact sections: closed and open house door (236 _6ka), interior floor and sub-area settle (231 interior 359)",
+   "status": "matched",
+   "reason": "Closed door rest 55.296 (reference cycle 55.291/55.459); open door passes; floor heights and 231 settle points equal within 0.002 yalm.",
+   "bead": "kuluu-next-0cy.7",
+   "evidence": "docs/linked-contact-kuluu-check-implement-084c-w527-20261225.json",
+   "identity": "084c-w527-b6f58ce1c"
   }
  ]
 }

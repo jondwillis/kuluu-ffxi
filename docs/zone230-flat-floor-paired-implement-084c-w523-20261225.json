@@ -1,0 +1,16 @@
+{
+ "schema": "observation",
+ "date": "2026-12-25",
+ "observer": "implement-084c-w523",
+ "host": "MacBook (laptop.tail03a8f6.ts.net), other clients and builds running",
+ "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7, baseline profile, --timing",
+ "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, 1280x720, baseline profile, --timing",
+ "server": "shared xi-trial; Surveyfour (reference) and Surveyfoun (Kuluu); focal 350 and Vana hour matched by pair_drive preflight",
+ "beads": [
+  "kuluu-next-fk50.185"
+ ],
+ "scenario": "zone 230, !exec player:setPos(60,-2,-40,0), chase camera behind the player",
+ "result": "The reference draws the same flat tan floor with no texture, in the same shape. RGB at five floor points: reference (227,179,116), Kuluu (226,178,117).",
+ "evidence": "artifacts/implement-084c-w523/floor/ref.png, kuluu_1280.png",
+ "goldens": "None; the deciding values are pixels."
+}

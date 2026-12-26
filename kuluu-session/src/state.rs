@@ -3003,11 +3003,13 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(..)
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. }
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ActorPop { .. }
             | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
@@ -3727,6 +3729,13 @@ pub enum AgentEvent {
         zone_dat: bool,
     },
 
+    /// s2c 0x05B in a pop mode: `actor_id` is rebuilt, then starts its model's `routine`,
+    /// `pop0` or `pop1`. The local player follows the same rule.
+    ActorPop {
+        actor_id: u32,
+        routine: [u8; 4],
+    },
+
     /// A job pick in the Mog House job grid starts the job-change effect on the local
     /// player. The session sends it with the c2s 0x100 request, not on the server reply.
     JobChangeEffectStart {
@@ -4235,6 +4244,13 @@ pub enum AgentEvent {
         actor_id: u32,
         target_id: u32,
         swings: Vec<kuluu_snapshot::FollowUpSwing>,
+    },
+
+    /// The add-effect and spikes kinds of every result on the primary target of one
+    /// basic-attack s2c 0x028 in which a result has one.
+    ResultReactions {
+        actor_id: u32,
+        swings: Vec<kuluu_snapshot::ResultReaction>,
     },
 
     /// The first target's first result of one s2c 0x028 carried a non-zero add-effect kind.
@@ -5776,13 +5792,6 @@ pub enum AgentCommand {
         /// Current Area or World search.
         #[serde(default)]
         name_word: Option<String>,
-        /// A master level range condition, minimum first, as a refined
-        /// search adds it.
-        #[serde(default)]
-        master_levels: Option<(u8, u8)>,
-        /// A race condition as its row index, as a refined search adds it.
-        #[serde(default)]
-        race: Option<u8>,
     },
 
     /// Ask the search server for the players of the current area who match a
@@ -5791,6 +5800,15 @@ pub enum AgentCommand {
     PlayerCriterionSearch {
         revision: u64,
         criterion: ffxi_proto::search::SearchCriterion,
+    },
+
+    /// Ask the search server with several conditions in one query, as a refine
+    /// choice does. `revision` is as in `PlayerSearch`; the answer comes back
+    /// under `scope`.
+    PlayerRefinedSearch {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        conditions: Box<ffxi_proto::search::SearchConditionSet>,
     },
 
     /// Monstrosity's Current Region (`zones` are the region's) or All Areas

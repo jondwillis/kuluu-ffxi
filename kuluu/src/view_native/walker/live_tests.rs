@@ -509,7 +509,12 @@ fn door_wall(wall_x: f32) -> ObstacleSet {
     let tris = vec![door_tri(v), door_tri([v[0], v[2], v[3], v[0]])];
     let (min, max) = door_bounds(&tris);
     ObstacleSet {
-        doors: vec![DoorObstacle { tris, min, max }],
+        doors: vec![DoorObstacle {
+            tris,
+            min,
+            max,
+            section: None,
+        }],
         mobs: Vec::new(),
         ..Default::default()
     }
@@ -527,7 +532,12 @@ fn drawbridge(x0: f32, x1: f32, deck_y: f32) -> ObstacleSet {
     let tris = vec![door_tri(v), door_tri([v[0], v[2], v[3], v[0]])];
     let (min, max) = door_bounds(&tris);
     ObstacleSet {
-        doors: vec![DoorObstacle { tris, min, max }],
+        doors: vec![DoorObstacle {
+            tris,
+            min,
+            max,
+            section: None,
+        }],
         mobs: Vec::new(),
         ..Default::default()
     }

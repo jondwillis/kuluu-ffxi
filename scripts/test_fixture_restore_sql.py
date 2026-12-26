@@ -1,5 +1,10 @@
 """Check SQL restore boundaries without a running database."""
 
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from fixture_restore_sql import character_update_from_dump
@@ -60,6 +65,22 @@ class CharacterRestore(unittest.TestCase):
         for value in [0, -1, True, "6", 2**32]:
             with self.subTest(value=value), self.assertRaises(ValueError):
                 character_update_from_dump("", char_id=value, account_id=1003)
+
+    def test_gen_restore_writes_the_exact_bytes_of_a_non_utf8_row(self):
+        blob = b"\xff\x00'\\\x85\x0b\n\r\x1a\""
+        escapes = {0: b"\\0", 10: b"\\n", 13: b"\\r", 26: b"\\Z", 34: b'\\"', 39: b"\\'", 92: b"\\\\"}
+        literal = b"".join(escapes.get(byte, bytes([byte])) for byte in blob)
+        row = (b"INSERT INTO `chars` (`charid`, `accid`, `charname`, `missions`) VALUES (6,1003,'Ow\xc3\xa9n','"
+               + literal + b"');\n")
+        script = Path(__file__).with_name("trial-staging") / "gen_restore.py"
+        with tempfile.TemporaryDirectory() as directory:
+            before = Path(directory) / "before.sql"
+            before.write_bytes(b"-- TABLE chars\n" + row)
+            out = subprocess.run([sys.executable, str(script), str(before), "6", "1003"], capture_output=True, check=True).stdout
+        update = next(line for line in out.decode("ascii").splitlines() if line.startswith("UPDATE `chars`"))
+        self.assertEqual(bytes.fromhex(re.search(r"`missions`=X'([0-9a-f]*)'", update)[1]), blob)
+        self.assertIn("`charname`=CONVERT(X'" + "Ow\u00e9n".encode().hex() + "' USING utf8mb4)", update)
+        self.assertNotIn(b"DELETE FROM `chars`", out)
 
 
 if __name__ == "__main__":

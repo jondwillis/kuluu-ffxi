@@ -1582,29 +1582,32 @@
   {
    "family": "chat",
    "scenario": "Chat log window backdrop: fill colour over the scene",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference log window background median is (40,39,53); Kuluu is (35,32,70), bluer. implement-3471-w93/w94 2026-12-20; the fill is translucent, so compare on one scene. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Fill colour at full opacity matches. The reference fill reaches full opacity at about 80 percent of the box height; Kuluu reaches it at 60 percent, so mid-box is darker (R 0.81 of the reference).",
    "bead": "kuluu-next-0x8c.21",
-   "evidence": "Bead kuluu-next-0x8c.21 description and notes",
-   "identity": "november"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/c1_ref.png, c1_kuluu.png, c2_ref.png",
+   "identity": "084c-w544-540f623d1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",
    "scenario": "Log Window focus marker on the compact log (F)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws no outline, only a small marker at the left of the top edge; Kuluu draws a gold outline around the window. kuluu-next-ncys paired trial. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Kuluu draws no outline now, but also no marker. The reference draws a small down triangle at the top-left corner and a darker, near opaque fill while focused.",
    "bead": "kuluu-next-75s2",
-   "evidence": "Bead kuluu-next-75s2 description and notes",
-   "identity": "november"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/f1_ref.png, f1_kuluu.png, marker.png",
+   "identity": "084c-w544-540f623d1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",
    "scenario": "Chat mode label: italic face and border line fading out beside it",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference label is italic and the border line fades out about 8 px each side; Kuluu draws it upright over an unbroken border (after c91082f). Only Say observed in the reference. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Both labels are italic. The reference rule fades out over about 15 px on each side of the word; the Kuluu rule runs unfaded to the glyphs. Outline weight differs (not proposed for change).",
    "bead": "kuluu-next-7cm6",
-   "evidence": "reference-v34-chatzone 61-z008; native-v117-saylabel 80-default",
-   "identity": "october"
+   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/c1_ref.png, c1_kuluu.png, label.png",
+   "identity": "084c-w544-540f623d1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "chat",
@@ -1638,10 +1641,10 @@
    "family": "chat",
    "scenario": "Auto-translate: Tab on a typed prefix of a Key Item name completes it",
    "status": "matched",
-   "reason_class": "none",
-   "reason": "Kuluu 461346ed7 (stage 11, not on main): [Key Items] lists the 8 reference rows in order; 'Job' gives 16 rows with the first page as the reference; 'Limit' gives the same 4 rows.",
+   "reason_class": "needs-fix",
+   "reason": "'/s Job' Tab gives 16 rows and page 1 equals the stored w489 frame; [Key Items] lists the same 8 rows.",
    "bead": "kuluu-next-16mub",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/tab_keyitems.png; artifacts/implement-084c-w517/tab_job.png; artifacts/implement-084c-w489/tab/ki0.png; artifacts/implement-084c-w489/tab/q_job.png",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json",
    "identity": "november"
   },
   {
