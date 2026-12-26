@@ -958,6 +958,16 @@
    "bead": "kuluu-next-lg9.8",
    "evidence": "artifacts/implement-084c-w636/a2/{sheet,foot}.png",
    "identity": "084c-w636-39d42d10d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target <stnpc> Tab ring range: an NPC 46 yalms from the player and 50.2 from the camera eye",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference leaves it out; Kuluu measures the range from the player and takes it.",
+   "bead": "kuluu-next-n2df.29",
+   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
+   "identity": "november"
   }
  ]
 }

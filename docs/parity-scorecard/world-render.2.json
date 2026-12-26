@@ -11706,6 +11706,16 @@
    "bead": "kuluu-next-w7r7.14",
    "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
    "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server setPos inside terrain: drawn height, position packet and movement",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference keeps the placed height and does not move; Kuluu lifts to the surface and walks.",
+   "bead": "kuluu-next-0cy.47",
+   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
+   "identity": "november"
   }
  ]
 }
