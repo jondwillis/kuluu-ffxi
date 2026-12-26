@@ -18,6 +18,7 @@ use bevy::ui_widgets::Button;
 use super::help_desk::HelpDeskArt;
 use super::help_desk_page::PrimerPageView;
 use super::item_screen::CoversCompassClock;
+use super::layout::{HudPlace, HudRegion};
 use super::list_view::{ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
@@ -361,9 +362,6 @@ fn spawn_surface(
     metrics: &Metrics,
 ) {
     let (mut node, background, border) = chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = space::MARGIN.val();
-    node.top = space::BELOW_TOP_ROW.val();
     node.width = WINDOW_WIDTH.val();
     node.height = WINDOW_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
@@ -455,19 +453,24 @@ fn spawn_surface(
                 entry.insert(SelectedRow);
             }
             entry.with_children(|line| {
-                if bullet {
+                // The bullet and its margin come out of the label indent, so
+                // labels stay level with and without one.
+                let label_margin = if bullet {
                     line.spawn((
                         Node {
-                            position_type: PositionType::Absolute,
-                            left: metrics.bullet_left.val(),
+                            margin: UiRect::left(metrics.bullet_left.val()),
                             width: BULLET.val(),
                             height: BULLET.val(),
+                            flex_shrink: 0.0,
                             border_radius: BorderRadius::all(Val::Percent(50.0)),
                             ..default()
                         },
                         BackgroundColor(Color::srgb_u8(145, 170, 80)),
                     ));
-                }
+                    metrics.label_indent.plus(-metrics.bullet_left.plus(BULLET))
+                } else {
+                    metrics.label_indent
+                };
                 line.spawn((
                     Text::new(row.label.clone()),
                     style::text_font(text_size::BODY),
@@ -480,7 +483,7 @@ fn spawn_surface(
                         theme::MUTED
                     }),
                     Node {
-                        margin: UiRect::left(metrics.label_indent.val()),
+                        margin: UiRect::left(label_margin.val()),
                         flex_basis: Val::ZERO,
                         flex_grow: 1.0,
                         ..default()
@@ -515,6 +518,7 @@ fn spawn_surface(
             kuluu_render_core::components::InGameEntity,
             Surface { epoch, key },
             CoversCompassClock,
+            HudPlace::at(HudRegion::LeftStack),
             node,
             background,
             border,
@@ -666,27 +670,27 @@ fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bo
             justify_content: if left_aligned {
                 JustifyContent::Start
             } else {
-                JustifyContent::Center
+                JustifyContent::SpaceBetween
             },
             min_height: Length::points(26.0).val(),
+            padding: UiRect::horizontal(if left_aligned {
+                Val::ZERO
+            } else {
+                ARROW_INSET.val()
+            }),
             margin: UiRect::bottom(Length::points(5.0).val()),
             ..default()
         })
         .with_children(|bar| {
+            let arrow = |bar: &mut ChildSpawnerCommands, glyph: &str| {
+                bar.spawn((
+                    Text::new(glyph),
+                    style::text_font(text_size::SMALL),
+                    TextColor(HEADER_ARROW),
+                ));
+            };
             if !left_aligned {
-                for left in [true, false] {
-                    bar.spawn((
-                        Text::new(if left { "\u{25C0}" } else { "\u{25B6}" }),
-                        style::text_font(text_size::SMALL),
-                        TextColor(HEADER_ARROW),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: if left { ARROW_INSET.val() } else { Val::Auto },
-                            right: if left { Val::Auto } else { ARROW_INSET.val() },
-                            ..default()
-                        },
-                    ));
-                }
+                arrow(bar, "\u{25C0}");
             }
             bar.spawn((
                 Text::new(header),
@@ -694,6 +698,9 @@ fn spawn_header(panel: &mut ChildSpawnerCommands, header: &str, left_aligned: bo
                 style::text_outline(),
                 TextColor(theme::TEXT),
             ));
+            if !left_aligned {
+                arrow(bar, "\u{25B6}");
+            }
         });
 }
 
@@ -919,6 +926,25 @@ mod tests {
         assert_eq!(count::<Row>(&mut app), 12);
         assert_eq!(count::<Viewport>(&mut app), 1);
         assert_eq!(count::<SelectedRow>(&mut app), 1);
+    }
+
+    #[test]
+    fn the_header_title_stands_between_its_arrows() {
+        let mut app = app(2, ListLayout::Entries, Some("Basics"));
+        app.update();
+        let world = app.world_mut();
+        let mut texts = world.query::<(&Text, &ChildOf)>();
+        let bar = texts
+            .iter(world)
+            .find(|(text, _)| text.0 == "Basics")
+            .map(|(_, parent)| parent.parent())
+            .expect("the header title");
+        let children = world.get::<Children>(bar).expect("the header bar");
+        let order: Vec<_> = children
+            .iter()
+            .filter_map(|child| world.get::<Text>(child).map(|text| text.0.as_str()))
+            .collect();
+        assert_eq!(order, ["\u{25C0}", "Basics", "\u{25B6}"]);
     }
 
     #[test]

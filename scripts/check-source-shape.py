@@ -87,6 +87,10 @@ _HUD = "kuluu-render-windows/src/hud/"
 ABSOLUTE_NODE_REASONS = {
     _HUD + name + ".rs": reason
     for name, reason in {
+        "auction": "empty-list line drawn over the blank catalogue rows",
+        "list_view": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
+        "list_view/plates": "item art and stack count drawn over the slot plate",
+        "key_item_window": "unseen orb drawn in the row's label inset",
         "chrome": "panel chrome layers and the title that straddles the top rule",
         "compass": "compass art placed from the heading",
         "entity_hover_card": "card follows the pointer",
@@ -98,9 +102,12 @@ ABSOLUTE_NODE_REASONS = {
         "equipment_screen/wardrobe_badges": "badge art over the cell corner",
         "gauge": "fill and shading layers over the gauge track",
         "help_desk": "cursor pointer art overlaid on the cursor row",
+        "help_desk_list": "scroll bar on the frame edge with its thumb at the scroll offset, and the cursor pointer art",
+        "help_desk_page": "page picture placed at the reference's offset over the window",
         "item_grid": "slot name and stack count drawn over the cell's icon",
         "item_grid/count_art": "digit art drawn from its own coordinates",
         "item_screen": "continue mark in the detail card's corner, which takes no card row",
+        "macro_editor": "book Options window standing beside its list row",
         "map_party_markers": "pins placed at map coordinates",
         "map_screen": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
         "map_screen/marker_menu": "page arrows and slot menu standing outside the Markers frame",
@@ -117,6 +124,7 @@ ABSOLUTE_NODE_REASONS = {
         "pool_marker": "mark drawn over its row",
         "status_ribbon": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
         "target_panel": "lock frame, arrows and marker drawn over the panel and its edges",
+        "view_house": "the container list covers the Commands box behind it",
         "window_effect": "ghost frame over a window",
     }.items()
 }

@@ -347,8 +347,20 @@ struct StorageColumn;
 #[derive(Component)]
 struct DetailStrip;
 
-/// The container list and the Options box share the right column.
+/// The Options box and the Switch list stand in the right menu column.
 fn place_right(node: &mut Node) {
+    node.width = style::space::PANEL_WIDTH.val();
+    node.margin = UiRect::top(style::space::WINDOW_TOP_INSET.val());
+}
+
+/// The container list covers the Commands box, which stays behind it in the
+/// right menu column, so it takes no place in that column.
+fn cover_commands_box(node: &mut Node) {
+    node.position_type = PositionType::Absolute;
+    node.right = style::space::PANEL_COLUMN_RIGHT.val();
+    node.top = style::space::BELOW_TOP_ROW
+        .plus(style::space::WINDOW_TOP_INSET)
+        .val();
     node.width = style::space::PANEL_WIDTH.val();
 }
 
@@ -363,6 +375,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
                 row_gap: style::space::GUTTER.val(),
+                margin: UiRect::top(style::space::WINDOW_TOP_INSET.val()),
                 display: Display::None,
                 ..default()
             },
@@ -431,12 +444,11 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             });
     }
     let (list, mut containers, bg, border) = menu_list::frame();
-    place_right(&mut containers);
+    cover_commands_box(&mut containers);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface::Containers,
-            HudPlace::at(HudRegion::RightMenus),
             list,
             containers,
             bg,
@@ -1842,8 +1854,8 @@ mod tests {
     fn the_detail_strip_leaves_the_column_only_for_a_read_only_window() {
         let in_column = |app: &mut App| {
             let world = app.world_mut();
-            let parent = world
-                .query_filtered::<Option<&ChildOf>, With<DetailStrip>>()
+            let mut strips = world.query_filtered::<Option<&ChildOf>, With<DetailStrip>>();
+            let parent = strips
                 .single(world)
                 .expect("one strip")
                 .map(ChildOf::parent);

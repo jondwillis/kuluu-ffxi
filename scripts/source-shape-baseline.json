@@ -310,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 256
+    "kuluu-render-windows": 250
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -356,8 +356,8 @@
     "kuluu-render-windows/src/hud/gauge.rs": 2,
     "kuluu-render-windows/src/hud/graphics_debug.rs": 2,
     "kuluu-render-windows/src/hud/help_desk.rs": 3,
-    "kuluu-render-windows/src/hud/help_desk_list.rs": 7,
-    "kuluu-render-windows/src/hud/help_desk_page.rs": 2,
+    "kuluu-render-windows/src/hud/help_desk_list.rs": 4,
+    "kuluu-render-windows/src/hud/help_desk_page.rs": 1,
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": 2,
     "kuluu-render-windows/src/hud/item_screen.rs": 1,
@@ -370,7 +370,7 @@
     "kuluu-render-windows/src/hud/log_view.rs": 2,
     "kuluu-render-windows/src/hud/logout_countdown.rs": 1,
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
-    "kuluu-render-windows/src/hud/macro_editor.rs": 4,
+    "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/map_party_markers.rs": 1,
     "kuluu-render-windows/src/hud/map_screen.rs": 6,
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": 2,
@@ -420,12 +420,14 @@
     "kuluu-render-windows/src/hud/unity_info.rs": 3,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,
     "kuluu-render-windows/src/hud/vanabout_list.rs": 5,
+    "kuluu-render-windows/src/hud/view_house.rs": 1,
     "kuluu-render-windows/src/hud/weather_icon.rs": 3,
     "kuluu-render-windows/src/hud/window_effect.rs": 2,
     "kuluu-render-windows/src/hud/yes_no_prompt.rs": 1,
     "kuluu-render-windows/src/hud/zone_flash.rs": 1
    },
    "permanent": {
+    "kuluu-render-windows/src/hud/auction.rs": "empty-list line drawn over the blank catalogue rows",
     "kuluu-render-windows/src/hud/chrome.rs": "panel chrome layers and the title that straddles the top rule",
     "kuluu-render-windows/src/hud/compass.rs": "compass art placed from the heading",
     "kuluu-render-windows/src/hud/entity_hover_card.rs": "card follows the pointer",
@@ -437,9 +439,15 @@
     "kuluu-render-windows/src/hud/equipment_screen/wardrobe_badges.rs": "badge art over the cell corner",
     "kuluu-render-windows/src/hud/gauge.rs": "fill and shading layers over the gauge track",
     "kuluu-render-windows/src/hud/help_desk.rs": "cursor pointer art overlaid on the cursor row",
+    "kuluu-render-windows/src/hud/help_desk_list.rs": "scroll bar on the frame edge with its thumb at the scroll offset, and the cursor pointer art",
+    "kuluu-render-windows/src/hud/help_desk_page.rs": "page picture placed at the reference's offset over the window",
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
+    "kuluu-render-windows/src/hud/key_item_window.rs": "unseen orb drawn in the row's label inset",
+    "kuluu-render-windows/src/hud/list_view.rs": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
+    "kuluu-render-windows/src/hud/list_view/plates.rs": "item art and stack count drawn over the slot plate",
+    "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
     "kuluu-render-windows/src/hud/map_party_markers.rs": "pins placed at map coordinates",
     "kuluu-render-windows/src/hud/map_screen.rs": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": "page arrows and slot menu standing outside the Markers frame",
@@ -456,6 +464,7 @@
     "kuluu-render-windows/src/hud/pool_marker.rs": "mark drawn over its row",
     "kuluu-render-windows/src/hud/status_ribbon.rs": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
     "kuluu-render-windows/src/hud/target_panel.rs": "lock frame, arrows and marker drawn over the panel and its edges",
+    "kuluu-render-windows/src/hud/view_house.rs": "the container list covers the Commands box behind it",
     "kuluu-render-windows/src/hud/window_effect.rs": "ghost frame over a window"
    }
   },
