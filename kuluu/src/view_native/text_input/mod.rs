@@ -14,12 +14,12 @@ use kuluu_render::{
 use super::debug_heights::DebugHeightsRequest;
 use crate::view_native::target_selection::ground_target;
 
-pub(super) use crate::view_native::target_selection::sub_target::{
-    cursor_candidates, gather_sub_target_entities, open_sub_target, open_sub_target_narrowed,
-    open_typed_spell_sub_target,
-};
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
+pub(super) use crate::view_native::target_selection::sub_target::{
+    gather_filtered_sub_targets, gather_sub_target_entities, open_sub_target,
+    open_sub_target_narrowed, open_typed_spell_sub_target,
+};
 
 mod ability_groups;
 mod catalogue_menu;
@@ -2354,7 +2354,7 @@ fn step_typed_spell_cursor(
 ) {
     use kuluu_render::keybinds::TargetCursorKey as K;
     let flags = ffxi_vocab::valid_target::TargetFlags(state.flags);
-    let ents = cursor_candidates(scene, state.candidate_filter, state.typed_spell);
+    let ents = gather_filtered_sub_targets(scene, state.candidate_filter);
     state.pending_switch = None;
     state.pending_since = None;
     let next = match which {
@@ -2442,7 +2442,7 @@ fn handle_sub_target_key(
     use kuluu_render::sub_target;
 
     let flags = TargetFlags(state.flags);
-    let ents = cursor_candidates(scene_state, state.candidate_filter, state.typed_spell);
+    let ents = gather_filtered_sub_targets(scene_state, state.candidate_filter);
 
     // Entities move and die while the cursor is up; re-park on the nearest
     // valid candidate if ours stopped qualifying.
@@ -5368,7 +5368,7 @@ mod sub_target_pick_tests {
     /// The reach follows the camera eye, not the player: a mob near the player
     /// drops out when the eye is too far, and a farther one stays when it is near.
     #[test]
-    fn a_typed_cursor_reaches_fifty_yalms_from_the_camera_eye() {
+    fn a_cursor_reaches_fifty_yalms_from_the_camera_eye() {
         let mut scene = party_scene();
         let at = |scene: &SceneState, id: u32| {
             let mob = scene.snapshot.entities.iter().find(|e| e.id == id);
@@ -5376,15 +5376,17 @@ mod sub_target_pick_tests {
         };
         for (distance, reached) in [(49.7, true), (50.7, false)] {
             scene.camera_eye = Some(at(&scene, MOB_ID) + bevy::math::Vec3::Y * distance);
-            let shown = cursor_candidates(&scene, None, true)
+            let shown = gather_filtered_sub_targets(&scene, None)
                 .iter()
                 .find(|e| e.id == MOB_ID)
                 .unwrap()
                 .in_range;
             assert_eq!(shown, reached, "{distance} yalms");
         }
-        let menu = cursor_candidates(&scene, None, false);
-        assert!(menu.iter().find(|e| e.id == MOB_ID).unwrap().in_range);
+        scene.camera_eye = None;
+        let without_eye = gather_filtered_sub_targets(&scene, None);
+        let mob = without_eye.iter().find(|e| e.id == MOB_ID).unwrap();
+        assert!(mob.in_range, "the player stands in for a missing eye");
     }
 
     #[test]

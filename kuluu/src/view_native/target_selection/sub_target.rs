@@ -11,6 +11,24 @@ use kuluu_render::{InputMode, SceneState};
 use crate::view_native::input::heading_to_forward;
 use crate::view_native::text_input::push_system_chat_line;
 
+/// Whether a sub-target cursor reaches feet at `pos`, `dist_sq` from the player. It reaches as
+/// far as Tab does, 50 yalms from the camera eye. A typed `<st>` spell kept a mob at 50.2 and
+/// dropped it at 50.7; `/target <stnpc>` kept an NPC at 49.75 and dropped it at 50.22
+/// (reference observation: docs/paired-measurements-implement-084c-w652-20261226.json).
+/// Without a camera eye the player stands in for it.
+fn in_cursor_reach(scene: &SceneState, pos: kuluu_snapshot::Vec3, dist_sq: f32) -> bool {
+    match scene.camera_eye {
+        Some(eye) => {
+            kuluu_render::ffxi_to_bevy(pos).distance(eye) < super::model::CYCLE_RANGE_YALMS
+        }
+        None => {
+            dist_sq
+                <= kuluu_render::sub_target::SUB_TARGET_RANGE
+                    * kuluu_render::sub_target::SUB_TARGET_RANGE
+        }
+    }
+}
+
 /// Per-frame snapshot of targetable entities for sub-target candidate
 /// selection (kuluu-render::sub_target owns the pure logic). Entities the main
 /// Tab cycle cannot take are left out, such as a nameless untargetable prop;
@@ -75,9 +93,7 @@ pub(crate) fn gather_sub_target_entities(
                     .atan2(bx * cam_fx + by * cam_fy)
                     .rem_euclid(std::f32::consts::TAU),
                 ahead: dx * self_fx + dy * self_fy > 0.0,
-                in_range: dist_sq
-                    <= kuluu_render::sub_target::SUB_TARGET_RANGE
-                        * kuluu_render::sub_target::SUB_TARGET_RANGE,
+                in_range: in_cursor_reach(scene_state, e.pos, dist_sq),
             }
         })
         .collect()
@@ -143,32 +159,6 @@ pub(crate) fn gather_filtered_sub_targets(
     entities
 }
 
-/// The candidates of an open cursor. A typed `<st>` cursor reaches as far as
-/// Tab does, 50 yalms from the camera eye: the reference kept a mob at 50.2 and
-/// dropped it at 50.7 (kuluu-next-f6s0.37.15). The other cursors measure from
-/// the player.
-pub(crate) fn cursor_candidates(
-    scene: &SceneState,
-    filter: Option<u16>,
-    typed_spell: bool,
-) -> Vec<kuluu_render::sub_target::SubTargetEntity> {
-    let mut entities = gather_filtered_sub_targets(scene, filter);
-    let Some(eye) = scene.camera_eye.filter(|_| typed_spell) else {
-        return entities;
-    };
-    for candidate in &mut entities {
-        let feet = scene
-            .snapshot
-            .entities
-            .iter()
-            .find(|e| e.id == candidate.id)
-            .map(|e| kuluu_render::ffxi_to_bevy(e.pos));
-        candidate.in_range =
-            feet.is_some_and(|feet| feet.distance(eye) < super::model::CYCLE_RANGE_YALMS);
-    }
-    entities
-}
-
 /// A typed `/ma ... <st>` cursor takes every kind of nearby entity: the
 /// reference applied no spell valid-target filter to it.
 const TYPED_ST_KINDS: u16 = ffxi_vocab::valid_target::TargetFlags::SELF
@@ -187,7 +177,7 @@ pub(crate) fn open_typed_spell_sub_target(
 ) -> Option<InputMode> {
     use kuluu_render::sub_target;
     let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
-    let ents = cursor_candidates(scene, narrow.map(|n| n.0), true);
+    let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
     let candidate = current_target
         .filter(|id| {
             ents.iter()
