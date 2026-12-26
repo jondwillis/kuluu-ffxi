@@ -11662,6 +11662,25 @@
    "bead": "kuluu-next-fk50.89",
    "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57, 9:35 and 11:57, with no per-tile panels",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at 3:57 and 11:57; no panels in either client.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): sky just above the sea horizon",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 87d7505a4 draws a dark strip about 10 px high above the reference sea horizon: 42/44/50 against 79/76/68 at 3:57, 67/82/89 against 131/158/185 at 11:57.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
   }
  ]
 }
