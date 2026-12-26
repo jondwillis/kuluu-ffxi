@@ -1,0 +1,59 @@
+{
+ "title": "Selbina ferry departure 24:00: 'All aboard!' line, first ship shot, cliff shot",
+ "bead": "kuluu-next-yxn4.11",
+ "identity": {
+  "kuluu": "build/implement-d433/kuluu-d58be4bf0 (main d58be4bf0), baseline menu profile, --timing",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, run-reference --timing",
+  "server": "local slot 0 (xi-local), --why transport --from trial",
+  "characters": "Surveyfour (char 15, reference) and Surveyfoun (char 16, Kuluu), copies of the sv4 pair",
+  "host": "Mac mini, quiet hold, no build or other client; 1-minute load 3.1 to 9.0",
+  "actor": "implement-d433-w64",
+  "date": "2026-12-25"
+ },
+ "method": "One departure, both clients aboard (!pos 10 -2.4 -68 248 after 22:40). Reference capture_windows 11.9 fps achieved, Kuluu capture_burst 9.99 fps achieved. Times are seconds from the Kuluu agent's receipt of the line (b2/edges.py, b2/ref-edges.txt, b2/kul-edges.txt).",
+ "answer": "The reference does not hide 'Humilitie : All aboard!' at event start. The line stays on the first ship shot and expires: full until 5.32 s, box gone at 5.57 s, first drawn at 0.52 s.",
+ "times_s": {
+  "line first drawn": {
+   "reference": 0.52,
+   "kuluu": "0.09 or earlier (first burst frame)"
+  },
+  "event start (s2c 0x032 / session opened)": {
+   "reference": 2.64,
+   "kuluu": 3.01
+  },
+  "full black": {
+   "reference": 3.72,
+   "kuluu": 4.11
+  },
+  "first ship shot at full brightness": {
+   "reference": 4.23,
+   "kuluu": 4.71
+  },
+  "log box gone": {
+   "reference": "5.49-5.57",
+   "kuluu": "5.31"
+  },
+  "final fade and cabin": "fade at about 46 s and cabin at about 52 s in both"
+ },
+ "derived": {
+  "line to log gone": "reference 4.97-5.05, Kuluu 5.22 or more: differs by 0.2-0.3 s",
+  "line to first ship shot": "reference 3.7, Kuluu 4.6 or more: differs by 0.9 s or a little more"
+ },
+ "score": "Rule: the Bead acceptance with the 0.9 tolerance; limits from the run sheet and the 2 s convention of implement-e757-w44. Line shown in the first ship shot in both; log-gone within 0.5 s; first shot within 2 s; black, HUD, log, no characters in ship shots and final black match. Row 'Ferry departure cutscene' stays matched.",
+ "cliff_dark_structure": "Not a difference: it is the dock shed, drawn by both clients at the same moment (b2/cliff.png, 25 s). dw32 is a later camera moment.",
+ "new_differences": [
+  {
+   "row": "Ferry departure cutscene: deck fly-over shot",
+   "bead": "kuluu-next-yxn4.11.8",
+   "note": "about 21 to 23 s: the Kuluu camera passes near deck level and through the cabin; no masts or sails. One departure."
+  },
+  {
+   "row": "Ship cabin after departure: camera distance at the mast pillar",
+   "bead": "kuluu-next-yxn4.139",
+   "note": "Kuluu camera pulls in to about 1.5 of chase distance 4.0; the reference does not."
+  }
+ ],
+ "not_done": "A second departure; the Mhaura departure (its row is already matched).",
+ "golden": "none: drawn log and shots are not state paths",
+ "evidence": "artifacts/implement-d433-w64/b2/"
+}
