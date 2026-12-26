@@ -512,16 +512,38 @@ fn lift_carry(
 /// player as on any ground. While the holdoff runs, the eye keeps its offset instead of its height
 /// over the look point, and an eye that a gate hides moves in front of it instead of walking back
 /// along the trail (docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json).
-fn carry_on_deck(state: &mut LeashState, carried: f32, dt: f32) {
-    if carried == 0.0 {
-        return;
-    }
-    if let Some(eye) = &mut state.eye {
-        eye.y += carried;
+/// A rising eye stops under a ceiling ([`rise_under_ceiling`]). Returns the step the eye took.
+fn carry_on_deck(
+    state: &mut LeashState,
+    rise: f32,
+    dt: f32,
+    world: Option<&impl CameraGeometry>,
+) -> f32 {
+    if rise == 0.0 {
+        return 0.0;
     }
     if let Some(height) = &mut state.eye_height {
         // The frame's own ticks come off the count before the eye uses it.
         height.holdoff = FREE_HEIGHT_HOLDOFF_TICKS + dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    }
+    let Some(eye) = &mut state.eye else {
+        return rise;
+    };
+    let taken = world.map_or(rise, |world| rise_under_ceiling(*eye, rise, world));
+    eye.y += taken;
+    taken
+}
+
+/// The part of a deck's `rise` that leaves `eye` [`EYE_CLEARANCE`] under a ceiling. A slow frame
+/// carries a rider the rise of several reference frames at once. [`keep_clearance`] looks up from
+/// where the eye lands, so it misses a surface that such a step passes.
+fn rise_under_ceiling(eye: Vec3, rise: f32, world: &impl CameraGeometry) -> f32 {
+    if rise <= 0.0 {
+        return rise;
+    }
+    match world.ray_cast(eye, Vec3::Y, rise + EYE_CLEARANCE) {
+        Some(hit) => (hit - EYE_CLEARANCE).min(rise),
+        None => rise,
     }
 }
 
@@ -1101,7 +1123,6 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .as_deref()
         .zip(leash_state.feet)
         .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
-    let carried = ride.unwrap_or(0.0);
     if let Some(last) = leash_state.anchor_rise {
         let reseat = Vec3::Y * (anchor_rise - last);
         let state = &mut *leash_state;
@@ -1123,7 +1144,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut dt = frame
         .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
         .max(1e-4);
-    carry_on_deck(leash_state, carried, dt);
+    let carried = carry_on_deck(leash_state, ride.unwrap_or(0.0), dt, terrain.as_ref());
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
