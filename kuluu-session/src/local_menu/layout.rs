@@ -74,6 +74,7 @@ pub(super) fn layout_list_menu(container: u8, rows: &[(u8, u16)]) -> Menu {
                         slot,
                         item,
                         from: None,
+                        mannequin: None,
                     }),
                 )
             })
@@ -106,6 +107,7 @@ pub(super) fn placed_item_menu(placed: FurnishingPlacement, storage_holds_items:
             row: placed.row,
             rotation: placed.rotation,
         }),
+        mannequin: None,
     };
     let mut rows = vec![
         (REARRANGE_ROW.to_string(), Action::StartPlacing(edit)),

@@ -488,6 +488,7 @@ fn layout_placing_key(
         return true;
     }
     if let Some(cell) = layout.target() {
+        layout.confirmed = layout.edit.map(|edit| (edit.container, edit.slot));
         let _ = cmd_tx.try_send(AgentCommand::PlaceFurniture {
             column: cell.column,
             row: cell.row,

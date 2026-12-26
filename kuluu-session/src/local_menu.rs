@@ -1187,7 +1187,10 @@ impl LocalMenuSession {
                 container,
                 &self.furniture.rows(container, self.layout_floor),
             ))),
-            Action::StartPlacing(edit) => Advance::Frame(self.push(placing_menu(edit))),
+            Action::StartPlacing(mut edit) => {
+                edit.mannequin = self.furniture.mannequin(edit.container, edit.slot);
+                Advance::Frame(self.push(placing_menu(edit)))
+            }
             Action::SelectPlaced => {
                 // Without a viewer's object cursor: the first placed
                 // furnishing in slot order, where the cursor starts.
@@ -2098,6 +2101,7 @@ mod tests {
                 slot: 2,
                 item: 23,
                 from: None,
+                mannequin: None,
             })
         );
         // Escape leaves the grid for the view with no menu and sends nothing.

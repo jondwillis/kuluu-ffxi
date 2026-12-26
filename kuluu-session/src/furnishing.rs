@@ -88,12 +88,10 @@ pub fn placement(attr: &ItemAttr) -> Option<FurnishingPlacement> {
         rotation: cell.rotation,
         growth: pot.stage,
         seed: pot.seed,
-        mannequin: ffxi_dat::furnishing::is_mannequin(attr.item_no).then(|| {
-            kuluu_snapshot::Mannequin {
-                race: attr.extdata[MANNEQUIN_RACE_AT],
-                pose: attr.extdata[MANNEQUIN_POSE_AT],
-                look: [0; 9],
-            }
+        mannequin: doll(attr).map(|(race, pose)| kuluu_snapshot::Mannequin {
+            race,
+            pose,
+            look: [0; 9],
         }),
     })
 }
@@ -150,6 +148,8 @@ struct SafeItem {
     pot: FlowerpotExtdata,
     /// The Storage slots a mannequin wears. Zero for any other item.
     worn: [u8; MANNEQUIN_SLOTS],
+    /// The race and pose of a mannequin, placed or not.
+    doll: Option<(u8, u8)>,
 }
 
 /// The equipment bytes of `attr` when it is a mannequin.
@@ -159,6 +159,16 @@ fn worn(attr: &ItemAttr) -> [u8; MANNEQUIN_SLOTS] {
         worn.copy_from_slice(&attr.extdata[MANNEQUIN_EQUIP_AT..][..MANNEQUIN_SLOTS]);
     }
     worn
+}
+
+/// The race and pose of `attr` when it is a mannequin.
+fn doll(attr: &ItemAttr) -> Option<(u8, u8)> {
+    ffxi_dat::furnishing::is_mannequin(attr.item_no).then(|| {
+        (
+            attr.extdata[MANNEQUIN_RACE_AT],
+            attr.extdata[MANNEQUIN_POSE_AT],
+        )
+    })
 }
 
 /// The items of the Layout safes, kept by the session loop from s2c 0x01F,
@@ -200,6 +210,7 @@ impl SafeFurnishings {
                         placement: None,
                         pot: FlowerpotExtdata::decode(&[0; 24]),
                         worn: [0; MANNEQUIN_SLOTS],
+                        doll: None,
                     },
                 );
             }
@@ -228,6 +239,7 @@ impl SafeFurnishings {
                     placement: placement(attr),
                     pot: FlowerpotExtdata::decode(&attr.extdata),
                     worn: worn(attr),
+                    doll: doll(attr),
                 },
             );
         }
@@ -348,6 +360,11 @@ impl SafeFurnishings {
             .filter(|(_, slot)| slot.placement.is_none_or(|placed| placed.floor == floor))
             .map(|(&(_, index), slot)| (index, slot.item))
             .collect()
+    }
+
+    /// The race and pose of the mannequin in `container` `slot`.
+    pub fn mannequin(&self, container: u8, slot: u8) -> Option<(u8, u8)> {
+        self.slots.get(&(container, slot))?.doll
     }
 
     /// The furnishings placed on `floor`, in container and slot order.
@@ -532,6 +549,19 @@ pub(crate) mod tests {
             .expect("placed")
             .mannequin
             .is_none());
+    }
+
+    #[test]
+    fn a_stored_mannequin_keeps_its_race_and_pose() {
+        let mut extdata = [0u8; 24];
+        extdata[MANNEQUIN_RACE_AT] = 3;
+        extdata[MANNEQUIN_POSE_AT] = 2;
+        let mut safe = SafeFurnishings::default();
+        safe.apply_attr(&attr(1, 4, 258, &extdata));
+        assert!(safe.placed(0).is_empty(), "not placed");
+        assert_eq!(safe.mannequin(1, 4), Some((3, 2)));
+        safe.apply_attr(&attr(1, 5, 2, &extdata));
+        assert_eq!(safe.mannequin(1, 5), None);
     }
 
     #[test]
