@@ -1552,10 +1552,10 @@
    "family": "transport",
    "scenario": "Ferry departure cutscene: deck fly-over shot",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu camera passes near deck level and through the cabin, with no masts or sails; the reference camera rises over them.",
+   "reason_class": "undecided",
+   "reason": "w73 16:00 departure: same camera route as the reference, masts and sails drawn, one near-black Kuluu frame. The w64 24:00 cut through the cabin did not recur; probable cause is ship-to-event phase, unproven. Re-check the 24:00 departure.",
    "bead": "kuluu-next-yxn4.11.8",
-   "evidence": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json",
+   "evidence": "docs/ferry-departure-flyover-paired-implement-d433-w73-20261225.json",
    "identity": "november"
   },
   {
