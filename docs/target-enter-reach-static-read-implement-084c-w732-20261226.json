@@ -1,0 +1,78 @@
+{
+ "schema": "kuluu.target-enter-reach-static-read/1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w732",
+ "beads": ["kuluu-next-f6s0.31.16", "kuluu-next-f6s0.31.14"],
+ "method": "Static read of the pinned reference (pin 4cb22de, game 30261102_0, build/reference-november/generated), then an offline prediction of each recorded case. No client was launched and nothing was compiled.",
+ "rule": [
+  "Enter on a target talks when two tests pass. If either fails, the client prints 'Target out of range.' and sends no 0x01A.",
+  "Distance: the 3D distance between the player's own position and the target's position is 6.0 yalms or less. The same constant serves NPCs, doors and levers. There is no heading term, no point ahead of the player, no target size and no time term.",
+  "Drawn: the target's model hide-flag byte is zero. The lowest bit is the per-frame view cull. A target with no model object skips this test.",
+  "Enter does not turn or walk the player first in this path."
+ ],
+ "door_look_view_cull": [
+  "Doors and levers share one actor class. Each frame it projects a cube of half extent 0.6, axis-aligned in world space, centred on the actor position.",
+  "It is culled when its view depth passes the draw limit, when the smallest projected depth of the eight corners is zero or less, when the cube's screen rectangle misses the screen, or when a depth-tested draw of that rectangle covers no pixel.",
+  "The near plane is 0.1 and the divide uses the signed depth. So one corner between the eye and 0.1 culls the cube, while a cube that straddles the eye with no corner in that band is not culled. This makes the result for a target near the camera unordered in distance."
+ ],
+ "skinned_actor_view_cull": "NPC and player models use another class: a bounding box with all eight corners behind the view plane is culled, among other tests. It was not read to the end. An NPC in that state is also refused.",
+ "handlers": {
+  "talk gate": "0x1007bf30 (distance 0x1007c0d9, constant 0x1032df50 = 6.0 double; drawn test 0x1007c01a; refusal 0x1007c0ec, message 9)",
+  "Enter caller": "0x1015a380",
+  "door-look actor": "constructor 0x100ac8e0, chosen for entity type 3 at 0x100902fb",
+  "door-look cull": "0x100ac5a0 (cube 0x1035cd98; depth test 0x100ac812; rectangle and occlusion 0x1006c280)",
+  "skinned cull": "0x100c63d0 (0x100c7bd4)",
+  "near plane": "0x100153e4 = 0.1"
+ },
+ "certainty": {
+  "distance 6.0": "proven by reading; every recorded accept is below it and every refusal ahead of the player is above it",
+  "drawn test": "proven by reading; its effect on the recorded lever cases is a prediction, because no record holds the camera pose or the hide byte"
+ },
+ "prediction_model": "Eye 4.0 behind the player's heading and 2.64 above the feet (the !pos seat plus a 1.14 look point), camera steps of docs/camera-placement-rise-replay-implement-084c-w104-20261224.json, static zone collision only. The lift's own walls and deck are not in the model. The look height of the trial character was not measured.",
+ "predictions": {
+  "columns": ["case", "d3", "observed", "predicted", "reason", "result"],
+  "rows": [
+   ["upper lever, heading 0, walk", 5.801, "accept", "accept", "drawn", "ok"],
+   ["upper lever, heading 0", 4.029, "accept", "accept", "drawn", "ok"],
+   ["upper lever, spot (4.5, 98.5)", 4.37, "accept", "accept", "drawn", "ok"],
+   ["upper lever, heading 0", 5.87, "accept", "accept", "drawn", "ok"],
+   ["upper lever, heading 0", 6.018, "refuse", "refuse", "distance", "ok"],
+   ["upper lever, heading 0", 6.218, "refuse", "refuse", "distance", "ok"],
+   ["upper lever, heading 0, walk", 6.427, "refuse", "refuse", "distance", "ok"],
+   ["lower lever ahead", 4.901, "accept", "accept", "drawn", "ok"],
+   ["lower lever ahead", 5.883, "accept", "accept", "drawn", "ok"],
+   ["lower lever ahead", 6.081, "refuse", "refuse", "distance", "ok"],
+   ["lower lever ahead", 6.476, "refuse", "refuse", "distance", "ok"],
+   ["lower lever 180 degrees off", 4.315, "accept", "accept", "straddles the eye", "ok"],
+   ["lower lever 180 degrees off", 4.51, "refuse", "refuse", "corner at depth 0.05", "ok"],
+   ["lower lever 180 degrees off", 5.097, "accept", "accept", "straddles the eye", "ok"],
+   ["lower lever 139 degrees off (1.73, 98.6)", 3.172, "accept", "accept", "drawn", "ok"],
+   ["lower lever 139 degrees off", 4.51, "accept", "refuse", "off the left screen edge (x -1.24 at best)", "MISS"],
+   ["lower lever 139 degrees off", 4.705, "refuse", "refuse", "off screen", "ok"],
+   ["lower lever 139 degrees off", 4.901, "refuse", "refuse", "off screen", "ok"],
+   ["lower lever 139 degrees off", 5.097, "refuse", "accept", "corner at depth -0.00; a look height of 1.30 gives refuse", "MISS, borderline"],
+   ["2026-12-15 lower lever 152 degrees off", 3.64, "accept", "accept", "drawn", "ok"],
+   ["2026-12-15 lower lever 152 degrees off", 3.93, "accept", "accept", "drawn", "ok"],
+   ["2026-12-15 lower lever 152 degrees off", 4.12, "refuse", "accept", "drawn", "MISS, height suspect"],
+   ["2026-12-15 lower lever 152 degrees off", 4.61, "refuse", "accept", "drawn", "MISS, height suspect"],
+   ["2026-12-15 lower lever 152 degrees off", 5.1, "refuse", "accept", "drawn", "MISS, height suspect"],
+   ["NPC talk, Fulchia", 5.24, "accept", "accept", "distance; view not modelled", "ok"],
+   ["NPC talk, Rumoie", 12.75, "refuse", "refuse", "distance", "ok"]
+  ],
+  "sensitivity": "The 180-degree rows hold at the nominal look height 1.14 only: 1.00 breaks the 4.315 row and 1.30 breaks the 4.51 row. They show that the rule can give this order; they do not prove the camera pose."
+ },
+ "correction_to_20261215": "The 4.0 cutoff is not safe evidence. The worker's log for horizontal 4.0 reads the player at z -43.03 (lift moving) just before Enter in both tries, and at 5.0 and 4.5 the position before Enter read null. One earlier 4.5 try stood under the deck at z -25.85. At z -43.03 the lever is about 14.6 yalms away.",
+ "not_read": [
+  "The reach of /check, trade and shop. They do not go through this gate.",
+  "The 5.17 horizontal case of 2026-12-15: no position was found.",
+  "A routine that talks silently to a drawn door-type actor within 2 yalms horizontal (0x10087480). No direct caller was found."
+ ],
+ "deciding_reading": {
+  "question": "Is the lever's cull bit clear on Enter at (2.688, 97.581, -28.0067), heading 0, and where is the eye?",
+  "how": "Reference, lift at rest at the bottom. !pos there, wait 10 s, target index 247, then read in one sample: player z, the main camera eye and look point, and the lever model's hide byte (entity +0xA0, then +0xB2). Press Enter and record 0x01A or the refusal. Repeat 3 times.",
+  "pass": "The byte is 0 when Enter sends 0x01A and nonzero when Enter refuses, in every sample. The recorded eye put into pred.py `drawn` gives the same result.",
+  "fail": "Any refusal at 6.0 yalms or less with byte 0, or any accept with a nonzero byte."
+ },
+ "evidence": "artifacts/implement-084c-w732/ (pred.py, scan.py, pred.txt, scan.txt)",
+ "kuluu_change": "None. DOOR_INTERACT_YALMS stays 4.0 until the deciding reading."
+}
