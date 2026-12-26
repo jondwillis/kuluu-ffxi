@@ -246,16 +246,21 @@ pub fn load_or_default() -> (GraphicsSettings, GraphicsStore) {
         }
     };
     let store = GraphicsStore::new(path);
+    (load_or_default_from(&store), store)
+}
+
+/// The settings `store` holds, or the defaults when its file is missing or unreadable.
+pub fn load_or_default_from(store: &GraphicsStore) -> GraphicsSettings {
     match store.load() {
-        Ok(Some(settings)) => (settings, store),
-        Ok(None) => (GraphicsSettings::default(), store),
+        Ok(Some(settings)) => settings,
+        Ok(None) => GraphicsSettings::default(),
         Err(e) => {
             tracing::warn!(
                 path = %store.path().display(),
                 error = %e,
                 "graphics: parse failed; falling back to High preset",
             );
-            (GraphicsSettings::default(), store)
+            GraphicsSettings::default()
         }
     }
 }
