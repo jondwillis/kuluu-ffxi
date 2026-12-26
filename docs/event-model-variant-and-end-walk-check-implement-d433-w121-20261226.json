@@ -1,6 +1,9 @@
 {
  "schema_version": 1,
- "beads": ["kuluu-next-ty5rs", "kuluu-next-3pv3f"],
+ "beads": [
+  "kuluu-next-ty5rs",
+  "kuluu-next-3pv3f"
+ ],
  "recorded": "2026-12-26",
  "actor": "implement-d433-w121",
  "identity": {
@@ -23,6 +26,11 @@
  },
  "zone_257_cs_115_idx_200": "PASS on state: variant 0 (+0x12C 0xB0000) during, cleared by 0x96 at the end with +0x128 bits set, idl0 only from the end to +80 s. No stored reference motion trace exists for this event, so motion was not compared.",
  "not_run": "Close-up idle pose pair (head and torso angle) with the reference.",
- "result": "different, needs-fix (end walk)",
- "evidence": "artifacts/implement-d433-w121/"
+ "result": "end walk fixed on c303f6c2d; idle head and torso pose pair not run; +0x128 readback still differs",
+ "evidence": "artifacts/implement-d433-w121/",
+ "fixed_build_c303f6c2d": {
+  "zone_252_cs_189_idx_58": "PASS, two runs: wlk0 only at the start (2.10 and 2.21 s after the send), one lau0 loop (2.96 to 6.09, 3.06 to 6.15 s), no wlk0 from there to +23 s.",
+  "zone_230_cs_661_femitte": "PASS control (no 0x95/0x96): step at the start (1.01 to 1.70 s) and at the event end (6.50 to 7.20 s).",
+  "zone_143_cs_132_idx_453": "PASS on state: model_variant 1 and +0x12C 0x1A0000 after the end, no entry after !zone 230. +0x128 still 0x20001 after the end."
+ }
 }

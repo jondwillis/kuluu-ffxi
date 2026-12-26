@@ -4911,7 +4911,7 @@
    "scenario": "Event opcode 0x95 model variant: idle, walk and event emote of the rebuilt actor (zone 252 !cs 189, Ryoma)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1c04e2582: variant 0 during and lau0 plays one loop after the rebuild, as the reference. Kuluu still plays wlk0 at the event end (kuluu-next-3pv3f); the reference does not. Close-up idle head and torso pose difference not rechecked.",
+   "reason": "Kuluu c303f6c2d: walk at the event start only, one lau0 loop after the rebuild and no walk at the end, as the reference. Close-up idle head and torso pose difference not rechecked.",
    "bead": "kuluu-next-ty5rs",
    "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
    "identity": "november"
