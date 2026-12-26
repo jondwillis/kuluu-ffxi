@@ -35,6 +35,7 @@ use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::ui_style::theme;
 
 /// The cell the reference centres a new furnishing on when no floor
 /// furnishing is selected (`FFXiMain.dll` 30261102_0 VA 0x101CE980).
@@ -51,8 +52,12 @@ const CELL_INSET: f32 = 0.05;
 /// after the preview model.
 const ON_TOP_SORT_BIAS: f32 = 1000.0;
 
-const GRID_TINT: LinearRgba = LinearRgba::new(0.25, 0.3, 1.0, 0.85);
-const CELL_TINT: LinearRgba = LinearRgba::new(0.15, 0.15, 0.15, 0.8);
+/// The line colours, which the reference drew opaque, unlit and unfogged
+/// (`FFXiMain.dll` 30261102_0 VA 0x101D06E0, 0x101D0920, 0x101D0AA0, whose
+/// colour words are in ABGR order;
+/// docs/mog-house-layout-live-check-implement-d433-w148-20261226.json).
+const GRID_TINT: Color = theme::LAYOUT_GRID;
+const CELL_TINT: Color = theme::LAYOUT_CELL;
 /// The two outlines the reference drew on the wall round a wall furnishing's
 /// slot, as (width along the wall, height), and their centre height. Solved
 /// from a 1280x720 frame of the 1F east wall with a clock
@@ -70,9 +75,7 @@ const UPPER_WALL_FRAMES: [(f32, f32); 2] = [(1.0, 0.65), (0.85, 0.5)];
 const VIEW_LIMIT_X: f32 = 4.0;
 const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 
-const FREE_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
-/// The outlines of the slot under the cursor, redder than a free cell.
-const WALL_CURSOR_TINT: LinearRgba = LinearRgba::new(1.0, 0.25, 0.25, 0.9);
+const FREE_CELL_TINT: Color = theme::LAYOUT_FREE_CELL;
 
 /// A footprint on the floor grid: its south-west cell and its size in cells.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -727,10 +730,13 @@ fn wall_frame_pose(floor: u8, slot: u8, [x, y, z]: [f32; 3]) -> Transform {
     Transform::from_xyz(x, centre, -z).with_rotation(Quat::from_rotation_y(yaw))
 }
 
-fn overlay_material(tint: LinearRgba) -> StandardMaterial {
+/// A line material that shows `tint` as it is. It blends so that the
+/// always-on-top lines sort after the models.
+fn overlay_material(tint: Color) -> StandardMaterial {
     StandardMaterial {
-        base_color: Color::LinearRgba(tint),
+        base_color: tint,
         unlit: true,
+        fog_enabled: false,
         alpha_mode: AlphaMode::Blend,
         cull_mode: None,
         ..default()
@@ -741,7 +747,7 @@ fn overlay_material(tint: LinearRgba) -> StandardMaterial {
 /// meshes.
 type OnTopMaterial = ExtendedMaterial<StandardMaterial, DrawOnTop>;
 
-fn on_top_material(tint: LinearRgba) -> OnTopMaterial {
+fn on_top_material(tint: Color) -> OnTopMaterial {
     ExtendedMaterial {
         base: StandardMaterial {
             depth_bias: ON_TOP_SORT_BIAS,
@@ -820,7 +826,7 @@ fn draw_layout_grid(
     if wall.is_some() && !parts.iter().any(|(_, part, ..)| is_frame(part)) {
         let slots = 0..ffxi_dat::furnishing::wall_slot_count(cursor.floor);
         let others = slots.map(|slot| (LayoutPart::OtherWallFrame, slot, GRID_TINT));
-        for (part, slot, tint) in others.chain([(LayoutPart::WallFrame, 0, WALL_CURSOR_TINT)]) {
+        for (part, slot, tint) in others.chain([(LayoutPart::WallFrame, 0, FREE_CELL_TINT)]) {
             let current = part == LayoutPart::WallFrame;
             commands.spawn((
                 part,
@@ -1709,6 +1715,19 @@ mod tests {
         app.update();
         assert_eq!(at(&app, entity), home);
         assert_eq!(at(&app, plant), plant_pose(home));
+    }
+
+    #[test]
+    fn the_lines_show_the_references_colours_without_fog_or_blending_in() {
+        for (tint, bytes) in [
+            (GRID_TINT, [96, 96, 255, 255]),
+            (CELL_TINT, [96, 96, 96, 255]),
+            (FREE_CELL_TINT, [255, 128, 128, 255]),
+        ] {
+            let material = overlay_material(tint);
+            assert_eq!(material.base_color.to_srgba().to_u8_array(), bytes);
+            assert!(material.unlit && !material.fog_enabled);
+        }
     }
 
     #[test]
