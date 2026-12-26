@@ -215,7 +215,17 @@
     "client_contract": "Original break line and actor disappearance are unobserved. Point lifecycle comes from server actor publication (inference)."
    },
    "evidence": "Existing gathering rows cover result line and effects, not breaks or depletion.",
-   "scorecard_rows": "[\"craft: Logging: hatchet break with an obtained item\",\"craft: Logging Point relocation and reappearance after a successful cut\",\"craft: Gathering: hatchet break with no item obtained\",\"craft: Gathering: nothing obtained, and repeated trades with no wait restriction\",\"craft: Logging Point removal and reappearance timing after a cut\",\"craft: Mining through /item \\\"Pickaxe\\\" <t> on a point\",\"craft: Harvesting through /item \\\"Sickle\\\" <t> on a point\",\"craft: Gathering: NPC trade window and result line\",\"gathering: Excavation point: examine message and pickaxe trade result line\"]",
+   "scorecard_rows": [
+    "craft: Logging: hatchet break with an obtained item",
+    "craft: Logging Point relocation and reappearance after a successful cut",
+    "craft: Gathering: hatchet break with no item obtained",
+    "craft: Gathering: nothing obtained, and repeated trades with no wait restriction",
+    "craft: Logging Point removal and reappearance timing after a cut",
+    "craft: Mining through /item \"Pickaxe\" <t> on a point",
+    "craft: Harvesting through /item \"Sickle\" <t> on a point",
+    "craft: Gathering: NPC trade window and result line",
+    "gathering: Excavation point: examine message and pickaxe trade result line"
+   ],
    "resolution_reason": "implement-1462-w16 2026-12-22 paired trial (docs/gathering-break-depletion-observations-20261222.json): break, break with item, nothing, removal and reappearance scored for Logging. Inventory-full line and other gathering kinds are not paired.",
    "alias_sample": "craft: Logging: hatchet break with an obtained item"
   },

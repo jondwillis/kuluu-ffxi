@@ -41,8 +41,7 @@ pub const FULL_LOG_TABS: [&str; 10] = [
     "Shout",
 ];
 
-/// Tabs with Multi-window on: the reference adds Window 2 after Window 1
-/// (artifacts/implement-084c-w270/refhoriz_full_ref.png).
+/// Tabs with Multi-window on: the reference adds Window 2 after Window 1.
 pub const FULL_LOG_TABS_TWO_WINDOWS: [&str; 11] = [
     WINDOW_ONE_TAB,
     WINDOW_TWO_TAB,
@@ -236,9 +235,8 @@ fn sync_log_view_mode(mode: Res<InputMode>, mut view: ResMut<LogViewMode>) {
 
 /// Spawns the tab strip as the first child of the log window group, so it sits
 /// above the full-screen panel at the left instead of inside it. It rests on the
-/// panel's top rule, as the reference tabs do
-/// (artifacts/implement-084c-w136/fulllog_ref.png). The panel clips at its
-/// padding box, so the rule shows from inside its border.
+/// panel's top rule, as the reference tabs do. The panel clips at its padding box, so the rule
+/// shows from inside its border.
 pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
     p.spawn((
         FullLogTabStrip,

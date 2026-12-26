@@ -387,8 +387,13 @@ pub struct MapScreenState {
     pub marker_page: usize,
     /// The party page the Markers list shows; `None` shows `marker_page`.
     pub party_page: Option<usize>,
-    /// Party members held by the open-time snapshot.
+    /// Party members the open Map holds.
     pub party_rows: usize,
+    /// Counts the times the Map opened. The open-time party snapshot follows
+    /// this count, so it is always taken after the reset of the same open.
+    pub opens: u32,
+    /// The open Map has asked the server for member positions.
+    pub member_request_sent: bool,
     /// The slot list cursor, parked while the command menu owns `cursor`.
     /// The reference keeps it when the list closes.
     pub marker_cursor: usize,
@@ -505,19 +510,8 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// Image and backdrop alpha of a map that hides the world: an event map and a
 /// route chart. Linear-light equivalents fitted to the Bastok event frames
 /// (`docs/bastok-opening-map-observations.md`). The reference airship and ferry
-/// charts give the same effective coverage of about 0.2 over black
-/// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
+/// charts give the same effective coverage of about 0.2 over black.
 const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
-
-/// The reference shows the whole zone map while the Wide Scan list is open
-/// (artifacts/implement-b978-w39/wide-scan/pair_two_down.png). The player's zoom stays.
-fn drawn_map_zoom(state: &MapScreenState) -> f32 {
-    if state.mode == MapSubMode::WideScan {
-        MapZoom::MIN
-    } else {
-        state.zoom.get()
-    }
-}
 
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
@@ -528,6 +522,7 @@ impl MapScreenState {
     pub fn reset(&mut self) {
         *self = Self {
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
+            opens: self.opens,
             ..Self::default()
         };
     }
@@ -670,7 +665,7 @@ pub(crate) fn update_map_view(
             Some(Vec2::new(player.translation.x, player.translation.z))
         })
         .unwrap_or((full.min + full.max) * 0.5);
-    let visible = map_visible_window(full, focus, drawn_map_zoom(&map_state), aspect);
+    let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
     let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
     if map_state.focus != Some(held) {
         map_state.focus = Some(held);
@@ -697,6 +692,8 @@ impl MapScreenDots {
 #[derive(Resource, Default)]
 pub struct MapWidescanDots {
     pub by_index: HashMap<u16, Entity>,
+    /// Where the player stood when the open Wide Scan list appeared.
+    pub origin: Option<Vec3>,
 }
 
 #[derive(Component)]
@@ -1164,8 +1161,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                             width: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
                             height: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
                             margin: UiRect {
-                                left: pt(-whalf),
-                                top: pt(-whalf),
+                                left: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
+                                top: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
                                 ..default()
                             },
                             display: Display::None,
@@ -1210,10 +1207,14 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 MapGridAnchor,
                 Node {
-                    position_type: PositionType::Absolute,
-                    // Under the help bar, which carries the map title.
-                    top: style::space::BELOW_TOP_ROW.val(),
-                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                    // Under the help bar, which carries the map title. The map
+                    // layers are out of flow, so this starts at the corner.
+                    align_self: AlignSelf::FlexStart,
+                    margin: UiRect {
+                        top: style::space::BELOW_TOP_ROW.val(),
+                        left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                        ..default()
+                    },
                     ..default()
                 },
             ))
@@ -1305,14 +1306,17 @@ fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
 /// screen opening, so a fresh open always lands on Markers/Wide Scan/Change Map
 /// rather than whatever submode the previous session left behind. A map that an
 /// event opened keeps the state the event gave it.
-pub(crate) fn reset_map_screen_on_open(
+pub fn reset_map_screen_on_open(
     mode: Res<InputMode>,
     mut state: ResMut<MapScreenState>,
     mut was_open: Local<bool>,
 ) {
     let open = map_open(&mode);
-    if open && !*was_open && !state.event_view {
-        state.reset();
+    if open && !*was_open {
+        if !state.event_view {
+            state.reset();
+        }
+        state.opens = state.opens.wrapping_add(1);
     }
     if !open && state.event_view {
         // The event map closed by a route that did not reset the state: zone
@@ -2294,6 +2298,22 @@ mod tests {
         assert_eq!(s.zoom, zoom);
         assert_eq!(s.focus, None);
         assert_eq!(s.mode, MapSubMode::Command);
+    }
+
+    /// The map layers are placed by coordinate; the grid label is the one
+    /// node the surface lays out.
+    #[test]
+    fn the_grid_label_is_laid_out_under_the_top_row() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_map_screen).unwrap();
+        let mut anchors = world.query_filtered::<&Node, With<MapGridAnchor>>();
+        let node = anchors.single(&world).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.align_self, AlignSelf::FlexStart);
+        assert_eq!(node.margin.top, style::space::BELOW_TOP_ROW.val());
     }
 
     fn square_map() -> crate::minimap::MinimapAabb {

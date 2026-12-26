@@ -164,7 +164,7 @@ pub struct UiAdditiveMaterial {
 }
 
 /// Mean reference menu body under the Trade cells, gamma-encoded: bright and
-/// dark scanline rows averaged (artifacts/kuluu-swr-20261101 r03-trade).
+/// dark scanline rows averaged.
 pub const ADDITIVE_BODY: Vec4 = Vec4::new(24.0 / 255.0, 21.0 / 255.0, 56.0 / 255.0, 1.0);
 
 impl UiAdditiveMaterial {

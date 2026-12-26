@@ -147,8 +147,7 @@ fn unequip_all_button(focused: bool) -> MenuList {
 }
 
 /// The share of the dimming fill that leaves the bevel of an unusable cell visible, as
-/// the reference mannequin window does
-/// (artifacts/implement-084c-w191/mq_pairs.png).
+/// the reference mannequin window does.
 const UNUSABLE_DIM_SHARE: f32 = 0.5;
 
 /// Whether an unusable slot's cell is faded. The cursor lifts the fade.

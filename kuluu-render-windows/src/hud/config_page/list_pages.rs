@@ -1,6 +1,5 @@
-//! Row data of the two list pages, from the 2026-11-15 reference survey
-//! (artifacts/vxne2-spec/{chat-filters,effects}.json). Every row holds its
-//! state under its own [`ConfigKey`] so it persists per character.
+//! Row data of the two list pages, from the 2026-11-15 reference survey. Every row holds its state
+//! under its own [`ConfigKey`] so it persists per character.
 
 use super::list::{ListPage, ListRow, ListStates};
 use super::{ConfigKey, ConfigPage, HelpEntry};

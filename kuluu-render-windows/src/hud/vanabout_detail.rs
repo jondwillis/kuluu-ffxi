@@ -752,8 +752,7 @@ mod tests {
     }
 
     /// The reference draws a down triangle beside the last description line of
-    /// an objective with a second page
-    /// (artifacts/implement-084c-w336/roe_set_ref.png) and none otherwise.
+    /// an objective with a second page and none otherwise.
     #[test]
     fn only_a_detail_with_a_next_page_draws_the_down_arrow() {
         for has_next_page in [false, true] {

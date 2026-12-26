@@ -264,8 +264,7 @@ mod tests {
 
     /// A mounted player talks to no NPC or door, sends no action, and leaves
     /// the event state untouched. The reference printed
-    /// "You cannot use that command while mounted." for Toh Zonikki
-    /// (artifacts/parity-survey-61fc/w4/pairs/cl1.png).
+    /// "You cannot use that command while mounted." for Toh Zonikki.
     #[test]
     fn a_mounted_player_is_refused_before_talk_submission() {
         use kuluu_snapshot::EntityKind;

@@ -635,8 +635,7 @@ pub(super) fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
 /// sub-weapon refusal. Nothing but an accepted change sends a packet.
 ///
 /// A slot word alone removes what is worn there and prints "Equipment
-/// removed." (survey g2, artifacts/parity-survey-61fc). A slot that holds
-/// nothing was not observed; Kuluu prints nothing and sends nothing.
+/// removed.". A slot that holds nothing was not observed; Kuluu prints nothing and sends nothing.
 pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     if let Some(refusal) = super::refuse_under_costume(ctx) {
         return refusal;

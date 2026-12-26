@@ -97,7 +97,7 @@ pub const NAMING_WORD_FILE_ID: u32 = 55474;
 /// 30261102_0): a slash name at each even entry and its help line after it.
 pub const EMOTE_LIST_FILE_ID: u32 = 55676;
 
-/// The first client whose entry indices were read from (artifacts/zdd92-currencies-20261030).
+/// The first client whose entry indices were read.
 pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 
 /// Builds with directly observed indices for these tables.

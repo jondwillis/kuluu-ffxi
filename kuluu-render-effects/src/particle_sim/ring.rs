@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::RingSetup;
 
 use super::{rebuild_mesh, CameraView, CelestialClock, LiveGenerator, SpriteTemplate};
+use kuluu_render_core::element_sort::transparent_sort_bias;
 use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, RingVertex};
 
 /// Builds the ring as a triangle list in the element's own frame.
@@ -138,5 +139,9 @@ pub(super) fn collect(
         }
         triangles.extend(verts);
     }
-    out.push_element(RingElementKind::Ring, triangles);
+    out.push_element(
+        RingElementKind::Ring,
+        transparent_sort_bias(&g.def, 0),
+        triangles,
+    );
 }

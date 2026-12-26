@@ -454,8 +454,7 @@ pub enum MessageResource {
     Formats,
     /// The table of client refusal strings, such as `There is no map for this
     /// area.`. Its entries carry no chat mode; the reference printed the one
-    /// observed here in pink, which is [`ERROR_MESSAGE_CHAT_MODE`]
-    /// (artifacts/map-568a/ref-no-row-repeat.png).
+    /// observed here in pink, which is [`ERROR_MESSAGE_CHAT_MODE`].
     Refusals,
     /// The table of result lines, such as `Executing auto-disconnect.`. Its
     /// entries carry no chat mode; the reference printed the one observed
@@ -506,8 +505,7 @@ pub mod error_message {
     /// for `/mount` typed while riding (docs/action-shorthand-observations.json).
     pub const WHILE_MOUNTED: u16 = 75;
     /// "You cannot use that command while unconscious." The reference printed
-    /// it for `/heal`, `/ma` and say text typed while defeated
-    /// (artifacts/parity-survey-20261111 ref-sh52, ref-sh53).
+    /// it for `/heal`, `/ma` and say text typed while defeated.
     pub const WHILE_UNCONSCIOUS: u16 = 79;
     /// "You cannot use that command while healing."
     pub const WHILE_HEALING: u16 = 81;

@@ -2446,7 +2446,7 @@ fn south_san_doria_void_edges_hold_a_two_frame_limit_cycle() {
     }
 }
 
-/// Port San d'Oria head-on wall push from reference trace ref-rel2 (kuluu-next-0cy.32, artifacts/0cy11-w19).
+/// Port San d'Oria head-on wall push from reference trace ref-rel2.
 ///
 /// Holding forward at rotation 0 from (17.12, -142) at 0.170 per 30 Hz frame, the reference body
 /// alternates 19.340 and 19.510 on every frame and its lateral coordinate stays at -142.

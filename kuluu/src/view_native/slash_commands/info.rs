@@ -129,7 +129,7 @@ fn chat_mode_argument(word: &str) -> Option<kuluu_render::input_mode::ChatCompos
 }
 
 /// Bare, the command prints the current mode. With a mode word it sets the
-/// channel plain lines go to (artifacts/survey-c8a2/wi/ref/r5.png).
+/// channel plain lines go to.
 fn chat_mode(c: &SlashCtx) -> SlashOutcome {
     let rest = c.rest.trim();
     if !rest.is_empty() {
@@ -169,9 +169,8 @@ fn server_message(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::RequestServerMessage)
 }
 
-/// `/recast <ability>` printed `[Name] m:ss` while the ability cooled down
-/// (artifacts/parity-survey-61fc/g5). A ready ability and a name the player
-/// does not hold are unobserved. A bare `/recast` printed the command error.
+/// `/recast <ability>` printed `[Name] m:ss` while the ability cooled down. A ready ability and a
+/// name the player does not hold are unobserved. A bare `/recast` printed the command error.
 fn recast(c: &SlashCtx) -> SlashOutcome {
     let name = c.rest.trim().trim_matches('"').trim();
     if name.is_empty() {

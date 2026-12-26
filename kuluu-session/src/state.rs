@@ -1,6 +1,7 @@
 mod apply_character;
 mod apply_connection;
 mod equipment_detail;
+mod pet_ownership;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -2779,15 +2780,13 @@ impl SessionState {
             || self.chocobet.is_some()
             || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
-            || self.self_pet_targid.is_some()
-            || self.own_pet.is_some()
             || self.self_conflict != Default::default()
             || self.ballista_gauges.is_some()
-            || !self.entity_masters.is_empty()
             || !self.geo_indi.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
+        let changed = self.clear_pet_ownership() | changed;
         let changed = std::mem::take(&mut self.room_login) | changed;
         self.control_lock_kept = false;
         let changed = (std::mem::take(&mut self.control_lock) != Default::default()) | changed;
@@ -2804,11 +2803,8 @@ impl SessionState {
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
         self.shop = None;
-        self.self_pet_targid = None;
-        self.own_pet = None;
         self.self_conflict = Default::default();
         self.ballista_gauges = None;
-        self.entity_masters.clear();
         self.geo_indi.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
@@ -2836,15 +2832,6 @@ impl SessionState {
             CutsceneActor::LocalPlayer => self.char_id.filter(|&id| id != 0),
             CutsceneActor::Entity { server_id } => Some(server_id),
         }
-    }
-
-    fn clear_entity_master(&mut self, act_index: u16) -> bool {
-        let mapped = self.entity_masters.remove(&act_index).is_some();
-        let own_pet = self.self_pet_targid == Some(act_index);
-        if own_pet {
-            self.self_pet_targid = None;
-        }
-        mapped || own_pet
     }
 
     /// Drops the Records of Eminence log, currencies and completed set. The
@@ -3037,11 +3024,11 @@ impl SessionState {
             | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
-            | AgentEvent::EntityPetSet { .. }
-            | AgentEvent::EntityMasterSet { .. }
             | AgentEvent::GeoIndiUpdated { .. }
-            | AgentEvent::OwnPetSynced { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
+            AgentEvent::EntityPetSet { .. }
+            | AgentEvent::EntityMasterSet { .. }
+            | AgentEvent::OwnPetSynced { .. } => self.apply_pet_ownership(event),
             AgentEvent::EntityPatched { .. }
             | AgentEvent::ActorLevelSyncUpdated { .. }
             | AgentEvent::PositionChanged { .. }
@@ -5470,7 +5457,7 @@ pub enum AgentCommand {
     /// The s2c 0x0E1 answer starts the search-server party-list query, whose
     /// rows land in [`SessionState::party_member_list`].
     PartyMemberList,
-    /// The Full Map opened: ask for member positions (c2s 0x0D2).
+    /// Ask for member positions on the Full Map (c2s 0x0D2).
     RequestMapGroup,
 
     /// Ask a player to trade (c2s 0x032).

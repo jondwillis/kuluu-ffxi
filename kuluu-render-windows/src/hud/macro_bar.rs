@@ -6,12 +6,10 @@
 //! The host loads [`MacroLibrary`] per character; the client input owner
 //! drives [`MacroBarState`] and runs the macros.
 //!
-//! Config > Misc. 2 picks the palette's size and position
-//! (artifacts/macro-palette-568a/matrix.json, kuluu-next-vxne.8.2). Compact
-//! keeps ten slots and the row height at about 55% of the Full slot pitch and
-//! clips longer titles. Dynamic starts at the left margin and moves right of
-//! the HP/MP/TP panel while that panel shows. Static always starts right of
-//! the panel's span. The host publishes [`MacroPaletteLayout`].
+//! Config > Misc. 2 picks the palette's size and position. Compact keeps ten slots and the row
+//! height at about 55% of the Full slot pitch and clips longer titles. Dynamic starts at the left
+//! margin and moves right of the HP/MP/TP panel while that panel shows. Static always starts right
+//! of the panel's span. The host publishes [`MacroPaletteLayout`].
 use std::collections::HashMap;
 
 use bevy::prelude::*;
@@ -160,7 +158,7 @@ impl MacroLibrary {
     }
 
     /// The macros a new or reset set holds. Observed in saved reference
-    /// `mcr.dat` files (artifacts/vxne.17-c7a1/USER-a-backup/mcr.dat).
+    /// `mcr.dat` files.
     pub fn default_set() -> Vec<Macro> {
         const DEFAULTS: [(&str, &[&str]); MACROS_PER_SET] = [
             ("Find", &["/party <t> sighted!"]),

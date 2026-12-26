@@ -1075,8 +1075,7 @@ mod tests {
         }
     }
 
-    /// The reference draws the header bold italic, and each row's name and party number italic
-    /// (artifacts/implement-084c-w351/r21_ref.png).
+    /// The reference draws the header bold italic, and each row's name and party number italic.
     #[test]
     fn the_results_header_names_and_party_number_are_italic() {
         use crate::hud::typography::{CatalogueItalic, MenuLabelFace};
@@ -1104,7 +1103,7 @@ mod tests {
     }
 
     /// The reference count stands just after the title, in the column where a result row's name
-    /// starts, and `more` stays at the right end (artifacts/implement-084c-w351/r21_ref.png).
+    /// starts, and `more` stays at the right end.
     #[test]
     fn the_result_count_stands_after_the_title_in_the_name_column() {
         use crate::hud::style::points_of;
@@ -1160,7 +1159,7 @@ mod tests {
     }
 
     /// A result row has the columns of a Member List row, whose name the reference starts
-    /// 133 px right of the opening bracket (artifacts/implement-084c-w351/r21_ref.png).
+    /// 133 px right of the opening bracket.
     #[test]
     fn a_result_row_places_the_name_as_the_reference_does() {
         use crate::hud::style::{points_of, text_size};

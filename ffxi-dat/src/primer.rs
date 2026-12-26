@@ -4,8 +4,7 @@
 //! 55678 to `ROM/332/48.DAT` and `ROM/332/49.DAT` on game 30261102_0. The
 //! Japanese pair is 55557 and 55558 (`ROM/332/46.DAT` and `47.DAT`); the
 //! English pair is the next language slot. Each file rotates every byte left
-//! by 3 bits. The reference lists these strings in the same order
-//! (artifacts/parity-survey-20261111/pairs/r07-primer.png, ref-r1/r08r.png).
+//! by 3 bits. The reference lists these strings in the same order.
 //!
 //! Layout, read from the install and not from any other implementation: both
 //! files hold 0x1400-byte blocks. A block starts with a `u32` id. In the topic

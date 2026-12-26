@@ -6914,6 +6914,8 @@ fn rebuild_mesh_shifted(
     let mut colors = Vec::with_capacity(n * verts_per);
     let mut factors = Vec::with_capacity(n * verts_per);
     let mut indices = Vec::with_capacity(n * g.template.indices.len());
+    // Each vertex's place in its element's ground square.
+    let mut squares = g.footprint.map(|_| Vec::with_capacity(n * verts_per));
     // The specular layer reads the vertex normal in the element's mesh frame.
     let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
     let axial = is_axial_camera_billboard(g);
@@ -6975,6 +6977,9 @@ fn rebuild_mesh_shifted(
                 };
                 let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
                 if let Some(footprint) = g.footprint {
+                    if let Some(squares) = squares.as_mut() {
+                        squares.push(footprint.square(&g.entity_world, oriented).to_array());
+                    }
                     oriented = footprint.offset(&g.entity_world, centre, oriented);
                 }
                 let point = if g.camera_space {
@@ -7014,6 +7019,10 @@ fn rebuild_mesh_shifted(
     if let Some(mut normals) = normals {
         normals.resize(positions.len(), [0.0; 3]);
         mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    }
+    if let Some(mut squares) = squares {
+        squares.resize(positions.len(), [0.0; 2]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, squares);
     }
 
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);

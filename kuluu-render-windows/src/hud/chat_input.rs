@@ -275,8 +275,7 @@ fn composer_width_px(text: &str) -> f32 {
 }
 
 /// From the bar's left edge to where a message starts after a short chat
-/// command, where the reference phrase list starts
-/// (artifacts/implement-084c-w167/bracket_pair_4x.png).
+/// command, where the reference phrase list starts.
 pub(super) fn message_start_px() -> f32 {
     INPUT_BORDER_PX + INPUT_PADDING_PX + COMMAND_PREFIX_CELLS * style::text_size::CHAT_CELL_PX
 }
@@ -933,8 +932,7 @@ mod tests {
         }
     }
 
-    /// The reference line spans 959 px at 1280x720
-    /// (artifacts/implement-084c-w153/pchat_long_ref.png).
+    /// The reference line spans 959 px at 1280x720.
     #[test]
     fn a_long_composer_line_lays_out_near_the_reference_width() {
         let line = "two three four five six seven eight nine ten eleven twelve thirteen \

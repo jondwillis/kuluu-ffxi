@@ -1105,9 +1105,8 @@ fn config_opens_the_observed_categories_and_advanced_holds_settings() {
     assert_eq!(top(&stack), (MenuKind::Root, config_row));
 }
 
-/// kuluu-next-awa (artifacts/awa-macros-20261030): Macros opens the
-/// shell, the book list pages and wraps, a book opens its inert Options,
-/// and Escape walks back one level at a time.
+/// kuluu-next-awa: Macros opens the shell, the book list pages and wraps, a book opens its inert
+/// Options, and Escape walks back one level at a time.
 #[test]
 fn macros_open_the_observed_book_shell_and_send_nothing() {
     let mut harness = Harness::new();

@@ -2523,7 +2523,7 @@ mod tests {
     }
 
     /// The offered item is described on the shared item card: the plate, a white name and
-    /// proportional text (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    /// proportional text.
     #[test]
     fn the_trade_card_is_the_item_description_card() {
         use crate::hud::item_screen::card_checks;
@@ -2563,7 +2563,7 @@ mod tests {
     }
 
     /// The item lists of the other windows use the compact row, whose name starts where the
-    /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    /// reference draws it.
     #[test]
     fn trade_rows_are_the_shared_compact_item_rows() {
         use crate::hud::list_view;

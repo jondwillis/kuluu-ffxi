@@ -1,7 +1,7 @@
 //! Server-to-client packet handlers, one module per packet domain.
 //!
-//! Each domain lists the opcodes it owns. [`dispatch`] finds the one domain for an opcode, and a
-//! test rejects an opcode that two domains claim.
+//! Each domain lists the opcodes it owns. [`dispatch`] finds the one domain for an opcode, and
+//! tests reject an opcode that two domains claim and a match arm that the list lacks.
 
 use super::*;
 
@@ -56,6 +56,84 @@ pub(super) fn dispatch(
 #[cfg(test)]
 mod tests {
     use super::DOMAINS;
+    use std::collections::BTreeSet;
+
+    const SOURCES: &[(&str, &str)] = &[
+        ("zone.rs", include_str!("zone.rs")),
+        ("login.rs", include_str!("login.rs")),
+        ("char_update.rs", include_str!("char_update.rs")),
+        ("entity.rs", include_str!("entity.rs")),
+        ("combat.rs", include_str!("combat.rs")),
+        ("shop.rs", include_str!("shop.rs")),
+        ("trade.rs", include_str!("trade.rs")),
+        ("inventory.rs", include_str!("inventory.rs")),
+        ("chat.rs", include_str!("chat.rs")),
+        ("party.rs", include_str!("party.rs")),
+        ("event.rs", include_str!("event.rs")),
+        ("status.rs", include_str!("status.rs")),
+    ];
+
+    /// The names in the module's `OPCODES` list, as written.
+    fn listed(source: &str) -> BTreeSet<String> {
+        let (_, rest) = source
+            .split_once("const OPCODES: &[u16] = &[")
+            .expect("an OPCODES list");
+        let (list, _) = rest.split_once("];").expect("the end of the list");
+        list.split(',')
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// The opcode patterns of the module's `match sub.opcode` arms, as written. Reads the
+    /// rustfmt layout: each arm pattern starts one level inside the match.
+    fn matched(source: &str) -> BTreeSet<String> {
+        let (before, body) = source
+            .split_once("match sub.opcode {\n")
+            .expect("a match on the opcode");
+        let opening = before.rsplit('\n').next().unwrap_or_default();
+        let arm_depth = opening.len() - opening.trim_start().len() + 4;
+        let mut found = BTreeSet::new();
+        let mut pattern = String::new();
+        for line in body.lines() {
+            let text = line.trim_start();
+            let depth = line.len() - text.len();
+            if text.is_empty() {
+                continue;
+            }
+            if depth < arm_depth {
+                break;
+            }
+            if depth > arm_depth || text.starts_with(['}', ')', ']', '/', '#']) {
+                continue;
+            }
+            pattern.push_str(text);
+            let Some((head, _)) = pattern.split_once("=>") else {
+                continue;
+            };
+            let head = head.split(" if ").next().unwrap_or_default();
+            let head = head.split_once('@').map_or(head, |(_, bound)| bound);
+            found.extend(
+                head.split('|')
+                    .map(|name| name.trim_matches([' ', '(', ')']))
+                    .filter(|name| !name.is_empty() && *name != "_")
+                    .map(str::to_owned),
+            );
+            pattern.clear();
+        }
+        found
+    }
+
+    /// An arm that the list lacks never receives its packets, because [`super::dispatch`]
+    /// routes by the list.
+    #[test]
+    fn each_domain_lists_exactly_the_opcodes_it_matches() {
+        assert_eq!(SOURCES.len(), DOMAINS.len(), "name each domain's source");
+        for (name, source) in SOURCES {
+            assert_eq!(matched(source), listed(source), "{name}");
+        }
+    }
 
     #[test]
     fn no_opcode_is_registered_by_two_domains() {

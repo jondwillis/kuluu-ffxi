@@ -38,8 +38,7 @@ pub(super) const LIST_INDENT: style::Length = style::Length::points(40.0);
 const QUESTION_INDENT: style::Length = style::Length::points(22.0);
 /// Room above the examine question, its answers' row height and the room
 /// between the question and the first answer. The reference stands them lower
-/// and further apart than the list rows
-/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+/// and further apart than the list rows.
 const EXAMINE_TOP: style::Length = style::space::MARGIN.times(1.5);
 const EXAMINE_ROW_HEIGHT: style::Length = style::space::MARGIN.times(2.5);
 const EXAMINE_ANSWER_GAP: style::Length = style::space::MARGIN;
@@ -47,8 +46,7 @@ const EXAMINE_ANSWER_GAP: style::Length = style::space::MARGIN;
 /// answers stand twice as far from the frame as the question does.
 const EXAMINE_ANSWER_INDENT: style::Length = style::space::MARGIN.times(1.5);
 /// Orb mark of a not yet examined item: diameter, and room left of it in its
-/// row. The reference orb is yellow (sampled 213, 213, 98 from
-/// artifacts/parity-survey-61fc/g5/pairs/k2c.png).
+/// row. The reference orb is yellow (sampled 213, 213, 98).
 const ORB_SIZE: style::Length = style::Length::points(8.0);
 const ORB_LEFT: style::Length = style::Length::points(6.0);
 const ORB_RGB: [u8; 3] = [217, 217, 97];

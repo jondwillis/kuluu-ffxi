@@ -201,8 +201,7 @@ fn dismiss_log_rows(
 /// text line of its oldest row every [`LogWindowSettings::secs_per_row`] down
 /// to its Minimum lines. A wrapped row therefore takes one interval per text
 /// line, as the reference's two-line Home Point message went from two lines
-/// to one and then none (artifacts/chat-cf72-w6/ref-ev2-times.json). A panel
-/// without reactive sizing always shows every row that fits.
+/// to one and then none. A panel without reactive sizing always shows every row that fits.
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct ChatPanelDecay {
     /// Absolute session chat lines already counted.
@@ -279,8 +278,7 @@ impl ChatPanelDecay {
     }
 
     /// A zone entry opens the whole window once, as the reference does at
-    /// login and after a zone change
-    /// (artifacts/nameplate-size-20261110/reference-v34-chatzone).
+    /// login and after a zone change.
     pub fn zone_entered(&mut self, entry: ZoneEntry, cap: usize, now: f32) {
         if self.seen_zone_entry != Some(entry) {
             self.seen_zone_entry = Some(entry);
@@ -629,26 +627,21 @@ const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 120);
 // Mode 131 regime reward lines measure the same, (255,255,209) to (255,255,221).
 const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 218);
 // Baseline reference server message glyph cores measure about (206,108,255)
-// over the outdoor log (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png,
-// reference-v34-chatzone/61-z008.png).
+// over the outdoor log.
 const SERVER_MESSAGE_TEXT_COLOR: Color = Color::srgb_u8(206, 108, 255);
-// Baseline reference say line glyph cores measure (255,255,255)
-// (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+// Baseline reference say line glyph cores measure (255,255,255).
 const SAY_TEXT_COLOR: Color = Color::WHITE;
-// Baseline reference area line glyph cores measure (255,255,255)
-// (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
+// Baseline reference area line glyph cores measure (255,255,255).
 const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
 /// The reference colour of a game-table line by its log mode. `None` in
 /// the result marks a mode that was not observed.
 ///
 /// Zone dialog entries 3, 43 and 70 of Bastok Markets give the absent mode
-/// and A1 (artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png).
-/// One system message per mode gives the others (reference-v31-sysmodes and
-/// reference-v32-sysmodes under the same root). The reference shades each
-/// glyph from top to bottom; these are mid-glyph values.
+/// and A1. One system message per mode gives the others. The reference shades each glyph from
+/// top to bottom; these are mid-glyph values.
 fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
     Some(match log_mode {
-        // Mode 142 (a shop greeting, artifacts/parity-survey-61fc/g5/ref1/v1.png) reads white.
+        // Mode 142 (a shop greeting) reads white.
         // Mode 157, the command error echo and error, reads white
         // (docs/slash-command-november-retrial-observations.json).
         // Status gain lines (101 self, 111 other) and status end lines (191)
@@ -674,10 +667,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(123) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
-        // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
-        // top): a monster's miss on the player (29) is white, a monster's hit
-        // on the player (28) is salmon, and the player's own miss (21) is
-        // white.
+        // The fighter's own view: a monster's miss on the player (29) is white, a
+        // monster's hit on the player (28) is salmon, and the player's own miss (21)
+        // is white.
         Some(21 | 29) => Color::WHITE,
         Some(28) => MONSTER_HIT_ON_PLAYER_COLOR,
         // The "Effects others resist" row, measured on mode 69.
@@ -699,7 +691,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // (docs/combat-gm-paired-observations-20261201.json).
         Some(26 | 33 | 41) => Color::WHITE,
         // A party member's defeat line, a mid-glyph sample of the reference's
-        // top-to-bottom shading (artifacts/parity-survey-61fc/u1/c3-log.png).
+        // top-to-bottom shading.
         Some(37) => MEMBER_DEFEAT_COLOR,
         // Another player's search comment: dominant glyph samples in
         // docs/search-result-options-observations-20261223.json.
@@ -708,8 +700,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json.
         Some(135) => Color::srgb_u8(240, 240, 224),
         Some(208) => Color::srgb_u8(224, 183, 255),
-        // A trust's own line; mid-glyph sample of the reference's cyan
-        // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
+        // A trust's own line; mid-glyph sample of the reference's cyan.
         Some(210) => Color::srgb_u8(142, 255, 255),
         Some(GAME_MESSAGE_FAINT_LOG_MODE) => FAINT_GAME_MESSAGE_COLOR,
         Some(_) => return None,
@@ -737,10 +728,7 @@ const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 /// The glyph level of mode 161, which the reference adds to the log
 /// background, inferred as 128. Its glyph cores less the background beside
 /// them measure 130 to 139 in each channel, centred near 135, over backgrounds
-/// from (25,23,31) to (46,43,75) (artifacts/survey-8409-n/ref/t01-tallystart.png
-/// and t02-control.png, artifacts/parity-survey-20261111/ref-sh69/kox8.png).
-/// The same measurement reads about 6 above the level Kuluu adds
-/// (artifacts/implement-1462/b6/conq_kuluu.png).
+/// from (25,23,31) to (46,43,75). The same measurement reads about 6 above the level Kuluu adds.
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
 /// The event message that holds for input. Its newest matching log line ends
@@ -773,8 +761,7 @@ impl HeldChatLine {
 }
 
 /// The reference draws a small down-pointing arrowhead directly after the last
-/// character (artifacts/event-homepoint-live-20261110/reference-v1/10-trigger.png).
-/// This glyph stands in for that art.
+/// character. This glyph stands in for that art.
 pub const PROMPT_MARKER: &str = "\u{25BC}";
 /// Mean of the reference arrowhead's body pixels in the same frame.
 const PROMPT_MARKER_COLOR: Color = Color::srgb_u8(158, 139, 144);
@@ -1250,8 +1237,7 @@ pub fn update_chat_panel(
             // The reference keeps the log's rows while an event frame is open
             // and starts the idle hide when it closes. A Home Point message
             // and its selection kept two rows for 8 s, then one row dropped
-            // 5 s after the close and the other 5 s later
-            // (artifacts/chat-cf72-w6/ref-ev2-times.json).
+            // 5 s after the close and the other 5 s later.
             decay.keep(now);
         }
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
@@ -1590,9 +1576,7 @@ impl ChatPalette {
 }
 
 /// The indent the reference gives every line of one message after the first,
-/// for a break inside the message and for a wrapped line: two cells
-/// (docs/dialog-symbol-observations.json;
-/// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
+/// for a break inside the message and for a wrapped line: two cells.
 const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::CHAT_CELL_PX;
 
 /// The log mode of a zone dialog message, such as a shop greeting.
@@ -5444,8 +5428,7 @@ mod tests {
         );
     }
 
-    /// The server's longest welcome line spans 746 px in the reference at 1280x720
-    /// (artifacts/implement-084c-w115/itemmenu_ref.png).
+    /// The server's longest welcome line spans 746 px in the reference at 1280x720.
     #[test]
     fn a_log_line_lays_out_near_the_reference_width() {
         let line =

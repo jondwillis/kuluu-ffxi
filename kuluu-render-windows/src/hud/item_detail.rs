@@ -896,9 +896,7 @@ pub fn item_detail_open(mode: &InputMode) -> bool {
 mod tests {
     use super::*;
 
-    /// Card line widths measured in the reference at 1280x720
-    /// (artifacts/implement-084c-w87/items_ref.png,
-    /// artifacts/implement-084c-w115/itemdesc_ref.png).
+    /// Card line widths measured in the reference at 1280x720.
     #[test]
     fn card_lines_lay_out_near_the_reference_width() {
         use kuluu_render_ui::ui_style::text_size;

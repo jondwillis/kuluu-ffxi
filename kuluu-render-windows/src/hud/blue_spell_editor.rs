@@ -315,8 +315,7 @@ fn box_title(panel: &mut ChildSpawnerCommands, text: &str) {
     spawn_title_row(panel, |row| spawn_title(row, (), text));
 }
 
-/// The reference draws the slot list 179 and the spell list 180 wide
-/// (artifacts/xfr0.11-blue-detail-ref/s08_513_ref.png). The detail pane spans both.
+/// The reference draws the slot list 179 and the spell list 180 wide. The detail pane spans both.
 const LIST_WIDTH: Length = Length::points(180.0);
 /// Height of the reference Total Points/Max box, in the same frame.
 const POINTS_HEIGHT: Length = Length::points(53.0);
@@ -919,8 +918,7 @@ mod tests {
         }
     }
 
-    /// Row widths measured in the reference at 1280x720
-    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    /// Row widths measured in the reference at 1280x720.
     #[test]
     fn spell_rows_lay_out_near_the_reference_width() {
         for (name, reference) in [
@@ -1069,8 +1067,7 @@ mod tests {
     }
 
     /// The reference draws this box as the Status window draws its own: slanted
-    /// text, attribute values mid-column and no rule beside the points title
-    /// (artifacts/implement-084c-w302/setup/setsp.png).
+    /// text, attribute values mid-column and no rule beside the points title.
     #[test]
     fn the_status_box_takes_the_status_window_rows_and_the_points_title_no_rule() {
         let mut status = status_sidebar_model(&Default::default(), &Default::default());
@@ -1142,7 +1139,7 @@ mod tests {
     }
 
     /// The reference letters the points title and value as large as the Status window's
-    /// name, and spaces the slash (artifacts/implement-084c-w302/setup/setsp.png).
+    /// name, and spaces the slash.
     #[test]
     fn the_points_box_takes_the_status_name_style() {
         use crate::hud::status_sidebar::status_name_style;

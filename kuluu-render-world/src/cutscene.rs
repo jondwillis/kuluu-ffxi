@@ -330,6 +330,7 @@ pub fn release_cutscene_control(
     dissolve: Option<ResMut<crate::shot_dissolve::ShotDissolve>>,
     other_pcs: Option<ResMut<kuluu_render_actors::event_other_pcs::EventOtherPcHide>>,
 ) {
+    debug!(was_active = mode.active, "cutscene mode: session boundary");
     *mode = CutsceneMode::default();
     fade.clear();
     if let Some(mut add) = add {
@@ -591,6 +592,22 @@ mod tests {
         step(&mut app, 1.0);
         assert!(!app.world().resource::<HudHidden>().cutscene);
         assert!(!app.world().resource::<CutsceneMode>().camera_locked);
+    }
+
+    /// A map load or restore runs inside an event, which stays active across both.
+    #[test]
+    fn a_scene_map_load_and_restore_leave_the_event_active() {
+        let mut app = test_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 214 });
+        step(&mut app, 1.0);
+        for cue in [
+            CutsceneCue::SceneMapLoad { map: 86 },
+            CutsceneCue::SceneMapRestore,
+        ] {
+            push(&mut app, ViewerEvent::Cutscene { cue });
+            step(&mut app, 1.0);
+            assert!(app.world().resource::<CutsceneMode>().active);
+        }
     }
 
     /// 0x20 0 writes only the control lock, so the running event keeps holding the player,

@@ -581,6 +581,7 @@ fn drive_zone_overlay_fade(
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
     mut fade_in: ResMut<ArrivalFadeIn>,
     door_exit: Option<Res<kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
+    mmb_queue: Option<Res<kuluu_render::dat_mmb::MmbLoadQueue>>,
     (screen_fade, zone_dats, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Option<Res<kuluu_render::zone_dat::ZoneDats>>,
@@ -660,6 +661,10 @@ fn drive_zone_overlay_fade(
         && collision.source_file_id() == want_file_id
         // The sky, particles, lights and sounds take the zone DAT after its read lands.
         && zone_dats.is_none_or(|dats| dats.settled(want_file_id))
+        // The zone's models spawn after its collision, so a reveal on collision alone can show
+        // the sea without the ship around the player. MAX_HOLD_SECS bounds a placement that
+        // never loads.
+        && mmb_queue.is_none_or(|queue| !queue.near_placements_waiting)
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;
@@ -1481,6 +1486,21 @@ mod tests {
         run_secs(&mut app, 1.0 + 1.0 + EVENT_REVEAL_SECS + FADE_IN_SECS);
         assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
         assert!(!app.world().resource::<PositionTimeoutFired>().0);
+    }
+
+    /// A zone whose collision is in but whose near models are not stays black, and a model
+    /// that never loads cannot hold the screen past the backstop.
+    #[test]
+    fn the_overlay_waits_for_the_near_placements_up_to_the_backstop() {
+        let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), false);
+        app.insert_resource(kuluu_render::dat_mmb::MmbLoadQueue {
+            near_placements_waiting: true,
+            ..Default::default()
+        });
+        run_secs(&mut app, MAX_HOLD_SECS - 1.0);
+        assert!(matches!(overlay(&app), ZoneOverlayFade::Holding { .. }));
+        run_secs(&mut app, 1.0 + FADE_IN_SECS + 0.5);
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
     }
 
     #[test]

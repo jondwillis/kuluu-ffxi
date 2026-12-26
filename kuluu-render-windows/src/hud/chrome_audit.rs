@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use bevy::prelude::*;
 
-use super::{add_hud_spawners, HudArtPlugins, HudPlugin};
+use super::{add_hud_spawners, HudArtPlugins, HudPlugins};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
 use kuluu_render_ui::ui_element_atlas::{
@@ -70,7 +70,7 @@ fn baseline_app(install: &EmptyInstall) -> App {
                 .unwrap()
                 .with_overlays(Vec::new()),
         ))));
-    app.add_plugins((HudPlugin, HudArtPlugins));
+    app.add_plugins((HudPlugins, HudArtPlugins));
     add_hud_spawners(&mut app, Startup);
     app.add_plugins(super::mog_house_menu::MogHouseMenuPresentationPlugin::new(
         Startup,

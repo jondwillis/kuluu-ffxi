@@ -191,7 +191,11 @@ pub fn load_or_default() -> (Bindings, PersistedKeybinds) {
             return (kb.clone().into_bindings(), kb);
         }
     };
-    let store = KeybindsStore::new(path);
+    load_or_default_from(&KeybindsStore::new(path))
+}
+
+/// The bindings `store` holds, or the first-run layout when its file is missing or unreadable.
+pub fn load_or_default_from(store: &KeybindsStore) -> (Bindings, PersistedKeybinds) {
     match store.load() {
         Ok(Some(kb)) => (kb.clone().into_bindings(), kb),
         Ok(None) => {

@@ -464,8 +464,7 @@ mod tests {
 
     /// The reference draws both Logout Destination choices, Gamepad and Display
     /// as small pills, each label inside its pill, and marks the chosen
-    /// destination with a line under it
-    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    /// destination with a line under it.
     #[test]
     fn the_choices_and_the_setting_buttons_are_pills() {
         use bevy::ecs::system::RunSystemOnce;

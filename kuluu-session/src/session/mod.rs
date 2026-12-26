@@ -2022,9 +2022,8 @@ struct KeepaliveStart {
     /// The search server listens beside the auth/lobby ports on
     /// session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
-    /// The reference shows the server message in the chat log after login
-    /// (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
-    /// after a zone change is not observed, so only the login zone asks.
+    /// The reference shows the server message in the chat log after login. Its behaviour after a
+    /// zone change is not observed, so only the login zone asks.
     request_server_message: bool,
     /// The lobby login's masks, for c2s 0x0E0.
     login: crate::lobby_client::LoginMasks,
@@ -2130,7 +2129,7 @@ pub async fn run_event_folder_with_action_receipts(
                 s.ability_recasts_received,
                 s.received_miscdata_job_operands,
             );
-            let pet_ownership = (s.self_pet_targid, s.entity_masters.len());
+            let pet_ownership = s.pet_ownership_receipt();
             let control_lock = s.control_lock;
             let changed = s.apply_event(&event);
             if let Some(receipts) = receipts.as_mut() {
@@ -2139,7 +2138,7 @@ pub async fn run_event_folder_with_action_receipts(
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
-                    || pet_ownership != (s.self_pet_targid, s.entity_masters.len())
+                    || pet_ownership != s.pet_ownership_receipt()
                     || control_lock != s.control_lock
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
@@ -2338,8 +2337,7 @@ fn emit_zone_message_chat(
                         if let Some((_, log_mode)) = &line {
                             // A TALKNUM-family entry without a mode of its own takes
                             // the packet Type's mode from the shared table: Type 0 is
-                            // 142 (Moogle lease lines, shop greeting, Signet receipt;
-                            // artifacts/parity-survey-61fc g5, g8).
+                            // 142 (Moogle lease lines, shop greeting, Signet receipt).
                             zone_channel = ChatChannel::GameMessage {
                                 log_mode: log_mode.or(Some(msg.chat_mode)),
                             };

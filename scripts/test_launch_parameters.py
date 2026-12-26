@@ -55,6 +55,7 @@ class LaunchParameters(unittest.TestCase):
     def test_reference_refuses_a_control_port_another_reference_holds(self):
         module = load('run-reference')
         module.DATA = self.root
+        args = ['run-reference', '--credentials', str(self.credentials), '--reference-root', str(self.reference_root)]
         with socket.socket() as other:
             other.bind(('127.0.0.1', 0))
             other.listen()
@@ -62,8 +63,11 @@ class LaunchParameters(unittest.TestCase):
             self.assertFalse(module.control_port_free(port))
             leases = str(self.root / 'leases')
             with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port), 'KULUU_LEASE_DIR': leases}, clear=True), \
-                    patch('sys.argv', ['run-reference', '--credentials', str(self.credentials)]), \
+                    patch('sys.argv', args), \
                     patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
+                    patch.object(module, 'link_beads', lambda root: False), \
+                    patch.object(module, 'check_game_build', lambda ref, game: None), \
+                    patch.object(module, 'inspect_executable', lambda exe, marker=None: ('0' * 64, True)), \
                     patch.object(module, 'keep_user_focus', lambda: None), \
                     patch.object(module, 'admit', lambda kind: None), \
                     contextlib.redirect_stderr(io.StringIO()) as note:

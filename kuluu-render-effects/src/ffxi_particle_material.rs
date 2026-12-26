@@ -502,8 +502,7 @@ impl FfxiParticleMaterial {
     ///   docs/impl-lamp-w79-trial-observations-20261206.json has the crops.
     /// - An untextured SRCALPHA / ONE element. Its linear sum is exact over black, as
     ///   matched on the dn00 hearth glow, but too dark over lit stone. The West Ronfaure
-    ///   gate wash `gin2` left pillar M at red 74 against the reference 96
-    ///   (kuluu-next-45l.4, artifacts/45l-r18).
+    ///   gate wash `gin2` left pillar M at red 74 against the reference 96.
     ///
     /// - A textured reverse-subtract element. The reference subtracts stored bytes, so a dark
     ///   wall loses the same amount as a bright floor and can reach zero. In linear light

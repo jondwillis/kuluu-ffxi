@@ -1,0 +1,37 @@
+{
+ "title": "Why the Map lost its party page, and the member request rules",
+ "actor": "implement-084c-w593",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-rvly.31"
+ ],
+ "identity": {
+  "host": "laptop",
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu_measured": "77c2d1965",
+  "kuluu_change": "not compiled and not run by the author",
+  "kuluu_change_undone": "72ef42a5e, undone by 6c649741e"
+ },
+ "measured_by_implement_084c_w581": {
+  "frames": "artifacts/implement-084c-w581/rvly31/",
+  "request": "The reference sends c2s 0x0D2 (u32 zone) on the first Markers page turn after Enter, not on Map open, and once for each Map open.",
+  "reply": "s2c 0x0A0, one packet for each member, the player included: u32 id, u32 zone, f32 east, height, north. Captured: a00cc0020d000000e6000000cdcc2cc0000000400000a0c1.",
+  "pages": "Red, green, then the party page. A member 83 yalms away got a row and a blue square.",
+  "kuluu_77c2d1965": "Member 3 yalms away: blue square, but the pages alternate red and green only. Member 57 yalms away: the reply arrived, no square and no row."
+ },
+ "cause_far_member": {
+  "status": "read in the source, certain",
+  "text": "The status handler had an arm for 0x0A0, but its opcode list did not name 0x0A0. The packet router looks only at that list, so it dropped the reply before the arm. The decoder test and the pin test each passed because neither went through the router."
+ },
+ "cause_near_member": {
+  "status": "read in the source, the order in the failed build is inferred",
+  "text": "Two systems each found the Map open edge for themselves: the reset of the Map state, and the party snapshot after it. Nothing orders the key input against them. When input opens the Map between the two, the snapshot stores the pins and the row count in that frame. The reset sees the edge one frame later and sets the row count to 0. The snapshot does not run again. The pins stay, so the square is drawn; with a row count of 0 the list has only its two own pages. The older build had the same gap; adding systems to the schedule can change the order that the scheduler picks."
+ },
+ "rule": [
+  "The reset counts each Map open. The party snapshot follows that count, so it always runs after the reset of the same open.",
+  "The first page turn sends the request. Closing the Map or a new open rearms it.",
+  "A reported member with a loaded actor keeps its one pin at the actor.",
+  "A reported member gets a pin when the collision map number at its position equals the player's, as the reference compares them."
+ ],
+ "read_not_measured": "The reference also asks when Enter opens the list directly on a party page. Kuluu asks on the first page turn only."
+}

@@ -123,7 +123,7 @@ pub(super) enum EquipRole {
     StorageRow(usize),
 }
 
-/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+/// This screen's item detail badge row.
 #[derive(Component)]
 pub(crate) struct EquipDetailBadges;
 
@@ -487,17 +487,12 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             ));
                                             row.spawn(super::list_view::compact_slot_plate())
                                                 .with_children(|slot| {
+                                                    let mut node =
+                                                        super::list_view::compact_icon_node();
+                                                    node.display = Display::None;
                                                     slot.spawn((
                                                         EquipIcon(IconSlot::Storage(i)),
-                                                        Node {
-                                                            position_type: PositionType::Absolute,
-                                                            left: pt(-1.0),
-                                                            top: pt(-2.0),
-                                                            width: pt(16.0),
-                                                            height: pt(16.0),
-                                                            display: Display::None,
-                                                            ..default()
-                                                        },
+                                                        node,
                                                         ImageNode::new(placeholder.clone()),
                                                     ))
                                                     .with_children(|icon| {
@@ -1419,7 +1414,7 @@ mod tests {
     use super::*;
 
     /// The reference draws "Storage Options" bold italic and spaced to about 110 px at
-    /// 1280x720 (artifacts/implement-084c-w115/equipment_ref.png).
+    /// 1280x720.
     #[test]
     fn the_storage_header_takes_the_shared_heading_style() {
         use crate::hud::typography::MenuLabelFace;
@@ -1444,8 +1439,7 @@ mod tests {
         );
     }
 
-    /// The header is white, and its arrow is the full-size triangle
-    /// (artifacts/implement-084c-w115/equipment_ref.png).
+    /// The header is white, and its arrow is the full-size triangle.
     #[test]
     fn the_storage_header_is_white_with_a_full_size_arrow() {
         let mut app = App::new();

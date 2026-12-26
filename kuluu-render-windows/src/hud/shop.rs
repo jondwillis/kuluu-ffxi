@@ -735,9 +735,7 @@ pub(crate) struct ShopScrollTrack;
 pub(crate) struct ShopScrollThumb;
 
 /// The share of the shared list pane that the ware list takes on a shop with no
-/// guild rank; [`RANK_COLUMN_PX`] adds to it on a shop that names one
-/// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png and
-/// artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png).
+/// guild rank; [`RANK_COLUMN_PX`] adds to it on a shop that names one.
 const PLAIN_LIST_SHARE: f32 = 0.75;
 const PLAIN_LIST_WIDTH: style::Length = style::space::LIST_PANE_WIDTH.times(PLAIN_LIST_SHARE);
 const GIL_BOX_PX: f32 = 116.0;
@@ -1625,10 +1623,8 @@ mod tests {
         (width, shown)
     }
 
-    /// The reference list is 274 wide on a shop with no guild rank
-    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png) and
-    /// 382 wide where it names ranks
-    /// (artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png).
+    /// The reference list is 274 wide on a shop with no guild rank and 382 wide where it names
+    /// ranks.
     #[test]
     fn the_list_takes_the_rank_column_only_where_a_row_names_a_rank() {
         let mut plain = listing_app(SceneSnapshot {
@@ -1652,7 +1648,7 @@ mod tests {
     }
 
     /// The reference shop card stands the icon on a grey plate and draws the name
-    /// white (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    /// white.
     #[test]
     fn the_detail_icon_stands_on_a_plate_under_a_white_name() {
         let mut app = listing_app(SceneSnapshot {
@@ -1675,8 +1671,7 @@ mod tests {
     }
 
     /// The shop describes its focused ware on the shared item card: the plate, a white
-    /// name and proportional text
-    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+    /// name and proportional text.
     #[test]
     fn the_shop_card_is_the_item_description_card() {
         use crate::hud::item_screen::card_checks;

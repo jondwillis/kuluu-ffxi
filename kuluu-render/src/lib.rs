@@ -301,7 +301,7 @@ pub use graphics_settings::{
     DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
     QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
-pub use hud::{add_hud_spawners, HudPlugin};
+pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,
     PassiveCursorFocus, PassiveCursorState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,
@@ -340,6 +340,9 @@ use bevy::prelude::*;
 /// The default includes every graphics enhancement plugin; [`Self::reference`]
 /// omits them. Position-derived sub-area selection is an optional port addition
 /// and stays omitted unless selected with `with_position_derived_sub_area_fallback`.
+/// Entity names draw oblique; `set` the
+/// [`entity_typography::EntityTypographyPlugin`] member to change the face, or
+/// disable it to keep the body face.
 pub struct ViewerPlugins<S> {
     _marker: PhantomData<fn() -> S>,
     enhanced_graphics: bool,
@@ -481,6 +484,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
+            .add(entity_typography::EntityTypographyPlugin::default())
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
@@ -753,6 +757,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins((
             scheduler_runtime::SchedulerRuntimePlugin,
+            kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin,
             scheduler_runtime::ServerActorRoutinePlugin,
             scheduler_runtime::SynthesisEffectPlugin,
             scheduler_runtime::NpcTurnRoutinePlugin,
@@ -835,7 +840,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<nameplate_billboard::OverheadNames>()
             .init_resource::<nameplate_billboard::NameplateBillboardDebug>()
             .init_resource::<ui_font::UiFont>()
-            .add_plugins(entity_typography::EntityTypographyPlugin::default())
             .add_plugins(nameplate_color::NameColorPlugin)
             .add_plugins(PickingPlugin)
             .add_plugins((CursorPlugin, game_pointer::GamePointerSpritePlugin))

@@ -937,8 +937,7 @@ pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
 
 /// The unit travel direction `(forward, strafe)` of one locked-on or
 /// first-person step. The reference follows the stick angle while locked on and
-/// steps at the full speed of the sector it falls in
-/// (artifacts/implement-b978-w40/recheck43/), so only the direction counts.
+/// steps at the full speed of the sector it falls in, so only the direction counts.
 pub fn travel_direction(forward: f32, strafe: f32) -> (f32, f32) {
     let length = forward.hypot(strafe);
     if length > 0.0 {

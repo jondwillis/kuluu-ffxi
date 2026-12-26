@@ -1034,8 +1034,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             ..default()
         })
         .with_children(|list| {
-            // The reference draws all ten rows, empty slots included
-            // (artifacts/kuluu-swr-alpha-20261101/c1.png).
+            // The reference draws all ten rows, empty slots included.
             for i in 0..ITEM_LIST_ROWS {
                 // A zero-height node at the row's top edge. A window that opens
                 // beside a row hangs from it, because the row clips overflow.

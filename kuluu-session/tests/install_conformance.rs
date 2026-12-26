@@ -751,9 +751,8 @@ fn excode_client_matches_the_rom_inventory_pinned_for_this_row() {
 
 /// The Moogle's expired-lease line names the trade item with an article:
 /// the reference prints "Please trade an Imperial bronze piece to me" with
-/// the item in item colour (artifacts/parity-survey-61fc g8), and the
-/// valid-until line reads the lease timestamp from parameter 0 so the shape
-/// matcher cannot confuse it with the expired line.
+/// the item in item colour, and the valid-until line reads the lease timestamp from parameter 0 so
+/// the shape matcher cannot confuse it with the expired line.
 #[test]
 fn the_mog_locker_lease_lines_resolve_their_parameters() {
     use kuluu_session::event_dialog::{spanned_entity_names, ItemWording};

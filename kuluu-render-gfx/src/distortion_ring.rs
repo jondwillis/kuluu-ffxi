@@ -13,8 +13,9 @@
 //! `particle_sim` writes the ring and mesh triangles of each frame into [`DistortionRingDraws`]
 //! in world space, grouped by element. A ring adds the modulated copy to the frame; a mesh
 //! blends it over the frame, sampling the copy at the screen position of its unshifted vertex. Each element queues one
-//! [`SceneCopyClass::Ring`] draw at its view depth among the transparent items
-//! (`kuluu_render_core::scene_copy`). The draw takes an exact copy of the scene drawn so far and a
+//! [`SceneCopyClass::Ring`] draw at its view depth plus its generator's sort bias among the
+//! transparent items
+//! (`kuluu_render_core::scene_copy`, `element_sort`). The draw takes an exact copy of the scene drawn so far and a
 //! 256x256 linear downsample, then draws the ring over the view with a depth test and no depth
 //! write. Effects drawn later are not in the copy, as in the reference Chakra draw log
 //! (docs/screen-distortion-paired-observations-20261221.json, ring_class). The add is done on
@@ -79,6 +80,8 @@ pub enum RingElementKind {
 pub struct RingElement {
     pub range: Range<u32>,
     pub kind: RingElementKind,
+    /// The generator's `element_sort::transparent_sort_bias`, added to the element's view depth.
+    pub sort_bias: f32,
 }
 
 /// The ring triangles of the current frame, three vertices each, and the vertex range of each
@@ -100,6 +103,7 @@ impl DistortionRingDraws {
     pub fn push_element(
         &mut self,
         kind: RingElementKind,
+        sort_bias: f32,
         triangles: impl IntoIterator<Item = RingVertex>,
     ) {
         let start = self.vertices.len() as u32;
@@ -109,6 +113,7 @@ impl DistortionRingDraws {
             self.elements.push(RingElement {
                 range: start..end,
                 kind,
+                sort_bias,
             });
         }
     }
@@ -138,9 +143,10 @@ fn extract_rings(
 pub struct RingDrawRecord {
     pub kind: RingElementKind,
     pub vertices: u32,
-    /// View-space z of the element's vertex centroid, the key it sorts by among the transparent
-    /// items.
+    /// The key the element sorts by among the transparent items: the view-space z of its vertex
+    /// centroid plus `sort_bias`.
     pub distance: f32,
+    pub sort_bias: f32,
     /// Screen box of the vertices in front of the eye, in viewport pixels from the top left:
     /// `[x0, y0, x1, y1]`. `None` when every vertex is behind the eye.
     pub box_px: Option<[f32; 4]>,
@@ -182,8 +188,8 @@ impl RingDrawLog {
     }
 }
 
-/// The view-space z of each element's vertex centroid and its screen box, for the draw queue and
-/// the draw log.
+/// The sort distance of each element (the view-space z of its vertex centroid plus its sort bias)
+/// and its screen box, for the draw queue and the draw log.
 pub fn ring_element_records(
     draws: &DistortionRingDraws,
     view_from_world: Mat4,
@@ -193,7 +199,12 @@ pub fn ring_element_records(
     draws
         .elements
         .iter()
-        .map(|RingElement { range, kind }| {
+        .map(|element| {
+            let RingElement {
+                range,
+                kind,
+                sort_bias,
+            } = element;
             let verts = &draws.vertices[range.start as usize..range.end as usize];
             let centroid = verts.iter().map(|v| v.world).sum::<Vec3>() / verts.len().max(1) as f32;
             let mut box_px: Option<[f32; 4]> = None;
@@ -219,7 +230,8 @@ pub fn ring_element_records(
             RingDrawRecord {
                 kind: *kind,
                 vertices: range.end - range.start,
-                distance: view_from_world.transform_point3(centroid).z,
+                distance: view_from_world.transform_point3(centroid).z + sort_bias,
+                sort_bias: *sort_bias,
                 box_px,
                 phase_slot: None,
             }
@@ -810,9 +822,9 @@ mod tests {
     #[test]
     fn each_element_keeps_its_own_vertex_range() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element(RingElementKind::Ring, [vertex(Vec3::X); 6]);
-        draws.push_element(RingElementKind::Ring, []);
-        draws.push_element(RingElementKind::Ring, [vertex(Vec3::Y); 3]);
+        draws.push_element(RingElementKind::Ring, 0.0, [vertex(Vec3::X); 6]);
+        draws.push_element(RingElementKind::Ring, 0.0, []);
+        draws.push_element(RingElementKind::Ring, 0.0, [vertex(Vec3::Y); 3]);
         assert_eq!(
             draws
                 .elements
@@ -825,13 +837,14 @@ mod tests {
         assert!(draws.vertices.is_empty() && draws.elements.is_empty());
     }
 
-    /// An element sorts by the view z of its vertex centroid, and its box covers the projected
-    /// vertices in pixels from the top left.
+    /// An element sorts by the view z of its vertex centroid plus its sort bias, and its box covers
+    /// the projected vertices in pixels from the top left.
     #[test]
     fn element_records_carry_view_depth_and_screen_box() {
         let mut draws = DistortionRingDraws::default();
         draws.push_element(
             RingElementKind::Ring,
+            0.0,
             [
                 vertex(Vec3::new(-1.0, -1.0, -4.0)),
                 vertex(Vec3::new(1.0, 1.0, -4.0)),
@@ -840,6 +853,7 @@ mod tests {
         );
         draws.push_element(
             RingElementKind::Ring,
+            0.5,
             [vertex(Vec3::new(0.0, 0.0, -10.0)); 3],
         );
         // An orthographic-like clip that keeps x and y and puts w at 1.
@@ -847,7 +861,7 @@ mod tests {
         let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::new(800.0, 600.0));
         assert_eq!(records.len(), 2);
         assert_eq!(records[0].distance, -4.0);
-        assert_eq!(records[1].distance, -10.0);
+        assert_eq!(records[1].distance, -9.5);
         assert_eq!(records[0].vertices, 3);
         assert_eq!(records[0].box_px, Some([300.0, 225.0, 500.0, 375.0]));
         assert_eq!(records[0].phase_slot, None);
@@ -857,7 +871,11 @@ mod tests {
     #[test]
     fn element_behind_the_eye_has_no_box() {
         let mut draws = DistortionRingDraws::default();
-        draws.push_element(RingElementKind::Ring, [vertex(Vec3::new(0.0, 0.0, 2.0)); 3]);
+        draws.push_element(
+            RingElementKind::Ring,
+            0.0,
+            [vertex(Vec3::new(0.0, 0.0, 2.0)); 3],
+        );
         let clip = Mat4::from_cols(Vec4::X, Vec4::Y, -Vec4::W, Vec4::ZERO);
         let records = ring_element_records(&draws, Mat4::IDENTITY, clip, Vec2::splat(100.0));
         assert_eq!(records[0].box_px, None);

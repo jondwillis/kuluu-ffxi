@@ -20,7 +20,7 @@ pub struct LastTalkTarget(pub Option<u32>);
 impl LastTalkTarget {
     /// Releases the target for a talk to `npc` and remembers it. A reply that
     /// starts no event, such as a gathering point's hint, also leaves no
-    /// target (artifacts/parity-survey-20261111/sheets/l3_4.png).
+    /// target.
     pub fn release_for_talk(&mut self, npc: u32, target: &mut Target, lock_on: &mut LockOn) {
         self.0 = Some(npc);
         target.id = None;

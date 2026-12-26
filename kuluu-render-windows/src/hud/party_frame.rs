@@ -26,8 +26,7 @@ use kuluu_render_ui::nameplate_color::{ncol, NameColorTable};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
 /// cropping the `menu    ustats` invitation cell. The reference party window
-/// draws it centred on its top-left corner while an invitation is pending
-/// (kuluu-next-5te.4; artifacts/invite-drawlog-20261029/findings.md).
+/// draws it centred on its top-left corner while an invitation is pending.
 const INVITE_ICON_GROUP: &str = "menu    keytops3";
 const INVITE_ICON_ELEMENT: usize = 69;
 const INVITE_ICON_PX: f32 = 12.0;
@@ -90,7 +89,7 @@ const TP_BELOW_FULL: Color = Color::srgb_u8(140, 140, 150);
 /// The yellow of the reference leader mark.
 const LEADER_DOT: Color = Color::srgb(0.90, 0.90, 0.38);
 /// The white of the reference alliance leader mark, measured at about
-/// (240,238,234) in artifacts/survey-e1c4-zz18/b2c.png.
+/// (240,238,234).
 const ALLIANCE_LEADER_DOT: Color = Color::srgb_u8(240, 238, 234);
 
 /// Party window options the player sets with `/partyinfo`.
@@ -98,8 +97,7 @@ const ALLIANCE_LEADER_DOT: Color = Color::srgb_u8(240, 238, 234);
 pub struct PartyFrameSettings {
     /// `/partyinfo showtp`: a TP numeral left of the MP gauge on the own
     /// party's rows. Off by default: the reference baseline profile draws no
-    /// TP numeral on the Solo row
-    /// (artifacts/nameplate-size-20261110/reference-v34-chatzone).
+    /// TP numeral on the Solo row.
     pub show_tp: bool,
 }
 
@@ -359,7 +357,7 @@ pub struct PartyInviteIcon;
 
 /// The marker left of a reference row's name while that member is the main
 /// target: one `anc_l` arrow cell, unrotated at half size (reference draw
-/// logs, artifacts/kuluu-5gx-20261101 drawlog/self-draws.txt).
+/// logs).
 #[derive(Component)]
 pub struct PartyRowPointer(pub u32);
 
@@ -627,8 +625,7 @@ pub fn update_party_frame_system(
                     "Solo"
                 }
             }
-            // The reference alliance windows carry no title
-            // (artifacts/parity-survey-61fc/w6/pairs/c-al11r.png).
+            // The reference alliance windows carry no title.
             _ => "",
         };
         if **text != want {

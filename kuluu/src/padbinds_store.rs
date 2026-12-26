@@ -83,7 +83,11 @@ pub fn load_or_default() -> PadBindings {
             return PadBindings::retail();
         }
     };
-    let store = PadBindsStore::new(path);
+    load_or_default_from(&PadBindsStore::new(path))
+}
+
+/// The bindings `store` holds, or the retail layout when its file is missing or unreadable.
+pub fn load_or_default_from(store: &PadBindsStore) -> PadBindings {
     match store.load() {
         Ok(Some(pb)) => pb.into_bindings(),
         Ok(None) => PadBindings::retail(),

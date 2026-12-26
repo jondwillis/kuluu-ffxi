@@ -656,7 +656,7 @@ struct PiecePage {
 }
 
 /// The label colour of a piece row: the reference draws "Remove piece." and
-/// "Keep same piece." in pale yellow (artifacts/implement-084c-w179/crop_equipset.png).
+/// "Keep same piece." in pale yellow.
 fn piece_tint(piece: SetPiece, worn: bool) -> Option<Color> {
     match piece {
         SetPiece::Item { .. } => worn.then_some(item_ui::EQUIPPED),
@@ -1043,7 +1043,7 @@ mod tests {
     }
 
     /// The reference draws these rows upright, each picture on the grey plate of its Equipment
-    /// list (artifacts/implement-084c-w115/equipset_edit_ref.png).
+    /// list.
     #[test]
     fn the_piece_rows_take_the_item_list_face() {
         let mut app = App::new();

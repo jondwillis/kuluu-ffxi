@@ -50,8 +50,7 @@ const CARDINAL_SIZE_PX: f32 = 13.0;
 const DOT_DIAMETER_PX: f32 = 4.0;
 /// Dot offset on the long axis per yalm; the reference dot reaches 44 px at the cutoff.
 const RADAR_PX_PER_YALM: f32 = 2.0;
-/// Measured cutoff between 22 and 22.5 yalm in
-/// artifacts/implement-6da8-w5/compass; a dot at the cutoff is still drawn.
+/// Measured cutoff between 22 and 22.5 yalm; a dot at the cutoff is still drawn.
 const RADAR_RANGE_YALMS: f32 = 22.0;
 /// Dots keep full opacity up to this distance, then dim linearly.
 const RADAR_FADE_START_YALMS: f32 = 16.0;

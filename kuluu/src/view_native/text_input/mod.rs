@@ -1194,7 +1194,7 @@ fn resolve_line_tokens(
 
 /// With the check window open the reference answers a check line, whatever its
 /// target, with the close-window line and opens no cursor
-/// (artifacts/implement-c9e1/1yjl31, '/check <st>' and '/check <t>').
+/// ('/check <st>' and '/check <t>').
 fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: bool) {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
     if check_window_open
@@ -1296,8 +1296,7 @@ fn refuse_spell_where_restricted(outcome: &mut SlashOutcome, scene_state: &Scene
 }
 
 /// The command words the reference refused when typed while K.O. Reference
-/// observation: docs/parity-scorecard/combat.json K.O. rows, evidence
-/// artifacts/implement-b978-w38/chat/ko_commands.txt. Chat to the party, a
+/// observation: docs/parity-scorecard/combat.json K.O. rows. Chat to the party, a
 /// tell, either linkshell, Unity and `/shutdown` ran; other words are not
 /// observed.
 const REFUSED_WHILE_UNCONSCIOUS: [&str; 24] = [
@@ -1420,7 +1419,7 @@ fn unconscious_refusal() -> crate::view_native::command_surface::CommandFeedback
 }
 
 /// `/map` stays in the world and prints the no-map line when no zone-map row
-/// applies to the player's position (artifacts/rvly.6-c7a1).
+/// applies to the player's position.
 fn refuse_map_without_area(
     outcome: &mut SlashOutcome,
     cell: Option<&kuluu_render::minimap::retail::CurrentMapCell>,
@@ -3154,9 +3153,7 @@ fn handle_dialog_key(
             // above and post-grid rows (Cancel) below.
             // That retail walks the grid this way is unverified.
             Some(grid) => grid_nav_choice(grid, max_index, cursor.cursor, dx, dy),
-            // The Mog House root wraps from its last row to its first
-            // (artifacts/nameplate-size-20261110/reference-v30-mh 14-down7).
-            // Upward wrap is not observed.
+            // The Mog House root wraps from its last row to its first. Upward wrap is not observed.
             None if dy == 1
                 && cursor.cursor >= max_index
                 && scene_state

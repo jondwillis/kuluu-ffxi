@@ -477,11 +477,8 @@ pub(super) struct MarkerStyle {
 /// vector art, matched to the reference's colour and shape class: a winged
 /// figure on red, a ring on the beastmen's pale square, an inverted wedge on
 /// Jeuno's white one, a blue disc on Bastok's white frame, a green tree on
-/// Windurst's yellow one (artifacts/w35-pair/ref3/bas.png), a gold-headed
-/// silver shield between two wings on Adoulin's blue
-/// (artifacts/implement-d433-w15/ref_city.png) and grey horns over a ring on
-/// the Empire's black, orange-rimmed square
-/// (artifacts/implement-c399-w39/bes/n1_ref.png).
+/// Windurst's yellow one, a gold-headed silver shield between two wings on Adoulin's blue and grey
+/// horns over a ring on the Empire's black, orange-rimmed square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Crest {
     Nation(ConquestControl),
@@ -1515,8 +1512,7 @@ mod tests {
     }
 
     /// docs/conquest-influence-bell-idle-paired-implement-084c-w410-20261225.json,
-    /// `zdd_23_9_conquest.states`: artifacts/implement-084c-w410/conquest/
-    /// A_open_ref.png and B_open_ref.png highlight the largest share.
+    /// `zdd_23_9_conquest.states`: the reference frames on open highlight the largest share.
     #[test]
     fn the_largest_share_leads_and_no_share_leads_an_empty_region() {
         assert_eq!(leading_share(&[60, 30, 10, 0]), Some(0));

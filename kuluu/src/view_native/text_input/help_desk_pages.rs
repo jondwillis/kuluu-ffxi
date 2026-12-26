@@ -7,14 +7,11 @@
 //! Config rows and mentor notices. Without that data the root rows stay
 //! inert, as before. The pages are the observed ones: the six topics, a
 //! topic's entries, the four support requests, the first question and the
-//! Config menu (artifacts/parity-survey-20261111/pairs/r07-primer.png,
-//! ref-r1/r08r.png, pairs/r16-hd2.png, artifacts/implement-846d-r20). Enter on
-//! an entry with pages opens its illustrated page in the viewer
-//! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the
-//! install's `cg_e` page images (see `ffxi_dat::primer`). A support row with no
-//! child node stays read-only, because its reference result was not observed.
-//! Cancel in the support tree moves the cursor to Return, and Return leaves the
-//! tree in one step (docs/help-desk-paired-observations-20261201.json).
+//! Config menu. Enter on an entry with pages opens its illustrated page in the viewer
+//! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the install's `cg_e` page
+//! images (see `ffxi_dat::primer`). A support row with no child node stays read-only, because its
+//! reference result was not observed. Cancel in the support tree moves the cursor to Return, and
+//! Return leaves the tree in one step (docs/help-desk-paired-observations-20261201.json).
 //!
 //! The Config rows follow the config word the page showed when it opened: the
 //! rows stay as they were until the menu is entered again

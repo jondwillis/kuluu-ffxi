@@ -34,7 +34,7 @@ use super::party_menu::PartyRoleRows;
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 
-/// Reference searchma rows (kuluu-next-cfv, artifacts/cfv-search-20261030).
+/// Reference searchma rows.
 pub const SEARCH_ENTRIES: &[&str] = &[
     "Area",
     "Name",
@@ -55,8 +55,8 @@ pub const SEARCH_ENTRIES: &[&str] = &[
     "Edit Comment",
 ];
 
-/// Reference Config categories in order (artifacts/rmo-config-20261030 frame 06).
-/// Advanced is the port's addition; it holds the native settings page.
+/// Reference Config categories in order. Advanced is the port's addition; it holds the native
+/// settings page.
 pub const CONFIG_CATEGORY_ENTRIES: &[&str] = &[
     "Gameplay",
     "Chat Filters",
@@ -2785,12 +2785,8 @@ pub fn menu_mouse_click_system(
 
 /// Whether the reference draws this menu list as pill buttons. Pills are the
 /// default for main-menu lists; the denylist names the item-style lists that
-/// the reference draws as plain text rows beside an icon: the Magic List
-/// (`build/survey-8d0c-w63/shots/cmd_magic_ref.png`), the Items window
-/// (`build/survey-8d0c-w58/shots/items_ref.png`) and the Treasure Pool
-/// (`build/survey-8d0c-w69/shots/lootlot_ref.png`). The Config, Commands and
-/// Abilities lists are pills (`build/survey-67d9-p63/cfg3_ref.png`,
-/// `cfg5_ref.png`, `build/survey-8d0c-w63/shots/cmd_abil_ref.png`).
+/// the reference draws as plain text rows beside an icon: the Magic List, the Items window and the
+/// Treasure Pool. The Config, Commands and Abilities lists are pills.
 fn menu_kind_draws_pill(kind: &MenuKind) -> bool {
     !matches!(
         kind,

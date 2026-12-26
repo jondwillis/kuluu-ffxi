@@ -6,10 +6,9 @@
 //! name, stepping through six frames at 15 per second. It jumps between
 //! targets without a transition and keeps its colour when engaged. While an
 //! action asks for a sub-target, the same cursor moves to the candidate and is
-//! tinted blue in range or red out of range, without blinking
-//! (artifacts/kuluu-5gx-20261101). While a typed `<st>` line waits for its
-//! pick, the main-target cursor stays on the current target beside the
-//! blue sub-target arrow (kuluu-next-1yjl.31).
+//! tinted blue in range or red out of range, without blinking. While a typed `<st>` line waits for
+//! its pick, the main-target cursor stays on the current target beside the blue sub-target arrow
+//! (kuluu-next-1yjl.31).
 
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;

@@ -197,7 +197,7 @@ fn the_detail_card_builds_with_the_badge_plugin_omitted() {
 }
 
 /// The reference card stands its icon on a grey plate of the icon's size and
-/// draws the name white (artifacts/implement-084c-w115/itemdesc_ref.png).
+/// draws the name white.
 #[test]
 fn the_detail_card_icon_stands_on_a_plate_under_a_white_name() {
     fn spawn_card(mut commands: Commands, mut images: ResMut<Assets<Image>>) {

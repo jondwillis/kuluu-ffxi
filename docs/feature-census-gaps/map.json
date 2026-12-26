@@ -392,13 +392,13 @@
    "evidence": "docs/map-teleport-markers-paired-observations-survey-7861-w2-20261213.json; docs/map-teleport-markers-paired-observations-survey-7861-w5-20261213.json; docs/census/packet-handlers.md; docs/map-teleport-markers-paired-observations-survey-7861-w6-20261213.json",
    "residual_of": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
    "scorecard_rows": [
-    "map: Full Map draws Waypoint icons in Western Adoulin and dims the unregistered ones",
+    "map: Full Map holds registered Waypoint icons and blinks unregistered ones in Western Adoulin",
     "map: Full Map draws Eschan Portal icons in Escha - Zi'Tah",
     "map: Full Map draws the Telepoint icon at the crag in La Theine Plateau",
     "map: Full Map draws the Atmos icon in Abyssea - Konschtat",
     "map: Full Map draws the Atmos(S) icon in East Ronfaure [S]",
-    "map: Full Map draws the Telepoint icon the same when its registered bit (block +0x30) is set or clear, La Theine Plateau",
-    "map: Full Map draws the Atmos(S) icon the same when its registered bit (block +0x34) is set or clear, East Ronfaure [S]",
+    "map: Full Map holds the Telepoint icon when its registered bit (block +0x30) is set and blinks it when clear, La Theine Plateau",
+    "map: Full Map holds the Atmos(S) icon when its registered bit (block +0x34) is set and blinks it when clear, East Ronfaure [S]",
     "map: Full Map draws the Ethereal Ingress icons in Reisenjima"
    ]
   }

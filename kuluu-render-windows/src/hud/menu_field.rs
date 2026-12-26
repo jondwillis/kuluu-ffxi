@@ -42,7 +42,7 @@ const STRIP_PADDING_X: Length = Length::points(2.0);
 const STRIP_PADDING_Y: Length = Length::points(3.0);
 
 /// One cell of a row of wide cells, such as the held macro palette, measured
-/// from artifacts/implement-084c-w115/palette_ctrl_ref.png.
+/// on a reference frame.
 pub(super) const CELL_WIDTH: Length = Length::points(80.0);
 pub(super) const CELL_HEIGHT: Length = Length::points(32.0);
 pub(super) const CELL_GAP: Length = Length::points(6.0);

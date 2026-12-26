@@ -124,8 +124,7 @@ pub const DELIVERY_BOX_ROW: &str = "Delivery Box";
 pub const CHANGE_JOBS_ROW: &str = "Change Jobs";
 pub const GARDENING_ROW: &str = "Gardening";
 pub const LAYOUT_ROW: &str = "Layout";
-/// The pinned reference draws this row as "Open Mog"
-/// (artifacts/nameplate-size-20261110/reference-v30-mh).
+/// The pinned reference draws this row as "Open Mog".
 pub const OPEN_MOG_HOUSE_ROW: &str = "Open Mog";
 /// The Open Mog row while the house is open to visitors.
 pub const CLOSE_MOG_HOUSE_ROW: &str = "Close Mog";

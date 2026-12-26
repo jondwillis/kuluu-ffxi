@@ -100,7 +100,8 @@ fn with_rings(mut value: serde_json::Value, rings: Option<&RingDrawLog>) -> serd
                     RingElementKind::Mesh => "screen-copy-mesh",
                 },
                 "vertices": ring.vertices,
-                "view_z": ring.distance,
+                "view_z": ring.distance - ring.sort_bias,
+                "sort_distance": ring.distance,
                 "box_px": ring.box_px,
                 "phase_slot": ring.phase_slot.map(|slot| {
                     serde_json::json!({ "before": slot.before, "items": slot.items })

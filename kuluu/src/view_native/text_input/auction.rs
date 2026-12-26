@@ -350,12 +350,37 @@ fn handle_auction_key(
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
+        keep_item_menu_cursor(screen, &scene_state.snapshot);
         return cancel(screen, inv);
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
         return auction_confirm(screen, scene_state, inv, cmd_tx);
     }
     None
+}
+
+/// An item menu that closes without a choice still reopens on the row its cursor was left on.
+fn keep_item_menu_cursor(screen: &mut AuctionScreenState, snap: &kuluu_snapshot::SceneSnapshot) {
+    let AhScreen::Catalog {
+        cursor,
+        overlay: Some(CatalogOverlay::ItemMenu {
+            cursor: menu_cursor,
+        }),
+    } = screen.screen
+    else {
+        return;
+    };
+    let Some(row) = auction::catalog_rows(screen, snap).get(cursor).copied() else {
+        return;
+    };
+    // A menu only looked at leaves the memory of another list row in place.
+    if menu_cursor != screen.item_menu_row(row.item_id, row.stack) {
+        screen.item_menu_use = Some(ItemMenuUse {
+            item_id: row.item_id,
+            stack: row.stack,
+            row: menu_cursor,
+        });
+    }
 }
 
 /// Up/Down: wrap top↔bottom in menus and lists; step the active digit in a
@@ -1189,6 +1214,48 @@ mod tests {
         screen.screen = list(0);
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert_eq!(screen.screen, item_menu(0, 0), "a reopened auction");
+    }
+
+    #[test]
+    fn the_item_menu_keeps_a_cursor_left_by_escape() {
+        let (mut screen, mut scene, inv, tx, _rx) = fixture();
+        let listing = |item_id| kuluu_snapshot::AhListingView {
+            item_id,
+            singles_for_sale: 1,
+            stacks_for_sale: None,
+        };
+        scene.snapshot.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            category: 0,
+            total: 2,
+            listings: vec![listing(640), listing(641)],
+        });
+        let item_menu = |cursor, row| AhScreen::Catalog {
+            cursor,
+            overlay: Some(CatalogOverlay::ItemMenu { cursor: row }),
+        };
+        let bindings = Bindings::default();
+        let mut press = |screen: &mut AuctionScreenState, key| {
+            handle_auction_key(&key, &bindings, screen, &mut scene, &inv, &tx)
+        };
+        screen.screen = AhScreen::Catalog {
+            cursor: 0,
+            overlay: None,
+        };
+        press(&mut screen, Key::Enter);
+        press(&mut screen, Key::ArrowDown);
+        press(&mut screen, Key::ArrowDown);
+        press(&mut screen, Key::Escape);
+        press(&mut screen, Key::Enter);
+        assert_eq!(screen.screen, item_menu(0, 2), "the row left on");
+
+        press(&mut screen, Key::Escape);
+        press(&mut screen, Key::ArrowDown);
+        press(&mut screen, Key::Enter);
+        assert_eq!(screen.screen, item_menu(1, 0), "another item");
+        press(&mut screen, Key::Escape);
+        press(&mut screen, Key::ArrowUp);
+        press(&mut screen, Key::Enter);
+        assert_eq!(screen.screen, item_menu(0, 2), "a menu only looked at");
     }
 
     /// A row with no listing keeps the item menu on Enter at Bid.
