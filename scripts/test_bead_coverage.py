@@ -30,6 +30,20 @@ class BeadCoverage(unittest.TestCase):
         self.assertEqual([found[f'kuluu-next-{name}']['link'] for name in names],
                          ['open', 'settled', 'none', 'cited', 'open', 'settled'])
 
+    def test_needs_and_retail_only_gaps_count_as_open(self):
+        rows = [{**row('kuluu-next-x', 'different', 'needs-fix'), 'needs': ['kuluu-next-a']}]
+        gaps = [{'family': 'f', 'scenario': 'g', 'state': 'open', 'owner_bead': 'kuluu-next-x', 'needs': 'kuluu-next-b'},
+                {'family': 'f', 'scenario': 'h', 'state': 'retail-only: capture', 'owner_bead': 'kuluu-next-c'}]
+        found = bead_coverage.coverage([bead(f'kuluu-next-{name}') for name in 'abc'], rows, gaps)
+        self.assertEqual({entry['link'] for entry in found.values()}, {'open'})
+
+    def test_untracked_leaves_out_live_claims_and_labelled_beads(self):
+        beads = [{**bead('kuluu-next-low', kind='bug'), 'priority': 3}, {**bead('kuluu-next-top', kind='bug'), 'priority': 1},
+                 bead('kuluu-next-covered', 'Trial: fog', labels=['survey-request', bead_coverage.NO_ROW_LABEL]),
+                 {**bead('kuluu-next-held', kind='bug', status='in_progress'), 'assignee': 'w1'}]
+        self.assertEqual([item['id'] for item in bead_coverage.untracked(beads, [], [], 'me', {'w1'})],
+                         ['kuluu-next-top', 'kuluu-next-low'])
+
     def test_closed_beads_are_left_out(self):
         self.assertEqual(bead_coverage.coverage([bead('kuluu-next-a', status='closed')], [], []), {})
 

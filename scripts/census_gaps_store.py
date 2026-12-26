@@ -372,6 +372,21 @@ def set_fields(gap_key, assignments, docs=None, root=None):
     raise KeyError(f'no gap {gap_key!r}')
 
 
+def add_gap(gap_key, assignments, docs=None, root=None):
+    """Append an open gap named `<family>: <scenario>` and return the files written."""
+    root, docs = _resolve(docs, root)
+    family, _, scenario = gap_key.partition(': ')
+    if not family.strip() or not scenario.strip():
+        raise ValueError(f'the gap must read "<family>: <scenario>" ({gap_key!r})')
+    if not assignments.get('owner_bead'):
+        raise ValueError('a new gap needs owner_bead=<Bead id>')
+    doc = _read_shards(docs / Path(SHARD_DIR).name)
+    if any(key_of(gap) == gap_key for gap in doc['gaps']):
+        raise ValueError(f'gap {gap_key!r} exists; use set')
+    doc['gaps'].append({'family': family, 'scenario': scenario, 'state': 'open', 'priority': 3, **assignments})
+    return save(doc, docs)
+
+
 def _value(text):
     return json.loads(text[len('json:'):]) if text.startswith('json:') else text
 
@@ -387,6 +402,9 @@ def main(argv=None):
     setter = sub.add_parser('set', help='set fields of one gap; json:null removes a field')
     setter.add_argument('gap')
     setter.add_argument('assignments', nargs='+')
+    adder = sub.add_parser('add', help='add one open gap; owner_bead=ID is required, priority=json:N defaults to 3')
+    adder.add_argument('gap', metavar='"FAMILY: SCENARIO"')
+    adder.add_argument('assignments', nargs='+', metavar='FIELD=VALUE')
     show = sub.add_parser('show', help='print one gap')
     show.add_argument('gap')
     show.add_argument('--history', action='store_true')
@@ -428,10 +446,10 @@ def main(argv=None):
         changed = compact()
         print(f'wrote {len(changed)} files' + (': ' + ', '.join(changed) if changed else ''))
         return 0
-    if args.command == 'set':
+    if args.command in ('add', 'set'):
         try:
             assignments = {k: _value(v) for k, _, v in (a.partition('=') for a in args.assignments)}
-            changed = set_fields(args.gap, assignments)
+            changed = (add_gap if args.command == 'add' else set_fields)(args.gap, assignments)
         except (KeyError, ValueError) as error:
             sys.exit(str(error))
         print('wrote ' + ', '.join(changed))
