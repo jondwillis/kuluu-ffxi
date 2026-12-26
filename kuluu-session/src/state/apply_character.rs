@@ -795,6 +795,18 @@ impl SessionState {
             | self.colonization.take().is_some()
     }
 
+    /// Drops the Region Info data a map change ends, and says whether there was any: Conquest,
+    /// and the Campaign area records. The Campaign counts and refresh number stay, so a view
+    /// that waits for a new table still sees it advance.
+    pub(super) fn clear_map_region_data(&mut self) -> bool {
+        let areas = self.campaign.as_mut().is_some_and(|campaign| {
+            let held = campaign.zones.iter().any(Option::is_some);
+            campaign.zones = Default::default();
+            held
+        });
+        areas | self.conquest_world.take().is_some() | self.conquest_points.take().is_some()
+    }
+
     /// Writes one part of the Campaign block over the stored one.
     fn apply_campaign_part(&mut self, event: &AgentEvent) -> bool {
         let AgentEvent::CampaignInfluenceReceived {
