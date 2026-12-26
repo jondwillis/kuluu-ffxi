@@ -107,23 +107,18 @@ fn colour_track_replaces_the_relit_channel_from_the_unlit_colour() {
 
 #[test]
 fn light_change_below_one_colour_byte_does_not_rebuild_the_mesh() {
-    // Each update emits one more element, so only the first one is compared.
-    let first = |sim: &ParticleSimulator| {
-        let mut key = key(sim);
-        if let MeshKey::Live { particles, .. } = &mut key {
-            particles.truncate(1);
-        }
-        key
-    };
-    let mut sim = sim_of(relit_def(), Some(Vec3::splat(0.5)));
-    // An element is not drawn in the update that emits it.
+    // A moving element rebuilds at every update, whatever its colour does.
+    let mut d = relit_def();
+    d.init_velocity = [0.0; 3];
+    let mut sim = sim_of(d, Some(Vec3::splat(0.5)));
+    // The first update after the birth sets the heading, which is part of the key.
     advance_simulator(&mut sim, 1.0);
-    let built = first(&sim);
+    let built = key(&sim);
     assert!(matches!(&built, MeshKey::Live { particles, .. } if particles.len() == 1));
     sim.set_environment_light(Some(Vec3::splat(0.501)));
     advance_simulator(&mut sim, 1.0);
-    assert!(!needs_rebuild(&built, &first(&sim)));
+    assert_eq!(key(&sim), built);
     sim.set_environment_light(Some(Vec3::splat(0.6)));
     advance_simulator(&mut sim, 1.0);
-    assert!(needs_rebuild(&built, &first(&sim)));
+    assert!(needs_rebuild(&built, &key(&sim)));
 }
