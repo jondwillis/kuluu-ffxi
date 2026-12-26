@@ -61,7 +61,8 @@
       "one-shots": 977,
       "eased curve": 162,
       "track in the same directory": 1677,
-      "element life 0 or continuous": 1677
+      "element life 0 or continuous": 750,
+      "timed (corrected 2026-12-25 by the DAT test in zone_sfx.rs; the first count read all 1677 as life 0)": 927
     },
     "range": "Every track reaches at least 64 of 127 at some hour, so none is silent all day. One track never falls to 0: zone 24 f_ta/effe/hota/se01, lowest 14.",
     "file": "artifacts/implement-084c-w511/sound-volume-tracks.json",
