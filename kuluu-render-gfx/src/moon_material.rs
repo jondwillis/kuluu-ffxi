@@ -132,6 +132,8 @@ fn load_moon_sprite_sheet(
 ) {
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
     if *loaded_zone == Some(current) {
+        // A job for a zone left before it landed would hold ZoneDats::settled.
+        job.cancel();
         return;
     }
     let Some(celestial) = celestial else {

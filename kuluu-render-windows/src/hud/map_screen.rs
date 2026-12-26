@@ -1348,6 +1348,8 @@ pub fn reset_map_screen_on_open(
         if !state.event_view {
             state.reset();
         }
+        // An event open skips `reset`, so rearm the member request here too.
+        state.member_request_sent = false;
         state.opens = state.opens.wrapping_add(1);
     }
     if !open && state.event_view {

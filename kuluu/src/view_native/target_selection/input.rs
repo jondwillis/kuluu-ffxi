@@ -83,7 +83,7 @@ pub(crate) fn map_target_input_system(
 
     let nearest_request = TARGET_KEYS
         .into_iter()
-        .find(|action| bindings.just_pressed(*action, keys))
+        .find(|action| just(*action))
         .and_then(NearestPick::from_action);
     if let Some(pick) = nearest_request {
         if !target_pinned {

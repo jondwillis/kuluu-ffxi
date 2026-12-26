@@ -497,9 +497,10 @@ pub const DEBUG_POSITION_LOG: &str = "Panel Pos Log";
 pub const DEBUG_NAMEPLATES: &str = "Nameplate Debug";
 
 /// Retail+ section (dev-only Debug menu): a separator row, the section label,
-/// then the DLSS On/Off toggle plus — in enhanced builds only — Mob HP Under /
-/// Job Display. All persist in GraphicsSettings, so each choice survives
-/// restarts.
+/// then DLSS On/Off, and Mob HP Under and Knockback in enhanced builds. DLSS
+/// On/Off persists in GraphicsSettings, Mob HP Under in HudSettings and
+/// Knockback in InputFeedbackSettings, all through graphics.json.
+/// Camera_leash (CameraPreferences) lasts for the session only.
 pub const DEBUG_RETAIL_SEPARATOR: &str = "────────────────────────────";
 pub const DEBUG_RETAIL_LABEL: &str = "Retail+";
 /// Makes DLSS selectable in the Graphics menu. Does NOT turn DLSS on — with
