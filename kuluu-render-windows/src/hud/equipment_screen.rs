@@ -487,17 +487,12 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             ));
                                             row.spawn(super::list_view::compact_slot_plate())
                                                 .with_children(|slot| {
+                                                    let mut node =
+                                                        super::list_view::compact_icon_node();
+                                                    node.display = Display::None;
                                                     slot.spawn((
                                                         EquipIcon(IconSlot::Storage(i)),
-                                                        Node {
-                                                            position_type: PositionType::Absolute,
-                                                            left: pt(-1.0),
-                                                            top: pt(-2.0),
-                                                            width: pt(16.0),
-                                                            height: pt(16.0),
-                                                            display: Display::None,
-                                                            ..default()
-                                                        },
+                                                        node,
                                                         ImageNode::new(placeholder.clone()),
                                                     ))
                                                     .with_children(|icon| {

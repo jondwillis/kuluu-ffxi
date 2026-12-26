@@ -1208,10 +1208,14 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 MapGridAnchor,
                 Node {
-                    position_type: PositionType::Absolute,
-                    // Under the help bar, which carries the map title.
-                    top: style::space::BELOW_TOP_ROW.val(),
-                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                    // Under the help bar, which carries the map title. The map
+                    // layers are out of flow, so this starts at the corner.
+                    align_self: AlignSelf::FlexStart,
+                    margin: UiRect {
+                        top: style::space::BELOW_TOP_ROW.val(),
+                        left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                        ..default()
+                    },
                     ..default()
                 },
             ))
@@ -2295,6 +2299,24 @@ mod tests {
         assert_eq!(s.zoom, zoom);
         assert_eq!(s.focus, None);
         assert_eq!(s.mode, MapSubMode::Command);
+    }
+
+    /// The map layers are placed by coordinate; the grid label is the one
+    /// node the surface lays out.
+    #[test]
+    fn the_grid_label_is_laid_out_under_the_top_row() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_map_screen).unwrap();
+        let node = world
+            .query_filtered::<&Node, With<MapGridAnchor>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.align_self, AlignSelf::FlexStart);
+        assert_eq!(node.margin.top, style::space::BELOW_TOP_ROW.val());
     }
 
     fn square_map() -> crate::minimap::MinimapAabb {
