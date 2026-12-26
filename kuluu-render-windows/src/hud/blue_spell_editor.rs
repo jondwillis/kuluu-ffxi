@@ -13,7 +13,7 @@
 mod model;
 
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
+use bevy::text::LineHeight;
 
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 
@@ -325,6 +325,11 @@ const DETAIL_MIN_HEIGHT: Length = Length::points(DETAIL_LINE_PX)
     .times(DETAIL_MIN_LINES)
     .plus(LIST_PADDING.times(2.0));
 
+/// Left indent of the detail pane's description and facts lines under the spell name,
+/// about one character as the reference draws it
+/// (docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json).
+const DETAIL_INDENT: Length = space::GUTTER.times(6.0);
+
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
 
@@ -347,15 +352,24 @@ fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Colo
     ));
 }
 
-/// Text of the detail pane, which wraps and keeps the item detail line pitch.
-fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+/// Text of the detail pane: the list rows' face, wrapping at the item detail line pitch.
+fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>) {
     p.spawn((
         Text::new(text),
-        text_font(text_size::LIST),
+        list_view::list_row_text_style(),
         LineHeight::RelativeToFont(DETAIL_LINE_PX / text_size::LIST.pt()),
-        LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
-        TextColor(color),
+        TextColor(theme::TEXT),
     ));
+}
+
+/// One line under the spell name, indented and as wide as the pane.
+fn detail_body_line(p: &mut ChildSpawnerCommands, text: impl Into<String>) {
+    p.spawn(Node {
+        width: Val::Percent(100.0),
+        padding: UiRect::left(DETAIL_INDENT.val()),
+        ..default()
+    })
+    .with_children(|line| detail_label(line, text));
 }
 
 /// A box of rows. Rows touch, so that their pitch is the shared row height.
@@ -594,20 +608,15 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
         ..default()
     })
     .with_children(|header| {
-        detail_label(header, detail.name.clone(), theme::TITLE);
+        detail_label(header, detail.name.clone());
         if let Some(family) = &detail.family {
-            detail_label(header, format!("({family})"), theme::MUTED);
+            detail_label(header, format!("({family})"));
         }
     });
     // Each body line is its own text node, so Bevy wraps it at the pane width on word
     // boundaries and the pane grows with the wrapped line count.
     for line in detail.description.lines() {
-        p.spawn(Node {
-            width: Val::Percent(100.0),
-            padding: UiRect::left(space::GUTTER.val()),
-            ..default()
-        })
-        .with_children(|body| detail_label(body, line.to_string(), theme::TEXT));
+        detail_body_line(p, line.to_string());
     }
     let mut facts = Vec::new();
     if let Some(level) = detail.level {
@@ -620,7 +629,7 @@ fn detail_box(p: &mut ChildSpawnerCommands, data: &ViewData) {
         facts.push(format!("Blue Magic Points {points}"));
     }
     if !facts.is_empty() {
-        detail_label(p, facts.join(" "), theme::MUTED);
+        detail_body_line(p, facts.join("  "));
     }
 }
 
@@ -686,6 +695,7 @@ mod tests {
     use crate::hud::menu_field::MenuField;
     use crate::hud::menu_list::MenuListSlot;
     use crate::hud::status_sidebar::{status_sidebar_model, JobLineEmphasis};
+    use bevy::text::LetterSpacing;
 
     fn data(cursor: Cursor) -> ViewData {
         ViewData {
@@ -924,6 +934,60 @@ mod tests {
         let (pane, children) = panes.single(app.world()).expect("one detail pane");
         assert_eq!(pane.min_height, DETAIL_MIN_HEIGHT.val());
         assert!(children.is_none_or(|children| children.is_empty()));
+    }
+
+    #[test]
+    fn the_detail_pane_is_white_proportional_and_indents_under_the_name() {
+        let mut view = data(Cursor::default());
+        view.detail = Some(Detail {
+            name: "Screwdriver".to_owned(),
+            family: Some("Aquans - Physical".to_owned()),
+            level: Some(26),
+            mp: Some(21),
+            points: Some(3),
+            description: "Deals critical damage.\nVIT+1 CHR+1 HP+10".to_owned(),
+        });
+        let mut app = App::new();
+        app.add_systems(Update, move |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|root| build(root, &view, &Icons::new(None, None)));
+        });
+        app.update();
+        let mut query = app.world_mut().query::<(
+            &Text,
+            &TextColor,
+            &ChildOf,
+            Has<crate::hud::typography::ProportionalFace>,
+        )>();
+        let texts: Vec<(String, Color, Entity, bool)> = query
+            .iter(app.world())
+            .map(|(text, color, of, face)| (text.0.clone(), color.0, of.parent(), face))
+            .collect();
+        let indented = [
+            "Deals critical damage.",
+            "VIT+1 CHR+1 HP+10",
+            "Lv.26  MP cost 21  Blue Magic Points 3",
+        ];
+        for line in ["Screwdriver", "(Aquans - Physical)"]
+            .into_iter()
+            .chain(indented)
+        {
+            let (_, color, parent, proportional) = texts
+                .iter()
+                .find(|(text, ..)| text == line)
+                .unwrap_or_else(|| panic!("{line}"));
+            assert_eq!(*color, theme::TEXT, "{line}");
+            assert!(*proportional, "{line}");
+            let left = app.world().get::<Node>(*parent).unwrap().padding.left;
+            let expected = if indented.contains(&line) {
+                DETAIL_INDENT.val()
+            } else {
+                UiRect::default().left
+            };
+            assert_eq!(left, expected, "{line}");
+        }
+        assert!(DETAIL_INDENT.pt() >= text_size::LIST.pt() / 2.0);
     }
 
     #[test]
