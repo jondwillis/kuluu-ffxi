@@ -844,8 +844,15 @@ pub const UNKNOWN_JOB_RIBBON: &str = "?  ?  ?";
 /// untracked note vanilla-menu-spec.md
 /// ("`/check` on a player → wares + gear"); the ` / Lv.M Sub` half and its
 /// spacing are an unverified lead from a private-server client (horizonxi-2023).
-pub fn job_ribbon(check: Option<&kuluu_snapshot::CheckResult>) -> String {
-    let job_name = |id: u8| ffxi_vocab::job_names::lookup(u16::from(id)).unwrap_or("Adventurer");
+pub fn job_ribbon(
+    check: Option<&kuluu_snapshot::CheckResult>,
+    text: Option<&crate::hud::status_text::StatusText>,
+) -> String {
+    let job_name = |id: u8| {
+        text.and_then(|text| text.job_name(id))
+            .or_else(|| ffxi_vocab::job_names::lookup(u16::from(id)))
+            .unwrap_or("Adventurer")
+    };
     match check {
         Some(c) if c.main_job != 0 => {
             let main = format!("Lv.{} {}", c.main_job_lv, job_name(c.main_job));
@@ -1065,9 +1072,19 @@ mod tests {
             equipped_augment_headers: [[0, 0]; 16],
             ballista: None,
         };
-        assert_eq!(job_ribbon(Some(&c)), "Lv.75 Black Mage / Lv.37 White Mage");
+        assert_eq!(
+            job_ribbon(Some(&c), None),
+            "Lv.75 Black Mage / Lv.37 White Mage"
+        );
         c.sub_job = 0;
-        assert_eq!(job_ribbon(Some(&c)), "Lv.75 Black Mage");
+        assert_eq!(job_ribbon(Some(&c), None), "Lv.75 Black Mage");
+        c.main_job = 18;
+        let text = crate::hud::status_text::StatusText {
+            jobs: crate::hud::status_text::test_table(&[(18, "Automaton Master")]),
+            ..Default::default()
+        };
+        assert_eq!(job_ribbon(Some(&c), Some(&text)), "Lv.75 Automaton Master");
+        assert_eq!(job_ribbon(Some(&c), None), "Lv.75 Puppetmaster");
     }
 
     #[test]
@@ -1147,7 +1164,7 @@ mod tests {
             equipped_augment_headers: [[0, 0]; 16],
             ballista: None,
         };
-        assert_eq!(job_ribbon(Some(&anon)), UNKNOWN_JOB_RIBBON);
-        assert_eq!(job_ribbon(None), UNKNOWN_JOB_RIBBON);
+        assert_eq!(job_ribbon(Some(&anon), None), UNKNOWN_JOB_RIBBON);
+        assert_eq!(job_ribbon(None, None), UNKNOWN_JOB_RIBBON);
     }
 }

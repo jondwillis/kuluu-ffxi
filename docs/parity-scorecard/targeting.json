@@ -879,12 +879,11 @@
   {
    "family": "targeting",
    "scenario": "Dismount: self target line hidden during the sequence",
-   "status": "different",
-   "reason": "Paired 2026-12-25 on 540f623d1: the Target panel stays in both clients, so no line is hidden. The reference keeps the rider's nameplate at mounted height for about 3.06 s after the dismount starts; Kuluu lowers it (and the target arrow) on the first frame.",
+   "status": "matched",
+   "reason": "No target line is hidden on either client. The nameplate keeps the mounted height for about 3.0 to 3.1 s after the first dismount motion, own and remote, then drops.",
    "bead": "kuluu-next-boad.2",
-   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/dis/ref-drop.png, dis/kul-start.png",
-   "identity": "084c-w543-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json",
+   "identity": "084c-w571-77c2d1965"
   },
   {
    "family": "targeting",
@@ -907,11 +906,11 @@
   {
    "family": "targeting",
    "scenario": "Typed /bow <stnpc> while not engaged: sub-target cursor",
-   "status": "different",
-   "reason": "Typed /bow <stnpc> and /target <stnpc> open a sub-target cursor in the reference. Kuluu emotes /bow with no pick and ignores /target <stnpc>.",
+   "status": "matched",
+   "reason": "Within tolerance: /bow and /target <stnpc> open the sub-target cursor on the nearest NPC, Tab moves it, Enter confirms with the same lines and main-target rule, Escape cancels.",
    "bead": "kuluu-next-n2df.28",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/c8_ref.png",
-   "identity": "084c-w540-540f623d1",
+   "evidence": "artifacts/implement-084c-w578/k2_2_ref.png; artifacts/implement-084c-w578/tga_0_kuluu.png",
+   "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
   },
   {

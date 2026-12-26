@@ -54,6 +54,23 @@ fn death_healing_synthesis_and_an_event_hold_stop_the_countdown() {
 }
 
 #[test]
+fn a_routine_hold_starts_no_blink_but_keeps_drawing_gaps() {
+    let mut timer = BlinkTimer::new(WORLD_ID);
+    timer.set_routine_held(true);
+    assert!(starts(&mut timer, 20, animation::NONE).is_empty());
+    assert_ne!(timer.remaining, FIRST_BLINK_FRAMES);
+    let mut open = BlinkTimer::new(WORLD_ID);
+    let before = starts(&mut open, 20, animation::NONE).len();
+    assert!(before > 0);
+    timer.set_routine_held(false);
+    assert_eq!(
+        starts(&mut timer, 20, animation::NONE),
+        starts(&mut open, 20, animation::NONE),
+        "the held timer drew the same gaps"
+    );
+}
+
+#[test]
 fn an_actor_blinks_when_idle_fighting_seated_fishing_or_mounted() {
     for status in [
         animation::NONE,

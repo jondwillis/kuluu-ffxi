@@ -429,6 +429,75 @@ const BILLBOARD_SCALE_AFTER_ROTATION: u16 = 0x0002;
 const BILLBOARD_TYPE_SHIFT: u16 = 6;
 const BILLBOARD_TYPE_MASK: u16 = 0x0007;
 const BILLBOARD_STREAK: u16 = 0x0001;
+// Draw-basis bits of the same word and one of the high u16: which view basis the element draws
+// through, and whether the generator frame still turns it
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Setup dword"
+// and "Element matrices per update").
+const BILLBOARD_IDENTITY_BASIS: u16 = 0x0008;
+const BILLBOARD_HEADING_BASIS: u16 = 0x2000;
+// The setup dword's 0x00020000, the high u16's 0x0002 here.
+const RENDER_STATE_VIEW_POSITION_ONLY: u16 = 0x0002;
+
+/// The view basis an element's local matrix multiplies before the camera, for an element that is
+/// neither a screen billboard nor a camera-space element. A BillBoardType builder basis applies
+/// before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DrawBasis {
+    /// The generator frame, then the view rotation: a world-fixed orientation.
+    #[default]
+    World,
+    /// The generator frame, then no view rotation: the element's axes are the screen's.
+    Identity,
+    /// The element's axes are the screen's and the generator frame does not turn it.
+    Unframed,
+    /// The view rotation reduced to the camera heading: element Y stays screen-vertical.
+    Heading,
+    /// Local X along camera right, local Z along camera forward, local Y the world vertical.
+    Vertical,
+    /// The heading reduction for X and Z with the world vertical for Y.
+    HeadingVertical,
+}
+
+impl DrawBasis {
+    fn from_setup(
+        bb: u16,
+        render_state: u16,
+        billboard: ParticleBillboard,
+        element_projection: bool,
+    ) -> Self {
+        let camera_space = bb & BILLBOARD_FLIPPED_ORDER_KEY == BILLBOARD_FLIPPED_ORDER_KEY;
+        if billboard == ParticleBillboard::Xyz || element_projection || camera_space {
+            return Self::World;
+        }
+        let relative = bb & BILLBOARD_FOLLOW_CAMERA != 0;
+        if !relative && render_state & RENDER_STATE_VIEW_POSITION_ONLY != 0 {
+            return Self::Unframed;
+        }
+        let heading = bb & BILLBOARD_HEADING_BASIS != 0;
+        let vertical = bb & BILLBOARD_XZ != 0;
+        if bb & BILLBOARD_IDENTITY_BASIS != 0 {
+            return if heading || vertical {
+                Self::Unframed
+            } else {
+                Self::Identity
+            };
+        }
+        match (heading, vertical) {
+            (true, true) => Self::HeadingVertical,
+            (true, false) => Self::Heading,
+            (false, true) => Self::Vertical,
+            (false, false) => Self::World,
+        }
+    }
+
+    /// Whether the generator frame is left out of the draw matrix.
+    pub fn skips_frame(self) -> bool {
+        matches!(
+            self,
+            Self::Unframed | Self::Heading | Self::Vertical | Self::HeadingVertical
+        )
+    }
+}
 
 // research/xim ParticleInitializers.kt read — the billboard-type ladder over the same word,
 // tested in this order. Retail keeps the modes distinct: a `Camera` particle keeps a world
@@ -790,6 +859,8 @@ pub struct ParticleGeneratorDef {
     /// A movement billboard with billboard word bit 0x01: the element's x runs along its motion
     /// and its y is square to the motion and the view axis.
     pub movement_streak: bool,
+    /// The view basis the setup word selects (see [`DrawBasis`]).
+    pub draw_basis: DrawBasis,
     // The spawn spread applied to every emitted particle; None puts them all on one point.
     pub position_variance: Option<PositionVariance>,
 
@@ -1762,6 +1833,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) euler_zyx: bool,
     pub(crate) scale_after_rotation: bool,
     pub(crate) movement_streak: bool,
+    pub(crate) draw_basis: DrawBasis,
     pub(crate) position_variance: Option<PositionVariance>,
     pub(crate) spherical_full: Option<SphericalPositionVarianceFull>,
     pub(crate) continuous: bool,
@@ -2008,6 +2080,7 @@ impl ParticleGeneratorDef {
             euler_zyx: s.euler_zyx,
             scale_after_rotation: s.scale_after_rotation,
             movement_streak: s.movement_streak,
+            draw_basis: s.draw_basis,
             position_variance: s.position_variance,
             spherical_full: s.spherical_full,
             continuous: s.continuous,
@@ -2242,6 +2315,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut euler_zyx = false;
     let mut scale_after_rotation = false;
     let mut movement_streak = false;
+    let mut draw_basis = DrawBasis::World;
     let mut position_variance = None;
     let mut spherical_full = None;
     let mut kind_byte = 0u8;
@@ -2396,6 +2470,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 scale_after_rotation = bb & BILLBOARD_SCALE_AFTER_ROTATION != 0;
                 movement_streak = bb & BILLBOARD_STREAK != 0
                     && matches!((bb >> BILLBOARD_TYPE_SHIFT) & BILLBOARD_TYPE_MASK, 1 | 2);
+                draw_basis = DrawBasis::from_setup(bb, render_state, billboard, element_projection);
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
                 linger_for_children = render_state & RENDER_STATE_LINGER_FOR_CHILDREN != 0;
@@ -3491,6 +3566,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             euler_zyx,
             scale_after_rotation,
             movement_streak,
+            draw_basis,
             position_variance,
             spherical_full,
             continuous,
@@ -5716,6 +5792,44 @@ mod tests {
             body.extend_from_slice(&SEC2_TERMINATOR);
             let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
             assert_eq!(def.movement_streak, streak, "{word:04x}");
+        }
+    }
+
+    // The draw-basis bits of the setup dword
+    // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Setup
+    // dword"). Word, then high u16.
+    #[test]
+    fn setup_dword_selects_the_draw_basis() {
+        use DrawBasis::*;
+        for (word, render_state, billboard, basis) in [
+            (0x2000u16, 0x0000u16, ParticleBillboard::None, Heading),
+            (0x2200, 0x0000, ParticleBillboard::None, Heading),
+            (0x4000, 0x0000, ParticleBillboard::Xz, Vertical),
+            (0x6000, 0x0000, ParticleBillboard::Xz, HeadingVertical),
+            (0x0008, 0x0000, ParticleBillboard::None, Identity),
+            (0x2008, 0x0000, ParticleBillboard::None, Unframed),
+            (0x0000, 0x0002, ParticleBillboard::None, Unframed),
+            (0x4000, 0x0002, ParticleBillboard::Xz, Unframed),
+            (0x4040, 0x0000, ParticleBillboard::Movement, Vertical),
+            (
+                0x4080,
+                0x0000,
+                ParticleBillboard::MovementHorizontal,
+                Vertical,
+            ),
+            (0x40C0, 0x0000, ParticleBillboard::Camera, Vertical),
+            (0x0001, 0x0002, ParticleBillboard::Xyz, World),
+            (0x000C, 0x0000, ParticleBillboard::None, World),
+            (0x0000, 0x0000, ParticleBillboard::None, World),
+        ] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup[4..6].copy_from_slice(&word.to_le_bytes());
+            setup[6..8].copy_from_slice(&render_state.to_le_bytes());
+            let mut body = build(&setup, 1, 1);
+            body.extend_from_slice(&SEC2_TERMINATOR);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.billboard, billboard, "{word:04x} {render_state:04x}");
+            assert_eq!(def.draw_basis, basis, "{word:04x} {render_state:04x}");
         }
     }
 

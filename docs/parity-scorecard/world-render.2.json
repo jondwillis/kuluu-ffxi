@@ -10939,9 +10939,9 @@
    "family": "world-render",
    "scenario": "North Gustaberg fall pool: ripple ring at a player character standing in the water",
    "status": "matched",
-   "reason": "Both clients draw fefs/i900 at the water surface (y 3.0, feet 4.91), 3 live rings 30 frames apart, life 90 frames, at x -199 to -199.95; neither draws at x <= -200.05. The Bead pose x = -200.0 lies on the shared edge of two collision objects, where only the reference draws (Kuluu takes the other object's water height); an exact-edge tie, inside tolerance.",
+   "reason": "Both clients draw fefs/i900 at y 3.0 at x -200.0, the shared collision edge, and neither draws at x -200.05. Earlier 2026-12-24 trial: 3 live rings, life 90 frames, at x -199 to -199.95.",
    "bead": "kuluu-next-f6s0.20.42",
-   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/census_pos2-199_5.0_459.3.json; Kuluu 56bde294f, reference 4cb22de baseline, Mac mini",
+   "evidence": "docs/water-ripple-ring-paired-implement-084c-w574-20261226.json; artifacts/implement-084c-w574/ripple/; ref 4cb22de1; Kuluu 77c2d1965",
    "identity": "november"
   },
   {
@@ -11085,12 +11085,12 @@
   {
    "family": "world-render",
    "scenario": "Zone 35 event 102 Ascend: Cermet Portal emblem hides after the choice",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference emblem is gone about 2 s after the choice; Kuluu keeps it until the scene ends. implement-b978-w56 2026-12-23.",
+   "reason": "Within tolerance: emblem full at 1-2 s after Ascend, fading at 3-5 s, gone by 12 s in both clients. Stage 16 kept it at 12 s.",
    "bead": "kuluu-next-db5u",
-   "evidence": "artifacts/implement-b978-w56/door-event102-ref-kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w578/db5u_sheet_stage17.png",
+   "identity": "084c-w578-77c2d1965"
   },
   {
    "family": "world-render",
@@ -11125,11 +11125,10 @@
   {
    "family": "world-render",
    "scenario": "Shallow-water ripple ring: Reisenjima river bed where the water surface is far below the feet",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At !pos -577.31 -40.2 -99.55 291 the reference draws no ring; Kuluu draws one at the feet (2026-12-24, pin 4cb22de). Related falls row treats the shared-edge tie as matched.",
+   "status": "matched",
+   "reason": "Neither client draws a ring at !pos -577.31 -40.2 -99.55 291; Kuluu puts the i900 origin at absolute height 0 and does not emit.",
    "bead": "kuluu-next-f6s0.20.45",
-   "evidence": "artifacts/implement-c399-w69/riv/, docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json",
+   "evidence": "docs/water-ripple-ring-paired-implement-084c-w574-20261226.json; artifacts/implement-084c-w574/ripple/; ref 4cb22de1; Kuluu 77c2d1965",
    "identity": "november"
   },
   {
@@ -11175,19 +11174,20 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25 by element age (Kuluu 9b08a54a8, local server): 1enq has equal count, scale, UV, colour and alpha by day, yet its sheet darkens the Kuluu sky by 24 G levels and the reference sky by at most 1. By night the sheet lightens the reference by 9 and Kuluu by 4 (Kuluu alpha is 0.24 of the reference element colour). Count, alpha and fog range are ruled out; the render-state cause is unknown.",
+   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, camera eye identical (358.00,3.83,-211.00) and pitch 0.313, weather 0, 36 frames by day (Vana 11-16) and by night (22h). Both clients show the same animated wavy crest band above the sea horizon (row 573), top rows about 560-564; the reference does not show plain sea. By day Kuluu's band is darker: band minus sky in green median -5 (p10 -12) against 0 (p10 -4). Night band contrast is close. Cause of the day difference not established.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/yahse-sea-band-element-reading-implement-084c-w515-20261225.json; artifacts/implement-084c-w515/day_ridge.png, night_ridge.png, day_samples.jsonl, night_samples.jsonl",
+   "evidence": "artifacts/implement-084c-w561/yah/ and yahn/ (series.json, paired frames)",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Particle census 2026-12-22: reference has tobi/wbi6 2 live and effe/smk1 4; Kuluu has wbi6 15 (no directory label) and smk1 0. Single sample; no visual was checked. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, suny, Vana about 06:30, six samples. tobi/wbi0-wbi8 agree at every sample (wbi5 and wbi6 0,1,1,2,2,3 in both). smk1 differs: the reference holds 4-6 live from the ferry actor's model effect (ship/effe/smk1, ROM3/0/43.DAT); Kuluu draws no ship model and has none. Census only; the smoke was not sighted on screen (about 140 yalms away).",
    "bead": "kuluu-next-igdd",
-   "evidence": "artifacts/implement-b978-w36/f2yc/z2.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w561/igdd_samples_suny.json, igdd_samples.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -11238,11 +11238,11 @@
   {
    "family": "world-render",
    "scenario": "Dynamic (insertDynamicEntity) mob: Goblin model and its removal after despawn",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-67d9-p16 2026-12-05: the reference draws the Goblin model named Goblin_Digger. Kuluu draws a salmon placeholder disc named 'Goblin Digger', which stays after !synaggro off despawns it. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu draws the Goblin (look 484, as the reference entity list reports), no disc, and nothing stays after !synaggro off. Reference drawing is from survey-67d9-p16; its camera did not frame the mob this session. Kuluu shows a space where the name has an underscore.",
    "bead": "kuluu-next-wbwy",
-   "evidence": "docs/fixture-verify-and-interaction-residuals-survey-67d9-p16-20261205.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w582/wbwy-on2_kuluu.png, artifacts/implement-084c-w582/wbwy-off_kuluu.png",
+   "identity": "implement-084c-w582-77c2d1965"
   },
   {
    "family": "world-render",
@@ -11256,11 +11256,11 @@
   {
    "family": "world-render",
    "scenario": "Look size 4 entity with animation 55 (zone 230 furniture) revealed to status 0",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: When revealed, the reference draws a chest and hex tables; Kuluu loads file 0x791C plus the model word and draws a large ship hull. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired: status-0 0x00E injection for 17719847..55; both clients draw the same hex tables and chest at the same places, no hull.",
    "bead": "kuluu-next-yk0b",
-   "evidence": "artifacts/sandoria-structure-20261106/qvri-inj-s0a55n.png; pair-qvri-eye.png",
-   "identity": "october"
+   "evidence": "artifacts/implement-084c-w582/yk0b-inj_ref.png, artifacts/implement-084c-w582/yk0b-inj_kuluu.png",
+   "identity": "implement-084c-w582-77c2d1965"
   },
   {
    "family": "world-render",
@@ -11584,12 +11584,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds campfire pop routines: server positionSpecial modes 3 and 6 on NPC 17842642",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Live kag0 instances before, after mode 3 and after mode 6: reference 2, 4, 4; Kuluu 2, 5, 8 (Kuluu 85b1cd17b).",
+   "status": "matched",
+   "reason": "kag0 live particles 2, 4, 4, 4, 4 on both clients for modes 3, 6, 3, 6.",
    "bead": "kuluu-next-fk50.30",
-   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
-   "identity": "084c-w545-85b1cd17b"
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json",
+   "identity": "084c-w571-77c2d1965"
   },
   {
    "family": "world-render",

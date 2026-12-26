@@ -59,6 +59,7 @@ use crate::ffxi_actor_render::{
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
 use kuluu_render_core::components::{IsSelf, MorphIn};
 use kuluu_render_core::element_sort::ACTOR_COMPOSITE_SORT_BIAS;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
 use kuluu_render_gfx::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
@@ -175,6 +176,10 @@ pub enum WholeActorFadeKind {
     /// A linear ramp out over [`CORPSE_FADE_SECS`]. The faded actor then stays invisible
     /// until its owner removes the fade or the actor.
     Departure,
+    /// A linear ramp out over `frames` routine frames, as a routine's actor fade stage
+    /// authors it. The faded actor then stays invisible like a finished [`Self::Departure`].
+    /// [`crate::mount_departure`] starts it on a departing mount.
+    Dismissal { frames: u32 },
     /// No ramp of its own. It carries a [`RoutineActorColour`] to the draw and ends with it.
     Routine,
     /// An arrival while the zone arrival withholds it
@@ -195,6 +200,15 @@ impl WholeActorFade {
             WholeActorFadeKind::Arrival => composite_vertex_alpha(self.elapsed).map(composite_gain),
             WholeActorFadeKind::Departure => {
                 Some((1.0 - self.elapsed.max(0.0) / CORPSE_FADE_SECS).max(DEPARTED_GAIN))
+            }
+            WholeActorFadeKind::Dismissal { frames } => {
+                let secs = frames as f32 / ROUTINE_FPS;
+                let left = if self.elapsed + FRAME_EPSILON / ROUTINE_FPS < secs {
+                    1.0 - self.elapsed.max(0.0) / secs
+                } else {
+                    0.0
+                };
+                Some(left.max(DEPARTED_GAIN))
             }
             WholeActorFadeKind::Routine => Some(1.0),
             WholeActorFadeKind::Withheld => Some(DEPARTED_GAIN),
@@ -232,9 +246,15 @@ impl WholeActorFade {
             || colour.is_some_and(RoutineActorColour::hides_body)
     }
 
-    /// A departure fade that has reached zero opacity.
+    /// A departure or dismissal fade that has reached zero opacity.
     fn departed(&self) -> bool {
-        self.kind == WholeActorFadeKind::Departure && self.elapsed >= CORPSE_FADE_SECS
+        match self.kind {
+            WholeActorFadeKind::Departure => self.elapsed >= CORPSE_FADE_SECS,
+            WholeActorFadeKind::Dismissal { frames } => {
+                self.elapsed + FRAME_EPSILON / ROUTINE_FPS >= frames as f32 / ROUTINE_FPS
+            }
+            _ => false,
+        }
     }
 }
 
@@ -381,7 +401,11 @@ fn withhold_arriving_self(
         let replace = match fade.map(|fade| fade.kind) {
             Some(WholeActorFadeKind::Arrival | WholeActorFadeKind::Routine) => true,
             None => arrival.is_streaming(),
-            Some(WholeActorFadeKind::Withheld | WholeActorFadeKind::Departure) => false,
+            Some(
+                WholeActorFadeKind::Withheld
+                | WholeActorFadeKind::Departure
+                | WholeActorFadeKind::Dismissal { .. },
+            ) => false,
         };
         let has_parts = children
             .get(root.0)
@@ -1924,5 +1948,33 @@ mod tests {
                 Colour(0),
             ]
         );
+    }
+
+    #[test]
+    fn a_dismissal_fade_ramps_out_over_its_routine_frames() {
+        let mut app = arrival_app(BaselineActorFadePlugin, false);
+        let (root, parts) = spawn_actor(&mut app);
+        let wire = app
+            .world_mut()
+            .spawn(WholeActorFade {
+                elapsed: 0.0,
+                actor_root: root,
+                kind: WholeActorFadeKind::Dismissal { frames: 12 },
+            })
+            .id();
+        app.update();
+        let slot = parts[0].1;
+        assert_eq!(gain(&mut app, slot), 1.0);
+        for _ in 0..3 {
+            next_frame(&mut app);
+        }
+        assert!((gain(&mut app, slot) - 0.5).abs() < 1e-3);
+        for _ in 0..3 {
+            next_frame(&mut app);
+        }
+        assert_eq!(gain(&mut app, slot), DEPARTED_GAIN);
+        next_frame(&mut app);
+        assert_eq!(gain(&mut app, slot), DEPARTED_GAIN);
+        assert!(app.world().get::<WholeActorFade>(wire).is_some());
     }
 }

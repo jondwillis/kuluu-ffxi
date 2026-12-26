@@ -2968,6 +2968,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
             | AgentEvent::ChatLine { .. }
@@ -2997,6 +2998,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
+            | AgentEvent::EventMusicRestart
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -4014,6 +4016,13 @@ pub enum AgentEvent {
         duration_ms: u32,
     },
 
+    /// One member position from s2c 0x0A0.
+    MapGroupMember {
+        id: u32,
+        zone: u16,
+        pos: Vec3,
+    },
+
     /// The local player crossed a zone line's trigger. The client holds the
     /// player and fades out while the 0x05E request waits; the zone change or
     /// a [`AgentEvent::ZoneLineRefused`] ends the hold.
@@ -4648,6 +4657,9 @@ pub enum AgentEvent {
 
     /// The 0x05E Mog House exit request was sent.
     MogHouseExitRequested,
+
+    /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
+    EventMusicRestart,
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -4740,6 +4752,15 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
 pub enum MogMenuRow {
     Layout,
     Gardening,
+}
+
+/// One slot of an equipment set request: the item instance to wear, or index 0
+/// of container 0 to empty the slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EquipSetEntry {
+    pub container_index: u8,
+    pub equip_slot: u8,
+    pub container: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -5156,6 +5177,11 @@ pub enum AgentCommand {
         equip_slot: u8,
     },
 
+    /// Wear a stored equipment set: one request for all its slots.
+    EquipSet {
+        entries: Vec<EquipSetEntry>,
+    },
+
     /// Ask the server to consolidate same-id partial stacks in a container
     /// (retail's inventory "Sort"). `container` is the LSB CONTAINER_ID
     /// (LOC_INVENTORY = 0). See GP_CLI_COMMAND_ITEM_STACK (0x03A).
@@ -5429,6 +5455,8 @@ pub enum AgentCommand {
     /// The s2c 0x0E1 answer starts the search-server party-list query, whose
     /// rows land in [`SessionState::party_member_list`].
     PartyMemberList,
+    /// The Full Map opened: ask for member positions (c2s 0x0D2).
+    RequestMapGroup,
 
     /// Ask a player to trade (c2s 0x032).
     TradeRequest {

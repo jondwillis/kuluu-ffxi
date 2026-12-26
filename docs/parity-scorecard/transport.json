@@ -1523,12 +1523,11 @@
   {
    "family": "transport",
    "scenario": "Dismount: departing chocobo fades out while it recedes",
-   "status": "different",
-   "reason": "Paired 2026-12-25 on 540f623d1: the reference ramps the departing chocobo from opaque to nothing over about 0.2 s, 2.6 s after the first motion; Kuluu removes it in one step with no translucent frame.",
+   "status": "matched",
+   "reason": "Own view: both ramp the departing chocobo out over about 0.2 s, gone about 2.7 to 2.9 s after the first motion.",
    "bead": "kuluu-next-boad.1",
-   "evidence": "docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json; artifacts/implement-084c-w543/dis/ref-end.png, dis/kul-end.png",
-   "identity": "084c-w543-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json; artifacts/implement-084c-w571/sheets/fade-ref-self.png; artifacts/implement-084c-w571/sheets/fade-kuluu-self.png",
+   "identity": "084c-w571-77c2d1965"
   },
   {
    "family": "transport",
@@ -1567,6 +1566,17 @@
    "bead": "kuluu-next-yxn4.139",
    "evidence": "docs/ship-cabin-camera-pillar-paired-implement-d433-w73-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo: mount again within the dismount routine after the departing chocobo has faded",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Kuluu draws the new chocobo. The reference keeps the rider standing without a chocobo, own and remote view, while mounted. A mounted rider with no mount is a stale fade in the reference; Kuluu keeps the mount visible.",
+   "bead": "kuluu-next-boad.1",
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json; artifacts/implement-084c-w571/sheets/remount-ref-self.png",
+   "identity": "084c-w571-77c2d1965",
+   "intent": "reference-defect"
   }
  ]
 }

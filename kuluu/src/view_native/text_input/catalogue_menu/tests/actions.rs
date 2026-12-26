@@ -99,20 +99,17 @@ pub(super) fn canonical_source_loss_stale_pointer_membership_and_provider_omissi
         .snapshot
         .spells_known_received = false;
     app.update();
-    assert!(matches!(
-        app.world().resource::<InputMode>(),
-        InputMode::World
-    ));
     assert!(app
         .world()
         .resource::<MenuProviders>()
-        .owner(MenuRoute::Magic)
-        .is_some());
+        .root_ready(MenuRoute::Magic));
     assert!(app
         .world()
         .resource::<MenuProviders>()
         .projection(MenuRoute::Magic, MagicCategory::White.page())
-        .is_none());
+        .unwrap()
+        .rows
+        .is_empty());
     app.world_mut()
         .resource_mut::<SceneState>()
         .snapshot

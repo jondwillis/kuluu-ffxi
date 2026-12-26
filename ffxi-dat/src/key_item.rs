@@ -447,6 +447,34 @@ mod tests {
         assert_eq!(table.category(1), None);
     }
 
+    /// The Einherjar feathers and the Odin trial log, which event lines name by id.
+    #[test]
+    fn retail_names_the_einherjar_key_items() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if KeyItemTextTable::open_from_root(&root).get(1261).is_none() {
+            eprintln!("SKIP: install has no key item 1261");
+            return;
+        }
+        let table = KeyItemTable::open_from_root(&root);
+        let listed = [
+            (882, "Rossweisse's feather"),
+            (883, "Grimgerde's feather"),
+            (884, "Siegrune's feather"),
+            (885, "Helmwige's feather"),
+            (886, "Schwertleite's feather"),
+            (887, "Waltraute's feather"),
+            (888, "Ortlinde's feather"),
+            (889, "Gerhilde's feather"),
+            (890, "Brunhilde's feather"),
+            (1261, "Magian trial log"),
+        ];
+        for (id, name) in listed {
+            assert_eq!(table.lookup(id), Some(name), "{id}");
+        }
+    }
+
     #[test]
     fn retail_names_ids_past_the_sc_item_section() {
         let Some(root) = crate::archive::open_test_install() else {

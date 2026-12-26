@@ -4924,9 +4924,9 @@ pub enum CutsceneCue {
         mount_id: Option<u16>,
     },
     /// Load the motion resource into `actor`, then play action `key` on it
-    /// with `partner`. `motion` is `None` for the 0x66 out-of-range package,
-    /// where retail logs and loads nothing and the renderer plays `key` on the
-    /// actor's own resources.
+    /// with `partner`. `motion` is `None` for the 0x66 out-of-range package
+    /// and for an actor whose Type refuses the load: nothing loads and the
+    /// renderer plays `key` on the actor's own resources.
     /// research/XiEvents/OpCodes/0x0066.md
     ExtScheduler {
         motion: Option<ExtSchedulerMotion>,
@@ -5457,6 +5457,15 @@ pub enum ViewerEvent {
         mask: u8,
         permille: u16,
         fade_frames: u16,
+    },
+
+    /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
+    EventMusicRestart,
+    /// One party or alliance member's position, from s2c 0x0A0 after the Full Map asked.
+    MapGroupMember {
+        id: u32,
+        zone: u16,
+        pos: Vec3,
     },
 }
 

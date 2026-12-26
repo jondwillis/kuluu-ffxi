@@ -117,8 +117,12 @@ fn assert_window_stays(app: &App, kind: MenuKind) {
 }
 
 fn sent_equip(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> bool {
-    std::iter::from_fn(|| rx.try_recv().ok())
-        .any(|command| matches!(command, AgentCommand::Equip { .. }))
+    std::iter::from_fn(|| rx.try_recv().ok()).any(|command| {
+        matches!(
+            command,
+            AgentCommand::Equip { .. } | AgentCommand::EquipSet { .. }
+        )
+    })
 }
 
 #[test]
@@ -303,5 +307,9 @@ fn equipset_with_no_gear_window_open_wears_the_set_without_a_line() {
     let (mut app, mut rx) = app(MenuStack::root());
     store_body_removal_set(&mut app);
     assert!(run_macro_line(&mut app, WEAR_SET).is_empty());
-    assert!(sent_equip(&mut rx));
+    let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+    assert!(
+        matches!(sent[..], [AgentCommand::EquipSet { .. }]),
+        "one request for the whole set: {sent:?}"
+    );
 }

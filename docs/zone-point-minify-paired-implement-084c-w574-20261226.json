@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-dwfc.8.4",
+ "worker": "implement-084c-w574",
+ "date": "2026-12-26",
+ "identities": {"reference": "4cb22de1, game 30261102_0, baseline, --timing", "kuluu_stage17": "77c2d1965", "kuluu_stage16": "c63702114", "server": "shared xi-trial"},
+ "shimmer": {
+  "method": "West Ronfaure, !exec player:setPos(x,-0.5,-570.04,0), x -164.02 to -162.42 in 0.2 steps; both clients 640x360 3D, focal 350, Clipping Plane 25, matched Vana hour. Mean absolute 8-neighbour Laplacian of luminance and mean absolute step change on rect x230-620 y90-122 (far) and x370-630 y150-192 (mid). Stage 17 pair at Vana 20.3, stage 16 pair at Vana 21.9, so compare each build with its own reference.",
+  "stage17": {"far": {"reference_laplacian": [39.5, 46.5], "kuluu_laplacian": [38.8, 45.7], "reference_step": [6.2, 7.9], "kuluu_step": [6.0, 7.9]}, "mid": {"reference_laplacian": [33.1, 41.3], "kuluu_laplacian": [33.5, 39.8], "reference_step": [7.1, 8.5], "kuluu_step": [7.0, 8.1]}},
+  "stage16": {"far": {"reference_laplacian": [53.6, 55.5], "kuluu_laplacian": [41.0, 42.8], "reference_step": [8.1, 9.6], "kuluu_step": [6.1, 7.6]}, "mid": {"reference_laplacian": [46.7, 79.5], "kuluu_laplacian": [33.2, 33.8], "reference_step": [8.8, 18.6], "kuluu_step": [7.7, 8.3]}},
+  "result": "Stage 17 is nearer the reference than stage 16. Stage 17 matches."
+ },
+ "rows_reread_stage17": {
+  "pose_method": "!pos then !exec player:setPos; reference 1280x720, Kuluu 1280x720 physical; focal and Vana hour matched",
+  "zeruhn_floor": {"pose": "-88.42,6.95,-347.63 zone 172 rot 131", "floor_rgb_reference": [80.5, 59.0, 44.4], "floor_rgb_kuluu": [81.4, 59.6, 44.7]},
+  "zone230_floor": {"pose": "60,-2,-40 zone 230", "grass_rgb_reference": [73.2, 90.7, 67.4], "grass_rgb_kuluu": [73.3, 89.7, 66.9], "note": "flat polygon and stone draw alike by sight; chat covers part of the Kuluu frame"},
+  "chateau_floor": {"pose": "!zone 233", "floor_left_rgb": [[118.0, 98.0, 81.9], [120.0, 99.2, 82.5]], "floor_right_rgb": [[130.1, 108.4, 90.0], [128.9, 107.0, 88.6]], "order": "reference, Kuluu", "note": "arrival camera pitch differs slightly, so each frame has its own rect"},
+  "mirrored_placement": "-130,-1.744,-660 and -60,0.25,-480.1 zone 100: cliff and wall closed in both",
+  "night_ground_tone": "shimmer far band mean luminance 49.3 reference, 49.2 Kuluu"
+ },
+ "evidence": "artifacts/implement-084c-w574/shimmer/ and rows/"
+}

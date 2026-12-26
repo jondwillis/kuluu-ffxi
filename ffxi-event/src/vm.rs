@@ -823,6 +823,10 @@ const MUSIC_SONG_VOLUME_OFS: usize = 4;
 // 0x005C's 0x80-0x87 band: the slot is the sub-byte's low three bits
 // (research/XiEvents/OpCodes/0x005C.md).
 const MUSIC_SONG_SLOT_MASK: u8 = 0x07;
+const MUSIC_SUB_QUERY_PLAYING: u8 = 0xB0;
+const MUSIC_SUB_RESTART: u8 = 0xB1;
+const MUSIC_QUERY_RESULT_OFS: usize = 2;
+
 /// 0x77's hour and weather work operands (research/XiEvents/OpCodes/0x0077.md).
 const STOP_CLOCK_HOUR_OFS: usize = 1;
 const STOP_CLOCK_WEATHER_OFS: usize = 3;
@@ -1493,6 +1497,8 @@ struct EventSignals {
     /// has one music server for the client, so every actor task sees the same
     /// song. It starts a load only when the song changes.
     music_track: Option<u16>,
+    /// The host's music player. `None` when the host installs no readout.
+    music: Option<crate::MusicReadout>,
     /// The item the event's item-information card shows, or `None` when it
     /// is closed. 0x93 and 0xCC cases 0/1/3 write it; the reference keeps one
     /// item-info window for the whole client, so every task shares it.
@@ -1560,6 +1566,7 @@ impl Default for EventSignals {
             message_position: MessagePosition::default(),
             maze_view: None,
             music_track: None,
+            music: None,
             music_load_units: 0.0,
             map_load_passes: 0,
             actor_pass: ActorPass::Continue,
@@ -1650,7 +1657,8 @@ fn whole_wait_units(elapsed: f32) -> f32 {
 /// a song change, the music server's loaded song caught up with the requested
 /// one 38 frames later at the 30 fps baseline, three times in Southern San
 /// d'Oria event 908. 0x9A MUSICREADWAIT held the closing fade to black for
-/// that load.
+/// that load. It is the longest hold: a clock ends it, whatever the player's
+/// mute, volume or audio device.
 const MUSIC_LOAD_UNITS: f32 = 38.0 / 30.0 * WAIT_UNITS_PER_SEC;
 
 /// Reference observation (docs/survival-guide-departure-vm-wait-20261214.json):
@@ -2906,10 +2914,32 @@ impl EventVm {
         self.event_signals.lock().unwrap().music_track = Some(track);
     }
 
-    /// Record the song an 0x5C MUSIC case sets, and start a music load when it
-    /// changes the song that plays.
-    fn start_music_load(&mut self, track: u16) {
+    /// Install the host's music player, whose song replaces the one
+    /// [`set_playing_song`](Self::set_playing_song) named. An installed readout
+    /// that nothing published means no player, and then no load starts. Call
+    /// it before the first step.
+    pub fn set_music_readout(&mut self, readout: crate::MusicReadout) {
         let mut signals = self.event_signals.lock().unwrap();
+        if let Some(track) = readout.state().and_then(|state| state.track) {
+            signals.music_track = Some(track);
+        }
+        signals.music = Some(readout);
+    }
+
+    /// Record the song an 0x5C MUSIC case sets on `slot`, and start a music
+    /// load when it changes the song that plays. The player reselects its
+    /// audible slot each frame, so a song set on another slot changes nothing
+    /// (docs/event-music-research-20261202.md F3, F5).
+    fn start_music_load(&mut self, slot: u8, track: u16) {
+        let mut signals = self.event_signals.lock().unwrap();
+        if let Some(music) = &signals.music {
+            let Some(state) = music.state() else {
+                return;
+            };
+            if state.slot.is_some_and(|audible| audible != slot) {
+                return;
+            }
+        }
         if signals.music_track.is_some_and(|last| last != track) {
             signals.music_load_units = MUSIC_LOAD_UNITS;
         }
@@ -3965,7 +3995,11 @@ impl EventVm {
                 // (A + a CIB-waist-selected B) instead of one banded file id, and
                 // an out-of-range package loads nothing. Each load is additionally
                 // gated on actor1's entity Type byte (0x5B: {1,2,7,8}, 0x66:
-                // {0,1,6}); a refused load arms nothing. An accepted load holds
+                // {0,1,6}). A refused load loads nothing and arms nothing, but the
+                // action still starts on the actor's own resources: the model
+                // finds `key` in its own tree or plays nothing
+                // (docs/s2c-038-routine-lookup-research-20261206.md Rules 3 and 4).
+                // An accepted load holds
                 // at the op until the host loader reports its motion resident,
                 // and the cue leaves when the op advances (see `motion_load`).
                 // For 0x5B and 0x66 a ready or refused load still ends the frame after the
@@ -4005,11 +4039,16 @@ impl EventVm {
                             return StepResult::Waiting;
                         }
                     }
-                    if accepted && key != [0; 4] && key != NO_ACTION_KEY {
-                        self.pending_action_starts
-                            .push((self.resolve_hold_actor(actor1), key));
+                    if key != [0; 4] && key != NO_ACTION_KEY {
+                        // A refused load leaves the start in place: the action
+                        // plays only when the actor's own resources hold `key`,
+                        // which the VM cannot know, so it arms no hold.
+                        if accepted {
+                            self.pending_action_starts
+                                .push((self.resolve_hold_actor(actor1), key));
+                        }
                         self.cues.push(EventCue::ExtScheduler {
-                            motion,
+                            motion: motion.filter(|_| accepted),
                             actor1,
                             actor2: ActorLookup(
                                 self.eventgetcode2(LOADEXTSCHEDULER_ACTOR2_OFS + shift),
@@ -4861,7 +4900,7 @@ impl EventVm {
                     match sub {
                         0x00..=0x07 => {
                             let track = self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16;
-                            self.start_music_load(track);
+                            self.start_music_load(sub, track);
                             self.cues.push(EventCue::MusicSong {
                                 slot: sub,
                                 track,
@@ -4871,7 +4910,7 @@ impl EventVm {
                         }
                         0x80..=0x87 => {
                             let track = self.getworkofs(MUSIC_SONG_TRACK_OFS, 0) as u16;
-                            self.start_music_load(track);
+                            self.start_music_load(sub & MUSIC_SONG_SLOT_MASK, track);
                             self.cues.push(EventCue::MusicSong {
                                 slot: sub & MUSIC_SONG_SLOT_MASK,
                                 track,
@@ -4889,6 +4928,24 @@ impl EventVm {
                                 fade_frames: self.getworkofs(MUSIC_SONG_VOLUME_OFS, 0) as u16,
                             });
                             self.exec_pointer += 6;
+                        }
+                        // 0xB0 and 0xB1 read and restart the player's stream
+                        // without a yield (docs/event-music-research-20261202.md F5).
+                        MUSIC_SUB_QUERY_PLAYING => {
+                            let playing = self
+                                .event_signals
+                                .lock()
+                                .unwrap()
+                                .music
+                                .as_ref()
+                                .and_then(crate::MusicReadout::state)
+                                .is_some_and(|state| state.playing);
+                            self.setworkofs(MUSIC_QUERY_RESULT_OFS, i32::from(playing), 0);
+                            self.exec_pointer += 4;
+                        }
+                        MUSIC_SUB_RESTART => {
+                            self.cues.push(EventCue::MusicRestart);
+                            self.exec_pointer += 2;
                         }
                         _ => return StepResult::Unimplemented(op),
                     }
@@ -7015,6 +7072,102 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
     }
 
+    fn readout(state: crate::MusicState) -> crate::MusicReadout {
+        let readout = crate::MusicReadout::default();
+        readout.publish(state);
+        readout
+    }
+
+    fn audible(slot: u8, track: u16) -> crate::MusicState {
+        crate::MusicState {
+            playing: true,
+            slot: Some(slot),
+            track: Some(track),
+        }
+    }
+
+    /// Slot 0 takes the song at immediate 0, then 0x9A.
+    fn song_then_wait() -> Vec<u8> {
+        vec![OP_MUSIC, 0x00, 0x00, 0x80, OP_MUSICREADWAIT, OP_END]
+    }
+
+    /// A player that plays another song on the slot the script sets holds 0x9A
+    /// for the load, muted or not; the same song holds nothing.
+    #[test]
+    fn music_read_wait_follows_the_players_song_and_slot() {
+        let held = |state: crate::MusicState| {
+            let mut e = vm(song_then_wait(), vec![107]);
+            e.set_music_readout(readout(state));
+            assert_eq!(e.step(), StepResult::Waiting);
+            let waits = e.exec_pointer() == 4;
+            e.tick(1.3);
+            assert_eq!(
+                e.step(),
+                if waits {
+                    StepResult::Waiting
+                } else {
+                    StepResult::Done
+                }
+            );
+            waits
+        };
+        assert!(held(audible(0, 151)), "another song on the audible slot");
+        assert!(
+            held(crate::MusicState {
+                playing: false,
+                ..audible(0, 151)
+            }),
+            "the load is a clock, not the stream"
+        );
+        assert!(!held(audible(0, 107)), "the song already plays");
+        assert!(!held(audible(1, 151)), "slot 0 is not audible");
+        assert!(!held(audible(2, 151)), "battle music stays");
+    }
+
+    /// A session with no renderer installs a readout that nothing publishes.
+    #[test]
+    fn music_read_wait_does_not_hold_without_a_player() {
+        let mut e = vm(song_then_wait(), vec![107]);
+        e.set_playing_song(151);
+        e.set_music_readout(crate::MusicReadout::default());
+        assert_eq!(e.step(), StepResult::Waiting, "0x9A still yields once");
+        assert_eq!(e.exec_pointer(), 5);
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn music_sub_b0_stores_whether_the_stream_plays() {
+        let script = vec![OP_MUSIC, MUSIC_SUB_QUERY_PLAYING, 0x02, 0x00, OP_END];
+        for playing in [true, false] {
+            let mut e = vm(script.clone(), vec![]);
+            e.set_music_readout(readout(crate::MusicState {
+                playing,
+                ..audible(0, 107)
+            }));
+            e.actor_state.lock().unwrap().work_local[2] = 7;
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(
+                e.actor_state.lock().unwrap().work_local[2],
+                u32::from(playing)
+            );
+        }
+        let mut e = vm(script, vec![]);
+        e.actor_state.lock().unwrap().work_local[2] = 7;
+        assert_eq!(
+            e.step(),
+            StepResult::Done,
+            "no player does not stop the event"
+        );
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+    }
+
+    #[test]
+    fn music_sub_b1_asks_for_a_restart() {
+        let mut e = vm(vec![OP_MUSIC, MUSIC_SUB_RESTART, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues(), [EventCue::MusicRestart]);
+    }
+
     /// A zero-length wait still yields once — retail sets RetFlag before
     /// testing the timer — so the tick cost applies at zero length too.
     /// Expiry is strictly `< 0.0` as in retail, so clearing takes a real
@@ -7300,7 +7453,10 @@ mod tests {
 
         let mut refused = vm(data.clone(), vec![FILE]);
         assert_eq!(refused.step(), StepResult::Done);
-        assert!(refused.take_cues().is_empty());
+        assert!(matches!(
+            refused.take_cues()[..],
+            [EventCue::ExtScheduler { motion: None, .. }]
+        ));
 
         let motion = ExtSchedulerMotion::Event(event_motion_dat_id(FILE as i32));
         let mut late = vm(data, vec![FILE]);
@@ -7471,13 +7627,83 @@ mod tests {
             wait_after_loader_parks(OP_LOADEXTSCHEDULER, &o, &types(2)),
             "an accepted load must arm the same-batch hold"
         );
-        assert!(
-            cues_of_with_types(OP_LOADEXTSCHEDULER, &o, vec![FILE_OPERAND], &types(0)).is_empty()
+        assert_eq!(
+            cues_of_with_types(OP_LOADEXTSCHEDULER, &o, vec![FILE_OPERAND], &types(0)),
+            [refused_start_cue()],
+            "a refused Type starts the key on the actor's own resources"
         );
         assert!(
             !wait_after_loader_parks(OP_LOADEXTSCHEDULER, &o, &types(0)),
             "a refused load must arm no hold"
         );
+    }
+
+    fn refused_start_cue() -> EventCue {
+        EventCue::ExtScheduler {
+            motion: None,
+            actor1: ActorLookup::EVENT_ENTITY,
+            actor2: ActorLookup::EVENT_ENTITY,
+            key: *b"abcd",
+        }
+    }
+
+    /// A refused Type has nothing to load, so a host that still loads does not hold it, and a
+    /// host with no loader never holds an accepted one.
+    #[test]
+    fn a_refused_or_loaderless_load_does_not_wait() {
+        for (op, refused) in [(OP_LOADEXTSCHEDULER, 0u8), (OP_LOADEXTSCHEDULER2, 2u8)] {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+            data.extend_from_slice(&LOOKUP_EVENT_ENTITY.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data.push(OP_END);
+            let mut e = vm(data.clone(), vec![5]);
+            e.set_actor_types(&std::collections::HashMap::from([(5u32, refused)]));
+            e.set_motion_residency(MotionResidency::Resident(Default::default()));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.exec_pointer(), 15, "op 0x{op:02X}");
+            assert!(e.take_motion_requests().is_empty(), "op 0x{op:02X}");
+            assert_eq!(e.take_cues(), [refused_start_cue()], "op 0x{op:02X}");
+
+            let accepted = if op == OP_LOADEXTSCHEDULER { 2 } else { 6 };
+            let mut e = vm(data, vec![5]);
+            e.set_actor_types(&std::collections::HashMap::from([(5u32, accepted)]));
+            assert_eq!(e.step(), StepResult::Waiting, "op 0x{op:02X}");
+            assert_eq!(e.exec_pointer(), 15, "op 0x{op:02X}");
+        }
+    }
+
+    /// An actor that no table holds is Type 0. 0x5B refuses it and does not wait; 0x66 admits
+    /// it and holds only until the loader reports the package resident.
+    #[test]
+    fn a_load_on_an_unknown_actor_cannot_hold_forever() {
+        const ACTOR: u32 = 17_846_787;
+        const PACKAGE: u32 = 20;
+        let program = |op: u8| {
+            let mut data = vec![op];
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(&ACTOR.to_le_bytes());
+            data.extend_from_slice(b"abcd");
+            data.push(OP_END);
+            data
+        };
+        let mut e = vm(program(OP_LOADEXTSCHEDULER), vec![PACKAGE]);
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 15);
+
+        let motion =
+            ExtSchedulerMotion::Tpc(tpc_motion_packages(PACKAGE as i32).expect("in range"));
+        let mut e = vm(program(OP_LOADEXTSCHEDULER2), vec![PACKAGE]);
+        e.set_motion_residency(MotionResidency::Resident(Default::default()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.take_motion_requests(), [motion]);
+        e.set_motion_residency(MotionResidency::Resident([motion].into()));
+        e.step();
+        assert_eq!(e.exec_pointer(), 15);
     }
 
     /// A load whose motion the host reports not resident holds at the op,
@@ -7544,7 +7770,11 @@ mod tests {
             wait_after_loader_parks(OP_LOADEXTSCHEDULER2, &o, &types(6)),
             "an accepted load must arm the same-batch hold"
         );
-        assert!(cues_of_with_types(OP_LOADEXTSCHEDULER2, &o, vec![PACKAGE], &types(2)).is_empty());
+        assert_eq!(
+            cues_of_with_types(OP_LOADEXTSCHEDULER2, &o, vec![PACKAGE], &types(2)),
+            [refused_start_cue()],
+            "a refused Type starts the key on the actor's own resources"
+        );
         assert!(
             !wait_after_loader_parks(OP_LOADEXTSCHEDULER2, &o, &types(2)),
             "a refused load must arm no hold"
@@ -9974,7 +10204,14 @@ mod tests {
         // The loader's frame ends before the wait runs, so the wait sees only
         // the hold the host arms from the drained cue.
         for cue in e.take_cues() {
-            if let EventCue::ExtScheduler { actor1, key, .. } = cue {
+            // As the session does, arm nothing for a cue that carries no motion.
+            if let EventCue::ExtScheduler {
+                actor1,
+                key,
+                motion: Some(_),
+                ..
+            } = cue
+            {
                 e.hold_action_pending(actor1, key);
             }
         }

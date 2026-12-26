@@ -262,9 +262,9 @@
    "scenario": "Map Markers lists in-zone party members and draws their marker",
    "status": "matched",
    "bead": "kuluu-next-rvly.28",
-   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p2_markers_kuluu.png",
-   "identity": "november",
-   "reason": "Members listed by name with blue icons and drawn as blue squares."
+   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
+   "identity": "implement-084c-w581-77c2d1965",
+   "reason": "Members listed by name with blue icons and drawn as blue squares. The change that lost the party page on stage 17 is undone; the restored files equal those of 839504a3c, which showed the page in the same fixture."
   },
   {
    "family": "map",
@@ -669,12 +669,11 @@
   {
    "family": "map",
    "scenario": "Map Markers after the Gwinar tour: city landmarks on the green page, none on the red page",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 4cb22de1: after Gwinar the reference shows empty red slots and no landmark dots; Right shows seven green names and three labels. Kuluu draws landmarks on both pages and leaves the green slots empty.",
+   "status": "matched",
+   "reason": "Red page no landmark dots; green page same names and dots as the stored frame.",
    "bead": "kuluu-next-rvly.42",
-   "evidence": "Bead kuluu-next-rvly.42 description and notes",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w575/m4_kuluu.png artifacts/implement-084c-w575/m5_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "map",

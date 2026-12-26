@@ -360,15 +360,9 @@ pub(super) fn publish_magic_pages(
             .expect("Magic owner handback");
     }
     // Known filtered mode retains legacy routing independently of ordinary catalogue providers.
-    let filtered = scene.as_ref().is_some_and(|scene| {
-        let snapshot = &scene.snapshot;
-        snapshot.stage == Stage::InZone
-            && snapshot.self_char_id.is_some_and(|id| id != 0)
-            && (snapshot
-                .received_self_login_form
-                .is_some_and(|word| word != 0)
-                || snapshot.received_clistatus_main_job == Some(23))
-    });
+    let filtered = scene
+        .as_ref()
+        .is_some_and(|scene| magic_filtered(&scene.snapshot));
     if filtered {
         providers
             .unregister(MenuRoute::Magic, MAGIC)
@@ -424,9 +418,7 @@ pub(super) fn publish_magic_pages(
         state.sort = MagicSortState::default();
         return;
     };
-    if snapshot.received_self_login_form != Some(0)
-        || snapshot.received_clistatus_main_job.is_none()
-        || !snapshot.spells_known_received
+    if !magic_lists_publishable(snapshot)
         || catalog.catalog().is_err()
         || !presentation_ready(
             MenuRoute::Magic,
@@ -453,8 +445,11 @@ pub(super) fn publish_magic_pages(
         // Sorting is drawn only on the art surface; the owned list keeps browsing and casting.
         state.sort = MagicSortState::default();
     }
-    reconcile_order(&mut state.order, &snapshot.spells_known);
-    store.save_if_changed(context.self_id, &state.order);
+    // Before the list arrives there is nothing to reconcile the saved order against.
+    if snapshot.spells_known_received {
+        reconcile_order(&mut state.order, &snapshot.spells_known);
+        store.save_if_changed(context.self_id, &state.order);
+    }
     if active_magic_category(mode.as_deref()).is_none() {
         state.sort.picked = None;
         state.sort.previous_browse = false;
@@ -464,7 +459,7 @@ pub(super) fn publish_magic_pages(
         let mut rows = Vec::new();
         let mut dim = Vec::new();
         let mut icons = std::collections::BTreeMap::new();
-        for &id in &state.order {
+        for &id in listed_spells(snapshot, &state.order) {
             let Ok(entry) = catalog.entry(SpellId(id)) else {
                 providers.clear_route(MenuRoute::Magic);
                 models.magic.clear();
@@ -619,7 +614,7 @@ pub(super) fn publish_magic_pages(
         catalogue_text,
         art,
         world_surface,
-        &state.order,
+        listed_spells(snapshot, &state.order),
         mode.as_deref(),
         art_surface,
         providers,

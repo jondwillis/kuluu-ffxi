@@ -17,6 +17,8 @@ use kuluu_snapshot::ViewerEvent;
 mod bgm_pipeline_tests;
 mod bgm_switch;
 mod event_gain;
+mod readout;
+pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
 pub mod footstep;
 #[cfg(test)]
@@ -257,6 +259,8 @@ pub struct BgmSlots {
     pub bgm_loop_counter: Option<Arc<AtomicU64>>,
 
     pub bgm_loops_reported: u64,
+
+    pub stream: StreamStop,
 }
 
 impl Default for BgmSlots {
@@ -274,6 +278,7 @@ impl Default for BgmSlots {
             active_entity: None,
             bgm_loop_counter: None,
             bgm_loops_reported: 0,
+            stream: StreamStop::default(),
         }
     }
 }
@@ -587,6 +592,7 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                 volume,
                 fade_frames,
             } => start_slot_ramp(&mut slots, *slot, *volume, *fade_frames),
+            ViewerEvent::EventMusicRestart => slots.stream.restart_asked = true,
             // An event script's 0x5D duck is scoped to its session the way every other
             // cutscene cue is: the bytecode routinely ends without restoring the volume.
             ViewerEvent::CutsceneEnded => {
@@ -597,21 +603,6 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
         }
     }
     slots.event_cursor = total as usize;
-}
-
-fn slot_name(slot: u8) -> &'static str {
-    match slot {
-        0 => "ZoneDay",
-        1 => "ZoneNight",
-        2 => "CombatSolo",
-        3 => "CombatParty",
-        4 => "Mount",
-        5 => "Dead",
-        6 => "MogHouse",
-        7 => "Fishing",
-        TITLE_SLOT => "Title",
-        _ => "?",
-    }
 }
 
 fn bgm_swap_needed(prev: Option<(u8, u16)>, new: Option<(u8, u16)>) -> bool {
@@ -696,6 +687,7 @@ pub fn apply_bgm_system(
         *title_volume = mute.title;
     }
 
+    restart_stopped_stream(&mut slots, &mut pending, now, &mut commands);
     let Some(due) = pending.as_mut() else {
         return;
     };
@@ -723,6 +715,7 @@ pub fn apply_bgm_system(
     let (slot, track_id) = (due.slot, due.track_id);
     *pending = None;
     let Some(DecodedBgm { mut pcm, frames }) = decoded else {
+        slots.stream.failed = slots.active;
         return;
     };
     let (sr, ch) = (pcm.sample_rate, pcm.channels);
@@ -1385,6 +1378,7 @@ impl Plugin for MusicPlugin {
                 drain_music_events_system,
                 derive_bgm_playback_state,
                 apply_bgm_system,
+                publish_music_readout_system,
                 drive_slot_gain_system,
                 report_bgm_loops_system,
             )

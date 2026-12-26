@@ -682,6 +682,29 @@ mod tests {
         assert_eq!(overlay.colour(), [128, 128, 100, 16]);
     }
 
+    /// A second level-up in one session: the routine's 0-frame 0x43 stage of value 0 reaches the
+    /// overlay through the dispatch, so its move starts at 0 again and not at the last end.
+    #[test]
+    fn a_second_use_of_a_routine_restarts_its_scroll_from_zero() {
+        let (mut app, caster, _) = dispatch_rig();
+        let uses = [
+            stage_bytes(0x43, 0, 0.0f32.to_le_bytes()),
+            stage_bytes(0x43, 100, 0.5f32.to_le_bytes()),
+        ];
+        for _ in 0..2 {
+            send_stages(&mut app, caster, None, &uses);
+            let mut overlay = app
+                .world_mut()
+                .get_mut::<RoutineBodyOverlay>(caster)
+                .unwrap();
+            assert_eq!(overlay.offset(), [0.0, 0.0]);
+            overlay.advance(50.0);
+            assert_eq!(overlay.offset(), [0.0, 0.25]);
+            overlay.advance(50.0);
+            assert_eq!(overlay.offset(), [0.0, 0.5]);
+        }
+    }
+
     #[test]
     fn target_stages_without_a_target_change_no_actor() {
         let (mut app, caster, target) = dispatch_rig();

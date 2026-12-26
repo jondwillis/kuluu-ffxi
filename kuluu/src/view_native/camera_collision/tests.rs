@@ -964,6 +964,26 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
     );
 }
 
+#[test]
+fn a_seated_pose_reads_back_its_pitch_after_a_large_jump() {
+    let player = Vec3::new(10.0, 1.0, -4.0);
+    let (mut app, _, _) = lock_app(false, player, Vec3::ZERO);
+    app.update();
+    for pitch in [0.6, 0.15, -0.2] {
+        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+        chase.pitch = pitch;
+        chase.seat_pose = true;
+        app.update();
+        let chase = app.world().resource::<ChaseCamera>();
+        assert!(!chase.seat_pose, "the update consumes the request");
+        assert!(
+            (chase.pitch - pitch).abs() < 1e-4,
+            "asked {pitch}, read {}",
+            chase.pitch
+        );
+    }
+}
+
 /// The camera's angle round from behind the player after `frames` 30 FPS frames. The player
 /// starts with the camera behind. The body turns `turn` radians and the camera input turns the
 /// camera `camera_turn` radians. If `step` is set, the player moves one walk frame along its new

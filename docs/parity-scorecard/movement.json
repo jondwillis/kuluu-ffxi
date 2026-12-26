@@ -1013,10 +1013,10 @@
   {
    "family": "movement",
    "scenario": "Dismissing an NPC event dialog with a key tap: character stays on the ground",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Chocobo Circuit events 404/405: after Escape or Enter dismisses the dialog the Kuluu character rises about 31 units/s until zone-in. The reference does not drift. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 77c2d1965 (2026-12-25): Escape at the event 404 menu and Enter on No at the event 405 query each ended the event; drawn height stayed 0.0 over 7 s (and at 60 s after Escape). Escape at the 405 query and on a message line is ignored and the height also stayed 0.0.",
    "bead": "kuluu-next-x7uj",
-   "evidence": "Bead kuluu-next-x7uj description",
+   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/michaela/esc7_404.json; artifacts/implement-084c-w573/michaela/no405.json; artifacts/implement-084c-w573/michaela/esc60.json",
    "identity": "november"
   },
   {

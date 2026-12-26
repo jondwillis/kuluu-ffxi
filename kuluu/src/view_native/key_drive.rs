@@ -126,7 +126,7 @@ use world_input::world_input_response;
 #[cfg(test)]
 use world_input::{camera_json, lock_on_json, CameraReading};
 
-use bevy::input::keyboard::{Key, KeyCode, KeyboardInput};
+use bevy::input::keyboard::{Key, KeyCode, KeyboardInput, NativeKeyCode};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -1108,10 +1108,8 @@ fn write_state(
 }
 
 /// Type one character as a tap: press now, release re-queued one frame later
-/// (same two-frame edge rule as [write_tap]). Mapped letters/digits/symbols
-/// carry their real physical `KeyCode`; anything else rides on an inert
-/// physical code while the logical `Key::Character` delivers the glyph to
-/// raw-event handlers (chat buffers, launcher text fields).
+/// (same two-frame edge rule as [write_tap]). The logical `Key::Character` delivers the glyph to
+/// raw-event handlers (chat buffers, launcher text fields); see [typed_key_parts] for the code.
 fn write_tap_char(
     events: &mut MessageWriter<KeyboardInput>,
     window: Entity,
@@ -1144,17 +1142,16 @@ fn write_typed_release(events: &mut MessageWriter<KeyboardInput>, window: Entity
     });
 }
 
+/// Typed text must not work bindings: a reference observation (kuluu-next-n2df.5) found that text
+/// input events move and turn nothing. So only `/`, which opens the chat line, keeps its physical
+/// code; every other glyph is carried by the logical key.
 fn typed_key_parts(c: char) -> (KeyCode, Key) {
-    let name = c.to_string();
-    match KeyMsg::resolve(&name) {
-        // Key names resolve case-insensitively; a typed capital keeps its case,
-        // as a shifted physical key would.
-        Some((kc, Key::Character(_))) if c.is_uppercase() => {
-            (kc, Key::Character(name.chars().collect()))
-        }
-        Some(pair) => pair,
-        None => (KeyCode::Backquote, Key::Character(name.chars().collect())),
-    }
+    let code = if c == '/' {
+        KeyCode::Slash
+    } else {
+        KeyCode::Unidentified(NativeKeyCode::Unidentified)
+    };
+    (code, Key::Character(c.to_string().into()))
 }
 
 #[cfg(test)]
@@ -1560,38 +1557,40 @@ mod tests {
             .collect()
     }
 
-    // A `/` that opens chat has to be consumed before any later letter is pressed, or the V of
-    // "/target V..." toggles first person in the world first.
+    // A `/` that opens chat has to be consumed before any later letter arrives, so the letters
+    // land in the chat line.
     #[test]
     fn typed_text_presses_one_character_per_frame() {
         use ButtonState::{Pressed, Released};
-        let frames = typed_frames(&[r#"{"text":"/vV"}"#, r#"{"key":"Enter"}"#], 6);
+        let inert = KeyCode::Unidentified(NativeKeyCode::Unidentified);
+        let frames = typed_frames(&[r#"{"text":"/wW"}"#, r#"{"key":"Enter"}"#], 6);
         assert_eq!(
             frames,
             [
                 vec![(KeyCode::Slash, Pressed)],
-                vec![(KeyCode::Slash, Released), (KeyCode::KeyV, Pressed)],
-                vec![(KeyCode::KeyV, Released), (KeyCode::KeyV, Pressed)],
-                vec![(KeyCode::KeyV, Released), (KeyCode::Enter, Pressed)],
+                vec![(KeyCode::Slash, Released), (inert, Pressed)],
+                vec![(inert, Released), (inert, Pressed)],
+                vec![(inert, Released), (KeyCode::Enter, Pressed)],
                 vec![(KeyCode::Enter, Released)],
                 vec![],
             ]
         );
     }
 
-    // Unmapped glyphs ride an inert physical key; they pace the same way and keep their text.
+    // Unmapped and mapped glyphs ride the same inert physical key and keep their pacing.
     #[test]
     fn typed_unicode_keeps_its_glyphs_and_pacing() {
+        let inert = KeyCode::Unidentified(NativeKeyCode::Unidentified);
         let frames = typed_frames(&[r#"{"text":"éa"}"#], 3);
-        assert_eq!(frames[0], [(KeyCode::Backquote, ButtonState::Pressed)]);
+        assert_eq!(frames[0], [(inert, ButtonState::Pressed)]);
         assert_eq!(
             frames[1],
             [
-                (KeyCode::Backquote, ButtonState::Released),
-                (KeyCode::KeyA, ButtonState::Pressed)
+                (inert, ButtonState::Released),
+                (inert, ButtonState::Pressed)
             ]
         );
-        assert_eq!(frames[2], [(KeyCode::KeyA, ButtonState::Released)]);
+        assert_eq!(frames[2], [(inert, ButtonState::Released)]);
     }
 
     /// The deferral half is internal: no driver line may mint one.

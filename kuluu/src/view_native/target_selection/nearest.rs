@@ -426,6 +426,32 @@ mod tests {
         );
     }
 
+    /// With no target, Tab and Enter take the Mog House exit door only ahead of
+    /// the player, even when the camera shows it
+    /// (docs/mog-house-change-floors-c2s-observations-20261215.json).
+    #[test]
+    fn the_first_pick_takes_the_mog_house_door_only_when_faced() {
+        const BEHIND: u8 = 192;
+        const FACING: u8 = 64;
+        let door = npc(kuluu_snapshot::MH_DOOR_NPC_ID, 0.0, -1.0, -11.15);
+        let pick = |heading| {
+            let viewer = Viewer {
+                pos: WireVec3::default(),
+                heading,
+                self_id: Some(1),
+            };
+            pick_by_arrival(
+                std::slice::from_ref(&door),
+                viewer,
+                Candidates::Everyone,
+                everywhere,
+                flat,
+            )
+        };
+        assert_eq!(pick(BEHIND), None);
+        assert_eq!(pick(FACING), Some(kuluu_snapshot::MH_DOOR_NPC_ID));
+    }
+
     #[test]
     fn f8_skips_pcs_and_enter_counts_them() {
         let mut actors = bastok();

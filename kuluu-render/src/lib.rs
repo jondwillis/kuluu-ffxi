@@ -71,6 +71,8 @@ pub use kuluu_render_actors::fishing_rod;
 pub use kuluu_render_actors::jump;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::knockback_shove;
+#[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::lock_target_anchor;
 pub use kuluu_render_actors::look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::look_resolver;

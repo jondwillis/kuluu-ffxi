@@ -11,6 +11,45 @@ mod sort;
 use contextual::*;
 use sort::*;
 
+fn zoned_in_snapshot() -> SceneSnapshot {
+    SceneSnapshot {
+        stage: Stage::InZone,
+        self_char_id: Some(7),
+        received_self_login_form: Some(0),
+        ..default()
+    }
+}
+
+#[test]
+fn magic_lists_publish_before_the_job_report_and_spell_list_arrive() {
+    let mut snapshot = zoned_in_snapshot();
+    assert!(magic_lists_publishable(&snapshot));
+    snapshot.received_clistatus_main_job = Some(1);
+    snapshot.spells_known_received = true;
+    assert!(magic_lists_publishable(&snapshot));
+}
+
+#[test]
+fn magic_lists_wait_for_the_login_form_and_leave_the_monipulator_alone() {
+    let mut snapshot = zoned_in_snapshot();
+    snapshot.received_self_login_form = None;
+    assert!(!magic_lists_publishable(&snapshot));
+    snapshot.received_self_login_form = Some(1);
+    assert!(magic_filtered(&snapshot) && !magic_lists_publishable(&snapshot));
+    snapshot.received_self_login_form = Some(0);
+    snapshot.received_clistatus_main_job = Some(MONSTROSITY_JOB);
+    assert!(magic_filtered(&snapshot) && !magic_lists_publishable(&snapshot));
+}
+
+#[test]
+fn magic_lists_hold_no_spell_until_the_list_arrives() {
+    let mut snapshot = zoned_in_snapshot();
+    let order = [551, 473];
+    assert!(listed_spells(&snapshot, &order).is_empty());
+    snapshot.spells_known_received = true;
+    assert_eq!(listed_spells(&snapshot, &order), order);
+}
+
 /// The relog rule of the reference: load the saved order, append newly learned spells,
 /// and keep an Auto sort.
 #[test]
