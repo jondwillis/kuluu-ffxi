@@ -791,6 +791,7 @@ impl Plugin for AuctionPresentationPlugin {
                     )
                         .chain()
                         .before(MenuListSet),
+                    size_history_lines,
                     auction_chat_echo_system,
                     auction_mouse_hover_system,
                     auction_mouse_click_system,
@@ -1546,6 +1547,14 @@ pub(crate) struct AhIcon(IconId);
 #[derive(Component)]
 pub(crate) struct AhFrame(FrameId);
 
+/// The header line of the price-history panel.
+#[derive(Component)]
+struct AhHistHead;
+
+/// Sale line `n` of the price-history panel.
+#[derive(Component)]
+struct AhHistLine(usize);
+
 /// Mouse-interactive regions (hover moves the cursor, click activates).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AhRegion {
@@ -1619,23 +1628,30 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                 .with_children(|p| {
                     // The Price Set header: category and item at the left,
                     // the listing count at the right.
-                    p.spawn(Node {
-                        flex_direction: FlexDirection::Row,
-                        justify_content: JustifyContent::SpaceBetween,
-                        column_gap: pt(8.0),
-                        ..default()
-                    })
+                    p.spawn((
+                        AhHistHead,
+                        Node {
+                            flex_direction: FlexDirection::Row,
+                            justify_content: JustifyContent::SpaceBetween,
+                            column_gap: pt(8.0),
+                            ..default()
+                        },
+                    ))
                     .with_children(|h| {
                         spawn_text(h, Role::HistHeader, 13.0, theme::TITLE);
                         spawn_text(h, Role::HistHeaderCount, 13.0, theme::TITLE);
                     });
                     for i in 0..HISTORY_ROWS {
-                        p.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            justify_content: JustifyContent::SpaceBetween,
-                            column_gap: pt(8.0),
-                            ..default()
-                        })
+                        p.spawn((
+                            AhHistLine(i),
+                            Node {
+                                flex_direction: FlexDirection::Row,
+                                justify_content: JustifyContent::SpaceBetween,
+                                align_items: AlignItems::Center,
+                                column_gap: pt(8.0),
+                                ..default()
+                            },
+                        ))
                         .with_children(|row| {
                             spawn_text(row, Role::HistRow(i), 12.0, theme::TEXT);
                             spawn_text(row, Role::HistRowPrice(i), 12.0, theme::TEXT);
@@ -1856,10 +1872,30 @@ struct HistModel {
     /// the History screen never draws it.
     header: Option<(String, String)>,
     rows: Vec<AhSaleView>,
+    /// The History screen keeps its ten lines with or without sales; Price Set
+    /// takes only the lines it prints.
+    full_box: bool,
+}
+
+/// The line of a full history box that says there are no sales: the second, as
+/// in an empty item list.
+const FULL_BOX_EMPTY_LINE: usize = 1;
+
+impl HistModel {
+    fn empty_line(&self) -> Option<usize> {
+        let line = if self.full_box {
+            FULL_BOX_EMPTY_LINE
+        } else {
+            0
+        };
+        self.rows.is_empty().then_some(line)
+    }
 }
 
 struct PriceModel {
     spinner: DigitSpinner,
+    /// The digit field closes under the bid question; Current Gil stays.
+    field_open: bool,
 }
 
 struct ConfirmModel {
@@ -1952,6 +1988,7 @@ fn frame_model(
                 model.hist = Some(HistModel {
                     header: None,
                     rows: h.sales.clone(),
+                    full_box: true,
                 });
                 model.detail = Some(h.item_id);
             }
@@ -1962,6 +1999,7 @@ fn frame_model(
             model.detail = Some(*item_no);
             model.price = Some(PriceModel {
                 spinner: spinner.clone(),
+                field_open: true,
             });
         }
         AhScreen::BidConfirm {
@@ -1973,6 +2011,7 @@ fn frame_model(
             model.detail = Some(*item_no);
             model.price = Some(PriceModel {
                 spinner: spinner.clone(),
+                field_open: false,
             });
             model.confirm = Some(ConfirmModel {
                 text: bid_confirm_text(
@@ -1999,6 +2038,7 @@ fn frame_model(
                 .map(|h| price_set_history(h, *stack, sell.quantity));
             model.price = Some(PriceModel {
                 spinner: spinner.clone(),
+                field_open: true,
             });
         }
         AhScreen::SalesStatus { cursor }
@@ -2187,6 +2227,7 @@ fn price_set_history(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity: u
     HistModel {
         header: (!rows.is_empty()).then(|| sell_history_header(h, stack, quantity)),
         rows,
+        full_box: false,
     }
 }
 
@@ -2541,7 +2582,8 @@ fn update_auction_screen(
             FrameId::Hist => model.hist.is_some(),
             FrameId::Detail => model.card == Some(CardPlace::BelowList),
             FrameId::DetailAboveChat => model.card == Some(CardPlace::AboveChat),
-            FrameId::GilBox | FrameId::SpinnerBox => model.price.is_some(),
+            FrameId::GilBox => model.price.is_some(),
+            FrameId::SpinnerBox => model.price.as_ref().is_some_and(|p| p.field_open),
             FrameId::Dock | FrameId::Confirm => false,
         });
         let want = if visible {
@@ -2654,6 +2696,50 @@ fn update_auction_screen(
     }
 }
 
+/// Gives the History screen's sale lines the height of item list rows, so the
+/// box keeps the list's size whatever the sale count.
+fn size_history_lines(
+    screen: Res<AuctionScreenState>,
+    state: Res<SceneState>,
+    mut heads: Query<&mut Node, (With<AhHistHead>, Without<AhHistLine>)>,
+    mut lines: Query<(&AhHistLine, &mut Node)>,
+) {
+    let full_box = matches!(screen.screen, AhScreen::History { .. });
+    let no_sales = state
+        .snapshot
+        .auction
+        .history
+        .view()
+        .is_some_and(|h| h.sales.is_empty());
+    for mut node in &mut heads {
+        let display = if full_box {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (line, mut node) in &mut lines {
+        let height = if full_box {
+            pt(list_view::ROW_HEIGHT_PX)
+        } else {
+            Val::Auto
+        };
+        // The empty list's line stands a tenth of the box in; so does this one.
+        let indent = if full_box && no_sales && line.0 == FULL_BOX_EMPTY_LINE {
+            UiRect::left(Val::Percent(10.0))
+        } else {
+            UiRect::ZERO
+        };
+        if node.height != height || node.padding != indent {
+            node.height = height;
+            node.padding = indent;
+        }
+    }
+}
+
 fn text_value(
     role: Role,
     model: &FrameModel,
@@ -2687,7 +2773,7 @@ fn text_value(
         // The reference draws an empty list's line in the refusal pink.
         Role::ListEmpty => plain(model.list.empty_text.clone(), STACK_ROW_NAME),
         // An item with no sales.
-        Role::HistRow(0) if model.hist.as_ref().is_some_and(|h| h.rows.is_empty()) => {
+        Role::HistRow(i) if model.hist.as_ref().and_then(HistModel::empty_line) == Some(i) => {
             plain(HISTORY_EMPTY.to_string(), STACK_ROW_NAME)
         }
         Role::HistHeader | Role::HistHeaderCount => plain(
