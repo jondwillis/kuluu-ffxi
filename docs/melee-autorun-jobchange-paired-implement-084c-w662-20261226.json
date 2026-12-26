@@ -1,0 +1,41 @@
+{
+ "title": "kuluu-next-ptu4.40, xc79, smjg.14: paired timing checks",
+ "actor": "implement-084c-w662",
+ "date": "2026-12-26",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing",
+  "kuluu": "commit 5114af0e3, baseline menu profile, --timing",
+  "server": "local synthetic provider slot"
+ },
+ "melee_after_violent_flourish": {
+  "bead": "kuluu-next-ptu4.40",
+  "verdict": "differs",
+  "seconds_from_flourish_finish_to_melee": {
+   "1.64": "both no swing, number at the packet (reference 0.11, Kuluu 0.04)",
+   "2.46": "both no swing (reference 0.00, Kuluu 0.03)",
+   "2.87 to 2.88": "reference swings, numbers 0.3 to 0.5 and 0.9 to 1.25 after the packet; Kuluu has no swing, numbers at 0.08 to 0.09"
+  },
+  "rule": "the swing block of a category 14 finish ends between 2.46 and 2.88 s after the finish packet",
+  "evidence": "artifacts/implement-084c-w662/ptu4.40/"
+ },
+ "autorun_steer": {
+  "bead": "kuluu-next-xc79",
+  "verdict": "differs",
+  "turn_time_s": {"reference": [1.025, 1.028, 1.027], "kuluu": [1.018, 1.006, 1.007]},
+  "total_run_turn_deg": {"reference": [127.5, 127.8, 127.7], "kuluu": [114, 118, 114]},
+  "offset_at_055_070_100_s_deg": {"reference": [75, 68, 56], "kuluu": "60 to 64, 55 to 58, 45 to 47"},
+  "holder": "run heading, from the first turning frame; camera heading within 4 degrees",
+  "rule": "the run direction turns 4.1 degrees per 30 FPS frame from the first turning frame and stops on release, with no ease in or ease out",
+  "evidence": "artifacts/implement-084c-w662/xc79/"
+ },
+ "job_change_that_removes_weapons": {
+  "bead": "kuluu-next-smjg.14",
+  "verdict": "differs",
+  "fixture": "both WAR99 with a Butterfly Axe, BLM99 by Moogle in own Mog House",
+  "reference_seconds_from_enter": {"early_hide": null, "gone": 3.6, "fade_in_start": [5.41, 5.59], "solid": 5.8},
+  "kuluu_seconds_from_enter": {"early_hide": [0.5, 1.1], "back_without_weapon": 1.05, "gone": 3.55, "fade_in_start": [4.99, 5.21], "solid": 5.53},
+  "also": "the reference hides the player's own name while the body is hidden; Kuluu keeps it",
+  "rule": "a look change during the job-change routine does not hide or refade the actor; the new look shows at the routine fade-in",
+  "evidence": "artifacts/implement-084c-w662/smjg.14/"
+ }
+}

@@ -1024,9 +1024,9 @@
    "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "After a 1.18 s A hold, run minus camera angle at 0.7 s is 69 degrees in the reference and 76 in Kuluu, so a D press there keeps auto-run in the reference and ends it in Kuluu.",
+   "reason": "At equal turn time the run heading holds the gap: the reference turns 4.1 degrees a frame from the first turning frame with no ramp; Kuluu 5114af0e3 eases in and out and turns 10 to 14 degrees less.",
    "bead": "kuluu-next-xc79",
-   "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json; artifacts/implement-b978-w68/",
+   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/xc79/",
    "identity": "november"
   },
   {

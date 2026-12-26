@@ -11538,9 +11538,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the number at the packet with no swing or spark; Kuluu 540f623d1 plays both and shows the number about 0.8 s later. Two samples.",
+   "reason": "Matches when the melee comes 1.64 and 2.46 s after a Violent Flourish (no swing, number at the packet). At 2.87 s the reference swings and Kuluu 5114af0e3 does not; its numbers come 0.4 and 1.2 s early.",
    "bead": "kuluu-next-ptu4.40",
-   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet-swing-after.png",
+   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/ptu4.40/",
    "identity": "november"
   },
   {
