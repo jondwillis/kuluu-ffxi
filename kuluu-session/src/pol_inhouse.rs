@@ -164,6 +164,14 @@ fn should_retry(error: &std::io::Error) -> bool {
     )
 }
 
+/// The time one address may take to connect. An address that drops packets must not
+/// use the time of the `addrs_left - 1` after it.
+fn connect_share(left: Duration, addrs_left: usize) -> Duration {
+    let share = left / u32::try_from(addrs_left.max(1)).unwrap_or(u32::MAX);
+    // `connect_timeout` refuses a zero limit.
+    share.max(Duration::from_millis(1))
+}
+
 /// A byte channel over a blocking socket that carries one request. The
 /// handshake is a short request/response sequence, so it runs on a blocking
 /// socket inside `spawn_blocking` rather than threading async through every
@@ -180,8 +188,10 @@ impl RequestChannel<TcpStream> {
             ffxi_pol::Error::protocol(format!("connecting to {host}:{port}: {e}"))
         };
         let mut last = std::io::Error::from(std::io::ErrorKind::NotFound);
-        for addr in (host, port).to_socket_addrs().map_err(failed)? {
-            match TcpStream::connect_timeout(&addr, deadline.remaining()?) {
+        let addrs: Vec<_> = (host, port).to_socket_addrs().map_err(failed)?.collect();
+        for (tried, addr) in addrs.iter().enumerate() {
+            let limit = connect_share(deadline.remaining()?, addrs.len() - tried);
+            match TcpStream::connect_timeout(addr, limit) {
                 Ok(stream) => return Ok(Self::new(stream, deadline)),
                 Err(e) => last = e,
             }
@@ -419,6 +429,13 @@ mod tests {
         chan.write_all(b"request").unwrap();
         assert_eq!(chan.read_exact(1).unwrap_err().code(), Some(-260));
         assert_eq!(clock.get(), 100 * SECOND);
+    }
+
+    #[test]
+    fn each_address_leaves_connect_time_for_the_next() {
+        assert_eq!(connect_share(100 * SECOND, 2), 50 * SECOND);
+        assert_eq!(connect_share(50 * SECOND, 1), 50 * SECOND);
+        assert!(!connect_share(Duration::from_nanos(1), 2).is_zero());
     }
 
     #[test]
