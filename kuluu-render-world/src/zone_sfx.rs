@@ -6,13 +6,14 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::particle_gen::{
-    clock_emission_rate, AttachType, EmissionTiming, KeyFrameTrack, SoundGeneratorDef,
+    attach_mode, clock_emission_rate, AttachType, EmissionTiming, KeyFrameTrack, SoundGeneratorDef,
 };
 use ffxi_dat::sep::Sep;
 use ffxi_dat::weather::WeatherTypeId;
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::camera::OperatorCamera;
+use crate::transport::VoyageState;
 use ffxi_dat::weather::find_weat_type;
 use kuluu_render_actors::scene::mzb_to_bevy;
 use kuluu_render_core::components::InGameEntity;
@@ -26,6 +27,17 @@ use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator}
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
 use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
+
+/// What an emitter's origin is fixed to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SoundAnchor {
+    /// The zone: the origin is the world position.
+    Zone,
+    /// The scenery that passes a ship ([`attach_mode::VOYAGE_FRAME`]).
+    Voyage,
+    /// The actor whose child the emitter is; its own `GlobalTransform` places it.
+    Actor,
+}
 
 /// A DAT-placed sound emitter.
 ///
@@ -44,9 +56,7 @@ pub struct ZonePlacedSfx {
     near: f32,
     far: f32,
     origin: Vec3,
-    // An actor-attached emitter (CYyGenerator attach type SourceActor) mixes from its own
-    // GlobalTransform, a child of the actor root; a zone placement mixes from `origin`.
-    attached: bool,
+    anchor: SoundAnchor,
     frames_per_emission: f32,
     emission_variance: f32,
     countdown_frames: f32,
@@ -60,6 +70,22 @@ pub struct ZonePlacedSfx {
 }
 
 impl ZonePlacedSfx {
+    /// Where the emitter sounds from now, and the weight of the vertical distance. Every attach
+    /// mode except 0 takes the attached weight.
+    fn source(&self, own: Option<&GlobalTransform>, voyage: Mat4) -> (Vec3, f32) {
+        match self.anchor {
+            SoundAnchor::Zone => (self.origin, UNATTACHED_VERTICAL_WEIGHT),
+            SoundAnchor::Voyage => (
+                voyage.transform_point3(self.origin),
+                ATTACHED_VERTICAL_WEIGHT,
+            ),
+            SoundAnchor::Actor => (
+                own.map_or(self.origin, |t| t.translation()),
+                ATTACHED_VERTICAL_WEIGHT,
+            ),
+        }
+    }
+
     /// Steps the wait of a timed one-shot emitter. Returns whether a cue is due. A cue that
     /// already plays is a child entity and runs to its end whatever the rate becomes.
     fn cue_due(&mut self, seconds: f32, day_fraction: f32) -> bool {
@@ -116,9 +142,29 @@ impl ZoneSfx {
 // WeatherTransition.cpp ActivateWeatherGenerators gates activation on the generator's auto-run bit. The rest is
 // ours: an emitter with no base position has no world placement to mix from (those are the
 // scheduler-driven cues, e.g. `s_ju/weat/clod/tobi/naki`), and an actor-attached emitter
-// rides a target this module does not own.
+// rides a target this module does not own. The reference starts a voyage-frame generator with
+// the unattached ones.
 fn is_zone_placed(def: &SoundGeneratorDef) -> bool {
-    def.auto_run && def.is_placed() && def.attach_type == AttachType::None
+    let anchored = match zone_anchor(def) {
+        SoundAnchor::Voyage => !needs_volume_track(def),
+        _ => def.attach_type == AttachType::None,
+    };
+    def.auto_run && def.is_placed() && anchored
+}
+
+fn zone_anchor(def: &SoundGeneratorDef) -> SoundAnchor {
+    if def.attach_mode == attach_mode::VOYAGE_FRAME {
+        SoundAnchor::Voyage
+    } else {
+        SoundAnchor::Zone
+    }
+}
+
+// The 26 Phanauet Channel insect and bird calls that never end are silent by day only through
+// their time-of-day volume track, which no zone emitter applies yet. Starting them would add
+// calls that the reference does not play.
+fn needs_volume_track(def: &SoundGeneratorDef) -> bool {
+    def.is_singleton() && def.tod_volume_track.is_some()
 }
 
 // A generator names its Sep by a DatId that is only unique within its own chunk directory:
@@ -220,7 +266,7 @@ fn emitter(
     sep: &Sep,
     clock_rate: Option<KeyFrameTrack>,
     origin: Vec3,
-    attached: bool,
+    anchor: SoundAnchor,
     index: usize,
 ) -> ZonePlacedSfx {
     let mut rng = SFX_RNG_SEED ^ (index as u64).wrapping_mul(SFX_RNG_STRIDE);
@@ -232,7 +278,7 @@ fn emitter(
         near: def.near,
         far: def.far,
         origin,
-        attached,
+        anchor,
         frames_per_emission: def.frames_per_emission,
         emission_variance: def.emission_variance,
         countdown_frames,
@@ -261,7 +307,7 @@ fn spawn_emitters(sounds: &[PlacedSound], commands: &mut Commands, out: &mut Vec
                         &sound.sep,
                         sound.clock_rate.clone(),
                         origin,
-                        false,
+                        zone_anchor(&sound.def),
                         index,
                     ),
                 ))
@@ -345,7 +391,7 @@ fn spawn_actor_auto_run_sounds(
                 ActorAutoRunSound,
                 ChildOf(actor_root),
                 Transform::from_translation(local),
-                emitter(def, sep, clock_rate, local, true, index),
+                emitter(def, sep, clock_rate, local, SoundAnchor::Actor, index),
             ));
         }
     }
@@ -437,6 +483,7 @@ fn update_zone_sfx(
     slots: Res<BgmSlots>,
     mute: Res<AudioMuteState>,
     sim: Option<Res<ParticleSimulator>>,
+    voyage: Option<Res<VoyageState>>,
     listener: Query<&GlobalTransform, With<OperatorCamera>>,
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
@@ -459,19 +506,13 @@ fn update_zone_sfx(
         return;
     };
     let seconds = time.delta_secs();
+    let voyage_frame = voyage.map_or(Mat4::IDENTITY, |voyage| voyage.frame);
     let day_fraction = sim.map_or(0.0, |sim| sim.clock().day_fraction);
 
     // The playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
     // OnExit(InGame) that reaps the emitter cannot leave a waterfall looping in the void.
     for (emitter, mut em, xf) in emitters.iter_mut() {
-        let (origin, vertical_weight) = if em.attached {
-            (
-                xf.map(|t| t.translation()).unwrap_or(em.origin),
-                ATTACHED_VERTICAL_WEIGHT,
-            )
-        } else {
-            (em.origin, UNATTACHED_VERTICAL_WEIGHT)
-        };
+        let (origin, vertical_weight) = em.source(xf, voyage_frame);
         // The SE mixer indexes the falloff through the reference curve. Beds stay centred
         // and in front: their pan and behind-camera factor are unobserved.
         let falloff = sfx_attenuation_calc3d(eye, origin, em.near, em.far, vertical_weight);
@@ -834,7 +875,14 @@ mod tests {
             points: vec![(0.0, 0.5), (0.2, 0.5), (0.3, 0.0), (0.7, 0.0), (1.0, 0.5)],
             curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
         };
-        emitter(&def, &test_sep(), Some(track), Vec3::ZERO, false, 0)
+        emitter(
+            &def,
+            &test_sep(),
+            Some(track),
+            Vec3::ZERO,
+            SoundAnchor::Zone,
+            0,
+        )
     }
 
     #[test]
@@ -870,7 +918,7 @@ mod tests {
             ..Default::default()
         };
         let run = |day_fraction| {
-            let mut em = emitter(&def, &test_sep(), None, Vec3::ZERO, false, 0);
+            let mut em = emitter(&def, &test_sep(), None, Vec3::ZERO, SoundAnchor::Zone, 0);
             let due = due_ticks(&mut em, day_fraction);
             (due, em.frames_per_emission)
         };
@@ -878,6 +926,83 @@ mod tests {
         assert!(!due.is_empty());
         assert_eq!(period, def.frames_per_emission);
         assert_eq!(run(NIGHT), (due, period));
+    }
+
+    fn voyage_sound() -> SoundGeneratorDef {
+        SoundGeneratorDef {
+            auto_run: true,
+            attach_type: AttachType::TargetActorSourceFacing,
+            attach_mode: attach_mode::VOYAGE_FRAME,
+            base_position: [100.0, 0.0, 200.0],
+            max_life_frames: 800.0,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_voyage_frame_sound_starts_with_the_zone_and_passes_the_ship() {
+        let def = voyage_sound();
+        assert!(is_zone_placed(&def));
+        assert!(!is_zone_placed(&SoundGeneratorDef {
+            attach_mode: attach_mode::TARGET_WITH_SOURCE_YAW,
+            ..def
+        }));
+
+        let origin = Vec3::new(100.0, 0.0, -200.0);
+        let em = |anchor| emitter(&def, &test_sep(), None, origin, anchor, 0);
+        let frame = Mat4::from_translation(Vec3::new(-90.0, 0.0, 0.0));
+        assert_eq!(
+            em(zone_anchor(&def)).source(None, frame),
+            (Vec3::new(10.0, 0.0, -200.0), ATTACHED_VERTICAL_WEIGHT)
+        );
+        assert_eq!(
+            em(SoundAnchor::Zone).source(None, frame),
+            (origin, UNATTACHED_VERTICAL_WEIGHT)
+        );
+    }
+
+    #[test]
+    fn an_endless_voyage_sound_with_a_volume_track_waits_for_volume_support() {
+        let endless = SoundGeneratorDef {
+            max_life_frames: 0.0,
+            ..voyage_sound()
+        };
+        assert!(is_zone_placed(&endless));
+        assert!(!is_zone_placed(&SoundGeneratorDef {
+            tod_volume_track: Some(*b"setm"),
+            ..endless
+        }));
+    }
+
+    // The two shipped ship zones with voyage-frame sounds. Zone 1 has 8 owls and 3 loops, and 26
+    // calls that need a volume track. Zone 3 has 13 loops.
+    #[test]
+    fn real_dat_only_the_barge_and_the_manaclipper_place_voyage_sounds() {
+        const PHANAUET_CHANNEL: u32 = 101;
+        const MANACLIPPER: u32 = 103;
+        let mut seen = std::collections::HashSet::new();
+        for &(_zone, file_id) in ffxi_dat::zone_dat::ZONE_DAT_TABLE {
+            if !seen.insert(file_id) {
+                continue;
+            }
+            let Some(bytes) = zone_dat(file_id) else {
+                continue;
+            };
+            let voyage: Vec<_> = placed(&bytes, false)
+                .into_iter()
+                .filter(|(def, _)| zone_anchor(def) == SoundAnchor::Voyage)
+                .collect();
+            let owls = voyage
+                .iter()
+                .filter(|(def, _)| def.clock_emission_rate_track.is_some())
+                .count();
+            let expected = match file_id {
+                PHANAUET_CHANNEL => (11, 8),
+                MANACLIPPER => (13, 0),
+                _ => (0, 0),
+            };
+            assert_eq!((voyage.len(), owls), expected, "DAT {file_id}");
+        }
     }
 
     // Carpenters' Landing `f_ju/effe/owlb`: nine one-shot owls on the eased track `tmse`, which
@@ -909,7 +1034,7 @@ mod tests {
                 &owl.sep,
                 owl.clock_rate.clone(),
                 Vec3::ZERO,
-                false,
+                SoundAnchor::Zone,
                 0,
             );
             assert!(due_ticks(&mut em, NOON).is_empty(), "silent at noon");

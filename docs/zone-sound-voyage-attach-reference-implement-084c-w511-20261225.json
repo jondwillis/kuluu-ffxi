@@ -1,0 +1,652 @@
+{
+ "beads": [
+  "kuluu-next-4ms5d"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w511",
+ "label": "Static research. No client was launched and no code was compiled for this record.",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "image": "build/reference-november/generated/images/2026-11-02/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "attached_to": "Attach mode 20 (attach words 0x0004, 0x0001) is not an actor. It takes the zone's voyage matrix. On a ship zone the ship stays at the origin and this matrix carries the scenery along the route. Without a route it is the identity.",
+ "start": "The start code groups mode 20 with modes 0, 14 and 15, which belong to no actor. So an auto-run mode 20 generator starts with the zone, like an unattached one.",
+ "placement": "World position = voyage matrix x authored position. All 50 sounds also have Setup opcode 0x11 with word 0x3FF (follow position and facing), so they follow the scenery on every update. The distance uses the attached vertical weight of 3, which every nonzero attach mode takes.",
+ "reference_code": {
+  "attach switch": "0x1003be10, jump table 0x1003c650; mode 20 at 0x1003c513 copies the matrix, mode 0 at 0x1003c5f0 sets the identity",
+  "voyage matrix": "0x10633088, written at 0x1017a100: the route sample at the voyage progress, then 0x10184940; identity when there is no route",
+  "start groups": "0x100531d0 (tests at 0x10053216 and 0x10053322)"
+ },
+ "independent_check": "The 8 owls of zone 1 lie 18 to 45 yalms from the barge route c001, c002 or c000, inside their 70-yalm range. Their authored positions are therefore scenery positions beside the route, not ship positions.",
+ "kuluu": "pose_voyage in kuluu-render-world/src/transport.rs already builds the matrix for the scenery. It now also publishes it in VoyageState.frame, and zone_sfx.rs places these sounds with it.",
+ "census": {
+  "scope": "every Sep generator chunk in the install, 15131",
+  "auto_run_in_zone_files": {
+   "mode 0": 5345,
+   "mode 20": 50
+  },
+  "auto_run_in_other_files": {
+   "mode 1": 19,
+   "mode 9": 6
+  },
+  "zones_with_mode_20": {
+   "zone 1 Phanauet Channel": 37,
+   "zone 3 Manaclipper": 13
+  },
+  "made_audible": {
+   "zone 1": 11,
+   "zone 3": 13,
+   "all other zones": 0
+  },
+  "file": "artifacts/implement-084c-w511/sound-generators.json"
+ },
+ "held_back": "26 zone 1 calls (effe/seso ms01 to ms18 and fs01 to fs08) have life 0 and a time-of-day volume track, setm, which is 0 from about 05:18 to 17:54. Kuluu's zone sound path does not apply volume tracks, so they would also sound by day. They stay off until it does. The same gap already affects 1651 unattached zone sounds in 63 zone files, which Kuluu starts at full volume.",
+ "related_gap": "Zone 1 and zone 3 also have mode 20 particles (241 and 216). No Kuluu particle code reads the voyage matrix, so those particles do not follow the scenery. Static reading; not observed.",
+ "zone_1": [
+  {
+   "name": "seso/se03",
+   "se": 2203,
+   "loop": true,
+   "position": [
+    403.64,
+    -4.74,
+    -59.22
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "seso/se02",
+   "se": 2203,
+   "loop": true,
+   "position": [
+    456.17,
+    -4.74,
+    -255.71
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "seso/se01",
+   "se": 2203,
+   "loop": true,
+   "position": [
+    406.52,
+    -4.74,
+    -703.39
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "seso/ms01",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    189.42,
+    -6.41,
+    -521.91
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms02",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    210.65,
+    -6.41,
+    -475.68
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms03",
+   "se": 2082,
+   "loop": false,
+   "position": [
+    132.46,
+    -6.41,
+    -413.64
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms04",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    -69.63,
+    -6.41,
+    -444.19
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms05",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    -13.89,
+    -6.41,
+    -320.56
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms06",
+   "se": 2082,
+   "loop": false,
+   "position": [
+    -4.6,
+    -6.41,
+    -254.89
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms07",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    -300.91,
+    -6.41,
+    -374.71
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms08",
+   "se": 2080,
+   "loop": false,
+   "position": [
+    -141.76,
+    -6.41,
+    -258.16
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms09",
+   "se": 2082,
+   "loop": false,
+   "position": [
+    -50.83,
+    -6.41,
+    -142.68
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms10",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    10.02,
+    -6.41,
+    16.55
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms11",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    154.83,
+    -6.41,
+    -44.76
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms12",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    171.48,
+    -6.41,
+    176.45
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms13",
+   "se": 2080,
+   "loop": false,
+   "position": [
+    47.19,
+    -6.41,
+    84.5
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms14",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    49.2,
+    -6.41,
+    416.72
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms15",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    257.72,
+    -6.41,
+    -33.9
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs01",
+   "se": 2162,
+   "loop": false,
+   "position": [
+    241.23,
+    -2.81,
+    -900.53
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs02",
+   "se": 2163,
+   "loop": false,
+   "position": [
+    321.2,
+    -1.71,
+    -899.29
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs03",
+   "se": 2164,
+   "loop": false,
+   "position": [
+    186.68,
+    -2.81,
+    -527.35
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs04",
+   "se": 2164,
+   "loop": false,
+   "position": [
+    213.24,
+    -3.81,
+    -466.65
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs05",
+   "se": 2162,
+   "loop": false,
+   "position": [
+    153.78,
+    -5.81,
+    -369.92
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs06",
+   "se": 2162,
+   "loop": false,
+   "position": [
+    -45.58,
+    -5.81,
+    -365.01
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs07",
+   "se": 2163,
+   "loop": false,
+   "position": [
+    -87.33,
+    -5.81,
+    -230.4
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/fs08",
+   "se": 2164,
+   "loop": false,
+   "position": [
+    164.03,
+    -5.81,
+    3.39
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms16",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    350.85,
+    -6.41,
+    -1016.25
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms17",
+   "se": 2084,
+   "loop": false,
+   "position": [
+    315.48,
+    -6.41,
+    -893.07
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "seso/ms18",
+   "se": 2081,
+   "loop": false,
+   "position": [
+    258.59,
+    -6.41,
+    -886.77
+   ],
+   "life": 0,
+   "started_by_kuluu": false
+  },
+  {
+   "name": "owlb/se08",
+   "se": 2124,
+   "loop": false,
+   "position": [
+    353.0,
+    -25.46,
+    -1006.24
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se07",
+   "se": 2124,
+   "loop": false,
+   "position": [
+    -21.94,
+    -15.88,
+    -480.3
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se06",
+   "se": 2125,
+   "loop": false,
+   "position": [
+    178.75,
+    -4.16,
+    -937.06
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se05",
+   "se": 2123,
+   "loop": false,
+   "position": [
+    158.57,
+    -4.61,
+    -627.29
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se04",
+   "se": 2123,
+   "loop": false,
+   "position": [
+    181.11,
+    -8.7,
+    -532.61
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se03",
+   "se": 2126,
+   "loop": false,
+   "position": [
+    196.73,
+    -4.2,
+    -540.95
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se02",
+   "se": 2125,
+   "loop": false,
+   "position": [
+    -73.57,
+    -4.8,
+    -495.77
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "owlb/se01",
+   "se": 2125,
+   "loop": false,
+   "position": [
+    -271.51,
+    -9.0,
+    -298.87
+   ],
+   "life": 800,
+   "started_by_kuluu": true
+  }
+ ],
+ "zone_3": [
+  {
+   "name": "uzu2/se01",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    109.53,
+    -10.19,
+    -216.4
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu1/se04",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    433.53,
+    -10.19,
+    889.6
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu1/se02",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    543.53,
+    -10.19,
+    939.6
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu1/se01",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    473.53,
+    -10.19,
+    929.6
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu1/se03",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    523.53,
+    -10.19,
+    789.6
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "iruk/se05",
+   "se": 2273,
+   "loop": true,
+   "position": [
+    618.63,
+    -3.29,
+    -1482.25
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "iruk/se04",
+   "se": 2273,
+   "loop": true,
+   "position": [
+    638.63,
+    -3.29,
+    -1532.25
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "iruk/se03",
+   "se": 2273,
+   "loop": true,
+   "position": [
+    638.63,
+    -3.29,
+    -1592.25
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "iruk/se02",
+   "se": 2273,
+   "loop": true,
+   "position": [
+    668.63,
+    -3.29,
+    -1652.25
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "iruk/se01",
+   "se": 2273,
+   "loop": true,
+   "position": [
+    688.63,
+    -3.29,
+    -1722.25
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu3/se03",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    599.53,
+    -10.19,
+    -305.4
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu3/se02",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    619.53,
+    -10.19,
+    -425.4
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  },
+  {
+   "name": "uzu3/se01",
+   "se": 2266,
+   "loop": true,
+   "position": [
+    589.53,
+    -10.19,
+    -375.4
+   ],
+   "life": 0,
+   "started_by_kuluu": true
+  }
+ ],
+ "unverified": [
+  "No live reference or Kuluu reading exists for these sounds."
+ ]
+}

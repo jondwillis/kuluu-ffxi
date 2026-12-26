@@ -328,6 +328,9 @@ pub mod attach_mode {
     /// not a weapon point
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
     pub const SOURCE_REFERENCE_MATRIX: u8 = 9;
+    /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
+    /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
+    pub const VOYAGE_FRAME: u8 = 20;
 }
 
 // research/xim ParticleInitializers.kt — the StandardParticleSetup renderStateFlags u16
