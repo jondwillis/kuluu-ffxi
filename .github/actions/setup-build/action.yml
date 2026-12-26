@@ -97,10 +97,15 @@ runs:
         sudo apt-get install -y --no-install-recommends libc6-dev
 
     - name: Install Rust toolchain
-      uses: dtolnay/rust-toolchain@stable
-      with:
-        components: ${{ inputs.components }}
-        targets: ${{ inputs.targets }}
+      shell: bash
+      env:
+        COMPONENTS: ${{ inputs.components }}
+        TARGETS: ${{ inputs.targets }}
+      # rust-toolchain.toml names the channel, so CI and local builds use one compiler.
+      run: |
+        rustup toolchain install
+        if [ -n "$COMPONENTS" ]; then rustup component add ${COMPONENTS//,/ }; fi
+        if [ -n "$TARGETS" ]; then rustup target add ${TARGETS//,/ }; fi
 
     - name: Rust build cache
       uses: Swatinem/rust-cache@v2

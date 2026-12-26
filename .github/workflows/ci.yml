@@ -35,9 +35,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup toolchain install
       - run: python3 scripts/ci_gate.py --stage fmt
       - name: Build safeguard runner tests
         run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
@@ -76,7 +75,8 @@ jobs:
         runner: [windows-latest, windows-11-arm]
     steps:
       - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the toolchain from rust-toolchain.toml
+        run: rustup toolchain install
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

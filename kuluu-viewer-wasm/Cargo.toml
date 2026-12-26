@@ -2,6 +2,7 @@
 name = "kuluu-viewer-wasm"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 # Browser front-end for the operator viewer. Renders the same Bevy scene
@@ -56,3 +57,6 @@ kuluu-render = { path = "../kuluu-render" }
 # dist's cargo-build path — exclude it from dist's binary discovery.
 [package.metadata.dist]
 dist = false
+
+[lints]
+workspace = true

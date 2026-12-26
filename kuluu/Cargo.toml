@@ -2,6 +2,7 @@
 name = "kuluu"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 # dist's MSI (WiX) installer requires an authors field on the shipped package.
@@ -244,3 +245,6 @@ log = "0.4"
 
 [build-dependencies]
 embed-resource = "3.0"
+
+[lints]
+workspace = true

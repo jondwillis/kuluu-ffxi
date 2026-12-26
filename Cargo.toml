@@ -28,9 +28,14 @@ opt-level = 0
 [workspace.package]
 version = "0.8.0"
 edition = "2021"
+# Keep in step with the channel in rust-toolchain.toml.
+rust-version = "1.100"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/jondwillis/kuluu-ffxi"
 authors = ["The Kuluu contributors"]
+
+[workspace.lints.cargo]
+unused_dependencies = "warn"
 
 [workspace.dependencies]
 glam = "0.33.2"
