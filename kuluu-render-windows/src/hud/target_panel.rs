@@ -742,6 +742,7 @@ pub fn update_target_panel_system(
         kuluu_render_ui::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
         // The reference hides the target window on the Map screen and keeps the
         // selection (docs/menu-weather-reference-check-implement-d433-w86-20261225.json).
+        #[cfg(not(target_arch = "wasm32"))]
         mode if crate::hud::map_screen::map_open(mode.menu_presentation()) => None,
         // The reference hides the target window while the trade window is open.
         kuluu_render_ui::input_mode::InputMode::Trade => None,
