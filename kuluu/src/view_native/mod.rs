@@ -16,6 +16,8 @@ pub mod client_options;
 pub mod collision_bvh;
 pub mod command_feedback;
 pub mod command_surface;
+#[cfg(test)]
+mod composition_tests;
 pub mod config_pages;
 pub mod config_submenus;
 pub mod connection_lost;
@@ -300,20 +302,8 @@ fn select_motion_producer(
 /// panics without the project id resource. Runtime support is reported via
 /// DlssSuperResolutionSupported, which kuluu-render's availability probe
 /// folds into the graphics menu.
-///
-/// System order: `recover_self_ground_system` runs right after
-/// `dispatch_movement_system` so it sees this tick's held height before the
-/// render smoother follows prediction, breaking a persistent wire-z wedge.
-/// `auto_attack_retarget_system` queues behind the input chain: on the frame
-/// auto_clear drops a dead target, `dispatch_target_change_system` has
-/// already queued the deselect command, and the auto-retarget must land
-/// after it or the deselect undoes the switch. `auto_target_attacker_system`
-/// runs after auto-clear and before the entity sync and target panel, so an
-/// inbound action targeting self selects its actor on the same frame. The
-/// cutscene camera route runs after `resolve_camera` so its transform and focal writes win any
-/// same-frame collision push while the cutscene owns the operator camera.
 pub fn run(args: NativeRunArgs) -> Result<()> {
-    use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
     // Preserve native settings access by default. Baseline omits host menu extensions.
     let menu_profile = std::env::var("KULUU_MENU_PROFILE")
         .unwrap_or_else(|_| "enhanced".into())
@@ -339,22 +329,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         Ok("client-dat") => true,
         Ok(other) => anyhow::bail!("KULUU_HUD_ART must be owned or client-dat, not {other:?}"),
     };
-    let NativeRunArgs {
-        server,
-        ports,
-        auth,
-        lobby,
-        defaults,
-        direct_mode_autostart,
-        runtime,
-        relay_listen,
-        unfocused,
-        mute,
-        #[cfg(unix)]
-        agent_listen,
-        dat_root,
-    } = args;
-
     let mut app = App::new();
     let platform = crate::platform::PlatformPlugin::default();
     let profile = platform.profile.clone();
@@ -400,12 +374,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     qos::init_task_pools_with_qos();
     #[cfg(feature = "dlss")]
     app.insert_resource(kuluu_render::graphics::dlss::project_id());
-    if unfocused {
+    if args.unfocused {
         launch_focus::suppress_launch_activation();
     }
     let mut plugins = DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: window_title(format!("kuluu — {server}")),
+            title: window_title(format!("kuluu — {}", args.server)),
             name: Some(app_icon::APP_ID.into()),
             resolution: resolution.into(),
             mode: window_mode,
@@ -415,7 +389,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             // winit `with_active`: an agent-launched session opens behind
             // whatever the user is doing instead of yanking them out of a
             // full-screen app.
-            focused: !unfocused,
+            focused: !args.unfocused,
             // KULUU_WINDOW_HIDDEN=1 — verification runs: created hidden so nothing flashes on a
             // monitor or takes focus before park_hidden_window_offscreen moves it offscreen.
             visible: !window_hidden_requested(),
@@ -455,6 +429,72 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app_icon::install(&mut app);
     app_nap::install(&mut app);
     gfx_backend::install(&mut app);
+    compose_client(
+        &mut app,
+        args,
+        ClientSelections {
+            menu_profile,
+            reference_graphics,
+            motion_producer,
+            client_dat_art,
+            loaded_graphics,
+        },
+    );
+
+    app.run();
+    exit_watchdog::mark(exit_watchdog::Stage::AppRunReturned);
+    Ok(())
+}
+
+/// The launch choices [`run`] reads before the engine plugins build.
+struct ClientSelections {
+    menu_profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+    reference_graphics: bool,
+    motion_producer: kuluu_render::actor_pose::MotionProducer,
+    client_dat_art: bool,
+    loaded_graphics: client_configuration::LoadedGraphics,
+}
+
+/// Adds every Kuluu plugin and system to an app that already holds the engine plugins and the
+/// platform profile. The headless composition test builds the client through this function, so
+/// a system registered anywhere else escapes that test.
+///
+/// System order: `recover_self_ground_system` runs right after
+/// `dispatch_movement_system` so it sees this tick's held height before the
+/// render smoother follows prediction, breaking a persistent wire-z wedge.
+/// `auto_attack_retarget_system` queues behind the input chain: on the frame
+/// auto_clear drops a dead target, `dispatch_target_change_system` has
+/// already queued the deselect command, and the auto-retarget must land
+/// after it or the deselect undoes the switch. `auto_target_attacker_system`
+/// runs after auto-clear and before the entity sync and target panel, so an
+/// inbound action targeting self selects its actor on the same frame. The
+/// cutscene camera route runs after `resolve_camera` so its transform and focal writes win any
+/// same-frame collision push while the cutscene owns the operator camera.
+fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelections) {
+    use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
+    let ClientSelections {
+        menu_profile,
+        reference_graphics,
+        motion_producer,
+        client_dat_art,
+        loaded_graphics,
+    } = selections;
+    let NativeRunArgs {
+        server,
+        ports,
+        auth,
+        lobby,
+        defaults,
+        direct_mode_autostart,
+        runtime,
+        relay_listen,
+        unfocused: _,
+        mute,
+        #[cfg(unix)]
+        agent_listen,
+        dat_root,
+    } = args;
+
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,
@@ -556,8 +596,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         app.insert_resource(launcher_ui::CliOverridesPresent);
     }
 
-    launcher_ui::register(&mut app, &server, auth, lobby, defaults, runtime);
-    launcher_ui::add_lobby_screens(&mut app, menu_profile == CommandMenuProfile::Baseline);
+    launcher_ui::register(app, &server, auth, lobby, defaults, runtime);
+    launcher_ui::add_lobby_screens(app, menu_profile == CommandMenuProfile::Baseline);
 
     app.add_plugins((
         session_bridge::SessionBridgePlugin,
@@ -583,7 +623,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         OnEnter(AppPhase::InGame),
         (setup_world, spawn_camera, setup_zone_line_assets),
     );
-    add_hud_spawners(&mut app, OnEnter(AppPhase::InGame));
+    add_hud_spawners(app, OnEnter(AppPhase::InGame));
     app.add_systems(
         Update,
         discard_distortion_on_zone_change.run_if(in_state(AppPhase::InGame)),
@@ -701,7 +741,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
                 profile: menu_profile,
             }),
     );
-    text_input::add_event_dialog_presentation(&mut app, menu_profile);
+    text_input::add_event_dialog_presentation(app, menu_profile);
     if menu_profile == CommandMenuProfile::Baseline {
         let art = kuluu_render::hud::HudArtPlugins.build();
         let art = if client_dat_art {
@@ -979,10 +1019,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
 
     app.add_systems(Update, arm_exit_watchdog_on_appexit);
-
-    app.run();
-    exit_watchdog::mark(exit_watchdog::Stage::AppRunReturned);
-    Ok(())
 }
 
 fn arm_exit_watchdog_on_appexit(mut exits: MessageReader<AppExit>) {
