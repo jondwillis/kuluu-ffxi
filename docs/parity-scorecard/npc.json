@@ -4902,6 +4902,34 @@
    "bead": "kuluu-next-yxn4.135",
    "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: own die animation on the primary roll, double up and bust",
+   "status": "matched",
+   "reason": "Both play cm00/cm01 then cm10/cm11 on the player at the same message steps. Kuluu lacks motion layer 2 for this actor in idle and in the roll.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: win fanfare sound at the winner line",
+   "status": "unverified",
+   "reason": "Kuluu runs qstc on the table at the winner step. The sound-only effect is not observed in the silent reference.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo race scene: riders sit on their chocobos",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Event 210 race: the reference draws eight riders on chocobos; Kuluu draws the riders with no chocobos.",
+   "bead": "kuluu-next-f6s0.27.8",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/rain/race_c",
+   "identity": "november"
   }
  ]
 }

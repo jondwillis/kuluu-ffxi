@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w673",
+ "beads": ["kuluu-next-zdd.118", "kuluu-next-zdd.119", "kuluu-next-zdd.120", "kuluu-next-zdd.121", "kuluu-next-zdd.122", "kuluu-next-f6s0.27.5.3", "kuluu-next-f6s0.27.13.3"],
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36", "profile": "baseline, 30 FPS, no audio device"},
+ "kuluu": {"source": "01b8d8a1f", "executable": "build/implement-084c-stage25/bin/kuluu-01b8d8a1f", "settings": "baseline menu, minimal-ui, 30 FPS, Standard keyboard, muted"},
+ "server": "local lazy stack (slot 2, --why db); extdata written with SQL to char_inventory.extra",
+ "characters": {"reference": "Shadecheck (WHM99)", "kuluu": "Shadenative (COR99)"},
+ "artifacts": "artifacts/implement-084c-w673/",
+ "extdata": {
+  "fixtures_bytes_0_11": {"E1": "2783 010C0400", "E2": "12448 028035190000000052400133", "S1": "12448 0210000064002A00", "R1": "12448 02201500640008049902CE01", "R2": "12448 02203C000000080400000000", "K1": "12448 03800000A00FA80501000000", "K2": "12448 03800000A00FF80501000000", "K3": "12448 03800000A00FA80513000000", "E3": "2783 C80C0400", "E4": "2783 450D0400"},
+  "both_equal": "Page count, page lines, dash rows, Main hand line, Pet line, R1 third-line wrap, summaries of E1, E2, S1, R1, R2, K2, E3, E4, world serial with no page text and Aug badge as the reference draws it",
+  "differences": {
+   "rank_cap_colour": "R2 and K2: the reference draws only the summary text in (175,255,255) core pixels; R1 and K1 summaries, the name, job lines and page lines are unchanged. Kuluu draws all white.",
+   "element_tags": "E3 (effect 0x0C8): the reference draws an earth element icon in place of {ERT}. E4 (effect 0x145): a dark element icon in place of {DKN}. Kuluu prints the literal tags.",
+   "summary_wrap": "K1 and K3: the reference keeps <Type:A/Rank:10[30]/NextRP:10300> on one line; Kuluu breaks it after the second slash.",
+   "equipment_window": "Equipment > Head candidate card: the reference shows the summary field, the continuation arrow and on numpad minus the augment page. Kuluu shows neither."
+  },
+  "not_scored": "Reference page lines are slightly cream (255,255,238 to 255,255,248) beside white names; Kuluu is near white. Inside tolerance. Kuluu draws the Evolith name grey in the Items list; the reference draws it white."
+ },
+ "weather_hold": {
+  "scenario": "Zone 70, Config > Misc. Weather Effects OFF, !setweather 6, cr069 packets with RaceParam0 200 (weather 6), Talk to Cadwyn (event 210 overlay)",
+  "before": "Reference rain generators run with 0 live drops (2 live sky elements cld2 and _4cl). Kuluu has no rain set.",
+  "during": "Live rain-set particles: reference 10 and 13, Kuluu 6 and 5 (two samples each)",
+  "after": "Reference rain set back to the 2 sky elements, 0 drops. Kuluu rain set gone.",
+  "verdict": "pass",
+  "other_observations": "Kuluu race scene draws the riders without chocobos and prints '#1:' to '#4:' announcer rows with no names while the reference draws eight chocobos. With Weather Effects OFF Kuluu removes the whole weather set; the reference keeps its cld2 and _4cl elements."
+ },
+ "venture_roll": {
+  "scenario": "Lower Jeuno Game Table overlay, vrScen 5, seat-name packet, Join, Double up twice (bust), results; second run Hold fast",
+  "die_animation": "Self motion trace, both clients: cm00/cm01 then cm10/cm11 after about 1 s, on the primary roll and both double ups, equal offsets and lengths (join press to cm00: 6.8 s reference, 6.9 s Kuluu). The reference also plays cm02/cm12 on layer 2; Kuluu has no layer 2 for this actor, idle included.",
+  "win_fanfare": "Kuluu routine_census shows qstc on the table (17780925) at the winner step. qstc is a scheduler with one sound stage (0008, chunk type 0x3D in ROM/62/111.DAT), so frames and particle census cannot show it, and the reference launch opens no sound files. Reference side not observed.",
+  "verdict": "die animation pass, fanfare unconfirmed on the reference",
+  "harness_note": "A key-drive screenshot capture that runs beside key input delays the keys. The default 180 s table timer can expire under load; set vrTime 3600."
+ }
+}
