@@ -1,9 +1,12 @@
 //! The camera pose the Mog House views share: each eases its eye and look
 //! point toward its goal and hands the pose it drew to the view that takes
 //! over. No close-view builder runs on leaving: the reference's next camera
-//! starts from the close pose, as Kuluu's Layout view does.
+//! starts from the close pose, as Kuluu's Layout view does. When no view takes
+//! over, the chase camera is seated again (`hand_over_view_pose`).
 
 use bevy::prelude::*;
+
+use crate::camera::ChaseCamera;
 
 use kuluu_render_core::components::IsSelf;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
@@ -76,11 +79,19 @@ impl ShownViewPose {
     }
 }
 
-fn forget_view_pose(mut shown: ResMut<ShownViewPose>) {
-    if !shown.written {
-        shown.pose = None;
-    }
+/// Forgets the pose once no view draws, and then seats the chase camera at the
+/// reference's resting eye, 4.0 behind and 1.5 over the anchor, not the nearer
+/// eye of a room login
+/// (docs/mog-house-layout-live-check-implement-d433-w148-20261226.json). A
+/// seat that is already pending, such as a zone-in's, stands.
+fn hand_over_view_pose(mut shown: ResMut<ShownViewPose>, chase: Option<ResMut<ChaseCamera>>) {
+    let left = !shown.written && shown.pose.take().is_some();
     shown.written = false;
+    let Some(mut chase) = chase.filter(|chase| left && !chase.snap_to_anchor) else {
+        return;
+    };
+    let yaw = chase.yaw;
+    chase.seat_behind(yaw);
 }
 
 /// The player's place, for [`taken_over_pose`].
@@ -93,7 +104,7 @@ pub(crate) struct ViewPosePlugin;
 impl Plugin for ViewPosePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ShownViewPose>()
-            .add_systems(Update, forget_view_pose.after(MogLayoutCameraSet));
+            .add_systems(Update, hand_over_view_pose.after(MogLayoutCameraSet));
     }
 }
 
@@ -119,6 +130,37 @@ mod tests {
         let alone = taken_over_pose(&camera, None);
         let ahead = camera.translation + *camera.forward() * LEAST_OPENING_REACH;
         assert!(alone.target.distance(ahead) < 1e-5, "{alone:?}");
+    }
+
+    #[test]
+    fn leaving_the_views_seats_the_chase_camera_at_the_resting_eye() {
+        let (room_distance, room_pitch) = ChaseCamera::zone_in_seat(true);
+        let mut app = App::new();
+        add_view_pose(&mut app);
+        app.insert_resource(ChaseCamera {
+            distance: room_distance,
+            pitch: room_pitch,
+            yaw: 1.0,
+            ..Default::default()
+        });
+        let drawn = ViewPose {
+            eye: Vec3::ONE,
+            target: Vec3::ZERO,
+        };
+        app.world_mut().resource_mut::<ShownViewPose>().show(drawn);
+        app.update();
+        assert!(!app.world().resource::<ChaseCamera>().snap_to_anchor);
+        app.update();
+        let chase = app.world().resource::<ChaseCamera>();
+        assert_eq!(
+            (chase.distance, chase.pitch, chase.yaw, chase.snap_to_anchor),
+            (
+                ChaseCamera::RESTING_STANDOFF,
+                ChaseCamera::resting_pitch(),
+                1.0,
+                true
+            )
+        );
     }
 
     #[test]
