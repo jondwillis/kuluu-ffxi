@@ -15,6 +15,8 @@ pub mod cib;
 pub mod client_profile;
 pub mod command_text;
 pub mod conquest_regions;
+pub mod creation_actor;
+pub mod creation_model;
 pub mod creation_movie;
 pub mod d3m;
 pub mod datid;

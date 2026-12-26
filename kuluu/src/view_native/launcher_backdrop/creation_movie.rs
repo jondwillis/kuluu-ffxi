@@ -32,6 +32,8 @@ pub(crate) enum CreationView {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct CreationShotView {
+    /// The time in the movie.
+    pub seconds: f32,
     pub camera: Transform,
     /// Vertical field of view in radians.
     pub fov: f32,
@@ -42,10 +44,17 @@ pub(crate) struct CreationShotView {
 }
 
 #[derive(Resource, Default)]
-pub(super) struct MovieFlight {
+pub(crate) struct MovieFlight {
     race: Option<u8>,
     movie: Option<CreationMovie>,
     seconds: f32,
+}
+
+impl MovieFlight {
+    /// The movie on show, if it is the one of `race`.
+    pub(crate) fn movie(&self, race: u8) -> Option<&CreationMovie> {
+        self.movie.as_ref().filter(|_| self.race == Some(race))
+    }
 }
 
 pub(super) fn requested(race: Res<CreationRace>) -> bool {
@@ -117,7 +126,7 @@ pub(super) fn drive(
             .as_ref()
             .and_then(|terrain| terrain.ray_cast(origin, Vec3::NEG_Y, reach))
     };
-    let shown = shot_view(&movie.shot(flight.seconds), ground);
+    let shown = shot_view(flight.seconds, &movie.shot(flight.seconds), ground);
     if let Ok((mut transform, mut projection)) = camera.single_mut() {
         *transform = shown.camera;
         if let Projection::Perspective(perspective) = projection.as_mut() {
@@ -131,7 +140,11 @@ pub(super) fn drive(
 
 /// Places the player model for one moment of the movie. `ground` gives the
 /// fall from a point to the terrain, within a reach.
-fn shot_view(shot: &CreationShot, ground: impl Fn(Vec3, f32) -> Option<f32>) -> CreationShotView {
+fn shot_view(
+    seconds: f32,
+    shot: &CreationShot,
+    ground: impl Fn(Vec3, f32) -> Option<f32>,
+) -> CreationShotView {
     let axes = Mat3::from_cols(shot.right.into(), shot.up.into(), shot.back.into());
     let hips = Vec3::from(shot.hips);
     let above = hips + Vec3::Y * GROUND_SEARCH_ABOVE;
@@ -139,6 +152,7 @@ fn shot_view(shot: &CreationShot, ground: impl Fn(Vec3, f32) -> Option<f32>) -> 
         .map_or(hips - Vec3::Y, |fall| above - Vec3::Y * fall);
     let facing = Vec3::from(shot.facing);
     CreationShotView {
+        seconds,
         camera: Transform {
             translation: shot.eye.into(),
             rotation: Quat::from_mat3(&axes).normalize(),
@@ -168,7 +182,8 @@ mod tests {
 
     #[test]
     fn the_view_looks_ahead_and_the_model_turns_to_the_heading() {
-        let view = shot_view(&shot(), |_, _| Some(1.25));
+        let view = shot_view(12.5, &shot(), |_, _| Some(1.25));
+        assert_eq!(view.seconds, 12.5);
         assert_eq!(view.camera.translation, Vec3::new(2.0, 1.5, -3.0));
         assert!(view.camera.forward().distance(Vec3::NEG_X) < 1.0e-5);
         assert!(view.camera.up().distance(Vec3::Y) < 1.0e-5);
@@ -179,7 +194,7 @@ mod tests {
 
     #[test]
     fn the_model_stands_a_unit_under_the_hips_without_ground() {
-        let view = shot_view(&shot(), |_, _| None);
+        let view = shot_view(0.0, &shot(), |_, _| None);
         assert_eq!(view.mark, Vec3::new(0.5, 0.0, -0.25));
     }
 }
