@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-26",
+  "bead": "kuluu-next-f6s0.67.122",
+  "kuluu": "2b0a693c4 (stage 24), --timing",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing"},
+  "server": "shared xi-trial, lease zone:102",
+  "fixture": "Surveythrr (reference) and Surveythrn (Kuluu) at La Theine -559 680; dynamic NPC 17197057 with model 960 (insertDynamicEntity) at -562 675; !animatenpc 34 then 0",
+  "scheduler_seconds": {"ntoe": {"reference": 1.547, "kuluu": 1.482}, "eton": {"reference": 1.776, "kuluu": 1.678}},
+  "observed": [
+    "Both clients run ntoe once on entering 0x22 and eton once on leaving.",
+    "Both fade the chest out by about 1.5 s and fade it back in by about 1.5 s.",
+    "NPC moved out of range while in 0x22 and moved back: both run inte once and no ntoe, and the chest stays invisible until the byte returns to 0."
+  ],
+  "evidence": "artifacts/implement-084c-w676/f6s0.67.122/ (p1-fade.png, q1-return.png, q2.png, p1.sched.jsonl, p1-kr.json, q1.sched.jsonl, q1-kr.json)",
+  "limit": "One model (960). Range was left by moving the NPC, not the player."
+}
