@@ -2841,7 +2841,11 @@ pub fn action_dat_file_id(
             }
             _ => None,
         },
-        CATEGORY_ITEM_FINISH => item_file_id(animation?),
+        CATEGORY_ITEM_FINISH => Some(
+            kuluu_render_actors::item_use_presentation::ItemUsePresentation::effect_file_id(
+                animation?,
+            ),
+        ),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
         CATEGORY_ABILITY_FINISH => ffxi_vocab::action_anim::ability_file_id(action_id, animation),
         // Mob skills (category 11) and pet skills (category 13) key the effect DAT by the
@@ -2855,23 +2859,6 @@ pub fn action_dat_file_id(
         // names from the ranged model (kuluu_render_actors::ranged_motion).
         _ => None,
     }
-}
-
-// An item finish keys its effect DAT by the received result animation, never by the item id:
-// selectors below 100 sit on one file-table base and the rest on a second one
-// (docs/item-use-motion-observations.json). That DAT's `main` links the caster's own finish
-// routine, so the drink or eat completion plays through the same flatten as a spell.
-fn item_file_id(animation: u16) -> Option<u32> {
-    const LOW_BANK: u32 = 0x1330;
-    const HIGH_BANK: u32 = 0xDCA5;
-    let animation = u32::from(animation);
-    Some(
-        if animation >= 100 {
-            HIGH_BANK
-        } else {
-            LOW_BANK
-        } + animation,
-    )
 }
 
 /// Rows of the FFXiMain.dll per-race weapon-skill table: row 0 plus HumeM=1..Galka=8. The pinned
@@ -3018,6 +3005,7 @@ pub fn dispatch_action_started(
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    item_use: Option<Res<kuluu_render_actors::item_use_presentation::ItemUsePresentation>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3060,6 +3048,12 @@ pub fn dispatch_action_started(
         else {
             continue;
         };
+        if !kuluu_render_actors::item_use_presentation::ItemUsePresentation::admits(
+            item_use.as_deref(),
+            action_kind,
+        ) {
+            continue;
+        }
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
@@ -6432,6 +6426,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
             .init_resource::<ActionDatCache>()
+            .add_plugins(kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin)
             .add_systems(Update, dispatch_action_started);
         let actor = app.world_mut().spawn_empty().id();
         app.world_mut()
@@ -6518,6 +6513,20 @@ mod tests {
         push_item_action(&mut app, 5, 4112, 30);
         app.update();
         assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 1);
+    }
+
+    #[test]
+    fn omitting_the_item_plugin_loads_no_item_effect_and_keeps_the_spell_effect() {
+        let (mut app, actor) = item_dispatch_app();
+        app.world_mut()
+            .remove_resource::<kuluu_render_actors::item_use_presentation::ItemUsePresentation>();
+        push_item_action(&mut app, 5, 4112, 30);
+        push_item_action(&mut app, ffxi_proto::melee::CATEGORY_MAGIC_FINISH, 1, 0);
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert_eq!(cache.pending.len(), 1);
+        assert_ne!(cache.pending[0].0, 4942);
+        assert!(!app.world().entity(actor).contains::<ActiveSchedulers>());
     }
 
     #[test]
