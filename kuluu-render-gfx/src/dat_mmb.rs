@@ -1441,6 +1441,7 @@ mod tests {
                 uses_lod_rendering: true,
                 placement: [0; 16],
                 placement_index: 0,
+                high_box: None,
             }),
             ..zone_placement_at(pos)
         }

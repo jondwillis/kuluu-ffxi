@@ -2537,9 +2537,43 @@ pub struct ZoneMeshLod {
     /// Index into the block's `parse_mmb_placements` table, the key of a
     /// visibility list.
     pub placement_index: u32,
+    /// Header box of the placement's high mesh. Every variant of the placement carries the same
+    /// box, so the far plane hides them together.
+    pub high_box: Option<ZoneModelBox>,
 }
 
-/// The two culls ZoneRenderer::RenderChunk2 picks between per chunk.
+/// A model-local bounding box.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZoneModelBox {
+    center: Vec3,
+    half: Vec3,
+}
+
+impl ZoneModelBox {
+    pub fn from_min_max((min, max): ([f32; 3], [f32; 3])) -> Self {
+        let (min, max) = (Vec3::from_array(min), Vec3::from_array(max));
+        Self {
+            center: (min + max) * 0.5,
+            half: (max - min).abs() * 0.5,
+        }
+    }
+
+    /// The least view depth of the eight corners, where depth runs along the camera's forward axis.
+    fn nearest_depth(&self, chunk: &GlobalTransform, camera: &GlobalTransform) -> f32 {
+        let forward = Vec3::from(camera.forward());
+        let axes = chunk.affine().matrix3;
+        let reach = Vec3::new(
+            forward.dot(axes.x_axis.into()),
+            forward.dot(axes.y_axis.into()),
+            forward.dot(axes.z_axis.into()),
+        )
+        .abs()
+        .dot(self.half);
+        forward.dot(chunk.transform_point(self.center) - camera.translation()) - reach
+    }
+}
+
+/// The limits [`ZoneMeshLod::is_drawn_from`] tests a placement against.
 #[derive(Debug, Clone, Copy)]
 pub struct ZoneChunkCull {
     pub draw_distance_sq: f32,
@@ -2565,7 +2599,30 @@ impl ZoneChunkCullSettings<'_> {
 }
 
 impl ZoneMeshLod {
-    pub fn is_drawn_at(&self, camera_dist_sq: f32, cull: ZoneChunkCull) -> bool {
+    /// Whether `camera` draws this variant of the placement at `chunk`.
+    ///
+    /// Identified binary 30261102_0, the placement draw at 0x1017DF90: a radial test to the
+    /// placement's translation, then a test of its box against the view frustum, whose far plane is
+    /// the zone draw distance. The LOD flag changes only the radial limit, so a long authored far
+    /// distance draws nothing past the far plane. Bevy culls the other planes of the frustum.
+    pub fn is_drawn_from(
+        &self,
+        chunk: &GlobalTransform,
+        camera: &GlobalTransform,
+        cull: ZoneChunkCull,
+    ) -> bool {
+        let past_far_plane = self
+            .high_box
+            .is_some_and(|high| high.nearest_depth(chunk, camera) > cull.draw_distance_sq.sqrt());
+        !past_far_plane
+            && self.is_drawn_at(
+                chunk.translation().distance_squared(camera.translation()),
+                cull,
+            )
+    }
+
+    /// The radial test and the distance band alone.
+    fn is_drawn_at(&self, camera_dist_sq: f32, cull: ZoneChunkCull) -> bool {
         if self.uses_lod_rendering {
             if mzb::beyond_lod_far_cull(camera_dist_sq, self.thresholds, cull.draw_scale) {
                 return false;
@@ -2883,6 +2940,10 @@ pub fn build_zone_mmb_spawns(
                     uses_lod_rendering,
                     placement: p.id,
                     placement_index: placement_idx as u32,
+                    high_box: lod_set
+                        .high
+                        .and_then(|local| mmb_bounds[local])
+                        .map(ZoneModelBox::from_min_max),
                 }),
                 voyage_backdrop: false,
             });
@@ -3959,14 +4020,10 @@ fn placement_suppressed(link: u32, active_sub_area: Option<u32>, in_layout: bool
         || (in_layout && link == mzb::LAYOUT_HIDDEN_LINK)
 }
 
-/// research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp ZoneRenderer::RenderChunk2 —
-/// `RenderChunk2` measures from the camera eye to the placement translation, culls
-/// on the squared Lod far distance when the chunk is flagged `UsesLodRendering`,
-/// and then hands the device whichever of the h/m/l variants the squared distance
-/// falls into.
+/// Shows the one mesh variant of each placement that [`ZoneMeshLod::is_drawn_from`] picks.
 ///
 /// A placement off the [`ActiveZoneVisibility`] list is hidden before the
-/// distance test.
+/// distance tests.
 pub fn select_zone_mmb_lod(
     camera_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
@@ -3984,7 +4041,6 @@ pub fn select_zone_mmb_lod(
     let Ok(camera_t) = camera_q.single() else {
         return;
     };
-    let eye = camera_t.translation();
     let cull = cull.cull();
 
     let in_layout = layout.is_some_and(|view| view.hides_roof());
@@ -3995,15 +4051,12 @@ pub fn select_zone_mmb_lod(
         let hidden =
             crate::zone_hide_filter::hides_placement(&lod.placement, chunk_t.translation());
         let unlisted = !listed.admits(slot.map_or(ZONE_SLOT_MAIN, |s| s.0), lod.placement_index);
-        let want = if !suppressed
-            && !hidden
-            && !unlisted
-            && lod.is_drawn_at(chunk_t.translation().distance_squared(eye), cull)
-        {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        };
+        let want =
+            if !suppressed && !hidden && !unlisted && lod.is_drawn_from(chunk_t, camera_t, cull) {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            };
         if *vis != want {
             *vis = want;
         }
@@ -5361,6 +5414,7 @@ mod lod_tests {
             uses_lod_rendering,
             placement: [0; 16],
             placement_index: 0,
+            high_box: None,
         }
     }
 
@@ -5522,6 +5576,7 @@ mod lod_tests {
             uses_lod_rendering: false,
             placement: [0; 16],
             placement_index: 0,
+            high_box: None,
         };
         for dist in [0.0f32, 50.0, 500.0, 100_000.0] {
             assert!(all.is_drawn_at(dist * dist, FAR_ZONE));
@@ -5538,6 +5593,7 @@ mod lod_tests {
             uses_lod_rendering: false,
             placement: [0; 16],
             placement_index: 0,
+            high_box: None,
         };
         let cull = ZoneChunkCull {
             draw_distance_sq: 300.0 * 300.0,
@@ -5553,6 +5609,65 @@ mod lod_tests {
             ..plain
         };
         assert!(flagged.is_drawn_at(301.0 * 301.0, cull));
+    }
+
+    /// The Selbina sea from the quay: 40 yalm tiles in rows away from the camera, flagged with a
+    /// far distance of 1000 in a zone that draws to 302. Zone coordinates, y down.
+    #[test]
+    fn a_box_past_the_far_plane_is_hidden_whatever_its_lod_far_distance() {
+        let sea = ZoneMeshLod {
+            level_mask: ALL_BANDS,
+            high_box: Some(ZoneModelBox::from_min_max((
+                [-20.0, 0.0, -20.0],
+                [20.0, 0.0, 20.0],
+            ))),
+            ..lod(mzb::MmbLodLevel::High, true)
+        };
+        let to_bevy = |v: Vec3| Vec3::new(v.x, -v.y, -v.z);
+        let tile = |x: f32, z: f32| {
+            GlobalTransform::from(placement_bevy_transform(
+                Vec3::ONE,
+                Vec3::ZERO,
+                Vec3::new(x, 1.04, z),
+            ))
+        };
+        let (down, along) = 20.56f32.to_radians().sin_cos();
+        let eye = to_bevy(Vec3::new(17.98, -17.26, 64.0));
+        let facing = |zone_forward: Vec3| {
+            GlobalTransform::from(
+                Transform::from_translation(eye).looking_to(to_bevy(zone_forward), Vec3::Y),
+            )
+        };
+        let seaward = facing(Vec3::new(0.0, down, -along));
+        let limit = |distance: f32| ZoneChunkCull {
+            draw_distance_sq: distance * distance,
+            draw_scale: mzb::RETAIL_DRAW_DISTANCE_SCALE,
+        };
+        let drawn = |x, z, distance| sea.is_drawn_from(&tile(x, z), &seaward, limit(distance));
+
+        assert!(drawn(20.0, -260.0, 302.0));
+        for z in [-300.0, -340.0, -380.0] {
+            assert!(!drawn(20.0, z, 302.0), "row {z}");
+        }
+        assert!(drawn(300.0, -260.0, 302.0), "430 away, but 291 deep");
+        assert!(drawn(20.0, -380.0, 604.0));
+
+        let sideways = facing(Vec3::X);
+        assert!(
+            sea.is_drawn_from(&tile(20.0, -300.0), &sideways, limit(302.0)),
+            "depth follows the camera's heading"
+        );
+
+        let boxless = ZoneMeshLod {
+            high_box: None,
+            ..sea
+        };
+        assert!(boxless.is_drawn_from(&tile(20.0, -300.0), &seaward, limit(302.0)));
+        let unflagged = ZoneMeshLod {
+            uses_lod_rendering: false,
+            ..sea
+        };
+        assert!(!unflagged.is_drawn_from(&tile(300.0, -260.0), &seaward, limit(302.0)));
     }
 
     // ZoneRenderer.cpp ZoneRenderer::RenderChunk2 — the far cull only applies to chunks that opted
