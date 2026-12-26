@@ -432,6 +432,30 @@ pub fn cursor_step(objects: &[CursorObject], current: usize, east: i8, north: i8
 /// row). Floor 0 is the ground floor, floor 1 the second floor.
 const FLOOR_ORIGIN: [[f32; 3]; 2] = [[10.0, 0.0, 12.0], [10.0, 0.0, 13.0]];
 
+/// The floor grid of each floor index, as (columns, rows) (`FFXiMain.dll`
+/// 30261102_0 VA 0x1037E89C).
+const FLOOR_CELLS: [(i8, i8); 2] = [(20, 24), (20, 26)];
+
+/// The ground floor's cells that are closed to every furnishing: eight columns
+/// up the middle, from the south end (VA 0x101D02C0). The second floor has
+/// none.
+const CLOSED_COLUMNS: std::ops::Range<i8> = 6..14;
+const CLOSED_ROWS: std::ops::Range<i8> = 0..18;
+
+/// The floor grid of `floor` as (columns, rows). An unknown floor takes the
+/// ground floor's.
+pub fn floor_cells(floor: u8) -> (i8, i8) {
+    FLOOR_CELLS
+        .get(usize::from(floor))
+        .copied()
+        .unwrap_or(FLOOR_CELLS[0])
+}
+
+/// Whether the room closes the cell at `column` and `row` of `floor`.
+pub fn floor_cell_closed(floor: u8, column: i8, row: i8) -> bool {
+    floor == 0 && CLOSED_COLUMNS.contains(&column) && CLOSED_ROWS.contains(&row)
+}
+
 /// One furnishing's row in the table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FurnishingRecord {

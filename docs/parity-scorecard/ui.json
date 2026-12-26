@@ -576,11 +576,10 @@
   {
    "family": "ui",
    "scenario": "Status window: stat label face and value column",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Letter spacing added: label widths STR 0.92, DEX 0.96, MND 1.08, CHR 0.96, AGI 0.96, job row 0.94, HP value 1.00 (before 0.88, 0.92, 1.04, 0.88, 0.87, 0.83, 0.91). Still outside 0.9: VIT 0.79 and INT 0.88, where the reference spaces the letter I wider.",
+   "status": "matched",
+   "reason": "Label widths against the reference at 1280x720: STR 0.92, DEX 0.96, VIT 0.96, AGI 1.04, INT 0.96, MND 1.08, CHR 0.96 (before: VIT 0.79, INT 0.88). In all-capital labels a capital I takes side bearings. The face stays proportional italic and the value column did not move.",
    "bead": "kuluu-next-zqlo.31.93",
-   "evidence": "artifacts/implement-d433-w137/v14_status_kuluu.png; artifacts/implement-d433-w137/crops_v14.json",
+   "evidence": "artifacts/implement-d433-w145/status.png; artifacts/implement-d433-w145/crops_status.json; artifacts/implement-1462-w38/m0w75_status_ref.png",
    "identity": "november"
   },
   {

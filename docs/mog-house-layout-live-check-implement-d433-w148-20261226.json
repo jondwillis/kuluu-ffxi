@@ -1,0 +1,225 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w148",
+ "beads": [
+  "kuluu-next-s2jxw",
+  "kuluu-next-y5etk",
+  "kuluu-next-ngpag",
+  "kuluu-next-z8u8m",
+  "kuluu-next-6dcx6",
+  "kuluu-next-c8kdv"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "232c006cc, baseline profile, --timing",
+ "server": "xi-trial shared",
+ "host": "Mac mini, load average 8 to 53; Kuluu key-drive bursts ran at 7 to 15 fps",
+ "characters": "Surveyfivr 17 (reference), Surveyfivn 18 (Kuluu), own Southern San d'Oria Mog House 1F; rows restored by UPDATE and read back equal",
+ "fixture": "artifacts/implement-d433-w148/stage.sql: armor box 46, mannequins 256 (race 1) and 263 placed, 260 in Mog Safe; bed at cell (0,6) and flowerpot at (0,0) were already placed",
+ "cases": [
+  {
+   "case": "grid cells while placing a mannequin from storage and while carrying a bed",
+   "result": "matched",
+   "both": "no grid in the rug strip or under furnishings; grey single footprint over the bed, red double footprint on a free cell",
+   "bead": "kuluu-next-y5etk"
+  },
+  {
+   "case": "grid and red footprint line colour",
+   "result": "different",
+   "reference": {
+    "grid": [
+     96,
+     96,
+     255
+    ],
+    "footprint": [
+     255,
+     129,
+     129
+    ]
+   },
+   "kuluu": {
+    "grid": [
+     127,
+     138,
+     237
+    ],
+    "footprint": [
+     246,
+     184,
+     195
+    ]
+   },
+   "bead": "kuluu-next-3vfh1"
+  },
+  {
+   "case": "start cell for a mannequin from Mog Safe with the bed at (0,6) selected",
+   "result": "matched",
+   "both": "footprint at (0,6); after Enter on a free cell the mark stays on the new mannequin",
+   "not_observed": "placement with nothing selected: Layout always has a selection here",
+   "bead": "kuluu-next-ngpag"
+  },
+  {
+   "case": "arrow shape and place; triangle",
+   "result": "matched",
+   "both": "diamond and chevron above the figure or footprint, no floor triangle; Kuluu is about 4 px wider and 6 px higher at one sampled frame",
+   "bead": "kuluu-next-s2jxw"
+  },
+  {
+   "case": "arrow colour and opacity",
+   "result": "different",
+   "reference": {
+    "left_mean": [
+     148,
+     115,
+     92
+    ],
+    "right_mean": [
+     126,
+     83,
+     58
+    ],
+    "translucent": true
+   },
+   "kuluu": {
+    "left_mean": [
+     171,
+     117,
+     13
+    ],
+    "right_mean": [
+     218,
+     185,
+     142
+    ],
+    "translucent": false
+   },
+   "bead": "kuluu-next-m6132"
+  },
+  {
+   "case": "pulse period, selected and carried mannequin",
+   "result": "matched",
+   "reference_s": {
+    "taru_selected": 0.93,
+    "taru_carried": 1.05,
+    "galka_selected": 0.93
+   },
+   "kuluu_s": {
+    "taru_selected": 0.86,
+    "taru_carried": 0.88,
+    "galka_selected": 0.88
+   },
+   "bead": "kuluu-next-z8u8m"
+  },
+  {
+   "case": "pulse amplitude",
+   "result": "different",
+   "taru_head_luma_min_max_rest": {
+    "reference": [
+     137,
+     202,
+     191
+    ],
+    "kuluu": [
+     67,
+     249,
+     187
+    ]
+   },
+   "galka_box_luma_min_max": {
+    "reference": [
+     71,
+     107
+    ],
+    "kuluu": [
+     45,
+     121
+    ]
+   },
+   "note": "Against rest the reference runs about 0.72 to 1.06, Kuluu 0.30 to 1.33",
+   "bead": "kuluu-next-z8u8m"
+  },
+  {
+   "case": "carried bed steady",
+   "result": "matched",
+   "reference_box_luma": [
+    78.0,
+    78.27
+   ],
+   "kuluu_box_luma": [
+    115.89,
+    115.95
+   ],
+   "note": "the levels differ because Kuluu draws two beds (kuluu-next-7gvmm)"
+  },
+  {
+   "case": "pulse at Layout entry",
+   "result": "not decided",
+   "reference": "the selection at entry and re-entry is always the bed, which has no skeleton; the unselected Galka stayed constant",
+   "bead": "kuluu-next-z8u8m"
+  },
+  {
+   "case": "bed Rearrange draws",
+   "result": "different",
+   "bead": "kuluu-next-7gvmm"
+  },
+  {
+   "case": "selection after leaving the Equip view",
+   "result": "different",
+   "bead": "kuluu-next-zn8bu"
+  },
+  {
+   "case": "Moogle ground patch",
+   "result": "different",
+   "reference": {
+    "layout": {
+     "moogle_actor_0x17C": 1,
+     "global_0x1045C92A": 2
+    },
+    "chase_view": {
+     "moogle_actor_0x17C": 1,
+     "global_0x1045C92A": 2
+    },
+    "layout_frames": "soft dark patch on the rug under the Moogle",
+    "chase_frame": "no patch under the Moogle beside the rug edge (c0/walk_ref.png)"
+   },
+   "kuluu": "no patch in Layout",
+   "conclusion": "place code and mode are the same in both views, so the Layout patch is not selected by them",
+   "bead": "kuluu-next-6dcx6"
+  },
+  {
+   "case": "Equip view camera opening",
+   "result": "matched",
+   "note": "eye on the expected 0.3 per 30 Hz step path; step counts within 0.35 of one input offset of 2.1 steps; settled (-2.340,1.247,4.679)",
+   "bead": "kuluu-next-c8kdv"
+  },
+  {
+   "case": "gardening view camera opening",
+   "result": "matched",
+   "note": "0.3 per step, settled (-4.745,0.4,5.744); the first two 1/30 s frames are up to 0.78 yalm off because Kuluu's chase eye is nearer",
+   "bead": "kuluu-next-c8kdv"
+  },
+  {
+   "case": "Equip view back to Layout camera",
+   "result": "not judged",
+   "note": "the goal differs because Kuluu selects the bed (kuluu-next-zn8bu); first-frame height 6.05 against 5.84"
+  },
+  {
+   "case": "gardening view exit camera",
+   "result": "different",
+   "reference": "recorded settle (0,2.64,4.0), not re-observed",
+   "kuluu": "cut to (0,2.15,3.0)",
+   "bead": "kuluu-next-dpc04"
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.67.43: not started, context limit"
+ ],
+ "incident": "A wrong key sequence chose Log Out on Kuluu after the Layout checks; the client signed in again and the run went on.",
+ "evidence": "artifacts/implement-d433-w148/"
+}

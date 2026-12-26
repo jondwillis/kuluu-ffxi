@@ -20,6 +20,12 @@ const WEAPON_READY: u32 = 0x8000_0000;
 #[derive(Component)]
 pub struct ModelReadyStep;
 
+/// On a wire actor whose built model an event end took away without a rebuild. The reference
+/// clears the marks only when it builds a model, and reads them on such an actor after the
+/// event.
+#[derive(Component)]
+pub struct ModelReadyKept;
+
 /// Whether the look is a door, lift or ship: reference actor kinds 3, 4 and 5.
 pub(super) fn is_fixture_look(look: Option<&EntityLook>) -> bool {
     matches!(
@@ -41,7 +47,15 @@ impl ActorLoadInFlight {
 /// Reads the marks from the drawn actor roots and the model loader.
 #[derive(SystemParam)]
 pub struct ModelReadyMarks<'w, 's> {
-    actors: Query<'w, 's, (&'static WorldEntity, &'static FfxiRenderRoot)>,
+    actors: Query<
+        'w,
+        's,
+        (
+            &'static WorldEntity,
+            Option<&'static FfxiRenderRoot>,
+            Has<ModelReadyKept>,
+        ),
+    >,
     stepped: Query<'w, 's, (), With<ModelReadyStep>>,
     loads: Option<Res<'w, ActorLoadInFlight>>,
 }
@@ -53,8 +67,11 @@ impl ModelReadyMarks<'_, '_> {
         let stepped: HashSet<u32> = self
             .actors
             .iter()
-            .filter(|(_, root)| self.stepped.contains(root.0))
-            .map(|(world, _)| world.id)
+            .filter(|(_, root, kept)| match root {
+                Some(root) => self.stepped.contains(root.0),
+                None => *kept,
+            })
+            .map(|(world, ..)| world.id)
             .collect();
         snapshot
             .entities
@@ -171,6 +188,35 @@ mod tests {
         assert_eq!(word(&mut world, &snapshot, NPC), 0, "new root, step owed");
         world.entity_mut(rebuilt).insert(ModelReadyStep);
         assert_eq!(word(&mut world, &snapshot, NPC), 0xA000_0000, "again");
+    }
+
+    #[test]
+    fn a_model_taken_without_a_rebuild_keeps_its_marks() {
+        let snapshot = SceneSnapshot {
+            entities: vec![wire(NPC, EntityLook::Standard { modelid: 1 })],
+            ..Default::default()
+        };
+        let mut world = World::new();
+        world.init_resource::<ActorLoadInFlight>();
+        let actor = world
+            .spawn((
+                WorldEntity {
+                    id: NPC,
+                    act_index: NPC as u16,
+                    kind: EntityKind::Npc,
+                },
+                ModelReadyKept,
+            ))
+            .id();
+        assert_eq!(word(&mut world, &snapshot, NPC), 0xA000_0000);
+
+        let rebuilt = world.spawn_empty().id();
+        world.entity_mut(actor).insert(FfxiRenderRoot(rebuilt));
+        assert_eq!(
+            word(&mut world, &snapshot, NPC),
+            0,
+            "a new root owes its step"
+        );
     }
 
     #[test]

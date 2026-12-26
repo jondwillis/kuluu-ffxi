@@ -5,8 +5,8 @@
 //! module owns the operator camera's transform and field of view and raises and
 //! turns the mannequin. The reference turned it at a steady rate, clockwise
 //! seen from above, and started again from the same facing when the gear
-//! changed. Leaving the levels puts the mannequin back; the chase camera takes
-//! the camera back on its next frame.
+//! changed. Leaving the levels puts the mannequin back; the Layout view or the
+//! chase camera takes the camera back on its next frame.
 
 use bevy::prelude::*;
 
@@ -15,8 +15,9 @@ use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 
-use crate::mog_close_view::{set_fov, CloseView};
+use crate::mog_close_view::{ease_close_view, set_fov, CloseEase, CloseView};
 use crate::mog_house::{PlacedFurniture, PlacedFurnitureSet};
+use crate::mog_view_pose::{add_view_pose, PlayerBody, ShownViewPose};
 
 /// Seconds for one turn: the best phase fit over 40 reference frames.
 const TURN_SECONDS: f32 = 8.16;
@@ -55,6 +56,7 @@ pub struct MogMannequinViewPlugin;
 
 impl Plugin for MogMannequinViewPlugin {
     fn build(&self, app: &mut App) {
+        add_view_pose(app);
         app.init_resource::<DressedMannequin>().add_systems(
             Update,
             (
@@ -145,18 +147,43 @@ fn viewed(dressed: &DressedMannequin, models: &Query<&StandingCameraLocator>) ->
     ))
 }
 
+/// The goal of the view's first reference frame: the mannequin where it was
+/// placed, before the view raised it, as the reference's camera log of three
+/// openings shows.
+fn viewed_at_opening(
+    dressed: &DressedMannequin,
+    models: &Query<&StandingCameraLocator>,
+) -> Option<CloseView> {
+    let turning = dressed.0?;
+    let rise = models.get(turning.entity).ok()?.rise?;
+    Some(mannequin_close_view(turning.placed.translation, rise))
+}
+
 fn place_mannequin_camera(
     dressed: Res<DressedMannequin>,
     models: Query<&StandingCameraLocator>,
+    time: Res<Time>,
+    mut ease: Local<Option<CloseEase>>,
+    mut shown: ResMut<ShownViewPose>,
+    player: PlayerBody,
     mut cameras: Query<&mut Transform, With<OperatorCamera>>,
 ) {
-    let Some(pose) = viewed(&dressed, &models).and_then(CloseView::pose) else {
+    let (Some(close), Some(opening)) = (
+        viewed(&dressed, &models),
+        viewed_at_opening(&dressed, &models),
+    ) else {
+        *ease = None;
         return;
     };
-    for mut transform in &mut cameras {
-        transform.translation = pose.translation;
-        transform.rotation = pose.rotation;
-    }
+    ease_close_view(
+        opening,
+        close,
+        time.delta_secs(),
+        &mut ease,
+        &mut shown,
+        &player,
+        &mut cameras,
+    );
 }
 
 fn set_mannequin_fov(
@@ -248,6 +275,68 @@ mod tests {
         assert!(tall.distance > short.distance);
         let eye = tall.pose().expect("a pose").translation;
         assert!(eye.x < feet.x && eye.z > feet.z, "{eye}");
+    }
+
+    /// The first two updates of a dress view in the reference's camera log,
+    /// from the Layout view's pose: only the first heads for the mannequin
+    /// before its raise.
+    #[test]
+    fn the_view_opens_at_the_reference_rows() {
+        let frame = 1.0 / 30.0;
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Time>()
+            .add_plugins(MogMannequinViewPlugin);
+        let placed = Transform::from_xyz(-3.3, 0.0, 6.6);
+        app.world_mut().spawn((
+            PlacedFurniture(mannequin()),
+            placed,
+            StandingCameraLocator {
+                rise: Some(HUME_MALE_RISE),
+            },
+        ));
+        let layout = Transform::from_xyz(-3.3, 7.2984, 5.1489)
+            .looking_at(Vec3::new(-3.3, 0.3, 5.0), Vec3::Y);
+        let camera = app.world_mut().spawn((OperatorCamera, layout)).id();
+        app.world_mut()
+            .resource_mut::<ShownViewPose>()
+            .show(crate::mog_view_pose::ViewPose {
+                eye: layout.translation,
+                target: Vec3::new(-3.3, 0.3, 5.0),
+            });
+        let frame_nums = MannequinFrame {
+            container: 1,
+            slot: 11,
+            item: 256,
+            focus: None,
+            worn: [None; 8],
+            rows: Vec::new(),
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(MogHouseMenuLevel::MannequinEquip.prompt().into()),
+            nums: frame_nums.to_nums(),
+            ..Default::default()
+        });
+        for (eye, target) in [
+            (
+                Vec3::new(-3.1124, 5.3839, 5.2090),
+                Vec3::new(-3.3, 0.4679, 5.48),
+            ),
+            (
+                Vec3::new(-2.8806, 4.1428, 5.0501),
+                Vec3::new(-3.3, 0.6755, 5.816),
+            ),
+        ] {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(frame));
+            app.update();
+            let pose = *app.world().get::<Transform>(camera).unwrap();
+            assert!(pose.translation.distance(eye) < 5e-3, "{pose:?}");
+            let sight = (target - eye).normalize();
+            assert!(pose.forward().distance(sight) < 2e-3, "{pose:?}");
+        }
     }
 
     #[test]
