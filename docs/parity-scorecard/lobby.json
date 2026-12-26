@@ -1211,11 +1211,12 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit: view from behind the moogle before the fade to black",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference shows a view from behind the moogle for about 1.2 s, then black. Kuluu goes straight to the chase camera (impl-anc-cam, 2026-12-08). Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Exit with no edits: the reference returns to the chase view behind the player (stored observation: about 1.2 s behind the moogle, black, chase). Kuluu keeps the view from behind the moogle after the event ends (over 40 s, input world), on builds 91c4d761c and 839504a3c. Cause: apply_cutscene_camera_offset writes the exit re-seat into the chase rig after the scene restore, and nothing restores it at cutscene end.",
    "bead": "kuluu-next-f6s0.32.7.8",
-   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w591/anc/anc13_pair.png; artifacts/implement-084c-w591/anc/b2_pair.png",
+   "identity": "084c-w591-91c4d761c",
+   "reason_class": "needs-fix"
   },
   {
    "family": "lobby",
@@ -1254,6 +1255,15 @@
    "bead": "kuluu-next-zqlo.31.148",
    "evidence": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json; docs/stage7-silence-equipset-settings-kuluu-check-implement-084c-w486-20261225.json",
    "identity": "084c-w486-43c251d9f"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle preview meadow: the model casts a ground shadow",
+   "status": "matched",
+   "reason": "Both clients draw the preview model's shadow on the scene meadow (synS 4, Surveythrr/Surveythrn, same framing).",
+   "bead": "kuluu-next-f6s0.32.7.9",
+   "evidence": "artifacts/implement-084c-w591/anc/anc8_pair.png",
+   "identity": "084c-w591-91c4d761c"
   }
  ]
 }

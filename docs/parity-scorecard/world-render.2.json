@@ -11095,12 +11095,11 @@
   {
    "family": "world-render",
    "scenario": "Stone nuke: upright smoke wisps at the edge of the ground puff",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "From 3.3 to 4.5 s after the cast Kuluu draws thin upright wisps at the edge of the ground puff. The reference shows none.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, paired Stone cast on a Tunnel Worm: frames 3.0 to 5.0 s after cast start show the same ground puff in both clients and no upright wisps at its edge (impact_3.0_5.0.png).",
    "bead": "kuluu-next-dwfc.20",
-   "evidence": "artifacts/implement-b978-w36/projected/stone_puff_zoom.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w592/stone",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "world-render",
@@ -11626,6 +11625,24 @@
    "reason": "Paired 2026-12-26, pin 4cb22de1, Kuluu 9384f23fa, same pose and camera, weather 1 and 6, Vana 4:42 to 14:17. Both clients show the same flat area with the same edges and colour (within 7 levels). It is the background colour behind the wall where the zone has no geometry, not a drawn surface. The flare in the w51 frame did not appear in either client.",
    "bead": "kuluu-next-mfhct",
    "evidence": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json; artifacts/implement-d433-w91/mfhct/rain_ref.png, rain_kuluu.png, clear_ref.png, clear_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Palborough lift: gate and deck order and times after a lever pull",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: upper gate closes at +4.0 s, deck leaves at +6.5 s, lower gate opens at +14.6 s in both; drawn gates agree in frames through both directions.",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/palborough-gates-down.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks lift: drawn deck floor at zone entry and at the stops",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: both lifts draw the same floor at entry; a full ride ends on the same floor in both (-9.98 and 1.96) and walking off releases the deck.",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png",
    "identity": "november"
   }
  ]

@@ -1614,10 +1614,10 @@
    "family": "content",
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.19",
-   "evidence": "docs/region-monstrosity-ballista-kuluu-check-implement-084c-w403-20261225.json (Kuluu b74c69bff); artifacts/implement-084c-w403/",
+   "bead": "kuluu-next-zdd.23.24",
+   "evidence": "artifacts/implement-084c-w590/zdd2324/camp_kuluu.png; artifacts/implement-084c-w403/stored/p1_campaign_ref.png",
    "reason_class": "needs-fix",
-   "reason": "Boxes, values, colours and area panel match. Kuluu draws no sword over areas in battle (State bit 0).",
+   "reason": "Kuluu 91c4d761c, 2026-12-25: the sword now marks the same two areas. Still differs: it points up and right (hilt lower left); the reference sword points down and left (hilt upper right).",
    "identity": "november"
   },
   {
@@ -3294,10 +3294,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
-   "status": "different",
-   "reason": "Spawn state: the reference draws the monster icon and 'Rabbit', Kuluu 839504a3c and 85b1cd17b draw '?' and the character name. After a General-only update both draw '?' and the name.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, 2026-12-25, local server: monster icon and species name at spawn; '?' and the character name after a General-only update, as the reference record.",
    "bead": "kuluu-next-18dlx",
-   "evidence": "docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json; artifacts/implement-084c-w556/mon/s15b_spawn_r.png; artifacts/implement-084c-w556/mon/s15b_spawn_k.png",
+   "evidence": "docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json; artifacts/implement-084c-w590/18dlx/other_spawn_kuluu.png; artifacts/implement-084c-w590/18dlx/after_hp_kuluu.png; artifacts/implement-084c-w556/mon/s15b_spawn_r.png",
    "identity": "084c-w556-839504a3c",
    "reason_class": "needs-fix"
   },

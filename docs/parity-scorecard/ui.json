@@ -797,12 +797,11 @@
   {
    "family": "ui",
    "scenario": "Unfocused menu window body: Items list beside the focused trade window",
-   "status": "different",
-   "reason": "The reference draws the window without input gray and translucent and the window with input blue. Kuluu draws both the same in both focus states.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c NPC trade: the window without input draws the gray translucent body and the window with input the blue body, swapping with focus as stored reference v1_ref.png and v2_ref.png do (tc.png).",
    "bead": "kuluu-next-tyq",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/r2_kuluu.png",
-   "identity": "084c-w540-540f623d1",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w592/trade; artifacts/implement-084c-w540/",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "ui",

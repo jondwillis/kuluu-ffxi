@@ -4770,21 +4770,20 @@
   {
    "family": "npc",
    "scenario": "Dangruf Wadi geyser event 11: camera height during the event",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference camera eye stays at height -0.39 and looks slightly up at the player. The Kuluu eye rises to -4.13 (up-negative) and looks down (implement-b978-w36, 2026-12-23).",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, 2 runs (stepped and direct entry): eye through and 30 s after the event (-216.69..-216.70, -0.27..-0.30, 93.13) against stored reference (-216.70, -0.33, 93.13).",
    "bead": "kuluu-next-dwfc.5.56",
-   "evidence": "artifacts/implement-b978-w36/return/gey11cam.txt, artifacts/implement-b978-w36/return/k/gey11.json, artifacts/implement-b978-w36/return/kuluu-sheet.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w592/gey; docs/dangruf-geyser-camera-implement-084c-w68-20261224.json",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "npc",
    "scenario": "Bastok Mines event 234: white elliptical glow behind the subtitle from 20 to 28 s",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws no glow. Kuluu draws a white elliptical glow near the ground behind the subtitle. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired !exec player:startEvent(1) at 20, 22, 24, 25, 26 and 28 s: no white glow in either client behind the subtitle. At Enigmatic Footprints #1, six paired stills at night show the same translucent streaks, sparkles and soft glow at about the same size; no opaque white block.",
    "bead": "kuluu-next-f6s0.18.46",
-   "evidence": "artifacts/nameplate-size-20261110/native-v50-mines-spline, reference-v17-mines-burst, docs/event-mines-opening-live-observations.json",
-   "identity": "october"
+   "evidence": "artifacts/implement-084c-w591/foot/event2_full.png; artifacts/implement-084c-w591/foot/crops.png; artifacts/implement-084c-w591/foot/foot2_pair.png",
+   "identity": "084c-w591-91c4d761c"
   },
   {
    "family": "npc",
