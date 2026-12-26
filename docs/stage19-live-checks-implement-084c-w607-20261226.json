@@ -1,0 +1,42 @@
+{
+  "id": "stage19-live-checks-implement-084c-w607-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w607",
+  "beads": ["kuluu-next-f6s0.67.98", "kuluu-next-4g4t0", "kuluu-next-7ruq", "kuluu-next-f6s0.32.7.8", "kuluu-next-wui3"],
+  "identities": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "stage19": "3b8fe867c",
+    "stage18": "91c4d761c",
+    "server": "shared xi-trial",
+    "host": "MacBook, loaded (load average about 35 to 45)",
+    "reference": "run-reference.py baseline profile, --timing",
+    "kuluu": "run-client.py --timing, default profiles"
+  },
+  "evidence": "artifacts/implement-084c-w607/",
+  "regressions": "None seen in the items run.",
+  "f6s0.67.98": {
+    "setup": "Zone 82 event 214, fixture of event-movement-gate-paired-observations-implement-0e8f-w26-20261224. One run per build.",
+    "scene_map_load_max_frame_ms": {"stage19": 108, "stage18": 197},
+    "scene_map_restore_max_frame_ms": {"stage19": 109, "stage18": 427},
+    "stage19_max_main_schedule_ms": {"load": 58, "restore": 71},
+    "stage18_max_main_schedule_ms": {"load": 147, "restore": 162},
+    "background": "Frames of 80 to 90 ms with 22 ms of main-schedule time occur outside the cues on both builds, so the 100 ms bound is not decided on this host.",
+    "after_two_zone_changes": "West Ronfaure then Selbina: particle, haze, cloud, weather, point light, placed sound, door, footstep and ripple load counts equal stage18. Moon sheet and lens flare load on stage19. Sun flare, clouds and sounds were not checked on screen.",
+    "evidence": ["k19-stalls.log", "k18-stalls.log"]
+  },
+  "4g4t0": {
+    "beadeaux": "!pos -216 -2.6 -131.3 147, camera focal 350 on both, eight frames averaged per side. Stage19 and the reference agree within 2.5 of 255 in the sampled boxes. Stage18, taken at a later Vana hour, also agrees with the reference within 2 of 255. kml1 has 10 drawn elements on stage19, but this pose does not show that the generator changes a pixel, so it does not decide the blend rule.",
+    "beadeaux_not_checked": "kml2 to kml6, and the brightness or colour of one generator alone.",
+    "carpenters_landing": "aro2 is drawn and live on both clients. It was not found on screen (generator at -202.22 1.2 -254.81, scale 0.05; the floor below is about 10 yalms lower). Not judged.",
+    "scan_note": "0x8064 gives a fixed alpha of 1.0, so windmills (Bastok Markets), fans, birds and ship parts lose their keyframe and distance alpha on stage19. None of these was viewed.",
+    "ordinary_effects_against_stage18": "Self Cure and Southern San d'Oria wall lamps at !pos -110 0 -55 230: no difference seen. No waterfall viewed.",
+    "evidence": ["med19.png", "med18.png", "o18_cure.png", "o19_cure.png", "torch.png"]
+  },
+  "7ruq": {
+    "soon_after_zone_in": "Stage19, Cure on self within about one minute of login: gauge 29, 64, 99 percent, then gone at the finish.",
+    "ordinary": "Stage19, a later Cure: gauge 41, 76 percent, then empty frame and gone at the finish.",
+    "evidence": ["o19_cure.png"]
+  },
+  "not_run": ["kuluu-next-f6s0.32.7.8", "kuluu-next-wui3"]
+}
