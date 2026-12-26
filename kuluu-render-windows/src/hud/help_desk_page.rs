@@ -16,6 +16,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::item_dat_root::ItemDatRoot;
 use super::item_screen::CoversCompassClock;
+use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::MenuNavigationSet;
 use super::style::{self, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 
@@ -218,10 +219,8 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
             PageSurface { key },
             CoversCompassClock,
             super::menu::CoversCommandMenu,
+            HudPlace::at(HudRegion::Window),
             Node {
-                position_type: PositionType::Absolute,
-                left: Val::ZERO,
-                top: Val::ZERO,
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
                 overflow: Overflow::clip(),

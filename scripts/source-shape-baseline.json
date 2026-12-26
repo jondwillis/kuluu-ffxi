@@ -310,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 254
+    "kuluu-render-windows": 253
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -357,7 +357,7 @@
     "kuluu-render-windows/src/hud/graphics_debug.rs": 2,
     "kuluu-render-windows/src/hud/help_desk.rs": 3,
     "kuluu-render-windows/src/hud/help_desk_list.rs": 4,
-    "kuluu-render-windows/src/hud/help_desk_page.rs": 2,
+    "kuluu-render-windows/src/hud/help_desk_page.rs": 1,
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": 2,
     "kuluu-render-windows/src/hud/item_screen.rs": 1,
@@ -439,6 +439,7 @@
     "kuluu-render-windows/src/hud/gauge.rs": "fill and shading layers over the gauge track",
     "kuluu-render-windows/src/hud/help_desk.rs": "cursor pointer art overlaid on the cursor row",
     "kuluu-render-windows/src/hud/help_desk_list.rs": "scroll bar on the frame edge with its thumb at the scroll offset, and the cursor pointer art",
+    "kuluu-render-windows/src/hud/help_desk_page.rs": "page picture placed at the reference's offset over the window",
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
