@@ -13,29 +13,55 @@ use ffxi_dat::furnishing::{mannequin_drawn_race, mannequin_pose_clip};
 use kuluu_snapshot::EntityLook;
 
 use super::*;
-use crate::scene::StandingCameraLocator;
+use crate::scene::{ShadowCaster, StandingCameraLocator};
 
 /// A prop model that is being read, with the scale it is drawn at.
 #[derive(Component)]
-pub struct PropActorLoad(Task<Result<(LoadedActor, f32), String>>);
+pub struct PropActorLoad {
+    task: Task<Result<(LoadedActor, f32), String>>,
+    kind: PropKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PropKind {
+    Model,
+    Mannequin,
+}
+
+/// The ground shadow of a prop's owner. The reference drew one under a
+/// mannequin; its other skeleton furnishings were not observed, so those cast
+/// none
+/// (docs/mannequin-carry-and-shadow-frame-readings-implement-d433-w136-20261226.json).
+fn prop_shadow(
+    kind: PropKind,
+    skeleton: &ffxi_dat::skel::Skeleton,
+    scale: f32,
+) -> Option<ShadowCaster> {
+    (kind == PropKind::Mannequin)
+        .then(|| ShadowCaster::from_skeleton(skeleton, scale).in_model_space())
+}
 
 impl PropActorLoad {
     pub fn start(root: Arc<DatRoot>, file_id: u32) -> Self {
-        Self(
-            AsyncComputeTaskPool::get()
+        Self {
+            task: AsyncComputeTaskPool::get()
                 .spawn(async move { load_npc(&root, file_id).map(|loaded| (loaded, 1.0)) }),
-        )
+            kind: PropKind::Model,
+        }
     }
 
     /// A mannequin: the playable race's skeleton in the gear of its look,
     /// held in its pose.
     pub fn mannequin(root: Arc<DatRoot>, look: kuluu_snapshot::Mannequin) -> Self {
-        Self(AsyncComputeTaskPool::get().spawn(async move {
-            load_mannequin(&root, look).map(|loaded| {
-                let scale = mannequin_scale(&loaded);
-                (loaded, scale)
-            })
-        }))
+        Self {
+            task: AsyncComputeTaskPool::get().spawn(async move {
+                load_mannequin(&root, look).map(|loaded| {
+                    let scale = mannequin_scale(&loaded);
+                    (loaded, scale)
+                })
+            }),
+            kind: PropKind::Mannequin,
+        }
     }
 }
 
@@ -145,7 +171,7 @@ pub struct PropActorAssets<'w> {
 }
 
 /// Draws each prop model once it has been read, and gives its owner the
-/// skeleton's standing camera point.
+/// skeleton's standing camera point and, for a mannequin, its shadow box.
 pub fn spawn_prop_actors(
     mut commands: Commands,
     mut pending: Query<(Entity, &mut PropActorLoad)>,
@@ -153,9 +179,10 @@ pub fn spawn_prop_actors(
     mut assets: PropActorAssets,
 ) {
     for (owner, mut load) in &mut pending {
-        let Some(result) = future::block_on(future::poll_once(&mut load.0)) else {
+        let Some(result) = future::block_on(future::poll_once(&mut load.task)) else {
             continue;
         };
+        let kind = load.kind;
         commands.entity(owner).remove::<PropActorLoad>();
         let (loaded, scale) = match result {
             Ok(prop) => prop,
@@ -183,6 +210,9 @@ pub fn spawn_prop_actors(
                 &loaded.skeleton,
                 scale,
             ));
+        if let Some(caster) = prop_shadow(kind, &loaded.skeleton, scale) {
+            commands.entity(owner).insert(caster);
+        }
         // The owner's transform already turns DAT space into world space.
         commands
             .entity(actor)
@@ -204,6 +234,44 @@ mod tests {
     use super::*;
 
     const ELVAAN_MALE: u8 = 3;
+
+    /// A prop's transform maps DAT space, where up is -Y, into the world, so
+    /// its shadow box must stand on its feet there.
+    #[test]
+    fn only_a_mannequin_casts_a_shadow_and_its_box_stands_on_its_feet() {
+        let skeleton = ffxi_dat::skel::Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            look_at_limits: Vec::new(),
+            bounding_boxes: vec![ffxi_dat::skel::BoundingBox {
+                x_min: -0.4,
+                x_max: 0.4,
+                y_min: -1.8,
+                y_max: 0.0,
+                z_min: -0.3,
+                z_max: 0.3,
+            }],
+        };
+        assert!(prop_shadow(PropKind::Model, &skeleton, 1.0).is_none());
+        let caster = prop_shadow(PropKind::Mannequin, &skeleton, 1.0).expect("a shadow");
+        let feet = Vec3::new(3.0, 0.3, -4.0);
+        let owner = Transform::from_matrix(kuluu_render_gfx::dat_mzb::placement_bevy_transform(
+            Vec3::ONE,
+            Vec3::new(0.0, 1.2, 0.0),
+            Vec3::new(feet.x, -feet.y, -feet.z),
+        ));
+        assert!(owner.translation.distance(feet) < 1e-5);
+        let heights = caster
+            .corners(0)
+            .expect("the standing box")
+            .map(|corner| owner.transform_point(corner).y - feet.y);
+        assert!(
+            heights.iter().all(|h| (-1e-5..=1.8 + 1e-5).contains(h))
+                && heights.iter().any(|h| (h - 1.8).abs() < 1e-5),
+            "{heights:?}"
+        );
+    }
 
     /// The recorded mannequin had a zero race byte, and its Equip view looked
     /// half way up the Hume male standing camera point. Skips without an
