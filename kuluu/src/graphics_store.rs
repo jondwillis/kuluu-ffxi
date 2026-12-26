@@ -249,17 +249,14 @@ pub fn load_or_default() -> (GraphicsSettings, GraphicsStore) {
     (load_or_default_from(&store), store)
 }
 
-/// The settings `store` holds, or the defaults when its file is missing or unreadable.
+/// The settings `store` holds, or the defaults when its file is missing or damaged. A damaged
+/// file is set aside so the next save cannot replace it.
 pub fn load_or_default_from(store: &GraphicsStore) -> GraphicsSettings {
     match store.load() {
         Ok(Some(settings)) => settings,
         Ok(None) => GraphicsSettings::default(),
         Err(e) => {
-            tracing::warn!(
-                path = %store.path().display(),
-                error = %e,
-                "graphics: parse failed; falling back to High preset",
-            );
+            crate::atomic_file::set_aside_damaged(store.path(), "graphics", &e);
             GraphicsSettings::default()
         }
     }

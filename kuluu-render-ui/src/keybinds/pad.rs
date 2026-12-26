@@ -41,6 +41,8 @@ pub enum PadAction {
     /// Kuluu extension (no retail slot): open the chat input line. Unbound by
     /// default.
     OpenChat,
+    /// Target the nearest NPC. Unbound by default.
+    TargetNearbyNpc,
 }
 
 /// Below this deflection a stick reads as centered. Radial, with the live

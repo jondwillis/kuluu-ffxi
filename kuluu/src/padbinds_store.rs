@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use bevy::input::gamepad::GamepadButton;
+use bevy::prelude::{DetectChanges, Local, Res, Resource};
 use kuluu_render::{PadAction, PadBindings};
 use serde::{Deserialize, Serialize};
 
@@ -22,6 +23,25 @@ pub struct PersistedPadBinds {
 }
 
 impl PersistedPadBinds {
+    /// The differences of `bindings` from the retail layout.
+    pub fn from_bindings(bindings: &PadBindings) -> Self {
+        let retail = PadBindings::retail();
+        let overrides = retail
+            .iter()
+            .chain(bindings.iter())
+            .map(|(action, _)| action)
+            .filter(|&action| bindings.button(action) != retail.button(action))
+            .map(|action| (action, bindings.button(action)))
+            .collect();
+        Self {
+            overrides,
+            stick_deadzone: (bindings.stick_deadzone != retail.stick_deadzone)
+                .then_some(bindings.stick_deadzone),
+            invert_camera_y: (bindings.invert_camera_y != retail.invert_camera_y)
+                .then_some(bindings.invert_camera_y),
+        }
+    }
+
     pub fn into_bindings(self) -> PadBindings {
         let mut bindings = PadBindings::retail();
         for (action, button) in self.overrides {
@@ -75,31 +95,60 @@ impl PadBindsStore {
     }
 }
 
-pub fn load_or_default() -> PadBindings {
+/// The store of `gamepad.json`, the only thing that writes it.
+#[derive(Resource, Debug, Clone)]
+pub struct PadBindsStoreRes(pub PadBindsStore);
+
+pub fn load_or_default() -> (PadBindings, PadBindsStore) {
     let path = match PadBindsStore::default_path() {
         Ok(p) => p,
         Err(e) => {
             tracing::warn!(error = %e, "padbinds: no config dir; using retail defaults");
-            return PadBindings::retail();
+            return (
+                PadBindings::retail(),
+                PadBindsStore::new(std::env::temp_dir().join("ffxi-gamepad.json")),
+            );
         }
     };
-    load_or_default_from(&PadBindsStore::new(path))
+    let store = PadBindsStore::new(path);
+    (load_or_default_from(&store), store)
 }
 
-/// The bindings `store` holds, or the retail layout when its file is missing or unreadable.
+/// The bindings `store` holds, or the retail layout when its file is missing or damaged. A
+/// damaged file is set aside so the next save cannot replace it.
 pub fn load_or_default_from(store: &PadBindsStore) -> PadBindings {
     match store.load() {
         Ok(Some(pb)) => pb.into_bindings(),
         Ok(None) => PadBindings::retail(),
         Err(e) => {
-            tracing::warn!(
-                path = %store.path().display(),
-                error = %e,
-                "padbinds: parse failed; falling back to retail defaults",
-            );
+            crate::atomic_file::set_aside_damaged(store.path(), "padbinds", &e);
             PadBindings::retail()
         }
     }
+}
+
+/// Writes `gamepad.json` when the bindings change after startup.
+pub fn persist_padbinds_on_change(
+    bindings: Res<PadBindings>,
+    store: Res<PadBindsStoreRes>,
+    mut last_saved: Local<Option<PadBindings>>,
+) {
+    if last_saved.is_none() {
+        *last_saved = Some(bindings.clone());
+        return;
+    }
+    if !bindings.is_changed() || last_saved.as_ref() == Some(&*bindings) {
+        return;
+    }
+    if let Err(e) = store.0.save(&PersistedPadBinds::from_bindings(&bindings)) {
+        tracing::warn!(
+            path = %store.0.path().display(),
+            error = %e,
+            "padbinds: failed to persist bindings",
+        );
+        return;
+    }
+    *last_saved = Some(bindings.clone());
 }
 
 #[cfg(test)]
@@ -165,6 +214,20 @@ mod tests {
         assert_eq!(b.button(PadAction::Confirm), Some(GamepadButton::South));
         assert_eq!(b.stick_deadzone, 0.3);
         assert!(!b.invert_camera_y);
+    }
+
+    #[test]
+    fn saved_differences_rebuild_the_same_bindings() {
+        let mut bindings = PadBindings::retail();
+        bindings.set(PadAction::Logout, None);
+        bindings.set(PadAction::TargetNearbyNpc, Some(GamepadButton::Start));
+        let saved = PersistedPadBinds::from_bindings(&bindings);
+        assert_eq!(saved.overrides.len(), 2);
+        assert_eq!(saved.into_bindings(), bindings);
+        assert_eq!(
+            PersistedPadBinds::from_bindings(&PadBindings::retail()),
+            PersistedPadBinds::default()
+        );
     }
 
     #[test]
