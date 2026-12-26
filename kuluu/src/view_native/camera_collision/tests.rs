@@ -2092,10 +2092,10 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     });
     // Bevy feet: up is +y, and the deck stands at wire z -28 (28 up).
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.5);
-    let rise = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.5, 0.0));
+    let rise = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.5, 0.0)).unwrap();
     assert!((rise - 0.1).abs() < 1e-5, "{rise}");
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
-    let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0));
+    let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
     // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
     let outside = lift_carry(
@@ -2103,7 +2103,103 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
         Vec3::new(30.0, 27.4, 0.0),
         Vec3::new(30.0, 27.0, 0.0),
     );
-    assert_eq!(outside, 0.0);
+    assert_eq!(outside, None);
+}
+
+/// The logged Metalworks descent: a walk aboard builds the eye's trail, the lift gate closes between
+/// the rider and the eye one frame before the deck moves, then the deck drops. A trail walked back
+/// then would hold the eye at the upper floor.
+#[test]
+fn a_lift_gate_closing_behind_a_rider_leaves_the_eye_riding_behind() {
+    use ffxi_dat::zone_interaction::ZoneInteraction;
+    use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+    const SHAFT: [u8; 4] = *b"@3x0";
+    const DECK: f32 = 28.0;
+    const BOTTOM: f32 = 16.0;
+    /// The feet's drop on each logged frame from the first that moved.
+    const LOGGED_DROPS: [f32; 14] = [
+        0.087, 0.098, 0.105, 0.095, 0.102, 0.101, 0.102, 0.099, 0.103, 0.098, 0.108, 0.104, 0.091,
+        0.100,
+    ];
+    let mut lifts = ZoneElevators::default();
+    lifts.insert_shaft(Shaft {
+        rect: ZoneInteraction {
+            position: [0.0, -10.0, 0.0],
+            rect_class: 0,
+            orientation: [0.0; 3],
+            size: [40.0, 60.0, 40.0],
+            source_id: ffxi_dat::datid::DatId(SHAFT),
+            dest_id: None,
+            param: 0,
+            terrain_flags: 0,
+            map_id: 0,
+            elevator_bottom_y: 0.0,
+            elevator_top_y: -12.0,
+        },
+        dir: ShaftDir::default(),
+    });
+    let shaft = u32::from_le_bytes(SHAFT);
+    lifts.set_height(shaft, -DECK);
+    lifts.set_destination(shaft, -DECK);
+    let mut feet = Vec3::new(0.0, DECK, 0.0);
+    let (mut app, me, cam) = lock_app(false, feet, Vec3::new(0.0, DECK, 50.0));
+    app.insert_resource(lifts);
+    app.world_mut().resource_mut::<ZoneCollisionBvh>().0 =
+        Some(CollisionBvh::from_world_triangles(Vec::new()));
+    let step = |app: &mut App, feet: Vec3| {
+        app.world_mut()
+            .entity_mut(me)
+            .get_mut::<Transform>()
+            .unwrap()
+            .translation = feet;
+        app.update();
+        camera_of(app, cam).translation
+    };
+    let behind = |eye: Vec3, feet: Vec3| Vec2::new(eye.x - feet.x, eye.z - feet.z);
+    let mut eye = feet;
+    for _ in 0..60 {
+        eye = step(&mut app, feet);
+    }
+    let away = behind(eye, feet).normalize();
+    for _ in 0..30 {
+        feet -= Vec3::new(away.x, 0.0, away.y) * 0.15;
+        eye = step(&mut app, feet);
+    }
+    for _ in 0..60 {
+        eye = step(&mut app, feet);
+    }
+    assert!(behind(eye, feet).length() > 4.5, "{eye} behind {feet}");
+
+    let out = Vec3::new(away.x, 0.0, away.y);
+    let gate = feet.with_y(0.0) + out * 4.0;
+    let side = out.cross(Vec3::Y) * 50.0;
+    let (low, high) = (Vec3::ZERO, Vec3::Y * 100.0);
+    app.world_mut().resource_mut::<ZoneCollisionBvh>().0 =
+        Some(CollisionBvh::from_world_triangles(vec![
+            [gate - side + low, gate + side + low, gate - side + high],
+            [gate + side + low, gate + side + high, gate - side + high],
+        ]));
+    eye = step(&mut app, feet);
+    let above = eye.y - feet.y;
+    app.world_mut()
+        .resource_mut::<ZoneElevators>()
+        .set_destination(shaft, -BOTTOM);
+    let mut drops = LOGGED_DROPS.iter().copied().chain(std::iter::repeat(0.1));
+    for frame in 0..130 {
+        feet.y = (feet.y - drops.next().unwrap()).max(BOTTOM);
+        app.world_mut()
+            .resource_mut::<ZoneElevators>()
+            .set_height(shaft, -feet.y);
+        eye = step(&mut app, feet);
+        let out_by = behind(eye, feet).length();
+        assert!(out_by > 2.9, "frame {frame}: {out_by} behind");
+        assert!(
+            (eye.y - feet.y - above).abs() < 0.2,
+            "frame {frame}: {} above, {above} at the gate",
+            eye.y - feet.y
+        );
+    }
+    assert_eq!(feet.y, BOTTOM);
 }
 
 #[test]

@@ -440,15 +440,16 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, when a lift deck under them carried them.
+/// The rise of a rider's feet since last frame, or `None` when no lift deck under them carries them.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
-fn lift_carry(elevators: &kuluu_render::elevators::ZoneElevators, last: Vec3, now: Vec3) -> f32 {
+fn lift_carry(
+    elevators: &kuluu_render::elevators::ZoneElevators,
+    last: Vec3,
+    now: Vec3,
+) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
-    if elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)) {
-        now.y - last.y
-    } else {
-        0.0
-    }
+    (elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)))
+        .then(|| now.y - last.y)
 }
 
 /// A lock in play: the target and the locked camera.
@@ -999,12 +1000,18 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // instead of the follow treating it as player motion that the eye's height hold ignores.
     // A lift deck carries the whole rig: the reference eye keeps its offset from the rider through
     // a rise and a drop, where the free eye alone would ignore the drop.
-    let carried = elevators
+    let ride = elevators
         .as_deref()
         .zip(leash_state.feet)
-        .map_or(0.0, |(elevators, last)| {
-            lift_carry(elevators, last, player_pos)
-        });
+        .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
+    // A rider keeps no trail. Reference observation
+    // (docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json): the
+    // Metalworks lift gate closed between the rider and the eye, and the eye stayed out behind the
+    // rider instead of walking back toward earlier look points, which stay at the old deck height.
+    if ride.is_some() {
+        leash_state.trail.clear();
+    }
+    let carried = ride.unwrap_or(0.0);
     if let Some(last) = leash_state.anchor_rise {
         let reseat = Vec3::Y * (anchor_rise - last + carried);
         let state = &mut *leash_state;
