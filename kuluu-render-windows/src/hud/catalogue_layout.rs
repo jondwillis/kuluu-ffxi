@@ -1,6 +1,7 @@
 //! One-way catalogue placement from a completed chat layout.
 
 use super::chat_panel::{ChatPanel, ChatPanelGroup};
+use super::layout::HudRegion;
 use bevy::prelude::*;
 
 pub const CATALOGUE_WIDTH: f32 = 182.0;
@@ -32,6 +33,20 @@ impl CatalogueChatGeometry {
 pub struct CatalogueChatAnchor {
     pub revision: u64,
     pub geometry: Option<CatalogueChatGeometry>,
+}
+
+impl CatalogueChatAnchor {
+    /// Where a description card at the foot of the screen rests: on the chat
+    /// log while the log shows, so no line is covered, else over the log's place
+    /// at the lower margin. The reference draws it in both places
+    /// (docs/storage-command-observations.json).
+    pub fn foot_region(&self) -> HudRegion {
+        if self.geometry.is_some_and(|chat| chat.exposed_top.is_some()) {
+            HudRegion::AboveChat
+        } else {
+            HudRegion::OnChat
+        }
+    }
 }
 
 pub struct CatalogueLayoutPlugin;
@@ -105,6 +120,19 @@ mod tests {
         geometry.exposed_top = Some(20.0);
         assert_eq!(geometry.top(), 16.0);
         assert_eq!((CATALOGUE_WIDTH, CATALOGUE_HEIGHT), (182.0, 200.0));
+    }
+    #[test]
+    fn a_foot_card_rests_on_an_exposed_chat_log() {
+        let mut anchor = CatalogueChatAnchor::default();
+        assert_eq!(anchor.foot_region(), HudRegion::OnChat);
+        anchor.geometry = Some(CatalogueChatGeometry {
+            viewport: Vec2::new(1280.0, 720.0),
+            exposed_top: None,
+            collapsed_bottom: 704.0,
+        });
+        assert_eq!(anchor.foot_region(), HudRegion::OnChat);
+        anchor.geometry.as_mut().unwrap().exposed_top = Some(540.0);
+        assert_eq!(anchor.foot_region(), HudRegion::AboveChat);
     }
     #[test]
     fn omitted_chat_does_not_manufacture_a_collapsed_anchor() {

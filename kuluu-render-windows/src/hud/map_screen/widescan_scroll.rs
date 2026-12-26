@@ -17,9 +17,8 @@ pub struct WidescanRow {
 /// for the server's NPC list is ascending target index: Northern San d'Oria
 /// starts Nonterene (1), Guilerme (5), Bacherume (6). Names come from the entry itself
 /// (server `sName` or the session's zone NPC-name DAT enrichment), then the
-/// local entity keyed on `act_index`, then a generic kind label — except CHAR
-/// entries, which the reference hides (unverified lead) entirely when unnamed (research/XiPackets
-/// world/server/0x00F4; `widescan_entry_hidden`).
+/// local entity keyed on `act_index`, then a generic kind label — except unnamed
+/// CHAR entries, which get no row (see `widescan_entry_hidden`).
 pub fn widescan_rows(snap: &SceneSnapshot) -> Vec<WidescanRow> {
     let mut entries: Vec<_> = snap
         .widescan

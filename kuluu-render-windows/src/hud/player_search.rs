@@ -353,6 +353,13 @@ pub fn row_count(view: &PlayerSearchView) -> usize {
     }
 }
 
+/// The zone whose name the window's rows leave out: the player's own, except
+/// on a Unity's members, where every row names its zone
+/// (docs/unity-lists-observations-20261221.json `observed_rows`).
+fn unnamed_zone(focus: SearchResultsFocus, own_zone: Option<u16>) -> Option<u16> {
+    own_zone.filter(|_| !focus.unity)
+}
+
 /// The window's content, or `None` until rows arrive.
 pub fn project(
     view: &PlayerSearchView,
@@ -927,10 +934,10 @@ fn update_results_window(
     };
     let presented = mode.menu_presentation();
     let focus_state = search_stack(presented).and_then(|stack| stack.search_results);
-    let view = focus_state.and_then(|_| {
+    let view = focus_state.and_then(|focus| {
         project(
             &scene.snapshot.player_search,
-            scene.snapshot.zone_id,
+            unnamed_zone(focus, scene.snapshot.zone_id),
             &PartyNames::of(&scene.snapshot),
         )
     });
@@ -1237,6 +1244,27 @@ mod tests {
         assert_eq!(second.mark, RowMark::Hidden);
         assert_eq!(second.emblem, None);
         assert_eq!(second.zone, None);
+    }
+
+    #[test]
+    fn unity_member_rows_name_the_viewers_zone() {
+        let view = answer(vec![hidden("Surveynat", 107)], 1);
+        let zone = |unity| {
+            let focus = SearchResultsFocus {
+                unity,
+                ..Default::default()
+            };
+            project(
+                &view,
+                unnamed_zone(focus, Some(107)),
+                &PartyNames::default(),
+            )
+            .expect("rows")
+            .rows[0]
+                .zone
+        };
+        assert_eq!(zone(true), Some(107));
+        assert_eq!(zone(false), None);
     }
 
     /// A Monstrosity job slot is blank and the row has no race tag.

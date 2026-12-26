@@ -918,6 +918,14 @@
     "fixture_group": "two-client-social",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "communication",
+   "scenario": "typed /invite on (seek party) command",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-cysvf",
+   "basis": "Kuluu 5434f66d7 prints 'A command error occurred'; the reference accepted it and the seek icon appeared on that character"
   }
  ]
 }

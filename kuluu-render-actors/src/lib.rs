@@ -42,11 +42,15 @@ pub mod ffxi_actor_render;
 pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod held_look_change;
 pub mod item_use_presentation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod knockback_shove;
+#[cfg(not(target_arch = "wasm32"))]
+mod leg_floor_fit;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod lock_target_anchor;
 /// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.

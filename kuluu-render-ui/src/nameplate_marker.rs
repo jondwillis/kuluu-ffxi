@@ -1,11 +1,9 @@
 //! Retail nameplate status icons: which glyphs prefix an actor's name.
 //!
-//! Retail builds the plate as one string — icon markers, then a space, then the
-//! name — and the icon glyphs live in the same `font    fontshp ` shape group
-//! as the letters, at codes 0x8E..0xB1, cropped off the `menu    ustatshd`
-//! sheet. research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp
-//! `BuildTelemetryActorName` assembles the prefix; :204
-//! `GetPrimaryActorNameMarker` and :296 `GetSecondaryActorNameMarker` choose it.
+//! The plate is one string (icon markers, then a space, then the name), and the
+//! icon glyphs live in the same `font    fontshp ` shape group as the letters, at
+//! codes 0x8E..0xB1, cropped off the `menu    ustatshd` sheet. The choice of
+//! glyph follows docs/conflict-nameplate-colour-research-20261202.md F6.
 
 use bevy::prelude::Resource;
 use kuluu_render_core::name_claim::in_team_block;
@@ -33,8 +31,7 @@ pub mod glyph {
     pub const GM_7: u8 = 0x98; // GmLevel 6
     pub const GM_8: u8 = 0x99; // GmLevel 7
     pub const BAZAAR: u8 = 0x9C;
-    /// New Adventurer marker — the red question mark. Retail returns it for
-    /// `AUDIT_130.BIT_21` in `GetPrimaryActorNameMarker`, just above bazaar; on
+    /// New Adventurer marker — the red question mark. It ranks just above bazaar; on
     /// LSB that state is `Flags3.NewCharacterFlag` (bit 23), which
     /// `CCharUpdatePacket::updateWith` writes under SendFlg.General from
     /// `!playerConfig.NewAdventurerOffFlg` — bit 10 of the `chars.settings`
@@ -51,16 +48,16 @@ pub mod glyph {
     /// (docs/level-sync-party-20261222.md).
     pub const LEVEL_SYNC: u8 = 0xA8;
     /// Ballista/besieged nation markers, selected by `Flags3.BallistaTeam`
-    /// (ALLEGIANCE_TYPE) when the allegiance is a nation value. Retail
-    /// `GetPrimaryActorNameMarker`'s ballista block
-    /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp).
+    /// (ALLEGIANCE_TYPE) when the allegiance is a nation value
+    /// (docs/conflict-nameplate-colour-research-20261202.md F6; a crest per value
+    /// 2..6 is observed in docs/conflict-nameplate-paired-observations-20261202.json).
     pub const NATION_SAN_DORIA: u8 = 0x9E; // ALLEGIANCE SAN_DORIA (2)
     pub const NATION_BASTOK: u8 = 0x9F; // BASTOK (3)
     pub const NATION_WINDURST: u8 = 0xA0; // WINDURST (4)
     pub const NATION_BEAUFORT: u8 = 0xA3; // WYVERNS/Beaufort (5)
     pub const NATION_RABANASTRE: u8 = 0xA4; // GRIFFONS/Rabanastre (6)
     /// Besieged markers, returned immediately for the ballista team codes
-    /// 0x20 through 0x27 (even/odd; ActorTelemetry.cpp).
+    /// 0x20 through 0x27 (even/odd).
     pub const BESIEGED_EVEN: u8 = 0xA6;
     pub const BESIEGED_ODD: u8 = 0xA7;
     /// Belligerent marker of allegiance 8 or 9, crossed weapons.
@@ -75,15 +72,17 @@ pub mod glyph {
     pub const MONSTROSITY: u8 = 0xAB;
     /// The blue "i" of an NPC the server marks with [`super::NAMEVIS_ICON`].
     pub const NPC_INFO: u8 = 0xB1;
-    /// The job-master star, drawn as a pair with its tail. Retail keys it off
-    /// `Flags3.LfgMasterFlag` (`AUDIT_140.BIT_3`,
-    /// research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00D.cpp RecvCharPc),
-    /// which LSB hardcodes to 0 (vendor/server/src/map/packets/char_update.cpp
-    /// CCharUpdatePacket::updateWith) — on this server the star comes from
-    /// `Flags4.JobMasterFlag` instead.
+    /// Kuluu selects it from the LFG-master flag (`Flags3.LfgMasterFlag`), which LSB
+    /// hardcodes to 0 (vendor/server/src/map/packets/char_update.cpp
+    /// CCharUpdatePacket::updateWith); on this server the star run comes from
+    /// `Flags4.JobMasterFlag` instead. The shape group draws this code as a green
+    /// exclamation bubble, not a star (docs/nameplate-bazaar-star-observations.json).
+    /// Unverified: which flag selects it in the reference, and whether the tail
+    /// follows it. Check: inject a remote PC's 0x00D with that flag set and
+    /// compare the plates.
     pub const JOB_MASTER: u8 = 0xAC;
-    /// The half-scale companion glyph retail appends after JOB_MASTER
-    /// (`DrawActorNameText`).
+    /// The half-scale companion glyph appended after JOB_MASTER, unverified as
+    /// noted there.
     pub const JOB_MASTER_TAIL: u8 = 0xAD;
     /// Not a glyph code. Marks a plate that draws the job-master star run
     /// (`Flags4.JobMasterFlag`): three stars above the name, centred over the
@@ -140,9 +139,8 @@ pub fn nameplate_markers(entity: &Entity) -> Vec<u8> {
     }
     let flags = &entity.char_flags;
 
-    // Retail expands every star in the marker string into a half-scale pair at
-    // draw time (research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp DrawActorNameText), so append the
-    // tail after each occurrence — a ballista-allegiance job master carries two.
+    // A half-scale tail follows each JOB_MASTER glyph, so a team job master
+    // carries two. Unverified, see [`glyph::JOB_MASTER`].
     let push_marker = |markers: &mut Vec<u8>, code: u8| {
         markers.push(code);
         if code == glyph::JOB_MASTER {
@@ -240,18 +238,19 @@ pub struct OwnNameplateText(pub Option<String>);
 pub struct MonsterNameplateText(pub std::collections::HashMap<u32, String>);
 
 /// `GetPrimaryActorNameMarker`, restricted to the states the snapshot carries.
-/// The pet/trust-link markers keyed off `AUDIT_130` come from s2c 0x067
+/// The pet/trust-link markers come from s2c 0x067
 /// ActorSupplement, which LSB does not implement (no "Supplement" in
 /// vendor/server/src/map), so they are omitted rather than guessed. The away
 /// sub-case for a specific server type (`ServerID & 0xFF000000 == 0x01000000`)
 /// is likewise skipped: it is not the retail NA/LSB path.
 ///
 /// Deliberately NOT implemented, with reasons (do not re-derive):
-/// - Glyphs 0x94 (`AUDIT_1DA`) and the second 0x93 (`AUDIT_130.BIT_22`) ride only
-///   s2c 0x067 RecvActorSupplement fields that LSB leaves zero.
-/// - The 0xA2/0xB1 bazaar check reads `AUDIT_130.BIT_20`, which the client sets
-///   only in the 0x00E NPC path (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x00E.cpp ActorTelemetry::IsOnChair);
-///   the PC bazaar is `AUDIT_128.BIT_9` → glyph 0x9C, which we do draw.
+/// - Glyph 0x94 and the second 0x93 ride only
+///   s2c 0x067 ActorSupplement fields that LSB leaves zero.
+/// - Glyphs 0xA2 and 0xB1 share one input in the reference's selector, 0xA2 for a
+///   PC and 0xB1 for other actors (docs/reference-citation-nameplate-target-contracts.json).
+///   Unverified: the packet field that sets it. Check: trace its writer on the
+///   reference. Here 0xA2 follows the mentor flag and a bazaar draws 0x9C.
 /// - The campaign special markers (glyphs 0xC8-0xCB/0xCD via
 ///   `GetSpecialActorNameMarker`, keyed off Flags4 bits 2-5) are not decodable:
 ///   LSB never sets those bits and the glyphs do not exist in the NA `fontshp`

@@ -1627,10 +1627,10 @@
    "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.36.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "artifacts/implement-084c-w684/mog_model0_pair.png, mog3_ref.png, mog3_kuluu.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference."
+   "reason": "With the fixture's model 50 (file 1350, a 0.01-box dummy mesh) both clients draw no visible body and no label. With model 0 the reference draws file 1300 and the name label above it; Kuluu draws no body and only a low grey label."
   },
   {
    "family": "npc",
@@ -4910,6 +4910,63 @@
    "bead": "kuluu-next-v0uln",
    "evidence": "docs/event-look-chase-clock-check-implement-d433-w140-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: own die animation on the primary roll, double up and bust",
+   "status": "matched",
+   "reason": "Both play cm00/cm01 then cm10/cm11 on the player at the same message steps. Kuluu lacks motion layer 2 for this actor in idle and in the roll.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: win fanfare sound at the winner line",
+   "status": "unverified",
+   "reason": "Kuluu runs qstc on the table at the winner step. The sound-only effect is not observed in the silent reference.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo race scene: riders sit on their chocobos",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Event 210 race: the reference draws eight riders on chocobos; Kuluu draws the riders with no chocobos.",
+   "bead": "kuluu-next-f6s0.27.8",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/rain/race_c",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message over four wrapped lines: four rows and the marker, one confirm shows the rest",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83 with the w653 patched message 8168.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w682/f6s0.18.59 artifacts/implement-084c-w653/c_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message wrapped continuation lines stay inside the log window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 102dc2e83 and 01b8d8a1f at 1280x720: wrapped lines 2 and 4 of message 8168 clip at the right edge (W25, W50). The reference wraps inside the window.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w682/f6s0.18.59 artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message window: wrapped lines of long dialogue and the page marker stay inside the log window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 102dc2e83 and control 01b8d8a1f: wrapped lines 2 and 4 of a long 'Name : text' message are cut at the window's right edge and the page marker overlaps the last word. The reference keeps every line and the marker inside the window.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w682/f6s0.18.59/1_four_rows_marker.png artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "084c-w682-102dc2e83"
   }
  ]
 }

@@ -498,13 +498,13 @@ pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::M
     map_state.stop_tracking_prompt = None;
 }
 
-/// Close the Map screen: stop tracking (0x0F6), reset the submode, and pop back
-/// to the menu it opened from, or to the world if it was the only level.
-// No WidescanEnd here: retail sends c2s 0x0F6 TRACKING_END only on an explicit
-// cancel (the Wide Scan submode's Cancel), so an active track survives closing
-// the map and keeps driving the compass pointer (research/XiPackets
-// world/client/0x00F6).
-// That retail sends it only then is unverified (research/XiPackets).
+/// Close the Map screen: reset the submode and pop back to the menu it opened
+/// from, or to the world if it was the only level.
+// No WidescanEnd here: a track outlives the Map and keeps driving the compass
+// pointer, and reopening Wide Scan asks whether to stop it
+// (docs/wide-scan-tracking-observations-20261120.json).
+// Unverified: that no c2s 0x0F6 TRACKING_END leaves when the Map closes. Check:
+// capture the reference's packets while Escape closes the Map during a track.
 fn close_map_screen(
     stack: &mut MenuStack,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,

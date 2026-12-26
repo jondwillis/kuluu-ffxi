@@ -85,13 +85,16 @@ fn reset_shop_screen(mut mode: ResMut<InputMode>, mut screen: ResMut<ShopScreenS
     screen.reset_session();
 }
 
-/// Keeps the shop window in step with the world around it. The shop has no
-/// close packet (research/XiPackets client 0x0082 is deprecated and GM-only),
-/// so every exit is decided here:
+/// Keeps the shop window in step with the world around it. Closing the window
+/// sends the server nothing, so every exit is decided here (unverified: that the
+/// reference sends nothing either; check by capturing its packets while Escape
+/// closes a shop):
 /// - the window opens when the stock arrives and closes when it goes away;
-/// - a zone change takes the vendor with it (the retail shop table lives in
-///   GC_ZONE — unverified: research/XIClient GC_ZONE::gcShop), and a zone change is not an
-///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y).
+/// - a zone change takes the vendor with it (a reload of the same zone removes
+///   the reference's window, docs/reference-citation-shop-contracts.json; a new
+///   zone id is unverified, check by a warp with the shop open), and a zone change
+///   is not an `AppPhase` transition, so no state-exit cleanup fires for us
+///   (kuluu-oe8y).
 ///   The session reducer drops the old stock at the boundary, so a shop seen
 ///   after a zone change is a new vendor: the old window and its dismissal
 ///   latch retire, and the new stock opens normally (kuluu-next-7m7);

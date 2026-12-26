@@ -3,12 +3,14 @@ use bevy::prelude::*;
 use ffxi_dat::main_dll::MainDll;
 use kuluu_snapshot::EntityLook;
 
+use crate::held_look_change::{HeldLookAbsent, HeldLookBuild, HeldLooks};
+use crate::routine_colour::RoutineActorColour;
+use crate::routine_timeline::{ActionTarget, ActiveScheduler, ActiveSchedulers};
 use crate::scene::TrackedEntities;
 use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
-use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::snapshot::SceneState;
-use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
+use kuluu_render_gfx::action_assets::ActionAssets;
 
 const EQUIP_SLOT_ORDER_LEN: usize = 8;
 
@@ -84,6 +86,10 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
     m + base
 }
 
+/// The file a single-model look loads. A standard look has no empty model: model 0 loads the first
+/// NPC file, and the reference draws that body with the entity's name. Status and flag gates hide
+/// such an entity as they hide any other. The two appearance forms build nothing for model 0
+/// (docs/standard-look-model-0-reference-implement-084c-w690-20261226.json).
 pub(crate) fn resolve_npc_appearance(
     look: EntityLook,
     graph_size: u8,
@@ -91,13 +97,12 @@ pub(crate) fn resolve_npc_appearance(
 ) -> Option<(u16, crate::ffxi_actor_render::ActorSubject)> {
     use crate::ffxi_actor_render::ActorSubject;
     let (modelid, initialized) = match look {
+        EntityLook::Appearance { modelid: 0 }
+        | EntityLook::InitializedAppearance { modelid: 0 } => return None,
         EntityLook::Standard { modelid } | EntityLook::Appearance { modelid } => (modelid, false),
         EntityLook::InitializedAppearance { modelid } => (modelid, true),
         _ => return None,
     };
-    if modelid == 0 {
-        return None;
-    }
     let file_id = npc_dat_id(modelid);
     let subject = if initialized {
         ActorSubject::InitializedNpc {
@@ -474,6 +479,9 @@ pub fn dispatch_mount_models(
                     models: crate::ffxi_actor_render::RIDDEN_CHOCOBO_MODELS,
                 }
             }
+            kuluu_snapshot::Mount::EventChocobo { race, models } => {
+                crate::ffxi_actor_render::ActorSubject::Mount { race, models }
+            }
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one
             // contiguous file-table block ordered by MOUNTTYPE.
             kuluu_snapshot::Mount::Other { mount_id } => {
@@ -521,12 +529,12 @@ pub fn dispatch_look_driven_models(
         &LookComp,
         Option<&EntityModel>,
         Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
+        Option<&ActiveSchedulers>,
     )>,
     q_written: Query<(), Changed<LookComp>>,
-    load_mmb_tx: MessageWriter<LoadMmbRequest>,
+    mut held: Local<HeldLooks>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
-    settings: Res<GraphicsSettings>,
     dll: Option<Res<ActionMainDll>>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
@@ -545,17 +553,17 @@ pub fn dispatch_look_driven_models(
     // A `LookComp` can be written after this system ran: it is not ordered against
     // `sync_entity_looks_system`. That write runs it again, or the load would wait for the next
     // publication. The gate keeps the unfiltered query cheap; mount changes need that query,
-    // since they move no `LookComp`. An event model variant moves neither.
+    // since they move no `LookComp`. An event model variant moves neither. A held look moves
+    // nothing, so it runs again each frame until its actor is free.
     let variants = cutscene
         .as_deref()
         .map(|cutscene| cutscene.event_model_variants())
         .unwrap_or_default();
-    if !state.dirty && q_written.is_empty() && *event_variants == variants {
+    if !state.dirty && q_written.is_empty() && held.is_empty() && *event_variants == variants {
         return;
     }
     *event_variants = variants;
 
-    let _ = &settings;
     // An NPC `init` that builds a look calls file-0 routines; without that file the look itself still resolves.
     let global_schedulers = global_dir
         .as_ref()
@@ -601,7 +609,8 @@ pub fn dispatch_look_driven_models(
             .and_then(|table| table.get(id))
             .is_some_and(|record| record.actor_released())
     };
-    for (we, look, current_model, render_root) in q_changed.iter() {
+    let mut was_held = std::mem::take(&mut *held);
+    for (we, look, current_model, render_root, routines) in q_changed.iter() {
         if released(we.id) {
             continue;
         }
@@ -625,6 +634,14 @@ pub fn dispatch_look_driven_models(
             scale_percent: event_scale_by_id.get(&we.id).copied(),
         };
         if current_model == Some(&signature) {
+            continue;
+        }
+        let look_changed = current_model.is_some_and(|before| before.look != look.0);
+        if look_changed
+            && render_root.is_some()
+            && routines.is_some_and(ActiveSchedulers::in_busy_stage)
+        {
+            held.insert(we.id);
             continue;
         }
         if current_model.is_some_and(|before| draws_same_chocobo(before.look, signature.look)) {
@@ -710,8 +727,26 @@ pub fn dispatch_look_driven_models(
                 // until the new one is built (docs/actor-appearance-rebuild-execution-20261213.json).
                 // A size, scale, motion set or seat change keeps the old model until its rebuild
                 // publishes.
-                let look_changed = current_model.is_some_and(|before| before.look != look.0);
                 if let (true, Some(old_root)) = (look_changed, render_root) {
+                    if was_held.remove(&we.id) {
+                        commands.entity(bevy_e).try_insert(HeldLookAbsent);
+                        if routines.is_some_and(|running| {
+                            running
+                                .routines
+                                .iter()
+                                .any(ActiveScheduler::ends_on_held_look)
+                        }) {
+                            commands
+                                .entity(bevy_e)
+                                .try_remove::<(
+                                    ActiveSchedulers,
+                                    ActionAssets,
+                                    ActionTarget,
+                                    RoutineActorColour,
+                                )>()
+                                .try_insert(HeldLookBuild::default());
+                        }
+                    }
                     commands.entity(old_root.0).try_despawn();
                     commands
                         .entity(bevy_e)
@@ -768,14 +803,13 @@ pub fn dispatch_look_driven_models(
                 commands.entity(bevy_e).try_remove::<RedirectedModel>();
             }
         }
-
-        let _ = &load_mmb_tx;
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::message::Messages;
 
     #[test]
     fn a_chocobo_look_that_differs_only_in_unread_words_draws_the_same_model() {
@@ -1035,14 +1069,12 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<TrackedEntities>()
-            .init_resource::<GraphicsSettings>()
             .insert_resource(kuluu_render_core::dat_root::SharedDatRoot(Some(
                 std::sync::Arc::new(root),
             )))
             .insert_resource(ActionMainDll(Some(std::sync::Arc::new(
                 MainDll::load(&fixture.dir).unwrap(),
             ))))
-            .add_message::<LoadMmbRequest>()
             .add_message::<crate::ffxi_actor_render::LoadActorRequest>()
             .add_systems(Update, dispatch_look_driven_models);
         let wire = app
@@ -1164,6 +1196,42 @@ mod tests {
         );
         assert_eq!(sent(&mut app), 1);
         assert_eq!(sent(&mut app), 0);
+    }
+
+    #[test]
+    fn an_event_chocobo_loads_the_parts_its_event_names() {
+        use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        const PARTS: [u16; 5] = [1, 2, 3, 0, 4];
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_message::<LoadActorRequest>()
+            .add_systems(Update, (spawn_mount_actor, dispatch_mount_models).chain());
+        let mut rider = pc_wire(EntityLook::Standard { modelid: 0 });
+        rider.mount = Some(kuluu_snapshot::Mount::EventChocobo {
+            race: 33,
+            models: PARTS,
+        });
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.entities = vec![rider];
+            state.dirty = true;
+        }
+        app.update();
+        let requests: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<LoadActorRequest>>()
+            .drain()
+            .collect();
+        assert_eq!(requests.len(), 1);
+        assert!(matches!(
+            requests[0].subject,
+            ActorSubject::Mount {
+                race: 33,
+                models: PARTS
+            }
+        ));
     }
 
     #[test]
@@ -1362,6 +1430,144 @@ mod tests {
         let second = published_root(&mut app);
         assert_eq!(dispatched(&mut app), 0);
         assert!(app.world().get_entity(second).is_ok());
+    }
+
+    /// The job-change shape: the look arrives during a 250-frame busy stage of a longer routine.
+    /// A PC with body 0 and a drawn root, running `main` made of `records` and holding a routine
+    /// colour. `None` without a test install.
+    fn busy_pc(tag: &str, records: &[[u8; 12]]) -> Option<(App, Entity, Entity)> {
+        use crate::ffxi_actor_render::FfxiRenderRoot;
+        use crate::routine_timeline::RoutineLookup;
+        let (mut app, wire) = pc_dispatch_app(tag, equipped_body(0))?;
+        assert_eq!(requests_sent(&mut app), 1);
+        let root = app.world_mut().spawn_empty().id();
+        let mut body = vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        body.extend(records.iter().flatten());
+        body.extend([0, 1, 0, 0]);
+        let main = ffxi_dat::scheduler::Scheduler::parse(*b"main", &body)
+            .expect("the authored routine parses");
+        let routine =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&[main]), b"main")
+                .expect("main is in the lookup");
+        app.world_mut().entity_mut(wire).insert((
+            FfxiRenderRoot(root),
+            ActiveSchedulers::one(routine),
+            RoutineActorColour::transparent(),
+        ));
+        Some((app, wire, root))
+    }
+
+    fn equipped_body(body: u16) -> EntityLook {
+        EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        }
+    }
+
+    /// One update without a snapshot change; returns the requests it sent.
+    fn requests_sent(app: &mut App) -> usize {
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().dirty = false;
+        app.world_mut()
+            .resource_mut::<Messages<crate::ffxi_actor_render::LoadActorRequest>>()
+            .drain()
+            .count()
+    }
+
+    fn pass_the_busy_stage(app: &mut App, wire: Entity) {
+        app.world_mut()
+            .get_mut::<ActiveSchedulers>(wire)
+            .unwrap()
+            .routines[0]
+            .elapsed = 250.5 / kuluu_render_core::frame_clock::ROUTINE_FPS;
+    }
+
+    /// A 0x1F busy record of 250 frames; the next record starts `delay` frames after it.
+    fn busy_record(delay: u16) -> [u8; 12] {
+        let [lo, hi] = delay.to_le_bytes();
+        [0x1F, 3, 0, 0, lo, hi, 250, 0, 0, 0, 0, 0]
+    }
+
+    /// A 0x29 caster colour record that fades to the neutral colour over 26 frames.
+    const FADE_IN_RECORD: [u8; 12] = [0x29, 3, 0, 0, 0, 0, 26, 0, 0x80, 0x80, 0x80, 0x80];
+
+    /// The job change: the look arrives during a 250-frame busy stage of a marked routine that
+    /// fades its actor back in at frame 287.
+    #[test]
+    fn a_released_job_change_look_ends_the_routine_and_delays_the_new_body() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-job-look", &[busy_record(287), FADE_IN_RECORD])
+        else {
+            return;
+        };
+        let mut running = app.world_mut().get_mut::<ActiveSchedulers>(wire).unwrap();
+        let marked = running.routines[0].clone().ending_on_held_look();
+        running.routines[0] = marked;
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(8)));
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_none());
+
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 1);
+        assert!(app.world().get_entity(root).is_err());
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_some());
+        assert!(app.world().get::<HeldLookBuild>(wire).is_some());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_none());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_none());
+        assert_eq!(requests_sent(&mut app), 0);
+    }
+
+    #[test]
+    fn a_job_change_with_the_same_look_keeps_its_routine() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-same-look", &[busy_record(287), FADE_IN_RECORD])
+        else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(0)));
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok());
+        assert!(app.world().get::<HeldLookBuild>(wire).is_none());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_some());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_some());
+    }
+
+    /// Spell and ability routines of the pinned install also fade their actor in after a busy
+    /// stage. A look they hold keeps its timing.
+    #[test]
+    fn a_look_held_by_another_routine_keeps_its_timing() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-busy-look", &[busy_record(90), FADE_IN_RECORD])
+        else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped_body(8)));
+        assert_eq!(requests_sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
+
+        pass_the_busy_stage(&mut app, wire);
+        assert_eq!(requests_sent(&mut app), 1);
+        assert!(app.world().get_entity(root).is_err());
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_some());
+        assert!(app.world().get::<HeldLookBuild>(wire).is_none());
+        assert!(app.world().get::<ActiveSchedulers>(wire).is_some());
+        assert!(app.world().get::<RoutineActorColour>(wire).is_some());
     }
 
     #[test]
@@ -1574,10 +1780,21 @@ mod tests {
                 }
             ))
         ));
-        assert!(
-            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0, None)
-                .is_none()
-        );
+    }
+
+    #[test]
+    fn model_0_is_a_body_for_a_standard_look_only() {
+        use crate::ffxi_actor_render::ActorSubject;
+        assert!(matches!(
+            resolve_npc_appearance(EntityLook::Standard { modelid: 0 }, 0, None),
+            Some((0, ActorSubject::Npc { file_id: 1300, .. }))
+        ));
+        for look in [
+            EntityLook::Appearance { modelid: 0 },
+            EntityLook::InitializedAppearance { modelid: 0 },
+        ] {
+            assert!(resolve_npc_appearance(look, 0, None).is_none(), "{look:?}");
+        }
     }
 
     /// A monster model whose `init` or `spop` sets the model id draws as the target model; a model with no such

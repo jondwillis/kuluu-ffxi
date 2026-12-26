@@ -227,7 +227,6 @@ pub(super) fn parse_translate(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::Translate { term, from })
 }
 
-/// The reference refuses `/tell` without a name and without text.
 /// `/breaklinkshell <name>`: the name is checked here and a valid one sends
 /// the Link List Kick request. A bare or invalid name is silent, and no line
 /// reports the removal to the sender.
@@ -256,18 +255,29 @@ fn break_link_name(rest: &str) -> Option<String> {
     )
 }
 
+/// The reference refuses `/tell` without a name, without text, and with a name
+/// of 16 letters or more.
 pub(super) fn parse_tell(c: &SlashCtx) -> SlashOutcome {
     let mut parts = c.rest.splitn(2, char::is_whitespace);
     let to = parts.next().unwrap_or("").trim();
     let text = parts.next().unwrap_or("").trim();
-    if to.is_empty() || text.is_empty() {
-        command_error(c)
-    } else if c
-        .facts
-        .blacklist
-        .iter()
-        .any(|e| e.name.eq_ignore_ascii_case(to))
+    if to.is_empty()
+        || text.is_empty()
+        || to.chars().count() > crate::recent_tell_store::NAME_MAX_LEN
     {
+        command_error(c)
+    } else {
+        tell_outcome(to, text, c.facts.blacklist)
+    }
+}
+
+/// A Tell to a well-formed name, or the Blacklist refusal.
+pub(crate) fn tell_outcome(
+    to: &str,
+    text: &str,
+    blacklist: &[kuluu_snapshot::BlacklistEntryView],
+) -> SlashOutcome {
+    if blacklist.iter().any(|e| e.name.eq_ignore_ascii_case(to)) {
         SlashOutcome::Feedback(CommandFeedback::ModeLine {
             log_mode: 123,
             text: "That command cannot be used on players on your blacklist.".into(),

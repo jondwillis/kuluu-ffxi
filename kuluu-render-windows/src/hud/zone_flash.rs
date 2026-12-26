@@ -138,8 +138,10 @@ const HOLD_SECS: f32 = 1.5;
 const FADE_SECS: f32 = 1.0;
 const TOTAL_SECS: f32 = HOLD_SECS + FADE_SECS;
 
-// research/xim resource/table/ZoneTables.kt first: inside the Mog House the
-// reference banner (unverified lead) shows the floor name instead of the zone-name table entry.
+// Inside the Mog House the banner names the floor, not the zone. The reference's
+// chat area line names the floor (row "Area line on floor change" in
+// docs/parity-scorecard/mog-house.json). Unverified: that it also shows an arrival
+// banner. Check: capture its screen on Mog House entry and on a floor change.
 const MOG_HOUSE_1F_NAME: &str = "Mog House 1F";
 const MOG_HOUSE_2F_NAME: &str = "Mog House 2F";
 

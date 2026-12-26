@@ -835,6 +835,19 @@ mod tests {
         let order = |(global, local): (GlobalZIndex, ZIndex)| (global.0, local.0);
         assert!(order(style::command_menu_layer()) < (global, local));
         assert!((global, local) < order(style::party_box_layer()));
+
+        app.world_mut()
+            .entity_mut(menu)
+            .insert(style::macro_list_layer());
+        app.update();
+        app.update();
+        let (global, local) = app
+            .world_mut()
+            .query_filtered::<(&GlobalZIndex, &ZIndex), With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .map(|(global, local)| (global.0, local.0))
+            .unwrap();
+        assert!(order(style::macro_list_layer()) < (global, local));
     }
 
     #[test]

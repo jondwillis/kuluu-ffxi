@@ -2633,6 +2633,12 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
+    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`].
+    ChocoboMount {
+        target: CutsceneActor,
+        race: u8,
+        models: [u16; 5],
+    },
     ActorScale {
         actor: CutsceneActor,
         percent: u16,
@@ -2759,6 +2765,23 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
         },
         _ => return None,
     })
+}
+
+/// The whole PC look that a look cue names.
+fn equipped_look(race: u8, face: u8, equipment: [u16; 8]) -> ffxi_proto::decode::LookData {
+    let [head, body, hands, legs, feet, main, sub, ranged] = equipment;
+    ffxi_proto::decode::LookData::Equipped {
+        face,
+        race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    }
 }
 
 /// Resolve one VM cue against `event_entity`, the server id of the entity the
@@ -2993,22 +3016,22 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: target,
             race,
             face,
-            equipment: [head, body, hands, legs, feet, main, sub, ranged],
+            equipment,
         } => {
             return ResolvedCue::ActorLook {
                 actor: actor(target),
-                look: ffxi_proto::decode::LookData::Equipped {
-                    face,
-                    race,
-                    head,
-                    body,
-                    hands,
-                    legs,
-                    feet,
-                    main,
-                    sub,
-                    ranged,
-                },
+                look: equipped_look(race, face, equipment),
+            }
+        }
+        EventCue::ChocoboMount {
+            target,
+            race,
+            models,
+        } => {
+            return ResolvedCue::ChocoboMount {
+                target: actor(target),
+                race,
+                models,
             }
         }
         EventCue::ActorScale {
@@ -3287,6 +3310,19 @@ impl CutsceneScope {
                         mount_id: mount_id.unwrap_or(0).min(u16::from(u8::MAX)) as u8,
                     });
                 }
+                // Another actor has no server mount state to hold the write, so
+                // the session keeps it with the event looks.
+                if let CutsceneCue::Mount {
+                    target: CutsceneActor::Entity { server_id },
+                    status_event,
+                    mount_id,
+                } = cue
+                {
+                    let _ = event_tx.send(AgentEvent::EventActorMount {
+                        id: server_id,
+                        mount: crate::wire_translate::event_mount_to_wire(status_event, mount_id),
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
                 // Only a script releases the lock through here (opcode 0x46 sub 0), which also
                 // seats the camera. The release in `end` does not.
@@ -3313,6 +3349,18 @@ impl CutsceneScope {
             ResolvedCue::ActorLook { actor, look } => {
                 let _ = event_tx.send(AgentEvent::EventActorLook { actor, look });
             }
+            ResolvedCue::ChocoboMount {
+                target: CutsceneActor::Entity { server_id },
+                race,
+                models,
+            } => {
+                let _ = event_tx.send(AgentEvent::EventActorMount {
+                    id: server_id,
+                    mount: Some(kuluu_snapshot::Mount::EventChocobo { race, models }),
+                });
+            }
+            // The local player's mount state carries no colour or part words.
+            ResolvedCue::ChocoboMount { .. } => {}
             ResolvedCue::ActorScale { actor, percent } => {
                 let _ = event_tx.send(AgentEvent::EventActorScale { actor, percent });
             }
@@ -4817,7 +4865,7 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
         let worded = index
             .parse::<usize>()
             .ok()
-            .and_then(|i| u16::try_from(*params.get(i)?).ok())
+            .and_then(|i| name_id(params, i))
             .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
@@ -4846,28 +4894,37 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
     out
 }
 
+/// The item or key-item id in `params[index]`. A parameter the message does not
+/// carry reads 0, as in [`substitute_nums`]: the reference leaves the key item
+/// name of event 200 blank when the event starts without parameters.
+/// `None` for a value that is no id.
+fn name_id(params: &[i32], index: usize) -> Option<u16> {
+    u16::try_from(params.get(index).copied().unwrap_or(0)).ok()
+}
+
 /// Resolve `{KeyItem:N}` / `{Item:N}` (dmsg control codes 0x1a / 0x19):
 /// `params[N]` is a key-item / item id. An item prints the install's singular
 /// log name, as the reference does ("a good Orcish armor plate"), else the
 /// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
 /// prints the install's article and in-text name ("a chocobo license").
 /// A key-item or item id with no name (including id 0) prints nothing, as the
-/// reference does (High Wind event 164).
+/// reference does (High Wind event 164). So does a parameter the message does
+/// not carry ([`name_id`]).
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text = place_articles(resolve_item_number(text, params), params, items);
     let text = substitute_status_names(text, params, items);
     let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
-        let id = u16::try_from(*params.get(i)?).ok()?;
+        let id = name_id(params, i)?;
         Some(items.log_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_ITEM_PLURAL_LOG, &|i| {
-        let id = u16::try_from(*params.get(i)?).ok()?;
+        let id = name_id(params, i)?;
         Some(items.plural_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(
             items
                 .articled_key_item(id)
@@ -4876,14 +4933,15 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         )
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_PLURAL, &|index| {
-        items.key_item_plural_name(u16::try_from(*params.get(index)?).ok()?)
+        let id = name_id(params, index)?;
+        Some(items.key_item_plural_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(items.key_item_name(id).unwrap_or_default())
     });
     let text = substitute_param_marker(text, MARKER_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
+        let id = name_id(params, index)?;
         Some(items.slot_name(id).unwrap_or_default())
     });
     ffxi_dat::dmsg::strip_case_markers(&text)
@@ -5160,7 +5218,7 @@ pub fn spanned_entity_names(
                 .find(|marker| *open == format!("{{{marker}:"));
             let id = match literal {
                 Some(_) => u16::try_from(index).ok()?,
-                None => u16::try_from(*params.get(index)?).ok()?,
+                None => name_id(params, index)?,
             };
             // The reference colours only the name; the article stays text.
             let name = match kind {
@@ -5526,7 +5584,7 @@ fn arm_motion_hold(
             );
         }
         // A body turn: the renderer reports when the drawn heading reaches the
-        // event heading, and 0x76 waits for that report.
+        // event heading, and 0x70 and 0x76 wait for that report.
         EventCue::ActorTurn { actor, .. }
         | EventCue::ActorLookAt {
             actor,
@@ -10248,13 +10306,39 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn leaves_entity_markers_when_unresolvable() {
-        let text = "Got {KeyItem:0} and {Item:3}.".to_string();
+    fn leaves_an_entity_marker_for_a_negative_id() {
+        let text = "Got {KeyItem:0}.".to_string();
         assert_eq!(
             substitute_entity_names(text, &[-1], &ItemWording::default()),
-            "Got {KeyItem:0} and {Item:3}.",
-            "negative id and out-of-range param both stay visible"
+            "Got {KeyItem:0}."
         );
+    }
+
+    /// The reference prints no name for the key item of event 200 when a GM starts it without
+    /// parameters (paired check of 2026-12-26).
+    #[test]
+    fn a_name_without_its_parameter_prints_nothing() {
+        for marker in [
+            "KeyItem",
+            "KeyItemArticled",
+            "KeyItemPlural",
+            "Item",
+            "ItemLog",
+            "ItemPluralLog",
+        ] {
+            let text = format!("Got {{{marker}:0}}.");
+            let items = ItemWording::default();
+            assert_eq!(
+                substitute_entity_names(text.clone(), &[], &items),
+                "Got .",
+                "{marker}"
+            );
+            let spans: String = spanned_entity_names(&text, &[], &items)
+                .into_iter()
+                .map(|span| span.text)
+                .collect();
+            assert_eq!(spans, "Got .", "{marker}");
+        }
     }
 
     #[test]
@@ -10764,8 +10848,8 @@ pub(crate) mod tests {
         );
         assert_eq!(
             substitute_entity_names(text.to_string(), &[], &wording),
-            text,
-            "a missing parameter stays visible"
+            "you must possess  and have",
+            "a missing parameter prints no name"
         );
     }
 

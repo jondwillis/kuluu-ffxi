@@ -406,14 +406,23 @@ fn update_entity_kind(
             .map(|s| u16::from_le_bytes([s[0], s[1]]));
         let owned_by_pc = head.send_flag & UPDATE_HP != 0
             && (data.get(PET_OWNER_FLAGS_OFFSET).copied().unwrap_or(0) & PET_OWNED_BY_PC) != 0;
-        let monster_flag = data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0;
+        // The reference writes its monster bit from position updates only, so another update
+        // keeps the kind the entity had
+        // (docs/nameplate-rules-paired-implement-084c-w700-20261226.json).
+        let cached_mob = kind_cache
+            .get(&head.unique_no)
+            .map(|cached| cached.kind == EntityKind::Mob);
+        let monster_flag = match cached_mob {
+            Some(mob) if head.send_flag & UPDATE_POS == 0 => mob,
+            _ => data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0,
+        };
         // Position-only packets omit the ownership flag; only a General update can revoke it.
         let owned_by_pc = owned_by_pc
             || (head.send_flag & UPDATE_HP == 0
                 && kind_cache
                     .get(&head.unique_no)
                     .is_some_and(|cached| cached.kind == EntityKind::Pet));
-        let kind = classify_char_npc(look_size, head.act_index, owned_by_pc, monster_flag);
+        let kind = classify_char_npc(look_size, owned_by_pc, monster_flag);
         if matches!(look_size, Some(0) | Some(5) | Some(6)) {
             tracing::debug!(
                 target: "entity_classify",

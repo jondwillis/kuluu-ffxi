@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-sa5jc",
+ "actor": "implement-084c-w699",
+ "date": "2026-12-26",
+ "kind": "computation and static reading; no build and no client run",
+ "seen": "kuluu-next-sa5jc description (implement-084c-w691, Kuluu 102dc2e83): the reference targets the Ancestry Moogle with Tab; 14 Kuluu presses cycle 17744184, 20, 17743941, 17744027, 17743942, 17744236 and never the moogle.",
+ "pose": "Port Bastok, player and a second PC (id 20) at setPos(52, 8.5, -223.5, 192); Ancestry Moogle 17744239 at (52, 8.5, -221.0), 2.5 yalms straight ahead.",
+ "kuluu_cause": "The strict key step drops the moogle, not the range, drawn, self or hidden-actor test. The chase camera stands on the line through the second PC and the moogle: its yaw is -2pi in f32 and its x offset from the player rounds to zero at x=52. So both actors have view x = 0 and screen key 0. A step never goes between equal keys, and a step from any other actor to that key takes the earlier roster entry, the second PC. The six ids of the report are in screen-key order, with the second PC at the moogle's key.",
+ "spec": "docs/tab-target-cycle-reference-spec-20261221.md: 'Two actors with the same key never step to each other.' It names no tie winner for a step from a third actor, and it does not say whether this pose gives the reference exactly equal keys.",
+ "static_reading_not_confirmed_live": "Read as evidence only, pin 4cb22de1, FFXiMain 2026-11-02: the forward step f_10083d00 walks the actor list at [0x1047e728] (the list f_10082d70 keeps in view-depth order) and keeps the first smallest strictly positive key gap. On equal keys the step would take the actor with the smaller view depth, not the earlier roster entry as Kuluu does. In this pose the second PC is the nearer one, so that difference does not bring the moogle back.",
+ "first_press": "Computed with Kuluu's rule: the second PC on the player's spot is outside the front half-space at heading 192, so a first press from no target takes the moogle. A report of the moogle from the reference can be a first press.",
+ "deciding_reading": "Both clients, same pose, same second PC: Escape until no target, press Tab once and read the target. Then press Tab 12 times, 1 s apart, and read each target. Decides: whether each first press takes the moogle, and whether the reference ring returns to it after a step."
+}

@@ -1,0 +1,96 @@
+{
+ "schema_version": 1,
+ "recorded": "2026-12-26",
+ "actor": "implement-084c-w690",
+ "beads": [
+  "kuluu-next-w7r7.168"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0",
+  "method": "static reading of the recomp, described not copied, checked offline against the recorded poses",
+  "poses": "artifacts/implement-084c-w684/yilbegan_alive_pose.json, yilbegan_dead_pose.json"
+ },
+ "rule": {
+  "gate": "After the floor probe under the root succeeds, an actor whose Info movement byte is 2 (Large) and whose Info footstep size byte (third byte) is 2 replaces the normal of the triangle under its root.",
+  "points": "Skeleton references 10 and 11 give one midpoint, 8 and 9 the other, in the posed world space of the last frame.",
+  "cast": "From each midpoint a vertical segment starts 2.0 yalms above it (1.5 in zone 149) and ends 40 yalms below it. It meets only faces that point up. The hit nearest to the start wins. When one cast misses, the root triangle's normal stays.",
+  "normal": "The up vector leaned until it is square to the line between the two hits. The slope across that line does not count. Two hits with equal x and z give no normal.",
+  "setter": "Every floor normal, from the root triangle or from the leg pairs, is refused when its vertical component is 0.7 or less; the actor keeps the earlier one.",
+  "lift": "An actor on a lift deck takes the straight up normal last, so the leg pairs do not count there."
+ },
+ "check": {
+  "spot": "(-701, 116), zone 105, Yilbegan 17207711, model 2174, file 52469, Info 02 04 02",
+  "alive": {
+   "hits": [
+    [
+     -702.23963,
+     -15.170526,
+     115.928965
+    ],
+    [
+     -698.65138,
+     -15.167669,
+     115.823421
+    ]
+   ],
+   "computed_up": [
+    0.0008,
+    -1.0,
+    -2e-05
+   ],
+   "measured_up": [
+    0.0008,
+    -1.0,
+    -2e-05
+   ]
+  },
+  "dead": {
+   "hits": [
+    [
+     -702.34531,
+     -15.280608,
+     115.801792
+    ],
+    [
+     -698.12104,
+     -15.469869,
+     115.337758
+    ]
+   ],
+   "computed_up": [
+    -0.04423,
+    -0.99901,
+    0.00486
+   ],
+   "measured_up": [
+    -0.04423,
+    -0.99901,
+    0.00486
+   ]
+  }
+ },
+ "column_faces": {
+  "note": "No two floors stack at these points. z 116 is a line of the 4 yalm collision grid, and the neighbour faces share that edge at one height. Up vectors are guest axes (y down). Order is the walk of the 3 by 3 cells around the point.",
+  "(-701,116) height -15.05": [
+   "order 2, lean 39.5 degrees, up (0.039,-0.771,0.636), material nibble 2",
+   "order 5, lean 2.9 degrees, up (0.050,-0.999,0), material nibble 2"
+  ],
+  "(-700,116) height -15.00": [
+   "orders 1 and 2, leans 39.5, 29.7 and 40.4 degrees",
+   "orders 4 and 5, lean 2.9 degrees, five faces"
+  ],
+  "(-701,119) height -15.05": [
+   "order 5, lean 2.9 degrees, two faces of one plane"
+  ],
+  "(-692,121) height -15.95": [
+   "order 7, lean 20.0 degrees",
+   "order 8, lean 19.3 degrees"
+  ]
+ },
+ "probe_pick": {
+  "rule": "The probe walks the 3 by 3 grid cells around the point in row order, then the objects of a cell, then the faces of a mesh. A hit replaces the held one only when it is strictly nearer to the segment start. It accepts a point up to 0.0001 outside an edge. It has no material filter. The moving probe takes only faces that point up and starts 2.0 yalms up; the probe that repeats every 120 updates for a resting actor starts 0.5 yalms up and takes both sides.",
+  "on_a_shared_edge": "The last bit of the hit height decides, then the walk order. An offline copy in single precision gives the 2.9 degree face at (-701,116).",
+  "not_settled": "The dead players of the earlier probe were the local actor, whose own contact pass can move it off the edge. The full precision x and z of that actor at (-701,116) and (-700,116), with its stored normal, decide whether the pick on a shared edge differs from Kuluu's."
+ },
+ "models": "77 of the 223 Large models in the model id range 0 to 3999 have footstep size 2; model 284, measured before, has size 1."
+}

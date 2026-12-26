@@ -60,6 +60,8 @@ pub struct DetailText {
     pub page: Vec<String>,
     /// The summary field, without the angle brackets the card puts round it.
     pub summary: Option<String>,
+    /// The item's rank is at its cap, which tints the summary.
+    pub summary_capped: bool,
 }
 
 /// The client string tables the builders read.
@@ -220,6 +222,7 @@ fn evolith_item(
     DetailText {
         page: vec![effect_text(tables, strings, id, size)],
         summary: Some(record_summary(shape, element_index, size, element)),
+        summary_capped: false,
     }
 }
 
@@ -282,6 +285,7 @@ fn evolith_slots(
     DetailText {
         page,
         summary: (!summary.is_empty()).then_some(summary),
+        summary_capped: false,
     }
 }
 
@@ -293,6 +297,7 @@ fn world_serial(strings: &dyn DetailStrings, extdata: &[u8; DETAIL_EXTDATA_LEN])
     DetailText {
         page: Vec::new(),
         summary: Some(format!("{name} No. {serial:05}")),
+        summary_capped: false,
     }
 }
 
@@ -388,6 +393,7 @@ fn rank15(
     DetailText {
         page,
         summary: Some(fill_rank_format(format, &fields)),
+        summary_capped: rank >= RANK15_CAP,
     }
 }
 
@@ -525,6 +531,7 @@ fn ranked(
     DetailText {
         page,
         summary: Some(fill_rank_format(format, &fields)),
+        summary_capped: rank >= cap,
     }
 }
 
@@ -729,6 +736,15 @@ mod tests {
         let text = run(BRONZE_CAP, ARMOR, main_hand).unwrap();
         assert_eq!(text.page[0], "Main hand: ");
         assert_eq!(text.page.len(), 3);
+    }
+
+    #[test]
+    fn only_a_rank_at_its_cap_tints_the_summary() {
+        let capped = |extdata| run(BRONZE_CAP, ARMOR, extdata).unwrap().summary_capped;
+        assert!(!capped(RANK15_R1));
+        assert!(capped(RANK15_R2));
+        assert!(!capped(RANKED_K1));
+        assert!(capped(RANKED_K2));
     }
 
     #[test]

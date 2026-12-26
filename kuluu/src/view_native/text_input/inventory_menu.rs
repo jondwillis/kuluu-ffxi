@@ -8,6 +8,7 @@ use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 /// usable-item list, the item submenu and the drop confirm, by key and row
 /// click. Use goes through the sub-target cursor; Drop asks first. The
 /// shared menu keeps Escape on the list and the root-level bag reset. The
+/// description page key also turns the Equipment window's candidate card. The
 /// HUD draws the window. Without this plugin the Items rows confirm nothing.
 pub struct InventoryMenuPlugin;
 
@@ -16,6 +17,7 @@ impl Plugin for InventoryMenuPlugin {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MenuConfirmOwners>()
             .init_resource::<kuluu_render::hud::item_detail::ItemDetailPage>()
+            .init_resource::<kuluu_render::hud::item_detail::EquipmentDetailPage>()
             .add_message::<MenuRowActivated>()
             .add_systems(
                 Update,
@@ -56,6 +58,7 @@ struct InventoryWriters<'w> {
     sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
     item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
     detail_page: ResMut<'w, kuluu_render::hud::item_detail::ItemDetailPage>,
+    equipment_page: ResMut<'w, kuluu_render::hud::item_detail::EquipmentDetailPage>,
     maze_request: Option<ResMut<'w, super::maze_monger::MazePickerRequest>>,
     synthesis_request: Option<ResMut<'w, super::synthesis::SynthesisOpenRequest>>,
 }
@@ -107,6 +110,23 @@ pub(super) enum InventoryKey {
     Claimed(Option<Box<InputMode>>),
 }
 
+/// The item description card the page key turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PagedCard {
+    Items,
+    Equipment,
+}
+
+fn paged_card(kind: MenuKind) -> Option<PagedCard> {
+    match kind {
+        MenuKind::Items => Some(PagedCard::Items),
+        MenuKind::Equipment | MenuKind::EquipInventory | MenuKind::EquipSlot(_) => {
+            Some(PagedCard::Equipment)
+        }
+        _ => None,
+    }
+}
+
 fn inventory_menu_input_system(
     mut events: KeyEventStreams,
     mut clicks: MessageReader<MenuRowActivated>,
@@ -125,17 +145,24 @@ fn inventory_menu_input_system(
     // general Items keys and sends no inventory command; the HUD decides
     // whether the focused item has a second page.
     for ev in &presses {
-        let on_list = matches!(&*mode, InputMode::Menu(stack)
-            if stack.current().is_some_and(|l| l.kind == MenuKind::Items));
-        if on_list
-            && ev.key_code == KeyCode::NumpadSubtract
-            && writers
+        let InputMode::Menu(stack) = &*mode else {
+            break;
+        };
+        let Some(card) = stack.current().and_then(|level| paged_card(level.kind)) else {
+            continue;
+        };
+        if ev.key_code != KeyCode::NumpadSubtract
+            || !writers
                 .bindings
                 .matches_keycode(Action::OpenMenu, ev.key_code)
         {
-            writers.detail_page.request_turn();
-            claims.claim(&ev.logical_key);
+            continue;
         }
+        match card {
+            PagedCard::Items => writers.detail_page.request_turn(),
+            PagedCard::Equipment => writers.equipment_page.0.request_turn(),
+        }
+        claims.claim(&ev.logical_key);
     }
     let keys: Vec<Key> = presses.iter().map(|ev| ev.logical_key.clone()).collect();
     let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
@@ -533,6 +560,20 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_page_key_turns_the_items_card_and_the_equipment_candidate_card() {
+        assert_eq!(paged_card(MenuKind::Items), Some(PagedCard::Items));
+        for kind in [
+            MenuKind::Equipment,
+            MenuKind::EquipInventory,
+            MenuKind::EquipSlot(4),
+        ] {
+            assert_eq!(paged_card(kind), Some(PagedCard::Equipment), "{kind:?}");
+        }
+        assert_eq!(paged_card(MenuKind::EquipmentStorage), None);
+        assert_eq!(paged_card(MenuKind::UsableItems), None);
+    }
 
     #[test]
     fn the_bin_selector_moves_the_chosen_amount_to_the_inventory() {

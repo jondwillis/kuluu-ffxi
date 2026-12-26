@@ -295,10 +295,22 @@ impl GeneratorSpawner<'_, '_> {
     }
 }
 
-/// Config > Misc. Weather Effects OFF stops the emitters; the weather state is
-/// untouched. A running event can hold the factor at full whatever Config says.
+/// Config > Misc. Weather Effects OFF stops the weather effects; the weather
+/// state is untouched. A running event can hold the factor at full whatever Config says.
 fn effects_off(setting: Option<u16>, held: bool) -> bool {
     !held && setting == Some(0)
+}
+
+/// Whether the weather factor is zero now. The precipitation here and the weather
+/// sky sheets in `zone_clouds.rs` share it: the reference gates every generator
+/// below a `weat` directory on that factor, and draws none while it is zero.
+pub(crate) fn weather_factor_zero(
+    values: Option<&kuluu_render_core::config_values::ConfigFieldValues>,
+    cutscene: Option<&kuluu_render_core::cutscene_mode::CutsceneMode>,
+) -> bool {
+    let held = cutscene.is_some_and(|mode| mode.weather_factor_held);
+    let setting = values.map(|v| v.get_or(WEATHER_EFFECTS, WEATHER_EFFECTS_INITIAL));
+    effects_off(setting, held)
 }
 
 /// Builds the generator set of every weather with a share of the sky, removes the sets
@@ -318,9 +330,7 @@ fn sync_weather_particles(
     mut spawner: GeneratorSpawner,
     dats: Res<ZoneDats>,
 ) {
-    let held = cutscene.is_some_and(|mode| mode.weather_factor_held);
-    let setting = values.map(|v| v.get_or(WEATHER_EFFECTS, WEATHER_EFFECTS_INITIAL));
-    if panels.weather_off || effects_off(setting, held) {
+    if panels.weather_off || weather_factor_zero(values.as_deref(), cutscene.as_deref()) {
         store.despawn_all(&mut spawner.commands);
         store.clear();
         return;

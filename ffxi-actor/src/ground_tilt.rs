@@ -4,7 +4,7 @@
 //! the reference's guest axes (y down), so up is `-Y`.
 
 use ffxi_dat::cib::MovementType;
-use ffxi_dat::skel::BoundingBox;
+use ffxi_dat::skel::{BoundingBox, RIDING_BOX};
 use glam::{Mat3, Quat, Vec3};
 
 const UP: Vec3 = Vec3::NEG_Y;
@@ -19,6 +19,8 @@ const LONG_IN_Z_RATIO: f32 = 0.6;
 const LONG_IN_X_RATIO: f32 = 1.4;
 
 const STATUS_ENGAGED: u8 = 1;
+/// The chocobo and mount server statuses (`ffxi_proto::decode::animation`).
+const STATUSES_RIDING: [u8; 2] = [5, 85];
 const STATUSES_DEAD: [u8; 2] = [2, 3];
 /// The fishing server statuses: the states of the old minigame, its start, and
 /// the states of the present one (`ffxi_proto::decode::animation`).
@@ -36,10 +38,43 @@ pub fn aligns_to_ground(movement: MovementType, server_status: u8) -> bool {
         )
 }
 
+/// A floor normal nearer to the horizontal than this up component is refused, and the actor keeps
+/// the one it has (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+const MIN_UP_COMPONENT: f32 = 0.7;
+
+/// Whether the reference's floor-normal setter takes `normal`.
+pub fn accepts_floor_normal(normal: Vec3) -> bool {
+    normal.y.abs() > MIN_UP_COMPONENT
+}
+
+/// The skeleton references of the two leg pairs whose midpoints [`leg_line_normal`] joins.
+pub const LEG_PAIRS: [[usize; 2]; 2] = [[10, 11], [8, 9]];
+/// The Info footstep size byte of a model that stands on its leg pairs.
+const LEG_PAIR_FOOTSTEP_SIZE: u8 = 2;
+
+/// Whether the model takes its floor normal from the ground under its two leg pairs, not from the
+/// triangle under its root
+/// (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+pub fn stands_on_leg_pairs(movement: MovementType, footstep_size: u8) -> bool {
+    movement == MovementType::Large && footstep_size == LEG_PAIR_FOOTSTEP_SIZE
+}
+
+/// The normal of the line between two floor points: `up` leaned until it is square to the line.
+/// The floor across the line does not count. `None` for points one above the other.
+pub fn leg_line_normal(from: Vec3, to: Vec3, up: Vec3) -> Option<Vec3> {
+    let line = to - from;
+    if line.x == 0.0 && line.z == 0.0 {
+        return None;
+    }
+    (up * line.length_squared() - line * line.dot(up)).try_normalize()
+}
+
 /// How many skeleton boxes the server status picks from.
 pub const STATUS_BOXES: usize = 3;
 
 /// The index of the skeleton box of a server status: 0 idle, 1 engaged, 2 dead.
+/// A rider takes [`RIDING_BOX`], as the chase camera does
+/// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
 /// The fishing states take box 1: the reference's box table lists them
 /// (docs/monster-model-draws-implement-c399-w66-20261224.json), and status 56
 /// widened another player's blob about 1.7 times
@@ -47,6 +82,7 @@ pub const STATUS_BOXES: usize = 3;
 pub fn status_box_index(server_status: u8) -> usize {
     match server_status {
         status if STATUSES_DEAD.contains(&status) => 2,
+        status if STATUSES_RIDING.contains(&status) => RIDING_BOX,
         STATUS_ENGAGED | STATUS_FISHING_START_OLD => 1,
         status if STATUSES_FISHING_OLD.contains(&status) || STATUSES_FISHING.contains(&status) => 1,
         _ => 0,

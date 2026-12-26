@@ -1,8 +1,8 @@
 //! Replies to the reads that need only the published scene or the Config values.
 
 use super::{
-    chat_log, clock_hold, config, entities, event_actors, event_state, recasts, routine_census,
-    routine_clock,
+    body_overlay, chat_log, clock_hold, config, entities, event_actors, event_state, recasts,
+    routine_census, routine_clock,
 };
 
 /// One of the reads answered from the scene snapshot or the Config values.
@@ -16,6 +16,7 @@ pub enum Read {
     ClockHold,
     RoutineClock,
     RoutineCensus(Option<[u8; 4]>),
+    BodyOverlay,
     EventActors,
 }
 
@@ -52,6 +53,7 @@ impl Read {
             Self::ClockHold => clock_hold::reading(controls),
             Self::RoutineClock => routine_clock::reading(controls),
             Self::RoutineCensus(filter) => routine_census::reading(controls, filter),
+            Self::BodyOverlay => body_overlay::reading(controls),
             Self::EventActors => event_actors::reading(controls),
         }
     }

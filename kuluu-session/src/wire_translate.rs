@@ -1036,6 +1036,20 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
+/// The mount an event status write puts an NPC on. A status 5 write without
+/// part words gives the yellow chocobo with its default parts.
+pub(crate) fn event_mount_to_wire(status: u8, mount_id: Option<u16>) -> Option<wire::Mount> {
+    const YELLOW_RACE: u8 = 32;
+    let mount_id = mount_id.unwrap_or(0).min(u16::from(u8::MAX)) as u8;
+    match mount_to_wire(status, mount_id)? {
+        wire::Mount::Chocobo { .. } => Some(wire::Mount::EventChocobo {
+            race: YELLOW_RACE,
+            models: [0; 5],
+        }),
+        mount => Some(mount),
+    }
+}
+
 /// The wire spelling of a Costume model id: 0 is no costume.
 fn costume_to_wire(model: u16) -> Option<u16> {
     (model != 0).then_some(model)
@@ -1071,6 +1085,9 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     let mut wire = entity_to_wire(e);
     if let Some(&look) = s.event_looks.get(&e.id) {
         wire.look = Some(look_to_wire(look));
+    }
+    if let Some(&mount) = s.event_mounts.get(&e.id) {
+        wire.mount = mount;
     }
     if s.char_id == Some(e.id) {
         wire.costume = costume_to_wire(s.self_costume);

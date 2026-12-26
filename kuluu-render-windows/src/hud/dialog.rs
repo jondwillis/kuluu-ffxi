@@ -222,12 +222,9 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
-            // Retail's HIDE_HUD (0x67) presets the event-message box to its own
-            // mode instead of hiding it with the HUD: CTkMsgBase.cpp DisableDraw
-            // only disables primitive drawing when field_48 == 0, so the cutscene
-            // text box stays visible through HIDE_HUD (research/XiEvents/OpCodes/
-            // 0x0067.md). The panel must survive apply_hud_hidden with it.
-            // The retail behaviour is unverified implementation history.
+            // HIDE_HUD (0x67) suppresses the HUD but keeps the event message
+            // windows drawn (docs/event-hud-hide-owner-observations-20261215.json),
+            // so the panel must survive apply_hud_hidden.
             HudHideExempt,
             DialogPanel,
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::Centre),
@@ -628,9 +625,11 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
         .map(kuluu_render_ui::ui_font::drawable_text)
     {
         // A menu's options render as separate rows, so the body is the prompt
-        // alone; plain speech gets an advance hint — except frames the reference
-        // dismisses on its own clock (the `7F 34/35/36 NN` auto-prompt code,
-        // research/cexi-docs/dialog/format.md): those show no ▼ prompt.
+        // alone; plain speech gets an advance hint, except a frame that advances on
+        // its own clock. That the reference shows no prompt there is observed for
+        // the `7F 34 NN` narration code
+        // (docs/event-prompt-codes-paired-observations-20261202.json) and unverified
+        // for the other timed codes.
         if d.choices.is_empty() {
             if d.auto_advance.is_some() {
                 return prompt.into_owned();

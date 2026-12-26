@@ -64,7 +64,7 @@ pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
 /// Header bytes 4..8 differ between files the reference writes, even in one
 /// save. The reference loaded a set with this
 /// value; their meaning is unobserved.
-const HEADER_TAG: [u8; 4] = [0x5b, 0x84, 0xa8, 0xc4];
+pub(crate) const HEADER_TAG: [u8; 4] = [0x5b, 0x84, 0xa8, 0xc4];
 
 fn field_bytes(text: &str, field_len: usize) -> Vec<u8> {
     let mut bytes = ffxi_proto::text::encode_within(text, field_len - 1).0;
@@ -72,7 +72,7 @@ fn field_bytes(text: &str, field_len: usize) -> Vec<u8> {
     bytes
 }
 
-fn md5_of(bytes: &[u8]) -> [u8; 16] {
+pub(crate) fn md5_of(bytes: &[u8]) -> [u8; 16] {
     use md5::{Digest, Md5};
     Md5::digest(bytes).into()
 }

@@ -339,10 +339,12 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Total fewell fed line with element icons",
-   "status": "matched",
-   "bead": "kuluu-next-1vn2",
-   "evidence": "docs/element-icon-text-observations.json + build/implement-6f5f-w13/evidence/r-ev1-crop.png (reference) k-ev1-crop.png (Kuluu 6211f9bcf004decc)",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-ehxn",
+   "evidence": "artifacts/implement-084c-w667/ehxn_side_by_side.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4",
+   "reason_class": "needs-fix",
+   "reason": "In chat each element icon overlaps the second digit of the value before it; reference draws them apart. Also present in control 1aa804447."
   },
   {
    "family": "content",
@@ -3364,6 +3366,24 @@
    "bead": "kuluu-next-fk50.106",
    "evidence": "artifacts/implement-084c-w556/refl/sheet_crown.png; artifacts/implement-084c-w556/refl/sheet_mail_raised.png; artifacts/implement-084c-w556/refl/sheet_cm_ref.png",
    "identity": "084c-w556-839504a3c"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Region Info: nation and stronghold marker panel from 0x071 mode 2 area data",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83: titles, Reconnaissance levels, both bars (fill within 0.1) and the opposite-corner placement match for five markers.",
+   "bead": "kuluu-next-zdd.23.19",
+   "evidence": "artifacts/implement-084c-w682/zdd.23.19 docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w653",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Region Info: unreceived markers are grey after a zone change and camp-0x071-z13 alone",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83 matches the w653 reference observation.",
+   "bead": "kuluu-next-zdd.23.19",
+   "evidence": "artifacts/implement-084c-w682/zdd.23.19 docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w653",
+   "identity": "november"
   }
  ]
 }

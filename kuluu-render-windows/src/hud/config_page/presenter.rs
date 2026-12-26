@@ -461,9 +461,6 @@ fn spawn_field(body: &mut ChildSpawnerCommands, index: usize, field: &ConfigFiel
                 if slider.end_marks {
                     row.spawn(label("Max", theme::TEXT));
                 }
-                if slider.level_labels.is_some() {
-                    row.spawn((ConfigSliderValue { field: index }, label("", theme::TEXT)));
-                }
             });
         }
     }
@@ -840,18 +837,7 @@ fn style_slider_values(
             continue;
         };
         let level = values.get(field.key);
-        let labels = match field.control {
-            ConfigControl::Slider(slider) => slider.level_labels,
-            _ => None,
-        };
-        let want = match labels {
-            Some(labels) => labels
-                .get(usize::from(level))
-                .copied()
-                .unwrap_or_default()
-                .to_string(),
-            None => level.to_string(),
-        };
+        let want = level.to_string();
         if text.0 != want {
             text.0 = want;
         }

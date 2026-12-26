@@ -69,11 +69,7 @@ impl SessionState {
                 let recasts_cleared = clears_status && self.clear_spell_recasts();
                 let effects_cleared = clears_status
                     && (self.clear_self_effect_receipt() | self.clear_party_status_effects());
-                let conquest_cleared = if clears_status {
-                    self.conquest_world.take().is_some() | self.conquest_points.take().is_some()
-                } else {
-                    false
-                };
+                let conquest_cleared = clears_status && self.clear_map_region_data();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
@@ -182,8 +178,7 @@ impl SessionState {
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();
                 self.clear_spell_recasts();
-                self.conquest_world = None;
-                self.conquest_points = None;
+                self.clear_map_region_data();
                 self.clear_roe();
                 // The reference asks for the masks again on each map change.
                 self.map_marker_masks = None;
@@ -838,6 +833,7 @@ impl SessionState {
                 gm_icon,
                 invis,
                 job_master_display,
+                linkshell,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -943,6 +939,17 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.job_master_display) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.job_master_display = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some((worn, color)) = linkshell {
+                        let held = existing
+                            .char_flags
+                            .map_or((false, [0; 3]), |f| (f.linkshell, f.linkshell_color));
+                        if held != (*worn, *color) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.linkshell = *worn;
+                            flags.linkshell_color = *color;
                             changed = true;
                         }
                     }

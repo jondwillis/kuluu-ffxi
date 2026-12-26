@@ -234,6 +234,15 @@
    "bead": "kuluu-next-1yjl.118",
    "evidence": "docs/moghouse-commands-and-equip-gate-kuluu-check-implement-084c-w451-20261225.json",
    "identity": "084c-w451-a8490daa9"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Gear change during a swing or a cast: when the new look shows",
+   "status": "matched",
+   "reason": "Swing: both keep the old look until the swing ends, then rebuild (reference 1.5 to 1.95 s, Kuluu 1.65 to 2.11 s). Cast: both change the look during the cast. Kuluu 102dc2e83.",
+   "bead": "kuluu-next-smjg.14",
+   "evidence": "docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json; artifacts/implement-084c-w683/smjg.14/",
+   "identity": "november"
   }
  ]
 }

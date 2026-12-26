@@ -18,6 +18,9 @@ use kuluu_snapshot::DialogPlacement;
 // four-line messages alike, and lines are 16 px apart.
 const LEFT_PX: f32 = 85.0;
 const TOP_PX: f32 = 342.0;
+// A long line wraps here, as far in from the right edge as the text starts from the left.
+// That is about the chat log's text width; no reference frame shows this window wrap.
+const RIGHT_PX: f32 = LEFT_PX;
 const LINE_PX: f32 = 16.0;
 
 // The San d'Oria narration places its lines at (80, 340) with the `0x02`/`0x03`
@@ -73,6 +76,7 @@ fn spawn_event_subtitle(mut commands: Commands) {
         Node {
             position_type: PositionType::Absolute,
             left: pt(LEFT_PX),
+            right: pt(RIGHT_PX),
             top: pt(TOP_PX),
             display: Display::None,
             ..default()
@@ -333,6 +337,19 @@ mod tests {
                 "({x}, {y}) drew at {got}, not {want}"
             );
         }
+    }
+
+    /// A right inset gives the text a width, so a long line wraps inside the frame.
+    #[test]
+    fn a_long_subtitle_has_a_right_edge_to_wrap_at() {
+        let mut app = app_with(Some(message(&"word ".repeat(80))), true);
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventSubtitle>>()
+            .single(app.world())
+            .expect("one subtitle");
+        assert_eq!(node.right, pt(RIGHT_PX));
+        assert_eq!(node.width, Val::Auto);
     }
 
     #[test]

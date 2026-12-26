@@ -192,6 +192,100 @@ pub fn augment_header(
         .map(|h| [h.kind, h.sub_kind])
 }
 
+/// The augment description lines for the focused instance, from the
+/// installed client's format table. An item with no table emits no lines.
+fn augment_description_lines(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    augments: Option<&kuluu_snapshot::ItemAugments>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Vec<String> {
+    let (Some((container, index, item_no)), Some(augment)) = (instance, augments) else {
+        return Vec::new();
+    };
+    let sub_kind = augment_header(snap, container, index, item_no)
+        .map(|header| header[1])
+        .unwrap_or(0);
+    icon_cache
+        .augment_text(dat_root)
+        .map(|formats| {
+            ffxi_vocab::augments::description_lines(&augment.words, item_no, sub_kind, |id| {
+                formats.format(id)
+            })
+        })
+        .map(drawable_lines)
+        .unwrap_or_default()
+}
+
+/// Instance lines as the card draws them, each element icon as its cell.
+fn drawable_lines(lines: Vec<String>) -> Vec<String> {
+    lines
+        .iter()
+        .map(|line| kuluu_render_ui::ui_font::drawable_text(line).into_owned())
+        .collect()
+}
+
+/// What the focused instance adds to its card: the summary field and the
+/// description-page lines, from its escutcheon progress, its extdata builder
+/// or its augment words, in that order.
+pub(crate) fn instance_detail(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> item_detail::InstanceDetail {
+    let escutcheon = instance.and_then(|key| {
+        snap.item_escutcheons
+            .iter()
+            .find(|entry| (entry.container, entry.slot, entry.item) == key)
+    });
+    if let Some((entry, text)) =
+        escutcheon.and_then(|entry| icon_cache.escutcheon(dat_root).map(|text| (entry, text)))
+    {
+        let progress = entry.progress;
+        return item_detail::InstanceDetail {
+            summary: text.summary(progress.hundredths),
+            summary_capped: false,
+            page: text.objective_lines(progress.penalty, progress.objective),
+        };
+    }
+    if let Some(detail) = extdata_detail(snap, instance, dat_root, icon_cache) {
+        return item_detail::InstanceDetail {
+            summary: detail.summary,
+            summary_capped: detail.summary_capped,
+            page: drawable_lines(detail.page),
+        };
+    }
+    let augments = instance.and_then(|(container, index, item_no)| {
+        item_meta::find_augments(snap, container, index, item_no)
+    });
+    item_detail::InstanceDetail {
+        page: augment_description_lines(snap, instance, augments, dat_root, icon_cache),
+        ..Default::default()
+    }
+}
+
+/// The text of the focused instance's own extdata builder, if it has one.
+fn extdata_detail(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Option<ffxi_dat::extdata_detail::DetailText> {
+    let (container, index, item_no) = instance?;
+    let extdata = detail_extdata(snap, container, index, item_no)?;
+    let table = icon_cache.table(dat_root)?;
+    let (_, item_type) = item_detail::static_badge_fields(&table, item_no)?;
+    icon_cache
+        .detail_data(dat_root)?
+        .detail(item_no, item_type, &extdata, &|element| {
+            kuluu_render_ui::ui_font::ElementIcon::from_index(element)
+                .map(kuluu_render_ui::ui_font::ElementIcon::cell)
+                .unwrap_or_default()
+        })
+}
+
 /// Equipped items' list rows and detail titles (glyph core).
 pub const EQUIPPED: Color = Color::srgb_u8(150, 245, 170);
 
@@ -264,6 +358,18 @@ mod tests {
             ready: None,
             bazaar_price: 0,
         }
+    }
+
+    #[test]
+    fn an_element_icon_in_an_instance_line_draws_as_its_cell() {
+        let earth = char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE) + 3).unwrap();
+        assert_eq!(
+            drawable_lines(vec![format!("{earth}+2 ")]),
+            [format!(
+                "{}+2 ",
+                kuluu_render_ui::ui_font::ElementIcon::Earth.cell()
+            )]
+        );
     }
 
     #[test]

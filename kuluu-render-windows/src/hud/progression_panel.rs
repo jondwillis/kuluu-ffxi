@@ -5,13 +5,16 @@
 //! docs/merit-job-master-level-register-20261213.md.
 
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 
+use super::config_page::{row_label, row_tracking_px};
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::DynamicMenu;
 use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::ui_font;
 
 const ROW_HEIGHT: Length = Length::points(16.0);
 const PADDING: Length = Length::points(8.0);
@@ -19,6 +22,13 @@ const LIST_WIDTH: Length = Length::points(366.0);
 /// Rows the reference list window shows at once (Categories: HP/MP to Red Mage).
 const LIST_ROWS: usize = 11;
 const LIST_PADDING: Length = Length::points(4.0);
+/// The gap between the scroll bar and the frame of the list window.
+const SCROLL_BAR_INSET: Length = Length::points(2.0);
+/// The right padding of a list that scrolls: the rows end before the bar.
+const SCROLL_PADDING: Length = SCROLL_BAR_INSET
+    .plus(space::SCROLL_BAR_WIDTH)
+    .plus(LIST_PADDING);
+const FRAME_BORDER: Length = Length::points(1.0);
 const DESCRIPTION_WIDTH: Length = Length::points(330.0);
 const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
 /// The cursor row text, sampled from the reference Categories list.
@@ -26,6 +36,16 @@ const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 const DIM_ROW: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
 const TRACK: Color = Color::Srgba(Srgba::new(0.47, 0.50, 0.70, 1.0));
 const THUMB: Color = Color::Srgba(Srgba::new(1.0, 0.88, 0.89, 1.0));
+
+/// The width a row leaves its label: the list window less its borders and
+/// padding and the texts at the right end of the row.
+fn label_room_pt(right_padding: Length, right_texts: &[&str]) -> f32 {
+    let right: f32 = right_texts
+        .iter()
+        .map(|text| ui_font::text_width_px(text, text_size::SMALL.pt()) + space::GUTTER.pt())
+        .sum();
+    LIST_WIDTH.pt() - 2.0 * FRAME_BORDER.pt() - LIST_PADDING.pt() - right_padding.pt() - right
+}
 
 /// The page of the Job Points job list. The Status rows that opened it stay
 /// drawn under it and under the pages it opens.
@@ -349,7 +369,15 @@ fn update_list(
         .val();
     list_node.flex_direction = FlexDirection::Column;
     list_node.row_gap = Val::ZERO;
-    list_node.padding = UiRect::all(LIST_PADDING.val());
+    let right_padding = if total > page_rows {
+        SCROLL_PADDING
+    } else {
+        LIST_PADDING
+    };
+    list_node.padding = UiRect {
+        right: right_padding.val(),
+        ..UiRect::all(LIST_PADDING.val())
+    };
     list_node.overflow = Overflow::clip();
     let (mut counter_node, counter_background, counter_border) = chrome::menu_frame();
     counter_node.min_width = space::PANEL_WIDTH.val();
@@ -401,6 +429,13 @@ fn update_list(
                             rows.iter().enumerate().take(end).skip(key.start)
                         {
                             let value = view.values.get(index);
+                            let cost = view.costs.get(index).and_then(Option::as_ref);
+                            let right_texts: Vec<&str> = value
+                                .into_iter()
+                                .chain(cost.map(|(cost, _)| cost))
+                                .map(String::as_str)
+                                .collect();
+                            let label_room = label_room_pt(right_padding, &right_texts);
                             let color = if index == key.cursor {
                                 CURSOR_ROW
                             } else if !enabled || view.dim_rows.get(index) == Some(&true) {
@@ -421,14 +456,11 @@ fn update_list(
                                 ..default()
                             })
                             .with_children(|line| {
-                                line.spawn((
-                                    Text::new(row.clone()),
-                                    style::text_font(text_size::BODY),
-                                    style::text_outline(),
-                                    TextColor(color),
-                                ));
+                                line.spawn(row_label(row, color))
+                                    .insert(LetterSpacing::Px(row_tracking_px(row, label_room)));
                                 line.spawn(Node {
                                     column_gap: space::GUTTER.val(),
+                                    flex_shrink: 0.0,
                                     ..default()
                                 })
                                 .with_children(|right| {
@@ -439,7 +471,7 @@ fn update_list(
                                             TextColor(value_color),
                                         ));
                                     }
-                                    if let Some(Some((cost, dim))) = view.costs.get(index) {
+                                    if let Some((cost, dim)) = cost {
                                         right.spawn((
                                             Text::new(cost.clone()),
                                             style::text_font(text_size::SMALL),
@@ -453,9 +485,9 @@ fn update_list(
                             list,
                             Node {
                                 position_type: PositionType::Absolute,
-                                right: Length::points(2.0).val(),
-                                top: Length::points(2.0).val(),
-                                bottom: Length::points(2.0).val(),
+                                right: SCROLL_BAR_INSET.val(),
+                                top: SCROLL_BAR_INSET.val(),
+                                bottom: SCROLL_BAR_INSET.val(),
                                 width: space::SCROLL_BAR_WIDTH.val(),
                                 ..default()
                             },
@@ -641,6 +673,21 @@ mod tests {
         assert_eq!(view.page_rows(), 11);
         view.header = Some("Gifts".into());
         assert_eq!(view.page_rows(), 10);
+    }
+
+    #[test]
+    fn the_longest_gift_name_stays_on_one_line_before_its_points() {
+        let name = "Avatar/Spirit Phys. Atk. & Def. Bonus";
+        let room = label_room_pt(SCROLL_PADDING, &["1620"]);
+        let width = ui_font::list_text_width_px(name, text_size::LIST.pt())
+            + row_tracking_px(name, room) * name.chars().count() as f32;
+        assert!(width <= room + 0.01, "{width} in {room}");
+        let points = ui_font::text_width_px("1620", text_size::SMALL.pt());
+        let bar_left = LIST_WIDTH.pt()
+            - 2.0 * FRAME_BORDER.pt()
+            - SCROLL_BAR_INSET.pt()
+            - space::SCROLL_BAR_WIDTH.pt();
+        assert!(LIST_PADDING.pt() + room + space::GUTTER.pt() + points <= bar_left);
     }
 
     #[test]

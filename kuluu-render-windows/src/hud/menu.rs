@@ -1282,12 +1282,39 @@ impl Plugin for MainMenuPresentationPlugin {
                         .after(refresh_dynamic_menu_rows)
                         .before(menu_list::MenuListSet)
                         .before(crate::hud::chrome::apply_panel_chrome),
+                    order_command_pane.after(refresh_dynamic_menu_rows),
                     menu_mouse_hover_system
                         .in_set(super::menu_navigation::MenuNavigationSet::Pointer),
                     menu_mouse_click_system
                         .in_set(super::menu_navigation::MenuNavigationSet::Pointer),
                 ),
             );
+    }
+}
+
+/// The command pane's place in the HUD draw order. A Macro Palette book or set
+/// list covers the party box; every other command list stays under it.
+fn pane_layer(kind: MenuKind) -> (GlobalZIndex, ZIndex) {
+    match kind {
+        MenuKind::MacroBooks { .. } | MenuKind::EquipSets { .. } => style::macro_list_layer(),
+        _ => style::command_menu_layer(),
+    }
+}
+
+fn order_command_pane(
+    mode: Res<InputMode>,
+    dynamic: Res<DynamicMenu>,
+    mut menus: Query<&mut ZIndex, With<MainMenu>>,
+) {
+    let InputMode::Menu(stack) = mode.menu_presentation() else {
+        return;
+    };
+    let Some(view) = rendered_generic_view(stack, &dynamic) else {
+        return;
+    };
+    let (_, want) = pane_layer(view.kind);
+    for mut layer in &mut menus {
+        layer.set_if_neq(want);
     }
 }
 
@@ -3178,6 +3205,33 @@ mod tests {
         // Book25 is row 5 of the second page.
         assert_eq!(underlined(&mut app, 1), [4]);
         assert!(underlined(&mut app, 0).is_empty());
+    }
+
+    #[test]
+    fn only_the_macro_book_and_set_lists_draw_over_the_party_box() {
+        let mut app = root_menu_app(0);
+        app.add_systems(Update, order_command_pane);
+        let order = |(global, local): (GlobalZIndex, ZIndex)| (global.0, local.0);
+        let mut layer_of = |levels: &[MenuKind]| {
+            let mut stack = MenuStack::root();
+            for &kind in levels {
+                stack.push(kind);
+            }
+            app.insert_resource(InputMode::Menu(stack));
+            app.update();
+            let world = app.world_mut();
+            let mut menus = world.query_filtered::<(&GlobalZIndex, &ZIndex), With<MainMenu>>();
+            let (global, local) = menus.single(world).unwrap();
+            order((*global, *local))
+        };
+        let party = order(style::party_box_layer());
+        let books = [MenuKind::Macros, MenuKind::MacroBooks { page: 0 }];
+        assert!(layer_of(&books) > party);
+        assert!(layer_of(&[MenuKind::Macros, MenuKind::EquipSets { page: 0 }]) > party);
+        assert!(layer_of(&[MenuKind::Macros]) < party);
+        assert!(layer_of(&[]) < party);
+        assert!(order(style::macro_list_layer()) > order(style::target_panel_layer()));
+        assert!(order(style::macro_list_layer()) < order((style::window_layer(), ZIndex(0))));
     }
 
     fn root_menu_app(cursor: usize) -> App {

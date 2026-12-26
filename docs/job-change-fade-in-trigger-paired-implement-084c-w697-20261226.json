@@ -1,0 +1,87 @@
+{
+ "title": "kuluu-next-smjg.14: what starts the job-change fade-in",
+ "actor": "implement-084c-w697",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-smjg.14",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing (30 FPS)",
+  "kuluu": "build/implement-084c-stage27/bin/kuluu-5434f66d7, baseline menu, --timing"
+ },
+ "setup": "Local lazy server, both characters in their own Mog House, Change Jobs by the Moogle. Runs: 1 WAR to BLM (axe lost), 2 BLM to WAR (axe restored), 3 WAR to BLM (axe lost), 4 same look (reference BLM to RDM, Kuluu RDM to BLM).",
+ "frame_rate": "Reference game at 30 FPS (2 ticks of 60 Hz per frame, about 29 game frames per wall second); window capture gaps up to 0.3 s. Kuluu burst 14 to 19 FPS with gaps up to 0.34 s; host load 22 to 35 on 10 CPUs.",
+ "units": "ticks of 60 Hz counted from the start of routine main of directory jobc on the player",
+ "reference": {
+  "method": "One frame listener read actor+0x660 (routine colour), +0x8A4 (look request pending), +0x59C (new-model ramp) and packet ids; scripts/reference_routine_trace.py gave routine start and end. Capture frames confirm the visible ramp.",
+  "look_change_runs_1_2_3": {
+   "fade_out_ticks": [
+    145,
+    209
+   ],
+   "main_ends": 252,
+   "look_request_pending": [
+    254,
+    300
+   ],
+   "init_routine_of_new_model": 306,
+   "new_model_ramp": {
+    "field": "actor+0x59C, 1/16 per game frame",
+    "first_value_at": 306,
+    "full_at": 336,
+    "duration_ticks": 32,
+    "runs_with_field": [
+     2,
+     3
+    ],
+    "run_1": "same request and init ticks; ramp seen in frames only"
+   }
+  },
+  "same_look_run_4": {
+   "rebuild": "none; no look request, no init routine",
+   "routine_colour_ramp": [
+    286,
+    312
+   ],
+   "main_ends": 316
+  },
+  "not_the_trigger": "0x051 arrived 0.35, 0.52 and 1.64 s after Enter in runs 1 to 3 and the ramp tick did not move"
+ },
+ "kuluu": {
+  "method": "routine_census for main; client capture burst for the visible body",
+  "first_visible_and_full_ticks": {
+   "run1": [
+    290,
+    307
+   ],
+   "run2": [
+    292,
+    311
+   ],
+   "run3": [
+    298,
+    306
+   ],
+   "run4_same_look": [
+    289,
+    307
+   ]
+  },
+  "new_model_init_ticks": "about 256",
+  "reading": "Kuluu keeps routine main alive across the look change, so its 0x29 fade-in (tick 287, 26 ticks) draws the new body. The arrival ramp of the new model runs from about tick 256 while the routine still holds alpha 0, so it is never seen."
+ },
+ "conclusion": [
+  "With a look change the reference fade-in is the ramp of the rebuilt model, not the routine stage. It starts when the model build ends: tick 306, 56 ticks after the busy hold ends at 250. It lasts 32 ticks.",
+  "The routine ends with the old model at tick 252, so its fade-in stage never plays.",
+  "Without a look change the reference fade-in is the routine stage at tick 287. Kuluu matches that case.",
+  "The look request stayed pending 46 ticks in all three look-change runs. Why it takes that long is not established, and it was not measured at 60 FPS. A gear change during a swing showed a much shorter absence (implement-084c-w683), so it is not a delay for every look change."
+ ],
+ "smallest_fix": {
+  "files": [
+   "kuluu-render-actors/src/look_resolver.rs",
+   "kuluu-render-actors/src/held_look_change.rs",
+   "kuluu-render-actors/src/routine_colour.rs"
+  ],
+  "change": "When a held look is released: end the routines of that actor and clear its routine colour, so the 0x29 fade-in does not reach the new model. Draw the new body no earlier than 56 ticks after the release. Keep the existing arrival ramp; its 16 steps at 30 Hz equal the reference ramp.",
+  "unit_test": "A held look released at tick 250 draws nothing before tick 306, is full at tick 336, and gets no colour from the routine stage at 287. A job change with the same look still fades in from tick 287."
+ },
+ "evidence": "artifacts/implement-084c-w697/smjg.14/"
+}

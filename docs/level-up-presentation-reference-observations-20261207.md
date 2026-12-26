@@ -86,12 +86,13 @@ Static rule (pinned recomp 4cb22de, game 30261102_0; addresses for the research 
 
 - The stage dispatch indexes jump table `0x1005DC1C` with opcode minus 2.
   Opcode 0x43 goes to `0x1005bb38`, 0x46 to `0x1005b22b`, and 0x54 to `0x1005bc28`.
-- ROM/13/35.DAT `main` uses these stages, in 1/60 s ticks:
-  - t=10: 0x46, 0 ticks, colour bytes `80 80 80 00`.
+- ROM/13/35.DAT `main` uses these stages, in 1/60 s ticks. A stage's delay word sets the wait before the next
+  stage, so t is the sum of the earlier delays (DAT read 2026-12-26; the reference colour and V trace agrees):
+  - t=1: 0x46, 0 ticks, colour bytes `80 80 80 00`.
   - t=10: 0x43, 90 ticks, f32 `0x3EFFFFFA` (0.5).
   - t=10: 0x54, 90 ticks, texture `hit3`, extra dword 0x48.
-  - t=15: 0x46, 20 ticks, colour bytes `80 63 47 80`.
-  - t=170: 0x46, 30 ticks, colour bytes `80 80 80 00`.
+  - t=10: 0x46, 20 ticks, colour bytes `80 63 47 80`.
+  - t=70: 0x46, 30 ticks, colour bytes `80 80 80 00`.
 - 0x54 attaches an overlay texture to the actor for its ticks. At the end it removes the texture only if it is still its own.
 - 0x46 moves the overlay colour (a D3DCOLOR, B G R A bytes) per channel to its value, truncating. 0 ticks sets it at once.
 - 0x43 moves the overlay V offset to its f32, wrapped with `fmod 2.0`; 0x42 does the same for U.
