@@ -697,8 +697,14 @@ pub mod speed {
 }
 
 impl Entity {
+    /// Whether the entity draws and reads as dead: its HP is 0. An NPC or a fixture also needs the
+    /// defeated animation byte (2 or 3). The reference draws one with HP 0 and an idle byte
+    /// standing, under its usual name colour
+    /// (docs/npc-dead-field-research-implement-084c-w713-20261226.json).
     pub fn is_dead(&self) -> bool {
         self.hp_pct == Some(0)
+            && (!matches!(self.kind, EntityKind::Npc | EntityKind::Other)
+                || matches!(self.animation, 2 | 3))
     }
 
     /// The server-declared hide-name bit, retained for existing non-label consumers.

@@ -254,14 +254,14 @@ fn actor_death_deferred(wire_dead: bool, is_self: bool, action_in_progress: bool
     wire_dead && !is_self && action_in_progress
 }
 
-/// Whether the wire marks an entity dead: its `hp_pct` is 0, or a player character still
-/// carries the defeated status byte after a Raise gave it HP. A monster keeps the drawn stance
+/// Whether the wire marks an entity dead: [`kuluu_snapshot::Entity::is_dead`], or a player
+/// character still carries the defeated status byte after a Raise gave it HP. A monster keeps the drawn stance
 /// through that byte until its HP reads 0 ([`engaged_through_death_byte`]). The self entity
 /// never receives its own 0x00D, so its death comes from
 /// [`kuluu_render_core::snapshot::self_knocked_out`] instead.
 fn entity_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool) -> bool {
     !is_self
-        && (entity.hp_pct == Some(0)
+        && (entity.is_dead()
             || (entity.kind == kuluu_snapshot::EntityKind::Pc
                 && kuluu_render_core::snapshot::defeated_status(entity.animation)))
 }
@@ -21602,6 +21602,33 @@ mod entity_death_tests {
     fn a_monster_is_dead_only_at_zero_hp() {
         let dying = entity(EntityKind::Mob, Some(5), animation::DEATH);
         assert!(!entity_reads_dead(&dying, false));
+    }
+
+    #[test]
+    fn an_idle_npc_at_zero_hp_stands() {
+        let standing = entity(EntityKind::Npc, Some(0), animation::NONE);
+        assert!(!entity_reads_dead(&standing, false));
+        assert!(!standing.is_dead());
+        let fallen = entity(EntityKind::Npc, Some(0), animation::DEATH);
+        assert!(entity_reads_dead(&fallen, false));
+    }
+
+    #[test]
+    fn a_monster_or_pet_that_dies_reads_dead_once_its_hp_is_zero() {
+        for kind in [EntityKind::Mob, EntityKind::Pet] {
+            let alive = entity(kind, Some(40), animation::ATTACK);
+            assert!(!entity_reads_dead(&alive, false));
+            let dead = entity(kind, Some(0), animation::DEATH);
+            assert!(entity_reads_dead(&dead, false));
+        }
+    }
+
+    #[test]
+    fn a_monster_first_seen_dead_reads_dead() {
+        for byte in [animation::NONE, animation::DEFEATED, animation::DEATH] {
+            let corpse = entity(EntityKind::Mob, Some(0), byte);
+            assert!(entity_reads_dead(&corpse, false), "{byte}");
+        }
     }
 
     #[test]

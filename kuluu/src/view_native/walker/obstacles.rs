@@ -287,7 +287,7 @@ fn drawn_mesh_in(
 /// die, no grace period: the wire 0x0E HPP byte is the server's HP truth
 /// (vendor/server/src/map/packets/entity_update.cpp), so a corpse does not
 /// enter the set and the contact budget cannot latch onto it.
-/// 1. Dead (wire hp_pct == 0): no body-block, whatever kind or mesh.
+/// 1. Dead ([`kuluu_snapshot::Entity::is_dead`]): no body-block, whatever kind or mesh.
 /// 2. Kind: [`ActorBlockPolicy`] decides, whatever mesh the actor carries.
 /// 3. Character kinds block only when their texture is actually drawn: an
 ///    undrawn actor is an invisible entity, walkable through.
