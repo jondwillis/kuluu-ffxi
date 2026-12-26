@@ -926,6 +926,9 @@ const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
+/// String writes start below this word of the 0x1700 band, though reads and integer stores
+/// reach all of it (docs/reference-citation-events-vm3-contracts.json).
+const PARAM_EXT_STR_WRITE_LEN: usize = 0x10;
 
 /// Alliance member slots of the reference's party table.
 pub const MOG_VISIT_SLOTS: usize = 20;
@@ -6071,11 +6074,14 @@ impl EventVm {
     }
 
     /// Write the words that [`Self::getworkstr`] reads. Only the first
-    /// [`WORK_STR_WRITE_LEN`] local slots and [`WORK_ZONE_STR_WRITE_LEN`] zone
-    /// words can start a write.
+    /// [`WORK_STR_WRITE_LEN`] local slots, [`WORK_ZONE_STR_WRITE_LEN`] zone words
+    /// and [`PARAM_EXT_STR_WRITE_LEN`] extension words can start a write.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
         if let Some(start) = Self::extension_string_start(val) {
+            if start >= PARAM_EXT_STORE + PARAM_EXT_STR_WRITE_LEN {
+                return;
+            }
             let mut store = self.work_zone.lock().unwrap();
             for (word, chunk) in store[start..PARAM_EXT_WRITTEN]
                 .iter_mut()
@@ -14162,6 +14168,67 @@ mod tests {
                 [0; WORK_LOCAL_LEN],
                 "dest 0x{dest:04X} must not store"
             );
+        }
+    }
+
+    /// The 0xB4 case 0 program that writes `literal` to the work string `dest` selects.
+    fn literal_to_work_string(dest: u16, literal: [u8; 16]) -> Vec<u8> {
+        let mut data = vec![OP_WINDOW, 0x00];
+        data.extend_from_slice(&dest.to_le_bytes());
+        data.extend_from_slice(&literal);
+        data.push(OP_END);
+        data
+    }
+
+    /// The name 0xB5 case 0 reads from the work string `src` selects.
+    fn name_read_from(e: &EventVm, src: u16) -> [u8; 16] {
+        let mut data = vec![OP_NAMESET, 0x00];
+        data.extend_from_slice(&src.to_le_bytes());
+        data.push(OP_END);
+        let mut reader = vm(data, vec![0, 0, 0, 0]);
+        reader.actor_state = e.actor_state.clone();
+        reader.work_zone = e.work_zone.clone();
+        assert_eq!(step_through_yields(&mut reader), StepResult::Done);
+        match reader.take_cues()[..] {
+            [EventCue::EntityName { name, .. }] => name,
+            ref cues => panic!("expected one rename, got {cues:?}"),
+        }
+    }
+
+    /// A Work_Zone string is the four zone words at its index, and a VM sharing the zone table
+    /// reads it.
+    #[test]
+    fn a_zone_work_string_is_shared_with_a_sibling_vm() {
+        let literal: [u8; 16] = *b"Sajj'aka\0\0\0\0\0\0\0\0";
+        let mut e = vm(
+            literal_to_work_string(WORK_ZONE_BASE as u16 + 2, literal),
+            vec![],
+        );
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
+        let words = [2, 3, 4, 5].map(|index| e.work_zone(index).to_le_bytes());
+        assert_eq!(words.concat(), literal);
+        assert_eq!(name_read_from(&e, WORK_ZONE_BASE as u16 + 2), literal);
+    }
+
+    #[test]
+    fn work_string_writes_past_a_band_bound_change_nothing() {
+        let literal: [u8; 16] = *b"Sajj'aka\0\0\0\0\0\0\0\0";
+        for dest in [
+            WORK_ZONE_BASE as u16 + WORK_ZONE_STR_WRITE_LEN as u16,
+            PARAM_EXT_BASE as u16 + PARAM_EXT_STR_WRITE_LEN as u16,
+        ] {
+            let mut e = vm(literal_to_work_string(dest, literal), vec![]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(name_read_from(&e, dest), [0; 16], "dest {dest:#06X}");
+        }
+    }
+
+    #[test]
+    fn a_references_operand_and_an_unserved_value_read_an_empty_string() {
+        for src in [0x8003u16, 0x1800] {
+            let e = vm(vec![OP_END], vec![]);
+            set_work_str(&e, 3, *b"0123456789ABCDE\0");
+            assert_eq!(name_read_from(&e, src), [0; 16], "src {src:#06X}");
         }
     }
 
