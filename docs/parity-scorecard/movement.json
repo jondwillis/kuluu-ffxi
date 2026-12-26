@@ -1180,6 +1180,15 @@
    "bead": "kuluu-next-wui3",
    "evidence": "artifacts/implement-084c-w628/foot_ref.json, artifacts/implement-084c-w628/foot_kuluu.json, artifacts/implement-084c-w628/mount_ref.json, artifacts/implement-084c-w628/mount_kuluu.json, artifacts/implement-084c-w628/clips.py",
    "identity": "084c-w628-3b8fe867c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Door reach: distance at which Enter on a door stops working",
+   "status": "unverified",
+   "reason": "No door was bracketed. The levers, which share the Kuluu 4.0 gate, reach about 6 yalms in the reference when ahead.",
+   "bead": "kuluu-next-f6s0.31.14",
+   "evidence": "docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w726/",
+   "identity": "november"
   }
  ]
 }

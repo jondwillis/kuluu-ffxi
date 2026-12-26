@@ -272,10 +272,12 @@
   {
    "family": "world-render",
    "scenario": "Lever reach: Elevator Lever pulls within about 4 yalms and prints Target out of range beyond",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.31.6",
-   "evidence": "Reference measured: pulls at 3.93 yalms 3D, refuses ('Target out of range.') at 4.12 and beyond; the 5.2 claim did not reproduce. Kuluu gate for door-look objects is now 4.0 yalms: refuses at 5.0, accepts at 3.5. Paired 2026-12-15 on local slot 0, reference 4cb22de baseline vs Kuluu worktree build. Evidence: docs/lever-direct-prompt-reach-paired-observations-20261215.json",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.16",
+   "evidence": "docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w726/",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With the lever ahead the reference pulls from 5.87 yalms and refuses at 6.02. Kuluu refuses beyond 4.0: upper lever from (4.5, 98.5), 4.37 yalms, reference rides, Kuluu prints Target out of range and sends nothing. Behind the player the reference rule is not established."
   },
   {
    "family": "world-render",
