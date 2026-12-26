@@ -7,6 +7,8 @@ mod recipe;
 pub use recipe::{RecipeReply, RecipeRequest};
 mod world_pass;
 pub use world_pass::{WorldPassReply, WorldPassRequest};
+mod actor_state;
+use actor_state::{LOADED_ROUTINE_OPERANDS, ROUTINE_OPERANDS};
 mod chocobet;
 mod race_data;
 mod ranking;
@@ -640,8 +642,9 @@ const ACTOR_LOOKUP_OFS: usize = 1; // 0x002B, 0x0049
 const ACTOR_MESSAGE_ID_OFS: usize = 5; // 0x002B, 0x0049
 const ACTOR_PAIR_STALL_FLAG_OFS: usize = 1; // 0x00B0
 const ACTOR_PAIR_SPEAKER_OFS: usize = 2;
-// The listener at +6 selects the mouth-animation entity; unread until the
-// renderer models lip-sync (research/XiEvents/OpCodes/0x00B0.md).
+// The listener selects the mouth-animation entity. Only the actor gate reads it until
+// the renderer models lip-sync (research/XiEvents/OpCodes/0x00B0.md).
+const ACTOR_PAIR_LISTENER_OFS: usize = 6;
 const ACTOR_PAIR_MESSAGE_ID_OFS: usize = 10;
 
 // Choreography operand offsets from the opcode byte, per
@@ -687,11 +690,6 @@ fn name_work_string(name: &str) -> [u8; 16] {
     bytes
 }
 
-// 0x0052 and its twins: actor1 at +3, the tag at +11; the work operand at +1
-// selects the DAT, which the stop cue does not carry
-// (research/XiEvents/OpCodes/0x0052.md).
-const ENDLOADSCHED_ACTOR1_OFS: usize = 3;
-const ENDLOADSCHED_TAG_OFS: usize = 11;
 /// The stop family's tag operand values that name no routine slot: zero, and
 /// the four spaces retail writes over a cleared tag
 /// (research/XiEvents/OpCodes/0x005E.md `Unknown0001 = 0x20202020`).
@@ -755,8 +753,6 @@ const LOADEXTSCHEDULER_KEY_OFS: usize = 11;
 // hold a wait parks on (research/XiEvents/OpCodes/0x0053.md, 0x0054.md).
 const WAITSCHEDULOR_ACTOR1_OFS: usize = 1;
 const WAITSCHEDULOR_KEY_OFS: usize = 9;
-const WAITLOADSCHEDULER_ACTOR1_OFS: usize = 3;
-const WAITLOADSCHEDULER_KEY_OFS: usize = 11;
 // 0x0044: the work operand at +1 names the entity to test, the else-target
 // at +3 (research/XiEvents/OpCodes/0x0044.md).
 const ENTITY_VALID_ID_OFS: usize = 1;
@@ -3717,10 +3713,13 @@ impl EventVm {
                     self.op_bitwork(false);
                     self.exec_pointer += 9;
                 }
-                // Retail yields here only while the event entity is mid-turn,
-                // which is render state we do not model, so only its other path
-                // is reachable (research/XiEvents/OpCodes/0x0070.md).
-                OP_TURNWAIT => self.exec_pointer += 1,
+                // The 0x76 wait, for the event entity.
+                OP_TURNWAIT => {
+                    if self.turn_wait_holds(self.resolve_hold_actor(ActorLookup::EVENT_ENTITY)) {
+                        return StepResult::Waiting;
+                    }
+                    self.advance(op);
+                }
                 OP_FRAME_TICK => self.op_frame_tick(),
                 OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1, false),
                 OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3, true),
@@ -3893,7 +3892,11 @@ impl EventVm {
                 }
                 // 0x49 resolves an actor into MESCASNAMEINDEX/MESTARNAMEINDEX but
                 // prints through the nameless EventMessDecodePut, so the line
-                // carries no speaker (research/XiEvents/OpCodes/0x0049.md).
+                // carries no speaker (research/XiEvents/OpCodes/0x0049.md). An actor that
+                // does not resolve opens no message.
+                OP_MESSAGE_UNNAMED_ACTOR if !self.operand_resolves(ACTOR_LOOKUP_OFS) => {
+                    self.advance(op);
+                }
                 OP_MESSAGE_UNNAMED_ACTOR => {
                     let message_id = self.getworkofs(ACTOR_MESSAGE_ID_OFS, 0) as u32;
                     self.open_message(message_id, None);
@@ -3907,6 +3910,12 @@ impl EventVm {
                     // (research/XiEvents/OpCodes/0x00B0.md).
                     if self.byte_at(ACTOR_PAIR_STALL_FLAG_OFS) != 0 {
                         return StepResult::Unimplemented(op);
+                    }
+                    if !self.operand_resolves(ACTOR_PAIR_SPEAKER_OFS)
+                        || !self.operand_resolves(ACTOR_PAIR_LISTENER_OFS)
+                    {
+                        self.advance(op);
+                        continue;
                     }
                     let speaker = self.actor_index(self.eventgetcode2(ACTOR_PAIR_SPEAKER_OFS));
                     let message_id = self.getworkofs(ACTOR_PAIR_MESSAGE_ID_OFS, 0) as u32;
@@ -4088,13 +4097,9 @@ impl EventVm {
                 // wait falls through, which is also retail's path when either
                 // actor fails to resolve.
                 OP_WAITSCHEDULOR => {
-                    let actor = ActorLookup(self.eventgetcode2(WAITSCHEDULOR_ACTOR1_OFS));
-                    let key = self.fourcc_at(WAITSCHEDULOR_KEY_OFS);
-                    if self.action_running(actor, key) {
-                        self.parked_on_action_hold = true;
+                    if self.routine_wait_holds(ROUTINE_OPERANDS) {
                         return StepResult::Waiting;
                     }
-                    self.parked_on_action_hold = false;
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
                 }
                 // XiEvent WAITMAPSCHEDULOR (research/XiEvents/OpCodes/0x0054.md):
@@ -4123,13 +4128,9 @@ impl EventVm {
                 | OP_WAITLOADSCHED_TWIN_CE
                 | OP_WAITLOADSCHED_TWIN_D1
                 | OP_WAITLOADSCHED_TWIN_D6 => {
-                    let actor = ActorLookup(self.eventgetcode2(WAITLOADSCHEDULER_ACTOR1_OFS));
-                    let key = self.fourcc_at(WAITLOADSCHEDULER_KEY_OFS);
-                    if self.action_running(actor, key) {
-                        self.parked_on_action_hold = true;
+                    if self.routine_wait_holds(LOADED_ROUTINE_OPERANDS) {
                         return StepResult::Waiting;
                     }
-                    self.parked_on_action_hold = false;
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
                 }
                 // Actor early-exit advances before yielding and does not consume record time.
@@ -4212,6 +4213,9 @@ impl EventVm {
                 // renderer's finish report releases (the routine's authored length in the
                 // file is its deadline); the same-batch bridge covers a 0x54 that runs
                 // before this cue drains.
+                OP_MAPSCHEDULOR if !self.routine_actors_resolve(ROUTINE_OPERANDS) => {
+                    self.advance(op);
+                }
                 OP_MAPSCHEDULOR => {
                     let key = self.fourcc_at(MAPSCHEDULOR_KEY_OFS);
                     self.pending_action_starts.push((ActorLookup::ZONE, key));
@@ -4288,17 +4292,9 @@ impl EventVm {
                     self.advance(op);
                 }
                 // 0x50 kills the tag-named action on actor1
-                // (research/XiEvents/OpCodes/0x0050.md). Retail skips the kill
-                // when either actor does not resolve; this VM resolves reserved
-                // lookups to the event entity, so the cue goes out
-                // unconditionally and the consumer drops an unknown id, the
-                // way the other actor cues do.
+                // (research/XiEvents/OpCodes/0x0050.md).
                 OP_ENDSCHEDULOR => {
-                    let actor = ActorLookup(self.eventgetcode2(ENDSCHEDULOR_ACTOR1_OFS));
-                    self.cues.push(EventCue::ActorStopAction {
-                        actor,
-                        key: stop_action_key(self.fourcc_at(ENDSCHEDULOR_TAG_OFS)),
-                    });
+                    self.stop_named_routine(ROUTINE_OPERANDS);
                     self.advance(op);
                 }
                 // 0x51 stops the zone routine that a 0x2D started under the +9
@@ -4323,11 +4319,7 @@ impl EventVm {
                 | OP_ENDLOADSCHED_TWIN_CF
                 | OP_ENDLOADSCHED_TWIN_D2
                 | OP_ENDLOADSCHED_TWIN_D7 => {
-                    let actor = ActorLookup(self.eventgetcode2(ENDLOADSCHED_ACTOR1_OFS));
-                    self.cues.push(EventCue::ActorStopAction {
-                        actor,
-                        key: stop_action_key(self.fourcc_at(ENDLOADSCHED_TAG_OFS)),
-                    });
+                    self.stop_named_routine(LOADED_ROUTINE_OPERANDS);
                     self.advance(op);
                 }
                 // The cast is the spell effect DAT for the work operand's
@@ -5099,11 +5091,9 @@ impl EventVm {
                 // (docs/reference-citation-events-vm-contracts.json).
                 OP_TURNCHECK => {
                     let actor = ActorLookup(self.eventgetcode2(TURNCHECK_ACTOR_OFS));
-                    if self.actor_resolved(actor) && self.action_running(actor, TURN_HOLD_KEY) {
-                        self.parked_on_action_hold = true;
+                    if self.turn_wait_holds(actor) {
                         return StepResult::Waiting;
                     }
-                    self.parked_on_action_hold = false;
                     self.exec_pointer += LOADWAIT_SIZE;
                 }
                 OP_TRANSPAR => {

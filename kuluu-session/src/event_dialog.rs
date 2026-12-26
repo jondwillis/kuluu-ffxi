@@ -5536,7 +5536,7 @@ fn arm_motion_hold(
             );
         }
         // A body turn: the renderer reports when the drawn heading reaches the
-        // event heading, and 0x76 waits for that report.
+        // event heading, and 0x70 and 0x76 wait for that report.
         EventCue::ActorTurn { actor, .. }
         | EventCue::ActorLookAt {
             actor,
