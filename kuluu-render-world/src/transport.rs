@@ -10,13 +10,17 @@ use ffxi_dat::{
 pub use kuluu_render_gfx::zone_spawn_tags::{VoyageBackdrop, VoyageState};
 use kuluu_snapshot::{status_type, EntityLook};
 use std::collections::HashMap;
+use std::sync::Arc;
 use {
     kuluu_render_core::{
         components::WorldEntity,
         entity_table::{EntityRecord, EntityTable},
         vana_time::VanaClock,
     },
-    kuluu_render_gfx::dat_mmb::LoadMmbRequest,
+    kuluu_render_gfx::{
+        action_assets::{ActionAssets, ActorAutoRunEffects, EffectFileLoad},
+        dat_mmb::LoadMmbRequest,
+    },
 };
 
 use ffxi_vocab::transport::MODEL_SHIP;
@@ -28,6 +32,8 @@ const FIRST_SHIP_ANIMATION: u8 = 18;
 const SHIP_ANIMATION_COUNT: u8 = 8;
 const PATH_FORWARD: u32 = 8;
 const PATH_FACE_DIRECTION: u32 = 2;
+/// The age from which a newly seen sequence starts part-way instead of from its first frame.
+const SEEK_THRESHOLD_FRAMES: f32 = 600.0;
 
 #[derive(Component)]
 struct LoadingTransport {
@@ -40,6 +46,9 @@ struct TransportAsset {
     meshes: Vec<usize>,
     routines: Vec<Scheduler>,
     paths: HashMap<[u8; 4], Spline>,
+    /// The generators and sounds the ship runs without a routine, such as funnel smoke and
+    /// propellers. The loader hands them to the body node.
+    effects: Option<Arc<ActionAssets>>,
 }
 
 fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
@@ -49,6 +58,11 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
         meshes: hull_mesh_chunks(&bytes),
         routines: Vec::new(),
         paths: HashMap::new(),
+        effects: crate::mog_house::auto_run_effects(&bytes).map(|mut effects| {
+            // A ship's model is read on demand, so its meshes keep their authored colour.
+            Arc::make_mut(&mut effects).apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
+            effects
+        }),
     };
     for chunk in walk(&bytes).filter_map(Result::ok) {
         match ChunkKind::from_u8(chunk.kind) {
@@ -250,7 +264,7 @@ fn load_transport_models(
         let Some(result) = future::block_on(future::poll_once(&mut pending.task)) else {
             continue;
         };
-        let asset = result.unwrap_or_default();
+        let mut asset = result.unwrap_or_default();
         {
             for &chunk_idx in &asset.meshes {
                 models.write(size4_mesh_request(
@@ -259,6 +273,11 @@ fn load_transport_models(
                     world.id,
                     *body,
                 ));
+            }
+            if let Some(assets) = asset.effects.take() {
+                commands
+                    .entity(body.root)
+                    .try_insert(ActorAutoRunEffects { assets });
             }
             commands.entity(entity).insert((
                 asset,
@@ -351,6 +370,9 @@ struct TransportPlayback {
     offset_frames: f32,
     /// The sequence this client last drew the ship in.
     drawn: Option<(u8, Option<u32>)>,
+    /// The sequence whose file routine this model last started. A rebuilt model runs its
+    /// auto-run generators anew, so it also starts its sequence anew.
+    started: Option<(u8, Option<u32>)>,
 }
 
 impl TransportPlayback {
@@ -381,7 +403,6 @@ impl TransportPlayback {
     // frames to the seek routine at horizonxi-2023 RVA 0xC36A0 / retail-2026-09 RVA 0xC4730
     // whose `cmp eax, 0x258` is SEEK_THRESHOLD_FRAMES.
     fn elapsed(&mut self, animation: u8, start: Option<u32>, frames: f32) -> f32 {
-        const SEEK_THRESHOLD_FRAMES: f32 = 600.0;
         let key = Some((animation, start));
         if self.key != key {
             self.key = key;
@@ -399,7 +420,6 @@ fn pose_transports(
     table: Res<EntityTable>,
     clock: Res<VanaClock>,
     mut cache: Option<ResMut<kuluu_render_effects::scheduler_runtime::ActionDatCache>>,
-    mut started: Local<HashMap<u32, (u32, u8, Option<u32>)>>,
     mut query: Query<(
         &WorldEntity,
         &TransportAsset,
@@ -429,16 +449,6 @@ fn pose_transports(
             continue;
         };
         let native = wire_native_position(wire.pos);
-        // The ship's own sequence routine also starts its wake particles; the pose
-        // below reads only its path stages.
-        if let Some(cache) = cache.as_mut().filter(|_| {
-            started.get(&world.id) != Some(&(asset.file_id, wire.animation, animation_start))
-        }) {
-            started.insert(world.id, (asset.file_id, wire.animation, animation_start));
-            if let Some(name) = sequence_name(wire.animation) {
-                cache.start_file_routine(asset.file_id, world.id, name);
-            }
-        }
         let elapsed = animation_start.map(|start| {
             (clock.earth_unix_now()
                 - kuluu_render_core::vana_time::EARTH_EPOCH_UNIX as f64
@@ -446,6 +456,22 @@ fn pose_transports(
                 .max(0.0) as f32
                 * kuluu_render_effects::scheduler_runtime::ROUTINE_FPS
         });
+        // The ship's own sequence routine also starts and ends its wake particles; the pose
+        // below reads only its path stages. A ship that was docked when the client entered the
+        // zone has no wake because the late start ends the wake that its model load began
+        // (docs/ship-sequence-seek-static-implement-084c-w610-20261226.json).
+        let sequence = Some((wire.animation, animation_start));
+        if let Some(cache) = cache.as_mut().filter(|_| playback.started != sequence) {
+            playback.started = sequence;
+            if let Some(name) = sequence_name(wire.animation) {
+                match elapsed.filter(|age| *age >= SEEK_THRESHOLD_FRAMES) {
+                    Some(age) => {
+                        cache.start_file_routine_late(asset.file_id, world.id, name, age as u32);
+                    }
+                    None => cache.start_file_routine(asset.file_id, world.id, name),
+                }
+            }
+        }
         let age = elapsed.map(|time| playback.elapsed(wire.animation, animation_start, time));
         let length = sequence_routine(asset, wire.animation).map(Scheduler::end_frame);
         *visibility = shown(playback.draws(record, animation_start, age, length));
@@ -580,6 +606,7 @@ fn pose_voyage(
 mod tests {
     use super::*;
     use ffxi_dat::scheduler::{FollowPoints, SchedulerStage, StageKind, TimedStage};
+    use kuluu_render_actors::routine_timeline::ActiveScheduler;
 
     fn stage(frame: u32, id: [u8; 4], flags: u32, easing: u32) -> TimedStage {
         TimedStage {
@@ -995,6 +1022,139 @@ mod tests {
         let request = size4_mesh_request(0xC92A, 3, SIZE4_ID, body);
         assert_eq!(request.parent, Some(body.root));
         assert_eq!(request.entity_id, Some(SIZE4_ID));
+    }
+
+    const BARGE_WORD: u32 = 16;
+    const BARGE_FILE_ID: u32 = 31020;
+
+    #[test]
+    fn the_carpenters_landing_barge_routes_to_its_own_ship_file() {
+        for animation in FIRST_SHIP_ANIMATION..FIRST_SHIP_ANIMATION + SHIP_ANIMATION_COUNT {
+            assert_eq!(
+                size4_route(Some(&ship_look(Some(BARGE_WORD))), animation),
+                Some(Size4Model::Transport(Some(BARGE_FILE_ID))),
+                "{animation}"
+            );
+        }
+    }
+
+    #[test]
+    fn real_dat_barge_carries_a_hull_and_self_running_smoke() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let asset = load_transport(&root, BARGE_FILE_ID).unwrap();
+        assert!(!asset.meshes.is_empty());
+        assert!(asset.effects.unwrap().particle_defs[b"smk1"].auto_run);
+    }
+
+    const FERRY_FILE_ID: u32 = 31008;
+
+    fn ship_routines(
+        root: &DatRoot,
+        file_id: u32,
+    ) -> (
+        Vec<Scheduler>,
+        kuluu_render_gfx::action_assets::ActionAssets,
+    ) {
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(root)).unwrap();
+        let (routines, assets, _) = kuluu_render_gfx::action_assets::parse_action_bytes(&bytes);
+        (routines, assets)
+    }
+
+    /// The generators that stages of `kind` name, sorted.
+    fn named_by(routine: &ActiveScheduler, kind: StageKind) -> Vec<[u8; 4]> {
+        let mut names: Vec<[u8; 4]> = routine
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == kind)
+            .map(|t| t.stage.id)
+            .collect();
+        names.sort_unstable();
+        names.dedup();
+        names
+    }
+
+    /// docs/ship-sequence-seek-static-implement-084c-w610-20261226.json: the arrival names
+    /// each wake generator of the ferry, so a client that enters with the ferry docked ends all
+    /// four and starts none.
+    #[test]
+    fn real_dat_ferry_docked_at_zone_entry_ends_its_wake() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let (routines, assets) = ship_routines(&root, FERRY_FILE_ID);
+        let mut wake: Vec<[u8; 4]> = assets
+            .particle_defs
+            .iter()
+            .filter(|(_, def)| def.auto_run)
+            .map(|(name, _)| *name)
+            .collect();
+        wake.sort_unstable();
+        assert_eq!(wake, [*b"g001", *b"g002", *b"g003", *b"g03a"]);
+
+        let arrival = ActiveScheduler::from_main(&routines, b"seq0").unwrap();
+        assert_eq!(named_by(&arrival, StageKind::Particle)[1..5], wake[..]);
+        let docked_frames = arrival.end_frame() + 1000;
+        let docked = arrival.started_at_frame(docked_frames, &assets);
+        assert_eq!(named_by(&docked, StageKind::StopParticle), wake);
+        assert!(named_by(&docked, StageKind::Particle).is_empty());
+
+        // Still under way: the first wake has expired, and the docking wake is yet to start.
+        let approaching = ActiveScheduler::from_main(&routines, b"seq0")
+            .unwrap()
+            .started_at_frame(SEEK_THRESHOLD_FRAMES as u32, &assets);
+        assert!(named_by(&approaching, StageKind::Particle).contains(b"g001"));
+        assert!(approaching
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Particle)
+            .all(|t| t.frame >= SEEK_THRESHOLD_FRAMES as u32));
+    }
+
+    /// No sequence of the barge names its smoke, so no late start ends it.
+    #[test]
+    fn real_dat_barge_sequences_leave_its_smoke_running() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let (routines, assets) = ship_routines(&root, BARGE_FILE_ID);
+        assert!(assets.particle_defs[b"smk1"].auto_run);
+        let mut sequences = 0;
+        for animation in FIRST_SHIP_ANIMATION..FIRST_SHIP_ANIMATION + SHIP_ANIMATION_COUNT {
+            let name = sequence_name(animation).unwrap();
+            let Some(routine) = ActiveScheduler::from_main(&routines, &name) else {
+                continue;
+            };
+            sequences += 1;
+            let frames = routine.end_frame() + 1000;
+            let late = routine.started_at_frame(frames, &assets);
+            assert!(late.stages.iter().all(|t| t.stage.id != *b"smk1"));
+        }
+        assert!(sequences > 0);
+    }
+
+    #[test]
+    fn a_loaded_ship_hands_its_effects_to_its_body_node() {
+        let root = EmptyRoot::new("effects");
+        let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION, 0);
+        update_until(&mut app, |world| {
+            world.get::<Size4ModelBody>(ship).is_some()
+        });
+        app.world_mut().entity_mut(ship).insert(LoadingTransport {
+            file_id: BARGE_FILE_ID,
+            task: AsyncComputeTaskPool::get().spawn(async {
+                Some(TransportAsset {
+                    effects: Some(Arc::new(ActionAssets::default())),
+                    ..Default::default()
+                })
+            }),
+        });
+        let body = body_root(app.world(), ship).unwrap();
+        update_until(&mut app, |world| {
+            world.get::<ActorAutoRunEffects>(body).is_some()
+        });
+        assert!(app.world().get::<ActorAutoRunEffects>(ship).is_none());
     }
 
     #[test]
