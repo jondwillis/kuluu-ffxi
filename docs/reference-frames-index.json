@@ -149,7 +149,8 @@
    {"path": "artifacts/implement-d433-w88/chat/r240b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "12 echo lines: 10 rows, compass and clock above the log"},
    {"path": "artifacts/implement-d433-w88/chat/r200_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x200, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows, compass off screen"},
    {"path": "artifacts/implement-d433-w88/chat/r144_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x144, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "log top off screen, 8 of 10 rows visible"},
-   {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"}
+   {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"},
+   {"path": "artifacts/implement-084c-w647/e2rd/ref-append-hidden.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json", "note": "A new line slides into the idle-hidden log after a wrapped line: one row only"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
@@ -321,7 +322,8 @@
   ],
   "log/full-screen": [
    {"path": "artifacts/implement-084c-w302/item2_full_log/off_full_open.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Full-screen log, Multi-window OFF, tab strip on top"},
-   {"path": "artifacts/implement-084c-w302/item2_full_log/v_full_open_w1focus.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Full-screen log, Multi-window Vertical, Window 1 tab"}
+   {"path": "artifacts/implement-084c-w302/item2_full_log/v_full_open_w1focus.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Full-screen log, Multi-window Vertical, Window 1 tab"},
+   {"path": "artifacts/implement-084c-w647/0v2r8/clean/click_Shout_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json", "note": "Full-screen log after a pointer click on the Shout tab: Window 1 stays selected"}
   ],
   "log/settings": [
    {"path": "artifacts/implement-084c-w302/item2_full_log/log_settings_w1_say_on.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Log settings, Window 1, Say ON"}
@@ -564,11 +566,20 @@
   "windows/window2": [
    {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
   ],
+  "world/lower-jeuno-tower-window": [
+   {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
+  ],
   "world/objective-fence": [
    {"path": "artifacts/implement-084c-w421/r3b-y063.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -89.2, pillars 240..345 (8), r3 ring on character"},
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
+  ],
+  "world/selbina-pier-sea-0357": [
+   {"path": "artifacts/implement-d433-w108/sel_0357_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
+  ],
+  "world/selbina-pier-sea-1200": [
+   {"path": "artifacts/implement-d433-w108/sel_1200_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
   ],
   "world/selbina-water": [
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"}
@@ -582,6 +593,9 @@
   ],
   "zone/235-interior-dark": [
    {"path": "artifacts/implement-084c-w641/bastok_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Bastok Markets (-158.4,-4.839,-117), Vana 14:40, near-black room"}
+   ],
+  "world/zone44-spawn": [
+   {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}
   ]
  }
 }

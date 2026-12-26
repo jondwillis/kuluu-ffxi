@@ -11702,6 +11702,72 @@
    "bead": "kuluu-next-fk50.89",
    "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): chase and melee (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both clients frame the approach and melee swings with hit effect and damage lines. Magic disabled and HP_STANDBACK -1 to make it walk.",
+   "bead": "kuluu-next-w7r7.14",
+   "evidence": "artifacts/implement-084c-w636/b/{chase,chase-ref,chase-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Head, left wing and timing agree. On the settled corpse Kuluu draws more of the right wing, over the rising hillside, with a hanging tip. Cause not isolated: entity state reads height -15.75 in the reference and -17 (server value) in Kuluu, so floor snap or terrain occlusion is possible.",
+   "bead": "kuluu-next-w7r7.167",
+   "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ceizak Battlegrounds weather sheets on point lists (weat fis1 d000, g000, b000): element motion along the authored path",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-084c-w645 2026-12-26: reference elements move on sak1..sak4 point lists (d000 0.04 units a frame); Kuluu keeps them at the generator origin, speed 0.",
+   "bead": "kuluu-next-dwfc.4.46",
+   "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57, 9:35 and 11:57, with no per-tile panels",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at 3:57 and 11:57; no panels in either client.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): sky just above the sea horizon",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 87d7505a4 draws a dark strip about 10 px high above the reference sea horizon: 42/44/50 against 79/76/68 at 3:57, 67/82/89 against 131/158/185 at 11:57.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 44 Abdhaljs Isle-Purgonorgo terrain colour at Vana 9:12 from the !zone spawn: sand, shallow water, pier and rock under the red terrain sun",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: per-channel means 0.98 to 1.04 of the reference; the reference is equally pink.",
+   "bead": "kuluu-next-fk50.183",
+   "evidence": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno tower window at Vana 22:55: glass and frame colour",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: bead crop 28/29/37 against reference 27/28/36; glass and frame 0.97 to 1.03 per channel.",
+   "bead": "kuluu-next-fk50.142",
+   "evidence": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
   }
  ]
 }

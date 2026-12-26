@@ -1,0 +1,84 @@
+{
+ "id": "lower-jeuno-tower-window-paired-implement-d433-w108-20261226",
+ "bead": "kuluu-next-fk50.142",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "87d7505a4, baseline",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "Both clients setPos(-112,-1.2,-171.1,128,245), default zone-in view, Vana 22:55. Reference eye (-108,-3.22,-171.10); Kuluu eye (-108,-3.21,-171.10). Mean RGB per box on 1280x720 frames.",
+ "results": {
+  "boxes_reference_kuluu": {
+   "bead_crop [622,100,640,130]": [
+    [
+     27.3,
+     28.4,
+     35.5
+    ],
+    [
+     28.2,
+     29.2,
+     36.5
+    ]
+   ],
+   "glass_upper [618,120,650,145]": [
+    [
+     17.3,
+     19.5,
+     26.2
+    ],
+    [
+     17.5,
+     19.9,
+     26.5
+    ]
+   ],
+   "glass_lower [618,155,650,182]": [
+    [
+     26.9,
+     28.8,
+     37.7
+    ],
+    [
+     27.2,
+     29.2,
+     38.2
+    ]
+   ],
+   "frame_left_edge [608,135,614,180]": [
+    [
+     35.5,
+     34.9,
+     42.7
+    ],
+    [
+     34.7,
+     33.9,
+     41.8
+    ]
+   ],
+   "tower_stone [585,60,605,100]": [
+    [
+     51.3,
+     42.8,
+     49.4
+    ],
+    [
+     50.9,
+     42.5,
+     49.0
+    ]
+   ]
+  },
+  "range": "Kuluu/reference 0.97 to 1.03 per channel; the earlier 18/18/21 against 23/24/28 gap is gone"
+ },
+ "not_run": "The lit lamp: it does not light on the shared server.",
+ "result": "matched",
+ "evidence": "artifacts/implement-d433-w108/ (lj_2255_ref.png, lj_2255_kuluu.png, lj_2255_window.png)"
+}

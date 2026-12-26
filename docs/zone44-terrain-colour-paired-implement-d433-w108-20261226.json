@@ -1,0 +1,120 @@
+{
+ "id": "zone44-terrain-colour-paired-implement-d433-w108-20261226",
+ "bead": "kuluu-next-fk50.183",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "87d7505a4, baseline",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "Both clients !zone 44 (spawn 521.6,-3,563, heading 64), Vana 9:12, one pair. Reference eye (521.6,-5.70,567) and look (521.6,-4.20,563) from FFXI_MOTIONLOG; Kuluu eye (521.6,-5.70,567). Mean RGB per box on 1280x720 frames.",
+ "results": {
+  "boxes_reference_kuluu": {
+   "sand_far [100,150,330,200]": [
+    [
+     214.1,
+     121.9,
+     112.1
+    ],
+    [
+     212.2,
+     121.2,
+     111.4
+    ]
+   ],
+   "sand_right [1000,240,1120,280]": [
+    [
+     201.3,
+     115.0,
+     106.9
+    ],
+    [
+     200.3,
+     114.8,
+     106.7
+    ]
+   ],
+   "shallow_water_left [60,380,380,500]": [
+    [
+     160.9,
+     112.6,
+     103.9
+    ],
+    [
+     158.9,
+     111.3,
+     102.7
+    ]
+   ],
+   "shallow_water_right [900,380,1220,500]": [
+    [
+     160.7,
+     112.4,
+     103.7
+    ],
+    [
+     158.2,
+     110.8,
+     102.3
+    ]
+   ],
+   "pier_planks [500,380,590,480]": [
+    [
+     68.1,
+     38.7,
+     30.1
+    ],
+    [
+     67.6,
+     38.5,
+     29.9
+    ]
+   ],
+   "pier_front [560,600,700,700]": [
+    [
+     48.5,
+     30.3,
+     23.5
+    ],
+    [
+     48.3,
+     30.2,
+     23.4
+    ]
+   ],
+   "rock_wall [420,10,640,100]": [
+    [
+     60.3,
+     45.0,
+     35.2
+    ],
+    [
+     62.3,
+     46.0,
+     36.3
+    ]
+   ],
+   "rock_right [780,20,900,100]": [
+    [
+     45.1,
+     32.4,
+     27.4
+    ],
+    [
+     46.9,
+     33.4,
+     28.3
+    ]
+   ]
+  },
+  "range": "Kuluu/reference 0.98 to 1.04 per channel"
+ },
+ "cause": "The pink is the zone 44 light data at this hour (implement-8d80-w36 DAT read); the reference draws it too.",
+ "result": "matched",
+ "evidence": "artifacts/implement-d433-w108/ (z44_0913_ref.png, z44_0913_kuluu.png)"
+}
