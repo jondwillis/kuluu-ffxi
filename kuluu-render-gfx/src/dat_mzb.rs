@@ -3858,7 +3858,7 @@ pub fn auto_load_zone_geometry_system(
     mmb_queue
         .pending
         .retain(|r| !(r.entity_id.is_none() && r.world_transform.is_some()));
-    mmb_in_flight.tasks.clear();
+    mmb_in_flight.clear();
     last.file_id = current;
 
     match current {

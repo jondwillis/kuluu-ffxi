@@ -1,6 +1,5 @@
 #![cfg(not(target_arch = "wasm32"))]
 
-use std::collections::hash_map::Entry;
 use std::fs;
 
 use bevy::asset::RenderAssetUsages;
@@ -9,8 +8,6 @@ use bevy::ecs::system::ScheduleSystem;
 use bevy::image::Image;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use bevy::tasks::futures_lite::future;
-use bevy::tasks::{AsyncComputeTaskPool, Task};
 use ffxi_dat::mmb::{parse_models, MmbHeader};
 use ffxi_dat::texture::{decode_texture, DecodedTexture};
 use ffxi_dat::{mmb, walk, ChunkKind, DatRoot};
@@ -20,6 +17,9 @@ use crate::zone_texture::decoded_texture_to_image;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::schedule_sets::{zone_load_sets, ZoneLoadSet};
 use kuluu_render_core::target_state::TrackedEntities;
+
+mod in_flight;
+pub use in_flight::MmbLoadInFlight;
 
 #[derive(Component)]
 pub struct MmbOverlay;
@@ -89,26 +89,6 @@ fn mmb_origin_moved(last_eval_pos: Option<Vec3>, pos: Option<Vec3>) -> bool {
 #[derive(Resource, Default)]
 pub struct MmbParseCache {
     pub by_asset: std::collections::HashMap<(u32, usize), Option<LoadedMmb>>,
-}
-
-/// Release the decoded texels every cached chunk of `file_id` holds, once that
-/// file's `MmbTexPools` entry owns the uploaded handles. A file's Img chunks are
-/// collected into *every* chunk's `LoadedMmb`, so the cache otherwise keeps one
-/// full copy of the file's texture set per cached chunk index.
-fn drop_pooled_textures(cache: &mut MmbParseCache, file_id: u32) {
-    for ((fid, _), entry) in cache.by_asset.iter_mut() {
-        if *fid != file_id {
-            continue;
-        }
-        if let Some(loaded) = entry {
-            loaded.textures = Vec::new();
-        }
-    }
-}
-
-#[derive(Resource, Default)]
-pub struct MmbLoadInFlight {
-    pub tasks: std::collections::HashMap<(u32, usize), Task<Option<LoadedMmb>>>,
 }
 
 /// One file's uploaded textures: by local name, and the first one in file order.
@@ -318,7 +298,6 @@ pub struct NamedTexture {
 
 pub struct LoadedMmb {
     pub submeshes: Vec<MmbSubMesh>,
-    pub textures: Vec<NamedTexture>,
 
     pub asset_name: String,
 
@@ -339,24 +318,25 @@ fn named_textures(chunks: &[ffxi_dat::Chunk<'_>]) -> Vec<NamedTexture> {
         .collect()
 }
 
-fn load_file_textures(root: &DatRoot, file_id: u32) -> Result<Vec<NamedTexture>, String> {
+fn read_dat(root: &DatRoot, file_id: u32) -> Result<Vec<u8>, String> {
     let location = root
         .resolve(file_id)
         .map_err(|e| format!("resolve({file_id}): {e}"))?;
     let path = location.path_under(root);
-    let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
-    let chunks: Vec<_> = walk(&bytes).filter_map(Result::ok).collect();
-    Ok(named_textures(&chunks))
+    fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))
+}
+
+fn file_textures(bytes: &[u8]) -> Vec<NamedTexture> {
+    let chunks: Vec<_> = walk(bytes).filter_map(Result::ok).collect();
+    named_textures(&chunks)
 }
 
 pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<LoadedMmb, String> {
-    let location = root
-        .resolve(file_id)
-        .map_err(|e| format!("resolve({file_id}): {e}"))?;
-    let path = location.path_under(root);
-    let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    parse_mmb(&read_dat(root, file_id)?, chunk_idx)
+}
 
-    let chunks: Vec<_> = walk(&bytes).filter_map(Result::ok).collect();
+fn parse_mmb(bytes: &[u8], chunk_idx: usize) -> Result<LoadedMmb, String> {
+    let chunks: Vec<_> = walk(bytes).filter_map(Result::ok).collect();
     let chunk = chunks.get(chunk_idx).ok_or_else(|| {
         format!(
             "file has {} chunks, idx {chunk_idx} out of range",
@@ -375,8 +355,6 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
     let header = MmbHeader::parse(&decrypted).map_err(|e| format!("header parse: {e}"))?;
 
     let models = parse_models(&decrypted);
-
-    let textures = named_textures(&chunks);
 
     let mut out = Vec::with_capacity(models.len());
     for m in &models {
@@ -440,7 +418,6 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
     let zone_mesh_name = header.zone_mesh_name();
     Ok(LoadedMmb {
         submeshes: out,
-        textures,
         asset_name,
         zone_mesh_name,
     })
@@ -622,25 +599,19 @@ pub fn process_load_mmb_requests(
     ),
     actor_root: Res<kuluu_render_core::dat_root::ActorDatRoot>,
 ) {
-    let mut newly_parsed: Vec<((u32, usize), Option<LoadedMmb>)> = Vec::new();
-    in_flight.tasks.retain(
-        |asset, task| match future::block_on(future::poll_once(task)) {
-            Some(result) => {
-                newly_parsed.push((*asset, result));
-                false
-            }
-            None => true,
-        },
-    );
-    let parse_completed = !newly_parsed.is_empty();
-    for (asset, mut result) in newly_parsed {
-        if tex_pools_res.by_file.contains_key(&asset.0) {
-            if let Some(loaded) = result.as_mut() {
-                loaded.textures = Vec::new();
-            }
-        }
+    let newly_parsed = in_flight.take_models();
+    let decoded = in_flight.take_textures();
+    let parse_completed = !newly_parsed.is_empty() || !decoded.is_empty();
+    for (asset, result) in newly_parsed {
         parse_cache.by_asset.entry(asset).or_insert(result);
     }
+    for (file_id, textures) in decoded {
+        tex_pools_res
+            .by_file
+            .entry(file_id)
+            .or_insert_with(|| pool_textures(&textures, settings.texture_quality(), &mut images));
+    }
+    in_flight.release_idle_files();
 
     let pending_before = queue.pending.len();
     queue.pending.extend(events.read().copied());
@@ -703,10 +674,8 @@ pub fn process_load_mmb_requests(
         }
     };
 
-    const HEAVY: usize = 8;
     let pace = MmbLoadPace::new(arrival.is_some_and(|arrival| arrival.is_loading()));
     let mut spawned = 0usize;
-    let mut newly_pooled: Vec<u32> = Vec::new();
     let mut retained: std::collections::VecDeque<LoadMmbRequest> =
         std::collections::VecDeque::with_capacity(queue.pending.len());
 
@@ -744,18 +713,6 @@ pub fn process_load_mmb_requests(
                     continue;
                 }
 
-                let pool_exists = tex_pools_res.by_file.contains_key(&req.file_id);
-                let cost = if pool_exists { 1 } else { HEAVY };
-                if spawned > 0 && spawned + cost > pace.spawn_budget {
-                    queue.budget_deferred = true;
-                    queue.near_placements_waiting |= is_zone_placement(&req);
-                    retained.push_back(req);
-                    continue;
-                }
-                spawned += cost;
-
-                let texture_count = loaded.textures.len();
-                let quality = settings.texture_quality();
                 // A sub-area interior names textures that only its zone's DAT holds (Ru'Aun
                 // Gardens floors), so the zone pool backs the interior's own.
                 let zone_file = (req.slot == crate::dat_mzb::ZONE_SLOT_SUB_AREA)
@@ -765,21 +722,22 @@ pub fn process_load_mmb_requests(
                     })
                     .flatten()
                     .filter(|&zone_file| zone_file != req.file_id);
-                if let (Some(zone_file), Some(root)) = (zone_file, actor_root.0.as_deref()) {
-                    if let Entry::Vacant(slot) = tex_pools_res.by_file.entry(zone_file) {
-                        match load_file_textures(root, zone_file) {
-                            Ok(textures) => {
-                                slot.insert(pool_textures(&textures, quality, &mut images));
-                                newly_pooled.push(zone_file);
-                            }
-                            Err(e) => warn!("MMB: zone textures for an interior: {e}"),
-                        }
+                let mut textures_wait = false;
+                for file_id in [Some(req.file_id), zone_file].into_iter().flatten() {
+                    if !tex_pools_res.by_file.contains_key(&file_id) {
+                        in_flight.request_textures(&actor_root.0, file_id);
+                        textures_wait = true;
                     }
                 }
-                tex_pools_res
-                    .by_file
-                    .entry(req.file_id)
-                    .or_insert_with(|| pool_textures(&loaded.textures, quality, &mut images));
+                let over_budget = spawned >= pace.spawn_budget;
+                queue.budget_deferred |= over_budget;
+                if textures_wait || over_budget {
+                    queue.near_placements_waiting |= is_zone_placement(&req);
+                    retained.push_back(req);
+                    continue;
+                }
+                spawned += 1;
+
                 let Some(pool) = tex_pools_res.by_file.get(&req.file_id) else {
                     continue;
                 };
@@ -788,32 +746,13 @@ pub fn process_load_mmb_requests(
                     .map(|pool| &pool.0);
                 let tex_by_name = &pool.0;
                 let first_texture = pool.1.clone();
-                if !pool_exists {
-                    newly_pooled.push(req.file_id);
-                }
-                let texture_count = texture_count.max(tex_by_name.len());
+                let texture_count = tex_by_name.len();
 
                 if tracing::enabled!(target: "kuluu_render::dat_mmb", tracing::Level::DEBUG)
                     && mmb_logged.insert((req.file_id, req.chunk_idx))
                 {
-                    let mut img_stats: Vec<(String, u8, u8)> = loaded
-                        .textures
-                        .iter()
-                        .filter(|nt| !nt.name.is_empty())
-                        .map(|nt| {
-                            let (mut amin, mut amax) = (255u8, 0u8);
-                            for px in nt.texture.rgba.as_chunks::<4>().0 {
-                                amin = amin.min(px[3]);
-                                amax = amax.max(px[3]);
-                            }
-                            (nt.name.clone(), amin, amax)
-                        })
-                        .collect();
-                    img_stats.sort_by(|a, b| a.0.cmp(&b.0));
-                    let img_names: Vec<String> = img_stats
-                        .into_iter()
-                        .map(|(n, amin, amax)| format!("{n} α[{amin}..{amax}]"))
-                        .collect();
+                    let mut img_names: Vec<&str> = tex_by_name.keys().map(String::as_str).collect();
+                    img_names.sort_unstable();
                     let mut requested: Vec<&str> = loaded
                         .submeshes
                         .iter()
@@ -1090,20 +1029,9 @@ pub fn process_load_mmb_requests(
                 }
             }
             None => {
-                if !in_flight.tasks.contains_key(&asset)
-                    && in_flight.tasks.len() < pace.max_in_flight
-                {
-                    let pool = AsyncComputeTaskPool::get();
-                    let (file_id, chunk_idx) = (req.file_id, req.chunk_idx);
-                    let root_arc = actor_root.0.clone();
-                    in_flight.tasks.insert(
-                        asset,
-                        pool.spawn(async move {
-                            let root =
-                                kuluu_render_core::dat_root::resolve_actor_root(root_arc).ok()?;
-                            load_mmb(&root, file_id, chunk_idx).ok()
-                        }),
-                    );
+                in_flight.request_model(&actor_root.0, asset, pace.max_in_flight);
+                if !tex_pools_res.by_file.contains_key(&req.file_id) {
+                    in_flight.request_textures(&actor_root.0, req.file_id);
                 }
                 queue.near_placements_waiting |= is_zone_placement(&req);
                 retained.push_back(req);
@@ -1111,9 +1039,6 @@ pub fn process_load_mmb_requests(
         }
     }
     queue.pending = retained;
-    for file_id in newly_pooled {
-        drop_pooled_textures(&mut parse_cache, file_id);
-    }
 
     if diag_file_id.is_some() {
         for (fid, examples) in &diag_zero_submesh {
@@ -1266,15 +1191,13 @@ fn mesh_debug_bundle(
 #[cfg(test)]
 mod tests {
     use super::{
-        drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins,
-        mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
-        LoadedMmb, MmbLoadOrigins, MmbLoadPace, MmbLoadRadii, MmbParseCache, NamedTexture,
-        MMB_REEVAL_MOVE_YALMS,
+        mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins, mmb_repass_needed,
+        submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest, MmbLoadOrigins,
+        MmbLoadPace, MmbLoadRadii, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
     use ffxi_dat::mzb::NO_SUB_AREA_LINK;
-    use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
     const NOWHERE: MmbLoadOrigins = MmbLoadOrigins {
         player: None,
@@ -1630,51 +1553,6 @@ mod tests {
             );
         }
     }
-
-    #[test]
-    fn pooled_file_drops_its_decoded_texture_bytes() {
-        fn chunk() -> Option<LoadedMmb> {
-            Some(LoadedMmb {
-                submeshes: Vec::new(),
-                textures: vec![NamedTexture {
-                    name: "tex".to_string(),
-                    texture: DecodedTexture {
-                        width: 1,
-                        height: 1,
-                        format_tag: TexFormat::Bgra32,
-                        alpha_scale: ffxi_dat::texture::AlphaScale::Stored,
-                        rgba: vec![0xFF; 4],
-                    },
-                }],
-                asset_name: "asset".to_string(),
-                zone_mesh_name: "mesh".to_string(),
-            })
-        }
-
-        let mut cache = MmbParseCache::default();
-        cache.by_asset.insert((10, 0), chunk());
-        cache.by_asset.insert((10, 1), chunk());
-        cache.by_asset.insert((11, 0), chunk());
-
-        drop_pooled_textures(&mut cache, 10);
-
-        for idx in [0usize, 1] {
-            let entry = cache.by_asset[&(10, idx)].as_ref().expect("cached chunk");
-            assert!(
-                entry.textures.is_empty(),
-                "a pooled file's chunks must not keep a duplicate of its decoded texels"
-            );
-        }
-        assert_eq!(
-            cache.by_asset[&(11, 0)]
-                .as_ref()
-                .expect("cached chunk")
-                .textures
-                .len(),
-            1,
-            "an unpooled file must keep its texels: it has no uploaded handles yet"
-        );
-    }
 }
 
 #[cfg(test)]
@@ -1746,7 +1624,7 @@ mod real_dat_interior_texture_tests {
         let interior_file = ffxi_dat::sub_area::sub_area_file_id(RUAUN_INTERIOR);
         let mut images = Assets::<Image>::default();
         let mut pool = |file_id| {
-            let textures = load_file_textures(&root, file_id).expect("textures");
+            let textures = file_textures(&read_dat(&root, file_id).expect("bytes"));
             pool_textures(&textures, TextureQuality::default(), &mut images)
         };
         let (zone, _) = pool(zone_file);

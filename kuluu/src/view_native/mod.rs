@@ -1145,12 +1145,14 @@ fn drain_mzb_load_state(
 
 fn drain_mmb_load_state(
     mut queue: ResMut<kuluu_render::dat_mmb::MmbLoadQueue>,
+    mut in_flight: ResMut<kuluu_render::dat_mmb::MmbLoadInFlight>,
     mut parse_cache: ResMut<kuluu_render::dat_mmb::MmbParseCache>,
     mut tex_pools: ResMut<kuluu_render::dat_mmb::MmbTexPools>,
     mut handle_cache: ResMut<kuluu_render::dat_mmb::MmbHandleCache>,
 ) {
     let dropped_queued = queue.pending.len();
     queue.pending.clear();
+    in_flight.clear();
     parse_cache.by_asset.clear();
     tex_pools.by_file.clear();
     handle_cache.mesh.clear();
