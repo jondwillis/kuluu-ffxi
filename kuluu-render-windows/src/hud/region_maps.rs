@@ -876,7 +876,7 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::region_map_markers::HeroismGauge;
+    use super::super::region_map_markers::{BattleMark, HeroismGauge};
     use super::*;
     use ffxi_dat::conquest_regions::LabelSide;
     use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
@@ -1422,6 +1422,33 @@ mod tests {
             &["Controlled Areas", "Fortifications"],
         );
         assert_eq!(gauges(&mut app), 0);
+    }
+
+    #[test]
+    fn a_campaign_area_in_battle_takes_the_sword_mark() {
+        let marks = |battle| {
+            let mut app = App::new();
+            app.add_plugins(RegionMapsPresentationPlugin)
+                .init_resource::<SceneState>()
+                .insert_resource(page(RegionMap::Campaign.page()));
+            let mut data = campaign_data();
+            if let Some(zone) = data.zones[1].as_mut() {
+                zone.battle = battle;
+            }
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .campaign = Some(data);
+            install_map_image(&mut app, RegionMap::Campaign);
+            install_markers(&mut app, RegionMap::Campaign, campaign_markers());
+            app.update();
+            app.world_mut()
+                .query::<&BattleMark>()
+                .iter(app.world())
+                .count()
+        };
+        assert_eq!(marks(false), 0);
+        assert_eq!(marks(true), 1);
     }
 
     #[test]
