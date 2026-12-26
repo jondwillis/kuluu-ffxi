@@ -45,11 +45,11 @@
   },
   {
    "family": "hud",
-   "scenario": "Weather indicator for rain, snow and thunder",
+   "scenario": "Weather indicator for snow",
    "status": "unverified",
-   "bead": "kuluu-next-hnb3t",
+   "bead": "kuluu-next-h465k",
    "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
-   "reason": "Rain (14x15 against 13x15 px) and thunder (16x16 against 16x16 px) are within tolerance. Snow has no stored reference frame.",
+   "reason": "Snow has no stored reference frame. Rain and thunder have their own row.",
    "identity": "d433-w83-9d8c492e0"
   },
   {
@@ -561,6 +561,15 @@
    "evidence": "artifacts/implement-d433-w83/k800-mapscreen.png; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
    "identity": "d433-w83-9d8c492e0",
    "reason": "Both clients draw the chat log and party box over the map at 800x310."
+  },
+  {
+   "family": "hud",
+   "scenario": "Weather indicator for rain and thunder",
+   "status": "matched",
+   "reason": "Within tolerance: rain 14x15 against 13x15 px and thunder 16x16 against 16x16 px, same position.",
+   "bead": "kuluu-next-hnb3t",
+   "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0"
   }
  ]
 }
