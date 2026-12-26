@@ -11,6 +11,8 @@ pub mod steam_shortcut;
 #[cfg(feature = "native-window")]
 pub mod ability_order_store;
 #[cfg(feature = "native-window")]
+pub mod auction_sort_store;
+#[cfg(feature = "native-window")]
 pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;

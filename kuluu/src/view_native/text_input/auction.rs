@@ -1,5 +1,6 @@
 use super::*;
 
+use kuluu_render::hud::auction::sort_memory::SortKey;
 use kuluu_render::hud::auction::{
     self, AhNode, AhRegion, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay,
     HistoryReturn, ItemMenuUse, SaleUnit, SellPick, SortChoice, YesNo,
@@ -630,19 +631,13 @@ pub(super) fn auction_confirm(
                     screen.screen = AhScreen::Category { path, cursor: 0 };
                 }
                 Some(AhNode::Leaf(l)) => {
-                    // The reference keeps a chosen Defense or Resistance
-                    // order across leaving and re-entering a category and
-                    // drops the Race narrow (f6s0.47). Job is unpaired and
-                    // clears with Race.
-                    screen.sorts.clear();
+                    // The category's own order comes back on every entry. The
+                    // reference dropped the Race narrow here. Job is unpaired
+                    // and clears with Race.
                     screen.job_filter = false;
                     screen.race_filter = false;
                     let category = l.id;
-                    screen.client_sort = screen.client_sort.filter(|kept| {
-                        auction::sort_rows(category).iter().any(
-                            |(_, choice, _)| matches!(choice, SortChoice::Client(o) if o == kept),
-                        )
-                    });
+                    (screen.sorts, screen.client_sort) = screen.sort_memory.request(category);
                     screen.browse_path = path.clone();
                     screen.browse_leaf = cursor;
                     browse(screen, scene_state, cmd_tx, category);
@@ -727,8 +722,12 @@ pub(super) fn auction_confirm(
             let leaf = screen.browse_leaf_node()?;
             let rows = auction::sort_rows(leaf.id);
             let (_, choice, _) = rows.get(sort_cursor)?;
+            if let Some(key) = SortKey::of(*choice) {
+                screen.sort_memory.choose(leaf.id, key);
+            }
             match choice {
                 SortChoice::Reset => {
+                    screen.sort_memory.clear(leaf.id);
                     screen.sorts.clear();
                     screen.job_filter = false;
                     screen.race_filter = false;
@@ -2333,6 +2332,39 @@ mod plugin_tests {
         std::iter::from_fn(|| rx.try_recv().ok())
             .inspect(|cmd| assert!(matches!(cmd, AgentCommand::AhBrowse { .. }), "{cmd:?}"))
             .count()
+    }
+
+    #[test]
+    fn a_category_opens_with_its_kept_order_until_reset() {
+        use kuluu_render::hud::auction::ClientSort;
+
+        let (mut app, mut rx) = app(true);
+        open_body_list(&mut app, &race_list());
+        let mut reenter = |app: &mut App| {
+            press(app, Key::Escape);
+            while rx.try_recv().is_ok() {}
+            press(app, Key::Enter);
+            match rx.try_recv() {
+                Ok(AgentCommand::AhBrowse { sorts, .. }) => sorts,
+                other => panic!("expected a search, got {other:?}"),
+            }
+        };
+
+        choose_sort(&mut app, SortChoice::Client(ClientSort::Resistance));
+        assert!(reenter(&mut app).is_empty());
+        assert_eq!(screen(&app).client_sort, Some(ClientSort::Resistance));
+
+        let level = ffxi_proto::search::SORT_LEVEL_DESC;
+        choose_sort(&mut app, SortChoice::Param(level));
+        assert_eq!(reenter(&mut app), [level]);
+        assert_eq!(screen(&app).client_sort, None);
+
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(reenter(&mut app), [level]);
+        assert!(!screen(&app).race_filter);
+
+        choose_sort(&mut app, SortChoice::Reset);
+        assert!(reenter(&mut app).is_empty());
     }
 
     #[test]
