@@ -11,7 +11,11 @@
 //! Each `actors` entry carries the server id, the 0x33/0x92/0x94 booleans, the 0x81 blink hold,
 //! the talk state (0x1E/0x4A/0x79 start, 0x7B stop), the 0x95 event model variant (null outside
 //! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
-//! actor no event touched, which the `actors` list omits. The reading reports state only.
+//! actor no event touched, which the `actors` list omits. `model_words` holds +0x128 for every
+//! scene entity. There and in `actors`, +0x128 also carries the render model-ready marks, bits
+//! 29 and 31. The reading reports state only.
+
+use std::collections::HashMap;
 
 use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
@@ -24,7 +28,10 @@ pub(super) fn reading(
     snapshot: Option<&SceneSnapshot>,
     controls: &super::HostControlRequests,
 ) -> serde_json::Value {
-    response(snapshot, controls.weather_transition.as_deref())
+    let marks = snapshot
+        .map(|snapshot| controls.model_ready.of(snapshot))
+        .unwrap_or_default();
+    response(snapshot, controls.weather_transition.as_deref(), &marks)
 }
 
 fn tag_text(tag: [u8; 4]) -> String {
@@ -44,6 +51,7 @@ fn object_json(object: WeatherObject) -> serde_json::Value {
 pub(super) fn response(
     snapshot: Option<&SceneSnapshot>,
     sky: Option<&WeatherTransition>,
+    marks: &HashMap<u32, u32>,
 ) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
         return serde_json::json!({"query": "event_state", "status": "scene_unavailable"});
@@ -53,6 +61,8 @@ pub(super) fn response(
     let saved = active.then_some(EventWind::REST);
     let weather = snapshot.event_weather;
     let rest = EventActorFlags::default();
+    let word_128 =
+        |flags: &EventActorFlags, id: u32| flags.word_128() | marks.get(&id).copied().unwrap_or(0);
     serde_json::json!({
         "query": "event_state",
         "status": "ok",
@@ -78,6 +88,10 @@ pub(super) fn response(
             "0x12c": rest.word_12c(),
             "0x148": rest.word_148(),
         },
+        "model_words": snapshot.entities.iter().map(|e| serde_json::json!({
+            "id": e.id,
+            "0x128": word_128(&snapshot.event_actor_flags_of(e.id), e.id),
+        })).collect::<Vec<_>>(),
         "actors": snapshot.event_actor_flags.iter().map(|f| serde_json::json!({
             "id": f.id,
             "floor_snap_hold": f.floor_snap_hold,
@@ -91,7 +105,7 @@ pub(super) fn response(
             "model_variant": f.event_model_variant(),
             "words": {
                 "0x120": f.word_120(),
-                "0x128": f.word_128(),
+                "0x128": word_128(f, f.id),
                 "0x12c": f.word_12c(),
                 "0x148": f.word_148(),
             },
@@ -116,13 +130,16 @@ mod tests {
 
     #[test]
     fn missing_scene_is_reported() {
-        assert_eq!(response(None, None)["status"], "scene_unavailable");
+        assert_eq!(
+            response(None, None, &HashMap::new())["status"],
+            "scene_unavailable"
+        );
     }
 
     #[test]
     fn reports_the_override_and_the_flag_bits() {
         let mut snapshot = SceneSnapshot::default();
-        let rest = response(Some(&snapshot), None);
+        let rest = response(Some(&snapshot), None, &HashMap::new());
         assert_eq!(rest["wind"]["active"], false);
         assert_eq!(rest["wind"]["base"], 4);
         assert_eq!(rest["wind"]["width"], 10);
@@ -136,7 +153,7 @@ mod tests {
             op_a5: true,
             ..Default::default()
         }];
-        let reading = response(Some(&snapshot), None);
+        let reading = response(Some(&snapshot), None, &HashMap::new());
         assert_eq!(reading["wind"]["active"], true);
         assert_eq!(reading["wind"]["base"], 0);
         assert_eq!(reading["wind"]["width"], 1);
@@ -159,7 +176,7 @@ mod tests {
             weather_transition_minutes: 5,
             ..Default::default()
         };
-        let reading = response(Some(&snapshot), None);
+        let reading = response(Some(&snapshot), None, &HashMap::new());
         assert_eq!(reading["weather"]["active"], false);
         assert!(reading["weather"]["weather"].is_null());
         assert!(reading["weather"]["objects"].is_null());
@@ -169,7 +186,7 @@ mod tests {
             weather: 2,
             fade_seconds: 30,
         });
-        let reading = response(Some(&snapshot), None);
+        let reading = response(Some(&snapshot), None, &HashMap::new());
         assert_eq!(reading["weather"]["active"], true);
         assert_eq!(reading["weather"]["weather"], 2);
         assert_eq!(reading["weather"]["fade_seconds"], 30);
@@ -183,7 +200,7 @@ mod tests {
         sky.snap(*b"mist");
         sky.begin(*b"clod", 10.0, 3.6);
         sky.advance(10.9);
-        let weather = &response(Some(&snapshot), Some(&sky))["weather"];
+        let weather = &response(Some(&snapshot), Some(&sky), &HashMap::new())["weather"];
         assert_eq!(weather["tag"], "clod");
         assert_eq!(weather["weight"], 0.25);
         let objects = weather["objects"].as_array().unwrap();
@@ -212,12 +229,28 @@ mod tests {
             }],
             ..Default::default()
         };
-        let actor = &response(Some(&snapshot), None)["actors"][0];
+        let actor = &response(Some(&snapshot), None, &HashMap::new())["actors"][0];
         assert_eq!(actor["blink_held"], true);
         assert_eq!(actor["talking"], true);
         assert_eq!(actor["looking_at_point"], false);
         assert_eq!(actor["model_variant"], 0);
         assert_eq!(actor["words"]["0x12c"].as_u64().unwrap() & 0x300, 0x100);
         assert_eq!(actor["words"]["0x148"], 6);
+    }
+
+    #[test]
+    fn ors_the_model_ready_marks_into_word_128() {
+        let snapshot = SceneSnapshot {
+            event_actor_flags: vec![EventActorFlags {
+                id: 644,
+                op_7c_cleared: true,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let marks = HashMap::from([(644, 0xA000_0000)]);
+        let reading = response(Some(&snapshot), None, &marks);
+        assert_eq!(reading["actors"][0]["words"]["0x128"], 0xA000_0001_u32);
+        assert_eq!(reading["rest_words"]["0x128"], 0x2_0001);
     }
 }

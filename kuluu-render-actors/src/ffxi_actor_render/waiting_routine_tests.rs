@@ -102,15 +102,42 @@ fn the_model_ready_step_picks_the_initial_motion_by_animation_byte() {
 }
 
 #[test]
+fn a_seated_own_character_is_seated_at_its_model_ready_step() {
+    let snapshot = kuluu_snapshot::SceneSnapshot {
+        self_char_id: Some(7),
+        self_server_status: 0x3F,
+        ..Default::default()
+    };
+    let own = model_ready_animation(&snapshot, 7, Some(0));
+    assert_eq!(initial_motion(false, own), InitialMotion::Seated);
+    let other = model_ready_animation(&snapshot, 8, Some(0));
+    assert_eq!(initial_motion(false, other), InitialMotion::Load);
+}
+
+#[test]
 fn a_model_rebuild_repeats_the_model_ready_step() {
     let first = Entity::from_raw_u32(10).unwrap();
     let rebuilt = Entity::from_raw_u32(11).unwrap();
     let mut init_roots = HashMap::new();
     let settled = |_: u32| InitialMotion::LoadThenSettled;
 
-    let ready = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    let mut stepped = Vec::new();
+
+    let ready = model_ready_routines(
+        &mut init_roots,
+        vec![(7, INIT)],
+        |_| Some(first),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
-    let again = model_ready_routines(&mut init_roots, vec![(7, INIT)], |_| Some(first), settled);
+    let again = model_ready_routines(
+        &mut init_roots,
+        vec![(7, INIT)],
+        |_| Some(first),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(
         again,
         vec![(7, INIT)],
@@ -118,8 +145,15 @@ fn a_model_rebuild_repeats_the_model_ready_step() {
     );
 
     let owed = rebuilt_root_inits(&init_roots, [(7, rebuilt)], |_| false, |_| 0);
-    let ready = model_ready_routines(&mut init_roots, owed, |_| Some(rebuilt), settled);
+    let ready = model_ready_routines(
+        &mut init_roots,
+        owed,
+        |_| Some(rebuilt),
+        settled,
+        |root| stepped.push(root),
+    );
     assert_eq!(ready, vec![(7, INIT), (7, *b"inte")]);
+    assert_eq!(stepped, [first, rebuilt], "one step for each build");
 }
 
 #[test]
@@ -132,6 +166,7 @@ fn a_seated_build_records_its_root_without_init() {
         vec![(7, INIT), (7, INI1)],
         |_| Some(first),
         |_| InitialMotion::Seated,
+        |_| {},
     );
     assert_eq!(ready, vec![(7, INI1)]);
     assert_eq!(
