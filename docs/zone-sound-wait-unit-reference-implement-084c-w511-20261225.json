@@ -1,0 +1,33 @@
+{
+ "beads": [
+  "kuluu-next-188cr"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w511",
+ "label": "Static research. No client was launched. No code changed.",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0"
+ },
+ "question": "Does the wait of a timed zone sound count sixtieths of a second?",
+ "frame_counter": {
+  "answer": "Yes, 60 per second.",
+  "evidence": [
+   "The wait at +0xCC falls by the frame step at +0xEB0 of the effect manager (0x1004a633, 0x1004a67c). The step is capped at 10.",
+   "0x10069f90 computes that step as milliseconds x 0.001 x 60, then replaces it with the game loop's step, which is at least 1 (0x10014cf0).",
+   "The same loop step drives a ship voyage. 0x10178c20 turns the voyage duration in seconds into a progress of 1 / (seconds x 60) for each unit of the step (0x1017a1a0). This fixes the unit from a duration that the server sends in seconds."
+  ]
+ },
+ "shipped_sound": {
+  "answer": "None can test it.",
+  "evidence": [
+   "The install has 5420 auto-run sound generators. 17 are timed one-shots, and all 17 are the owls of zones 1 and 2.",
+   "All 17 carry the 0x17 rate, which replaces the header period on every update. Kuluu already steps those at 60.",
+   "2 more have a life above 0, but they are loops, and Kuluu's loop path has no wait.",
+   "All others have life 0 or the continuous flag. They never read the wait.",
+   "The header period of 8 of the owls is 600, and their peak rate of 0.1 per second gives 600 frames at 60 per second. The two authored values agree at 60, but the rate handler supplies that 60, so this is not an independent check."
+  ]
+ },
+ "decision": "No code change. The second kind of evidence does not exist, and the 30 per second path has no shipped sound in it. A change there would have no audible effect.",
+ "correction": "The earlier note on kuluu-next-fk50.201 said that Kuluu's other timed zone sounds call half as often. That is wrong: there are no other timed zone sounds.",
+ "live_check": "Measure owl se06 (se 2125) of zone 2 near midnight. It confirms the 60 per second wait, because the rated period of about 600 frames is 10 s at 60 and 20 s at 30."
+}

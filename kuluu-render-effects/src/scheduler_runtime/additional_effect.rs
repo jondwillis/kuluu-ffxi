@@ -152,6 +152,7 @@ pub fn dispatch_additional_effect_stages(
                 target_id: Some(effect.target_id),
                 executor: CompletionExecutor::Flatten,
                 action_result: ActionResultFields::default(),
+                blocks_swings: false,
             },
         );
     }

@@ -922,6 +922,17 @@
    "host": "MacBook",
    "date": "2026-12-25"
   },
+  "084c-w556-839504a3c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "839504a3c",
+   "kuluu_profile": "run-client.py --timing, baseline menu profile",
+   "server": "shared xi-trial",
+   "host": "macbook",
+   "date": "2026-12-26"
+  },
   "d433-w33-2cf850dc3": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1137,6 +1148,17 @@
    "reference_profile": "baseline, 1280x720, 15 FPS, live build/reference-november",
    "kuluu_commit": "540f623d1",
    "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS; stage 13",
+   "server": "shared xi-trial",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
+  "implement-084c-w534-b6f58ce1c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "b6f58ce1c",
+   "kuluu_profile": "run-client.py baseline, 1280x720, 15 FPS",
    "server": "shared xi-trial",
    "host": "MacBook",
    "date": "2026-12-25"

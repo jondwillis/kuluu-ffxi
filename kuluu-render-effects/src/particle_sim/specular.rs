@@ -30,7 +30,8 @@ const FLAG_VIEW_ROTATION: u32 = 0x2;
 /// The texture-name prefix that selects clamped addressing.
 const CLAMP_NAME_PREFIX: &[u8; 3] = b"!sp";
 
-/// True for an element drawn by the specular class. Such an element draws unlit and unfogged.
+/// True for an element drawn by the specular class. Such an element draws unlit and unfogged;
+/// the DAT decoder already clears its `lit` and `fog_enabled`.
 pub(crate) fn is_specular_element(def: &ParticleGeneratorDef) -> bool {
     def.specular_element
 }

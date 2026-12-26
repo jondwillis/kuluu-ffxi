@@ -16,6 +16,7 @@ use kuluu_snapshot::ViewerEvent;
 #[cfg(test)]
 mod bgm_pipeline_tests;
 mod bgm_switch;
+mod event_gain;
 mod fade;
 pub mod footstep;
 #[cfg(test)]
@@ -31,6 +32,8 @@ pub use start_gate::{loop_may_start, sfx_start_index};
 pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
+use event_gain::drive_event_sound_gains;
+pub use event_gain::{EventSoundGains, SoundGroup};
 pub use fade::*;
 pub use slot_ramp::*;
 pub use title_music::*;
@@ -1102,6 +1105,7 @@ pub fn play_sfx_system(
     mut last_chat: Local<Option<(u32, std::time::Instant)>>,
     mut warned: Local<bool>,
     mut pool: ResMut<voice_pool::SeVoicePool>,
+    gains: Option<Res<EventSoundGains>>,
 ) {
     if events.is_empty() {
         return;
@@ -1133,7 +1137,13 @@ pub fn play_sfx_system(
         if sfx_start_index(ev, &listeners) == Some(0) {
             continue;
         }
-        let mix = voice_mix(ev, &listeners, mute.effects_level());
+        let group = if ev.emitter.is_some() {
+            SoundGroup::Effects
+        } else {
+            SoundGroup::System
+        };
+        let gain = gains.as_deref().map_or(1.0, |g| g.gain(group));
+        let mix = voice_mix(ev, &listeners, mute.effects_level() * gain);
         // Kuluu's master volume has no reference counterpart; it scales the reference level.
         let volume = mix.amplitude * mute.master;
         info!(
@@ -1287,16 +1297,19 @@ pub fn apply_master_volume_on_change(
     bed: Option<Res<ZoneAmbientBed>>,
     fades: Query<(), With<AudioFade>>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
+    gains: Option<Res<EventSoundGains>>,
 ) {
-    if !mute.is_changed() {
+    let gains_changed = gains.as_ref().is_some_and(|g| g.is_changed());
+    if !mute.is_changed() && !gains_changed {
         return;
     }
+    let zone_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
     let steady = [
         (
             slots.active_entity,
             mute.bgm_gain() * active_slot_gain(&slots),
         ),
-        (bed.and_then(|bed| bed.entity), mute.sfx_gain()),
+        (bed.and_then(|bed| bed.entity), mute.sfx_gain() * zone_gain),
     ];
     for (entity, gain) in steady {
         let Some(e) = entity.filter(|e| fades.get(*e).is_err()) else {
@@ -1336,6 +1349,7 @@ impl Plugin for AudioPlugin {
             .init_resource::<AudioMuteState>()
             .init_resource::<SeRegistry>()
             .init_resource::<SfxCache>()
+            .init_resource::<EventSoundGains>()
             .add_message::<SfxEvent>()
             .configure_sets(
                 Update,
@@ -1347,6 +1361,7 @@ impl Plugin for AudioPlugin {
             .add_systems(
                 Update,
                 (
+                    drive_event_sound_gains,
                     play_sfx_system,
                     update_sfx_voices,
                     tick_audio_fades,

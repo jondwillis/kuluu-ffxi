@@ -165,6 +165,10 @@ pub struct LoadMmbRequest {
 
     pub world_transform: Option<Mat4>,
 
+    /// The zone placement's cull winding is reversed
+    /// (`ffxi_dat::mzb::MmbPlacement::mirrored_winding`). False for every other model.
+    pub mirrored_winding: bool,
+
     pub lod: Option<crate::dat_mzb::ZoneMeshLod>,
 
     pub door: Option<crate::zone_spawn_tags::ZoneDoorLeaf>,
@@ -908,12 +912,10 @@ pub fn process_load_mmb_requests(
                     // write). See FfxiZoneMaterialKey and ffxi-dat MmbRenderState.
                     //
                     // FFXI winding is clockwise (D3D). Mirrored placements
-                    // (negative-determinant transforms, ubiquitous for zone
-                    // tiles) flip effective winding, so the front-face choice
-                    // must ride the pipeline key per placement — xim
-                    // GLDrawer.kt drawXim face does the same via glFrontFace.
+                    // (ubiquitous for zone tiles) flip effective winding, so the
+                    // front-face choice must ride the pipeline key per placement.
                     let rs = ffxi_dat::mmb::MmbRenderState::from_blending(sub.blending);
-                    let mirrored = req.world_transform.is_some_and(|m| m.determinant() < 0.0);
+                    let mirrored = req.mirrored_winding;
                     let render_key = crate::ffxi_zone_material::FfxiZoneMaterialKey {
                         back_face_culling: rs.back_face_culling,
                         mirrored,
@@ -1393,6 +1395,7 @@ mod tests {
             entity_id: None,
             parent: None,
             world_transform: Some(Mat4::from_translation(pos)),
+            mirrored_winding: false,
             lod: None,
             door: None,
             slot: crate::dat_mzb::ZONE_SLOT_MAIN,
@@ -1411,6 +1414,7 @@ mod tests {
             entity_id: Some(7),
             parent: None,
             world_transform: None,
+            mirrored_winding: false,
             lod: None,
             door: None,
             slot: crate::dat_mzb::ZONE_SLOT_MAIN,

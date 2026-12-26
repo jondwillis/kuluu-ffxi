@@ -2629,10 +2629,10 @@ pub enum ResolvedCue {
         track: u16,
         volume: u8,
     },
-
+    /// 0x69/0x6A ride [`AgentEvent::EventSoundVolume`] instead of the cue stream.
     SoundVolume {
         mask: u8,
-        volume: u8,
+        permille: u16,
         fade_frames: u16,
     },
     /// 0xC8/0x8B/0x8A ride their own map AgentEvents: the Map screen is client
@@ -2725,11 +2725,11 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
         },
         EventCue::SoundVolume {
             mask,
-            volume,
+            permille,
             fade_frames,
         } => ResolvedCue::SoundVolume {
             mask,
-            volume,
+            permille,
             fade_frames,
         },
         _ => return None,
@@ -3306,8 +3306,17 @@ impl CutsceneScope {
                     fade_frames: 0,
                 });
             }
-            ResolvedCue::SoundVolume { .. } => {
-                tracing::warn!("unsupported event sound-volume cue ignored");
+            ResolvedCue::SoundVolume {
+                mask,
+                permille,
+                fade_frames,
+            } => {
+                tracing::debug!(mask, permille, fade_frames, "event script set sound volume");
+                let _ = event_tx.send(AgentEvent::EventSoundVolume {
+                    mask,
+                    permille,
+                    fade_frames,
+                });
             }
             ResolvedCue::Map(op) => {
                 let ev = match op {
@@ -12556,19 +12565,33 @@ pub(crate) mod tests {
         );
     }
 
+    /// 0x69/0x6A reach the viewer as their own event, and a session closed by any exit still
+    /// ends with `CutsceneEnded`, which restores the gains.
     #[test]
-    fn unsupported_sound_volume_does_not_apply_partial_music_changes() {
+    fn sound_volume_rides_its_own_event_and_the_session_still_closes() {
         let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
         let mut scope = CutsceneScope::default();
         scope.push(
             ResolvedCue::SoundVolume {
                 mask: ffxi_event::SOUND_TYPE_MASTER,
-                volume: 0,
+                permille: 0,
                 fade_frames: 60,
             },
             &tx,
         );
-        assert!(drain(&mut rx).is_empty());
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentEvent::EventSoundVolume {
+                mask: ffxi_event::SOUND_TYPE_MASTER,
+                permille: 0,
+                fade_frames: 60
+            }]
+        ));
+        scope.end(EventSessionExit::Cancelled, &tx);
+        assert!(matches!(
+            drain(&mut rx).last(),
+            Some(AgentEvent::CutsceneEnded)
+        ));
     }
 
     /// The VM leaves its actor operands unresolved on purpose: the local

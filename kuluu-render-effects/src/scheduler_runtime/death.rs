@@ -299,6 +299,7 @@ mod tests {
                         target_id: None,
                         executor,
                         action_result: ActionResultFields::default(),
+                        blocks_swings: false,
                     },
                 ));
         }
@@ -320,6 +321,7 @@ mod tests {
                     target_id: None,
                     executor: CompletionExecutor::ItemTasks,
                     action_result: ActionResultFields::default(),
+                    blocks_swings: false,
                 },
             ));
         app.update();

@@ -61,6 +61,7 @@ struct FfxiLighting {
 struct FfxiSkin {
     joints: array<mat4x4<f32>, 128>,
     lighting: FfxiLighting,
+    shadow_light: vec4<f32>,
 };
 
 // Mirror of `FfxiInstance`. `flags.x` = has_texture (1.0 / 0.0).
@@ -80,6 +81,8 @@ struct FfxiInstance {
     linear_opacity: f32,
     linear_composite_gain: f32,
     select_lift: f32,
+    reflection_mode: f32,
+    reflection_strength: f32,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
     area_pulse: f32,

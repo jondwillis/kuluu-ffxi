@@ -1,5 +1,6 @@
 use crate::particle_gen::{
-    GENERATOR_HEADER_LEN, LINKED_DATA_SOUND, OPCODE_END, OPCODE_STANDARD_SETUP, SIZE_WORDS_MASK,
+    selects_specular_element_class, GENERATOR_HEADER_LEN, LINKED_DATA_SOUND, OPCODE_END,
+    OPCODE_STANDARD_SETUP, SIZE_WORDS_MASK,
 };
 use crate::{DatError, Result};
 
@@ -189,11 +190,15 @@ impl Generator {
             match opcode {
                 0x01 if payload + 30 <= body.len() => {
                     let elem_flags = u32_le(body, payload);
+                    let specular = selects_specular_element_class(
+                        body[payload + 29],
+                        (elem_flags >> 16) as u16,
+                    );
                     setup = Some(CloudGeneratorDef {
                         name,
                         attach,
                         follow_camera: elem_flags & Self::ELEM_FLAG_FOLLOW_CAMERA != 0,
-                        fog_enabled: elem_flags & Self::ELEM_FLAG_NO_FOG == 0,
+                        fog_enabled: !specular && elem_flags & Self::ELEM_FLAG_NO_FOG == 0,
                         linked_id: [
                             body[payload + 8],
                             body[payload + 9],
@@ -1133,6 +1138,19 @@ mod tests {
                 .unwrap();
         assert!(fogged.follow_camera);
         assert!(fogged.fog_enabled);
+    }
+
+    #[test]
+    fn cloud_generator_of_the_specular_class_is_unfogged() {
+        let parsed = |elem_flags: u32| {
+            Generator::parse_cloud_generator(*b"cld1", &cloud_setup_with_elem_flags(elem_flags))
+                .unwrap()
+                .unwrap()
+                .fog_enabled
+        };
+        assert!(!parsed(0x0144_0004));
+        assert!(parsed(0x0164_0004));
+        assert!(parsed(0x0154_0004));
     }
 
     #[test]

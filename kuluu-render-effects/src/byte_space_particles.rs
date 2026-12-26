@@ -672,7 +672,7 @@ mod tests {
 
     #[test]
     fn only_fading_and_depth_only_actor_materials_take_the_byte_space_target() {
-        use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterialCache;
+        use kuluu_render_gfx::skinned_ffxi_material::{BodyTextures, FfxiSkinnedMaterialCache};
         let mut app = App::new();
         app.init_resource::<Assets<FfxiSkinnedMaterial>>()
             .add_systems(Update, mark_byte_space_actor_materials);
@@ -682,10 +682,10 @@ mod tests {
                 .world_mut()
                 .resource_mut::<Assets<FfxiSkinnedMaterial>>();
             [
-                cache.get_for_phase(None, true, &mut materials),
-                cache.get_depth_only(None, &mut materials),
+                cache.get_for_phase(BodyTextures::default(), true, &mut materials),
+                cache.get_depth_only(BodyTextures::default(), &mut materials),
                 cache.get_or_create(None, &mut materials),
-                cache.get_overlay(None, Handle::default(), &mut materials),
+                cache.get_overlay(BodyTextures::default(), Handle::default(), &mut materials),
             ]
         };
         let flags = |app: &App| {

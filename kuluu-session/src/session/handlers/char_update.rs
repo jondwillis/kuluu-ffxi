@@ -223,10 +223,6 @@ pub(super) fn handle(
                 }
 
                 let pos_present = send_flag & UPDATE_POS != 0;
-                // sendflags_t.Model (bit 4) — the Model block that carries
-                // MonstrosityFlags. Distinct from General/UPDATE_HP, which does not
-                // refresh it (vendor/server/src/map/packets/entity_update.cpp sendflags_t).
-                const UPDATE_MODEL: u8 = 0x10;
                 let _ = event_tx.send(AgentEvent::EntityUpserted {
                     entity: Entity {
                         id: head.unique_no,
@@ -266,10 +262,12 @@ pub(super) fn handle(
                         mount_id: (send_flag & UPDATE_HP != 0)
                             .then(|| decode::PosHead::mount_index(sub.data))
                             .flatten(),
-                        // MonstrosityFlags rides the Model block, not General —
-                        // char_update.cpp writes it only under `SendFlg.Model`. PC-only:
-                        // 0x0E has no such field.
-                        monstrosity: (op == s2c::CHAR_PC && send_flag & UPDATE_MODEL != 0)
+                        // The reference reads MonstrosityFlags only inside the General
+                        // block, not the Model block
+                        // (docs/reference-citation-protocol-decode-contracts.json), though
+                        // LSB fills it under `SendFlg.Model`. PC-only: 0x0E has no such
+                        // field.
+                        monstrosity: (op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0)
                             .then(|| decode::PosHead::monstrosity(sub.data))
                             .flatten(),
                         // Flags4.JobMasterFlag rides every non-despawn 0x0D outside

@@ -8,7 +8,14 @@ use std::collections::VecDeque;
 /// The reference updates effects at 30 Hz, which is two clock frames.
 pub(super) const REFERENCE_TICK_FRAMES: f32 = 2.0;
 
-/// The parent element's state that the sec2 0x45..0x49 parent-copy blocks of a child read.
+/// The oscillation words a sec2 0x98 child takes from its parent element's slot.
+#[derive(Clone, Copy)]
+pub(super) struct AnchorOscillation {
+    pub(super) amplitude_x: f32,
+    pub(super) heading: f32,
+}
+
+/// The parent element's state that the sec2 parent-copy blocks of a child read.
 #[derive(Clone, Copy)]
 pub(super) struct AnchorState {
     /// Where the parent element draws, in world space.
@@ -19,22 +26,20 @@ pub(super) struct AnchorState {
     pub(super) frame: BirthFrame,
     /// Set when `frame` belongs to the element alone, so the live generator frame cannot stand in.
     pub(super) element_frame: bool,
-    /// The parent element's velocity inside `frame`, in the child's velocity basis.
+    /// The parent element's stored 0x02 velocity slot, unrotated, in the child's velocity basis.
     pub(super) vel: Vec3,
     pub(super) rotation: Vec3,
     pub(super) rgb: Vec3,
     pub(super) scale: Vec2,
     pub(super) scale_z: f32,
+    /// The parent element's age in frames and its life.
+    pub(super) age_frames: f32,
+    pub(super) life_frames: f32,
+    pub(super) oscillation: Option<AnchorOscillation>,
 }
 
 impl AnchorState {
     pub(super) fn from_particle(g: &LiveGenerator, p: &Particle, child_basis: Vec3) -> Self {
-        let total = p.vel + p.rel_vel;
-        let vel = if p.vel_rot == Vec3::ZERO {
-            total
-        } else {
-            velocity_rotation(p.vel_rot, p.negate_rotation_y) * total
-        };
         let to_child = g.vel_basis * child_basis;
         let frame = BirthFrame {
             origin: particle_origin(g, p),
@@ -45,11 +50,61 @@ impl AnchorState {
             local: track_local(g, p, particle_progress(p)) * to_child,
             frame: world_frame(g, frame, child_basis),
             element_frame: g.def.camera_attached_base,
-            vel: vel * to_child,
+            vel: p.vel * to_child,
             rotation: p.rotation,
             rgb: p.rgb,
             scale: p.scale,
             scale_z: p.scale_z,
+            age_frames: p.age_frames,
+            life_frames: p.life_frames,
+            oscillation: p.osc.as_ref().map(|osc| AnchorOscillation {
+                amplitude_x: osc.amplitude[0],
+                heading: osc.heading,
+            }),
+        }
+    }
+
+    /// Applies the child's sec2 parent-copy blocks to a new element
+    /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
+    /// position copy adds to the element's own base and spread. The 0x46 velocity is not here:
+    /// `emit` takes it before the later velocity blocks.
+    pub(super) fn copy_into(&self, def: &ParticleGeneratorDef, p: &mut Particle) {
+        if def.parent_position_copy {
+            p.pos += self.local;
+            p.spawn_pos += self.local;
+        }
+        if def.parent_rotate {
+            p.rotation = self.rotation;
+        }
+        if def.parent_rotate_add {
+            p.rotation += self.rotation;
+        }
+        if def.parent_color {
+            p.rgb = self.rgb;
+        }
+        if def.parent_scale {
+            p.scale = self.scale;
+            p.scale_z = self.scale_z;
+        }
+        if def.parent_scale_add {
+            p.scale += self.scale;
+            p.scale_z += self.scale_z;
+        }
+        p.rotation_seed = p.rotation;
+        p.scale_seed = p.scale;
+        p.scale_z_seed = p.scale_z;
+        // An endless parent holds no remaining life to copy.
+        if def.parent_life && self.life_frames.is_finite() && self.age_frames < self.life_frames {
+            p.age_frames = self.age_frames;
+            p.life_frames = self.life_frames;
+            if let Some(from) = self.oscillation {
+                let own = p.osc.get_or_insert(Oscillation {
+                    amplitude: [0.0; 3],
+                    heading: 0.0,
+                });
+                own.amplitude[0] = from.amplitude_x;
+                own.heading = from.heading;
+            }
         }
     }
 }
@@ -192,8 +247,9 @@ impl ChildPlace {
 }
 
 /// Refreshes one child generator from its parent, which this update already advanced. A child
-/// whose parent element is gone keeps its last anchor-free state and drains; if it sits in the
-/// parent generator's frame, it keeps following that generator.
+/// whose parent element is gone keeps its last anchor-free state, emits no more and drains; if it
+/// sits in the parent generator's frame, it keeps following that generator. A 0x44 child of an
+/// element that lingers at the end of its life (op 0x01 bit 29) also emits no more.
 pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f32) {
     let child = &sim.generators[index];
     let basis = child.vel_basis;
@@ -211,24 +267,36 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
     };
     let place = sim.generators.get(parent).and_then(|parent| {
         let p = parent.particles.iter().find(|p| p.id == id)?;
-        Some(ChildPlace::of(
+        let place = ChildPlace::of(
             parent,
             p,
             child.child_placement,
             child.def.parent_position_copy,
             basis,
             &sim.clock,
-        ))
+        );
+        Some((place, p.lingering))
     });
     let child = &mut sim.generators[index];
     child.frame_trail.advance(frames);
     match place {
-        Some(place) => child.take_place(&place),
+        Some((place, lingering)) => {
+            child.stopped |= lingering && child.child_placement == ChildPlacement::Generator;
+            child.take_place(&place);
+        }
         None => detach_child(Some(child)),
     }
 }
 
 impl LiveGenerator {
+    /// Places a sec4 0x01 burst that copies the parent position (sec2 0x45) in the parent
+    /// generator's frame, where it adds the dying element's local position, as a 0x44 child does.
+    pub(super) fn sit_in_parent_frame(&mut self, parent: &LiveGenerator) {
+        let frame = world_frame(parent, BirthFrame::of(parent), self.vel_basis);
+        self.place_in(&frame.into());
+        self.frame_owner = (!parent.def.camera_attached_base).then_some(parent.entity);
+    }
+
     pub(super) fn take_place(&mut self, place: &ChildPlace) {
         self.place_in(&place.frame);
         self.anchor = Some(place.anchor);

@@ -110,6 +110,9 @@ pub struct VoyageBackdrop(pub Mat4);
 pub struct VoyageState {
     pub file_id: Option<u32>,
     pub routes: Vec<([u8; 4], ffxi_dat::vehicle::VoyageRoute)>,
+    /// The matrix that carries the scenery past the ship now, in Bevy axes. Identity without a
+    /// route.
+    pub frame: Mat4,
 }
 
 impl VoyageState {
@@ -117,6 +120,7 @@ impl VoyageState {
         Self {
             file_id: Some(file_id),
             routes,
+            frame: Mat4::IDENTITY,
         }
     }
 }

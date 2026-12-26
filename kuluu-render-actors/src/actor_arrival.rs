@@ -63,7 +63,8 @@ use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
 use kuluu_render_gfx::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FadeAlpha, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+    BodyTextures, FadeAlpha, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial,
+    FfxiSkinnedMaterialCache,
 };
 
 /// Frames per second of the observed composite ramp.
@@ -473,19 +474,20 @@ fn begin_whole_actor_fade(
         let Ok((slot, mesh, material)) = parts.get(part) else {
             continue;
         };
-        let texture = materials
+        let textures = materials
             .get(&material.0)
-            .and_then(|m| m.base_color_texture.clone());
+            .map(BodyTextures::of)
+            .unwrap_or_default();
         registry.set_instance_composite_gain(slot.0, gain);
         registry.set_instance_ambient_tint(slot.0, tint);
-        let body = material_cache.get_for_phase(texture.clone(), !solid, &mut materials);
+        let body = material_cache.get_for_phase(textures.clone(), !solid, &mut materials);
         commands
             .entity(part)
             .insert((MeshMaterial3d(body), WholeActorFadePart { solid }));
         if solid {
             continue;
         }
-        let depth = material_cache.get_depth_only(texture, &mut materials);
+        let depth = material_cache.get_depth_only(textures, &mut materials);
         commands.entity(part).insert(WholeActorFadeSort {
             anchor: fade.actor_root,
             depth: false,
@@ -660,10 +662,11 @@ fn end_whole_actor_fade(
         };
         registry.set_instance_composite_gain(slot.0, FadeAlpha::same(0.0));
         registry.set_instance_ambient_tint(slot.0, Vec3::ONE);
-        let texture = materials
+        let textures = materials
             .get(&material.0)
-            .and_then(|m| m.base_color_texture.clone());
-        let restored = material_cache.get_for_phase(texture, fading, &mut materials);
+            .map(BodyTextures::of)
+            .unwrap_or_default();
+        let restored = material_cache.get_for_phase(textures, fading, &mut materials);
         commands
             .entity(part)
             .try_insert(MeshMaterial3d(restored))

@@ -7,6 +7,7 @@
 
 mod marquee;
 mod pick_fade;
+mod spend_question;
 
 use crate::hud::style::pt;
 use bevy::prelude::*;
@@ -847,7 +848,7 @@ pub fn update_menu_help_bar(
             crate::hud::search_criteria::pick_open(mode).map(|pick| BarContent {
                 title: crate::hud::search_criteria::pick_title(
                     pick,
-                    matches!(mode, InputMode::Menu(stack) if stack.search_sent),
+                    crate::hud::search_criteria::pick_titles_itself(mode),
                 )
                 .unwrap_or_else(|| crate::hud::player_search::results_title(mode))
                 .to_string(),
@@ -951,6 +952,8 @@ pub fn update_menu_help_bar(
         {
             (None, false)
         }
+        // The reference hides the help bar while a spend question shows.
+        InputMode::Menu(stack) if spend_question::open(stack, &dynamic) => (None, false),
         // The Emote List helps the focused emote and names its sort steps,
         // also while its pick is open.
         mode if crate::hud::emote_list::shown_stack(mode).is_some()

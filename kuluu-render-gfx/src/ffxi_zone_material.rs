@@ -56,8 +56,8 @@ pub struct ZoneGlobalLighting(
 /// - XIClient ZoneRenderer.cpp ZoneRenderer::RenderChunk2 — blended meshes disable depth write and use
 ///   the integer `TransparentZBias` layer to pull decals over the base terrain.
 /// - Bit `0x2000` CLEAR enables back-face culling.
-/// - GLDrawer.kt — front face is `CW` (D3D-era winding), flipped to `CCW`
-///   when the instance is mirrored (`scale.x * scale.y * scale.z < 0`).
+/// - Front face is `CW` (D3D-era winding), flipped to `CCW` for a placement with
+///   `scale.x * scale.z < 0` (docs/zone-render-lod-stage-static-research-20261202.md AC2).
 ///
 /// These flow into `specialize` via `AsBindGroup::Data`, so each distinct
 /// combination gets its own specialized render pipeline.
@@ -66,7 +66,7 @@ pub struct FfxiZoneMaterialKey {
     /// Cull back faces (`Face::Back`). FFXI winding is **clockwise** (D3D
     /// convention, xim GLDrawer.kt drawXim face), not Bevy's CCW default.
     pub back_face_culling: bool,
-    /// Placement transform has a negative determinant (mirrored). Flips the
+    /// Mirrored placement (`ffxi_dat::mzb::MmbPlacement::mirrored_winding`). Flips the
     /// effective winding, so `specialize` flips `front_face` back to CCW.
     /// Zone tiles are routinely placed mirrored in alternating checkerboard
     /// patterns, so this must be per-placement, not per-chunk.

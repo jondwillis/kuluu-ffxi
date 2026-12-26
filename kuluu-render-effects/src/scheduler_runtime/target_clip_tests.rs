@@ -242,6 +242,7 @@ fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
                 hit_distortion,
                 ..Default::default()
             },
+            false,
             &mut world.commands(),
         );
         world.flush();

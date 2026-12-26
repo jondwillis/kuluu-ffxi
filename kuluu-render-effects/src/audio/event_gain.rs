@@ -1,0 +1,271 @@
+//! The gains an event script's 0x69/0x6A set over the sound effect groups, under the player's
+//! volume settings. Music is not one of them
+//! (docs/event-music-research-20261202.md).
+
+use bevy::prelude::*;
+use ffxi_event::{
+    SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_EFFECT, SOUND_TYPE_MASTER, SOUND_TYPE_SYSTEM,
+    SOUND_TYPE_ZONE,
+};
+use kuluu_render_core::snapshot::EventLog;
+use kuluu_snapshot::ViewerEvent;
+
+/// The frame rate the event cues count their ramp times in.
+const RAMP_FPS: f32 = 60.0;
+
+/// How long the event's end takes to bring the groups back. The reference's event teardown
+/// ramps the zone and effect groups to unity over 30 frames; Kuluu restores every group, so a
+/// skipped or cancelled event never leaves one low.
+const RESTORE_FRAMES: u16 = 30;
+
+/// Which sounds a gain reaches. The reference's channel names are untraced, so Kuluu's
+/// assignment is: world one-shots are effects, sounds without an emitter are system, and the
+/// zone's placed sounds and ambient bed are zone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SoundGroup {
+    Effects,
+    System,
+    Zone,
+}
+
+impl SoundGroup {
+    const ALL: [Self; 3] = [Self::Effects, Self::System, Self::Zone];
+
+    fn bit(self) -> u8 {
+        match self {
+            Self::Effects => SOUND_TYPE_EFFECT,
+            Self::System => SOUND_TYPE_SYSTEM,
+            Self::Zone => SOUND_TYPE_ZONE,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Ramp {
+    from: f32,
+    to: f32,
+    elapsed: f32,
+    duration: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Gain {
+    current: f32,
+    ramp: Option<Ramp>,
+}
+
+impl Default for Gain {
+    fn default() -> Self {
+        Self {
+            current: 1.0,
+            ramp: None,
+        }
+    }
+}
+
+/// The event script's gain over each [`SoundGroup`], unity outside an event.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
+pub struct EventSoundGains {
+    gains: [Gain; 3],
+}
+
+impl EventSoundGains {
+    pub fn gain(&self, group: SoundGroup) -> f32 {
+        self.gains[group as usize].current
+    }
+
+    fn set(&mut self, group: SoundGroup, to: f32, frames: u16) {
+        let gain = &mut self.gains[group as usize];
+        if frames == 0 {
+            *gain = Gain {
+                current: to,
+                ramp: None,
+            };
+            return;
+        }
+        gain.ramp = Some(Ramp {
+            from: gain.current,
+            to,
+            elapsed: 0.0,
+            duration: f32::from(frames) / RAMP_FPS,
+        });
+    }
+
+    fn apply(&mut self, mask: u8, permille: u16, frames: u16) {
+        let to = f32::from(permille) / f32::from(SOUND_GAIN_UNITY_PERMILLE);
+        for group in SoundGroup::ALL {
+            if mask & (group.bit() | SOUND_TYPE_MASTER) != 0 {
+                self.set(group, to, frames);
+            }
+        }
+    }
+
+    fn restore(&mut self) {
+        for group in SoundGroup::ALL {
+            let gain = self.gains[group as usize];
+            let target = gain.ramp.map_or(gain.current, |ramp| ramp.to);
+            if target != 1.0 || gain.current != 1.0 {
+                self.set(group, 1.0, RESTORE_FRAMES);
+            }
+        }
+    }
+
+    fn ramping(&self) -> bool {
+        self.gains.iter().any(|gain| gain.ramp.is_some())
+    }
+
+    fn advance(&mut self, seconds: f32) {
+        for gain in &mut self.gains {
+            let Some(mut ramp) = gain.ramp else {
+                continue;
+            };
+            ramp.elapsed += seconds;
+            if ramp.elapsed >= ramp.duration {
+                gain.current = ramp.to;
+                gain.ramp = None;
+            } else {
+                gain.current = ramp.from + (ramp.to - ramp.from) * ramp.elapsed / ramp.duration;
+                gain.ramp = Some(ramp);
+            }
+        }
+    }
+}
+
+/// Applies this frame's event sound volume cues and restores, then steps the ramps. The
+/// resource is written only when something changes, so change detection stays meaningful.
+pub(super) fn drive_event_sound_gains(
+    events: Option<Res<EventLog>>,
+    time: Res<Time>,
+    mut gains: ResMut<EventSoundGains>,
+    mut cursor: Local<u64>,
+) {
+    // A ramp that starts this frame takes its first step on the next one.
+    if gains.ramping() {
+        gains.advance(time.delta_secs());
+    }
+    let Some(events) = events else {
+        return;
+    };
+    for (index, event) in events.recent_with_index() {
+        if index < *cursor {
+            continue;
+        }
+        match *event {
+            ViewerEvent::EventSoundVolume {
+                mask,
+                permille,
+                fade_frames,
+            } => gains.apply(mask, permille, fade_frames),
+            ViewerEvent::CutsceneEnded if *gains != EventSoundGains::default() => gains.restore(),
+            ViewerEvent::ZoneChanged { to, .. }
+                if to != kuluu_snapshot::ZONE_UNKNOWN && *gains != EventSoundGains::default() =>
+            {
+                *gains = EventSoundGains::default();
+            }
+            _ => {}
+        }
+    }
+    *cursor = events.pushed_total;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EventLog>()
+            .init_resource::<EventSoundGains>()
+            .add_systems(Update, drive_event_sound_gains);
+        app
+    }
+
+    fn push(app: &mut App, event: ViewerEvent) {
+        app.world_mut().resource_mut::<EventLog>().push(event);
+    }
+
+    fn step(app: &mut App, frames: u16) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(f32::from(frames) / RAMP_FPS));
+        app.update();
+    }
+
+    fn gains(app: &App) -> [f32; 3] {
+        SoundGroup::ALL.map(|group| app.world().resource::<EventSoundGains>().gain(group))
+    }
+
+    fn volume(mask: u8, permille: u16, fade_frames: u16) -> ViewerEvent {
+        ViewerEvent::EventSoundVolume {
+            mask,
+            permille,
+            fade_frames,
+        }
+    }
+
+    #[test]
+    fn each_mask_bit_reaches_its_group_and_master_reaches_all() {
+        for (mask, want) in [
+            (SOUND_TYPE_EFFECT, [0.0, 1.0, 1.0]),
+            (SOUND_TYPE_SYSTEM, [1.0, 0.0, 1.0]),
+            (SOUND_TYPE_ZONE, [1.0, 1.0, 0.0]),
+            (SOUND_TYPE_MASTER, [0.0, 0.0, 0.0]),
+        ] {
+            let mut app = app();
+            push(&mut app, volume(mask, 0, 0));
+            step(&mut app, 0);
+            assert_eq!(gains(&app), want, "mask {mask:#x}");
+        }
+    }
+
+    #[test]
+    fn a_ramp_reaches_its_level_after_its_frames() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_ZONE, 0, 60));
+        step(&mut app, 0);
+        step(&mut app, 30);
+        assert!((gains(&app)[2] - 0.5).abs() < 0.01, "{:?}", gains(&app));
+        step(&mut app, 31);
+        assert_eq!(gains(&app)[2], 0.0);
+    }
+
+    #[test]
+    fn the_events_end_restores_every_group_it_lowered() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_MASTER, 0, 0));
+        step(&mut app, 0);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 0);
+        step(&mut app, RESTORE_FRAMES + 1);
+        assert_eq!(gains(&app), [1.0; 3]);
+    }
+
+    #[test]
+    fn an_event_end_during_a_mute_ramp_still_restores() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_EFFECT, 0, 120));
+        step(&mut app, 0);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 0);
+        step(&mut app, RESTORE_FRAMES + 1);
+        assert_eq!(gains(&app), [1.0; 3]);
+    }
+
+    #[test]
+    fn a_zone_change_restores_at_once() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_ZONE, 0, 0));
+        step(&mut app, 0);
+        push(
+            &mut app,
+            ViewerEvent::ZoneChanged {
+                from: Some(1),
+                to: 2,
+            },
+        );
+        step(&mut app, 0);
+        assert_eq!(gains(&app), [1.0; 3]);
+    }
+}
