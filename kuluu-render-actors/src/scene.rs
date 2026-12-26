@@ -670,11 +670,17 @@ pub fn sync_entities_system(
         };
         let mounted = queries.mounted.get(rider_e).unwrap_or(false);
         let riding = snap.mount_of(wire).is_some();
-        if mounted && !riding {
+        // The rider keeps its mounted anchor height while its dismount routine runs.
+        let raised = riding
+            || queries
+                .departures
+                .as_deref()
+                .is_some_and(|departures| departures.rider_raised(wire.id));
+        if mounted && !raised {
             commands
                 .entity(rider_e)
                 .remove::<kuluu_render_core::components::MountedRider>();
-        } else if riding && !mounted {
+        } else if raised && !mounted {
             commands
                 .entity(rider_e)
                 .insert(kuluu_render_core::components::MountedRider);
@@ -687,7 +693,13 @@ pub fn sync_entities_system(
         }
         let id = mount_actor_id(wire.id);
         seen.insert(id);
-        if tracked.by_id.contains_key(&id) {
+        if let Some(&mount_e) = tracked.by_id.get(&id) {
+            // A departure hid this actor; a remount reuses it.
+            if riding {
+                if let Ok(mut visibility) = queries.vis.get_mut(mount_e) {
+                    visibility.set_if_neq(Visibility::default());
+                }
+            }
             continue;
         }
         let rider_tf = queries.xform.get(rider_e).copied().unwrap_or_default();
@@ -1382,6 +1394,65 @@ mod tests {
                 Some(&Visibility::Hidden)
             );
         }
+    }
+
+    #[test]
+    fn a_dismounting_rider_keeps_its_anchor_and_a_remount_shows_the_mount() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<crate::combat_stance::EntityPrediction>()
+            .init_resource::<crate::combat_stance::EntityMotion>()
+            .init_resource::<crate::combat_stance::AnimationBlends>()
+            .init_resource::<crate::mount_departure::MountDepartures>()
+            .insert_resource(EntityMesh)
+            .insert_resource(dummy_materials())
+            .add_systems(Update, sync_entities_system);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<kuluu_render_gfx::dat_mzb::LoadMzbInFlight>();
+        let chocobo = kuluu_snapshot::Mount::Chocobo {
+            colour: kuluu_snapshot::ChocoboColour::Yellow,
+        };
+        let publish = |app: &mut App, mount| {
+            let mut entity = pc_entity(17, false);
+            entity.mount = mount;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.entities = vec![entity];
+            scene.dirty = true;
+            app.update();
+        };
+        let raised = |app: &App| {
+            let rider = app.world().resource::<TrackedEntities>().by_id[&17];
+            app.world()
+                .get::<kuluu_render_core::components::MountedRider>(rider)
+                .is_some()
+        };
+        for _ in 0..2 {
+            publish(&mut app, Some(chocobo));
+        }
+        assert!(raised(&app));
+
+        app.world_mut()
+            .resource_mut::<crate::mount_departure::MountDepartures>()
+            .begin(17, chocobo);
+        publish(&mut app, None);
+        assert!(raised(&app), "the dismount routine holds the anchor");
+
+        let mount = app.world().resource::<TrackedEntities>().by_id[&mount_actor_id(17)];
+        app.world_mut().entity_mut(mount).insert(Visibility::Hidden);
+        app.world_mut()
+            .resource_mut::<crate::mount_departure::MountDepartures>()
+            .cancel(17);
+        publish(&mut app, Some(chocobo));
+        assert_eq!(
+            app.world().get::<Visibility>(mount),
+            Some(&Visibility::default())
+        );
+
+        publish(&mut app, None);
+        assert!(!raised(&app), "no departure lowers the anchor at once");
     }
 
     #[test]

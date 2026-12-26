@@ -12,7 +12,7 @@ use kuluu_snapshot::ChatChannel;
 
 use crate::hud::chat_log_settings::{is_multi_window, LogWindow};
 use crate::hud::chat_panel::{ChatKind, ChatPanel};
-use crate::hud::chrome::{panel_frame, PanelChrome};
+use crate::hud::chrome::{panel_frame, PanelChrome, TopRuleGap};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_navigation::MenuRoute;
 use crate::hud::style;
@@ -27,6 +27,9 @@ const CENTRE_INSET_PX: f32 = 56.5;
 const DROP_PX: f32 = 2.0;
 /// Holder width; the label is centred in it.
 const HOLDER_WIDTH_PX: f32 = 80.0;
+/// Room between the label and the faded end of the border rule on each side
+/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+const RULE_CLEARANCE: style::Length = style::Length::points(2.5);
 
 /// Shows the chat mode label on the log window's top border.
 pub struct ChatModeLabelPlugin {
@@ -233,6 +236,13 @@ fn holder_origin(right: f32, top: f32) -> (f32, f32) {
     )
 }
 
+/// The break in the log window's top rule for a label `width` wide, as
+/// [`TopRuleGap`] measures it.
+fn rule_gap(width: f32) -> [f32; 2] {
+    let reach = width / 2.0 + RULE_CLEARANCE.pt();
+    [CENTRE_INSET_PX - reach, CENTRE_INSET_PX + reach]
+}
+
 /// The panel a window's label sits on in `layout`, and its text. `None`
 /// for the panel means the single window: the panel that shows Say.
 fn label_target(
@@ -253,6 +263,7 @@ fn update_chat_mode_label(
     graphics: Option<Res<GraphicsSettings>>,
     view: Option<Res<crate::hud::log_view::LogViewMode>>,
     panels: Query<(
+        Entity,
         &ChatPanel,
         &Node,
         &ComputedNode,
@@ -260,7 +271,8 @@ fn update_chat_mode_label(
         &InheritedVisibility,
     )>,
     mut holders: Query<(&ChatModeLabelHolder, &mut Node, &mut Visibility), Without<ChatPanel>>,
-    mut texts: Query<(&ChatModeLabelText, &mut Text)>,
+    mut texts: Query<(&ChatModeLabelText, &mut Text, &ComputedNode)>,
+    mut gaps: Query<(Entity, &mut TopRuleGap)>,
 ) {
     let layout = graphics
         .map(|graphics| graphics.chat_layout)
@@ -269,27 +281,30 @@ fn update_chat_mode_label(
     let origin = |kind: Option<ChatKind>| {
         panels
             .iter()
-            .find(|(panel, node, _, _, visible)| {
+            .find(|(_, panel, node, _, _, visible)| {
                 kind.map_or_else(
                     || panel.kind.accepts_in_layout(ChatChannel::Say, layout),
                     |kind| panel.kind == kind,
                 ) && node.display != Display::None
                     && visible.get()
             })
-            .map(|(_, _, computed, transform, _)| {
+            .map(|(entity, _, _, computed, transform, _)| {
                 let half = computed.size() / 2.0;
                 let scale = computed.inverse_scale_factor();
-                holder_origin(
+                let origin = holder_origin(
                     (transform.translation.x + half.x) * scale,
                     (transform.translation.y - half.y) * scale,
-                )
+                );
+                (entity, origin)
             })
     };
+    // The panels that carry a label this frame, with the break each one needs.
+    let mut broken: Vec<(Entity, [f32; 2])> = Vec::new();
     // The reference full-screen log carries no mode label (r2-fulllog).
     let full_screen =
         view.is_some_and(|view| *view == crate::hud::log_view::LogViewMode::FullScreen);
     for (holder, mut node, mut visibility) in &mut holders {
-        let Some((left, top)) = label_target(holder.0, layout, mode)
+        let Some((panel, (left, top))) = label_target(holder.0, layout, mode)
             .and_then(|(kind, _)| origin(kind))
             .filter(|_| !full_screen)
         else {
@@ -297,6 +312,15 @@ fn update_chat_mode_label(
             continue;
         };
         visibility.set_if_neq(Visibility::Inherited);
+        // The label has no width before its first layout; the rule stays whole until then.
+        if let Some(width) = texts
+            .iter()
+            .find(|(label, ..)| label.0 == holder.0)
+            .map(|(_, _, computed)| computed.size().x * computed.inverse_scale_factor())
+            .filter(|width| *width > 0.0)
+        {
+            broken.push((panel, rule_gap(width)));
+        }
         if node.left != pt(left) {
             node.left = pt(left);
         }
@@ -304,7 +328,14 @@ fn update_chat_mode_label(
             node.top = pt(top);
         }
     }
-    for (label, mut text) in &mut texts {
+    for (panel, mut gap) in &mut gaps {
+        let want = broken
+            .iter()
+            .find(|(entity, _)| *entity == panel)
+            .map(|(_, gap)| *gap);
+        gap.set_if_neq(TopRuleGap(want));
+    }
+    for (label, mut text, _) in &mut texts {
         if let Some((_, want)) = label_target(label.0, layout, mode) {
             if text.0 != want {
                 text.0 = want;
@@ -481,5 +512,45 @@ mod tests {
             );
             assert_eq!(label_target(LogWindow::Two, layout, "Say"), None);
         }
+    }
+
+    #[test]
+    fn the_rule_breaks_around_the_label_and_only_on_its_panel() {
+        #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+        struct Spawn;
+        let mut app = App::new();
+        app.init_schedule(Spawn)
+            .add_plugins(ChatModeLabelPlugin::new(Spawn));
+        app.world_mut().run_schedule(Spawn);
+        let panel = |app: &mut App, kind| {
+            app.world_mut()
+                .spawn((
+                    ChatPanel { kind },
+                    Node::default(),
+                    ComputedNode::default(),
+                    UiGlobalTransform::default(),
+                    InheritedVisibility::VISIBLE,
+                    TopRuleGap::default(),
+                ))
+                .id()
+        };
+        let say = panel(&mut app, ChatKind::Social);
+        let other = panel(&mut app, ChatKind::Battle);
+        let world = app.world_mut();
+        for mut computed in world
+            .query_filtered::<&mut ComputedNode, With<ChatModeLabelText>>()
+            .iter_mut(world)
+        {
+            computed.size = Vec2::new(19.0, 12.0);
+        }
+        app.update();
+        assert_eq!(
+            app.world().get::<TopRuleGap>(say),
+            Some(&TopRuleGap(Some([44.5, 68.5])))
+        );
+        assert_eq!(
+            app.world().get::<TopRuleGap>(other),
+            Some(&TopRuleGap(None))
+        );
     }
 }
