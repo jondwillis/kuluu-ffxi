@@ -564,6 +564,9 @@
   "world/southern-sandoria": [
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
+  ],
+  "world/zone44-spawn": [
+   {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}
   ]
  }
 }

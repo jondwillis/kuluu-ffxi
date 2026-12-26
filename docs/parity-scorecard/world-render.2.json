@@ -11681,6 +11681,15 @@
    "bead": "kuluu-next-7vt4.1",
    "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 44 Abdhaljs Isle-Purgonorgo terrain colour at Vana 9:12 from the !zone spawn: sand, shallow water, pier and rock under the red terrain sun",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: per-channel means 0.98 to 1.04 of the reference; the reference is equally pink.",
+   "bead": "kuluu-next-fk50.183",
+   "evidence": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
   }
  ]
 }
