@@ -310,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 258
+    "kuluu-render-windows": 257
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -339,7 +339,7 @@
     "kuluu-render-windows/src/hud/emote_list.rs": 1,
     "kuluu-render-windows/src/hud/entity_hover_card.rs": 1,
     "kuluu-render-windows/src/hud/equip_set/view.rs": 5,
-    "kuluu-render-windows/src/hud/equipment_screen.rs": 6,
+    "kuluu-render-windows/src/hud/equipment_screen.rs": 5,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 2,
     "kuluu-render-windows/src/hud/equipment_screen/cell_plates.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/reticle.rs": 2,
@@ -429,8 +429,12 @@
     "kuluu-render-windows/src/hud/chrome.rs": "panel chrome layers and the title that straddles the top rule",
     "kuluu-render-windows/src/hud/compass.rs": "compass art placed from the heading",
     "kuluu-render-windows/src/hud/entity_hover_card.rs": "card follows the pointer",
+    "kuluu-render-windows/src/hud/equipment_screen.rs": "slot, badge and icon overlays on their plates, and the scrollbar dock on the frame edge",
+    "kuluu-render-windows/src/hud/equipment_screen/captions.rs": "caption glyph art drawn over its cell from glyph coordinates",
+    "kuluu-render-windows/src/hud/equipment_screen/cell_plates.rs": "cell plate art layered over its cell",
     "kuluu-render-windows/src/hud/equipment_screen/reticle.rs": "reticle art over the selected cell",
     "kuluu-render-windows/src/hud/equipment_screen/reticle/owned.rs": "reticle art over the selected cell",
+    "kuluu-render-windows/src/hud/equipment_screen/wardrobe_badges.rs": "badge art over the cell corner",
     "kuluu-render-windows/src/hud/gauge.rs": "fill and shading layers over the gauge track",
     "kuluu-render-windows/src/hud/help_desk.rs": "cursor pointer art overlaid on the cursor row",
     "kuluu-render-windows/src/hud/map_party_markers.rs": "pins placed at map coordinates",
