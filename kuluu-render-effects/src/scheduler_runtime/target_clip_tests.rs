@@ -99,6 +99,7 @@ fn scene(app: &mut App, actor: FfxiRenderActor, ahead_yalms: f32) -> (Entity, En
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        monster_name: None,
         costume: None,
     });
     app.insert_resource(state);

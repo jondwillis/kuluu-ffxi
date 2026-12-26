@@ -1,9 +1,11 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use std::collections::HashSet;
+use std::sync::Arc;
+use std::task::Poll;
 
 use bevy::prelude::*;
-use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef, ParticleMeshKind};
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -11,15 +13,38 @@ use crate::particle_sim::{
     project_zone_haze_fields, spawn_bound_zone_particle_generator, spawn_zone_haze_generator,
     ParticleSimulator, ZoneGeneratorOptions, TOD_ALPHA_CHANNEL,
 };
-use crate::scheduler_runtime::{parse_action_bytes, GlobalEffectDir};
+use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
 use kuluu_render_actors::scene::mzb_to_bevy;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
-use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
+use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, ResourceScopes};
+use kuluu_render_gfx::zone_dat::{
+    require_zone_dats, MainThreadWork, ZoneDat, ZoneDatJob, ZoneDatSet, ZoneDats,
+};
 
 #[derive(Resource, Default)]
 pub struct ZoneParticles {
+    /// The zone DAT the entities belong to, whether or not they are built yet.
+    zone: Option<Option<u32>>,
     loaded: Option<(Option<u32>, bool)>,
     entities: Vec<Entity>,
+    job: ZoneDatJob<u32, ZoneParticleDefs>,
+}
+
+/// What the zone's static generators take from its DAT, parsed in a job.
+struct ZoneParticleDefs {
+    assets: Arc<ActionAssets>,
+    statics: Vec<ZoneStaticDef>,
+    haze: Vec<ZoneHazeDef>,
+}
+
+impl ZoneParticleDefs {
+    fn read(dat: &ZoneDat) -> Self {
+        Self {
+            assets: dat.whole_assets(),
+            statics: zone_static_defs(dat.bytes()),
+            haze: zone_haze_defs(dat.bytes()),
+        }
+    }
 }
 
 // research/XIClient/src/XIClient/source/World/Zone/XiZone.cpp InitWeather;
@@ -68,10 +93,10 @@ fn for_each_zone_generator(bytes: &[u8], mut visit: impl FnMut([u8; 4], [u8; 4],
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
     let mut out = Vec::new();
     for_each_zone_generator(bytes, |directory, name, data, dat_offset| {
-        let Ok(Some(def)) = ParticleGeneratorDef::parse(data) else {
+        let Ok(Some(def)) = ParticleGeneratorDef::parse_reporting(data, &mut |_, _, _| {}) else {
             return;
         };
-        if is_zone_static(&def) {
+        if def.mesh_kind != ParticleMeshKind::RingMesh && is_zone_static(&def) {
             out.push(ZoneStaticDef {
                 directory,
                 name,
@@ -125,15 +150,14 @@ pub(crate) fn zone_haze_defs(bytes: &[u8]) -> Vec<ZoneHazeDef> {
 
 /// Starts the zone's haze generators beside its other zone generators, with the same lifetime.
 fn spawn_zone_haze(
-    bytes: &[u8],
-    assets: &crate::scheduler_runtime::ActionAssets,
-    global: Option<&crate::scheduler_runtime::ActionAssets>,
+    defs: Vec<ZoneHazeDef>,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
     meshes: &mut Assets<Mesh>,
     sim: &mut ParticleSimulator,
     commands: &mut Commands,
 ) -> Vec<Entity> {
-    zone_haze_defs(bytes)
-        .into_iter()
+    defs.into_iter()
         .map(
             |ZoneHazeDef {
                  directory,
@@ -160,7 +184,8 @@ fn spawn_zone_haze(
 /// Spawns the zone's static particle generators. The load key carries the global
 /// effect dir's arrival (it loads off-thread): a set built before it lands is
 /// missing every generator whose mesh ships there (the campfire flame sheet
-/// syst/effe/hi12 among them) and has to be rebuilt once. Camera-relative
+/// syst/effe/hi12 among them) and has to be rebuilt once. The first set stays
+/// until the second is ready. Camera-relative
 /// generators start at the origin as a placeholder; track_zone_particles
 /// rewrites them from the camera before the first mesh rebuild.
 fn sync_zone_particles(
@@ -172,40 +197,51 @@ fn sync_zone_particles(
     mut images: ResMut<Assets<Image>>,
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let file_id = effective_zone_file_id(&scene_state.snapshot);
+    // OnExit(InGame) does not fire on a zone warp, so despawn the previous zone's
+    // generator entities explicitly here; the simulator self-reaps the dangling
+    // LiveGenerators once their mesh entity is gone (sync_particle_meshes).
+    if store.zone != Some(file_id) {
+        store.zone = Some(file_id);
+        store.loaded = None;
+        store.job.cancel();
+        for e in store.entities.drain(..) {
+            commands.entity(e).try_despawn();
+        }
+    }
     let key = (file_id, global.is_some());
     if store.loaded == Some(key) {
         return;
     }
+    let Poll::Ready(dat) = dats.poll(file_id) else {
+        return;
+    };
+    let Some(dat) = dat else {
+        store.loaded = Some(key);
+        return;
+    };
+    let file_id = dat.file_id();
+    let source = Arc::clone(&dat);
+    let work = move || ZoneParticleDefs::read(&source);
+    let Some(ZoneParticleDefs {
+        assets,
+        statics,
+        haze,
+    }) = store.job.poll(&dats, "zone_particles", file_id, work)
+    else {
+        return;
+    };
+    let _work = MainThreadWork::start("zone_particles", Some(file_id));
     store.loaded = Some(key);
-
-    // OnExit(InGame) does not fire on a zone warp, so despawn the previous zone's
-    // generator entities explicitly here; the simulator self-reaps the dangling
-    // LiveGenerators once their mesh entity is gone (sync_particle_meshes).
     for e in store.entities.drain(..) {
         commands.entity(e).try_despawn();
     }
 
-    let Some(file_id) = file_id else {
-        return;
-    };
-    let Ok(loc) = root.resolve(file_id) else {
-        return;
-    };
-    let path = loc.path_under(root);
-    let Ok(bytes) = std::fs::read(&path) else {
-        return;
-    };
-
-    let tree = DatResourceTree::new(bytes);
-    let (_schedulers, assets, _cameras) = parse_action_bytes(tree.bytes());
+    let tree = dat.tree();
     let scopes = ResourceScopes {
-        local: &tree,
+        local: tree,
         global: global.as_ref().and_then(|g| g.resource_tree.as_deref()),
     };
     let global = global.as_ref().map(|g| &g.assets);
@@ -216,7 +252,7 @@ fn sync_zone_particles(
         name,
         def,
         dat_offset,
-    } in zone_static_defs(tree.bytes())
+    } in statics
     {
         let bp = def.base_position;
         let origin = if def.camera_relative {
@@ -271,14 +307,7 @@ fn sync_zone_particles(
         }
     }
 
-    let haze = spawn_zone_haze(
-        tree.bytes(),
-        &assets,
-        global,
-        &mut meshes,
-        &mut sim,
-        &mut commands,
-    );
+    let haze = spawn_zone_haze(haze, &assets, global, &mut meshes, &mut sim, &mut commands);
     let hazes = haze.len();
     store.entities.extend(haze);
 
@@ -315,11 +344,13 @@ pub struct ZoneParticlesPlugin;
 
 impl Plugin for ZoneParticlesPlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<ZoneParticles>().add_systems(
             Update,
             (
                 (sync_zone_particles, track_zone_particles)
                     .chain()
+                    .after(ZoneDatSet)
                     .before(crate::particle_sim::sync_particle_meshes),
                 project_zone_haze_fields.after(crate::particle_sim::sync_particle_meshes),
             ),
@@ -330,9 +361,29 @@ impl Plugin for ZoneParticlesPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::scheduler_runtime::GLOBAL_EFFECT_DIR_FILE_ID;
+    use crate::scheduler_runtime::{parse_action_bytes, GLOBAL_EFFECT_DIR_FILE_ID};
     use crate::weather_particles::tests::weat_generator_names;
     use kuluu_render_core::test_support::zone_dat;
+
+    #[test]
+    fn the_generators_load_once_when_the_zone_dat_lands_late() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut app = app_awaiting_a_dat();
+        app.init_resource::<ZoneParticles>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>()
+            .init_resource::<ParticleSimulator>()
+            .add_systems(Update, sync_zone_particles);
+        app.update();
+        let loaded = |app: &App| app.world().resource::<ZoneParticles>().loaded;
+        assert_eq!(loaded(&app), None);
+        let file_id = land_empty_dat(&mut app);
+        assert_eq!(loaded(&app), Some((Some(file_id), false)));
+        app.update();
+        let store = app.world().resource::<ZoneParticles>();
+        assert_eq!(store.zone, Some(Some(file_id)));
+    }
 
     const BATALLIA_DOWNS_ZONE_DAT: u32 = 197;
     const SELBINA_ZONE_DAT: u32 = 348;
@@ -369,6 +420,18 @@ mod tests {
             }),
             "persistent singleton runs unless another renderer owns it"
         );
+    }
+
+    #[test]
+    fn real_dat_morimar_water_null_generator_is_a_zone_static() {
+        const ZONE_265_FILE: u32 = 83900;
+        let Some(bytes) = zone_dat(ZONE_265_FILE) else {
+            return;
+        };
+        let defs = zone_static_defs(&bytes);
+        let abw0 = defs.iter().find(|d| d.name == *b"abw0").expect("abw0 runs");
+        assert_eq!(abw0.def.mesh_kind, ParticleMeshKind::Null);
+        assert_eq!(abw0.def.child_generator, Some(*b"xawa"));
     }
 
     /// Before the weat/ subtree was carved out this path spawned 16 weather emitters as

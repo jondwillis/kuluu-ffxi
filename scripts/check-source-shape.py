@@ -13,6 +13,8 @@ render_layer_forbidden_refs comes from scripts/render_layers.py, which needs eve
 kuluu-render file before it can count one.
 Metrics in PER_FILE_METRICS compare each file, not the crate total, so a new file
 starts at 0.
+hud_absolute_nodes counts PositionType::Absolute in HUD modules. A file in
+ABSOLUTE_NODE_REASONS keeps its nodes for the stated reason; the baseline records it.
 """
 
 import argparse
@@ -77,6 +79,35 @@ CHROME_EXEMPT = (
     "kuluu-render-windows/src/hud/mesh_debug",
     "kuluu-render-windows/src/hud/stair_debug",
 )
+# HUD modules that keep absolute nodes, because the node takes its place from a
+# coordinate or covers another node. Flex layout cannot express either one.
+_HUD = "kuluu-render-windows/src/hud/"
+ABSOLUTE_NODE_REASONS = {
+    _HUD + name + ".rs": reason
+    for name, reason in {
+        "chrome": "panel chrome layers and the title that straddles the top rule",
+        "compass": "compass art placed from the heading",
+        "entity_hover_card": "card follows the pointer",
+        "equipment_screen/reticle": "reticle art over the selected cell",
+        "equipment_screen/reticle/owned": "reticle art over the selected cell",
+        "gauge": "fill and shading layers over the gauge track",
+        "map_party_markers": "pins placed at map coordinates",
+        "map_screen/no_map_stamp": "stamp covers the map",
+        "map_screen/placed_marker": "markers placed at map coordinates",
+        "map_screen/self_marker": "marker placed at map coordinates",
+        "map_screen/widescan_dots": "dots placed at map coordinates",
+        "map_teleport_markers": "icons placed at map coordinates, and their art",
+        "menu_cell_art": "cell art layers and the pointer that overhangs the next cell",
+        "party_frame": "invite icon on the frame corner, row pointer outside the row, MP and TP numerals over the MP gauge",
+        "party_frame/owned_art": "pointer and invite sign art drawn from its own coordinates",
+        "party_frame/pick_columns": "pick mark over the row pointer and job column outside the window",
+        "pixel_shape": "shape art drawn from its own coordinates",
+        "pool_marker": "mark drawn over its row",
+        "status_ribbon": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
+        "target_panel": "lock frame, arrows and marker drawn over the panel and its edges",
+        "window_effect": "ghost frame over a window",
+    }.items()
+}
 # Test-only modules whose file name does not say so.
 CHROME_TEST_FILES = tuple(
     f"kuluu-render-windows/src/hud/{name}.rs" for name in ("capture_harness", "chrome_audit", "quantity_capture")
@@ -85,6 +116,7 @@ CHROME_COLORS = r"(?:FRAME_BG|OPAQUE_FRAME_BG|MAP_BACKING|FRAME_EDGE|CELL_BG|CEL
 CHROME_CALL_RE = re.compile(r"\b(?:window_frame|framed_box)\s*\(")
 CHROME_COLOR_RE = re.compile(r"\btheme::" + CHROME_COLORS)
 CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
+ABSOLUTE_RE = re.compile(r"\bPositionType::Absolute\b")
 TEST_MOD_RE = re.compile(
     r"#\[cfg\((?:test|all\(test\b[^\]]*)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{"
 )
@@ -225,15 +257,22 @@ def is_module(path, prefix):
     return path == prefix + ".rs" or path.startswith(prefix + "/")
 
 
-def metric_window_chrome(path, crate, text, masked):
+def is_test_file(path):
     name = path.rsplit("/", 1)[-1]
+    return path in CHROME_TEST_FILES or name == "tests.rs" or name.endswith("_tests.rs") or "/tests/" in path
+
+
+def metric_hud_absolute(path, crate, text, masked):
+    if "/src/hud/" not in path or is_test_file(path):
+        return 0
+    return len(ABSOLUTE_RE.findall(without_test_modules(masked)))
+
+
+def metric_window_chrome(path, crate, text, masked):
     if (
         not path.startswith(CHROME_ROOTS)
         or any(is_module(path, p) for p in CHROME_OWNERS + CHROME_EXEMPT)
-        or path in CHROME_TEST_FILES
-        or name == "tests.rs"
-        or name.endswith("_tests.rs")
-        or "/tests/" in path
+        or is_test_file(path)
     ):
         return 0
     code = without_test_modules(masked)
@@ -252,12 +291,13 @@ METRICS = {
     "val_px_lines": ("Lines that use Val::Px", metric_val_px),
     "inline_color_srgb": ("Color::srgb and Color::srgba calls", metric_color),
     "registration_calls": ("Bevy registration calls in the four central registration files", metric_registration),
+    "hud_absolute_nodes": ("PositionType::Absolute in HUD modules, test code excluded", metric_hud_absolute),
     "window_chrome_outside_shared": (
         "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
         metric_window_chrome,
     ),
 }
-PER_FILE_METRICS = ("window_chrome_outside_shared",)
+PER_FILE_METRICS = ("hud_absolute_nodes", "window_chrome_outside_shared")
 
 
 def tracked_sources(root):
@@ -314,6 +354,8 @@ def measure(root, problems=None):
     for entry in result.values():
         entry["crates"] = dict(sorted(entry["crates"].items()))
         entry["files"] = dict(sorted(entry["files"].items()))
+    absolute = result["hud_absolute_nodes"]
+    absolute["permanent"] = {p: r for p, r in sorted(ABSOLUTE_NODE_REASONS.items()) if p in absolute["files"]}
     return result
 
 

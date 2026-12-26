@@ -769,9 +769,12 @@ mod tests {
     /// The projected test sheet's stored factor channel and alpha.
     const PROJECTED_FACTOR: u8 = 102;
     const PROJECTED_FACTOR_ALPHA: f32 = 0.15;
-    /// Byte value of the projected sheet over the backdrop: rgb is `255 * 0.8^2` and the element alpha is
-    /// `2 * 2 * 0.15`, so `40 + 163.2 * 0.6 * 2 * 0.6^2`.
-    const BYTE_SPACE_PROJECTED_SHEET: f32 = 110.5;
+    /// Byte value of the projected sheet over the backdrop. The mesh pass gives rgb 0.8 at alpha
+    /// `4 * 0.15`. The ground pass gives rgb `255 * 0.8 * 0.6 * 0.8` at alpha
+    /// `2 * 0.6^2 * 4 * 0.15`, so `40 + 97.92 * 0.432`.
+    const BYTE_SPACE_PROJECTED_SHEET: f32 = 82.3;
+    /// The same sheet with the ground word 0x44: `40 * (1 - 0.432) + 97.92 * 0.432`.
+    const BYTE_SPACE_PROJECTED_ALPHA_SHEET: f32 = 65.0;
 
     #[derive(Clone, Copy)]
     enum Sheet {
@@ -785,8 +788,10 @@ mod tests {
         ReverseSubtractTextured,
         /// DoD3mDraw's untextured table at blend byte 0x42, as Selbina's water band draws.
         ReverseSubtractUntextured,
-        /// A white D3m sheet of the projected class: the frame gains `(2 * F)^2 * T * a * min(2 * a^2, 1)`.
+        /// A white D3m sheet of the projected class with an additive ground blend.
         Projected,
+        /// The same sheet with a source-alpha ground blend, as the Planar Rift `pou0` draws.
+        ProjectedAlpha,
     }
 
     /// Renders one sheet over a flat backdrop through the production particle material and
@@ -936,7 +941,7 @@ mod tests {
                     let rgb = f32::from(REVERSE_SUBTRACT_TEXEL) / 255.0;
                     ([rgb, rgb, rgb, 0.15f32], material)
                 }
-                Sheet::Projected => {
+                Sheet::Projected | Sheet::ProjectedAlpha => {
                     let texel = images.add(Image::new_fill(
                         Extent3d {
                             width: 1,
@@ -952,6 +957,10 @@ mod tests {
                         &ffxi_dat::particle_gen::ParticleGeneratorDef {
                             blend: ffxi_dat::particle_gen::ParticleBlend::Additive,
                             zone_projected: true,
+                            ground_blend_word: Some(match kind.0 {
+                                Sheet::ProjectedAlpha => 0x44,
+                                _ => 0x48,
+                            }),
                             fog_enabled: false,
                             ..Default::default()
                         },
@@ -1079,6 +1088,14 @@ mod tests {
     fn a_projected_sheet_adds_stored_bytes_with_the_plugin() {
         let (centre, corner) = capture_sheet(true, Sheet::Projected);
         assert_grey(centre, BYTE_SPACE_PROJECTED_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_projected_sheet_with_an_alpha_ground_blend_covers_stored_bytes() {
+        let (centre, corner) = capture_sheet(true, Sheet::ProjectedAlpha);
+        assert_grey(centre, BYTE_SPACE_PROJECTED_ALPHA_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }
 

@@ -85,7 +85,7 @@ fn sync_window_title(
     let Ok(mut window) = windows.single_mut() else {
         return;
     };
-    let new_title = format!("kuluu - {}", server.display_label());
+    let new_title = super::window_title(format!("kuluu - {}", server.display_label()));
     if window.title != new_title {
         window.title = new_title;
     }

@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import burst_capture  # noqa: E402
 import capture_keydrive  # noqa: E402
+import key_drive_reply  # noqa: E402
 import client_pacing  # noqa: E402
 import pair_drive  # noqa: E402
 import reference_packet_tap  # noqa: E402
@@ -176,6 +177,9 @@ def start_burst(key_port, out_dir, fps, count, timeout=5.0):
     with socket.create_connection(("127.0.0.1", key_port), timeout=timeout) as s:
         stamp = time.monotonic()
         s.sendall((json.dumps(line) + "\n").encode())
+        reason = key_drive_reply.finish(s)
+    if reason:
+        raise RuntimeError(f"key-drive refused the burst: {reason}")
     return stamp
 
 

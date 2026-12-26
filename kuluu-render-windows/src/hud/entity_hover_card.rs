@@ -84,6 +84,8 @@ pub fn spawn_entity_hover_card(mut commands: Commands) {
             PanelChrome::PLAIN,
             BackgroundColor(Color::NONE),
             BorderColor::all(PANEL_EDGE),
+            // Over the windows: a root without a `GlobalZIndex` draws under all of them.
+            GlobalZIndex(style::WINDOW_Z + 1),
             ZIndex(i32::MAX - 1),
         ))
         .with_children(|p| {

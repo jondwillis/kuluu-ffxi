@@ -2,6 +2,7 @@
 
 Use this page to drive a running Kuluu client from a script.
 Two listeners exist. Each serves one peer at a time.
+Key-drive answers every request line; a second connection that waits 3 s is refused as busy.
 Source of truth: `AgentCommand` in `kuluu-session/src/state.rs` and `kuluu/src/view_native/key_drive.rs`.
 Check the source when a field is missing here. The enum grows often.
 
@@ -53,6 +54,7 @@ Ids are the 32-bit entity id. Index is the 16-bit target index (`act_index`).
 | Command | Required fields | Example |
 | --- | --- | --- |
 | `snapshot` | none | `{"cmd":"snapshot"}` |
+| `entities` | none; `id`, `name`, `kind`, `max_distance` optional | `{"cmd":"entities","name":"moogle"}` |
 | `chat` | `kind` (u8), `text` | `{"cmd":"chat","kind":0,"text":"!pos 0 0 0 230"}` |
 | `tell` | `to`, `text` | `{"cmd":"tell","to":"Name","text":"hi"}` |
 | `action` | `target_id`, `target_index`, `kind` | `{"cmd":"action","target_id":42,"target_index":7,"kind":{"kind":"talk"}}` |
@@ -89,6 +91,22 @@ The test `action_kind_talk_decodes` in `kuluu-session/src/state/tests.rs` pins t
 Chat `kind` values (`ffxi_proto::map::chat_kind`): say 0, shout 1, tell 3, party 4, linkshell 5, yell 26, unity 33.
 A GM command is plain say text with kind 0.
 `debug_drive`, `debug_heights` and `screenshot` need the window host. A headless session ignores them.
+
+### Entities
+
+`entities` lists the entities the session holds, nearest first. It reads only and sends nothing to the server.
+It answers at once with one line:
+
+```json
+{"type":"entity_list","zone_id":230,"entities":[
+ {"id":17719297,"act_index":1,"name":"Moogle","kind":"npc","model":2468,"costume":null,
+  "pos":{"x":1.0,"y":2.0,"z":0.0},"anim":0,"hp_pct":100,"heading":64,"claim_id":0,"status":0}]}
+```
+
+- Each entry has the shape of a key-drive `entities` entry. `pos` uses the wire frame: `x` and `y` are the ground plane.
+- `name` matches a part of the name, in any case. `kind` is `pc`, `npc`, `mob`, `pet` or `other`. `id` matches the entity id.
+- `max_distance` is in yalms on the ground plane from the own character.
+- No match gives an empty list. Before the own position is known, the order is unsorted and `max_distance` keeps none.
 
 ### Particle census
 
@@ -203,17 +221,8 @@ Key-drive input needs no OS focus.
 
 ## Find an entity id and index
 
-The agent socket has no entity list query. Use one of these routes.
-
-1. Event stream. `entity_upserted` events carry the full entity: `id`, `act_index`, `kind`, `name`, `pos`.
-   Connect before the zone-in, or force a re-send by changing zone. `snapshot` does not repeat them.
-2. `world_input` query on key-drive. It reports the local target and the player pose.
-   Tab to the NPC in the window first, then read the target from the reply.
-3. Relay feature. Build with `--features native-window,relay`, run with `--relay-listen`, and read the full scene from `?format=json`. See the verify skill.
-4. Server side. Read the NPC row from the trial server database for the zone.
-   Use this only as a lead. Confirm the id and index in a client event.
-
-Bead `kuluu-next-r55a` tracks an `entities` lookup command by name, kind and distance.
+Send `{"cmd":"entities","name":"<part of the name>"}` on the agent socket. Read `id` and `act_index` from the reply.
+On key-drive, `{"query":"entities"}` lists every entity of the published scene.
 
 ## Recipes
 

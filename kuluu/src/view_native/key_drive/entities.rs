@@ -1,54 +1,8 @@
-//! The `entities` read-only query: every entity in the published scene snapshot.
-//!
-//! Each entry carries the entity id, name, model, position, base animation byte, HP percent and heading byte.
-//! `model` is the model id for a standard look and `{race, look}` for an equipped look, where `look` lists head,
-//! body, hands, legs, feet, main, sub and ranged. A look with no model id (door, transport) reads
-//! null. `anim` is `Entity.animation`. `status` is the wire status byte (`Entity.status`): a dead dynamic
-//! mob reads DISAPPEAR (2) once the server ends it without a despawn.
+//! The `entities` read-only query: every entity in the published scene snapshot, each as
+//! [`kuluu_session::entity_query::entity_json`] writes it.
 
-use kuluu_snapshot::{Entity, EntityLook, SceneSnapshot};
-
-fn model_json(look: Option<&EntityLook>) -> serde_json::Value {
-    match look {
-        Some(
-            EntityLook::Standard { modelid }
-            | EntityLook::Appearance { modelid }
-            | EntityLook::InitializedAppearance { modelid },
-        ) => serde_json::json!(modelid),
-        Some(EntityLook::Equipped {
-            race,
-            head,
-            body,
-            hands,
-            legs,
-            feet,
-            main,
-            sub,
-            ranged,
-            ..
-        }) => serde_json::json!({
-            "race": race,
-            "look": [head, body, hands, legs, feet, main, sub, ranged],
-        }),
-        _ => serde_json::Value::Null,
-    }
-}
-
-fn entity_json(entity: &Entity) -> serde_json::Value {
-    serde_json::json!({
-        "id": entity.id,
-        "name": entity.name,
-        "model": model_json(entity.look.as_ref()),
-        "costume": entity.costume,
-        "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
-        "anim": entity.animation,
-        "hp_pct": entity.hp_pct,
-        "heading": entity.heading,
-        "act_index": entity.act_index,
-        "claim_id": entity.claim_id,
-        "status": entity.status,
-    })
-}
+use kuluu_session::entity_query::entity_json;
+use kuluu_snapshot::SceneSnapshot;
 
 pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
@@ -65,7 +19,7 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
 mod tests {
     use super::*;
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
-    use kuluu_snapshot::Vec3;
+    use kuluu_snapshot::{Entity, EntityLook, Vec3};
 
     fn entity(id: u32, name: &str, look: Option<EntityLook>) -> Entity {
         Entity {
@@ -94,6 +48,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -145,6 +100,7 @@ mod tests {
         assert_eq!(list.len(), 3);
         assert_eq!(list[0]["id"], 7);
         assert_eq!(list[0]["name"], "Funguar");
+        assert_eq!(list[0]["kind"], "pc");
         assert_eq!(list[0]["model"], 321);
         assert_eq!(
             list[0]["pos"],

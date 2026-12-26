@@ -392,6 +392,8 @@ pub struct RasterInputs<'w> {
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     /// Replaces the own record's name; an event's rename still wins.
     pub own_name: Option<Res<'w, kuluu_render_ui::nameplate_marker::OwnNameplateText>>,
+    /// Replaces another monipulator's record name; an event's rename still wins.
+    pub monster_names: Option<Res<'w, kuluu_render_ui::nameplate_marker::MonsterNameplateText>>,
     pub overhead_names: Option<Res<'w, OverheadNames>>,
     /// The Mog House exit takes the names away with the HUD.
     pub hud_hidden: Option<Res<'w, kuluu_render_ui::hud_hide::HudHidden>>,
@@ -407,10 +409,12 @@ pub struct RasterInputs<'w> {
 }
 
 impl RasterInputs<'_> {
-    fn own_text(&self, entity_id: u32, self_char_id: Option<u32>) -> Option<String> {
-        is_self_billboard(entity_id, self_char_id)
-            .then(|| self.own_name.as_ref()?.0.clone())
-            .flatten()
+    fn monster_text(&self, entity_id: u32, self_char_id: Option<u32>) -> Option<String> {
+        if is_self_billboard(entity_id, self_char_id) {
+            self.own_name.as_ref()?.0.clone()
+        } else {
+            self.monster_names.as_ref()?.0.get(&entity_id).cloned()
+        }
     }
 }
 
@@ -718,7 +722,7 @@ pub fn update_nameplate_billboards_system(
                 .name_overrides
                 .get(id)
                 .map(|n| n.to_string())
-                .or_else(|| raster.own_text(id, self_char_id))
+                .or_else(|| raster.monster_text(id, self_char_id))
                 .or_else(|| {
                     rec.entity
                         .name
@@ -943,7 +947,7 @@ pub fn update_nameplate_billboards_system(
             .name_overrides
             .get(np.entity_id)
             .map(|n| n.to_string())
-            .or_else(|| raster.own_text(np.entity_id, self_char_id))
+            .or_else(|| raster.monster_text(np.entity_id, self_char_id))
             .or_else(|| {
                 rec.entity
                     .name
@@ -2232,6 +2236,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

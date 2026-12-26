@@ -200,6 +200,7 @@ mod tests {
             status: 0,
             char_flags: CharFlags::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

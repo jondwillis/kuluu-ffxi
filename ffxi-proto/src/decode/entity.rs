@@ -188,20 +188,25 @@ impl PosHead {
     // `static_assert(offsetof(GP_SERV_CHAR_PC, field_3E) == 0x3A)` with PosHead at
     // 0x00 (our body start), so this is a direct body offset like FLAGS6_OFFSET.
     const MONSTROSITY_FLAGS_OFFSET: usize = 0x3A;
+    const MONSTROSITY_NAME_WORDS_OFFSET: usize = 0x3C;
 
-    /// Whether a 0x0D `CHAR_PC` is a monstrosity, from `MonstrosityFlags`. LSB fills it
+    /// `MonstrosityFlags` and the two Naming word indices of a 0x0D `CHAR_PC`. LSB fills them
     /// under `SendFlg.Model` (vendor/server/src/map/packets/char_update.cpp
-    /// `CCharUpdatePacket::updateWith`): `0x8000 | Species` when the character is a
-    /// monstrosity, else 0. The reference reads it under `SendFlg.General`, so the caller
-    /// gates on that block (docs/reference-citation-protocol-decode-contracts.json). Retail's
-    /// nameplate reads it as `AUDIT_210 != 0` → the Monstrosity marker
-    /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `GetPrimaryActorNameMarker`).
+    /// `CCharUpdatePacket::updateWith`): the word is `0x8000 | Species` when the character is a
+    /// monstrosity, else 0. The reference reads them under `SendFlg.General`, so the caller
+    /// gates on that block (docs/monstrosity-remote-plate-name-source-implement-084c-w576-20261225.json).
     ///
-    /// Returns `None` when the packet stops short of the field; `Some(false)` is a
-    /// packet that says "not a monstrosity" and clears any prior state.
-    pub fn monstrosity(body: &[u8]) -> Option<bool> {
+    /// Returns `None` when the packet stops short of the word. A packet that stops short of the
+    /// Naming words names no words.
+    pub fn monstrosity(body: &[u8]) -> Option<MonstrosityPlate> {
         let b = body.get(Self::MONSTROSITY_FLAGS_OFFSET..Self::MONSTROSITY_FLAGS_OFFSET + 2)?;
-        Some(u16::from_le_bytes([b[0], b[1]]) != 0)
+        let name_words = body
+            .get(Self::MONSTROSITY_NAME_WORDS_OFFSET..Self::MONSTROSITY_NAME_WORDS_OFFSET + 2)
+            .map_or([0; 2], |w| [w[0], w[1]]);
+        Some(MonstrosityPlate {
+            word: u16::from_le_bytes([b[0], b[1]]),
+            name_words,
+        })
     }
 
     // `GP_SERV_CHAR_PC.Flags4` — the u8 at body offset 0x2F, past `PosHead`. Unlike
@@ -367,6 +372,29 @@ fn read_npc_name(body: &[u8], start: usize, max: usize) -> Option<String> {
         return None;
     }
     Some(String::from_utf8_lossy(bytes).into_owned())
+}
+
+/// What a 0x0D `CHAR_PC` General block says about a monipulator.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MonstrosityPlate {
+    /// `MonstrosityFlags`; 0 is a character that is not a monstrosity.
+    pub word: u16,
+    /// The two Naming word indices; 0 is no word.
+    pub name_words: [u8; 2],
+}
+
+impl MonstrosityPlate {
+    const SPECIES_BASE: u16 = 0x8000;
+
+    /// Whether the nameplate takes the monster icon.
+    pub fn is_monstrosity(self) -> bool {
+        self.word != 0
+    }
+
+    /// The species whose record names the plate.
+    pub fn species(self) -> Option<u16> {
+        self.word.checked_sub(Self::SPECIES_BASE)
+    }
 }
 
 /// The `Flags1`/`Flags2`/`Flags3` bitfields shared by `CHAR_PC` (0x0D) and
@@ -1960,11 +1988,23 @@ mod pos_head_tests {
         // when monstrosity, else leaves it 0. Any
         // non-zero value means "is a monstrosity" to retail's nameplate.
         let mut buf = vec![0u8; PosHead::MONSTROSITY_FLAGS_OFFSET + 2];
-        assert_eq!(PosHead::monstrosity(&buf), Some(false));
+        assert_eq!(
+            PosHead::monstrosity(&buf),
+            Some(MonstrosityPlate::default())
+        );
 
         // The 0x8000 high bit LSB always sets, with the species in the low bits.
         buf[PosHead::MONSTROSITY_FLAGS_OFFSET..].copy_from_slice(&0x8005u16.to_le_bytes());
-        assert_eq!(PosHead::monstrosity(&buf), Some(true));
+        let plate = PosHead::monstrosity(&buf).expect("word present");
+        assert!(plate.is_monstrosity());
+        assert_eq!(plate.species(), Some(5));
+        assert_eq!(plate.name_words, [0; 2]);
+
+        buf.extend([3, 7]);
+        assert_eq!(
+            PosHead::monstrosity(&buf).map(|p| p.name_words),
+            Some([3, 7])
+        );
 
         let short = vec![0u8; PosHead::SIZE_WITH_BT_TARGET];
         assert_eq!(PosHead::monstrosity(&short), None);

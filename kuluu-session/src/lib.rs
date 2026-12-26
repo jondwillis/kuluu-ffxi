@@ -15,6 +15,7 @@ mod chocobet_refresh;
 pub mod config_dir;
 pub mod debug_control;
 pub mod delivery_box;
+pub mod entity_query;
 pub mod event_bus;
 pub mod event_dialog;
 pub mod event_ground;

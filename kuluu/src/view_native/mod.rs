@@ -243,6 +243,19 @@ pub struct NativeRunArgs {
     pub mute: bool,
 }
 
+/// Appends the trial harness's `KULUU_TRIAL_TITLE_TAG`, the hands-off cue of
+/// `scripts/run-client.py --focus`, to a window title.
+fn window_title(base: String) -> String {
+    tagged_title(base, std::env::var("KULUU_TRIAL_TITLE_TAG").ok().as_deref())
+}
+
+fn tagged_title(base: String, tag: Option<&str>) -> String {
+    match tag.map(str::trim).filter(|tag| !tag.is_empty()) {
+        Some(tag) => format!("{base} [{tag}]"),
+        None => base,
+    }
+}
+
 /// The reference marks the selected actor with its arrow only: no ground ring
 /// and no white material pulse (docs/target-status-paired-observations-20261120.json).
 /// The baseline keeps the full retail map and compass. The minimap widget and top-down map are enhancements.
@@ -357,14 +370,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         graphics_store_obj.path().exists(),
         &mut loaded_graphics,
     );
-    // The baseline profile hides the Chat Layout row, so a layout saved by an
-    // Enhanced session must not reach it; the store writes that layout back.
-    let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline).then(|| {
-        std::mem::replace(
-            &mut loaded_graphics.chat_layout,
-            kuluu_render::graphics_settings::ChatLayout::Unified,
-        )
-    });
+    let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline)
+        .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut loaded_graphics.chat_layout))
+        .flatten();
 
     // FFXI_FULLSCREEN forces exclusive fullscreen so macOS presents Direct instead of Composited
     // (native ⌃⌘F stays Composited); the Metal HUD's Composited/Direct flag then isolates whether
@@ -405,7 +413,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
     let mut plugins = DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: format!("kuluu — {server}"),
+            title: window_title(format!("kuluu — {server}")),
             name: Some(app_icon::APP_ID.into()),
             resolution: resolution.into(),
             mode: window_mode,
@@ -1184,7 +1192,9 @@ fn drain_motion_probe(mut probe: ResMut<kuluu_render::combat_stance::MotionProbe
 fn drain_mzb_load_state(
     mut mzb_in_flight: ResMut<kuluu_render::dat_mzb::LoadMzbInFlight>,
     mut zone_geom_cache: ResMut<kuluu_render::dat_mzb::ZoneGeomCache>,
+    mut zone_dats: ResMut<kuluu_render::zone_dat::ZoneDats>,
 ) {
+    zone_dats.clear();
     let dropped_tasks = mzb_in_flight.tasks.len();
     let dropped_cache = zone_geom_cache.entries.len();
     mzb_in_flight.tasks.clear();
@@ -1373,6 +1383,23 @@ mod dat_root_wiring_tests {
         assert!(
             Arc::ptr_eq(&actor_root, &root),
             "load_pc/load_npc must share the launcher's root, not open their own"
+        );
+    }
+}
+
+#[cfg(test)]
+mod window_title_tests {
+    use super::tagged_title;
+
+    #[test]
+    fn window_title_takes_the_trial_tag_only_when_one_is_set() {
+        let base = || "kuluu — 127.0.0.1".to_owned();
+        for tag in [None, Some(""), Some("  ")] {
+            assert_eq!(tagged_title(base(), tag), base());
+        }
+        assert_eq!(
+            tagged_title(base(), Some(" trial: hands off ")),
+            "kuluu — 127.0.0.1 [trial: hands off]"
         );
     }
 }

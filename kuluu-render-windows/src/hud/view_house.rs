@@ -355,7 +355,7 @@ fn place_right(node: &mut Node) {
     node.width = style::space::PANEL_WIDTH.val();
 }
 
-fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
     for (surface, pane, left) in [
         (Surface::Storage, StoragePane::Storage, 16.0),
@@ -377,7 +377,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 node,
                 bg,
                 border,
-                ZIndex(item_ui::WINDOW_Z),
+                GlobalZIndex(item_ui::WINDOW_Z),
             ))
             .with_children(|list| {
                 for slot in 0..list_view::LIST_ROWS {
@@ -415,7 +415,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             containers,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|list| {
             menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
@@ -432,7 +432,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             Surface::MoogleContainers,
             HudPlace::at(HudRegion::AboveChat),
             menu_list::frame(),
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|list| {
             menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
@@ -454,7 +454,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             options,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|list| {
@@ -508,7 +508,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             switch,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|list| {
@@ -531,7 +531,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             quantity,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
@@ -551,7 +551,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             detail,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|card| {

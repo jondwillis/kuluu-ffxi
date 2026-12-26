@@ -1,3 +1,5 @@
+use std::task::Poll;
+
 use bevy::asset::{embedded_asset, AssetServer};
 use bevy::camera::MainPassResolutionOverride;
 use bevy::core_pipeline::Core3d;
@@ -18,11 +20,15 @@ use bevy::render::texture::GpuImage;
 use bevy::render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget};
 use bevy::render::{Extract, RenderApp, RenderStartup};
 
+use ffxi_dat::weather::WeatherTypeId;
 use kuluu_render_core::processed_frame_order::{
     configure_processed_frame_order, ProcessedFramePass,
 };
 use kuluu_render_gfx::sun_moon::{moon_phase_frame, vana_day_index, VanaSky};
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::zone_dat::{
+    require_zone_dats, MainThreadWork, ZoneDat, ZoneDatJob, ZoneDatSet, ZoneDats,
+};
 
 // Max lf0x flare elements packed into the uniform chain. The longest retail chain measured
 // across the zone DATs is 26 meshes (lf03, file 201), so 32 covers every shipped sheet with
@@ -400,18 +406,18 @@ fn load_lens_flare_sheet(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
     transition: Res<WeatherTransition>,
-    dat_root: Option<Res<kuluu_render_gfx::moon_material::MoonDatRoot>>,
+    dats: Res<ZoneDats>,
     mut sheet_res: ResMut<LensFlareSheet>,
     mut images: ResMut<Assets<Image>>,
-    // The loaded zone and its DAT bytes.
-    mut loaded: Local<(Option<u32>, Option<Vec<u8>>)>,
+    mut loaded_zone: Local<Option<u32>>,
+    mut job: Local<ZoneDatJob<(u32, Vec<WeatherTypeId>), Vec<ReadFlareSet>>>,
 ) {
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
     let live: Vec<_> = live_flare_shares(&transition, &zone_weather)
         .into_iter()
         .map(|(set, _)| set)
         .collect();
-    let same_zone = loaded.0 == current;
+    let same_zone = *loaded_zone == current;
     if same_zone
         && live.len() == sheet_res.sets.len()
         && live
@@ -420,43 +426,81 @@ fn load_lens_flare_sheet(
     {
         return;
     }
-    let Some(dat_root) = dat_root.and_then(|r| r.0.clone()) else {
-        return;
-    };
     if !same_zone {
-        let bytes = current
-            .and_then(|file_id| dat_root.resolve(file_id).ok())
-            .and_then(|loc| std::fs::read(loc.path_under(&dat_root)).ok());
-        *loaded = (current, bytes);
+        *loaded_zone = current;
         sheet_res.sets.clear();
     }
     sheet_res.sets.retain(|s| live.contains(&s.weather));
-    for weather in live {
-        if sheet_res.sets.iter().any(|s| s.weather == weather) {
-            continue;
+    let missing: Vec<WeatherTypeId> = live
+        .into_iter()
+        .filter(|weather| !sheet_res.sets.iter().any(|s| s.weather == *weather))
+        .collect();
+    let (false, Poll::Ready(dat)) = (missing.is_empty(), dats.poll(current)) else {
+        return;
+    };
+    let read = match dat {
+        Some(dat) => {
+            let key = (dat.file_id(), missing.clone());
+            job.poll(&dats, "lens_flare", key, move || {
+                read_flare_sets(&dat, missing)
+            })
         }
-        let mut chain = |body| {
-            loaded
-                .1
-                .as_deref()
-                .and_then(|bytes| load_flare_chain(bytes, weather, body, &mut images))
-                .unwrap_or_default()
+        None => Some(
+            missing
+                .into_iter()
+                .map(|weather| (weather, None, None))
+                .collect(),
+        ),
+    };
+    let Some(read) = read else {
+        return;
+    };
+    let _work = MainThreadWork::start("lens_flare", current);
+    for (weather, sun, moon) in read {
+        let mut chain = |read: Option<(FlareChain, Image)>| {
+            read.map(|(chain, image)| FlareChain {
+                texture: Some(images.add(image)),
+                ..chain
+            })
+            .unwrap_or_default()
         };
         let set = FlareSet {
             weather,
-            sun: chain(CelestialBody::Sun),
-            moon: chain(CelestialBody::Moon),
+            sun: chain(sun),
+            moon: chain(moon),
         };
         sheet_res.sets.push(set);
     }
 }
 
-fn load_flare_chain(
+/// One weather's sun and moon chains, each with the texture its chain has no handle for yet.
+type ReadFlareSet = (
+    WeatherTypeId,
+    Option<(FlareChain, Image)>,
+    Option<(FlareChain, Image)>,
+);
+
+/// Reads the chains of each of `weathers`. The texture search decodes every graphic of the
+/// `weat` container ahead of the one it wants, so this runs in a job.
+fn read_flare_sets(dat: &ZoneDat, weathers: Vec<WeatherTypeId>) -> Vec<ReadFlareSet> {
+    weathers
+        .into_iter()
+        .map(|weather| {
+            let chain = |body| read_flare_chain(dat.bytes(), weather, body);
+            (
+                weather,
+                chain(CelestialBody::Sun),
+                chain(CelestialBody::Moon),
+            )
+        })
+        .collect()
+}
+
+fn read_flare_chain(
     bytes: &[u8],
-    weather: ffxi_dat::weather::WeatherTypeId,
+    weather: WeatherTypeId,
     body: CelestialBody,
-    images: &mut Assets<Image>,
-) -> Option<FlareChain> {
+) -> Option<(FlareChain, Image)> {
     use bevy::asset::RenderAssetUsages;
     use bevy::image::ImageSampler;
     use bevy::render::render_resource::{Extent3d, TextureDimension};
@@ -518,7 +562,7 @@ fn load_flare_chain(
         "lens flare: loaded weather flare sheet"
     );
 
-    Some(FlareChain {
+    let chain = FlareChain {
         elements,
         texture_factor: Vec4::from_array(generator.texture_factor),
         modulation: FlareModulation {
@@ -528,8 +572,9 @@ fn load_flare_chain(
                 .tod_alpha_track
                 .and_then(|name| weather_flare_alpha_track(bytes, weather, name)),
         },
-        texture: Some(images.add(image)),
-    })
+        texture: None,
+    };
+    Some((chain, image))
 }
 
 // Render-world snapshot of the live chains and this frame's sun, taken in ExtractSchedule.
@@ -824,9 +869,15 @@ pub struct LensFlarePlugin;
 impl Plugin for LensFlarePlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "lens_flare.wesl");
+        require_zone_dats(app);
         app.init_resource::<LensFlareSheet>()
             .init_resource::<LensFlareFrame>()
-            .add_systems(Update, load_lens_flare_sheet.after(WeatherTransitionSet))
+            .add_systems(
+                Update,
+                load_lens_flare_sheet
+                    .after(ZoneDatSet)
+                    .after(WeatherTransitionSet),
+            )
             .add_systems(
                 Update,
                 lens_flare_system
@@ -1124,6 +1175,22 @@ mod tests {
             .iter()
             .map(|f| (f.body, f.direction))
             .collect()
+    }
+
+    #[test]
+    fn the_sheet_loads_when_the_zone_dat_lands_late() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut app = app_awaiting_a_dat();
+        app.init_resource::<kuluu_render_gfx::weather::ZoneWeather>()
+            .init_resource::<WeatherTransition>()
+            .init_resource::<LensFlareSheet>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, load_lens_flare_sheet.after(ZoneDatSet));
+        app.update();
+        let sets = |app: &App| app.world().resource::<LensFlareSheet>().sets.len();
+        assert_eq!(sets(&app), 0);
+        land_empty_dat(&mut app);
+        assert_eq!(sets(&app), 1);
     }
 
     // The reference has no altitude test on the flare: what hides it is its visibility box

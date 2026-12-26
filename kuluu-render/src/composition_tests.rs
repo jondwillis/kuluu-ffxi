@@ -318,6 +318,7 @@ mod dialogue_target_hud {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -601,6 +602,7 @@ mod model_wire_tests {
                 status,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis,
             });

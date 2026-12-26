@@ -68,8 +68,12 @@ class Control:
         self.buf, self.rid = b"", 0
 
     def lua(self, code):
+        return self.request("lua", {"code": code})
+
+    def request(self, cmd, args):
+        """One control command; its result, or RuntimeError when the control refuses it."""
         self.rid += 1
-        self.sock.sendall((json.dumps({"id": self.rid, "cmd": "lua", "args": {"code": code}}) + "\n").encode())
+        self.sock.sendall((json.dumps({"id": self.rid, "cmd": cmd, "args": args}) + "\n").encode())
         while True:
             while b"\n" in self.buf:
                 line, self.buf = self.buf.split(b"\n", 1)

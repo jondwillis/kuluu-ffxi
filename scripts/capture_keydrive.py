@@ -18,6 +18,7 @@ It needs a visible window; the per-request route above stays the fallback for an
 import argparse, json, os, socket, struct, sys, time, zlib
 
 import client_pacing
+import key_drive_reply
 import reel
 from focus_cue import hold
 
@@ -88,19 +89,23 @@ def run_burst(host, port, out, fps, seconds, wait=15.0, clock=time.monotonic, sl
         os.remove(stamps)
     with socket.create_connection((host, port), timeout=5) as sock:
         sock.sendall((json.dumps(burst_request(out, fps, seconds)) + "\n").encode())
-        end = clock() + seconds + wait
-        frames = 0
-        while clock() < end:
-            if os.path.exists(stamps):
-                try:
-                    return json.load(open(stamps))
-                except ValueError:
-                    pass  # still being written
-            with os.scandir(out) as entries:
-                written = sum(e.name.endswith(".png") for e in entries)
-            if written > frames:
-                frames, end = written, max(end, clock() + wait)
-            sleep(0.1)
+        # The connection closes now, so other drivers can send keys while the client records.
+        reason = key_drive_reply.finish(sock)
+        if reason:
+            raise RuntimeError(f"key-drive refused the burst: {reason}")
+    end = clock() + seconds + wait
+    frames = 0
+    while clock() < end:
+        if os.path.exists(stamps):
+            try:
+                return json.load(open(stamps))
+            except ValueError:
+                pass  # still being written
+        with os.scandir(out) as entries:
+            written = sum(e.name.endswith(".png") for e in entries)
+        if written > frames:
+            frames, end = written, max(end, clock() + wait)
+        sleep(0.1)
     return None
 
 

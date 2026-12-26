@@ -10,13 +10,17 @@ use ffxi_dat::{
 pub use kuluu_render_gfx::zone_spawn_tags::{VoyageBackdrop, VoyageState};
 use kuluu_snapshot::{status_type, EntityLook};
 use std::collections::HashMap;
+use std::sync::Arc;
 use {
     kuluu_render_core::{
         components::WorldEntity,
         entity_table::{EntityRecord, EntityTable},
         vana_time::VanaClock,
     },
-    kuluu_render_gfx::dat_mmb::LoadMmbRequest,
+    kuluu_render_gfx::{
+        action_assets::{ActionAssets, ActorAutoRunEffects},
+        dat_mmb::LoadMmbRequest,
+    },
 };
 
 use ffxi_vocab::transport::MODEL_SHIP;
@@ -40,6 +44,9 @@ struct TransportAsset {
     meshes: Vec<usize>,
     routines: Vec<Scheduler>,
     paths: HashMap<[u8; 4], Spline>,
+    /// The generators and sounds the ship runs without a routine, such as funnel smoke and
+    /// propellers. The loader hands them to the body node.
+    effects: Option<Arc<ActionAssets>>,
 }
 
 fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
@@ -49,6 +56,7 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
         meshes: hull_mesh_chunks(&bytes),
         routines: Vec::new(),
         paths: HashMap::new(),
+        effects: crate::mog_house::auto_run_effects(&bytes),
     };
     for chunk in walk(&bytes).filter_map(Result::ok) {
         match ChunkKind::from_u8(chunk.kind) {
@@ -250,7 +258,7 @@ fn load_transport_models(
         let Some(result) = future::block_on(future::poll_once(&mut pending.task)) else {
             continue;
         };
-        let asset = result.unwrap_or_default();
+        let mut asset = result.unwrap_or_default();
         {
             for &chunk_idx in &asset.meshes {
                 models.write(size4_mesh_request(
@@ -259,6 +267,11 @@ fn load_transport_models(
                     world.id,
                     *body,
                 ));
+            }
+            if let Some(assets) = asset.effects.take() {
+                commands
+                    .entity(body.root)
+                    .try_insert(ActorAutoRunEffects { assets });
             }
             commands.entity(entity).insert((
                 asset,
@@ -733,6 +746,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -994,6 +1008,53 @@ mod tests {
         let request = size4_mesh_request(0xC92A, 3, SIZE4_ID, body);
         assert_eq!(request.parent, Some(body.root));
         assert_eq!(request.entity_id, Some(SIZE4_ID));
+    }
+
+    const BARGE_WORD: u32 = 16;
+    const BARGE_FILE_ID: u32 = 31020;
+
+    #[test]
+    fn the_carpenters_landing_barge_routes_to_its_own_ship_file() {
+        for animation in FIRST_SHIP_ANIMATION..FIRST_SHIP_ANIMATION + SHIP_ANIMATION_COUNT {
+            assert_eq!(
+                size4_route(Some(&ship_look(Some(BARGE_WORD))), animation),
+                Some(Size4Model::Transport(Some(BARGE_FILE_ID))),
+                "{animation}"
+            );
+        }
+    }
+
+    #[test]
+    fn real_dat_barge_carries_a_hull_and_self_running_smoke() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let asset = load_transport(&root, BARGE_FILE_ID).unwrap();
+        assert!(!asset.meshes.is_empty());
+        assert!(asset.effects.unwrap().particle_defs[b"smk1"].auto_run);
+    }
+
+    #[test]
+    fn a_loaded_ship_hands_its_effects_to_its_body_node() {
+        let root = EmptyRoot::new("effects");
+        let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION, 0);
+        update_until(&mut app, |world| {
+            world.get::<Size4ModelBody>(ship).is_some()
+        });
+        app.world_mut().entity_mut(ship).insert(LoadingTransport {
+            file_id: BARGE_FILE_ID,
+            task: AsyncComputeTaskPool::get().spawn(async {
+                Some(TransportAsset {
+                    effects: Some(Arc::new(ActionAssets::default())),
+                    ..Default::default()
+                })
+            }),
+        });
+        let body = body_root(app.world(), ship).unwrap();
+        update_until(&mut app, |world| {
+            world.get::<ActorAutoRunEffects>(body).is_some()
+        });
+        assert!(app.world().get::<ActorAutoRunEffects>(ship).is_none());
     }
 
     #[test]

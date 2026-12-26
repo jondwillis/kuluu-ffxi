@@ -1,0 +1,19 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w576",
+ "beads": ["kuluu-next-18dlx"],
+ "method": "Static reading of the pinned reference's translated code (evidence only). No client launch.",
+ "identities": {
+  "reference": "pin 4cb22de1",
+  "game_version": "30261102_0"
+ },
+ "rule": [
+  "The General block (SendFlg 0x04) of s2c 0x00D carries three monipulator fields for every player: MonstrosityFlags at body 0x3A and two Naming word indices at body 0x3C and 0x3D. The reference stores all three on the actor and marks the name stale when one changes.",
+  "While the word is nonzero, the nameplate shows the monster icon and the monster name instead of the character name.",
+  "The monster name is the two Naming words and then the species name. The species is the word minus 0x8000; its name is the monipulator record with item id 0xF000 plus the species (ROM/288/67.DAT).",
+  "A later General block with word 0 restores the normal marks and the character name."
+ ],
+ "witness": "docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json: word 0x8001 drew the icon and 'Rabbit' (species 1, no words).",
+ "not_established": "The Target header and other surfaces for another monipulator in the marked state; a remote monipulator that wears Naming words."
+}

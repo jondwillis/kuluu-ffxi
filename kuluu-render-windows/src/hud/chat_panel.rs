@@ -4170,6 +4170,44 @@ mod tests {
         assert!(party.iter().all(|&party| party < dialog));
     }
 
+    /// Item, delivery, trade, macro and View House windows cover the HUD panels.
+    #[test]
+    fn the_item_and_exchange_windows_draw_over_the_target_panel() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let HudLayers { target, .. } = hud_layers();
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world
+            .run_system_once(crate::hud::item_screen::spawn_item_screen)
+            .unwrap();
+        world
+            .run_system_once(crate::hud::delivery::spawn_delivery_screen)
+            .unwrap();
+        world
+            .run_system_once(crate::hud::trade::spawn_trade_window)
+            .unwrap();
+        world
+            .run_system_once(crate::hud::macro_editor::spawn_macro_grid)
+            .unwrap();
+        world
+            .run_system_once(crate::hud::view_house::spawn_surface)
+            .unwrap();
+        let mut roots = world.query_filtered::<(Option<&GlobalZIndex>, Option<&ZIndex>), (
+            With<Node>,
+            Without<ChildOf>,
+        )>();
+        let layers: Vec<(i32, i32)> = roots
+            .iter(&world)
+            .map(|(global, local)| (global.map_or(0, |z| z.0), local.map_or(0, |z| z.0)))
+            .collect();
+        assert!(!layers.is_empty());
+        assert!(
+            layers.iter().all(|&layer| layer > target),
+            "target {target:?}, windows {layers:?}"
+        );
+    }
+
     #[test]
     fn oversized_newest_chat_row_stays_visible_within_existing_compact_bounds() {
         let mut app = chat_layout_app();

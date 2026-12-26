@@ -710,7 +710,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 display: Display::None,
                 ..default()
             },
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|col| {
             col.spawn((
@@ -752,7 +752,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 margin: UiRect::top(style::space::TITLE_RULE_OFFSET.val()),
                 ..default()
             },
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(spawn_options_box);
 }

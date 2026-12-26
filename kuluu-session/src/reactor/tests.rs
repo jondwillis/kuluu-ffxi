@@ -2645,3 +2645,42 @@ fn a_lost_battle_end_report_does_not_hold_engage_for_good() {
     r.tick_elapsed(Duration::from_secs(30));
     assert!(!engage_held(&mut r));
 }
+
+#[test]
+fn entities_are_filtered_and_listed_nearest_first() {
+    let mut r = Reactor::new(ReactorConfig::default());
+    r.observe_event(&connected(1));
+    let at = |x| Vec3 {
+        x,
+        ..Vec3::default()
+    };
+    for (id, x, kind, name) in [
+        (1, 0.0, EntityKind::Pc, "Tester"),
+        (30, 9.0, EntityKind::Npc, "Far Moogle"),
+        (20, 3.0, EntityKind::Npc, "Moogle"),
+        (40, 1.0, EntityKind::Mob, "Forest Hare"),
+    ] {
+        let mut event = upsert(id, at(x), 100, kind, id as u16);
+        if let AgentEvent::EntityUpserted { entity, .. } = &mut event {
+            entity.name = Some(name.into());
+        }
+        r.observe_event(&event);
+    }
+    let mut ids = |line: &str| {
+        let routing = r.handle_command(serde_json::from_str(line).unwrap());
+        assert!(routing.forward.is_none(), "{line}");
+        let [AgentEvent::EntityList { entities, .. }] = &routing.derived_events[..] else {
+            panic!("{line}: {:?}", routing.derived_events);
+        };
+        entities
+            .iter()
+            .map(|e| e["id"].as_u64().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(r#"{"cmd":"entities"}"#), [1, 40, 20, 30]);
+    assert_eq!(ids(r#"{"cmd":"entities","name":"moog"}"#), [20, 30]);
+    assert_eq!(ids(r#"{"cmd":"entities","kind":"mob"}"#), [40]);
+    assert_eq!(ids(r#"{"cmd":"entities","max_distance":3}"#), [1, 40, 20]);
+    assert_eq!(ids(r#"{"cmd":"entities","id":30}"#), [30]);
+    assert_eq!(ids(r#"{"cmd":"entities","name":"absent"}"#), [0; 0]);
+}

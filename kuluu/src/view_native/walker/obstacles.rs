@@ -500,6 +500,7 @@ pub(crate) mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }
@@ -562,6 +563,7 @@ pub(crate) mod tests {
             status: 0,
             char_flags: kuluu_snapshot::CharFlags::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

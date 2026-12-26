@@ -21,7 +21,7 @@ const SLOTS_BY_BAND: [usize; 11] = [0, 6, 8, 10, 12, 14, 16, 18, 20, 20, 20];
 const POINTS_BY_BAND: [u16; 11] = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
 /// Visible slot count and base point maximum for the level of the job the editor binds.
-/// The optional received point adjustment is not included.
+/// The editor adds the optional received point adjustment to that maximum.
 pub fn capacity(level: u8) -> (usize, u16) {
     let band = usize::from(level).div_ceil(10).min(10);
     (SLOTS_BY_BAND[band], POINTS_BY_BAND[band])

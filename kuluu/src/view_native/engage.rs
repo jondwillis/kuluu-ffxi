@@ -102,6 +102,7 @@ mod tests {
             status: 0,
             char_flags: kuluu_snapshot::CharFlags::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

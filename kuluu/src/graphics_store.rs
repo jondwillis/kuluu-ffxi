@@ -2,15 +2,16 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use bevy::prelude::{DetectChanges, Local, Res, Resource};
+use kuluu_render::graphics_settings::ChatLayout;
 use kuluu_render::GraphicsSettings;
 
 #[derive(Resource, Debug, Clone)]
 pub struct GraphicsStateRes {
     pub store: GraphicsStore,
-    /// The chat layout to write instead of the live one. The baseline profile
-    /// runs with the unified log but keeps the layout an Enhanced session
-    /// saved, so switching profiles does not lose it.
-    pub preserved_chat_layout: Option<kuluu_render::graphics_settings::ChatLayout>,
+    /// The layout [`hide_enhanced_chat_layout`] replaced, written back while
+    /// the live layout is still its unified stand-in, so switching profiles
+    /// does not lose it.
+    pub preserved_chat_layout: Option<ChatLayout>,
 }
 
 #[derive(Debug, Clone)]
@@ -84,7 +85,6 @@ fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
         QualityPreset, TextureFiltering, ZoneLineDisplay,
     };
 
-    use kuluu_render::graphics_settings::ChatLayout;
     let v: serde_json::Value = serde_json::from_slice(bytes)?;
     let mut s = GraphicsSettings::default();
 
@@ -226,6 +226,14 @@ fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
     Ok(s)
 }
 
+/// Draws Kuluu's Tabbed layout as the unified log in the baseline profile, which
+/// has no row that selects or leaves it, and returns the replaced layout. The
+/// reference's Multi-window layouts stay: the baseline Config page reads and
+/// writes them.
+pub fn hide_enhanced_chat_layout(live: &mut ChatLayout) -> Option<ChatLayout> {
+    (*live == ChatLayout::Tabbed).then(|| std::mem::replace(live, ChatLayout::Unified))
+}
+
 pub fn load_or_default() -> (GraphicsSettings, GraphicsStore) {
     let path = match GraphicsStore::default_path() {
         Ok(p) => p,
@@ -268,11 +276,13 @@ pub fn persist_graphics_on_change(
         return;
     }
     let saved = match state.preserved_chat_layout {
-        Some(chat_layout) => std::borrow::Cow::Owned(GraphicsSettings {
-            chat_layout,
-            ..settings.clone()
-        }),
-        None => std::borrow::Cow::Borrowed(&*settings),
+        Some(chat_layout) if settings.chat_layout == ChatLayout::Unified => {
+            std::borrow::Cow::Owned(GraphicsSettings {
+                chat_layout,
+                ..settings.clone()
+            })
+        }
+        _ => std::borrow::Cow::Borrowed(&*settings),
     };
     if let Err(e) = state.store.save(&saved) {
         tracing::warn!(
@@ -289,7 +299,6 @@ pub fn persist_graphics_on_change(
 mod tests {
     use super::*;
     use bevy::prelude::*;
-    use kuluu_render::graphics_settings::ChatLayout;
     use kuluu_render::{GraphicsField, MinimapRadar, QualityPreset};
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -567,6 +576,48 @@ mod tests {
         assert_eq!(
             store.load().unwrap().expect("written").chat_layout,
             ChatLayout::Tabbed
+        );
+        std::fs::remove_file(store.path()).ok();
+    }
+
+    /// The baseline profile keeps the reference's Multi-window layouts, so a
+    /// seeded or Config-picked one shows and is saved; only Tabbed is hidden.
+    #[test]
+    fn baseline_hides_only_the_tabbed_layout() {
+        for layout in [
+            ChatLayout::Unified,
+            ChatLayout::Vertical,
+            ChatLayout::SideBySide,
+        ] {
+            let mut live = layout;
+            assert_eq!(hide_enhanced_chat_layout(&mut live), None);
+            assert_eq!(live, layout);
+        }
+        let mut live = ChatLayout::Tabbed;
+        assert_eq!(
+            hide_enhanced_chat_layout(&mut live),
+            Some(ChatLayout::Tabbed)
+        );
+        assert_eq!(live, ChatLayout::Unified);
+    }
+
+    #[test]
+    fn a_layout_picked_over_the_hidden_one_is_saved() {
+        let store = GraphicsStore::new(tmp_path());
+        let mut app = App::new();
+        app.insert_resource(GraphicsSettings {
+            chat_layout: ChatLayout::Vertical,
+            ..default()
+        })
+        .insert_resource(GraphicsStateRes {
+            store: store.clone(),
+            preserved_chat_layout: Some(ChatLayout::Tabbed),
+        })
+        .add_systems(Update, persist_graphics_on_change);
+        app.update();
+        assert_eq!(
+            store.load().unwrap().expect("written").chat_layout,
+            ChatLayout::Vertical
         );
         std::fs::remove_file(store.path()).ok();
     }

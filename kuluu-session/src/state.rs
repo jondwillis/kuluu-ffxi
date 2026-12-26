@@ -232,10 +232,10 @@ pub struct Entity {
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last General-block
     /// update; preserved across updates without that block, like `mount_id`
     /// (docs/reference-citation-protocol-decode-contracts.json).
-    /// Drives the retail Monstrosity nameplate marker (0xAB).
-    /// The retail marker is unverified here.
+    /// The word drives the Monstrosity nameplate marker and species; the Naming words spell
+    /// the rest of the name.
     #[serde(skip)]
-    pub monstrosity: Option<bool>,
+    pub monstrosity: Option<ffxi_proto::decode::MonstrosityPlate>,
 
     /// `Flags4.JobMasterFlag` of the last non-despawn 0x0D. Unlike the General
     /// words in `char_flags`, LSB writes it on every update, outside all SendFlg
@@ -739,6 +739,9 @@ pub struct SessionState {
     /// The linkshell concierge's recruitment list, in slot order (s2c 0x048).
     #[serde(default)]
     pub concierge_listing: Vec<ffxi_proto::linkshell_concierge::ConciergeEntry>,
+    /// The slot of the character's own listing, from the list's header packet.
+    #[serde(default)]
+    pub concierge_own_slot: Option<u8>,
 
     /// Server-offered alternative to returning home while dead (s2c 0x0F9,
     /// vendor/server/src/map/packets/s2c/0x0f9_res.cpp).
@@ -2935,8 +2938,10 @@ impl SessionState {
     fn clear_learned_receipts(&mut self) -> bool {
         let automaton_cleared = self.self_automaton.take().is_some();
         let monstrosity_cleared = self.monstrosity.clear();
+        let merit_cleared = self.progression.merit.take().is_some();
         let changed = automaton_cleared
             || monstrosity_cleared
+            || merit_cleared
             || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()
@@ -2990,6 +2995,7 @@ impl SessionState {
             | AgentEvent::TellReceived { .. }
             | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
+            | AgentEvent::EntityList { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
@@ -4059,6 +4065,13 @@ pub enum AgentEvent {
         text: String,
     },
 
+    /// The answer to [`AgentCommand::Entities`]: each entry as
+    /// [`crate::entity_query::entity_json`] writes it, nearest first.
+    EntityList {
+        zone_id: Option<u16>,
+        entities: Vec<serde_json::Value>,
+    },
+
     InventoryUpdated {
         container: u8,
         update: InventoryUpdate,
@@ -4998,10 +5011,12 @@ pub enum AgentCommand {
         opaque_prefix: [u8; 2],
     },
 
-    /// Edit the Blue Magic set. `selected`, `table` and `opaque_prefix` come from the
-    /// received selection record being edited; `slot` and `command` follow
+    /// Edit the Blue Magic set. `source`, `selected`, `table` and `opaque_prefix` come
+    /// from the received selection record being edited, and the session sends nothing
+    /// once that record is no longer current. `slot` and `command` follow
     /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell.
     EditBlueMagicSet {
+        source: crate::blue_magic_sources::BlueMagicSourceId,
         table: u8,
         opaque_prefix: [u8; 2],
         selected: [u8; 20],
@@ -5863,6 +5878,15 @@ pub enum AgentCommand {
         slot: u8,
         exdata: [u8; 24],
     },
+
+    /// Lists the session's entities, answered by one [`AgentEvent::EntityList`]. The reactor
+    /// answers it from its own state; nothing goes to the server.
+    Entities {
+        id: Option<u32>,
+        name: Option<String>,
+        kind: Option<EntityKind>,
+        max_distance: Option<f32>,
+    },
 }
 
 /// The item kind a linkshell rank change gives its member. The discriminant
@@ -5883,6 +5907,10 @@ impl AgentCommand {
             | AgentCommand::EventWalkResolved { x, y, z, .. }
             | AgentCommand::PathTo { x, y, z, .. } => &[("x", *x), ("y", *y), ("z", *z)],
             AgentCommand::Follow { distance, .. } => &[("distance", *distance)],
+            AgentCommand::Entities {
+                max_distance: Some(limit),
+                ..
+            } => &[("max_distance", *limit)],
             AgentCommand::Action {
                 kind:
                     ActionKind::CastMagic {

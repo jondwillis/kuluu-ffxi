@@ -5886,11 +5886,7 @@ mod tests {
         use kuluu_render::dat_mzb::{LoadMzbInFlight, LoadedZoneGeom};
         bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
         let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async {
-            LoadedZoneGeom {
-                submeshes: std::sync::Arc::new(Vec::new()),
-                instances: std::sync::Arc::new(Vec::new()),
-                mmb_spawns: Err(String::from("test stub")),
-            }
+            LoadedZoneGeom::new(0, Vec::new(), Vec::new(), Err(String::from("test stub")))
         });
         let mut in_flight = LoadMzbInFlight::default();
         in_flight.tasks.insert((0, None, None), (Vec::new(), task));
@@ -6890,6 +6886,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

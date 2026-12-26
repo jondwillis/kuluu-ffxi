@@ -15,6 +15,7 @@ use kuluu_render::hud::menu_navigation::{MenuProviders, MenuRoute};
 use kuluu_render::hud::status_sidebar::{status_sidebar_model, StatusSidebarModel};
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
+use kuluu_session::blue_magic_sources::BlueMagicSourceId;
 use kuluu_snapshot::{BlueMagicTableSource, SceneSnapshot, SelfBlueMagicSources, Stage};
 use std::sync::Arc;
 
@@ -56,8 +57,12 @@ struct Pending {
 }
 
 /// The job the editor binds: main Blue Mage selects the Main table, otherwise sub Blue Mage
-/// the Sub table. The level is the matching CLISTATUS level.
+/// the Sub table. The level is the matching CLISTATUS level. Nothing binds until the
+/// ability recasts have been received.
 fn binding(snapshot: &SceneSnapshot) -> Option<(usize, u8)> {
+    if !snapshot.ability_recasts_received {
+        return None;
+    }
     let jobs = snapshot.received_clistatus_jobs?;
     if jobs.main_job == BLUE_JOB {
         Some((0, jobs.main_level))
@@ -66,6 +71,16 @@ fn binding(snapshot: &SceneSnapshot) -> Option<(usize, u8)> {
     } else {
         None
     }
+}
+
+/// The slot count and point maximum for `level`, with the received point adjustment.
+fn capacity(snapshot: &SceneSnapshot, level: u8) -> (usize, u16) {
+    let (slots, base) = editor::capacity(level);
+    let bonus = snapshot
+        .progression
+        .merit
+        .map_or(0, |merit| merit.blue_magic_points);
+    (slots, base + u16::from(bonus))
 }
 
 /// The received selection of the bound table, when it is a Blue Magic record of the current
@@ -101,7 +116,7 @@ fn editor_data(
 ) -> Option<(Data, usize, [u8; 2])> {
     let (table, level) = binding(snapshot)?;
     let (selected, prefix) = received(snapshot, table)?;
-    let (slots, max_points) = editor::capacity(level);
+    let (slots, max_points) = capacity(snapshot, level);
     let mut learned: Vec<_> = snapshot
         .spells_known
         .iter()
@@ -150,13 +165,20 @@ fn settable_in_order(learned: &mut Vec<editor::Choice>, order: &[u16]) {
     learned.dedup_by_key(|choice| choice.id);
 }
 
-fn edit_command(data: &Data, table: usize, prefix: [u8; 2], edit: Edit) -> Option<AgentCommand> {
+fn edit_command(
+    data: &Data,
+    source: BlueMagicSourceId,
+    table: usize,
+    prefix: [u8; 2],
+    edit: Edit,
+) -> Option<AgentCommand> {
     let (slot, command) = match edit {
         Edit::Assign { slot, index } => (Some(slot), index),
         Edit::Remove { slot } => (Some(slot), 0),
         Edit::RemoveAll => (None, 0),
     };
     Some(AgentCommand::EditBlueMagicSet {
+        source,
         table: u8::try_from(table).ok()?,
         opaque_prefix: prefix,
         selected: data.selected,
@@ -403,13 +425,19 @@ pub(super) fn editor_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     load_costs(&mut state.costs, dat_root.as_deref());
-    let Some((data, table, prefix)) = editor_data(
+    let source_id = scene
+        .snapshot
+        .self_blue_magic_sources
+        .as_ref()
+        .map(BlueMagicSourceId::of);
+    let Some(((data, table, prefix), source_id)) = editor_data(
         &scene.snapshot,
         catalog,
         state.costs.costs.as_deref(),
         magic.retained_order(),
         state.cursor.filter,
-    ) else {
+    )
+    .zip(source_id) else {
         // The session, zone or job binding is gone: the editor closes with it.
         if let InputMode::Menu(stack) = &mut *mode {
             stack.pop();
@@ -430,6 +458,18 @@ pub(super) fn editor_system(
             if pending.sends >= MAX_SENDS {
                 state.pending = None;
             } else {
+                // A receipt that left this selection alone can still have moved the
+                // record's revision, which the session would refuse.
+                if let AgentCommand::EditBlueMagicSet {
+                    source,
+                    table: sent_table,
+                    ..
+                } = &mut pending.command
+                {
+                    if usize::from(*sent_table) == table {
+                        *source = source_id;
+                    }
+                }
                 let _ = cmd_tx.0.try_send(pending.command.clone());
                 pending.sent_at = now;
                 pending.sends += 1;
@@ -446,7 +486,7 @@ pub(super) fn editor_system(
             state.pending.is_some(),
         );
         if let Some(edit) = result.edit {
-            if let Some(command) = edit_command(&data, table, prefix, edit) {
+            if let Some(command) = edit_command(&data, source_id, table, prefix, edit) {
                 let _ = cmd_tx.0.try_send(command.clone());
                 state.pending = Some(Pending {
                     before: data.selected,
@@ -837,9 +877,22 @@ mod tests {
     #[test]
     fn edit_commands_carry_the_received_record() {
         let data = data(&[(1, 5)]);
+        let source = BlueMagicSourceId {
+            self_id: 7,
+            zone_id: 231,
+            epoch: 2,
+            revision: 3,
+        };
         assert_eq!(
-            edit_command(&data, 1, [0xa5, 0x5a], Edit::Assign { slot: 3, index: 2 }),
+            edit_command(
+                &data,
+                source,
+                1,
+                [0xa5, 0x5a],
+                Edit::Assign { slot: 3, index: 2 }
+            ),
             Some(AgentCommand::EditBlueMagicSet {
+                source,
                 table: 1,
                 opaque_prefix: [0xa5, 0x5a],
                 selected: data.selected,
@@ -848,7 +901,7 @@ mod tests {
             })
         );
         assert!(matches!(
-            edit_command(&data, 0, [0; 2], Edit::RemoveAll),
+            edit_command(&data, source, 0, [0; 2], Edit::RemoveAll),
             Some(AgentCommand::EditBlueMagicSet {
                 slot: None,
                 command: 0,
@@ -856,7 +909,7 @@ mod tests {
             })
         ));
         assert!(matches!(
-            edit_command(&data, 0, [0; 2], Edit::Remove { slot: 1 }),
+            edit_command(&data, source, 0, [0; 2], Edit::Remove { slot: 1 }),
             Some(AgentCommand::EditBlueMagicSet {
                 slot: Some(1),
                 command: 0,
@@ -871,6 +924,7 @@ mod tests {
             stage: Stage::InZone,
             self_char_id: Some(7),
             zone_id: Some(231),
+            ability_recasts_received: true,
             received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
                 main_job: main,
                 main_level: 99,
@@ -897,6 +951,33 @@ mod tests {
             }),
             ..SceneSnapshot::default()
         }
+    }
+
+    #[test]
+    fn the_received_adjustment_raises_the_point_maximum() {
+        let mut snapshot = bound_snapshot(16, 3);
+        assert_eq!(capacity(&snapshot, 8), (6, 10));
+        snapshot.progression.merit = Some(kuluu_snapshot::MeritValues {
+            blue_magic_points: 0,
+            ..Default::default()
+        });
+        assert_eq!(capacity(&snapshot, 99), (20, 55));
+        snapshot.progression.merit = Some(kuluu_snapshot::MeritValues {
+            blue_magic_points: 63,
+            ..Default::default()
+        });
+        assert_eq!(capacity(&snapshot, 99), (20, 118));
+        assert_eq!(capacity(&snapshot, 0), (0, 63));
+    }
+
+    #[test]
+    fn nothing_binds_before_the_ability_recasts_arrive() {
+        let snapshot = SceneSnapshot {
+            ability_recasts_received: false,
+            ..bound_snapshot(16, 3)
+        };
+        assert_eq!(binding(&snapshot), None);
+        assert!(!editable(&snapshot));
     }
 
     #[test]
@@ -936,6 +1017,8 @@ mod tests {
             sub_level: 24,
         };
         snapshot.received_clistatus_jobs = Some(jobs);
+        assert_eq!(binding(&snapshot), None);
+        snapshot.ability_recasts_received = true;
         assert_eq!(binding(&snapshot), Some((1, 24)));
         jobs.main_job = 16;
         jobs.main_level = 99;

@@ -415,6 +415,19 @@ impl ParticleSimulator {
         }
     }
 
+    /// Hides or shows the meshes of every generator that `owner`'s model or routines started.
+    /// Unlike [`Self::hide_owner`] the generators keep their elements and keep emitting, so a
+    /// shown owner is already mid-effect.
+    pub fn hide_owner_drawing(&mut self, owner: Entity, hidden: bool) {
+        for g in &mut self.generators {
+            let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
+                || g.stage_origin().is_some_and(|o| o.owner == owner);
+            if owned {
+                g.draw_hidden = hidden;
+            }
+        }
+    }
+
     /// Ends every routine generator `owner` started, as the reference does when the actor's
     /// model is released. Finite elements play out; endless ones go with the model.
     pub fn end_owner_routines(&mut self, owner: Entity) {
@@ -654,7 +667,13 @@ pub const LAMP_ALPHA_LIFT_DEFAULT: f32 = 1.0;
 // dims every wall wash in a normal session rather than only inside the tester.
 pub const WASH_ALPHA_LIFT_DEFAULT: f32 = 1.0;
 pub const WASH_ALPHA_LIFT_MAX: f32 = 2.0;
+/// Whether the element takes the stage table that ignores texture alpha. The weighted-mesh
+/// element class has one stage list and no such variant, whatever the setup bit says
+/// (docs/particle-weighted-mesh-colour-gain-observations-20261219.json, `stage_table`).
 pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    if def.mesh_kind == ParticleMeshKind::WeightedMesh {
+        return false;
+    }
     def.ignore_texture_alpha
         || (path == D3mDrawPath::Mmb
             && def.blend_byte == D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE)
@@ -959,6 +978,9 @@ struct LiveGenerator {
     // elements, neither ages nor emits, and still answers stop, dampen and hand-off stages.
     // Clearing the flag lets an unstopped generator emit again.
     hidden: bool,
+    // The generator runs as usual, but its mesh is not drawn (see
+    // `ParticleSimulator::hide_owner_drawing`).
+    draw_hidden: bool,
     // `origin` is rewritten from the camera each frame rather than fixed at spawn.
     camera_relative: bool,
     // Elements live in view space and draw with the element projection
@@ -1346,6 +1368,7 @@ impl LiveGenerator {
             auto_owner: None,
             stopped: false,
             hidden: false,
+            draw_hidden: false,
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
@@ -3957,11 +3980,26 @@ fn sync_halo_suppression(
 }
 
 // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
+/// The camera turn a generator's 0x1F ring takes. A camera-space generator's frame is already the
+/// view.
+fn ring_camera_view(camera_space: bool, cam_rot: Quat) -> Quat {
+    if camera_space {
+        Quat::IDENTITY
+    } else {
+        cam_rot
+    }
+}
+
 fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     let light = sim.clock.environment_light;
     let day_fraction = sim.clock.day_fraction;
     let voyage_frame = sim.voyage_frame;
+    let camera_rot = sim.camera_rot;
     for g in &mut sim.generators {
+        // A new generator emits before the first sync that would set its camera turn.
+        if let Some(cam_rot) = camera_rot {
+            g.cam_view = ring_camera_view(g.camera_space, cam_rot);
+        }
         g.day_fraction = day_fraction;
         g.environment_light = light.filter(|_| g.def.environment_lit);
     }
@@ -4503,6 +4541,10 @@ fn instantiate_child_generators(
                 if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
                     refresh_child(sim, new_idx, 0.0);
+                    if let (None, Some(cam_rot)) = (r.owner, sim.camera_rot) {
+                        let child = &mut sim.generators[new_idx];
+                        child.cam_view = ring_camera_view(child.camera_space, cam_rot);
+                    }
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     advance_generator(&mut sim.generators[new_idx], first);
                     sim.generators[new_idx].stopped |= single || r.one_update;
@@ -5849,13 +5891,10 @@ pub fn sync_particle_meshes(
         };
         // The 0x1F camera-oriented ring resolves against the camera and the actor's world
         // rotation; sync runs after tick, so both reach emit() one frame behind like
-        // `emit_culled` (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
+        // `emit_culled`. [`advance_simulator`] gives a generator sync has not seen the same
+        // camera turn (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
         // A camera-space generator's frame is already the view, so its ring takes no camera turn.
-        g.cam_view = if g.camera_space {
-            Quat::IDENTITY
-        } else {
-            cam_rot
-        };
+        g.cam_view = ring_camera_view(g.camera_space, cam_rot);
         g.entity_world = *entity_xf;
         if g.camera_space && g.haze_offset.is_none() {
             // A camera-space mesh element is built in view space, so its entity rides the camera
@@ -5937,7 +5976,8 @@ pub fn sync_particle_meshes(
                 distortion_mesh::collect(g, view, &clock, rings);
             }
         }
-        let drawable = !g.def.distortion_model
+        let drawable = !g.draw_hidden
+            && !g.def.distortion_model
             && g.haze_offset.is_none()
             && draw_filter::filter_draws(g)
             && (g.camera_relative
@@ -6914,7 +6954,7 @@ fn rebuild_mesh_shifted(
         if m == 0.0 {
             continue;
         }
-        let alpha = drawn_alpha(&draw, m);
+        let alpha = projected::element_alpha(&g.def, drawn_alpha(&draw, m));
         let weights = weighted::weights(
             g,
             particle_progress(p),
@@ -7504,6 +7544,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
+    mod projected_ground;
+    #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
@@ -7670,6 +7712,9 @@ mod tests {
             specular: None,
             distortion_model: false,
             zone_projected: false,
+            ground_blend_word: None,
+            fixed_blend_alpha: None,
+            chunk_rank: 0,
             specular_rot_y_track: None,
             rumble_track: None,
             rumble_scale: None,
@@ -7762,6 +7807,7 @@ mod tests {
             auto_owner: None,
             stopped: false,
             hidden: false,
+            draw_hidden: false,
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
@@ -9186,6 +9232,34 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_new_generator_takes_the_camera_turn_before_its_first_emission() {
+        let mut d = def(60.0, 1.0, 2);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: 2.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: true,
+            azimuth_steps: 2,
+        });
+        let mut sim = ParticleSimulator {
+            camera_rot: Some(Quat::from_axis_angle(Vec3::Y, std::f32::consts::FRAC_PI_2)),
+            ..Default::default()
+        };
+        sim.generators.push(live(d, f32::MAX));
+        advance_simulator(&mut sim, 1.0);
+        let particles = &sim.generators[0].particles;
+        assert!(!particles.is_empty());
+        for p in particles {
+            assert!(p.pos.x.abs() < 1e-5, "{}", p.pos);
+        }
+    }
+
     // The camera flag lays the ring out against the camera in the world, so the attach frame's
     // rotation, which every other element offset passes through, must not turn it.
     #[cfg(not(target_arch = "wasm32"))]
@@ -9593,6 +9667,17 @@ mod tests {
             d.blend_byte = 0x03;
             assert!(!ignores_texture_alpha(&d, D3mDrawPath::Mmb));
             d.ignore_texture_alpha = true;
+            assert!(ignores_texture_alpha(&d, D3mDrawPath::D3m));
+        }
+
+        // Riverne's warp layers gr02 and gr05 are weighted meshes with the setup bit set.
+        #[test]
+        fn a_weighted_mesh_keeps_its_texture_alpha_despite_the_setup_bit() {
+            let mut d = def(1.0, 1.0, 1);
+            d.ignore_texture_alpha = true;
+            d.mesh_kind = ParticleMeshKind::WeightedMesh;
+            assert!(!ignores_texture_alpha(&d, D3mDrawPath::D3m));
+            d.mesh_kind = ParticleMeshKind::StaticMesh;
             assert!(ignores_texture_alpha(&d, D3mDrawPath::D3m));
         }
 
@@ -16189,6 +16274,7 @@ mod tests {
             status: kuluu_snapshot::status_type::CUTSCENE_ONLY,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -16302,6 +16388,7 @@ mod tests {
                 ..Default::default()
             },
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -16570,6 +16657,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -16634,6 +16722,28 @@ mod tests {
         assert_eq!(hidden, vec![true, false, false]);
         sim.hide_auto_run(owner, false);
         assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
+    }
+
+    #[test]
+    fn hiding_an_owners_drawing_keeps_its_generators_running() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        for who in [owner, other] {
+            let mut g = live(def(100.0, 1.0, 1), 5.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner: who,
+                gen_id: *b"rr00",
+                routine: *b"lp00",
+            });
+            sim.generators.push(g);
+        }
+        sim.hide_owner_drawing(owner, true);
+        let drawn: Vec<_> = sim.generators.iter().map(|g| !g.draw_hidden).collect();
+        assert_eq!(drawn, vec![false, true]);
+        assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
+        sim.hide_owner_drawing(owner, false);
+        assert!(sim.generators.iter().all(|g| !g.draw_hidden));
     }
 
     // A routine generator that the actor started before its body went (the moogle's `isi0`

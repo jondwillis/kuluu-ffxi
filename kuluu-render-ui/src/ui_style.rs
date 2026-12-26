@@ -389,6 +389,38 @@ pub fn spawn_outlined_wrapped_with_line_height(
     });
 }
 
+/// [`spawn_outlined`] with text that wraps to `container`'s width. The layers are direct
+/// children of `container`, so its automatic width has to be bounded by the parent.
+pub fn spawn_outlined_bounded(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+) {
+    let size = size.into();
+    parent
+        .spawn(Node {
+            width: Val::Percent(100.0),
+            min_width: Val::ZERO,
+            max_width: Val::Percent(100.0),
+            flex_shrink: 1.0,
+            ..container
+        })
+        .with_children(|outlined| {
+            spawn_outline_layers(
+                outlined,
+                main,
+                text,
+                size,
+                color,
+                Some(LineHeight::default()),
+                OutlineSpacing::default(),
+            );
+        });
+}
+
 /// Scopes the name and all outline layers for entity typography.
 pub fn spawn_outlined_entity_name(
     parent: &mut ChildSpawnerCommands,
@@ -779,6 +811,9 @@ pub mod theme {
     pub const CONQUEST_TRACK: Color = Color::srgb_u8(64, 62, 92);
     pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
     pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
+
+    /// The name of the character's own linkshell recruitment listing.
+    pub const OWN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
 
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);

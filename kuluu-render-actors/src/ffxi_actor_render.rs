@@ -7043,6 +7043,7 @@ mod head_look_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -12072,6 +12073,7 @@ mod pose_resolution_tests {
                 status: 1,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis: None,
             });
@@ -12282,6 +12284,7 @@ mod pose_resolution_tests {
                 status: 0,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis: None,
             });
@@ -16519,6 +16522,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });
@@ -16619,6 +16623,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });
@@ -20040,6 +20045,7 @@ mod pose_resolution_tests {
                     status: 0,
                     char_flags: Default::default(),
                     monstrosity: false,
+                    monster_name: None,
                     costume: None,
                     name_vis: None,
                 });
@@ -20206,6 +20212,7 @@ mod pose_resolution_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -21237,6 +21244,7 @@ mod entity_death_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

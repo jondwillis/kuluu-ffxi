@@ -285,6 +285,7 @@ impl Plugin for DatOverlayPlugin {
                         .after(crate::dat_mzb::select_zone_mmb_lod),
                     crate::dat_mzb::apply_sub_area_shell_visibility,
                     crate::dat_mzb::apply_zone_geom_visibility,
+                    crate::dat_mzb::build_zone_debug_meshes,
                 ),
             );
     }

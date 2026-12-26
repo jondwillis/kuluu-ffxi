@@ -137,6 +137,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import client_pacing  # noqa: E402
+import key_drive_reply  # noqa: E402
 import pair_audio  # noqa: E402
 import pair_state  # noqa: E402
 import reference_text  # noqa: E402
@@ -871,12 +872,15 @@ class Kuluu:
             s.sendall((json.dumps(m) + "\n").encode())
             sleep(pause)
         if not read:
+            reason = None if s is self._held else key_drive_reply.finish(s)
+            if reason:
+                raise DriveError(f"Kuluu key-drive port {self.key_port}: {reason}")
             return []
         s.settimeout(read)
         held = s is self._held
         buf = self._held_buf if held else b""
         try:
-            while b"\n" not in buf:
+            while all(key_drive_reply.accepted(r) for r in _json_lines(buf.rpartition(b"\n")[0])):
                 chunk = s.recv(1 << 20)
                 if not chunk:
                     break
@@ -888,7 +892,11 @@ class Kuluu:
         lines, newline, rest = buf.rpartition(b"\n")
         if held:
             self._held_buf = rest
-        return _json_lines(lines + newline)
+        replies = [r for r in _json_lines(lines + newline) if not key_drive_reply.accepted(r)]
+        for reply in replies:
+            if key_drive_reply.refusal(reply):
+                raise DriveError(f"Kuluu key-drive port {self.key_port}: {key_drive_reply.refusal(reply)}")
+        return replies
 
     def hold(self, mods, sleep=time.sleep):
         if self._held:
@@ -1087,12 +1095,15 @@ def face_line(x, y, z, tx, tz):
 def hold_mob_lines(mob_id, x, y, z):
     """GM lines that stop a mob roaming, keep it alive, and put it at (x, y, z) in setPos coordinates.
 
-    Pin before placing: a placed mob that can still move walks off before the next line. Lines go 2.2 s apart, as GM lines need.
-    Each `!exec` runs in its own environment, so each line looks the mob up again.
+    Pin before placing: a placed mob that can still move walks off before the next line. NO_MOVE alone leaves a path
+    that is under way, so the roam distance goes to 0 and the path is cleared. NO_DESPAWN keeps a mob that now stands
+    far from home. A respawn restores the mob's own mods, so send these again after one.
+    Lines go 2.2 s apart, as GM lines need. Each `!exec` runs in its own environment, so each line looks the mob up again.
     """
     mob = f"local m=GetMobByID({int(mob_id)})"
     return [f"!exec {mob};m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
-            f"!exec {mob};m:setPos({x:g},{y:g},{z:g},0)"]
+            f"!exec {mob};m:setMobMod(xi.mobMod.NO_DESPAWN,1);m:setMobMod(xi.mobMod.ROAM_DISTANCE,0)",
+            f"!exec {mob};m:clearPath();m:setPos({x:g},{y:g},{z:g},0)"]
 
 
 def check_line(line, limit=MAX_LINE_BYTES):

@@ -1276,6 +1276,7 @@ mod plugin_tests {
                 color: 0,
                 language: None,
                 members_left: 1,
+                own: false,
             })
             .collect();
         (dialog, listing)
