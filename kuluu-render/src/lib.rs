@@ -872,7 +872,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 (
                     (
                         (
-                            sync_entities_system,
+                            (
+                                sync_entities_system,
+                                kuluu_render_actors::riding_camera::sync_riding_camera_span,
+                            )
+                                .chain(),
                             scene::apply_invis_flag_system,
                             sync_entity_looks_system,
                             scene::ensure_self_lookcomp_system,

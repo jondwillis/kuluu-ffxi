@@ -377,6 +377,7 @@ fn do_rebake(
                 min_mesh_y: 0.0,
                 actor_height: 1.7,
                 skeleton_span: None,
+                riding_span: None,
             },
         ))
         .id();
