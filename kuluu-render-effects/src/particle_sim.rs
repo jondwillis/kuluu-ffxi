@@ -6212,7 +6212,12 @@ fn track_local(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
     {
         if let Some(t) = track {
             let curve = g.def.position_track_curves[axis];
-            let offset = t.sample_curve(curve, progress, Some(0.0));
+            let at = if g.def.position_track_day[axis] {
+                g.day_fraction
+            } else {
+                progress
+            };
+            let offset = t.sample_curve(curve, at, Some(0.0));
             local[axis] = p.spawn_pos[axis] + g.vel_basis[axis] * offset;
         }
     }
@@ -7543,6 +7548,7 @@ mod tests {
             position_y_track: None,
             position_z_track: None,
             position_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            position_track_day: [false; 3],
             weight_flags: [0; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             weight_updaters: [false; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
@@ -12880,6 +12886,25 @@ mod tests {
         let mut screen = axial_celestial([1.0; 3], Vec3::X);
         screen.def.billboard = ParticleBillboard::Xyz;
         assert_eq!(at(&screen, 10.0), at(&screen, 20.0));
+    }
+
+    // A sec2 0x96 track is sampled at the Vana'diel day fraction, whatever the element's age.
+    #[test]
+    fn day_position_track_follows_the_day_fraction() {
+        let mut d = def(60.0, 1.0, 0);
+        d.position_track_day = [false, true, false];
+        let mut g = live(d, 0.0);
+        g.tracks.position_y = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 4.0)],
+        });
+        emit(&mut g, 60.0);
+        let y_at = |g: &mut LiveGenerator, day_fraction: f32| {
+            g.day_fraction = day_fraction;
+            track_local(g, &g.particles[0], 0.0).y
+        };
+        let moved = y_at(&mut g, 0.75) - y_at(&mut g, 0.25);
+        assert!((moved - 2.0).abs() < 1e-5, "{moved}");
     }
 
     // The element's drawn axes, with the camera at the origin looking along its default.

@@ -938,6 +938,9 @@ pub struct ParticleGeneratorDef {
     pub position_z_track: Option<[u8; 4]>,
     /// The x/y/z position tracks' interpolation, from each setup record's flags word.
     pub position_track_curves: [KeyFrameCurve; 3],
+    /// Per x/y/z: the position track came from sec2 0x95..0x97 and is sampled at the Vana'diel
+    /// day fraction, not at the element's life progress.
+    pub position_track_day: [bool; 3],
     // sec2 0x33..0x37 KeyFrameValueSetup (Weight Mesh[0..4]): the weighted-mesh blend-weight
     // tracks sampled by section-three opcodes 0x1E through 0x22.
     pub weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
@@ -1579,6 +1582,11 @@ const SEC2_OPCODE_SPHERICAL_VARIANCE_FULL: u8 = 0x1F;
 // element's position channels, read back by the section-3 ProgressValueUpdater 0x0F..0x11.
 const SEC2_OPCODE_POSITION_X_TRACK: u8 = 0x21;
 const SEC2_OPCODE_POSITION_Z_TRACK: u8 = 0x23;
+// The same setup for a track on the Vana'diel day fraction, read back by section-3 0x6B..0x6D
+// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Creation-time track
+// seeding").
+const SEC2_OPCODE_POSITION_X_DAY_TRACK: u8 = 0x95;
+const SEC2_OPCODE_POSITION_Z_DAY_TRACK: u8 = 0x97;
 const SEC2_OPCODE_ROTATION_X_TRACK: u8 = 0x24;
 const SEC2_OPCODE_ROTATION_Z_TRACK: u8 = 0x26;
 const SEC2_OPCODE_SCALE_Z_TRACK: u8 = 0x29;
@@ -1661,6 +1669,9 @@ const SEC2_OPCODE_UV_V_TRACK: u8 = 0x2F;
 const SEC3_OPCODE_POSITION_X_APPLIER: u8 = 0x0F;
 const SEC3_OPCODE_POSITION_Y_APPLIER: u8 = 0x10;
 const SEC3_OPCODE_POSITION_Z_APPLIER: u8 = 0x11;
+const SEC3_OPCODE_POSITION_X_DAY_APPLIER: u8 = 0x6B;
+const SEC3_OPCODE_POSITION_Y_DAY_APPLIER: u8 = 0x6C;
+const SEC3_OPCODE_POSITION_Z_DAY_APPLIER: u8 = 0x6D;
 // research/xim ParticleGeneratorParser.kt sec3Handler — weighted-mesh weight appliers.
 const SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST: u8 = 0x1E;
 const SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST: u8 = 0x22;
@@ -1778,6 +1789,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) position_y_track: Option<[u8; 4]>,
     pub(crate) position_z_track: Option<[u8; 4]>,
     pub(crate) position_track_curves: [KeyFrameCurve; 3],
+    pub(crate) position_track_day: [bool; 3],
     pub(crate) weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weight_updaters: [bool; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
@@ -2022,6 +2034,7 @@ impl ParticleGeneratorDef {
             position_y_track: s.position_y_track,
             position_z_track: s.position_z_track,
             position_track_curves: s.position_track_curves,
+            position_track_day: s.position_track_day,
             weight_flags: s.weight_flags,
             weight_updaters: s.weight_updaters,
             weighted_mesh_weight_tracks: s.weighted_mesh_weight_tracks,
@@ -2241,6 +2254,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_y_track = None;
     let mut position_z_track = None;
     let mut position_track_curves = [KeyFrameCurve::Linear; 3];
+    let mut position_track_day = [false; 3];
     let mut uv_track_ids: [Option<[u8; 4]>; 2] = [None; 2];
     let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
@@ -2672,9 +2686,17 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // KeyFrameValueSetup: opcode selects the target channel; the track id is at
             // payload+4 and the flags word at payload+8.
             SEC2_OPCODE_POSITION_X_TRACK..=SEC2_OPCODE_POSITION_Z_TRACK
+            | SEC2_OPCODE_POSITION_X_DAY_TRACK..=SEC2_OPCODE_POSITION_Z_DAY_TRACK
                 if payload + 8 <= body.len() =>
             {
-                let axis = usize::from(opcode - SEC2_OPCODE_POSITION_X_TRACK);
+                let day = opcode >= SEC2_OPCODE_POSITION_X_DAY_TRACK;
+                let first = if day {
+                    SEC2_OPCODE_POSITION_X_DAY_TRACK
+                } else {
+                    SEC2_OPCODE_POSITION_X_TRACK
+                };
+                let axis = usize::from(opcode - first);
+                position_track_day[axis] = day;
                 let id = track_id(body, payload + 4);
                 match axis {
                     0 => position_x_track = id,
@@ -3131,7 +3153,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // the channel (particle_draw applies it, key 0 seeded from the spawn value).
                 SEC3_OPCODE_POSITION_X_APPLIER
                 | SEC3_OPCODE_POSITION_Y_APPLIER
-                | SEC3_OPCODE_POSITION_Z_APPLIER => {}
+                | SEC3_OPCODE_POSITION_Z_APPLIER
+                | SEC3_OPCODE_POSITION_X_DAY_APPLIER
+                | SEC3_OPCODE_POSITION_Y_DAY_APPLIER
+                | SEC3_OPCODE_POSITION_Z_DAY_APPLIER => {}
                 SEC3_OPCODE_SCALE_PROGRESS_FIRST..=SEC3_OPCODE_SCALE_PROGRESS_LAST => {}
                 // The rotation x/y/z track updaters: no payload; they arm the matching
                 // sec2 0x24..0x26 track (see `rotation_tracks`).
@@ -3487,6 +3512,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             position_y_track,
             position_z_track,
             position_track_curves,
+            position_track_day,
             weight_flags,
             weight_updaters,
             weighted_mesh_weight_tracks,
@@ -5757,6 +5783,52 @@ mod tests {
         assert_eq!(plain.position_x_track, None);
         assert_eq!(plain.position_y_track, None);
         assert_eq!(plain.position_z_track, None);
+    }
+
+    #[test]
+    fn day_position_tracks_read_the_keyframe_ids() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        for (opcode, id) in [(0x96u8, b"gjpy"), (0x97, b"gjpz")] {
+            let mut payload = [0u8; 12];
+            payload[4..8].copy_from_slice(id);
+            sec2.extend(op(opcode, 4, &payload));
+        }
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        for opcode in [0x6Cu8, 0x6D] {
+            body.extend_from_slice(&op(opcode, 1, &[]));
+        }
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(def.position_x_track, None);
+        assert_eq!(def.position_y_track, Some(*b"gjpy"));
+        assert_eq!(def.position_z_track, Some(*b"gjpz"));
+        assert_eq!(def.position_track_day, [false, true, true]);
+    }
+
+    // The Dho Gates snow generator aw22 moves its y and z channels over the Vana'diel day.
+    #[test]
+    fn real_dat_dho_gates_aw22_has_day_position_tracks() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(root.root().join("ROM9/0/19.DAT")) else {
+            eprintln!("SKIP (real-DAT guard): no ROM9/0/19.DAT");
+            return;
+        };
+        let def = crate::chunk::walk(&bytes)
+            .flatten()
+            .filter(|c| {
+                crate::kind::ChunkKind::from_u8(c.kind) == Some(crate::kind::ChunkKind::Generator)
+                    && &c.name == b"aw22"
+            })
+            .find_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .expect("aw22 parses");
+        assert!(def.position_y_track.is_some() && def.position_z_track.is_some());
+        assert_eq!(def.position_track_day, [false, true, true]);
     }
 
     // sec2 0x68 KeyFrameValueSetup ("ToD Volume") + the section-3 ClockValueUpdater 0x43 —
