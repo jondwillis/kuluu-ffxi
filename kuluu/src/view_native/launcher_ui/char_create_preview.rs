@@ -6,6 +6,7 @@ use kuluu_render::ffxi_actor_render::pc_size_scale;
 
 use super::char_preview::{entering, spawn_preview_pc};
 use super::{CharCreateForm, LauncherState};
+use crate::view_native::launcher_backdrop::creation_movie::{CreationShotView, CreationView};
 use crate::view_native::launcher_backdrop::{overlay_camera, PREVIEW_RENDER_LAYER};
 
 #[derive(Component)]
@@ -16,6 +17,9 @@ struct CharCreatePreviewParent;
 
 #[derive(Component)]
 struct CharCreatePreviewTurntable;
+
+#[derive(Component)]
+struct CharCreatePreviewCamera;
 
 #[derive(Resource)]
 struct PreviewRebakeState {
@@ -45,6 +49,9 @@ pub(super) struct PreviewStyle {
     /// centre.
     screen_shift: f32,
     turntable: bool,
+    /// Puts the model on the race movie's mark and views it from the movie's
+    /// camera.
+    follows_movie: bool,
     hidden: bool,
 }
 
@@ -53,12 +60,15 @@ impl PreviewStyle {
     pub(super) const FORM: Self = Self {
         screen_shift: MODEL_SCREEN_SHIFT,
         turntable: true,
+        follows_movie: false,
         hidden: false,
     };
-    /// The staged screens: the model stands centred.
+    /// The staged screens: the model plays in the race movie, and stands
+    /// centred without one.
     pub(super) const STAGED: Self = Self {
         screen_shift: 0.0,
         turntable: false,
+        follows_movie: true,
         hidden: false,
     };
 
@@ -70,6 +80,7 @@ impl PreviewStyle {
 
 pub(super) fn register(app: &mut App, style: PreviewStyle) {
     app.insert_resource(style)
+        .init_resource::<CreationView>()
         .add_observer(tag_create_preview_meshes)
         .add_systems(OnEnter(LauncherState::CharCreate), spawn_preview)
         .add_systems(OnExit(LauncherState::CharCreate), despawn_unless_confirming)
@@ -88,7 +99,51 @@ pub(super) fn register(app: &mut App, style: PreviewStyle) {
             )
                 .chain()
                 .run_if(in_state(LauncherState::CharCreate)),
+        )
+        .add_systems(
+            PostUpdate,
+            follow_movie
+                .before(bevy::transform::TransformSystems::Propagate)
+                .run_if(in_state(LauncherState::CharCreate)),
         );
+}
+
+/// Runs after the backdrop has moved its camera, so the model and the field
+/// behind it show one moment.
+fn follow_movie(
+    style: Res<PreviewStyle>,
+    view: Res<CreationView>,
+    mut models: Query<&mut Transform, With<CharCreatePreviewParent>>,
+    mut cameras: Query<
+        (&mut Transform, &mut Projection),
+        (
+            With<CharCreatePreviewCamera>,
+            Without<CharCreatePreviewParent>,
+        ),
+    >,
+) {
+    let CreationView::Playing(CreationShotView {
+        camera,
+        fov,
+        mark,
+        heading,
+    }) = *view
+    else {
+        return;
+    };
+    if !style.follows_movie {
+        return;
+    }
+    for mut model in &mut models {
+        model.translation = mark;
+        model.rotation = heading;
+    }
+    for (mut transform, mut projection) in &mut cameras {
+        *transform = camera;
+        if let Projection::Perspective(perspective) = projection.as_mut() {
+            perspective.fov = fov;
+        }
+    }
 }
 
 fn tag_create_preview_meshes(
@@ -138,6 +193,7 @@ fn spawn_preview(
         .id();
 
     commands.spawn((
+        CharCreatePreviewCamera,
         Camera3d::default(),
         overlay_camera(-1),
         RenderLayers::layer(PREVIEW_RENDER_LAYER),
@@ -325,10 +381,12 @@ fn apply_size(
 
 fn apply_hidden(
     style: Res<PreviewStyle>,
+    view: Res<CreationView>,
     mut roots: Query<&mut Visibility, With<CharCreatePreviewRoot>>,
 ) {
     for mut visibility in &mut roots {
-        visibility.set_if_neq(if style.hidden {
+        let waiting = style.follows_movie && *view == CreationView::Loading;
+        visibility.set_if_neq(if style.hidden || waiting {
             Visibility::Hidden
         } else {
             Visibility::Inherited
