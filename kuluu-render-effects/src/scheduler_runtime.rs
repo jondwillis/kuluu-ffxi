@@ -68,6 +68,8 @@ mod cast_finish_tests;
 mod caster_link_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod equipment_motion_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod swingless_tests;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::routine_colour;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -410,6 +412,7 @@ enum PendingActionDispatch {
         executor: CompletionExecutor,
         /// The action's result fields for its primary target, read by condition switches.
         action_result: ActionResultFields,
+        blocks_swings: bool,
     },
     /// A named routine out of a file, on an actor, with a partner. Emotes and cutscene
     /// motions (the SCHEDULOR, LOADEVENTSCHEDULER2, LOADEXTSCHEDULER and MAPSCHEDULOR cues,
@@ -512,6 +515,24 @@ impl ActionDatCache {
             self.request(*b);
         }
         self.pending.push((file_id, dispatch));
+    }
+
+    /// Moves each effect file whose parse has finished into the cache.
+    fn land_finished_tasks(&mut self) {
+        use bevy::tasks::futures_lite::future;
+        let mut landed = Vec::new();
+        self.tasks.retain(
+            |file_id, task| match future::block_on(future::poll_once(task)) {
+                Some(parsed) => {
+                    landed.push((*file_id, Arc::new(parsed)));
+                    false
+                }
+                None => true,
+            },
+        );
+        for (file_id, parsed) in landed {
+            self.lru.insert(file_id, parsed);
+        }
     }
 
     fn cancel_pending_item_actor(&mut self, id: u32) {
@@ -682,6 +703,44 @@ impl CompletionExecutor {
     }
 }
 
+/// Whether the finish routine of this category blocks its actor's standing swing: a weapon skill,
+/// dance or rune finish. FFXiMain.dll 30261102_0 gives only categories 3, 14 and 15 the finish
+/// task whose routine it tags (VA 0x100A93A5).
+#[cfg(not(target_arch = "wasm32"))]
+fn finish_blocks_swings(action_kind: u8) -> bool {
+    use ffxi_proto::melee::{CATEGORY_DANCE_FINISH, CATEGORY_RUN_FINISH, CATEGORY_SKILL_FINISH};
+    matches!(
+        action_kind,
+        CATEGORY_SKILL_FINISH | CATEGORY_DANCE_FINISH | CATEGORY_RUN_FINISH
+    )
+}
+
+/// How long a melee start that drew no swing releases its results at once. Both the popups and
+/// the battle log read it; the two parts of one packet can reach them a few frames apart.
+const SWINGLESS_RELEASE_SECS: f32 = 0.5;
+
+/// Attackers whose latest melee result drew no swing. The reference applies such a result's main
+/// hits as the action ends, with no damage callback to wait for: each number and log line shows,
+/// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0,
+/// VA 0x1018C620 applies only the first pass).
+#[derive(Resource, Debug, Default)]
+pub struct SwinglessRounds(HashMap<u32, f32>);
+
+impl SwinglessRounds {
+    pub fn mark(&mut self, actor_id: u32, now: f32) {
+        self.0.retain(|_, until| *until > now);
+        self.0.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+    }
+
+    /// The attackers whose held melee results are due at `now`.
+    pub fn due(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
+        self.0
+            .iter()
+            .filter(move |(_, until)| **until > now)
+            .map(|(&actor_id, _)| actor_id)
+    }
+}
+
 /// Ends the start pose that waits for a completion motion of `executor` on every render child of
 /// `actor_entity`: the item preparation pose, or the cast pose of a finished spell.
 #[cfg(not(target_arch = "wasm32"))]
@@ -721,6 +780,7 @@ fn apply_action_dispatch(
     target_entity: Option<Entity>,
     executor: CompletionExecutor,
     action_result: ActionResultFields,
+    blocks_swings: bool,
     commands: &mut Commands,
 ) {
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
@@ -759,15 +819,16 @@ fn apply_action_dispatch(
     if action_result.hit_distortion == Some(0) {
         active = active.without_flinch();
     }
-    enqueue_routine(
-        commands,
-        actor_entity,
-        active
-            .with_action_result(action_result)
-            .with_target(target_entity)
-            .with_assets(Arc::clone(&parsed.assets))
-            .holding_busy(),
-    );
+    let active = active
+        .with_action_result(action_result)
+        .with_target(target_entity)
+        .with_assets(Arc::clone(&parsed.assets));
+    let active = if blocks_swings {
+        active.holding_busy_and_swings()
+    } else {
+        active.holding_busy()
+    };
+    enqueue_routine(commands, actor_entity, active);
     commands
         .entity(actor_entity)
         .try_insert_if_new((*parsed.assets).clone())
@@ -1350,6 +1411,7 @@ struct DeferredAction {
     target_id: Option<u32>,
     executor: CompletionExecutor,
     action_result: ActionResultFields,
+    blocks_swings: bool,
 }
 
 /// Dispatches a deferred completion action on its current actor. Returns false when the actor
@@ -1383,6 +1445,7 @@ fn dispatch_deferred_action(
         target_entity,
         action.executor,
         action.action_result,
+        action.blocks_swings,
         commands,
     );
     true
@@ -1419,25 +1482,12 @@ pub fn poll_action_dat_tasks(
     mut commands: Commands,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
 ) {
-    use bevy::tasks::futures_lite::future;
     let tracing = trace.is_some_and(|t| t.0);
     let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.drawn_self_pos());
     if cache.tasks.is_empty() && cache.pending.is_empty() {
         return;
     }
-    let mut landed = Vec::new();
-    cache.tasks.retain(
-        |file_id, task| match future::block_on(future::poll_once(task)) {
-            Some(parsed) => {
-                landed.push((*file_id, Arc::new(parsed)));
-                false
-            }
-            None => true,
-        },
-    );
-    for (file_id, parsed) in landed {
-        cache.lru.insert(file_id, parsed);
-    }
+    cache.land_finished_tasks();
     if cache.pending.is_empty() {
         return;
     }
@@ -1464,6 +1514,7 @@ pub fn poll_action_dat_tasks(
                 target_id,
                 executor,
                 action_result,
+                blocks_swings,
             } => {
                 if !dispatch_deferred_action(
                     &parsed,
@@ -1477,6 +1528,7 @@ pub fn poll_action_dat_tasks(
                         target_id,
                         executor,
                         action_result,
+                        blocks_swings,
                     },
                     &mut commands,
                 ) {
@@ -3050,6 +3102,7 @@ pub fn dispatch_action_started(
                     target_entity,
                     executor,
                     action_result,
+                    finish_blocks_swings(action_kind),
                     &mut commands,
                 );
             }
@@ -3061,6 +3114,7 @@ pub fn dispatch_action_started(
                     target_id,
                     executor,
                     action_result,
+                    blocks_swings: finish_blocks_swings(action_kind),
                 },
             ),
         }
@@ -4540,6 +4594,30 @@ impl MeleeReactions {
     }
 }
 
+/// Whether the melee start draws no swing: the attacker runs a finish that blocks it, and its
+/// model draws standing swings. The swing is skipped, not delayed.
+#[cfg(not(target_arch = "wasm32"))]
+fn draws_no_swing(
+    melee_travel: &mut MeleeTravel,
+    event_index: u64,
+    render_actor: &kuluu_render_actors::ffxi_actor_render::FfxiRenderActor,
+    running: Option<&ActiveSchedulers>,
+) -> bool {
+    melee_travel.swingless_for_event(event_index, || {
+        kuluu_render_actors::melee_swing::draws_standing_swing(render_actor.routines())
+            && running.is_some_and(ActiveSchedulers::blocks_standing_swing)
+    })
+}
+
+/// The voice routine of a melee start with no swing. No swing end is armed, so the round releases
+/// no follow-up swing.
+#[cfg(not(target_arch = "wasm32"))]
+fn start_voice_alone(lookup: &RoutineLookup, actor_entity: Entity, commands: &mut Commands) {
+    if let Some(voice) = ActiveScheduler::effects_only(lookup, &MELEE_VOICE_ROUTINE) {
+        enqueue_routine(commands, actor_entity, voice);
+    }
+}
+
 // A basic attack's routines live in the attacker's own battle/equipment dirs and the global effect
 // dir, keyed by the swing animation rather than by a DAT file id, which is why the category is
 // dispatched here rather than through `action_dat_file_id`. BATTLE2 cmd_arg does carry a FourCC —
@@ -4563,9 +4641,10 @@ pub fn dispatch_melee_action_started(
     mut last_seen: Local<u64>,
     time: Res<Time>,
     // One tuple parameter: a system takes at most 16.
-    (mut follow_ups, mut reactions): (
+    (mut follow_ups, mut reactions, mut swingless): (
         ResMut<follow_up_swing::FollowUpSwings>,
         Local<MeleeReactions>,
+        ResMut<SwinglessRounds>,
     ),
 ) {
     let new_count =
@@ -4630,6 +4709,16 @@ pub fn dispatch_melee_action_started(
                 actor_id, raw_result);
         }
         let resolution = result.map(|(r, _)| r);
+        if draws_no_swing(
+            &mut melee_travel,
+            event_index,
+            render_actor,
+            q_scheds.get(actor_entity).ok(),
+        ) {
+            start_voice_alone(&lookup, actor_entity, &mut commands);
+            swingless.mark(actor_id, time.elapsed_secs());
+            continue;
+        }
         // A travelling attacker swings the direction-of-travel routine when its own model carries it
         // (research/xim Actor.kt onAttackMainHand). A routine this model does not ship asks for a
         // resource that is not there, and retail answers that by doing nothing; falling through to
@@ -5514,6 +5603,7 @@ impl Plugin for SchedulerRuntimePlugin {
             app.init_resource::<PendingKnockbacks>();
             app.init_resource::<MeleeTravel>();
             app.init_resource::<follow_up_swing::FollowUpSwings>();
+            app.init_resource::<SwinglessRounds>();
             // The one-frame hand-off of an authored heading to the local walker. It is taken by
             // the client's movement dispatch whichever way that tick goes,
             // and reset with the other transient actor state when in-game entities despawn.
@@ -6476,6 +6566,7 @@ mod tests {
                     target_id: None,
                     executor,
                     action_result: ActionResultFields::default(),
+                    blocks_swings: false,
                 },
             ));
         }
@@ -6539,6 +6630,7 @@ mod tests {
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
                 action_result: ActionResultFields::default(),
+                blocks_swings: false,
             },
         ));
         cache.pending.push((
@@ -6549,6 +6641,7 @@ mod tests {
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
                 action_result: ActionResultFields::default(),
+                blocks_swings: false,
             },
         ));
         app.update();

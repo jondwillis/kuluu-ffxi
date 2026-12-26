@@ -9704,6 +9704,10 @@ pub fn dispatch_action_overlay(
     motion: Res<crate::combat_stance::EntityMotion>,
     mut melee_travel: ResMut<crate::melee_swing::MeleeTravel>,
     mut q_actors: Query<&mut FfxiRenderActor>,
+    q_running: Query<(
+        &kuluu_render_core::components::WorldEntity,
+        &crate::routine_timeline::ActiveSchedulers,
+    )>,
     mut last_seen: Local<u64>,
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
@@ -9801,6 +9805,15 @@ pub fn dispatch_action_overlay(
                 // that swing's sounds and damage for the same event, and a standing body under them is
                 // the bug.
                 if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+                    // No swing body: the running finish motion keeps the actor.
+                    if melee_travel.swingless_for_event(event_index, || {
+                        crate::melee_swing::draws_standing_swing(&actor.routines)
+                            && q_running
+                                .iter()
+                                .any(|(w, s)| w.id == actor_id && s.blocks_standing_swing())
+                    }) {
+                        continue;
+                    }
                     let travel = crate::melee_swing::melee_travel_for_event(
                         &mut melee_travel,
                         &motion,
@@ -16947,6 +16960,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -16955,6 +16972,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17201,6 +17219,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>,
@@ -17210,6 +17232,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17262,6 +17285,10 @@ mod pose_resolution_tests {
                  motion: Res<crate::combat_stance::EntityMotion>,
                  travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                  q: Query<&mut FfxiRenderActor>,
+                 running: Query<(
+                    &kuluu_render_core::components::WorldEntity,
+                    &crate::routine_timeline::ActiveSchedulers,
+                )>,
                  last: Local<u64>,
                  suffix: ResMut<SpellSuffixCache>,
                  root: Res<ActorDatRoot>| {
@@ -17270,6 +17297,7 @@ mod pose_resolution_tests {
                         motion,
                         travel_memo,
                         q,
+                        running,
                         last,
                         suffix,
                         root,
@@ -17539,6 +17567,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17547,6 +17579,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17649,6 +17682,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17657,6 +17694,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17768,6 +17806,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17776,6 +17818,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
