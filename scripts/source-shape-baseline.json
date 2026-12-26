@@ -311,7 +311,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 267
+    "kuluu-render-windows": 262
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -356,7 +356,7 @@
     "kuluu-render-windows/src/hud/friend_list.rs": 4,
     "kuluu-render-windows/src/hud/gauge.rs": 2,
     "kuluu-render-windows/src/hud/graphics_debug.rs": 2,
-    "kuluu-render-windows/src/hud/help_desk.rs": 8,
+    "kuluu-render-windows/src/hud/help_desk.rs": 3,
     "kuluu-render-windows/src/hud/help_desk_list.rs": 7,
     "kuluu-render-windows/src/hud/help_desk_page.rs": 2,
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
@@ -434,6 +434,7 @@
     "kuluu-render-windows/src/hud/equipment_screen/reticle.rs": "reticle art over the selected cell",
     "kuluu-render-windows/src/hud/equipment_screen/reticle/owned.rs": "reticle art over the selected cell",
     "kuluu-render-windows/src/hud/gauge.rs": "fill and shading layers over the gauge track",
+    "kuluu-render-windows/src/hud/help_desk.rs": "cursor pointer art overlaid on the cursor row",
     "kuluu-render-windows/src/hud/map_party_markers.rs": "pins placed at map coordinates",
     "kuluu-render-windows/src/hud/map_screen/no_map_stamp.rs": "stamp covers the map",
     "kuluu-render-windows/src/hud/map_screen/placed_marker.rs": "markers placed at map coordinates",

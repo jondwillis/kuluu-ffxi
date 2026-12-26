@@ -91,6 +91,7 @@ ABSOLUTE_NODE_REASONS = {
         "equipment_screen/reticle": "reticle art over the selected cell",
         "equipment_screen/reticle/owned": "reticle art over the selected cell",
         "gauge": "fill and shading layers over the gauge track",
+        "help_desk": "cursor pointer art overlaid on the cursor row",
         "map_party_markers": "pins placed at map coordinates",
         "map_screen/no_map_stamp": "stamp covers the map",
         "map_screen/placed_marker": "markers placed at map coordinates",

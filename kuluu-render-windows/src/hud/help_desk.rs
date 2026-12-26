@@ -9,6 +9,7 @@ use bevy::ui_widgets::Button;
 use ffxi_dat::DatRoot;
 
 use super::item_screen::CoversCompassClock;
+use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
@@ -18,6 +19,21 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
+
+const ROW_WIDTH: style::Length = style::Length::points(350.0);
+const ROW_HEIGHT: style::Length = style::Length::points(24.0);
+const PANEL_PAD_TOP: style::Length = style::Length::points(16.0);
+const KEYWORD_GAP_ABOVE: style::Length = style::Length::points(4.0);
+const KEYWORD_GAP_BELOW: style::Length = style::Length::points(12.0);
+const KEYWORD_INDENT: style::Length = style::Length::points(48.0);
+const BULLET_INDENT: style::Length = style::Length::points(12.0);
+const BULLET_TOP: style::Length = style::Length::points(6.0);
+const BULLET_SIZE: style::Length = style::Length::points(7.0);
+const LABEL_GAP: style::Length = style::Length::points(9.0);
+/// Q&A has a lower text baseline without moving its cursor or bullet.
+const FIRST_LABEL_DROP: style::Length = style::Length::points(3.0);
+const HAND_LEFT: style::Length = style::Length::points(16.0);
+const HAND_TOP: style::Length = style::Length::points(4.0);
 
 pub const ROOT_HELP: &str =
     "Search for solutions to past problems or report new instances of trouble.";
@@ -180,14 +196,6 @@ fn load_art(
     ready.0 = art.frames.is_some() && current.is_some() && providers_present;
 }
 
-fn row_top(index: usize) -> f32 {
-    if index == 0 {
-        16.0
-    } else {
-        80.0 + (index - 1) as f32 * 24.0
-    }
-}
-
 fn text_layout() -> TextLayout {
     TextLayout {
         linebreak: bevy::text::LineBreak::NoWrap,
@@ -197,17 +205,17 @@ fn text_layout() -> TextLayout {
 
 fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
     let (mut node, background, border) = chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = pt(16.0);
-    node.top = pt(48.0);
     node.width = pt(366.0);
     node.height = pt(248.0);
-    node.padding = UiRect::ZERO;
+    node.flex_direction = FlexDirection::Column;
+    node.align_items = AlignItems::FlexStart;
+    node.padding = UiRect::top(PANEL_PAD_TOP.val());
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface(art.epoch),
             CoversCompassClock,
+            HudPlace::at(HudRegion::LeftStack),
             node,
             background,
             border,
@@ -224,27 +232,32 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                         Button,
                         Hovered::default(),
                         Node {
-                            position_type: PositionType::Absolute,
-                            left: pt(0.0),
-                            top: pt(row_top(index)),
-                            width: pt(350.0),
-                            height: pt(24.0),
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::FlexStart,
+                            width: ROW_WIDTH.val(),
+                            height: ROW_HEIGHT.val(),
+                            flex_shrink: 0.0,
+                            padding: UiRect::left(BULLET_INDENT.val()),
                             ..default()
                         },
                     ))
                     .with_children(|row| {
                         row.spawn((
                             Node {
-                                position_type: PositionType::Absolute,
-                                left: pt(12.0),
-                                top: pt(6.0),
-                                width: pt(7.0),
-                                height: pt(7.0),
+                                margin: UiRect::top(BULLET_TOP.val()),
+                                width: BULLET_SIZE.val(),
+                                height: BULLET_SIZE.val(),
+                                flex_shrink: 0.0,
                                 border_radius: BorderRadius::all(Val::Percent(50.0)),
                                 ..default()
                             },
                             BackgroundColor(Color::srgb_u8(145, 170, 80)),
                         ));
+                        let drop = if index == 0 {
+                            FIRST_LABEL_DROP.val()
+                        } else {
+                            Val::ZERO
+                        };
                         row.spawn((
                             Text::new(*label),
                             text_layout(),
@@ -256,71 +269,87 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                                 style::theme::TEXT
                             }),
                             Node {
-                                position_type: PositionType::Absolute,
-                                left: pt(28.0),
-                                // Q&A has a lower text baseline without moving its cursor or bullet.
-                                top: pt(if index == 0 { 3.0 } else { 0.0 }),
+                                margin: UiRect {
+                                    left: LABEL_GAP.val(),
+                                    top: drop,
+                                    ..default()
+                                },
                                 width: pt(310.0),
-                                height: pt(24.0),
+                                height: ROW_HEIGHT.val(),
+                                flex_shrink: 0.0,
                                 overflow: Overflow::clip(),
                                 ..default()
                             },
                         ));
+                        if index == 0 {
+                            spawn_hand(row, art);
+                        }
                     });
-            }
-            panel.spawn((
-                Text::new("Please enter a keyword."),
-                text_layout(),
-                style::text_font(14.0),
-                style::text_outline(),
-                TextColor(style::theme::MUTED),
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: pt(48.0),
-                    top: pt(44.0),
-                    width: pt(302.0),
-                    height: pt(24.0),
-                    overflow: Overflow::clip(),
-                    ..default()
-                },
-            ));
-            panel
-                .spawn((
-                    Hand,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: pt(16.0),
-                        ..default()
-                    },
-                ))
-                .with_children(|hand| {
-                    if art.provider == HudCursorArt::Owned {
-                        spawn_owned_hand(hand);
-                        return;
-                    }
-                    for (index, quads) in art
-                        .frames
-                        .as_ref()
-                        .expect("ready cursor art")
-                        .iter()
-                        .enumerate()
-                    {
-                        hand.spawn((
-                            HandFrame(index),
-                            if index == 0 {
-                                Visibility::Inherited
-                            } else {
-                                Visibility::Hidden
-                            },
-                            Node {
-                                position_type: PositionType::Absolute,
+                if index == 0 {
+                    panel.spawn((
+                        Text::new("Please enter a keyword."),
+                        text_layout(),
+                        style::text_font(14.0),
+                        style::text_outline(),
+                        TextColor(style::theme::MUTED),
+                        Node {
+                            margin: UiRect {
+                                left: KEYWORD_INDENT.val(),
+                                top: KEYWORD_GAP_ABOVE.val(),
+                                bottom: KEYWORD_GAP_BELOW.val(),
                                 ..default()
                             },
-                        ))
-                        .with_children(|frame| spawn_element_quads(frame, quads.clone(), None));
-                    }
-                });
+                            width: pt(302.0),
+                            height: ROW_HEIGHT.val(),
+                            flex_shrink: 0.0,
+                            overflow: Overflow::clip(),
+                            ..default()
+                        },
+                    ));
+                }
+            }
         });
+}
+
+/// The pointer overlays the cursor row, so it takes no room in the row and
+/// moves to whichever row holds the cursor.
+fn spawn_hand(row: &mut ChildSpawnerCommands, art: &HelpDeskArt) {
+    row.spawn((
+        Hand,
+        Node {
+            position_type: PositionType::Absolute,
+            left: HAND_LEFT.val(),
+            top: HAND_TOP.val(),
+            ..default()
+        },
+    ))
+    .with_children(|hand| {
+        if art.provider == HudCursorArt::Owned {
+            spawn_owned_hand(hand);
+            return;
+        }
+        for (index, quads) in art
+            .frames
+            .as_ref()
+            .expect("ready cursor art")
+            .iter()
+            .enumerate()
+        {
+            hand.spawn((
+                HandFrame(index),
+                if index == 0 {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+            ))
+            .with_children(|frame| spawn_element_quads(frame, quads.clone(), None));
+        }
+    });
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -332,8 +361,8 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     time: Option<Res<Time>>,
     surfaces: Query<(Entity, &Surface)>,
-    mut rows: Query<&mut Row>,
-    mut hands: Query<&mut Node, With<Hand>>,
+    mut rows: Query<(Entity, &mut Row)>,
+    hands: Query<(Entity, &ChildOf), With<Hand>>,
     mut frames: Query<(&HandFrame, &mut Visibility)>,
 ) {
     let selected = mode.as_deref().and_then(|mode| {
@@ -365,7 +394,15 @@ fn update_surface(
         return;
     }
     let projection = projection.expect("active projection");
-    for mut row in &mut rows {
+    let cursor = selected.expect("active selection").1;
+    for (entity, mut row) in &mut rows {
+        if row.index == cursor {
+            for (hand, parent) in &hands {
+                if parent.parent() != entity {
+                    commands.entity(hand).insert(ChildOf(entity));
+                }
+            }
+        }
         row.selection = projection
             .rows
             .get(row.index)
@@ -373,10 +410,6 @@ fn update_surface(
                 projection: projection.key,
                 row: entry.id,
             });
-    }
-    let cursor = selected.expect("active selection").1;
-    for mut hand in &mut hands {
-        hand.top = pt(row_top(cursor) + 4.0);
     }
     let frame_index = time.map_or(0, |time| {
         (time.elapsed_secs() / list_view::POINTER_FRAME_SECS) as usize % list_view::POINTER_FRAMES
@@ -581,6 +614,19 @@ mod tests {
             .collect();
         assert_eq!(visible, [0]);
         assert_eq!(world.query::<&Row>().iter(world).count(), 6);
+        assert!(
+            world
+                .query_filtered::<&Node, With<Row>>()
+                .iter(world)
+                .all(|node| node.position_type == PositionType::Relative),
+            "rows take their places from the panel's flex column"
+        );
+        let hand_row = world
+            .query_filtered::<&ChildOf, With<Hand>>()
+            .single(world)
+            .expect("one pointer")
+            .parent();
+        assert_eq!(world.get::<Row>(hand_row).map(|row| row.index), Some(0));
         world.resource_mut::<HelpDeskPresentationReady>().0 = false;
         app.update();
         assert_eq!(
