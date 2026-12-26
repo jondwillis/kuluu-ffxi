@@ -173,6 +173,9 @@ pub struct MogLayoutCursor {
     /// The furnishing whose new cell Enter sent, until the next placement
     /// starts or the view closes.
     pub confirmed: Option<(u8, u8)>,
+    /// The object cursor's furnishing while a mannequin is being dressed,
+    /// which the Layout view takes again.
+    pub dressing: Option<(u8, u8)>,
 }
 
 /// The cursor over the floor's wall slots.
@@ -335,9 +338,14 @@ fn sync_layout_cursor(
         .is_some_and(|level| level.is_layout_view());
     let edit = dialog.and_then(|dialog| dialog.layout_edit());
     let Some(edit) = edit else {
+        let dressing = dialog
+            .and_then(|dialog| dialog.mog_house_menu_level())
+            .is_some_and(|level| level.is_mannequin_view());
+        let previous = cursor.object.or(cursor.dressing);
         let mut idle = MogLayoutCursor {
             floor: current_floor(snapshot),
             confirmed: cursor.confirmed.filter(|_| in_view),
+            dressing: previous.filter(|_| dressing),
             ..Default::default()
         };
         if in_view {
@@ -355,7 +363,7 @@ fn sync_layout_cursor(
             idle.object = object_under_cursor(
                 &idle.objects,
                 &cursor.objects,
-                [idle.confirmed, item, cursor.object],
+                [idle.confirmed, item, previous],
             );
             idle.focus = idle
                 .objects
@@ -1701,6 +1709,57 @@ mod tests {
         app.update();
         assert_eq!(at(&app, entity), home);
         assert_eq!(at(&app, plant), plant_pose(home));
+    }
+
+    #[test]
+    fn the_selection_survives_dressing_a_mannequin() {
+        use kuluu_snapshot::{DialogState, MogHouseMenuLevel, MyRoom, MOG_MENU_NPC_ID};
+        let frame = |level: MogHouseMenuLevel| SceneState {
+            snapshot: SceneSnapshot {
+                dialog: Some(DialogState {
+                    npc_id: MOG_MENU_NPC_ID,
+                    prompt: Some(level.prompt().to_string()),
+                    ..Default::default()
+                }),
+                furnishings: vec![
+                    FurnishingPlacement {
+                        slot: 2,
+                        column: 0,
+                        ..placed_mannequin()
+                    },
+                    placed_mannequin(),
+                ],
+                myroom: Some(MyRoom {
+                    model: 0x0101,
+                    sub_map: 0,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut app = App::new();
+        app.add_plugins(bevy::MinimalPlugins)
+            .init_resource::<MogLayoutCursor>()
+            .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
+                mannequin_table(),
+            ))))
+            .insert_resource(frame(MogHouseMenuLevel::LayoutPlace))
+            .add_systems(Update, sync_layout_cursor);
+        app.update();
+        app.world_mut().resource_mut::<MogLayoutCursor>().object = Some((1, 11));
+        for level in [
+            MogHouseMenuLevel::MannequinEquip,
+            MogHouseMenuLevel::MannequinPick,
+        ] {
+            app.insert_resource(frame(level));
+            app.update();
+            let cursor = app.world().resource::<MogLayoutCursor>();
+            assert_eq!(cursor.object, None, "no arrow over the close view");
+        }
+        app.insert_resource(frame(MogHouseMenuLevel::LayoutPlace));
+        app.update();
+        let cursor = app.world().resource::<MogLayoutCursor>();
+        assert_eq!(cursor.object, Some((1, 11)));
     }
 
     #[test]
