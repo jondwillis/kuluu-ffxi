@@ -1703,6 +1703,29 @@ mod tests {
         );
     }
 
+    /// The held row stops after its first page; the confirm that ends the hold shows it whole.
+    #[test]
+    fn only_the_held_line_is_cut_to_one_page() {
+        let mut app = chat_app();
+        const HELD: &str = "You have registered a new home point!";
+        log(&mut app, "An earlier line.");
+        log(&mut app, HELD);
+        let cut_rows = |app: &mut App| {
+            app.update();
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&Node, With<chat_panel::ChatRow>>()
+                .iter(world)
+                .filter(|node| node.max_height != Val::Auto)
+                .count()
+        };
+        show(&mut app, Some(message(HELD)), 0);
+        assert_eq!(cut_rows(&mut app), 1);
+        show(&mut app, None, 0);
+        assert_eq!(cut_rows(&mut app), 0);
+    }
+
     #[test]
     fn held_message_rows_do_not_idle_out_of_the_log() {
         use std::time::Duration;

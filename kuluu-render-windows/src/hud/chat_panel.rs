@@ -3,7 +3,7 @@ use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::text::{LetterSpacing, LineHeight};
+use bevy::text::{LetterSpacing, LineHeight, TextLayoutInfo};
 use bevy::ui::RelativeCursorPosition;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
@@ -153,6 +153,12 @@ impl Plugin for ChatPanelPlugin {
                         .chain()
                         .before(update_chat_panel),
                 ),
+            )
+            .add_systems(
+                PostUpdate,
+                show_page_marker
+                    .after(bevy::ui::widget::text_system)
+                    .after(kuluu_render_ui::entity_typography::indent_continuation_lines),
             );
     }
 }
@@ -772,6 +778,74 @@ pub const PROMPT_MARKER: &str = "\u{25BC}";
 /// Mean of the reference arrowhead's body pixels in the same frame.
 const PROMPT_MARKER_COLOR: Color = Color::srgb_u8(158, 139, 144);
 
+/// Lines of a held message the log shows before the confirm. The confirm that ends the hold
+/// shows the rest, with no second wait
+/// (docs/w653-observations-implement-084c-w653-20261226.json).
+const PAGE_LINES: usize = 4;
+
+/// The row of the held message stops after [`PAGE_LINES`] lines; every other row is whole.
+fn page_row(node: &mut Mut<Node>, held: bool) {
+    let (max_height, overflow) = if held {
+        (pt(PAGE_LINES as f32 * FALLBACK_ROW_PX), Overflow::clip_y())
+    } else {
+        (Val::Auto, Overflow::visible())
+    };
+    if node.max_height != max_height {
+        node.max_height = max_height;
+        node.overflow = overflow;
+    }
+}
+
+/// Moves the marker, the last glyph of a held line, from a line the row clips to the end of
+/// the last line the row shows. `width` is the row text's physical width.
+fn keep_marker_on_page(info: &mut TextLayoutInfo, width: f32) {
+    let line_px = FALLBACK_ROW_PX * info.scale_factor;
+    let Some(marker) = info.glyphs.last() else {
+        return;
+    };
+    if (marker.line_index as usize) < PAGE_LINES {
+        return;
+    }
+    let glyph_width = marker.atlas_info.rect.width();
+    let runs = || {
+        info.run_geometry.iter().map(|run| {
+            let line = (run.bounds.min.y / line_px).round() as usize;
+            (line, run.bounds.max.x)
+        })
+    };
+    let Some(last) = runs()
+        .map(|(line, _)| line)
+        .filter(|&line| line < PAGE_LINES)
+        .max()
+    else {
+        return;
+    };
+    let right = runs()
+        .filter(|&(line, _)| line == last)
+        .fold(0.0_f32, |right, (_, x)| right.max(x));
+    let lifted = (marker.line_index as usize - last) as f32 * line_px;
+    let x = right.min(width - glyph_width).max(0.0) + glyph_width / 2.0;
+    if let Some(marker) = info.glyphs.last_mut() {
+        marker.position = Vec2::new(x, marker.position.y - lifted);
+        marker.line_index = last as u32;
+    }
+}
+
+/// The write bypasses change detection: the continuation indent reapplies on a changed layout.
+fn show_page_marker(
+    rows: Query<&Node, With<ChatRow>>,
+    mut bodies: Query<(&ChildOf, &ComputedNode, &mut TextLayoutInfo), Changed<TextLayoutInfo>>,
+) {
+    for (parent, computed, mut info) in &mut bodies {
+        let held = rows
+            .get(parent.parent())
+            .is_ok_and(|row| row.max_height != Val::Auto);
+        if held {
+            keep_marker_on_page(info.bypass_change_detection(), computed.size().x);
+        }
+    }
+}
+
 pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatPanelGroup,
@@ -1321,6 +1395,8 @@ pub fn update_chat_panel(
             if row_bg.0 != want_bg {
                 row_bg.0 = want_bg;
             }
+            let held_row = line.zip(marked).is_some_and(|(l, m)| std::ptr::eq(l, m));
+            page_row(&mut row_node, held_row);
             let want_indent = line.map_or(0.0, continuation_indent_px);
             let want_reserve = pt(line.map_or(0.0, indent_reserve_px));
             if row_node.padding.right != want_reserve {
@@ -1342,10 +1418,8 @@ pub fn update_chat_panel(
                 if let Some(l) = line.filter(|l| state.is_term_replaced(l)) {
                     insert_replaced_icon(&mut segments, l);
                 }
-                if let (Some(l), Some(marked)) = (line, marked) {
-                    if std::ptr::eq(l, marked) {
-                        segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
-                    }
+                if held_row {
+                    segments.push((PROMPT_MARKER.to_string(), PROMPT_MARKER_COLOR));
                 }
                 sync_row_spans(
                     &mut commands,
@@ -2733,6 +2807,46 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Six lines at twice the logical size: the marker leaves the sixth line for the end of
+    /// the fourth, and a marker already on the page stays.
+    #[test]
+    fn a_long_layout_shows_the_marker_at_the_end_of_its_fourth_line() {
+        use bevy::text::{GlyphAtlasInfo, PositionedGlyph, RunGeometry};
+        let layout = |lines: u16| {
+            let mut info = TextLayoutInfo {
+                scale_factor: 2.0,
+                ..default()
+            };
+            for line in 0..lines {
+                let top = f32::from(line) * FALLBACK_ROW_PX * 2.0;
+                info.run_geometry.push(RunGeometry {
+                    bounds: Rect::new(0.0, top, 200.0 + f32::from(line), top + 32.0),
+                    ..default()
+                });
+            }
+            let last = lines - 1;
+            info.glyphs.push(PositionedGlyph {
+                position: Vec2::new(50.0, f32::from(last) * 32.0 + 20.0),
+                atlas_info: GlyphAtlasInfo {
+                    texture: default(),
+                    rect: Rect::new(0.0, 0.0, 10.0, 10.0),
+                    offset: Vec2::ZERO,
+                    is_alpha_mask: true,
+                },
+                section_index: 0,
+                line_index: u32::from(last),
+            });
+            info
+        };
+        let marker = |lines| {
+            let mut info = layout(lines);
+            keep_marker_on_page(&mut info, 800.0);
+            (info.glyphs[0].position, info.glyphs[0].line_index)
+        };
+        assert_eq!(marker(4), (Vec2::new(50.0, 116.0), 3));
+        assert_eq!(marker(6), (Vec2::new(208.0, 116.0), 3));
+    }
 
     #[test]
     fn log_windows_take_the_hud_chrome_and_tabs_the_shared_cells() {
