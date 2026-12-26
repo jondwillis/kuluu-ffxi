@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-25",
+ "actor": "implement-084c-w540",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "profile": "baseline, 1280x720, 15 FPS, local build/reference-november",
+ "kuluu": "540f623d1 (stage 13), run-client.py baseline, 15 FPS",
+ "server": "shared xi-trial",
+ "evidence_dir": "artifacts/implement-084c-w540",
+ "cases": {
+  "eryw_target_me": {"input": "/target <me> with an NPC targeted", "kuluu": "target id becomes self_char_id", "reference": "recorded in Bead kuluu-next-eryw: retargets self", "verdict": "matched"},
+  "dr1k_numpad_minus": {"input": "numpad subtract, three times, from the open menu", "kuluu": "Commands page 1, page 2, page 1", "frames": "m1_kuluu.png m2_kuluu.png m3_kuluu.png m23.png", "verdict": "matched"},
+  "zn0j_zone_in": {"input": "open the main menu at in_zone, three zone-ins between zones 230 and 231, WAR99/WHM49", "kuluu_magic_enabled_after_s": [3.34, 2.59, 3.02], "kuluu_abilities": "enabled from the first drawn frame", "reference_magic_enabled_after_s": "about 1 (docs/magic-abilities-availability-observations.json, not re-measured)", "frames": "bs.png b1_*.png b2_*.png b3_*.png", "verdict": "different"},
+  "f6s0_103_equipset": {"input": "/equipset 1 with a stored set that changes two slots (sub and range)", "kuluu_c2s": ["5004b5020b010000", "5004b70215020000"], "kuluu_c2s_note": "two unique 0x050, zero 0x051; resends excluded", "reference": "not captured here; static research says one 0x051 of size 0x48 (docs/equipment-set-file-static-research-implement-ad37-w49-r-20261216.md)", "frames": "q1_kuluu.png to q5_kuluu.png", "verdict": "different"},
+  "oh87_item_order": {
+   "input": "!additem and !delitem so that slot order, arrival order and id order differ; two sets",
+   "rule": "At login the list is slot order. Each later arrival is appended at the end. A vacated slot leaves the list. The order persists across zoning.",
+   "set1_reference_list": "Water, Fire, Dark, Ice, Lightning, Earth (arrival order)",
+   "set2_reference_list": "Fire, Ice, Earth, Bone Chip, Lizard Tail, Wolf Hide (predicted by the rule)",
+   "reference_crystal_list": "Fire, Ice, Earth (arrival order; slot order is Earth, Fire, Ice)",
+   "reference_login": "LSB sends 0x01F for equipped items before the 0x020 flood; the reference keeps those items at their slot positions",
+   "kuluu": "appends arrivals and keeps order across zoning; lists worn items first in the Items menu and the synthesis material list",
+   "frames": "i2_ref.png i3_ref.png i4_ref.png j1_ref.png j5_ref.png y2_ref.png zc_ref.png zd_ref.png k6_kuluu.png k7_kuluu.png k8_kuluu.png zk1_kuluu.png zd_kuluu.png set1.json set2.json login_items.json",
+   "verdict": "different"},
+  "zdd_23_5_12_synthesis": {"input": "place a material, open the next cell; cancel and reopen the window; read the crystal list after adds", "both": "cursor stays on the last placed row within one window, row 1 in a new window; crystal list in arrival order", "note": "material list order is covered by the oh87 row", "frames": "w1_ref.png y2_ref.png k1_kuluu.png to k5_kuluu.png", "verdict": "matched"},
+  "tyq_unfocused_body": {"input": "NPC trade; move input between the trade slot and the Items list", "reference": "the window without input draws the gray translucent body; the window with input draws the blue MENU body", "reference_pixels": {"items_x366_slot_focus": [[35,33,40],[32,29,43],[30,25,49]], "items_x366_list_focus": [[59,44,67],[18,14,45],[18,13,54]], "trade_x20_y60": {"gray": [37,37,46], "focused": [25,24,50]}}, "kuluu": "both windows are pixel-identical in both focus states", "frames": "v1_ref.png v2_ref.png r1_kuluu.png r2_kuluu.png", "verdict": "different"},
+  "f6s0_28_9_gil_box": {"input": "guild shop Sell prompt, and regular shop Buy prompt", "reference": "Current Gil hidden; the item detail box stays at its x", "kuluu": "Current Gil removed; the detail box slides to the left edge", "frames": "m6_ref.png g7_kuluu.png s9_kuluu.png; artifacts/guild-branches-survey-portal/sell-wolf-quantity.png", "verdict": "different"},
+  "n2df_28_stnpc": {"input": "typed /bow <stnpc> and /target <stnpc> while not engaged", "reference": "purple sub-target cursor on the nearest NPC; Tab moves it; Enter confirms; /target sets the main target; /bow emotes at the picked NPC and keeps an existing main target, or takes it as main target when there is none; Escape cancels and keeps the main target", "kuluu": "/bow emotes at once with no pick; /target does nothing", "frames": "b4_ref.png b5_ref.png c1_ref.png to c8_ref.png d1_ref.png d2_ref.png e2_ref.png to e4_ref.png", "verdict": "different"},
+  "zdd_137_level_step": {"input": "search Level window, Min value; one Down press, then held Down", "reference": "one press changes 1; Left and Right only move between Min and Max", "reference_hold_seconds_to_steps": {"0.15": 1, "0.3": 2, "0.45": 4, "0.6": 7, "1.0": 12, "2.0": 27}, "kuluu": "one press changes 1. Held input is not decided: the key drive sends no repeat events", "frames": "l2_ref.png to l9_ref.png h1_ref.png to h5_ref.png s2_kuluu.png to s5_kuluu.png t0_kuluu.png to t3_kuluu.png", "verdict": "matched for one press"}
+ }
+}

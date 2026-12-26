@@ -888,11 +888,11 @@
   {
    "family": "targeting",
    "scenario": "/target <me> typed with another target: retargets self",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference retargets self. Kuluu leaves the target unchanged, although /target <own name> works (impl-tm2, Mini, main 23a33087). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 540f623d1: with an NPC targeted, /target <me> sets the target to the character itself, as the recorded reference.",
    "bead": "kuluu-next-eryw",
-   "evidence": "Bead kuluu-next-eryw description and notes",
-   "identity": "november"
+   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json",
+   "identity": "084c-w540-540f623d1"
   },
   {
    "family": "targeting",
@@ -906,11 +906,12 @@
   {
    "family": "targeting",
    "scenario": "Typed /bow <stnpc> while not engaged: sub-target cursor",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference opened a sub-target cursor for typed /bow <stnpc> (implement-084c-w18 session, 2026-12-23). Kuluu 491c3b43a emotes at once with no pick (2026-12-24). The /target <stnpc> reference behavior is not recorded. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Typed /bow <stnpc> and /target <stnpc> open a sub-target cursor in the reference. Kuluu emotes /bow with no pick and ignores /target <stnpc>.",
    "bead": "kuluu-next-n2df.28",
-   "evidence": "docs/world-target-sounds-paired-implement-084c-w18-20261223.json",
-   "identity": "november"
+   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/c8_ref.png",
+   "identity": "084c-w540-540f623d1",
+   "reason_class": "needs-fix"
   },
   {
    "family": "targeting",

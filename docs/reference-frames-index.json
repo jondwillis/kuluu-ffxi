@@ -129,6 +129,9 @@
   "items/list": [
    {"path": "artifacts/implement-084c-w87/items_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Items list with help bar and description"}
   ],
+  "items/list-order": [
+   {"path": "artifacts/implement-084c-w540/i4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Items list after adds to free slots: arrival order"}
+  ],
   "items/menu": [
    {"path": "artifacts/implement-084c-w87/itemmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Item menu"}
   ],
@@ -370,6 +373,9 @@
   "search/level-range": [
    {"path": "artifacts/implement-084c-w484/ref/m1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Master Level Min-Max window"}
   ],
+  "search/level-window": [
+   {"path": "artifacts/implement-084c-w540/l9_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Search Level window in numeric mode"}
+  ],
   "search/monstrosity": [
    {"path": "artifacts/implement-084c-w302/item7_search/mon_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Monstrosity search pick list"}
   ],
@@ -391,6 +397,9 @@
   "shop/buy": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at 1"}
+  ],
+  "shop/buy-answer": [
+   {"path": "artifacts/implement-084c-w540/m6_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Regular shop Buy prompt: Current Gil hidden, item detail box keeps its x"}
   ],
   "shop/buy-ranks": [
    {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
@@ -431,9 +440,18 @@
   "system/auto-disconnect": [
    {"path": "artifacts/implement-084c-w468/no2u/warn.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Warning line 540 s after a zone entry re-armed the timer"}
   ],
+  "targeting/subtarget-stnpc-typed": [
+   {"path": "artifacts/implement-084c-w540/c8_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Typed <stnpc> command while not engaged: sub-target cursor sequence"}
+  ],
   "trade/item-list": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at maximum"},
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"}
+  ],
+  "trade/items-list-focus-a": [
+   {"path": "artifacts/implement-084c-w540/v1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "NPC trade beside Items list; compare v2 for focused and unfocused menu body"}
+  ],
+  "trade/items-list-focus-b": [
+   {"path": "artifacts/implement-084c-w540/v2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "NPC trade beside Items list; compare v1 for focused and unfocused menu body"}
   ],
   "trade/window": [
    {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
