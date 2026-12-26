@@ -260,11 +260,12 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "matched",
-   "bead": "kuluu-next-rvly.28",
-   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu commit aab70b0da: docs/map-teleport-and-party-markers-kuluu-check-implement-b978-w36-20261222.json; artifacts/implement-b978-w36/p2_markers_kuluu.png",
-   "identity": "november",
-   "reason": "Members listed by name with blue icons and drawn as blue squares."
+   "status": "different",
+   "bead": "kuluu-next-rvly.31",
+   "evidence": "artifacts/implement-084c-w581/rvly31/ (s15_3_kuluu stage 15 party page; e0..e3 and far57 stage 17; mk_r2_ref reference)",
+   "identity": "implement-084c-w581-77c2d1965",
+   "reason": "REGRESSION: Kuluu 77c2d1965 builds no party page under Markers (only the two personal pages) with a party member 3 yalms or 57 yalms away; a member outside actor range gets no dot. Kuluu 839504a3c on the same fixture lists the member on a blue party page. Reference lists the member and draws the square.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "map",
