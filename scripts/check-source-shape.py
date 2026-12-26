@@ -100,6 +100,8 @@ ABSOLUTE_NODE_REASONS = {
         "item_grid/count_art": "digit art drawn from its own coordinates",
         "item_screen": "continue mark in the detail card's corner, which takes no card row",
         "map_party_markers": "pins placed at map coordinates",
+        "map_screen": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
+        "map_screen/marker_menu": "page arrows and slot menu standing outside the Markers frame",
         "map_screen/no_map_stamp": "stamp covers the map",
         "map_screen/placed_marker": "markers placed at map coordinates",
         "map_screen/self_marker": "marker placed at map coordinates",
