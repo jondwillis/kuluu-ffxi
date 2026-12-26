@@ -821,6 +821,73 @@ mod tests {
     }
 
     #[test]
+    fn enhancements_without_the_point_lights_base_spawn_no_light() {
+        let mut app = App::new();
+        app.add_plugins(
+            ZoneLightingPlugins
+                .build()
+                .disable::<ZonePointLightsPlugin>(),
+        );
+        app.update();
+        app.update();
+
+        assert!(!app.world().contains_resource::<ZonePointLights>());
+        assert!(!app.world().contains_resource::<ActiveSceneLights>());
+        assert_eq!(
+            app.world_mut()
+                .query::<&PointLight>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+    }
+
+    /// The enhancements add no system, so omitting them leaves every weather,
+    /// material and HUD reader and writer as it was.
+    #[test]
+    fn omitting_the_enhancements_leaves_every_schedule_unchanged() {
+        use bevy::ecs::schedule::ScheduleLabel;
+
+        fn systems(app: &mut App, label: impl ScheduleLabel) -> Vec<String> {
+            let mut names = app
+                .world_mut()
+                .try_schedule_scope(label, |world, schedule| {
+                    schedule.initialize(world).unwrap();
+                    schedule
+                        .systems()
+                        .unwrap()
+                        .map(|(_, system)| system.name().to_string())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            names.sort();
+            names
+        }
+
+        let mut full = App::new();
+        full.add_plugins(ZoneLightingPlugins);
+        let mut omitted = App::new();
+        omitted.add_plugins(
+            ZoneLightingPlugins
+                .build()
+                .disable::<EnhancedLampFlickerPlugin>()
+                .disable::<EnhancedPointShadowsPlugin>(),
+        );
+
+        assert!(!systems(&mut full, Update).is_empty());
+        assert_eq!(systems(&mut full, Startup), systems(&mut omitted, Startup));
+        assert_eq!(
+            systems(&mut full, PreUpdate),
+            systems(&mut omitted, PreUpdate)
+        );
+        assert_eq!(systems(&mut full, Update), systems(&mut omitted, Update));
+        assert_eq!(
+            systems(&mut full, PostUpdate),
+            systems(&mut omitted, PostUpdate)
+        );
+    }
+
+    #[test]
     fn actor_samples_the_strongest_point_once_at_its_origin() {
         const RANGE: f32 = 10.0;
         const NEAR: f32 = 2.0;
