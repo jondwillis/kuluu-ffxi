@@ -4836,12 +4836,11 @@
   {
    "family": "npc",
    "scenario": "Jugner Forest [S] !cs 200 first scene: Excenmille, Zogbog and Fingerfilcher Dradzad are drawn in the camera shots",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu d58be4bf0 draws the same shots and dialogue over empty scenery; the reference draws the three actors, placed 424 yalms from the player. Fix committed, uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu 3b8ae6dac draws the three actors in four compared shots with the reference's places, poses and lines. Sky differs by Vana hour only.",
    "bead": "kuluu-next-yxn4.137",
-   "evidence": "artifacts/implement-d433-w53/event200_actors_missing_ref_left_kuluu_right.png; docs/event-distant-participant-actors-20261225.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w72/ev200/pairs_ref_left_kuluu_right.png; docs/event-200-participants-check-implement-d433-w72-20261225.json",
+   "identity": "d433-w72-3b8ae6dac"
   }
  ]
 }
