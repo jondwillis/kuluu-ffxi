@@ -11815,6 +11815,16 @@
    "bead": "kuluu-next-w7r7.68",
    "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/j-strip.png, km-strip.png)",
    "identity": "084c-w651-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift descent: the rider stands on the drawn deck during the ride",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 5114af0e3: the drawn deck lags the rider on the descent, so the rider is drawn sinking into it. The reference rider stands on the deck.",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
+   "identity": "084c-w659-5114af0e3"
   }
  ]
 }
