@@ -668,7 +668,8 @@ pub(crate) fn text_input_system(
                         continue;
                     }
                 }
-                if let Some(next) = chat_over_equipment(&bindings, ev.key_code, stack) {
+                if let Some(next) = chat_over_window(&bindings, &ev.logical_key, ev.key_code, stack)
+                {
                     *mode = next;
                     continue;
                 }
@@ -2314,22 +2315,33 @@ fn chat_over_cursor(
     Some(InputMode::Chat(line))
 }
 
-/// The chat key opens a slash line over the Equipment window. The window stays
-/// up under the line, and closing the line returns to it.
-fn chat_over_equipment(
+/// A chat key opens a line over a window, which stays up under the line;
+/// closing the line returns to it. Over the Items window and the Status screen
+/// Space opens an empty line and `/` a line holding `/`
+/// (docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json).
+/// Over the Equipment window only `/` is taken: Space was not observed there.
+fn chat_over_window(
     bindings: &Bindings,
+    key: &Key,
     key_code: KeyCode,
     stack: &MenuStack,
 ) -> Option<InputMode> {
-    if !bindings.matches_keycode(Action::OpenChatCommand, key_code) {
-        return None;
-    }
     let window = InputMode::Menu(stack.clone());
-    if !window.equipment_window_open() {
+    let listed = matches!(
+        stack.current().map(|level| level.kind),
+        Some(MenuKind::Items | MenuKind::Status)
+    );
+    let mut line = if listed && bindings.matches_logical(Action::OpenChat, key) {
+        ChatBuffer::from_world()
+    } else if bindings.matches_keycode(Action::OpenChatCommand, key_code)
+        && (listed || window.equipment_window_open())
+    {
+        let mut line = ChatBuffer::with_prefix("/");
+        line.origin = kuluu_render::input_mode::ChatOrigin::World;
+        line
+    } else {
         return None;
-    }
-    let mut line = ChatBuffer::with_prefix("/");
-    line.origin = kuluu_render::input_mode::ChatOrigin::World;
+    };
     line.under_menu = Some(Box::new(window));
     Some(InputMode::Chat(line))
 }

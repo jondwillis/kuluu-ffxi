@@ -1,5 +1,13 @@
 use crate::{DatError, DatRoot, Result};
 
+mod clock_gate;
+
+pub use clock_gate::{
+    ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
+    CLOCK_TICKS_PER_VANA_SECOND,
+};
+use clock_gate::{CLOCK_GATE_OPCODE, CLOCK_GATE_PAYLOAD_LEN};
+
 // The effect list of a routine whose control-flow section (section 1) is empty. Kept as the
 // fallback for chunks whose section table reads implausibly — see `effect_section_start`.
 pub const SCHEDULER_HEADER_LEN: usize = 64;
@@ -446,8 +454,7 @@ fn section_opcodes(body: &[u8], start: usize) -> impl Iterator<Item = u8> + '_ {
 
 // Section 3 is the routine's end list (docs/zone-ambient-routine-autostart-research-20261206.md).
 const SECTION3_SLOT: usize = SECTION_TABLE_OFFSET + 8;
-// FFXiMain.dll 30261102_0 loop predicate VA 0x10056E50 and auto-start predicate VA 0x10056E80.
-const LOOP_STAGE_OPCODE: u8 = 0x52;
+// FFXiMain.dll 30261102_0 auto-start predicate VA 0x10056E80.
 const NO_AUTO_START_OPCODE: u8 = 0xA2;
 
 /// How a routine repeats and whether loading its DAT starts it, read from its section 2
@@ -466,23 +473,24 @@ impl RoutineActivation {
         let Some(effects) = section_start(body, SECTION2_SLOT) else {
             return Self::default();
         };
-        let (mut loop_stage, mut blocks_auto_start) = (false, false);
+        let (mut clock_gate, mut blocks_auto_start) = (false, false);
         for opcode in section_opcodes(body, effects) {
-            loop_stage |= opcode == LOOP_STAGE_OPCODE;
+            clock_gate |= opcode == CLOCK_GATE_OPCODE;
             blocks_auto_start |= opcode == NO_AUTO_START_OPCODE;
         }
         let restarts = section_start(body, SECTION3_SLOT).is_some_and(|end_list| {
             section_opcodes(body, end_list).any(|op| op == START_ROUTINE_MARKER_OPCODE)
         });
-        let loops = restarts || loop_stage;
+        let loops = restarts || clock_gate;
         Self {
             loops,
             auto_starts: loops && !blocks_auto_start,
         }
     }
 
-    /// True when a 0x01 stage in section 3 or a 0x52 stage in section 2 makes each pass end
-    /// by restarting the same instance from its first stage. Only a StopRoutine (0x5F), a
+    /// True when the routine repeats: a 0x01 stage in section 3 restarts the same instance from
+    /// its first stage at the end of each pass, or section 2 holds a [`StageKind::ClockGate`],
+    /// where the instance stays and starts a pass at each opening. Only a StopRoutine (0x5F), a
     /// StopLinkedRoutine (0x85) or the release of the resource ends it.
     pub fn loops(self) -> bool {
         self.loops
@@ -1001,6 +1009,9 @@ pub struct SchedulerStage {
     // defaults for it (CYySepRes.cpp CYySepRes::Calc3D).
     pub sound_range: Option<(f32, f32)>,
 
+    /// `Some` for [`StageKind::ClockGate`] stages with a usable period: the times it opens.
+    pub clock_window: Option<ClockWindow>,
+
     /// `Some` exactly for [`StageKind::GeneratorHandOff`]: the generator that replaces `id`.
     pub hand_off_to: Option<[u8; 4]>,
 
@@ -1153,6 +1164,10 @@ pub enum StageKind {
     /// the same step. With no live instance, nothing appears
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
     GeneratorHandOff,
+
+    /// 0x52 - holds the routine and starts the stages after it at the clock times in
+    /// [`SchedulerStage::clock_window`]. See [`Scheduler::split_at_clock_gate`].
+    ClockGate,
 
     /// 0x1E - ParticleDampen: `id` names the generator; emission stops and the already-live
     /// particles are force-expired at once (research/xim EffectRoutineInstance.kt
@@ -1533,6 +1548,7 @@ impl StageKind {
             GENERATOR_HAND_OFF_OPCODE if length_words * 4 >= GENERATOR_HAND_OFF_PAYLOAD_LEN => {
                 Self::GeneratorHandOff
             }
+            CLOCK_GATE_OPCODE if length_words * 4 >= CLOCK_GATE_PAYLOAD_LEN => Self::ClockGate,
             // research/xim EffectRoutineParser.kt parseSection2 - ParticleDampenRoutine:
             // genRef + zero32; the handler force-expires the generator's live particles as
             // well as stopping emission (EffectRoutineInstance.kt handleParticleEffectDampen).
@@ -1887,6 +1903,7 @@ fn parse_stage_fields(
         StageKind::PointLightThetaRamp | StageKind::PointLightRangeRamp
     )
     .then(|| f32::from_bits(read_u32(LIGHT_RAMP_MULTIPLIER_OFFSET)));
+    let clock_window = ClockWindow::of_stage(kind, &body[cursor..]);
     let hand_off_to = (kind == StageKind::GeneratorHandOff)
         .then(|| read_u32(GENERATOR_HAND_OFF_TO_OFFSET).to_le_bytes());
     // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — id(+8),
@@ -1981,6 +1998,7 @@ fn parse_stage_fields(
                 | StageKind::MotionEndRelease
                 | StageKind::ActorCamera
                 | StageKind::ActorCameraRelease
+                | StageKind::ClockGate
         );
     let id = match payload {
         Some(bytes) if !non_id_payload => bytes,
@@ -2035,6 +2053,7 @@ fn parse_stage_fields(
             hand,
             spell_effect,
             light_multiplier,
+            clock_window,
             hand_off_to,
             sound_range,
             control_flow,
@@ -4453,7 +4472,7 @@ mod tests {
 
     #[test]
     fn a_0x52_stage_loops_and_a_0xa2_stage_blocks_the_auto_start() {
-        let flags = RoutineActivation::parse(&sectioned_body(&[(LOOP_STAGE_OPCODE, 2)], &[]));
+        let flags = RoutineActivation::parse(&sectioned_body(&[(CLOCK_GATE_OPCODE, 2)], &[]));
         assert!(flags.loops() && flags.auto_starts());
         let blocked = RoutineActivation::parse(&sectioned_body(
             &[(0x02, 3), (NO_AUTO_START_OPCODE, 2)],

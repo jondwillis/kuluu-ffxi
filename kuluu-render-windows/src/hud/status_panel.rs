@@ -216,7 +216,7 @@ pub fn close_status_page_outside_status(
     mode: Res<kuluu_render_ui::input_mode::InputMode>,
     mut page: ResMut<StatusPageOpen>,
 ) {
-    let status_open = match &*mode {
+    let status_open = match mode.menu_presentation() {
         kuluu_render_ui::input_mode::InputMode::Menu(stack) => stack
             .levels
             .iter()

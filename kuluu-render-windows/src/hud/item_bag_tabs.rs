@@ -207,7 +207,8 @@ pub(crate) fn bag_tab_mouse_system(
     parents: Query<&ChildOf>,
 ) {
     let pressed_rows = crate::hud::primary_pressed_rows(&mut presses, &tabs, &parents);
-    if !items_open(&mode) {
+    // A chat line over the window leaves the pointer nothing to act on.
+    if !matches!(*mode, InputMode::Menu(_)) || !items_open(&mode) {
         return;
     }
     for tab in pressed_rows {

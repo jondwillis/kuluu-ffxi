@@ -926,15 +926,11 @@
   {
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-hogax",
-   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/fence/ | artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png",
-   "reason_class": "needs-fix",
-   "identity": "084c-w485-43c251d9f",
-   "reason": "Kuluu 43c251d9f, stored reference half: matched at radius 6 and 3 (core within 1 px, half brightness 0.93 to 1.0, halo darkens ground, view rule, tips, no curtain). Differs at radius 10 only: half brightness 0.82 to 0.87 and 20 percent glow 0.63 to 0.72 of the reference.",
-   "needs": [
-    "kuluu-next-hogax"
-   ]
+   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json",
+   "identity": "084c-w502-e9d545869",
+   "reason": "Kuluu e9d545869 against the w493 reference reading: mean ratios core 1.00, half brightness 1.02, 20 percent glow 1.05, outer 0.96, height 1.00. One case reads 0.83 on the glow, inside the reference pulse range. Radius 6 and 3, view rule, tips and removal matched on 43c251d9f (w485)."
   },
   {
    "family": "status",
@@ -1265,11 +1261,12 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
-   "status": "matched",
-   "reason": "Kuluu band colours equal the reference values: (115,152,94), (163,157,99), (139,89,82), (135,88,80) static at 0; same boundaries. After stage 6 is on the hub.",
+   "status": "different",
+   "reason": "Kuluu 461346ed7: the 60-100 band matches the backbuffer (shaft equal, bright head within 2 per channel). Remaining: the 30-59, 1-29 and 0 tokens come from the w445 JPEG window capture and are not yet read against a reference backbuffer.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json; artifacts/implement-084c-w471/; Kuluu f037a74a7 (stage 6, not on main), stored reference half",
-   "identity": "november"
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/burst/f000000.png; artifacts/implement-084c-w489/net/01.png",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "status",
@@ -1284,12 +1281,22 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow animation phases at 100 percent",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu 461346ed7 (stage 11, not on main): the four phases hold in order, head bright and dim alternately, 30 Hz, as the w489 reference.",
+   "bead": "kuluu-next-xgt2",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/burst/; artifacts/implement-084c-w489/net/netsheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence: the outer glow of the light pillars pulses",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: per frame a dark 2 px notch moves toward the arrow head and the head alternates bright and dim; period 4 frames. Kuluu lightens a moving shaft segment (w471 run; implement-084c-stage8 update_owned_arrow_art).",
-   "bead": "kuluu-next-xgt2",
-   "evidence": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json; artifacts/implement-084c-w489/net/netsheet.png; artifacts/implement-084c-w471/",
-   "identity": "november"
+   "reason": "The reference outer glow pulses about plus or minus 12 percent with a 1.06 s period (w493, 22.5 to 28.5 px on one pillar). Kuluu e9d545869 does not pulse: widths are constant over 10 frames.",
+   "bead": "kuluu-next-f6s0.27.23.20",
+   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
+   "identity": "084c-w502-e9d545869"
   }
  ]
 }

@@ -624,6 +624,7 @@ mod tests {
 
     fn dissolve_stage(duration_frames: u16) -> SchedulerStageEvent {
         let stage = SchedulerStage {
+            clock_window: None,
             hand_off_to: None,
             animation_mode: None,
             hand: None,

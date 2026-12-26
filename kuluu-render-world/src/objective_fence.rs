@@ -27,10 +27,10 @@ use kuluu_snapshot::ObjectiveFenceView;
 
 const PILLAR_COUNT: usize = 24;
 const DRAWN_PILLAR_COUNT: usize = 8;
-/// The faded tip included, so the pillar reads about 4.1 yalms tall.
-const PILLAR_HEIGHT: f32 = 4.3;
+/// The faded tip included, so the pillar reads about 4.3 yalms tall.
+const PILLAR_HEIGHT: f32 = 4.5;
 /// The full glow; the bright core is about a sixtieth of it.
-const PILLAR_WIDTH: f32 = 0.7;
+const PILLAR_WIDTH: f32 = 0.86;
 const PROFILE_TEXELS: u32 = 128;
 const PILLAR_ROWS: u32 = 64;
 /// The top rows, over which a pillar narrows to `TIP_WIDTH` and fades out.

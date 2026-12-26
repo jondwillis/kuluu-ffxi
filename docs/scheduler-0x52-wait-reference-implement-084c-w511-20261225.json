@@ -1,0 +1,139 @@
+{
+ "beads": [
+  "kuluu-next-fk50.138"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w511",
+ "host": "MacBook",
+ "label": "Static research. No client was launched for this record.",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "image": "build/reference-november/generated/images/2026-11-02/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "note": "reference/xi-on-anything/generated/all holds a different game build. Its handler has the same shape at the same address, but its data addresses differ. The addresses below are from the image above."
+ },
+ "evidence_root": "artifacts/implement-084c-w511/",
+ "unit": "Game clock ticks. 60 ticks are one Vana'diel second, 5184000 ticks are one Vana'diel day, and 1500 ticks pass in one real second.",
+ "operands": {
+  "+4": "s16 delay. It passes to the copy as the wait before its first stage, in normal routine frames.",
+  "+6": "s16, 0 in every shipped stage",
+  "+8": "s32 start, time of day",
+  "+12": "s32 end, time of day",
+  "+16": "s32 period",
+  "+20": "s32 tolerance"
+ },
+ "rule": [
+  "1. The instance that reaches the stage never passes it. It stays on the stage and checks again after each wait.",
+  "2. From then on, its countdown and elapsed fields change by the game clock delta, not by the frame delta. A routine speed does not scale this wait.",
+  "3. elapsed = time of day - start, wrapped into one day. length = end - start, wrapped into one day. An end equal to the start gives a whole day.",
+  "4. When elapsed is not below length, nothing starts and the wait is one day - elapsed. That is the next start.",
+  "5. Inside the window, phase = elapsed modulo period. The gate opens when phase is below the tolerance, or when (phase + tolerance) modulo period is below the tolerance. So it opens near a period boundary, on either side.",
+  "6. In both cases inside the window, the wait is period - phase.",
+  "7. An opening makes a copy of the instance at the next stage. The copy runs on normal frames, does not have the loop flag, runs its stages once and ends at its own end list.",
+  "8. The stage reads only the time of day. It does not read weather, distance, visibility, a zone flag or a random number.",
+  "9. A 0x52 stage in section 2 also makes the routine auto-start at DAT load, unless section 2 holds 0xA2. This is why the older note called it a loop stage. It does not restart the pass."
+ ],
+ "addresses": {
+  "handler": "0x100584B0 (jump table 0x1005DC1C)",
+  "instance_tick": "0x10057E10: byte +0x140 selects the game clock delta 0x1065DCC4",
+  "time_of_day": "0x1065DCD0",
+  "clock_update": "0x1018D880",
+  "day_constant": "0x4F1A00 at 0x10058504, 0x10058556, 0x10058580, 0x1005869F",
+  "copy": "0x10074920, then the instance fix-up 0x10057D60, which clears the clock flag and the loop flag through 0x100573B0",
+  "predicates": "0x10056E50 repeats, 0x10056E80 auto-start"
+ },
+ "check_against_reference_observation": {
+  "source": "docs/zhayolm-yahse-cause-probe-implement-084c-w499-20261225.json: wait 989940 on tim1 and 3581940 on tim3",
+  "result": "Rule 4 gives both waits from one time of day, 19:25:01 (tick 4194060). They differ by 2592000, which is the difference of the two start times. In real time the waits are 660 s and 2388 s.",
+  "limit": "The time of day of that read was not recorded, so the match tests the difference of the two waits, not the clock phase."
+ },
+ "decoded": {
+  "zhayolm": {
+   "file": "ROM4/0/14.DAT f_ma/effe/krav",
+   "stages": "0x01, 0x52 (delay 5), 0x03 wkg1 (delay 2995), end; empty section 3",
+   "tim1": {
+    "args": [
+     0,
+     3600,
+     3600,
+     3600
+    ],
+    "meaning": "opens once a day at 00:00"
+   },
+   "tim3": {
+    "args": [
+     2592000,
+     2595600,
+     3600,
+     3600
+    ],
+    "meaning": "opens once a day at 12:00"
+   },
+   "prediction": "wkg1, and so bks1, starts twice in each Vana'diel day (57.6 real minutes): at 00:00 and at 12:00. None starts at zone load, except in the first Vana'diel minute after those times."
+  },
+  "file_216_s001": {
+   "file": "DAT 216 = ROM/1/0.DAT f_sa/mode/bird",
+   "routines": [
+    {
+     "dir": "tobi",
+     "name": "s001",
+     "args": [
+      2700000,
+      2872800,
+      172800,
+      10800
+     ],
+     "window": "12:30-13:18",
+     "real_seconds_between_openings": 115.2
+    },
+    {
+     "dir": "kamo",
+     "name": "s001",
+     "args": [
+      1944000,
+      2088000,
+      144000,
+      10800
+     ],
+     "window": "09:00-09:40",
+     "real_seconds_between_openings": 96.0
+    }
+   ],
+   "meaning": "The first opening is at the window start. The next period boundary is the window end, so each bird flight starts once a day, or a second time if a check lands inside the tolerance before the end."
+  }
+ },
+ "census": {
+  "scope": "every kind 7 chunk of every DAT in game 30261102_0",
+  "routines": 304285,
+  "with_0x52_by_section": {
+   "1": 0,
+   "2": 511,
+   "3": 0
+  },
+  "stages": 517,
+  "files": 75,
+  "two_gates": 6,
+  "with_0xA2": 32,
+  "end_list": "empty in all 511",
+  "under_weat": 232,
+  "period_ticks": [
+   3600,
+   5180400
+  ],
+  "tolerance_ticks": [
+   3600,
+   36000
+  ],
+  "control_flow_routines_with_0x52": 0,
+  "called_by_another_routine": "ROM/142/93.DAT hana/init calls the gated b_ha/han1 with 0x03",
+  "list": "census-0x52.json, census-0x52-summary.txt"
+ },
+ "kuluu_cause": "0x52 had no stage kind, so it dispatched as Unknown and held nothing. tick_active_schedulers (kuluu-render-actors/src/routine_timeline.rs) then ran the stages after it at once. sync_zone_ambient_routines (kuluu-render-effects/src/scheduler_runtime/zone_ambient.rs) marks each auto-start routine as looping, so ActiveScheduler::restart_if_ended started the next pass at the end frame, about 20 s for tim1 and tim3.",
+ "fix": "StageKind::ClockGate with ClockWindow (ffxi-dat/src/scheduler/clock_gate.rs). The flatten moves the stages after a gate into a held pass, and tick_active_schedulers opens it on VanaClock (kuluu-render-actors/src/routine_timeline/clock_gate.rs). Written without a build.",
+ "unverified": [
+  "The fix is not compiled and no test has run.",
+  "No opening at 00:00 or 12:00 was watched in the reference or in Kuluu.",
+  "An event that waits on a gated routine would wait until the routine is stopped. The 11 files whose gated routines hold 0xA2 were not tried.",
+  "Kuluu runs no routines under weat/, so 232 gated routines still do not play."
+ ],
+ "open_question": "weat/<type>/kaza kaz1 and hne1 at (297,-150,443) were not studied. What holds their one running reference instance at 0 live particles?"
+}

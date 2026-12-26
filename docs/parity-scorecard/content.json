@@ -3340,12 +3340,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Abilities submenu pane title",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 43c251d9f titles the monipulator Abilities submenu 'Abilities'; the stored reference pane has no title.",
+   "reason": "Kuluu e9d545869 draws the monipulator Abilities submenu with no title; the job list keeps its title.",
    "bead": "kuluu-next-f6s0.27.23.19",
-   "evidence": "docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json | artifacts/implement-084c-w485/pane_pair.png | artifacts/implement-084c-w437/n5_ref.png",
-   "identity": "084c-w485-43c251d9f"
+   "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/mon_target_kuluu.png | artifacts/implement-084c-w437/n5_ref.png",
+   "identity": "084c-w513-e9d545869"
   },
   {
    "family": "content",

@@ -21,7 +21,7 @@ use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceSc
 use kuluu_render_gfx::sun_moon::{
     moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial,
 };
-use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::weather_transition::{SetShare, WeatherTransition, WeatherTransitionSet};
 
 // The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
 // camera (draw-log translations at Selbina, every hour). Riding those spheres keeps each
@@ -52,16 +52,10 @@ pub struct CelestialParticles {
 }
 
 impl CelestialParticles {
-    /// The share of the sky each spawned container holds: the summed weights of the
-    /// requested weathers that resolve to it.
-    fn set_weights(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, f32> {
-        let mut weights = HashMap::new();
-        for (weather, weight) in transition.weights() {
-            if let Some(Some(set)) = self.resolved.get(&weather) {
-                *weights.entry(*set).or_insert(0.0) += weight;
-            }
-        }
-        weights
+    /// The share of the sky each spawned container holds: the weight of the newest
+    /// requested weather that resolves to it.
+    fn set_shares(&self, transition: &WeatherTransition) -> HashMap<WeatherTypeId, SetShare> {
+        transition.set_shares(|weather| self.resolved.get(&weather).copied().flatten())
     }
 
     fn entities(&self) -> impl Iterator<Item = Entity> + '_ {
@@ -345,7 +339,7 @@ fn sync_celestial_particles(
     }
 
     // A weather leaves the transition once its weight reaches zero; its set goes with it.
-    if store.resolved.len() != live.len() {
+    if store.resolved.keys().any(|weather| !live.contains(weather)) {
         store.resolved.retain(|weather, _| live.contains(weather));
         let kept: Vec<WeatherTypeId> = store.resolved.values().flatten().copied().collect();
         let dropped: Vec<WeatherTypeId> = store
@@ -373,9 +367,9 @@ fn weight_celestial_sets(
     store: Res<CelestialParticles>,
     mut sim: ResMut<ParticleSimulator>,
 ) {
-    let weights = store.set_weights(&transition);
+    let shares = store.set_shares(&transition);
     for (set, entities) in &store.sets {
-        let weight = weights.get(set).copied().unwrap_or(0.0).min(1.0);
+        let weight = shares.get(set).map_or(0.0, |share| share.weight).min(1.0);
         for &entity in entities {
             sim.set_generator_alpha_scale(entity, weight);
         }
@@ -916,8 +910,23 @@ mod tests {
         let mut store = CelestialParticles::default();
         store.resolved.insert(fine, Some(fine));
         store.resolved.insert(rain, None);
-        let weights = store.set_weights(&transition);
-        assert_eq!(weights.len(), 1);
-        assert!((weights[&fine] - 0.5).abs() < 1e-6);
+        let shares = store.set_shares(&transition);
+        assert_eq!(shares.len(), 1);
+        assert!((shares[&fine].weight - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_shared_celestial_set_takes_the_newest_weathers_weight() {
+        const FADE_SECS: f32 = 60.0;
+        let (suny, rain) = (*b"suny", *b"rain");
+        let mut transition = WeatherTransition::default();
+        transition.snap(suny);
+        transition.begin(rain, 0.0, FADE_SECS);
+        transition.advance(FADE_SECS / 4.0);
+
+        let mut store = CelestialParticles::default();
+        store.resolved.insert(suny, Some(suny));
+        store.resolved.insert(rain, Some(suny));
+        assert!((store.set_shares(&transition)[&suny].weight - 0.25).abs() < 1e-6);
     }
 }

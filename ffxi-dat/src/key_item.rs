@@ -3,12 +3,16 @@ use std::path::Path;
 
 use crate::archive::DatRoot;
 use crate::chunk;
+use crate::key_item_text::{KeyItemTextTable, KEY_ITEM_DMSG_ERA_ROM_PATH};
 use crate::le_read::read_u32_le;
 
 // research/xi-tools/docs/dats/ROM_118_115.md "Section layout": the menu DAT
 // holds one section per mission/quest category plus `sc_item_`, the key-item
 // table. A section opens with its 16-byte resource id, then an entry count and
-// a flat entry array, then the text blob the entries point into.
+// a flat entry array, then the text blob the entries point into. `sc_item_`
+// ends at id 2047 and holds placeholders, so the `d_msg` table of
+// crate::key_item_text names ids first
+// (docs/key-item-name-sections-implement-084c-w510-20261225.json).
 
 /// VTABLE/FTABLE file id of the English key-item text.
 /// vendor/POLUtils/PlayOnline.FFXI.Utils.DataBrowser/ROMFileMappings.xml lists
@@ -143,12 +147,14 @@ pub fn parse_key_item_names(dat_bytes: &[u8]) -> Result<BTreeMap<u16, String>, K
 }
 
 /// The installed client's key-item names, keyed by the id
-/// `vendor/server/data/enums/key_item.yaml` uses. Empty when the DAT is
-/// missing or malformed, so a partial install degrades to whatever the caller
-/// already had.
+/// `vendor/server/data/enums/key_item.yaml` uses. A name comes from the `d_msg`
+/// table, or from `sc_item_` for an id that table lacks. Empty when both DATs
+/// are missing or malformed, so a partial install degrades to whatever the
+/// caller already had.
 #[derive(Default)]
 pub struct KeyItemTable {
-    names: BTreeMap<u16, String>,
+    text: KeyItemTextTable,
+    menu_names: BTreeMap<u16, String>,
 }
 
 impl KeyItemTable {
@@ -165,43 +171,78 @@ impl KeyItemTable {
                 fallback
             }
         };
-        Self::open_path(&path)
+        KeyItemTable {
+            text: KeyItemTextTable::open_from_root(root),
+            menu_names: Self::open_menu_section(&path),
+        }
     }
 
     pub fn open(root_dir: &Path) -> KeyItemTable {
         match DatRoot::open(root_dir) {
             Ok(root) => Self::open_from_root(&root),
-            Err(_) => Self::open_path(&root_dir.join(KEY_ITEM_TEXT_ERA_ROM_PATH)),
+            Err(_) => KeyItemTable {
+                text: KeyItemTextTable::open_path(&root_dir.join(KEY_ITEM_DMSG_ERA_ROM_PATH)),
+                menu_names: Self::open_menu_section(&root_dir.join(KEY_ITEM_TEXT_ERA_ROM_PATH)),
+            },
         }
     }
 
-    fn open_path(path: &Path) -> KeyItemTable {
+    /// A table over `d_msg` rows alone.
+    pub fn from_text(text: KeyItemTextTable) -> KeyItemTable {
+        KeyItemTable {
+            text,
+            menu_names: BTreeMap::new(),
+        }
+    }
+
+    fn open_menu_section(path: &Path) -> BTreeMap<u16, String> {
         let bytes = match std::fs::read(path) {
             Ok(bytes) => bytes,
             Err(e) => {
                 eprintln!("key item text: {} unreadable ({e})", path.display());
-                return KeyItemTable::default();
+                return BTreeMap::new();
             }
         };
-        match parse_key_item_names(&bytes) {
-            Ok(names) => KeyItemTable { names },
-            Err(e) => {
-                eprintln!("key item text: {} rejected ({e})", path.display());
-                KeyItemTable::default()
-            }
-        }
+        parse_key_item_names(&bytes).unwrap_or_else(|e| {
+            eprintln!("key item text: {} rejected ({e})", path.display());
+            BTreeMap::new()
+        })
     }
 
     pub fn is_empty(&self) -> bool {
-        self.names.is_empty()
+        self.text.is_empty() && self.menu_names.is_empty()
     }
 
     pub fn len(&self) -> usize {
-        self.names.len()
+        let only_in_menu = self
+            .menu_names
+            .keys()
+            .filter(|&&id| self.text.get(id).is_none())
+            .count();
+        self.text.len() + only_in_menu
     }
 
     pub fn lookup(&self, key_item_id: u16) -> Option<&str> {
-        self.names.get(&key_item_id).map(String::as_str)
+        self.text
+            .get(key_item_id)
+            .map(|row| row.name.as_str())
+            .filter(|name| !name.is_empty())
+            .or_else(|| self.menu_names.get(&key_item_id).map(String::as_str))
+    }
+
+    /// The menu category of `key_item_id` in the `d_msg` table, such as
+    /// "Magical Maps".
+    pub fn category(&self, key_item_id: u16) -> Option<&str> {
+        let section = self.text.get(key_item_id)?.section?;
+        self.text
+            .sections()
+            .get(usize::from(section))
+            .map(String::as_str)
+    }
+
+    /// [`KeyItemTextTable::row_rank`]: the order the client lists ids in.
+    pub fn row_rank(&self, key_item_id: u16) -> (usize, u16) {
+        self.text.row_rank(key_item_id)
     }
 }
 
@@ -376,6 +417,65 @@ mod tests {
             )),
             Err(KeyItemTableError::EntryCountOutOfRange { count: bogus, len })
         );
+    }
+
+    #[test]
+    fn the_d_msg_name_wins_and_the_menu_section_fills_its_gaps() {
+        let row = crate::key_item_text::KeyItemText {
+            category: 2,
+            section: Some(0),
+            name: "moonlight ore".to_string(),
+            plural: String::new(),
+            description: Vec::new(),
+        };
+        let table = KeyItemTable {
+            text: KeyItemTextTable::from_parts(
+                [(761, row)].into_iter().collect(),
+                vec!["Temporary Key Items".to_string()],
+            ),
+            menu_names: [
+                (761, "Spiffy key item".to_string()),
+                (1, "Zeruhn report".to_string()),
+            ]
+            .into_iter()
+            .collect(),
+        };
+        assert_eq!(table.lookup(761), Some("moonlight ore"));
+        assert_eq!(table.lookup(1), Some("Zeruhn report"));
+        assert_eq!(table.len(), 2);
+        assert_eq!(table.category(761), Some("Temporary Key Items"));
+        assert_eq!(table.category(1), None);
+    }
+
+    #[test]
+    fn retail_names_ids_past_the_sc_item_section() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if KeyItemTextTable::open_from_root(&root).get(2544).is_none() {
+            eprintln!("SKIP: install has no key item 2544");
+            return;
+        }
+        let table = KeyItemTable::open_from_root(&root);
+        let listed = [
+            (606, "limit breaker"),
+            (2544, "job breaker"),
+            (1738, "job gesture: warrior"),
+            (1739, "job gesture: monk"),
+            (1740, "job gesture: white mage"),
+            (1741, "job gesture: black mage"),
+            (1742, "job gesture: red mage"),
+            (1743, "job gesture: thief"),
+        ];
+        for (id, name) in listed {
+            assert_eq!(table.lookup(id), Some(name), "{id}");
+            assert_eq!(table.category(id), Some("Permanent Key Items"), "{id}");
+        }
+        assert!(listed
+            .windows(2)
+            .all(|pair| table.row_rank(pair[0].0) < table.row_rank(pair[1].0)));
+        assert_eq!(table.category(402), Some("Magical Maps"));
+        assert_eq!(table.category(520), Some("Active Effects"));
     }
 
     #[test]

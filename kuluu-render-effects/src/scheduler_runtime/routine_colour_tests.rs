@@ -22,6 +22,7 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
     TimedStage {
         frame,
         stage: SchedulerStage {
+            clock_window: None,
             hand_off_to: None,
             kind,
             raw_type: 0x29,

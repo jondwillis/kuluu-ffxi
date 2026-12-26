@@ -5,6 +5,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
     TimedStage {
         frame: 0,
         stage: SchedulerStage {
+            clock_window: None,
             hand_off_to: None,
             kind,
             raw_type: match kind {

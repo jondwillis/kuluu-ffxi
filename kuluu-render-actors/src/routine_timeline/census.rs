@@ -119,6 +119,7 @@ pub fn record_routine_census(
                 .map(|call| call.end_frame)
                 .max();
             let live = match own_end {
+                _ if sched.holds_clock_gate() => true,
                 Some(end) => frame < end,
                 None => {
                     !(sched.finished() && sched.elapsed * ROUTINE_FPS >= sched.end_frame() as f32)
@@ -171,6 +172,7 @@ mod tests {
         TimedStage {
             frame,
             stage: SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 kind,
                 raw_type,

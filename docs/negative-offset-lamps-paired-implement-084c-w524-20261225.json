@@ -1,0 +1,62 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": [
+  "kuluu-next-fk50.144"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w524",
+ "host": "MacBook",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7 (stage 11, not on main), minimal-ui, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivn (Kuluu, sv5nat1114), Surveyfivr (reference, sv5ref1114)"
+ },
+ "evidence_root": "artifacts/implement-084c-w524/",
+ "scenario": "West Ronfaure gate tunnel, !exec player:setPos(-126,-62,273,0,100), Vana 21:3x, live pair in one launch",
+ "elements": "g_li gin2 (op 0x30 -1), gl04..gl23 (-0.01), kg03..kg24 (-0.4); live in both clients (gate_ref_gli.json, gate_k_census.json)",
+ "method": "five pairs 2 s apart (gate_1..gate_5_{ref,kuluu}.png); Kuluu 2560x1440 box-filtered to 1280x720; mean RGB per box",
+ "boxes_kuluu_over_reference": {
+  "right_lamp_glass_893_16_925_100": [
+   1.004,
+   1.006,
+   1.021
+  ],
+  "mid_lamp_glass_495_58_515_105": [
+   0.946,
+   0.943,
+   0.96
+  ],
+  "right_glow_860_10_975_130": [
+   1.002,
+   1.006,
+   1.013
+  ],
+  "mid_pool_430_60_620_190": [
+   0.965,
+   0.967,
+   0.988
+  ],
+  "floor_200_350_400_450": [
+   1.007,
+   1.005,
+   0.998
+  ],
+  "far_wall_low_60_130_250_195": [
+   1.009,
+   1.009,
+   1.006
+  ],
+  "far_wall_mid_20_100_140_160": [
+   1.001,
+   1.004,
+   1.008
+  ]
+ },
+ "excluded": "A box over y 20..120 at the far left reads 1.18 because Kuluu HUD status icons (GM fixture effects) cover it.",
+ "result": "No cut, gap or extra shape on any lamp, halo or wash volume. Both rows stay matched.",
+ "rows": [
+  "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
+  "Wall lamp glow size, edge and clipping at night"
+ ]
+}

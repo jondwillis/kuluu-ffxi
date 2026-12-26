@@ -12,7 +12,7 @@ pub(crate) use crate::le_read::{read_u16_le, read_u32_le};
 /// VTABLE/FTABLE file id of the English key-item `d_msg` table.
 pub const KEY_ITEM_DMSG_FILE_ID: u32 = 55695;
 
-const KEY_ITEM_DMSG_ERA_ROM_PATH: &str = "ROM/175/35.DAT";
+pub(crate) const KEY_ITEM_DMSG_ERA_ROM_PATH: &str = "ROM/175/35.DAT";
 
 pub(crate) const MAGIC: &[u8; 8] = b"d_msg\0\0\0";
 
@@ -273,7 +273,7 @@ impl KeyItemTextTable {
         Self::open_path(&path)
     }
 
-    fn open_path(path: &Path) -> KeyItemTextTable {
+    pub(crate) fn open_path(path: &Path) -> KeyItemTextTable {
         let bytes = match std::fs::read(path) {
             Ok(bytes) => bytes,
             Err(e) => {
