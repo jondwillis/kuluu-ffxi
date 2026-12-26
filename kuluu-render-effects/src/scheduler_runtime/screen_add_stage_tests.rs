@@ -29,6 +29,7 @@ fn screen_add_app(root: Option<Arc<ffxi_dat::DatRoot>>) -> App {
         .init_resource::<kuluu_render_core::cutscene_mode::CutsceneMode>()
         .init_resource::<crate::cutscene_control::FadePrograms>()
         .init_resource::<crate::cutscene_control::ScreenFade>()
+        .init_resource::<crate::cutscene_control::FrameFade>()
         .init_resource::<ScreenAdd>()
         .init_resource::<ScreenColourCueLog>()
         .init_resource::<crate::cutscene_control::EventNameOverrides>()

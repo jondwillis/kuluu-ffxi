@@ -34,18 +34,10 @@ const CURVE_EASE_IN: u8 = 3;
 /// The brightness the reference draws a picture at, against the image itself.
 const PICTURE_SHADE: u8 = 131;
 
-/// The reference keeps the screen black for this long after the picture opens,
-/// then brings the picture up over [`FADE_IN_SECS`]. Frames a quarter second
-/// apart bound both.
-const FADE_IN_DELAY_SECS: f32 = 2.1;
-const FADE_IN_SECS: f32 = 1.3;
-
-/// The picture's tint `age` seconds after it opened, as a grey that ramps in
-/// screen space.
-fn picture_shade(age: f32) -> Color {
-    let lit = ((age - FADE_IN_DELAY_SECS) / FADE_IN_SECS).clamp(0.0, 1.0);
-    let grey = (f32::from(PICTURE_SHADE) * lit).round() as u8;
-    Color::srgb_u8(grey, grey, grey)
+/// The picture's tint, a grey in screen space. The event covers and reveals the picture with
+/// its frame colour routines, so the picture itself does not fade.
+fn picture_tint() -> Color {
+    Color::srgb_u8(PICTURE_SHADE, PICTURE_SHADE, PICTURE_SHADE)
 }
 
 /// Where the picture sits: its centre offset from the sheet centre in sheet
@@ -125,8 +117,6 @@ impl PictureView {
 pub struct EventPicture {
     shown: Option<ZoneMapRecord>,
     view: PictureView,
-    /// Seconds since the picture opened.
-    age: f32,
     image: Option<(u32, Handle<Image>)>,
 }
 
@@ -134,7 +124,6 @@ impl EventPicture {
     pub fn open(&mut self, record: ZoneMapRecord) {
         if self.shown.map(|shown| shown.file_id) != Some(record.file_id) {
             self.view = PictureView::default();
-            self.age = 0.0;
         }
         self.shown = Some(record);
     }
@@ -250,7 +239,7 @@ fn spawn_picture(
             root.spawn((
                 PictureImage,
                 ImageNode {
-                    color: picture_shade(0.0),
+                    color: picture_tint(),
                     image_mode: NodeImageMode::Stretch,
                     ..default()
                 },
@@ -303,14 +292,9 @@ fn draw_picture(
         return;
     };
     picture.view.advance(time.delta_secs());
-    picture.age += time.delta_secs();
     let Ok((mut node, mut image_node)) = image_q.single_mut() else {
         return;
     };
-    let shade = picture_shade(picture.age);
-    if image_node.color != shade {
-        image_node.color = shade;
-    }
     if image_node.image != handle {
         image_node.image = handle.clone();
     }
@@ -357,12 +341,6 @@ mod tests {
         assert!((half.center.x - 40.0).abs() < 0.5, "{half:?}");
         view.advance(14.0);
         assert_eq!(view.pose(), PicturePose::default());
-    }
-
-    #[test]
-    fn the_picture_stays_black_then_fades_in() {
-        assert_eq!(picture_shade(2.0), Color::srgb_u8(0, 0, 0));
-        assert_eq!(picture_shade(4.0), Color::srgb_u8(131, 131, 131));
     }
 
     #[test]
