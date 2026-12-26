@@ -1346,9 +1346,9 @@
    "scenario": "Job change that removes weapons: hide and fade times",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 keeps the old look until the fade-out, as the reference does (body gone 3.72 and 3.73 s). The fade-in starts about 0.3 s early (5.05 s against 5.37 s) and is solid 0.5 s early. A reference change with files loaded has the same absence, so it is not load time.",
+   "reason": "Hide and fade-out match. With a look change the reference fade-in is the rebuilt model's own ramp, 306 to 336 ticks after the routine starts; Kuluu draws the routine's fade-in at 287 on the new model, about 0.3 s early. A job change with the same look matches.",
    "bead": "kuluu-next-smjg.14",
-   "evidence": "docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json; artifacts/implement-084c-w683/smjg.14/",
+   "evidence": "docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json",
    "identity": "november"
   },
   {
