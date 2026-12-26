@@ -3571,21 +3571,23 @@
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 vertical right-drag: tilt rate and total change",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Window-centre origin fixed on Kuluu c6c862cd8: five press positions give equal per-frame steps, within 10% of the reference at cursor points shifted by the reference origin offset (one +10 px step about +10%, its own 1 px quantisation). A same-input centre-press vertical drag still changes pitch 0.736 rad against 0.659 (+12%), from the 15 px offset alone (its own row).",
+   "reason_class": "intentional",
+   "reason": "Only the reference's drag origin offset (-3.5, -15 px) is left. The port reports a 23 px caption and 4 px frame for a frameless window, so the game stretches mouse positions by W/(W-8) and H/(H-31) (runtime/portable/user32.c; conversion at 0x10001880; kuluu-next-vxne.18 notes). A real Windows window gives the exact centre, which Kuluu uses.",
    "bead": "kuluu-next-vxne.18",
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag: 15 px origin offset at a centre press",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "A centre-press vertical drag changes pitch 0.659 rad in the reference and 0.735 rad in Kuluu, and a still centre press moves only the reference camera. The reference origin sits (-3.5, -15) px off the window centre. Suspected reference-port defect (client size less Windows frame metrics), not established; Kuluu does not copy the offset.",
+   "reason_class": "intentional",
+   "reason": "Only the reference's drag origin offset (-3.5, -15 px) is left. The port reports a 23 px caption and 4 px frame for a frameless window, so the game stretches mouse positions by W/(W-8) and H/(H-31) (runtime/portable/user32.c; conversion at 0x10001880; kuluu-next-vxne.18 notes). A real Windows window gives the exact centre, which Kuluu uses.",
    "bead": "kuluu-next-vxne.18",
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }
