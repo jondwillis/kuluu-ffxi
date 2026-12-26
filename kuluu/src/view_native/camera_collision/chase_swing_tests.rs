@@ -143,6 +143,7 @@ fn chase_cam_reads_this_terrain_frames_body_yaw() {
         .insert_resource(CameraMode::Chase)
         .insert_resource(CameraView::ChaseCam)
         .insert_resource(kuluu_render::GraphicsSettings::default())
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .init_resource::<ZoneCollisionBvh>()
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())

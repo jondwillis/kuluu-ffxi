@@ -7,8 +7,8 @@ use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 /// settings lists and the Controls presets: confirm by key and row click,
 /// and Left/Right on a settings row. The shared menu keeps Up/Down and
 /// Escape. The Config page and list plugins own the levels a category
-/// opens. Settings land in [`kuluu_render::GraphicsSettings`] and the key
-/// tables, whose existing stores persist them. Without this plugin the
+/// opens. Settings land in their [`kuluu_render::SettingsWriter`] domains
+/// and the key tables, whose existing stores persist them. Without this plugin the
 /// Config rows confirm nothing.
 pub struct SettingsMenuPlugin;
 
@@ -51,7 +51,7 @@ fn is_settings_list(kind: MenuKind) -> bool {
 
 #[derive(bevy::ecs::system::SystemParam)]
 struct SettingsWriters<'w> {
-    graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
+    settings: kuluu_render::SettingsWriter<'w>,
     owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
     bindings: ResMut<'w, Bindings>,
     keybinds_state: ResMut<'w, KeybindsStateRes>,
@@ -60,7 +60,7 @@ struct SettingsWriters<'w> {
 
 /// The state a settings key or click writes.
 pub(super) struct SettingsTargets<'a> {
-    pub graphics: &'a mut kuluu_render::GraphicsSettings,
+    pub settings: kuluu_render::SettingsEdit<'a>,
     pub owners: kuluu_render::EnhancedGraphicsOwners,
     pub bindings: &'a mut Bindings,
     pub keybinds_state: &'a mut KeybindsStateRes,
@@ -70,7 +70,7 @@ pub(super) struct SettingsTargets<'a> {
 impl SettingsWriters<'_> {
     fn targets(&mut self) -> SettingsTargets<'_> {
         SettingsTargets {
-            graphics: &mut self.graphics,
+            settings: self.settings.edit(),
             owners: kuluu_render::EnhancedGraphicsOwners::of(self.owners.as_deref()),
             bindings: &mut self.bindings,
             keybinds_state: &mut self.keybinds_state,
@@ -166,10 +166,14 @@ pub(super) fn settings_key(
 /// Header and action rows carry no value, so a cursor on one cycles nothing.
 /// A row whose graphics enhancement plugin is absent refuses the step.
 fn cycle(kind: MenuKind, cursor: usize, delta: i32, targets: &mut SettingsTargets) {
-    if let Some(field) =
-        kuluu_render::hud::menu::settings_field_at(kind, cursor, targets.graphics.dlss_supported)
-    {
-        targets.owners.cycle(targets.graphics, field, delta);
+    if let Some(field) = kuluu_render::hud::menu::settings_field_at(
+        kind,
+        cursor,
+        targets.settings.graphics.dlss_supported,
+    ) {
+        targets
+            .owners
+            .cycle(&mut targets.settings.graphics, field, delta);
     }
 }
 
@@ -180,17 +184,17 @@ fn confirm_settings_row(
 ) -> Option<InputMode> {
     let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
     if is_settings_list(kind) {
-        let dlss = writers.graphics.dlss_supported;
+        let dlss = writers.settings.graphics.dlss_supported;
         match kuluu_render::hud::menu::settings_row_at(kind, cursor, dlss) {
             Some(MenuRow::Action(MenuAction::ResetToMinimum)) => {
-                writers.graphics.reset_to_minimum();
+                writers.settings.graphics.reset_to_minimum();
                 push_system_chat_line(
                     writers.scene_state,
                     "[menu] Graphics reset to Minimum".into(),
                 );
             }
             Some(MenuRow::Action(MenuAction::ResetDlssConfig)) => {
-                writers.graphics.reset_dlss_config();
+                writers.settings.graphics.reset_dlss_config();
                 push_system_chat_line(
                     writers.scene_state,
                     "[menu] DLSS config reset to defaults".into(),

@@ -127,7 +127,7 @@ pub(super) fn confirm_menu_at_cursor(
     stack: &mut MenuStack,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-    graphics: &mut kuluu_render::GraphicsSettings,
+    settings: &mut kuluu_render::SettingsEdit,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -152,7 +152,7 @@ pub(super) fn confirm_menu_at_cursor(
         if label == kuluu_render::hud::menu::DEBUG_VOLUME {
             return None;
         }
-        if handle_retail_plus_row(label, graphics, scene_state) {
+        if handle_retail_plus_row(label, settings, scene_state) {
             return None;
         }
         toggle_debug_panel(
@@ -325,7 +325,7 @@ fn activate_current_time(
 /// not flip.
 fn handle_retail_plus_row(
     label: &str,
-    graphics: &mut kuluu_render::GraphicsSettings,
+    settings: &mut kuluu_render::SettingsEdit,
     scene_state: &mut SceneState,
 ) -> bool {
     #[cfg(feature = "enhanced-ignore-knockback-self")]
@@ -341,19 +341,19 @@ fn handle_retail_plus_row(
         // nothing rather than fall through to toggle_debug_panel.
         RETAIL_CAMERA_LEASH => true,
         RETAIL_DLSS_MENU => {
-            if !graphics.dlss_supported {
+            if !settings.graphics.dlss_supported {
                 push_system_chat_line(
                     scene_state,
                     format!("[menu] {label}: N/A (this build can't run DLSS)"),
                 );
                 true
             } else {
-                graphics.dlss_menu_enabled = !graphics.dlss_menu_enabled;
+                settings.graphics.dlss_menu_enabled = !settings.graphics.dlss_menu_enabled;
                 push_system_chat_line(
                     scene_state,
                     format!(
                         "[menu] {label}: {}",
-                        if graphics.dlss_menu_enabled {
+                        if settings.graphics.dlss_menu_enabled {
                             "on"
                         } else {
                             "off"
@@ -365,12 +365,16 @@ fn handle_retail_plus_row(
         }
         #[cfg(feature = "enhanced-mob-hp-under")]
         RETAIL_MOB_HP_UNDER => {
-            graphics.mob_hp_under = !graphics.mob_hp_under;
+            settings.graphics.mob_hp_under = !settings.graphics.mob_hp_under;
             push_system_chat_line(
                 scene_state,
                 format!(
                     "[menu] {label}: {}",
-                    if graphics.mob_hp_under { "on" } else { "off" }
+                    if settings.graphics.mob_hp_under {
+                        "on"
+                    } else {
+                        "off"
+                    }
                 ),
             );
             true
@@ -378,12 +382,12 @@ fn handle_retail_plus_row(
         #[cfg(feature = "enhanced-ignore-knockback-self")]
         RETAIL_KNOCKBACK => {
             // [on] reports the feature live: knockback applied (the default).
-            graphics.ignore_knockback_self = !graphics.ignore_knockback_self;
+            settings.graphics.ignore_knockback_self = !settings.graphics.ignore_knockback_self;
             push_system_chat_line(
                 scene_state,
                 format!(
                     "[menu] {label}: {}",
-                    if graphics.ignore_knockback_self {
+                    if settings.graphics.ignore_knockback_self {
                         "off"
                     } else {
                         "on"
@@ -563,7 +567,7 @@ pub(super) fn dispatch_menu_key(
         stack,
         scene_state,
         cmd_tx,
-        &mut slash_writers.graphics,
+        &mut slash_writers.settings.edit(),
         &mut slash_writers.hud_panels,
         &mut slash_writers.net_status_visible,
         &mut slash_writers.audio_mute,
@@ -594,7 +598,7 @@ pub(super) fn handle_menu_key(
     stack: &mut MenuStack,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-    graphics: &mut kuluu_render::GraphicsSettings,
+    settings: &mut kuluu_render::SettingsEdit,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -617,6 +621,7 @@ pub(super) fn handle_menu_key(
     item_boundary: Option<&super::super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
+    let dlss_supported = settings.graphics.dlss_supported;
 
     // The very key that opened this menu (Action::OpenMenu on "-", handled by the
     // input system chained just before this one) also arrives here on the same
@@ -657,7 +662,7 @@ pub(super) fn handle_menu_key(
         let level = stack.current()?;
         (level.kind, level.cursor)
     };
-    let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, graphics.dlss_supported);
+    let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, dlss_supported);
 
     // Menu context (not text input), so reading the raw keycode is correct.
     // The main menu key ("-" or its numpad alternate) flips the Command menu's two
@@ -741,13 +746,7 @@ pub(super) fn handle_menu_key(
             } else {
                 return None;
             };
-            let units = (graphics.camera_leash_yalms
-                / kuluu_render::graphics_settings::CAMERA_LEASH_STEP_YALMS)
-                .round() as i32
-                + dir;
-            graphics.camera_leash_yalms = (units.max(0) as f32
-                * kuluu_render::graphics_settings::CAMERA_LEASH_STEP_YALMS)
-                .min(kuluu_render::graphics_settings::CAMERA_LEASH_MAX_YALMS);
+            settings.camera.step_leash(dir);
             return None;
         }
     }
@@ -838,16 +837,14 @@ pub(super) fn handle_menu_key(
         } else {
             cursor - 1
         };
-        level.cursor =
-            kuluu_render::hud::menu::settle_cursor(kind, graphics.dlss_supported, up, false);
+        level.cursor = kuluu_render::hud::menu::settle_cursor(kind, dlss_supported, up, false);
         return None;
     }
     if bindings.matches_logical(Action::NavDown, key) {
         let level = stack.current_mut()?;
         let next = cursor + 1;
         let down = if next >= entry_count { 0 } else { next };
-        level.cursor =
-            kuluu_render::hud::menu::settle_cursor(kind, graphics.dlss_supported, down, true);
+        level.cursor = kuluu_render::hud::menu::settle_cursor(kind, dlss_supported, down, true);
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
@@ -855,7 +852,7 @@ pub(super) fn handle_menu_key(
             stack,
             scene_state,
             cmd_tx,
-            graphics,
+            settings,
             hud_panels,
             net_status,
             audio_mute,
@@ -1076,12 +1073,16 @@ mod menu_dispatch_tests {
         let mut stack = MenuStack::default();
         stack.push(MenuKind::Root);
         stack.current_mut().unwrap().cursor = trade;
-        let confirm = |stack: &mut MenuStack, scene: &mut SceneState| {
+        let mut app = App::new();
+        app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin);
+        let mut state =
+            bevy::ecs::system::SystemState::<kuluu_render::SettingsWriter>::new(app.world_mut());
+        let mut confirm = |stack: &mut MenuStack, scene: &mut SceneState| {
             confirm_menu_at_cursor(
                 stack,
                 scene,
                 &tx,
-                &mut kuluu_render::GraphicsSettings::default(),
+                &mut state.get_mut(app.world_mut()).unwrap().edit(),
                 &mut kuluu_render::hud::HudPanels::default(),
                 &mut kuluu_render::hud::network_status::NetStatusVisible::default(),
                 &mut kuluu_render::audio::AudioMuteState::default(),

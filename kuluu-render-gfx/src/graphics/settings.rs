@@ -1121,8 +1121,6 @@ mod tests {
             volumetric_fog: true,
             fov_deg: 90.0,
             ui_scale: 1.0,
-            camera_spring: true,
-            camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
             chat_layout: ChatLayout::default(),
             debug_chat: false,
             ..Default::default()
@@ -1704,7 +1702,6 @@ mod tests {
     fn toggle_rows_read_on_or_off_in_title_case() {
         let s = GraphicsSettings::default();
         for &f in &[
-            GraphicsField::CameraSpring,
             GraphicsField::VSync,
             GraphicsField::Fullscreen,
             GraphicsField::DebugChat,

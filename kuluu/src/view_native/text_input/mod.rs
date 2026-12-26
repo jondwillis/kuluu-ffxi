@@ -267,7 +267,7 @@ pub struct SlashWriters<'w, 's> {
 
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
-    pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
+    pub settings: kuluu_render::SettingsWriter<'w>,
     pub graphics_owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
 
     pub hud_verbosity: ResMut<'w, kuluu_render::hud::HudVerbosity>,
@@ -420,7 +420,7 @@ pub struct MenuConfirmWriters<'w> {
     pub(crate) item_submission: Option<Res<'w, super::slash_commands::ItemSubmissionBoundary>>,
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
-    pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
+    pub settings: kuluu_render::SettingsWriter<'w>,
     pub graphics_owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
     pub net_status: ResMut<'w, kuluu_render::hud::network_status::NetStatusVisible>,
@@ -1455,7 +1455,9 @@ fn commands_return_mode(
 
 /// The full chat log focused from the world. A tabbed layout keeps its tab.
 fn focus_chat_log(slash_writers: &mut SlashWriters) -> InputMode {
-    if slash_writers.graphics.chat_layout != kuluu_render::graphics_settings::ChatLayout::Tabbed {
+    if slash_writers.settings.graphics.chat_layout
+        != kuluu_render::graphics_settings::ChatLayout::Tabbed
+    {
         slash_writers.active_chat_tab.0 = kuluu_render::hud::chat_panel::ChatKind::Social;
     }
     InputMode::PassiveCursor(kuluu_render::input_mode::PassiveCursorState::fresh_chat())
@@ -2978,7 +2980,7 @@ pub fn mouse_nav_dispatch_system(
                 stack,
                 &mut scene_state,
                 &cmd_tx.0,
-                &mut menu_writers.graphics,
+                &mut menu_writers.settings.edit(),
                 &mut menu_writers.hud_panels,
                 &mut menu_writers.net_status,
                 &mut menu_writers.audio_mute,
@@ -3429,13 +3431,13 @@ fn focused_log_key(
         state,
         scroll_rows,
         &mut slash_writers.active_chat_tab,
-        slash_writers.graphics.chat_layout,
+        slash_writers.settings.graphics.chat_layout,
         &slash_writers
             .chat_log
             .as_deref()
             .copied()
             .unwrap_or_default(),
-        slash_writers.graphics.debug_chat,
+        slash_writers.settings.graphics.debug_chat,
         scene_state,
     )
 }
@@ -4766,7 +4768,7 @@ mod cs_input_lock_tests {
         app.insert_resource(bevy_framepace::FramepaceSettings::default());
         app.insert_resource(CaptureMode::default());
         app.insert_resource(kuluu_render::EventLog::default());
-        app.insert_resource(kuluu_render::GraphicsSettings::default());
+        app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin);
         app.insert_resource(kuluu_render::hud::HudVerbosity::default());
         app.insert_resource(kuluu_render::hud::HudPanels::default());
         app.insert_resource(kuluu_render::hud::network_status::NetStatusVisible::default());

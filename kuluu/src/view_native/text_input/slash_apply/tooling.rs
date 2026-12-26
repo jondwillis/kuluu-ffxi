@@ -265,8 +265,8 @@ fn apply_devpanel_outcome(
 ) -> Option<SlashOutcome> {
     match outcome {
         SlashOutcome::SetDebugChat(setting) => {
-            let next = setting.unwrap_or(!slash_writers.graphics.debug_chat);
-            slash_writers.graphics.debug_chat = next;
+            let next = setting.unwrap_or(!slash_writers.settings.graphics.debug_chat);
+            slash_writers.settings.graphics.debug_chat = next;
             push_system_chat_line(
                 scene_state,
                 format!("/debugchat: {}", if next { "on" } else { "off" }),
@@ -325,7 +325,7 @@ fn apply_devpanel_outcome(
             }
         }
         SlashOutcome::SetRenderScale(setting) => {
-            let g = &mut *slash_writers.graphics;
+            let g = &mut *slash_writers.settings.graphics;
             if let Some(v) = setting {
                 g.render_scale = v.clamp(0.25, 2.0);
                 g.preset = kuluu_render::QualityPreset::Custom;
@@ -347,7 +347,7 @@ fn apply_devpanel_outcome(
             use crate::view_native::slash_commands::ZoneLineOp;
             use kuluu_render::ZoneLineDisplay;
 
-            let g = &mut *slash_writers.graphics;
+            let g = &mut *slash_writers.settings.graphics;
             let next = match op {
                 ZoneLineOp::Status => g.zone_line_display,
                 ZoneLineOp::Set(mode) => mode,
@@ -364,7 +364,7 @@ fn apply_devpanel_outcome(
             use crate::view_native::slash_commands::LightsOp;
             use kuluu_render::graphics_settings::{DynamicLights, SHADOWED_LIGHTS_SLOTS};
 
-            let g = &mut *slash_writers.graphics;
+            let g = &mut *slash_writers.settings.graphics;
             let chat = match op {
                 LightsOp::Status => format!(
                     "/lights: {} · shadowed {} · flicker {}",

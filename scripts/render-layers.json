@@ -102,6 +102,8 @@
   "game_pointer": "world",
   "gpu_assets": "gfx",
   "graphics": "gfx",
+  "camera_preferences": "core",
+  "client_settings": "core",
   "graphics_settings": "core",
   "hud": "windows",
   "hud_hide": "ui",

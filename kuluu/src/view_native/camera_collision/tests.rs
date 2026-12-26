@@ -900,8 +900,9 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
             ),
         ))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1004,8 +1005,9 @@ fn swing_trial(
         ))
         .insert_resource(CameraMode::Chase)
         .insert_resource(view)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1088,8 +1090,9 @@ fn full_down_tilt_keeps_the_eye_above_the_floor() {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1133,6 +1136,7 @@ fn cutscene_camera_lock_holds_the_chase_off_the_camera() {
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
         .insert_resource(kuluu_render::GraphicsSettings::default())
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .init_resource::<ZoneCollisionBvh>()
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
@@ -1279,10 +1283,10 @@ fn same_zone_camera_respawn_discards_old_resolver_state() {
                     std::time::Duration::from_secs_f64(1.0 / TICK_HZ),
                 ))
                 .init_state::<AppPhase>()
-                .insert_resource(kuluu_render::GraphicsSettings {
-                    camera_spring: spring,
-                    camera_leash_yalms: LEASH_YALMS,
-                    volumetric_fog: false,
+                .init_resource::<kuluu_render::GraphicsSettings>()
+                .insert_resource(kuluu_render::CameraPreferences {
+                    spring,
+                    leash_yalms: LEASH_YALMS,
                     ..default()
                 })
                 .insert_resource(CameraMode::Chase)
@@ -1413,8 +1417,9 @@ fn manual_orbit_preserves_direction_with_each_spring_setting() {
             let mut app = App::new();
             app.init_resource::<Time>()
                 .insert_resource(CameraMode::Chase)
-                .insert_resource(kuluu_render::GraphicsSettings {
-                    camera_spring: spring,
+                .init_resource::<kuluu_render::GraphicsSettings>()
+                .insert_resource(kuluu_render::CameraPreferences {
+                    spring,
                     ..default()
                 })
                 .init_resource::<SceneState>()
@@ -1473,6 +1478,7 @@ fn the_initial_yaw_follows_the_heading_until_zone_entry() {
     app.init_resource::<Time>()
         .insert_resource(CameraMode::Chase)
         .init_resource::<kuluu_render::GraphicsSettings>()
+        .init_resource::<kuluu_render::CameraPreferences>()
         .init_resource::<SceneState>()
         .init_resource::<ZoneCollisionBvh>()
         .init_resource::<kuluu_render::camera::CameraStepSmoothing>()
@@ -1587,8 +1593,9 @@ fn lock_app(camera_spring: bool, player: Vec3, target: Vec3) -> (App, Entity, En
     app.add_plugins(MinimalPlugins)
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(TEST_FRAME))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: camera_spring,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -2299,6 +2306,7 @@ fn overhead_reversal_yaws(renders: &[&[u64]]) -> Vec<f32> {
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
         .insert_resource(kuluu_render::GraphicsSettings::default())
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .init_resource::<ZoneCollisionBvh>()
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())

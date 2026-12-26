@@ -9,8 +9,10 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio_state;
 pub mod battle_tables;
+pub mod camera_preferences;
 pub mod chat_filter;
 pub mod chat_mask;
+pub mod client_settings;
 pub mod components;
 pub mod config_values;
 pub mod coords;

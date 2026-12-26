@@ -102,7 +102,9 @@ pub use kuluu_render_actors::skeleton_authority;
 pub use kuluu_render_actors::teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::weapon_routines;
+pub use kuluu_render_core::camera_preferences;
 pub use kuluu_render_core::chat_mask;
+pub use kuluu_render_core::client_settings;
 pub use kuluu_render_core::config_values;
 pub use kuluu_render_core::coords;
 pub use kuluu_render_core::cutscene_mode;
@@ -284,6 +286,8 @@ pub use camera::{
     toggle_camera_mode, yaw_for_heading, CameraMode, CameraTransition, ChaseCamera, OperatorCamera,
     ViewFov, WheelZoom, ZoomArm, WORLD_GIZMO_LAYER,
 };
+pub use camera_preferences::CameraPreferences;
+pub use client_settings::{SettingsEdit, SettingsReader, SettingsWriter};
 pub use components::{
     CurrRenderPos, EntityModel, HpIndicator, InGameEntity, IsSelf, LookComp, Nameplate,
     PrevRenderPos, WorldEntity,
@@ -821,7 +825,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 zone_line_hold::ZoneLineHoldPlugin,
             ))
             .init_resource::<ZoneLineState>()
-            .init_resource::<GraphicsSettings>()
+            .add_plugins(client_settings::ClientSettingsPlugin)
             .init_resource::<graphics::settings::FullscreenOverride>()
             .init_resource::<graphics::settings::MsaaCaps>()
             .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)

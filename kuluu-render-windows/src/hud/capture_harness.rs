@@ -481,7 +481,7 @@ fn capture_reference_scenarios() {
         .insert_resource(InputMode::World)
         .init_resource::<Target>()
         .init_resource::<kuluu_render_core::lock_on::LockOn>()
-        .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+        .add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
         .init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>()
         .init_resource::<kuluu_render_ui::ui_font::UiFont>()
         .add_systems(Startup, kuluu_render_ui::ui_font::load_ui_font)

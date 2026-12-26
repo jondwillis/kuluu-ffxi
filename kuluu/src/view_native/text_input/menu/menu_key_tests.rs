@@ -1,5 +1,6 @@
 use super::*;
 use crate::keybinds_store::KeybindsStore;
+use bevy::ecs::system::SystemState;
 use bevy::ecs::world::World;
 use kuluu_render::hud::map_screen::{
     ChangeMapCatalog, MapMarkers, MapScreenState, MapSubMode, MapView,
@@ -12,7 +13,7 @@ struct Harness {
     bindings: Bindings,
     scene_state: SceneState,
     keybinds_state: KeybindsStateRes,
-    graphics: kuluu_render::GraphicsSettings,
+    settings: World,
     hud_panels: kuluu_render::hud::HudPanels,
     net_status: kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: kuluu_render::audio::AudioMuteState,
@@ -31,6 +32,13 @@ struct Harness {
     _cmd_rx: tokio::sync::mpsc::Receiver<AgentCommand>,
 }
 
+/// Every setting domain at its default.
+fn settings_world() -> World {
+    let mut app = App::new();
+    app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin);
+    std::mem::take(app.world_mut())
+}
+
 impl Harness {
     fn new() -> Self {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel(8);
@@ -43,7 +51,7 @@ impl Harness {
                 ),
                 persisted: Default::default(),
             },
-            graphics: Default::default(),
+            settings: settings_world(),
             hud_panels: Default::default(),
             net_status: Default::default(),
             audio_mute: Default::default(),
@@ -70,6 +78,8 @@ impl Harness {
         stack: &mut MenuStack,
         map_markers: Mut<MapMarkers>,
     ) -> Option<InputMode> {
+        let mut state = SystemState::<kuluu_render::SettingsWriter>::new(&mut self.settings);
+        let mut settings = state.get_mut(&mut self.settings).unwrap();
         // SettingsMenuPlugin runs before the shared menu and claims its keys.
         if let super::super::settings_menu::SettingsKey::Claimed(next) =
             super::super::settings_menu::settings_key(
@@ -77,7 +87,7 @@ impl Harness {
                 stack,
                 &self.dynamic,
                 &mut super::super::settings_menu::SettingsTargets {
-                    graphics: &mut self.graphics,
+                    settings: settings.edit(),
                     owners: kuluu_render::EnhancedGraphicsOwners::all(),
                     bindings: &mut self.bindings,
                     keybinds_state: &mut self.keybinds_state,
@@ -95,7 +105,7 @@ impl Harness {
                 &mut super::super::inventory_menu::InventoryTargets {
                     bindings: &self.bindings,
                     dynamic: &self.dynamic,
-                    dlss_supported: self.graphics.dlss_supported,
+                    dlss_supported: settings.graphics.dlss_supported,
                     target_id: None,
                     cmd_tx: &self.cmd_tx,
                     item_boundary: None,
@@ -134,7 +144,7 @@ impl Harness {
             stack,
             &mut self.scene_state,
             &self.cmd_tx,
-            &mut self.graphics,
+            &mut settings.edit(),
             &mut self.hud_panels,
             &mut self.net_status,
             &mut self.audio_mute,
@@ -1330,7 +1340,13 @@ fn config_keys_cycle_radar_and_open_controls_without_changing_bindings() {
         (Key::Enter, KeyCode::Enter, MinimapRadar::Enhanced),
     ] {
         harness.key(&key, code, &mut stack, world.resource_mut::<MapMarkers>());
-        assert_eq!(harness.graphics.minimap_radar, expected);
+        assert_eq!(
+            harness
+                .settings
+                .resource::<kuluu_render::GraphicsSettings>()
+                .minimap_radar,
+            expected
+        );
         assert_eq!(stack.current().unwrap().cursor, minimap_slot);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Config);
     }

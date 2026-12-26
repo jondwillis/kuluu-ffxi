@@ -470,7 +470,6 @@ pub enum GraphicsField {
     FrameRateCap,
     Fov,
     UiScale,
-    CameraSpring,
     ChatLayout,
     Vibration,
     DebugChat,
@@ -535,7 +534,6 @@ impl GraphicsField {
             GraphicsField::FrameRateCap => "Frame Rate Cap",
             GraphicsField::Fov => "FOV",
             GraphicsField::UiScale => "UI Scale",
-            GraphicsField::CameraSpring => "Camera Spring",
             GraphicsField::ChatLayout => "Chat Layout",
             GraphicsField::Vibration => "Vibration",
             GraphicsField::DebugChat => "Debug Chat",
@@ -592,7 +590,6 @@ impl GraphicsField {
             | GraphicsField::VolumetricFog
             | GraphicsField::ZoneShadowCast
             | GraphicsField::DepthOfField
-            | GraphicsField::CameraSpring
             | GraphicsField::DebugChat
             | GraphicsField::LightFlicker => BoolParity::VanillaOff,
             _ => BoolParity::Neutral,
@@ -629,13 +626,6 @@ pub fn default_nr_local_tone() -> f32 {
 pub fn default_nr_structure() -> f32 {
     1.0
 }
-pub fn default_camera_leash_yalms() -> f32 {
-    DEFAULT_CAMERA_LEASH_YALMS
-}
-pub fn default_camera_spring() -> bool {
-    true
-}
-
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GraphicsSettings {
     pub preset: QualityPreset,
@@ -686,7 +676,7 @@ pub struct GraphicsSettings {
     /// one dlss-capable build serves both audiences instead of shipping a
     /// separate DLSS release. This does NOT turn DLSS on — it only makes it
     /// selectable; the Graphics menu's own DLSS row still owns on/off.
-    /// Persisted here so the choice sticks across runs (camera_spring class).
+    /// Persisted here so the choice sticks across runs.
     #[serde(default)]
     pub dlss_menu_enabled: bool,
 
@@ -735,20 +725,6 @@ pub struct GraphicsSettings {
     /// viewport sizes. Bevy applies display DPI separately.
     #[serde(default = "default_ui_scale")]
     pub ui_scale: f32,
-    /// Camera spring (camera_collision.rs resolve_camera): the eye's
-    /// start/stop lag — movement loads it (a slower start), the eye pins
-    /// slightly behind while moving, follows, and catches up at the end. The
-    /// pull rate is how long the pin takes. Separate from the Camera_leash
-    /// row, which is the focus's pause box. On by default, the normal client
-    /// behaviour; persisted, a config from before the flip reads on.
-    #[serde(default = "default_camera_spring")]
-    pub camera_spring: bool,
-    /// Chase-camera focus dead zone in yalms (the Debug menu Camera_leash row,
-    /// camera_collision.rs resolve_camera): the focus holds still while the
-    /// pivot stays inside it and is dragged to its edge once the pivot
-    /// leaves. 0 turns the leash off.
-    #[serde(default = "default_camera_leash_yalms")]
-    pub camera_leash_yalms: f32,
     #[serde(default)]
     pub chat_layout: ChatLayout,
     #[serde(default)]
@@ -853,16 +829,6 @@ pub const RETAIL_DEFAULT_FOCAL_LENGTH: f32 = 350.0;
 // = retail_default_fov_deg(); f32::atan is not const fn, so the derived value is
 // pinned by the default_fov_derives_from_retail_focal_length guard test.
 pub const DEFAULT_FOV_DEG: f32 = 57.495_83;
-
-// Debug menu Camera_leash row (camera_collision.rs resolve_camera): the
-// focus dead zone in yalms. The row steps it by 0.1 yalms; 0 turns the
-// leash off. The top used to be 2.0, which capped the row below the slack a locked
-// chase camera shows in retail (see LOCKED_EYE_INNER_EDGE_YALMS in the client's camera
-// collision module for the retail-side bounds), so it is 4.0 now; nothing that
-// shipped at 2.0 changes value.
-pub const DEFAULT_CAMERA_LEASH_YALMS: f32 = 0.0;
-pub const CAMERA_LEASH_STEP_YALMS: f32 = 0.1;
-pub const CAMERA_LEASH_MAX_YALMS: f32 = 4.0;
 
 // The FOV row steps in whole degrees, so anything inside half a step of the
 // derived default is the default.
@@ -1050,8 +1016,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Off,
@@ -1098,8 +1062,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
@@ -1146,8 +1108,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
@@ -1194,8 +1154,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
@@ -1246,8 +1204,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Enhanced,
@@ -1295,8 +1251,6 @@ impl GraphicsSettings {
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
-                camera_spring: true,
-                camera_leash_yalms: DEFAULT_CAMERA_LEASH_YALMS,
                 chat_layout: ChatLayout::default(),
                 debug_chat: false,
                 dynamic_lights: DynamicLights::Enhanced,
@@ -1397,7 +1351,6 @@ impl GraphicsSettings {
                 parity_label(&name, parity)
             }
             GraphicsField::UiScale => format!("{:.0}%", self.ui_scale * 100.0),
-            GraphicsField::CameraSpring => self.toggle_label(field, self.camera_spring),
             GraphicsField::ChatLayout => self.chat_layout.label(),
             GraphicsField::Vibration => self.toggle_label(field, self.vibration),
             GraphicsField::DebugChat => self.toggle_label(field, self.debug_chat),
@@ -1709,11 +1662,6 @@ impl GraphicsSettings {
             }
             GraphicsField::FrameRateCap => {
                 self.fps_cap = cycle_slot_u32(self.fps_cap, FPS_CAP_SLOTS, delta);
-            }
-            GraphicsField::CameraSpring => {
-                if delta != 0 {
-                    self.camera_spring = !self.camera_spring;
-                }
             }
             GraphicsField::Vibration => {
                 if delta != 0 {
@@ -2031,7 +1979,6 @@ pub const GRAPHICS_SECTIONS: &[GraphicsSection] = &[
             GraphicsField::DepthOfField,
             GraphicsField::DofAperture,
             GraphicsField::ZoneShadowCast,
-            GraphicsField::CameraSpring,
             GraphicsField::ActorArrival,
         ],
     },

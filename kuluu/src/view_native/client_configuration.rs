@@ -9,11 +9,12 @@
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
+use kuluu_render::camera_preferences::CameraPreferences;
 use kuluu_render::graphics_settings::ChatLayout;
 use kuluu_render::{Bindings, GraphicsSettings, PadBindings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
-use crate::graphics_store::{GraphicsStateRes, GraphicsStore};
+use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
 use crate::keybinds_store::{KeybindsStateRes, KeybindsStore, PersistedKeybinds};
 use crate::padbinds_store::{PadBindsStore, PadBindsStoreRes};
 use crate::platform::PlatformProfile;
@@ -25,21 +26,26 @@ pub(super) struct LoadedGraphics {
     pub(super) settings: GraphicsSettings,
     store: GraphicsStore,
     preserved_chat_layout: Option<ChatLayout>,
+    stored_camera: CameraPreferences,
 }
 
 impl LoadedGraphics {
     pub(super) fn load(profile: &PlatformProfile, baseline: bool) -> Self {
-        let (settings, store) = crate::graphics_store::load_or_default();
-        Self::prepare(settings, store, profile, baseline)
+        let (stored, store) = crate::graphics_store::load_or_default();
+        Self::prepare(stored, store, profile, baseline)
     }
 
     /// Applies the host's first-run defaults and the baseline chat layout to loaded settings.
     fn prepare(
-        mut settings: GraphicsSettings,
+        stored: StoredSettings,
         store: GraphicsStore,
         profile: &PlatformProfile,
         baseline: bool,
     ) -> Self {
+        let StoredSettings {
+            graphics: mut settings,
+            camera: stored_camera,
+        } = stored;
         crate::platform::defaults::apply_form_factor_defaults(
             profile,
             store.path().exists(),
@@ -52,6 +58,7 @@ impl LoadedGraphics {
             settings,
             store,
             preserved_chat_layout,
+            stored_camera,
         }
     }
 }
@@ -62,6 +69,7 @@ impl Plugin for LoadedGraphics {
             .insert_resource(GraphicsStateRes {
                 store: self.store.clone(),
                 preserved_chat_layout: self.preserved_chat_layout,
+                stored_camera: self.stored_camera.clone(),
             });
     }
 }
@@ -282,8 +290,38 @@ mod tests {
 
     fn graphics(path: &Path, profile: &PlatformProfile, baseline: bool) -> LoadedGraphics {
         let store = GraphicsStore::new(path);
-        let settings = crate::graphics_store::load_or_default_from(&store);
-        LoadedGraphics::prepare(settings, store, profile, baseline)
+        let stored = crate::graphics_store::load_or_default_from(&store);
+        LoadedGraphics::prepare(stored, store, profile, baseline)
+    }
+
+    fn stored(graphics: GraphicsSettings) -> StoredSettings {
+        StoredSettings {
+            graphics,
+            ..default()
+        }
+    }
+
+    /// Camera values that an older build saved must not change the camera.
+    #[test]
+    fn stored_camera_values_do_not_override_the_baseline() {
+        let path = tmp_path("camera");
+        std::fs::write(
+            &path,
+            br#"{"camera_spring": false, "camera_leash_yalms": 3.0}"#,
+        )
+        .unwrap();
+        for baseline in [false, true] {
+            let mut app = App::new();
+            app.add_plugins((
+                graphics(&path, &PlatformProfile::default(), baseline),
+                kuluu_render::client_settings::ClientSettingsPlugin,
+            ));
+            assert_eq!(
+                *app.world().resource::<CameraPreferences>(),
+                CameraPreferences::default()
+            );
+        }
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
@@ -294,7 +332,7 @@ mod tests {
             fullscreen: true,
             ..default()
         };
-        GraphicsStore::new(&path).save(&saved).unwrap();
+        GraphicsStore::new(&path).save(&stored(saved)).unwrap();
         let loaded = graphics(&path, &PlatformProfile::default(), false).settings;
         assert_eq!(loaded.ui_scale, 1.5);
         assert!(loaded.fullscreen);
@@ -385,7 +423,7 @@ mod tests {
         let path = tmp_path("deck");
         assert!(graphics(&path, &deck, false).settings.fullscreen);
         GraphicsStore::new(&path)
-            .save(&GraphicsSettings::default())
+            .save(&StoredSettings::default())
             .unwrap();
         assert!(!graphics(&path, &deck, false).settings.fullscreen);
         let _ = std::fs::remove_file(&path);
@@ -395,10 +433,10 @@ mod tests {
     fn the_baseline_load_keeps_the_tabbed_layout_for_the_next_save() {
         let path = tmp_path("layout");
         GraphicsStore::new(&path)
-            .save(&GraphicsSettings {
+            .save(&stored(GraphicsSettings {
                 chat_layout: ChatLayout::Tabbed,
                 ..default()
-            })
+            }))
             .unwrap();
         let loaded = graphics(&path, &PlatformProfile::default(), true);
         assert_eq!(loaded.settings.chat_layout, ChatLayout::Unified);
