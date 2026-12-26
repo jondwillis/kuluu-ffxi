@@ -698,7 +698,7 @@
    },
    "scorecard_rows": [
     "chat: Window 1 idle shrink at the default Resize Time: about one row per 6 s on both clients, hidden at zero rows",
-    "chat: Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu"
+    "chat: Window 2 idle shrink on a character that never edited Config: about 5 s per row"
    ]
   },
   {
@@ -721,7 +721,7 @@
     "chat: Window 2 idle shrink at minimum Resize Time: about 3 s per row on the reference, about 2.5 s per row in Kuluu",
     "chat: Window 2 idle shrink at maximum Resize Time (slider edited): first row lost about 32 s after the last line, then one row per 30 s on both clients",
     "chat: Window 2 idle shrink at level 2 after an explicit slider edit: about 4-5 s per row on both clients",
-    "chat: Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula"
+    "chat: Window 2 idle shrink follows the saved Resize Time level; a saved maximum drops a non-Hold line, and each later row, after about 30 s"
    ]
   },
   {

@@ -71,7 +71,8 @@
     "lobby: Lobby refusal at login (codes 331, 332, 208, 201): FFXI-3xxx code line and ROM sentence with a single OK",
     "lobby: Lobby refusal at login with an unknown code (250): code line only",
     "lobby: Lobby socket dropped after 0x26: FFXI-3101 'Transmission error with lobby server.' box",
-    "lobby: Lobby refusal at character select (208, 206, 305, 308): ROM sentence under the FFXI code line",
+    "lobby: Lobby refusal at character select (208, 206): ROM sentence under the FFXI code line",
+    "lobby: Lobby refusal at character select (305, 308): ROM sentence under the FFXI code line",
     "lobby: Lobby refusal at character select code 332 shows the FFXI-3332 box",
     "lobby: Lobby refusal at character select: OK returns to the title menu with Select Character highlighted",
     "lobby: Lobby refusal at login: after OK the reference exits the app; Kuluu returns to its login form"

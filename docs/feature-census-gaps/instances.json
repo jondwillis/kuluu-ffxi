@@ -96,7 +96,7 @@
    "evidence": "Abdhaljs Isle-Purgonorgo ROM3/2/54.DAT messages cited.",
    "scorecard_rows": [
     "instances: Brenner: zone texts 7488-7490, 7522, 7523 and 7586 (synthetic provider)",
-    "instances: Brenner: zone text 7587 opens the Repair by Petra menu (synthetic provider)",
+    "instances: Brenner: zone text 7587 prints its prompt and four option lines as one chat message (synthetic provider)",
     "instances: Brenner: zone text 7602 Petra consumption with an empty chocobo name (synthetic provider)"
    ]
   },

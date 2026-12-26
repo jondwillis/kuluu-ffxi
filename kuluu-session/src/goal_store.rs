@@ -92,15 +92,18 @@ pub fn is_persistable_goal(cmd: &AgentCommand) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     fn tmp_path() -> PathBuf {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let serial = NEXT.fetch_add(1, Ordering::Relaxed);
         let mut p = std::env::temp_dir();
         let stamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         p.push(format!(
-            "ffxi-goal-store-{}-{stamp}.json",
+            "ffxi-goal-store-{}-{stamp}-{serial}.json",
             std::process::id()
         ));
         p
