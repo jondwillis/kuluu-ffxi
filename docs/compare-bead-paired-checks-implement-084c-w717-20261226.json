@@ -5,7 +5,8 @@
  "identity": "084c-w717-f901c428c (docs/parity-scorecard/_meta.json)",
  "beads": [
   "kuluu-next-fk50.206",
-  "kuluu-next-b3hg"
+  "kuluu-next-b3hg",
+  "kuluu-next-s03a"
  ],
  "fk50.206": {
   "fixture": "West Ronfaure (100), local slot 3. Reference observer Surveythrr and Kuluu observer Surveythrn at (108,-50,115) (near-flat) and (114,-52,135) (hillside); headless Surveyfoun mounted at (113,-50,118) and (122,-53,138). Vana 11:00-15:00. /localsettings shadows high|normal on both.",
@@ -21,5 +22,13 @@
   "verdict": "not run (blocked: evidence unavailable)",
   "reason": "The user screenshot artifacts/world-visual-20261108 is archived on a tier that no mounted volume holds, so the junction instance, zone and asset are unknown.",
   "ruled_out": "npc_list look model 50 is not the effect. A dynamic NPC with look 50 in West Ronfaure drew nothing in either client (reference entity model [50], Kuluu the same; 8 to 12 yalms ahead, status normal)."
+ },
+ "s03a": {
+  "verdict": "matched",
+  "fixture": "Southern San d'Oria (230) from (-100,1,-45), local slot 3, both observers. numpad8 3 s, stand 4-5 s, numpad2 3 s toward the NPC row by the wall.",
+  "reference": "147 window frames (ScreenCaptureKit, about 9 fps on a loaded host). Labels Ceraule, Violitte, Rolandienne, A.M.A.N. Reclaimer, A.M.A.N. Validator, Urbiolaine and Repairer Moogle drawn and overlapping, none suppressed. No dropout seen.",
+  "kuluu": "420 capture_burst frames (offscreen target, 12.8 fps readback). Same label set, overlaps and order. No single or double frame dip in the label pixel count.",
+  "limits": "Reference sampling is below its frame rate, so a one-frame reference dropout could be missed. The original user movie scene is unknown (archive tier unavailable).",
+  "evidence": "artifacts/implement-084c-w717/s03a"
  }
 }

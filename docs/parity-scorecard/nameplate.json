@@ -450,6 +450,14 @@
    "bead": "kuluu-next-zdd.80",
    "evidence": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json ; artifacts/implement-084c-w469/mh_f8.png ; artifacts/implement-084c-w469/ref/mh_f8_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
+   "status": "matched",
+   "bead": "kuluu-next-s03a",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   }
  ]
 }
