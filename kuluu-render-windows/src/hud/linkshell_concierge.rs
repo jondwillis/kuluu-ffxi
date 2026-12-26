@@ -218,11 +218,21 @@ fn cursor_bar(row: &mut ChildSpawnerCommands) {
 }
 
 /// The name, language and members-left columns of one list line.
+/// The own listing keeps its colour; the cursor bar marks the cursor row.
+fn name_color(entry: &ConciergeListingRow, row_color: Color) -> Color {
+    if entry.own {
+        theme::OWN_LISTING_NAME
+    } else {
+        row_color
+    }
+}
+
 fn columns(
     parent: &mut ChildSpawnerCommands,
     name: &str,
     language: &str,
     left: &str,
+    name_color: Color,
     color: Color,
 ) {
     parent.spawn((
@@ -230,7 +240,7 @@ fn columns(
             flex_grow: 1.0,
             ..default()
         },
-        children![text(name.to_string(), color)],
+        children![text(name.to_string(), name_color)],
     ));
     for value in [language, left] {
         parent.spawn((
@@ -309,7 +319,7 @@ fn update_panels(
                 flex_shrink: 0.0,
                 ..default()
             });
-            columns(row, "Linkshell", "Lang", "Left", theme::TEXT);
+            columns(row, "Linkshell", "Lang", "Left", theme::TEXT, theme::TEXT);
         });
         for (i, entry) in rows.iter().enumerate() {
             let on_cursor = i + 1 == on_row && !view.list.in_filter;
@@ -332,6 +342,7 @@ fn update_panels(
                     &entry.name,
                     language_letter(entry.language),
                     &entry.members_left.to_string(),
+                    name_color(entry, color),
                     color,
                 );
             });
@@ -353,7 +364,16 @@ mod tests {
             color: 0x0FFF,
             language: Some(language),
             members_left: 3,
+            own: false,
         }
+    }
+
+    #[test]
+    fn only_the_own_listing_name_takes_its_colour() {
+        let mut own = row(0, ConciergeLanguageView::English);
+        assert_eq!(name_color(&own, theme::TEXT), theme::TEXT);
+        own.own = true;
+        assert_eq!(name_color(&own, theme::TEXT), theme::OWN_LISTING_NAME);
     }
 
     #[test]

@@ -33,8 +33,10 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use kuluu_render_ui::list_cursor::ListViewport;
 
+mod widescan_dots;
 mod widescan_scroll;
 use kuluu_snapshot::SceneSnapshot;
+pub(crate) use widescan_dots::update_map_widescan_dots;
 pub use widescan_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, WidescanRow};
 
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -103,7 +105,9 @@ impl Plugin for MapScreenPresentationPlugin {
                 update_map_screen_markers
                     .after(crate::hud::widescan_tracking::WideScanTrackingSet)
                     .after(MapRouteChartSet),
-                update_map_widescan_dots.after(update_map_view),
+                update_map_widescan_dots
+                    .after(update_map_view)
+                    .after(update_map_screen_markers),
                 update_map_placed_markers.after(update_map_view),
                 update_map_self_marker.after(MapRouteChartSet),
                 animate_map_self_marker,
@@ -1247,7 +1251,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             crate::hud::chrome::spawn_title_row(col, |row| {
                 style::spawn_title(row, MapPanelTitle, "Map");
             });
-            menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
+            menu_list::spawn_wrapping_slots(col, PANEL_ROWS, |_, _| {});
             spawn_page_arrows(col);
             spawn_slot_menu(col);
             col.spawn(crate::hud::list_view::scrollbar_dock())
@@ -1590,133 +1594,6 @@ pub(crate) fn update_map_screen_markers(
             .then_some(markers.map_state.map_cursor)
             .flatten();
         set_overlay_marker(&mut node, uv);
-    }
-}
-
-/// Plot the server's wide-scan hits (0x0F4 entries) as dots while the Wide Scan
-/// submode is up, positioned by their self-relative offsets so entries far
-/// beyond the local spawn range still land on the map (kuluu-iw58). Entries
-/// with a locally spawned entity are skipped: the live layer already draws them
-/// with their nameplate color and facing. The list's selected row additionally
-/// gets a cursor ring over its entity (kuluu-zbve).
-pub(crate) fn update_map_widescan_dots(
-    mode: Res<InputMode>,
-    scene_state: Res<SceneState>,
-    map_view: Res<MapView>,
-    map_state: Res<MapScreenState>,
-    mut dots: ResMut<MapWidescanDots>,
-    mut commands: Commands,
-    q_overlay_layer: Query<Entity, With<MapScreenOverlayLayer>>,
-    q_self: Query<&Transform, With<IsSelf>>,
-    q_local: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
-    mut q_dot: Query<&mut Node, (With<MapWidescanDot>, Without<MapWidescanCursorMarker>)>,
-    mut cursor_q: Query<&mut Node, (With<MapWidescanCursorMarker>, Without<MapWidescanDot>)>,
-) {
-    let snap = &scene_state.snapshot;
-    let live_zone = snap.zone_id.unwrap_or(0);
-    let active = map_open(&mode)
-        && map_state.mode == MapSubMode::WideScan
-        && map_state.viewed_override(live_zone).is_none();
-    let inputs = map_view
-        .visible_aabb
-        .zip(q_self.single().ok())
-        .zip(q_overlay_layer.single().ok())
-        .filter(|_| active);
-    let Some(((aabb, self_t), overlay_layer)) = inputs else {
-        for (_, dot) in dots.by_index.drain() {
-            if let Ok(mut ec) = commands.get_entity(dot) {
-                ec.try_despawn();
-            }
-        }
-        if let Ok(mut node) = cursor_q.single_mut() {
-            if node.display != Display::None {
-                node.display = Display::None;
-            }
-        }
-        return;
-    };
-
-    let selected_uv = {
-        let rows = widescan_rows(snap);
-        rows.get(map_state.cursor).and_then(|row| {
-            let world = q_local
-                .iter()
-                .find(|(_, we)| we.act_index == row.act_index)
-                .map(|(t, _)| t.translation)
-                .or_else(|| {
-                    snap.widescan
-                        .entries
-                        .iter()
-                        .find(|e| e.act_index == row.act_index)
-                        .map(|e| widescan_dot_world(self_t.translation, e.rel_x, e.rel_z))
-                })?;
-            aabb.world_to_uv_or_offscreen(world)
-        })
-    };
-    if let Ok(mut node) = cursor_q.single_mut() {
-        set_overlay_marker(&mut node, selected_uv);
-    }
-
-    let local: std::collections::HashSet<u16> =
-        q_local.iter().map(|(_, we)| we.act_index).collect();
-    let mut seen: std::collections::HashSet<u16> =
-        std::collections::HashSet::with_capacity(snap.widescan.entries.len());
-    let half = WIDESCAN_DOT_PX * 0.5;
-    for e in &snap.widescan.entries {
-        if local.contains(&e.act_index) || widescan_entry_hidden(e, snap) {
-            continue;
-        }
-        let world = widescan_dot_world(self_t.translation, e.rel_x, e.rel_z);
-        let Some(uv) = aabb.world_to_uv_or_offscreen(world) else {
-            continue;
-        };
-        seen.insert(e.act_index);
-        match dots.by_index.get(&e.act_index) {
-            Some(&dot) => {
-                if let Ok(mut node) = q_dot.get_mut(dot) {
-                    set_overlay_marker(&mut node, Some(uv));
-                }
-            }
-            None => {
-                let dot = commands
-                    .spawn((
-                        InGameEntity,
-                        MapWidescanDot,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Percent(uv.x * 100.0),
-                            top: Val::Percent(uv.y * 100.0),
-                            width: pt(WIDESCAN_DOT_PX),
-                            height: pt(WIDESCAN_DOT_PX),
-                            margin: UiRect {
-                                left: pt(-half),
-                                top: pt(-half),
-                                ..default()
-                            },
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BackgroundColor(overlay::widescan_color(e.kind)),
-                        ChildOf(overlay_layer),
-                    ))
-                    .id();
-                dots.by_index.insert(e.act_index, dot);
-            }
-        }
-    }
-
-    let stale: Vec<u16> = dots
-        .by_index
-        .keys()
-        .copied()
-        .filter(|idx| !seen.contains(idx))
-        .collect();
-    for idx in stale {
-        if let Some(dot) = dots.by_index.remove(&idx) {
-            if let Ok(mut ec) = commands.get_entity(dot) {
-                ec.try_despawn();
-            }
-        }
     }
 }
 

@@ -707,6 +707,25 @@ pub(super) fn spawn_slots_in(
     list: &mut ChildSpawnerCommands,
     role: RowText,
     slots: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slot_rows(list, role, false, slots, mark);
+}
+
+/// [`spawn_slots`] whose labels wrap to the list width, so a long name grows its row.
+pub(super) fn spawn_wrapping_slots(
+    list: &mut ChildSpawnerCommands,
+    slots: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slot_rows(list, RowText::Menu, true, slots, mark);
+}
+
+fn spawn_slot_rows(
+    list: &mut ChildSpawnerCommands,
+    role: RowText,
+    wrap: bool,
+    slots: usize,
     mut mark: impl FnMut(&mut EntityCommands, usize),
 ) {
     list.spawn((
@@ -736,7 +755,8 @@ pub(super) fn spawn_slots_in(
                 display: Display::None,
                 align_items: AlignItems::Center,
                 column_gap: ROW_END.val(),
-                height: ROW_HEIGHT.val(),
+                height: if wrap { Val::Auto } else { ROW_HEIGHT.val() },
+                min_height: if wrap { ROW_HEIGHT.val() } else { Val::Auto },
                 padding: UiRect::new(POINTER_ROOM.val(), ROW_END.val(), Val::ZERO, Val::ZERO),
                 ..default()
             },
@@ -744,7 +764,12 @@ pub(super) fn spawn_slots_in(
         row.with_children(|row| {
             row_badge::spawn(row);
             // The pointer hangs from the label's left edge.
-            row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
+            let cell_node = if wrap {
+                wrapping_label_cell()
+            } else {
+                label_cell()
+            };
+            row.spawn((MenuCellCursor::Hidden, cell_node, focus_fill(false)))
                 .with_children(|cell| {
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
@@ -752,7 +777,7 @@ pub(super) fn spawn_slots_in(
                     spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
-                    spawn_label(cell, role);
+                    spawn_label(cell, role, wrap);
                     if role == RowText::Item {
                         cell.spawn((
                             RowPart::Heading,
@@ -855,9 +880,20 @@ fn spawn_row_icon(cell: &mut ChildSpawnerCommands, role: RowText) {
         });
 }
 
-fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
+fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
     let size = role.label_size();
     let main = (RowPart::Label, LabelRuns::default());
+    if wrap {
+        style::spawn_outlined_bounded(
+            cell,
+            Node::default(),
+            (main, MenuLabelFace),
+            "",
+            size,
+            theme::TEXT,
+        );
+        return;
+    }
     match role {
         RowText::Menu => style::spawn_outlined(
             cell,
@@ -983,6 +1019,15 @@ fn label_cell() -> Node {
         padding: UiRect::left(LABEL_INSET.val()),
         border_radius: BorderRadius::all(FOCUS_BAR_RADIUS.val()),
         ..default()
+    }
+}
+
+fn wrapping_label_cell() -> Node {
+    Node {
+        height: Val::Auto,
+        min_height: FOCUS_BAR_HEIGHT.val(),
+        min_width: Val::ZERO,
+        ..label_cell()
     }
 }
 
@@ -1884,6 +1929,19 @@ mod tests {
             .id();
         app.update();
         (app, entity)
+    }
+
+    #[test]
+    fn a_wrapping_slot_row_grows_with_its_label() {
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|list| spawn_wrapping_slots(list, 1, |_, _| {}));
+        world.flush();
+        let mut rows = world.query_filtered::<&Node, With<MenuListSlot>>();
+        let row = rows.single(&world).unwrap();
+        assert_eq!((row.height, row.min_height), (Val::Auto, ROW_HEIGHT.val()));
     }
 
     #[test]
