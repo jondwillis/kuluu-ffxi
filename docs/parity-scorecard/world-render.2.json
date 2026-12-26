@@ -11592,7 +11592,6 @@
    "family": "world-render",
    "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
    "status": "matched",
-   "reason_class": "undecided",
    "reason": "Kuluu draws no tps1 or tsb0 and draws gr00 at this pose, as the reference does.",
    "bead": "kuluu-next-dwfc.4.33",
    "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json dwfc_4_33_offscreen_particle_boxes",
