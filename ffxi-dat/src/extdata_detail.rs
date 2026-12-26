@@ -23,6 +23,8 @@ const SHAPES: [&str; 14] = [
 const KIND_AUGMENTS: u8 = 0x02;
 /// Kind 2 sub-kind bit of the Evolith slots.
 const SUB_KIND_EVOLITH: u8 = 0x80;
+/// Kind 2 sub-kind bit of the world serial.
+const SUB_KIND_SERIAL: u8 = 0x10;
 
 /// VTABLE/FTABLE file id of the rank summary formats (`ROM/187/69.DAT`).
 pub const RANK_FORMAT_FILE_ID: u32 = 55688;
@@ -99,6 +101,7 @@ impl DetailStrings for DetailData {
 enum Builder {
     EvolithItem,
     EvolithSlots,
+    WorldSerial,
 }
 
 fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> Option<Builder> {
@@ -111,6 +114,7 @@ fn builder(item_no: u16, item_type: u8, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> O
     let [kind, sub_kind, ..] = *extdata;
     match kind {
         KIND_AUGMENTS if sub_kind & SUB_KIND_EVOLITH != 0 => Some(Builder::EvolithSlots),
+        KIND_AUGMENTS if sub_kind & SUB_KIND_SERIAL != 0 => Some(Builder::WorldSerial),
         _ => None,
     }
 }
@@ -128,6 +132,7 @@ pub fn detail_text(
     Some(match builder(item_no, item_type, extdata)? {
         Builder::EvolithItem => evolith_item(tables, strings, extdata, element),
         Builder::EvolithSlots => evolith_slots(tables, strings, extdata, element),
+        Builder::WorldSerial => world_serial(strings, extdata),
     })
 }
 
@@ -252,6 +257,17 @@ fn evolith_slots(
     }
 }
 
+/// A numbered item of one world: no page text, only the summary (section 3).
+fn world_serial(strings: &dyn DetailStrings, extdata: &[u8; DETAIL_EXTDATA_LEN]) -> DetailText {
+    let world = u16::from(extdata[4].max(1));
+    let serial = word(extdata, 6);
+    let name = strings.world(world).unwrap_or_default();
+    DetailText {
+        page: Vec::new(),
+        summary: Some(format!("{name} No. {serial:05}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,8 +296,8 @@ mod tests {
             None
         }
 
-        fn world(&self, _index: u16) -> Option<&str> {
-            None
+        fn world(&self, index: u16) -> Option<&str> {
+            (index == 100).then_some("Bahamut")
         }
     }
 
@@ -347,6 +363,14 @@ mod tests {
     }
 
     #[test]
+    fn a_world_serial_has_a_summary_and_no_page_lines() {
+        let extdata = [0x02, 0x10, 0, 0, 0x64, 0, 0x2A, 0, 0, 0, 0, 0];
+        let text = run(BRONZE_CAP, ARMOR, extdata).unwrap();
+        assert!(text.page.is_empty());
+        assert_eq!(text.summary.as_deref(), Some("Bahamut No. 00042"));
+    }
+
+    #[test]
     fn a_plain_augment_or_an_item_without_augments_has_no_builder() {
         let plain = [0x02, 0x00, 0x0A, 0x50, 0, 0, 0, 0, 0, 0, 0, 0];
         assert_eq!(run(BRONZE_CAP, ARMOR, plain), None);
@@ -376,5 +400,15 @@ mod tests {
         let text = installed_text(BRONZE_CAP, ARMOR, slots).unwrap();
         assert_eq!(text.page, ["[1]HP+9 ", "[2]----------------"]);
         assert_eq!(text.summary.as_deref(), Some("[1]{Earth}◆5 [2]{Light}□2"));
+    }
+
+    #[test]
+    fn installed_tables_reproduce_the_world_serial_example() {
+        let extdata = [0x02, 0x10, 0, 0, 0x64, 0, 0x2A, 0, 0, 0, 0, 0];
+        let Some(text) = installed_text(BRONZE_CAP, ARMOR, extdata) else {
+            return;
+        };
+        assert!(text.page.is_empty());
+        assert_eq!(text.summary.as_deref(), Some("Bahamut No. 00042"));
     }
 }
