@@ -86,9 +86,11 @@ SPEC is a JSON file:
 - With Kuluu attached, the same command also compares Kuluu. Add `--require-match` to fail on a difference.
 Beyond the base state, three scene sections have one schema on both sides (`scripts/pair_state.py` owns the adapters, and reference field names stay there):
 
-- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`.
+- `entities[i]`: `id`, `name`, `model` (`race`, `look` list), `pos` (`x`,`y`,`z`), `anim`, `anim_set`. Both are null for a Kuluu entity with no render actor.
   - `anim` is the base idle motion tag (`Animations[0]`, for example `idl`). It is not the playing motion.
-  - `anim_set` lists the 10 tags: slots 0-4 are the base set, slots 5-9 are the active set chosen by state. Compare 5-9 and `Status` for motion.
+  - `anim_set` lists the 10 tags: slots 0-4 are the fixed idle, sit, walk, run and chair names. Slots 5-9 are the actor's idle (three times), walk and run.
+  - Engage and death do not change the table. For the drawn motion, read `drawn_motion` from the Kuluu key-drive `entities` query, or use `motion_trace.py` on both clients.
+  - The key-drive `server_anim` field is the server animation byte. The reference has no such field here.
   - A Type 7 NPC has no PC look block. Its `model.look` holds one value, the model number from the word at `+0x10E` with `0x9000` removed, and `race` is null.
 - `chat[i]`: `mode` (the numeric chat-log mode) and `text`, oldest first, last 50 lines.
 - `config.OPTION`: a selected option value. The reference side reads options through `scripts/reference_readback.py` (code-signature checked, no addresses in `pair_state.py`) and converts raw values to Kuluu values.

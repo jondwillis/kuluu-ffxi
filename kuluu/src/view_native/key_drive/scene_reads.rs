@@ -28,7 +28,7 @@ impl Read {
         let snapshot = scene.map(|scene| &scene.snapshot);
         match self {
             Self::Recasts => recasts::reading(scene),
-            Self::Entities => entities::response(snapshot),
+            Self::Entities => entities::response(snapshot, |id| controls.joints.actor(id)),
             Self::EventState => event_state::reading(snapshot, controls),
             Self::ChatLog { since, limit } => chat_log::response(
                 snapshot,
