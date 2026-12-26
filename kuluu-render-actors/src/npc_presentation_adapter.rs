@@ -2,11 +2,12 @@ use std::collections::{HashMap, HashSet};
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
+use kuluu_snapshot::speed::{move_speed_yps, SPEED_TO_YPS};
 use kuluu_snapshot::Stage;
 
 use crate::combat_stance::{
     ground_remote_movers_system, predict_entities_system, track_entity_motion_system, EntityMotion,
-    EntityPrediction, NPC_ARRIVAL_WARP_YALMS,
+    EntityPrediction, PredictSample, NPC_ARRIVAL_WARP_YALMS,
 };
 use crate::cutscene_actor_state::CutsceneActorState;
 use crate::ffxi_actor_render::{tick_live_ffxi_actors, FfxiRenderRoot};
@@ -34,7 +35,8 @@ impl PluginGroup for RemoteNpcMotionPlugins {
 /// Each sampled frame supplies the two logical ticks observed in that baseline.
 ///
 /// Every unmounted Mob, Pet and NPC gets its walk or run pick from the speed filter
-/// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json). Each one with a
+/// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json), and so does every relayed
+/// player, mounted or not (docs/remote-pc-gait-observations.json). Each NPC kind with a
 /// counter-timed arrival is also drawn at the filtered point, behind its arrival point while it
 /// moves (docs/npc-arrival-placement-implement-b978-w30-20261222.json). The pose clock moves to
 /// the filter only for the branch that [`NpcArrivalTiming::paces_pose`] selects.
@@ -136,12 +138,15 @@ fn collect_frames(
     feed.clock_units %= 1_000_000_000;
     let mut live = HashSet::new();
     for (world, transform, root, rotation, turn) in &wires {
-        if !matches!(
-            world.kind,
-            kuluu_snapshot::EntityKind::Npc
-                | kuluu_snapshot::EntityKind::Mob
-                | kuluu_snapshot::EntityKind::Pet
-        ) {
+        let relayed = world.kind == kuluu_snapshot::EntityKind::Pc;
+        if !relayed
+            && !matches!(
+                world.kind,
+                kuluu_snapshot::EntityKind::Npc
+                    | kuluu_snapshot::EntityKind::Mob
+                    | kuluu_snapshot::EntityKind::Pet
+            )
+        {
             continue;
         }
         let Some(record) = table.get(world.id) else {
@@ -150,13 +155,27 @@ fn collect_frames(
         let entity = &record.entity;
         if Some(world.id) == scene.snapshot.self_char_id
             || entity.speed_base == 0
-            || entity.mount.is_some()
+            || (!relayed && entity.mount.is_some())
             || cutscene.is_touched(world.id)
         {
             continue;
         }
         let Ok(render_actor) = roots.get(root.0) else {
             continue;
+        };
+        // A relayed player's filter follows the report position, not the drawn point, which has
+        // already closed on it once.
+        let host_position = if relayed {
+            let Some(report) = prediction
+                .by_id
+                .get(&world.id)
+                .and_then(PredictSample::relayed_report)
+            else {
+                continue;
+            };
+            report
+        } else {
+            transform.translation
         };
         let drawn = policy.as_ref().is_some_and(|policy| policy.handles(entity))
             && prediction
@@ -183,7 +202,7 @@ fn collect_frames(
                 identity: actor,
                 drawn,
                 paced,
-                host_position: transform.translation,
+                host_position,
             },
         );
         let fresh = previous
@@ -202,19 +221,24 @@ fn collect_frames(
             (((frame + 1) as u128 * 1_000_000_000 - previous_clock_units) as f64 / 30_000_000_000.0)
                 as f32
         };
-        let animation_base_speed = f32::from(entity.speed_base) * 0.1;
+        // The server does not raise the speed bytes of a mounted player; the client doubles them.
+        let animation_base_speed = if relayed && entity.mount.is_some() {
+            move_speed_yps(entity.speed, true)
+        } else {
+            f32::from(entity.speed_base) * SPEED_TO_YPS
+        };
         if !paced {
             let from = previous
                 .filter(|_| !fresh)
                 .map(|previous| previous.host_position)
-                .filter(|from| from.distance(transform.translation) <= NPC_ARRIVAL_WARP_YALMS)
-                .unwrap_or(transform.translation);
+                .filter(|from| from.distance(host_position) <= NPC_ARRIVAL_WARP_YALMS)
+                .unwrap_or(host_position);
             for frame in 0..frames.max(usize::from(fresh)) {
                 let fraction = (deadline(frame) / time.delta_secs().max(1e-4)).clamp(0.0, 1.0);
                 inputs.write(NpcMotionInput::Gait {
                     zone_generation: generation,
                     actor,
-                    arrival_position: from.lerp(transform.translation, fraction),
+                    arrival_position: from.lerp(host_position, fraction),
                     game_ticks: 2.0,
                     animation_base_speed,
                 });
@@ -364,7 +388,8 @@ fn apply_placement(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::combat_stance::{track_entity_motion_system, MotionProbe};
+    use crate::combat_stance::{track_entity_motion_system, MotionProbe, Mover};
+    use crate::npc_presentation_motion::LocomotionGait;
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, EntityLook, PositionUpdate};
     use std::time::Duration;
 
@@ -497,6 +522,147 @@ mod tests {
             .resource_mut::<Time>()
             .advance_by(Duration::from_secs_f32(seconds));
         app.update();
+    }
+
+    /// Report frames (30 per second) and x positions that the reference received from one run,
+    /// and the last frames after the final report on which it started run and walk
+    /// (docs/remote-pc-gait-observations.json).
+    struct RecordedRun {
+        mounted: bool,
+        packet_speed: u8,
+        start_x: f32,
+        reports: &'static [(usize, f32)],
+        last_run_frame: usize,
+        last_walk_frame: usize,
+    }
+
+    const RECORDED_RUNS: [RecordedRun; 2] = [
+        RecordedRun {
+            mounted: false,
+            packet_speed: 50,
+            start_x: -394.5,
+            reports: &[
+                (49, -398.5415),
+                (60, -400.7516),
+                (83, -402.6792),
+                (96, -404.8553),
+                (108, -409.187),
+                (119, -411.6939),
+                (132, -413.7167),
+                (144, -415.8891),
+                (156, -417.8512),
+                (168, -419.5),
+            ],
+            last_run_frame: 11,
+            last_walk_frame: 16,
+        },
+        RecordedRun {
+            mounted: true,
+            packet_speed: 40,
+            start_x: -379.5,
+            reports: &[
+                (22, -381.117),
+                (34, -384.3793),
+                (45, -387.5706),
+                (57, -390.7274),
+                (69, -393.9638),
+                (81, -397.3739),
+                (93, -400.6368),
+                (104, -404.0356),
+                (116, -407.256),
+                (128, -410.4894),
+                (139, -413.9152),
+                (151, -417.1802),
+                (164, -419.5),
+            ],
+            last_run_frame: 11,
+            last_walk_frame: 17,
+        },
+    ];
+
+    #[test]
+    fn a_relayed_player_ends_a_run_with_a_walk_tail_like_the_reference() {
+        const ID: u32 = 3;
+        const FRAMES: usize = 200;
+        // Just over one gameplay frame, so every update samples exactly one.
+        const FRAME: Duration = Duration::from_nanos(33_333_334);
+        for run in RECORDED_RUNS {
+            let (mut app, _, _) = setup(false);
+            app.add_systems(Update, predict_entities_system);
+            let mut player = npc();
+            player.id = ID;
+            player.act_index = ID as u16;
+            player.kind = EntityKind::Pc;
+            player.speed = run.packet_speed;
+            player.speed_base = 50;
+            player.mount = run
+                .mounted
+                .then_some(kuluu_snapshot::Mount::Other { mount_id: 1 });
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .upsert(&player);
+            let root = app.world_mut().spawn(Transform::default()).id();
+            app.world_mut().spawn((
+                WorldEntity {
+                    id: ID,
+                    act_index: ID as u16,
+                    kind: EntityKind::Pc,
+                },
+                Transform::from_xyz(run.start_x, 0.0, 0.0),
+                FfxiRenderRoot(root),
+            ));
+            let mut x = run.start_x;
+            let mut gaits = Vec::with_capacity(FRAMES);
+            for frame in 0..FRAMES {
+                if let Some((_, report)) = run.reports.iter().find(|(at, _)| *at == frame) {
+                    x = *report;
+                }
+                app.world_mut()
+                    .resource_mut::<EntityPrediction>()
+                    .observe_moved_by(
+                        ID,
+                        Vec3::new(x, 0.0, 0.0),
+                        0,
+                        run.packet_speed,
+                        50,
+                        Mover::Client {
+                            mounted: run.mounted,
+                        },
+                    );
+                app.world_mut().resource_mut::<Time>().advance_by(FRAME);
+                app.update();
+                gaits.push(
+                    app.world()
+                        .resource::<EntityMotion>()
+                        .presentations
+                        .gait(ActorMotionIdentity {
+                            world_id: ID,
+                            incarnation: root.to_bits(),
+                        })
+                        .map(|presentation| presentation.gait),
+                );
+            }
+            let last_report = run.reports[run.reports.len() - 1].0;
+            let last = |gait| {
+                gaits
+                    .iter()
+                    .rposition(|seen| *seen == Some(gait))
+                    .map(|frame| frame - last_report)
+            };
+            assert_eq!(
+                last(LocomotionGait::Run),
+                Some(run.last_run_frame),
+                "mounted {}: {gaits:?}",
+                run.mounted
+            );
+            assert_eq!(
+                last(LocomotionGait::Walk),
+                Some(run.last_walk_frame),
+                "mounted {}: {gaits:?}",
+                run.mounted
+            );
+            assert_eq!(gaits[FRAMES - 1], Some(LocomotionGait::Idle));
+        }
     }
 
     #[test]

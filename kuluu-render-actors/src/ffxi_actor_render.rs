@@ -9434,19 +9434,25 @@ pub fn tick_live_ffxi_actors(
                     incarnation: _entity.to_bits(),
                 })
             }).flatten();
-            // A server-paced actor that keeps its own placement takes only the gait from the speed
-            // filter. Flying and sliding bodies keep the wire-byte pick.
+            // A server-paced actor that keeps its own placement, a relayed player and a relayed
+            // rider's mount take only the gait from the speed filter. Flying and sliding bodies
+            // keep the wire-byte pick.
             let filtered_gait = (!drives_from_self_input
                 && !matches!(actor.movement_type, MovementType::Flying | MovementType::Sliding))
             .then(|| {
-                motion.presentations.gait(crate::npc_presentation_motion::ActorMotionIdentity {
-                    world_id: motion_id,
-                    incarnation: _entity.to_bits(),
-                })
+                if motion_id == world_id {
+                    motion.presentations.gait(crate::npc_presentation_motion::ActorMotionIdentity {
+                        world_id,
+                        incarnation: _entity.to_bits(),
+                    })
+                } else {
+                    motion.presentations.gait_of(motion_id)
+                }
             })
             .flatten();
-            // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
-            // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
+            // Input-driven self picks walk or run from its packet speed and plays the clip at its rate
+            // (actor_motion::locomotion_for_motion_speed). A seen PC takes the same from the speed
+            // filter, and from its motion speed where no filter frame exists yet.
             // An event's 0x91 animation speed replaces every other speed base of its actor. An actor
             // that the event moves without one takes the event default, never its wire speed bytes.
             let event_locomotion = context
