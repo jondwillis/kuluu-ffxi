@@ -51,6 +51,13 @@ For per-actor motion playback (clip, frame, completed loops, loop limit, clip mo
 - Both files share one shape. `t_mono` matches `burst_capture.py` stamps. `transitions` lists start, loop, finish and end per layer.
 - Both are read-only. The reference offsets come from static reading only; the first paired run checks them (kuluu-next-4kep).
 
+For event timing in the reference, use `scripts/reference_event_trace.py --port P install|read|remove`.
+- It records the event VM script offset (`pc`), thread, opcode and script bytes of each event actor, per frame, with `t_mono`.
+- Read the event context, work speed or value table with `--field NAME=BASE.OFFSET:TYPE` (`record`, `actor` or `task`), not a scratch hook.
+- Read script data with `hexN`, which is in memory order; a `u32` printed as hex reads byte-swapped.
+- Read-only; `--event-tasks` of `reference_actor_flags_trace.py` adds the model state that opcode 0x80 waits on.
+- Checked live 2026-12-26 on zone 102 event 225: `pc` matched the `task.0x256:hex2` bytes on 16672 of 16672 rows, with 0 listener errors.
+
 For wall contact (no bounce, no facing flip), run `python3 scripts/wall_contact_check.py run --slot N --credentials FILE --character NAME --executable PATH` on a local slot (`list` shows the cases; `analyze LOG --kind headon|oblique` rescores a client log).
 - Four Kuluu-only cases: Port San d'Oria head-on and rot 215 oblique, Bastok Mines head-on and oblique. Limits come from the reference traces; the script header lists them.
 
@@ -454,6 +461,8 @@ Burst mode for 30 fps trials: add `--burst`. It sends one key-drive `{"capture_b
 
 Match camera distance for effects trials: `python3 scripts/camera_view.py kuluu --port <FFXI_KEY_DRIVE> --pitch P --look-rot R --distance D` sets the chase standoff (clamped to 3..6 yalms) and checks `chase_distance` in `world_input`. `camera_view.py kuluu --port <FFXI_KEY_DRIVE> --distance D` alone leaves pitch and yaw untouched (use it while kuluu-next-wceb overwrites absolute pitch). The reference eye standoff is read-only (the wheel changes focal length): `camera_view.py reference ... --distance D --motionlog F` only checks the motion-log standoff (4.0 at zone-in) and fails if it differs, so set Kuluu to the reference value. Record both readbacks and one still pair; avatar height should differ by under 10 percent of frame height.
 Match the camera focal before every paired run: `python3 scripts/pair_drive.py preflight --match-focal` with both clients in the zone. It reads the reference focal and sets Kuluu to it. The reference saves a zoom for each character (Surveyref holds 242), and a Kuluu launch starts at 350. Do not copy a focal from an earlier trial. A mismatch scales the whole frame by the focal ratio (350/242 = 1.45, kuluu-next-fk50.31.6; 422/350 = 1.21). Before you compare with a stored reference frame, set Kuluu to the focal of that frame with key-drive `{"camera":{"focal":F}}`, and record `view_focal` from `world_input`.
+`capture_windows.py` exits 6 when ScreenCaptureKit delivered only suspended frames (SCFrameStatus 3). It names the Dock and WindowManager windows. Queue and rerun; do not score timing from a slower grabber. It was seen with every window shown as a thumbnail (kuluu-next-fzl9c), so check for Mission Control, Stage Manager or Show Desktop.
+
 `capture_windows.py` exits 4 by default for blank frames, an off-screen window, zero frames or a missing timestamps file, and names the cause on stderr. Treat exit 4 as no evidence. Identical frames only warn, because a static scene is legitimate. `--allow-blank` restores warn-only; `--allow-blank-for LABEL` does so for one target; `--fail-on-blank` is a no-op. `burst_capture.py`, `cast_capture.py` and `title_idle_capture.py` surface exit 4 and stop. With `--kuluu-keydrive`, `burst_capture.py` only warns for a blank Kuluu window, because the key-drive leg records Kuluu.
 
 `capture_windows.py` takes a host-wide lock (`~/.cache/kuluu-capture/helper.lock`), so a second helper waits (`--lock-timeout`, default 60 s) instead of stalling the first. The kernel drops the lock when its holder exits.

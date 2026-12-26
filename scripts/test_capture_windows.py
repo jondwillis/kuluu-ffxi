@@ -156,6 +156,57 @@ class ExitCodeTest(unittest.TestCase):
         self.assertEqual(self.run_main(["--allow-blank-for", "w1"], (["w1: blank"], [])), 0)
         self.assertEqual(self.run_main(["--allow-blank-for", "other"], (["w1: blank"], [])), 4)
 
+    def test_suspended_only_window_exits_6_by_name(self):
+        code, doc, err = self.run_suspended([], {"suspended": 40}, [])
+        self.assertEqual(code, capture_windows.EXIT_SUSPENDED)
+        self.assertIn("SCFrameStatus suspended (3): 40 samples", err)
+        self.assertNotIn("no frames were captured", err)
+        self.assertEqual(doc["captures"]["w1"]["status_counts"], {"suspended": 40})
+        self.assertEqual(doc["window_manager"], "fake wm")
+        self.assertEqual(self.run_suspended(["--allow-blank"], {"suspended": 40}, [])[0], 0)
+
+    def test_empty_window_without_suspended_stays_exit_4(self):
+        code, doc, err = self.run_suspended([], {"idle": 3}, [])
+        self.assertEqual(code, 4)
+        self.assertIn("no frames were captured", err)
+        self.assertNotIn("window_manager", doc)
+
+    def test_suspended_span_between_frames_only_warns(self):
+        code, _, err = self.run_suspended([], {"complete": 1, "suspended": 2},
+                                          [{"file": "a.jpg", "t_mono": 1.0}])
+        self.assertEqual(code, 0)
+        self.assertIn("2 samples had SCFrameStatus suspended", err)
+
+    def run_suspended(self, argv, status_counts, frames):
+        """main() over a faked helper reply; returns (exit code, capture.json, stderr)."""
+        import contextlib, io, json
+        import unittest.mock as m
+        fake = m.Mock(returncode=0)
+        fake.wait.return_value = 0
+        win = {"id": 1, "pid": 2, "owner": "o", "title": "", "w": 9, "h": 9, "onscreen": True}
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, \
+             m.patch.object(capture_windows, "resolve", return_value=win), \
+             m.patch.object(capture_windows, "session_state", return_value=[]), \
+             m.patch.object(capture_windows, "window_manager_state", return_value="fake wm"), \
+             m.patch.object(capture_windows, "blank_report", return_value=None), \
+             m.patch.object(capture_windows, "unchanged_report", return_value=None), \
+             m.patch.object(capture_windows, "helper_binary", return_value="x"), \
+             m.patch.object(capture_windows, "helper_lock"), \
+             m.patch.object(capture_windows.subprocess, "Popen", return_value=fake), \
+             m.patch.object(sys, "argv", ["c", "--out", d, "t"] + argv), \
+             contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            os.makedirs(os.path.join(d, "w1"))
+            with open(os.path.join(d, "w1", "timestamps.json"), "w") as f:
+                json.dump({"frame_size": [1, 1], "frames": frames, "status_counts": status_counts}, f)
+            code = 0
+            try:
+                capture_windows.main()
+            except SystemExit as e:
+                code = e.code
+            with open(os.path.join(d, "capture.json")) as f:
+                return code, json.load(f), err.getvalue()
+
 
 if __name__ == "__main__":
     unittest.main()
