@@ -17,6 +17,7 @@ use super::*;
 
 use ffxi_dat::search_regions::SearchAreas;
 use ffxi_proto::search::{SearchConditionSet, SearchCriterion, SearchReach};
+use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::player_search::{
     self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
     SearchResultsFocus, ZoneListFocus,
@@ -202,6 +203,8 @@ pub enum SearchOrigin {
     Command,
     /// Over the Party rows, from View Request. Escape returns to them.
     PartyMenu,
+    /// In place of the Unity Lists page. Escape returns to the Unity menu.
+    UnityLists,
 }
 
 /// A Search row the shell confirmed. The shell sends nothing itself; an
@@ -918,6 +921,22 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
                 ..window
             });
         }
+        (SearchOrigin::UnityLists, InputMode::Menu(stack))
+            if stack.current().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::Unity,
+                        page: super::unity::LISTS_PAGE,
+                    }
+            }) =>
+        {
+            stack.pop();
+            stack.push(MenuKind::Search);
+            stack.search_results = Some(SearchResultsFocus {
+                direct: true,
+                ..window
+            });
+        }
         (SearchOrigin::Command, InputMode::World) => {
             let mut stack = MenuStack::direct(MenuKind::Search);
             stack.search_results = Some(SearchResultsFocus {
@@ -1427,6 +1446,35 @@ mod tests {
                 Some(2)
             )
         );
+    }
+
+    #[test]
+    fn a_unity_lists_answer_replaces_the_page_and_escape_returns_to_the_unity_menu() {
+        let kind = |page| MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page,
+        };
+        let mut stack = MenuStack::root();
+        stack.push(kind(kuluu_render::hud::menu_navigation::MenuPageId::ROOT));
+        let unity_menu = stack.current().unwrap().kind;
+        stack.push(kind(super::super::unity::LISTS_PAGE));
+        let mut mode = InputMode::Menu(stack);
+        open_results(
+            &mut mode,
+            SearchOrigin::UnityLists,
+            SearchResultsFocus::default(),
+        );
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu");
+        };
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
+        assert!(stack.search_results.is_some_and(|focus| focus.direct));
+        close_results(&mut mode);
+        let InputMode::Menu(stack) = &mode else {
+            panic!("menu");
+        };
+        assert_eq!(stack.current().unwrap().kind, unity_menu);
+        assert_eq!(stack.search_results, None);
     }
 
     #[test]
