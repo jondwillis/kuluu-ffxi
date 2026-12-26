@@ -142,8 +142,8 @@ pub const SKINNED_STAGE0_ALPHA_GAIN: f32 = 2.0 * (128.0 / 255.0);
 /// Stage 1 alpha gain: 4x with the 0x80 texture-factor alpha.
 pub const SKINNED_STAGE1_ALPHA_GAIN: f32 = 4.0 * (128.0 / 255.0);
 /// Raw texel alpha at which the composed alpha equals the reference test value.
-/// Outside the reflection branch, raw alpha at or above this survives. Kuluu models no
-/// reflection branch here, so the test reads the raw texel alpha.
+/// Raw alpha above this survives. A reflecting part does not take the test
+/// ([`FfxiInstance::texture_alpha_test`]).
 pub const SKINNED_ALPHA_DISCARD: f32 =
     SKINNED_ALPHA_REF / 255.0 / (SKINNED_STAGE0_ALPHA_GAIN * SKINNED_STAGE1_ALPHA_GAIN);
 
@@ -172,6 +172,9 @@ pub fn t_factor_tint(t_factor: [u8; 4]) -> Vec4 {
 pub struct FfxiSkin {
     pub joints: FfxiJointMatrices,
     pub lighting: FfxiLightingUniform,
+    /// World direction toward the light of the actor's ground shadow, in `xyz`. The cube
+    /// reflection follows it. Zero gives no cube reflection.
+    pub shadow_light: Vec4,
 }
 
 /// One per-submesh record in the shared `instances` storage buffer (binding 3),
@@ -185,7 +188,7 @@ pub struct FfxiInstance {
     pub skin_slot: u32,
     pub reveal: f32,
     pub opacity: f32,
-    /// Zero when default reflection supplies coverage independently of base-texture alpha.
+    /// Zero when a reflection supplies coverage independently of base-texture alpha.
     pub texture_alpha_test: f32,
     /// Selects the ambient material source of the faithful lit term. At 1.0 the vertex
     /// colour stands in for the material diffuse only, and ambient uses the material
@@ -212,6 +215,11 @@ pub struct FfxiInstance {
     /// Added to each channel of the lit colour before the texture stage, which then
     /// saturates. The sub-target pulse drives it. Zero at rest.
     pub select_lift: f32,
+    /// [`ReflectionMode::shader_value`](crate::actor_reflection::ReflectionMode::shader_value)
+    /// of the part. Zero adds no reflection colour.
+    pub reflection_mode: f32,
+    /// [`BlockReflection::strength`](crate::actor_reflection::BlockReflection::strength).
+    pub reflection_strength: f32,
     /// Multiplier of the body ambient lighting term from a routine colour stage: RGB over 128.
     /// One at rest. It does not scale the diffuse term.
     pub ambient_tint: Vec3,
@@ -238,6 +246,8 @@ impl Default for FfxiInstance {
             linear_opacity: 1.0,
             linear_composite_gain: 0.0,
             select_lift: 0.0,
+            reflection_mode: 0.0,
+            reflection_strength: 0.0,
             ambient_tint: Vec3::ONE,
             area_pulse: 0.0,
         }
@@ -416,6 +426,20 @@ impl FfxiSkinRegistry {
             return;
         }
         self.skins[slot as usize].lighting = lighting.clone();
+        let epoch = self.next_epoch();
+        self.skin_meta[slot as usize].lighting_epoch = epoch;
+    }
+
+    /// Sets [`FfxiSkin::shadow_light`]. The light eases a little every frame, so a turn too small
+    /// to see does not upload the record again.
+    pub fn set_skin_shadow_light(&mut self, slot: u32, toward_light: Vec3) {
+        const STILL: f32 = 1e-4;
+        let next = toward_light.extend(0.0);
+        let current = &mut self.skins[slot as usize].shadow_light;
+        if current.abs_diff_eq(next, STILL) {
+            return;
+        }
+        *current = next;
         let epoch = self.next_epoch();
         self.skin_meta[slot as usize].lighting_epoch = epoch;
     }
@@ -624,9 +648,38 @@ pub fn free_instance_slot_on_remove(
     }
 }
 
+/// The textures that the body draw of a part samples. Every phase of the part keeps both.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BodyTextures {
+    pub base: Option<Handle<Image>>,
+    /// See [`FfxiSkinnedMaterial::reflection_texture`].
+    pub reflection: Option<Handle<Image>>,
+}
+
+type BodyTextureIds = (Option<AssetId<Image>>, Option<AssetId<Image>>);
+
+impl BodyTextures {
+    pub fn of(material: &FfxiSkinnedMaterial) -> Self {
+        Self {
+            base: material.base_color_texture.clone(),
+            reflection: material.reflection_texture.clone(),
+        }
+    }
+
+    fn ids(&self) -> BodyTextureIds {
+        (
+            self.base.as_ref().map(Handle::id),
+            self.reflection.as_ref().map(Handle::id),
+        )
+    }
+}
+
 #[derive(Asset, TypePath, Clone, Debug)]
 pub struct FfxiSkinnedMaterial {
     pub base_color_texture: Option<Handle<Image>>,
+    /// The texture that [`FfxiInstance::reflection_mode`] looks up, in stored bytes
+    /// ([`crate::actor_reflection::reflection_image`]). None for a part without a reflection.
+    pub reflection_texture: Option<Handle<Image>>,
     pub fading: bool,
     /// Writes only depth from the transparent phase, with the same coverage as the colour
     /// draw. A whole-actor composite draws this before its blended parts, so each pixel
@@ -682,53 +735,73 @@ const LINEAR_LIGHT_FADE_DEF: &str = "FFXI_LINEAR_LIGHT_FADE";
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
-    by_texture: HashMap<(Option<AssetId<Image>>, bool, bool), Handle<FfxiSkinnedMaterial>>,
-    overlays: HashMap<(Option<AssetId<Image>>, AssetId<Image>), Handle<FfxiSkinnedMaterial>>,
+    by_texture: HashMap<(BodyTextureIds, bool, bool), Handle<FfxiSkinnedMaterial>>,
+    overlays: HashMap<(BodyTextureIds, AssetId<Image>), Handle<FfxiSkinnedMaterial>>,
+    highlight: Option<Handle<Image>>,
 }
 
 impl FfxiSkinnedMaterialCache {
+    /// The shared texture of [`ReflectionMode::Cube`](crate::actor_reflection::ReflectionMode).
+    /// None until its loader first runs.
+    pub fn highlight(&self) -> Option<&Handle<Image>> {
+        self.highlight.as_ref()
+    }
+
+    pub fn set_highlight(&mut self, highlight: Handle<Image>) {
+        self.highlight = Some(highlight);
+    }
+
+    /// The opaque material of a part without a reflection.
     pub fn get_or_create(
         &mut self,
         texture: Option<Handle<Image>>,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        self.get_for_phase(texture, false, materials)
+        self.get_for_phase(
+            BodyTextures {
+                base: texture,
+                reflection: None,
+            },
+            false,
+            materials,
+        )
     }
 
     pub fn get_for_phase(
         &mut self,
-        texture: Option<Handle<Image>>,
+        textures: BodyTextures,
         fading: bool,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        self.get_variant(texture, fading, false, materials)
+        self.get_variant(textures, fading, false, materials)
     }
 
     /// The depth-only variant drawn beneath a whole-actor composite.
     pub fn get_depth_only(
         &mut self,
-        texture: Option<Handle<Image>>,
+        textures: BodyTextures,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        self.get_variant(texture, false, true, materials)
+        self.get_variant(textures, false, true, materials)
     }
 
-    /// The overlay draw of `overlay` over a part with body texture `body`, shared by every part
-    /// with both.
+    /// The overlay draw of `overlay` over a part with body textures `body`, shared by every part
+    /// with the same ones.
     pub fn get_overlay(
         &mut self,
-        body: Option<Handle<Image>>,
+        body: BodyTextures,
         overlay: Handle<Image>,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        let key = (body.as_ref().map(Handle::id), overlay.id());
+        let key = (body.ids(), overlay.id());
         if let Some(h) = self.overlays.get(&key) {
             if materials.contains(h) {
                 return h.clone();
             }
         }
         let h = materials.add(FfxiSkinnedMaterial {
-            base_color_texture: body,
+            base_color_texture: body.base,
+            reflection_texture: body.reflection,
             fading: false,
             depth_only: false,
             overlay_texture: Some(overlay),
@@ -740,19 +813,20 @@ impl FfxiSkinnedMaterialCache {
 
     fn get_variant(
         &mut self,
-        texture: Option<Handle<Image>>,
+        textures: BodyTextures,
         fading: bool,
         depth_only: bool,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        let key = (texture.as_ref().map(Handle::id), fading, depth_only);
+        let key = (textures.ids(), fading, depth_only);
         if let Some(h) = self.by_texture.get(&key) {
             if materials.contains(h) {
                 return h.clone();
             }
         }
         let h = materials.add(FfxiSkinnedMaterial {
-            base_color_texture: texture,
+            base_color_texture: textures.base,
+            reflection_texture: textures.reflection,
             fading,
             depth_only,
             overlay_texture: None,
@@ -786,20 +860,18 @@ fn prune_ffxi_material_cache(
     removed.clear();
     let live: Vec<&FfxiSkinnedMaterial> =
         q_live.iter().filter_map(|m| materials.get(&m.0)).collect();
-    let live_bodies: std::collections::HashSet<Option<AssetId<Image>>> = live
-        .iter()
-        .map(|m| m.base_color_texture.as_ref().map(Handle::id))
-        .collect();
-    let live_overlays: std::collections::HashSet<(Option<AssetId<Image>>, AssetId<Image>)> = live
+    let live_bodies: std::collections::HashSet<BodyTextureIds> =
+        live.iter().map(|m| BodyTextures::of(m).ids()).collect();
+    let live_overlays: std::collections::HashSet<(BodyTextureIds, AssetId<Image>)> = live
         .iter()
         .filter_map(|m| {
             let overlay = m.overlay_texture.as_ref()?;
-            Some((m.base_color_texture.as_ref().map(Handle::id), overlay.id()))
+            Some((BodyTextures::of(m).ids(), overlay.id()))
         })
         .collect();
     cache
         .by_texture
-        .retain(|(texture, _, _), _| live_bodies.contains(texture));
+        .retain(|(textures, _, _), _| live_bodies.contains(textures));
     cache.overlays.retain(|key, _| live_overlays.contains(key));
 }
 
@@ -905,9 +977,8 @@ fn encode_append<T: ?Sized + ShaderType + encase::internal::WriteInto>(
     value.write_into(&mut writer);
 }
 
-/// SKIN_STRIDE is not a multiple of JOINT_MATRIX_STRIDE, so every index is
-/// taken relative to the slot base; a global division would misindex odd
-/// slots' joints.
+/// Every joint index is taken relative to the slot base, because the lighting
+/// that follows the joints of each slot would shift a global index.
 fn encode_skin_range(skins: &[FfxiSkin], write: SlabWrite, out: &mut Vec<u8>) {
     let end = write.offset + write.len;
     let mut off = write.offset;
@@ -924,6 +995,7 @@ fn encode_skin_range(skins: &[FfxiSkin], write: SlabWrite, out: &mut Vec<u8>) {
         } else {
             debug_assert_eq!(rel, SKIN_JOINTS_BYTES);
             encode_append(out, &skins[slot].lighting);
+            encode_append(out, &skins[slot].shadow_light);
             off = base + SKIN_STRIDE;
         }
     }
@@ -986,6 +1058,12 @@ impl AsBindGroup for FfxiSkinnedMaterial {
                 .ok_or(AsBindGroupError::RetryNextUpdate)?,
             None => &fallback.d2,
         };
+        let reflection = match &self.reflection_texture {
+            Some(handle) => images
+                .get(handle)
+                .ok_or(AsBindGroupError::RetryNextUpdate)?,
+            None => &fallback.d2,
+        };
         output.extend([
             (0, UnpreparedBindingResource::Buffer(skins.clone())),
             (
@@ -1015,6 +1093,13 @@ impl AsBindGroup for FfxiSkinnedMaterial {
                 UnpreparedBindingResource::Sampler(
                     SamplerBindingType::Filtering,
                     overlay.sampler.clone(),
+                ),
+            ),
+            (
+                6,
+                UnpreparedBindingResource::TextureView(
+                    TextureViewDimension::D2,
+                    reflection.texture_view.clone(),
                 ),
             ),
         ]);
@@ -1058,6 +1143,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
             storage(3, FfxiInstance::min_size()),
             texture(4),
             sampler(5),
+            texture(6),
         ]
     }
 }
@@ -1658,10 +1744,10 @@ mod tests {
             FfxiJointMatrices::min_size().get(),
             (MAX_JOINTS * 64) as u64
         );
-        assert_eq!(FfxiSkin::min_size().get(), 9072);
+        assert_eq!(FfxiSkin::min_size().get(), 9088);
         assert_eq!(FfxiInstance::min_size().get(), 128);
 
-        assert_eq!(SKIN_STRIDE, 9072);
+        assert_eq!(SKIN_STRIDE, 9088);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
         assert_eq!(INSTANCE_STRIDE, 128);
@@ -1688,6 +1774,7 @@ mod tests {
                 *matrix = Mat4::from_translation(Vec3::splat(slot as f32 * 10.0 + j as f32));
             }
             skin.lighting.ambient = Vec4::splat(slot as f32);
+            skin.shadow_light = Vec4::splat(slot as f32 + 0.5);
         }
         reg
     }
@@ -1701,8 +1788,8 @@ mod tests {
 
     /// The partial encoder must reproduce the whole-slab encoder byte for
     /// byte, including for ranges that start mid-slot or straddle a slot
-    /// boundary: SKIN_STRIDE is not a multiple of JOINT_MATRIX_STRIDE, so a
-    /// global rather than slot-relative index would misalign every odd slot.
+    /// boundary. The lighting between the joints of two slots makes a global
+    /// rather than slot-relative index wrong.
     #[test]
     fn partial_encode_matches_reference_encoder() {
         let reg = distinct_skins(3);
@@ -2164,6 +2251,7 @@ mod tests {
                     .resource_mut::<Assets<FfxiSkinnedMaterial>>()
                     .add(FfxiSkinnedMaterial {
                         base_color_texture: None,
+                        reflection_texture: None,
                         fading,
                         depth_only: false,
                         overlay_texture: None,
@@ -2225,8 +2313,8 @@ mod tests {
         assert_eq!(untextured1, untextured2, "one shared untextured material");
         assert_eq!(cache.len(), 3);
         assert_eq!(materials.len(), 3);
-        let fade = cache.get_for_phase(Some(tex_a.clone()), true, &mut materials);
-        let fade_again = cache.get_for_phase(Some(tex_a), true, &mut materials);
+        let fade = cache.get_for_phase(body(&tex_a, None), true, &mut materials);
+        let fade_again = cache.get_for_phase(body(&tex_a, None), true, &mut materials);
         assert_ne!(fade, a1);
         assert_eq!(fade, fade_again);
         assert_eq!(materials.get(&fade).unwrap().alpha_mode(), AlphaMode::Blend);
@@ -2234,6 +2322,60 @@ mod tests {
             materials.get(&a1).unwrap().alpha_mode(),
             AlphaMode::Mask(SKINNED_ALPHA_DISCARD)
         );
+    }
+
+    fn body(base: &Handle<Image>, reflection: Option<&Handle<Image>>) -> BodyTextures {
+        BodyTextures {
+            base: Some(base.clone()),
+            reflection: reflection.cloned(),
+        }
+    }
+
+    #[test]
+    fn a_reflecting_part_has_its_own_material_and_the_same_pipeline() {
+        let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut images = Assets::<Image>::default();
+        let mut cache = FfxiSkinnedMaterialCache::default();
+        let base = images.add(Image::default());
+        let shine = images.add(Image::default());
+
+        let plain = cache.get_or_create(Some(base.clone()), &mut materials);
+        let lit = cache.get_for_phase(body(&base, Some(&shine)), false, &mut materials);
+        assert_ne!(plain, lit);
+        let plain = materials.get(&plain).unwrap();
+        let lit = materials.get(&lit).unwrap();
+        assert_eq!(plain.reflection_texture, None);
+        assert_eq!(BodyTextures::of(lit), body(&base, Some(&shine)));
+        assert!(plain.bind_group_data() == lit.bind_group_data());
+
+        let restored = cache.get_for_phase(BodyTextures::of(lit), true, &mut materials);
+        assert_eq!(
+            materials.get(&restored).unwrap().reflection_texture,
+            Some(shine),
+            "a phase change keeps the reflection"
+        );
+    }
+
+    #[test]
+    fn a_shadow_light_turn_reuploads_the_lighting_tail() {
+        let mut reg = FfxiSkinRegistry::default();
+        let slot = reg.alloc_skin();
+        let mut uploaded = vec![SkinSlotMeta::default(); reg.skin_capacity()];
+        drain_skin_plan(&reg, &mut uploaded);
+
+        reg.set_skin_shadow_light(slot, Vec3::Y);
+        let writes = drain_skin_plan(&reg, &mut uploaded);
+        assert_eq!(
+            writes,
+            vec![SlabWrite {
+                offset: SKIN_JOINTS_BYTES,
+                len: SKIN_STRIDE - SKIN_JOINTS_BYTES,
+            }]
+        );
+        assert_eq!(encoded(&reg, writes[0]).len() as u64, writes[0].len);
+
+        reg.set_skin_shadow_light(slot, Vec3::new(1e-5, 1.0, 0.0));
+        assert!(drain_skin_plan(&reg, &mut uploaded).is_empty());
     }
 
     #[test]

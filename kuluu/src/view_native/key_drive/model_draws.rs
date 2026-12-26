@@ -366,7 +366,7 @@ mod tests {
     use crate::view_native::key_drive::{KeyMsg, StateQuery};
     use bevy::ecs::system::SystemState;
     use kuluu_render::hud::config_page::ConfigKeyExt;
-    use kuluu_render::skinned_ffxi_material::FfxiSkinnedMaterialCache;
+    use kuluu_render::skinned_ffxi_material::{BodyTextures, FfxiSkinnedMaterialCache};
     use kuluu_snapshot::EntityKind;
 
     #[test]
@@ -452,7 +452,7 @@ mod tests {
                 tint: Vec4::new(1.0, 1.0, 1.0, tint_alpha),
                 ..default()
             });
-            let material = cache.get_for_phase(None, fading, &mut materials);
+            let material = cache.get_for_phase(BodyTextures::default(), fading, &mut materials);
             parts.push((FfxiInstanceSlot(slot), MeshMaterial3d(material)));
         }
         world.insert_resource(registry);

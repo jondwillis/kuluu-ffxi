@@ -288,3 +288,22 @@ fn an_untagged_player_defeat_prints_before_the_held_killing_hit() {
         vec!["Player was defeated by the Hare.", "The Hare hits Player."]
     );
 }
+
+#[test]
+fn a_swingless_round_prints_the_held_attack_and_keeps_the_finish() {
+    let attack = |index| BattleResultTag {
+        action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        ..tag(2, index)
+    };
+    let mut held = HeldBattleLog::default();
+    let mut state = state_with(vec![
+        line("Player casts Cure IV.", Some(tag(1, 0))),
+        line("Player hits the Hare.", Some(attack(0))),
+    ]);
+    hold_new_lines(&mut held, &mut state, 0.0, 0, |_| true);
+    let mut out = Vec::new();
+    held.flush_swings(PLAYER, &mut out);
+    print(&mut state, out, Release::Callback, 1, 0.0);
+    assert_eq!(shown(&state), vec!["Player hits the Hare."]);
+    assert!(!held.is_empty());
+}

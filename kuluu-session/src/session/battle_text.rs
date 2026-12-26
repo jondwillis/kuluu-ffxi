@@ -1567,6 +1567,38 @@ pub(super) fn party_invite_target(
     matches.first().copied()
 }
 
+/// The PC in the zone that a `/pcmd add` name means, as (id, entity index),
+/// case aside. The player counts: the reference sent its own invitation.
+pub(super) fn party_invite_present(
+    name: &str,
+    name_cache: &std::collections::HashMap<u32, String>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> Option<(u32, u16)> {
+    let wanted = name.trim();
+    kind_cache
+        .iter()
+        .filter(|(id, cached)| {
+            cached.kind == crate::state::EntityKind::Pc
+                && name_cache
+                    .get(id)
+                    .is_some_and(|known| known.eq_ignore_ascii_case(wanted))
+        })
+        .map(|(id, cached)| (*id, cached.act_index))
+        .min()
+}
+
+/// The character a search answer holds under exactly `name`, case aside. The
+/// server also answers the start of a name, which invites nobody.
+pub(super) fn party_invite_search_match(
+    name: &str,
+    players: &[ffxi_proto::search::SearchPlayer],
+) -> Option<u32> {
+    players
+        .iter()
+        .find(|player| player.name.eq_ignore_ascii_case(name))
+        .and_then(|player| player.id)
+}
+
 // vendor/server/src/map/enums/msg_std.h MsgStd Examine — "<name> examines you.", sent to
 // the checked PC via 0x009 (vendor/server/src/map/packets/c2s/0x0dd_equip_inspect.cpp GP_CLI_COMMAND_EQUIP_INSPECT::process).
 pub(super) const MSG_STD_EXAMINE: u16 = 89;

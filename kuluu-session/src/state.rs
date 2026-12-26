@@ -229,10 +229,9 @@ pub struct Entity {
     #[serde(skip)]
     pub mount_id: Option<u8>,
 
-    /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last Model-block
-    /// update. Written only under `SendFlg.Model` — vendor/server/src/map/packets/
-    /// char_update.cpp `CCharUpdatePacket::updateWith` — so a General-block update
-    /// does not refresh it; preserved across non-Model updates like `mount_id`.
+    /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last General-block
+    /// update; preserved across updates without that block, like `mount_id`
+    /// (docs/reference-citation-protocol-decode-contracts.json).
     /// Drives the retail Monstrosity nameplate marker (0xAB).
     /// The retail marker is unverified here.
     #[serde(skip)]
@@ -2997,6 +2996,7 @@ impl SessionState {
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
+            | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -4169,6 +4169,14 @@ pub enum AgentEvent {
         fade_frames: u16,
     },
 
+    /// Event script 0x69/0x6A: take the sound groups named by `mask` to `permille` thousandths
+    /// of the player's level over `fade_frames` 60 Hz frames; 0 applies it at once.
+    EventSoundVolume {
+        mask: u8,
+        permille: u16,
+        fade_frames: u16,
+    },
+
     /// Open a zone map. Older events and zone-only openers omit the submap.
     MapOpen {
         map_id: u16,
@@ -5338,9 +5346,9 @@ pub enum AgentCommand {
         from_menu: bool,
     },
 
-    /// Invite a character by name to the party (c2s 0x06E). The name resolves
-    /// to a character id from known entities and party members; an unknown
-    /// name sends nothing, as on the reference (kuluu-next-5te.1).
+    /// Invite a character by name to the party (c2s 0x06E). A PC in the zone
+    /// is invited by id and entity index. Any other name is asked of the
+    /// search server, and only an exact match is invited. Nothing is printed.
     PartyInvite {
         name: String,
     },
@@ -5353,7 +5361,8 @@ pub enum AgentCommand {
     },
 
     /// Ask a party leader to let you join (`/partyrequestcmd add <name>`,
-    /// c2s 0x11C kind 0). The name resolves like [`AgentCommand::PartyInvite`].
+    /// c2s 0x11C kind 0). The name resolves to a character id from the names
+    /// the session holds; an unknown name sends nothing (kuluu-next-5te.1).
     PartyRequest {
         name: String,
     },

@@ -54,11 +54,12 @@ use crate::knockback_shove::KnockbackShove;
 use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
+use kuluu_render_gfx::actor_reflection::{reflection_image, BlockReflection, ReflectionMode};
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FadeAlpha, FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices, FfxiLightingUniform,
-    FfxiSkinRegistry, FfxiSkinSlot, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache, ATTR_COLOR,
-    ATTR_JOINT0, ATTR_JOINT1, ATTR_JOINT_WEIGHT, ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0,
-    ATTR_POSITION1,
+    BodyTextures, FadeAlpha, FfxiInstance, FfxiInstanceSlot, FfxiJointMatrices,
+    FfxiLightingUniform, FfxiSkinRegistry, FfxiSkinSlot, FfxiSkinnedMaterial,
+    FfxiSkinnedMaterialCache, ATTR_COLOR, ATTR_JOINT0, ATTR_JOINT1, ATTR_JOINT_WEIGHT,
+    ATTR_NORMAL0, ATTR_NORMAL1, ATTR_POSITION0, ATTR_POSITION1,
 };
 
 #[derive(Debug, Clone)]
@@ -414,7 +415,14 @@ fn split_actor_textures(
 ) -> (Vec<String>, Vec<Image>) {
     textures
         .into_iter()
-        .map(|nt| (nt.name, decoded_texture_to_image(nt.texture, q)))
+        .map(|nt| {
+            let image = if nt.is_evev {
+                reflection_image(&nt.texture)
+            } else {
+                decoded_texture_to_image(nt.texture, q)
+            };
+            (nt.name, image)
+        })
         .unzip()
 }
 
@@ -735,6 +743,8 @@ fn collect_sound_assets(dirs: &[&[ResourceDir]]) -> kuluu_render_gfx::action_ass
 // loader task pays it, not the render main thread.
 pub struct PreparedParts {
     texture_names: Vec<String>,
+    /// Index in [`Self::texture_names`] of the actor's own environment-reflection texture.
+    evev_texture: Option<usize>,
 
     skel_built: Vec<BuiltGroup>,
 
@@ -788,6 +798,7 @@ fn prepare_actor_parts(
     let occlusion: std::collections::HashSet<u8> =
         loaded.skel_meshes.iter().map(|m| m.occlude_type).collect();
     let joint_count = loaded.skeleton.joints.len();
+    let evev_texture = loaded.textures.iter().position(|t| t.is_evev);
 
     let mut bind_joints = FfxiJointMatrices::default();
     bind_joints.set_from(&pose_world(
@@ -807,16 +818,15 @@ fn prepare_actor_parts(
             if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
                 continue;
             }
+            let reflection = block_reflection(&buffer.render_properties, evev_texture.is_some());
             skel_built.push(BuiltGroup {
                 mesh: build_mesh(buffer, joint_count),
                 texture_name: buffer.texture_name.clone(),
                 tint: kuluu_render_gfx::skinned_ffxi_material::t_factor_tint(
                     buffer.render_properties.t_factor,
                 ),
-                texture_alpha_test: !reflection_covers_alpha(
-                    &buffer.render_properties,
-                    loaded.textures.iter().any(|t| t.is_evev),
-                ),
+                texture_alpha_test: !reflection.covers_alpha(),
+                reflection,
                 ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
@@ -834,6 +844,7 @@ fn prepare_actor_parts(
 
     PreparedParts {
         texture_names,
+        evev_texture,
         skel_built,
         bind_joints,
         bounds: loaded.bind_pose_bounds(facing_dir, scale),
@@ -2023,6 +2034,7 @@ struct BuiltGroup {
     // D3M children carry no RenderProperties record and use neutral modulation.
     tint: Vec4,
     texture_alpha_test: bool,
+    reflection: BlockReflection,
     // Skeletal ops without a vertex colour light their ambient term at the material's 1.0.
     // See `FfxiInstance::ambient_from_material`.
     ambient_from_material: bool,
@@ -2035,13 +2047,17 @@ struct BuiltGroup {
 }
 
 /// A block with a custom selector and an actor `evev` texture, or any non-zero spec_enabled,
-/// adds reflection alpha on top of the base alpha, so the cutout test does not apply.
-fn reflection_covers_alpha(
+/// adds a reflection.
+fn block_reflection(
     properties: &ffxi_dat::skel_mesh::RenderProperties,
     actor_has_evev: bool,
-) -> bool {
-    let custom_selector = properties.flag2 != 0 || properties.flag3 != 0;
-    (custom_selector && actor_has_evev) || properties.specular_highlight_enabled
+) -> BlockReflection {
+    BlockReflection::select(
+        properties.flag2 != 0 || properties.flag3 != 0,
+        actor_has_evev,
+        properties.specular_highlight_enabled,
+        properties.specular_highlight_power,
+    )
 }
 
 fn clamp_joint(idx: u16, joint_count: usize) -> u32 {
@@ -4499,7 +4515,26 @@ fn build_actor_children(
         };
         let has_texture = if tex_handle.is_some() { 1.0 } else { 0.0 };
 
-        let mat = material_cache.get_or_create(tex_handle, materials);
+        let reflection_texture = match built.reflection.mode {
+            ReflectionMode::None => None,
+            ReflectionMode::Cube => material_cache.highlight().cloned(),
+            ReflectionMode::SphereMap => parts
+                .evev_texture
+                .and_then(|index| image_handles.get(index).cloned()),
+        };
+        let reflection = if reflection_texture.is_some() {
+            built.reflection
+        } else {
+            BlockReflection::default()
+        };
+        let mat = material_cache.get_for_phase(
+            BodyTextures {
+                base: tex_handle,
+                reflection: reflection_texture,
+            },
+            false,
+            materials,
+        );
         let instance_slot = registry.alloc_instance(FfxiInstance {
             flags: Vec4::new(has_texture, 0.0, 0.0, 0.0),
             tint: built.tint,
@@ -4514,6 +4549,8 @@ fn build_actor_children(
             },
             composite_gain: 0.0,
             light_multiplier: built.light_multiplier,
+            reflection_mode: reflection.mode.shader_value(),
+            reflection_strength: reflection.strength,
             ..default()
         });
         instance_slots.push(instance_slot);
@@ -7320,7 +7357,10 @@ impl Plugin for ActorLoadPlugin {
             .add_message::<LoadActorRequest>()
             .add_message::<ActorLookPublished>()
             .init_resource::<ActorLoadInFlight>()
-            .add_plugins(crate::actor_cloth::ActorClothPlugin)
+            .add_plugins((
+                crate::actor_cloth::ActorClothPlugin,
+                crate::actor_highlight::ActorHighlightPlugin,
+            ))
             .configure_sets(
                 Update,
                 ActorBodyFadeSet.after(kuluu_render_core::view_camera::self_body_fade_system),
@@ -7472,9 +7512,11 @@ pub fn kick_load_actor_tasks(
                 }),
             }?;
             let scale = actor_model_scale(&scale_subject, loaded.cib);
+            // The parts read which texture is the environment one, so they come before the take.
+            let mut parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, scale);
             let (texture_names, images) =
                 split_actor_textures(std::mem::take(&mut loaded.textures), quality);
-            let parts = prepare_actor_parts(&loaded, texture_names, 0.0, scale);
+            parts.texture_names = texture_names;
             Ok(PreparedLoad {
                 actor: PreparedActor {
                     loaded,
@@ -7864,18 +7906,18 @@ pub fn apply_self_body_fade(
             let Some(current) = materials.get(&material.0) else {
                 continue;
             };
-            let texture = current.base_color_texture.clone();
+            let textures = BodyTextures::of(current);
             // An arrival composite keeps the part blended; its end restores the phase.
             if current.fading != (fading || composited) {
                 material.0 = material_cache.get_for_phase(
-                    texture.clone(),
+                    textures.clone(),
                     fading || composited,
                     &mut materials,
                 );
             }
             let partial = fading && opacity > 0.0;
             if partial && !self_composite && !composited {
-                let depth = material_cache.get_depth_only(texture, &mut materials);
+                let depth = material_cache.get_depth_only(textures, &mut materials);
                 crate::actor_arrival::begin_self_fade_composite(
                     &mut commands,
                     child,
@@ -9704,6 +9746,10 @@ pub fn dispatch_action_overlay(
     motion: Res<crate::combat_stance::EntityMotion>,
     mut melee_travel: ResMut<crate::melee_swing::MeleeTravel>,
     mut q_actors: Query<&mut FfxiRenderActor>,
+    q_running: Query<(
+        &kuluu_render_core::components::WorldEntity,
+        &crate::routine_timeline::ActiveSchedulers,
+    )>,
     mut last_seen: Local<u64>,
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
@@ -9801,6 +9847,15 @@ pub fn dispatch_action_overlay(
                 // that swing's sounds and damage for the same event, and a standing body under them is
                 // the bug.
                 if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK {
+                    // No swing body: the running finish motion keeps the actor.
+                    if melee_travel.swingless_for_event(event_index, || {
+                        crate::melee_swing::draws_standing_swing(&actor.routines)
+                            && q_running
+                                .iter()
+                                .any(|(w, s)| w.id == actor_id && s.blocks_standing_swing())
+                    }) {
+                        continue;
+                    }
                     let travel = crate::melee_swing::melee_travel_for_event(
                         &mut melee_travel,
                         &motion,
@@ -10463,15 +10518,173 @@ mod actor_texture_tests {
 
     #[test]
     fn non_unit_spec_enabled_selects_default_reflection_and_covers_alpha() {
-        assert!(reflection_covers_alpha(&reflection_props(true, 0), false));
-        assert!(!reflection_covers_alpha(&reflection_props(false, 0), false));
+        assert!(block_reflection(&reflection_props(true, 0), false).covers_alpha());
+        assert!(!block_reflection(&reflection_props(false, 0), false).covers_alpha());
     }
 
     #[test]
     fn custom_selector_covers_alpha_only_with_actor_evev() {
-        assert!(reflection_covers_alpha(&reflection_props(false, 1), true));
-        assert!(!reflection_covers_alpha(&reflection_props(false, 1), false));
-        assert!(reflection_covers_alpha(&reflection_props(true, 1), false));
+        assert!(block_reflection(&reflection_props(false, 1), true).covers_alpha());
+        assert!(!block_reflection(&reflection_props(false, 1), false).covers_alpha());
+        assert!(block_reflection(&reflection_props(true, 1), false).covers_alpha());
+    }
+
+    /// Spawns the parts of `loaded` as the load task and the publish step do, and returns the
+    /// draw record and material of each part.
+    fn spawned_reflections(
+        mut loaded: LoadedActor,
+        highlight: Option<Handle<Image>>,
+    ) -> (Vec<Handle<Image>>, Vec<(FfxiInstance, FfxiSkinnedMaterial)>) {
+        let mut parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        let (names, cpu_images) = split_actor_textures(
+            std::mem::take(&mut loaded.textures),
+            kuluu_render_gfx::zone_texture::TextureQuality::default(),
+        );
+        parts.texture_names = names;
+        let mut images = Assets::<Image>::default();
+        let handles: Vec<_> = cpu_images.into_iter().map(|i| images.add(i)).collect();
+        let mut meshes = Assets::<Mesh>::default();
+        let mesh_handles = add_part_meshes(&parts, &mut meshes);
+        let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut cache = FfxiSkinnedMaterialCache::default();
+        if let Some(highlight) = highlight {
+            cache.set_highlight(highlight);
+        }
+        let mut registry = FfxiSkinRegistry::default();
+        let skin_slot = registry.alloc_skin();
+        let mut world = World::new();
+        let mut state: bevy::ecs::system::SystemState<Commands> =
+            bevy::ecs::system::SystemState::new(&mut world);
+        let mut commands = state.get_mut(&mut world).expect("commands param");
+        let root = commands.spawn_empty().id();
+        build_actor_children(
+            &mut commands,
+            &mesh_handles,
+            &handles,
+            &mut materials,
+            &mut cache,
+            &mut registry,
+            &parts,
+            root,
+            skin_slot,
+        );
+        state.apply(&mut world);
+        let mut q = world.query::<(&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>)>();
+        let mut drawn: Vec<_> = q.iter(&world).collect();
+        drawn.sort_by_key(|(slot, _)| slot.0);
+        let drawn = drawn
+            .into_iter()
+            .map(|(slot, material)| {
+                (
+                    registry.instance(slot.0).clone(),
+                    materials.get(&material.0).expect("part material").clone(),
+                )
+            })
+            .collect();
+        (handles, drawn)
+    }
+
+    fn reflecting_actor(
+        properties: Vec<ffxi_dat::skel_mesh::RenderProperties>,
+        with_evev: bool,
+    ) -> LoadedActor {
+        let mut textures = vec![NamedTexture {
+            name: "tim     body    ".to_string(),
+            is_evev: false,
+            texture: tex(2, 2),
+        }];
+        if with_evev {
+            textures.push(NamedTexture {
+                name: "tim     shine   ".to_string(),
+                is_evev: true,
+                texture: tex(2, 2),
+            });
+        }
+        let mut loaded = synth_loaded(textures);
+        loaded.skel_meshes = vec![SkelMesh {
+            id: DatId::from_str("hh_m"),
+            meshes: properties
+                .into_iter()
+                .map(|render_properties| MeshBuffer {
+                    mesh_type: MeshType::Mesh,
+                    texture_name: "tim     body    ".to_string(),
+                    render_properties,
+                    has_vertex_color: false,
+                    vertices: vec![
+                        ffxi_dat::skel_mesh::SkinVertex {
+                            p0: [0.0; 3],
+                            p1: [0.0; 3],
+                            n0: [0.0, 0.0, 1.0],
+                            n1: [0.0; 3],
+                            u: 0.0,
+                            v: 0.0,
+                            joint0_weight: 1.0,
+                            joint1_weight: 0.0,
+                            joint_index0: 0,
+                            joint_index1: 0,
+                            color: ffxi_dat::skel_mesh::MATERIAL_DIFFUSE_COLOR,
+                        };
+                        3
+                    ],
+                    cloth: None,
+                })
+                .collect(),
+            occlude_type: 0,
+            motion_membership: None,
+        }];
+        loaded
+    }
+
+    #[test]
+    fn a_crown_block_looks_up_the_actors_own_texture() {
+        let crown = ffxi_dat::skel_mesh::RenderProperties {
+            specular_highlight_power: 146.0,
+            ..reflection_props(false, 1)
+        };
+        let loaded = reflecting_actor(vec![reflection_props(false, 0), crown], true);
+        let (handles, drawn) = spawned_reflections(loaded, None);
+        let [(plain, plain_material), (crown, crown_material)] = &drawn[..] else {
+            panic!("two parts, got {}", drawn.len());
+        };
+        assert_eq!(plain.reflection_mode, 0.0);
+        assert_eq!(plain.texture_alpha_test, 1.0);
+        assert_eq!(plain_material.reflection_texture, None);
+        assert_eq!(
+            crown.reflection_mode,
+            ReflectionMode::SphereMap.shader_value()
+        );
+        assert_eq!(crown.reflection_strength, 2.0 * 73.0 / 255.0);
+        assert_eq!(crown.texture_alpha_test, 0.0);
+        assert_eq!(
+            crown_material.reflection_texture.as_ref(),
+            Some(&handles[1])
+        );
+        assert_eq!(
+            crown_material.base_color_texture.as_ref(),
+            Some(&handles[0])
+        );
+    }
+
+    #[test]
+    fn a_spec_block_looks_up_the_shared_highlight() {
+        let mail = ffxi_dat::skel_mesh::RenderProperties {
+            specular_highlight_power: 64.0,
+            ..reflection_props(true, 0)
+        };
+        let highlight = Assets::<Image>::default().add(Image::default());
+        let (_, drawn) = spawned_reflections(
+            reflecting_actor(vec![mail.clone()], false),
+            Some(highlight.clone()),
+        );
+        assert_eq!(
+            drawn[0].0.reflection_mode,
+            ReflectionMode::Cube.shader_value()
+        );
+        assert_eq!(drawn[0].1.reflection_texture, Some(highlight));
+
+        let (_, drawn) = spawned_reflections(reflecting_actor(vec![mail], false), None);
+        assert_eq!(drawn[0].0.reflection_mode, 0.0);
+        assert_eq!(drawn[0].0.texture_alpha_test, 0.0);
     }
 
     fn tex(width: u32, height: u32) -> DecodedTexture {
@@ -10711,6 +10924,7 @@ mod actor_texture_tests {
 
         let parts = PreparedParts {
             texture_names: vec![TEXTURE_NAME.to_string()],
+            evev_texture: None,
             skel_built: vec![BuiltGroup {
                 mesh: Mesh::new(
                     PrimitiveTopology::TriangleList,
@@ -10719,6 +10933,7 @@ mod actor_texture_tests {
                 texture_name: TEXTURE_NAME.to_string(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                reflection: BlockReflection::default(),
                 ambient_from_material: true,
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
@@ -11196,6 +11411,7 @@ mod mesh_dedup_tests {
                 texture_name: String::new(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                reflection: BlockReflection::default(),
                 ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
@@ -11207,6 +11423,7 @@ mod mesh_dedup_tests {
             loaded,
             parts: PreparedParts {
                 texture_names: Vec::new(),
+                evev_texture: None,
                 skel_built,
                 bind_joints: FfxiJointMatrices::default(),
                 bounds: None,
@@ -16947,6 +17164,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -16955,6 +17176,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17201,6 +17423,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>,
@@ -17210,6 +17436,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17262,6 +17489,10 @@ mod pose_resolution_tests {
                  motion: Res<crate::combat_stance::EntityMotion>,
                  travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                  q: Query<&mut FfxiRenderActor>,
+                 running: Query<(
+                    &kuluu_render_core::components::WorldEntity,
+                    &crate::routine_timeline::ActiveSchedulers,
+                )>,
                  last: Local<u64>,
                  suffix: ResMut<SpellSuffixCache>,
                  root: Res<ActorDatRoot>| {
@@ -17270,6 +17501,7 @@ mod pose_resolution_tests {
                         motion,
                         travel_memo,
                         q,
+                        running,
                         last,
                         suffix,
                         root,
@@ -17539,6 +17771,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17547,6 +17783,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17649,6 +17886,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17657,6 +17898,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -17768,6 +18010,10 @@ mod pose_resolution_tests {
                      motion: Res<crate::combat_stance::EntityMotion>,
                      travel_memo: ResMut<crate::melee_swing::MeleeTravel>,
                      q: Query<&mut FfxiRenderActor>,
+                     running: Query<(
+                        &kuluu_render_core::components::WorldEntity,
+                        &crate::routine_timeline::ActiveSchedulers,
+                    )>,
                      last: Local<u64>,
                      suffix: ResMut<SpellSuffixCache>,
                      root: Res<ActorDatRoot>| {
@@ -17776,6 +18022,7 @@ mod pose_resolution_tests {
                             motion,
                             travel_memo,
                             q,
+                            running,
                             last,
                             suffix,
                             root,
@@ -20412,11 +20659,13 @@ mod actor_bounds_tests {
         let buffer = synth_buffer(&SAMPLES);
         let parts = PreparedParts {
             texture_names: Vec::new(),
+            evev_texture: None,
             skel_built: vec![BuiltGroup {
                 mesh: build_mesh(&buffer, 3),
                 texture_name: String::new(),
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
+                reflection: BlockReflection::default(),
                 ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),

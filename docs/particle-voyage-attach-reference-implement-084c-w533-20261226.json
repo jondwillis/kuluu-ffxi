@@ -1,0 +1,36 @@
+{
+ "beads": ["kuluu-next-gkh84"],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w533",
+ "label": "Static research. No client was launched and no code was compiled for this record.",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+  "image": "build/reference-november/generated/images/2026-11-02/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "rule": {
+  "frame": "Attach mode 20 takes the voyage matrix at 0x10633088 as the generator matrix. World position = that matrix x the element local position, which holds the authored position.",
+  "start": "The generator start builds its matrix once.",
+  "follow": "Setup opcode 0x11 sets the follow flag. Each element update then picks the element's frame (its own birth frame, else the generator matrix) and moves it toward a freshly built attach matrix. Word 0x3FF moves position and basis all the way.",
+  "no_follow": "Without setup 0x11 and without setup 0x0E to 0x10, nothing rebuilds the matrix, so the generator keeps the frame it started with.",
+  "element_axes": "A world-fixed element draws local matrix x frame rotation x view basis, so all its axes turn with the frame. A screen billboard takes the frame for its position only."
+ },
+ "reference_code": {
+  "attach switch": "0x1003be10, jump table 0x1003c650; mode 20 at 0x1003c513 copies 16 dwords of the voyage matrix",
+  "voyage matrix": "0x10633088, written at 0x1017a100",
+  "generator start": "0x100531d0, matrix build at 0x1005330c -> 0x10053e60",
+  "setup 0x11": "setup interpreter jump table 0x1004a814, case 0x1004a533 sets generator +0xd8 bit 0x200",
+  "element tick": "0x10044ae0: with bit 0x200, frame pick 0x100473f0, then follow 0x10053dd0 -> 0x10053c80",
+  "follow": "0x10053c80: factor = (payload >> 2) & 0xff over 255; bit 0 blends the translation row, bit 1 the basis rows",
+  "other rebuilds": "setup 0x0e, 0x0f, 0x10 call 0x10053e60; no mode 20 generator of zones 1 and 3 has them"
+ },
+ "census": {
+  "scope": "particle generators with attach mode 20 in zone files 101 and 103, sound generators excluded",
+  "zone 1": {"particles": 241, "follow_0x3ff": 195, "no_follow": 46, "birth_frame": 0},
+  "zone 3": {"particles": 216, "follow_0x3ff": 216, "no_follow": 0, "birth_frame": 0},
+  "no_follow_generators": "zone 1 weat/{clod,fine,mist,suny}/tobi (11 each) and effe/hebi/heb1, heb2"
+ },
+ "unverified": [
+  "No live reference or Kuluu reading exists for these particles.",
+  "A newly emitted element reads the matrix as the last element update left it; Kuluu moves the frame before it emits."
+ ]
+}

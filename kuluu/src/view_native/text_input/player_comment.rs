@@ -4,10 +4,15 @@
 //! Every opening asks and prints again. The player's own row asks nothing.
 //!
 //! Reference behaviour:
-//! docs/search-result-options-observations-20261223.json (`comment`).
+//! docs/search-result-options-observations-20261223.json (`comment`), and for
+//! the cut of a long line,
+//! docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json.
 
 use super::*;
 
+use std::borrow::Cow;
+
+use kuluu_render::catalogue_art::CatalogueOrdinaryGlyph;
 use kuluu_render::chat_mask::ChatWordMask;
 use kuluu_render::hud::row_options::{open_box, OptionsAbout};
 use kuluu_render::hud::search_criteria::SearchCriteriaText;
@@ -21,6 +26,14 @@ const COMMENT_LOG_MODE: u8 = 204;
 /// The comment lines stand two cells in from the header.
 const LINE_INDENT: &str = "  ";
 const HIDDEN_JOBS: &str = "？　？　？";
+/// The widest a comment line prints, cut mark included and indent excluded, in
+/// the reference's logical pixels. The recorded cuts allow only 349 to 350.
+const LINE_WIDTH_LIMIT: f32 = 350.0;
+/// Ends a line that was cut to [`LINE_WIDTH_LIMIT`].
+const CUT_MARK: &str = "...";
+/// The width of a character outside printable ASCII: one full glyph cell. No
+/// recorded comment holds one.
+const WIDE_ADVANCE: f32 = 16.0;
 
 pub struct PlayerCommentPlugin;
 
@@ -156,7 +169,7 @@ fn print_comment(
             let line = mask
                 .and_then(|mask| mask.mask(line))
                 .unwrap_or_else(|| line.clone());
-            format!("{LINE_INDENT}{line}")
+            format!("{LINE_INDENT}{}", cut_line(&line))
         });
     let lines = std::iter::once(header(&player, &text))
         .chain(body)
@@ -165,6 +178,32 @@ fn print_comment(
         log_mode: COMMENT_LOG_MODE,
         lines,
     }));
+}
+
+/// The reference advance of `ch`. The cut is measured with these whatever face
+/// draws the log, so the same characters show as in the reference.
+fn advance(ch: char) -> f32 {
+    CatalogueOrdinaryGlyph::from_char(ch).map_or(WIDE_ADVANCE, CatalogueOrdinaryGlyph::advance)
+}
+
+fn line_width(text: &str) -> f32 {
+    text.chars().map(advance).sum()
+}
+
+/// `line` whole when it fits, else its longest start that fits with the mark.
+fn cut_line(line: &str) -> Cow<'_, str> {
+    if line_width(line) <= LINE_WIDTH_LIMIT {
+        return Cow::Borrowed(line);
+    }
+    let mut width = line_width(CUT_MARK);
+    let kept: String = line
+        .chars()
+        .take_while(|&ch| {
+            width += advance(ch);
+            width <= LINE_WIDTH_LIMIT
+        })
+        .collect();
+    Cow::Owned(format!("{kept}{CUT_MARK}"))
 }
 
 fn header(player: &ListedPlayer, text: &SearchCriteriaText) -> String {
@@ -213,6 +252,30 @@ mod tests {
             "Surveyfivn (Lv99  White Mage / Lv 5  Black Mage):"
         );
         assert_eq!(shown(None), "Surveyfivn (？　？　？):");
+    }
+
+    #[test]
+    fn a_long_comment_line_is_cut_where_the_reference_cuts_it() {
+        let whole = "i".repeat(40);
+        assert_eq!(cut_line(&whole), whole);
+        assert_eq!(cut_line("short line"), "short line");
+        assert_eq!(cut_line(&"W".repeat(40)), format!("{}...", "W".repeat(23)));
+        for (line, shown) in [
+            (
+                "AAAAAAAAA1 AAAAAAAAA2 AAAAAAAAA3 AAAAAAA",
+                "AAAAAAAAA1 AAAAAAAAA2 AAAAAAAAA...",
+            ),
+            (
+                "BBBBBBBBB1 BBBBBBBBB2 BBBBBBBBB3 BBBBBBB",
+                "BBBBBBBBB1 BBBBBBBBB2 BBBBBBBBB...",
+            ),
+            (
+                "CCCCCCCCC1 CCCCCCCCC2 CCCCCCCCC3 LINE333",
+                "CCCCCCCCC1 CCCCCCCCC2 CCCCCCCCC3 LI...",
+            ),
+        ] {
+            assert_eq!(cut_line(line), shown);
+        }
     }
 
     fn mode(about: OptionsAbout) -> InputMode {

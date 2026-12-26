@@ -675,6 +675,36 @@
    "bead": "kuluu-next-rvly.42",
    "evidence": "Bead kuluu-next-rvly.42 description and notes",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Selbina Map: Wide Scan marker positions and grid cell against the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired !zone 248, same player pose, Kuluu 839504a3c, 2026-12-25. Map pictures align exactly (ref = 2.0*Kuluu-720p - (846.75, 363.75)). The selection crosshair sits 11 to 12 reference px higher (north) in Kuluu: Explorer Moogle (475,515) against (475,504), Flandiace (515,430) against (519,418). The grid label reads H-7 in the reference and H-6 in Kuluu at one position. The limit is 2 px.",
+   "bead": "kuluu-next-dn6eo",
+   "evidence": "artifacts/implement-084c-w560/y9pe-compare.png; artifacts/implement-084c-w560/yf-sheet.png; artifacts/implement-084c-w560/yem-sheet.png; artifacts/implement-084c-w560/y1-grid.png; artifacts/implement-084c-w560/y9pe-transform.txt",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan map dots for entities that are spawned near the player (Selbina)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With Map > Wide Scan open in Selbina the reference draws a dot for Flandiace and the other five entries north of the town. Kuluu 839504a3c draws none there: update_map_widescan_dots skips every entry whose act_index has a local WorldEntity, and no other layer draws it. The crosshair still marks the selected one.",
+   "bead": "kuluu-next-dn6eo",
+   "evidence": "artifacts/implement-084c-w560/y9pe-compare.png; artifacts/implement-084c-w560/yf-sheet.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list: long names (Explorer Moogle, Porter Moogle, Proto-Waypoint) stay inside the list window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Selbina, 2026-12-25: the reference wraps a long name onto two lines inside the list. Kuluu 839504a3c draws it on one line that runs past the list window and under the scroll bar.",
+   "bead": "kuluu-next-dn6eo",
+   "evidence": "artifacts/implement-084c-w560/yem-sheet.png",
+   "identity": "november"
   }
  ]
 }

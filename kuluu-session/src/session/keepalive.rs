@@ -171,6 +171,9 @@ struct Keepalive<'a> {
     autotranslate_names: ffxi_dat::autotranslate_names::InstalledNames,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
     search_endpoint: crate::search_client::SearchEndpoint,
+    /// Character ids the invitee searches answer with; the loop holds both ends.
+    invitee_found_tx: mpsc::UnboundedSender<u32>,
+    invitee_found_rx: mpsc::UnboundedReceiver<u32>,
     server_last_seq: u16,
     enterzone_seen: bool,
     config_flags: u32,
@@ -255,6 +258,7 @@ pub(super) async fn keepalive_loop(
         let send_at = ka.send_cadence.deadline(ka.last_tick_at);
         let flow = tokio::select! {
             cmd = cmd_rx.recv() => ka.on_command(cmd).await?,
+            Some(id) = ka.invitee_found_rx.recv() => ka.on_invitee_found(id).await?,
             _ = ka.event_tick.tick() => ka.on_event_tick().await?,
             _ = ka.tick.tick() => ka.on_tick().await?,
             _ = sleep_until_due(send_at) => ka.on_tick().await?,
@@ -457,6 +461,8 @@ impl<'a> Keepalive<'a> {
             }
         }
 
+        let (invitee_found_tx, invitee_found_rx) = mpsc::unbounded_channel();
+
         Keepalive {
             map,
             ctx,
@@ -471,6 +477,8 @@ impl<'a> Keepalive<'a> {
             autotranslate_names,
             spell_table,
             search_endpoint,
+            invitee_found_tx,
+            invitee_found_rx,
             server_last_seq,
             enterzone_seen,
             config_flags,

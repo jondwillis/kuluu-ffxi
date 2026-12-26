@@ -383,6 +383,7 @@ fn request_furniture_models(
                 entity_id: None,
                 parent: Some(entity),
                 world_transform: None,
+                mirrored_winding: false,
                 lod: None,
                 door: None,
                 slot: 0,

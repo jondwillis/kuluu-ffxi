@@ -57,7 +57,9 @@ use kuluu_render_core::components::{InGameEntity, MountedRider, WorldEntity};
 use kuluu_render_core::damage_display::{DamageDisplayPolicy, DamageDisplayPolicyPlugin};
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_core::view_camera::OperatorCamera;
-use kuluu_render_effects::scheduler_runtime::{tick_active_schedulers, SchedulerStageEvent};
+use kuluu_render_effects::scheduler_runtime::{
+    tick_active_schedulers, SchedulerStageEvent, SwinglessRounds,
+};
 use kuluu_render_ui::ui_style::Length;
 
 /// The reference's animation clock: the popup keyframes are game frames at 30 fps.
@@ -488,6 +490,29 @@ impl PendingCombatPopups {
         self.release(actor_id, released, now, out);
     }
 
+    /// The attacker drew no swing: every waiting swing batch shows its main hits now. The reference
+    /// applies no add-effect or spikes number for such a result ([`SwinglessRounds`]).
+    fn flush_swings(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        queue.retain_mut(|batch| {
+            if !batch.swings {
+                return true;
+            }
+            out.extend(
+                batch
+                    .results
+                    .drain(..)
+                    .filter(|result| follow_delay(result).is_none()),
+            );
+            false
+        });
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+    }
+
     /// Shows the hits of `released` now and holds each number that follows its hit.
     fn release(
         &mut self,
@@ -619,10 +644,14 @@ fn release_combat_popups(
     mut stages: MessageReader<SchedulerStageEvent>,
     q_id: Query<&WorldEntity>,
     mut pending: ResMut<PendingCombatPopups>,
+    swingless: Option<Res<SwinglessRounds>>,
     mut commands: Commands,
 ) {
     let now = time.elapsed_secs();
     let mut due = Vec::new();
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
+        pending.flush_swings(actor_id, &mut due);
+    }
     for ev in stages.read() {
         let Ok(actor) = q_id.get(ev.actor) else {
             continue;

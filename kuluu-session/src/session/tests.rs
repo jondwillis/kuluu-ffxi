@@ -379,6 +379,39 @@ fn sub_packet_events_in_scope(
     out
 }
 
+/// The marker follows the General (0x04) block of s2c 0x0D and ignores the Model (0x10) block
+/// (docs/reference-citation-protocol-decode-contracts.json).
+#[test]
+fn char_pc_monstrosity_follows_the_general_block() {
+    const SEND_FLAGS: usize = 6;
+    const GENERAL: u8 = 0x04;
+    const MODEL: u8 = 0x10;
+    const FLAGS: std::ops::Range<usize> = 0x3A..0x3C;
+    for (send_flag, word, expected) in [
+        (GENERAL, 0x8001u16, Some(true)),
+        (GENERAL, 0, Some(false)),
+        (MODEL, 0x8001, None),
+        (MODEL, 0, None),
+        (GENERAL | MODEL, 0x8001, Some(true)),
+    ] {
+        let mut body = [0u8; FLAGS.end];
+        body[0] = 1;
+        body[SEND_FLAGS] = send_flag;
+        body[FLAGS].copy_from_slice(&word.to_le_bytes());
+        let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
+            .into_iter()
+            .find_map(|event| match event {
+                AgentEvent::EntityUpserted { entity, .. } => Some(entity.monstrosity),
+                _ => None,
+            });
+        assert_eq!(
+            marker,
+            Some(expected),
+            "send_flag {send_flag:#04x} word {word:#06x}"
+        );
+    }
+}
+
 #[test]
 // vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith
 // vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN
@@ -9312,6 +9345,53 @@ fn party_invite_target_matches_known_names_but_never_self() {
     assert_eq!(party_invite_target("readability", &names, Some(5)), Some(6));
     assert_eq!(party_invite_target("Launchtwo", &names, Some(5)), None);
     assert_eq!(party_invite_target("Nobodyhere", &names, Some(5)), None);
+}
+
+#[test]
+fn party_invite_present_names_pcs_in_the_zone_the_player_included() {
+    let mut names = std::collections::HashMap::new();
+    let mut kinds = std::collections::HashMap::new();
+    for (id, index, kind, name) in [
+        (9, 0x402, crate::state::EntityKind::Pc, "Surveyref"),
+        (10, 0x400, crate::state::EntityKind::Pc, "Surveynat"),
+        (17_191_506, 0x012, crate::state::EntityKind::Npc, "Amaura"),
+    ] {
+        names.insert(id, name.to_string());
+        kinds.insert(
+            id,
+            CachedEntityKind {
+                act_index: index,
+                ..CachedEntityKind::from(kind)
+            },
+        );
+    }
+    // A name the client still holds for a character that left the zone.
+    names.insert(8, "Shadenative".to_string());
+    assert_eq!(
+        party_invite_present("surveyNAT", &names, &kinds),
+        Some((10, 0x400))
+    );
+    assert_eq!(
+        party_invite_present("Surveyref", &names, &kinds),
+        Some((9, 0x402))
+    );
+    assert_eq!(party_invite_present("Amaura", &names, &kinds), None);
+    assert_eq!(party_invite_present("Shadenative", &names, &kinds), None);
+}
+
+/// The reference searched "Shade", was answered with one player, and sent no
+/// invitation (docs/config-list-paging-and-pcmd-paired-implement-084c-w534-20261225.json).
+#[test]
+fn party_invite_search_match_needs_the_whole_name() {
+    let players = [ffxi_proto::search::SearchPlayer {
+        name: "Shadenative".to_string(),
+        id: Some(8),
+        ..Default::default()
+    }];
+    assert_eq!(party_invite_search_match("Shade", &players), None);
+    assert_eq!(party_invite_search_match("Shadenative", &players), Some(8));
+    assert_eq!(party_invite_search_match("shadeNATIVE", &players), Some(8));
+    assert_eq!(party_search_name("shadeNATIVE"), "Shadenative");
 }
 
 /// The bytes the reference sent for `/pcmd kick shadenative extra` and

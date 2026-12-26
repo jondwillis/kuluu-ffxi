@@ -7,8 +7,6 @@ use crate::ffxi_particle_material::{FfxiParticleMaterial, ParticleFog};
 
 fn specular_def() -> ParticleGeneratorDef {
     ParticleGeneratorDef {
-        lit: true,
-        fog_enabled: true,
         specular_element: true,
         specular: Some(ffxi_dat::particle_gen::SpecularParams {
             vector: [0.0; 3],
@@ -49,7 +47,8 @@ fn rebuilt(g: &LiveGenerator) -> Mesh {
     mesh
 }
 
-// The class draws its vertex colour unlit and carries the normals the layer reads.
+// The class draws its vertex colour unlit and carries the normals the layer reads. The DAT
+// decoder clears `lit` and `fog_enabled` for it.
 #[test]
 fn a_specular_element_draws_unlit_with_normals() {
     let mesh = rebuilt(&lit_triangle(specular_def()));
@@ -93,6 +92,7 @@ fn a_specular_element_keeps_unit_normals_at_a_small_scale() {
 fn a_plain_lit_element_carries_no_normals() {
     let mut def = specular_def();
     def.specular_element = false;
+    def.lit = true;
     let mesh = rebuilt(&lit_triangle(def));
     assert!(mesh.attribute(Mesh::ATTRIBUTE_NORMAL).is_none());
     let Some(Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
@@ -109,6 +109,7 @@ fn a_specular_element_is_unfogged_and_keeps_its_factor_alpha() {
     assert_eq!(ParticleFog::for_def(&def), ParticleFog::Off);
     assert_eq!(tfactor_alpha(&def, D3mDrawPath::D3m, 0.502), 0.502);
     def.specular_element = false;
+    def.fog_enabled = true;
     assert_eq!(ParticleFog::for_def(&def), ParticleFog::Black);
     assert_eq!(tfactor_alpha(&def, D3mDrawPath::D3m, 0.502), 1.0);
 }
@@ -136,7 +137,7 @@ fn real_dat_ice_elemental_body_takes_the_kori_specular_layer() {
         .find(|(name, _)| name == b"ele0")
         .map(|(_, def)| *def)
         .expect("model 9 declares ele0");
-    assert!(ele0.specular_element && ele0.lit);
+    assert!(ele0.specular_element && !ele0.lit && !ele0.fog_enabled);
     let params = ele0.specular.expect("ele0 carries a 0x55 record");
     assert_eq!(params.texture, Some(*b"kori"));
     assert_eq!(params.flags, 3);

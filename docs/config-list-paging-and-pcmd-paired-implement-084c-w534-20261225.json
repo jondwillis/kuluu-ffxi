@@ -1,0 +1,195 @@
+{
+ "beads": [
+  "kuluu-next-vxne.90",
+  "kuluu-next-l1v7"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w534",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS (no timing claim), port 54320",
+  "kuluu": "stage 12 build b6f58ce1c, baseline menu profile, minimal-ui isolated settings, 15 FPS",
+  "partner": "same Kuluu binary, headless",
+  "server": "shared xi-trial (relay ports)",
+  "host": "MacBook"
+ },
+ "fixture": {
+  "reference": "Surveyref (9)",
+  "kuluu": "Surveynat (10)",
+  "partner": "Shadenative (8)",
+  "zones": "West Ronfaure (100), Southern San d'Oria (230); partner also in Ru'Lude Gardens (243)"
+ },
+ "list_paging": {
+  "method": "Reference cursor row and window top read from the list window (row = top + window cursor - 1, 0-based; handler word 6 is the top, word 5 the row count). Scripts t2.py, t3.py and lc.py.",
+  "visible_rows": 14,
+  "chat_filters_rows": 55,
+  "chat_filters": [
+   "first row: row 0 top 0",
+   "left -> row 0 top 0",
+   "right -> row 14 top 14",
+   "right -> row 28 top 28",
+   "right -> row 41 top 41",
+   "right -> row 54 top 41",
+   "right -> row 54 top 41",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "left -> row 26 top 13",
+   "left -> row 13 top 0",
+   "left -> row 0 top 0",
+   "left -> row 0 top 0",
+   "left -> row 0 top 0",
+   "row3 top0: row 3 top 0",
+   "right -> row 17 top 14",
+   "left -> row 3 top 0",
+   "right -> row 17 top 14",
+   "right -> row 31 top 28",
+   "right -> row 44 top 41",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "row13 top0: row 13 top 0",
+   "right -> row 27 top 14",
+   "left -> row 13 top 0",
+   "row20 top7 after downs: row 20 top 7",
+   "right -> row 34 top 21",
+   "left -> row 20 top 7",
+   "left -> row 13 top 0",
+   "last row: row 54 top 41",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "left -> row 26 top 13",
+   "row49 from bottom: row 49 top 41",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "top of last window: row 41 top 41",
+   "right -> row 54 top 41",
+   "row45: row 45 top 32",
+   "right -> row 54 top 41",
+   "left -> row 40 top 27",
+   "page keys row3: row 3 top 0",
+   "pagedown -> row 3 top 0",
+   "pagedown -> row 3 top 0",
+   "pageup -> row 3 top 0",
+   "pageup -> row 3 top 0",
+   "page keys row20: row 20 top 7",
+   "pagedown -> row 20 top 7",
+   "pageup -> row 20 top 7"
+  ],
+  "effects_rows": 18,
+  "effects": [
+   "first row: row 0 top 0",
+   "left -> row 0 top 0",
+   "right -> row 4 top 4",
+   "right -> row 17 top 4",
+   "right -> row 17 top 4",
+   "left -> row 13 top 0",
+   "left -> row 0 top 0",
+   "left -> row 0 top 0",
+   "row5 top0: row 5 top 0",
+   "right -> row 9 top 4",
+   "right -> row 17 top 4",
+   "left -> row 13 top 0",
+   "left -> row 0 top 0",
+   "row15 top2: row 15 top 2",
+   "right -> row 17 top 4",
+   "left -> row 13 top 0",
+   "pagedown -> row 0 top 0",
+   "pageup -> row 0 top 0"
+  ],
+  "rule": "Right: if the window can move down, top and row both grow by min(14, rows left below); else the row becomes the last. Left: if top > 0, top and row both drop by min(14, top); else the row becomes 0. No wrap. PageUp and PageDown do nothing.",
+  "correction": "The earlier record said a page is 15 rows. It is 14.",
+  "kuluu_before": "Right then Down on Chat Filters left the cursor on row 1: Right was ignored.",
+  "verdict": "different; fix written, uncompiled",
+  "frames": [
+   "artifacts/implement-084c-w534/m3_ref.png",
+   "artifacts/implement-084c-w534/m4_ref.png",
+   "artifacts/implement-084c-w534/m5_ref.png",
+   "artifacts/implement-084c-w534/k2_kuluu.png"
+  ],
+  "restore": "no list value was edited"
+ },
+ "pcmd": {
+  "echo": "Neither client prints a line for any /pcmd add, /pcmd add with no name, or /pcmd leave. Server answers print (modes 121 and 123).",
+  "packet": "c2s 0x06E, 12 bytes: header, UniqueNo u32, ActIndex u16, Kind u8, padding. 0x06F leave: header, Kind u8, padding. 0x074 join: header, Res u8, padding.",
+  "name_resolution": "A PC present in the zone: invited by id and entity index, no search. Otherwise the reference asks the search server (SEARCH_ALL, name condition only, name cased 'Shadenative' for typed 'shadeNATIVE') and invites the exact match by id with ActIndex 0. A prefix ('Shade', answered with 1 result), an unknown name and an offline character send no packet. A character that was present and then left the zone is searched again.",
+  "cases": [
+   {
+    "case": "target in zone",
+    "reference": "6e06xxxx 0a000000 0004 0000 (index 0x400)",
+    "kuluu": "6e06 09000000 0000 0000 (index 0)",
+    "verdict": "different (index)"
+   },
+   {
+    "case": "third PC in zone",
+    "reference": "6e060904 08000000 0304 0000",
+    "kuluu": "6e065a04 08000000 0000 0000",
+    "verdict": "different (index)"
+   },
+   {
+    "case": "target in another zone, never seen",
+    "reference": "search, then 6e061c02 08000000 0000 0000",
+    "kuluu": "nothing sent; log 'party invite: name not known'",
+    "verdict": "different"
+   },
+   {
+    "case": "target left the zone",
+    "reference": "search, then 6e06d304 08000000 0000 0000",
+    "kuluu": "6e062205 08000000 0000 0000 from its name cache, no search",
+    "verdict": "same effect"
+   },
+   {
+    "case": "prefix, unknown, offline",
+    "reference": "search, nothing sent",
+    "kuluu": "nothing sent",
+    "verdict": "same packets"
+   },
+   {
+    "case": "own name",
+    "reference": "6e066306 09000000 0204 0000",
+    "kuluu": "nothing sent",
+    "verdict": "different"
+   },
+   {
+    "case": "no name",
+    "reference": "nothing",
+    "kuluu": "nothing",
+    "verdict": "same"
+   },
+   {
+    "case": "two words",
+    "reference": "nothing",
+    "kuluu": "not run; the parser sends nothing",
+    "verdict": "not compared"
+   },
+   {
+    "case": "member already in the party (leader)",
+    "reference": "packet sent; 'You cannot invite that person at this time.'",
+    "kuluu": "not run as leader",
+    "verdict": "not compared"
+   },
+   {
+    "case": "invite as non-leader",
+    "reference": "packet sent; 'You are not the party leader.'",
+    "kuluu": "packet sent; 'You are not the party leader.'",
+    "verdict": "same"
+   },
+   {
+    "case": "/pcmd leave, solo and in a party",
+    "reference": "6f04xxxx 00000000",
+    "kuluu": "6f04xxxx 00000000",
+    "verdict": "same"
+   }
+  ],
+  "bead_symptom": "An invite to a PC in the zone reaches the target from Kuluu on b6f58ce1c. The missing case is a name Kuluu does not hold.",
+  "evidence": [
+   "artifacts/implement-084c-w534/kuluu-party-c2s.log",
+   "artifacts/implement-084c-w534/search-server.log",
+   "artifacts/implement-084c-w534/r_add_ref.png",
+   "artifacts/implement-084c-w534/party_ref.png",
+   "artifacts/implement-084c-w534/party_kuluu.png"
+  ],
+  "verdict": "different; fix written, uncompiled",
+  "not_observed": "Alliance invite and party request name resolution; a name in another zone that Kuluu holds with the same id reused; a search answer for a hidden or anonymous player."
+ },
+ "cleanup": "parties left; observers returned to West Ronfaure; all three clients stopped; leases and reservation released"
+}
