@@ -5325,9 +5325,9 @@ pub enum AgentCommand {
         from_menu: bool,
     },
 
-    /// Invite a character by name to the party (c2s 0x06E). The name resolves
-    /// to a character id from known entities and party members; an unknown
-    /// name sends nothing, as on the reference (kuluu-next-5te.1).
+    /// Invite a character by name to the party (c2s 0x06E). A PC in the zone
+    /// is invited by id and entity index. Any other name is asked of the
+    /// search server, and only an exact match is invited. Nothing is printed.
     PartyInvite {
         name: String,
     },
@@ -5340,7 +5340,8 @@ pub enum AgentCommand {
     },
 
     /// Ask a party leader to let you join (`/partyrequestcmd add <name>`,
-    /// c2s 0x11C kind 0). The name resolves like [`AgentCommand::PartyInvite`].
+    /// c2s 0x11C kind 0). The name resolves to a character id from the names
+    /// the session holds; an unknown name sends nothing (kuluu-next-5te.1).
     PartyRequest {
         name: String,
     },

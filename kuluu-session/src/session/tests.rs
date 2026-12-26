@@ -9216,6 +9216,53 @@ fn party_invite_target_matches_known_names_but_never_self() {
     assert_eq!(party_invite_target("Nobodyhere", &names, Some(5)), None);
 }
 
+#[test]
+fn party_invite_present_names_pcs_in_the_zone_the_player_included() {
+    let mut names = std::collections::HashMap::new();
+    let mut kinds = std::collections::HashMap::new();
+    for (id, index, kind, name) in [
+        (9, 0x402, crate::state::EntityKind::Pc, "Surveyref"),
+        (10, 0x400, crate::state::EntityKind::Pc, "Surveynat"),
+        (17_191_506, 0x012, crate::state::EntityKind::Npc, "Amaura"),
+    ] {
+        names.insert(id, name.to_string());
+        kinds.insert(
+            id,
+            CachedEntityKind {
+                act_index: index,
+                ..CachedEntityKind::from(kind)
+            },
+        );
+    }
+    // A name the client still holds for a character that left the zone.
+    names.insert(8, "Shadenative".to_string());
+    assert_eq!(
+        party_invite_present("surveyNAT", &names, &kinds),
+        Some((10, 0x400))
+    );
+    assert_eq!(
+        party_invite_present("Surveyref", &names, &kinds),
+        Some((9, 0x402))
+    );
+    assert_eq!(party_invite_present("Amaura", &names, &kinds), None);
+    assert_eq!(party_invite_present("Shadenative", &names, &kinds), None);
+}
+
+/// The reference searched "Shade", was answered with one player, and sent no
+/// invitation (docs/config-list-paging-and-pcmd-paired-implement-084c-w534-20261225.json).
+#[test]
+fn party_invite_search_match_needs_the_whole_name() {
+    let players = [ffxi_proto::search::SearchPlayer {
+        name: "Shadenative".to_string(),
+        id: Some(8),
+        ..Default::default()
+    }];
+    assert_eq!(party_invite_search_match("Shade", &players), None);
+    assert_eq!(party_invite_search_match("Shadenative", &players), Some(8));
+    assert_eq!(party_invite_search_match("shadeNATIVE", &players), Some(8));
+    assert_eq!(party_search_name("shadeNATIVE"), "Shadenative");
+}
+
 /// The bytes the reference sent for `/pcmd kick shadenative extra` and
 /// `/pcmd leader sHADEnative`, apart from the sequence word, and the cut of
 /// a 20-letter name.

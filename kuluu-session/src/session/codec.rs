@@ -27,15 +27,19 @@ const CHANGE_KIND_LEVEL_SYNC_ON: u8 = 6;
 const CHANGE_KIND_LEVEL_SYNC_OFF: u8 = 7;
 
 // GP_CLI_COMMAND_GROUP_SOLICIT_REQ (0x06E): UniqueNo u32, ActIndex u16,
-// Kind u8, padding u8. The reference sends ActIndex 0 and the invitee's
-// character id even in the same zone; the server then resolves the invitee
-// by id across zones (0x06e_group_solicit_req.cpp; reference capture,
-// kuluu-next-5te).
-pub fn build_subpacket_group_invite(sync: u16, unique_no: u32) -> Vec<u8> {
-    build_subpacket_group_invite_kind(sync, unique_no, PARTY_KIND_PARTY)
+// Kind u8, padding u8. For an invitee present in the zone the reference sends
+// the entity index, and the server resolves it there. For any other invitee it
+// sends 0, and the server resolves the id across zones
+// (0x06e_group_solicit_req.cpp;
+// docs/config-list-paging-and-pcmd-paired-implement-084c-w534-20261225.json).
+pub fn build_subpacket_group_invite(sync: u16, unique_no: u32, act_index: u16) -> Vec<u8> {
+    let mut buf = build_subpacket_group_invite_kind(sync, unique_no, PARTY_KIND_PARTY);
+    buf[8..10].copy_from_slice(&act_index.to_le_bytes());
+    buf
 }
 
-/// The same request with an explicit group kind (0 party, 5 alliance).
+/// The same request with an explicit group kind (0 party, 5 alliance) and no
+/// entity index.
 pub fn build_subpacket_group_invite_kind(sync: u16, unique_no: u32, kind: u8) -> Vec<u8> {
     let mut buf = vec![0u8; 12];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_SOLICIT_REQ, 3, sync));
@@ -97,6 +101,16 @@ fn party_command_name(name: &str) -> [u8; 16] {
         };
     }
     out
+}
+
+/// The name `/pcmd add` asks the search server for, cased as the reference
+/// cases a typed name.
+pub(crate) fn party_search_name(name: &str) -> String {
+    party_command_name(name)
+        .iter()
+        .take_while(|byte| **byte != 0)
+        .map(|byte| char::from(*byte))
+        .collect()
 }
 
 // GP_CLI_COMMAND_GROUP_STRIKE (0x071), `/pcmd kick <name>`: six zero bytes,
@@ -2610,7 +2624,7 @@ mod tests {
 
     #[test]
     fn party_packets_match_the_reference_capture() {
-        let invite = build_subpacket_group_invite(0x26, 6);
+        let invite = build_subpacket_group_invite(0x26, 6, 0);
         assert_eq!(&invite[0..2], &[0x6E, 0x06]);
         assert_eq!(body(&invite), &[6, 0, 0, 0, 0, 0, 0, 0]);
         let decline = build_subpacket_group_response(0x29, false);
@@ -2950,7 +2964,7 @@ mod tests {
 
     #[test]
     fn alliance_invite_sets_the_alliance_kind_byte() {
-        let party = build_subpacket_group_invite(0x0100, 14);
+        let party = build_subpacket_group_invite(0x0100, 14, 0);
         let alliance = build_subpacket_group_invite_kind(0x0100, 14, PARTY_KIND_ALLIANCE);
         assert_eq!(party[10], 0);
         assert_eq!(alliance[10], 5);
