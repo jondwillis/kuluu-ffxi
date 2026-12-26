@@ -1,0 +1,35 @@
+{
+  "schema": "kuluu.reference-observation.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w66",
+  "beads": ["kuluu-next-vxne.18"],
+  "question": "Where is the reference Mouse Control Type 2 right-drag origin, relative to the press point, and does it depend on the press position or window size?",
+  "identities": {
+    "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing, windows 1280x720, 800x600, 1600x900",
+    "kuluu": "none",
+    "character": "Surveyfivr, shared xi-trial, West Ronfaure !pos -426 -50 375 100; rows dumped, restored by UPDATE and compared equal",
+    "settings": "Mouse Control Type 2 set in Config and persisted with --user-dir; Screen Edge Panning OFF, Camera View Normal, third-person axes Inverted (read on screen)"
+  },
+  "method": "SDL mouse events pushed in the reference process in window coordinates. Camera eye and look from FFXI_MOTIONLOG, one row a frame. A held cursor moves the eye by a step per frame that is linear in (cursor - origin); the origin is the zero of that line, so no frame rate enters the answer. Offsets and steps are compared, not durations.",
+  "limits": "Data with horizontal distance 4.000 are used. Some long repeats in 800x600 reached eye height 6.8 above the feet, where the horizontal distance fell to 2.9 and the step shrank; those samples are excluded. No used sample was near the floor (eye height -0.1).",
+  "observed": {
+    "still_press": "A right press held with no mouse travel at the window centre moves the camera: eye height step +0.0237 and yaw step +0.00087 per frame at 1280x720, equal in every repeat. That is the response to a cursor 15 px below and 4 px right of the origin.",
+    "press_position": "Five presses (640,360), (640,560), (640,130), (340,360), (940,360), three repeats each, then the same absolute cursor points: vertical zero 344.99 to 345.01 (2 px bracket), horizontal zero 636.48 to 636.50. The origin does not follow the press.",
+    "camera_height": "The same cursor gave the same step at eye heights 2 to 4.5 above the feet.",
+    "window_size": {
+      "1280x720": {"origin": [636.5, 345.0], "window_centre": [640, 360]},
+      "800x600": {"origin": [397.0, 285.0], "window_centre": [400, 300]},
+      "1600x900": {"origin": [796.2, 435.0], "window_centre": [800, 450]}
+    },
+    "equal_travel": "Vertical cursor points at equal distance either side of the window centre give unequal steps. 1280x720, 60 px up and down: -0.0696 and +0.1141. 800x600, 40 px: -0.0462 and +0.0837 to +0.1031, the lower values taken near the height limit.",
+    "quantisation": "Offsets of 3 px or less from the origin read irregularly (zero or a 3 px step at some sizes), so the origin was fitted from larger offsets."
+  },
+  "answer": {
+    "formula": "origin_x = W/2 - 3.5 (error 0.5 px); origin_y = H/2 - 15 (error 0.5 px), W and H the window size in pixels",
+    "rejected": "press point (Kuluu today); exact window centre; fixed window fraction (predicts y 287.5 at 800x600 and 431.25 at 1600x900, observed 285 and 435); projected character point (the offset would scale with the window height)",
+    "suspected_reference_defect": "Not established. The platform reports no window frame (runtime/portable/user32.c: AdjustWindowRect changes nothing, GetClientRect is the whole window) but returns SM_CXFRAME 4 and SM_CYCAPTION 23. A centre computed as the window size less those Windows frame metrics, (W - 8)/2 and (H - 31)/2, gives the observed origin. If so, on Windows the origin is the client centre and the offset is a port defect. The Config help text for Type 2 reads 'Use your character as point of reference for movement.'"
+  },
+  "focus_loss": "Weak, synthetic only. SDL_EVENT_WINDOW_FOCUS_LOST pushed into a window that never had focus, button held: the tilt went on at the same step, followed a later cursor move, and FOCUS_GAINED changed nothing. Three equal repeats. Real focus loss to another application was not tested.",
+  "fix_design": "Kuluu, third person, Type 2 camera drag only: measure from the window centre, not the press point (mouse_camera_system, kuluu-render-world/src/mouse.rs), as pointer_walk_system already does for Type 2 walking. Whether to also copy the (-3.5,-15) offset needs a decision; this record recommends not to, as a reference-defect. Type 1, first person and the Compact 2 left drag were not measured here.",
+  "evidence": "artifacts/implement-d433-w66/drag-origin/"
+}
