@@ -2,18 +2,20 @@
 //! (docs/mog-house-mannequin-dress-paired-implement-1462-w84-20261223.json).
 //!
 //! While an Equip level of the Mog House menu is the snapshot's frame, this
-//! module owns the operator camera's transform and turns the mannequin. The
-//! reference turned it at a steady rate, clockwise seen from above, and started
-//! again from the same facing when the gear changed.
-//! Leaving the levels puts the mannequin's facing back; the chase camera takes
-//! the transform back on its next frame.
+//! module owns the operator camera's transform and field of view and raises and
+//! turns the mannequin. The reference turned it at a steady rate, clockwise
+//! seen from above, and started again from the same facing when the gear
+//! changed. Leaving the levels puts the mannequin back; the chase camera takes
+//! the camera back on its next frame.
 
 use bevy::prelude::*;
 
+use kuluu_render_actors::scene::StandingCameraLocator;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 
+use crate::mog_close_view::{set_fov, CloseView};
 use crate::mog_house::{PlacedFurniture, PlacedFurnitureSet};
 
 /// Seconds for one turn: the best phase fit over 40 reference frames.
@@ -23,12 +25,20 @@ const TURN_SECONDS: f32 = 8.16;
 /// from reference captures at known delays after the Equip key.
 const OPENING_TURN: f32 = 0.625;
 
-/// The eye's pose against the mannequin, solved from the head, feet and far
-/// wall heights in a 1280x720 reference frame of a Hume mannequin at the chase
-/// camera's field of view. Other races were not observed.
-const EYE_HEIGHT: f32 = 1.79;
-const EYE_BEHIND: f32 = 2.22;
-const EYE_PITCH: f32 = 0.341;
+// The dress view of `FFXiMain.dll` 30261102_0 VA 0x101D5D30. It looks half way
+// up the mannequin, whose height is its skeleton's standing camera point (body
+// point 12) at its drawn scale, so each race has its own target and distance.
+/// The rise of the eye's direction (VA 0x1032C15C).
+const EYE_LIFT: f32 = 0.3;
+/// The distance is this factor times the look point's height over the world
+/// origin less [`EYE_LIFT`] (VA 0x1033960C); the height is not taken over the
+/// mannequin's own floor.
+const DISTANCE_PER_HEIGHT: f32 = 2.5;
+const FOCAL: f32 = 300.0;
+/// The least height over the world origin of the mannequin being dressed (VA
+/// 0x101CFC70, constant 0x1032EFA4). It is not taken over the floor, so a
+/// mannequin upstairs is not raised. Leaving the view puts it back.
+const DRESSED_HEIGHT: f32 = 0.3;
 
 /// The mannequin the view looks at.
 #[derive(Resource, Debug, Default)]
@@ -50,6 +60,7 @@ impl Plugin for MogMannequinViewPlugin {
             (
                 turn_mannequin,
                 place_mannequin_camera.in_set(MogLayoutCameraSet),
+                set_mannequin_fov.after(crate::camera::apply_view_fov_system),
             )
                 .chain()
                 .after(PlacedFurnitureSet),
@@ -57,20 +68,28 @@ impl Plugin for MogMannequinViewPlugin {
     }
 }
 
-/// The pose that looks at the back of a mannequin placed at `placed`.
-pub fn mannequin_camera_pose(placed: &Transform) -> Transform {
-    // A DAT actor faces its local +X.
-    let facing = placed.transform_point(Vec3::X) - placed.translation;
-    let facing = facing.reject_from(Vec3::Y).normalize_or(Vec3::X);
-    let eye = placed.translation - facing * EYE_BEHIND + Vec3::Y * EYE_HEIGHT;
-    let look = facing * EYE_PITCH.cos() - Vec3::Y * EYE_PITCH.sin();
-    Transform::from_translation(eye).looking_to(look, Vec3::Y)
+/// The view of a mannequin whose feet are at `feet`, a Bevy position, and
+/// whose standing camera point is `rise` above them.
+pub fn mannequin_close_view(feet: Vec3, rise: f32) -> CloseView {
+    let target = feet + Vec3::Y * (rise * 0.5);
+    CloseView {
+        target,
+        lift: EYE_LIFT,
+        distance: DISTANCE_PER_HEIGHT * (target.y - EYE_LIFT),
+        focal: FOCAL,
+    }
 }
 
-/// `placed` turned by `seconds` of the reference's turntable.
+/// Where the view holds a mannequin that was placed at `placed`.
+fn raised(placed: Vec3) -> Vec3 {
+    placed.with_y(placed.y.max(DRESSED_HEIGHT))
+}
+
+/// `placed`, raised and turned by `seconds` of the reference's turntable.
 fn turned(placed: Transform, seconds: f32) -> Transform {
     let angle = -std::f32::consts::TAU * (seconds / TURN_SECONDS + OPENING_TURN).fract();
     Transform {
+        translation: raised(placed.translation),
         rotation: Quat::from_rotation_y(angle) * placed.rotation,
         ..placed
     }
@@ -116,17 +135,40 @@ fn turn_mannequin(
     *transform = turned(turning.placed, now - turning.started);
 }
 
+/// The open view, once the mannequin's model has given its height.
+fn viewed(dressed: &DressedMannequin, models: &Query<&StandingCameraLocator>) -> Option<CloseView> {
+    let turning = dressed.0?;
+    let rise = models.get(turning.entity).ok()?.rise?;
+    Some(mannequin_close_view(
+        raised(turning.placed.translation),
+        rise,
+    ))
+}
+
 fn place_mannequin_camera(
     dressed: Res<DressedMannequin>,
+    models: Query<&StandingCameraLocator>,
     mut cameras: Query<&mut Transform, With<OperatorCamera>>,
 ) {
-    let Some(turning) = dressed.0 else {
+    let Some(pose) = viewed(&dressed, &models).and_then(CloseView::pose) else {
         return;
     };
-    let pose = mannequin_camera_pose(&turning.placed);
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
+    }
+}
+
+fn set_mannequin_fov(
+    dressed: Res<DressedMannequin>,
+    models: Query<&StandingCameraLocator>,
+    mut cameras: Query<&mut Projection, With<OperatorCamera>>,
+) {
+    let Some(close) = viewed(&dressed, &models) else {
+        return;
+    };
+    for mut projection in &mut cameras {
+        set_fov(&mut projection, close.fov());
     }
 }
 
@@ -151,19 +193,61 @@ mod tests {
         }
     }
 
-    /// Rotation 2 faces the reference's mannequin west, so the eye stands east
-    /// of it.
+    /// The Hume male standing camera point at the mannequin's scale.
+    const HUME_MALE_RISE: f32 = 1.81 * 0.95;
+
+    /// The recorded mannequin, at guest (-3.3, 0, -6.6): the reference looked
+    /// at (-3.3, -1.16, -6.6) from (-2.34, -1.247, -4.679).
     #[test]
-    fn the_eye_stands_behind_the_placed_facing() {
-        let placed = crate::transport::native_model_transform(
-            Vec3::new(-3.3, 0.0, -2.1),
-            std::f32::consts::PI,
+    fn the_eye_stands_toward_the_room_origin() {
+        let feet = raised(Vec3::new(-3.3, 0.0, 6.6));
+        let close = mannequin_close_view(feet, HUME_MALE_RISE);
+        assert!(
+            close.target.distance(Vec3::new(-3.3, 1.16, 6.6)) < 2e-3,
+            "{close:?}"
         );
-        let pose = mannequin_camera_pose(&placed);
-        assert!((pose.translation.x - (placed.translation.x + EYE_BEHIND)).abs() < 1e-4);
-        assert!((pose.translation.z - placed.translation.z).abs() < 1e-4);
-        assert!((pose.translation.y - EYE_HEIGHT).abs() < 1e-4);
-        assert!(pose.forward().x < 0.0 && pose.forward().y < 0.0);
+        let pose = close.pose().expect("a pose");
+        assert!(
+            pose.translation.distance(Vec3::new(-2.34, 1.247, 4.679)) < 5e-3,
+            "{pose:?}"
+        );
+        assert!(
+            pose.forward()
+                .distance((close.target - pose.translation).normalize())
+                < 1e-5
+        );
+    }
+
+    /// The reference's look heights of three races on the ground floor.
+    #[test]
+    fn each_measured_race_is_looked_at_as_high_as_the_reference_did() {
+        for (rise, height) in [
+            (HUME_MALE_RISE, 1.160),
+            (1.0 * 0.82, 0.710),
+            (2.3 * 0.92, 1.358),
+        ] {
+            let close = mannequin_close_view(raised(Vec3::ZERO), rise);
+            assert!((close.target.y - height).abs() < 1e-3, "{close:?}");
+        }
+    }
+
+    #[test]
+    fn only_a_mannequin_below_the_dressed_height_is_raised() {
+        assert_eq!(raised(Vec3::new(1.0, 0.0, 2.0)).y, DRESSED_HEIGHT);
+        assert_eq!(raised(Vec3::new(1.0, 3.0, 2.0)).y, 3.0);
+    }
+
+    #[test]
+    fn a_taller_mannequin_is_looked_at_higher_and_from_farther() {
+        let feet = Vec3::new(3.0, DRESSED_HEIGHT, -4.0);
+        let (short, tall) = (
+            mannequin_close_view(feet, 1.0),
+            mannequin_close_view(feet, 2.3),
+        );
+        assert!(tall.target.y > short.target.y);
+        assert!(tall.distance > short.distance);
+        let eye = tall.pose().expect("a pose").translation;
+        assert!(eye.x < feet.x && eye.z > feet.z, "{eye}");
     }
 
     #[test]
@@ -197,6 +281,7 @@ mod tests {
             .advance_by(std::time::Duration::from_secs_f32(TURN_SECONDS / 4.0));
         app.update();
         let turned = *app.world().get::<Transform>(entity).unwrap();
+        assert_eq!(turned.translation.y, DRESSED_HEIGHT);
         let facing = |t: &Transform| t.transform_point(Vec3::X) - t.translation;
         // A quarter turn past the opening one, clockwise seen from above.
         let angle = (225.0_f32 + 90.0).to_radians();

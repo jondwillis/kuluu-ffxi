@@ -9,24 +9,33 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 
-use ffxi_dat::furnishing::mannequin_pose_clip;
+use ffxi_dat::furnishing::{mannequin_drawn_race, mannequin_pose_clip};
 use kuluu_snapshot::EntityLook;
 
 use super::*;
+use crate::scene::StandingCameraLocator;
 
-/// A prop model that is being read.
+/// A prop model that is being read, with the scale it is drawn at.
 #[derive(Component)]
-pub struct PropActorLoad(Task<Result<LoadedActor, String>>);
+pub struct PropActorLoad(Task<Result<(LoadedActor, f32), String>>);
 
 impl PropActorLoad {
     pub fn start(root: Arc<DatRoot>, file_id: u32) -> Self {
-        Self(AsyncComputeTaskPool::get().spawn(async move { load_npc(&root, file_id) }))
+        Self(
+            AsyncComputeTaskPool::get()
+                .spawn(async move { load_npc(&root, file_id).map(|loaded| (loaded, 1.0)) }),
+        )
     }
 
     /// A mannequin: the playable race's skeleton in the gear of its look,
     /// held in its pose.
     pub fn mannequin(root: Arc<DatRoot>, look: kuluu_snapshot::Mannequin) -> Self {
-        Self(AsyncComputeTaskPool::get().spawn(async move { load_mannequin(&root, look) }))
+        Self(AsyncComputeTaskPool::get().spawn(async move {
+            load_mannequin(&root, look).map(|loaded| {
+                let scale = mannequin_scale(&loaded);
+                (loaded, scale)
+            })
+        }))
     }
 }
 
@@ -34,10 +43,21 @@ impl PropActorLoad {
 /// s2c 0x026 (`FFXiMain.dll` 30261102_0 VA 0x101CE980 passes it to VA 0x100AB590).
 const MANNEQUIN_FACE: u8 = 30;
 
+/// The size class the reference draws a mannequin at. `FFXiMain.dll`
+/// 30261102_0 VA 0x101CE980 takes it from extdata byte 22, which no mannequin
+/// field of LSB writes, so it is the small one.
+const MANNEQUIN_SIZE: u8 = 0;
+
+/// The race skeleton's authored scale for [`MANNEQUIN_SIZE`] (VA 0x10022120).
+fn mannequin_scale(loaded: &LoadedActor) -> f32 {
+    loaded
+        .cib
+        .map_or(1.0, |cib| cib.scale_factor(MANNEQUIN_SIZE))
+}
+
 fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<LoadedActor, String> {
-    let race = look.race;
-    let (motion_file, clip) =
-        mannequin_pose_clip(race, look.pose).ok_or_else(|| format!("mannequin race {race}"))?;
+    let race = mannequin_drawn_race(look.race);
+    let (motion_file, clip) = mannequin_pose_clip(race, look.pose);
     let dll = main_dll_for_root(root.root()).ok_or("FFXiMain.dll unreadable")?;
     let [_, head, body, hands, legs, feet, main, sub, ranged] = look.look;
     let equipped = EntityLook::Equipped {
@@ -124,7 +144,8 @@ pub struct PropActorAssets<'w> {
     images: ResMut<'w, Assets<Image>>,
 }
 
-/// Draws each prop model once it has been read.
+/// Draws each prop model once it has been read, and gives its owner the
+/// skeleton's standing camera point.
 pub fn spawn_prop_actors(
     mut commands: Commands,
     mut pending: Query<(Entity, &mut PropActorLoad)>,
@@ -136,8 +157,8 @@ pub fn spawn_prop_actors(
             continue;
         };
         commands.entity(owner).remove::<PropActorLoad>();
-        let loaded = match result {
-            Ok(loaded) => loaded,
+        let (loaded, scale) = match result {
+            Ok(prop) => prop,
             Err(error) => {
                 warn!("prop model load failed: {error}");
                 continue;
@@ -153,9 +174,15 @@ pub fn spawn_prop_actors(
             &loaded,
             Vec3::ZERO,
             0.0,
-            1.0,
+            scale,
             settings.texture_quality(),
         );
+        commands
+            .entity(owner)
+            .insert(StandingCameraLocator::from_skeleton(
+                &loaded.skeleton,
+                scale,
+            ));
         // The owner's transform already turns DAT space into world space.
         commands
             .entity(actor)
@@ -177,6 +204,48 @@ mod tests {
     use super::*;
 
     const ELVAAN_MALE: u8 = 3;
+
+    /// The recorded mannequin had a zero race byte, and its Equip view looked
+    /// half way up the Hume male standing camera point. Skips without an
+    /// install.
+    #[test]
+    fn a_mannequin_with_no_race_loads_as_a_hume_male() {
+        let Ok(root) = DatRoot::from_env() else {
+            return;
+        };
+        let look = kuluu_snapshot::Mannequin {
+            race: 0,
+            pose: 0,
+            look: [0; 9],
+        };
+        let loaded = load_mannequin(&root, look).expect("installed mannequin");
+        let rise = StandingCameraLocator::from_skeleton(&loaded.skeleton, 1.0).rise;
+        assert!(
+            rise.is_some_and(|rise| (rise - 1.81).abs() < 1e-3),
+            "{rise:?}"
+        );
+    }
+
+    /// The reference's look points put the three measured mannequins at these
+    /// scales; the other races come from the same table. Skips without an
+    /// install.
+    #[test]
+    fn a_mannequin_is_drawn_at_the_small_size_of_its_race() {
+        let Ok(root) = DatRoot::from_env() else {
+            return;
+        };
+        let scales = [0.95, 0.95, 0.95, 0.95, 0.82, 0.82, 0.89, 0.92];
+        for (race, expected) in (1..).zip(scales) {
+            let look = kuluu_snapshot::Mannequin {
+                race,
+                pose: 0,
+                look: [0; 9],
+            };
+            let loaded = load_mannequin(&root, look).expect("installed mannequin");
+            let scale = mannequin_scale(&loaded);
+            assert!((scale - expected).abs() < 1e-6, "race {race}: {scale}");
+        }
+    }
 
     /// Skips without an install, as the other DAT tests of this crate do.
     #[test]
