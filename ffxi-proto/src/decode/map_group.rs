@@ -46,18 +46,18 @@ mod tests {
             body.extend_from_slice(&value.to_le_bytes());
         }
         assert_eq!(
-            MapGroup::decode(&body),
-            Ok(MapGroup {
+            MapGroup::decode(&body).unwrap(),
+            MapGroup {
                 unique_no: 0x0100_0007,
                 zone: 230,
                 x: 10.5,
                 y: 33.25,
                 z: -2.0,
-            })
+            }
         );
-        assert_eq!(
+        assert!(matches!(
             MapGroup::decode(&body[..19]),
             Err(DecodeError::Truncated(MapGroup::SIZE, 19))
-        );
+        ));
     }
 }

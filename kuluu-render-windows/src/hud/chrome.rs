@@ -640,7 +640,7 @@ pub struct TopRuleGap(pub Option<[f32; 2]>);
 
 /// The full-width top rule layer of a panel without a title row.
 #[derive(Component)]
-struct TopRuleLayer;
+pub(super) struct TopRuleLayer;
 
 /// [`rule`] broken between `near` and `far` points from the right end, fading
 /// out toward the break from both sides.
@@ -662,7 +662,7 @@ fn gapped_rule(color: Color, [near, far]: [f32; 2]) -> BackgroundGradient {
 
 /// Redraws the top rule of each panel with a [`TopRuleGap`] to match it. Runs
 /// after [`apply_panel_chrome`], which spawns that rule whole.
-pub fn sync_top_rule_gap(
+pub(super) fn sync_top_rule_gap(
     panels: Query<(&PanelChrome, &TopRuleGap, &Children)>,
     mut rules: Query<&mut BackgroundGradient, With<TopRuleLayer>>,
 ) {
