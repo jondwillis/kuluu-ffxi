@@ -140,13 +140,19 @@ The reference restores each character's saved zoom (`USER/<hex charid>/cnf.dat` 
 A `run-client.py` launch starts Kuluu at 350. Add `--match-focal` to set the Kuluu zoom to the reference focal first.
 Key-drive `{"camera":{"focal":F}}` sets it directly. Evidence: `docs/zone-in-focal-rule-observations-20261222.json`.
 
-Rules for `!addtime`:
+Change server time only with `scripts/vana_step.py`. Do not type `!addtime` yourself.
+A large forward jump, or any backward one, drops every logged-in session.
 
-- It sets an absolute server-wide offset from the real clock. It does not add.
-- Send it only to your own local or lock server. `scripts/world_state_guard.py` refuses it on shared `xi-trial`.
-- A large forward jump drops sessions. Jump before you log in, or relaunch both clients after it.
-- The reference applies the offset only at zone-in. Zone both clients after the jump.
-- A running Kuluu client can ignore it until a fresh launch. Read the hour with `preflight` after the jump.
+```sh
+python3 scripts/vana_step.py --at 17:00 --agent SOCK --key-drive K --ref-port P   # next dusk
+python3 scripts/vana_step.py --offset 2400 --ref-port P                           # an offset from vana_time.py
+python3 scripts/vana_step.py --status --ref-port P                                # offset in force
+```
+
+- It sends forward jumps of at most 40 s, 4 s apart, and refuses a backward move. A Vana'diel day takes about 7 minutes.
+- It refuses shared `xi-trial`. Use your own local or lock server, and a sending character with GM level 5.
+- The reference applies the offset only at zone-in. Zone both clients afterwards.
+- A running Kuluu client can ignore it until a fresh launch. Read the hour with `preflight` afterwards.
 - Two local servers keep separate offsets. Compare weekdays, because the weekday changes the sun tint.
 
 ## Shell on the Mac hosts

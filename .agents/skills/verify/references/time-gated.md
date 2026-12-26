@@ -11,17 +11,21 @@ Move the server clock on a leased local server, or seed the state.
 - `!setweather` changes the whole current zone. Treat it like a clock change.
 - Character-local routes are safe on a shared server for your own leased character: `!pos`, `!additem`, `!addkeyitem`, `!exec player:setCharVar(...)`.
 - `!addtime` needs `gmlevel` 5. `!setweather` and `!time` need `gmlevel` 1.
-- `!addtime N` is absolute from the real clock. A new call replaces the old offset. `!addtime 0` restores.
+- `!addtime N` is absolute from the real clock. A new call replaces the old offset.
+- With clients logged in, set the clock only with `python3 scripts/vana_step.py`. It never moves backward.
+  To return to the real clock, log both clients out, then release the server.
 - `lock release` stops the stack. That clears the offset, because it is process state.
 - The Vana'diel clock runs 25 times faster than the earth clock. A day is 57.6 min and an hour is 144 s.
 - The clock keeps running after you send the line. Land 5 Vana'diel minutes early and act within 10 s.
-- Send the line before the capture. Read `!time` on both clients and record it. A clock mismatch between runs breaks lighting comparisons.
+- Move the clock before the capture. Read `!time` on both clients and record it. A clock mismatch between runs breaks lighting comparisons.
 - GM chat lines over 136 bytes are dropped. Keep `!exec` lines under 130 bytes.
 - Nil-check dynamic entity results in `!exec` lines, for example `GetNPCByID`.
 
 ## Tool
 
 `python3 scripts/vana_time.py` prints GM lines. It never connects to a server.
+Give its `addtime_seconds` to `vana_step.py --offset`. If that is refused as backward, add one period:
+864 s for an airship, 900 s for a chocobo race, 3456 s for a Vana'diel day.
 
 ```sh
 python3 scripts/vana_time.py now                                  # Vana'diel time, weekday, moon
