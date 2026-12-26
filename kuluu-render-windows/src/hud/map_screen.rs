@@ -157,6 +157,27 @@ fn panel_region(mode: MapSubMode) -> HudRegion {
     }
 }
 
+/// The Wide Scan list's row pitch: two wrapped lines. A one-line name is
+/// centred in the same row, so a wrapped name reads as one entry.
+const WIDESCAN_ROW_PITCH: style::Length = menu_list::WRAPPED_LINE_HEIGHT.times(2.0);
+
+/// The panel's padding and row pitch in `mode`. The reference Wide Scan list
+/// runs its names from close to the left edge to the scrollbar, so it takes no
+/// side padding.
+fn panel_box(mode: MapSubMode) -> (UiRect, menu_list::RowPitch) {
+    let frame = crate::hud::chrome::menu_frame().0.padding;
+    if mode == MapSubMode::WideScan {
+        let padding = UiRect {
+            left: Val::ZERO,
+            right: Val::ZERO,
+            ..frame
+        };
+        (padding, menu_list::RowPitch(WIDESCAN_ROW_PITCH))
+    } else {
+        (frame, menu_list::RowPitch(menu_list::ROW_HEIGHT))
+    }
+}
+
 /// Rows in the reusable panel pool — sized for the Change Map zone list, the
 /// longest submode list.
 pub const PANEL_ROWS: usize = 24;
@@ -1241,6 +1262,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // (research/XiEvents/OpCodes/0x0067.md).
             MapPanelRoot,
             MenuList::default(),
+            panel_box(MapSubMode::default()).1,
             HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
             n,
@@ -1733,7 +1755,15 @@ pub(super) fn update_map_panel(
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
     party: Res<crate::hud::map_party_markers::MapPartySnapshot>,
-    mut panel_root_q: Query<(&mut Node, &mut HudPlace, &mut MenuList), With<MapPanelRoot>>,
+    mut panel_root_q: Query<
+        (
+            &mut Node,
+            &mut HudPlace,
+            &mut MenuList,
+            &mut menu_list::RowPitch,
+        ),
+        With<MapPanelRoot>,
+    >,
     mut title_q: Query<&mut Text, (With<MapPanelTitle>, Without<MapGridLabel>)>,
     mut grid_anchor_q: Query<&mut Node, (With<MapGridAnchor>, Without<MapPanelRoot>)>,
 ) {
@@ -1753,7 +1783,12 @@ pub(super) fn update_map_panel(
         };
         panel_list(&map_state, &rows, start, visible)
     });
-    if let Ok((mut node, mut place, mut list)) = panel_root_q.single_mut() {
+    if let Ok((mut node, mut place, mut list, mut pitch)) = panel_root_q.single_mut() {
+        let (padding, want_pitch) = panel_box(map_state.mode);
+        if node.padding != padding {
+            node.padding = padding;
+        }
+        pitch.set_if_neq(want_pitch);
         let region = panel_region(map_state.mode);
         if place.region != region {
             place.region = region;
@@ -1832,6 +1867,16 @@ mod tests {
             &ChangeMapCatalog::default(),
             &[],
         )
+    }
+
+    #[test]
+    fn the_wide_scan_list_takes_the_whole_width_and_two_lines_a_row() {
+        let (scan, pitch) = panel_box(MapSubMode::WideScan);
+        assert_eq!((scan.left, scan.right), (Val::ZERO, Val::ZERO));
+        assert!(pitch.0 == menu_list::WRAPPED_LINE_HEIGHT.times(2.0));
+        let (markers, pitch) = panel_box(MapSubMode::Markers);
+        assert_eq!(markers, crate::hud::chrome::menu_frame().0.padding);
+        assert!(pitch.0 == menu_list::ROW_HEIGHT);
     }
 
     #[test]
