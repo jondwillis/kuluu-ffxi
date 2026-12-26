@@ -1591,11 +1591,11 @@
    "family": "transport",
    "scenario": "Phanauet barge ride: drawn voyage position after a shared zone-in",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu and the reference differ by -1.5 to +1.8 s of voyage time over four zone-ins (before the change 4.6 to 7.3 s); one ride was within 0.6 s.",
+   "reason_class": "undecided",
+   "reason": "After a shared zone-in Kuluu draws the barge 0.6 to 1.0 s behind the reference (was 4.6 to 7.3 s). Both lag the server clock by a growing amount at the same rate (0.0242 and 0.0230 s per s; difference 0.0012), so neither is constant within 0.006 s per s against the server clock. The check wording needs a decision: compare drift between clients, not against the server.",
    "bead": "kuluu-next-dwfc.26",
-   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json",
-   "identity": "w632-39d42d10d"
+   "evidence": "artifacts/implement-084c-w671/dwfc26/result.txt",
+   "identity": "084c-w671-2b0a693c4-local"
   }
  ]
 }

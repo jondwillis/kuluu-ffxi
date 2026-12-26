@@ -1613,12 +1613,11 @@
   {
    "family": "content",
    "scenario": "Campaign Region Info with synthetic 0x071 mode 2: Controlled Areas, Allied Notes and front markers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.24",
-   "evidence": "artifacts/implement-084c-w590/zdd2324/camp_kuluu.png; artifacts/implement-084c-w403/stored/p1_campaign_ref.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 91c4d761c, 2026-12-25: the sword now marks the same two areas. Still differs: it points up and right (hilt lower left); the reference sword points down and left (hilt upper right).",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w671/zdd2324/sword_crops.png; pair.png",
+   "reason": "Kuluu 2b0a693c4, 2026-12-26: the same injection puts the sword on the same two area markers, point down-left and hilt up-right in both. Controlled Areas 7/6/5/8 and Allied Notes 12345 agree. The nation-marker panel is not part of this row (kuluu-next-zdd.23.19).",
+   "identity": "084c-w671-2b0a693c4-local"
   },
   {
    "family": "content",
