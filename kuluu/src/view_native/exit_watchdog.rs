@@ -1,3 +1,5 @@
+use bevy::app::OnAppExitSystems;
+use bevy::prelude::{App, AppExit, IntoScheduleConfigs, Last, MessageReader};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::time::Duration;
 
@@ -34,11 +36,27 @@ pub fn note_complete() {
     COMPLETE.store(true, Ordering::SeqCst);
 }
 
+/// Arms the watchdog in the frame that requests the exit.
+pub(super) fn configure(app: &mut App) {
+    on_exit_request(app, arm);
+}
+
+/// Runs `arm` in the set that follows Bevy's own request for a closed window. The window
+/// runner starts no frame after a request, so an earlier system can miss it.
+fn on_exit_request(app: &mut App, arm: fn()) {
+    let arm_on_request = move |mut exits: MessageReader<AppExit>| {
+        if exits.read().next().is_some() {
+            arm();
+        }
+    };
+    app.add_systems(Last, arm_on_request.in_set(OnAppExitSystems));
+}
+
 #[allow(
     clippy::disallowed_methods,
     reason = "The exit watchdog uses its own blocking thread."
 )]
-pub fn arm() {
+fn arm() {
     if ARMED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -92,4 +110,26 @@ pub fn arm() {
                 std::process::exit(0);
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::window::{ExitCondition, WindowPlugin};
+
+    #[test]
+    fn the_frame_that_closes_the_last_window_arms_the_watchdog() {
+        static ARMS: AtomicU8 = AtomicU8::new(0);
+        let mut app = App::new();
+        on_exit_request(&mut app, || {
+            ARMS.fetch_add(1, Ordering::SeqCst);
+        });
+        app.add_plugins(WindowPlugin {
+            primary_window: None,
+            exit_condition: ExitCondition::OnAllClosed,
+            ..Default::default()
+        });
+        app.update();
+        assert_eq!(ARMS.load(Ordering::SeqCst), 1);
+    }
 }

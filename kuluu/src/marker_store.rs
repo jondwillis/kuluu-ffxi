@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use anyhow::{anyhow, Context, Result};
 use bevy::app::{App, AppExit, Last, Plugin, Update};
-use bevy::prelude::{DetectChanges, MessageReader, Res, ResMut, Resource};
+use bevy::prelude::{DetectChanges, IntoScheduleConfigs, MessageReader, Res, ResMut, Resource};
 use bevy::tasks::{IoTaskPool, TaskPool};
 use kuluu_render::hud::map_screen::{MapMarker, MapMarkers};
 use kuluu_render::snapshot::SceneState;
@@ -255,7 +255,10 @@ impl Plugin for MarkerStorePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(load_or_default())
             .add_systems(Update, sync_markers)
-            .add_systems(Last, flush_markers_on_exit);
+            .add_systems(
+                Last,
+                flush_markers_on_exit.in_set(bevy::app::OnAppExitSystems),
+            );
     }
 }
 

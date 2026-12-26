@@ -216,7 +216,10 @@ impl Plugin for KeyDrivePlugin {
             .add_systems(Startup, start_listener)
             .add_systems(First, key_drive_system.in_set(KeyDriveInjection))
             .add_systems(PostUpdate, input_injection::retire)
-            .add_systems(Last, stop_listener_on_exit);
+            .add_systems(
+                Last,
+                stop_listener_on_exit.in_set(bevy::app::OnAppExitSystems),
+            );
     }
 }
 

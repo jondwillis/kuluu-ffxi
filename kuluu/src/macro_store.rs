@@ -558,6 +558,7 @@ impl Plugin for MacroStorePlugin {
             .add_systems(
                 Last,
                 save_active_on_app_exit
+                    .in_set(bevy::app::OnAppExitSystems)
                     .run_if(in_state(AppPhase::InGame))
                     .run_if(has_dat_root),
             );

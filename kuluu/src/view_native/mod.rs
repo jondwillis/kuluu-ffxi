@@ -1020,13 +1020,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         spawn_schedule: OnEnter(AppPhase::InGame),
     });
 
-    app.add_systems(Update, arm_exit_watchdog_on_appexit);
-}
-
-fn arm_exit_watchdog_on_appexit(mut exits: MessageReader<AppExit>) {
-    if exits.read().next().is_some() {
-        exit_watchdog::arm();
-    }
+    exit_watchdog::configure(app);
 }
 
 // A zone change keeps AppPhase::InGame, so despawn_ingame_entities never runs there. The

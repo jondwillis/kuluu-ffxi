@@ -232,7 +232,12 @@ impl Plugin for RecentTellStorePlugin {
                     .run_if(|scene: Option<Res<SceneState>>| scene.is_some()),
             )
             .add_systems(OnExit(AppPhase::InGame), save_on_leave)
-            .add_systems(Last, save_on_app_exit.run_if(in_state(AppPhase::InGame)));
+            .add_systems(
+                Last,
+                save_on_app_exit
+                    .in_set(bevy::app::OnAppExitSystems)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
 }
 

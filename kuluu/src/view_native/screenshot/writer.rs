@@ -155,7 +155,7 @@ fn flush_on_exit(mut exits: MessageReader<AppExit>, mut writer: ResMut<Screensho
 
 pub(super) fn configure(app: &mut App) {
     app.init_resource::<ScreenshotWriter>()
-        .add_systems(Last, flush_on_exit);
+        .add_systems(Last, flush_on_exit.in_set(bevy::app::OnAppExitSystems));
 }
 
 #[cfg(test)]

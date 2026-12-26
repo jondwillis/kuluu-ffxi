@@ -441,7 +441,7 @@ pub(crate) fn configure(app: &mut App) {
             )
                 .chain(),
         )
-        .add_systems(Last, finish_on_exit);
+        .add_systems(Last, finish_on_exit.in_set(bevy::app::OnAppExitSystems));
 }
 
 #[cfg(test)]
