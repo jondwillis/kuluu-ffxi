@@ -8,8 +8,9 @@
 //!
 //! Config > Misc. 2 picks the palette's size and position. Compact keeps ten slots and the row
 //! height at about 55% of the Full slot pitch and clips longer titles. Dynamic starts at the left
-//! margin and moves right of the HP/MP/TP panel while that panel shows. Static always starts right
-//! of the panel's span. The host publishes [`MacroPaletteLayout`].
+//! margin and moves right of the HP/MP/TP panel's span while that panel or the battlefield
+//! time-limit box shows (docs/battlefield-time-limit-box-20261202.md section 5). Static always
+//! starts right of the span. The host publishes [`MacroPaletteLayout`].
 use std::collections::HashMap;
 
 use bevy::prelude::*;
@@ -19,6 +20,7 @@ use crate::hud::combat_vitals_presentation::CombatVitalsPresentationSet;
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::menu_cell_art::FOCUS_TINT;
 use crate::hud::menu_field::{self, MenuField, MenuFieldPlugin};
+use crate::hud::objective_utility::{ObjectiveCountdownShown, ObjectiveUtilitySet};
 use crate::hud::style::{space, Length};
 use crate::hud::typography::MenuLabelFace;
 
@@ -409,16 +411,16 @@ pub struct MacroPaletteLayout {
 
 impl MacroPaletteLayout {
     /// Whether the row starts right of the HP/MP/TP panel's span.
-    pub fn reserves_vitals(self, vitals_shown: bool) -> bool {
+    pub fn reserves_vitals(self, vitals_shown: bool, countdown_shown: bool) -> bool {
         match self.position {
-            MacroPalettePosition::Dynamic => vitals_shown,
+            MacroPalettePosition::Dynamic => vitals_shown || countdown_shown,
             MacroPalettePosition::Static => true,
         }
     }
 
     /// Distance from the viewport's left edge to the palette's frame.
-    pub fn left_inset(self, vitals_shown: bool) -> Length {
-        if self.reserves_vitals(vitals_shown) {
+    pub fn left_inset(self, vitals_shown: bool, countdown_shown: bool) -> Length {
+        if self.reserves_vitals(vitals_shown, countdown_shown) {
             space::MARGIN
                 .plus(crate::hud::combat_vitals_presentation::PANEL_WIDTH)
                 .plus(VITALS_GAP)
@@ -446,7 +448,8 @@ impl Plugin for MacroBarPlugin {
                 Update,
                 (update_macro_bar, layout_macro_bar)
                     .chain()
-                    .after(CombatVitalsPresentationSet),
+                    .after(CombatVitalsPresentationSet)
+                    .after(ObjectiveUtilitySet::Present),
             );
     }
 }
@@ -508,16 +511,17 @@ fn spawn_macro_bar(mut commands: Commands) {
         });
 }
 
-/// Applies the confirmed size and position to the one row. Runs when the
-/// choice or the vitals panel's presence changes.
+/// Applies the confirmed size and position to the one row.
 fn layout_macro_bar(
     layout: Res<MacroPaletteLayout>,
     vitals: Option<Res<CombatVitalsFrame>>,
+    countdown: Option<Res<ObjectiveCountdownShown>>,
     mut root_q: Query<&mut Node, (With<MacroBarRoot>, Without<MacroBarCell>)>,
     mut cell_q: Query<&mut Node, With<MacroBarCell>>,
 ) {
     let vitals_shown = vitals.as_ref().is_some_and(|frame| frame.0.is_some());
-    let left = layout.left_inset(vitals_shown).val();
+    let countdown_shown = countdown.is_some_and(|shown| shown.0);
+    let left = layout.left_inset(vitals_shown, countdown_shown).val();
     let width = layout.size.cell_width().val();
     if let Ok(mut root) = root_q.single_mut() {
         if root.left != left {
@@ -664,8 +668,8 @@ mod tests {
         assert_eq!(keys, [true; SLOTS_PER_ROW as usize]);
     }
 
-    /// Reference trial: Dynamic reserves the vitals span only while engaged,
-    /// Static always.
+    /// Dynamic reserves the span while the vitals panel or the time-limit box
+    /// shows, Static always.
     #[test]
     fn position_decides_when_the_row_clears_the_vitals_panel() {
         let dynamic = MacroPaletteLayout::default();
@@ -673,11 +677,38 @@ mod tests {
             position: MacroPalettePosition::Static,
             ..dynamic
         };
-        assert_eq!(dynamic.left_inset(false), space::MARGIN);
-        assert!(dynamic.left_inset(true) > dynamic.left_inset(false));
-        assert_eq!(fixed.left_inset(false), dynamic.left_inset(true));
-        assert_eq!(fixed.left_inset(true), dynamic.left_inset(true));
-        assert!(dynamic.left_inset(true).pt() >= space::MARGIN.pt() + 128.0);
+        let reserved = fixed.left_inset(false, false);
+        assert_eq!(dynamic.left_inset(false, false), space::MARGIN);
+        assert!(reserved.pt() >= space::MARGIN.pt() + 128.0);
+        for (vitals, countdown) in [(true, false), (false, true), (true, true)] {
+            assert_eq!(dynamic.left_inset(vitals, countdown), reserved);
+            assert_eq!(fixed.left_inset(vitals, countdown), reserved);
+        }
+    }
+
+    #[test]
+    fn the_row_moves_with_the_time_limit_box_and_ignores_an_omitted_one() {
+        fn left(app: &mut App) -> Val {
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&Node, With<MacroBarRoot>>()
+                .single(world)
+                .unwrap()
+                .left
+        }
+        let mut app = App::new();
+        app.init_resource::<MacroPaletteLayout>()
+            .add_systems(Startup, spawn_macro_bar)
+            .add_systems(Update, layout_macro_bar);
+        assert_eq!(left(&mut app), space::MARGIN.val(), "no box member");
+
+        app.insert_resource(ObjectiveCountdownShown(true));
+        let reserved = MacroPaletteLayout::default().left_inset(false, true);
+        assert_eq!(left(&mut app), reserved.val());
+
+        app.insert_resource(ObjectiveCountdownShown(false));
+        assert_eq!(left(&mut app), space::MARGIN.val());
     }
 
     #[test]

@@ -57,10 +57,11 @@ pub struct ObjectiveCountdownPlugin;
 impl Plugin for ObjectiveCountdownPlugin {
     fn build(&self, app: &mut App) {
         add_column(app).countdown = true;
-        app.add_systems(
-            Update,
-            countdown::update_countdown.in_set(ObjectiveUtilitySet::Present),
-        );
+        app.init_resource::<countdown::ObjectiveCountdownShown>()
+            .add_systems(
+                Update,
+                countdown::update_countdown.in_set(ObjectiveUtilitySet::Present),
+            );
     }
 }
 

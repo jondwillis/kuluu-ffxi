@@ -11,6 +11,12 @@ const BOX_WIDTH: Length = Length::points(128.0);
 const BOX_HEIGHT: Length = Length::points(24.0);
 const INSET: Length = Length::points(4.0);
 
+/// Whether the time-limit box is up, for HUD parts that make room beside it.
+/// Only [`super::ObjectiveCountdownPlugin`] publishes it, so it is absent when
+/// that member is omitted.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ObjectiveCountdownShown(pub bool);
+
 #[derive(Component)]
 pub(super) struct CountdownBox;
 
@@ -31,11 +37,13 @@ pub(super) fn now_unix_ms() -> u64 {
 pub(super) fn update_countdown(
     mut commands: Commands,
     state: Option<Res<SceneState>>,
+    mut shown_flag: ResMut<ObjectiveCountdownShown>,
     columns: Query<Entity, With<ObjectiveColumn>>,
     boxes: Query<Entity, With<CountdownBox>>,
     mut texts: Query<(&mut Text, &mut TextColor), With<CountdownText>>,
 ) {
     let countdown = state.and_then(|state| state.snapshot.objective.countdown);
+    shown_flag.set_if_neq(ObjectiveCountdownShown(countdown.is_some()));
     let Some(countdown) = countdown else {
         for open in &boxes {
             commands.entity(open).despawn();
