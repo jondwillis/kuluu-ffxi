@@ -46,11 +46,12 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for snow",
-   "status": "unverified",
-   "bead": "kuluu-next-h465k",
-   "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
-   "reason": "Snow has no stored reference frame. Rain and thunder have their own row.",
-   "identity": "d433-w83-9d8c492e0"
+   "status": "different",
+   "bead": "kuluu-next-y9tmb",
+   "evidence": "artifacts/implement-d433-w86/snow_icons_ref_left_kuluu_right.png; docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
+   "reason": "Orb shape and position match; Kuluu draws 14x14 px against 16x16 px.",
+   "identity": "d433-w86-cc53f0e44",
+   "reason_class": "needs-fix"
   },
   {
    "family": "hud",
@@ -547,11 +548,12 @@
   {
    "family": "hud",
    "scenario": "Draw order: the event choice box draws over the chat log and stays clear of the party box",
-   "status": "unverified",
-   "bead": "kuluu-next-2zjkf",
-   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json; docs/hud-draw-order-check-implement-d433-w83-20261225.json",
-   "identity": "november",
-   "reason": "Kuluu 9d8c492e0: the box is clear of the party box but ends above the chat log at 800x310, so no overlap with the log was seen."
+   "status": "different",
+   "bead": "kuluu-next-mbu6k",
+   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
+   "identity": "d433-w86-cc53f0e44",
+   "reason": "At 640x240 the reference log has 10 rows under the choice box; the Kuluu log has 7 rows, stops below the clock, and never reaches the box.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "hud",
@@ -570,6 +572,26 @@
    "bead": "kuluu-next-hnb3t",
    "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
    "identity": "d433-w83-9d8c492e0"
+  },
+  {
+   "family": "hud",
+   "scenario": "Map screen: the Target panel is hidden while the Map is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cc53f0e44 keeps the Target panel on the Map screen; the reference hides it with a target selected.",
+   "bead": "kuluu-next-tkxi5",
+   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
+   "identity": "d433-w86-cc53f0e44"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the party box draws over the menu cursor in a short window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the cursor solid over the party box; the reference draws it under the box.",
+   "bead": "kuluu-next-bk742",
+   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
+   "identity": "d433-w86-cc53f0e44"
   }
  ]
 }
