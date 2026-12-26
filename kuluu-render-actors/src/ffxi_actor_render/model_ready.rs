@@ -112,6 +112,7 @@ mod tests {
             char_flags: Default::default(),
             monstrosity: false,
             costume: None,
+            monster_name: None,
         }
     }
 

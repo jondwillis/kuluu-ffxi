@@ -459,7 +459,7 @@ enum PendingActionDispatch {
         flinch: bool,
     },
     /// A routine an event started and that had not loaded when the event ended. It runs
-    /// without its camera stages, so no late route takes the camera back (kuluu-next-htkkp).
+    /// without its camera stages, so no late route takes the camera back.
     AfterEvent(Box<PendingActionDispatch>),
 }
 
@@ -1811,21 +1811,9 @@ pub fn poll_action_dat_tasks(
                     }
                     continue;
                 };
-                let assets = if let Some(parsed_b) = &parsed_b {
-                    let mut merged = (*parsed.assets).clone();
-                    let mut a_ids: std::collections::HashSet<ffxi_dat::datid::DatId> =
-                        merged.animations.iter().map(|an| an.id).collect();
-                    merged.animations.extend(
-                        parsed_b
-                            .assets
-                            .animations
-                            .iter()
-                            .filter(|an| a_ids.insert(an.id))
-                            .cloned(),
-                    );
-                    Arc::new(merged)
-                } else {
-                    Arc::clone(&parsed.assets)
+                let assets = match &parsed_b {
+                    Some(b) => assets_with_animations_of(&parsed.assets, &b.assets),
+                    None => Arc::clone(&parsed.assets),
                 };
                 if event_ended {
                     drop_camera_stages(&mut active);
@@ -1869,6 +1857,18 @@ pub fn poll_action_dat_tasks(
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+/// `a` with the animations of `b` whose ids `a` does not have.
+#[cfg(not(target_arch = "wasm32"))]
+fn assets_with_animations_of(a: &ActionAssets, b: &ActionAssets) -> Arc<ActionAssets> {
+    let mut merged = a.clone();
+    let mut ids: std::collections::HashSet<ffxi_dat::datid::DatId> =
+        merged.animations.iter().map(|an| an.id).collect();
+    merged
+        .animations
+        .extend(b.animations.iter().filter(|an| ids.insert(an.id)).cloned());
+    Arc::new(merged)
 }
 
 /// Removes the stages of a routine that would take the camera.
