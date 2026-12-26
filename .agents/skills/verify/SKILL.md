@@ -422,8 +422,10 @@ With no recent input there is no notification and no delay. Input that the last 
 - Lease without a cue: `capture_keydrive.py --burst`. A burst takes no input, and Kuluu records a covered window through its offscreen route.
   A client built before c9975ab79 gives blank frames when its window is covered.
 - No lease: key-drive input and `screenshot` requests, GPU-target reads, and `game_screenshot` or `game_keys` calls to the reference.
-- Do not show the cue for a span that takes no input or focus. Use `hold(cue=False)`, or `focus_cue.py hold --quiet`, when it needs only the lease.
-- Wrap another command: `python3 scripts/focus_cue.py hold --note <bead> --needs 'the mouse' -- COMMAND...`. Nested holds do nothing.
+- Do not show the cue for a span that takes no input or focus. Use `hold(cue=False)` when it needs only the lease.
+- Wrap a capture script: `python3 scripts/focus_cue.py hold --note <bead> -- COMMAND...`. It takes the lease silently.
+  Add `--needs 'the mouse'` only when the command takes input or focus; that shows the cue.
+  A nested hold takes no second lease. An input span inside a silent hold still shows the cue.
 - A busy lease makes the next needer wait (poll every 5 s, default limit 30 min, exit 75). Each hold ends at exit, on an exception, or on SIGINT, SIGTERM, or SIGHUP.
 - The lease store can be unreachable. The span then runs without the lease. `KULUU_FOCUS_LEASE=off` skips lease and cue.
 - Kuluu appends ` [<text>]` to its window title when `KULUU_TRIAL_TITLE_TAG=<text>` is set. No launcher sets it.

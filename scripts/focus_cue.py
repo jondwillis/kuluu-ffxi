@@ -8,6 +8,7 @@ The cue draws nothing over a client window, so it never changes a captured frame
 
 A span that only must not overlap another one, such as a frame burst, uses `hold(cue=False)`.
 Run any command under the lease: `python3 scripts/focus_cue.py hold --note BEAD -- COMMAND...`.
+Add `--needs 'the mouse'` when the command takes input or focus; only then does the cue show.
 Set KULUU_FOCUS_LEASE=off to skip the lease and the cue (offline tests).
 """
 import argparse
@@ -39,6 +40,7 @@ EXTRA_SECONDS = 20.0
 DEFAULT_NEEDS = 'the keyboard, the mouse, or window focus'
 # Its modification time is the end of the last span on this host.
 SPAN_END = Path(tempfile.gettempdir()) / 'kuluu-focus-span-end'
+SILENT, CUED = 'silent', 'cued'
 _depth = 0
 
 
@@ -183,12 +185,15 @@ def hold(note='', ttl='30m', wait_timeout=1800.0, runner=default_runner, sleep=t
 
     `needs` completes "a trial needs ..." in the notification. `cue=False` takes the lease silently.
 
-    Nested holds, in this process or in a child that inherits KULUU_FOCUS_HELD, do nothing. The lease
+    A nested hold, in this process or in a child that inherits KULUU_FOCUS_HELD, takes no second lease.
+    It does nothing, unless it needs the cue and the outer hold is silent; then it shows the cue. The lease
     ends when the body exits by return, exception, SIGINT, SIGTERM, or SIGHUP. A lease store that
     cannot be reached lets the body run without it, because a trial must not stall on it.
     """
     global _depth
-    if _depth or os.environ.get(HELD_ENV) or os.environ.get(OFF_ENV) == 'off':
+    outer = os.environ.get(HELD_ENV)
+    nested = bool(_depth or outer)
+    if os.environ.get(OFF_ENV) == 'off' or (nested and not (cue and outer == SILENT)):
         _depth += 1
         try:
             yield
@@ -199,7 +204,7 @@ def hold(note='', ttl='30m', wait_timeout=1800.0, runner=default_runner, sleep=t
     deadline = clock() + wait_timeout
     announced = False
     leased = False
-    while True:
+    while not nested:
         code = runner(lease_command('acquire', res, ttl, note))
         if code == 0:
             leased = True
@@ -214,7 +219,7 @@ def hold(note='', ttl='30m', wait_timeout=1800.0, runner=default_runner, sleep=t
             raise FocusBusy(res)
         sleep(poll)
     _depth += 1
-    os.environ[HELD_ENV] = '1'
+    os.environ[HELD_ENV] = CUED if cue else SILENT
     flag = None
     helper = None
     warned = False
@@ -252,7 +257,10 @@ def hold(note='', ttl='30m', wait_timeout=1800.0, runner=default_runner, sleep=t
     finally:
         stop.set()
         _depth -= 1
-        os.environ.pop(HELD_ENV, None)
+        if outer:
+            os.environ[HELD_ENV] = outer
+        else:
+            os.environ.pop(HELD_ENV, None)
         if flag:
             with contextlib.suppress(OSError):
                 os.remove(flag)
@@ -332,8 +340,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='cmd', required=True)
     h = sub.add_parser('hold', help='Run a command under the focus lease and cue.')
     h.add_argument('--note', default='')
-    h.add_argument('--needs', default=DEFAULT_NEEDS, help='what the command takes; shown in the notification')
-    h.add_argument('--quiet', action='store_true', help='take the lease only: the command needs no input or focus')
+    h.add_argument('--needs', help=f'what the command takes, such as "{DEFAULT_NEEDS}"; shows the cue')
     h.add_argument('--ttl', default='30m')
     h.add_argument('--wait-timeout', type=float, default=1800.0)
     h.add_argument('command', nargs=argparse.REMAINDER)
@@ -347,7 +354,7 @@ def main(argv=None):
     if not command:
         parser.error('hold needs a command after --')
     try:
-        with hold(args.note, args.ttl, args.wait_timeout, cue=not args.quiet, needs=args.needs):
+        with hold(args.note, args.ttl, args.wait_timeout, cue=bool(args.needs), needs=args.needs or DEFAULT_NEEDS):
             return subprocess.call(command)
     except FocusBusy as busy:
         print(f'[focus] still held after the wait: {busy}', file=sys.stderr)
