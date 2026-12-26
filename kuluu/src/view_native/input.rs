@@ -2619,6 +2619,21 @@ pub fn dispatch_movement_system(
             // with the platform actor. Grounding now would drop it to the pit floor.
             locals.deck_wait_secs += time.delta_secs();
         } else if let kuluu_render::dat_mzb::SeedResolution::Floor(floor_z) = resolution {
+            let wire = [basis_pos.x, basis_pos.y, basis_pos.z];
+            tracing::debug!(
+                target: "input_trace",
+                ?wire,
+                floor_z,
+                waited_secs = locals.deck_wait_secs,
+                ride_height = ?env.elevators.ride_height(wire),
+                deck_pending = env.elevators.deck_pending(
+                    wire,
+                    kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
+                ),
+                shaft_count = env.elevators.shafts.len(),
+                deck_heights = ?env.elevators.heights,
+                "Ground seed clears on a floor"
+            );
             locals.deck_wait_secs = 0.0;
             let floor_z = seed_floor_on_deck(&env.elevators, basis_pos, floor_z);
             locals.ground_seed = false;
