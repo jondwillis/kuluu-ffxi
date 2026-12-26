@@ -9,8 +9,8 @@
 //! the floor grid does not. The cursor mark stands over the footprint. The
 //! module moves the Layout camera so the cursor stays at the frame centre. The
 //! dialog input owner steps the cursor and sends the placement; the session
-//! owns the levels and the packets.
-//! Placed furniture is drawn without this plugin.
+//! owns the levels and the packets. The selected or carried mannequin pulses
+//! in brightness. Placed furniture is drawn without this plugin.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{MeshVertexBufferLayoutRef, PrimitiveTopology};
@@ -23,7 +23,7 @@ use bevy::render::render_resource::{
     AsBindGroup, CompareFunction, DepthBiasState, RenderPipelineDescriptor,
     SpecializedMeshPipelineError,
 };
-use kuluu_render_actors::ffxi_actor_render::PropActorLoad;
+use kuluu_render_actors::ffxi_actor_render::{PropActorColour, PropActorLoad};
 use kuluu_snapshot::{FurnishingPlacement, LayoutCell, LayoutEdit, SceneSnapshot};
 
 use crate::mog_house::{
@@ -31,6 +31,7 @@ use crate::mog_house::{
     PlacedFurniture, UnlitFurnitureModel,
 };
 use ffxi_dat::furnishing::CursorObject;
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
@@ -323,6 +324,7 @@ impl Plugin for MogLayoutPlugin {
                     show_layout_preview,
                     carry_placed_mannequin,
                     tint_layout_preview,
+                    pulse_selected_mannequin,
                 )
                     .chain()
                     .before(MogLayoutCameraSet)
@@ -1152,6 +1154,88 @@ fn carry_placed_mannequin(
     }
 }
 
+/// The colour byte the selected actor starts its pulse at, its step per
+/// routine frame, the bounds it turns at and the value it restarts from below
+/// the low one (`FFXiMain.dll` 30261102_0 VA 0x101CFFB0, 0x101CFED0).
+const PULSE_START: i32 = 0x80;
+const PULSE_STEP: i32 = 8;
+const PULSE_LOW: i32 = 0x20;
+const PULSE_HIGH: i32 = 0xFF;
+const PULSE_RESTART: i32 = 0x40;
+
+/// The colour of a pulse `frames` routine frames after it started.
+fn pulse_colour(frames: u32) -> PropActorColour {
+    let (mut value, mut step) = (PULSE_START, -PULSE_STEP);
+    for _ in 0..frames {
+        value += step;
+        if value < PULSE_LOW {
+            (value, step) = (PULSE_RESTART, PULSE_STEP);
+        } else if value > PULSE_HIGH {
+            (value, step) = (PULSE_HIGH, -PULSE_STEP);
+        }
+    }
+    PropActorColour(value as u8)
+}
+
+/// The frames of one pulse before it first restarts, and of each cycle after.
+const PULSE_LEAD_FRAMES: u32 = 13;
+const PULSE_CYCLE_FRAMES: u32 = 52;
+
+/// The pulsing furnishing: whether it is being placed, which it is, and when
+/// the pulse started in seconds.
+type PulseClock = Option<(bool, (u8, u8), f32)>;
+
+/// Pulses the brightness of the selected or carried mannequin. A new selection
+/// or placement starts the pulse again; a step of the placement cursor does
+/// not. The reference pulsed no other furnishing that was observed: a carried
+/// bed stayed steady.
+fn pulse_selected_mannequin(
+    mut commands: Commands,
+    time: Res<Time>,
+    cursor: Res<MogLayoutCursor>,
+    mut clock: Local<PulseClock>,
+    placed: Query<(Entity, &PlacedFurniture, Option<&PropActorColour>)>,
+    previews: Query<(Entity, Option<&PropActorColour>), With<LayoutPreview>>,
+) {
+    let placing = cursor.edit.is_some();
+    let target = cursor
+        .edit
+        .map(|edit| (edit.container, edit.slot))
+        .or(cursor.object);
+    let now = time.elapsed_secs();
+    *clock = target.map(|target| {
+        clock
+            .filter(|&(was_placing, was, _)| (was_placing, was) == (placing, target))
+            .unwrap_or((placing, target, now))
+    });
+    let frames = clock.map_or(0, |(.., start)| ((now - start) * ROUTINE_FPS) as u32);
+    let pulse = pulse_colour(match frames.checked_sub(PULSE_LEAD_FRAMES) {
+        Some(past) => PULSE_LEAD_FRAMES + past % PULSE_CYCLE_FRAMES,
+        None => frames,
+    });
+    let mut paint = |entity, held: Option<&PropActorColour>, colour: PropActorColour| {
+        if held.copied().unwrap_or(PropActorColour::NEUTRAL) != colour {
+            commands.entity(entity).insert(colour);
+        }
+    };
+    for (entity, furniture, held) in &placed {
+        if furniture.0.mannequin.is_none() {
+            continue;
+        }
+        let selected = target == Some((furniture.0.container, furniture.0.slot));
+        let colour = if selected {
+            pulse
+        } else {
+            PropActorColour::NEUTRAL
+        };
+        paint(entity, held, colour);
+    }
+    // Only a mannequin's preview is an actor, and only an actor reads the colour.
+    for (entity, held) in &previews {
+        paint(entity, held, pulse);
+    }
+}
+
 /// Gives each new preview mesh a bright, translucent copy of its material.
 fn tint_layout_preview(
     mut commands: Commands,
@@ -1255,6 +1339,20 @@ mod tests {
             assert!(cells.contains(&free), "{free:?}");
         }
         assert_eq!(free_cells(1, &[]).len(), 20 * 26);
+    }
+
+    /// The reference's selected mannequin went darker, brighter than rest and
+    /// back, about once a second.
+    #[test]
+    fn the_pulse_turns_at_its_bounds_and_repeats() {
+        assert_eq!(pulse_colour(0), PropActorColour::NEUTRAL);
+        assert_eq!(pulse_colour(1), PropActorColour(0x78));
+        assert_eq!(pulse_colour(12), PropActorColour(0x20));
+        assert_eq!(pulse_colour(PULSE_LEAD_FRAMES), PropActorColour(0x40));
+        assert_eq!(pulse_colour(PULSE_LEAD_FRAMES + 24), PropActorColour(0xFF));
+        let cycle = |frame| pulse_colour(PULSE_LEAD_FRAMES + frame);
+        assert_eq!(cycle(0), cycle(PULSE_CYCLE_FRAMES));
+        assert!((1..PULSE_CYCLE_FRAMES).all(|frame| cycle(frame) != cycle(0)));
     }
 
     #[test]
