@@ -4817,12 +4817,11 @@
   {
    "family": "npc",
    "scenario": "Event 758 dialogue: pause length before three lines",
-   "status": "different",
-   "reason": "Paired 2026-12-25, Kuluu d58be4bf0, 3 runs. 'Lack of reaction' and 'There is but one thing' agree within 0.01 s. 'Oh my' is 0.105 s shorter (0.478 vs 0.583 median): the emote wait at 1124 holds 3 to 4 updates against 6. A fourth pause, not in that measurement, also differs: 0x99 at 2039 to the message at 2059 is 0.849 vs 0.996 s median (same captures, implement-d433-w67).",
+   "status": "matched",
+   "reason": "Kuluu c6c862cd8 2026-12-25, 3 runs against stored reference medians: Oh my .577-.612 vs .583, Lack 3.772-3.807 vs 3.781, One thing 1.087-1.089 vs 1.097, 0x99@2039 to 2059 .953-.987 vs .996 (all within 0.1 s).",
    "bead": "kuluu-next-yxn4.24",
-   "evidence": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/event-758-pauses-recheck-implement-d433-w76-20261225.json",
+   "identity": "november"
   },
   {
    "family": "npc",

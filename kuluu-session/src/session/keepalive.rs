@@ -10,6 +10,31 @@ use super::*;
 /// reports the zone change.
 const ZONE_OUT_HOLD: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// From the 0x00B of a Mog House exit or floor change to the new connection's
+/// login. The pinned reference put its first login datagram on the wire 2.76 to
+/// 2.85 s after its last datagram on the old connection, and that last datagram
+/// went about 0.4 s after the 0x00B. Kuluu sends nothing after the 0x00B, so it
+/// counts from the 0x00B
+/// (docs/zone-login-send-time-observation-implement-d433-w79-20261225.json).
+const EXIT_LOGIN_AFTER_LOGOUT: std::time::Duration = std::time::Duration::from_millis(3200);
+
+/// The pause before the login on a new map connection after any other zone
+/// change. The reference waits longer on a walked zone line (same record), and
+/// this value does not follow it.
+const RECONNECT_LOGIN_PAUSE: std::time::Duration = std::time::Duration::from_millis(1500);
+
+/// How long a new map connection waits before its login. `exit_login_at` is set
+/// by a fading Mog House exit or floor change, and is never more than
+/// [`EXIT_LOGIN_AFTER_LOGOUT`] ahead.
+pub(super) fn login_pause(
+    exit_login_at: Option<std::time::Instant>,
+    now: std::time::Instant,
+) -> std::time::Duration {
+    exit_login_at.map_or(RECONNECT_LOGIN_PAUSE, |at| {
+        at.saturating_duration_since(now)
+    })
+}
+
 /// How long after its confirm a fading Mog House exit blocks a second one while
 /// its answer is missing. The viewer releases its hold after the same span
 /// (`ZONE_LINE_HOLD_TIMEOUT_SECS`). The reference was not observed here.
@@ -192,6 +217,8 @@ struct Keepalive<'a> {
     event_tick: tokio::time::Interval,
     reconnect_addr: Option<std::net::SocketAddr>,
     reconnect_via_zoneline: Option<u32>,
+    /// When the reconnect after a fading Mog House exit sends its login.
+    exit_login_at: Option<std::time::Instant>,
     terminal_disconnect: bool,
     last_reqlogout_shutdown: bool,
     pending_maprect: Option<(std::time::Instant, u32)>,
@@ -337,6 +364,7 @@ impl<'a> Keepalive<'a> {
         let reconnect_addr: Option<std::net::SocketAddr> = None;
 
         let reconnect_via_zoneline: Option<u32> = None;
+        let exit_login_at: Option<std::time::Instant> = None;
         let terminal_disconnect = false;
         // The terminal 0x00B disconnect reason uses the last 0x0E7 request
         // to distinguish /shutdown from /logout. Default to logout when
@@ -492,6 +520,7 @@ impl<'a> Keepalive<'a> {
             event_tick,
             reconnect_addr,
             reconnect_via_zoneline,
+            exit_login_at,
             terminal_disconnect,
             last_reqlogout_shutdown,
             pending_maprect,
@@ -1641,7 +1670,12 @@ impl<'a> Keepalive<'a> {
             if logout.is_zone_change() {
                 let new_addr = parse_logout_addr(&logout, self.map.server_addr());
                 tracing::info!(server_reported = %new_addr, "0x00B LOGOUT zone change decoded");
-                let since_exit = self.mog_exit.take().map(|exit| exit.confirmed_at.elapsed());
+                let logout_at = std::time::Instant::now();
+                let exit = self.mog_exit.take();
+                self.exit_login_at = exit
+                    .filter(|exit| exit.unsent.is_none())
+                    .map(|_| logout_at + EXIT_LOGIN_AFTER_LOGOUT);
+                let since_exit = exit.map(|exit| exit.confirmed_at.elapsed());
                 tokio::time::sleep(zone_report_hold(since_exit)).await;
                 self.ctx.cutscene.end(
                     crate::event_dialog::EventSessionExit::ZoneChanged,
@@ -2318,6 +2352,7 @@ impl<'a> Keepalive<'a> {
             Ok(MapOutcome::Reconnect {
                 new_addr: addr,
                 via_zoneline: self.reconnect_via_zoneline,
+                exit_login_at: self.exit_login_at,
             })
         } else {
             Ok(MapOutcome::Disconnected)
@@ -2329,7 +2364,10 @@ impl<'a> Keepalive<'a> {
 mod zone_report_tests {
     use std::time::Duration;
 
-    use super::{zone_report_hold, ZONE_OUT_HOLD};
+    use super::{
+        login_pause, zone_report_hold, EXIT_LOGIN_AFTER_LOGOUT, RECONNECT_LOGIN_PAUSE,
+        ZONE_OUT_HOLD,
+    };
 
     #[test]
     fn a_fading_exit_reports_its_zone_change_no_earlier_than_black() {
@@ -2339,6 +2377,25 @@ mod zone_report_tests {
         let late = Duration::from_millis(3500);
         assert_eq!(zone_report_hold(Some(late)), ZONE_OUT_HOLD);
         assert_eq!(zone_report_hold(None), ZONE_OUT_HOLD);
+    }
+
+    #[test]
+    fn a_mog_house_exit_logs_in_at_the_reference_time_after_its_logout() {
+        let logout_at = std::time::Instant::now();
+        let at = logout_at + EXIT_LOGIN_AFTER_LOGOUT;
+        let after_hold = logout_at + ZONE_OUT_HOLD;
+        assert_eq!(
+            ZONE_OUT_HOLD + login_pause(Some(at), after_hold),
+            EXIT_LOGIN_AFTER_LOGOUT
+        );
+    }
+
+    #[test]
+    fn a_late_exit_login_does_not_wait_and_other_zone_changes_keep_their_pause() {
+        let now = std::time::Instant::now();
+        let past = now + EXIT_LOGIN_AFTER_LOGOUT;
+        assert_eq!(login_pause(Some(now), past), std::time::Duration::ZERO);
+        assert_eq!(login_pause(None, now), RECONNECT_LOGIN_PAUSE);
     }
 }
 
