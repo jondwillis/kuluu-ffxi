@@ -1,0 +1,17 @@
+{
+  "bead": ["kuluu-next-ucg3.29", "kuluu-next-lfmpq"],
+  "author": "implement-084c-w628",
+  "date": "2026-12-26",
+  "identity": {"reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu": "3b8fe867c", "server": "shared xi-trial"},
+  "check_self": {
+    "method": "/check <me> with anon on and off (chars.settings bit 2 read back), and with one inventory row at bazaar=100 (set by SQL, then zone out and back).",
+    "reference": {"anon_on": "? ? ?", "anon_off": "Lv.75 Red Mage / Lv.37 Black Mage", "cursor_start": "View Wares, with and without a priced item", "detail_card": "none; the character's bazaar comment box is shown"},
+    "kuluu": {"anon_on": "? ? ?", "anon_off": "Lv.75 Red Mage / Lv.37 Black Mage", "cursor_start": "Main, with and without a priced item", "detail_card": "empty card box under the window"}
+  },
+  "rod_shadow_reference": {
+    "pose": "Selbina shallows, !exec player:setPos(44.5, 1.04142, -44.5, 64, 248), default camera after zone-in, Vana about 14:03, /localsettings shadows high (option 0x3a read back 2), Willow Fishing Rod with Little Worm, /fish",
+    "observed": "The held rod casts one thin continuous line, slightly beaded, from the hand shadow to the tip, apart from the body silhouette.",
+    "frame": "artifacts/implement-084c-w628/rod_high_selbina_ref.png",
+    "not_observed": "No Kuluu frame at this pose."
+  }
+}

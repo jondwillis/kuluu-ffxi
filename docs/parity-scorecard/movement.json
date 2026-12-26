@@ -1164,6 +1164,24 @@
    "bead": "kuluu-next-7m8.23.1",
    "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/mount-start.png, mount-stop.png",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote running player on foot and mounted: drawn position ramp and ease after each relayed report (paired per-frame trace)",
+   "status": "matched",
+   "bead": "kuluu-next-wui3",
+   "evidence": "artifacts/implement-084c-w628/foot_ref.json, artifacts/implement-084c-w628/foot_kuluu.json, artifacts/implement-084c-w628/mount_ref.json, artifacts/implement-084c-w628/mount_kuluu.json",
+   "identity": "084c-w628-3b8fe867c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote running player: run and walk clip tail after the last relayed report (paired per-frame trace)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference goes run (to 0.3-0.75 s after the last report), walk (to 0.55-0.89 s), idle; Kuluu keeps run to 0.76-1.34 s",
+   "bead": "kuluu-next-wui3",
+   "evidence": "artifacts/implement-084c-w628/foot_ref.json, artifacts/implement-084c-w628/foot_kuluu.json, artifacts/implement-084c-w628/mount_ref.json, artifacts/implement-084c-w628/mount_kuluu.json, artifacts/implement-084c-w628/clips.py",
+   "identity": "084c-w628-3b8fe867c"
   }
  ]
 }
