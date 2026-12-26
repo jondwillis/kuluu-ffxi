@@ -264,6 +264,7 @@ pub fn release_cutscene_actors(
                 crate::ffxi_actor_render::FfxiRenderRoot,
                 crate::ffxi_actor_render::LookChangeGap,
                 crate::ffxi_actor_render::LookChangeAbsent,
+                crate::held_look_change::HeldLookAbsent,
                 crate::look_resolver::RedirectedModel,
                 kuluu_render_core::components::EntityModel,
             )>();

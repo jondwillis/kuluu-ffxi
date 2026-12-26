@@ -3,6 +3,8 @@ use bevy::prelude::*;
 use ffxi_dat::main_dll::MainDll;
 use kuluu_snapshot::EntityLook;
 
+use crate::held_look_change::{HeldLookAbsent, HeldLooks};
+use crate::routine_timeline::ActiveSchedulers;
 use crate::scene::TrackedEntities;
 use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
@@ -505,8 +507,10 @@ pub fn dispatch_look_driven_models(
         &LookComp,
         Option<&EntityModel>,
         Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
+        Option<&ActiveSchedulers>,
     )>,
     q_written: Query<(), Changed<LookComp>>,
+    mut held: Local<HeldLooks>,
     load_mmb_tx: MessageWriter<LoadMmbRequest>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
@@ -528,7 +532,8 @@ pub fn dispatch_look_driven_models(
     // `sync_entity_looks_system`. That write runs it again, or the load would wait for the next
     // publication. The gate keeps the unfiltered query cheap; mount changes need that query,
     // since they move no `LookComp`.
-    if !state.dirty && q_written.is_empty() {
+    // A held look moves neither, so it runs again each frame until its actor is free.
+    if !state.dirty && q_written.is_empty() && held.is_empty() {
         return;
     }
 
@@ -578,7 +583,8 @@ pub fn dispatch_look_driven_models(
             .and_then(|table| table.get(id))
             .is_some_and(|record| record.actor_released())
     };
-    for (we, look, current_model, render_root) in q_changed.iter() {
+    let mut was_held = std::mem::take(&mut *held);
+    for (we, look, current_model, render_root, routines) in q_changed.iter() {
         if released(we.id) {
             continue;
         }
@@ -595,6 +601,14 @@ pub fn dispatch_look_driven_models(
             scale_percent: event_scale_by_id.get(&we.id).copied(),
         };
         if current_model == Some(&signature) {
+            continue;
+        }
+        let look_changed = current_model.is_some_and(|before| before.look != look.0);
+        if look_changed
+            && render_root.is_some()
+            && routines.is_some_and(ActiveSchedulers::in_busy_stage)
+        {
+            held.insert(we.id);
             continue;
         }
         if current_model.is_some_and(|before| draws_same_chocobo(before.look, signature.look)) {
@@ -679,8 +693,10 @@ pub fn dispatch_look_driven_models(
                 // The reference destroys the old model when the look changes and draws no model
                 // until the new one is built (docs/actor-appearance-rebuild-execution-20261213.json).
                 // A size, scale or seat change keeps the old model until its rebuild publishes.
-                let look_changed = current_model.is_some_and(|before| before.look != look.0);
                 if let (true, Some(old_root)) = (look_changed, render_root) {
+                    if was_held.remove(&we.id) {
+                        commands.entity(bevy_e).try_insert(HeldLookAbsent);
+                    }
                     commands.entity(old_root.0).try_despawn();
                     commands
                         .entity(bevy_e)
@@ -1331,6 +1347,68 @@ mod tests {
         let second = published_root(&mut app);
         assert_eq!(dispatched(&mut app), 0);
         assert!(app.world().get_entity(second).is_ok());
+    }
+
+    /// The job-change shape: the look arrives during a 250-frame busy stage of a longer routine.
+    #[test]
+    fn a_look_change_waits_for_the_busy_stage_of_its_actor() {
+        use crate::ffxi_actor_render::{FfxiRenderRoot, LoadActorRequest};
+        use crate::routine_timeline::{ActiveScheduler, RoutineLookup};
+        use bevy::ecs::message::Messages;
+        let equipped = |body: u16| EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let Some((mut app, wire)) = pc_dispatch_app("pc-busy-look", equipped(0)) else {
+            return;
+        };
+        // One update without a snapshot change; returns the requests it sent.
+        let sent = |app: &mut App| {
+            app.update();
+            app.world_mut().resource_mut::<SceneState>().dirty = false;
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .count()
+        };
+        assert_eq!(sent(&mut app), 1);
+        let root = app.world_mut().spawn_empty().id();
+        // One 0x1F busy record: opcode, two words, no delay, 250 frames. Then the end record.
+        let mut body = vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        body.extend([0x1F, 2, 0, 0, 0, 0, 250, 0, 0, 1, 0, 0]);
+        let main = ffxi_dat::scheduler::Scheduler::parse(*b"main", &body)
+            .expect("a two-record routine parses");
+        let routine =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&[main]), b"main")
+                .expect("main is in the lookup");
+        app.world_mut()
+            .entity_mut(wire)
+            .insert((FfxiRenderRoot(root), ActiveSchedulers::one(routine)));
+
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(LookComp(equipped(8)));
+        assert_eq!(sent(&mut app), 0);
+        assert!(app.world().get_entity(root).is_ok(), "the old model stays");
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_none());
+
+        app.world_mut()
+            .get_mut::<ActiveSchedulers>(wire)
+            .unwrap()
+            .routines[0]
+            .elapsed = 250.5 / kuluu_render_core::frame_clock::ROUTINE_FPS;
+        assert_eq!(sent(&mut app), 1);
+        assert!(app.world().get_entity(root).is_err());
+        assert!(app.world().get::<HeldLookAbsent>(wire).is_some());
+        assert_eq!(sent(&mut app), 0);
     }
 
     #[test]

@@ -785,7 +785,10 @@ pub fn apply_invis_flag_system(
     )>,
     #[cfg(not(target_arch = "wasm32"))] look_absent_roots: Query<
         (),
-        With<crate::ffxi_actor_render::LookChangeAbsent>,
+        Or<(
+            With<crate::ffxi_actor_render::LookChangeAbsent>,
+            With<crate::held_look_change::HeldLookAbsent>,
+        )>,
     >,
     #[cfg(not(target_arch = "wasm32"))] redirected_models: Query<
         (),
