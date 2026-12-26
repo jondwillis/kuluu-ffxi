@@ -11653,6 +11653,15 @@
    "bead": "kuluu-next-67jg",
    "evidence": "docs/weather-rain-cloud-fade-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/wx/norm.txt",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected spell ground ring (mob-skill animation 2617, ROM/369/5.DAT generator rng1) on flat paving at night",
+   "status": "matched",
+   "reason": "Paired 30 fps capture of one injected action on 3f53511e4: ring width and centre agree at equal phase (Kuluu about 0.03 s ahead), edge lift at equal width 0.92 to 1.05, flash peak lift 0.91. A flash lower edge about 24 px lower in Kuluu is noted on the Bead and not attributed to a generator.",
+   "bead": "kuluu-next-fk50.89",
+   "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
+   "identity": "november"
   }
  ]
 }
