@@ -1198,9 +1198,9 @@
    "family": "mog-house",
    "scenario": "Mog House exit and floor change: fade and black screen duration",
    "status": "different",
-   "reason": "Paired on Kuluu d58be4bf0, medians of 3 (s), reference/Kuluu. Fade-in: floor .946/.408, exit .860/.413. 0x05E sent after confirm: reference 2.27 to 2.59, Kuluu at confirm (confirm to 0x00B 2.87/.66 floor, 3.40/.70 exit). Black screen 4.41/2.13 floor, 5.02/2.13 exit. The o1jr fix is uncompiled and not re-measured.",
+   "reason": "Kuluu c6c862cd8 2026-12-25: 0x05E 2.32/2.41 s after confirm (ref 2.27-2.59) and fade-in .91/.91 s (ref .95/.89) now agree; A, 0x00B to login sent, is 2.0 s against 3.2 s, so A+C+D is 3.5 vs 4.7 s and confirm to shown 6.8/6.3 vs 7.6/8.1 s.",
    "bead": "kuluu-next-o1jr",
-   "evidence": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json",
+   "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1324,6 +1324,16 @@
    "bead": "kuluu-next-zdd.133",
    "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/vh_npp_kuluu.png | artifacts/implement-084c-w484/ref/vh_out_add_ref.png",
    "identity": "084c-w513-e9d545869"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Zone arrival fade-in: brightness curve over the fade",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Mog House arrivals 2026-12-25: half of peak brightness at .47/.41 s in the reference (linear in screen values) against .25/.24 s in Kuluu (fast start); total fade length agrees.",
+   "bead": "kuluu-next-o1jr",
+   "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json",
+   "identity": "november"
   }
  ]
 }
