@@ -5364,16 +5364,18 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         _ => Vec3::ZERO,
     };
     // 0x1F SphericalPositionVarianceFull: a spherical spawn spread whose azimuth is a random
-    // draw or one of the generator's evenly spaced steps (CYyGenerator.cpp
-    // CYyGenerator::ElemGenerate case 0x1F — the stepped azimuth indexes field_9C, the
-    // element counter advanced once per emitted element). Added on top of the 0x06/0x07
-    // spread, so the 0x08 relative direction sees the sum.
+    // draw or one of the generator's evenly spaced steps. The step indexes the element counter,
+    // which already counts this element (N + 1), as the 0x3B multiplier does
+    // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Creation
+    // 0x1F camera ring"). Added on top of the 0x06/0x07 spread, so the 0x08 relative direction
+    // sees the sum.
     if let Some(sp) = g.def.spherical_full {
         let u = next_unit(&mut g.emit_rng);
         let azimuth = if sp.azimuth_steps == 0 {
             (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI
         } else {
-            let step = (g.elements_emitted % sp.azimuth_steps) as f32 / sp.azimuth_steps as f32;
+            let counter = g.elements_emitted + 1;
+            let step = (counter % sp.azimuth_steps) as f32 / sp.azimuth_steps as f32;
             2.0 * std::f32::consts::PI * (step - 0.5)
         };
         let tilt = sp.tilt + (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * sp.tilt_variance;
@@ -8951,6 +8953,40 @@ mod tests {
         }
     }
 
+    // Element N (from 0) takes step (N + 1) mod n: the counter is already past the element when
+    // 0x1F reads it (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md,
+    // "Creation 0x1F camera ring").
+    #[test]
+    fn spherical_full_stepped_azimuth_counts_the_element_before_it_reads() {
+        const STEPS: u32 = 4;
+        let mut d = def(60.0, 1.0, STEPS - 1);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: 2.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: STEPS,
+        });
+        let mut g = live(d, f32::MAX);
+        advance(&mut g, 1.0);
+        assert_eq!(g.particles.len(), STEPS as usize);
+        for (element, p) in g.particles.iter().enumerate() {
+            let step = (element as u32 + 1) % STEPS;
+            let azimuth = std::f32::consts::TAU * step as f32 / STEPS as f32 - std::f32::consts::PI;
+            let expected = Vec3::new(2.0 * azimuth.cos(), 0.0, -2.0 * azimuth.sin());
+            assert!(
+                p.pos.distance(expected) < 1e-4,
+                "element {element}: {} != {expected}",
+                p.pos
+            );
+        }
+    }
+
     // Model 2175's gln2 and ghp4 put four elements at radius 1.6 with rotation_y PI/4: one
     // on each diagonal, at exactly the base radius because the block has no radius variance.
     #[test]
@@ -9029,7 +9065,7 @@ mod tests {
             );
         }
         assert!(
-            oriented[0].1 > 0.0 && oriented[1].1 < 0.0,
+            oriented[0].1 < 0.0 && oriented[1].1 > 0.0,
             "the ring spans the z axis"
         );
     }
