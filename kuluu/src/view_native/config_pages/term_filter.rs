@@ -104,7 +104,7 @@ impl Default for TermFilterPlugin {
 
 impl TermFilterPlugin {
     #[cfg(test)]
-    fn at_path(path: PathBuf) -> Self {
+    pub(super) fn at_path(path: PathBuf) -> Self {
         Self { path: Some(path) }
     }
 }
