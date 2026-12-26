@@ -3,8 +3,9 @@
 //!
 //! It is Kuluu's side of `reference_readback.py --event-ae`, with the same row shape. `rotation`
 //! and `rotation_operand` are its side of `--event-d8`. `drawn` is
-//! true when a mesh of the actor is visible before view culling, which stands for the reference's
-//! "the slot has an actor object". An actor no 0xAE sub wrote reads the defaults.
+//! true when a mesh of the actor is visible before view culling and no arrival or departure fade
+//! keeps it undrawn, which stands for the reference's "the slot has an actor object". An actor no
+//! 0xAE sub wrote reads the defaults.
 
 use std::collections::BTreeMap;
 
@@ -19,7 +20,7 @@ pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Valu
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|actor| actor["inherited_meshes"].as_u64() > Some(0))
+        .filter(|&actor| draws(actor))
         .filter_map(|actor| actor["id"].as_u64())
         .collect();
     response(
@@ -29,6 +30,15 @@ pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Valu
             .map(|(entity, fields)| (entity.id, fields.copied().unwrap_or_default())),
         |id| drawn.contains(&u64::from(id)),
     )
+}
+
+/// Whether a `model_draws` row has a drawn mesh. A withheld or departed actor keeps its meshes
+/// visible at the smallest positive composite gain.
+fn draws(actor: &serde_json::Value) -> bool {
+    let undrawn = actor["draw_alpha"]["composite_gain"][1]
+        .as_f64()
+        .is_some_and(|gain| gain > 0.0 && gain <= f64::from(f32::MIN_POSITIVE));
+    actor["inherited_meshes"].as_u64() > Some(0) && !undrawn
 }
 
 fn response(
@@ -86,6 +96,23 @@ mod tests {
             Some(KeyMsg::Query(StateQuery::EventActors))
         ));
         assert!(KeyMsg::from_json_line(r#"{"query":"event_actors","id":"x"}"#).is_none());
+    }
+
+    #[test]
+    fn a_withheld_actor_is_not_drawn() {
+        let row = |meshes: u32, gain: f32| {
+            serde_json::json!({
+                "inherited_meshes": meshes,
+                "draw_alpha": {"composite_gain": [gain, gain]},
+            })
+        };
+        assert!(draws(&row(3, 0.0)), "no fade runs");
+        assert!(draws(&row(3, 0.5)), "fading in");
+        assert!(!draws(&row(3, f32::MIN_POSITIVE)), "withheld");
+        assert!(!draws(&row(0, 0.0)));
+        assert!(draws(
+            &serde_json::json!({"inherited_meshes": 1, "draw_alpha": null})
+        ));
     }
 
     #[test]
