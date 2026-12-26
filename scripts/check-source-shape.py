@@ -85,6 +85,7 @@ _HUD = "kuluu-render-windows/src/hud/"
 ABSOLUTE_NODE_REASONS = {
     _HUD + name + ".rs": reason
     for name, reason in {
+        "auction": "empty-list line drawn over the blank catalogue rows",
         "chrome": "panel chrome layers and the title that straddles the top rule",
         "compass": "compass art placed from the heading",
         "entity_hover_card": "card follows the pointer",

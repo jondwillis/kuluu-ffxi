@@ -427,6 +427,7 @@
     "kuluu-render-windows/src/hud/zone_flash.rs": 1
    },
    "permanent": {
+    "kuluu-render-windows/src/hud/auction.rs": "empty-list line drawn over the blank catalogue rows",
     "kuluu-render-windows/src/hud/chrome.rs": "panel chrome layers and the title that straddles the top rule",
     "kuluu-render-windows/src/hud/compass.rs": "compass art placed from the heading",
     "kuluu-render-windows/src/hud/entity_hover_card.rs": "card follows the pointer",
