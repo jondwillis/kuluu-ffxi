@@ -239,6 +239,15 @@
    "bead": "kuluu-next-01za0",
    "evidence": "artifacts/implement-084c-w168/ (docs/event36-walk-clip-and-zone-bar-check-implement-084c-w168-20261224.json), Kuluu 03dba39fb",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival, walked 230 to 100: remote player (on foot, and mounted on a chocobo), NPCs and self in the first world frames",
+   "status": "matched",
+   "reason": "Self, NPCs and remote actors are absent, then whole-actor translucent about 0.45 s (reference about 0.5 s), then solid; no part subset. The reference shows the remote player 0.6 to 1.8 s after the NPCs; Kuluu shows them together.",
+   "bead": "kuluu-next-39np",
+   "evidence": "artifacts/implement-084c-w636/a1/{k_self,r_self,k_oth,r_oth}.png, a1/mounted/{k_choco,r_choco}.png",
+   "identity": "084c-w636-39d42d10d"
   }
  ]
 }
