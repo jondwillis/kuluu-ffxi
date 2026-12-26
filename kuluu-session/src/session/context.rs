@@ -61,6 +61,9 @@ pub(super) struct MapConnectionContext {
     pub(super) flood_zone_messages: Vec<(u16, Vec<u8>)>,
     pub(super) config_flags: u32,
     pub(super) self_race: Option<u8>,
+    /// The character's own animation byte as the server last sent it
+    /// (see `track_self_server_status`).
+    pub(super) self_server_status: u8,
     pub(super) pending_event_end: Vec<(u32, u16, u16)>,
     /// Shells reported equipped by s2c 0x0E0 whose message the client has not
     /// requested yet, as (inventory index, equipped as No.2). The drain appends
@@ -134,6 +137,7 @@ impl MapConnectionContext {
             flood_zone_messages: Vec::new(),
             config_flags: 0,
             self_race: None,
+            self_server_status: ffxi_proto::decode::animation::NONE,
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
             cutscene: Default::default(),

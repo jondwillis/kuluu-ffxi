@@ -23,8 +23,7 @@ use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
-/// The log's layer: one under the right-column panels.
-pub const CHAT_LOG_Z: i32 = super::style::WINDOW_Z - 2;
+pub use super::style::CHAT_LOG_Z;
 
 pub const VISIBLE_ROWS: usize = 12;
 
@@ -4017,14 +4016,40 @@ mod tests {
         }
     }
 
-    /// The layers of the chat log, the target panel and each party window, as spawned. A surface
-    /// with no `GlobalZIndex` of its own is placed at 0.
-    fn log_target_and_party_layers() -> (i32, i32, Vec<i32>) {
+    /// The draw-order key of each root that has `T`: global layer, then local
+    /// order. A root with no component of its own is placed at 0.
+    fn root_layers<T: Component>(world: &mut World) -> Vec<(i32, i32)> {
+        world
+            .query_filtered::<(Option<&GlobalZIndex>, Option<&ZIndex>), With<T>>()
+            .iter(world)
+            .map(|(global, local)| (global.map_or(0, |z| z.0), local.map_or(0, |z| z.0)))
+            .collect()
+    }
+
+    /// The draw-order keys of the HUD surfaces that share the screen, as
+    /// spawned.
+    struct HudLayers {
+        log: (i32, i32),
+        help_bar: (i32, i32),
+        target: (i32, i32),
+        menu: (i32, i32),
+        party: Vec<(i32, i32)>,
+        dialog: (i32, i32),
+    }
+
+    fn hud_layers() -> HudLayers {
+        use crate::hud::dialog::{spawn_dialog_panel, DialogPanel};
+        use crate::hud::menu::{spawn_main_menu, MainMenu};
+        use crate::hud::menu_help_bar::{spawn_menu_help_bar, MenuHelpBar};
         use crate::hud::party_frame::{spawn_party_frames, PartyFrameRoot};
         use crate::hud::target_panel::{spawn_target_panel, TargetPanel};
         use bevy::ecs::system::RunSystemOnce;
 
         let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_menu_help_bar).unwrap();
+        world.run_system_once(spawn_main_menu).unwrap();
+        world.run_system_once(spawn_dialog_panel).unwrap();
         world.run_system_once(spawn_target_panel).unwrap();
         world.run_system_once(spawn_party_frames).unwrap();
         world
@@ -4034,40 +4059,74 @@ mod tests {
                     .with_children(spawn_chat_panels_as_children);
             })
             .unwrap();
-        let layer = |z: Option<&GlobalZIndex>| z.map_or(0, |z| z.0);
-        let log = world
-            .query_filtered::<Option<&GlobalZIndex>, With<ChatPanelGroup>>()
-            .single(&world)
-            .map(layer)
-            .unwrap();
-        let target = world
-            .query_filtered::<Option<&GlobalZIndex>, With<TargetPanel>>()
-            .single(&world)
-            .map(layer)
-            .unwrap();
-        let party = world
-            .query_filtered::<Option<&GlobalZIndex>, With<PartyFrameRoot>>()
-            .iter(&world)
-            .map(layer)
-            .collect();
-        (log, target, party)
+        HudLayers {
+            log: root_layers::<ChatPanelGroup>(&mut world)[0],
+            help_bar: root_layers::<MenuHelpBar>(&mut world)[0],
+            target: root_layers::<TargetPanel>(&mut world)[0],
+            menu: root_layers::<MainMenu>(&mut world)[0],
+            party: root_layers::<PartyFrameRoot>(&mut world),
+            dialog: root_layers::<DialogPanel>(&mut world)[0],
+        }
     }
 
     /// A second log window that runs into the right column passes under the party windows.
     #[test]
     fn the_log_draws_under_the_party_panels() {
-        let (log, _, party) = log_target_and_party_layers();
-        assert_eq!(log, CHAT_LOG_Z);
-        assert_eq!(party.len(), 3);
-        assert!(party.iter().all(|&z| log < z), "log {log}, party {party:?}");
+        let layers = hud_layers();
+        assert_eq!(layers.log.0, CHAT_LOG_Z);
+        assert_eq!(layers.party.len(), 3);
+        assert!(layers.party.iter().all(|&party| layers.log < party));
     }
 
-    /// The target panel covers the log, and the windows cover the target panel.
+    /// The target panel covers the log.
     #[test]
     fn the_log_draws_under_the_target_panel() {
-        let (log, target, _) = log_target_and_party_layers();
-        assert!(log < target, "log {log}, target {target}");
-        assert!(target < style::WINDOW_Z, "target {target}");
+        let HudLayers { log, target, .. } = hud_layers();
+        assert!(log < target, "log {log:?}, target {target:?}");
+    }
+
+    #[test]
+    fn the_target_panel_draws_under_the_commands_menu() {
+        let HudLayers { target, menu, .. } = hud_layers();
+        assert!(target < menu, "target {target:?}, menu {menu:?}");
+    }
+
+    /// The root menu and its submenus are drawn in the one menu pane.
+    #[test]
+    fn the_commands_menu_and_its_submenus_draw_under_the_party_box() {
+        let HudLayers { menu, party, .. } = hud_layers();
+        assert!(
+            party.iter().all(|&party| menu < party),
+            "menu {menu:?}, party {party:?}"
+        );
+    }
+
+    /// A command list covers the chat log and the help bar.
+    #[test]
+    fn a_command_menu_draws_over_the_log_and_the_help_bar() {
+        let HudLayers {
+            log,
+            help_bar,
+            menu,
+            ..
+        } = hud_layers();
+        assert!(log < menu, "log {log:?}, menu {menu:?}");
+        assert!(help_bar < menu, "help bar {help_bar:?}, menu {menu:?}");
+    }
+
+    /// A window, the dialog panel among them, covers the party box and the
+    /// panels under it.
+    #[test]
+    fn the_dialog_panel_draws_over_the_party_box() {
+        let HudLayers {
+            target,
+            menu,
+            party,
+            dialog,
+            ..
+        } = hud_layers();
+        assert!(target < dialog && menu < dialog);
+        assert!(party.iter().all(|&party| party < dialog));
     }
 
     /// Item, delivery, trade, macro and View House windows cover the HUD panels.

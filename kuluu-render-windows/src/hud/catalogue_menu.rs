@@ -1307,7 +1307,7 @@ fn paint(
         },
         HudPlace::at(HudRegion::Window),
         catalogue_surface_node(),
-        GlobalZIndex(style::WINDOW_Z),
+        style::command_menu_layer(),
     ));
     surface_entity.with_children(|surface| {
         if let Some(root) = providers

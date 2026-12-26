@@ -1739,15 +1739,11 @@
   {
    "family": "communication",
    "scenario": "Search result Options: a player comment line wider than the reference limit",
-   "needs": [
-    "kuluu-next-zdd.7.14"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25: the reference cuts long comment lines and ends them with '...'; Kuluu prints them whole.",
+   "status": "matched",
+   "reason": "Paired: six comment lines cut at the same character with '...'; 40 i whole, W line 23 W.",
    "bead": "kuluu-next-zdd.7.14",
-   "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
-   "identity": "0e8f-w89-2ddb5046f"
+   "evidence": "artifacts/implement-084c-w575/s4_ref.png artifacts/implement-084c-w575/s4_kuluu.png artifacts/implement-084c-w575/s5_ref.png artifacts/implement-084c-w575/s5_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "communication",
@@ -1791,12 +1787,11 @@
   {
    "family": "communication",
    "scenario": "Search: title over the comment category list opened from the refine menu",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps 'Search'. Kuluu draws a clipped 'Comment Type' in the title box.",
+   "status": "matched",
+   "reason": "Title box, category list and help line match the stored reference frame.",
    "bead": "kuluu-next-zdd.138",
-   "evidence": "docs/search-refine-kuluu-check-implement-084c-w527-20261225.json",
-   "identity": "084c-w527-b6f58ce1c"
+   "evidence": "artifacts/implement-084c-w575/zdd138_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "communication",
