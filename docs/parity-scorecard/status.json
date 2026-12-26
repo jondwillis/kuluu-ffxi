@@ -1325,6 +1325,15 @@
    "bead": "kuluu-next-vfq67",
    "evidence": "artifacts/implement-084c-w589/selbina_midzone_stage18_hune.png | artifacts/implement-084c-w589/selbina_midzone_stage17.png | artifacts/implement-084c-w589/sel_ref.png | artifacts/implement-084c-w589/sel2_ref.png",
    "identity": "084c-w589-91c4d761c"
+  },
+  {
+   "family": "status",
+   "scenario": "Network: periodic datagram send gap while the server's replies stall (repeated server datagrams)",
+   "status": "matched",
+   "reason": "Server answering every 3 s: send gap median 1.22 s reference and 1.23 s Kuluu, max 1.77 and 1.76; control bb2e88e0c 0.53 and 0.86. A plain 3 s delay climbs alike in all three.",
+   "bead": "kuluu-next-56z7y",
+   "evidence": "docs/slow-server-send-gap-paired-implement-d433-w100-20261226.json; artifacts/implement-d433-w100/network/",
+   "identity": "d433-w100-2c3750874"
   }
  ]
 }

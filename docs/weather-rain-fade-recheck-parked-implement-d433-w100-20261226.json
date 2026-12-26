@@ -1,0 +1,17 @@
+{
+ "actor": "implement-d433-w100",
+ "date": "2026-12-26",
+ "host": "Mac mini",
+ "bead": "kuluu-next-67jg",
+ "status": "parked: no quiet window; no clear-to-rain run made",
+ "cause": "Time Machine backupd stayed busy (about 0.9 to 1.6 cores) from 02:27 to 02:47 local time: Copying, then ThinningPostBackup. No other worker client or compile ran by 02:35.",
+ "calibration": {
+  "kuluu": "kuluu-2c3750874, baseline, --timing, local server slot 0 (--why weather)",
+  "pose": "Selbina 248 at (46, 1.04, -47.5), rotation byte 138, camera_view.py kuluu --pitch 0.314 --look-rot 138",
+  "settled_frame_at_hud_9_25": {"sky_luma": 118.9, "sky_std": 25.4},
+  "reference_A1_settled": {"sky_luma": 121.4, "sky_std": 25.6},
+  "reading": "Send !setweather 6 at Vana 9:30 to match the time of reference run A1."
+ },
+ "next_check": "Quiet host (tmutil status shows Running = 0). Local server --why weather; host_capacity.py quiet; launch kuluu-2c3750874 --timing; python3 artifacts/implement-d433-w100/wx/wx.py <agent socket> <key-drive port> <absolute output dir> (three runs, sends at Vana 9:30); measure with artifacts/implement-d433-w100/wx/sky.py (PIL python); compare sky std at 16, 20, 32 and 44 s with A1 and A2.",
+ "artifacts": "artifacts/implement-d433-w100/wx/"
+}

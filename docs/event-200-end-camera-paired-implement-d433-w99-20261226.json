@@ -1,0 +1,95 @@
+{
+ "id": "event-200-end-camera-paired-implement-d433-w99-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-e992z",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 15 FPS",
+  "kuluu": "2c3750874, baseline",
+  "server": "own local server slot 1 (--why inject), host Mac mini",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)",
+  "timing": "not evidence: a compile and another trial ran on the host"
+ },
+ "setup": "Both clients !pos 78 0 278 82 (Jugner Forest [S]), zone mobs despawned on the local server, camera set away from the default view, then !cs 200 and Enter every 4 s until the event ends.",
+ "convention": "Kuluu chase terms: yaw rad, pitch rad positive looks down, distance yalms. Reference values come from the eye and look rows of FFXI_MOTIONLOG.",
+ "values": [
+  {
+   "run": 1,
+   "side": "reference",
+   "before": [
+    -2.576,
+    0.19,
+    4.0
+   ],
+   "after": [
+    -1.571,
+    0.359,
+    4.0
+   ]
+  },
+  {
+   "run": 1,
+   "side": "kuluu",
+   "before": [
+    -2.576,
+    0.19,
+    4.0
+   ],
+   "after": [
+    -1.944,
+    0.0,
+    4.0
+   ],
+   "transition": "glide from the event eye, about 3.7 s"
+  },
+  {
+   "run": 2,
+   "side": "reference",
+   "before": [
+    -2.576,
+    0.183,
+    4.0
+   ],
+   "after": [
+    -1.571,
+    0.359,
+    4.0
+   ]
+  },
+  {
+   "run": 2,
+   "side": "kuluu",
+   "before": [
+    -2.576,
+    0.183,
+    4.0
+   ],
+   "after": [
+    -2.576,
+    0.183,
+    4.0
+   ],
+   "transition": "one-frame cut"
+  },
+  {
+   "run": 3,
+   "side": "kuluu",
+   "before": [
+    -2.576,
+    0.183,
+    4.0
+   ],
+   "after": [
+    -2.576,
+    0.183,
+    4.0
+   ],
+   "transition": "one-frame cut"
+  }
+ ],
+ "reference_first_frames": "Both runs: frame 1 puts eye x,z behind the player at (74,278) from the event eye (-320.7,434.1); eye y goes -2.00, -2.44, -2.58, -2.62, -2.63, -2.64 over 6 frames. The screen is black then.",
+ "shared": "Both clients fade to black at the event end and fade back in.",
+ "note": "The reference run 3 started from the default view, so it is not counted. Player heading was 0. An earlier report that the reference keeps the pre-event view came from a run that started in the default view.",
+ "result": "different, needs-fix",
+ "fix_bead": "kuluu-next-htkkp",
+ "evidence": "artifacts/implement-d433-w99/ run1..run3 jsonl, ref-motion.log, e992z-before-after.jpg (rows: reference run 1, Kuluu run 1, reference run 2, Kuluu run 2)"
+}
