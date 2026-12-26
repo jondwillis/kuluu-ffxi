@@ -2017,9 +2017,9 @@ impl ParticleGeneratorDef {
         }
     }
 
-    /// Parses a generator that links a mesh. Zone, weather and celestial consumers use this
-    /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which only a
-    /// routine stage starts ([`Self::parse_detailed`] claims them).
+    /// Parses a generator that links a mesh. Weather, cloud and celestial consumers use this
+    /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which routine
+    /// stages and auto-run zone null generators start ([`Self::parse_detailed`] claims them).
     pub fn parse(body: &[u8]) -> Result<Option<Self>> {
         Ok(Self::parse_reporting(body, &mut |_, _, _| {})?
             .filter(|def| !def.mesh_kind.is_resource_less()))

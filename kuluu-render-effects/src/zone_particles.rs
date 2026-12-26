@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use bevy::prelude::*;
-use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef};
+use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef, ParticleMeshKind};
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -68,10 +68,10 @@ fn for_each_zone_generator(bytes: &[u8], mut visit: impl FnMut([u8; 4], [u8; 4],
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
     let mut out = Vec::new();
     for_each_zone_generator(bytes, |directory, name, data, dat_offset| {
-        let Ok(Some(def)) = ParticleGeneratorDef::parse(data) else {
+        let Ok(Some(def)) = ParticleGeneratorDef::parse_reporting(data, &mut |_, _, _| {}) else {
             return;
         };
-        if is_zone_static(&def) {
+        if def.mesh_kind != ParticleMeshKind::RingMesh && is_zone_static(&def) {
             out.push(ZoneStaticDef {
                 directory,
                 name,
@@ -369,6 +369,18 @@ mod tests {
             }),
             "persistent singleton runs unless another renderer owns it"
         );
+    }
+
+    #[test]
+    fn real_dat_morimar_water_null_generator_is_a_zone_static() {
+        const ZONE_265_FILE: u32 = 83900;
+        let Some(bytes) = zone_dat(ZONE_265_FILE) else {
+            return;
+        };
+        let defs = zone_static_defs(&bytes);
+        let abw0 = defs.iter().find(|d| d.name == *b"abw0").expect("abw0 runs");
+        assert_eq!(abw0.def.mesh_kind, ParticleMeshKind::Null);
+        assert_eq!(abw0.def.child_generator, Some(*b"xawa"));
     }
 
     /// Before the weat/ subtree was carved out this path spawned 16 weather emitters as
