@@ -2169,8 +2169,7 @@ impl DialogSession {
     /// packet or the script (opcode 0x38) sets the bit
     /// (docs/event-player-end-position-implement-b978-w36-20261223.json).
     pub(crate) fn returns_player_at_end(&self) -> bool {
-        const RETURN_PLAYER: u32 = 1;
-        (u32::from(self.start_mode) | self.secondary_flags) & RETURN_PLAYER != 0
+        (u32::from(self.start_mode) | self.secondary_flags) & EVENT_END_RETURN_BIT != 0
     }
 
     /// The session-lifetime cancel enable.
@@ -2530,6 +2529,10 @@ impl DialogSession {
         chat
     }
 }
+
+/// The mode word bit that, at the event's end, returns the player to where the event began and
+/// seats the camera behind them.
+const EVENT_END_RETURN_BIT: u32 = 1;
 
 /// Keep the flags a 0x38 local-mode write sets, for the idle release gate.
 impl DialogSession {
@@ -3155,6 +3158,8 @@ pub struct CutsceneScope {
     server_released: bool,
     /// The server mode word of the latest event.
     server_mode: u16,
+    /// The latest 0x38 mode word of the running event.
+    local_mode: u16,
     /// The mode word the open session has published. Zero needs no cue.
     sent_server_mode: u16,
     /// Display names event scripts gave actors (0xB5 case 0), keyed by target
@@ -3241,6 +3246,9 @@ impl CutsceneScope {
                 if let CutsceneCue::CameraLock { lock } = cue {
                     self.camera_locked = lock;
                 }
+                if let CutsceneCue::LocalMode { mode } = cue {
+                    self.local_mode = mode;
+                }
                 if let CutsceneCue::EntityName {
                     actor: CutsceneActor::Entity { server_id },
                     name,
@@ -3271,6 +3279,13 @@ impl CutsceneScope {
                     });
                 }
                 let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
+                // Only a script releases the lock through here (opcode 0x46 sub 0), which also
+                // seats the camera. The release in `end` does not.
+                if matches!(cue, CutsceneCue::CameraLock { lock: false }) {
+                    let _ = event_tx.send(AgentEvent::CutsceneCue {
+                        cue: CutsceneCue::CameraSeat { at_end: false },
+                    });
+                }
             }
             ResolvedCue::MessageSound(se_id) => {
                 let _ = event_tx.send(AgentEvent::MessageSound { se_id });
@@ -3406,7 +3421,14 @@ impl CutsceneScope {
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
-        self.server_mode = 0;
+        let mode_words = u32::from(std::mem::take(&mut self.server_mode))
+            | u32::from(std::mem::take(&mut self.local_mode));
+        // A zone change and a lost session place the camera by their own rules.
+        let seats_camera = mode_words & EVENT_END_RETURN_BIT != 0
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            );
         if matches!(
             exit,
             EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
@@ -3420,6 +3442,11 @@ impl CutsceneScope {
             self.camera_locked = false;
             let _ = event_tx.send(AgentEvent::CutsceneCue {
                 cue: CutsceneCue::CameraLock { lock: false },
+            });
+        }
+        if seats_camera {
+            let _ = event_tx.send(AgentEvent::CutsceneCue {
+                cue: CutsceneCue::CameraSeat { at_end: true },
             });
         }
         // A cue can still be published after the scope closed — a scope
@@ -12430,6 +12457,70 @@ pub(crate) mod tests {
 
         let events = drain(&mut rx);
         assert_eq!(camera_locks(&events), vec![true, false], "{events:?}");
+    }
+
+    fn camera_seats(events: &[AgentEvent]) -> Vec<bool> {
+        events
+            .iter()
+            .filter_map(|event| match event {
+                AgentEvent::CutsceneCue {
+                    cue: CutsceneCue::CameraSeat { at_end },
+                } => Some(*at_end),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_scripts_case_zero_seats_the_camera_and_the_exit_release_does_not() {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        for lock in [true, false] {
+            scope.push(ResolvedCue::Scene(CutsceneCue::CameraLock { lock }), &tx);
+        }
+        assert_eq!(camera_seats(&drain(&mut rx)), vec![false]);
+
+        scope.push(
+            ResolvedCue::Scene(CutsceneCue::CameraLock { lock: true }),
+            &tx,
+        );
+        let _ = drain(&mut rx);
+        scope.end(EventSessionExit::ScriptEnded, &tx);
+        assert!(camera_seats(&drain(&mut rx)).is_empty());
+    }
+
+    #[test]
+    fn either_mode_word_with_the_return_bit_seats_the_camera_at_the_end() {
+        for (server, local, exit, seats) in [
+            (1, None, EventSessionExit::ScriptEnded, true),
+            (8, Some(0x2013), EventSessionExit::ScriptEnded, true),
+            (8, Some(0x2013), EventSessionExit::Cancelled, true),
+            (8, Some(0x2012), EventSessionExit::ScriptEnded, false),
+            (8, None, EventSessionExit::ScriptEnded, false),
+            (1, None, EventSessionExit::ZoneChanged, false),
+            (1, None, EventSessionExit::Disconnected, false),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.set_server_mode(server, &tx);
+            scope.start(1, &tx);
+            if let Some(mode) = local {
+                scope.push(ResolvedCue::Scene(CutsceneCue::LocalMode { mode }), &tx);
+            }
+            scope.end(exit, &tx);
+            let expected = if seats { vec![true] } else { Vec::new() };
+            assert_eq!(
+                camera_seats(&drain(&mut rx)),
+                expected,
+                "{server} {local:?} {exit:?}"
+            );
+
+            // The next event of a chain starts with its own mode words.
+            scope.start(2, &tx);
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            assert!(camera_seats(&drain(&mut rx)).is_empty());
+        }
     }
 
     #[test]

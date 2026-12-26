@@ -30,10 +30,10 @@
   {
    "family": "render",
    "scenario": "Western Adoulin Waypoint: ground glow projected onto zone meshes, blue-minus-red over the floor at night (20:00 and 21:30)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: W55 (2026-12-01): reference floor blue-minus-red median/p95 is +9/+19 at 20:00 and +16/+23 at 21:30; Kuluu +4/+5 and +12/+12. Kuluu draws projected elements in place instead of projecting them on zone meshes. Related matched row: Platea Triumphus Waypoint ring, orb and ground glow. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 on 3f53511e4, same pose, weather and clock: blue-minus-red median/p95 reference 22.5/36.6 and Kuluu 22.2/39.7 at 20:00, 45.0/64.9 and 44.1/65.9 at 21:30; footprint area ratio 1.02, centroid within 1 px.",
    "bead": "kuluu-next-fk50.89",
-   "evidence": "artifacts/w55/r2, artifacts/w55/k/t3; docs/waypoint-projected-glow-observations-20261201.json",
+   "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/wp",
    "identity": "november"
   }
  ]
