@@ -2279,6 +2279,11 @@ impl MotionSlot {
     }
 }
 
+/// A clip name as a motion tag, without the wildcard slot and padding.
+fn motion_tag(id: &DatId) -> String {
+    id.as_str().trim_end_matches(['?', ' ', '\0']).to_string()
+}
+
 #[derive(Component)]
 pub struct FfxiRenderActor {
     pub skeleton: Arc<Skeleton>,
@@ -2798,6 +2803,20 @@ impl FfxiRenderActor {
     /// The clip id the pose pass currently has selected (None before its first run).
     pub fn current_clip_id(&self) -> Option<&DatId> {
         self.current_clip.as_ref().map(|(id, _)| id)
+    }
+
+    /// [`actor_state::motion_name_table`] for this actor, as motion tags: the clip name without
+    /// its wildcard slot.
+    pub fn motion_name_tags(&self) -> [String; 10] {
+        actor_state::motion_name_table(&self.inputs).map(|id| motion_tag(&id))
+    }
+
+    /// The tag of the motion the pose pass draws: the action clip while one holds the pose, else
+    /// the base clip. None before the first pose pass.
+    pub fn drawn_motion_tag(&self) -> Option<String> {
+        self.active_action_clip()
+            .or_else(|| self.current_clip_id())
+            .map(motion_tag)
     }
 
     /// The footstep material and size bytes of the primary model DAT, if it carries an Info.
