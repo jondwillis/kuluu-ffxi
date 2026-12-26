@@ -4879,11 +4879,10 @@
   {
    "family": "npc",
    "scenario": "Event-kept control lock (zone 44 event 3): the command menu and F1 self target stay available",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the menu and targets self; Kuluu 2c3750874 refuses both.",
+   "status": "matched",
+   "reason": "Kuluu 3f53511e4 opens the command menu and targets self with walk and turn refused, as the reference does.",
    "bead": "kuluu-next-yxn4.142",
-   "evidence": "docs/event-kept-lock-paired-implement-d433-w99-20261226.json; artifacts/implement-d433-w99/",
+   "evidence": "docs/event-kept-lock-menu-check-implement-d433-w105-20261226.json; artifacts/implement-d433-w105/",
    "identity": "november"
   },
   {
