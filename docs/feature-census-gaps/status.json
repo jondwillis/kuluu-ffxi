@@ -547,6 +547,122 @@
    "scorecard_rows": [
     "status: Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)"
    ]
+  },
+  {
+   "family": "status",
+   "scenario": "Currencies 2 values for non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+   "basis": "Research doc R2: unverified with non-zero values; no paired observation recorded.",
+   "reachability": "xi-trial leased pair; !addcurrency each Adoulin balance, open Status > Currencies 2 in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/adoulin-assignments-research-20261202.md"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points: Enter on a category before any s2c 0x08E has arrived",
+   "basis": "Kuluu does nothing (commit dbbb5b05e); reference not observed.",
+   "reachability": "Fresh session with no 0x08E received, key items staged, open Status > Trust Ascension > Alter Ego Points in both clients and press Enter on a category.",
+   "owner_bead": "kuluu-next-f6s0.27.70.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (packet-injection)"
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points editing as a monipulator inside and outside the Mog House",
+   "basis": "Kuluu gates on the Mog House test only; predicate 0x10097d50 behaviour chosen without observation.",
+   "reachability": "Monstrosity character with 0x08E injected; try to spend a point outside the Mog House and compare both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.70.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider (packet-injection)"
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Miliart Allied Sigil bonus choice: accept with the Allied Notes debit, cancel at the prompt, and repeat while Sigil is active",
+   "basis": "Reference-only bonus cancellation 2026-11-29 (survey-unch94); Kuluu not compared. Accept and repeat observed on neither.",
+   "reachability": "xi-trial, leased char per side: !addkeyitem 924, !addcurrency allied_notes 5000, talk to Miliart 17105519 (zone 80) (docs/trial-staging-recipes-20261201.json#recipes/sigil-miliart). Ionis ordinary guard has no provider.",
+   "owner_bead": "kuluu-next-f6s0.35.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "reachable"
+   },
+   "evidence": "docs/trial-staging-recipes-20261201.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
+   "basis": "Reference froze the pose under Petro Eyes once (survey-8409-l 2026-11-28). Kuluu pose not observed; source has no status-driven freeze (2026-11-29). Remote viewer unobserved.",
+   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; repeat with a second client watching.",
+   "owner_bead": "kuluu-next-f6s0.35.13",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "reachable"
+   },
+   "evidence": "docs/combat-gm-paired-observations-20261201.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon label change instants: minute decrement (2m to 1m) and the change from minutes to seconds at 60 s against the published expiry",
+   "basis": "Still frames and one Protect burst paired 2026-12-19; no timestamped burst across a minute boundary or the 60 s boundary on the reference.",
+   "reachability": "xi-trial, leased pair: !addeffect a 150 s effect on each, record timestamped frames from 130 s remaining to 55 s; note the published expiry from the 0x063 packet.",
+   "owner_bead": "kuluu-next-f6s0.49",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels window rows when s2c 0x01B carries nonzero per-job master levels",
+   "basis": "kuluu-next-f6s0.64 left the window body empty, matching the reference with no per-job data; no capture holds a nonzero 0x01B; reference not observed",
+   "reachability": "Inject 0x01B with nonzero master levels with the synthetic provider, unlock with 0x061, open Status > Master Levels on both clients",
+   "owner_bead": "kuluu-next-f6s0.78",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic"
+   }
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Job Levels on a character with locked jobs: which rows appear and how a locked or newly unlocked job reads",
+   "basis": "2026-12-24 static audit: locked-job behaviour unobserved. Matched Job Levels rows used a fixture with the jobs unlocked.",
+   "reachability": "Fixture character with advanced jobs locked; open Status > Job Levels on both clients; unlock one job and reopen.",
+   "owner_bead": "kuluu-next-zdd.9",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
   }
  ]
 }

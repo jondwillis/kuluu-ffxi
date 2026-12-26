@@ -18,6 +18,21 @@
    "scorecard_rows": [
     "pets: Pet dies or goes out of range: pet gauge removal and lines"
    ]
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate and HUD",
+   "basis": "kuluu-next-gwfn kept wire names verbatim only in 0x00E; pet paths untested; reference not observed",
+   "reachability": "Local server: stage a pet whose wire name has '_' and compare the text in both clients",
+   "owner_bead": "kuluu-next-fozq",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   },
+   "evidence": "docs/entity-wire-name-underscore-observation-20261222.json"
   }
  ]
 }

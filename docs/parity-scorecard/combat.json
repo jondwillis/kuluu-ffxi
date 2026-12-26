@@ -2558,6 +2558,16 @@
    "bead": "kuluu-next-ptu4.32",
    "evidence": "artifacts/implement-084c-w669/ptu432/l4/burst.json, artifacts/implement-084c-w669/ptu432/l4_overlay.json, artifacts/implement-084c-w664/ptu432",
    "identity": "w669-1aa804447"
+  },
+  {
+   "family": "combat",
+   "scenario": "Monster engage while turning when the outgoing idle clip has ended: slot 1 is emptied and btl0 starts in phase",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference had no ink1 on slot 1 in 2 of 6 turning engages; btl0 started on key 1.98 and idl0 left after 7 frames. Kuluu starts on key 0.35 with a 14 frame hand-over 6 of 6. Decided 2026-12-26 survey-97b8: needs-fix, because the hand-over time differs by half and the Bead holds a design; the fix first traces the condition that empties the slot.",
+   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json",
+   "identity": "november",
+   "bead": "kuluu-next-w7r7.166"
   }
  ]
 }

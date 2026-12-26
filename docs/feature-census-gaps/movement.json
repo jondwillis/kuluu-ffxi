@@ -337,6 +337,150 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Held run under a low and uneven frame rate on open ground and along one wall: distance per second, per-update step length and end point against the same run at the normal rate",
+   "basis": "Not compared. 2026-12-13 and 2026-12-25 records list variable render cadence and queued partial-frame input as not covered; only a single 200 ms stall on a curb walk-off was paired.",
+   "reachability": "Local server, zone 231 or 232 wall start points from the movement rows; hold forward 3 s in both clients at the normal cap and under a lowered frame cap or injected stalls; sample position per update and wall-clock time.",
+   "owner_bead": "kuluu-next-0cy.30",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Terrain correction failure when a held run enters a wedge the contact solver cannot resolve: whether the player stops, rolls back or passes through",
+   "basis": "Reference not observed. Recorded as not covered on 2026-12-13 and 2026-12-25.",
+   "reachability": "Local server; find a site with an acute wedge or overlapping faces where the walker reports a failed correction, place the player with !pos beside it, hold forward in both clients and sample position per update.",
+   "owner_bead": "kuluu-next-0cy.30",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "movement-wall",
+    "provider": "client-local"
+   },
+   "evidence": "docs/terrain-curb-stair-live-pairing-impl-cc-w-z-20261213.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Lift leg whose status change reaches the client seconds after its stamp: arrival delay and drawn leg speed over ten legs",
+   "basis": "Kuluu only, 2026-12-25 (implement-084c-w514, zone 237, host load 30 to 49): late legs ran 2.6 to 5.3 yalm/s. Reference not observed for a late leg.",
+   "reachability": "Local server, zone 237 Metalworks lift, quiet host; ride ten legs in both clients and log arrival time of each lift status change against its stamp and the deck speed.",
+   "owner_bead": "kuluu-next-0cy.48",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Opening the Map while riding an elevator: refusal line and whether the map window opens",
+   "basis": "Static evidence only (survey-c8a2-we 2026-11-30): pinned ROM/165/70.DAT holds 'You cannot view maps while riding on elevators.' Neither client observed; no Kuluu source carries the line.",
+   "reachability": "xi-trial, Metalworks timed lift: board, then open Map during the ride (main menu and map key). Sample chat line and window in both clients; repeat on the deck at rest.",
+   "owner_bead": "kuluu-next-f6s0.30",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50 from a fresh login",
+   "basis": "Kuluu chase_pitch 0.249 looking down (implement-8d80-w16 2026-12-23); reference camera never read.",
+   "reachability": "Both clients, fresh login, no camera input, GM !pos 20 2 152 50 into Aht Urhgan Whitegate; record camera eye and target after settling.",
+   "owner_bead": "kuluu-next-f6s0.30.19",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)",
+   "basis": "Kuluu collapses to about 0.15 (implement-8d80-w16/w25 2026-12-23); reference not observed for this case. Static placement at a closed door box already matches on the Cargo Ship.",
+   "reachability": "Both clients, Bibiki Bay pier (489.76,-3.00,708.85), stand idle across the 17:30 Vana door close; read camera-to-player distance before and after.",
+   "owner_bead": "kuluu-next-f6s0.30.20",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "reachable"
+   },
+   "evidence": "docs/camera-door-box-collision-reference-research-20261205.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player's run or walk clip rate seen by a watcher at base speed and under !speed 75 and 25",
+   "basis": "kuluu-next-fk50.11 (ff8e5cac) verified self stride only; no reference capture of another player's stride",
+   "reachability": "Two clients side by side; set the runner's speed with !speed 75 then 25 and measure the watcher's stride frequency on both clients",
+   "owner_bead": "kuluu-next-fk50.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Own run and walk clip rate under Gravity",
+   "basis": "kuluu-next-fk50.11 left Gravity unverified; neither client observed",
+   "reachability": "Apply Gravity to the own character, run and walk in one open field, measure stride frequency on both clients",
+   "owner_bead": "kuluu-next-fk50.21",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera eye, pitch and FOV settle times at engage, lock-on, target switch, target loss and disengage with one mob",
+   "basis": "2026-12-25 stale sweep: never observed on either client.",
+   "reachability": "Any open zone with one mob: engage, lock, switch target, disengage; record eye, pitch and FOV over time with scripts/camera_view.py on both clients.",
+   "owner_bead": "kuluu-next-wws.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera transition when V is pressed again, or zoom is held, during an unfinished first/third person transition while moving",
+   "basis": "Reference not observed for interrupted transitions; the 0.8 s settled entry response was measured 2026-10-29.",
+   "reachability": "Stand and run in an open zone; press V twice within the transition and hold zoom keys during it; sample eye and FOV per frame on both clients.",
+   "owner_bead": "kuluu-next-wws.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   }
   }
  ]
 }

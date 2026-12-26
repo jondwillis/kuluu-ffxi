@@ -630,6 +630,19 @@
    "bead": "kuluu-next-zqlo.31.160",
    "evidence": "2026-12-25 laptop, Kuluu 9b08a54a8 (stage 8, not on main), docs/stage8-kuluu-check-implement-084c-w496-20261225.json",
    "identity": "084c-w496-9b08a54a8"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests root: width of the numeric value digits (Sparks 1200)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Sparks value 1200 is 37 px wide in Kuluu 0675659b8 against 32 px in the stored reference frame (1.16); right edges match. Decided 2026-12-26 survey-97b8: needs-fix, because 1.16 is outside the 0.9 to 1.1 tolerance. The width comes from the owned font figures, so the fix waits on the font work of kuluu-next-zqlo.31.98.",
+   "evidence": "docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json",
+   "identity": "november",
+   "bead": "kuluu-next-zqlo.31.137",
+   "needs": [
+    "kuluu-next-zqlo.31.98"
+   ]
   }
  ]
 }

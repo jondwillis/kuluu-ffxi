@@ -1075,6 +1075,66 @@
    ],
    "feature_id": "craft.fishing-release-tail-and-cast-start-clips",
    "needs": "kuluu-next-dwfc.2.15"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite wait and fight: left and right pointer click, c2s 0x110 sent and hook or reel response",
+   "basis": "Reference not observed 2026-12-24 (no pointer verb on the control port). Kuluu maps no button.",
+   "reachability": "Local server fishing rig; click each button 5 s into the bite wait with a focused reference window or added pointer injection, 3 casts each; read packet_out 0x110.",
+   "owner_bead": "kuluu-next-dwfc.2.17",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/fishing-pointer-confirm-reference-observations-implement-0e8f-w43-20261224.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with a second rod (Bamboo 17389) on a non-Hume race: rod model, cast and fight motions, and when the rod prop disappears after release",
+   "basis": "Rod model rows use Hume M with Willow Rod 17391 (2026-11-17). survey-0a90-w40 2026-12-04 saw removal once within a 0.5 s step and listed second rod and finer removal timing as next checks.",
+   "reachability": "Own local server, Selbina pier or a fishing bank, rod 17389 and lugworm 17395 on a Tarutaru or Galka pair: cast, give up, sample video at 0.1 s steps from the status change to prop removal.",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "reachable"
+   },
+   "evidence": "docs/fishing-rod-observations.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild recipe advice and advanced image support at a second rank (Recruit, Woodworking 12): tier rows, one selected recipe and the higher gil quote",
+   "basis": "Rank 0 paired 2026-11-28 to 2026-12-19. Reference-only 2026-11-24 (survey-portal) noted Recruit appearing at rank 1 and a 60-gil quote; Kuluu not compared.",
+   "reachability": "xi-trial, zone 231, Ramua 17723430 and Ulycille 17723428, leased pair staged at Woodworking rank 1 skill 12 (docs/trial-staging-recipes-20261201.json#recipes/craft-image-support-advice). Sample menu rows, ingredient lines and quote; decline and accept.",
+   "owner_bead": "kuluu-next-f6s0.29.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "reachable"
+   },
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with a bait the rod table does not know: refusal line, message channel and release to idle",
+   "basis": "Not run on either client (docs/fishing-visuals-paired-observations-20261201.json). Static note: the pinned fishing text block has no incompatible-bait line, so the server sends a generic message.",
+   "reachability": "xi-trial, Selbina pier !zone 248, rod 17389, then try each of baits 17395, 17400, 17405, 17392, 16995 or another non-table Fishing ammo until refused; /fish in both clients. Sample chat line, pose and bait count.",
+   "owner_bead": "kuluu-next-f6s0.29.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "fishing-gathering",
+    "provider": "reachable"
+   },
+   "evidence": "docs/trial-staging-recipes-20261201.json"
   }
  ]
 }

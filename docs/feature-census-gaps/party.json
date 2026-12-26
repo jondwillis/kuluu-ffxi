@@ -406,6 +406,66 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "party",
+   "scenario": "Name with an underscore in the party list and Wide Scan list",
+   "basis": "Party and wide-scan paths turn '_' into spaces in Kuluu; reference not observed",
+   "reachability": "Local server or synthetic provider: a party member or trust and a wide-scan entry whose wire name has '_'; compare both clients",
+   "owner_bead": "kuluu-next-fozq",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic"
+   },
+   "evidence": "docs/entity-wire-name-underscore-observation-20261222.json"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Alliance > Dissolve: confirmation, request sent, lines and party list on both sides",
+   "basis": "Reference request not observed (2026-12-24 static audit). Only /acmd breakup has a row.",
+   "reachability": "Two parties in an alliance; leader picks Alliance then Dissolve; record packets, chat and lists on both clients.",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "lsb"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Chg. Leader and Rmv. Member: the member pick result, request sent, lines and party list",
+   "basis": "Member name label and help bar have rows; the pick outcome has none. Command forms (/pcmd) are covered separately.",
+   "reachability": "Two-member party; leader picks each row then the member; record packets, chat and lists on both clients.",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/party-menu-observations.json"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Autogroup row when solo: toggle result, chat line, row label and flag",
+   "basis": "Row presence matched; the toggle from the menu was not paired (2026-12-24 static audit).",
+   "reachability": "Solo character: Party > Autogroup twice; record packets, chat and icon on both clients.",
+   "owner_bead": "kuluu-next-zdd.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
   }
  ]
 }
