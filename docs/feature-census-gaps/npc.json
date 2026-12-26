@@ -1567,6 +1567,198 @@
     "npc: Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300"
    ],
    "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event whose server reply arrives about 3 s late: whether the dialog stays open or closes, the lines shown and when control returns",
+   "basis": "2026-12-05 (survey-67d9-p65, zone 291 map at 111% CPU): Kuluu closed event 9701 as stalled; the reference continued. No controlled delay trial.",
+   "reachability": "Local server with a private proxy or loaded map that delays the event update reply by 3 s and longer; open the same NPC event in both clients and time the close.",
+   "owner_bead": "kuluu-next-0mto",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "network-private-proxy",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x7A case 4 deferred request: what the peer actor does after the event's EXECEND (zone 230 event 4001, actor 17719641 to 17719642)",
+   "basis": "Reference not observed; Kuluu checked by unit tests only (event-deferred-opcode-verification).",
+   "reachability": "Southern San d'Oria, event 4001 on actor 17719641; sample actor 17719642 pose, motion and lines after the event ends in both clients.",
+   "owner_bead": "kuluu-next-f6s0.18.4.5",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "GM event start (inference)"
+   },
+   "evidence": "docs/event-deferred-opcode-verification.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event MOVE2 (0x5A) leg preempted by a second request before arrival: height at preemption, resumed path, arrival and speed (Jugner Forest 104 event 31, actor 17203882)",
+   "basis": "Readiness 2026-12-24: candidate route only; neither client observed for preemption.",
+   "reachability": "!pos -150 3.5 470 104, !exec player:startEvent(31), fresh clients; per frame read task slot, priority, latched goal and actor position around the second request.",
+   "owner_bead": "kuluu-next-f6s0.18.11.8.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "GM event start; preemption not yet confirmed"
+   },
+   "evidence": "docs/event-npc-move2-paired-implement-cc-w3-20261211.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB2 mode 1 delivery readiness while a blocking menu or pending target selection is open (zone 9 npc 446 event 7): whether the event waits",
+   "basis": "implement-3471-w73/w75 2026-12-20: source and DAT census only; neither client observed.",
+   "reachability": "Zone 9 npc 446 event 7 on its non-default path, with a menu open, then closed; compare the event hold. No reachable path is confirmed yet.",
+   "owner_bead": "kuluu-next-f6s0.18.11.17",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "unconfirmed: event path not reached"
+   },
+   "evidence": "docs/event-delivery-clock-readiness-providers-20261220.md"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event with an update pending and its release withheld: Escape, the held screen state, sends to the server and cleanup",
+   "basis": "docs/event-pending-hold-live-observations.json 2026-11-10: parked state not reached in either client; static research says the hold releases only on an external clear.",
+   "reachability": "Needs a reference-side packet drop or a server build that defers the event release; then a Home Point update in both clients, press Escape.",
+   "owner_bead": "kuluu-next-f6s0.18.28",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "needs server build or packet drop"
+   },
+   "evidence": "docs/event-pending-hold-live-observations.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangueubert entry without the Pioneer's Badge or finished registration: menu rows and refusal lines",
+   "basis": "The matched entry row staged badge and mission; eligibility is untested in both clients.",
+   "reachability": "Western Adoulin, actor 17826074, character without the badge; talk in both clients.",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "LSB Dangueubert"
+   },
+   "evidence": "docs/trial-staging-recipes-20261201.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back at matched frames",
+   "basis": "implement-084c-w388 2026-12-25: some Kuluu frames hide the pompom; sampled reference frames w83 show it.",
+   "reachability": "Start event 3535 in both clients and capture matched frames while the head tilts back.",
+   "owner_bead": "kuluu-next-f6s0.24.41",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "LSB Mog House 2F event"
+   },
+   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category: guild-dependent reward rows, confirmation and cancel",
+   "basis": "Equipment category, ochre awards and refusals paired to 2026-12-21; Items category not observed (2026-12-02 handoff note).",
+   "reachability": "!additem 8714, trade one red Pell to the Festive Moogle (Port San d'Oria), choose Items with a declared guild; record rows, confirm query and cancel in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.28",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/festive-moogle-pell-paired-observations-20261128.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor run clip frames per yalm on Ceizak event 36 with the client frame rate at 60, and under injected frame stalls, against the reference's 3.75",
+   "basis": "Kuluu read 2026-12-24 at 30 FPS (0.95-0.98 of reference) and steady 20 FPS (0.90-0.94); a loaded host once gave 3.0-3.2 frames per yalm; 60 FPS and stalls not observed",
+   "reachability": "Zone 261 (Ceizak), !cs 36; Kuluu --fps-cap 60, then one run under host load; read clip frames per yalm with scripts/motion_trace.py; take no screenshot during the walk",
+   "owner_bead": "kuluu-next-f6s0.67.85",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor clip sequences (clip, start time, loops, no doubled actor) on Ceizak event 36 with the client frame rate held near 20",
+   "basis": "Event actors 780-787 and 796 matched by motion trace 2026-12-25 (w430); only the player's walk was read at 20 FPS (w168); user report of spasm-like animation 2026-12-24 named no scene",
+   "reachability": "Zone 261, !cs 36 on a quiet host, client frame rate capped at 20; motion_trace of the event actors against the stored reference trace",
+   "owner_bead": "kuluu-next-f6s0.67.86",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   },
+   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Black hold between the shots of Al Zahbi event 5 counted in event ticks, from fade-out end to fade-in start",
+   "basis": "implement-c399-w62 2026-12-24 paired run: hold 3.3 s reference, 2.0 s Kuluu, host load 20-32, wall time not reliable",
+   "reachability": "Zone 48, !pos 54.229 0 119.506, !cs 5, both clients --timing; count 34 ms event ticks and list the event ops between",
+   "owner_bead": "kuluu-next-f6s0.67.87",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws",
+   "basis": "User movie 2026-11-07 (Kuluu only); paired frames 2026-11-14 showed Kuluu more opaque; the matched crystal row asks for a re-check after 81736803; base layers not compared",
+   "reachability": "Both clients at the Home Point of the report.mov scene, three yaws at 5 yalms, same effect phase; compare base layers",
+   "owner_bead": "kuluu-next-g625",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menu with more rows than the window: scrollbar presence, extents, thumb movement and end caps",
+   "basis": "Reference frames of 2026-11-10 (old pin) show a capped scrollbar with a pink thumb; Kuluu drew a flat 4 px bar then. The 2026-12-24 style check did not cover a scrolling list.",
+   "reachability": "Home Point selection with more rows than fit; capture top, scrolled and bottom frames on both clients.",
+   "owner_bead": "kuluu-next-zdd.34",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-event-scene",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

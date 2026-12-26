@@ -151,6 +151,123 @@
    "scorecard_rows": [
     "hud: UI quad kind 0x31 blend factors: blend-disabled, reverse-subtract and source-times-source-alpha quads (12 shipped enable,a,b,c combinations)"
    ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot vertical gate for other players and NPCs 2 to 4 yalms above or below",
+   "basis": "implement-6da8-w5 2026-12-11: not observed on either client",
+   "reachability": "Stand on a real ledge or beside an NPC pair at known heights and compare the dots, using the implement-6da8-w5 compass scripts",
+   "owner_bead": "kuluu-next-rvly.37",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots for the current target and pet, and mob dot range as NIN",
+   "basis": "implement-6da8-w5 2026-12-11: target and pet tint and NIN range not observed",
+   "reachability": "Same compass fixture: target a mob, call a pet, then repeat the range sweep as NIN on both clients",
+   "owner_bead": "kuluu-next-rvly.37",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "hud",
+   "scenario": "Help caption scroll pause on the first long hint of a new process and on pointer hover",
+   "basis": "survey-01a1a8eb 2026-11-05 reference: 31 frames after loading in six trials; Kuluu fresh use and hover not paired",
+   "reachability": "960x540, open Equipment to a long hint in a fresh process and after reopen, and by pointer hover, on both clients",
+   "owner_bead": "kuluu-next-sfv4.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
+   },
+   "evidence": "docs/menu-help-toolbar.md"
+  },
+  {
+   "family": "hud",
+   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "basis": "Source-derived from pin 4cb22de; Kuluu main reserves the inset only for the vitals gauge; stage 23 checked Kuluu only (2026-12-26, not on main); reference not observed",
+   "reachability": "Inside Charming Trio with the countdown visible and not engaged, open the Ctrl palette on both clients and compare palette x",
+   "owner_bead": "kuluu-next-ucg3.4.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "lsb"
+   },
+   "evidence": "docs/battlefield-time-limit-box-20261202.md"
+  },
+  {
+   "family": "hud",
+   "scenario": "Party frame job icon slot on solo, leader and member rows: what it shows and whether it hides with the job column off",
+   "basis": "Kuluu party_frame.rs uses placeholder text in the slot; reference not observed",
+   "reachability": "Two characters; frame the party rows solo, as leader and as member on both clients",
+   "owner_bead": "kuluu-next-ucg3.14",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "party-two-client",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map pan: where scrolling starts and stops in all four directions",
+   "basis": "Reference holds recorded only a partial lower edge; upper, left and right edges not observed. Kuluu uses unobserved band constants.",
+   "reachability": "Open the Conquest map, hold each direction from the opening position on both clients, record onset and stop positions.",
+   "owner_bead": "kuluu-next-zdd.23.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/conquest-region-november-observations.json"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map left open for five minutes and reopened: data requests and displayed data refresh",
+   "basis": "Reference re-requests on a later selector Enter; the refresh policy while open is not observed. Kuluu requests once per zone context.",
+   "reachability": "Keep the map open five minutes, then reopen; record outgoing requests and the drawn data on both clients.",
+   "owner_bead": "kuluu-next-zdd.23.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/conquest-provider-observations.json"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
+   "basis": "Matched rows cover the eligible and non-Conquest entry and the tally line text. Map refresh and the no-change case not observed.",
+   "reachability": "Isolated local server only; never the shared clock or Conquest table. Two clients, change one region, run !updateconquest 1, compare lines and the map before and after.",
+   "owner_bead": "kuluu-next-zdd.23.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/conquest-provider-observations.json"
   }
  ]
 }

@@ -409,6 +409,65 @@
     "fixture_group": "lobby-roster / npc event",
     "provider": "reachable-with-staging"
    }
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby progress bar fill over time during the character name check and the character-list fetch",
+   "basis": "Reference 2026-12-21: 8 bursts at about 0.4 s showed no change inside one state; animation not excluded. Kuluu draws static 85% and 100%.",
+   "reachability": "Capture the reference bar quad width per frame (d3d8 trace or slowed capture) across a refused name check and a list fetch; compare Kuluu.",
+   "owner_bead": "kuluu-next-7m8.27.18",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/lobby-progress-bar-observation-20261221.json"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character after a refused character select (code 208): world list at the world stage, and Delete Character after the same refusal",
+   "basis": "Kuluu defect seen 2026-12-26 on stage 23 (no world list). Live Kuluu pass only on unmerged branch implement-084c-w682; reference not observed for this sequence.",
+   "reachability": "scripts/lobby_provider.py with --select-error 208 in front of both clients: select, OK, title menu, Create Character to the world stage; then Delete Character.",
+   "owner_bead": "kuluu-next-f6s0.32.1.19",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "lobby",
+   "scenario": "Rename-required name entry submit: invalid name, taken name (313) refusal, accepted name and the roster and login that follow",
+   "basis": "Kuluu sent the 0x28 rename live on the provider (implement-b978-w39 2026-12-23); reference submit not observed (control port could not type, 2026-12-01).",
+   "reachability": "scripts/lobby_provider.py run --fixture scripts/lobby-provider/rename-required.json (set replies.rename to stage 313) in front of both clients; select the flagged entry, type each name, then log in.",
+   "owner_bead": "kuluu-next-f6s0.32.6",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/lobby-session-paired-observations-20261201.json"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby server failure during the rename step (code 305): refusal box, any FFXI-3115 follow-up box and the screen after OK",
+   "basis": "Reference 2026-12-02: rename prompt, FFXI-3305 box, return to the character list. Kuluu run inconclusive (staging mismatch). Static note expects FFXI-3115.",
+   "reachability": "scripts/lobby_provider.py rename-required.json with rename_error 305 replying as for case G of docs/login-refusal-research-20261202.md; fix the reply so Kuluu reaches the name entry, then submit on both.",
+   "owner_bead": "kuluu-next-f6s0.32.12",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json"
   }
  ]
 }

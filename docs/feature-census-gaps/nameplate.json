@@ -310,6 +310,93 @@
    "scorecard_rows": [
     "nameplate: Injected s2c 0x00E door look kind 2 with DoorId _0g1 (Promyvion - Holla, label 'Memory Receptacle', synthetic provider, not LSB-produced behaviour)"
    ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Remote mounted player nameplate height above the rider at a matched camera",
+   "basis": "Not observed for a remote rider. Own plate differs by camera pivot (anchor height agrees).",
+   "reachability": "Second character on a chocobo beside the observer, fixed camera distance, capture both clients.",
+   "owner_bead": "kuluu-next-dwfc.7.3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target name label pulse: period, amplitude, curve and which of main target and sub-target candidate pulse",
+   "basis": "Reference label luminance alternates 218-248 (2026-12-02); period and roles unmeasured. Kuluu formula in nameplate_billboard.rs rests on a legacy source; series not captured.",
+   "reachability": "1280x720, fps divisor 2, fixed camera, one NPC on a dark flat background: 3 s of consecutive frames as hard target, as <stnpc> candidate and untargeted, both clients; measure glyph luminance per frame.",
+   "owner_bead": "kuluu-next-f6s0.37.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "reachable"
+   },
+   "evidence": "docs/config-targeting-paired-observations-20261202.json"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overlapping overhead labels: a nearer player's name over a farther NPC's name, which draws on top",
+   "basis": "w50 reference frame shows the nearer player label over a farther NPC name; Kuluu order not observed",
+   "reachability": "Place an injected NPC directly behind the player label at the w43 distance in both clients and compare the overlap",
+   "owner_bead": "kuluu-next-fk50.87",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "synthetic"
+   }
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
+   "basis": "docs/nameplate-size-observations.json verified 1280x720 only; other shapes and scales not observed",
+   "reachability": "Both clients at matched pose in 4:3, 16:9 and a narrow window, at 1x and 2x device scale",
+   "owner_bead": "kuluu-next-r023",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "evidence": "docs/nameplate-size-observations.json"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering for another player, with the enhanced HP bar off, during the target pulse and along the depth ramp",
+   "basis": "docs/nameplate-size-observations.json covered the local player and distant NPC names only",
+   "reachability": "Two characters; frame the other player's name at several depths, untargeted and targeted, on both clients",
+   "owner_bead": "kuluu-next-r023",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "lsb"
+   },
+   "evidence": "docs/nameplate-size-observations.json"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
+   "basis": "User movie 2026-11-07 (Kuluu only); 2b13917 fixed a stationary flare-pass dropout; movement not compared",
+   "reachability": "Both clients at the movie's wall-side scene, walk 10 s past named NPCs then stand 5 s; track each label per frame",
+   "owner_bead": "kuluu-next-s03a",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
   }
  ]
 }

@@ -1187,12 +1187,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House 2F door: Tab while the player faces away from the door",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference Tab selects nothing until the character faces the door. Kuluu selects the door from the start pose (implement-ad37, 2026-12-15).",
+   "status": "matched",
+   "reason": "From the 2F start pose Kuluu Tab selects nothing. After the player walks to face the door side (heading 61) and the camera shows the door, Tab selects 'Door: Back to Town'. Facing the door with the camera turned elsewhere selects nothing (the first pick needs a drawn actor).",
    "bead": "kuluu-next-f6s0.24.26",
-   "evidence": "docs/mog-house-change-floors-c2s-observations-20261215.json, artifacts/implement-ad37-mh-20261215",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w677/mh_2f_tabaway_kuluu.png artifacts/implement-084c-w677/mh_2f_tabfacing_kuluu.png; reference docs/mog-house-change-floors-c2s-observations-20261215.json",
+   "identity": "084c-w677-2b0a693c4"
   },
   {
    "family": "mog-house",

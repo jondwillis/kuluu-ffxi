@@ -275,6 +275,107 @@
     "provider": "lsb"
    },
    "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin dress view and flowerpot gardening view: camera eye path over time on open and close",
+   "basis": "Static reference reading: 0.3 per frame ease. Kuluu cuts to the final pose. Not observed frame by frame.",
+   "reachability": "Own Mog House with a mannequin and flowerpot; open and close Equip and Gardening with --timing capture in both clients.",
+   "owner_bead": "kuluu-next-c8kdv",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle outside the Mog House: Change Jobs and Delivery Box rows, their windows, cancel and return",
+   "basis": "Matched rows cover root rows and storage only (paired Mhaura 2026-12-14).",
+   "reachability": "Mhaura Nomad Moogle (actor 17797252); open each of the two rows, cancel, and change support job once; compare windows and server readback.",
+   "owner_bead": "kuluu-next-f6s0.24.17",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "item-storage",
+    "provider": "LSB Nomad_Moogle.lua"
+   },
+   "evidence": "docs/trial-staging-recipes-20261201.json"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit attempt on a party host whose Open Mog is off: visit NPC lines and menu",
+   "basis": "implement-0e8f audit 2026-12-24: no row for this case; neither client observed.",
+   "reachability": "Two leased accounts in one party, host inside own Mog House with Open Mog off; visitor talks to the visit NPC in the city.",
+   "owner_bead": "kuluu-next-f6s0.24.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "LSB moghouse visit"
+   },
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mature flowerpot glow generator count per zone-in at two Vana hours, over repeated zone-ins",
+   "basis": "implement-1462-w68/w74: reference ran 7, 0 or only fl00 of 7; Kuluu runs all 7. Not sampled under matched repeats.",
+   "reachability": "Ten zone-ins at one Vana hour and ten at another in the room with a mature plant; generator census 10 s after each; record camera distance and model load order.",
+   "owner_bead": "kuluu-next-f6s0.24.31",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "mog house gardening fixture"
+   },
+   "evidence": "artifacts/implement-1462-w74 artifacts/implement-1462-w68"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen, c2s 0x0CB Param1 and the row without the second floor",
+   "basis": "Kuluu 9d1c9a3a3 behaviour chosen without a reference observation.",
+   "reachability": "Own house with flag 0x27; drive each case; read c2s 0x0CB with reference_packet_tap.py --direction c2s --ids 0x0CB --payload.",
+   "owner_bead": "kuluu-next-f6s0.24.35",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "client-local plus LSB house flags"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout wall cursor: each chorded rotation key (v, shift, ctrl, alt arrows, brackets, comma, period) and the slot it moves to",
+   "basis": "implement-1462-w92 2026-12-23 on Kuluu d9fb4591a: one of eleven probes moved the cursor from slot 0 to 2; reference record shows no slot change; key not isolated",
+   "reachability": "Own Mog House, Layout on a wall furnishing, send one chord at a time with a frame before and after on both clients",
+   "owner_bead": "kuluu-next-f6s0.107",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House menu opened by event 3636: Escape closes it, and a confirmed Remove All removes the placed furnishings",
+   "basis": "implement-1462-w92 2026-12-23 Kuluu only: Escape did not close the menu and Remove All removed nothing; reference not observed",
+   "reachability": "Own Mog House with seeded furnishings, open the event 3636 menu, press Escape, then confirm Remove All; compare both clients",
+   "owner_bead": "kuluu-next-f6s0.107",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "lsb"
+   }
   }
  ]
 }

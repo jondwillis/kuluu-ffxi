@@ -404,6 +404,63 @@
    "scorecard_rows": [
     "targeting: Interaction pair: ability target prompt (Abilities > Job Abilities > Provoke) open when the target despawns: the prompt closes"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Self target on a stair lip and on flat ground: ground ring presence and placement, overhead marker and target window",
+   "basis": "Reference not observed. Kuluu draws a gizmo ring (user screenshots artifacts/world-visual-20261107).",
+   "reachability": "Both clients on the Selbina stairs and flat ground, F1 to self target, capture the same camera pose.",
+   "owner_bead": "kuluu-next-2rzb",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target cursor position over a target whose name is hidden (namevis NPC)",
+   "basis": "Reference not observed. Kuluu anchors on the projected nameplate even when hidden. 2026-11-02: zones 77, 129, 76, 75, 73 list name-hidden NPCs.",
+   "reachability": "!pos into one of those zones, Tab to the name-hidden NPC in both clients and compare the cursor box.",
+   "owner_bead": "kuluu-next-5gx.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party and alliance sub-target cursors <stpt> and <stal> from a macro line: candidate set, Tab order, help text and confirm",
+   "basis": "No paired row or open gap for these two cursors; Kuluu implements both filters in slash_commands.rs.",
+   "reachability": "Alliance or two-party staging: macro lines /ma \"Cure\" <stpt> and <stal> with a party member, an alliance member of another party and a non-member nearby; sample cursor, Tab order, help line and cast target.",
+   "owner_bead": "kuluu-next-f6s0.37",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "alliance-three-client",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "targeting",
+   "scenario": "/targetbnpc with several mobs ahead: first pick and the order on repeated use",
+   "basis": "kuluu-next-1yjl.113 paired one held mob only (2026-12-25); Kuluu cycles by distance after 5ccf0150; reference rule for several mobs not observed",
+   "reachability": "Hold three mobs at different distances and angles in an open field, issue /targetbnpc repeatedly on both clients and read the target",
+   "owner_bead": "kuluu-next-iyf3",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "lsb"
+   },
+   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json"
   }
  ]
 }

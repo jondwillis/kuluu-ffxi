@@ -391,7 +391,7 @@ class ReferenceProfileTests(unittest.TestCase):
             child = launcher_subprocess.Popen.return_value.__enter__.return_value
             child.pid, child.wait.return_value = 4242, 0
             with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None,
-                                              'hold': lambda note: contextlib.nullcontext(), 'subprocess': launcher_subprocess,
+                                              'LaunchHold': lambda note: contextlib.nullcontext(MagicMock()), 'subprocess': launcher_subprocess,
                                               'record_client_process': lambda port, pid: recorded.append(pid)}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
                     patch('os.chdir'), patch('os.execv') as execed:

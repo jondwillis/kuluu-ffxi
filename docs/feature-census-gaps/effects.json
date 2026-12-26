@@ -10,6 +10,122 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-11-23"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect or sound played by a scheduler that uses opcode 0x78 with a kind 0x3D resource",
+   "basis": "Static original probes only (artifacts/death-branch-original-20261108); neither client observed on a scenario.",
+   "reachability": "Identify a shipped scheduler that uses 0x78, trigger it in both clients and compare frames and audio.",
+   "owner_bead": "kuluu-next-3njr",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "effects",
+   "scenario": "Ethereal Junction effect seen from front, side and above over a full cycle: exposed dark faces, swirl and ground ring",
+   "basis": "Kuluu only (user screenshot 2026-11-08); actor, zone and asset unknown; reference not observed.",
+   "reachability": "First identify the instance in artifacts/world-visual-20261108/ethereal-junction.png, then orbit it in both clients over one effect cycle.",
+   "owner_bead": "kuluu-next-b3hg",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "effects",
+   "scenario": "Scheduler routine started on an actor whose model is not yet loaded: skipped or played late",
+   "basis": "Static rule only (docs/home-point-bind-effect-research-20261202.md); neither client observed.",
+   "reachability": "Trigger an actor animation packet on an actor as it first spawns (synthetic provider) and compare both clients.",
+   "owner_bead": "kuluu-next-dwfc.4.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/home-point-bind-effect-research-20261202.md"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle element ages and afterimage length at a low frame rate",
+   "basis": "Unmeasured in the reference; Kuluu uses host time.",
+   "reachability": "Cast one spell with an afterimage and long particles in both clients at normal and lowered frame rate and time the spans.",
+   "owner_bead": "kuluu-next-dwfc.5.42",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "scheduler-fps-pair",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Body tint from routine colour stages 0x29/0x2A with a strongly non-neutral final RGB on a monster (mob skill 1456 clor, RGB 3,2,7) under strong scene ambient",
+   "basis": "Reference 2026-12-20 (w88): th6 writes RGB/128 into material ambient with under 3 percent body change. Kuluu draws only alpha. No other routine observed in either client.",
+   "reachability": "Fight fixture or GM injectActionPacket category 11 for mob skill 1456; capture torso RGB before, during and after in both clients at a brightly lit spot.",
+   "owner_bead": "kuluu-next-dwfc.15",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "GM action-packet injection"
+   }
+  },
+  {
+   "family": "effects",
+   "scenario": "Survival Guide departure (DAT 2922 sub0): departing target body colour over frames 199-260, around effect opcode 0xB2",
+   "basis": "docs/effect-scheduler-opcodes-20-b2-56-20261221.json 2026-12-21: static read; Kuluu logs 0xB2 as unhandled. Neither client sampled for colour.",
+   "reachability": "Use a Survival Guide to depart in both clients; capture a burst and sample the body RGB over sub0 frames 199-260.",
+   "owner_bead": "kuluu-next-f6s0.20.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "LSB Survival Guide"
+   },
+   "evidence": "docs/effect-scheduler-opcodes-20-b2-56-20261221.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
+   "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified",
+   "reachability": "Identify the ev_eff/m_dup routine that draws files 271-304, trigger it in both clients and compare the glyph sheet",
+   "owner_bead": "kuluu-next-fk50.169",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle generators of one normal melee hit sent by the server",
+   "basis": "implement-084c-w567 2026-12-25 zone 230: injected hit gives damv dam0/dam1 in the reference and hit1 g010-g013 in Kuluu; real normal hit not compared",
+   "reachability": "Engage a held mob and record the particle census of one normal hit on both clients",
+   "owner_bead": "kuluu-next-oloio",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "lsb"
+   },
+   "evidence": "docs/stage16-particle-paired-check-implement-084c-w567-20261225.json"
   }
  ]
 }

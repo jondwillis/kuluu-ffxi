@@ -257,6 +257,25 @@ class StoragePolicy(unittest.TestCase):
         self.assertFalse(state.exists())
         self.assertTrue((profile / 'deps/libfixture.rlib').exists())
 
+    def test_idle_kache_units_go_without_pressure_and_recent_units_stay(self):
+        self.config = storage.DEFAULTS | {'min_free_gib': 0}
+        profile = self.profile()
+        units = {}
+        for name, age_hours in (('idle', 13), ('recent', 11)):
+            units[name] = profile / 'incremental.kache-auto/v2' / name
+            units[name].mkdir(parents=True)
+            for file in ('unit.lock', 'state.bin'):
+                (units[name] / file).write_bytes(b'x' * 8192)
+                stamp = time.time() - age_hours * 3600
+                os.utime(units[name] / file, (stamp, stamp))
+            os.utime(units[name], (stamp, stamp))
+        planned = self.sweep(False)
+        self.assertEqual([a['kind'] for a in planned['profiles'][0]['actions']], ['idle-incremental'])
+        self.assertEqual(planned['planned_bytes'], planned['idle_incremental_bytes'])
+        self.sweep()
+        self.assertFalse(units['idle'].exists())
+        self.assertTrue(units['recent'].exists())
+
     def test_intermediates_evicted_but_outputs_and_runtime_libraries_survive(self):
         profile = self.profile()
         for name in ['app', 'app.dSYM/symbols', 'deps/libruntime.dylib', 'build/native/out/libcustom.so.1']:

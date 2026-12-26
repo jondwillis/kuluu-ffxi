@@ -299,10 +299,11 @@ impl SessionState {
                 }
             }
             AgentEvent::ZoneChanged { to, .. } => {
-                // The zone-out notice (0x00B) comes in zone; each LOGIN comes while zoning.
+                // The zone-out notice (0x00B) reports the zoning stage and then the
+                // unknown zone; each LOGIN names its zone while zoning.
                 let same_session_change = match self.stage {
                     Stage::InZone => *to == kuluu_snapshot::ZONE_UNKNOWN,
-                    Stage::Zoning => *to != kuluu_snapshot::ZONE_UNKNOWN,
+                    Stage::Zoning => true,
                     _ => false,
                 };
                 if same_session_change
@@ -824,7 +825,11 @@ mod tests {
         });
         let prior = state.self_chat_sources.clone().unwrap();
 
-        // The live order: 0x00B zone-out, Zoning from both map loops, then a duplicated LOGIN.
+        // The live order: the 0x00B zone-out reports Zoning and then the unknown zone,
+        // both map loops repeat Zoning, then a duplicated LOGIN arrives.
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::Zoning,
+        });
         state.apply_event(&AgentEvent::ZoneChanged {
             from: None,
             to: kuluu_snapshot::ZONE_UNKNOWN,
@@ -854,6 +859,10 @@ mod tests {
         assert_eq!(source.zone_generation, state.zone_generation);
         assert_eq!(source.epoch, prior.epoch);
         assert_eq!(source.unity_affiliation, prior.unity_affiliation);
+        assert!(
+            state.held_linkshell_items().is_some(),
+            "the Linkshell command needs the held items after a zone change"
+        );
 
         let mut packet = [0u8; 108];
         packet[84] = 3;

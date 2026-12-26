@@ -92,6 +92,10 @@ A profile also stays when a running process has a command line below it, a live 
 Reports list `retired_profiles` and `retired_bytes`. Retired profiles rebuild cold, or restore crates through the compiler cache.
 APFS clone sharing makes the freed space smaller than the removed bytes. The 2026-12-02 sweep removed 105 GiB and freed 32 GiB.
 
+Every sweep also deletes each kache incremental unit that no build has written for `retire_idle_hours`.
+A unit's key covers the checkout path, so builds from removed worktrees leave units that no later build reads.
+On 2026-12-26 these units held 18.6 of 24 GiB. Reports list them as `idle_incremental_bytes`.
+
 Every sweep also deletes superseded debug objects, with or without budget pressure.
 rustc 1.88 and later keep one set of `*.rcgu.o` files for each invocation when split debug information is unpacked.
 That is the macOS default; see [rust-lang/rust#161824](https://github.com/rust-lang/rust/issues/161824).

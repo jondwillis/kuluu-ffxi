@@ -16,7 +16,7 @@ import time
 from host_capacity import admit
 from checkout_root import link_beads, main_checkout, resolve
 from stale_session import prepare_login
-from focus_cue import hold
+from focus_cue import LaunchHold
 from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
@@ -968,13 +968,17 @@ def main():
         record_client_process(control_port, pid)
 
     if args.focus:
-        # A focused launch is for a person at the window: hold the host focus lease and show the cue
-        # until the app exits. The launcher stays as the parent, so the lease always ends.
-        with hold(f'run-reference --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
+        # The cue and the lease cover only the start, until the app window is in front.
+        # The launcher stays as the parent, so the lease always ends.
+        with LaunchHold(f'run-reference --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()) as launch:
+            def started(pid):
+                record_child(pid)
+                launch.opened(pid)
+
             if audio_mode == 'silent-working-sink':
-                return supervise_silent_audio(command, manifest_path, on_start=record_child)
+                return supervise_silent_audio(command, manifest_path, on_start=started)
             with capture_stderr(), subprocess.Popen(command) as child:
-                record_child(child.pid)
+                started(child.pid)
                 try:
                     return child.wait()
                 except BaseException:

@@ -18,6 +18,20 @@ The run is done when that block prints `Survey due: no`.
 - Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../../docs/feature-census.md#completion-audit).
 - Close open gaps before you start a discovery audit. Start an audit only when no gap or resource work is reachable.
 
+## Behaviour Beads with no open row or gap
+
+This trigger counts open Beads whose behaviour the parity totals leave out. `python3 scripts/bead_coverage.py --list behaviour` lists them, best priority first.
+The kind is a guess from type, labels and title, so read each Bead before you decide. The work is reading; it needs no client.
+Give each Bead one result:
+
+- File a row or a gap, as [the shared rule](../SKILL.md#a-row-or-gap-for-each-behaviour-bead) describes.
+- Close it when its acceptance holds, or when another Bead owns the same behaviour. Name the evidence or that Bead.
+- Label it `no-parity-row`, with the reason or the covering row in its notes. A parent whose children own the remaining work fits here.
+
+Never file a `matched` row from a Bead's text. Split a large list among non-client workers by epic, and merge their shard edits as one batch.
+Rows and gaps that this adds raise the open count. Report them as newly counted work, not as regressions.
+New gaps then count as reachable. Trial them in priority order, as "Closing gaps" describes.
+
 ## Closing gaps
 
 A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.

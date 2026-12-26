@@ -381,6 +381,79 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence Current row and detail with nonzero objective progress after a kill, then after relog",
+   "basis": "Both clients paired only at 0 progress (2026-11 to 2026-12); 0x111 post-login updates not correlated on the reference.",
+   "reachability": "Accept a counted objective such as Vanquish Lizards, kill one target, open Quests > Records of Eminence > Current in both clients, relog and reopen.",
+   "owner_bead": "kuluu-next-5syp",
+   "priority": 1,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "quest-progression",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Hold-to-confirm Yes dialog (Vana'Bout Remove objective): full-hold duration, gauge fill rate and the UI sounds during and after the hold",
+   "basis": "Reference 2026-12-06: gauge fills about 38 percent per second; static research names sounds 0002/0003. Kuluu sound and fill rate not compared.",
+   "reachability": "Synthetic provider Vana'Bout slot 43; hold Yes in both clients; time the gauge to send and capture sound requests.",
+   "owner_bead": "kuluu-next-f6s0.21.8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic provider"
+   },
+   "evidence": "docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence after Receive rewards Yes: whether the detail pane closes or updates, and the list order and cursor under it",
+   "basis": "implement-ad37-w69 2026-12-17: Kuluu detail stayed on the claimed record while the list reshuffled. Reference not observed.",
+   "reachability": "Objective List > Tutorial > Basics, record 932 completed by setEminenceProgress; Receive rewards Yes; capture list and detail in both clients, then repeat for a removal.",
+   "owner_bead": "kuluu-next-f6s0.21.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "LSB GM setEminenceProgress"
+   },
+   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence list rows with long objective names (Basics: Undertake a FoV Training Regime): name against the progress gauge",
+   "basis": "implement-ad37-w69 2026-12-17: Kuluu long names overlap the gauge. Reference not compared.",
+   "reachability": "Open Objective List > Tutorial > Basics in both clients at 1280x720 and frame the long rows.",
+   "owner_bead": "kuluu-next-f6s0.21.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Fame-reporting NPC line at a second, low San d'Oria fame level (Namonutice)",
+   "basis": "Fame 9 paired 2026-11-28 (survey-8409-n); no other level observed on either client.",
+   "reachability": "xi-trial, leased pair: stage low fame (docs/trial-staging-recipes-20261201.json#recipes/fame-roe-unity), talk to Namonutice in both clients, sample the lines; also record any line at a quest completion that grants a title.",
+   "owner_bead": "kuluu-next-f6s0.52",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "reachable"
+   },
+   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json"
   }
  ]
 }

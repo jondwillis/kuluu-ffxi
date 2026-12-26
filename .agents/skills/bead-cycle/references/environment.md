@@ -53,10 +53,10 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
   It never changes an existing account. `--race N`, `--place zone:x,y,z,rot`, and `--template charid` vary the fixture.
   Commit the `docs/trial-characters.json` change. Record fixture changes on the owning Bead, and in the entry's `fixture` note when they stay.
-- Focus lease: `focus:<host>` guards spans that need keyboard focus or an unoccluded window. The scripts take it for you:
+- Focus lease: `focus:<host>` guards spans that take the keyboard, the mouse, or window focus. The scripts take it for you:
   `run-client.py --focus`, `run-reference.py --focus`, `capture_keydrive.py --burst`, and `pointer_window.py`.
   Wrap other commands with `python3 scripts/focus_cue.py hold --note <bead> -- COMMAND`. Take it only for the span, never for a whole session.
-  While it is held, the host shows a notification and a menu-bar item "HANDS OFF". See the [verify skill](../../verify/SKILL.md#focus-lease-and-hands-off-cue).
+  The menu bar shows "HANDS OFF" during a span that takes input. A 10 s warning comes first when a person used the machine in the last minute. See the [verify skill](../../verify/SKILL.md#focus-lease-and-hands-off-cue).
 - Trial accounts allow one active client per account per server. Characters on one account do not isolate sessions.
 - Restore a character from a complete row dump with `scripts/fixture_restore_sql.py`.
 

@@ -11515,14 +11515,10 @@
   {
    "family": "world-render",
    "scenario": "Status effect on a monster: Lethargic Daze after a landed Quickstep",
-   "needs": [
-    "kuluu-next-ptu4.39"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 540f623d1 keeps generators gnm0/gnm1 (yellow dots, orange streaks) on the hare for the whole capture; reference gnm0 ends at once. One sample.",
+   "status": "matched",
+   "reason": "Kuluu 2b0a693c4: ready sparks gnm0/gnm1 end with the hare finish and are gone by 3.6 s in 3 samples; reference showed only a gnm0 tail.",
    "bead": "kuluu-next-ptu4.39",
-   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/ja158-sheet.png",
+   "evidence": "docs/quickstep-ready-sparks-check-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/qs6-sheet.png",
    "identity": "november"
   },
   {
@@ -11865,6 +11861,24 @@
    "reason": "Both clients show the column and arms-out pose; eis3 ge30-ge34 generators live in both.",
    "bead": "kuluu-next-dwfc.22",
    "evidence": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC animation byte 0 to 0x22 and back: ntoe and eton run once with their fade (model 960)",
+   "status": "matched",
+   "reason": "Both run ntoe (1.55 s against 1.48 s) and eton (1.78 s against 1.68 s) once; the chest fades out and back alike.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dynamic NPC in animation byte 0x22 leaving and re-entering range: inte only, stays invisible (model 960)",
+   "status": "matched",
+   "reason": "Both run inte once and no ntoe on return; the chest stays invisible until the byte is 0.",
+   "bead": "kuluu-next-f6s0.67.122",
+   "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
    "identity": "november"
   }
  ]

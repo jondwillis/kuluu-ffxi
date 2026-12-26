@@ -13,7 +13,7 @@
   "Rows scored on 2026-11-14 and 2026-11-15 by session survey-61fc (evidence under artifacts/parity-survey-61fc/) used reference pin 4cb22de with game 30261102_0 and four Kuluu binaries: 2b6df695 (commit f14efa8a, mostly on install 30261006_0), 61ce26fc, 27a2f450 and 27305347 (clones of implement-session builds that include uncommitted work). Each row's notes name its binary; a match is for that binary.",
   "Muted reference trials before 2026-11-15 ran with no audio device (kuluu-next-zm81.2); audio rows rest on the instrumented reference root described in bd memory reference-audio-instrumented-root.",
   "Some rows were observed on a private survey server with gated events enabled (bd memory survey-private-server); their evidence notes say so.",
-  "docs/feature-census-gaps/ records behaviours that had no row, or a row for only part of the scenario (kuluu-next-f6s0.44). On 2026-12-26 it has no open entry: each entry is scored, an alias, excluded or retail-only. It does not prove that the feature census is complete."
+  "docs/feature-census-gaps/ records behaviours that had no row, or a row for only part of the scenario (kuluu-next-f6s0.44). On 2026-12-26 survey-97b8 added 262 open entries for behaviour Beads that owned no open row or gap; the --check-census summary gives the current count. It does not prove that the feature census is complete."
  ],
  "identity": {
   "reference_commit": "feca21f0",
@@ -24,6 +24,15 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
+    "w669-1aa804447": {
+      "reference_commit": "4cb22de1",
+      "game": "30261102_0",
+      "kuluu_commit": "1aa804447",
+      "kuluu_profile": "run-client.py baseline menu profile, minimal-ui",
+      "server": "local server",
+      "host": "laptop",
+      "date": "2026-12-26"
+    },
   "d433-w96-bb2e88e0c": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1468,6 +1477,17 @@
    "kuluu_commit": "1aa804447",
    "kuluu_profile": "run-client.py baseline, --timing; stage 22d build",
    "server": "local synthetic provider slot 2 (--why db)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w677-2b0a693c4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference half, baseline",
+   "kuluu_commit": "2b0a693c4",
+   "kuluu_profile": "run-client.py baseline; stage24 build",
+   "server": "local synthetic provider slot 1 (--why overlay, --from trial)",
    "host": "laptop",
    "date": "2026-12-26"
   }
