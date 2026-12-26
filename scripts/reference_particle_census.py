@@ -13,7 +13,8 @@ A cloned generator is counted in the row of the generator it was copied from.
 
 `--elements` adds one entry per generator instance with its linked caster and target
 actors, and tags each element with its instance. `--scroll` adds each element's texture
-scroll offset `uv` and the camera view matrix `view`, and implies `--elements`. `--routines` lists the running effect
+scroll offset `uv` and the camera view matrix `view`, and implies `--elements`. `--volume` adds the volume words of
+sound generator elements and also implies `--elements`. `--routines` lists the running effect
 routines (schedulers) and reads the effect-filter config option 0x92.
 
 Usage:
@@ -71,6 +72,11 @@ PINS = {
         # Two floats. Observed live 2026-12-23 (kuluu-next-fk50.102): on the zone 106 falls the
         # v value divided by the element age matched the DAT scroll step. Not read from code.
         "element_uv": 0x120,
+        # Static reading (kuluu-next-229m9). Sound elements only: the 16-bit base volume (0..127),
+        # the 16-bit volume after distance, and the voice handle (0 while the voice is stopped).
+        "sound_base_volume": 0x1BE,
+        "sound_placed_volume": 0x1BC,
+        "sound_voice": 0x1E0,
         # Static reading (kuluu-next-dwfc.5.7). An element's frame is its own birth frame when it
         # holds one, else the frame of the generator that owns it. The view position is the local
         # position, times the position scale, through the frame and then the view matrix.
@@ -126,6 +132,9 @@ PINS = {
             (0x1003B876, 0x7E89FF85, 0x8B257410),  # link: second object at +0x10
             (0x10056D3F, 0x8978518B, 0x07EB1856),  # entity record server id at +0x78
             (0x10057840, 0x00B280F6, 0x0F020000),  # actor effect block bit at +0xB2
+            (0x1004D6B2, 0x01BE8389, 0xC1E90000),  # sound element base volume at +0x1BE
+            (0x100366F6, 0x01BC8689, 0x0D8A0000),  # sound element placed volume at +0x1BC
+            (0x10036634, 0x01E08E8B, 0x44890000),  # sound element voice handle at +0x1E0
             (0x10074A10, 0xE2F00D8B, 0x05E91047),  # task manager pointer
             (0x10074B64, 0x0D508F8B, 0x07C70000),  # task list head at +0xD50
             (0x10074B74, 0xE80C718B, 0xFFFFFF34),  # task next at +0xC
@@ -184,6 +193,7 @@ end
 local filter = @FILTER@
 local want_elements = @WANT_ELEMENTS@
 local want_scroll = @WANT_SCROLL@
+local want_volume = @WANT_VOLUME@
 -- Linked actor and command pointers can be stale; a failed read counts as 0.
 local function rd(a)
   if a == nil or a < 65536 then
@@ -325,6 +335,13 @@ for slot = root + @TABLE_LO@, root + @TABLE_HI@, 4 do
             local e = row.elements[#row.elements]
             e[11], e[12] = m.read_float(elem + @UV@), m.read_float(elem + @UV@ + 4)
           end
+          if want_volume then
+            row.volume = row.volume or {}
+            row.volume[#row.elements] = {
+              base = m.read_uint32(elem + @S_BASE@) % 65536,
+              placed = m.read_uint32(elem + @S_PLACED@) % 65536,
+              playing = m.read_uint32(elem + @S_VOICE@) ~= 0 }
+          end
           local frame = rd(elem + @E_BIRTH@)
           local scale = frame + @BIRTH_SCALE@
           if frame == 0 then
@@ -424,7 +441,8 @@ def chunk_filter(text):
     return f'"{text}"'
 
 
-def build_code(pin, filter_id=None, want_elements=False, want_routines=False, want_scroll=False):
+def build_code(pin, filter_id=None, want_elements=False, want_routines=False, want_scroll=False,
+               want_volume=False):
     subs = {
         "@SIG_ADDRS@": ", ".join(str(addr) for addr, _, _ in pin["signatures"]),
         "@ROOT@": str(pin["resource_root"]),
@@ -444,6 +462,10 @@ def build_code(pin, filter_id=None, want_elements=False, want_routines=False, wa
         "@STATE@": str(pin["generator_state"]),
         "@WANT_ELEMENTS@": "true" if want_elements else "false",
         "@WANT_SCROLL@": "true" if want_scroll else "false",
+        "@WANT_VOLUME@": "true" if want_volume else "false",
+        "@S_BASE@": str(pin["sound_base_volume"]),
+        "@S_PLACED@": str(pin["sound_placed_volume"]),
+        "@S_VOICE@": str(pin["sound_voice"]),
         "@UV@": str(pin["element_uv"]),
         "@REMAINING@": str(pin["element_remaining"]),
         "@LIFE@": str(pin["element_life"]),
@@ -587,7 +609,7 @@ def element_placement(raw, view):
     return out
 
 
-def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=False):
+def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=False, want_volume=False):
     if isinstance(res, str):
         res = json.loads(res)
     check_signatures(pin, res["sig"])
@@ -612,6 +634,7 @@ def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=Fa
             elements = []
             view = _seq(res.get("view"))
             placement = _seq(row.get("placement"))
+            volume = _seq(row.get("volume"))
             for i, e in enumerate(_seq(row.get("elements"))):
                 e = _seq(e)
                 elements.append({
@@ -628,6 +651,8 @@ def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=Fa
                 })
                 if want_scroll:
                     elements[-1]["uv"] = [e[10], e[11]] if len(e) > 11 else None
+                if want_volume:
+                    elements[-1]["volume"] = volume[i] if i < len(volume) else None
             out["elements"] = elements
             out["instance_list"] = [
                 {
@@ -667,10 +692,10 @@ def census_of(res, pin, want_elements=False, want_routines=False, want_scroll=Fa
 
 
 def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None,
-           want_scroll=False):
-    want_elements = want_elements or want_scroll
-    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines, want_scroll))
-    result = census_of(res, pin, want_elements, want_routines, want_scroll)
+           want_scroll=False, want_volume=False):
+    want_elements = want_elements or want_scroll or want_volume
+    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines, want_scroll, want_volume))
+    result = census_of(res, pin, want_elements, want_routines, want_scroll, want_volume)
     if want_routines and config_pin is not None:
         value = reference_readback.readback(ctl, config_pin, [EFFECT_FILTER_OPTION], models=False)
         result["effect_filter"] = decode_effect_filter(value["options"][f"{EFFECT_FILTER_OPTION:#x}"])
@@ -685,6 +710,9 @@ def main(argv=None):
                     help="list every live element, newest first, with its age, and every instance's actors")
     ap.add_argument("--scroll", action="store_true",
                     help="add each element's scroll offset and the camera view matrix; implies --elements")
+    ap.add_argument("--volume", action="store_true",
+                    help="add base and placed volume (0..127) and voice state; meaningful for sound "
+                         "generators only; implies --elements")
     ap.add_argument("--routines", action="store_true",
                     help="list running effect routines and decode config option 0x92")
     ap.add_argument("--reference-root", default=None,
@@ -696,7 +724,7 @@ def main(argv=None):
         pin = lookup_pin(commit, args.game_build)
         config_pin = reference_readback.lookup_pin(commit, args.game_build) if args.routines else None
         result = census(Control(args.port), pin, args.id, args.elements, args.routines, config_pin,
-                        want_scroll=args.scroll)
+                        want_scroll=args.scroll, want_volume=args.volume)
     except (ReadbackError, OSError, KeyError, ValueError, RuntimeError) as err:
         print(f"reference_particle_census: {err}", file=sys.stderr)
         return 2
