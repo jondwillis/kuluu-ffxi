@@ -67,6 +67,11 @@ pub struct ServerProfile {
     #[serde(default)]
     pub preferred_client: Option<String>,
 
+    /// The install the user picked from this entry's sign-in screen. It wins
+    /// over `preferred_client` while it stays installed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_install: Option<String>,
+
     /// The player has read this profile's third-party-client terms notice.
     #[serde(default)]
     pub terms_acknowledged: bool,
@@ -113,6 +118,17 @@ pub fn record_certificate_pin(
             true
         }
         _ => false,
+    }
+}
+
+/// Records the user's install choice for `profile_name`.
+pub fn record_chosen_install(store: &mut LauncherStore, profile_name: &str, install: &str) -> bool {
+    match store.servers.iter_mut().find(|p| p.name == profile_name) {
+        Some(profile) => {
+            profile.chosen_install = Some(install.to_string());
+            true
+        }
+        None => false,
     }
 }
 
@@ -177,6 +193,7 @@ impl ServerProfile {
             client_ver: None,
             ver_lock: None,
             preferred_client: None,
+            chosen_install: None,
             terms_acknowledged: false,
             cert_sha256: None,
             search_port: None,
@@ -670,6 +687,23 @@ mod tests {
         };
         new_port.inherit_certificate_pin(&previous);
         assert_eq!(new_port.cert_sha256, None);
+    }
+
+    #[test]
+    fn a_chosen_install_is_saved_on_its_own_entry_only() {
+        let mut store = LauncherStore {
+            servers: vec![
+                ServerProfile::lsb_defaults("a", "127.0.0.1"),
+                ServerProfile::lsb_defaults("b", "127.0.0.1"),
+            ],
+            ..LauncherStore::default()
+        };
+        assert!(record_chosen_install(&mut store, "b", "retail"));
+        assert!(!record_chosen_install(&mut store, "missing", "retail"));
+        assert_eq!(store.servers[0].chosen_install, None);
+        let text = serde_json::to_string(&store.servers[1]).unwrap();
+        let back: ServerProfile = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.chosen_install.as_deref(), Some("retail"));
     }
 
     #[test]
