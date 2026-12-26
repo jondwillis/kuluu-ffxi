@@ -4948,7 +4948,7 @@
   {
    "family": "world-render",
    "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.206",
    "confidence": "exists",
@@ -4958,7 +4958,10 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount"
+   ]
   },
   {
    "family": "world-render",

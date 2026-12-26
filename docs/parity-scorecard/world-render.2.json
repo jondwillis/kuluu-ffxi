@@ -11939,6 +11939,14 @@
    "bead": "kuluu-next-dwfc.8.11",
    "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
    "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.206",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   }
  ]
 }
