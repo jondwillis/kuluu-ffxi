@@ -11471,6 +11471,15 @@
    "bead": "kuluu-next-fk50.199",
    "evidence": "docs/yahse-campfire-model-2411-paired-implement-084c-w524-20261225.json | artifacts/implement-084c-w524/fire_day_pair.png, fire_both0_pair.png",
    "identity": "084c-w524-461346ed7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 230 floor at (60,-2,-40): the flat tan polygon under the player draws as the reference does",
+   "status": "matched",
+   "reason": "Both clients draw the same flat untextured floor, RGB (227,179,116) against (226,178,117).",
+   "bead": "kuluu-next-fk50.185",
+   "evidence": "docs/zone230-flat-floor-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/floor/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "identity": "november"
   }
  ]
 }

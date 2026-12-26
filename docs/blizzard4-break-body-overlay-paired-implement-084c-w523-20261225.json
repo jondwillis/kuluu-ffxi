@@ -1,0 +1,91 @@
+{
+ "schema": "observation",
+ "date": "2026-12-25",
+ "observer": "implement-084c-w523",
+ "host": "MacBook (laptop.tail03a8f6.ts.net), other clients and builds running",
+ "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7, baseline profile, --timing",
+ "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, 1280x720, baseline profile, --timing",
+ "server": "shared xi-trial; Surveyfour (reference) and Surveyfoun (Kuluu); focal 350 and Vana hour matched by pair_drive preflight",
+ "beads": [
+  "kuluu-next-dwfc.4.45"
+ ],
+ "fixture": "Forest Funguar 17187262 (zone 100, zone:100 lease) placed at (-24.8,-1.19,-469.8), NO_MOVE, unkillable, petrified; caster BLM99 Surveyfoun; restored after (petrify, unkillable, NO_MOVE, HP; job PUP99).",
+ "capture": "Reference: capture_windows.py about 17 fps. Kuluu: capture_keydrive.py about 3 fps; a frame's t_mono is the request time.",
+ "blizzard4": {
+  "runs": [
+   "bz1",
+   "bz2",
+   "bz3"
+  ],
+  "view": "behind the caster at (-23.3,-1.2,-476.3)",
+  "after_particles_clear": "Both clients show the body at its settled colour. bz3 body mask mean RGB at 7.4-8.2 s: reference (92,80,86)-(93,82,88), settled (92,81,87); Kuluu (90,83,90)-(93,85,91), settled (93,84,91).",
+  "during_thinning_particles": "Both show a blue-white glow on the body of similar strength (bz3 peaks: reference (132,129,148), Kuluu (137,137,162)). It ends about 7.0 s reference, 7.4 s Kuluu after the send; 3 fps Kuluu frames do not establish a 0.4 s difference.",
+  "limit": "Overlay frames 164 to 285 fall under the ice particles, so the overlay cannot be separated from the particle glow. This is not a positive overlay witness."
+ },
+ "break": {
+  "runs": [
+   "br1",
+   "br2"
+  ],
+  "view": "side view: caster and observer at (-19.8,-1.19,-469.8) facing (-24.8,-472.2); the body shows between the stone slabs in both clients, so a view exists",
+  "cap_patch_median_rgb": {
+   "br1": {
+    "reference": {
+     "rest": [
+      96,
+      57,
+      52
+     ],
+     "window_4.9_5.4": [
+      177,
+      133,
+      114
+     ]
+    },
+    "kuluu": {
+     "rest": [
+      130,
+      66,
+      60
+     ],
+     "window_4.9_5.4": [
+      177,
+      120,
+      102
+     ]
+    }
+   },
+   "br2": {
+    "reference": {
+     "rest": [
+      82,
+      50,
+      45
+     ],
+     "window_4.9_5.4": [
+      146,
+      114,
+      98
+     ]
+    },
+    "kuluu": {
+     "rest": [
+      114,
+      58,
+      53
+     ],
+     "window_4.9_5.4": [
+      158,
+      110,
+      93
+     ]
+    }
+   }
+  },
+  "result": "Both brighten the body to a pale pink. Window colour G and B Kuluu/reference 0.89-0.96; rise over own rest 0.70-0.82 (G, B). Kuluu cap red is about 30 higher at rest. The slabs' haze also lights the body, and Kuluu has 1-2 samples in the window.",
+  "verdict": "row left unverified",
+  "next_check": "Same side view; record Kuluu with key-drive capture_burst at 30 fps (works on an occluded window here) and compare a matched cap patch over routine frames 181-209."
+ },
+ "evidence": "artifacts/implement-084c-w523/bz/, break/",
+ "goldens": "None; the deciding values are pixel colours."
+}
