@@ -241,6 +241,7 @@ pub struct TradePanelPlugin<L> {
 impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<L> {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        crate::hud::item_screen::add_detail_icon_plates(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }

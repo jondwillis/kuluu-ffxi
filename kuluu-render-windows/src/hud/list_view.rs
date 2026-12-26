@@ -160,8 +160,8 @@ pub fn slot_plate() -> (ListSlot, Node, BackgroundColor, BorderColor) {
 }
 
 /// The slot plate of an item card, `side` square, with `icon` over the whole
-/// of it. The plate is drawn with or without an item, so the owner fills or
-/// hides the icon only. `icon` carries the `ImageNode`.
+/// of it. The owner fills or hides the icon only. A detail card also hides the
+/// plate of an empty icon. `icon` carries the `ImageNode`.
 pub(super) fn spawn_item_plate(parent: &mut ChildSpawnerCommands, side: Val, icon: impl Bundle) {
     let (slot, mut node, face, edge) = slot_plate();
     node.width = side;

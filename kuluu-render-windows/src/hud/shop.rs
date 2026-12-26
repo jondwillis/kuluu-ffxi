@@ -1282,6 +1282,7 @@ impl ShopPresentationPlugin {
 impl Plugin for ShopPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        crate::hud::item_screen::add_detail_icon_plates(app);
         app.init_resource::<ShopScreenState>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()

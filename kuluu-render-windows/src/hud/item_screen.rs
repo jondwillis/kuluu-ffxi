@@ -113,6 +113,7 @@ impl ItemsWindowPlugin {
 impl Plugin for ItemsWindowPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         list_view::add_scroll_grip(app);
         app.init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
@@ -884,15 +885,59 @@ pub(crate) fn detail_card_frame() -> (Node, BackgroundColor, (BorderColor, chrom
     (node, fill, border)
 }
 
+/// The box of a card's icon plate.
+#[derive(Component)]
+pub(crate) struct DetailIconPlate;
+
+/// Adds [`hide_empty_detail_plates`]. Each window with a card adds it through
+/// [`add_detail_icon_plates`].
+struct DetailIconPlatePlugin;
+
+impl Plugin for DetailIconPlatePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            hide_empty_detail_plates.before(bevy::ui::UiSystems::Content),
+        );
+    }
+}
+
+/// Adds [`DetailIconPlatePlugin`] unless another window already did.
+pub(crate) fn add_detail_icon_plates(app: &mut App) {
+    if !app.is_plugin_added::<DetailIconPlatePlugin>() {
+        app.add_plugins(DetailIconPlatePlugin);
+    }
+}
+
+/// Hides each plate whose icon shows no art. The reference draws an empty card
+/// while no item is focused (docs/storage-access-observations.json).
+fn hide_empty_detail_plates(
+    mut plates: Query<(Entity, &mut Node), With<DetailIconPlate>>,
+    children: Query<&Children>,
+    icons: Query<(&Node, &ImageNode), Without<DetailIconPlate>>,
+) {
+    for (plate, mut node) in &mut plates {
+        let shown = children.iter_descendants(plate).any(|child| {
+            icons
+                .get(child)
+                .is_ok_and(|(icon, art)| icon.display != Display::None && art.color.alpha() > 0.0)
+        });
+        set_display(&mut node, shown);
+    }
+}
+
 /// The card's item icon on its slot plate, level with the card text. `icon`
 /// carries the `ImageNode`.
 pub(crate) fn spawn_detail_icon(parent: &mut ChildSpawnerCommands, icon: impl Bundle) {
     parent
-        .spawn(Node {
-            margin: UiRect::top(pt(8.0)),
-            flex_shrink: 0.0,
-            ..default()
-        })
+        .spawn((
+            DetailIconPlate,
+            Node {
+                margin: UiRect::top(pt(8.0)),
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
         .with_children(|slot| {
             list_view::spawn_item_plate(slot, pt(DETAIL_ICON_PX), icon);
         });
