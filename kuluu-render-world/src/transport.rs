@@ -460,6 +460,7 @@ fn pose_voyage(
         kuluu_render_gfx::dat_mzb::placement_bevy_transform(Vec3::ONE, Vec3::ZERO, Vec3::ZERO);
     let frame = Mat4::from_rotation_y(yaw).inverse() * Mat4::from_translation(-position);
     let world_to_ship = basis * frame * basis;
+    voyage.frame = world_to_ship;
     for (backdrop, mut transform) in &mut query {
         *transform = Transform::from_matrix(world_to_ship * backdrop.0);
     }
@@ -950,6 +951,15 @@ mod tests {
             app.world().get::<Transform>(passenger).unwrap().translation,
             Vec3::new(0.15, 2.1, -3.25)
         );
+        assert!(
+            app.world()
+                .resource::<VoyageState>()
+                .frame
+                .transform_point3(Vec3::new(100.0, 0.0, -200.0))
+                .length()
+                < 0.001,
+            "the voyage frame is the scenery's matrix"
+        );
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -972,7 +982,9 @@ mod tests {
             .snapshot
             .zone_id = Some(248);
         app.update();
-        assert!(app.world().resource::<VoyageState>().routes.is_empty());
+        let left = app.world().resource::<VoyageState>();
+        assert!(left.routes.is_empty());
+        assert_eq!(left.frame, Mat4::IDENTITY);
     }
 
     #[test]
