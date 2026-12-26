@@ -6,9 +6,10 @@
 //! x by the projection's x scale, and along world z by its y scale. The light lands on the floor,
 //! not at the element's height: the Raise disc element floats at the target's waist.
 //! docs/zone-projected-footprint-observations-20261222.json
+//! The ground takes the blend of `ParticleGeneratorDef::ground_blend`, additive or not.
+//! docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json
 
 use super::*;
-use ffxi_dat::particle_gen::ParticleBlend;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
 
 const PROJECTION_EYE_HEIGHT: f32 = 2.0;
@@ -111,6 +112,15 @@ impl Footprint {
     }
 }
 
+/// The alpha of a projected element's colour. Its mesh blend word can fix it, and the ground pass
+/// then draws with the same value.
+pub(super) fn element_alpha(def: &ParticleGeneratorDef, drawn: f32) -> f32 {
+    match def.fixed_blend_alpha {
+        Some(alpha) if def.zone_projected => f32::from(alpha) / f32::from(u8::MAX),
+        _ => drawn,
+    }
+}
+
 /// Draws `g`'s footprint for the current scene projection and the floor under its first element.
 /// A changed footprint rebuilds the mesh.
 pub(super) fn set_footprint(
@@ -119,7 +129,7 @@ pub(super) fn set_footprint(
     ground: Option<&MzbCollisionGeometry>,
     clock: &CelestialClock,
 ) {
-    if !g.def.zone_projected || g.def.blend != ParticleBlend::Additive {
+    if !g.def.zone_projected {
         return;
     }
     let floor = ground.zip(g.particles.first()).and_then(|(ground, p)| {
@@ -182,6 +192,19 @@ mod tests {
             Vec3::new(1.0, 4.0, 0.0),
         );
         assert!(foot.abs_diff_eq(Vec3::X * 2.0, 1e-6), "{foot}");
+    }
+
+    /// Leviathan's `nam3` (ROM/118/61.DAT) has the mesh blend word 0x5068.
+    #[test]
+    fn a_fixed_alpha_word_replaces_the_alpha_of_a_projected_element_only() {
+        let def = |zone_projected| ParticleGeneratorDef {
+            zone_projected,
+            fixed_blend_alpha: Some(0xA0),
+            ..default()
+        };
+        assert_eq!(element_alpha(&def(true), 0.1), 160.0 / 255.0);
+        assert_eq!(element_alpha(&def(false), 0.1), 0.1);
+        assert_eq!(element_alpha(&ParticleGeneratorDef::default(), 0.1), 0.1);
     }
 
     /// An element 1 yalm over a floor that rises 1 in 4 along x lights the floor.
