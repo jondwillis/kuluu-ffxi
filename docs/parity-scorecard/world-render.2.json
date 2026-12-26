@@ -11085,12 +11085,12 @@
   {
    "family": "world-render",
    "scenario": "Zone 35 event 102 Ascend: Cermet Portal emblem hides after the choice",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference emblem is gone about 2 s after the choice; Kuluu keeps it until the scene ends. implement-b978-w56 2026-12-23.",
+   "reason": "Within tolerance: emblem full at 1-2 s after Ascend, fading at 3-5 s, gone by 12 s in both clients. Stage 16 kept it at 12 s.",
    "bead": "kuluu-next-db5u",
-   "evidence": "artifacts/implement-b978-w56/door-event102-ref-kuluu.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w578/db5u_sheet_stage17.png",
+   "identity": "084c-w578-77c2d1965"
   },
   {
    "family": "world-render",
