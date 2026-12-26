@@ -11713,7 +11713,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Settled corpse root height is 15.05 (height up) in both clients, ground at the spot 15.28 reference / 15.30 Kuluu, so the floor rule agrees. The settled pose still differs: the reference lays one wing out to the right, Kuluu holds it raised to the upper left. Head, body and timing agree. Cause not isolated.",
-   "bead": "kuluu-next-w7r7.167",
+   "bead": "kuluu-next-w7r7.168",
    "evidence": "artifacts/implement-084c-w671/w7r7167/dead_pair.png (reference left, Kuluu right); alive_pair.png",
    "identity": "084c-w671-2b0a693c4-local"
   },
