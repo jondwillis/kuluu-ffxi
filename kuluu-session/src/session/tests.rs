@@ -4299,13 +4299,21 @@ fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
 
 /// Message 704 names the objective through the install's objective table and
 /// logs on mode 121. Reference frame ro13.png keeps the curly quotes and
-/// colours the objective name. Self-skips without game files.
+/// colours the objective name. Self-skips without game files, or on a client
+/// whose objective table is not read.
 #[test]
 fn a_roe_start_message_names_the_objective_on_mode_121() {
     let Some(root) = test_dat_root() else {
         eprintln!("skipping: no FFXI install");
         return;
     };
+    if !ffxi_dat::roe_objective::ROE_OBJECTIVE_CLIENTS.contains(&root.profile().name()) {
+        eprintln!(
+            "skipping: no objective table for client {}",
+            root.profile().name()
+        );
+        return;
+    }
     let Some(tables) = MesBasicTables::open(&root) else {
         eprintln!("skipping: install has no basic-message table");
         return;
