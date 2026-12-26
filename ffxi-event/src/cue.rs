@@ -649,6 +649,14 @@ pub enum EventCue {
         status_event: u8,
         mount_id: Option<u16>,
     },
+    /// 0x7E cases 3 and 6: the chocobo of the [`Self::Mount`] cue before this
+    /// one. `race` is 32 plus a colour. `models` are the head, body, hands,
+    /// legs and feet words; case 3 has no legs word and leaves it 0.
+    ChocoboMount {
+        target: ActorLookup,
+        race: u8,
+        models: [u16; 5],
+    },
     /// 0x1F MOVE / 0x5A MOVE2 case 0 on a non-player actor: the task's goal
     /// and the speed it starts with (research/XiEvents/OpCodes/0x001F.md).
     /// This is request metadata, not a position. A scene-attached VM moves the
@@ -885,6 +893,15 @@ impl EventCue {
                 target: resolve(target),
                 status_event,
                 mount_id,
+            },
+            Self::ChocoboMount {
+                target,
+                race,
+                models,
+            } => Self::ChocoboMount {
+                target: resolve(target),
+                race,
+                models,
             },
             Self::ActorMove {
                 actor,

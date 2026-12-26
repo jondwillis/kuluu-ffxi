@@ -927,6 +927,16 @@ const CHOCOBO_CASE_UNMOUNT: u8 = 8;
 /// `entity->MountId = getworkofs(6) + 1` — the id is stored biased by one.
 const CHOCOBO_MOUNT_ID_BIAS: u16 = 1;
 const CHOCOBO_UNMOUNT_ID: u16 = 0;
+/// The 0x7E cases that name the chocobo's colour and parts. Case 6 adds a legs
+/// word.
+const CHOCOBO_CASE_PARTS: u8 = 3;
+const CHOCOBO_CASE_PARTS_LEGS: u8 = 6;
+const CHOCOBO_COLOUR_OFS: usize = 6;
+const CHOCOBO_BODY_OFS: usize = 8;
+const CHOCOBO_HEAD_OFS: usize = 10;
+const CHOCOBO_FEET_OFS: usize = 12;
+const CHOCOBO_HANDS_OFS: usize = 14;
+const CHOCOBO_LEGS_OFS: usize = 16;
 /// 0x4F's work operand, the value added to `STATUS_EVENT_MOTION_BASE`
 /// (research/XiEvents/OpCodes/0x004F.md).
 const STATUS_EVENT_VALUE_OFS: usize = 1;
@@ -5469,25 +5479,13 @@ impl EventVm {
                             name[15] = 0;
                             self.setworkstr(2, name);
                         }
-                        // [`OP_WINDOW`] case 9: the Casting Time pane's
-                        // remaining units go to the +2 destination, or 0
-                        // when the pane is closed, whatever kind opened it.
-                        (OP_WINDOW, CASTING_TIME_READ) => {
-                            let units = self
-                                .casting_time
-                                .as_ref()
-                                .and_then(crate::CastingTimeReadout::remaining)
-                                .unwrap_or(0);
-                            self.setworkofs(2, i32::try_from(units).unwrap_or(i32::MAX), 0);
-                        }
-                        (OP_WINDOW, TIMER_OPEN) => {
-                            let units = u32::try_from(self.getworkofs(2, 0)).unwrap_or(0);
-                            self.open_event_timer(units, std::time::Instant::now());
-                        }
-                        (OP_WINDOW, TIMER_CLOSE) => self.close_event_timer(),
-                        (OP_WINDOW, TIMER_READ) => {
-                            let units = self.event_timer_units(std::time::Instant::now());
-                            self.setworkofs(2, units, 0);
+                        // The countdown cases advance, then end the update. A
+                        // script polls the clock in a loop with no other wait.
+                        (OP_WINDOW, CASTING_TIME_READ | TIMER_OPEN | TIMER_CLOSE | TIMER_READ) => {
+                            self.step_countdown_window(sub, std::time::Instant::now());
+                            self.exec_pointer += width as usize;
+                            self.update_yielded = true;
+                            return StepResult::Waiting;
                         }
                         // Case 0x14 moves the open map window's view
                         // (docs/event-picture-view-implement-b978-w36-20261223.json).
@@ -5917,6 +5915,24 @@ impl EventVm {
             status_event,
             mount_id,
         });
+        if matches!(case, CHOCOBO_CASE_PARTS | CHOCOBO_CASE_PARTS_LEGS) {
+            let legs = if case == CHOCOBO_CASE_PARTS_LEGS {
+                self.getworkofs(CHOCOBO_LEGS_OFS, 0) as u16
+            } else {
+                0
+            };
+            self.cues.push(EventCue::ChocoboMount {
+                target,
+                race: CHOCOBO_RACE.wrapping_add(self.getworkofs(CHOCOBO_COLOUR_OFS, 0)) as u8,
+                models: [
+                    self.getworkofs(CHOCOBO_HEAD_OFS, 0) as u16,
+                    self.getworkofs(CHOCOBO_BODY_OFS, 0) as u16,
+                    self.getworkofs(CHOCOBO_HANDS_OFS, 0) as u16,
+                    legs,
+                    self.getworkofs(CHOCOBO_FEET_OFS, 0) as u16,
+                ],
+            });
+        }
     }
 
     /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
@@ -12753,6 +12769,39 @@ mod tests {
         );
     }
 
+    /// Distinct reference values show which operand each part word takes.
+    #[test]
+    fn mount_cases_three_and_six_name_the_chocobo_colour_and_parts() {
+        const COLOUR: u32 = 2;
+        let references = vec![COLOUR, 11, 12, 13, 14, 15];
+        for (sub, words, legs) in [
+            (CHOCOBO_CASE_PARTS, 5u8, 0),
+            (CHOCOBO_CASE_PARTS_LEGS, 6, 15),
+        ] {
+            let mut operands = vec![sub];
+            operands.extend_from_slice(&ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+            for reference in 0..words {
+                operands.extend_from_slice(&[reference, 0x80]);
+            }
+            assert_eq!(
+                cues_of(OP_CHOCOBO, &operands, references.clone()),
+                [
+                    EventCue::Mount {
+                        target: ActorLookup::EVENT_ENTITY,
+                        status_event: STATUS_EVENT_CHOCOBO,
+                        mount_id: None,
+                    },
+                    EventCue::ChocoboMount {
+                        target: ActorLookup::EVENT_ENTITY,
+                        race: 34,
+                        models: [12, 11, 14, legs, 13],
+                    },
+                ],
+                "0x7E case {sub}"
+            );
+        }
+    }
+
     #[test]
     fn door_status_opcodes_write_the_event_entity_status() {
         let door = |status_event| {
@@ -14393,7 +14442,7 @@ mod tests {
             if installed {
                 e.set_casting_time_readout(readout.clone());
             }
-            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.step(), StepResult::Waiting, "the read ends the update");
             assert_eq!(e.exec_pointer(), 4);
             let written = if dest[1] == 0x10 {
                 e.work_zone.lock().unwrap()[5]

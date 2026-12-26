@@ -98,9 +98,10 @@ impl EventOtherPcHide {
         self.mode | self.server_mode
     }
 
-    /// Whether the running event lists the server id as a participant.
+    /// Whether the running event lists the server id as a participant. A mount
+    /// takes part with its rider.
     pub fn participates(&self, id: u32) -> bool {
-        self.in_event && self.participants.contains(&id)
+        self.in_event && self.participants.contains(&rider_or_self(id))
     }
 
     /// Whether the own player takes part in the running event. The session reports the own
@@ -126,7 +127,7 @@ impl EventOtherPcHide {
     pub fn withholds(&self, table: &EntityTable, id: u32, kind: EntityKind) -> bool {
         match kind {
             EntityKind::Pc => {
-                let rider = crate::scene::mount_actor_rider(id).unwrap_or(id);
+                let rider = rider_or_self(id);
                 table.self_id().is_some_and(|self_id| {
                     if self_id == rider {
                         self.own_hidden
@@ -136,11 +137,17 @@ impl EventOtherPcHide {
                 })
             }
             EntityKind::Npc | EntityKind::Mob | EntityKind::Pet => {
-                self.word() & MODE_HIDES_NON_PARTICIPANTS != 0 && !self.participants.contains(&id)
+                self.word() & MODE_HIDES_NON_PARTICIPANTS != 0
+                    && !self.participants.contains(&rider_or_self(id))
             }
             EntityKind::Other => false,
         }
     }
+}
+
+/// The rider of a mount actor, or the id itself for any other actor.
+fn rider_or_self(id: u32) -> u32 {
+    crate::scene::mount_actor_rider(id).unwrap_or(id)
 }
 
 /// [`EventOtherPcHide::withholds`] for an optional resource and a spawned
@@ -208,8 +215,13 @@ fn track_event_other_pcs(
     }
     *cursor = total;
     next.own_hidden = next.in_event && scene.is_some_and(|scene| scene.snapshot.self_hide_flag);
-    if exempt.0 != next.participants {
-        exempt.0.clone_from(&next.participants);
+    if *hide != next {
+        // The distance cull reads actor ids, so each mount has its own entry.
+        exempt.0 = next
+            .participants
+            .iter()
+            .flat_map(|&id| [id, crate::scene::mount_actor_id(id)])
+            .collect();
     }
     hide.set_if_neq(next);
 }
@@ -280,7 +292,8 @@ mod tests {
         );
         app.update();
         let exempt = |app: &App| app.world().resource::<DistanceCullExempt>().0.clone();
-        assert_eq!(exempt(&app), [PARTICIPANT_ID].into());
+        let mount = crate::scene::mount_actor_id(PARTICIPANT_ID);
+        assert_eq!(exempt(&app), [PARTICIPANT_ID, mount].into());
         push(&mut app, ViewerEvent::CutsceneEnded);
         app.update();
         assert!(exempt(&app).is_empty(), "event end");

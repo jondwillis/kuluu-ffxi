@@ -473,13 +473,16 @@ pub enum Mount {
     Chocobo { colour: ChocoboColour },
     /// Any other `MOUNTTYPE`, carried verbatim.
     Other { mount_id: u8 },
+    /// A chocobo that a running event put its rider on. The event names the
+    /// race config and the head, body, hands, legs and feet models.
+    EventChocobo { race: u8, models: [u16; 5] },
 }
 
 impl Mount {
     /// Whether this mount's model comes from the PC race-config family rather
     /// than the NPC mount block.
     pub fn is_chocobo(self) -> bool {
-        matches!(self, Mount::Chocobo { .. })
+        matches!(self, Mount::Chocobo { .. } | Mount::EventChocobo { .. })
     }
 }
 

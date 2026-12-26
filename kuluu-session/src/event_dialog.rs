@@ -2633,6 +2633,12 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
+    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`].
+    ChocoboMount {
+        target: CutsceneActor,
+        race: u8,
+        models: [u16; 5],
+    },
     ActorScale {
         actor: CutsceneActor,
         percent: u16,
@@ -2759,6 +2765,23 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
         },
         _ => return None,
     })
+}
+
+/// The whole PC look that a look cue names.
+fn equipped_look(race: u8, face: u8, equipment: [u16; 8]) -> ffxi_proto::decode::LookData {
+    let [head, body, hands, legs, feet, main, sub, ranged] = equipment;
+    ffxi_proto::decode::LookData::Equipped {
+        face,
+        race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    }
 }
 
 /// Resolve one VM cue against `event_entity`, the server id of the entity the
@@ -2993,22 +3016,22 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: target,
             race,
             face,
-            equipment: [head, body, hands, legs, feet, main, sub, ranged],
+            equipment,
         } => {
             return ResolvedCue::ActorLook {
                 actor: actor(target),
-                look: ffxi_proto::decode::LookData::Equipped {
-                    face,
-                    race,
-                    head,
-                    body,
-                    hands,
-                    legs,
-                    feet,
-                    main,
-                    sub,
-                    ranged,
-                },
+                look: equipped_look(race, face, equipment),
+            }
+        }
+        EventCue::ChocoboMount {
+            target,
+            race,
+            models,
+        } => {
+            return ResolvedCue::ChocoboMount {
+                target: actor(target),
+                race,
+                models,
             }
         }
         EventCue::ActorScale {
@@ -3287,6 +3310,19 @@ impl CutsceneScope {
                         mount_id: mount_id.unwrap_or(0).min(u16::from(u8::MAX)) as u8,
                     });
                 }
+                // Another actor has no server mount state to hold the write, so
+                // the session keeps it with the event looks.
+                if let CutsceneCue::Mount {
+                    target: CutsceneActor::Entity { server_id },
+                    status_event,
+                    mount_id,
+                } = cue
+                {
+                    let _ = event_tx.send(AgentEvent::EventActorMount {
+                        id: server_id,
+                        mount: crate::wire_translate::event_mount_to_wire(status_event, mount_id),
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
                 // Only a script releases the lock through here (opcode 0x46 sub 0), which also
                 // seats the camera. The release in `end` does not.
@@ -3313,6 +3349,18 @@ impl CutsceneScope {
             ResolvedCue::ActorLook { actor, look } => {
                 let _ = event_tx.send(AgentEvent::EventActorLook { actor, look });
             }
+            ResolvedCue::ChocoboMount {
+                target: CutsceneActor::Entity { server_id },
+                race,
+                models,
+            } => {
+                let _ = event_tx.send(AgentEvent::EventActorMount {
+                    id: server_id,
+                    mount: Some(kuluu_snapshot::Mount::EventChocobo { race, models }),
+                });
+            }
+            // The local player's mount state carries no colour or part words.
+            ResolvedCue::ChocoboMount { .. } => {}
             ResolvedCue::ActorScale { actor, percent } => {
                 let _ = event_tx.send(AgentEvent::EventActorScale { actor, percent });
             }
