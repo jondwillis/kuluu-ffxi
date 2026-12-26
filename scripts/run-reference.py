@@ -555,35 +555,110 @@ DEFAULT_CONTROL_PORT = 54300
 CONTROL_PORT_SPAN = 100
 
 
-def leased_control_ports(actor):
-    """Return (own, others): reference control ports leased by `actor` and by anyone else. Empty when unreadable."""
+CONTROL_PORT_TTL = 2 * 3600
+
+
+def port_holder(port):
+    """Name the process that listens on `port` and what the launchers recorded about it."""
     try:
+        import client_pacing
+        import host_capacity
         import lease
-        with lease.locked_state(lease.lease_dir(), write=False) as state:
-            held = [(lease.port_of(name), entry.get('owner')) for name, entry in state.items()
-                    if name.startswith('reference-port:')]
-    except Exception:  # A lease store failure must not block a launch; the listener probe still runs.
-        return set(), set()
-    return ({port for port, owner in held if actor and owner == actor},
-            {port for port, owner in held if not actor or owner != actor})
+        text = lease.busy_port_holder(port)
+        record = client_pacing.recorded_process(port)
+        if record and client_pacing.started(record['pid']) == record['started']:
+            text += f", recorded as the {record['side']} client PID {record['pid']}"
+            try:
+                admitted = json.loads((host_capacity.registry_directory() / f"{record['pid']}.json").read_text())
+                if admitted.get('actor'):
+                    text += f" of {admitted['actor']}"
+            except (OSError, ValueError):
+                pass
+        return text
+    except Exception:  # The refusal stands without a name.
+        return 'an unknown process'
 
 
-def choose_control_port(environ, free=None, leased=None):
-    """Return (port, error). An XI_CONTROL_PORT value is used as given; the launch check then refuses a busy port.
+def port_lease_refusal(entry, owner, pid, free):
+    """Why `owner` cannot take a port whose live lease is `entry`, or None.
 
-    Without it, take the actor's own leased port, else the first port from 54300 that nothing listens on
-    and no other actor leases. Two launches then get distinct ports instead of sharing the default.
+    A lease that a launch made ends with its launcher: once that process is gone and the port is free,
+    anyone takes it. A lease made with lease.py stays its owner's until released or expired.
     """
-    free, leased = free or control_port_free, leased or leased_control_ports
+    if entry is None:
+        return None
+    import lease
+    launcher = entry.get('launcher')
+    started = lease.process_start(int(launcher)) if launcher and launcher != pid else None
+    launching = started is not None and started <= entry.get('launched', 0) + 5
+    if launching:
+        return f"a launch of {entry['owner']} (PID {launcher}) has it"
+    if entry['owner'] == owner or (entry.get('launch_lease') and free):
+        return None
+    return f"{entry['owner']} leases it"
+
+
+def claim_control_port(environ, pid, free=None):
+    """Lease a control port for the launch of process `pid`; return (port, error).
+
+    An XI_CONTROL_PORT value is used as given, and refused when something listens on it or another owner
+    or launch holds it. Without it, take the actor's own leased port, else the first port from 54300 that
+    nothing listens on and nobody holds. The lease store lock makes two launches take distinct ports.
+    """
+    import lease
+    free = free or control_port_free
     given = environ.get('XI_CONTROL_PORT')
-    if given:
-        return (int(given), None) if given.isdigit() and 0 < int(given) < 65536 else (None, f'XI_CONTROL_PORT {given!r} is not a port')
-    own, others = leased(environ.get('BEADS_ACTOR', ''))
-    for port in sorted(own) + list(range(DEFAULT_CONTROL_PORT, DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN)):
-        if (port in own or port not in others) and free(port):
+    if given and not (given.isdigit() and 0 < int(given) < 65536):
+        return None, f'XI_CONTROL_PORT {given!r} is not a port'
+    owner = environ.get('BEADS_ACTOR') or f'run-reference-pid{pid}'
+    with lease.locked_state(lease.lease_dir()) as state:
+        if given:
+            candidates = [int(given)]
+        else:
+            own = sorted(lease.port_of(name) for name, entry in state.items()
+                         if name.startswith('reference-port:') and entry['owner'] == owner)
+            candidates = own + list(range(DEFAULT_CONTROL_PORT, DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN))
+        for port in candidates:
+            name = f'reference-port:{port}'
+            entry = state.get(name)
+            listening = not free(port)
+            refusal = port_lease_refusal(entry, owner, pid, not listening)
+            if listening:
+                refusal = (f'{port_holder(port)} is listening on it'
+                           + (f"; {entry['owner']} leases it" if entry else ''))
+            if refusal:
+                if given:
+                    return None, (f'control port {port} is in use: {refusal}. '
+                                  'Unset XI_CONTROL_PORT to take a free port. Do not stop another session\'s client.')
+                continue
+            previous = entry if entry and entry['owner'] == owner else None
+            lease.grant(state, [name], owner, CONTROL_PORT_TTL, previous['note'] if previous else 'run-reference.py')
+            state[name].update(launcher=pid, launched=state[name]['acquired'],
+                               launch_lease=previous.get('launch_lease', False) if previous else True)
+            if previous:
+                state[name]['expires'] = max(state[name]['expires'], previous['expires'])
             return port, None
     return None, (f'no free control port in {DEFAULT_CONTROL_PORT}..{DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN - 1}; '
                   'end your own stale reference or lease one with python3 scripts/lease.py acquire reference-port:<port>')
+
+
+def choose_control_port(environ, pid, free=None):
+    """`claim_control_port`, or an unleased free port when the lease store fails: a store failure never blocks a launch."""
+    free = free or control_port_free
+    for attempt in range(5):
+        try:
+            return claim_control_port(environ, pid, free)
+        except Exception as error:
+            failure = error
+            time.sleep(0.2 * (attempt + 1))
+    print(f'run-reference: warning: cannot lease a control port: {failure}', file=sys.stderr)
+    given = environ.get('XI_CONTROL_PORT')
+    ports = [int(given)] if given and given.isdigit() else range(DEFAULT_CONTROL_PORT, DEFAULT_CONTROL_PORT + CONTROL_PORT_SPAN)
+    for port in ports:
+        if free(port):
+            return port, None
+    return None, (f'control port {given} is in use: {port_holder(int(given))} is listening on it' if given
+                  else 'no free control port')
 
 
 def parse_ports(parser, text):
@@ -791,7 +866,7 @@ def main():
         os.environ['SDL_AUDIODRIVER'] = 'dummy'
         null_audio = '1' if audio_mode == 'silent-working-sink' else '0'
         ffxi_audio = '0'
-    control_port, port_error = choose_control_port(os.environ)
+    control_port, port_error = choose_control_port(os.environ, os.getpid())
     if port_error:
         print(f'run-reference: {port_error}', file=sys.stderr)
         return 2
@@ -879,8 +954,8 @@ def main():
               'means a restricted context; rerun with host permission.', file=sys.stderr)
     control_port = int(os.environ['FFXI_CONTROL'])
     if not control_port_free(control_port):
-        print(f'run-reference: control port {control_port} is in use by another reference. Lease a free port with '
-              'python3 scripts/lease.py acquire reference-port:<port> and set XI_CONTROL_PORT.', file=sys.stderr)
+        print(f'run-reference: control port {control_port} is in use by another reference: '
+              f'{port_holder(control_port)} is listening on it. Unset XI_CONTROL_PORT to take a free port.', file=sys.stderr)
         return 2
     # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
     prepare_login(int(auth), credentials['user'], character=args.character)

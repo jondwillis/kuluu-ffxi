@@ -16,6 +16,9 @@ from unittest.mock import patch
 
 PROFILE_TESTS = runpy.run_path(str(Path(__file__).with_name('run-reference.test.py')))
 REFERENCE = runpy.run_path(str(Path(__file__).with_name('run-reference.py')))
+# No test leases a real control port; a free one is picked, since a real reference may hold 54300.
+REFERENCE['main'].__globals__['choose_control_port'] = lambda environ, pid: (int(environ.get('XI_CONTROL_PORT') or next(
+    port for port in range(54300, 54400) if REFERENCE['main'].__globals__['control_port_free'](port))), None)
 
 
 class ReferenceRuntimeIsolation(unittest.TestCase):
@@ -177,7 +180,7 @@ from unittest.mock import patch
 script, fixture, credentials, profile, window = sys.argv[1:]
 sys.path.insert(0, str(Path(script).parent))
 main = runpy.run_path(script)['main']
-with patch.dict(main.__globals__, {'ROOT': Path(fixture), 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'control_port_free': lambda port: True}), patch('sys.argv', [script, '--credentials', credentials, '--reference-profile', profile, '--window', window]), patch('os.chdir'), patch('os.execv') as execute:
+with patch.dict(main.__globals__, {'ROOT': Path(fixture), 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'control_port_free': lambda port: True, 'choose_control_port': lambda environ, pid: (54300, None)}), patch('sys.argv', [script, '--credentials', credentials, '--reference-profile', profile, '--window', window]), patch('os.chdir'), patch('os.execv') as execute:
     main()
     print(json.dumps({'argv': execute.call_args.args[1], 'fx': os.environ['FFXI_FX_FILE']}))
 """

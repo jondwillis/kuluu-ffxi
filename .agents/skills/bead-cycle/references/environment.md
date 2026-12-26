@@ -38,6 +38,7 @@ python3 scripts/lease.py beat                                         # refresh 
 python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the release of dead workers
 ```
 
+- A `build:` lease covers one folder: `build:idx-X` equals the absolute path of `target/idx-X` in the main checkout.
 - Build directory and port leases belong to one host. Every other lease is shared through the Beads Dolt server.
 - Exit 3: every candidate is held; the holders are printed. Exit 4: the shared store is unreachable.
 - Account leases print character names and the private credential path from `docs/trial-characters.json`.
@@ -93,7 +94,9 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   After an unclean client exit, wait about 90 s before the next login. An earlier login fails with "select refused 201".
   After `!addtime`, a running client re-reads the clock only at zone-in. Hop zones before capturing.
   A second client attached to the Kuluu agent socket silently blocks `pair_drive` GM lines. Attach only one.
-- Reference control port: no owner check. Leasing `reference-port:<port>` also tests the real port.
+- Reference control port: `run-reference.py` leases `reference-port:<port>` and refuses a held or busy port.
+  Control commands do not check the owner. Set `XI_CONTROL_CHARACTER`, so `pair_drive.py` and `slash_line.py` check the character.
+  Leasing `reference-port:<port>` by hand also tests the real port.
   A port stays busy for about 60 s after its reference exits. Wait, or take another port.
   `lease.py clear reference-port:<port>` shows a stale reference you own; `--yes` ends it. It never ends one under another owner's live lease.
   A forced exit can leave the account logged in until the server times it out. Record each clear in Beads.

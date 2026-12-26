@@ -240,6 +240,71 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class BuildAliasTest(unittest.TestCase):
+    """One build folder under its pool name and its absolute path, in a temporary lease store."""
+
+    setUp, tearDown, run_lease = LeaseTest.setUp, LeaseTest.tearDown, LeaseTest.run_lease
+
+    def names(self):
+        return "build:idx-pool-1", f"build:{lease.main_checkout(lease.ROOT)}/target/idx-pool-1"
+
+    def held(self):
+        return json.loads(self.run_lease("list", "--json")[1])
+
+    def store(self, **leases):
+        """Write leases as an older lease.py left them: literal names, no matching."""
+        record = {"note": "", "acquired": time.time(), "expires": time.time() + 600, "ttl": 600, "host": "h", "pid": 1}
+        (Path(self.directory.name) / "leases.json").write_text(
+            json.dumps({name: {**record, "owner": owner} for name, owner in leases.items()}))
+
+    def test_each_form_finds_the_holder_of_the_other(self):
+        short, full = self.names()
+        for first, second in ((short, full), (full, short)):
+            self.assertEqual(self.run_lease("acquire", first, "--owner", "one")[0], 0)
+            code, _, err = self.run_lease("acquire", second, "--owner", "two")
+            self.assertEqual(code, lease.EXIT_HELD)
+            self.assertIn(f"{first}: held by one", err)
+            self.assertEqual(self.run_lease("renew", second, "--owner", "two")[0], lease.EXIT_HELD)
+            self.assertEqual(self.run_lease("release", second, "--owner", "two")[0], lease.EXIT_HELD)
+            self.assertEqual(self.run_lease("release", second, "--owner", "one")[1].strip(), f"released {first}")
+            self.assertEqual(self.held(), {})
+
+    def test_one_owner_keeps_one_lease_under_either_form(self):
+        short, full = self.names()
+        self.run_lease("acquire", full, "--owner", "one")
+        code, out, _ = self.run_lease("acquire", short, "--owner", "one")
+        self.assertEqual((code, out.strip()), (0, short))
+        self.assertEqual(list(self.held()), [full])
+        self.assertEqual(self.run_lease("renew", short, "--owner", "one")[1].strip(), f"renewed {full}")
+
+    def test_pool_skips_a_directory_held_by_path_and_returns_it_to_its_holder(self):
+        _, full = self.names()
+        self.run_lease("acquire", full, "--owner", "one")
+        self.assertEqual(self.run_lease("acquire", "--pool", "build", "--owner", "two")[1].strip(), "target/idx-pool-2")
+        self.assertEqual(self.run_lease("acquire", "--pool", "build", "--owner", "one")[1].strip(), "target/idx-pool-1")
+        self.assertEqual(sorted(self.held()), sorted([full, "build:idx-pool-2"]))
+
+    def test_leases_held_under_two_names_stay_with_their_owners(self):
+        short, full = self.names()
+        self.store(**{short: "one", full: "two"})
+        for owner, name in (("one", short), ("two", full)):
+            code, _, err = self.run_lease("acquire", name, "--owner", owner)
+            self.assertEqual(code, 0)
+            self.assertIn("same folder", err)
+            self.assertEqual(self.run_lease("renew", name, "--owner", owner)[1].strip(), f"renewed {name}")
+        self.assertEqual(self.run_lease("acquire", short, "--owner", "three")[0], lease.EXIT_HELD)
+        self.assertEqual(self.run_lease("release", full, "--owner", "one")[1].strip(), f"released {short}")
+        self.assertEqual(list(self.held()), [full])
+        self.assertEqual(self.run_lease("release", "--all", "--owner", "two")[1].strip(), f"released {full}")
+
+    def test_a_worktree_target_and_another_name_stay_apart(self):
+        short, full = self.names()
+        self.run_lease("acquire", short, "--owner", "one")
+        other = f"build:{lease.main_checkout(lease.ROOT)}/.claude/worktrees/w/target/idx-pool-1"
+        for name in (other, "build:idx-pool-2", "build:target"):
+            self.assertEqual(self.run_lease("acquire", name, "--owner", "two")[0], 0, name)
+
+
 class SharedStoreTest(unittest.TestCase):
     """Machine-local leases stay in leases.json; shared ones go to the shared store."""
 
@@ -268,7 +333,9 @@ class SharedStoreTest(unittest.TestCase):
 
     def test_resources_split_by_kind(self):
         for resource in ["build:idx-pool-1", "reference-port:54300", "local-server", "account:a", "weather", "session:x"]:
-            self.assertEqual(self.run_lease("acquire", resource, "--owner", "one")[0], 0)
+            # The host may run a real reference on the port.
+            with mock.patch.object(lease, "port_free", return_value=True):
+                self.assertEqual(self.run_lease("acquire", resource, "--owner", "one")[0], 0)
         local, mirrored, shared = self.stores()
         self.assertEqual(local, {"build:idx-pool-1", "reference-port:54300", "local-server"})
         self.assertEqual(shared, {"account:a", "weather", "session:x"})

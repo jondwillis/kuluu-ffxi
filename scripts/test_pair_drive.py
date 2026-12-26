@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import shutil
@@ -807,6 +808,24 @@ class GoldenFromRecordTest(unittest.TestCase):
             self.write_record(data)
             with self.assertRaises(pd.DriveError, msg=data):
                 self.build()
+
+
+class ReferenceCharacterCheck(unittest.TestCase):
+    def build(self, state, **flags):
+        fake = FakeReference(state)
+        args = argparse.Namespace(ref_port=fake.port, agent=None, key_drive=None, side="ref", **flags)
+        with mock.patch.dict(os.environ, {}, clear=True):
+            return pd.build_pair(args)
+
+    def test_another_characters_reference_is_refused(self):
+        with self.assertRaisesRegex(pd.DriveError, "answers for Other, not Mine"):
+            self.build({"player": {"name": "Other"}}, ref_character="Mine")
+        with self.assertRaisesRegex(pd.DriveError, "no in-zone character"):
+            self.build({"login_status": 0}, ref_character="Mine")
+
+    def test_the_named_character_and_no_name_pass(self):
+        self.assertIsNotNone(self.build({"player": {"name": "Mine"}}, ref_character="mine").ref)
+        self.assertIsNotNone(self.build({"player": {"name": "Other"}}).ref)
 
 
 class FakeCallReference(pd.Reference):
