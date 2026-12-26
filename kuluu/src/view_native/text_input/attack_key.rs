@@ -220,7 +220,7 @@ fn check_key_system(
             } else if let (true, Some(view)) = (opens_view, check_target.as_deref_mut()) {
                 view.open(
                     entity.id,
-                    kuluu_render::hud::check_view::wares_enabled(snapshot, entity.id),
+                    kuluu_render::hud::check_view::wares_focusable(snapshot, entity.id),
                 );
                 *mode = InputMode::Check;
             }

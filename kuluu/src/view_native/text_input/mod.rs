@@ -1820,7 +1820,7 @@ fn apply_chat_action_in(
                     {
                         slash_writers.check_target.open(
                             *target_id,
-                            kuluu_render::hud::check_view::wares_enabled(
+                            kuluu_render::hud::check_view::wares_focusable(
                                 &scene_state.snapshot,
                                 *target_id,
                             ),
