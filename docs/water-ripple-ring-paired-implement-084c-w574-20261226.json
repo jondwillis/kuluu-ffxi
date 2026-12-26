@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-f6s0.20.45",
+ "worker": "implement-084c-w574",
+ "date": "2026-12-26",
+ "identities": {"reference": "4cb22de1, game 30261102_0, baseline, --timing", "kuluu": "77c2d1965 (stage 17)", "server": "shared xi-trial"},
+ "method": "Both characters !pos then !exec player:setPos(x,y,z,0). i900 read with reference_particle_census.py --id i900 --elements and Kuluu key-drive particle_census.",
+ "poses": {
+  "falls -200,5.7,459.3 zone 106": {"reference": "2 instances running, 6 live elements at y 3.0", "kuluu": "emitting 1, origin y 3.0"},
+  "falls -200.05,5.7,459.3 zone 106": {"reference": "no live element", "kuluu": "emitting 0, origin y 102.0"},
+  "river -577.31,-40.2,-99.55 zone 291": {"reference": "no live element", "kuluu": "emitting 0, origin y 0.0"}
+ },
+ "evidence": "artifacts/implement-084c-w574/ripple/"
+}
