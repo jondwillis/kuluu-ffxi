@@ -97,7 +97,7 @@ pub struct DispatchLocals {
     pub steer_latch: Option<(i32, f32)>,
     /// The run direction of an auto-run that A/D has steered. It holds after the keys are released,
     /// until the camera is panned, W/S is held or the run ends.
-    autorun_steer: Option<AutoRunSteer>,
+    autorun_steer: Option<f32>,
     /// Rising-edge memory for pad stick just_pressed emulation.
     pub pad_edges: PadEdges,
     pub walker: super::walker::Walker,
@@ -842,12 +842,6 @@ fn chase_run_yaw(
     (base + turn, Some((sign, base + turn)))
 }
 
-/// Ramp times of the auto-run A/D steer. The reference eases in to the full rate and eases out
-/// sooner: a 1 s hold turns 105-111 degrees
-/// (`docs/movement-contact-turn-diagonal-paired-observations-20261202.json`, `auto_run_steer`).
-const AUTORUN_STEER_EASE_IN_SECS: f32 = 0.25;
-const AUTORUN_STEER_EASE_OUT_SECS: f32 = 0.05;
-
 /// A steer key pressed, or held, while the auto-run direction is past this angle from the camera
 /// forward toward the other key's side ends auto-run. The reference ended it at 73 degrees and
 /// more and kept it at 70 degrees and less
@@ -862,39 +856,23 @@ fn steer_key_ends_autorun(run_yaw: f32, camera_yaw: f32, input: f32) -> bool {
     input * offset < -AUTORUN_REVERSE_STEER_RAD
 }
 
-/// Stored run direction of a steered auto-run, in chase-yaw coordinates, and its current turn rate.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct AutoRunSteer {
-    yaw: f32,
-    rate: f32,
-}
-
-/// One tick of the auto-run steer. `input` is +1 toward the left key and -1 toward the right.
-/// A steer starts at `live_yaw` on the first A/D press; `turn` is this tick's Q/E turn.
+/// One tick of the auto-run steer: the stored run direction in chase-yaw coordinates, or `None`
+/// before the first A/D press. `input` is +1 toward the left key and -1 toward the right.
+/// A steer starts at `live_yaw`; `turn` is this tick's Q/E turn. The reference turns the run at
+/// the full rate from the first frame of the press and stops it on the release frame
+/// (`docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json`). The drawn body
+/// eases into that direction on its own.
 fn advance_autorun_steer(
-    steer: Option<AutoRunSteer>,
+    steer: Option<f32>,
     live_yaw: f32,
     input: f32,
     turn: f32,
     dt: f32,
-) -> Option<AutoRunSteer> {
+) -> Option<f32> {
     if steer.is_none() && input == 0.0 {
         return None;
     }
-    let mut steer = steer.unwrap_or(AutoRunSteer {
-        yaw: live_yaw,
-        rate: 0.0,
-    });
-    let target = input * ROTATE_KEY_RATE_RAD_PER_SEC;
-    let ramp_secs = if input == 0.0 {
-        AUTORUN_STEER_EASE_OUT_SECS
-    } else {
-        AUTORUN_STEER_EASE_IN_SECS
-    };
-    let max_step = ROTATE_KEY_RATE_RAD_PER_SEC * dt / ramp_secs;
-    steer.rate += (target - steer.rate).clamp(-max_step, max_step);
-    steer.yaw += steer.rate * dt + turn;
-    Some(steer)
+    Some(steer.unwrap_or(live_yaw) + input * ROTATE_KEY_RATE_RAD_PER_SEC * dt + turn)
 }
 
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
@@ -2354,7 +2332,7 @@ pub fn dispatch_movement_system(
     if autorun.phantom_forward
         && locals
             .autorun_steer
-            .is_some_and(|steer| steer_key_ends_autorun(steer.yaw, chase.yaw, steer_input))
+            .is_some_and(|yaw| steer_key_ends_autorun(yaw, chase.yaw, steer_input))
     {
         autorun.phantom_forward = false;
         locals.autorun_steer = None;
@@ -2891,9 +2869,9 @@ pub fn dispatch_movement_system(
             })
             .flatten();
         let motion_yaw = match locals.autorun_steer {
-            Some(steer) => {
+            Some(yaw) => {
                 locals.steer_latch = None;
-                steer.yaw
+                yaw
             }
             None => {
                 let (yaw, latch) =
@@ -3582,19 +3560,18 @@ mod tests {
     }
 
     #[test]
-    fn autorun_steer_turns_about_108_degrees_in_a_one_second_hold_and_keeps_it() {
+    fn autorun_steer_turns_at_the_full_rate_from_the_press_to_the_release() {
         let dt = 1.0 / RETAIL_MOVE_TICKS_PER_SEC;
         assert_eq!(advance_autorun_steer(None, 1.0, 0.0, 0.0, dt), None);
-        let mut steer = None;
-        for _ in 0..60 {
+        let first = advance_autorun_steer(None, 1.0, 1.0, 0.0, dt).unwrap();
+        assert!(((first - 1.0) - ROTATE_KEY_RATE_RAD_PER_SEC * dt).abs() < 1e-6);
+        let mut steer = Some(first);
+        for _ in 1..60 {
             steer = advance_autorun_steer(steer, 1.0, 1.0, 0.0, dt);
         }
-        for _ in 0..30 {
-            steer = advance_autorun_steer(steer, 2.0, 0.0, 0.0, dt);
-        }
-        let turned = (steer.unwrap().yaw - 1.0).to_degrees();
-        assert!((105.0..=111.0).contains(&turned), "turned {turned}");
-        assert_eq!(steer.unwrap().rate, 0.0);
+        let turned = (steer.unwrap() - 1.0).to_degrees();
+        assert!((turned - 120.0).abs() < 0.1, "turned {turned}");
+        assert_eq!(advance_autorun_steer(steer, 2.0, 0.0, 0.0, dt), steer);
     }
 
     #[test]
