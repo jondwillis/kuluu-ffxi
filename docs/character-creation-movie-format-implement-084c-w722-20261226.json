@@ -1,0 +1,85 @@
+{
+ "title": "Character creation race movies: files, motion format, camera and playback",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w722",
+ "beads": ["kuluu-next-7m8.27.1.2"],
+ "identities": {
+  "reference": "pin 4cb22de, game 30261102_0; generated code read as evidence, not run",
+  "install": "build/game-installs/30261102_0, all eight races parsed",
+  "stored_reference": "artifacts/implement-084c-w221/ (ref-dats.log file-open trace; ref/race-00..11.png, r2a..r8b.png)"
+ },
+ "basis_terms": {
+  "observed": "file-open trace or stored reference frame",
+  "read": "the reference's code or the DAT bytes",
+  "inferred": "not settled by either"
+ },
+ "file_map": {
+  "movie_blocks": "58 files per race from id 31264, in name order: Elvaan F 31264, Elvaan M 31322, Galka 31380, Hume F 31438, Hume M 31496, Mithra 31554, Tarutaru F 31612, Tarutaru M 31670 (read; observed for the files the trace holds)",
+  "block_offsets": {
+   "0": "camera 0 lens, 1 channel",
+   "1": "camera 0 pose, 16 channels",
+   "2": "camera 1 lens",
+   "3": "camera 1 pose",
+   "4-7": "body FrameChannel v.4 clips, no open seen in creation",
+   "8": "body movie",
+   "9": "body idle, played only in camera mode 2",
+   "10+6h .. 13+6h": "head h FrameChannel v.4 clips, no open seen in creation",
+   "14+6h": "head h movie",
+   "15+6h": "head h idle"
+  },
+  "head": "h = 0..7 is the face row, Face 1 to Face 8. The hair row changes a texture on the same head, not the file.",
+  "model_blocks": "20 files per race from id 31104, races in the same name order except that Galka, Hume F, Hume M, Mithra, Tarutaru F, Tarutaru M are at 31144, 31164, 31184, 31204, 31224, 31244 (Elvaan F 31104, Elvaan M 31124). Offsets: 0-1 body BJ, 2-3 body BS, then a pair per head HA to HH. The first of a pair is the DMB model, the second its SHAPE strips. Creation uses BS; BJ belongs to the later appearance-change scene (read).",
+  "sound_cues": "ids 31728-31735 (cue list) and 31736-31743 (sound chunks), in race-list order Hume M, Hume F, Elvaan M, Elvaan F, Tarutaru M, Tarutaru F, Mithra, Galka",
+  "field": "zone 744, file id 83935 (observed in the trace at the first open; read: creation enters zone 744, weather suny, 11:00). Kuluu already loads this zone for the roster (ffxi-dat zone_dat ROSTER_MAP).",
+  "stages": "Race, face, hair, size, job, name, world and pass play the same race movie without a restart (observed). A race change loads another block and starts at 0. A face change loads that head's three motion and model files into the running movie (observed: 31516 at a Face 2 choice)."
+ },
+ "motion_format": {
+  "container": "Not a FFXI chunk file, so no existing Kuluu decoder applies. Little-endian. 0x00 'SQLE'; 0x10 a text line naming the kind, version, time, size, frames and step. The text is a description; the reader takes the binary fields.",
+  "header_0x60": "f32 duration in seconds; u32 channel count; u32 frame count; f32 authoring tolerance; u32 packed flag at 0x70",
+  "packed_1": "From 0x74, per channel: u32 byte count, u32 bits per step (0, 2, 4, 8 or 16), f32 scale, f32 first value, then the steps. Each step is a sign bit above a magnitude, high bits first (16-bit steps big-endian). Value n+1 = value n + step * scale. Width 0 is constant and carries one unused byte.",
+  "packed_0": "From 0x74, raw f32 values, frame after frame (Elvaan F camera files).",
+  "trailer": "u32 per channel: 0 for position, scale, lens or matrix values, 1 for the four parts of a rotation, stored x, y, z, w",
+  "checks": "Every packed file ends exactly at its trailer. After up to 3000 added steps every rotation keeps length 1 within 0.019 and both camera matrices stay orthonormal within 0.072, all eight races.",
+  "frame_channel_v4": "Uncompressed clip kind in the same container. Not used by the creation movie and not decoded."
+ },
+ "playback": {
+  "sampling": "position = time / duration * (frames - 1), blended with the next frame (read)",
+  "rate": "30 frames per second in every movie",
+  "loop": "The time wraps with its remainder at the end (read); the 79.53 s Hume M repeat is observed.",
+  "durations_s": {"hume_m": 79.5333, "hume_f": 60.2333, "elvaan_m": 41.2, "elvaan_f": 76.6667, "tarutaru_m": 54.1, "tarutaru_f": 43.8, "mithra": 100.0, "galka": 57.5}
+ },
+ "camera": {
+  "matrix": "Channels 0-15 are a 4x4 matrix by rows. Columns 0-2 are the right, up and back axes; column 3 is the position.",
+  "axes": "Movie units are 0.1 zone unit. Zone x = 0.1 x, zone y = -0.1 y, zone z = -0.1 z (read).",
+  "lens": "Vertical field of view in degrees. 37.85 for Hume M, Hume F and Elvaan M; 25.04 for the others. Checked by eye against race-00: hips, feet and hair top of the Hume M project to y 238, 325 and 176 of 360, drawn at about 238, 322 and 177. Read by nobody as a unit; this fit is the basis.",
+  "which": "Camera mode 0, camera 0, is the starting mode (read) and matches the stored frames; camera 1 would stand four times closer at the first frame. A pad control steps to camera 1 and to a free view with the idle clips (read; the key is not identified)."
+ },
+ "pose": {
+  "body_channels": "0-2 hips position, 3-6 hips rotation, then joint rotations, with position and scale channels between them on some races. Channel counts: 299 Hume and Elvaan, 251 Tarutaru, 407 Mithra, 389 Galka.",
+  "head_channels": "0-2 position, 3-6 rotation, 7-9 scale of the head's root joint, then face and hair joints",
+  "facing": "The hips' local -Z axis is the actor's front and +X runs up the spine. Hume M at frames 0, 360 and 540 faces away, left and slightly nearer, and left, as in race-00, race-03 and race-05.",
+  "binding": "The channel order follows the skeleton in the DMB model. The joint tree, rest offsets and skin weights are not decoded, so no joint can be named yet."
+ },
+ "model": {
+  "dmb": "A packed memory image: 'DMB', then u32 words where a repeated filler word marks unused fields, counts as pairs, textures, then a name table near the end (materials bodyCHG1M and so on, shapes, a skeleton entry). Only the names were read.",
+  "shape": "Second file of a pair: mesh names, then SQLE blocks whose text is 'SHAPE: TriStrip ver.2, tris, codes, verts'",
+  "hair_row": "A texture whose name ends in CHG and a digit is replaced by the one with digit 1 for Hair A and 2 for Hair B (read)",
+  "size_row": "Scales the head and body items (read; the factors were not taken)",
+  "head_scale": "A race and face table scales some heads by 0.96 or 1.04 (read)"
+ },
+ "sound": {
+  "music": "Each race starts its own track when its movie starts and again at each loop: Hume M 133, Hume F 168, Elvaan M 132, Elvaan F 131, Tarutaru M 167, Tarutaru F 130, Mithra 166, Galka 165 (read)",
+  "cues": "The cue list is 'OC:01.00', a header, then 12-byte records of movie frame, sound number and 0. Sound numbers such as 4017 name entries of the race's sound chunks. They fire as the body movie passes the frame (read)."
+ },
+ "open_points": [
+  {"point": "Joint tree, rest pose and skin of the DMB and SHAPE files", "settled_by": "Offline work: read the DMB resolver and dump one loaded body. Live reading: the world position of each joint at one held movie time, to check the first posed skeleton."},
+  {"point": "One blended frame at a camera cut", "settled_by": "Live reading: a frame-by-frame capture across one Hume M cut, 60 fps, --timing"},
+  {"point": "Which control steps the camera mode", "settled_by": "Live reading: press the pad buttons in the race stage and watch for the second camera"},
+  {"point": "Lens unit on a 25.04 race", "settled_by": "Live reading: one Galka or Mithra frame at a known time, projected with this record's camera"}
+ ],
+ "kuluu_slice": {
+  "done": "ffxi-dat creation_movie decodes the motion and gives the camera and the hips at a time. launcher_backdrop/creation_movie.rs plays camera 0 in zone 744 for every stage before the nation; the preview model stands on the ground under the hips, turned to their heading, seen from the same camera.",
+  "missing": "The actor stands in its resting pose with the player model, not the movie's joints, model and outfit. No race music, sound cues or camera modes.",
+  "state": "uncompiled, not launched"
+ }
+}

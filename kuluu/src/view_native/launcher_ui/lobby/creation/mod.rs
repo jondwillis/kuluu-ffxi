@@ -20,6 +20,7 @@ use model::CreationStage;
 use requests::{CreationRefusal, CreationWorlds, LobbyRequest};
 
 use super::{help_bar, LobbyInputSet};
+use crate::view_native::launcher_backdrop::creation_movie::CreationRace;
 use crate::view_native::launcher_backdrop::nation::NationBackdrop;
 use crate::view_native::launcher_ui::async_work::NameChecked;
 use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
@@ -50,6 +51,7 @@ impl Plugin for CharacterCreationPlugin {
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()
             .init_resource::<NationBackdrop>()
+            .init_resource::<CreationRace>()
             .add_systems(
                 OnEnter(LauncherState::CharCreate),
                 (begin, view::spawn_root).chain(),
@@ -125,16 +127,19 @@ fn begin(
     requests.clear();
 }
 
-/// The nation stage shows the highlighted nation's city and crest. The city is
-/// left as it is off this screen, so the register confirm keeps it.
+/// The nation stage shows the highlighted nation's city and crest, and every
+/// other stage the race's movie. The city is left as it is off this screen, so
+/// the register confirm keeps it.
 fn show_nation(
     stage: Res<CreationStage>,
     form: Res<CharCreateForm>,
     mut backdrop: ResMut<NationBackdrop>,
+    mut movie: ResMut<CreationRace>,
     mut crests: Query<(&crest::NationCrest, &mut Node)>,
 ) {
     let shown = (*stage == CreationStage::Nation).then_some(form.nation);
     backdrop.set_if_neq(NationBackdrop(shown));
+    movie.set_if_neq(CreationRace(shown.is_none().then_some(form.race)));
     for (crest, mut node) in &mut crests {
         let display = if shown == Some(crest.0) {
             Display::Flex
@@ -151,11 +156,13 @@ fn abandon(
     mut commands: Commands,
     mut flow: ResMut<CreationFlow>,
     mut backdrop: ResMut<NationBackdrop>,
+    mut movie: ResMut<CreationRace>,
     form: Option<ResMut<CharCreateForm>>,
 ) {
     if let Some(mut form) = form.filter(|_| flow.active) {
         flow.end(&mut form);
         backdrop.set_if_neq(NationBackdrop(None));
+        movie.set_if_neq(CreationRace(None));
         commands.remove_resource::<NameChecked>();
     }
 }
@@ -179,6 +186,7 @@ mod tests {
             .init_resource::<CreationRefusal>()
             .init_resource::<LobbyRequest>()
             .init_resource::<NationBackdrop>()
+            .init_resource::<CreationRace>()
             .insert_resource(CharCreateForm::default())
             .add_systems(
                 OnEnter(LauncherState::CharCreate),
@@ -319,6 +327,23 @@ mod tests {
 
     fn city(app: &App) -> Option<u8> {
         app.world().resource::<NationBackdrop>().0
+    }
+
+    #[test]
+    fn every_stage_before_the_nation_plays_the_chosen_race() {
+        let mut app = creation_app();
+        let playing = |app: &App| app.world().resource::<CreationRace>().0;
+        for stage in [CreationStage::Race, CreationStage::Job, CreationStage::Pass] {
+            for race in [1, 8] {
+                *app.world_mut().resource_mut::<CreationStage>() = stage;
+                app.world_mut().resource_mut::<CharCreateForm>().race = race;
+                app.update();
+                assert_eq!(playing(&app), Some(race));
+            }
+        }
+        *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
+        app.update();
+        assert_eq!(playing(&app), None);
     }
 
     #[test]
