@@ -2336,12 +2336,13 @@ mod tests {
         let mut expected = expected_request(0x90, 0x21, 0x20);
         expected[0x1C..0x20].copy_from_slice(&37u32.to_le_bytes());
         #[rustfmt::skip]
-        expected[0x30..0x4E].copy_from_slice(&[
+        let block: [u8; 30] = [
             8, 0, 4, 0, 5, 0, 2, 0, 1, 2, 0, 0,
             0x0b, 0x08, 0x00, 0x10, 0x08, 0x20, 0x08, 0x30,
             0x08, 0x40, 0x08, 0x50, 0x00, 0x60, 0x00, 0x70,
             0, 1,
-        ]);
+        ];
+        expected[0x30..0x4E].copy_from_slice(&block);
         assert_eq!(
             build_view_register_char(37, &spec, 0, &mut lsb_wire(SESSION_HASH)),
             expected
