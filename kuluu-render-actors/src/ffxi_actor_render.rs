@@ -172,6 +172,11 @@ impl LookChangeGap {
     }
 }
 
+/// Marks a wire entity whose built actor a pop (s2c 0x05B mode 3 or 6) tore down this frame. The
+/// effects layer ends what the old actor's routines started, then removes the marker.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct PopTeardown;
+
 /// Marks a wire entity between the old and the new model of a [`LookChangeGap`]: no model, no
 /// nameplate.
 #[derive(Component, Debug, Clone, Copy)]
@@ -8949,7 +8954,18 @@ pub fn tick_live_ffxi_actors(
         },
     );
     for pop in due_pops {
-        let sub = special_mem.get(&pop.0).map_or(0, |pose| pose.sub);
+        let sub = special_mem.get_mut(&pop.0).map_or(0, |pose| {
+            pop_routine::rebuild_history(pose);
+            pose.sub
+        });
+        // The reference frees the built actor before it builds the next one, so the old
+        // actor's routines and the elements they started end here, ahead of the new `init`.
+        if let Some(&wire_e) = tracked.by_id.get(&pop.0) {
+            if let Ok(mut scheds) = q_scheds.get_mut(wire_e) {
+                scheds.routines.clear();
+            }
+            commands.entity(wire_e).try_insert(PopTeardown);
+        }
         pop_routine::start_pop(&mut ready_routines, pop, sub);
     }
     let death_routines = take_due_death_routines(

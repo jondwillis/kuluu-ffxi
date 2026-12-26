@@ -3690,6 +3690,23 @@ pub fn release_effects_of_changed_models(
     }
 }
 
+/// Ends the routine effects of an actor that a pop tore down
+/// ([`kuluu_render_actors::ffxi_actor_render::PopTeardown`]). The pop's new `init` starts its
+/// own, so without this each pop adds one more copy of them. Model auto-run generators keep
+/// running, as a rebuilt actor would start the same ones again.
+pub fn release_effects_of_popped_actors(
+    q_popped: Query<Entity, With<kuluu_render_actors::ffxi_actor_render::PopTeardown>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+) {
+    for owner in &q_popped {
+        sim.clear_owner_routines(owner);
+        commands
+            .entity(owner)
+            .try_remove::<kuluu_render_actors::ffxi_actor_render::PopTeardown>();
+    }
+}
+
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
 /// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]) and an
 /// [`kuluu_snapshot::Entity::is_invisible`] one. A sparkle, or the model of a crate or a blade,
