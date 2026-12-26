@@ -5453,6 +5453,12 @@ pub enum ViewerEvent {
         permille: u16,
         fade_frames: u16,
     },
+    /// One party or alliance member's position, from s2c 0x0A0 after the Full Map asked.
+    MapGroupMember {
+        id: u32,
+        zone: u16,
+        pos: Vec3,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

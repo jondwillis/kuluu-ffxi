@@ -2968,6 +2968,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
             | AgentEvent::ChatLine { .. }
@@ -4012,6 +4013,12 @@ pub enum AgentEvent {
     /// The local player crossed a zone line's trigger. The client holds the
     /// player and fades out while the 0x05E request waits; the zone change or
     /// a [`AgentEvent::ZoneLineRefused`] ends the hold.
+    /// One member position from s2c 0x0A0.
+    MapGroupMember {
+        id: u32,
+        zone: u16,
+        pos: Vec3,
+    },
     ZoneLineEntered {
         line_id: u32,
     },
@@ -5424,6 +5431,8 @@ pub enum AgentCommand {
     /// The s2c 0x0E1 answer starts the search-server party-list query, whose
     /// rows land in [`SessionState::party_member_list`].
     PartyMemberList,
+    /// The Full Map opened: ask for member positions (c2s 0x0D2).
+    RequestMapGroup,
 
     /// Ask a player to trade (c2s 0x032).
     TradeRequest {

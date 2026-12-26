@@ -40,6 +40,21 @@ pub(super) fn handle(
     } = ctx;
     let self_char_id = *self_char_id;
     match sub.opcode {
+        s2c::MAP_GROUP => {
+            if let Ok(member) =
+                decode::MapGroup::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MapGroupMember {
+                    id: member.unique_no,
+                    zone: member.zone,
+                    pos: Vec3 {
+                        x: member.x,
+                        y: member.y,
+                        z: member.z,
+                    },
+                });
+            }
+        }
         s2c::FISH => {
             if let Ok(f) =
                 decode::FishPacket::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
