@@ -1710,6 +1710,9 @@ fn placement_rise(
 /// A first hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it, which leaves
 /// the camera in front of the player, as the reference's does. That eye runs its frames as they are
 /// drawn. So does an eye whose look point has no rise to run, as on a seed above the floor.
+///
+/// A seed so far under the floor that its low look point is under it too starts from the feet. From
+/// below, the floor cuts the ray to the eye beside the look point and folds the eye onto it.
 fn settle_placement(
     placement: Placement,
     look: Vec3,
@@ -1720,7 +1723,12 @@ fn settle_placement(
     world: &impl CameraGeometry,
 ) -> Option<(Vec3, f32)> {
     *trail = EyeTrail::default();
-    let low_look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let feet = look.y - rise;
+    let mut base = placement.base;
+    if base.y + PLACEMENT_LOOK_RISE < feet {
+        base.y = feet;
+    }
+    let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
     let seat = low_look + placement.offset;
     let mut eye = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
     let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
@@ -1736,7 +1744,7 @@ fn settle_placement(
         gap: (eye.y - low_look.y).abs(),
         holdoff: 0.0,
     };
-    for (seconds, rising) in placement_rise(placement.base, look, rise, ticks) {
+    for (seconds, rising) in placement_rise(base, look, rise, ticks) {
         let start = eye;
         let (met, holdoff) = if trail.recovering {
             touched = true;

@@ -2666,6 +2666,21 @@ fn an_eye_pulled_off_a_ledge_rides_the_rise_of_its_look_point() {
     }
 }
 
+/// North Gustaberg `!pos -212.9 11.5 459.4 106` asks for a point 4.48 yalms under the floor the body
+/// lands on. The eye keeps its distance behind the player, as from a seed on that floor.
+#[test]
+fn a_seed_far_under_the_floor_does_not_fold_the_eye_onto_the_look_point() {
+    const SEED: f32 = -4.48;
+    let floor = || [slab_behind(-2.0, 0.0), slab_behind(3.0, 0.0)].concat();
+    let [_, arrival, rest] = eyes_after_placement(SEED, floor());
+    let [_, level_arrival, level_rest] = eyes_after_placement(0.0, floor());
+    for (eye, level) in [(arrival, level_arrival), (rest, level_rest)] {
+        let back = Vec2::new(eye.x, eye.z).length();
+        assert!(back > 3.0, "{eye}");
+        assert!(eye.distance(level) < 0.1, "{eye} against {level}");
+    }
+}
+
 /// The look point heights over the feet, from a placement `seed` over them, on frames of `ticks`.
 fn rise_heights(seed: f32, ticks: &[f32]) -> Vec<f32> {
     let look = Vec3::Y * 1.14;
