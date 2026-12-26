@@ -4619,6 +4619,7 @@ impl EventVm {
                             set,
                         });
                     }
+                    self.request_look_model();
                     self.advance(op);
                 }
                 OP_ACTOR_MODEL_LEAVE => {
@@ -4627,6 +4628,7 @@ impl EventVm {
                         flag: EventActorFlag::ModelMode,
                         set: false,
                     });
+                    self.request_look_model();
                     self.advance(op);
                 }
                 OP_WIND_OVERRIDE => {
