@@ -15,8 +15,9 @@ use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// Version 2 added the active macro set (`mcr.sys`) and the equipment set pages.
-pub const BACKUP_FILE_VERSION: u32 = 2;
+/// Version 2 added the active macro set (`mcr.sys`) and the equipment set
+/// pages. Version 3 added the auction sort file.
+pub const BACKUP_FILE_VERSION: u32 = 3;
 
 /// The JSON stores a slot copies, by file name under the config folder.
 /// Item order and style lock stay out: whether the reference slot carried
@@ -205,8 +206,9 @@ pub fn reset_settings(paths: &SettingsPaths, char_id: u32) -> Result<bool> {
 }
 
 /// The files of a character's `USER` folder that a slot carries. The
-/// reference round trip also restored `AUCSORT.DAT` and `acq.dat`, which Kuluu
-/// has no store for, and left tell history and other per-session files alone.
+/// reference round trip also restored `acq.dat`, the names last sent a Tell,
+/// which Kuluu does not keep. It left tell history and other per-session files
+/// alone.
 /// `cnf.dat` and `*.MRK` are in [`STORE_FILES`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsFile {
@@ -218,6 +220,8 @@ pub enum SettingsFile {
     MacroActive,
     /// `es<page>.dat`: equipment sets.
     EquipSetPage,
+    /// `AUCSORT.DAT`: the order kept for each auction category.
+    AuctionSort,
 }
 
 impl SettingsFile {
@@ -225,6 +229,9 @@ impl SettingsFile {
         let digits = |s: &str| s.chars().all(|c| c.is_ascii_digit());
         if name == "mcr.sys" {
             return Some(Self::MacroActive);
+        }
+        if name == crate::auction_sort_store::FILE_NAME {
+            return Some(Self::AuctionSort);
         }
         let (stem, extension) = name.rsplit_once('.')?;
         match extension {
@@ -246,6 +253,7 @@ impl SettingsFile {
         match self {
             Self::MacroSet | Self::MacroTitle => true,
             Self::MacroActive | Self::EquipSetPage => version >= 2,
+            Self::AuctionSort => version >= 3,
         }
     }
 }
@@ -480,6 +488,7 @@ mod tests {
         let paths = fixture(root.path());
         let user = |id| crate::macro_store::user_dir(&root.path().join("game"), id);
         let carried = [
+            "AUCSORT.DAT",
             "es0.dat",
             "es9.dat",
             "mcr.dat",
@@ -534,6 +543,38 @@ mod tests {
     }
 
     #[test]
+    fn a_version_two_slot_keeps_the_auction_sort() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user27 = crate::macro_store::user_dir(&root.path().join("game"), 27);
+        write(&user27.join("AUCSORT.DAT"), "own order");
+        write(&user27.join("es1.dat"), "old page");
+        write(
+            &paths.slot_path(Slot::A),
+            r#"{"version":2,"name":"Old","saved_at":0,"macro_files":{"mcr.dat":[65]}}"#,
+        );
+
+        assert!(load_slot(&paths, Slot::A, 27).unwrap());
+        assert_eq!(
+            std::fs::read(user27.join("AUCSORT.DAT")).unwrap(),
+            b"own order"
+        );
+        assert!(!user27.join("es1.dat").exists());
+    }
+
+    #[test]
+    fn a_slot_without_an_auction_sort_removes_the_loaded_characters() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user27 = crate::macro_store::user_dir(&root.path().join("game"), 27);
+        write(&user27.join("AUCSORT.DAT"), "own order");
+        save_slot(&paths, Slot::A, 26, "Lobbyrone", 0).unwrap();
+
+        assert!(load_slot(&paths, Slot::A, 27).unwrap());
+        assert!(!user27.join("AUCSORT.DAT").exists());
+    }
+
+    #[test]
     fn files_are_classified_by_name() {
         use SettingsFile::*;
         for (name, kind) in [
@@ -544,6 +585,7 @@ mod tests {
             ("mcr.sys", MacroActive),
             ("es0.dat", EquipSetPage),
             ("es12.dat", EquipSetPage),
+            ("AUCSORT.DAT", AuctionSort),
         ] {
             assert_eq!(SettingsFile::classify(name), Some(kind), "{name}");
         }
@@ -552,6 +594,7 @@ mod tests {
             "mcrx.dat",
             "mcr_3.ttl",
             "cnf.dat",
+            "acq.dat",
             "es.dat",
             "esx.dat",
             "is.dat",
