@@ -17,6 +17,16 @@ pub struct Scene<'w, 's> {
     actors: Query<'w, 's, (&'static FfxiRenderActor, &'static GlobalTransform)>,
 }
 
+impl Scene<'_, '_> {
+    /// The render actor of the entity `id`.
+    pub(super) fn actor(&self, id: u32) -> Option<&FfxiRenderActor> {
+        self.actors
+            .iter()
+            .map(|(actor, _)| actor)
+            .find(|actor| actor.world_id == id)
+    }
+}
+
 pub(super) fn parse_query(id: Option<String>) -> Option<KeyMsg> {
     let id = id?.parse().ok()?;
     Some(KeyMsg::Query(StateQuery::ActorJoints(id)))

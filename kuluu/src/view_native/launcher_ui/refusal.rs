@@ -33,6 +33,12 @@ pub(crate) struct RefusalNotice {
 /// fails with neither a server code nor a socket error.
 const TIME_OUT_CODE: u16 = 113;
 
+/// FFXI-3331, "the game's data has been updated". The reference leaves the lobby after its box,
+/// at world entry and in Create Character, where every other code returns to the title menu
+/// (docs/pol-stub-handle-research-20261202.md, question 4; static). Kuluu's counterpart of the
+/// lobby exit is its login form.
+pub(crate) const DATA_UPDATED_CODE: u16 = 331;
+
 /// Entry of the client error table (`ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID`)
 /// that formats the code line, "Error code: FFXI-%04d".
 const FFXI_ERROR_CODE_LINE: u16 = 1;
@@ -128,6 +134,7 @@ impl RefusalNotice {
     /// The screen OK leads to.
     pub(crate) fn route(self) -> LoginErrorReturn {
         match self.path {
+            RefusalPath::Select if self.code == Some(DATA_UPDATED_CODE) => LoginErrorReturn::Login,
             RefusalPath::Login => LoginErrorReturn::Login,
             RefusalPath::Select | RefusalPath::Transport => LoginErrorReturn::TitleMenu,
         }
@@ -233,6 +240,10 @@ mod tests {
         assert_eq!(
             notice(RefusalPath::Select, 208).route(),
             LoginErrorReturn::TitleMenu
+        );
+        assert_eq!(
+            notice(RefusalPath::Select, 331).route(),
+            LoginErrorReturn::Login
         );
         assert_eq!(
             notice(RefusalPath::Transport, 101).route(),

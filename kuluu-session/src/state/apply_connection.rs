@@ -137,7 +137,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
-                self.clear_concierge();
+                self.concierge_listing.clear();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;
@@ -440,7 +440,7 @@ impl SessionState {
                 true
             }
             AgentEvent::ConciergeListed { packet } => {
-                self.apply_concierge(packet);
+                packet.apply_to(&mut self.concierge_listing);
                 true
             }
             AgentEvent::BlacklistRequested { op } => {
@@ -515,18 +515,6 @@ impl SessionState {
             | AgentEvent::MoogleJobMenuOpened => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
-    }
-
-    fn clear_concierge(&mut self) {
-        self.concierge_listing.clear();
-        self.concierge_own_slot = None;
-    }
-
-    fn apply_concierge(&mut self, packet: &ffxi_proto::linkshell_concierge::ConciergePacket) {
-        if let ffxi_proto::linkshell_concierge::ConciergePacket::Header { own_slot } = *packet {
-            self.concierge_own_slot = own_slot;
-        }
-        packet.apply_to(&mut self.concierge_listing);
     }
 
     /// The target of a Talk that nothing has answered yet left view.
@@ -1253,6 +1241,18 @@ impl SessionState {
                     self.party.insert(0, member.clone());
                 }
                 self.upsert_party_member(member) || !listed
+            }
+            AgentEvent::PartyMemberAdded { member } => {
+                if member.name.is_none() {
+                    return false;
+                }
+                let listed = self.party.iter().any(|m| m.id == member.id);
+                if !listed && self.char_id == Some(member.id) {
+                    self.party.insert(0, member.clone());
+                    self.upsert_party_member(member);
+                    return true;
+                }
+                self.upsert_party_member(member)
             }
             AgentEvent::PartyStatusEffectsUpdated { members } => {
                 let changed = self.party_status_effects != *members;

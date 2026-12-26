@@ -1067,8 +1067,6 @@ pub struct ConciergeListingRow {
     pub language: Option<ConciergeLanguageView>,
     /// New members the linkshell still wants.
     pub members_left: u8,
-    /// The character's own listing.
-    pub own: bool,
 }
 
 /// One Blacklist entry.
@@ -1420,6 +1418,10 @@ pub struct PlayerCommentView {
     /// The three lines without their padding.
     pub lines: [String; 3],
 }
+
+/// A [`PartyMember::zone_no`] that is no zone: the row is another zone's and names none. s2c
+/// 0x0E2 with ZoneNo 0 makes one (synthetic provider), where ZoneNo 0 elsewhere means "here".
+pub const PARTY_ZONE_NOWHERE: u16 = u16::MAX;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartyMember {

@@ -1,11 +1,12 @@
 //! The entity reading that the agent socket's `entities` command and the key-drive `entities` query
 //! share.
 //!
-//! Each entry carries the entity id, name, kind, model, position, base animation byte, HP percent and
-//! heading byte. `model` is the model id for a standard look and `{race, look}` for an equipped look,
+//! Each entry carries the entity id, name, kind, model, position, server animation byte, HP percent
+//! and heading byte. `model` is the model id for a standard look and `{race, look}` for an equipped look,
 //! where `look` lists head, body, hands, legs, feet, main, sub and ranged. A look with no model id
-//! (door, transport) reads null. `anim` is `Entity.animation`. `status` is the wire status byte
+//! (door, transport) reads null. `server_anim` is `Entity.animation`. `status` is the wire status byte
 //! (`Entity.status`): a dead dynamic mob reads DISAPPEAR (2) once the server ends it without a despawn.
+//! Motion tags belong to the renderer, so only the key-drive query adds them.
 
 use kuluu_snapshot::{Entity, EntityLook};
 
@@ -57,7 +58,7 @@ pub fn entity_json(entity: &Entity) -> serde_json::Value {
         "model": model_json(entity.look.as_ref()),
         "costume": entity.costume,
         "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
-        "anim": entity.animation,
+        "server_anim": entity.animation,
         "hp_pct": entity.hp_pct,
         "heading": entity.heading,
         "act_index": entity.act_index,

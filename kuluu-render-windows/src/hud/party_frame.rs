@@ -801,6 +801,10 @@ fn spawn_member_row(
     let out_of_zone = member_out_of_zone(m, snap);
     let name = member_name(m, self_id, snap.char_name.as_deref(), monster_label);
     let zone_label = out_of_zone.then(|| {
+        // Empty draws no zone line text: the member's zone is none.
+        if m.zone_no == kuluu_snapshot::PARTY_ZONE_NOWHERE {
+            return String::new();
+        }
         short_names
             .and_then(|t| t.get(m.zone_no))
             .map(str::to_string)
@@ -1015,6 +1019,9 @@ fn spawn_row_ref(
         if let Some(zone) = zone_label {
             row.spawn(mark_line()).with_children(|line| {
                 spawn_leader_marks(line, m, alliance);
+                if zone.is_empty() {
+                    return;
+                }
                 style::spawn_outlined(
                     line,
                     Node::default(),

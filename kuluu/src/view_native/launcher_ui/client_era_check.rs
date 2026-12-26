@@ -7,6 +7,7 @@ use ffxi_proto::login::{compare_client_ver_era, lobby_accepts_client_ver, VerLoc
 use crate::ffxi_client;
 use crate::launcher_store::{self, ServerProfile};
 
+use super::dat_setup::ManualInstallPick;
 use super::server_version_check::active_server_profile;
 use super::{LauncherState, ServerInfo, ServerSelectForm};
 
@@ -133,11 +134,8 @@ pub(crate) fn classify(profile: &ServerProfile, install: Option<ActiveInstall>) 
 /// The install every `DatRoot::from_env_or_default` in this process will
 /// load, named the way the install screen lists it; the loaded root's probe
 /// is reused when it is the same directory, else the tree is probed here.
-pub(super) fn active_install(
-    settings: &launcher_store::Settings,
-    loaded: Option<&ffxi_dat::DatRoot>,
-) -> Option<ActiveInstall> {
-    let located = ffxi_client::resolve(settings).ok()?;
+pub(super) fn active_install(loaded: Option<&ffxi_dat::DatRoot>) -> Option<ActiveInstall> {
+    let located = ffxi_dat::install::resolve().ok()?;
     let name = ffxi_client::installs()
         .into_iter()
         .find(|i| ffxi_client::same_dir(&i.path, &located.path))
@@ -159,6 +157,44 @@ pub(super) fn active_install(
     })
 }
 
+/// Points the process at the install the active server entry plays from, and
+/// reloads the assets when that is not the loaded one.
+fn select_entry_install(
+    form: Res<ServerSelectForm>,
+    info: Res<ServerInfo>,
+    loaded: Option<Res<crate::view_native::DatRootRes>>,
+    mut pick: ResMut<ManualInstallPick>,
+    mut cache: Option<ResMut<kuluu_render::dat_mzb::ZoneGeomCache>>,
+    mut last_zone: Option<ResMut<kuluu_render::dat_mzb::LastAutoLoadedZone>>,
+    mut commands: Commands,
+) {
+    let mut profile = active_server_profile(&form, &info);
+    let mut store = launcher_store::load();
+    if let (Some(name), Some(entry)) = (pick.0.take(), profile.as_mut()) {
+        if launcher_store::record_chosen_install(&mut store, &entry.name, &name) {
+            if let Err(e) = launcher_store::save(&store) {
+                tracing::warn!(error = %e, "launcher_store: install choice save failed");
+            }
+        }
+        entry.chosen_install = Some(name);
+    }
+    let Ok(path) = ffxi_client::export_for(&store.settings, profile.as_ref()) else {
+        return;
+    };
+    let loaded = loaded.as_ref().and_then(|r| r.0.as_deref());
+    if loaded.is_some_and(|root| ffxi_client::same_dir(root.root(), &path)) {
+        return;
+    }
+    match super::settings::reload_assets(
+        &mut commands,
+        cache.as_deref_mut(),
+        last_zone.as_deref_mut(),
+    ) {
+        Ok(root) => tracing::info!(root = %root.root().display(), "server entry install loaded"),
+        Err(e) => tracing::warn!(error = %e, "server entry install did not load"),
+    }
+}
+
 fn evaluate_on_enter(
     form: Res<ServerSelectForm>,
     info: Res<ServerInfo>,
@@ -167,9 +203,8 @@ fn evaluate_on_enter(
 ) {
     let next = match active_server_profile(&form, &info) {
         Some(profile) => {
-            let settings = launcher_store::load().settings;
             let loaded = loaded.as_ref().and_then(|r| r.0.as_deref());
-            classify(&profile, active_install(&settings, loaded))
+            classify(&profile, active_install(loaded))
         }
         None => ClientEraStatus::default(),
     };
@@ -189,12 +224,15 @@ fn evaluate_on_enter(
 }
 
 pub(super) fn register(app: &mut App) {
-    app.init_resource::<ClientEraStatus>().add_systems(
-        OnEnter(LauncherState::Login),
-        evaluate_on_enter
-            .after(super::decide_initial_screen)
-            .before(super::login::spawn_login_ui),
-    );
+    app.init_resource::<ClientEraStatus>()
+        .init_resource::<ManualInstallPick>()
+        .add_systems(
+            OnEnter(LauncherState::Login),
+            (select_entry_install, evaluate_on_enter)
+                .chain()
+                .after(super::decide_initial_screen)
+                .before(super::login::spawn_login_ui),
+        );
 }
 
 #[cfg(test)]

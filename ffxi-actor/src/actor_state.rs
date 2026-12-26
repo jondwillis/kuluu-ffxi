@@ -430,6 +430,47 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
     animation_mode_variant(DatId::from_str("idl?"), inputs.idle_mode, "dl")
 }
 
+/// The ten motion names of an actor, in the order of the reference's `Animations` table: slots 0
+/// to 4 are the fixed idle, sit, walk, run and chair names, and slots 5 to 9 are the actor's own
+/// idle (three times), walk and run. Engage, death and rest do not change the table
+/// (docs/descriptor-default-motion-observations.json).
+pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
+    let plain = ActorAnimInputs::default();
+    let walk_of = |inputs: &ActorAnimInputs| {
+        let walking = ActorAnimInputs {
+            walking: true,
+            ..*inputs
+        };
+        movement_animation(&walking, Direction::Forward)[0]
+    };
+    let run_of = |inputs: &ActorAnimInputs| movement_animation(inputs, Direction::Forward)[0];
+    let own = ActorAnimInputs {
+        mount_or_chocobo: inputs.mount_or_chocobo,
+        static_npc: inputs.static_npc,
+        has_dft_idle: inputs.has_dft_idle,
+        idle_mode: inputs.idle_mode,
+        walking_mode: inputs.walking_mode,
+        running_mode: inputs.running_mode,
+        ..plain
+    };
+    let loop_of = |rest| {
+        rest_animation_id_phase(rest, RestPhase::Loop).expect("a resting kind has a loop clip")
+    };
+    let idle = idle_animation_id(&own)[0];
+    [
+        idle_animation_id(&plain)[0],
+        loop_of(RestKind::Sit),
+        walk_of(&plain),
+        run_of(&plain),
+        loop_of(RestKind::Chair),
+        idle,
+        idle,
+        idle,
+        walk_of(&own),
+        run_of(&own),
+    ]
+}
+
 // The travel length below which the reference classifier answers "still" (0x100A80D0, const
 // 0x1032B22C).
 const STILL_LENGTH: f32 = 0.001;
@@ -1102,6 +1143,30 @@ mod tests {
         let ids = movement_animation(&i, i.travel());
         assert_eq!(idstr(ids[0]), "5lk?");
         assert_eq!(idstr(ids[1]), "wlk?");
+    }
+
+    #[test]
+    fn the_motion_name_table_ignores_engage_death_and_rest() {
+        let names = |inputs: &ActorAnimInputs| motion_name_table(inputs).map(|id| id.as_str());
+        let standing = names(&ActorAnimInputs::default());
+        assert_eq!(
+            standing,
+            ["idl?", "si1?", "wlk?", "run?", "ci1?", "idl?", "idl?", "idl?", "wlk?", "run?"]
+        );
+        let dead = ActorAnimInputs {
+            dead: true,
+            engage_state: EngageAnimationState::Engaged,
+            rest: RestKind::Sit,
+            ..Default::default()
+        };
+        assert_eq!(names(&dead), standing);
+
+        let mode = ActorAnimInputs {
+            idle_mode: 1,
+            ..Default::default()
+        };
+        assert_eq!(names(&mode)[0], "idl?");
+        assert_eq!(names(&mode)[5], "1dl?");
     }
 
     #[test]

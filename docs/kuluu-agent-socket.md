@@ -100,10 +100,11 @@ It answers at once with one line:
 ```json
 {"type":"entity_list","zone_id":230,"entities":[
  {"id":17719297,"act_index":1,"name":"Moogle","kind":"npc","model":2468,"costume":null,
-  "pos":{"x":1.0,"y":2.0,"z":0.0},"anim":0,"hp_pct":100,"heading":64,"claim_id":0,"status":0}]}
+  "pos":{"x":1.0,"y":2.0,"z":0.0},"server_anim":0,"hp_pct":100,"heading":64,"claim_id":0,"status":0}]}
 ```
 
-- Each entry has the shape of a key-drive `entities` entry. `pos` uses the wire frame: `x` and `y` are the ground plane.
+- `pos` uses the wire frame: `x` and `y` are the ground plane. `server_anim` is the server animation byte.
+- A key-drive `entities` entry has the same fields and three motion tags from the renderer: `anim`, `anim_set` and `drawn_motion`.
 - `name` matches a part of the name, in any case. `kind` is `pc`, `npc`, `mob`, `pet` or `other`. `id` matches the entity id.
 - `max_distance` is in yalms on the ground plane from the own character.
 - No match gives an empty list. Before the own position is known, the order is unsorted and `max_distance` keeps none.

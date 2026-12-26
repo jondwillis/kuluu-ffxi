@@ -4760,11 +4760,10 @@
   {
    "family": "npc",
    "scenario": "Event 225 (zone 102): time from the page press to black screen and picture",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After the page press the reference screen is black by 0.5 s. Kuluu fades over about 1 s and shows the picture about 1.2 s later, 4.9 s against 3.6 s (implement-b978, 2026-12-23).",
+   "status": "matched",
+   "reason": "Black at 2.57 s against 2.6 s; picture at 4.07 s against 4.2 s; full at 5.13 s against 5.0 s (w574).",
    "bead": "kuluu-next-dwfc.3.17",
-   "evidence": "artifacts/implement-b978-w36/w3/onset-r, artifacts/implement-b978-w36/w3/onset-k",
+   "evidence": "artifacts/implement-084c-w574/event225/",
    "identity": "november"
   },
   {

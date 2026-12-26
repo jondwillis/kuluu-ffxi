@@ -61,19 +61,25 @@ fn is_precipitation(name: [u8; 4], def: &ParticleGeneratorDef) -> bool {
         && !CLOUD_CANOPY_GENERATOR_NAMES.contains(&name)
 }
 
+/// One generator chunk of a `weat/<tag>` container.
+#[derive(Clone, Copy)]
+struct WeatherGenerator {
+    name: [u8; 4],
+    /// The directory that holds the chunk. Its point lists and tracks resolve there first.
+    directory: [u8; 4],
+    def: ParticleGeneratorDef,
+    /// The chunk's byte offset in the zone DAT, where its resource links start their search
+    /// (`kuluu_render_gfx::mesh_link`).
+    offset: usize,
+}
+
 // research/XIClient/src/XIClient/source/Resource/FileResource.cpp FileResource::SearchCurrentContainerWithCallback — the container walk is
 // sequential over everything nested below the starting container, so weat/rain/kino and
 // weat/rain/hamo/kawa are in scope, not just the tag's direct children. An excluded subtree stays
 // excluded all the way down: the lens-flare dirs hold their generators one level further in.
 //
-// Each entry carries the generator chunk's byte offset in the zone DAT, where its resource
-// links start their search (`kuluu_render_gfx::mesh_link`).
-fn collect_precipitation_at(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGeneratorDef, usize)> {
-    fn walk(
-        node: &ChunkNode<'_>,
-        owned: bool,
-        out: &mut Vec<([u8; 4], ParticleGeneratorDef, usize)>,
-    ) {
+fn collect_precipitation_at(node: &ChunkNode<'_>) -> Vec<WeatherGenerator> {
+    fn walk(node: &ChunkNode<'_>, owned: bool, out: &mut Vec<WeatherGenerator>) {
         for child in &node.children {
             let c = &child.chunk;
             if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
@@ -88,7 +94,12 @@ fn collect_precipitation_at(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGener
             }
             if let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) {
                 if is_precipitation(c.name, &def) {
-                    out.push((c.name, def, c.offset));
+                    out.push(WeatherGenerator {
+                        name: c.name,
+                        directory: node.chunk.name,
+                        def,
+                        offset: c.offset,
+                    });
                 }
             }
         }
@@ -102,7 +113,7 @@ fn collect_precipitation_at(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGener
 fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGeneratorDef)> {
     collect_precipitation_at(node)
         .into_iter()
-        .map(|(name, def, _)| (name, def))
+        .map(|generator| (generator.name, generator.def))
         .collect()
 }
 
@@ -120,8 +131,7 @@ fn shelter_gated(def: &ParticleGeneratorDef) -> bool {
 
 /// A shelter-gated weather generator and the mesh entity of its current run.
 struct GatedGenerator {
-    name: [u8; 4],
-    def: ParticleGeneratorDef,
+    generator: WeatherGenerator,
     /// The mesh bound when the set was built, kept to restart the generator.
     mesh: ZoneMeshLookup,
     entity: Option<Entity>,
@@ -235,11 +245,11 @@ struct GeneratorSpawner<'w, 's> {
 impl GeneratorSpawner<'_, '_> {
     fn spawn(
         &mut self,
-        name: [u8; 4],
-        def: &ParticleGeneratorDef,
+        generator: &WeatherGenerator,
         mesh: &ZoneMeshLookup,
         assets: &ActionAssets,
     ) -> Option<Entity> {
+        let WeatherGenerator { name, def, .. } = generator;
         let bp = def.base_position;
         let origin = if def.camera_relative {
             // Placeholder: track_weather_particles rewrites it from the camera before the first
@@ -253,10 +263,11 @@ impl GeneratorSpawner<'_, '_> {
             })
         };
         let opts = ZoneGeneratorOptions {
+            directory: generator.directory,
             camera_relative: def.camera_relative,
             // Every generator here sits under the weat/ container, which thins its emission.
             weather_container: true,
-            name: Some(name),
+            name: Some(*name),
             ..Default::default()
         };
         let entity = spawn_bound_zone_particle_generator(
@@ -275,7 +286,7 @@ impl GeneratorSpawner<'_, '_> {
         if entity.is_none() {
             debug!(
                 "weather_particles: {} has no resolvable mesh {} ({})",
-                String::from_utf8_lossy(&name),
+                String::from_utf8_lossy(name),
                 String::from_utf8_lossy(&def.mesh_id),
                 mesh.describe(),
             );
@@ -377,7 +388,10 @@ fn build_weather_sets(
             gated: Vec::new(),
             assets: assets.clone(),
         };
-        for (name, def, offset) in &defs {
+        for generator in &defs {
+            let WeatherGenerator {
+                name, def, offset, ..
+            } = generator;
             let global = spawner.global.as_deref();
             let scopes = ResourceScopes {
                 local: resources,
@@ -397,15 +411,14 @@ fn build_weather_sets(
                 let entity = if store.sheltered {
                     None
                 } else {
-                    spawner.spawn(*name, def, &mesh, &assets)
+                    spawner.spawn(generator, &mesh, &assets)
                 };
                 set.gated.push(GatedGenerator {
-                    name: *name,
-                    def: *def,
+                    generator: *generator,
                     mesh,
                     entity,
                 });
-            } else if let Some(e) = spawner.spawn(*name, def, &mesh, &assets) {
+            } else if let Some(e) = spawner.spawn(generator, &mesh, &assets) {
                 set.entities.push(e);
             }
         }
@@ -449,7 +462,7 @@ fn track_weather_shelter(
                     spawner.sim.stop_generator_drawn_by(entity);
                 }
             } else if gated.entity.is_none() {
-                gated.entity = spawner.spawn(gated.name, &gated.def, &gated.mesh, &set.assets);
+                gated.entity = spawner.spawn(&gated.generator, &gated.mesh, &set.assets);
             }
         }
     }
@@ -656,6 +669,38 @@ pub(crate) mod tests {
         assert!(resolved(&app, *b"rain"));
     }
 
+    // Reference observation: this zone's `fis1` sheets move along the point lists `sak1` to
+    // `sak4` (docs/parity-scorecard/world-render.2.json).
+    #[test]
+    fn weather_generators_resolve_their_point_lists_in_their_own_directory() {
+        const CEIZAK_BATTLEGROUNDS: u16 = 261;
+        let Some(bytes) =
+            ffxi_dat::zone_dat::zone_id_to_mzb_file_id(CEIZAK_BATTLEGROUNDS).and_then(zone_dat)
+        else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let weat = find_weat_type(&tree, *b"fine").expect("the zone ships a fine or suny set");
+        let (_schedulers, assets, _cameras) = parse_action_tree(weat);
+        let on_paths: Vec<WeatherGenerator> = collect_precipitation_at(weat)
+            .into_iter()
+            .filter(|generator| generator.def.point_list_position.is_some())
+            .collect();
+        assert!(!on_paths.is_empty());
+        for generator in on_paths {
+            let (_, path) = generator.def.point_list_position.unwrap();
+            assert!(
+                assets
+                    .point_lists
+                    .contains_key(&(generator.directory, path)),
+                "{} in {} has no path {}",
+                String::from_utf8_lossy(&generator.name),
+                String::from_utf8_lossy(&generator.directory),
+                String::from_utf8_lossy(&path),
+            );
+        }
+    }
+
     #[test]
     fn entering_shelter_stops_the_gated_run_and_leaving_restarts_it() {
         let mut block = kuluu_render_gfx::dat_mzb::ground_tests::slab_block(&[(0.0, Vec3::Y)]);
@@ -677,8 +722,12 @@ pub(crate) mod tests {
                 container: *b"dust",
                 entities: Vec::new(),
                 gated: vec![GatedGenerator {
-                    name: *b"~1du",
-                    def: ParticleGeneratorDef::default(),
+                    generator: WeatherGenerator {
+                        name: *b"~1du",
+                        directory: *b"dust",
+                        def: ParticleGeneratorDef::default(),
+                        offset: 0,
+                    },
                     mesh: ZoneMeshLookup::NotCovered,
                     entity: Some(run),
                 }],

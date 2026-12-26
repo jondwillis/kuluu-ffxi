@@ -1,0 +1,257 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-084c-w655",
+ "beads": [
+  "kuluu-next-fk50.179",
+  "kuluu-next-wxpgx",
+  "kuluu-next-fk50.200",
+  "kuluu-next-fk50.202"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing, 1280x720"
+ },
+ "kuluu": {
+  "commit": "e7d827663",
+  "profile": "run-client.py minimal-ui, --timing"
+ },
+ "server": "private local stack (--why weather)",
+ "evidence_root": "artifacts/implement-084c-w655",
+ "cases": {
+  "kuluu-next-fk50.179": {
+   "status": "matched in paired distributions; absolute limits not met by either client",
+   "setup": "zone 29, !pos -612.8 1.75 693.19, !setweather 1, camera chase pitch -0.238, look-rot 64, distance 4, focal 350 on both (the older captures used 242, not reproduced). Masks in riverne framing: artifacts vortex655.py and masks655.py (640x360 centre 318,30; disc r<=110; side ring r 135-200).",
+   "series1_paired_simultaneous_vana_2_10_to_2_45": {
+    "disc_p99_p10_p50_p90": {
+     "reference": [
+      206,
+      236,
+      253
+     ],
+     "kuluu": [
+      205,
+      236,
+      254
+     ]
+    },
+    "disc_p99_share_at_most_215_percent": {
+     "reference": 19,
+     "kuluu": 19
+    },
+    "ring_r150_180_mean_percent_below_luma_8": {
+     "reference": 16,
+     "kuluu": 13
+    },
+    "ring_r150_180_median_luma": {
+     "reference": 14,
+     "kuluu": 16
+    }
+   },
+   "series2_reference_vana_1_52_to_2_52": {
+    "disc_p99_p50": 235,
+    "ring_mean_percent_below_8": 16
+   },
+   "series3_kuluu_keydrive_vana_1_42_to_2_28": {
+    "disc_p99_p50": 245,
+    "note": "key-drive screenshots read about 6 green levels higher than ScreenCaptureKit on static regions, so it is not compared directly"
+   },
+   "phase_matched_pairs_series1": [
+    {
+     "time": "~2:13",
+     "age_dist_frames": 2.135198712348938,
+     "ref": "series1/ref/f000013.jpg",
+     "ref_p99": 229,
+     "kuluu": "series1/kuluu/f000155.jpg",
+     "kuluu_p99": 197
+    },
+    {
+     "time": "~2:13",
+     "age_dist_frames": 2.902045567830404,
+     "ref": "series1/ref/f000037.jpg",
+     "ref_p99": 232,
+     "kuluu": "series1/kuluu/f000189.jpg",
+     "kuluu_p99": 233
+    },
+    {
+     "time": "~2:13",
+     "age_dist_frames": 3.481104254722595,
+     "ref": "series1/ref/f000049.jpg",
+     "ref_p99": 209,
+     "kuluu": "series1/kuluu/f000071.jpg",
+     "kuluu_p99": 226
+    },
+    {
+     "time": "~2:13",
+     "age_dist_frames": 3.4922298192977905,
+     "ref": "series1/ref/f000058.jpg",
+     "ref_p99": 226,
+     "kuluu": "series1/kuluu/f000083.jpg",
+     "kuluu_p99": 227
+    },
+    {
+     "time": "~2:13",
+     "age_dist_frames": 3.514136208428277,
+     "ref": "series1/ref/f000002.jpg",
+     "ref_p99": 245,
+     "kuluu": "series1/kuluu/f000053.jpg",
+     "kuluu_p99": 255
+    },
+    {
+     "time": "~2:27",
+     "age_dist_frames": 2.5918760299682617,
+     "ref": "series1/ref/f000076.jpg",
+     "ref_p99": 227,
+     "kuluu": "series1/kuluu/f000087.jpg",
+     "kuluu_p99": 225
+    },
+    {
+     "time": "~2:27",
+     "age_dist_frames": 3.002681838141547,
+     "ref": "series1/ref/f000102.jpg",
+     "ref_p99": 237,
+     "kuluu": "series1/kuluu/f000020.jpg",
+     "kuluu_p99": 230
+    },
+    {
+     "time": "~2:27",
+     "age_dist_frames": 3.100227197011312,
+     "ref": "series1/ref/f000073.jpg",
+     "ref_p99": 242,
+     "kuluu": "series1/kuluu/f000026.jpg",
+     "kuluu_p99": 226
+    },
+    {
+     "time": "~2:27",
+     "age_dist_frames": 3.6173578898111978,
+     "ref": "series1/ref/f000134.jpg",
+     "ref_p99": 221,
+     "kuluu": "series1/kuluu/f000207.jpg",
+     "kuluu_p99": 224
+    },
+    {
+     "time": "~2:27",
+     "age_dist_frames": 3.6729273796081543,
+     "ref": "series1/ref/f000087.jpg",
+     "ref_p99": 237,
+     "kuluu": "series1/kuluu/f000077.jpg",
+     "kuluu_p99": 253
+    },
+    {
+     "time": "~2:40",
+     "age_dist_frames": 3.65435254573822,
+     "ref": "series1/ref/f000188.jpg",
+     "ref_p99": 254,
+     "kuluu": "series1/kuluu/f000083.jpg",
+     "kuluu_p99": 227
+    },
+    {
+     "time": "~2:40",
+     "age_dist_frames": 3.7640841007232666,
+     "ref": "series1/ref/f000206.jpg",
+     "ref_p99": 229,
+     "kuluu": "series1/kuluu/f000213.jpg",
+     "kuluu_p99": 248
+    },
+    {
+     "time": "~2:40",
+     "age_dist_frames": 3.8938103914260864,
+     "ref": "series1/ref/f000194.jpg",
+     "ref_p99": 209,
+     "kuluu": "series1/kuluu/f000014.jpg",
+     "kuluu_p99": 235
+    },
+    {
+     "time": "~2:40",
+     "age_dist_frames": 4.137710253397624,
+     "ref": "series1/ref/f000201.jpg",
+     "ref_p99": 233,
+     "kuluu": "series1/kuluu/f000020.jpg",
+     "kuluu_p99": 230
+    },
+    {
+     "time": "~2:40",
+     "age_dist_frames": 4.294442236423492,
+     "ref": "series1/ref/f000172.jpg",
+     "ref_p99": 210,
+     "kuluu": "series1/kuluu/f000105.jpg",
+     "kuluu_p99": 198
+    }
+   ],
+   "not_done": "No 1:33 reference series and no per-draw readback. No draw difference was found by this measure."
+  },
+  "kuluu-next-wxpgx": {
+   "status": "matched",
+   "setup": "zone 265 !pos 0 -1.5 0, default zone-in camera, 10 s paired burst at about 12 fps, 10 census samples",
+   "mean_live_elements_reference_kuluu": {
+    "wat0/xawa": [
+     15.8,
+     15.1
+    ],
+    "wat0/xham": [
+     9.0,
+     9.4
+    ],
+    "wat0/abw0": [
+     1.0,
+     1.3
+    ],
+    "fefs/i900": [
+     5.9,
+     3.0
+    ],
+    "fefs/ai90": [
+     14.3,
+     "not listed (distortion draw)"
+    ]
+   },
+   "frames": "Both clients draw large moving ripple rings at the upper left during the burst (z265/sheet_ref.jpg, sheet_kuluu.jpg)."
+  },
+  "kuluu-next-fk50.200": {
+   "status": "different",
+   "setup": "Self /item \"Falling Star\", generator shoo/hos2, 12 elements per client. Reference sampled by a per-frame read-only listener (Present hook); Kuluu by key-drive particle_census.",
+   "reference": {
+    "first_presented_age": 2,
+    "age_step_per_presented_frame": 2,
+    "remaining_at_last_presented": "1 or 2",
+    "presented_frames": "29 to 36 for life 60 to 73",
+    "first_alpha_byte": 127,
+    "last_alpha_byte": "10 to 21"
+   },
+   "kuluu": {
+    "first_presented_age": 0,
+    "age_step_per_presented_frame": "about 2 to 2.3 (real time)",
+    "remaining_at_last_presented": "1.2 to 2.4",
+    "presented_frames": "26 to 32 for life 59 to 70",
+    "first_alpha": "vertex 0.502 x factor 1.0",
+    "last_alpha_factor": "0.05 to 0.10"
+   },
+   "read_point": "The reference census answers after update and draw and never reads age 0, so the read point does not explain it.",
+   "rule": "A newborn element takes one update (min(frames, 2)) in its birth update, before it is first drawn. Positions then lead by one update.",
+   "also_seen": "At equal remaining life the reference alpha ramp is higher: at remaining 6, 0.65 to 0.69 of full against Kuluu 0.37 to 0.39 at remaining 6.4."
+  },
+  "kuluu-next-fk50.202": {
+   "status": "different (camera, not anchor)",
+   "setup": "Bastok Markets !pos -342 -10 -154, own character mounted, focal 350, horizontal distance 4, pitch 0.359 and 0.406 read back in both",
+   "camera_eye_above_player_yalms": {
+    "reference_unmounted": 2.64,
+    "reference_mounted": 2.76,
+    "kuluu_unmounted": 2.64,
+    "kuluu_mounted": 2.64
+   },
+   "question_mark_glyph_bottom_screen_heights": {
+    "pitch_0.359": {
+     "reference": 0.032,
+     "kuluu": "clipped, about 0.004"
+    },
+    "pitch_0.406": {
+     "reference": 0.042,
+     "kuluu": 0.008
+    }
+   },
+   "fit": "Projection fit (f 560 to 640 px) gives the same anchor height above the player in both (3.26 to 3.49 yalms, difference at most 0.007). The 0.12 yalm eye difference alone explains 0.031 to 0.034 screen heights.",
+   "rule": "Raise the camera pivot by 0.12 yalms while mounted. Follow-up kuluu-next-fk50.205."
+  }
+ }
+}

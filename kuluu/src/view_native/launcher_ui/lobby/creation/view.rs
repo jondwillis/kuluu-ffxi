@@ -725,10 +725,9 @@ pub(super) fn redraw_box(
                                 .observe(
                                     |_: On<PointerClick>,
                                      mut stage: ResMut<CreationStage>,
-                                     mut refusal: ResMut<CreationRefusal>| {
-                                        if let Some(back_to) = refusal.dismiss() {
-                                            *stage = back_to;
-                                        }
+                                     mut refusal: ResMut<CreationRefusal>,
+                                     mut request: ResMut<LobbyRequest>| {
+                                        refusal.dismiss(&mut stage, &mut request);
                                     },
                                 );
                         });

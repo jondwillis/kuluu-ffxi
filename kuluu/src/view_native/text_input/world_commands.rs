@@ -746,7 +746,7 @@ fn run_context_command(
             ) {
                 writers.check_target.open_from_commands(
                     target.id,
-                    kuluu_render::hud::check_view::wares_enabled(&scene.snapshot, target.id),
+                    kuluu_render::hud::check_view::wares_focusable(&scene.snapshot, target.id),
                     stack,
                 );
                 Some(InputMode::Check)

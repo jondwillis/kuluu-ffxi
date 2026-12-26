@@ -63,7 +63,11 @@ impl Plugin for FramepacePlugin {
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(Update, get_display_refresh_rate);
 
-        app.sub_app_mut(RenderApp)
+        // KULUU PATCH: an app without a render backend has no render app and needs no pacing.
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
+        render_app
             .insert_resource(FrameTimer::default())
             .insert_resource(settings_proxy)
             .insert_resource(limit)

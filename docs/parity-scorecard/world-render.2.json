@@ -11066,12 +11066,12 @@
   {
    "family": "world-render",
    "scenario": "Remote player after Clarion Call or Mikage: return to idle from the ability end pose",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference character is back in idle by about 4.5 s; in Kuluu the other player still holds both arms out until the next action. implement-b978-w36 2026-12-22.",
+   "status": "matched",
+   "reason_class": "None",
+   "reason": "Paired Mikage (Kuluu 1aa804447, reference 4cb22de1): both show the other player idle by 3.5 s after use. Clarion Call idle at about 3.5 s on Kuluu 91c4d761c against the 4.5 s reference observation.",
    "bead": "kuluu-next-8sqm",
-   "evidence": "artifacts/implement-b978-w36/spells/mikage_before.jpg, clarion_call_after.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w664/8sqm; artifacts/implement-084c-w590/8sqm",
+   "identity": "084c-w664-1aa804447"
   },
   {
    "family": "world-render",
@@ -11143,12 +11143,11 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky: green vortex brightness and dark ring (Vana 1:33 to 2:36)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ring pixels below luma 8 are 63 to 78 percent and disc p99 181 to 204; Kuluu reads 0 to 18 percent and 224 to 254, so the vortex is brighter with a weak or absent ring. Later fix attempts (2026-12-23) gave no measurable gain.",
+   "status": "matched",
+   "reason": "Simultaneous paired series at Vana 2:10 to 2:45: disc p99 median 236 in both, side ring mean 13 to 16 percent below luma 8. The earlier reference stills (focal 242) were not reproduced.",
    "bead": "kuluu-next-fk50.179",
-   "evidence": "Bead kuluu-next-fk50.179 description and notes",
-   "identity": "november"
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
   },
   {
    "family": "world-render",
@@ -11191,11 +11190,10 @@
   {
    "family": "world-render",
    "scenario": "Fenrir and Leviathan summon models: facet artefacts, and a grey slab about 7 s into the Leviathan arrival",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-3471-w230 2026-12-21: Kuluu draws visible facet artefacts on both avatar models and a grey slab at about 7 s of the Leviathan summon; reference 4cb22de shows neither.",
+   "status": "matched",
+   "reason": "No slab and no facets on the stage 20 build against the stored reference frames (w586, w618).",
    "bead": "kuluu-next-ptu4.34",
-   "evidence": "Bead kuluu-next-ptu4.34 description and notes",
+   "evidence": "artifacts/implement-084c-w618/summon/lev_slab_sheet.png; artifacts/implement-084c-w586/summon/slab_ref.png",
    "identity": "november"
   },
   {
@@ -11464,22 +11462,20 @@
   {
    "family": "world-render",
    "scenario": "Character reflection colour: Opo-opo Crown (head 105) sphere-map RGB from the actor evev texture, Hume male, camera orbit",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference adds gold reflection on every view (about +24..31 R, +15..23 G, +8..9 B on reflective pixels); gate byte 1 under baseline. Kuluu adds none.",
+   "status": "matched",
+   "reason": "Crown spike samples 32,18,7 against 30,16,6 over 8 azimuths and 3 pitches (w556).",
    "bead": "kuluu-next-fk50.106",
-   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
-   "identity": "084c-w529-b6f58ce1c"
+   "evidence": "artifacts/implement-084c-w556/refl/sheet_crown.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Character reflection colour: Banded Mail (body 12) default cube-spec highlight, Hume male, camera orbit",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a local neutral highlight (about +36..45 per channel) where the reflection vector meets the white spot of cubemap spec; seen at raised camera pitch. Kuluu adds none.",
+   "status": "matched",
+   "reason": "Neutral shoulder highlight only with the light behind the camera; peak 68,70,68 against 58,64,65 (w556).",
    "bead": "kuluu-next-fk50.106",
-   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
-   "identity": "084c-w529-b6f58ce1c"
+   "evidence": "artifacts/implement-084c-w556/refl/sheet_mail_raised.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11538,9 +11534,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the number at the packet with no swing or spark; Kuluu 540f623d1 plays both and shows the number about 0.8 s later. Two samples.",
+   "reason": "Matches when the melee comes 1.64 and 2.46 s after a Violent Flourish (no swing, number at the packet). At 2.87 s the reference swings and Kuluu 5114af0e3 does not; its numbers come 0.4 and 1.2 s early.",
    "bead": "kuluu-next-ptu4.40",
-   "evidence": "docs/combat-popups-reaction-effects-paired-implement-084c-w535-20261225.json; artifacts/implement-084c-w535/flourish522-sheet-swing-after.png",
+   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/ptu4.40/",
    "identity": "november"
   },
   {
@@ -11601,21 +11597,20 @@
    "family": "world-render",
    "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Zone 273 Woh Gates. Reference emits no tps1 or tsb0 element at this pose and draws gr00; Kuluu 839504a3c draws tps1 5 and tsb0 32 and no gr00. Kuluu 85b1cd17b draws the same tps1 and tsb0, so the stage did not cause it. Still frames look alike.",
+   "reason_class": "needs-fix",
+   "reason": "Zone 273. At this pose the reference (4cb22de1) emits no tps1 or tsb0 for 60 s and draws gr00 1; Kuluu e7d827663 emits tps1 4-5, tsb0 27-32 and no gr00. Not a phase or distance limit: the reference emits both at 15 yalm either side and when the camera alone is turned at this pose, so it gates them on camera pose by an unidentified rule. gr00 differs at all three poses.",
    "bead": "kuluu-next-dwfc.4.33",
-   "evidence": "artifacts/implement-084c-w555/census/pz-tps1.json",
+   "evidence": "artifacts/implement-084c-w656/census/base.json",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 18: xawa 15 and xham 8 to 10 live match the reference; abw0 1 against 1 to 2. One paired frame still lacks a large ripple ring at the upper left; fefs ai90 is a distortion field that the Kuluu census does not list.",
+   "status": "matched",
+   "reason": "xawa, xham and abw0 counts agree within 25 percent over a 10 s paired burst and both clients draw upper-left ripple rings. ai90 is a distortion draw that the Kuluu census does not list.",
    "bead": "kuluu-next-wxpgx",
-   "evidence": "artifacts/implement-084c-w589/z265_ref.png | artifacts/implement-084c-w589/z265_kuluu.png",
-   "identity": "084c-w589-91c4d761c"
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
   },
   {
    "family": "world-render",
@@ -11717,20 +11712,19 @@
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Head, left wing and timing agree. On the settled corpse Kuluu draws more of the right wing, over the rising hillside, with a hanging tip. Cause not isolated: entity state reads height -15.75 in the reference and -17 (server value) in Kuluu, so floor snap or terrain occlusion is possible.",
-   "bead": "kuluu-next-w7r7.167",
-   "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
-   "identity": "084c-w636-39d42d10d-local"
+   "reason": "Settled corpse root height is 15.05 (height up) in both clients, ground at the spot 15.28 reference / 15.30 Kuluu, so the floor rule agrees. The settled pose still differs: the reference lays one wing out to the right, Kuluu holds it raised to the upper left. Head, body and timing agree. Cause not isolated.",
+   "bead": "kuluu-next-w7r7.168",
+   "evidence": "artifacts/implement-084c-w671/w7r7167/dead_pair.png (reference left, Kuluu right); alive_pair.png",
+   "identity": "084c-w671-2b0a693c4-local"
   },
   {
    "family": "world-render",
    "scenario": "Ceizak Battlegrounds weather sheets on point lists (weat fis1 d000, g000, b000): element motion along the authored path",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-084c-w645 2026-12-26: reference elements move on sak1..sak4 point lists (d000 0.04 units a frame); Kuluu keeps them at the generator origin, speed 0.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3: d000, g000, g001, d001, b000 elements move on their point lists. d000 at age 36 is at (385.57, 6.54, -239.47), reference (385.52, 6.54, -239.49); 0.044 units a frame, reference 0.04; g000 within 0.04. d001, g001, b000 differ 1 to 4 units, as Kuluu differs between its own spawns (random spread).",
    "bead": "kuluu-next-dwfc.4.46",
-   "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/dwfc-fresh.json; artifacts/implement-084c-w659/dwfc-late.json; reference artifacts/implement-084c-w645/z261.json",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "world-render",
@@ -11768,6 +11762,66 @@
    "bead": "kuluu-next-fk50.142",
    "evidence": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server setPos inside terrain: drawn height, position packet and movement",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference keeps the placed height and does not move; Kuluu lifts to the surface and walks.",
+   "bead": "kuluu-next-0cy.47",
+   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own nameplate while mounted: height on screen at a matched camera",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference raises the camera pivot by 0.12 yalms while mounted; Kuluu does not, so the plate is clipped. The anchor height agrees.",
+   "bead": "kuluu-next-fk50.205",
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle newborn elements: first presented age and position",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference first presents an element at age 2; Kuluu presents age 0, one extra frame and one update behind.",
+   "bead": "kuluu-next-fk50.200",
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server no longer has: it stays gone and Tab skips it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference deletes the record: not drawn, Tab skips it. Kuluu creates it again: Tab targets an invisible actor, and a partial that carries model bytes draws it.",
+   "bead": "kuluu-next-w7r7.68",
+   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/kz-strip.png, k-strip.png)",
+   "identity": "084c-w651-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server still has: the client requests it and draws it again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends c2s 0x016 and the full reply redraws the actor. Kuluu sends none and keeps a model-less record.",
+   "bead": "kuluu-next-w7r7.68",
+   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/j-strip.png, km-strip.png)",
+   "identity": "084c-w651-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Fort Ghelsba lift descent: the rider stands on the drawn deck during the ride",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 5114af0e3: the drawn deck lags the rider on the descent, so the rider is drawn sinking into it. The reference rider stands on the deck.",
+   "bead": "kuluu-next-f6s0.31.3",
+   "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "world-render",

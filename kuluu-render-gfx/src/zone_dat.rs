@@ -401,7 +401,10 @@ mod tests {
     #[test]
     fn a_stale_read_never_publishes() {
         let mut dats = dats();
-        dats.drive(ZONE, |id| Some(move || Some(id.to_le_bytes().to_vec())));
+        // `drive` polls the read it starts, so a fast read could publish before it is stale.
+        let stale = AsyncComputeTaskPool::get()
+            .spawn(async { load(182, || Some(182u32.to_le_bytes().to_vec())) });
+        dats.loading = Some((182, stale));
         land(&mut dats, EVENT_MAP);
         assert!(dats.poll(ZONE).is_pending());
         assert_eq!(bytes(&dats, EVENT_MAP), Some(186u32.to_le_bytes().to_vec()));

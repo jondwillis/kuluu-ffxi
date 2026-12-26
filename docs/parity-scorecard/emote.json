@@ -21,10 +21,10 @@
   {
    "family": "emote",
    "scenario": "/jump in the performer's own view, Galka: number of hops per line",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-23: the reference Galka's own view draws one hop at once and a second 0.7 to 1.4 s later; Kuluu's own view plays one hop on s2c 0x11E. Not confirmed with a typed line or a Hume. Related matched rows: /jump with no argument; observer view of a Galka /jump. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "A typed /jump plays the clip once in both clients (4 of 4 and 2 of 2). The second hop came from the control port.",
    "bead": "kuluu-next-og2l",
-   "evidence": "artifacts/implement-b978-w38/sit2/sheet-galka-jump-ref-two-hops.png",
+   "evidence": "artifacts/implement-084c-w601/og2l/",
    "identity": "november"
   }
  ]

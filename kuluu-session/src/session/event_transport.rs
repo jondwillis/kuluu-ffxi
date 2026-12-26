@@ -4,6 +4,7 @@ use ffxi_event::vm::scene::{EventPosition, SceneAction, EVENT_COORD_UNITS, EVENT
 
 use super::codec::{build_subpacket_event_position, build_subpacket_pos};
 use crate::event_dialog::{Advance, DialogSession, ResolvedCue};
+use crate::event_ground::EventGround;
 use crate::map_client::MapClient;
 use crate::state::{AgentEvent, Position, Vec3};
 use std::time::{Duration, Instant};
@@ -234,6 +235,25 @@ pub(super) fn queue_initial(
     dialog.held_requests.hold(requests);
 }
 
+/// The drawn pose that the player keeps at the event end, on the floor under it. The reference
+/// snaps the model to the ground in the last event frame and takes its position from the model,
+/// so the first c2s POS carries the floor height
+/// (docs/event-player-end-position-implement-b978-w36-20261223.json). With no floor in reach
+/// the authored height stays.
+fn settled_position(drawn: Position, ground: Option<&dyn EventGround>) -> Position {
+    let Vec3 { x, y, z } = drawn.pos;
+    // Event z is the session's y, and event height its z.
+    let floor = ground.and_then(|ground| ground.ground(x, y, z));
+    Position {
+        pos: Vec3 {
+            x,
+            y,
+            z: floor.unwrap_or(z),
+        },
+        ..drawn
+    }
+}
+
 pub(super) fn prepare(
     dialog: &mut DialogSession,
     drive: Drive,
@@ -311,11 +331,14 @@ pub(super) fn prepare(
     }
     if matches!(advance, Advance::Ended { .. }) {
         if let Some(drawn) = dialog.take_drawn_self().filter(|_| settles) {
-            *position = Position {
-                pos: drawn.pos,
-                heading: drawn.heading,
-                ..*position
-            };
+            *position = settled_position(
+                Position {
+                    pos: drawn.pos,
+                    heading: drawn.heading,
+                    ..*position
+                },
+                dialog.event_ground_of(zone).as_deref(),
+            );
             let _ = events.send(AgentEvent::PositionChanged { pos: *position });
             // vendor/server/src/map/packets/c2s/0x015_pos.cpp GP_CLI_COMMAND_POS::process
             // accepts this move in-event; it must precede EVENTEND.
@@ -833,6 +856,29 @@ fn encode_pending_tag(
 mod tests {
     use super::contracts::NPC;
     use super::*;
+
+    #[test]
+    fn the_settled_height_is_the_floor_under_the_drawn_pose() {
+        struct Floor;
+        impl EventGround for Floor {
+            fn ground(&self, x: f32, z: f32, _ref_y: f32) -> Option<f32> {
+                (x == -215.0 && z == 95.0).then_some(0.18)
+            }
+        }
+        let at = |x| Position {
+            pos: Vec3 {
+                x,
+                y: 95.0,
+                z: -0.43,
+            },
+            heading: 7,
+            ..Position::default()
+        };
+        assert_eq!(settled_position(at(-215.0), Some(&Floor)).pos.z, 0.18);
+        assert_eq!(settled_position(at(-215.0), Some(&Floor)).heading, 7);
+        assert_eq!(settled_position(at(1.0), Some(&Floor)), at(1.0), "no floor");
+        assert_eq!(settled_position(at(-215.0), None), at(-215.0), "no host");
+    }
 
     fn walk_sample(x: i32) -> SceneAction {
         SceneAction::PlayerPosition(EventPosition {

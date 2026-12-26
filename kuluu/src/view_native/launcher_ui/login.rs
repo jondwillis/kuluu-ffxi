@@ -981,6 +981,13 @@ pub(super) fn spawn_error_ui(
     });
 }
 
+/// Drops the sign-in that the login form must ask for again.
+pub(super) fn forget_sign_in(form: &mut LoginForm, creds: &mut Credentials) {
+    form.pass.clear();
+    creds.user.clear();
+    creds.pass.clear();
+}
+
 fn back_from_error(
     ret: LoginErrorReturn,
     err: &mut LoginErrorMsg,
@@ -1005,9 +1012,7 @@ fn back_from_error(
             None => next.set(LauncherState::CharList),
         },
         LoginErrorReturn::Login => {
-            form.pass.clear();
-            creds.user.clear();
-            creds.pass.clear();
+            forget_sign_in(form, creds);
             next.set(LauncherState::Login);
         }
     }

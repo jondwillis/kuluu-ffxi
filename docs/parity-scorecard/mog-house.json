@@ -1344,6 +1344,16 @@
   },
   {
    "family": "mog-house",
+   "scenario": "Job change that removes weapons: hide and fade times",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 5114af0e3 hides the player 0.5 to 1.1 s after Enter on the look change and fades in about 0.4 s early; the reference keeps the old weapons until the routine fade-out and also hides the own name.",
+   "bead": "kuluu-next-smjg.14",
+   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/smjg.14/",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
    "scenario": "Layout placement (Rearrange) arrows in view mode 2 are screen-relative",
    "status": "different",
    "reason_class": "needs-fix",

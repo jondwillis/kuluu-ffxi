@@ -516,6 +516,21 @@ fn out_of_zone_rows_follow_server_zone_semantics() {
 }
 
 #[test]
+fn a_member_of_no_zone_draws_its_name_alone() {
+    let mut member = test_member("Readability");
+    member.zone_no = kuluu_snapshot::PARTY_ZONE_NOWHERE;
+    let rows = reference_rows(member, 231);
+    assert!(rows.iter().any(|(role, _)| *role == RefRowText::Name));
+    assert!(
+        rows.iter().all(|(role, _)| !matches!(
+            role,
+            RefRowText::Zone | RefRowText::Hp | RefRowText::Mp | RefRowText::Tp
+        )),
+        "{rows:?}"
+    );
+}
+
+#[test]
 fn the_own_row_reads_the_monster_name_over_the_character_name() {
     let mut member = test_member("Trialfk");
     member.id = 7;

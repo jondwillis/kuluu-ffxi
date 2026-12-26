@@ -1739,6 +1739,68 @@ mod tests {
     }
 
     #[test]
+    fn armed_delete_cue_clears_without_a_pad_answer() {
+        use super::super::super::gamepad_input::PageDir;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let (mut app, pick, delete) = delete_app();
+        app.add_systems(
+            Update,
+            (
+                reconcile_focus_system.before(launcher_focus_nav_system),
+                armed_delete_cue_system.after(launcher_focus_nav_system),
+            ),
+        );
+        let elsewhere = app.world_mut().spawn(TabIndex(0)).id();
+        let hint = app
+            .world_mut()
+            .spawn((ArmedDeleteHint, Visibility::Hidden))
+            .id();
+        let cue = |app: &App| {
+            (
+                *app.world().resource::<LauncherFocusMode>(),
+                app.world().get::<ArmedDeleteCue>(delete).is_some(),
+                app.world().get::<Visibility>(hint).copied(),
+            )
+        };
+        let idle = (LauncherFocusMode::Navigate, false, Some(Visibility::Hidden));
+        let arm = |app: &mut App| {
+            focus_on(app, pick);
+            step(app, LauncherNav::Secondary);
+            assert_eq!(
+                cue(app),
+                (
+                    LauncherFocusMode::ConfirmDelete(pick),
+                    true,
+                    Some(Visibility::Inherited),
+                )
+            );
+        };
+
+        arm(&mut app);
+        step(&mut app, LauncherNav::Page(PageDir::Next));
+        assert_eq!(cue(&app), idle, "shoulder page");
+
+        arm(&mut app);
+        focus_on(&mut app, elsewhere);
+        app.update();
+        assert_eq!(cue(&app), idle, "pointer or Tab moved focus");
+
+        arm(&mut app);
+        app.world_mut()
+            .run_system_once(drain_focus_mode)
+            .expect("drain runs");
+        app.update();
+        assert_eq!(cue(&app), idle, "left the launcher");
+
+        arm(&mut app);
+        app.world_mut().entity_mut(pick).despawn();
+        app.update();
+        assert_eq!(cue(&app), idle, "screen rebuilt without the chip");
+        assert_eq!(deletes(&app), 0);
+    }
+
+    #[test]
     fn secondary_on_a_widget_without_delete_does_nothing() {
         let mut app = ring_app();
         let (ring, _) = login_ring(&mut app, 1);

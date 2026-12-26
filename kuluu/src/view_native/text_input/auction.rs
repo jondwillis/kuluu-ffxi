@@ -751,6 +751,15 @@ pub(super) fn auction_confirm(
                     screen.client_sort = Some(*order);
                 }
             }
+            // A narrow can leave the list shorter than the cursor, which
+            // would then select no row. Which row the reference selects is
+            // unobserved.
+            let cursor = if matches!(choice, SortChoice::JobFilter | SortChoice::RaceFilter) {
+                let listed = auction::catalog_rows(screen, &scene_state.snapshot).len();
+                cursor.min(listed.saturating_sub(1))
+            } else {
+                cursor
+            };
             screen.screen = AhScreen::Catalog {
                 cursor,
                 overlay: None,
@@ -2148,6 +2157,298 @@ mod plugin_tests {
 
         server_open(&mut app, 2);
         assert!(matches!(mode(&app), InputMode::Auction));
+    }
+
+    const OWN_RACE: u8 = 1;
+    const OTHER_RACE: u8 = 8;
+    const WAR: u8 = 1;
+    const HEAD_LEAF: &str = "Head";
+    const BODY_LEAF: &str = "Body";
+
+    /// Item ids by (main job can wear it, own race can wear it), in list order.
+    struct RaceList {
+        job_race: u16,
+        job_only: u16,
+        race_only: u16,
+        neither: u16,
+    }
+
+    impl RaceList {
+        fn all(&self) -> Vec<u16> {
+            vec![self.job_race, self.job_only, self.race_only, self.neither]
+        }
+    }
+
+    fn race_list() -> RaceList {
+        let pick = |fits: bool| {
+            let mut ids = (1..u16::MAX)
+                .filter_map(ffxi_vocab::equip_info::lookup)
+                .filter(move |info| ffxi_vocab::equip_info::fits_job(info, WAR) == fits)
+                .map(|info| info.item_id);
+            (ids.next().unwrap(), ids.next().unwrap())
+        };
+        let (job_race, job_only) = pick(true);
+        let (race_only, neither) = pick(false);
+        RaceList {
+            job_race,
+            job_only,
+            race_only,
+            neither,
+        }
+    }
+
+    /// Opens the screen for a WAR of `OWN_RACE` on the Body list.
+    fn open_body_list(app: &mut App, list: &RaceList) {
+        use kuluu_render::hud::auction::ItemFacts;
+        use kuluu_render::hud::item_name_tone::EquipNeeds;
+
+        let mut me =
+            super::super::sub_target_pick_tests::ent(7, kuluu_snapshot::EntityKind::Pc, 0.0);
+        me.look = Some(kuluu_snapshot::EntityLook::Equipped {
+            face: 0,
+            race: OWN_RACE,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        });
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(7);
+            scene.snapshot.entities = vec![me];
+            scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: WAR,
+                main_level: 99,
+                sub_job: 0,
+                sub_level: 0,
+            });
+        }
+        server_open(app, 1);
+        assert!(matches!(mode(app), InputMode::Auction));
+        for (item_id, race) in [
+            (list.job_race, OWN_RACE),
+            (list.job_only, OTHER_RACE),
+            (list.race_only, OWN_RACE),
+            (list.neither, OTHER_RACE),
+        ] {
+            app.world_mut()
+                .resource_mut::<AuctionScreenState>()
+                .item_facts
+                .insert(
+                    item_id,
+                    ItemFacts {
+                        equip: EquipNeeds {
+                            races_mask: 1 << race,
+                            ..Default::default()
+                        },
+                        ..Default::default()
+                    },
+                );
+        }
+        enter_armor_leaf(app, BODY_LEAF);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: list
+                .all()
+                .into_iter()
+                .map(|item_id| kuluu_snapshot::AhListingView {
+                    item_id,
+                    singles_for_sale: 1,
+                    stacks_for_sale: None,
+                })
+                .collect(),
+            ..Default::default()
+        });
+    }
+
+    /// Places the category cursor on an Armor leaf and presses Enter.
+    fn enter_armor_leaf(app: &mut App, label: &str) {
+        let top = auction::menu_children(&[]).unwrap();
+        let armor = top.iter().position(|n| n.label() == "Armor").unwrap();
+        let leaves = auction::menu_children(&[armor]).unwrap();
+        let cursor = leaves.iter().position(|n| n.label() == label).unwrap();
+        app.world_mut().resource_mut::<AuctionScreenState>().screen = AhScreen::Category {
+            path: vec![armor],
+            cursor,
+        };
+        press(app, Key::Enter);
+    }
+
+    fn screen(app: &App) -> &AuctionScreenState {
+        app.world().resource::<AuctionScreenState>()
+    }
+
+    fn listed(app: &App) -> Vec<u16> {
+        auction::catalog_rows(screen(app), &app.world().resource::<SceneState>().snapshot)
+            .iter()
+            .map(|row| row.item_id)
+            .collect()
+    }
+
+    fn list_cursor(app: &App) -> usize {
+        match screen(app).screen {
+            AhScreen::Catalog {
+                cursor,
+                overlay: None,
+            } => cursor,
+            ref other => panic!("expected the Bid list, got {other:?}"),
+        }
+    }
+
+    /// List row, item menu, Sort, then the row holding `wanted`, by keys.
+    fn choose_sort(app: &mut App, wanted: SortChoice) {
+        press(app, Key::Enter);
+        for _ in 0..3 {
+            if matches!(
+                screen(app).screen,
+                AhScreen::Catalog {
+                    overlay: Some(CatalogOverlay::ItemMenu { cursor: 2 }),
+                    ..
+                }
+            ) {
+                break;
+            }
+            press(app, Key::ArrowDown);
+        }
+        press(app, Key::Enter);
+        let category = screen(app).browse_leaf_node().unwrap().id;
+        let row = auction::sort_rows(category)
+            .iter()
+            .position(|(_, choice, _)| *choice == wanted)
+            .unwrap();
+        for _ in 0..row {
+            press(app, Key::ArrowDown);
+        }
+        press(app, Key::Enter);
+    }
+
+    fn browses(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> usize {
+        std::iter::from_fn(|| rx.try_recv().ok())
+            .inspect(|cmd| assert!(matches!(cmd, AgentCommand::AhBrowse { .. }), "{cmd:?}"))
+            .count()
+    }
+
+    #[test]
+    fn the_race_filter_narrows_the_received_list_without_a_new_search() {
+        let (mut app, mut rx) = app(true);
+        let list = race_list();
+        open_body_list(&mut app, &list);
+        assert_eq!(browses(&mut rx), 1, "entering the category searches once");
+
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(listed(&app), [list.job_race, list.race_only]);
+        assert_eq!(list_cursor(&app), 0);
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(listed(&app), list.all());
+        assert_eq!(list_cursor(&app), 0);
+        assert_eq!(browses(&mut rx), 0);
+    }
+
+    /// A list whose every item fits the race comes back as it was.
+    #[test]
+    fn the_race_filter_leaves_an_all_races_list_unchanged() {
+        let (mut app, _rx) = app(true);
+        let list = race_list();
+        open_body_list(&mut app, &list);
+        for facts in app
+            .world_mut()
+            .resource_mut::<AuctionScreenState>()
+            .item_facts
+            .values_mut()
+        {
+            facts.equip.races_mask = 0x01FE;
+        }
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(listed(&app), list.all());
+        assert_eq!(list_cursor(&app), 0);
+    }
+
+    #[test]
+    fn a_narrow_below_the_cursor_still_selects_a_listed_row() {
+        for filter in [SortChoice::RaceFilter, SortChoice::JobFilter] {
+            let (mut app, _rx) = app(true);
+            let list = race_list();
+            open_body_list(&mut app, &list);
+            for _ in 0..3 {
+                press(&mut app, Key::ArrowDown);
+            }
+            assert_eq!(list_cursor(&app), 3);
+            choose_sort(&mut app, filter);
+            assert_eq!(listed(&app).len(), 2);
+            assert!(list_cursor(&app) < 2, "{filter:?}");
+            choose_sort(&mut app, filter);
+            assert!(list_cursor(&app) < list.all().len(), "{filter:?}");
+        }
+    }
+
+    #[test]
+    fn the_race_filter_does_not_change_the_job_filter_result() {
+        let (mut app, mut rx) = app(true);
+        let list = race_list();
+        open_body_list(&mut app, &list);
+        browses(&mut rx);
+
+        choose_sort(&mut app, SortChoice::JobFilter);
+        let by_job = [list.job_race, list.job_only];
+        assert_eq!(listed(&app), by_job);
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(listed(&app), [list.job_race]);
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert_eq!(listed(&app), by_job);
+        assert!(screen(&app).job_filter);
+        assert_eq!(browses(&mut rx), 0);
+    }
+
+    #[test]
+    fn entering_a_category_drops_the_race_filter() {
+        for leaf in [BODY_LEAF, HEAD_LEAF] {
+            let (mut app, _rx) = app(true);
+            let list = race_list();
+            open_body_list(&mut app, &list);
+            choose_sort(&mut app, SortChoice::RaceFilter);
+            press(&mut app, Key::Escape);
+            enter_armor_leaf(&mut app, leaf);
+            assert!(!screen(&app).race_filter, "{leaf}");
+            assert_eq!(listed(&app), list.all(), "{leaf}");
+        }
+    }
+
+    #[test]
+    fn a_zone_change_drops_the_race_filter() {
+        let (mut app, _rx) = app(true);
+        open_body_list(&mut app, &race_list());
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction = Default::default();
+        app.update();
+        assert!(!screen(&app).active);
+        assert!(!screen(&app).race_filter);
+        server_open(&mut app, 1);
+        assert!(matches!(mode(&app), InputMode::Auction));
+        assert!(!screen(&app).race_filter);
+    }
+
+    #[test]
+    fn logout_drops_the_race_filter() {
+        let (mut app, _rx) = app(true);
+        open_body_list(&mut app, &race_list());
+        choose_sort(&mut app, SortChoice::RaceFilter);
+        assert!(screen(&app).race_filter);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(!screen(&app).race_filter);
+        assert!(!screen(&app).active);
     }
 
     #[test]

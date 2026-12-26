@@ -67,7 +67,7 @@ fn prompts_use_the_log_name_with_its_article_or_the_plural_for_a_stack() {
     );
     assert_eq!(
         bid_confirm_text(&item_wording(&state, 856, false, false), 3),
-        "Make a bid of 3 gil for the rabbit hide?"
+        "Make a bid of 3 gil\nfor the rabbit hide?"
     );
     // Until the DAT is read, the menu name stands in.
     assert_eq!(
@@ -90,11 +90,11 @@ fn the_bid_question_keeps_the_counter_of_a_paired_item() {
     );
     assert_eq!(
         bid_confirm_text(&definite_item_wording(&state, 16385, false), 1),
-        "Make a bid of 1 gil for the pair of cesti?"
+        "Make a bid of 1 gil\nfor the pair of cesti?"
     );
     assert_eq!(
         bid_confirm_text(&definite_item_wording(&state, 856, false), 3),
-        "Make a bid of 3 gil for the rabbit hide?"
+        "Make a bid of 3 gil\nfor the rabbit hide?"
     );
     assert_eq!(
         place_confirm_text(&item_wording(&state, 16385, false, true), 5),
@@ -1160,6 +1160,60 @@ fn the_bid_question_closes_the_price_field_and_keeps_current_gil() {
         &SceneSnapshot::default(),
     );
     assert!(setting.price.is_some_and(|p| p.field_open));
+}
+
+/// A question stands in the shared box past the compass and clock, so no
+/// compass letter shows on its top edge. The Sell/Cancel rows keep the margin.
+#[test]
+fn a_question_stands_in_the_list_column_and_wraps_in_the_shared_box() {
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .add_systems(Startup, spawn_auction_screen);
+    app.update();
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &AhFrame, Has<menu_list::WrappedQuestion>)>();
+    let (confirm, wraps) = frames
+        .iter(world)
+        .find(|(_, frame, _)| frame.0 == FrameId::Confirm)
+        .map(|(entity, _, wraps)| (entity, wraps))
+        .expect("the confirm frame");
+    assert!(wraps);
+
+    let show = |world: &mut World, text: &str| {
+        let want = confirm_list(&ConfirmModel {
+            text: text.into(),
+            cursor: YesNo::No,
+            labels: YES_NO_LABELS,
+        });
+        let mut frame = world.query::<(&mut Node, &mut MenuList)>();
+        let (mut node, mut list) = frame.get_mut(world, confirm).expect("frame");
+        present_confirm(&mut node, &mut list, Some(want));
+        world.get::<Node>(confirm).expect("node").clone()
+    };
+    let asked = show(world, &bid_confirm_text("pair of cesti", 1));
+    let mut want = Node::default();
+    menu_list::shape_column_question_box(&mut want);
+    assert_eq!(
+        (
+            asked.margin.left,
+            asked.width,
+            asked.min_width,
+            asked.min_height
+        ),
+        (
+            want.margin.left,
+            want.width,
+            want.min_width,
+            want.min_height
+        )
+    );
+
+    let plain = show(world, "");
+    assert_eq!(
+        (plain.margin.left, plain.width, plain.min_height),
+        (Val::ZERO, Val::Auto, Val::Auto)
+    );
+    assert_eq!(plain.min_width, style::space::PANEL_WIDTH.val());
 }
 
 /// The Bid-side Price History keeps its form: the title in the mode label and

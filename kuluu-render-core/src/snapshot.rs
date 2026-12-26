@@ -216,6 +216,10 @@ pub struct SceneState {
     /// them. A line is judged once; a later toggle leaves the log as it is.
     pub chat_hidden: std::collections::BTreeSet<u64>,
 
+    /// The members of [`Self::chat_hidden`] that the battle-log hold took. A released one is
+    /// also in the log as its local copy.
+    pub chat_held: std::collections::BTreeSet<u64>,
+
     /// Session chat lines already judged by the policy, in absolute history
     /// indices.
     pub chat_admitted: u64,
@@ -373,11 +377,13 @@ impl SceneState {
         if total < self.chat_admitted {
             // The history restarted; its indices name other lines now.
             self.chat_hidden.clear();
+            self.chat_held.clear();
             self.chat_term_replaced.clear();
             self.chat_masked.clear();
             self.chat_admitted = base;
         }
         self.chat_hidden = self.chat_hidden.split_off(&base);
+        self.chat_held = self.chat_held.split_off(&base);
         self.chat_term_replaced = self.chat_term_replaced.split_off(&base);
         for &seq in self.chat_term_replaced.range(base..total) {
             replace_with_deleted(&mut self.snapshot.chat[(seq - base) as usize]);

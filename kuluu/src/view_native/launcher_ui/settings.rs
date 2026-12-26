@@ -433,23 +433,38 @@ fn persist_and_reload(
 
     crate::ffxi_client::export(&settings).ok();
 
-    let root = ffxi_dat::DatRoot::from_env_or_default()
+    let root = reload_assets(commands, Some(cache), Some(last_zone))
         .map_err(|e| format!("DAT path rejected: {e}. Settings saved but assets not reloaded."))?;
-    crate::overlay_store::apply_saved(&root);
     let root_path = root.root().display().to_string();
     let app_count = root.app_summary().len();
-    let arc = Arc::new(root);
-
-    commands.queue(move |world: &mut World| crate::view_native::insert_dat_roots(world, Some(arc)));
-
-    cache.entries.clear();
-    last_zone.file_id = None;
 
     let mut msg = format!("Reloaded {app_count} archive(s) from {root_path}");
     if let Some(w) = persist_warn {
         msg.push_str(&w);
     }
     Ok(msg)
+}
+
+/// Loads the install the environment now names and repoints every consumer of
+/// the DAT root at it.
+pub(super) fn reload_assets(
+    commands: &mut Commands,
+    cache: Option<&mut kuluu_render::dat_mzb::ZoneGeomCache>,
+    last_zone: Option<&mut kuluu_render::dat_mzb::LastAutoLoadedZone>,
+) -> Result<Arc<ffxi_dat::DatRoot>, ffxi_dat::DatError> {
+    let root = ffxi_dat::DatRoot::from_env_or_default()?;
+    crate::overlay_store::apply_saved(&root);
+    let arc = Arc::new(root);
+    let wired = arc.clone();
+    commands
+        .queue(move |world: &mut World| crate::view_native::insert_dat_roots(world, Some(wired)));
+    if let Some(cache) = cache {
+        cache.entries.clear();
+    }
+    if let Some(last_zone) = last_zone {
+        last_zone.file_id = None;
+    }
+    Ok(arc)
 }
 
 pub(super) fn despawn_ui(mut commands: Commands, q: Query<Entity, With<SettingsRoot>>) {
