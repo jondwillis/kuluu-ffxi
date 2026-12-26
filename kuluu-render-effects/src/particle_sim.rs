@@ -3984,9 +3984,9 @@ pub fn tick_particle_simulator(
         ) {}
     };
     let first_new_child = sim.generators.len();
-    instantiate(&mut *sim);
+    instantiate(&mut sim);
     update_births(&mut sim, first_new_child, frames);
-    instantiate(&mut *sim);
+    instantiate(&mut sim);
     for g in &mut sim.generators {
         g.hold_back_newborns();
     }
