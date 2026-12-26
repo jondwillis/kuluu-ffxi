@@ -246,6 +246,8 @@ struct SelfMogState {
     /// Cutscene embedded in the last 0x00A LOGIN ([`decode::ZoneInEvent`]);
     /// consumed by the keepalive loop, which must answer it with 0x05B.
     zone_in_event: Option<decode::ZoneInEvent>,
+    /// Actor indexes of the King NPCs seen since the last 0x00A.
+    zone_in_king_npcs: std::collections::BTreeSet<u16>,
     /// Event triggers (0x032/0x033/0x034) that arrived during the zone-in
     /// bootstrap, before the event VM runs. The keepalive loop begins them in
     /// arrival order, as it does triggers that arrive later.
@@ -2847,7 +2849,12 @@ fn named_event_trigger(
 /// (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n4-20261213.json`).
 const ZONE_IN_EVENT_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(75);
 
-/// The viewer-arrival hold of a zone that opened in an event. A player-driven session holds the
+/// The longest the reference holds a loaded zone-in event for the King NPCs that the 0x00A
+/// `SendCount` names: 600 ticks of 1/60 s
+/// (docs/windurst-opening-367-start-gate-implement-084c-w719-20261226.json).
+const ZONE_IN_KING_NPC_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The holds of a zone that opened in an event. A player-driven session holds the
 /// 0x00A zone-in event, and any event a 0x032, 0x033 or 0x034 starts before the arrival is ready,
 /// so that none runs under the load screen. The Manaclipper arrival is two chained events: event 12
 /// only places the player, and event 10 is the cutscene. A headless session never waits, and the
@@ -2862,6 +2869,10 @@ struct ZoneInHold {
     placement_released: bool,
     /// When the first load was held.
     since: Option<std::time::Instant>,
+    /// When the King NPC wait began.
+    king_since: Option<std::time::Instant>,
+    /// The zone-in load has not begun its participant walk.
+    walk_held: bool,
 }
 
 impl ZoneInHold {
@@ -2877,6 +2888,18 @@ impl ZoneInHold {
             .get_or_insert_with(std::time::Instant::now)
             .elapsed()
             < ZONE_IN_EVENT_HOLD_MAX
+    }
+
+    /// Whether the zone-in load still waits for King NPCs, once the viewer's arrival no longer
+    /// holds it. LSB names one King NPC and marks none, so each of its zone-in events runs the
+    /// whole wait.
+    fn awaits_king_npcs(&mut self, expected: u16, seen: usize) -> bool {
+        seen < usize::from(expected)
+            && self
+                .king_since
+                .get_or_insert_with(std::time::Instant::now)
+                .elapsed()
+                < ZONE_IN_KING_NPC_WAIT
     }
 }
 
