@@ -106,7 +106,7 @@ impl AuctionSortMemory {
 
     /// Keeps `key` as the category's order, in place of any other.
     pub fn choose(&mut self, category: u8, key: SortKey) {
-        if self.keys.get(&category).map(Vec::as_slice) != Some(&[key]) {
+        if self.keys.get(&category).map(Vec::as_slice) != Some(&[key][..]) {
             self.keys.insert(category, vec![key]);
             self.dirty = true;
         }
@@ -123,7 +123,7 @@ impl AuctionSortMemory {
     /// gets the ones it orders by, and a last key it does not know orders the
     /// received list.
     pub fn request(&self, category: u8) -> (Vec<u32>, Option<ClientSort>) {
-        let keys = self.keys.get(&category).map_or(&[][..], Vec::as_slice);
+        let keys: &[SortKey] = self.keys.get(&category).map_or(&[], |keys| keys.as_slice());
         let mut params: Vec<u32> = Vec::new();
         for key in keys.iter().filter(|key| key.client().is_none()) {
             let param = u32::from(key.id());
