@@ -1,0 +1,152 @@
+{
+ "bead": "kuluu-next-llgea",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w141",
+ "host": "Mac mini",
+ "builds": {
+  "warm_up": "b345b960e",
+  "baseline": "4c239fdcf"
+ },
+ "method": "artifacts/implement-d433-w141/llgea/run.py, an.py, sum.py; MTL_SHADER_CACHE_SIZE=0; quiet hold; Surveyfivn in zone 15. A slow frame is over 100 ms; sums cover 25 s after LOGIN.",
+ "stored_baseline_s": {
+  "from_login": 4.73,
+  "from_select": 5.88,
+  "after_first_world": 1.68
+ },
+ "runs": [
+  {
+   "run": "c1",
+   "build": "b345b960e",
+   "cache": "cold",
+   "dirty_samples": 0,
+   "slow_sum_from_login_s": 6.3,
+   "slow_sum_from_select_s": 6.3,
+   "longest_frame_ms": 1988,
+   "reveal_after_login_s": 4.2,
+   "slow_sum_after_longest_frame_s": 4.31,
+   "slow_frames_after_reveal_ms": [
+    188,
+    166,
+    428
+   ],
+   "particle_or_skinned_pipelines_after_reveal": 2,
+   "first_casts_longest_ms": {
+    "protect_v_1": 43,
+    "protect_v_2": 43,
+    "fire_iv_1": 46,
+    "fire_iv_2": 43
+   }
+  },
+  {
+   "run": "c2",
+   "build": "b345b960e",
+   "cache": "cold",
+   "dirty_samples": 0,
+   "slow_sum_from_login_s": 6.23,
+   "slow_sum_from_select_s": 6.23,
+   "longest_frame_ms": 1857,
+   "reveal_after_login_s": 4.1,
+   "slow_sum_after_longest_frame_s": 4.37,
+   "slow_frames_after_reveal_ms": [
+    179,
+    167,
+    427
+   ],
+   "particle_or_skinned_pipelines_after_reveal": 2,
+   "first_casts_longest_ms": {
+    "protect_v_1": 70,
+    "protect_v_2": 43,
+    "fire_iv_1": 43,
+    "fire_iv_2": 43
+   },
+   "later_frame": "433 ms at 58.3 s after LOGIN with a premultiplied skinned_ffxi pipeline, outside the cast windows"
+  },
+  {
+   "run": "c3",
+   "build": "b345b960e",
+   "cache": "cold",
+   "dirty_samples": 0,
+   "slow_sum_from_login_s": 6.39,
+   "slow_sum_from_select_s": 6.39,
+   "longest_frame_ms": 2003,
+   "reveal_after_login_s": 4.32,
+   "slow_sum_after_longest_frame_s": 4.39,
+   "slow_frames_after_reveal_ms": [
+    191,
+    112,
+    423
+   ],
+   "particle_or_skinned_pipelines_after_reveal": 2,
+   "first_casts_longest_ms": {
+    "protect_v_1": 43,
+    "protect_v_2": 44,
+    "fire_iv_1": 365,
+    "fire_iv_2": 121
+   },
+   "note": "sustained slow frames from 57.1 to 71.5 s after LOGIN, starting 10 s before Fire IV 1 (67.4 s) with no new pipeline; Protect V 1 window 43 ms in an.py; fire_iv_2 had one new ffxi_byte_space particle pipeline"
+  },
+  {
+   "run": "b1",
+   "build": "4c239fdcf",
+   "cache": "cold",
+   "dirty_samples": 0,
+   "slow_sum_from_login_s": 5.5,
+   "slow_sum_from_select_s": 6.7,
+   "longest_frame_ms": 2188,
+   "reveal_after_login_s": 1.52,
+   "slow_sum_after_longest_frame_s": 1.66,
+   "slow_frames_after_reveal_ms": [
+    188,
+    2188,
+    210,
+    894,
+    115,
+    442
+   ],
+   "particle_or_skinned_pipelines_after_reveal": 25
+  },
+  {
+   "run": "b2",
+   "build": "4c239fdcf",
+   "cache": "cold",
+   "dirty_samples": 0,
+   "slow_sum_from_login_s": 4.61,
+   "slow_sum_from_select_s": 5.78,
+   "longest_frame_ms": 2168,
+   "reveal_after_login_s": 0.62,
+   "slow_sum_after_longest_frame_s": 1.7,
+   "slow_frames_after_reveal_ms": [
+    174,
+    2168,
+    210,
+    731,
+    208,
+    118,
+    428
+   ],
+   "particle_or_skinned_pipelines_after_reveal": 25
+  }
+ ],
+ "median_range_from_login_s": {
+  "b345b960e": [
+   6.3,
+   6.23,
+   6.39
+  ],
+  "4c239fdcf_today": [
+   5.055,
+   4.61,
+   5.5
+  ]
+ },
+ "rules": {
+  "cold_zone_in_from_login_at_most_0.5s_over_baseline": "fail: +1.24 s against today's median, +1.57 s against the stored value",
+  "slow_frames_after_reveal_not_over_baseline": "pass: 0.78 s or less against over 4 s",
+  "no_particle_or_skinned_pipeline_after_reveal": "fail: 2 skinned_ffxi pipelines (alpha_blend about 0.2 s before the 428 ms frame, opaque in it); baseline 25",
+  "first_casts": "pass in c1 and c2; c3 not usable",
+  "launcher_stall": "not measured: the perf trace has no frame before the character select",
+  "warm_zone_in": "not run",
+  "zone_change": "not run"
+ },
+ "cause": "The stage has added frames that compile the particle warm set under black: 1.86 to 2.00 s (11 ffxi_byte_space in c1) and 0.62 to 0.83 s (7 ffxi_byte_space in c1). The reveal comes 2.6 to 3.7 s later than in the baseline."
+}
