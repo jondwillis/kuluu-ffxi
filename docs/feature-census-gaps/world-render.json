@@ -4469,10 +4469,13 @@
   {
    "family": "world-render",
    "scenario": "Weather Effects OFF: whether persistent sky elements such as clouds are drawn",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.207",
-   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed"
+   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed",
+   "scorecard_rows": [
+    "config: Config > Misc.: Weather Effects OFF removes the zone's cloud sheets"
+   ]
   },
   {
    "family": "world-render",

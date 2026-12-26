@@ -3631,12 +3631,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Weather Effects OFF removes the zone's cloud sheets",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 70 weather 6, camera on the sky: OFF removes the cloud sheets in the reference (flat gradient); Kuluu 102dc2e83 keeps drawing them and drops only rain.",
+   "status": "matched",
+   "reason": "OFF draws a flat gradient with no cloud sheet or rain and ON brings them back, in both clients.",
    "bead": "kuluu-next-fk50.207",
-   "evidence": "docs/weather-effects-off-clouds-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/fk207_sky_contrast.jpg",
-   "identity": "084c-w691-102dc2e83"
+   "evidence": "docs/weather-effects-off-clouds-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/fk207/sky.png, w-off_ref.png, w-off_kuluu.png",
+   "identity": "084c-w710-d601a0203"
   }
  ]
 }
