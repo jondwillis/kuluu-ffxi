@@ -377,8 +377,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["invite", "inv"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "targeted party invite (no-argument form only)",
+        usage: "[on|off]",
+        summary: "raise or lower your seek-party flag",
         handler: parse_invite_command,
     },
     Command {
@@ -458,17 +458,22 @@ fn parse_autogroup_command(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
-/// The reference answered `/invite <name>` with the command error and sent
-/// nothing (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
+/// `on` and `off` raise and lower the seek-party flag of the solo Seek Party row,
+/// and the bare form toggles it, as the client's help for `/invite` states. The
+/// reference answered `/invite <name>` with the command error and sent nothing
+/// (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
 /// More than one word is unobserved. Bare with a monster targeted it prints the
 /// command error too
 /// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
 fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
-    let words = c.rest.split_whitespace().count();
-    if words == 1 || (words == 0 && mob_targeted(c)) {
-        command_error(c)
-    } else {
-        bare_party_word(c)
+    let mut words = c.rest.split_whitespace();
+    match (words.next(), words.next()) {
+        (None, _) if mob_targeted(c) => command_error(c),
+        (None | Some("on" | "off"), None) => {
+            config_flag_switch(c, ConfigFlag::Seek, FlagChange::Raise, FlagChange::Lower)
+        }
+        (Some(_), None) => command_error(c),
+        _ => unsupported(c),
     }
 }
 
@@ -5495,23 +5500,39 @@ pub(crate) mod tests {
 
     #[test]
     fn bare_party_words_and_aliases_are_silent() {
-        for word in [
-            "invite",
-            "alliancecmd",
-            "autogroup",
-            "recruit",
-            "partyrequestcmd",
-        ] {
+        for word in ["alliancecmd", "autogroup", "recruit", "partyrequestcmd"] {
             assert!(matches!(
                 parse_slash_t(&format!("/{word}"), &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
         }
-        for alias in ["inv", "acmd", "ag", "rec", "prcmd"] {
+        for alias in ["acmd", "ag", "rec", "prcmd"] {
             assert!(matches!(
                 parse_slash_t(&format!("/{alias}"), &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
+        }
+    }
+
+    #[test]
+    fn invite_switches_the_seek_party_flag() {
+        for (line, change) in [
+            ("/invite", FlagChange::Toggle),
+            ("/inv", FlagChange::Toggle),
+            ("/invite on", FlagChange::Raise),
+            ("/inv off", FlagChange::Lower),
+        ] {
+            let got = parse_slash_t(line, &[], origin(), None, None);
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::SetConfigFlag {
+                        flag: ConfigFlag::Seek,
+                        change: sent,
+                    }) if sent == change
+                ),
+                "{line}: {got:?}"
+            );
         }
     }
 
@@ -6824,14 +6845,12 @@ pub(crate) mod tests {
                 assert!(is_command_error(&got, line), "{line}: {got:?}");
             }
         }
-        for line in ["/invite", "/autogroup"] {
-            for target in [None, Some(1)] {
-                let got = parse_at_target(line, target, SlashFacts::default());
-                assert!(
-                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
-                    "{line} {target:?}: {got:?}"
-                );
-            }
+        for target in [None, Some(1)] {
+            let got = parse_at_target("/autogroup", target, SlashFacts::default());
+            assert!(
+                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{target:?}: {got:?}"
+            );
         }
     }
 
@@ -6849,13 +6868,19 @@ pub(crate) mod tests {
                 |line: &str| parse_slash_as(line, &entities, None, Some(target), &[], None, None);
             let got = parse("/shoot");
             assert!(is_command_error(&got, "/shoot"), "{target}: {got:?}");
-            for line in ["/invite", "/autogroup"] {
-                let got = parse(line);
-                assert!(
-                    matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
-                    "{line} {target}: {got:?}"
-                );
-            }
+            let got = parse("/invite");
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::SetConfigFlag { .. })
+                ),
+                "{target}: {got:?}"
+            );
+            let got = parse("/autogroup");
+            assert!(
+                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{target}: {got:?}"
+            );
         }
     }
 
