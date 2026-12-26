@@ -852,6 +852,7 @@ async fn run_map_session(
         flood_zone_messages,
         config_flags,
         self_race,
+        self_server_status: ffxi_proto::decode::animation::NONE,
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         cutscene,
@@ -1302,6 +1303,25 @@ fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
     }
 }
 
+/// Follows the character's own animation byte, which s2c 0x00A and 0x037 carry.
+fn track_self_server_status(opcode: u16, body: &[u8], self_char_id: u32, status: &mut u8) {
+    use ffxi_proto::map::s2c;
+    let own = match opcode {
+        s2c::LOGIN => decode::PosHead::decode(body)
+            .ok()
+            .map(|head| (head.unique_no, head.server_status)),
+        s2c::CHAR_STATUS => decode::CharStatus::decode(body)
+            .ok()
+            .map(|own| (own.unique_no, own.server_status)),
+        _ => None,
+    };
+    if let Some((unique_no, server_status)) = own {
+        if unique_no == self_char_id {
+            *status = server_status;
+        }
+    }
+}
+
 fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
     match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
@@ -1443,10 +1463,12 @@ fn handle_sub_packet(
         self_char_id,
         blue_magic_receipts,
         pending_linkshell_requests,
+        self_server_status,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
+    track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
     if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {

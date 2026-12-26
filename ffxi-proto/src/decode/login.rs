@@ -198,9 +198,13 @@ impl ZoneInWeather {
 /// must answer with 0x05B `End` (`EventPara` = this `event_para`) or the char
 /// stays InEvent server-side — zonelines/logout rejected — and the CS re-fires
 /// on every subsequent login.
+///
+/// Status 4 with `EventNum` 0 carries no event: the reference starts none and
+/// sends no 0x05B
+/// (docs/zone-in-event-and-rest-status-gate-static-implement-d433-w85-20261225.json).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ZoneInEvent {
-    /// `EventNum`: the zone id the event belongs to.
+    /// `EventNum`: the zone id the event belongs to. Never 0 in a decoded event.
     pub event_num: u16,
     /// `EventPara`: the cutscene/event id (`currentEvent->eventId`).
     pub event_para: u16,
@@ -409,7 +413,8 @@ impl ServerLogin {
                         .try_into()
                         .unwrap(),
                 ),
-            });
+            })
+            .filter(|event| event.event_num != 0);
         let dead_counter = (body.len() >= Self::DEAD_COUNTER_OFFSET + 4).then(|| {
             u32::from_le_bytes(
                 body[Self::DEAD_COUNTER_OFFSET..Self::DEAD_COUNTER_OFFSET + 4]
@@ -637,6 +642,15 @@ mod server_login_tests {
         assert_eq!(l.unique_no, 0x0123_4567);
         assert_eq!(l.act_index, 0x00FF);
         assert_eq!(l.zone_no, 230);
+    }
+
+    #[test]
+    fn server_login_status_event_without_event_num_carries_no_event() {
+        let mut buf = vec![0u8; 0x100];
+        buf[27] = ServerLogin::SERVER_STATUS_EVENT;
+        let decoded = ServerLogin::decode(&buf).unwrap();
+        assert_eq!(decoded.zone_in_event, None);
+        assert_eq!(decoded.pos_head.server_status, 4);
     }
 
     #[test]
