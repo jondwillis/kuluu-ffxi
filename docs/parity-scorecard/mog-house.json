@@ -1198,9 +1198,9 @@
    "family": "mog-house",
    "scenario": "Mog House exit and floor change: fade and black screen duration",
    "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-03: the reference shows a black 'Downloading data' screen for 5 to 9 s; Kuluu fades for 3 to 4 s. Loaded host and shared server latency; needs a quiet-host recheck. Needs a paired trial on a current build.",
+   "reason": "Measured 2026-12-25, not scored: Kuluu captures ran 27.3 to 28.0 FPS, under the 28 FPS limit. Black screen: reference 4.4 to 5.0 s, Kuluu 2.1 s. Fade-in: 0.86 to 0.95 s against 0.41 s. The reference sends 0x05E 2.3 to 2.6 s after the confirm, Kuluu at once.",
    "bead": "kuluu-next-o1jr",
-   "evidence": "docs/mog-house-camera-paired-observations-20261203-w53.json",
+   "evidence": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json",
    "identity": "november"
   },
   {

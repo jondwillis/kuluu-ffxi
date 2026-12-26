@@ -1,0 +1,49 @@
+{
+  "schema": "kuluu.paired-trial.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w62",
+  "beads": ["kuluu-next-yxn4.24", "kuluu-next-yxn4.23"],
+  "identities": {
+    "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing (30 FPS), 1280x720, Surveythrr (sv3ref1114)",
+    "kuluu": "d58be4bf0, sha256 1e7c91bbe590e186deb1467af90bdc8042fdfb9d35d7e631fb32491e2ad111f6, baseline menu, --timing (30 FPS), Surveythrn (sv3nat1114)",
+    "server": "shared xi-trial",
+    "host": "Mac mini, quiet hold, no cargo or rustc running; 1-minute load 2.67 to 5.66"
+  },
+  "fixture": "Zone hop to 231, then !pos 80 0 113 230 before every run; !cs 758; Enter 2.5 s after each new event line on each side (one repeat at 10 s).",
+  "method": "Pause: time from the first main-thread step with offset in [a,b] to the first step at or past b, ignoring subroutine offsets (>= 2500). Reference: reference_actor_flags_trace.py --event-tasks, owner id 17719555 thread 0, clock per frame. Kuluu: event_trace 'prepared event step' log stamps. Updates held: reference frames at the offset, Kuluu step count.",
+  "pauses_seconds": {
+    "oh_my_1117_1185": {"reference": [0.582, 0.587, 0.583], "kuluu": [0.51, 0.475, 0.478], "median_gap": 0.105},
+    "lack_of_reaction_1469_1551": {"reference": [3.781, 3.778, 3.785], "kuluu": [3.774, 3.808, 3.774], "median_gap": 0.007},
+    "one_thing_2235_2293": {"reference": [1.096, 1.097, 1.098], "kuluu": [1.087, 1.087, 1.09], "median_gap": 0.007}
+  },
+  "updates_held": {
+    "1124_emote_wait": {"reference": [6, 6, 6], "kuluu": [4, 3, 3], "expected_by_bead": "4 to 5"},
+    "1170": {"reference": [3, 3, 3], "kuluu": [3, 3, 3]},
+    "1533": {"reference": [3, 3, 3], "kuluu": [3, 3, 3]},
+    "2285_turn_wait": {"reference": [10, 10, 10], "kuluu": [9, 9, 9], "expected_by_bead": "8 to 9"}
+  },
+  "deadline_releases_per_run": {"kuluu": [0, 0, 0]},
+  "score": {
+    "row": "Event 758 dialogue: pause length before three lines",
+    "status": "different",
+    "reason_class": "needs-fix",
+    "rule": "Bead acceptance: each pause within 0.1 s of the reference, median of 3 runs. 'Oh my' misses by 0.105 s (ratio 0.82, also outside 0.9). The other two pass."
+  },
+  "note_cold_run": "Kuluu held 1124 for 4 updates on run 1 (first run after launch; 'Oh my' gap 0.072 s) and 3 on runs 2 and 3. The reference held 6 on all three runs. An inference, not observed: Kuluu keeps the emote file warm across the zone hop.",
+  "framing_yxn4_23": {
+    "row": "Story cutscene csid 758: last-shot camera framing",
+    "shot": "High-angle shot between the friar close-up and the wide shot; both clients, same order, both dissolve into it.",
+    "offsets_from_first_shot_frame_s": [0.8, 2.5],
+    "hair_centroid_px_reference": [[512, 311], [506, 310]],
+    "hair_centroid_px_kuluu": [[516, 286], [510, 286]],
+    "hair_height_px_p5_p95": {"reference": [70, 73], "kuluu": [69, 73]},
+    "roll": "no visible difference",
+    "status": "matched",
+    "rule": "Project 0.9 tolerance; the sheet's proposed limits (centre and height within 10 percent of the frame, roll within 5 degrees) are a proposal. Largest offset is 25 px of 720 (3.5 percent) vertically. The two characters wear different gear.",
+    "not_scored": "The reference draws this shot and the later shots brighter (lit ground, blue sky) than Kuluu (dim ground, grey sky) on the same server. Lighting or weather difference, cause not examined.",
+    "recording": "One side at a time: Kuluu key-drive burst 65 s at 10 fps (650 of 650 frames, max gap 0.139 s), then the reference 45 s."
+  },
+  "evidence": "artifacts/implement-d433-w62/a1/",
+  "golden": "none: timing and framing have no state path",
+  "not_compared": "The !zone hop may not drop loaded files in either client."
+}

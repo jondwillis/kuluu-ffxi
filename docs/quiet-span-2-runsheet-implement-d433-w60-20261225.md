@@ -124,7 +124,7 @@ def run(side, c):
         lines, mark = c.chat_after(mark)
         now = time.monotonic()
         for l in lines:
-            if side == "ref" and l["mode"] != 150:
+            if l["mode"] != (150 if side == "ref" else 152):
                 continue
             log.write(json.dumps({"side": side, "mono": now, "wall": time.time(), "ev": "line", **l}) + "\n")
             last, due, repeated = now, now + 2.5, False
@@ -141,8 +141,8 @@ ts = [threading.Thread(target=run, args=a) for a in (("ref", pd.Reference(rp)), 
 EOF
 ```
 
-`unchecked:` the Kuluu `chat_log` mode value of an event line. The driver accepts every new Kuluu line.
-`unchecked:` the text "had not ruined" in the line as `chat_log` returns it. Read `lines-1.jsonl` after run 1.
+Checked (implement-d433-w62): an event line is `chat_log` mode 152 in Kuluu and 150 in the reference. Filter on
+those modes; `[dbg]` lines otherwise trigger Enter presses. The text "had not ruined" is in both.
 
 Three timing runs, no capture. Each run starts with a fresh zone-in:
 
@@ -154,11 +154,15 @@ python3 build/<A>/lines.py <RP> <SOCK> <KD> build/<A>/lines-<run>.jsonl
 python3 scripts/reference_actor_flags_trace.py --port <RP> read --event-tasks --clear --out build/<A>/ref-758-<run>.json
 ```
 
-`unchecked:` whether a zone change drops the loaded motion files. The acceptance asks for a fresh zone-in only.
+Observed: the reference held the emote wait 6 updates on all three runs; Kuluu held 4 on run 1 and 3 after, so
+Kuluu may keep files across the hop (not shown). The acceptance asks for a fresh zone-in only.
 If run 1 and runs 2 to 3 differ at offsets 1170 or 1533, relaunch both clients and repeat.
-`unchecked:` whether the frame listener survives the zone change. Install it after the zone-in, as above.
+Installing the listener after the zone-in works. The sheet's accounts (sv5) and A2's were leased by the other
+host; implement-d433-w62 used `lease.py acquire --pool pair` (sv3, charid 13 and 14) with no other change.
 
-Run 4, framing capture for yxn4.23 (not counted in the pauses). Same steps, with a hook:
+Run 4, framing capture for yxn4.23 (not counted in the pauses). Same steps, with a hook. The span is over 50 s
+at this Enter pace, so record one side per run: the Kuluu burst (65 s, 10 fps), then a run 5 with only
+`capture_windows.py` (45 s). The high-angle shot starts about 3 s after the trigger line.
 
 ```sh
 HOOK='python3 scripts/capture_windows.py --out build/<A>/c758/refcap --fps 15 --seconds 35 ref=pid:<RPID> & python3 build/<A>/kburst.py <KD> build/<A>/c758/kuluu 15 35; wait'
@@ -171,15 +175,16 @@ If the high-angle shot is not inside 35 s, repeat run 4 with a later trigger str
 
 Measure (both sides by script offset, so driver jitter does not count):
 
-- Pause = time from the first row at or past the start offset to the first row at or past the end offset.
+- Pause = time from the first main-thread row with an offset in [start, end] to the first row at or past the end
+  offset. Ignore offsets of 2500 and more: they are subroutines, and a plain "at or past" rule reads 0.0 s.
+  Reference main thread: `tasks` rows `{frame,id,offset,op,thread}`, id 17719555, thread 0; `clock[frame-1]`.
   "Oh my" 1117 to 1185. "Your lack of reaction" 1469 to 1551. "There is but one thing" 2235 to 2293.
 - Updates held = frames parked at 1124, 1170, 1533 and 2285. Kuluu: count the `prepared event step` lines with
   that `exec_pointer`. Reference: frames between the offset changes in `ref-758-<run>.json`.
 - Deadline releases: count the log lines `motion hold released on its deadline without a renderer finish report`
   per run. w37 counted 6, 7 and 16 per run on a loaded host.
 
-`unchecked:` the row format of `--event-tasks` output. The listener logs offset changes and a per-frame clock
-(its `--help`). Reduce it after the first run.
+The reducer used: `artifacts/implement-d433-w62/a1/an758.py`.
 
 Pass: each pause within 0.1 s of the reference, median of 3 runs. Updates: 1124 4 to 5, 1170 3, 1533 3, 2285 8 to 9.
 Framing (proposed by this sheet): at equal offsets from the first frame of the high-angle shot, figure centre and
@@ -198,7 +203,8 @@ Server: shared. Characters: Surveyref (reference), Surveynat (Kuluu). One client
 Fixture, offline, before each launch of that character (`<C>` = 9 or 10):
 
 ```sh
-printf '%s\n' 'UPDATE chars SET pos_zone=230,pos_x=0,pos_y=-0.01,pos_z=0,pos_rot=192,moghouse=<C>,mhflag=167 WHERE charid=<C>;' |
+printf '%s\n' 'UPDATE chars SET pos_zone=230,pos_x=0,pos_y=-0.01,pos_z=0,pos_rot=192,moghouse=<C> WHERE charid=<C>;' \
+  'UPDATE char_stats SET mhflag=167 WHERE charid=<C>;' |
   docker --context xi-trial exec -i xi-trial-database-1 sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" xidb'
 ```
 
@@ -223,10 +229,11 @@ Reference tap, once per launch:
 transition `python3 scripts/reference_packet_tap.py --port <RP> read --clear --out build/<A>/tap-<run>.json`.
 Its `t_mono` is the clock of `capture_windows.py`.
 
-`unchecked:` the reference T2. The w41 record names the main-loop state, and no script reads it.
-Use the B1 tcpdump line with `--net container:xi-trial-map-1` for the reference launches and take the first
-client datagram after T1. `unchecked:` the VM clock against the host clock; note both times at the start.
-If T2 cannot be read, report T5 minus T1 and T3, and leave the row unverified.
+Checked (implement-d433-w62): no packet capture is needed. `docker --context xi-trial logs -t xi-trial-map-1`
+has `Zoning from zone ... (process:373)` when the server gets 0x05E and `IncreaseZoneCounter` when it gets the new
+login. Calibrate the server-to-host offset on the Kuluu runs (`IncreaseZoneCounter` minus `map login sent`,
+0.02 to 0.20 s) and apply the median to the reference. Record the 0x05E time too: the reference sends it after the
+door fade-out, outside segments A to D. `zone_transition` PNG means include alpha; use `-alpha off` in `magick`.
 
 Capture around each confirm (start it, wait 2 s, confirm):
 
@@ -236,6 +243,9 @@ python3 scripts/capture_windows.py --out build/<A>/o1jr/<run> --fps 30 --seconds
 # Kuluu
 python3 build/<A>/kburst.py <KD> build/<A>/o1jr/<run> 30 35
 ```
+
+`mhflag` is in `char_stats`, not `chars`. On 2F the reference must face the door first (`numpad2` for 0.8 s,
+then `tab`). Kuluu menu labels end with a period (`"Change floors."`). Fixture and restore need two statements.
 
 Launch 1 of each client: 1F to 2F three times (go back to 1F between them; do not score 2F to 1F), then one exit.
 Launches 2 and 3: one exit each, after the fixture UPDATE.
@@ -257,7 +267,7 @@ python3 scripts/pair_drive.py --agent <SOCK> --key-drive <KD> menu-goto "Change 
 python3 scripts/pair_drive.py --key-drive <KD> --side kuluu key enter
 ```
 
-`unchecked:` whether a second prompt follows either row. The w48 and w53 records name one Enter.
+Checked: one Enter starts either row; no second prompt.
 `unchecked:` whether a clean exit can re-enter by walking back into the zone line. The relaunch is the known route.
 
 Server side, resends: `docker --context xi-trial logs -t xi-trial-map-1 --since 10m` and count the login lines
@@ -287,8 +297,10 @@ for i in 1 2 3 4 5 6 7 8; do
 done; wait'
 ```
 
-Lines go by the agent socket, as Say lines. `unchecked:` that an own Say line draws one row in the log. If it does
-not, start a reference and send the lines from it, as w3 did. Run the take twice.
+Checked (implement-d433-w62): an own Say line sent on the agent socket draws no row, and `/echo` typed by key-drive
+opens the input line, which moves the box. Send `!where` on the agent socket instead: each reply is one row.
+Measure with `artifacts/implement-d433-w62/a3/line_magick.py` (this Mac has no PIL or numpy), crop 500 900 540 695.
+Run the take twice.
 
 Measure with the w3 scripts:
 
@@ -349,12 +361,12 @@ EOF
 python3 build/<A>/kmouse.py <KD> <MAIN>/artifacts/vxne.7-ref-c7a1/t1-rdrag.json build/<A>/t1-rdrag-1.json
 ```
 
-Three runs of each of the four traces. Reset the camera between runs with
-`{"camera":{"pitch":P,"yaw":Y}}` on key-drive, using the first sample of run 1.
+Three runs of each of the four traces. Before every run send `!pos` again and wait 14 s. Checked
+(implement-d433-w62): `{"camera":...}` does not reset the pitch and sends no reply, so do not wait for one.
 
 Known trap (Bead description): key-drive cursor moves are ignored while the cursor is locked, so a second right
-drag can do nothing. If a run shows no change, relaunch for that run. `unchecked:` whether `{"motion":[dx,dy]}`
-works instead. `unchecked:` the sign of Kuluu pitch; compare the size of the change.
+drag can do nothing. If a run shows no change, relaunch for that run. No drag was ignored in 24 runs. Kuluu yaw has the opposite
+sign to the reference trace; pitch has the same sign. Compare the size of the change.
 
 Reference values (read from the traces):
 
@@ -588,10 +600,10 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
 ## Unchecked, in one list
 
 - Nothing was run. The helper scripts in this sheet were only compiled by Python's parser.
-- A1: Kuluu chat mode of event lines; the trigger text; `--event-tasks` output format; motion files after a zone hop;
-  the listener across a zone change.
-- A2: the reference T2 source and the VM clock; a second prompt after a menu row; re-entry by walking.
-- A3: that an own Say line makes a row; the `line.py` crop values.
-- A4: the motion fallback for a locked cursor; the sign of Kuluu pitch.
+- A1: run by implement-d433-w62; still open: motion files after a zone hop.
+- A2: re-entry by walking (the relaunch was used). Run by implement-d433-w62; its Kuluu captures ran 27.3 to
+  28.0 FPS.
+- A3: run by implement-d433-w62 (see the section).
+- A4: run by implement-d433-w62.
 - B1: the tcpdump container command; clear header bytes; event order around the idle status.
 - B2: the Selbina line text; departure legs other than 08:00.
