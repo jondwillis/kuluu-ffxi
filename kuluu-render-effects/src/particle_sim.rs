@@ -6544,21 +6544,52 @@ fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
 // How one element turns a mesh-local vector into its generator's frame: the orientation chain
 // `rebuild_mesh` applies to every template vertex. The census applies it to the unit axes.
 struct ElementOrient {
-    xz_rot: Option<Mat3>,
-    rot: Quat,
-    /// A screen billboard's camera rotation, and the DAT-to-view flip it applies after `rot`.
+    xz_basis: Option<Mat3>,
+    /// The element's own Euler rotation.
+    spin: Quat,
+    /// The billboard basis that applies after the element's own scale and rotation.
+    basis: Quat,
+    /// A screen billboard's camera rotation, and the DAT-to-view flip it applies after `spin`.
     screen: Option<(Quat, Vec3)>,
     world_basis: bool,
     vel_basis: Vec3,
     frame_rot: Option<Quat>,
+    scale_after_rotation: bool,
 }
 
 impl ElementOrient {
+    /// A mesh-local vector with the element's scale, oriented. Billboard word bit 0x02 scales
+    /// after the element's own rotation instead of before it
+    /// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element
+    /// matrices per update").
+    fn element(&self, v: Vec3, scale: Vec3) -> Vec3 {
+        self.place(if self.scale_after_rotation {
+            (self.spin * v) * scale
+        } else {
+            self.spin * (v * scale)
+        })
+    }
+
+    /// A direction, such as a vertex normal: rotation only.
     fn apply(&self, v: Vec3) -> Vec3 {
-        if let Some(m) = self.xz_rot {
+        self.place(self.spin * v)
+    }
+
+    /// The mesh normal the lights read: the inverse transpose of the element matrix.
+    fn lit_normal(&self, normal: Vec3, scale: Vec3) -> Vec3 {
+        self.place(if self.scale_after_rotation {
+            lit_element_normal(self.spin * normal, scale)
+        } else {
+            self.spin * lit_element_normal(normal, scale)
+        })
+    }
+
+    /// Carries an element-space vector through the billboard basis into the generator's frame.
+    fn place(&self, v: Vec3) -> Vec3 {
+        if let Some(m) = self.xz_basis {
             return m * v;
         }
-        let v = self.rot * v;
+        let v = self.basis * v;
         if let Some((view, flip)) = self.screen {
             return view * (v * flip);
         }
@@ -6590,10 +6621,10 @@ fn element_orient(
         g.def.billboard,
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
-    let rot = if axial {
-        axial_camera_rotation(draw.world, eye, g.vel_basis) * particle_rotation(p, &g.def)
+    let basis = if axial {
+        axial_camera_rotation(draw.world, eye, g.vel_basis)
     } else if g.orientation.is_some() {
-        particle_rotation(p, &g.def)
+        Quat::IDENTITY
     } else if movement_bb {
         let mut velocity = particle_frame(g, p).rotation * p.vel;
         if g.def.point_list_updater && g.tracks.point_path.is_some() {
@@ -6604,11 +6635,11 @@ fn element_orient(
         if g.def.billboard == ParticleBillboard::MovementHorizontal {
             vel_dat.y = 0.0;
         }
-        movement_orientation(vel_dat) * particle_rotation(p, &g.def)
+        movement_orientation(vel_dat)
     } else {
-        // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π z-variance, so
-        // its burst fans out into a starburst.
-        particle_rotation(p, &g.def)
+        // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π
+        // z-variance, so its burst fans out into a starburst.
+        Quat::IDENTITY
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -6634,14 +6665,15 @@ fn element_orient(
         };
         (cam.rot, flip)
     });
-    let xz_rot = xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, &g.def)));
     ElementOrient {
-        xz_rot,
-        rot,
+        xz_basis,
+        spin: particle_rotation(p, &g.def),
+        basis,
         screen,
         world_basis,
         vel_basis: g.vel_basis,
         frame_rot: turned_by_frame.then_some(particle_frame(g, p).rotation),
+        scale_after_rotation: g.def.scale_after_rotation,
     }
 }
 
@@ -6700,7 +6732,7 @@ fn rebuild_mesh_shifted(
         let sz = depth_scale(g, axial, &draw);
         let orient_map = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
         let orient = |v: Vec3| orient_map.apply(v);
-        let frame = particle_frame(g, p);
+        let element_scale = draw.scale.extend(sz) * particle_frame(g, p).model_fit;
         // A batched element draws one quad per sub-particle, all sharing its frame and colour.
         let cloud_centres;
         let centres: &[Vec3] = if p.cloud.is_empty() {
@@ -6725,12 +6757,7 @@ fn rebuild_mesh_shifted(
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let local = Vec3::new(
-                    (tp.x + shift.x) * draw.scale.x,
-                    (tp.y + shift.y) * draw.scale.y,
-                    tp.z * sz,
-                ) * frame.model_fit;
-                let mut oriented = orient(local);
+                let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
                 if let Some(footprint) = g.footprint {
                     oriented = footprint.offset(&g.entity_world, centre, oriented);
                 }
@@ -6746,9 +6773,8 @@ fn rebuild_mesh_shifted(
                 }
                 let color = match normal.filter(|_| element_lit(&g.def)) {
                     Some(n) => {
-                        let scale = Vec3::new(draw.scale.x, draw.scale.y, sz) * frame.model_fit;
-                        let mesh_n = lit_element_normal(n, scale);
-                        let world_n = g.entity_world.affine().transform_vector3(orient(mesh_n));
+                        let mesh_n = orient_map.lit_normal(n, element_scale);
+                        let world_n = g.entity_world.affine().transform_vector3(mesh_n);
                         clock.element_light.shade(*vertex, world_n)
                     }
                     None => *vertex,
@@ -7352,6 +7378,7 @@ mod tests {
             camera_attached_base: false,
             element_projection: false,
             euler_zyx: false,
+            scale_after_rotation: false,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -12783,6 +12810,68 @@ mod tests {
         let mut screen = axial_celestial([1.0; 3], Vec3::X);
         screen.def.billboard = ParticleBillboard::Xyz;
         assert_eq!(at(&screen, 10.0), at(&screen, 20.0));
+    }
+
+    // The element's drawn axes, with the camera at the origin looking along its default.
+    fn drawn_orient(g: &LiveGenerator) -> ElementOrient {
+        let clock = CelestialClock::default();
+        let p = &g.particles[0];
+        let draw = particle_draw(g, p, &clock);
+        let cam = CameraView {
+            rot: Quat::IDENTITY,
+            pos: Vec3::ZERO,
+        };
+        element_orient(g, p, &draw, cam, Vec3::ZERO, None, false)
+    }
+
+    fn fixed_element(mut d: ParticleGeneratorDef, rotation: Vec3) -> LiveGenerator {
+        d.camera_billboard = false;
+        d.billboard = ParticleBillboard::None;
+        d.init_rotation = rotation.to_array();
+        let mut g = live(d, 100.0);
+        g.orientation = particle_orientation(&g.def);
+        emit(&mut g, 60.0);
+        g
+    }
+
+    // Billboard word bit 0x200 builds the element Euler as ZYX (ROM9/0/9.DAT
+    // f_en/door/has0/pb31, word 0x1200).
+    #[test]
+    fn billboard_bit_0x200_turns_the_drawn_element_by_zyx() {
+        let angles = Vec3::new(0.4, 0.6, 0.8);
+        for zyx in [false, true] {
+            let mut d = def(60.0, 1.0, 0);
+            d.euler_zyx = zyx;
+            let g = fixed_element(d, angles);
+            let want = if zyx {
+                Quat::from_euler(EulerRot::ZYX, angles.z, angles.y, angles.x)
+            } else {
+                Quat::from_euler(EulerRot::XYZ, angles.x, angles.y, angles.z)
+            };
+            for axis in [Vec3::X, Vec3::Y, Vec3::Z] {
+                assert!(drawn_orient(&g).apply(axis).distance(want * axis) < 1e-5);
+            }
+        }
+    }
+
+    // Billboard word bit 0x02 scales along the parent axes after the rotation (ROM9/0/13.DAT
+    // f_ma/effe/fal1/3lbc, word 0x3).
+    #[test]
+    fn billboard_bit_0x02_scales_after_the_element_rotation() {
+        use std::f32::consts::FRAC_PI_4;
+        let scale = Vec3::new(2.0, 1.0, 1.0);
+        let turn = Vec3::new(0.0, 0.0, FRAC_PI_4);
+        let turned = Quat::from_rotation_z(FRAC_PI_4) * Vec3::X;
+
+        let mut d = def(60.0, 1.0, 0);
+        let g = fixed_element(d, turn);
+        let before = drawn_orient(&g).element(Vec3::X, scale);
+        assert!(before.distance(turned * 2.0) < 1e-5, "{before}");
+
+        d.scale_after_rotation = true;
+        let g = fixed_element(d, turn);
+        let after = drawn_orient(&g).element(Vec3::X, scale);
+        assert!(after.distance(turned * scale) < 1e-5, "{after}");
     }
 
     // research/xim Particle.kt applyMovementOrientation through GLDrawer's untransposed upload — pin

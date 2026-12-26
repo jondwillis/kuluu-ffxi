@@ -404,6 +404,9 @@ const BILLBOARD_ELEMENT_PROJECTION_EXCLUDED: u16 = 0x01C0;
 // The element's Euler angles apply X first, then Y, then Z; without the bit, Z first
 // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Setup dword").
 const BILLBOARD_EULER_ZYX: u16 = 0x0200;
+// The element scales along its parent's axes after it rotates; without the bit it scales its own
+// axes first (same source, "Element matrices per update").
+const BILLBOARD_SCALE_AFTER_ROTATION: u16 = 0x0002;
 
 // research/xim ParticleInitializers.kt read — the billboard-type ladder over the same word,
 // tested in this order. Retail keeps the modes distinct: a `Camera` particle keeps a world
@@ -759,6 +762,9 @@ pub struct ParticleGeneratorDef {
     /// Billboard word bit 0x200: the element orientation is glam `EulerRot::ZYX` of its angles,
     /// not `EulerRot::XYZ`. The sec3 0x2F velocity direction keeps `XYZ`.
     pub euler_zyx: bool,
+    /// Billboard word bit 0x02: the element rotates and then scales (column form `S * R`), not
+    /// the reverse. It holds for every draw class.
+    pub scale_after_rotation: bool,
     // The spawn spread applied to every emitted particle; None puts them all on one point.
     pub position_variance: Option<PositionVariance>,
 
@@ -1717,6 +1723,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) camera_attached_base: bool,
     pub(crate) element_projection: bool,
     pub(crate) euler_zyx: bool,
+    pub(crate) scale_after_rotation: bool,
     pub(crate) position_variance: Option<PositionVariance>,
     pub(crate) spherical_full: Option<SphericalPositionVarianceFull>,
     pub(crate) continuous: bool,
@@ -1959,6 +1966,7 @@ impl ParticleGeneratorDef {
             camera_attached_base: s.camera_attached_base,
             element_projection: s.element_projection,
             euler_zyx: s.euler_zyx,
+            scale_after_rotation: s.scale_after_rotation,
             position_variance: s.position_variance,
             spherical_full: s.spherical_full,
             continuous: s.continuous,
@@ -2190,6 +2198,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut camera_attached_base = false;
     let mut element_projection = false;
     let mut euler_zyx = false;
+    let mut scale_after_rotation = false;
     let mut position_variance = None;
     let mut spherical_full = None;
     let mut kind_byte = 0u8;
@@ -2338,6 +2347,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     == BILLBOARD_ELEMENT_PROJECTION
                     && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
                 euler_zyx = bb & BILLBOARD_EULER_ZYX != 0;
+                scale_after_rotation = bb & BILLBOARD_SCALE_AFTER_ROTATION != 0;
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
@@ -3418,6 +3428,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             camera_attached_base,
             element_projection,
             euler_zyx,
+            scale_after_rotation,
             position_variance,
             spherical_full,
             continuous,
@@ -5600,6 +5611,24 @@ mod tests {
             body.extend_from_slice(&SEC2_TERMINATOR);
             let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
             assert_eq!(def.euler_zyx, expected);
+        }
+    }
+
+    #[test]
+    fn billboard_bits_select_the_euler_and_scale_orders() {
+        for (word, zyx, scale_after) in [
+            (0x1200u16, true, false),
+            (0x0003, false, true),
+            (0x0001, false, false),
+        ] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            // The word opens the payload, after the four opcode bytes.
+            setup[4..6].copy_from_slice(&word.to_le_bytes());
+            let mut body = build(&setup, 1, 1);
+            body.extend_from_slice(&SEC2_TERMINATOR);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.euler_zyx, zyx, "{word:04x}");
+            assert_eq!(def.scale_after_rotation, scale_after, "{word:04x}");
         }
     }
 

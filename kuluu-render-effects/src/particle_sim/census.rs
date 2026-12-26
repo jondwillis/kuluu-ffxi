@@ -239,12 +239,11 @@ impl ParticleSimulator {
                     let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
                         .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
                     let orient = element_orient(g, p, &draw, cam, eye, xz_basis, axial);
-                    let bevy_axes =
-                        [Vec3::X * scale.x, Vec3::Y * scale.y, Vec3::Z * scale.z].map(|local| {
-                            g.entity_world
-                                .affine()
-                                .transform_vector3(orient.apply(local))
-                        });
+                    let bevy_axes = [Vec3::X, Vec3::Y, Vec3::Z].map(|axis| {
+                        g.entity_world
+                            .affine()
+                            .transform_vector3(orient.element(axis, scale))
+                    });
                     let view_axes = self
                         .camera_rot
                         .map(|rot| bevy_axes.map(|a| rot.inverse() * a));
