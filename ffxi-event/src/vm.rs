@@ -7770,7 +7770,11 @@ mod tests {
             wait_after_loader_parks(OP_LOADEXTSCHEDULER2, &o, &types(6)),
             "an accepted load must arm the same-batch hold"
         );
-        assert!(cues_of_with_types(OP_LOADEXTSCHEDULER2, &o, vec![PACKAGE], &types(2)).is_empty());
+        assert_eq!(
+            cues_of_with_types(OP_LOADEXTSCHEDULER2, &o, vec![PACKAGE], &types(2)),
+            [refused_start_cue()],
+            "a refused Type starts the key on the actor's own resources"
+        );
         assert!(
             !wait_after_loader_parks(OP_LOADEXTSCHEDULER2, &o, &types(2)),
             "a refused load must arm no hold"

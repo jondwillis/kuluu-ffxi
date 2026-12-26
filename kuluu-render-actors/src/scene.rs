@@ -693,13 +693,7 @@ pub fn sync_entities_system(
         }
         let id = mount_actor_id(wire.id);
         seen.insert(id);
-        if let Some(&mount_e) = tracked.by_id.get(&id) {
-            // A departure hid this actor; a remount reuses it.
-            if riding {
-                if let Ok(mut visibility) = queries.vis.get_mut(mount_e) {
-                    visibility.set_if_neq(Visibility::default());
-                }
-            }
+        if tracked.by_id.contains_key(&id) {
             continue;
         }
         let rider_tf = queries.xform.get(rider_e).copied().unwrap_or_default();
@@ -1397,7 +1391,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dismounting_rider_keeps_its_anchor_and_a_remount_shows_the_mount() {
+    fn a_dismounting_rider_keeps_its_anchor_until_the_departure_ends() {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<EntityTable>()
@@ -1440,17 +1434,9 @@ mod tests {
         publish(&mut app, None);
         assert!(raised(&app), "the dismount routine holds the anchor");
 
-        let mount = app.world().resource::<TrackedEntities>().by_id[&mount_actor_id(17)];
-        app.world_mut().entity_mut(mount).insert(Visibility::Hidden);
         app.world_mut()
             .resource_mut::<crate::mount_departure::MountDepartures>()
             .cancel(17);
-        publish(&mut app, Some(chocobo));
-        assert_eq!(
-            app.world().get::<Visibility>(mount),
-            Some(&Visibility::default())
-        );
-
         publish(&mut app, None);
         assert!(!raised(&app), "no departure lowers the anchor at once");
     }
