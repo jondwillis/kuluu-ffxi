@@ -16,7 +16,7 @@ use super::common::{
     hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
     ScrollRegion, SCROLLBAR_THUMB_COLOR, SCROLLBAR_TRACK_COLOR,
 };
-use super::{LauncherState, ServerInfo};
+use super::{GraphicsReturn, LauncherState, ServerInfo};
 
 /// Compact metrics for the graphics list. [`LABEL_WIDTH`]/[`ROW_FONT_SIZE`] are
 /// sized so the longest label ("Model Shadow Receiving") stays on one line -
@@ -111,14 +111,20 @@ pub(super) fn spawn_ui(
     server: Res<ServerInfo>,
     advanced: Res<GraphicsAdvancedOpen>,
     dlss_open: Res<GraphicsDlssOpen>,
+    back: Option<Res<GraphicsReturn>>,
 ) {
+    // Another screen's return keeps the player signed in; the server crumb
+    // would leave that sign-in, so it is not drawn then.
+    let from_elsewhere = back.is_some_and(|back| back.0.is_some());
     let open = advanced.0;
     let dlss_open = dlss_open.0;
     let focus_field = first_focusable_field(GRAPHICS_SECTIONS, &settings);
     commands
         .spawn((GraphicsRoot, screen_root()))
         .with_children(|root| {
-            spawn_breadcrumb(root, &server, &[Crumb::Other("Graphics".to_string())]);
+            if !from_elsewhere {
+                spawn_breadcrumb(root, &server, &[Crumb::Other("Graphics".to_string())]);
+            }
             root.spawn(panel_node_capped(PANEL_WIDTH, Val::Vh(PANEL_MAX_VH)))
                 .with_children(|panel| {
                     panel.spawn(title("Graphics"));
@@ -363,13 +369,20 @@ pub(super) fn spawn_ui(
                                 InheritableFont { font: {Handle::<Font>::default()} }
                             })
                             .observe(
-                                |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
-                                    next.set(LauncherState::ServerSelect);
+                                |_ev: On<Activate>,
+                                 mut back: ResMut<GraphicsReturn>,
+                                 mut next: ResMut<NextState<LauncherState>>| {
+                                    next.set(return_from(&mut back));
                                 },
                             );
                     });
                 });
         });
+}
+
+/// The screen the graphics screen leaves for, used up by leaving.
+fn return_from(back: &mut GraphicsReturn) -> LauncherState {
+    back.0.take().unwrap_or(LauncherState::ServerSelect)
 }
 
 /// Which disclosure a graphics row belongs to: Main rows are shown without a
@@ -715,6 +728,7 @@ pub(super) fn despawn_ui(mut commands: Commands, q: Query<Entity, With<GraphicsR
 
 pub(super) fn keyboard_input_system(
     mut events: MessageReader<KeyboardInput>,
+    mut back: ResMut<GraphicsReturn>,
     mut next: ResMut<NextState<LauncherState>>,
 ) {
     for ev in events.read() {
@@ -722,8 +736,20 @@ pub(super) fn keyboard_input_system(
             continue;
         }
         if matches!(ev.logical_key, Key::Escape) {
-            next.set(LauncherState::ServerSelect);
+            next.set(return_from(&mut back));
             return;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leaving_returns_to_the_opener_once() {
+        let mut back = GraphicsReturn(Some(LauncherState::TitleMenu));
+        assert_eq!(return_from(&mut back), LauncherState::TitleMenu);
+        assert_eq!(return_from(&mut back), LauncherState::ServerSelect);
     }
 }

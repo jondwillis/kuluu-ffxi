@@ -10,6 +10,7 @@ use super::model::{ConfigCursor, ConfigEvent, ConfigRow, TitleSettings};
 use super::TitleConfigOpen;
 use crate::launcher_store::TitleConfig;
 use crate::view_native::gamepad_input::LauncherNav;
+use crate::view_native::launcher_ui::{GraphicsReturn, LauncherState};
 
 /// Reads every frame, open or not, so a press from before the window opened
 /// never acts on it. It runs before the title menu reads keys, so the Enter
@@ -20,6 +21,8 @@ pub(super) fn title_config_keys_system(
     open: Option<Res<TitleConfigOpen>>,
     mut cursor: ResMut<ConfigCursor>,
     mut settings: ResMut<TitleSettings>,
+    mut display_return: ResMut<GraphicsReturn>,
+    mut next: ResMut<NextState<LauncherState>>,
     mut commands: Commands,
     mut cues: LobbyCues,
 ) {
@@ -39,12 +42,28 @@ pub(super) fn title_config_keys_system(
                 settings.0 = values;
                 persist(&settings);
             }
+            ConfigEvent::OpenDisplay => {
+                display_return.0 = Some(LauncherState::TitleMenu);
+                next.set(LauncherState::Graphics);
+                return;
+            }
             ConfigEvent::Close => {
                 commands.remove_resource::<TitleConfigOpen>();
                 *cursor = ConfigCursor::default();
                 return;
             }
         }
+    }
+}
+
+/// Drops pad presses made on the screen the window is coming back from, which
+/// stay readable for a frame after it.
+pub(super) fn drop_pad_presses_on_return(
+    open: Option<Res<TitleConfigOpen>>,
+    nav: Option<ResMut<Messages<LauncherNav>>>,
+) {
+    if let (Some(_), Some(mut nav)) = (open, nav) {
+        nav.clear();
     }
 }
 
@@ -114,6 +133,8 @@ mod tests {
             .insert_resource(TitleConfigOpen)
             .init_resource::<ConfigCursor>()
             .init_resource::<TitleSettings>()
+            .init_resource::<GraphicsReturn>()
+            .init_resource::<NextState<LauncherState>>()
             .add_systems(Update, title_config_keys_system);
         cues::capture(&mut app);
         let steps: [(KeyCode, &[u32]); 5] = [
@@ -129,6 +150,35 @@ mod tests {
             assert_eq!(cues::played(&mut app), expected, "{key:?}");
         }
         assert!(!app.world().contains_resource::<TitleConfigOpen>());
+    }
+
+    #[test]
+    fn the_display_button_opens_the_graphics_screen_and_keeps_the_window() {
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .insert_resource(TitleConfigOpen)
+            .insert_resource(ConfigCursor {
+                row: 5,
+                ..default()
+            })
+            .init_resource::<TitleSettings>()
+            .init_resource::<GraphicsReturn>()
+            .init_resource::<NextState<LauncherState>>()
+            .add_systems(Update, title_config_keys_system);
+        cues::capture(&mut app);
+        press(&mut app, KeyCode::Enter);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<NextState<LauncherState>>(),
+            NextState::Pending(LauncherState::Graphics)
+        ));
+        assert_eq!(
+            app.world().resource::<GraphicsReturn>().0,
+            Some(LauncherState::TitleMenu)
+        );
+        assert!(app.world().contains_resource::<TitleConfigOpen>());
+        assert_eq!(app.world().resource::<ConfigCursor>().row, 5);
     }
 
     #[test]

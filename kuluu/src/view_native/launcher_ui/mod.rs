@@ -752,6 +752,11 @@ pub(crate) struct DatGateDone;
 #[derive(Resource, Default)]
 pub(crate) struct DatSetupReturn(pub Option<LauncherState>);
 
+/// Where the graphics screen returns to when another screen opened it; `None`
+/// returns to the server list.
+#[derive(Resource, Default)]
+pub(crate) struct GraphicsReturn(pub Option<LauncherState>);
+
 #[derive(Component)]
 pub(crate) struct LauncherCamera;
 
@@ -822,6 +827,7 @@ pub(crate) fn register(
         .insert_resource(dat_setup::DatSetupForm::default())
         .insert_resource(dat_setup::DatSetupUiDirty::default())
         .insert_resource(DatSetupReturn::default())
+        .insert_resource(GraphicsReturn::default())
         .insert_resource(ChangePasswordForm::default())
         .insert_resource(DefaultCharName(defaults.char_name));
 

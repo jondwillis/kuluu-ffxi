@@ -92,6 +92,8 @@ pub(super) enum ConfigEvent {
     None,
     /// A value changed; write it to the store.
     Changed,
+    /// The Display button: show the graphics screen.
+    OpenDisplay,
     Close,
 }
 
@@ -138,6 +140,7 @@ impl ConfigCursor {
                     return ConfigEvent::Changed;
                 }
                 ConfigRow::Volume => self.editing = true,
+                ConfigRow::Display => return ConfigEvent::OpenDisplay,
                 _ => {}
             },
         }
