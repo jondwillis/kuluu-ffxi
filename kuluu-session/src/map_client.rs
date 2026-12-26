@@ -612,8 +612,7 @@ fn _unused() -> Result<()> {
 /// 2-3 of a server header carry the id of the newest client datagram the
 /// server has taken. The reference reads them only from a server datagram newer
 /// than the last one it accepted. A repeat can carry a newer id, and counting
-/// it would shorten the send interval while the server is still behind
-/// (kuluu-next-yxn4.136).
+/// it would shorten the send interval while the server is still behind.
 #[derive(Debug, Default)]
 struct DatagramLedger {
     unacked: std::collections::VecDeque<u16>,
