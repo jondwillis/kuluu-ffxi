@@ -481,6 +481,22 @@ fn an_end_that_rebuilds_the_model_turns_back_without_a_step() {
     assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
 }
 
+/// The script asks for the rebuild a moment before its end, and Kuluu has the new model at once.
+#[test]
+fn an_end_soon_after_a_rebuild_turns_back_without_a_step() {
+    let mut talk = Talk::new(BEHIND);
+    talk.look_at_player();
+    talk.settle();
+    talk.stop_routines();
+    talk.leave_model_mode();
+    for _ in 0..4 {
+        talk.frame();
+    }
+    talk.end_event();
+    talk.settle();
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
+
 #[test]
 fn a_rebuild_before_the_end_keeps_the_step_of_the_turn_back() {
     let mut talk = Talk::new(BEHIND);
