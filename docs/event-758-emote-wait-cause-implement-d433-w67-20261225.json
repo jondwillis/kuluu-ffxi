@@ -1,0 +1,32 @@
+{
+  "id": "event-758-emote-wait-cause-implement-d433-w67-20261225",
+  "actor": "implement-d433-w67",
+  "beads": ["kuluu-next-yxn4.24"],
+  "method": "Static. Stored captures of the paired trial docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json (artifacts/implement-d433-w62/a1: ref-758-{1,2,3}.json tasks, clock and models rows; k758.log event_trace steps), the event script of ROM/21/39.DAT block 0x010E6103, emote file 10057 of game 30261102_0, and Kuluu source. No client, no build, no source change.",
+  "cause": "The quantity is the load of the emote motion file. 0x99 waits from the 0x6E until the emote is loaded and started. In the reference a non-resident file costs 3 loader updates on top of the 3 updates a resident file costs. Kuluu has no loader step for an emote file: its count is only the latency of its renderer round trip (2 to 3 updates, one more on the first parse after launch).",
+  "certainty": "High for the quantity: three runs, plus a resident-file control inside the same event. Not decomposed: the 3 updates of a resident wait in either client.",
+  "script": {
+    "1117": "0x6E emote 6 (file offset 1, em00), then 0x99",
+    "1264": "0x6E emote 7 (file offset 1, em01), then 0x99",
+    "1398": "0x6E emote 6, no 0x99",
+    "2032": "0x6E emote 34 (file offset 2, em03), then 0x99"
+  },
+  "reference_model_rows": "After the 0x99 at 1124 (frame f0): files 10057 and 10185 missing on f0+1 to f0+3, resident f0+4, released f0+5, 0x99 advances f0+6. At 2039 the same shape for files 10058 and 10186. At 1271 (same file offset as 1124) no file is missing and the wait is 3.",
+  "updates_held_runs_1_2_3": {
+    "1124_cold": {"reference": [6, 6, 6], "reference_s": [0.206, 0.205, 0.206], "kuluu": [4, 3, 3], "kuluu_s": [0.134, 0.102, 0.103]},
+    "1271_resident": {"reference": [3, 3, 3], "kuluu": [3, 3, 2]},
+    "2039_cold": {"reference": [6, 6, 6], "reference_s": [0.205, 0.207, 0.203], "kuluu": [4, 2, 2], "kuluu_s": [0.137, 0.067, 0.066]}
+  },
+  "explains_oh_my": "0.206 - 0.102 = 0.104 s against a median pause gap of 0.105 s. Run 1: 0.206 - 0.134 = 0.072 against 0.072.",
+  "why_only_this_line": "The other two measured pauses hold no 0x99. Their waits are 0x5B (modeled by kuluu-session event_motion_loader, 3 and 3) and 0x76 (10 and 9).",
+  "fourth_pause": {"span": "0x99 at 2039 to the message at 2059", "reference_s": [0.996, 0.996, 0.994], "kuluu_s": [0.918, 0.849, 0.848], "note": "Not in the w62 measurement. It misses the 0.1 s limit on runs 2 and 3."},
+  "not_the_quantity": "Motion length, blend and start delay. File 10057 routine em00 is one Motion stage of 88 routine frames and no busy stage (0x1F, 0x20, 0x59), so neither client waits for the clip (docs/event-emote-wait-rule-implement-084c-w256-20261225.json). Kuluu keeps parsed emote files across a zone change; the reference drops them.",
+  "fix_design": {
+    "owner": "kuluu-session: event_motion_loader.rs (residency) and event_dialog.rs (0x6E cue).",
+    "rule": "An emote file is an event loader resource. A 0x6E whose file is not resident requests it in update N; the emote cue leaves the session in update N+3, and the 0x99 treats the emote as running meanwhile. A resident file releases the cue at once. A zone change or login drops it. 0x6E itself does not wait. The renderer should prefetch the file on the request so that its first parse adds nothing.",
+    "open": "Residency key: the file depends on race, emote file offset and job; the session must get the performer's race, or key on actor and offset. Sharing between two actors of one race is unobserved.",
+    "tests": "Cold 0x6E then 0x99: cue 3 updates later and the VM stays at 0x99; second emote of the same file: cue in the same update; after drop_all: cold again.",
+    "paired_check": "Fresh zone hop, !cs 758, both at 30 FPS --timing: updates at 1124, 1271, 2039 are 6, 3, 6 (Kuluu resident may read 2 to 3), and both cold pauses are within 0.1 s."
+  },
+  "not_checked": "File 10185 holds the second-numbered clips (nod2, den2) that the reference loads with 10057. Kuluu's emote dispatch names only the file at the base offset; whether another path supplies those clips was not examined."
+}

@@ -702,6 +702,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             fade_frames,
         }),
         AgentEvent::LevelUp { player_id } => Some(wire::ViewerEvent::LevelUp { player_id }),
+        AgentEvent::MessageSound { se_id } => Some(wire::ViewerEvent::MessageSound { se_id }),
         AgentEvent::SkillLevelUp { skill_id, level } => {
             Some(wire::ViewerEvent::SkillLevelUp { skill_id, level })
         }

@@ -1,0 +1,30 @@
+{
+ "id": "event-200-participants-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-yxn4.137",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, 30 FPS --timing, 1280x720",
+  "reference": "stored footage reel/footage/jugner-s-event-200 20261225-01 and -02, pin 4cb22de1 (not relaunched)",
+  "server": "shared xi-trial, character Surveythrn"
+ },
+ "run": "Zone 82 lease; mobs within 50 yalms despawned; !pos 78 0 278 82; !cs 200; Enter about every 4 s while player status is 4. Vana time was night (about 21:00); the reference footage was dusk.",
+ "result": "The Orc scenes draw Zogbog, Fingerfilcher Dradzad and Excenmille. Four compared shots (Excenmille medium, wide, Zogbog low angle, Excenmille face) show the same actors, places, poses and dialog lines. The Rahal scenes still draw.",
+ "model_draws": {
+  "self_body_during_event": "moves to about (-320, 441)",
+  "participants": "17113940-17113942 at 406-432 yalms from the self body keep inherited_meshes equal to their mesh count",
+  "non_participants": "actors at 390-545 yalms have inherited_meshes 0 (hidden by distance)",
+  "after_event": "status 0; event actors 17113939-17113942 and 17113954-17113956 are no longer listed; remaining actors are within 50 yalms"
+ },
+ "cause_confirmed": "The run confirms the distance-cull exemption acts: participants are drawn far beyond the draw distance while non-participants at similar distances are not. The pre-fix absence is the implement-d433-w53 observation; no pre-fix state read was made.",
+ "evidence": [
+  "artifacts/implement-d433-w72/ev200/pairs_ref_left_kuluu_right.png",
+  "artifacts/implement-d433-w72/ev200/kuluu_orc_shots.png",
+  "artifacts/implement-d433-w72/ev200/draws2.jsonl",
+  "artifacts/implement-d433-w72/ev200/draws_after.json"
+ ],
+ "not_checked": [
+  "An ordinary actor beyond draw distance after the event ends: the server sends none that far.",
+  "Events 758 and 955 as a regression of kuluu-next-3tkjn (758 is run under kuluu-next-yxn4.23; 955 not run)."
+ ]
+}

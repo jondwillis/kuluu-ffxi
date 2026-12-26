@@ -542,7 +542,7 @@ impl Keepalive<'_> {
                 } else {
                     let _ = self.event_tx.send(AgentEvent::EventEnded);
                 }
-                self.send_mog_house_exit(kind).await;
+                self.confirm_mog_house_exit(kind).await;
             }
             crate::local_menu::Advance::JobsOpened { line, frame } => {
                 if let Some(text) = line {

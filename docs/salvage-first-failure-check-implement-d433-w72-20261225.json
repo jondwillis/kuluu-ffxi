@@ -1,0 +1,18 @@
+{
+ "id": "salvage-first-failure-check-implement-d433-w72-20261225",
+ "bead": "kuluu-next-yxn4.124",
+ "author": "implement-d433-w72",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "3b8ae6dac, baseline profile, --timing, RUST_LOG=kuluu_session=debug",
+  "reference": "not relaunched; expected line from docs/xi-trial-instance-content-paired-observations-survey-5ef9-w17-20261203.json",
+  "server": "local slot 1 (--why transport, full), character Surveythrn"
+ },
+ "run": "From zone 72: '!instance 7300'; after zone-in to 73, '!instance 7300' again. No zone 73 message came before it.",
+ "result": "The second command printed 'It is not safe to use this command while inside an instance...' then 'The mission has failed. Leaving area.' (zone message index 7428, nums [10,10,0,0]). No 'Rune of Release'. The server then moved the character back to zone 72.",
+ "also_seen": "The instance zone-in cutscene (event_id 0, event_zone 0) was auto-released ('no string DAT for zone') and player status stayed 4 until the character left zone 73.",
+ "golden": "Not recorded: no record that holds the line names a reference pin and game, which golden --from-record requires.",
+ "evidence": [
+  "artifacts/implement-d433-w72/salvage/log.txt"
+ ]
+}

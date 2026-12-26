@@ -405,6 +405,15 @@ Departures repeat every 19.2 real minutes. Plan B1 inside that wait.
 
 ## B1. kuluu-next-dwfc.2.16 endings, with kuluu-next-yxn4.136 resend count
 
+Run by implement-d433-w64 on 2026-12-25. Corrections:
+
+- Slot 0 containers are `xi-local-<name>-1` with no slot number; the map server UDP port was 57430. The tcpdump command works.
+- Header bytes 0 to 3 are clear. Client ports are NAT ports: find the reference by the window where only it sends GM lines.
+- Status events repeat. Take idle as the first status 0 after the first result status.
+- `setAnimation(59)` or `(60)` during the cast wait gives the result without a bite. The rod does not break.
+- Kuluu got about 4 bites in 30 casts, the reference 3 of 3 (kuluu-next-dwfc.2.18). Plan forced results.
+- A character's old bait stack runs out and unequips. Equip the worm again before a reference run.
+
 Rows: dwfc.2.16: the craft rows "Fishing: release delay after ..." for Hume M (status 58, 59, 60, 62).
 yxn4.136: "Unanswered event talk or update: c2s 0x01A and 0x05B resend cadence" (npc; measurement only, no score).
 Records: `docs/fishing-send-cadence-observations-implement-0e8f-w43-20261224.json`,
@@ -530,6 +539,12 @@ Duration B1: 20 minutes.
 
 ## B2. kuluu-next-yxn4.11: "All aboard!" to the first ship shot
 
+Run by implement-d433-w64 on 2026-12-25. Corrections:
+
+- The line is `Humilitie : All aboard!`. The legs are `vana_time.py ferry selbina_mhaura 1`, `3`, `5` (08:00, 16:00, 24:00).
+- Start the reference capture about 20 s before the departure, or the line's first frame is lost.
+- The reference keeps the line on the first ship shot. It expires about 5 s after it is drawn.
+
 Rows: "Ferry departure cutscene" (transport, matched; rescore only if it differs).
 Records: implement-d433-w57 note on the Bead, `docs/ferry-arrival-log-idle-hide-observations-20261221.json`,
 reference frames `<MAIN>/artifacts/parity-survey-61fc/w6/ref3` (dw25 to dw32) and `ref4` (md22 to md24),
@@ -605,5 +620,4 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
   28.0 FPS.
 - A3: run by implement-d433-w62 (see the section).
 - A4: run by implement-d433-w62.
-- B1: the tcpdump container command; clear header bytes; event order around the idle status.
-- B2: the Selbina line text; departure legs other than 08:00.
+- B1 and B2: run by implement-d433-w64 (see the sections).

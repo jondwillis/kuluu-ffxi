@@ -21,41 +21,37 @@ use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
 use ffxi_proto::decode::animation::{FISHING_START, FISHING_START_OLD};
 use std::time::Duration;
 
-/// Resolution delay before requesting release, for results with no recorded difference
-/// (status 61, 62). Kuluu adds about 0.35 s of server turnaround, so the observed
-/// result-to-idle time is about 3.6 s, matching the reference no-bite, give-up and
-/// timeout releases (`docs/fishing-paired-observations-survey-fish-w16-20261204.json`).
-const FINISH_SECS: f32 = 3.25;
+// Lengths, in 60 Hz ticks, of the result routines `fsh2` to `fsh6`. All seven fishing DATs
+// (eight races, Hume M `ROM/90/15.DAT`) carry the same lengths. The reference queues Release
+// (c2s 0x110 mode 4) once the result's routine stops playing, and the request leaves with the
+// next periodic datagram (`docs/fishing-release-rule-survey-131d-w257-20261206.json`). The
+// send hold and the server turnaround follow these lengths, so neither is added to them.
 
-/// Delay after a line break (status 60, phase 4). The reference goes idle about 5.0 s after
-/// the result (n=21 over six races) against 3.6 s for status 62. The same 0.35 s turnaround
-/// applies, so this is 5.0 s minus that turnaround.
-const LINE_BREAK_FINISH_SECS: f32 = 4.65;
+/// `fsh2`, caught fish (status 58, phase 2).
+const CAUGHT_ROUTINE_TICKS: u16 = 292;
 
-/// Delay after a rod break (status 59, phase 3). The reference goes idle 5.07-5.19 s after
-/// the result (Hume M n=1 and Galka M n=1, natural breaks), so this is about 4.85 s after the
-/// same 0.35 s turnaround (`docs/fishing-release-delay-paired-survey-67d9-p115-20261206.json`).
-const ROD_BREAK_FINISH_SECS: f32 = 4.85;
+/// `fsh3`, rod break (status 59, phase 3).
+const ROD_BREAK_ROUTINE_TICKS: u16 = 248;
 
-/// Delay after a caught fish (status 58, phase 2). The reference goes idle 5.1-6.2 s after
-/// the result, mean 5.83 s (n=13, Hume M,
-/// `docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json`).
-const CAUGHT_FINISH_SECS: f32 = 5.5;
+/// `fsh4`, line break (status 60, phase 4).
+const LINE_BREAK_ROUTINE_TICKS: u16 = 248;
 
-/// Delay after a monster result (status 61, phase 5). The reference result routine lasts
-/// 3.3 s and idles about 0.9 s later; this is that sum minus the Kuluu turnaround of about
-/// 0.45 s, fitted to forced-61 samples (reference idle 4.10-4.21 s, n=2).
-const MONSTER_FINISH_SECS: f32 = 3.75;
+/// `fsh5`, monster (status 61, phase 5).
+const MONSTER_ROUTINE_TICKS: u16 = 198;
 
-/// Resolution delay for a result animation phase. Stop (6) keeps the shared value.
+/// `fsh6`, no bite, give up and timeout (status 62, phase 6).
+const STOP_ROUTINE_TICKS: u16 = 164;
+
+/// Seconds from a result animation phase to the Release request.
 fn finish_delay(phase: u8) -> f32 {
-    match phase {
-        2 => CAUGHT_FINISH_SECS,
-        3 => ROD_BREAK_FINISH_SECS,
-        4 => LINE_BREAK_FINISH_SECS,
-        5 => MONSTER_FINISH_SECS,
-        _ => FINISH_SECS,
-    }
+    let ticks = match phase {
+        2 => CAUGHT_ROUTINE_TICKS,
+        3 => ROD_BREAK_ROUTINE_TICKS,
+        4 => LINE_BREAK_ROUTINE_TICKS,
+        5 => MONSTER_ROUTINE_TICKS,
+        _ => STOP_ROUTINE_TICKS,
+    };
+    f32::from(ticks) / f32::from(TICKS_PER_SECOND)
 }
 
 /// Hook wait drawn when a fishing start carries no delay: 900 to 1500 ticks.
@@ -424,9 +420,10 @@ impl FishingMachine {
     /// Explicit server release uses [`Self::abort`]; original-client interleavings remain unverified.
     pub fn on_phase(&mut self, phase: Option<u8>) {
         match (phase, &self.state) {
-            // The reference sends Release about 3.7-4.0 s after a natural monster result
-            // although the server clears the status earlier (n=2, Hume M, bead
-            // kuluu-next-f6s0.29.23), so a clear keeps that timer running.
+            // The reference sends Release 3.5-3.7 s after a natural monster result although
+            // the server clears the status at 2.8 s
+            // (`docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json`), so a
+            // clear keeps that timer running.
             (None, State::Finishing { result: 5, .. }) => {}
             (
                 None,
@@ -1857,7 +1854,13 @@ mod tests {
 
     #[test]
     fn release_delay_follows_the_result_phase() {
-        for (phase, expected) in [(2, 5.5), (3, 4.85), (4, 4.65), (5, 3.75), (6, 3.25)] {
+        for (phase, expected) in [
+            (2, 292.0 / 60.0),
+            (3, 248.0 / 60.0),
+            (4, 248.0 / 60.0),
+            (5, 198.0 / 60.0),
+            (6, 164.0 / 60.0),
+        ] {
             let got = release_after(phase);
             assert!(
                 (got - expected).abs() < 0.05,
@@ -1873,7 +1876,7 @@ mod tests {
 
     #[test]
     fn result_during_fight_releases_without_end_mini_game() {
-        for (phase, expected) in [(3, 4.85), (5, 3.75)] {
+        for (phase, expected) in [(3, 248.0 / 60.0), (5, 198.0 / 60.0)] {
             let mut m = FishingMachine::with_seed(false, 0);
             m.start();
             confirm_now(&mut m);
@@ -1914,7 +1917,7 @@ mod tests {
             }
             assert!(t < 20.0);
         }
-        assert!((t - 3.75).abs() < 0.05);
+        assert!((t - 198.0 / 60.0).abs() < 0.05);
     }
 
     #[test]

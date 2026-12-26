@@ -10,14 +10,48 @@ use super::*;
 /// reports the zone change.
 const ZONE_OUT_HOLD: std::time::Duration = std::time::Duration::from_millis(500);
 
-/// How long a fading Mog House exit blocks a second one while its answer is
-/// missing. The viewer releases its hold after the same span
+/// How long after its confirm a fading Mog House exit blocks a second one while
+/// its answer is missing. The viewer releases its hold after the same span
 /// (`ZONE_LINE_HOLD_TIMEOUT_SECS`). The reference was not observed here.
 const MOG_EXIT_PENDING_LIMIT: std::time::Duration = std::time::Duration::from_secs(12);
 
+/// A fading Mog House exit, from its confirm to its zone change or refusal.
+#[derive(Debug, Clone, Copy)]
+struct MogExit {
+    confirmed_at: std::time::Instant,
+    /// The door menu's request while its 0x05E waits for the black screen.
+    unsent: Option<crate::state::MogHouseExit>,
+}
+
+impl MogExit {
+    /// Takes the request once the screen is black and the periodic datagram is
+    /// due. The reference sent its 0x05E 2.27 to 2.59 s after the confirm, after
+    /// its door fade-out
+    /// (docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json,
+    /// `T0_to_0x05E`).
+    fn take_request(
+        &mut self,
+        now: std::time::Instant,
+        cadence: &send_cadence::SendCadence,
+    ) -> Option<crate::state::MogHouseExit> {
+        let black = std::time::Duration::from_secs_f32(kuluu_snapshot::MOG_HOUSE_EXIT_BLACK_SECS);
+        if now.saturating_duration_since(self.confirmed_at) < black || !cadence.due(now) {
+            return None;
+        }
+        self.unsent.take()
+    }
+
+    /// Whether the request is still unsent when the viewer gives the screen
+    /// back, so that it must not leave any more.
+    fn abandoned(&self, now: std::time::Instant) -> bool {
+        self.unsent.is_some()
+            && now.saturating_duration_since(self.confirmed_at) >= MOG_EXIT_PENDING_LIMIT
+    }
+}
+
 /// How long to hold back the report of a zone change. `since_exit` is the time
-/// since a fading Mog House exit was sent. That report empties the scene, so it
-/// waits until the viewer's screen is black
+/// since a fading Mog House exit was confirmed. That report empties the scene,
+/// so it waits until the viewer's screen is black
 /// (docs/mog-house-door-swing-kuluu-check-implement-084c-w39-20261224.json,
 /// `kuluu_cause`).
 fn zone_report_hold(since_exit: Option<std::time::Duration>) -> std::time::Duration {
@@ -161,8 +195,7 @@ struct Keepalive<'a> {
     terminal_disconnect: bool,
     last_reqlogout_shutdown: bool,
     pending_maprect: Option<(std::time::Instant, u32)>,
-    /// When a fading Mog House exit left, until its zone change or refusal.
-    mog_exit_sent_at: Option<std::time::Instant>,
+    mog_exit: Option<MogExit>,
     event_actor_load: Option<EventActorLoad>,
     pending_event_end_since: Option<std::time::Instant>,
     pending_event_end_anchor: Option<Vec3>,
@@ -313,7 +346,7 @@ impl<'a> Keepalive<'a> {
         let last_reqlogout_shutdown = false;
 
         let pending_maprect: Option<(std::time::Instant, u32)> = None;
-        let mog_exit_sent_at: Option<std::time::Instant> = None;
+        let mog_exit: Option<MogExit> = None;
         let event_actor_load: Option<EventActorLoad> = None;
 
         let pending_event_end_since: Option<std::time::Instant> = None;
@@ -344,6 +377,9 @@ impl<'a> Keepalive<'a> {
         }
 
         for (opcode, body) in &flood_zone_messages {
+            if zone_line_speaker_absent(*opcode, body, &ctx.kind_cache) {
+                continue;
+            }
             emit_zone_message_chat(
                 *opcode,
                 body,
@@ -459,7 +495,7 @@ impl<'a> Keepalive<'a> {
             terminal_disconnect,
             last_reqlogout_shutdown,
             pending_maprect,
-            mog_exit_sent_at,
+            mog_exit,
             event_actor_load,
             pending_event_end_since,
             pending_event_end_anchor,
@@ -846,6 +882,7 @@ impl<'a> Keepalive<'a> {
             .await;
         self.tick_event_end(&mut payload, release);
         let key_item_updates = self.tick_position(&mut payload);
+        self.tick_mog_exit(&mut payload);
         self.tick_trailing_own_request(&mut payload);
         self.tick_held_packets(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1172,6 +1209,29 @@ impl<'a> Keepalive<'a> {
             payload.extend(build_subpacket_actor_request(self.sub_seq, own));
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
+    }
+
+    /// Adds a confirmed Mog House exit's 0x05E to the periodic datagram once the
+    /// screen is black. A participant load replaces that datagram.
+    fn tick_mog_exit(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        let Some(exit) = self.mog_exit.as_mut() else {
+            return;
+        };
+        if exit.abandoned(now) {
+            tracing::warn!("mog-house exit 0x05E never left; giving the exit up");
+            self.mog_exit = None;
+            let _ = self.event_tx.send(AgentEvent::ZoneLineRefused);
+            return;
+        }
+        if self.event_actor_load.is_some() {
+            return;
+        }
+        let Some(kind) = exit.take_request(now, &self.send_cadence) else {
+            return;
+        };
+        payload.extend(self.mog_exit_packet(kind));
+        self.note_mog_exit_sent();
     }
 
     /// Adds the held chat and fishing requests to the periodic datagram. A
@@ -1581,7 +1641,7 @@ impl<'a> Keepalive<'a> {
             if logout.is_zone_change() {
                 let new_addr = parse_logout_addr(&logout, self.map.server_addr());
                 tracing::info!(server_reported = %new_addr, "0x00B LOGOUT zone change decoded");
-                let since_exit = self.mog_exit_sent_at.take().map(|at| at.elapsed());
+                let since_exit = self.mog_exit.take().map(|exit| exit.confirmed_at.elapsed());
                 tokio::time::sleep(zone_report_hold(since_exit)).await;
                 self.ctx.cutscene.end(
                     crate::event_dialog::EventSessionExit::ZoneChanged,
@@ -1799,6 +1859,9 @@ impl<'a> Keepalive<'a> {
         // dialog DAT that dialog_session owns, so it can't
         // live in handle_sub_packet.
         if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
+            if zone_line_speaker_absent(sub.opcode, sub.data, &self.ctx.kind_cache) {
+                return true;
+            }
             emit_zone_message_chat(
                 sub.opcode,
                 sub.data,
@@ -1967,7 +2030,7 @@ impl<'a> Keepalive<'a> {
         }
         if is_zone_change_denial(&sub) {
             self.pending_maprect = None;
-            self.mog_exit_sent_at = None;
+            self.mog_exit = None;
             let _ = self.event_tx.send(AgentEvent::ZoneLineRefused);
         }
         let prev_self_pos = self.ctx.self_pos.pos;
@@ -2156,9 +2219,21 @@ impl<'a> Keepalive<'a> {
         None
     }
 
-    /// Sends the 0x05E MAPRECT that leaves the Mog House by `kind`, or reports
-    /// an error while the own actor index is unknown.
-    async fn send_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
+    /// The door menu's confirm. The 0x05E of an exit that fades out waits for
+    /// the black screen; any other leaves at once.
+    async fn confirm_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
+        if !kind.fades_out() {
+            self.send_mog_house_exit(kind).await;
+            return;
+        }
+        tracing::info!(?kind, "mog-house exit confirmed");
+        self.mog_exit = Some(MogExit {
+            confirmed_at: std::time::Instant::now(),
+            unsent: Some(kind),
+        });
+    }
+
+    fn mog_exit_packet(&mut self, kind: crate::state::MogHouseExit) -> Vec<u8> {
         let (exit_bit, exit_mode) = kind.wire_pair();
         tracing::info!(
             ?kind,
@@ -2168,6 +2243,17 @@ impl<'a> Keepalive<'a> {
         );
         let payload = build_subpacket_maprect_mh_exit(self.sub_seq, exit_bit, exit_mode);
         self.sub_seq = self.sub_seq.wrapping_add(1);
+        payload
+    }
+
+    fn note_mog_exit_sent(&mut self) {
+        self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
+        let _ = self.event_tx.send(AgentEvent::MogHouseExitRequested);
+    }
+
+    /// Sends the 0x05E MAPRECT that leaves the Mog House by `kind` now.
+    async fn send_mog_house_exit(&mut self, kind: crate::state::MogHouseExit) {
+        let payload = self.mog_exit_packet(kind);
         if let Err(e) = self
             .map
             .send_encrypted(
@@ -2182,16 +2268,18 @@ impl<'a> Keepalive<'a> {
                 message: format!("MogHouseExit send: {e}"),
             });
         } else {
-            self.pending_maprect = Some((std::time::Instant::now(), ZMRQ_LE));
-            self.mog_exit_sent_at = kind.fades_out().then(std::time::Instant::now);
-            let _ = self.event_tx.send(AgentEvent::MogHouseExitRequested);
+            self.mog_exit = kind.fades_out().then(|| MogExit {
+                confirmed_at: std::time::Instant::now(),
+                unsent: None,
+            });
+            self.note_mog_exit_sent();
         }
     }
 
     /// Whether a fading Mog House exit still waits for its answer.
     fn mog_exit_pending(&self) -> bool {
-        self.mog_exit_sent_at
-            .is_some_and(|at| at.elapsed() < MOG_EXIT_PENDING_LIMIT)
+        self.mog_exit
+            .is_some_and(|exit| exit.confirmed_at.elapsed() < MOG_EXIT_PENDING_LIMIT)
     }
 
     /// Whether the connection has ended: a reconnect or terminal logout is
@@ -2251,6 +2339,54 @@ mod zone_report_tests {
         let late = Duration::from_millis(3500);
         assert_eq!(zone_report_hold(Some(late)), ZONE_OUT_HOLD);
         assert_eq!(zone_report_hold(None), ZONE_OUT_HOLD);
+    }
+}
+
+#[cfg(test)]
+mod mog_exit_tests {
+    use std::time::{Duration, Instant};
+
+    use super::{send_cadence::SendCadence, MogExit, MOG_EXIT_PENDING_LIMIT};
+    use crate::state::MogHouseExit;
+
+    const KIND: MogHouseExit = MogHouseExit::Home { exit_bit: 1 };
+
+    fn exit(confirmed_at: Instant) -> MogExit {
+        MogExit {
+            confirmed_at,
+            unsent: Some(KIND),
+        }
+    }
+
+    fn black() -> Duration {
+        Duration::from_secs_f32(kuluu_snapshot::MOG_HOUSE_EXIT_BLACK_SECS)
+    }
+
+    #[test]
+    fn the_exit_request_waits_for_the_black_screen_and_the_periodic_send() {
+        let confirm = Instant::now();
+        let mut pending = exit(confirm);
+        let mut cadence = SendCadence::default();
+        let just_before = confirm + black() - Duration::from_millis(100);
+        assert_eq!(pending.take_request(just_before, &cadence), None);
+
+        cadence.sent(just_before, 1);
+        assert_eq!(pending.take_request(confirm + black(), &cadence), None);
+        let due = just_before + cadence.interval();
+        assert_eq!(pending.take_request(due, &cadence), Some(KIND));
+        assert_eq!(pending.take_request(due, &cadence), None, "it leaves once");
+    }
+
+    #[test]
+    fn an_unsent_exit_is_given_up_when_the_viewer_releases_the_screen() {
+        let confirm = Instant::now();
+        let mut pending = exit(confirm);
+        assert!(!pending.abandoned(confirm + black()));
+        assert!(pending.abandoned(confirm + MOG_EXIT_PENDING_LIMIT));
+
+        let sent = pending.take_request(confirm + black(), &SendCadence::default());
+        assert_eq!(sent, Some(KIND));
+        assert!(!pending.abandoned(confirm + MOG_EXIT_PENDING_LIMIT));
     }
 }
 

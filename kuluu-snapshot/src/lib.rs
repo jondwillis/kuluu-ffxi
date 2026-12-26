@@ -5444,6 +5444,11 @@ pub enum ViewerEvent {
         actor_id: u32,
         routine: FourCc,
     },
+
+    /// A sound effect that a shown message's `0x0E` cue requests.
+    MessageSound {
+        se_id: u32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
