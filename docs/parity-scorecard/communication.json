@@ -1810,6 +1810,16 @@
    "bead": "kuluu-next-ovjwu",
    "evidence": "artifacts/implement-084c-w669/blu/n1.png",
    "identity": "w669-1aa804447"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Tell row steps through recent Tell names, kept per character (acq.dat); confirm starts Tell mode",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference observation 2026-12-26: Right steps the mode name, target and up to 8 recent names; confirm starts Tell mode; acq.dat keeps the list over a relogin. Kuluu showed only the current target and kept no list. The fix is not yet compiled or compared.",
+   "bead": "kuluu-next-0u71g",
+   "evidence": "docs/tell-names-observation-implement-084c-w692-20261226.md",
+   "identity": "084c-w692-tell-names"
   }
  ]
 }

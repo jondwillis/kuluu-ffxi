@@ -16,8 +16,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Version 2 added the active macro set (`mcr.sys`) and the equipment set
-/// pages. Version 3 added the auction sort file.
-pub const BACKUP_FILE_VERSION: u32 = 3;
+/// pages. Version 3 added the auction sort file. Version 4 added the recent
+/// Tell names.
+pub const BACKUP_FILE_VERSION: u32 = 4;
 
 /// The JSON stores a slot copies, by file name under the config folder.
 /// Item order and style lock stay out: whether the reference slot carried
@@ -206,9 +207,7 @@ pub fn reset_settings(paths: &SettingsPaths, char_id: u32) -> Result<bool> {
 }
 
 /// The files of a character's `USER` folder that a slot carries. The
-/// reference round trip also restored `acq.dat`, the names last sent a Tell,
-/// which Kuluu does not keep. It left tell history and other per-session files
-/// alone.
+/// reference round trip left tell history and other per-session files alone.
 /// `cnf.dat` and `*.MRK` are in [`STORE_FILES`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsFile {
@@ -222,6 +221,8 @@ pub enum SettingsFile {
     EquipSetPage,
     /// `AUCSORT.DAT`: the order kept for each auction category.
     AuctionSort,
+    /// `acq.dat`: the names last sent a Tell.
+    RecentTells,
 }
 
 impl SettingsFile {
@@ -232,6 +233,9 @@ impl SettingsFile {
         }
         if name == crate::auction_sort_store::FILE_NAME {
             return Some(Self::AuctionSort);
+        }
+        if name == crate::recent_tell_store::FILE_NAME {
+            return Some(Self::RecentTells);
         }
         let (stem, extension) = name.rsplit_once('.')?;
         match extension {
@@ -254,6 +258,7 @@ impl SettingsFile {
             Self::MacroSet | Self::MacroTitle => true,
             Self::MacroActive | Self::EquipSetPage => version >= 2,
             Self::AuctionSort => version >= 3,
+            Self::RecentTells => version >= 4,
         }
     }
 }
@@ -489,6 +494,7 @@ mod tests {
         let user = |id| crate::macro_store::user_dir(&root.path().join("game"), id);
         let carried = [
             "AUCSORT.DAT",
+            "acq.dat",
             "es0.dat",
             "es9.dat",
             "mcr.dat",
@@ -563,6 +569,23 @@ mod tests {
     }
 
     #[test]
+    fn a_version_three_slot_keeps_the_recent_tells() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = fixture(root.path());
+        let user27 = crate::macro_store::user_dir(&root.path().join("game"), 27);
+        write(&user27.join("acq.dat"), "own names");
+        write(&user27.join("AUCSORT.DAT"), "own order");
+        write(
+            &paths.slot_path(Slot::A),
+            r#"{"version":3,"name":"Old","saved_at":0,"macro_files":{"mcr.dat":[65]}}"#,
+        );
+
+        assert!(load_slot(&paths, Slot::A, 27).unwrap());
+        assert_eq!(std::fs::read(user27.join("acq.dat")).unwrap(), b"own names");
+        assert!(!user27.join("AUCSORT.DAT").exists());
+    }
+
+    #[test]
     fn a_slot_without_an_auction_sort_removes_the_loaded_characters() {
         let root = tempfile::tempdir().unwrap();
         let paths = fixture(root.path());
@@ -586,6 +609,7 @@ mod tests {
             ("es0.dat", EquipSetPage),
             ("es12.dat", EquipSetPage),
             ("AUCSORT.DAT", AuctionSort),
+            ("acq.dat", RecentTells),
         ] {
             assert_eq!(SettingsFile::classify(name), Some(kind), "{name}");
         }
@@ -594,7 +618,6 @@ mod tests {
             "mcrx.dat",
             "mcr_3.ttl",
             "cnf.dat",
-            "acq.dat",
             "es.dat",
             "esx.dat",
             "is.dat",
