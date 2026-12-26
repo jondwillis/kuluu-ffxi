@@ -8876,7 +8876,8 @@ pub fn tick_live_ffxi_actors(
                         special_routines.push((e.id, routine));
                     }
                 }
-                let built_before = previous.filter(|_| !prev.hidden && !step.pose.hidden);
+                let built_before = previous
+                    .filter(|_| frame_scratch.init_roots.contains_key(&e.id) && !step.pose.hidden);
                 if let Some(routine) = settled_state_routine(built_before, e.animation) {
                     special_routines.push((e.id, routine));
                 }
