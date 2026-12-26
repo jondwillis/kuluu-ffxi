@@ -14,6 +14,11 @@ use super::{async_work, CharListData, Credentials, LauncherClients, OpenedLobby,
 #[derive(Resource)]
 pub(super) struct LobbyReopenWanted;
 
+/// The next sign-in is the return from a map session, so it takes the kept
+/// sign-in when the lobby client still holds one.
+#[derive(Resource)]
+pub(super) struct ResumeKeptSignIn;
+
 /// The sign-in under way.
 #[derive(Resource)]
 pub(super) struct LobbyReopen {
@@ -62,7 +67,8 @@ pub(super) fn start(
     runtime.0.spawn(async move {
         let reply = async {
             let session = async_work::authenticate(&auth, &user, &pass, &pol).await?;
-            let handle = lobby.open(&session).await?;
+            let mut handle = lobby.open(&session).await?;
+            handle.keep_login(&user);
             anyhow::Ok((handle, session))
         }
         .await;
