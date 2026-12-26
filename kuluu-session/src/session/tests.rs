@@ -13665,6 +13665,26 @@ fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
     assert_eq!(opened(0, ZONE, 1), (vec![false], false));
 }
 
+/// Aht Urhgan Whitegate's zone-in cutscene 956 sends `EventNo` 0, so its script and text
+/// come from the shared tables and not from the zone's own.
+#[test]
+fn a_zone_in_event_loads_the_tables_its_event_no_names() {
+    const WHITEGATE: u16 = 50;
+    let table = |event_no| {
+        let event = decode::ZoneInEvent {
+            event_num: WHITEGATE,
+            event_no,
+            event_para: 956,
+            event_mode: 0,
+        };
+        let trigger = zone_in_event_trigger(event, 7, 0x400);
+        assert_eq!((trigger.event_zone, trigger.event_id), (WHITEGATE, 956));
+        trigger.table_id
+    };
+    assert_eq!(table(0), 1000);
+    assert_eq!(table(WHITEGATE), WHITEGATE);
+}
+
 fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
     let mut scope = crate::event_dialog::CutsceneScope::default();
@@ -13688,6 +13708,7 @@ fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::Cutscene
 fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
     let event = |event_num, event_mode| decode::ZoneInEvent {
         event_num,
+        event_no: event_num,
         event_para: 0,
         event_mode,
     };
@@ -13702,6 +13723,7 @@ fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
 fn a_zone_in_event_without_the_hide_bit_or_event_num_keeps_the_hud() {
     let event = |event_num, event_mode| decode::ZoneInEvent {
         event_num,
+        event_no: event_num,
         event_para: 0,
         event_mode,
     };
