@@ -4427,16 +4427,11 @@ dependencies = [
 name = "kuluu-render"
 version = "0.8.0"
 dependencies = [
- "ab_glyph",
  "bevy",
- "chrono",
  "ffxi-actor",
- "ffxi-audio",
  "ffxi-dat",
- "ffxi-event",
  "ffxi-proto",
  "ffxi-vocab",
- "kuluu-dlss-nr",
  "kuluu-render-actors",
  "kuluu-render-core",
  "kuluu-render-effects",
@@ -4446,11 +4441,7 @@ dependencies = [
  "kuluu-render-world",
  "kuluu-session",
  "kuluu-snapshot",
- "serde",
  "serde_json",
- "tracing",
- "uuid",
- "web-time",
  "wgpu",
 ]
 
@@ -4537,7 +4528,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
- "uuid",
  "wgpu",
 ]
 
