@@ -253,6 +253,36 @@ impl PosHead {
                 .is_some_and(|mask| mask & Self::UPDATE_DESPAWN != 0)
     }
 
+    /// Whether a 0x00E `CHAR_NPC` update may bring an actor the client does not hold into being.
+    /// It must carry position, status and General, plus the look block for the equipped look
+    /// kinds 1 and 7. A lesser update creates nothing: the reference asks for the actor with c2s
+    /// 0x016 instead (docs/despawn-partial-update-paired-observations-20261226.md).
+    pub fn creates_char_npc(body: &[u8]) -> bool {
+        const FULL: u8 = 0x07;
+        const FULL_WITH_LOOK: u8 = FULL | PosHead::SEND_LOOK;
+        let Some(&send_flag) = body.get(6) else {
+            return false;
+        };
+        let look_kind = body
+            .get(Self::NPC_LOOK_KIND_OFFSET..Self::NPC_LOOK_KIND_OFFSET + 2)
+            .map_or(0, |s| u16::from_le_bytes([s[0], s[1]]) & 7);
+        let required = if matches!(look_kind, 1 | 7) {
+            FULL_WITH_LOOK
+        } else {
+            FULL
+        };
+        send_flag & required == required
+    }
+
+    /// Whether a 0x00E update's look bytes are meant to be read: it flags the look block, or it
+    /// is a full update. A position or status update on its own leaves them stale or zero.
+    pub fn marks_char_npc_look(send_flag: u8) -> bool {
+        const FULL: u8 = 0x07;
+        send_flag & PosHead::SEND_LOOK != 0 || send_flag & FULL == FULL
+    }
+
+    /// `sendflags_t.Model`, the look block follows.
+    const SEND_LOOK: u8 = 0x10;
     /// `sendflags_t.Name` — `UPDATE_NAME`, the ordinary "a name follows" bit
     /// (vendor/server/src/map/entities/base_entity.h UPDATETYPE UPDATE_NAME).
     const SEND_NAME: u8 = 0x08;
@@ -1048,6 +1078,39 @@ mod despawn_tests {
         let mut body = vec![0u8; PosHead::SIZE_WITH_BT_TARGET];
         body[6] = mask;
         body
+    }
+
+    #[test]
+    fn a_char_npc_is_created_only_by_a_full_update() {
+        let body = |send_flag: u8, look_kind: u16| {
+            let mut body = [0u8; 48];
+            body[6] = send_flag;
+            body[0x2C..0x2E].copy_from_slice(&look_kind.to_le_bytes());
+            body
+        };
+        for (send_flag, look_kind, creates) in [
+            (0x0F, 0, true),
+            (0x07, 5, true),
+            (0x57, 1, true),
+            (0x17, 7, true),
+            (0x0F, 1, false),
+            (0x0F, 7, false),
+            (0x01, 0, false),
+            (0x04, 0, false),
+            (0x09, 0, false),
+            (0x10, 1, false),
+        ] {
+            assert_eq!(
+                PosHead::creates_char_npc(&body(send_flag, look_kind)),
+                creates,
+                "send_flag {send_flag:#04x} look kind {look_kind}"
+            );
+        }
+        assert!(!PosHead::creates_char_npc(&[]));
+        assert!(PosHead::marks_char_npc_look(0x10));
+        assert!(PosHead::marks_char_npc_look(0x0F));
+        assert!(!PosHead::marks_char_npc_look(0x01));
+        assert!(!PosHead::marks_char_npc_look(0x09));
     }
 
     #[test]

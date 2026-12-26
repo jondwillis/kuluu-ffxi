@@ -862,6 +862,7 @@ async fn run_map_session(
         self_server_status: ffxi_proto::decode::animation::NONE,
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
+        pending_actor_requests: Default::default(),
         cutscene,
         self_act_index,
         name_cache,
@@ -1477,10 +1478,14 @@ fn handle_sub_packet(
         blue_magic_receipts,
         pending_linkshell_requests,
         self_server_status,
+        pending_actor_requests,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
+    if sub.opcode == s2c::LOGIN {
+        pending_actor_requests.clear();
+    }
     track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
