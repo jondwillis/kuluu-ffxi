@@ -915,7 +915,7 @@ fn column_hit_y([v0, v1, v2]: [Vec3; 3], xz: Vec2) -> Option<f64> {
     [wa, wb, wc]
         .iter()
         .all(|&w| w >= -RIPPLE_EDGE_TOLERANCE)
-        .then(|| wa * a.y + wb * b.y + wc * c.y)
+        .then_some(wa * a.y + wb * b.y + wc * c.y)
 }
 
 /// Ranks two step-eligible floors for [`MzbCollisionGeometry::ground_step`].
@@ -4211,6 +4211,7 @@ pub mod ground_tests {
     }
 
     /// [`slab_block`] with every face on terrain nibble 9 and one water surface per slab.
+    #[cfg(test)]
     fn water_slabs(slabs: &[(f32, Option<f32>)]) -> MzbCollisionGeometry {
         let faces: Vec<(f32, Vec3)> = slabs.iter().map(|(h, _)| (*h, Vec3::Y)).collect();
         let mut block = slab_block(&faces);

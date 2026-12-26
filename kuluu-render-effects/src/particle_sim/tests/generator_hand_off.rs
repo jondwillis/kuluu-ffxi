@@ -141,8 +141,8 @@ fn hand_off_takes_only_the_source_actors_instances() {
     assert_eq!(generators_named(sim, caster, REPLACEMENT).count(), 1);
 }
 
-// A generator the zone itself started from the chunk `directory`/`REPLACED`, after its first
-// update emitted.
+// A generator the zone itself started from the chunk `directory`/`REPLACED`, one emission
+// interval later.
 fn start_zone_instance(app: &mut App, def: ParticleGeneratorDef, directory: [u8; 4]) {
     let mut g = live(def, 0.0);
     g.auto_run = true;
@@ -150,7 +150,8 @@ fn start_zone_instance(app: &mut App, def: ParticleGeneratorDef, directory: [u8;
         directory,
         name: REPLACED,
     });
-    advance_generator(&mut g, 1.0);
+    let interval = g.def.frames_per_emission;
+    advance_generator(&mut g, interval);
     assert_eq!(g.particles.len(), 1, "the zone instance emitted");
     app.world_mut()
         .resource_mut::<ParticleSimulator>()

@@ -22,7 +22,7 @@ pub(crate) fn build_subpacket_equipset(
         sync,
     ));
     buf[4] = entries.len() as u8;
-    for (slot, entry) in buf[8..].chunks_exact_mut(4).zip(entries) {
+    for (slot, entry) in buf[8..].as_chunks_mut::<4>().0.iter_mut().zip(entries) {
         slot[0] = entry.container_index;
         slot[1] = entry.equip_slot;
         slot[2] = entry.container;

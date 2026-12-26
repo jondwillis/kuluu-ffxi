@@ -1072,12 +1072,12 @@ mod tests {
         set_inventory(&mut app, &bag);
         app.update();
         assert_eq!(order_of(&app), [1, 3, 5, 2]);
-        set_inventory(&mut app, &[bag[0].clone(), bag[1].clone(), bag[3].clone()]);
+        set_inventory(&mut app, &[bag[0], bag[1], bag[3]]);
         app.update();
         assert_eq!(order_of(&app), [1, 5, 2]);
         // A zone change forgets what was seen; the order stays.
         app.insert_resource(InventoryArrivals::default());
-        set_inventory(&mut app, &[bag[0].clone(), bag[1].clone(), bag[3].clone()]);
+        set_inventory(&mut app, &[bag[0], bag[1], bag[3]]);
         app.update();
         assert_eq!(order_of(&app), [1, 5, 2]);
     }
