@@ -928,9 +928,9 @@
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "different",
    "bead": "kuluu-next-f6s0.27.23.20",
-   "evidence": "artifacts/implement-084c-w589/fence_red_blue_ref_vs_stage18.png | artifacts/implement-084c-w589/fence_widths.json | artifacts/implement-084c-w589/fence_red_stage17.png",
+   "evidence": "artifacts/implement-084c-w589/fence_red_stage17.png | artifacts/implement-084c-w589/fence_red_blue_ref_vs_stage18.png | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json",
    "identity": "084c-w589-91c4d761c",
-   "reason": "Stage 18 (91c4d761c) model-effect pillars have a white core 2 to 3 times wider than the reference in red and blue (core 12 to 14 px against 4 to 7; glow20 37 px against 27). Red colour and teal halo now match; removal matches. Stage 17 and earlier drew a red fence pink with a purple halo.",
+   "reason": "This build draws the fitted pillars of stage 17: widths and removal agree with the reference (w502), but the red fence is pink with a purple halo where the reference is red with a teal halo (w589). The model-driven pillars of kuluu-next-f6s0.27.23.20 replace them after their live check.",
    "reason_class": "needs-fix"
   },
   {
@@ -1321,7 +1321,7 @@
    "scenario": "Ferry docked at Selbina when the client zones in: hull and water at the pier",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference zoned in while the ferry is docked draws no ship. Kuluu draws the hull, and stage 18 also draws bright wake foam (ship generators hune/g001 to g03a).",
+   "reason": "The reference draws no ship when the client zones in while the ferry is docked. Kuluu draws the hull. Stage 18 also drew wake foam; that change is held back.",
    "bead": "kuluu-next-vfq67",
    "evidence": "artifacts/implement-084c-w589/selbina_midzone_stage18_hune.png | artifacts/implement-084c-w589/selbina_midzone_stage17.png | artifacts/implement-084c-w589/sel_ref.png | artifacts/implement-084c-w589/sel2_ref.png",
    "identity": "084c-w589-91c4d761c"
