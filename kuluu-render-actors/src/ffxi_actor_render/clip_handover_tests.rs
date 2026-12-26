@@ -655,6 +655,85 @@ fn a_draw_finished_on_slot_1_gives_the_stance_the_longer_time_of_both_slots() {
     }
 }
 
+/// Starts a Motion stage of a turn routine that blends in and out over 30 units.
+fn begin_turn(play: &mut Play, clip: &str, units: f32) {
+    play.actor.begin_turn_motion(
+        DatId::from_str(clip),
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: units,
+            max_loops: 1,
+            transition_in: HalfFrames::from_dat(30),
+            transition_out: HalfFrames::from_dat(30),
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        },
+    );
+}
+
+/// An armed model at rest whose turn routine has just started its `idl?`, a pass of 120 frames.
+fn turned_at_rest() -> Play {
+    let mut own = standing_clips();
+    own.extend(both_slots("wlk", 19, 0.5));
+    let draw = once(b"in 0", b"ind?", 72, (10, 20));
+    let mut play = Play::new(own, weapon_clips(), vec![draw]);
+    begin_turn(&mut play, "wlk?", 48.0);
+    play.run(7);
+    begin_turn(&mut play, "idl?", 240.0);
+    play.run(1);
+    play
+}
+
+#[test]
+fn a_turn_at_rest_plays_its_idle_on_both_slots() {
+    let mut play = turned_at_rest();
+    let started = [0, 1].map(|slot| play.newest(slot).unwrap());
+    for (slot, node) in started.iter().enumerate() {
+        assert_eq!(node.clip.as_str(), format!("idl{slot}"));
+        assert_eq!(node.requested_loops, 1);
+    }
+    play.run(100);
+    for (slot, node) in started.iter().enumerate() {
+        assert_eq!(play.newest(slot).unwrap().id, node.id, "slot {slot}");
+    }
+}
+
+/// An engage whose turn starts `wait` frames after an earlier turn's idle. The second turn's
+/// `idl?` takes slot 0 only, and empties slot 1 when a clip there, incoming or outgoing, has
+/// played out (docs/engage-turn-slot-1-rule-implement-084c-w721-20261226.json).
+#[test]
+fn a_turn_over_the_draw_empties_slot_1_when_a_clip_there_has_played_out() {
+    let mut seen = [false; 2];
+    for wait in 100..=120 {
+        let mut play = turned_at_rest();
+        play.run(wait);
+        begin_turn(&mut play, "wlk?", 48.0);
+        play.run(3);
+        play.engaged = true;
+        play.run(4);
+        assert_eq!(play.newest(1).unwrap().clip.as_str(), "ind1");
+        let played_out = play
+            .actor
+            .prepared_motions()
+            .unwrap()
+            .nodes(role(1))
+            .any(|node| node.remaining_loops < 0);
+        begin_turn(&mut play, "idl?", 240.0);
+        play.run(1);
+        assert_eq!(play.newest(1).is_none(), played_out, "wait {wait}");
+        seen[usize::from(played_out)] = true;
+
+        let start = play.until_start(0, "btl0");
+        assert_eq!(start.replaced.clip.as_str(), "idl0");
+        if played_out {
+            assert_eq!(start.units, 16.0, "wait {wait}");
+            assert!((start.key - 1.98).abs() < 0.1, "key {}", start.key);
+        } else {
+            assert_eq!((start.units, start.key), (30.0, 0.35), "wait {wait}");
+        }
+    }
+    assert_eq!(seen, [true; 2], "both cases are covered");
+}
+
 /// The w316 case: a travelling swing holds slot 1 only, and its end restarts the stance.
 #[test]
 fn a_swing_finished_on_slot_1_restarts_the_stance_over_its_own_time() {
