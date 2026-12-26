@@ -238,6 +238,12 @@ pub(super) fn handle(
                         duration_ms,
                     });
                 }
+                if let Some(routine) = fm.mode.pop_routine() {
+                    let _ = event_tx.send(AgentEvent::ActorPop {
+                        actor_id: fm.unique_no,
+                        routine,
+                    });
+                }
             }
         }
         s2c::SCHEDULOR => {

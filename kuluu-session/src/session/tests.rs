@@ -564,6 +564,39 @@ fn death_menu_packet_emits_the_server_offer() {
     ));
 }
 
+/// s2c 0x05B mode 3 starts `pop0` and mode 6 `pop1` on any entity. The player gets the pop as
+/// well as the position; another entity's position is not applied.
+#[test]
+fn a_pop_position_starts_the_pop_routine_of_its_entity() {
+    const PLAYER: u32 = 0x1234;
+    const NPC: u32 = 17_842_642;
+    let events = |id: u32, mode: u8| {
+        let mut body = [0u8; 24];
+        body[12..16].copy_from_slice(&id.to_le_bytes());
+        body[18] = mode;
+        sub_packet_events_for_actor(
+            ffxi_proto::map::s2c::WPOS,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            PLAYER,
+        )
+    };
+    for (mode, expected) in [(3, *b"pop0"), (6, *b"pop1")] {
+        assert!(matches!(
+            events(NPC, mode).as_slice(),
+            [AgentEvent::ActorPop { actor_id: NPC, routine }] if *routine == expected
+        ));
+        assert!(matches!(
+            events(PLAYER, mode).as_slice(),
+            [AgentEvent::ForcedMove { .. }, AgentEvent::ActorPop { actor_id: PLAYER, routine }]
+                if *routine == expected
+        ));
+    }
+    for mode in [0, 1, 2, 5, 8, 9, 10] {
+        assert!(events(NPC, mode).is_empty(), "mode {mode}");
+    }
+}
+
 #[test]
 fn death_menu_packet_rejects_a_truncated_body() {
     let events = sub_packet_events(ffxi_proto::map::s2c::DEATH_MENU, &[0; 7]);

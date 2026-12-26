@@ -8392,6 +8392,9 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_dead`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// Received pops that have not started yet. Cross-frame memory like `waiting_routines`, but
+    /// each actor holds one.
+    pops: pop_routine::PopRequests,
     /// Engaged actors that died and whose `bton` has not started yet. Cross-frame memory: see
     /// [`take_due_death_routines`].
     dying_routines: Vec<u32>,
@@ -8891,6 +8894,22 @@ pub fn tick_live_ffxi_actors(
         |world_id| special_mem.get(&world_id).map_or(0, |pose| pose.sub),
     );
     ready_routines.extend(rebuilt);
+    if let Some(events) = context.events.as_deref() {
+        frame_scratch.pops.observe(events, time.delta_secs());
+    }
+    let due_pops = frame_scratch.pops.take_due(
+        |world_id| tracked.by_id.contains_key(&world_id),
+        |world_id| {
+            special_mem.get(&world_id).is_some_and(|pose| !pose.hidden)
+                && q_actors
+                    .iter()
+                    .any(|(_, a, _, _, _)| a.world_id == world_id)
+        },
+    );
+    for pop in due_pops {
+        let sub = special_mem.get(&pop.0).map_or(0, |pose| pose.sub);
+        pop_routine::start_pop(&mut ready_routines, pop, sub);
+    }
     let death_routines = take_due_death_routines(
         &mut frame_scratch.dying_routines,
         |world_id| {
@@ -20850,6 +20869,8 @@ pub use mouth_talk::feed_event_mouth;
 use mouth_talk::{advance_mouth, MouthTalk};
 #[path = "ffxi_actor_render/native_layers.rs"]
 mod native_layers;
+#[path = "ffxi_actor_render/pop_routine.rs"]
+mod pop_routine;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
 use native_layers::{
     register_idle_layers, register_presentation_locomotion, register_selected_layers,

@@ -75,6 +75,14 @@ pub fn special_routine(animationsub: u8) -> Option<[u8; 4]> {
     (name != LOAD_ROUTINE).then_some(name)
 }
 
+/// The mode routine an actor built with this sub starts after `init`: table[sub] when the sub
+/// carries the spawn flag. A plain sub, and a spawn-flagged zero, start none.
+pub fn spawn_mode_routine(animationsub: u8) -> Option<[u8; 4]> {
+    (animationsub >= SPAWN_FLAG)
+        .then(|| special_routine(animationsub))
+        .flatten()
+}
+
 /// The wire state retail's special-pose mechanism consumes: the raw animationsub byte, whether
 /// status hides the actor, and which routine was last triggered.
 /// No per-mob interpretation: what a sub value does is defined by the model DAT's routine of
@@ -198,8 +206,8 @@ pub fn next_special_pose(
     let (active_routine, slot_held, triggered) = if hidden {
         (prev.active_routine, prev.slot_held, None)
     } else if prev.hidden {
-        if !prev.created && animationsub >= SPAWN_FLAG {
-            follow_up = special_routine(animationsub);
+        if !prev.created {
+            follow_up = spawn_mode_routine(animationsub);
         }
         (follow_up.or(Some(LOAD_ROUTINE)), false, Some(LOAD_ROUTINE))
     } else if animationsub != prev.sub {

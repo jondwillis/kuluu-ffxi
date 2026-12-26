@@ -511,6 +511,17 @@ mod model_wire_tests {
         name_vis: Option<u8>,
         steps: &[(u8, u8, u32)],
     ) -> Option<ModelRun> {
+        model_wire_run_with_pop(file_id, status, name_vis, steps, None)
+    }
+
+    /// As [`model_wire_run_with_flags`], with an s2c 0x05B pop at the start of the last step.
+    fn model_wire_run_with_pop(
+        file_id: u32,
+        status: u8,
+        name_vis: Option<u8>,
+        steps: &[(u8, u8, u32)],
+        pop: Option<[u8; 4]>,
+    ) -> Option<ModelRun> {
         let &(animation, animationsub, _) = steps.first()?;
         let root = ffxi_dat::archive::open_test_install()?;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
@@ -592,8 +603,19 @@ mod model_wire_tests {
                 costume: None,
                 name_vis,
             });
+        if pop.is_some() {
+            app.init_resource::<crate::snapshot::EventLog>();
+        }
         let mut clips = Vec::new();
-        for &(animation, animationsub, frames) in steps {
+        for (step, &(animation, animationsub, frames)) in steps.iter().enumerate() {
+            if let Some(routine) = pop.filter(|_| step + 1 == steps.len()) {
+                app.world_mut()
+                    .resource_mut::<crate::snapshot::EventLog>()
+                    .push(kuluu_snapshot::ViewerEvent::ActorPopped {
+                        actor_id: 1,
+                        routine,
+                    });
+            }
             {
                 let mut state = app
                     .world_mut()
@@ -686,6 +708,30 @@ mod model_wire_tests {
             };
             assert_eq!(run.idle, idle, "name_vis {name_vis}");
             assert_eq!(run.fired.contains(b"ini1"), idle == 1, "{:?}", run.fired);
+        }
+    }
+
+    /// The Yahse campfire model ships `pop0` and `pop1`; the Mhaura sign ships only `pop0`, so
+    /// mode 6 starts nothing more on it than its own `init`.
+    #[test]
+    fn a_pop_starts_the_model_pop_routine_after_the_mode_routine() {
+        let campfire = crate::look_resolver::npc_dat_id(2411);
+        let steps = [(0, 4, 60), (0, 5, 300)];
+        for (file_id, pop, starts) in [
+            (campfire, *b"pop0", true),
+            (campfire, *b"pop1", true),
+            (MHAURA_SIGN_DAT, *b"pop0", true),
+            (MHAURA_SIGN_DAT, *b"pop1", false),
+        ] {
+            let Some(run) = model_wire_run_with_pop(file_id, 1, None, &steps, Some(pop)) else {
+                return;
+            };
+            let at = |name: &[u8; 4]| run.fired.iter().position(|seen| seen == name);
+            assert_eq!(at(&pop).is_some(), starts, "{file_id}: {:?}", run.fired);
+            assert!(at(b"ini1").is_some(), "{file_id}: {:?}", run.fired);
+            if starts {
+                assert!(at(b"ini1") < at(&pop), "{file_id}: {:?}", run.fired);
+            }
         }
     }
 

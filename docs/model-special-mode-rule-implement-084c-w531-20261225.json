@@ -138,12 +138,30 @@
    "Mobs at status 1 or 3: burrowing worms, Om'yovra 1148, orcs 612 and 641",
    "Gathering sparkle 2423, which ships only init"
   ],
-  "approximation": "Kuluu tests the bits of the latest snapshot. The reference tests them when a General block arrives, so a status-only update that sets bit 0 would apply an older sub early in Kuluu."
+  "approximation": "Kuluu tests the bits of the latest snapshot. The reference tests them when a General block arrives, so a status-only update that sets bit 0 would apply an older sub early in Kuluu. To store the decision at decode time, the session would merge a mode sub and a stance and send both to the renderer. That needs a new kuluu_snapshot::Entity field, which changes the snapshot layout."
  },
  "fk50_30": {
   "same_rule": "No. Both use the same state word, but the campfire fails on which bytes reach the mode, not on its history or on pop routines.",
   "history": "Kuluu already keeps the previous mode for field 0x3C (commit e4d46ec17).",
-  "pop": "s2c 0x05B stores its mode byte (0x16) on the entity (0x1009F0A4). After the mode update, 3 starts pop0 and 6 starts pop1, once (0x10090A21 to 0x10090A61). Kuluu starts neither.",
-  "open": "When the actor object is rebuilt, a received mode of 1 to 3 becomes 0, the applied mode becomes the previous one and the applied mode becomes 8 (0x1008FD45). Kuluu keeps the sub and does not move the history on a resurface. No trial has observed this."
+  "pop": "See pop_routines. Kuluu starts them since this record's second revision.",
+  "open": "When the actor object is rebuilt, a received mode of 1 to 3 becomes 0, the applied mode becomes the previous one and the applied mode becomes 8 (0x1008FD45). This is certain for a 0x05B pop, which tears the actor down. It is not certain for status 3: the hidden status bit reaches entity+0x120 bit 14, and no read path from that bit to the teardown was found. Kuluu still keeps the sub and does not move the history on a resurface.",
+  "settling_reading": "In a live reference, watch one burrowing worm through dig, hide and resurface. Read entity+0xA0 (the built actor) and entity+0x124 (the mode word) once per frame. If +0xA0 changes or clears while status is 3, the resurface is a rebuild and the rule applies. Also note whether ini1 restarts at the next General block with the sub still 1."
+ },
+ "pop_routines": {
+  "packet": "s2c 0x05B and 0x065 GP_SERV_COMMAND_WPOS; body offsets: 12 unique number, 16 act index, 18 mode. One handler (0x1009EE60) serves both.",
+  "guard": "The act index must be below 0x901, and the entity there must exist and have the packet's unique number. Otherwise nothing happens.",
+  "modes": "3 and 6 share one branch (0x1009F06D). It sets the entity's position, clears the hidden bit from status bit 1, stores the mode byte and tears down the built actor (0x10092900). The other modes store no pop.",
+  "start": "The actor is built again. Once its model is loaded, init runs, then the mode update, which also starts table[mode] for a received mode of 4 to 7. Then pop0 starts for mode 3 or pop1 for mode 6, and the stored byte clears (0x10090A21 to 0x10090A61).",
+  "one_slot": "The entity holds one mode byte. A later pop replaces an earlier one, and the byte waits until the model is loaded.",
+  "missing_routine": "A model without the routine starts nothing for it. The rebuild with its init still happens.",
+  "local_player": "The branch has no test for the local player.",
+  "models": "In the first 3699 NPC models, 2378 ship pop0 and 17 of them also ship pop1. pop0 of most is an actor fade-in from transparent (models 258 and 1315). pop1 is in 400, 407, 1723, 2071, 2376, 2382, 2411, 2700, 2880, 2886, 2887, 2932, 2938, 3111, 3112, 3183 and 3611.",
+  "server": "No stock server script sends mode 3 or 6. The Lua call entity:positionSpecial(pos, mode) sends 0x05B in range.",
+  "kuluu": "Kuluu starts init, table[mode] and the pop routine on the live actor root, for every entity, after the ready routines of the waiting queue. It holds each pop for 0.05 s, because events reach the renderer before the snapshot of the same packet. It plays the pop routine's effects, not a motion stage.",
+  "kuluu_open": [
+   "Kuluu does not rebuild the actor root, so the old root's routines and auto-run generators keep running.",
+   "Kuluu applies the 0x05B position only to the local player. The reference applies it to any entity.",
+   "Kuluu keeps a plain mode 1 to 3 in its state after a pop, although it starts no table routine for it."
+  ]
  }
 }
