@@ -232,10 +232,10 @@ pub struct Entity {
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last General-block
     /// update; preserved across updates without that block, like `mount_id`
     /// (docs/reference-citation-protocol-decode-contracts.json).
-    /// Drives the retail Monstrosity nameplate marker (0xAB).
-    /// The retail marker is unverified here.
+    /// The word drives the Monstrosity nameplate marker and species; the Naming words spell
+    /// the rest of the name.
     #[serde(skip)]
-    pub monstrosity: Option<bool>,
+    pub monstrosity: Option<ffxi_proto::decode::MonstrosityPlate>,
 
     /// `Flags4.JobMasterFlag` of the last non-despawn 0x0D. Unlike the General
     /// words in `char_flags`, LSB writes it on every update, outside all SendFlg

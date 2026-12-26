@@ -1722,6 +1722,7 @@ mod tests {
                 ..Default::default()
             },
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

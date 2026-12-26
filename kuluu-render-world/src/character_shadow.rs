@@ -2019,6 +2019,7 @@ mod tests {
                             ..CharFlags::default()
                         },
                         monstrosity: false,
+                        monster_name: None,
                         name_vis: None,
                         costume: None,
                     }],

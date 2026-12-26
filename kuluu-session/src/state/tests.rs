@@ -458,27 +458,37 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
     assert_eq!(s.monstrosity, Default::default());
 }
 
-/// The reference draws the normal player marks on another player's monipulator
-/// (docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json).
+/// Another player's monipulator keeps the mark, species and Naming words that its last
+/// General-block update carried
+/// (docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json).
 #[test]
-fn another_monipulator_has_no_monster_mark() {
+fn another_monipulator_carries_the_mark_of_its_general_block() {
     const SELF_ID: u32 = 7;
     const PEER_ID: u32 = 8;
     let s = SessionState {
         char_id: Some(SELF_ID),
         ..Default::default()
     };
-    let marked = |new_character| {
+    let wire = |word| {
         let mut entity = make_test_entity(PEER_ID, Some("Tester"), EntityKind::Pc);
-        entity.monstrosity = Some(true);
-        entity.char_flags = Some(ffxi_proto::decode::CharFlags {
-            new_character,
-            ..Default::default()
+        entity.monstrosity = Some(ffxi_proto::decode::MonstrosityPlate {
+            word,
+            name_words: [3, 0],
         });
-        crate::wire_translate::entity_to_wire_in(&s, &entity).monstrosity
+        crate::wire_translate::entity_to_wire_in(&s, &entity)
     };
-    assert!(!marked(true));
-    assert!(!marked(false));
+    let marked = wire(0x8001);
+    assert!(marked.monstrosity);
+    assert_eq!(
+        marked.monster_name,
+        Some(kuluu_snapshot::MonsterPartyName {
+            species: 1,
+            words: [3, 0],
+        })
+    );
+    let cleared = wire(0);
+    assert!(!cleared.monstrosity);
+    assert_eq!(cleared.monster_name, None);
 }
 
 /// The own character gets no 0x00D General block, so its marker and party box

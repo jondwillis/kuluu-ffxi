@@ -132,6 +132,7 @@ fn scene(allegiance: u8) -> SceneState {
         status: 0,
         char_flags: Default::default(),
         monstrosity: false,
+        monster_name: None,
         costume: None,
     };
     me.char_flags.allegiance = allegiance;

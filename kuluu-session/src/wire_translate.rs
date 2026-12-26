@@ -1071,11 +1071,6 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
         // The server sends that record for any job.
         wire.monstrosity |= kuluu_snapshot::shows_monster_plate(s.received_clistatus_main_job)
             && crate::self_monster::self_monster(&s.monstrosity).is_some();
-    } else {
-        // Another player's monipulator never shows the monster icon: the normal player marks
-        // apply, new adventurer or not. Only the own plate has the icon
-        // (docs/monstrosity-remote-nameplate-implement-d433-w27-20261225.json).
-        wire.monstrosity = false;
     }
     wire.char_flags.visibility_listed = s
         .visibility_list
@@ -1118,7 +1113,13 @@ pub fn entity_to_wire(e: &Entity) -> wire::Entity {
         char_flags: e.char_flags.map(char_flags_to_wire).unwrap_or_default(),
         // Preserved across non-General updates in state.rs, so this is always the
         // last General-block value; default to not-a-monstrosity before it arrives.
-        monstrosity: e.monstrosity.unwrap_or(false),
+        monstrosity: e.monstrosity.is_some_and(|plate| plate.is_monstrosity()),
+        monster_name: e.monstrosity.and_then(|plate| {
+            Some(wire::MonsterPartyName {
+                species: plate.species()?,
+                words: plate.name_words,
+            })
+        }),
         costume: costume_to_wire(e.costume.unwrap_or(0)),
     }
 }

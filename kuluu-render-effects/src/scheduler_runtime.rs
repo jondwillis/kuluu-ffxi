@@ -12728,6 +12728,7 @@ mod tests {
                 status: 0,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
             };
             app.world_mut()
