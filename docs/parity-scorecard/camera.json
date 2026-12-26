@@ -337,9 +337,9 @@
    "scenario": "Event 200 end (Jugner Forest [S]): chase camera yaw and pitch after control returns",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference resets behind the player heading (yaw -1.571, pitch 0.359 at heading 0); Kuluu 2c3750874 restores the pre-event view in 2 of 3 runs and glides to another view in 1 of 3.",
+   "reason": "Kuluu 3f53511e4 resets behind the player in 2 of 3 runs, the first after login included. In the third it writes the seat while the eye is at the event eye, glides from it, and ends at yaw -1.943, pitch 0.000.",
    "bead": "kuluu-next-htkkp",
-   "evidence": "docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; artifacts/implement-d433-w99/",
+   "evidence": "docs/event-end-camera-check-implement-d433-w105-20261226.json; artifacts/implement-d433-w105/",
    "identity": "november"
   }
  ]

@@ -1,0 +1,24 @@
+{
+ "id": "event-kept-lock-menu-check-implement-d433-w105-20261226",
+ "bead": "kuluu-next-yxn4.142",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "3f53511e4",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)"
+ },
+ "method": "Zone 44 !cs 3, Up, Enter (Yes). numpad8, numpad4, numpad minus, F1, Tab. Release by !zone 230. Reference: Tab while locked and again after the zone change, judged by the target window in frames.",
+ "results": {
+  "kuluu_locked": "walk and turn refused, command menu opens, F1 targets self, Tab selects nothing",
+  "reference_locked": "Tab selects nothing (menu, F1, walk and turn: implement-d433-w99)",
+  "release_zone_change": "Kuluu walk, turn, menu, F1 and Tab work; reference Tab targets",
+  "own_character": "not drawn after the event on either client in this run"
+ },
+ "result": "matched",
+ "evidence": "artifacts/implement-d433-w105/ (lock.jsonl, ref-lock.txt, z44-*.png, lock-sheet.png, ref-z44-*.png, ref-lock-sheet.png, z230-after.png, ref-z230-tab_ref.png)"
+}
