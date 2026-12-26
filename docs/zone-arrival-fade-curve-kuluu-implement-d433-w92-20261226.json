@@ -1,0 +1,145 @@
+{
+ "id": "zone-arrival-fade-curve-kuluu-implement-d433-w92-20261226",
+ "actor": "implement-d433-w92",
+ "beads": [
+  "kuluu-next-hveti"
+ ],
+ "identities": {
+  "kuluu": "9384f23fa, baseline, --timing (30 FPS), 1280x720, Surveysixn",
+  "server": "shared xi-trial",
+  "reference": "not run; stored values of docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json"
+ },
+ "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 2.5 to 4.7",
+ "method": "Client capture_burst at 30 FPS (26.5 to 28.0 achieved). Mean stored RGB per frame. Time from the first non-black frame to 50 and 97 percent of the peak within 1.3 s.",
+ "runs_seconds": {
+  "kul-exit1": {
+   "to50": 0.493,
+   "to97": 0.916,
+   "fade_out": 1.0,
+   "black_s": 4.342,
+   "fps": 26.5,
+   "max_gap_fadein": 0.064,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0
+  },
+  "kul-exit2": {
+   "to50": 0.304,
+   "to97": 0.728,
+   "fade_out": 0.996,
+   "black_s": 4.573,
+   "fps": 27.5,
+   "max_gap_fadein": 0.043,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0,
+   "excluded": "A 0.50 s frame gap during black ran into the ramp: the first lit frame already reads 0.21 of peak. Fitted half time about 0.49 s."
+  },
+  "kul-exit3": {
+   "to50": 0.526,
+   "to97": 0.948,
+   "fade_out": 0.999,
+   "black_s": 4.422,
+   "fps": 27.5,
+   "max_gap_fadein": 0.043,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0
+  },
+  "kul-floor1": {
+   "to50": 0.53,
+   "to97": 0.934,
+   "fade_out": 1.014,
+   "black_s": 4.481,
+   "fps": 27.9,
+   "max_gap_fadein": 0.043,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0
+  },
+  "kul-floor2": {
+   "to50": 0.505,
+   "to97": 0.905,
+   "fade_out": 0.941,
+   "black_s": 4.387,
+   "fps": 27.8,
+   "max_gap_fadein": 0.043,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0
+  },
+  "kul-walkin1": {
+   "to50": 0.208,
+   "to97": 0.394,
+   "fade_out": 1.084,
+   "black_s": 3.23,
+   "fps": 28.0,
+   "max_gap_fadein": 0.043,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0
+  },
+  "kul-walkin2": {
+   "to50": 0.217,
+   "to97": 0.361,
+   "fade_out": 1.039,
+   "black_s": 3.478,
+   "fps": 27.8,
+   "max_gap_fadein": 0,
+   "in_rise_dips": 0,
+   "out_fall_rises": 0,
+   "flash": "frame 167, mean 0.162, 1.39 s after first black"
+  }
+ },
+ "medians_kuluu_vs_reference": {
+  "exit": {
+   "half_peak": [
+    0.51,
+    0.412
+   ],
+   "to_97pct": [
+    0.932,
+    0.893
+   ],
+   "runs": [
+    "exit1",
+    "exit3"
+   ]
+  },
+  "floor": {
+   "half_peak": [
+    0.518,
+    0.469
+   ],
+   "to_97pct": [
+    0.92,
+    0.946
+   ],
+   "runs": [
+    "floor1",
+    "floor2"
+   ]
+  }
+ },
+ "ordinary_zone_line": {
+  "route": "town to Mog House, line 812805498, two takes",
+  "fade_out_s": [
+   1.084,
+   1.039
+  ],
+  "fade_in_to_97pct_s": [
+   0.394,
+   0.361
+  ],
+  "half_peak_s": [
+   0.208,
+   0.217
+  ],
+  "reference": "not measured as a pair"
+ },
+ "not_checked": "An event that ends black before a zone change: no stored fixture was used.",
+ "score": {
+  "row": "Zone arrival fade-in: brightness curve over the fade",
+  "status": "matched",
+  "rule": "Half of peak is within 0.1 s of the reference for exits (+0.10) and floor changes (+0.05); the ramp is a straight line in stored values and the length agrees."
+ },
+ "follow_up": {
+  "one_frame_flash": "kuluu-next-4aus2",
+  "camera_after_event_200": "kuluu-next-e992z"
+ },
+ "evidence": "artifacts/implement-d433-w92/hveti"
+}

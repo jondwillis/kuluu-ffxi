@@ -1,0 +1,303 @@
+{
+ "id": "menu-weather-kuluu-check-implement-d433-w89-20261225",
+ "author": "implement-d433-w89",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-tkxi5",
+  "kuluu-next-bk742",
+  "kuluu-next-mbu6k",
+  "kuluu-next-y9tmb"
+ ],
+ "identity": {
+  "host": "Mac mini",
+  "kuluu": "9384f23fa, baseline profile, 15 FPS, --chat-keep-visible; layout comparison build 0cc2880b9",
+  "reference": "not launched; stored frames of implement-d433-w86 and w88",
+  "server": "shared xi-trial (zone 243); weather on local slot 1 (--why weather, baseline database)",
+  "character": "Surveyfivn (charid 18), position restored by UPDATE and read back (zone 260, 321, 0.461, -211)"
+ },
+ "cases": [
+  {
+   "bead": "kuluu-next-tkxi5",
+   "window": "640x240",
+   "inputs": "Tab (Elevator Button), /map, Escape; then Commands > Map; then / and Space over the Map",
+   "kuluu": "Map shows no Target panel; party box and log stay; after Escape the panel is back with the same target id 17772585. Same from the menu. Neither / nor Space opens a chat line over the Map (chat_over_window takes only Items, Status, Equipment), so a chat line over the Map was not typed.",
+   "verdict": "matched",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/tgt_ref.png",
+     "sha256": "ac6d843f255c96586e5d4378dbaadc1f425ee823f5d67485b949df8fc3454372"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/map_ref.png",
+     "sha256": "e8562d52ed8f0708bd71ff18f4e1aaad60e2c5309601e14c0f6adb64a7df1adb"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/after_map_ref.png",
+     "sha256": "223ee1271208458d54595ece422fc05eecab18a7fd7b10d7f391d93037763fe8"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/tgt_kuluu.png",
+     "sha256": "de97a8e38a4be1370c914fff4d765561d7cd2230fd9565c161beac49f330adfc"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/map_kuluu.png",
+     "sha256": "de2db3ed3b469c3dec981584305a20e368757b51b5cf1587aa3565aac2b0c9c9"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/after_map_kuluu.png",
+     "sha256": "fbcbdf0bce482d5f7c1157b128578c278ed224f37bc8b6fa02643e37c03c7251"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/map_menu_kuluu.png",
+     "sha256": "88700d86e4bf97371b905ad2bd332aeb9ab9579e67492fbdd369655c9239be49"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/map_chat_kuluu.png",
+     "sha256": "1de3fcbdc9bceda243adaf9728f30ce48253a9e23df01dcdfc81c1eaee8d0160"
+    }
+   ]
+  },
+  {
+   "bead": "kuluu-next-bk742",
+   "window": "640x240 and 1280x720",
+   "inputs": "numpad minus to Search; 1280x720: Commands, Party submenu, Magic list, Items, Yes/No (!exec customMenu), Config > Gameplay, Map side menu",
+   "kuluu": "640x240: the party box title line and fill draw over the pointer; the pointer part above the box stays solid. The reference pointer is translucent itself, so it looks faint everywhere. 1280x720 and the 640x240 Yes/No prompt: the pointer is solid and in front in every case.",
+   "verdict": "draw order matched",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/ptr_search_ref.png",
+     "sha256": "71c9c4a80205471095246ca00b621e3159ec5ffa4d8ca9d9b3880490ba358e5b"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/menu0_ref.png",
+     "sha256": "1c6abab55ec51cf60b9ce4ba1a322be6a147e30f8d6cb26aafce0116ba1d6137"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/ptr_search_kuluu.png",
+     "sha256": "84eaf90e463a62b05060566ebf4f437b8f6919d00de0fe58c07ac93db9fc84ec"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/cmd720_kuluu.png",
+     "sha256": "e82d5808d0655375d93045b202ff1d80b6d66122f0650347e47faa9e9e8251fa"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/party720_kuluu.png",
+     "sha256": "60a381eb3cabbd2e2fa70d85e21543850d2e63e2970a8e4ee80472c1591eab77"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/magiclist720_kuluu.png",
+     "sha256": "ab5ac99b89c685804d73763013cc4bb2b967352cb981dd323635788c2e92aa22"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/items720_kuluu.png",
+     "sha256": "bd5b00fd71e7498d0c075c11d2352810a1abc41fe57584fba9b96e69aa0a4621"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno720_kuluu.png",
+     "sha256": "f041885e8074701bd90fcb76fa4be4642041a916cef7d70697080d01efa68687"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno_kuluu.png",
+     "sha256": "e7ba2d63d65590425632117d840c5a8571faff327557fe0861d7119ea720af98"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/configpage720_kuluu.png",
+     "sha256": "7a99bd5924598e3666fa58128428165efd86d51bc820b70306872d7bf77c4310"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/map720_kuluu.png",
+     "sha256": "eb2ea03844b8be6d2f952b819ff026218ba07a334ae6f65656a7fbf6776c9203"
+    }
+   ]
+  },
+  {
+   "bead": "kuluu-next-mbu6k",
+   "window": "640x240, 800x600, 1280x720",
+   "inputs": "12 /echo lines outside an event; 8 /echo lines and Survival Guide 17772855 choice; full-screen log with a customMenu Yes/No sent while it is open",
+   "kuluu": "Outside an event 10 rows (lines 3 to 12), log top y 58, as in w88 r240b_ref. Choice box has the reference place and size and draws over the log, clear of the party box. During the choice the log top stays at y 58; the reference choice frame has its top rule at y 75, one row less. Full-screen log holds the prompt until it closes. Nothing moves after a prompt closes. 800x600 and 1280x720 layout equals build 0cc2880b9; 800x600 log top y 419 as in the reference.",
+   "verdict": "rows outside an event and draw order matched; row count during the choice differs by one",
+   "not_observed": "640x200 in Kuluu",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/choice_ref.png",
+     "sha256": "e859f829b76f07931fda7edfe11142e006e0561cd5b34a5ff2a353acb3775fdb"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/chat/r240b_ref.png",
+     "sha256": "818b018dfc7c66d84b9d46f693bc076b3168b7331eb4705797fdfe126ce46b90"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/echo12_kuluu.png",
+     "sha256": "f2565d2328a84edda83f0b8a89e4dc92224864dcfa16d4147b1fcfbe5ab6b5f1"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/choice_kuluu.png",
+     "sha256": "cd15206d186b29a06337d64ab0dad31c56a2f7c23bbc8d9b1f84f62abb83384e"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/after_choice_kuluu.png",
+     "sha256": "4d2eecdc705339f21efa06111ddb974fadcf9d889b0c5fc4f638555e087864b0"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/fulllog_prompt_kuluu.png",
+     "sha256": "af4d42bd2c96231073ca7025103108332ddfb843e12c943d6e4f3d23e284fb03"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno_kuluu.png",
+     "sha256": "e7ba2d63d65590425632117d840c5a8571faff327557fe0861d7119ea720af98"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/after_yesno_kuluu.png",
+     "sha256": "fb20d8a2d31c41aa3b0e5a916d04f733ce41579f421764b7c53058bc1febe573"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/l720_new_kuluu.png",
+     "sha256": "ddc3dea26f9c021d1b54174a8792d6952274c2bdb277b080eb5f004ad9faad1e"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/l720_old_kuluu.png",
+     "sha256": "98b3a9997f4f88ee1d493ba3479a8d4402734044661dcd962b9f3c2439cb99a3"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/tgt720_new_kuluu.png",
+     "sha256": "3e882b757959043f250c5fd27aad65da88b8d01157d956c517f1c101707195ab"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/tgt720_old_kuluu.png",
+     "sha256": "7d60402c2d5999f0988529ed5d496ed246035a174124c9b9b8053e4e26cdb096"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/magiclist720_old_kuluu.png",
+     "sha256": "4d07e7a1e0614ca73574a3e50518555870ce9e6e36bb7f81b5c21b486558dfef"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/items720_old_kuluu.png",
+     "sha256": "91824097fff2148f1ed99b880d5ec4a70bee25867097215dea33e1c0c64ec202"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno720_old_kuluu.png",
+     "sha256": "b2c8cf8f71421b5286aa5c30eff08675a509bc45ca408f3c1d9735ac28f957b7"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/tgt800_old_kuluu.png",
+     "sha256": "45dfd7c2333853766eee40e1c7e0e2af2a925886491c2550b5340b2e32787fe4"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/tgt800_new_kuluu.png",
+     "sha256": "da08a47f1f88f55c5aefa13e7266c37dfbec5f40023547df5b3f31097e3f1963"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno800_old_kuluu.png",
+     "sha256": "554c19ff54065fbbf33e3181951efa76d6c42730d55440b5a526b25b790693d2"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/yesno800_new_kuluu.png",
+     "sha256": "cbded1b70a7c59e145f4278de78edcc526197648530b0ad29f4bdbb52f114491"
+    }
+   ]
+  },
+  {
+   "bead": "kuluu-next-y9tmb",
+   "window": "1280x720",
+   "inputs": "!pos -230 -10 0 100, !setweather N, captured 22 s later",
+   "method": "w86: box of pixels whose summed RGB difference from the row background is over 25",
+   "kuluu_box_px": {
+    "12 snow": "16x16",
+    "4 fire": "16x16",
+    "5 fire x2": "32x16",
+    "16 light": "16x16",
+    "17 light x2": "32x16",
+    "18 dark": "16x16",
+    "19 dark x2": "32x16",
+    "13 snow x2": "32x16",
+    "6 rain": "14x15",
+    "10 wind": "16x16",
+    "14 thunder": "18x18"
+   },
+   "reference_box_px": "w88: snow, light and dark 16x16, fire 15x16, pairs at 16 px pitch; no stored rain, wind or thunder frame at this check",
+   "verdict": "snow, fire, light and dark sizes matched; rain, wind and thunder recorded only",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/snow_ref.png",
+     "sha256": "e022e655ca2a01b9067c3d23e6644c3910f36b180932e29def8ee5f27521af15"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/fire4_ref.png",
+     "sha256": "b3ee77be57ba666b9475660a5440b2e45e6364011628feb8d5416f35d56df4f8"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/fire5_ref.png",
+     "sha256": "d7bbcfe22fb49544c7e06e81bde07f542dc9edc711162dfddfeeb5dc22966022"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/light16_ref.png",
+     "sha256": "07224e1ab9bd2aee1c8d2e3937a183c159542b18b64159a3dbe7723232f19c01"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/light17_ref.png",
+     "sha256": "9d129df7872faddf1423d589b763e0811369fd447503ebff751949205ed453ae"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/dark18_ref.png",
+     "sha256": "a62296dea4472d88fa1cd640156d7a6706ca95da813088d360101bacbaf75416"
+    },
+    {
+     "path": "artifacts/implement-d433-w88/weather/dark19_ref.png",
+     "sha256": "c82e02fb63c1278fbdc601291ebb8b952a92d5c2185308a2a0a2ca9e8647104c"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/snow_ref_left_kuluu_right.png",
+     "sha256": "28dd53406ab311c26cc0a43fed818508dc2a51cdfab71e291841f5d15161a0dd"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/weather_icons_12_4_5_16_17_18_19_6_10_14_13_kuluu.png",
+     "sha256": "44ae6e86fcb5699876259acd93eb0dc69e2c9cbb3efaa82b5156c23644c994dc"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w12_kuluu.png",
+     "sha256": "467b88c345c21d8160db43688bc3469d2fa548521da30df86f69b1a490ad011f"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w4_kuluu.png",
+     "sha256": "a526b14b5c80a4aea2407f346437eb14aa931c88e3aecce3559cb68d68b31d99"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w5_kuluu.png",
+     "sha256": "d15700f7f70ec2d66b18e685d7452f8a28fda0a42c8ed2ce2bce1cdc9af8963a"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w16_kuluu.png",
+     "sha256": "123a0fdfababf864eb8f196172e6c51e2a70603bff9cd318e231be508a2fabb6"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w17_kuluu.png",
+     "sha256": "1a77688a0910ba6df87bdfba44baebd2b1a0fbe17304b5f2390e5c2f342ee4ef"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w18_kuluu.png",
+     "sha256": "526b05f16e8fe91d5346c23065c93da9f75aa0ba9827c8f71361cacb879c2d96"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w19_kuluu.png",
+     "sha256": "30edfd56a566499fb420cb41b2aeb7ebe6141b65df4558502bee2ff351fba52e"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w6_kuluu.png",
+     "sha256": "f41b4529cf016d40008eb828c02dca9281064f3f474900d8fe31ec7f6340b090"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w10_kuluu.png",
+     "sha256": "8fcbe481a95029427f245fb89bb97b7fca79594450d8a8b1ee0ca40559785030"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w14_kuluu.png",
+     "sha256": "e0f513e465ba0a975899f4c216ddedc3e28d1dbcd0442bee0a093a9e04e0947f"
+    },
+    {
+     "path": "artifacts/implement-d433-w89/w13_kuluu.png",
+     "sha256": "0c07b28659f0ca1ec5b30dcb950ac43088d253a22a74f870d59bb34b63d3d569"
+    }
+   ]
+  }
+ ]
+}

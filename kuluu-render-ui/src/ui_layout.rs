@@ -24,7 +24,7 @@
 use bevy::ecs::schedule::ScheduleLabel;
 use bevy::prelude::*;
 
-use crate::ui_style::space;
+use crate::ui_style::{pt, space, ROOT_SIZE};
 
 /// A region of the HUD grid.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -231,7 +231,7 @@ impl<L: ScheduleLabel + Clone> Plugin for HudLayoutPlugin<L> {
         app.add_systems(self.schedule.clone(), spawn_hud_layout)
             .add_systems(
                 Update,
-                (place_surfaces, order_surfaces)
+                (place_surfaces, order_surfaces, keep_above_chat_on_screen)
                     .chain()
                     .in_set(HudLayoutSet),
             );
@@ -340,10 +340,55 @@ fn order_surfaces(
     }
 }
 
+/// Holds the surfaces on the log's top edge below the top margin. Where the log
+/// leaves them no room, they keep that place and draw over its top rows, as the
+/// reference choice box does
+/// (docs/menu-weather-reference-check-implement-d433-w86-20261225.json).
+///
+/// It reads the last layout, so a new height settles one frame later.
+fn keep_above_chat_on_screen(
+    mut lines: Query<(&HudRegion, &mut Node, Option<&Children>), With<HudLayoutNode>>,
+    surfaces: Query<
+        (
+            &Node,
+            &ComputedNode,
+            &UiGlobalTransform,
+            Option<&Visibility>,
+        ),
+        Without<HudRegion>,
+    >,
+) {
+    for (region, mut line, children) in &mut lines {
+        if *region != HudRegion::AboveChat {
+            continue;
+        }
+        let children = children.map_or(&[][..], |children| &children[..]);
+        let highest = children
+            .iter()
+            .filter_map(|&child| surfaces.get(child).ok())
+            .filter(|(node, computed, _, visibility)| {
+                node.display != Display::None
+                    && *visibility != Some(&Visibility::Hidden)
+                    && !computed.is_empty()
+            })
+            .map(|(_, computed, transform, _)| {
+                (transform.translation.y - computed.size().y / 2.0) * computed.inverse_scale_factor
+            })
+            .reduce(f32::min);
+        let shift = match line.top {
+            Val::Rem(rem) => rem * ROOT_SIZE,
+            _ => 0.0,
+        };
+        let want = highest.map_or(0.0, |top| (shift + space::MARGIN.pt() - top).max(0.0));
+        if (want - shift).abs() >= 0.5 {
+            line.top = pt(want);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui_style::pt;
 
     fn app() -> App {
         let mut app = App::new();
@@ -745,6 +790,43 @@ mod tests {
         assert_eq!(window.max.y, chat.min.y);
         assert_eq!(window.min.x, space::MARGIN.pt());
         assert!(!window.intersect(tools).is_empty());
+    }
+
+    #[test]
+    fn a_window_over_a_tall_log_stays_below_the_top_margin() {
+        let mut app = laid_out_app(1.0);
+        let chat = panel(
+            &mut app,
+            HudPlace::at(HudRegion::LowerLeft).order(HudRegion::CHAT_ORDER),
+            600.0,
+            660.0,
+        );
+        let tools = panel(
+            &mut app,
+            HudPlace::at(HudRegion::LowerLeft).order(HudRegion::OVER_CHAT_ORDER),
+            80.0,
+            60.0,
+        );
+        let window = panel(&mut app, HudPlace::at(HudRegion::AboveChat), 300.0, 90.0);
+        settle(&mut app);
+
+        let (log, raised) = (rect(&app, chat), rect(&app, window));
+        assert_eq!(
+            log.max.y,
+            720.0 - space::BOTTOM.pt(),
+            "the log keeps its place"
+        );
+        assert_eq!(
+            rect(&app, tools).max.y,
+            log.min.y,
+            "the tools ride its top edge"
+        );
+        assert_eq!(raised.min.y, space::MARGIN.pt());
+        assert!(!raised.intersect(log).is_empty(), "it covers the top rows");
+
+        app.world_mut().get_mut::<Node>(chat).expect("node").height = pt(100.0);
+        settle(&mut app);
+        assert_eq!(rect(&app, window).max.y, rect(&app, chat).min.y);
     }
 
     #[test]
