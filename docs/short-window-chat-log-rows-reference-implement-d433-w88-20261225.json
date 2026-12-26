@@ -1,0 +1,69 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w88",
+ "beads": [
+  "kuluu-next-mbu6k"
+ ],
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, 15 FPS",
+   "character": "Surveyfour (charid 15)"
+  },
+  "server": "local slot 0, --full --from trial; restarted once by synmob (zone 100)",
+  "state": "West Ronfaure (100), idle, outside any event, fresh USER folder per launch (default window settings; Maximum lines not read back)"
+ },
+ "inputs": "12 '/echo row NN' lines over the control port in 3.4 s, frame about 1.5 s after the last line, before the first idle-hide.",
+ "cases": [
+  {
+   "window": "640x240",
+   "text_rows": 10,
+   "seen": "rows 03 to 12",
+   "top": "Log top rule near y 59. Compass and clock sit above the log, the compass partly off the top. The status icon row lies over the log area."
+  },
+  {
+   "window": "640x200",
+   "text_rows": 10,
+   "seen": "rows 03 to 12",
+   "top": "Log top rule near y 18. Only the clock row shows above it; the compass is off screen. The log covers the status icons."
+  },
+  {
+   "window": "640x144",
+   "text_rows": "8 visible of 10",
+   "seen": "rows 05 to 12",
+   "top": "The client accepted the size. The log stays bottom-anchored and its top rows and top rule run off the screen."
+  },
+  {
+   "window": "800x600",
+   "text_rows": 10,
+   "seen": "rows 03 to 12",
+   "top": "Log top rule near y 419; weather icon, compass and clock sit above it."
+  }
+ ],
+ "answer": "The window height does not set the row count. The log holds its maximum (10 here) at every height, anchored at the bottom, and pushes the compass and clock up; past the top edge they and then the log rows are clipped.",
+ "correction": "The w87 note 'no stored frame shows a full 10-row log in a short window; a cap of 9 at 240 is not excluded' is settled: 10 rows at 640x240 and 640x200.",
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w88/chat/r240_ref.png",
+   "sha256": "7d2fadf5f44ac7641243717e6cba5f5b8adddc923b88a77ccc61a1ec04a93c2c"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/chat/r240b_ref.png",
+   "sha256": "818b018dfc7c66d84b9d46f693bc076b3168b7331eb4705797fdfe126ce46b90"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/chat/r200_ref.png",
+   "sha256": "87bb3765cdc44e73f5612665e73596cd64453e5187febbd91a175b82fa5c17a8"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/chat/r144_ref.png",
+   "sha256": "8d0873987565e4b4cc324aeaaca615dd9110d1e1000ac3386626e6423666cd2a"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/chat/r600_ref.png",
+   "sha256": "36e3f4d6366dcad34ae81714615c233bb08e598ea8960d994347f750e9837d17"
+  }
+ ]
+}

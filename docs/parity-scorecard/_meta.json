@@ -1185,6 +1185,17 @@
    "date": "2026-12-25",
    "reference_profile": "stored frames (implement-d433-w74, survey-c8a2), not relaunched"
   },
+  "d433-w89-9384f23fa": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "9384f23fa",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS",
+   "server": "shared xi-trial; local slot 1",
+   "host": "Mac mini",
+   "date": "2026-12-25",
+   "reference_profile": "stored frames (implement-d433-w86, w88), not relaunched"
+  },
   "d433-w86-cc53f0e44": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

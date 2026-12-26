@@ -1,0 +1,56 @@
+{
+ "schema": "kuluu.landed-check.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w88",
+ "beads": [
+  "kuluu-next-yxn4.140"
+ ],
+ "identities": {
+  "kuluu": "0cc2880b9, baseline profile, 15 FPS, Surveyfoun (charid 16, GM 5), RUST_LOG kuluu_session=debug",
+  "server": "local slot 0, --full --from trial; restarted once by synmob (zone 100)",
+  "reference_half": "docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json"
+ },
+ "observed": {
+  "zone73_entry": "From zone 72 (-580,0,-433), one '!instance 7300'. Zone 73, status 4. A walk key sent on arrival moved the player within about 3 s (y -592 to -584.5), and the menu key opened the menu. No zone-in cutscene line, no cutscene session and no auto-release in the Kuluu log; no 'Not in an event' in the map log. Status stayed 4.",
+  "zone73_refusals": "/heal, /heal on, H and /sit: status stayed 4; the log has 'heal request refused at this status' (status=4) three times and 'sit request refused' once.",
+  "rest_at_status_0": "Zone 230: /heal 33, /heal 0, /heal 33; walking while resting stood up (0) and the next walk moved; /sit 47, /sit 0; H (no target) 33, H 0. Kuluu has no Heal menu row; H is its key route.",
+  "engaged": "Zone 100, engaged on a synmob (status 1): typed /heal and /heal on were refused (status=1), no rest.",
+  "ordinary_zone_in_event": "Port Jeuno Abyssea event 324 (quest 8 160 added, Prog reset to 0, !zone 245 then 246). 0x00A carried event_id=324; status 4; the walk key did not move; the 'Start Abyssea?' query opened; 'Maybe later.' ended it (exit=ScriptEnded), status 0, walk moved.",
+  "note_not_scored": "The event 324 query opened only after tens of seconds of repeated event participant requests (index by index). No earlier timing under this build is recorded; not measured further."
+ },
+ "verdict": {
+  "control_at_arrival": "matched",
+  "heal_at_status_4": "matched",
+  "regressions": "none seen"
+ },
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/salvage.jsonl",
+   "sha256": "5d9ff69c3054121bb57235da299501568d80d7f2b7235b59cb54df57e77624e8"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/zone73-after-heal.png",
+   "sha256": "5e0120bad075fa0e5cfce45dc48d05680256f57100b87cedeb7838e9abb41c62"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/rest-regression.jsonl",
+   "sha256": "44afc1920c4d657934884da27522b573f3816dd04f70b89727411fdd48bd88a2"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/engaged.jsonl",
+   "sha256": "d07f4896ea563742f270fdc83e6560b8e2edec8e293a297287b8887bd27a16be"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/engaged.png",
+   "sha256": "4a9ae1499cca19992a46e2d4fb6086e552069e0a73245272ecad16199cc88019"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/zonein-event324.txt",
+   "sha256": "466ad2c6a8ca5839e60db1028ad9cb0c4ab144dc49093bfe1b42ded8a06070d2"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/yxn4.140/event324-menu.png",
+   "sha256": "37adf21c49c8d56adde3f55ca97831b42e50ba12b2e98941725574bbab208e8a"
+  }
+ ]
+}
