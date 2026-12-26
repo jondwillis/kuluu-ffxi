@@ -12,7 +12,7 @@
 //! reference chrome.
 
 use crate::hud::style::{self, pt};
-use crate::hud::{list_view, menu_list};
+use crate::hud::{list_view, menu_list, pixel_shape};
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::observer::IntoEntityObserver;
 use bevy::prelude::*;
@@ -42,6 +42,19 @@ const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
 /// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
 const CHAT_LOG_FILL_TOP: Color = fill_colour(FILL_RGB, 0.50);
 const CHAT_LOG_FILL_OPAQUE_AT_PERCENT: f32 = 80.0;
+/// The chat log while Log Window mode holds it: darker, near opaque under the
+/// top rule and opaque from about 30% down
+/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+const LOG_FOCUS_UPPER_RGB: [u8; 3] = [24, 24, 56];
+const LOG_FOCUS_TOP: Color = fill_colour(LOG_FOCUS_UPPER_RGB, 0.85);
+const LOG_FOCUS_UPPER: Color = fill_colour(LOG_FOCUS_UPPER_RGB, 1.0);
+const LOG_FOCUS_UPPER_AT_PERCENT: f32 = 30.0;
+const LOG_FOCUS_BOTTOM: Color = fill_colour([35, 33, 89], 1.0);
+/// The mark inside the top left corner of a held log: a triangle that points
+/// down.
+const FOCUS_MARK_COLOUR: Color = fill_colour([162, 147, 143], 1.0);
+const FOCUS_MARK_WIDTH: f32 = 8.0;
+const FOCUS_MARK_ROWS: u8 = 9;
 /// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
 /// dark navy that brightens toward the bottom. It is translucent only in the
 /// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
@@ -101,6 +114,15 @@ impl PanelChrome {
         fill: &[
             (CHAT_LOG_FILL_TOP, 0.0),
             (FILL_BOTTOM, CHAT_LOG_FILL_OPAQUE_AT_PERCENT),
+        ],
+        ..Self::PLAIN
+    };
+    /// A chat log window that Log Window mode holds.
+    pub const CHAT_LOG_FOCUSED: Self = Self {
+        fill: &[
+            (LOG_FOCUS_TOP, 0.0),
+            (LOG_FOCUS_UPPER, LOG_FOCUS_UPPER_AT_PERCENT),
+            (LOG_FOCUS_BOTTOM, 100.0),
         ],
         ..Self::PLAIN
     };
@@ -311,6 +333,49 @@ pub(crate) fn set_menu_input(chrome: &mut Mut<PanelChrome>, has_input: bool) {
     if chrome.shape != want.shape {
         **chrome = want;
     }
+}
+
+/// Switches a chat log window between its resting and held fill. Writes only on
+/// a change, so the layers are redrawn once.
+pub(super) fn set_log_focus(chrome: &mut Mut<PanelChrome>, focused: bool) {
+    let want = if focused {
+        PanelChrome::CHAT_LOG_FOCUSED
+    } else {
+        PanelChrome::CHAT_LOG
+    };
+    if chrome.fill != want.fill {
+        **chrome = want;
+    }
+}
+
+/// The mark [`spawn_focus_mark`] adds. Its owner shows it while the panel has
+/// input.
+#[derive(Component)]
+pub struct FocusMark;
+
+/// Adds a hidden [`FocusMark`] inside the panel's top left corner, under the
+/// top rule.
+pub(super) fn spawn_focus_mark(panel: &mut ChildSpawnerCommands) {
+    panel
+        .spawn((
+            FocusMark,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                ..default()
+            },
+            Visibility::Hidden,
+        ))
+        .with_children(|mark| {
+            pixel_shape::spawn_shape(
+                mark,
+                FOCUS_MARK_WIDTH,
+                f32::from(FOCUS_MARK_ROWS),
+                &pixel_shape::apex_triangle(FOCUS_MARK_WIDTH, FOCUS_MARK_ROWS, false),
+                FOCUS_MARK_COLOUR,
+            );
+        });
 }
 
 /// The width of a message box in percent of the screen, from the reference
