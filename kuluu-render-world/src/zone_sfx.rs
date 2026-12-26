@@ -657,9 +657,9 @@ impl Plugin for ZoneSfxPlugin {
 mod tests {
     use super::*;
 
-    // Ru'Lude Gardens: its weat/thdr ships the only placed, auto-run thunderclap emitters
+    // Phanauet Channel: its weat/thdr ships the only placed, auto-run thunderclap emitters
     // (`set1`/`set2`, far 200 / near 150) — permanent scenery if the weather gate is lost.
-    const RULUDE_GARDENS_ZONE_DAT: u32 = 101;
+    const PHANAUET_CHANNEL_ZONE_DAT: u32 = 101;
 
     fn zone_dat(file_id: u32) -> Option<Vec<u8>> {
         let root = ffxi_dat::archive::open_test_install()?;
@@ -802,7 +802,7 @@ mod tests {
     fn real_dat_weather_emitters_are_excluded_from_the_zone_set() {
         const THUNDERCLAP_SE: u32 = 2020;
 
-        let Some(bytes) = zone_dat(RULUDE_GARDENS_ZONE_DAT) else {
+        let Some(bytes) = zone_dat(PHANAUET_CHANNEL_ZONE_DAT) else {
             eprintln!("skipping: no FFXI install");
             return;
         };
@@ -831,7 +831,7 @@ mod tests {
     // no auto-run bit. Spawning them as world emitters would put a bird call at the origin.
     #[test]
     fn real_dat_unplaced_and_manual_emitters_are_rejected() {
-        let Some(bytes) = zone_dat(RULUDE_GARDENS_ZONE_DAT) else {
+        let Some(bytes) = zone_dat(PHANAUET_CHANNEL_ZONE_DAT) else {
             eprintln!("skipping: no FFXI install");
             return;
         };
@@ -1091,11 +1091,10 @@ mod tests {
     // Theine's three `z_wa` loops, which have no track.
     #[test]
     fn real_dat_zone_sounds_follow_their_volume_tracks_by_the_hour() {
-        const PHANAUET_CHANNEL: u32 = 101;
         const LA_THEINE_PLATEAU: u32 = 202;
         const Z_WA_SE: u32 = 2063;
         for (file_id, track, count, levels) in [
-            (PHANAUET_CHANNEL, *b"setm", 26, [127, 0, 0, 9]),
+            (PHANAUET_CHANNEL_ZONE_DAT, *b"setm", 26, [127, 0, 0, 9]),
             (LA_THEINE_PLATEAU, *b"k001", 66, [0, 0, 127, 110]),
             (LA_THEINE_PLATEAU, *b"k002", 47, [127, 0, 0, 0]),
         ] {
@@ -1119,17 +1118,19 @@ mod tests {
         }
     }
 
-    // Each of them has element life 0, so it holds one cue at a time.
+    // The timed ones start a cue each period; the others have element life 0 and hold one cue.
     #[test]
     fn real_dat_count_of_zone_sounds_with_a_volume_track() {
         const SOUNDS: usize = 1677;
         const ZONE_FILES: usize = 64;
+        const TIMED: usize = 927;
         if ffxi_dat::archive::open_test_install().is_none() {
             eprintln!("skipping: no FFXI install");
             return;
         }
         let mut seen = std::collections::HashSet::new();
         let mut counts = Vec::new();
+        let mut timed = 0;
         for &(_zone, file_id) in ffxi_dat::zone_dat::ZONE_DAT_TABLE {
             if !seen.insert(file_id) {
                 continue;
@@ -1143,7 +1144,9 @@ mod tests {
                     continue;
                 };
                 assert!(!track.points.is_empty(), "DAT {file_id} {:?}", sound.def);
-                assert!(sound.def.is_singleton(), "DAT {file_id} {:?}", sound.def);
+                if !sound.def.is_singleton() {
+                    timed += 1;
+                }
                 count += 1;
             }
             if count > 0 {
@@ -1152,13 +1155,13 @@ mod tests {
         }
         assert_eq!(counts.iter().sum::<usize>(), SOUNDS);
         assert_eq!(counts.len(), ZONE_FILES);
+        assert_eq!(timed, TIMED);
     }
 
     // The two shipped ship zones with voyage-frame sounds. Zone 1 has 8 owls, 3 loops and 26
-    // calls that follow a volume track. Zone 3 has 13 loops.
+    // calls that follow a volume track as well as a clock rate. Zone 3 has 13 loops.
     #[test]
     fn real_dat_only_the_barge_and_the_manaclipper_place_voyage_sounds() {
-        const PHANAUET_CHANNEL: u32 = 101;
         const MANACLIPPER: u32 = 103;
         let mut seen = std::collections::HashSet::new();
         for &(_zone, file_id) in ffxi_dat::zone_dat::ZONE_DAT_TABLE {
@@ -1174,14 +1177,16 @@ mod tests {
                 .collect();
             let owls = voyage
                 .iter()
-                .filter(|(def, _)| def.clock_emission_rate_track.is_some())
+                .filter(|(def, _)| {
+                    def.clock_emission_rate_track.is_some() && def.tod_volume_track.is_none()
+                })
                 .count();
             let calls = voyage
                 .iter()
                 .filter(|(def, _)| def.tod_volume_track.is_some())
                 .count();
             let expected = match file_id {
-                PHANAUET_CHANNEL => (37, 8, 26),
+                PHANAUET_CHANNEL_ZONE_DAT => (37, 8, 26),
                 MANACLIPPER => (13, 0, 0),
                 _ => (0, 0, 0),
             };
