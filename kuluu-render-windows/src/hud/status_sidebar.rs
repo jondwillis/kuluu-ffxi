@@ -1468,8 +1468,6 @@ mod tests {
         assert_eq!(untracked, 0);
     }
 
-    /// TP and the attributes end in a column inside the window; ILv and the
-    /// vitals keep the full width.
     #[test]
     fn a_capital_i_takes_the_room_of_the_other_capitals() {
         let bearing = TEXT_SIZE.pt() * CAPITAL_I_BEARING_EM;
@@ -1515,6 +1513,8 @@ mod tests {
         );
     }
 
+    /// TP and the attributes end in a column inside the window; ILv and the
+    /// vitals keep the full width.
     #[test]
     fn the_stat_values_end_mid_window() {
         let mut app = App::new();
