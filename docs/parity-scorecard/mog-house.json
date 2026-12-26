@@ -1347,9 +1347,9 @@
    "scenario": "Job change that removes weapons: hide and fade times",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 5114af0e3 hides the player 0.5 to 1.1 s after Enter on the look change and fades in about 0.4 s early; the reference keeps the old weapons until the routine fade-out and also hides the own name.",
+   "reason": "Kuluu 102dc2e83 keeps the old look until the fade-out, as the reference does (body gone 3.72 and 3.73 s). The fade-in starts about 0.3 s early (5.05 s against 5.37 s) and is solid 0.5 s early. A reference change with files loaded has the same absence, so it is not load time.",
    "bead": "kuluu-next-smjg.14",
-   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/smjg.14/",
+   "evidence": "docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json; artifacts/implement-084c-w683/smjg.14/",
    "identity": "november"
   },
   {

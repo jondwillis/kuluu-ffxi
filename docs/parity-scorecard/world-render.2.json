@@ -11532,11 +11532,11 @@
    "needs": [
     "kuluu-next-ptu4.40"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Matches when the melee comes 1.64 and 2.46 s after a Violent Flourish (no swing, number at the packet). At 2.87 s the reference swings and Kuluu 5114af0e3 does not; its numbers come 0.4 and 1.2 s early.",
+   "reason": "No swing in either client 1.95 to 2.46 s after a Violent Flourish finish; both swing at 2.70 s and later; first number within 0.2 s. Kuluu 102dc2e83.",
    "bead": "kuluu-next-ptu4.40",
-   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/ptu4.40/",
+   "evidence": "docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json; artifacts/implement-084c-w683/ptu4.40/",
    "identity": "november"
   },
   {

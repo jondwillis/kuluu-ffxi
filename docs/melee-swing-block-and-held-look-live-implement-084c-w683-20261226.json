@@ -1,0 +1,163 @@
+{
+ "title": "kuluu-next-ptu4.40 and kuluu-next-smjg.14: live checks of the stage 26 build",
+ "actor": "implement-084c-w683",
+ "date": "2026-12-26",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing",
+  "kuluu": "build/implement-084c-stage26/bin/kuluu-102dc2e83, baseline menu profile, --timing",
+  "server": "local synthetic provider slot, lazy"
+ },
+ "host": "loaded (load average up to 41). Kuluu burst capture achieved 22 to 26 fps in the flourish runs, 14 to 24 fps in the other runs, 8.7 fps in one finish run. Reference capture at 30 fps.",
+ "ptu4_40": {
+  "verdict": "matches",
+  "setup": "Surveythrr (reference, DNC99, actor), Surveythrn (Kuluu, observer), West Ronfaure, Forest Hare 17186877 held with pair_drive hold-mob",
+  "gap_s_finish_to_melee_reference_kuluu_result": [
+   [
+    2.01,
+    2.0,
+    "no swing both"
+   ],
+   [
+    2.01,
+    1.95,
+    "no swing both"
+   ],
+   [
+    2.29,
+    2.4,
+    "no swing both"
+   ],
+   [
+    2.45,
+    2.4,
+    "no swing both"
+   ],
+   [
+    2.46,
+    2.42,
+    "no swing both"
+   ],
+   [
+    2.62,
+    2.39,
+    "reference swings; Kuluu, whose own gap is under 2.50, does not"
+   ],
+   [
+    2.7,
+    2.88,
+    "swing both"
+   ],
+   [
+    2.86,
+    2.83,
+    "swing both"
+   ],
+   [
+    3.27,
+    3.2,
+    "swing both"
+   ]
+  ],
+  "first_number_after_melee_packet_s": {
+   "swing runs reference_kuluu": [
+    [
+     0.31,
+     0.51
+    ],
+    [
+     0.42,
+     0.48
+    ],
+    [
+     0.32,
+     0.48
+    ]
+   ],
+   "plain round after no ability": [
+    0.31,
+    0.47
+   ],
+   "no-swing runs": "about 0.15 in both"
+  },
+  "stun_number_popup_message_522": "shown over the hare in both, first at about 1.6 to 2.0 s (reference) and 1.9 s (Kuluu) after the finish packet; row stays matched",
+  "not_sampled": "a melee 1.6 s after the finish (w662 sampled 1.64 s: both no swing); the run made for it swung before the finish and was deleted",
+  "evidence": "artifacts/implement-084c-w683/ptu4.40/"
+ },
+ "smjg_14": {
+  "verdict": "the hold works; the fade-in still differs",
+  "setup": "both WAR99 with a Butterfly Axe, BLM99 by the Moogle in own Mog House 1F (Bastok Mines); enter at 0",
+  "look_packet_0x051_kuluu_s": 1.31,
+  "run1_first_change_reference_kuluu_s": {
+   "old look and axe drawn until": "both until the fade-out",
+   "body gone": [
+    3.73,
+    3.72
+   ],
+   "own name gone": [
+    4.45,
+    4.47
+   ],
+   "own name back": [
+    5.31,
+    5.11
+   ],
+   "fade-in first visible": [
+    5.37,
+    5.05
+   ],
+   "fade-in solid": [
+    5.81,
+    5.31
+   ]
+  },
+  "run5_reference_files_loaded_s": {
+   "job": "RDM99, same look",
+   "own name gone": 4.48,
+   "own name and shadow back": 5.34,
+   "fade-in solid": 5.9
+  },
+  "conclusion": "A reference change with its files loaded has the same absence. The 0.4 s difference is not load time. The reference fade-in starts about 0.3 s later than Kuluu and lasts about 0.45 s against 0.26 s.",
+  "held_look_reading": "The old look stays through the job-change stage in the live Kuluu build. The look packet arrives at 1.31 s; the old body and axe draw until the fade-out at 3.72 s; the new look first draws at 5.05 s. A unit test that expects otherwise is wrong for this path.",
+  "not_observed": "the reference did not change job when its Black Mage row was confirmed after a GM !changejob WAR; Red Mage was used for the files-loaded run",
+  "gear_change_during_swing": {
+   "actor": "Surveythrr, self in the reference and remote in Kuluu",
+   "command_before_melee_packet_s": 0.2,
+   "old_model_gone_s": [
+    1.5,
+    1.65
+   ],
+   "new_model_solid_s": [
+    1.95,
+    2.11
+   ],
+   "result": "both keep the old look until the swing ends"
+  },
+  "gear_change_during_cast": {
+   "spell": "Cure III",
+   "command_after_cast_start_s": 0.3,
+   "run1_old_gone_solid_reference_s": [
+    1.36,
+    2.86
+   ],
+   "run1_old_gone_solid_kuluu_s": [
+    1.93,
+    2.43
+   ],
+   "run2_old_gone_solid_reference_s": [
+    1.21,
+    1.61
+   ],
+   "run2_old_gone_solid_kuluu_s": [
+    1.78,
+    2.2
+   ],
+   "kuluu_look_packet_s": [
+    1.59,
+    1.53
+   ],
+   "result": "both change the look during the cast; Kuluu later because a remote look packet arrives later"
+  },
+  "next_check": "Read the fade-in stage of the job-change main in the reference (its start frame after the model is built, and its duration), then set Kuluu to it and repeat go.py. Acceptance: fade-in start and solid within 0.2 s.",
+  "evidence": "artifacts/implement-084c-w683/smjg.14/"
+ }
+}
