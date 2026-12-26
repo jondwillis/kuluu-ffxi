@@ -2979,6 +2979,20 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Whether an engage now would draw a weapon, so a due turn leads into that draw.
+    pub(crate) fn would_draw(&self) -> bool {
+        self.engage == EngageMachine::NotEngaged
+            && engage_window(
+                &engage_timeline(
+                    self.engage_routines.draw,
+                    &self.routines,
+                    self.engage_routines,
+                ),
+                &self.battle_clips,
+                &self.animations,
+            ) > 0.0
+    }
+
     /// Whether a turn leads into the draw or waits for it to end.
     pub(crate) fn turns_into_draw(&self) -> bool {
         self.turn_into_draw != TurnIntoDraw::Straight
@@ -5697,18 +5711,7 @@ fn engaged_after_turn(
     knocked_out: bool,
     elapsed_frames: f32,
 ) -> bool {
-    let turn_due = std::mem::take(&mut actor.turn_due)
-        && want_engaged
-        && actor.engage == EngageMachine::NotEngaged
-        && engage_window(
-            &engage_timeline(
-                actor.engage_routines.draw,
-                &actor.routines,
-                actor.engage_routines,
-            ),
-            &actor.battle_clips,
-            &actor.animations,
-        ) > 0.0;
+    let turn_due = std::mem::take(&mut actor.turn_due) && want_engaged && actor.would_draw();
     actor.turn_into_draw = actor.turn_into_draw.step(
         actor.engage,
         want_engaged && !knocked_out,

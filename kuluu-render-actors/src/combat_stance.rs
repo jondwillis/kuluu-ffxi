@@ -1172,13 +1172,19 @@ impl PredictSample {
         &mut self,
         kind: EntityKind,
         dt: f32,
+        engaged: impl FnOnce() -> bool,
         actor: &mut crate::ffxi_actor_render::FfxiRenderActor,
     ) {
         let stands = kind != EntityKind::Pc && !self.is_chasing();
-        actor.set_turn_due(stands && self.turn_is_due());
+        let turn_due = stands && self.turn_is_due();
+        actor.set_turn_due(turn_due);
         let elapsed_frames = dt * crate::ffxi_actor_render::FRAME_RATE;
         self.yaw_held_by_draw = stands && actor.draw_holds_yaw(elapsed_frames);
-        self.turns_into_draw = stands && (self.turns_into_draw || actor.turns_into_draw());
+        // The engage machine steps after this ease, so the turn's first frame reads the status itself.
+        self.turns_into_draw = stands
+            && (self.turns_into_draw
+                || actor.turns_into_draw()
+                || (turn_due && actor.would_draw() && engaged()));
     }
 
     pub(crate) fn has_authored_npc_timing(&self) -> bool {
@@ -1850,6 +1856,7 @@ pub fn predict_entities_system(
     mut prediction: ResMut<EntityPrediction>,
     mut probe: ResMut<MotionProbe>,
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
+    #[cfg(not(target_arch = "wasm32"))] scene: Option<Res<SceneState>>,
     mut q: Query<(&WorldEntity, &mut Transform, Option<&Children>), Without<IsSelf>>,
     #[cfg(not(target_arch = "wasm32"))] mut q_render: Query<
         &mut crate::ffxi_actor_render::FfxiRenderActor,
@@ -1883,7 +1890,15 @@ pub fn predict_entities_system(
         #[cfg(not(target_arch = "wasm32"))]
         for child in children.into_iter().flatten() {
             if let Ok(mut actor) = q_render.get_mut(*child) {
-                sample.share_engage_turn(world.kind, dt, &mut actor);
+                let engaged = || {
+                    scene.as_ref().is_some_and(|scene| {
+                        let mut entities = scene.snapshot.entities.iter();
+                        entities.any(|e| {
+                            e.id == world.id && e.animation == ffxi_proto::decode::animation::ATTACK
+                        })
+                    })
+                };
+                sample.share_engage_turn(world.kind, dt, engaged, &mut actor);
             }
         }
         #[cfg(target_arch = "wasm32")]
