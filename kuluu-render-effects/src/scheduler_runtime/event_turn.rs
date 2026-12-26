@@ -182,6 +182,7 @@ pub fn drive_event_actor_turns(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     global: Option<Res<GlobalEffectDir>>,
+    cutscene: Option<Res<CutsceneActorState>>,
     mut turns: ResMut<EventActorTurns>,
     mut prediction: ResMut<EntityPrediction>,
     mut q_xform: Query<&mut Transform, With<WorldEntity>>,
@@ -251,12 +252,15 @@ pub fn drive_event_actor_turns(
         turning
     });
     for (id, entity, step) in steps {
-        let flagged = scene
-            .snapshot
-            .entities
-            .iter()
-            .any(|wire| wire.id == id && wire.char_flags.no_turn_routine);
-        if flagged {
+        let flagged = scene.snapshot.entities.iter().any(|wire| {
+            wire.id == id
+                && (wire.char_flags.no_turn_routine || !npc_turn::pose_allows_turn_routine(wire))
+        });
+        let turns_stepless = cutscene
+            .as_ref()
+            .and_then(|cutscene| cutscene.event_flags_of(id))
+            .is_some_and(|flags| flags.op_86);
+        if flagged || turns_stepless {
             continue;
         }
         run_routine_on(

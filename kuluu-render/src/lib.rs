@@ -102,7 +102,9 @@ pub use kuluu_render_actors::skeleton_authority;
 pub use kuluu_render_actors::teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::weapon_routines;
+pub use kuluu_render_core::camera_preferences;
 pub use kuluu_render_core::chat_mask;
+pub use kuluu_render_core::client_settings;
 pub use kuluu_render_core::config_values;
 pub use kuluu_render_core::coords;
 pub use kuluu_render_core::cutscene_mode;
@@ -116,6 +118,8 @@ pub use kuluu_render_core::env_flags;
 pub use kuluu_render_core::equip_slot;
 pub use kuluu_render_core::frame_clock;
 pub use kuluu_render_core::graphics_settings;
+pub use kuluu_render_core::hud_settings;
+pub use kuluu_render_core::input_feedback_settings;
 pub use kuluu_render_core::launcher_filter;
 pub use kuluu_render_core::lcg;
 pub use kuluu_render_core::lock_on;
@@ -284,6 +288,8 @@ pub use camera::{
     toggle_camera_mode, yaw_for_heading, CameraMode, CameraTransition, ChaseCamera, OperatorCamera,
     ViewFov, WheelZoom, ZoomArm, WORLD_GIZMO_LAYER,
 };
+pub use camera_preferences::CameraPreferences;
+pub use client_settings::{SettingField, SettingsEdit, SettingsReader, SettingsWriter};
 pub use components::{
     CurrRenderPos, EntityModel, HpIndicator, InGameEntity, IsSelf, LookComp, Nameplate,
     PrevRenderPos, WorldEntity,
@@ -298,10 +304,12 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
-    QualityPreset, TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
+    TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
+pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
+pub use input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,
     PassiveCursorFocus, PassiveCursorState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,
@@ -821,7 +829,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 zone_line_hold::ZoneLineHoldPlugin,
             ))
             .init_resource::<ZoneLineState>()
-            .init_resource::<GraphicsSettings>()
+            .add_plugins(client_settings::ClientSettingsPlugin)
             .init_resource::<graphics::settings::FullscreenOverride>()
             .init_resource::<graphics::settings::MsaaCaps>()
             .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)

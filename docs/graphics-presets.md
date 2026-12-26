@@ -48,9 +48,12 @@ Evidence identities, unless a row states otherwise: reference pin `4cb22de`, gam
 | `character_render_path` | enhancement (Bevy path) | FFXI path | The Bevy path is a Kuluu alternative. |
 | `enhanced_actor_arrival` | enhancement | Fade | Baseline fade observed in `docs/actor-arrival.md`. The dissolve belongs to `EnhancedActorArrivalPlugin`. |
 | `render_scale` | cost | 1.0 at every level | Presets never change it. Values below 1.0 soften the image and values above 1.0 supersample. Both are explicit user choices. |
-| `vsync`, `fps_cap`, `fullscreen`, `windowed_fullscreen`, `ui_scale`, `vibration` | not preset-owned (host) | kept | Host display and input preferences. |
-| `camera_spring`, `camera_leash_yalms`, `chat_layout`, `debug_chat`, `zone_line_display`, `minimap_radar` | not preset-owned | kept | Config and Debug page preferences. Their own rows show the Vanilla or Enhanced choice. |
-| `dlss_menu_enabled`, `job_display`, `mob_hp_under`, `ignore_knockback_self` | not preset-owned (feature gates) | kept | Debug-menu gates behind compile-time `enhanced-*` features. |
+| `vsync`, `fps_cap`, `fullscreen`, `windowed_fullscreen` | not preset-owned (host) | kept | Host display and input preferences. |
+| `camera_spring`, `camera_leash_yalms` | separate camera domain (`CameraPreferences`) | kept in the file, never applied | Every launch uses the one baseline camera. The Debug page Camera_leash row lasts for the session. |
+| `chat_layout`, `debug_chat`, `ui_scale`, `mob_hp_under`, `minimap_radar` | separate HUD domain (`HudSettings`) | kept | Config and Debug page preferences. The mob HP gate needs its `enhanced-*` feature. |
+| `zone_line_display` | not preset-owned | kept | Config page preference. Its row shows the Vanilla or Enhanced choice. |
+| `vibration`, `ignore_knockback_self` | separate feedback domain (`InputFeedbackSettings`) | kept | Vibration has a Config row. The Debug-menu knockback gate needs its `enhanced-*` feature. |
+| `dlss_menu_enabled` | not preset-owned (feature gate) | kept | Debug-menu gate for the DLSS rows. |
 
 ## Enhancement plugins
 

@@ -10,7 +10,7 @@
 //! | Auto-target, Area Display, Target Expressions, Party Icon Display, Timer Display, Furniture Camera Collision | [`ClientOptions`] through [`OptionSwitchSet`] |
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
-//! | Windows > Multi-window | [`GraphicsSettings::chat_layout`], shared with the graphics menu |
+//! | Windows > Multi-window | [`HudSettings::chat_layout`], shared with the graphics menu |
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
 //! | Misc. 2 > Key Assignment windows and Default | The saved key tables in [`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes) ([`key_assignment`]) |
 //! | Windows > Window Type, Window Effect | [`ConfigStore`], per character, published as [`WindowPattern`] |
@@ -40,7 +40,6 @@ use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes, CameraView};
 use kuluu_render::effect_filter::EffectFilter;
-use kuluu_render::graphics_settings::GraphicsSettings;
 use kuluu_render::hud::catalogue_menu::IconPresentationStyle;
 use kuluu_render::hud::config_page::system_level_follow;
 use kuluu_render::hud::config_page::{
@@ -53,6 +52,7 @@ use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};
 use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
+use kuluu_render::hud_settings::HudSettings;
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::mouse::MouseControl;
 use kuluu_render::scene_gamma::SceneGamma;
@@ -360,7 +360,7 @@ pub(super) fn apply_config_edits(
     mut audio: ResMut<AudioMuteState>,
     mut store: ResMut<ConfigStoreRes>,
     mut scene: ResMut<SceneState>,
-    mut graphics: Option<ResMut<GraphicsSettings>>,
+    mut hud: Option<ResMut<HudSettings>>,
     mut keyboard: KeyboardOwner,
 ) {
     for edit in edits.read() {
@@ -381,10 +381,10 @@ pub(super) fn apply_config_edits(
             // Only an edit writes the layout, so Tabbed survives until the
             // player picks a Multi-window option.
             MULTI_WINDOW => {
-                if let Some(graphics) = graphics.as_mut() {
+                if let Some(hud) = hud.as_mut() {
                     let layout = multi_window_layout(edit.value);
-                    if graphics.chat_layout != layout {
-                        graphics.chat_layout = layout;
+                    if hud.chat_layout != layout {
+                        hud.chat_layout = layout;
                     }
                 }
             }
@@ -688,7 +688,7 @@ pub(super) fn publish_config_values(
     mut owners: ParamSet<(OptionConsumers, Res<AudioMuteState>, Res<SceneState>)>,
     store: Res<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
-    graphics: Option<Res<GraphicsSettings>>,
+    hud: Option<Res<HudSettings>>,
     keybinds: Option<Res<crate::keybinds_store::KeybindsStateRes>>,
     style_lock: Option<Res<super::style_lock::StyleLockState>>,
 ) {
@@ -712,12 +712,9 @@ pub(super) fn publish_config_values(
             ConfigKey::EFFECTS_VOLUME => level(effects),
             ConfigKey::MUSIC_VOLUME => level(music),
             CHAT_TIMESTAMP => timestamp_value(timestamp),
-            MULTI_WINDOW => multi_window_value(
-                graphics
-                    .as_ref()
-                    .map(|graphics| graphics.chat_layout)
-                    .unwrap_or_default(),
-            ),
+            MULTI_WINDOW => {
+                multi_window_value(hud.as_ref().map(|hud| hud.chat_layout).unwrap_or_default())
+            }
             ConfigKey::KEYBOARD_SIZE => keyboard.unwrap_or(key.initial()),
             clipping_plane::CLIPPING_PLANE => {
                 clipping_plane::shown(store.values.get(&key).copied())

@@ -2,6 +2,7 @@
 name = "kuluu-render-ui"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
@@ -22,11 +23,11 @@ tracing = { workspace = true }
 ab_glyph = "0.2"
 kuluu-render-core = { path = "../kuluu-render-core" }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-wgpu = { version = "30", default-features = false, features = ["std"] }
-uuid = { version = "1", default-features = false }
-
 [dev-dependencies]
 encoding_rs = "0.8"
 serde_json = { workspace = true }
+wgpu = { version = "30", default-features = false, features = ["std"] }
 kuluu-render-core = { path = "../kuluu-render-core", features = ["test-support"] }
+
+[lints]
+workspace = true

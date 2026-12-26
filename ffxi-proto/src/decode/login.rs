@@ -206,6 +206,9 @@ impl ZoneInWeather {
 pub struct ZoneInEvent {
     /// `EventNum`: the zone id the event belongs to. Never 0 in a decoded event.
     pub event_num: u16,
+    /// `EventNo`: names the event tables, as `EventNum2` does in s2c 0x032.
+    /// It repeats `EventNum` for the zone's own tables.
+    pub event_no: u16,
     /// `EventPara`: the cutscene/event id (`currentEvent->eventId`).
     pub event_para: u16,
     /// `EventMode`: `currentEvent->eventFlags` low half.
@@ -302,6 +305,7 @@ impl ServerLogin {
 
     pub const SELF_LOGIN_FORM_OFFSET: usize = 0x7A;
 
+    pub(crate) const EVENT_NO_OFFSET: usize = 0x3C;
     pub(crate) const EVENT_NUM_OFFSET: usize = 0x5E;
     pub(crate) const EVENT_PARA_OFFSET: usize = 0x60;
     pub(crate) const EVENT_MODE_OFFSET: usize = 0x62;
@@ -400,6 +404,11 @@ impl ServerLogin {
             .then(|| ZoneInEvent {
                 event_num: u16::from_le_bytes(
                     body[Self::EVENT_NUM_OFFSET..Self::EVENT_NUM_OFFSET + 2]
+                        .try_into()
+                        .unwrap(),
+                ),
+                event_no: u16::from_le_bytes(
+                    body[Self::EVENT_NO_OFFSET..Self::EVENT_NO_OFFSET + 2]
                         .try_into()
                         .unwrap(),
                 ),
@@ -518,6 +527,11 @@ pin_s2c_offset!(
     ServerLogin::ZONE_SUB_NO_OFFSET,
     lsb::ZONE_SUB_NO,
     "GP_SERV_COMMAND_LOGIN.ZoneSubNo"
+);
+pin_s2c_offset!(
+    ServerLogin::EVENT_NO_OFFSET,
+    lsb::EVENT_NO,
+    "GP_SERV_COMMAND_LOGIN.EventNo"
 );
 pin_s2c_offset!(
     ServerLogin::EVENT_NUM_OFFSET,
@@ -659,6 +673,9 @@ mod server_login_tests {
         buf[44..48].copy_from_slice(&234u32.to_le_bytes());
         buf[ServerLogin::EVENT_NUM_OFFSET..ServerLogin::EVENT_NUM_OFFSET + 2]
             .copy_from_slice(&234u16.to_le_bytes());
+        const TABLE: u16 = 3;
+        buf[ServerLogin::EVENT_NO_OFFSET..ServerLogin::EVENT_NO_OFFSET + 2]
+            .copy_from_slice(&TABLE.to_le_bytes());
         // Bastok Markets intro cutscene is event id 0 — a zeroed EventPara must
         // still decode as an event when the status byte says so.
         buf[ServerLogin::EVENT_MODE_OFFSET..ServerLogin::EVENT_MODE_OFFSET + 2]
@@ -673,6 +690,7 @@ mod server_login_tests {
             with_event.zone_in_event,
             Some(ZoneInEvent {
                 event_num: 234,
+                event_no: TABLE,
                 event_para: 0,
                 event_mode: 32,
             })

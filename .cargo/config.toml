@@ -1,0 +1,4 @@
+[registry]
+# A new release of a dependency is not selected until it is this old. For an urgent fix, set
+# CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow for the one command that resolves it.
+global-min-publish-age = "3 days"

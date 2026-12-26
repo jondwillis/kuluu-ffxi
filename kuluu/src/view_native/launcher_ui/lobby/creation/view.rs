@@ -21,7 +21,7 @@ use super::requests::{CreationRefusal, CreationWorlds, LobbyRequest, PASS_DIGITS
 use super::CreationFlow;
 use crate::view_native::launcher_ui::char_create::{name_entry, NAME_MAX_LETTERS};
 use crate::view_native::launcher_ui::char_create_preview::PreviewStyle;
-use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::common::{CommitSendsEnter, DefaultFocusTarget};
 use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
@@ -480,7 +480,7 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands, name: &str) {
             ..default()
         }));
         field
-            .insert(DefaultFocusTarget)
+            .insert((DefaultFocusTarget, CommitSendsEnter))
             .with_children(spawn_field_display);
         size_name_field(&mut field);
         field.observe(
@@ -532,7 +532,7 @@ fn spawn_pass_field(parent: &mut ChildSpawnerCommands, pass: &str, dat: Option<&
             initial: pass.to_owned(),
             ..default()
         }))
-        .insert(DefaultFocusTarget)
+        .insert((DefaultFocusTarget, CommitSendsEnter))
         .with_children(spawn_field_display)
         .with_children(|field| {
             // The field is focused from the start, so its own placeholder

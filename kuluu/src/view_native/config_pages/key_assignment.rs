@@ -45,9 +45,7 @@ impl KeyAssignOwner<'_> {
             KeyAssignOutcome::Reset => assignments.reset(),
         }
         if let Some(state) = self.state.as_mut() {
-            if let Err(e) = state.set_assignments(self.tables.char_id, assignments.clone()) {
-                tracing::warn!(error = %e, "Config: key assignment not saved");
-            }
+            state.set_assignments(self.tables.char_id, assignments.clone());
         }
         self.tables.assignments = assignments;
     }

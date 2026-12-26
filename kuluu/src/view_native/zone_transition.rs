@@ -597,7 +597,10 @@ fn drive_zone_overlay_fade(
         time.delta_secs(),
     );
 
-    if stage == Stage::Zoning
+    // The zone is left a few frames before the session reports the Zoning stage. The event's
+    // screen fade and the zone-line HUD hold end on that frame, so waiting for the stage shows
+    // an emptied scene under the HUD.
+    if (stage == Stage::Zoning || kuluu_render::snapshot::between_zones(&scene.snapshot))
         && matches!(
             *fade,
             ZoneOverlayFade::Idle
@@ -1369,7 +1372,11 @@ mod tests {
             ArrivalFadeIn(MOG_HOUSE_DOOR_FADE_IN_SECS)
         );
 
-        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = Stage::InZone;
+            scene.snapshot.zone_id = Some(230);
+        }
         frame(&mut app, FADE_OUT_SECS);
         frame(&mut app, MAX_HOLD_SECS);
         assert_eq!(
@@ -1501,6 +1508,20 @@ mod tests {
         assert!(matches!(overlay(&app), ZoneOverlayFade::Holding { .. }));
         run_secs(&mut app, 1.0 + FADE_IN_SECS + 0.5);
         assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+    }
+
+    #[test]
+    fn the_overlay_is_up_on_the_frame_the_zone_is_left() {
+        let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), false);
+        app.insert_resource(ZoneOverlayFade::Idle);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = Stage::InZone;
+            scene.snapshot.zone_generation = 1;
+            scene.snapshot.zone_id = None;
+        }
+        run_secs(&mut app, 0.1);
+        assert_ne!(overlay(&app), ZoneOverlayFade::Idle);
     }
 
     #[test]

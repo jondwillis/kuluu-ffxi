@@ -439,6 +439,7 @@ enum PendingActionDispatch {
         /// ([`ActiveScheduler::marked_without_action_request`]).
         no_action_request: bool,
     },
+    LateFileRoutine(LateFileRoutine),
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
     /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
     /// ffxi-event/src/cue.rs), or an s2c 0x03A type 6 or 9 cast. B's clips join A's assets
@@ -457,6 +458,54 @@ enum PendingActionDispatch {
         /// False when the routine's flinch stages play no clip (an s2c 0x03A action request).
         flinch: bool,
     },
+}
+
+/// A routine of an actor's own model file that began `frames` ago
+/// ([`ActiveScheduler::started_at_frame`]).
+#[cfg(not(target_arch = "wasm32"))]
+struct LateFileRoutine {
+    actor_id: u32,
+    routine: [u8; 4],
+    frames: u32,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl LateFileRoutine {
+    /// Queues the routine on its actor, if the actor is tracked and the file holds it.
+    fn queue(
+        self,
+        parsed: &ParsedActionDat,
+        tracked: &kuluu_render_actors::scene::TrackedEntities,
+        q_children: &Query<&Children>,
+        q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+        global: Option<&GlobalEffectDir>,
+        q_scheds: &mut Query<&mut ActiveSchedulers>,
+        pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+        commands: &mut Commands,
+    ) {
+        let Some(&actor) = tracked.by_id.get(&self.actor_id) else {
+            return;
+        };
+        let Some(active) = flatten_file_routine(
+            &parsed.schedulers,
+            &self.routine,
+            actor,
+            q_children,
+            q_actors,
+            global,
+        ) else {
+            return;
+        };
+        queue_routine_on_actor(
+            parsed,
+            active.started_at_frame(self.frames, &parsed.assets),
+            actor,
+            Some(actor),
+            q_scheds,
+            pending_inserts,
+            commands,
+        );
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -506,6 +555,25 @@ impl ActionDatCache {
                 motion_key: None,
                 no_action_request: false,
             },
+        );
+    }
+
+    /// [`Self::start_file_routine`] for a routine that began `frames` ago, such as the arrival
+    /// of a ferry that was docked when the client entered the zone.
+    pub fn start_file_routine_late(
+        &mut self,
+        file_id: u32,
+        actor_id: u32,
+        routine: [u8; 4],
+        frames: u32,
+    ) {
+        self.defer(
+            file_id,
+            PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                actor_id,
+                routine,
+                frames,
+            }),
         );
     }
 
@@ -1637,6 +1705,16 @@ pub fn poll_action_dat_tasks(
                     );
                 }
             }
+            PendingActionDispatch::LateFileRoutine(late) => late.queue(
+                &parsed,
+                &tracked,
+                &q_children,
+                &q_actors,
+                global.as_deref(),
+                &mut q_scheds,
+                &mut pending_inserts,
+                &mut commands,
+            ),
             PendingActionDispatch::TpcRoutine {
                 actor_id,
                 target_id,
@@ -2339,7 +2417,7 @@ pub fn dispatch_knockback_stages(
 
 #[cfg(not(target_arch = "wasm32"))]
 fn self_knockback_travels(
-    settings: &kuluu_render_core::graphics_settings::GraphicsSettings,
+    settings: &kuluu_render_core::input_feedback_settings::InputFeedbackSettings,
 ) -> bool {
     !(cfg!(feature = "enhanced-ignore-knockback-self") && settings.ignore_knockback_self)
 }
@@ -2451,10 +2529,10 @@ fn switch_actor_camera_of_unrun_routines(
 pub fn tick_knockbacks(
     time: Res<Time>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
-    // Minimal harness apps (and any pre-settings boot frame) have no GraphicsSettings
+    // Minimal harness apps (and any pre-settings boot frame) have no InputFeedbackSettings
     // resource; the field default means "knockback travels", which is what those
     // harnesses pin, so absence keeps current behaviour rather than panicking.
-    settings: Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
+    settings: Option<Res<kuluu_render_core::input_feedback_settings::InputFeedbackSettings>>,
     mut self_kb: ResMut<kuluu_render_actors::ffxi_actor_render::SelfKnockback>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
@@ -3879,6 +3957,7 @@ pub fn apply_cutscene_actor_cues(
             } => {
                 if let Some(id) = moved(actor) {
                     state.set_spatial_walk(id, spatial);
+                    npc_turn::stop_turn_routines(&tracked, &mut q_scheds, id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -3918,6 +3997,7 @@ pub fn apply_cutscene_actor_cues(
                     placed(&state, id, x, y, z)
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
+                    state.walks_mut().step(id, t.translation, translation);
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
@@ -3979,9 +4059,11 @@ pub fn apply_cutscene_actor_cues(
                 let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
                     continue;
                 };
-                let to = self_target.aim(target_id, self_id, to.translation);
-                let dx = to.x - from.translation.x;
-                let dz = to.z - from.translation.z;
+                let scripted = |id, drawn| state.walks().goal(id).unwrap_or(drawn);
+                let from = scripted(id, from.translation);
+                let to = self_target.aim(target_id, self_id, scripted(target_id, to.translation));
+                let dx = to.x - from.x;
+                let dz = to.z - from.z;
                 if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
                     continue;
                 }
@@ -5826,8 +5908,10 @@ impl Plugin for SchedulerRuntimePlugin {
                     apply_event_actor_rotation,
                     close_opened_objects,
                     release_cutscene_actors,
+                    kuluu_render_actors::event_walk::ease_event_walks,
                 )
                     .chain()
+                    .before(kuluu_render_actors::combat_stance::track_entity_motion_system)
                     // An event routine whose cue arrived with the end must be in place before
                     // the end decides what to remove.
                     .after(poll_action_dat_tasks)
@@ -5953,7 +6037,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn persisted_ignore_knockback_self_follows_its_feature() {
-        let settings = kuluu_render_core::graphics_settings::GraphicsSettings {
+        let settings = kuluu_render_core::input_feedback_settings::InputFeedbackSettings {
             ignore_knockback_self: true,
             ..Default::default()
         };
@@ -5962,7 +6046,7 @@ mod tests {
             !cfg!(feature = "enhanced-ignore-knockback-self")
         );
         assert!(self_knockback_travels(
-            &kuluu_render_core::graphics_settings::GraphicsSettings::default()
+            &kuluu_render_core::input_feedback_settings::InputFeedbackSettings::default()
         ));
     }
 
@@ -11772,6 +11856,25 @@ mod tests {
                 if routine == b"seq1"
         ));
         assert!(cache.tasks.contains_key(&31_000));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_late_file_routine_request_keeps_its_age() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut cache = ActionDatCache::default();
+        cache.start_file_routine_late(31_000, 0x0100_0001, *b"seq0", 3000);
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(
+                31_000,
+                PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                    actor_id: 0x0100_0001,
+                    routine,
+                    frames: 3000,
+                })
+            )] if routine == b"seq0"
+        ));
     }
 
     /// `adopt_action_dat_root` and `poll_action_main_dll` only reach a real client through

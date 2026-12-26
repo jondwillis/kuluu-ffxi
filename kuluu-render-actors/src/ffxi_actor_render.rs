@@ -7556,6 +7556,7 @@ pub fn poll_load_actor_tasks(
     q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
+    withheld: crate::actor_visibility::WithheldActors,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
     in_flight.retire_stale(&tracked);
@@ -7696,6 +7697,12 @@ pub fn poll_load_actor_tasks(
             entity_id,
             prepared.scale,
         );
+        if q_world
+            .get(wire_entity)
+            .is_ok_and(|world| withheld.hides_model(world))
+        {
+            commands.entity(root).insert(Visibility::Hidden);
+        }
 
         if q_travel.get(wire_entity).is_ok_and(|travel| travel.moved) {
             crate::unbuilt_travel::credit_travel(&mut commands, root);
@@ -11164,6 +11171,32 @@ mod mesh_dedup_tests {
                 meshes: None,
             });
         (app, wire)
+    }
+
+    /// Whether the model that loads in one frame for an actor spawns hidden.
+    fn loads_hidden(invis: bool) -> bool {
+        let (mut app, wire) = arrival_app(false);
+        app.init_resource::<kuluu_render_core::entity_table::EntityTable>();
+        let pc = crate::scene::tests::pc_entity(1, invis);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&pc);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(kuluu_render_core::components::WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            });
+        app.update();
+        let root = app.world().get::<FfxiRenderRoot>(wire).unwrap().0;
+        *app.world().get::<Visibility>(root).unwrap() == Visibility::Hidden
+    }
+
+    #[test]
+    fn a_model_that_loads_for_a_hidden_player_spawns_hidden() {
+        assert!(loads_hidden(true));
+        assert!(!loads_hidden(false));
     }
 
     #[test]

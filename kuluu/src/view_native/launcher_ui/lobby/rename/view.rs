@@ -15,7 +15,7 @@ use super::super::text::{entry, label, lobby_entry};
 use super::super::{cursor_row, question_box};
 use super::model::{RenameState, Stage};
 use crate::view_native::launcher_ui::char_create::name_entry;
-use crate::view_native::launcher_ui::common::DefaultFocusTarget;
+use crate::view_native::launcher_ui::common::{CommitSendsEnter, DefaultFocusTarget};
 use crate::view_native::launcher_ui::lobby_dialog::dialog_text;
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldProps};
@@ -170,7 +170,7 @@ fn spawn_name_field(parent: &mut ChildSpawnerCommands) {
         list.spawn(label("Name"));
         let mut field = list.spawn(text_field(TextFieldProps::default()));
         field
-            .insert(DefaultFocusTarget)
+            .insert((DefaultFocusTarget, CommitSendsEnter))
             .with_children(spawn_field_display);
         size_name_field(&mut field);
         field.observe(

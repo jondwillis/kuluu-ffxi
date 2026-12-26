@@ -55,6 +55,55 @@ pub fn write_atomically_with_mode(
     renamed
 }
 
+/// Moves a settings file that would not load out of the way of the next save, and warns once.
+///
+/// The file becomes `<name>.damaged`, or the first free `<name>.damaged.2`, `.3`, and so on, so
+/// an earlier set-aside file is never replaced.
+pub fn set_aside_damaged(path: &Path, label: &str, error: &anyhow::Error) {
+    match move_aside(path) {
+        Ok(kept) => tracing::warn!(
+            path = %path.display(),
+            kept = %kept.display(),
+            error = %error,
+            "{label}: settings file is damaged; kept aside, using defaults",
+        ),
+        Err(move_error) => tracing::warn!(
+            path = %path.display(),
+            error = %error,
+            move_error = %move_error,
+            "{label}: settings file is damaged and could not be set aside; using defaults",
+        ),
+    }
+}
+
+/// Renames `path` to a damaged-file name that this call reserved by creating it.
+fn move_aside(path: &Path) -> std::io::Result<PathBuf> {
+    let mut base = path.file_name().unwrap_or_default().to_owned();
+    base.push(".damaged");
+    let mut n = 1u32;
+    let kept = loop {
+        let mut name = base.clone();
+        if n > 1 {
+            name.push(format!(".{n}"));
+        }
+        let candidate = path.with_file_name(name);
+        let reserved = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate);
+        match reserved {
+            Ok(_) => break candidate,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+            Err(e) => return Err(e),
+        }
+    };
+    if let Err(e) = std::fs::rename(path, &kept) {
+        let _ = std::fs::remove_file(&kept);
+        return Err(e);
+    }
+    Ok(kept)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,6 +144,22 @@ mod tests {
         assert!(write_atomically(&path, b"x").is_err());
         let names: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
         assert_eq!(names.len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_second_damaged_file_does_not_replace_the_first() {
+        let dir = scratch("aside");
+        let path = dir.join("s.json");
+        let error = anyhow::anyhow!("bad");
+        for bytes in [&b"one"[..], &b"two"[..]] {
+            write_atomically(&path, bytes).unwrap();
+            set_aside_damaged(&path, "test", &error);
+            assert!(!path.exists());
+        }
+        assert_eq!(std::fs::read(dir.join("s.json.damaged")).unwrap(), b"one");
+        assert_eq!(std::fs::read(dir.join("s.json.damaged.2")).unwrap(), b"two");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

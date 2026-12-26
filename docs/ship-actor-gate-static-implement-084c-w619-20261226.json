@@ -1,0 +1,42 @@
+{
+ "beads": [
+  "kuluu-next-vfq67"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w619",
+ "label": "Static research. No client was launched and no code was compiled for this record.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+  "image": "FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "question": "What decides that a transport actor exists and has a hull when the client enters a zone?",
+ "read_reference": [
+  "s2c 0x00E with look size 4 sets the entity kind to 5, the model word and the sequence start and end stamps (0x1009cc7e).",
+  "The actor pass (0x10095900) builds near entities first, up to a limit that starts at 50. Kinds 3, 4 and 5 skip the distance and proximity tests (0x10096200). So distance never keeps a ship out; only a full actor list can.",
+  "The pass frees or skips an entity with the hide bit 23 of entity +0x120, unless +0x130 bit 3 is set.",
+  "Bit 23 is made again on each update (0x1008e4d0). Its general sources are bit 14 and bit 18 of +0x120, unless +0x138 bit 31 is set. Bit 18 is bit 2 of the 0x00E word at offset 0x20. A zone-wide NPC hide byte (0x10481aac or 0x10480cf0, bit 4) also sets it.",
+  "The build (0x1008f740, kind 5 at 0x1008fdcd) opens the model file in the same call and takes the mesh named fune, else _fun, else the first mesh in the file (0x100c4410). It does not wait for a load.",
+  "The build then starts the sequence with its age from the start stamp (call at 0x10090068).",
+  "The hull enters the draw list after four updates, only while the actor's hide byte (+0xb2) is 0 and its view depth (+0x8c) is not negative (0x10082d70, 0x100c4c20)."
+ ],
+ "conclusion": "Not settled. None of these gates explains the missing hull by itself. With the wire values that Kuluu receives, they predict an actor with a hull at the wire position. The absence must come from a hide bit, a full actor list, or a position that is not the dock.",
+ "not_checked": [
+  "The value of the 0x00E word at 0x20 that the server sends for the docked ship.",
+  "The other writers of the actor's hide byte, and the return-to-visible path.",
+  "Whether the w589 camera pointed at the drawn position."
+ ],
+ "deciding_reading": {
+  "scene": "Enter Selbina (zone 248) more than 60 s after the ferry docks. Ship 17793088, index 64. Repeat after a watched arrival.",
+  "slot": "entity pointer = dword at 0x10481da0 (0x10481ca0 + 4 x 64)",
+  "order": [
+   "pointer 0, or +0x78 not 17793088: the reference has no entity. The cause is in the packet path.",
+   "+0xee not 5: the look did not arrive.",
+   "+0x120: bit 9 clear means no actor. Then bit 23, 18 or 14 names the hide source; compare the count 0x10488ffc with the limit 0x1035bf38 for a full list.",
+   "actor = +0xa0. Actor +0x5c4 = 0: no hull mesh.",
+   "actor +0xb2 not 0: hidden. actor +0x774 not 0: never drawn yet.",
+   "actor +0x34 (x, y, z) against entity +0x4 (wire x, y, z) and the dock (9.294, 0, -69.775): the hull is drawn at another place."
+  ],
+  "primary": "entity +0x120 and actor +0xb2. The two words separate no actor, hidden actor and misplaced actor."
+ },
+ "kuluu": "No change."
+}

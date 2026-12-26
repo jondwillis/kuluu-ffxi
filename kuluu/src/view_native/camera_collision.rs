@@ -440,15 +440,16 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, when a lift deck under them carried them.
+/// The rise of a rider's feet since last frame, or `None` when no lift deck under them carries them.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
-fn lift_carry(elevators: &kuluu_render::elevators::ZoneElevators, last: Vec3, now: Vec3) -> f32 {
+fn lift_carry(
+    elevators: &kuluu_render::elevators::ZoneElevators,
+    last: Vec3,
+    now: Vec3,
+) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
-    if elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)) {
-        now.y - last.y
-    } else {
-        0.0
-    }
+    (elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)))
+        .then_some(now.y - last.y)
 }
 
 /// A lock in play: the target and the locked camera.
@@ -670,6 +671,7 @@ pub struct CameraInputs<'w, 's> {
     mode: Res<'w, CameraMode>,
     view: Option<Res<'w, CameraView>>,
     settings: Res<'w, kuluu_render::GraphicsSettings>,
+    preferences: Res<'w, kuluu_render::CameraPreferences>,
     chase: ResMut<'w, ChaseCamera>,
     step: Res<'w, kuluu_render::camera::CameraStepSmoothing>,
     time: Res<'w, Time>,
@@ -860,10 +862,10 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// inside the reference's distance band and is eased back into the band
 /// outside it ([`follow_free_eye`]); the chase pitch and yaw then follow the
 /// eye. A tilt or a zoom re-seats the eye at the current standoff.
-/// `camera_spring` eases only the boom's wall pull-in, never the bearing. The yaw
+/// `CameraPreferences::spring` eases only the boom's wall pull-in, never the bearing. The yaw
 /// is the direction from the focus to the eye; a frame where something else wrote
 /// chase.yaw (the mouse, the yaw keys, a stair warp) swings the eye around the focus to that yaw at
-/// once, whatever `camera_spring` says. A Q/E turn
+/// once, whatever `CameraPreferences::spring` says. A Q/E turn
 /// is paid separately (ChaseCamera::turn_owed): the rig swings round the
 /// player after it at the catch rate ([`catch_step`]), with the spring on or off.
 ///
@@ -908,6 +910,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         mode,
         view,
         settings,
+        preferences,
         chase,
         step,
         time,
@@ -999,12 +1002,18 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // instead of the follow treating it as player motion that the eye's height hold ignores.
     // A lift deck carries the whole rig: the reference eye keeps its offset from the rider through
     // a rise and a drop, where the free eye alone would ignore the drop.
-    let carried = elevators
+    let ride = elevators
         .as_deref()
         .zip(leash_state.feet)
-        .map_or(0.0, |(elevators, last)| {
-            lift_carry(elevators, last, player_pos)
-        });
+        .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
+    // A rider keeps no trail. Reference observation
+    // (docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json): the
+    // Metalworks lift gate closed between the rider and the eye, and the eye stayed out behind the
+    // rider instead of walking back toward earlier look points, which stay at the old deck height.
+    if ride.is_some() {
+        leash_state.trail.clear();
+    }
+    let carried = ride.unwrap_or(0.0);
     if let Some(last) = leash_state.anchor_rise {
         let reseat = Vec3::Y * (anchor_rise - last + carried);
         let state = &mut *leash_state;
@@ -1080,12 +1089,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // Debug menu Camera_leash row: a pause box in yalms the player moves in
     // without the focus reacting. 0, the default, turns it off.
     let follow_goal = match leash_state.lead_focus {
-        Some(f) if settings.camera_leash_yalms > 0.0 => {
+        Some(f) if preferences.leash_yalms > 0.0 => {
             let held = leash(
                 Vec2::new(f.x, f.z),
                 pivot_xz,
                 0.0,
-                settings.camera_leash_yalms,
+                preferences.leash_yalms,
                 Vec2::ZERO,
             );
             Vec3::new(held.x, player_anchor.y, held.y)
@@ -1488,7 +1497,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
 
     let target = clamped_camera_distance(hit_t, wanted);
 
-    let mut effective = if !settings.camera_spring || chase.snap_to_anchor {
+    let mut effective = if !preferences.spring || chase.snap_to_anchor {
         target
     } else {
         match *smoothed_effective {

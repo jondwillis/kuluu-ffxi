@@ -17,6 +17,7 @@ use crate::hud::list_view;
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list;
 use crate::hud::style::{space, Length, WINDOW_Z};
+use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use kuluu_render_core::components::InGameEntity;
 
 /// Cells along one side of the tabula.
@@ -167,6 +168,7 @@ impl MazeMongerUiPlugin {
 
 impl Plugin for MazeMongerUiPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -491,7 +493,11 @@ fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String]) {
         .spawn((node, background, border))
         .with_children(|pane| {
             for line in lines {
-                pane.spawn(text(line.clone(), theme::TEXT));
+                pane.spawn((
+                    TintedText(line.clone()),
+                    text_font(FONT),
+                    TextColor(theme::TEXT),
+                ));
             }
         });
 }
@@ -579,6 +585,25 @@ fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_element_icon_in_a_detail_line_draws_as_an_icon_cell() {
+        let mut app = App::new();
+        crate::hud::tinted_text::add_tinted_text(&mut app);
+        app.add_systems(Startup, |mut commands: Commands| {
+            let line = format!("{}+1", ffxi_dat::dmsg::ELEMENT_ICON_BASE);
+            commands.spawn(Node::default()).with_children(|parent| {
+                build_detail(parent, &[line]);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let cells = world
+            .query::<&crate::hud::icon_cell::IconCell>()
+            .iter(world)
+            .count();
+        assert_eq!(cells, 1);
+    }
 
     #[test]
     fn a_filter_pill_is_lit_only_under_the_cursor() {

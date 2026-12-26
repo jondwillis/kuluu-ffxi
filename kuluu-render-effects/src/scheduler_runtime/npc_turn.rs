@@ -10,7 +10,9 @@
 //! The reference compares the heading with the last one at rest, and only while no arrival
 //! countdown runs. Without [`kuluu_render_actors::npc_arrival_timing::NpcArrivalTimingPlugin`]
 //! there is no countdown, and the predicted arrival segment stands in for it. An actor with [`kuluu_snapshot::CharFlags::no_turn_routine`] plays none.
-//! The other actor-flag gates of the reference are not modelled.
+//! A rider, an actor that holds a ranged attack and an actor that the running event moved start
+//! none either. A server move does not stop a running routine; its gait clip replaces the turn
+//! clip. An event move stops it.
 
 use super::*;
 use kuluu_render_actors::combat_stance::{heading_turn_direction, TurnDirection};
@@ -44,14 +46,44 @@ pub(super) fn plays_turn_routines(kind: kuluu_snapshot::EntityKind) -> bool {
     )
 }
 
-/// The routine for a turn at rest of one entity.
+/// Whether the pose of `wire` lets it play a turn routine: not mounted and not in the hold of a
+/// ranged attack.
 #[cfg(not(target_arch = "wasm32"))]
-fn turn_routine_of(flags: &kuluu_snapshot::CharFlags, turn: Option<(u8, u8)>) -> Option<[u8; 4]> {
+pub(super) fn pose_allows_turn_routine(wire: &kuluu_snapshot::Entity) -> bool {
+    use ffxi_proto::decode::animation::{CHOCOBO, MOUNT, RANGED};
+    !matches!(wire.animation, CHOCOBO | MOUNT | RANGED)
+}
+
+/// The routine for a turn at rest of one entity. `event_moved` says that the running event owns
+/// its place.
+#[cfg(not(target_arch = "wasm32"))]
+fn turn_routine_of(
+    wire: &kuluu_snapshot::Entity,
+    event_moved: bool,
+    turn: Option<(u8, u8)>,
+) -> Option<[u8; 4]> {
     let (old, new) = turn?;
-    if flags.no_turn_routine {
+    if wire.char_flags.no_turn_routine || event_moved || !pose_allows_turn_routine(wire) {
         return None;
     }
     turn_routine_for(old, new)
+}
+
+/// Removes the turn routines that still run on actor `id`.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn stop_turn_routines(
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    q_scheds: &mut Query<&mut ActiveSchedulers>,
+    id: u32,
+) {
+    let Some(&entity) = tracked.by_id.get(&id) else {
+        return;
+    };
+    if let Ok(mut scheds) = q_scheds.get_mut(entity) {
+        scheds
+            .routines
+            .retain(|routine| !is_turn_routine(routine.name));
+    }
 }
 
 /// The heading change of one entity between two rests, as `(old, new)`. `rests` holds the last
@@ -117,6 +149,7 @@ pub fn dispatch_npc_turn_routines(
     arrival_timing: Option<Res<NpcArrivalTiming>>,
     mut rests: Local<HashMap<u32, u8>>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
+    cutscene: Option<Res<CutsceneActorState>>,
     global: Option<Res<GlobalEffectDir>>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -140,7 +173,10 @@ pub fn dispatch_npc_turn_routines(
                 turn_between_rests(&mut rests, wire.id, wire.heading, !sample.is_chasing())
             })
         };
-        let Some(routine) = turn_routine_of(&wire.char_flags, turn) else {
+        let event_moved = cutscene
+            .as_ref()
+            .is_some_and(|cutscene| cutscene.is_touched(wire.id));
+        let Some(routine) = turn_routine_of(wire, event_moved, turn) else {
             continue;
         };
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -237,13 +273,56 @@ mod tests {
         assert_eq!(turn(64, true), None);
     }
 
+    fn npc() -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id: 7,
+            act_index: 7,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: ffxi_proto::decode::animation::NONE,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+        }
+    }
+
     #[test]
     fn a_flagged_npc_starts_no_turn_routine() {
-        let mut flags = kuluu_snapshot::CharFlags::default();
-        assert_eq!(turn_routine_of(&flags, Some((0, 128))), Some(*b"@tl0"));
-        assert_eq!(turn_routine_of(&flags, None), None);
-        flags.no_turn_routine = true;
-        assert_eq!(turn_routine_of(&flags, Some((0, 128))), None);
+        let mut wire = npc();
+        let half_turn = Some((0, 128));
+        assert_eq!(turn_routine_of(&wire, false, half_turn), Some(*b"@tl0"));
+        assert_eq!(turn_routine_of(&wire, false, None), None);
+        wire.char_flags.no_turn_routine = true;
+        assert_eq!(turn_routine_of(&wire, false, half_turn), None);
+    }
+
+    #[test]
+    fn a_rider_a_ranged_attacker_and_an_event_moved_actor_start_no_turn_routine() {
+        use ffxi_proto::decode::animation::{ATTACK, CHOCOBO, MOUNT, RANGED};
+        let half_turn = Some((0, 128));
+        let mut wire = npc();
+        assert_eq!(turn_routine_of(&wire, true, half_turn), None);
+        for animation in [CHOCOBO, MOUNT, RANGED] {
+            wire.animation = animation;
+            assert_eq!(turn_routine_of(&wire, false, half_turn), None);
+        }
+        wire.animation = ATTACK;
+        assert_eq!(turn_routine_of(&wire, false, half_turn), Some(*b"@tl0"));
     }
 
     #[test]

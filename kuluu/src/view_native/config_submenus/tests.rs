@@ -257,14 +257,14 @@ fn the_timestamp_field_and_the_command_share_one_state() {
 
 #[test]
 fn the_multi_window_field_and_the_chat_layout_share_one_state() {
-    use kuluu_render::graphics_settings::{ChatLayout, GraphicsSettings};
+    use kuluu_render::hud_settings::{ChatLayout, HudSettings};
     let mut app = list_app(ConfigListId::Log(LogWindow::One, RowGroup::Chat), None);
-    app.insert_resource(GraphicsSettings {
+    app.insert_resource(HudSettings {
         chat_layout: ChatLayout::Tabbed,
         ..Default::default()
     });
     app.update();
-    let layout = |app: &App| app.world().resource::<GraphicsSettings>().chat_layout;
+    let layout = |app: &App| app.world().resource::<HudSettings>().chat_layout;
     assert_eq!(value(&app, "multi_window"), 2, "Tabbed reads as OFF");
     assert_eq!(
         layout(&app),
@@ -289,9 +289,7 @@ fn the_multi_window_field_and_the_chat_layout_share_one_state() {
         assert_eq!(layout(&app), want);
         assert_eq!(value(&app, "multi_window"), option);
     }
-    app.world_mut()
-        .resource_mut::<GraphicsSettings>()
-        .chat_layout = ChatLayout::SideBySide;
+    app.world_mut().resource_mut::<HudSettings>().chat_layout = ChatLayout::SideBySide;
     app.update();
     assert_eq!(
         value(&app, "multi_window"),

@@ -21,7 +21,6 @@
 
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use kuluu_render::graphics_settings::ChatLayout;
 use kuluu_render::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindowSettings};
 use kuluu_render::hud::chat_panel::{apply_chat_layout, ChatPalette};
 use kuluu_render::hud::config_page::ConfigFieldValuesExt;
@@ -33,6 +32,7 @@ use kuluu_render::hud::config_submenu::{
     all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigListId,
     ConfigSubmenuPresenterPlugin, ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
 };
+use kuluu_render::hud_settings::ChatLayout;
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::ChatTimestamp;
 use kuluu_render::Bindings;

@@ -3,18 +3,20 @@
 //!
 //! The graphics file is loaded ahead of the window, which opens in the saved mode
 //! ([`LoadedGraphics`]). Every other domain loads when [`ClientConfigurationPlugins`] joins the
-//! app. The stores own their paths, formats and defaults. Disable a `*PersistencePlugin` member
-//! to run a domain read-only.
+//! app. The stores own their paths, formats and defaults, and keep a damaged file aside as
+//! `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
-use kuluu_render::graphics_settings::ChatLayout;
-use kuluu_render::{Bindings, GraphicsSettings, PadBindings};
+use kuluu_render::camera_preferences::CameraPreferences;
+use kuluu_render::hud_settings::ChatLayout;
+use kuluu_render::{Bindings, GraphicsSettings, HudSettings, InputFeedbackSettings, PadBindings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
-use crate::graphics_store::{GraphicsStateRes, GraphicsStore};
+use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
 use crate::keybinds_store::{KeybindsStateRes, KeybindsStore, PersistedKeybinds};
+use crate::padbinds_store::{PadBindsStore, PadBindsStoreRes};
 use crate::platform::PlatformProfile;
 
 /// The saved graphics settings, loaded before the window exists. As a plugin it publishes them
@@ -24,33 +26,45 @@ pub(super) struct LoadedGraphics {
     pub(super) settings: GraphicsSettings,
     store: GraphicsStore,
     preserved_chat_layout: Option<ChatLayout>,
+    stored_camera: CameraPreferences,
+    feedback: InputFeedbackSettings,
+    hud: HudSettings,
 }
 
 impl LoadedGraphics {
     pub(super) fn load(profile: &PlatformProfile, baseline: bool) -> Self {
-        let (settings, store) = crate::graphics_store::load_or_default();
-        Self::prepare(settings, store, profile, baseline)
+        let (stored, store) = crate::graphics_store::load_or_default();
+        Self::prepare(stored, store, profile, baseline)
     }
 
     /// Applies the host's first-run defaults and the baseline chat layout to loaded settings.
     fn prepare(
-        mut settings: GraphicsSettings,
+        stored: StoredSettings,
         store: GraphicsStore,
         profile: &PlatformProfile,
         baseline: bool,
     ) -> Self {
+        let StoredSettings {
+            graphics: mut settings,
+            camera: stored_camera,
+            feedback,
+            mut hud,
+        } = stored;
         crate::platform::defaults::apply_form_factor_defaults(
             profile,
             store.path().exists(),
             &mut settings,
         );
         let preserved_chat_layout = baseline
-            .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut settings.chat_layout))
+            .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut hud.chat_layout))
             .flatten();
         Self {
             settings,
             store,
             preserved_chat_layout,
+            stored_camera,
+            feedback,
+            hud,
         }
     }
 }
@@ -58,9 +72,12 @@ impl LoadedGraphics {
 impl Plugin for LoadedGraphics {
     fn build(&self, app: &mut App) {
         app.insert_resource(self.settings.clone())
+            .insert_resource(self.feedback.clone())
+            .insert_resource(self.hud.clone())
             .insert_resource(GraphicsStateRes {
                 store: self.store.clone(),
                 preserved_chat_layout: self.preserved_chat_layout,
+                stored_camera: self.stored_camera.clone(),
             });
     }
 }
@@ -119,8 +136,6 @@ impl Plugin for AudioPersistencePlugin {
     }
 }
 
-/// The key bindings. Their consumers save through [`KeybindsStateRes`], so this domain has no
-/// separate persistence member.
 #[derive(Clone)]
 struct KeybindsConfigurationPlugin {
     bindings: Bindings,
@@ -153,13 +168,46 @@ impl Plugin for KeybindsConfigurationPlugin {
     }
 }
 
+pub(super) struct KeybindsPersistencePlugin;
+
+impl Plugin for KeybindsPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            crate::keybinds_store::persist_keybinds_on_change
+                .run_if(resource_exists::<KeybindsStateRes>),
+        );
+    }
+}
+
 struct PadBindsConfigurationPlugin {
     bindings: PadBindings,
+    store: PadBindsStore,
+}
+
+impl PadBindsConfigurationPlugin {
+    fn load() -> Self {
+        let (bindings, store) = crate::padbinds_store::load_or_default();
+        Self { bindings, store }
+    }
 }
 
 impl Plugin for PadBindsConfigurationPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.bindings.clone());
+        app.insert_resource(self.bindings.clone())
+            .insert_resource(PadBindsStoreRes(self.store.clone()));
+    }
+}
+
+pub(super) struct PadBindsPersistencePlugin;
+
+impl Plugin for PadBindsPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            crate::padbinds_store::persist_padbinds_on_change
+                .run_if(resource_exists::<PadBindsStoreRes>),
+        );
     }
 }
 
@@ -190,9 +238,7 @@ impl ClientConfigurationPlugins {
             graphics,
             audio: AudioConfigurationPlugin::new(audio, audio_store, mute),
             keybinds: KeybindsConfigurationPlugin::load(),
-            pad: PadBindsConfigurationPlugin {
-                bindings: crate::padbinds_store::load_or_default(),
-            },
+            pad: PadBindsConfigurationPlugin::load(),
         }
     }
 }
@@ -205,7 +251,9 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(self.audio)
             .add(AudioPersistencePlugin)
             .add(self.keybinds)
+            .add(KeybindsPersistencePlugin)
             .add(self.pad)
+            .add(PadBindsPersistencePlugin)
             .add(OverlayRegistryPlugin)
             .add(crate::marker_store::MarkerStorePlugin)
             .add(crate::item_order_store::ItemOrderStorePlugin)
@@ -224,7 +272,7 @@ impl PluginGroup for ClientConfigurationPlugins {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::padbinds_store::{PadBindsStore, PersistedPadBinds};
+    use crate::padbinds_store::PersistedPadBinds;
     use crate::platform::FormFactor;
     use kuluu_render::Preset;
     use std::path::{Path, PathBuf};
@@ -250,22 +298,51 @@ mod tests {
 
     fn graphics(path: &Path, profile: &PlatformProfile, baseline: bool) -> LoadedGraphics {
         let store = GraphicsStore::new(path);
-        let settings = crate::graphics_store::load_or_default_from(&store);
-        LoadedGraphics::prepare(settings, store, profile, baseline)
+        let stored = crate::graphics_store::load_or_default_from(&store);
+        LoadedGraphics::prepare(stored, store, profile, baseline)
+    }
+
+    /// Camera values that an older build saved must not change the camera.
+    #[test]
+    fn stored_camera_values_do_not_override_the_baseline() {
+        let path = tmp_path("camera");
+        std::fs::write(
+            &path,
+            br#"{"camera_spring": false, "camera_leash_yalms": 3.0}"#,
+        )
+        .unwrap();
+        for baseline in [false, true] {
+            let mut app = App::new();
+            app.add_plugins((
+                graphics(&path, &PlatformProfile::default(), baseline),
+                kuluu_render::client_settings::ClientSettingsPlugin,
+            ));
+            assert_eq!(
+                *app.world().resource::<CameraPreferences>(),
+                CameraPreferences::default()
+            );
+        }
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
     fn saved_settings_round_trip_through_each_domain() {
         let path = tmp_path("graphics");
-        let saved = GraphicsSettings {
-            ui_scale: 1.5,
-            fullscreen: true,
+        let saved = StoredSettings {
+            graphics: GraphicsSettings {
+                fullscreen: true,
+                ..default()
+            },
+            hud: HudSettings {
+                ui_scale: 1.5,
+                ..default()
+            },
             ..default()
         };
         GraphicsStore::new(&path).save(&saved).unwrap();
-        let loaded = graphics(&path, &PlatformProfile::default(), false).settings;
-        assert_eq!(loaded.ui_scale, 1.5);
-        assert!(loaded.fullscreen);
+        let loaded = graphics(&path, &PlatformProfile::default(), false);
+        assert_eq!(loaded.hud.ui_scale, 1.5);
+        assert!(loaded.settings.fullscreen);
         let _ = std::fs::remove_file(&path);
 
         let path = tmp_path("audio");
@@ -301,25 +378,47 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
+    fn defaults_from_every_domain(path_of: impl Fn(&str) -> PathBuf, kept: bool) {
+        let check = |path: &Path| {
+            let mut aside = path.as_os_str().to_owned();
+            aside.push(".damaged");
+            let aside = PathBuf::from(aside);
+            assert!(!path.exists());
+            assert_eq!(aside.exists(), kept);
+            let _ = std::fs::remove_file(aside);
+        };
+        let path = path_of("graphics");
+        assert_eq!(
+            graphics(&path, &PlatformProfile::default(), false).settings,
+            GraphicsSettings::default()
+        );
+        check(&path);
+        let path = path_of("audio");
+        assert_eq!(
+            crate::audio_store::load_or_default_from(&AudioStore::new(&path)),
+            AudioMuteState::default()
+        );
+        check(&path);
+        let path = path_of("keybinds");
+        let (_, keys) = crate::keybinds_store::load_or_default_from(&KeybindsStore::new(&path));
+        assert_eq!(keys, PersistedKeybinds::from_preset(Preset::FIRST_RUN));
+        check(&path);
+        let path = path_of("pad");
+        assert_eq!(
+            crate::padbinds_store::load_or_default_from(&PadBindsStore::new(&path)),
+            PadBindings::retail()
+        );
+        check(&path);
+    }
+
     #[test]
-    fn a_missing_or_damaged_file_gives_the_defaults() {
-        for path in [tmp_path("absent"), damaged("damaged")] {
-            assert_eq!(
-                graphics(&path, &PlatformProfile::default(), false).settings,
-                GraphicsSettings::default()
-            );
-            assert_eq!(
-                crate::audio_store::load_or_default_from(&AudioStore::new(&path)),
-                AudioMuteState::default()
-            );
-            let (_, keys) = crate::keybinds_store::load_or_default_from(&KeybindsStore::new(&path));
-            assert_eq!(keys, PersistedKeybinds::from_preset(Preset::FIRST_RUN));
-            assert_eq!(
-                crate::padbinds_store::load_or_default_from(&PadBindsStore::new(&path)),
-                PadBindings::retail()
-            );
-            let _ = std::fs::remove_file(&path);
-        }
+    fn a_missing_file_gives_the_defaults() {
+        defaults_from_every_domain(tmp_path, false);
+    }
+
+    #[test]
+    fn a_damaged_file_gives_the_defaults_and_is_kept_aside() {
+        defaults_from_every_domain(damaged, true);
     }
 
     #[test]
@@ -331,7 +430,7 @@ mod tests {
         let path = tmp_path("deck");
         assert!(graphics(&path, &deck, false).settings.fullscreen);
         GraphicsStore::new(&path)
-            .save(&GraphicsSettings::default())
+            .save(&StoredSettings::default())
             .unwrap();
         assert!(!graphics(&path, &deck, false).settings.fullscreen);
         let _ = std::fs::remove_file(&path);
@@ -341,13 +440,16 @@ mod tests {
     fn the_baseline_load_keeps_the_tabbed_layout_for_the_next_save() {
         let path = tmp_path("layout");
         GraphicsStore::new(&path)
-            .save(&GraphicsSettings {
-                chat_layout: ChatLayout::Tabbed,
+            .save(&StoredSettings {
+                hud: HudSettings {
+                    chat_layout: ChatLayout::Tabbed,
+                    ..default()
+                },
                 ..default()
             })
             .unwrap();
         let loaded = graphics(&path, &PlatformProfile::default(), true);
-        assert_eq!(loaded.settings.chat_layout, ChatLayout::Unified);
+        assert_eq!(loaded.hud.chat_layout, ChatLayout::Unified);
         assert_eq!(loaded.preserved_chat_layout, Some(ChatLayout::Tabbed));
         let _ = std::fs::remove_file(&path);
     }
@@ -385,6 +487,31 @@ mod tests {
     }
 
     #[test]
+    fn keybinds_are_written_only_with_their_persistence_member() {
+        for persist in [false, true] {
+            let path = tmp_path("persist-keybinds");
+            let persisted = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
+            let mut app = App::new();
+            app.add_plugins(KeybindsConfigurationPlugin {
+                bindings: persisted.clone().into_bindings(),
+                persisted,
+                store: KeybindsStore::new(&path),
+            });
+            if persist {
+                app.add_plugins(KeybindsPersistencePlugin);
+            }
+            app.update();
+            assert!(!path.exists(), "startup writes nothing");
+            app.world_mut()
+                .resource_mut::<KeybindsStateRes>()
+                .apply_preset(Preset::Standard);
+            app.update();
+            assert_eq!(path.exists(), persist);
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+
+    #[test]
     fn each_persistence_member_can_be_disabled_alone() {
         let path = tmp_path("group");
         let group = ClientConfigurationPlugins {
@@ -397,6 +524,7 @@ mod tests {
             },
             pad: PadBindsConfigurationPlugin {
                 bindings: PadBindings::retail(),
+                store: PadBindsStore::new(&path),
             },
         }
         .build()

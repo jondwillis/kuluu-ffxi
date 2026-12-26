@@ -38,15 +38,20 @@ pub(super) fn from_keyboard(ev: &KeyboardInput) -> Option<LobbyKey> {
     (!ev.repeat || repeats).then_some(key)
 }
 
-pub(super) fn from_pad(nav: &LauncherNav) -> Option<LobbyKey> {
+/// The lobby key for a pad message: the directions only. Launcher focus
+/// navigation owns Confirm and Cancel: it answers them on the focused widget,
+/// or sends the Enter or Escape that [`from_keyboard`] reads. Reading them here
+/// too would make one press act twice.
+fn from_pad(nav: &LauncherNav) -> Option<LobbyKey> {
     match nav {
         LauncherNav::Move(NavDir::Up) => Some(LobbyKey::Up),
         LauncherNav::Move(NavDir::Down) => Some(LobbyKey::Down),
         LauncherNav::Move(NavDir::Left) => Some(LobbyKey::Left),
         LauncherNav::Move(NavDir::Right) => Some(LobbyKey::Right),
-        LauncherNav::Confirm => Some(LobbyKey::Confirm),
-        LauncherNav::Cancel => Some(LobbyKey::Cancel),
-        LauncherNav::Page(_) | LauncherNav::Secondary => None,
+        LauncherNav::Confirm
+        | LauncherNav::Cancel
+        | LauncherNav::Page(_)
+        | LauncherNav::Secondary => None,
     }
 }
 
@@ -63,6 +68,36 @@ pub(super) fn read(
         .collect()
 }
 
+/// Pad presses as the running lobby sees them, for screen tests.
+#[cfg(test)]
+pub(super) mod pad_press {
+    use bevy::input::keyboard::KeyboardInput;
+    use bevy::input_focus::{InputFocus, InputFocusVisible};
+    use bevy::prelude::*;
+    use bevy::window::PrimaryWindow;
+
+    use crate::view_native::gamepad_input::LauncherNav;
+    use crate::view_native::launcher_ui::common::{launcher_focus_nav_system, LauncherFocusMode};
+    use crate::view_native::launcher_ui::steam_keyboard::OskRequest;
+
+    /// Adds launcher focus navigation ahead of the screen systems in `Update`.
+    pub fn add_focus_nav(app: &mut App) {
+        app.add_message::<LauncherNav>()
+            .add_message::<KeyboardInput>()
+            .add_message::<OskRequest>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<LauncherFocusMode>()
+            .add_systems(PreUpdate, launcher_focus_nav_system);
+        app.world_mut().spawn(PrimaryWindow);
+    }
+
+    pub fn press(app: &mut App, nav: LauncherNav) {
+        app.world_mut().write_message(nav);
+        app.update();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -77,6 +112,16 @@ mod tests {
             repeat,
             window: Entity::PLACEHOLDER,
         }
+    }
+
+    #[test]
+    fn the_pad_gives_directions_and_leaves_confirm_and_cancel_to_focus_navigation() {
+        assert_eq!(
+            from_pad(&LauncherNav::Move(NavDir::Left)),
+            Some(LobbyKey::Left)
+        );
+        assert_eq!(from_pad(&LauncherNav::Confirm), None);
+        assert_eq!(from_pad(&LauncherNav::Cancel), None);
     }
 
     #[test]

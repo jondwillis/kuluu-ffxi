@@ -19,8 +19,9 @@ fn route_app_at(triangles: Vec<[Vec3; 3]>, player: Vec3, frame_secs: f64) -> (Ap
             std::time::Duration::from_secs_f64(frame_secs),
         ))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())

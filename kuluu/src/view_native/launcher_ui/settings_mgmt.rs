@@ -27,7 +27,7 @@ use kuluu_render::hud::typography::MenuLabelFace;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
-use super::common::{hint, row, DefaultFocusTarget};
+use super::common::{hint, row, DefaultFocusTarget, PadDirectionOwner};
 use super::lobby::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::lobby::help_bar::{self, LobbyHelpText};
 use super::lobby::question_box;
@@ -38,6 +38,7 @@ use super::lobby_dialog::{
 };
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
+use crate::view_native::gamepad_input::{LauncherNav, NavDir};
 use crate::view_native::DatRootRes;
 
 /// Lobby text entries for Settings Management on game 30261102_0.
@@ -182,68 +183,69 @@ pub(crate) struct SettingsManagementPlugin;
 
 impl Plugin for SettingsManagementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            OnEnter(LauncherState::SettingsSlots),
-            (spawn_picker, hide_roster_options),
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsSlots),
-            (despawn_root, show_roster_options),
-        )
-        .add_systems(
-            OnEnter(LauncherState::SettingsConfirm),
-            (spawn_confirm, hide_roster_options),
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsConfirm),
-            (despawn_root, show_roster_options),
-        )
-        .add_systems(
-            OnEnter(LauncherState::SettingsNotice),
-            (spawn_result_notice, hide_roster_options),
-        )
-        .add_systems(
-            OnExit(LauncherState::SettingsNotice),
-            (despawn_root, show_roster_options),
-        )
-        .add_systems(
-            Update,
-            (picker_keys_system, light_focused_answer, picker_help_system)
-                .chain()
-                .run_if(in_state(LauncherState::SettingsSlots)),
-        )
-        .add_systems(
-            Update,
-            (
-                confirm_keys_system,
-                light_focused_answer,
-                confirm_help_system,
+        app.add_message::<LauncherNav>()
+            .add_systems(
+                OnEnter(LauncherState::SettingsSlots),
+                (spawn_picker, hide_roster_options),
             )
-                .chain()
-                .run_if(in_state(LauncherState::SettingsConfirm)),
-        )
-        .add_systems(
-            Update,
-            (
-                list_keys_system.in_set(LobbyInputSet::Screen),
-                list_help_system,
-                light_list_pills_system.after(return_to_options_system),
+            .add_systems(
+                OnExit(LauncherState::SettingsSlots),
+                (despawn_root, show_roster_options),
             )
-                .run_if(in_state(LauncherState::CharList)),
-        )
-        .init_resource::<ReturnToOptions>()
-        .add_systems(
-            Update,
-            return_to_options_system
-                .after(super::common::focus_default_target_system)
-                .run_if(in_state(LauncherState::CharList)),
-        )
-        .add_systems(
-            Update,
-            gate_list_buttons.before(super::common::reconcile_focus_system),
-        )
-        .add_message::<CharacterSettingsReplaced>()
-        .add_systems(Update, forget_replaced_settings_system);
+            .add_systems(
+                OnEnter(LauncherState::SettingsConfirm),
+                (spawn_confirm, hide_roster_options),
+            )
+            .add_systems(
+                OnExit(LauncherState::SettingsConfirm),
+                (despawn_root, show_roster_options),
+            )
+            .add_systems(
+                OnEnter(LauncherState::SettingsNotice),
+                (spawn_result_notice, hide_roster_options),
+            )
+            .add_systems(
+                OnExit(LauncherState::SettingsNotice),
+                (despawn_root, show_roster_options),
+            )
+            .add_systems(
+                Update,
+                (picker_keys_system, light_focused_answer, picker_help_system)
+                    .chain()
+                    .run_if(in_state(LauncherState::SettingsSlots)),
+            )
+            .add_systems(
+                Update,
+                (
+                    confirm_keys_system,
+                    light_focused_answer,
+                    confirm_help_system,
+                )
+                    .chain()
+                    .run_if(in_state(LauncherState::SettingsConfirm)),
+            )
+            .add_systems(
+                Update,
+                (
+                    list_keys_system.in_set(LobbyInputSet::Screen),
+                    list_help_system,
+                    light_list_pills_system.after(return_to_options_system),
+                )
+                    .run_if(in_state(LauncherState::CharList)),
+            )
+            .init_resource::<ReturnToOptions>()
+            .add_systems(
+                Update,
+                return_to_options_system
+                    .after(super::common::focus_default_target_system)
+                    .run_if(in_state(LauncherState::CharList)),
+            )
+            .add_systems(
+                Update,
+                gate_list_buttons.before(super::common::reconcile_focus_system),
+            )
+            .add_message::<CharacterSettingsReplaced>()
+            .add_systems(Update, forget_replaced_settings_system);
     }
 }
 
@@ -421,7 +423,8 @@ fn start(
 }
 
 /// Numpad + moves focus to Load, and Left and Right move within the pair.
-/// Shift+Alt+Ctrl+D asks to reset the highlighted character's settings. A
+/// While the roster owns the pad directions, the pad does the same two things
+/// with its North button and d-pad. Shift+Alt+Ctrl+D asks to reset the highlighted character's settings. A
 /// prompt over the roster takes these keys, and its name entry uses Numpad +.
 fn list_keys_system(
     mut events: MessageReader<KeyboardInput>,
@@ -431,10 +434,29 @@ fn list_keys_system(
     mut focus: ResMut<InputFocus>,
     mut visible: ResMut<InputFocusVisible>,
     mut commands: Commands,
+    mut pad: MessageReader<LauncherNav>,
+    directions: PadDirectionOwner,
 ) {
     if prompt.is_some_and(|prompt| prompt.0) {
         events.clear();
+        pad.clear();
         return;
+    }
+    for nav in pad.read() {
+        if !directions.claimed() {
+            continue;
+        }
+        let on_pair = focus.get().is_some_and(|e| buttons.contains(e));
+        let want = match nav {
+            LauncherNav::Secondary => SettingsMode::Load,
+            LauncherNav::Move(NavDir::Left) if on_pair => SettingsMode::Load,
+            LauncherNav::Move(NavDir::Right) if on_pair => SettingsMode::Save,
+            _ => continue,
+        };
+        if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == want) {
+            focus.set(e, FocusCause::Navigated);
+            visible.0 = true;
+        }
     }
     let held = |a: KeyCode, b: KeyCode| keys.pressed(a) || keys.pressed(b);
     for ev in events.read() {
@@ -1025,6 +1047,7 @@ mod tests {
                 .init_resource::<InputFocus>()
                 .init_resource::<InputFocusVisible>()
                 .insert_resource(LobbyPromptOpen(prompt_open))
+                .add_message::<LauncherNav>()
                 .add_systems(Update, list_keys_system);
             let load = app.world_mut().spawn(ListButton(SettingsMode::Load)).id();
             app.world_mut().write_message(KeyboardInput {
@@ -1038,6 +1061,33 @@ mod tests {
             app.update();
             let focused = app.world().resource::<InputFocus>().get();
             assert_eq!(focused, (!prompt_open).then_some(load));
+        }
+    }
+
+    #[test]
+    fn the_pad_reaches_the_roster_pills_as_the_keyboard_does() {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .insert_state(LauncherState::CharList)
+            .add_message::<KeyboardInput>()
+            .add_message::<LauncherNav>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .add_systems(Update, list_keys_system);
+        app.world_mut()
+            .spawn(super::super::common::OwnsPadDirections);
+        let load = app.world_mut().spawn(ListButton(SettingsMode::Load)).id();
+        let save = app.world_mut().spawn(ListButton(SettingsMode::Save)).id();
+        for (nav, focused) in [
+            (LauncherNav::Move(NavDir::Right), None),
+            (LauncherNav::Secondary, Some(load)),
+            (LauncherNav::Move(NavDir::Right), Some(save)),
+            (LauncherNav::Move(NavDir::Left), Some(load)),
+        ] {
+            app.world_mut().write_message(nav);
+            app.update();
+            assert_eq!(app.world().resource::<InputFocus>().get(), focused);
         }
     }
 

@@ -13,7 +13,7 @@ use crate::hud::chat_panel::ChatKind;
 use crate::hud::pixel_shape;
 use crate::hud::style::{self, theme};
 use crate::hud::typography::MenuLabelFace;
-use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Title of the bar while the Log Window mode is active.
@@ -338,7 +338,7 @@ fn spawn_tab_edge(cell: &mut ChildSpawnerCommands) {
 fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
-    graphics: Option<Res<GraphicsSettings>>,
+    hud: Option<Res<HudSettings>>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
     mut cells: Query<
         (&FullLogTabCell, &mut Node, &mut BackgroundColor, &Children),
@@ -350,7 +350,7 @@ fn update_tab_strip(
         InputMode::PassiveCursor(s) => s.full_log_tab,
         _ => 0,
     };
-    let layout = graphics.map(|g| g.chat_layout).unwrap_or_default();
+    let layout = hud.map(|g| g.chat_layout).unwrap_or_default();
     let count = full_log_tabs(layout).len();
     let want = if *view == LogViewMode::FullScreen {
         Display::Flex
@@ -550,7 +550,7 @@ mod tests {
             full_log_tab: 1,
             ..PassiveCursorState::fresh_chat()
         }))
-        .insert_resource(GraphicsSettings {
+        .insert_resource(HudSettings {
             chat_layout: ChatLayout::SideBySide,
             ..Default::default()
         })

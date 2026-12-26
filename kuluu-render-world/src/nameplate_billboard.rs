@@ -406,6 +406,7 @@ pub struct RasterInputs<'w> {
     /// Selects the arrival owner. Only the baseline owner withholds models at zone arrival.
     pub enhanced_owners:
         Option<Res<'w, kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
+    pub hud: Res<'w, kuluu_render_core::hud_settings::HudSettings>,
 }
 
 impl RasterInputs<'_> {
@@ -940,7 +941,7 @@ pub fn update_nameplate_billboards_system(
             &rec.entity,
             ctx,
             &raster.name_colors,
-            settings.mob_hp_under,
+            raster.hud.mob_hp_under,
             event_colours.get(&np.entity_id).copied(),
         );
         let effective_name = raster
@@ -2350,6 +2351,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<kuluu_render_gfx::graphics::settings::GraphicsSettings>()
+            .init_resource::<kuluu_render_core::hud_settings::HudSettings>()
             .init_resource::<CameraMode>()
             .init_resource::<Time>()
             .init_resource::<Target>()
@@ -2508,6 +2510,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<kuluu_render_gfx::graphics::settings::GraphicsSettings>()
+            .init_resource::<kuluu_render_core::hud_settings::HudSettings>()
             .init_resource::<CameraMode>()
             .init_resource::<Time>()
             .init_resource::<Target>()
@@ -3561,6 +3564,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<kuluu_render_gfx::graphics::settings::GraphicsSettings>()
+            .init_resource::<kuluu_render_core::hud_settings::HudSettings>()
             .init_resource::<CameraMode>()
             .init_resource::<Time>()
             .init_resource::<Target>()

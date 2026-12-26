@@ -1602,7 +1602,7 @@ mod tests {
         app.init_resource::<Assets<Image>>()
             .init_resource::<SceneState>()
             .init_resource::<Time>()
-            .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+            .add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
             .init_resource::<chat_panel::ActiveChatTab>()
             .init_resource::<chat_panel::ChatScroll>()
             .init_resource::<chat_panel::BattleScroll>()

@@ -105,9 +105,15 @@ impl ChosenSlot<'_> {
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::super::input::pad_press;
+    use super::super::model::SLOT_COUNT;
+    use super::super::view::RosterRoot;
     use super::*;
+    use crate::view_native::gamepad_input::NavDir;
     use bevy::input::keyboard::{Key, KeyboardInput};
     use bevy::input::ButtonState;
+    use bevy::input_focus::tab_navigation::TabIndex;
+    use bevy::ui::{ComputedNode, UiGlobalTransform};
     use kuluu_session::lobby_client::CharSlot;
 
     fn enter(app: &mut App) {
@@ -256,5 +262,84 @@ mod tests {
                 "{key_code:?}"
             );
         }
+    }
+
+    /// The pad's Left and Right move the grid cursor from every slot as the
+    /// arrow keys do, with a pill in reach of spatial focus navigation.
+    #[test]
+    fn pad_left_and_right_move_the_grid_cursor_as_the_arrows_do() {
+        let mut app = roster_app();
+        pad_press::add_focus_nav(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        app.world_mut().spawn(RosterRoot);
+        app.world_mut().spawn((
+            TabIndex(0),
+            ComputedNode {
+                size: Vec2::new(100.0, 30.0),
+                ..default()
+            },
+            UiGlobalTransform::default(),
+            InheritedVisibility::VISIBLE,
+        ));
+        app.update();
+        for slot in 0..SLOT_COUNT {
+            for (dir, key_code, logical_key) in [
+                (NavDir::Left, KeyCode::ArrowLeft, Key::ArrowLeft),
+                (NavDir::Right, KeyCode::ArrowRight, Key::ArrowRight),
+            ] {
+                app.world_mut().resource_mut::<RosterCursor>().0 = slot;
+                app.world_mut().write_message(KeyboardInput {
+                    key_code,
+                    logical_key,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+                app.update();
+                let by_key = *app.world().resource::<RosterCursor>();
+
+                app.world_mut().resource_mut::<RosterCursor>().0 = slot;
+                pad_press::press(&mut app, LauncherNav::Move(dir));
+                assert_eq!(
+                    *app.world().resource::<RosterCursor>(),
+                    by_key,
+                    "slot {slot} {dir:?}"
+                );
+                assert_ne!(by_key.0, slot);
+                assert!(app.world().resource::<InputFocus>().get().is_none());
+            }
+        }
+    }
+
+    /// With a Load or Save pill focused, one pad Cancel only hands the keys
+    /// back to the grid; the next one leaves the roster.
+    #[test]
+    fn one_pad_press_is_one_action_on_the_roster() {
+        let mut app = roster_app();
+        pad_press::add_focus_nav(&mut app);
+        cues::capture(&mut app);
+        goto(&mut app, LauncherState::CharList);
+        app.update();
+        let button = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(button, bevy::input_focus::FocusCause::Navigated);
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert!(app.world().resource::<InputFocus>().get().is_none());
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Unchanged
+        ));
+        assert!(cues::played(&mut app).is_empty());
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(cues::played(&mut app), [2]);
+        assert!(matches!(
+            *app.world().resource::<NextState<LauncherState>>(),
+            NextState::Pending(LauncherState::CharDeleteConfirm)
+        ));
     }
 }

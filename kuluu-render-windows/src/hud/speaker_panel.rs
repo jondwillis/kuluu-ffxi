@@ -35,7 +35,7 @@ use super::chat_panel::{
 use super::config_page::ConfigFieldValuesExt;
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD, STATE_MASK};
 use super::style::{self, theme};
-use kuluu_render_core::graphics_settings::GraphicsSettings;
+use kuluu_render_core::hud_settings::HudSettings;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
@@ -256,24 +256,20 @@ pub fn update_speaker_panel(
     mode: Res<InputMode>,
     active: Res<ActiveChatTab>,
     holds: Res<SpeakerHolds>,
-    (graphics, log_settings): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    (hud, log_settings): (Res<HudSettings>, Option<Res<ChatLogSettings>>),
     mut panels: Query<(&ChatPanel, &mut SpeakerPanel, &mut ChatPanelDecay)>,
 ) {
     let now = time.elapsed_secs();
     let log = log_settings.as_deref().copied().unwrap_or_default();
     let server_total = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
     for (panel, mut speaker, mut decay) in &mut panels {
-        let view = log.panel_view(panel.kind, graphics.chat_layout);
+        let view = log.panel_view(panel.kind, hud.chat_layout);
         let lifetime = view.settings.secs_per_row();
         let full_log = mode.passive_cursor().is_some_and(|s| {
             s.chat_expanded
                 && matches!(s.focus, PassiveCursorFocus::Chat)
                 && panel.kind
-                    == super::log_view::full_log_kind(
-                        s.full_log_tab,
-                        graphics.chat_layout,
-                        active.0,
-                    )
+                    == super::log_view::full_log_kind(s.full_log_tab, hud.chat_layout, active.0)
         });
         let entry = ZoneEntry::current(&state.snapshot);
         if full_log || (entry.is_some() && entry != speaker.seen_zone_entry) {
@@ -301,11 +297,8 @@ pub fn update_speaker_panel(
             .map(|(_, line)| line)
             .chain(&toasts[toasts.len() - new_toasts..]);
         for line in arrivals {
-            let accepted = log.panel_accepts(panel.kind, line.channel, graphics.chat_layout)
-                && kuluu_render_core::snapshot::chat_line_visible(
-                    line.channel,
-                    graphics.debug_chat,
-                );
+            let accepted = log.panel_accepts(panel.kind, line.channel, hud.chat_layout)
+                && kuluu_render_core::snapshot::chat_line_visible(line.channel, hud.debug_chat);
             if accepted && !full_log {
                 speaker
                     .log

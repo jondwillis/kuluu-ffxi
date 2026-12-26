@@ -31,7 +31,7 @@ fn key_items_row(app: &App) -> usize {
 
 fn app(with_window: bool) -> App {
     let mut app = App::new();
-    app.init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+    app.add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
         .init_resource::<crate::hud::HudPanels>()
         .init_resource::<crate::hud::network_status::NetStatusVisible>()
         .init_resource::<SceneState>()

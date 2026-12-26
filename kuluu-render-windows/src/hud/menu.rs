@@ -4,9 +4,10 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
 use crate::hud::style;
+use kuluu_render_core::client_settings::SettingField;
 use kuluu_render_core::graphics_settings::{
-    config_rows, dlss_config_rows, graphics_rows, GraphicsField, GraphicsSection, GraphicsSettings,
-    MenuRow, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
+    config_rows, dlss_config_rows, graphics_rows, GraphicsSection, GraphicsSettings, MenuRow,
+    CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
 };
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
 
@@ -515,8 +516,8 @@ pub const RETAIL_MOB_HP_UNDER: &str = "Mob HP Under";
 pub const RETAIL_KNOCKBACK: &str = "Knockback";
 /// Retail+ camera leash row: the chase camera's focus dead zone in yalms
 /// (camera_collision.rs resolve_camera). Left/Right step it by
-/// CAMERA_LEASH_STEP_YALMS; 0 turns the leash off. Persists in
-/// GraphicsSettings.
+/// CAMERA_LEASH_STEP_YALMS; 0 turns the leash off. It lasts for the
+/// session.
 pub const RETAIL_CAMERA_LEASH: &str = "Camera_leash";
 
 const DEBUG_ENTRIES: &[&str] = &[
@@ -570,7 +571,7 @@ pub fn settings_field_at(
     kind: MenuKind,
     slot: usize,
     dlss_supported: bool,
-) -> Option<GraphicsField> {
+) -> Option<SettingField> {
     settings_row_at(kind, slot, dlss_supported)?.field()
 }
 
@@ -2285,7 +2286,7 @@ fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<Pan
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update_main_menu(
     mode: Res<InputMode>,
-    settings: kuluu_render_core::graphics_settings::GraphicsLevers,
+    settings: kuluu_render_core::client_settings::SettingsReader,
     panels: Res<crate::hud::HudPanels>,
     net_status: Res<crate::hud::network_status::NetStatusVisible>,
     vana_clock: Option<Res<kuluu_render_core::vana_time::VanaClock>>,
@@ -2411,7 +2412,12 @@ pub(super) fn update_main_menu(
             .collect();
     } else {
         let (total, viewport_start) = paged_viewport(view.kind, &dynamic).unwrap_or_else(|| {
-            resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported)
+            resolve_viewport(
+                view.kind,
+                view.cursor,
+                &dynamic,
+                settings.graphics.dlss_supported,
+            )
         });
         let window = visible_window(view.kind, total).min(MAX_ENTRY_COUNT);
         let clock_debug_hold = vana_clock
@@ -2449,7 +2455,7 @@ pub(super) fn update_main_menu(
             {
                 entry_label(view.kind, list_idx, &dynamic).to_string()
             } else {
-                entries_for(view.kind, settings.dlss_supported, &dynamic)
+                entries_for(view.kind, settings.graphics.dlss_supported, &dynamic)
                     .get(list_idx)
                     .copied()
                     .unwrap_or("<unknown>")
@@ -2534,7 +2540,6 @@ pub(super) fn update_main_menu(
                     list_idx,
                     &label_owned,
                     &settings,
-                    settings.owners(),
                     &panels,
                     net_status.0,
                     sound_on,
@@ -2798,8 +2803,7 @@ fn format_row_body(
     kind: MenuKind,
     slot: usize,
     label: &str,
-    settings: &GraphicsSettings,
-    owners: kuluu_render_core::graphics_settings::EnhancedGraphicsOwners,
+    settings: &kuluu_render_core::client_settings::SettingsReader,
     panels: &crate::hud::HudPanels,
     net_status_on: bool,
     sound_on: bool,
@@ -2809,11 +2813,11 @@ fn format_row_body(
 ) -> String {
     match kind {
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => {
-            match settings_field_at(kind, slot, settings.dlss_supported) {
+            match settings_field_at(kind, slot, settings.graphics.dlss_supported) {
                 Some(field) => format!(
                     "{:<16}[{}]",
                     format!("{}:", field.label()),
-                    owners.value_label(settings, field)
+                    settings.value_label(field)
                 ),
                 None => label.to_string(),
             }
@@ -2828,9 +2832,9 @@ fn format_row_body(
             } else if label == RETAIL_DLSS_MENU {
                 format!(
                     "{label:<14}[{}]",
-                    if !settings.dlss_supported {
+                    if !settings.graphics.dlss_supported {
                         "N/A"
-                    } else if settings.dlss_menu_enabled {
+                    } else if settings.graphics.dlss_menu_enabled {
                         "on"
                     } else {
                         "off"
@@ -2841,14 +2845,18 @@ fn format_row_body(
                 if label == RETAIL_MOB_HP_UNDER {
                     return format!(
                         "{label:<14}[{}]",
-                        if settings.mob_hp_under { "on" } else { "off" }
+                        if settings.hud.mob_hp_under {
+                            "on"
+                        } else {
+                            "off"
+                        }
                     );
                 }
                 #[cfg(feature = "enhanced-ignore-knockback-self")]
                 if label == RETAIL_KNOCKBACK {
                     return format!(
                         "{label:<14}[{}]",
-                        if settings.ignore_knockback_self {
+                        if settings.feedback.ignore_knockback_self {
                             "off"
                         } else {
                             "on"
@@ -2856,7 +2864,7 @@ fn format_row_body(
                     );
                 }
                 if label == RETAIL_CAMERA_LEASH {
-                    return format!("{label:<14}[{:.1}]", settings.camera_leash_yalms);
+                    return format!("{label:<14}[{:.1}]", settings.camera.leash_yalms);
                 }
                 let on =
                     debug_panel_state(label, panels, net_status_on, sound_on, clock_debug_hold);
@@ -2910,6 +2918,7 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::graphics_settings::GraphicsField;
 
     fn snapshot_with_shells(slots: [bool; 2]) -> kuluu_snapshot::SceneSnapshot {
         use kuluu_snapshot::{
@@ -3175,7 +3184,7 @@ mod tests {
         use kuluu_render_core::snapshot::SceneState;
 
         let mut app = App::new();
-        app.init_resource::<GraphicsSettings>()
+        app.add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
             .init_resource::<crate::hud::HudPanels>()
             .init_resource::<NetStatusVisible>()
             .init_resource::<SceneState>()
@@ -4689,12 +4698,9 @@ mod tests {
 
     #[test]
     fn settings_pages_are_disjoint_and_have_no_duplicate_rows() {
-        let mut seen: Vec<GraphicsField> = Vec::new();
-        for page in [
-            kuluu_render_core::graphics_settings::graphics_fields(),
-            kuluu_render_core::graphics_settings::config_fields(),
-            kuluu_render_core::graphics_settings::dlss_config_fields(),
-        ] {
+        let mut seen: Vec<SettingField> = Vec::new();
+        for sections in [GRAPHICS_SECTIONS, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS] {
+            let page = kuluu_render_core::graphics_settings::section_fields(sections);
             for f in page {
                 assert!(!seen.contains(&f), "{f:?} appears on more than one page");
                 seen.push(f);
@@ -4734,10 +4740,9 @@ mod tests {
     fn graphics_rows_drop_both_dlss_rows_when_unsupported() {
         use kuluu_render_core::graphics_settings::MenuAction;
         let bare = graphics_rows(false);
-        assert!(!bare
-            .iter()
-            .any(|r| *r == MenuRow::Field(GraphicsField::Dlss)
-                || *r == MenuRow::Action(MenuAction::DlssConfig)));
+        assert!(!bare.iter().any(|r| *r
+            == MenuRow::Field(SettingField::Graphics(GraphicsField::Dlss))
+            || *r == MenuRow::Action(MenuAction::DlssConfig)));
         assert_eq!(
             bare.last(),
             Some(&MenuRow::Action(MenuAction::ResetToMinimum))
@@ -4746,7 +4751,7 @@ mod tests {
         let full = graphics_rows(true);
         let dlss = full
             .iter()
-            .position(|r| *r == MenuRow::Field(GraphicsField::Dlss))
+            .position(|r| *r == MenuRow::Field(SettingField::Graphics(GraphicsField::Dlss)))
             .expect("DLSS row present when supported");
         assert_eq!(
             full[dlss + 1],
@@ -4788,9 +4793,12 @@ mod tests {
             .filter(|s| s.header != ENHANCED_SECTION)
         {
             assert!(
-                !section.fields.contains(&GraphicsField::CameraSpring)
-                    && !section.fields.contains(&GraphicsField::DepthOfField)
-                    && !section.fields.contains(&GraphicsField::BloomIntensity),
+                !section
+                    .fields
+                    .contains(&SettingField::Graphics(GraphicsField::DepthOfField))
+                    && !section
+                        .fields
+                        .contains(&SettingField::Graphics(GraphicsField::BloomIntensity)),
                 "{} must not hold a row the original client never had",
                 section.header
             );

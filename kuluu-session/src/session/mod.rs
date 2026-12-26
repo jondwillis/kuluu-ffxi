@@ -2796,6 +2796,24 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     })
 }
 
+/// The trigger of the zone-in event in s2c 0x00A, which the player owns.
+fn zone_in_event_trigger(
+    event: decode::ZoneInEvent,
+    self_char_id: u32,
+    act_index: u16,
+) -> EventTrigger {
+    EventTrigger {
+        event_zone: event.event_num,
+        mode: event.event_mode,
+        table_id: crate::event_dialog::event_table_id(event.event_num, event.event_no),
+        unique_no: self_char_id,
+        act_index,
+        event_id: event.event_para,
+        params: Vec::new(),
+        npc_name: None,
+    }
+}
+
 /// The four 16-byte strings of an s2c 0x033 trigger, which fill the event
 /// string slots before its first step; `None` for the other triggers.
 fn event_start_strings(sub: &framing::SubPacket<'_>) -> Option<[[u8; 16]; 4]> {
