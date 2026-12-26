@@ -104,6 +104,10 @@ struct EditorRoot;
 #[derive(Component)]
 struct FamilyRoot;
 
+/// The rows of the choice column, which keep the window's height when fewer are listed.
+#[derive(Component)]
+struct ChoiceRows;
+
 /// The pane under the slot and choice columns, drawn with or without a [`Detail`].
 #[derive(Component)]
 struct DetailPane;
@@ -330,6 +334,11 @@ const DETAIL_MIN_HEIGHT: Length = Length::points(DETAIL_LINE_PX)
 /// (docs/set-spells-detail-pane-kuluu-check-implement-0e8f-w94-20261225.json).
 const DETAIL_INDENT: Length = space::GUTTER.times(6.0);
 
+/// Height of the spell column's window of rows, which a Type filter does not shrink
+/// (docs/set-spells-slot-tints-and-type-filter-paired-observations-implement-0e8f-w95-20261225.json).
+const CHOICE_ROWS_HEIGHT: Length =
+    Length::points(list_view::ROW_HEIGHT_PX).times(VISIBLE_ROWS as f32);
+
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
 
@@ -545,9 +554,8 @@ fn slot_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
     );
 }
 
-fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
+fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, active: bool) {
     let cursor = &data.cursor;
-    let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
     for (row, line) in data
         .choices
         .iter()
@@ -588,6 +596,18 @@ fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 list_label(entry, line.label.clone(), color);
             });
     }
+}
+
+fn choice_column(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
+    let cursor = &data.cursor;
+    let active = cursor.focus == Focus::Choices && !takes_input_elsewhere(cursor);
+    let rows = Node {
+        flex_direction: FlexDirection::Column,
+        min_height: CHOICE_ROWS_HEIGHT.val(),
+        ..default()
+    };
+    p.spawn((ChoiceRows, rows))
+        .with_children(|p| choice_rows(p, data, icons, active));
     list_view::spawn_docked_page_scrollbar(
         p,
         CHOICE_GRIP,
@@ -838,6 +858,35 @@ mod tests {
         assert!(!texts.iter().any(|text| text.starts_with("Type")));
         let spells = texts.iter().filter(|text| **text == "Venom Shell");
         assert_eq!(spells.count(), VISIBLE_ROWS);
+    }
+
+    #[test]
+    fn the_spell_column_keeps_its_ten_rows_height_under_a_filter() {
+        // Unfiltered, a filter with one spell, and a filter with none.
+        for (listed, drawn) in [(30, VISIBLE_ROWS), (3, 3), (2, 2)] {
+            let mut view = data(Cursor::default());
+            let spell = view.choices[2].clone();
+            view.choices.resize(listed, spell);
+            let mut app = App::new();
+            app.add_systems(Update, move |mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|root| build(root, &view, &Icons::new(None, None)));
+            });
+            app.update();
+            let mut columns = app
+                .world_mut()
+                .query_filtered::<(&Node, &Children), With<ChoiceRows>>();
+            let (column, rows) = columns.single(app.world()).expect("one spell column");
+            assert_eq!(column.min_height, CHOICE_ROWS_HEIGHT.val(), "{listed}");
+            assert_eq!(rows.len(), drawn, "{listed}");
+            let height = app.world().get::<Node>(rows[0]).unwrap().height;
+            assert_eq!(height, list_view::row_node().height, "{listed}");
+        }
+        assert_eq!(
+            CHOICE_ROWS_HEIGHT.pt(),
+            list_view::ROW_HEIGHT_PX * VISIBLE_ROWS as f32
+        );
     }
 
     #[test]
