@@ -79,6 +79,15 @@ pub struct ConfigCategoryRowMemory {
     owner: Option<u32>,
 }
 
+/// The Config > Windows submenu row of the last departure from that list. Kept
+/// for the session; a different character starts again on Shared. The
+/// reference reopens on Window 2 after that page was used.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigWindowsRowMemory {
+    pub row: usize,
+    owner: Option<u32>,
+}
+
 /// The Synthesis side menu row of the last departure from it, and the
 /// crystal row of the last departure from the crystal list. Kept for the
 /// session; a different character starts again on the first rows (docs:
@@ -95,6 +104,9 @@ const SYNTHESIS_SIDE_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Synthesis,
     page: MenuPageId::ROOT,
 };
+
+const CONFIG_WINDOWS_LEVEL: MenuKind =
+    MenuKind::ConfigSubmenu(kuluu_render::hud::config_submenu::ConfigSubmenuId::Windows);
 
 const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Abilities,
@@ -116,6 +128,7 @@ impl Plugin for CommandsRowMemoryPlugin {
             .init_resource::<AbilityCategoryRowMemory>()
             .init_resource::<MagicCategoryRowMemory>()
             .init_resource::<ConfigCategoryRowMemory>()
+            .init_resource::<ConfigWindowsRowMemory>()
             .init_resource::<ItemsRowMemory>()
             .init_resource::<SynthesisRowMemory>()
             .add_systems(
@@ -126,6 +139,7 @@ impl Plugin for CommandsRowMemoryPlugin {
                     remember_ability_category_row,
                     remember_magic_category_row,
                     remember_config_category_row,
+                    remember_config_windows_row,
                     remember_items_row,
                     remember_synthesis_rows,
                 )
@@ -211,6 +225,20 @@ fn remember_config_category_row(
     let ConfigCategoryRowMemory { row, owner } = &mut *memory;
     keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
         kind == MenuKind::ConfigCategories
+    });
+}
+
+/// Reopens the Config > Windows submenu on the stored row, like the category
+/// list above it.
+fn remember_config_windows_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<ConfigWindowsRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let ConfigWindowsRowMemory { row, owner } = &mut *memory;
+    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
+        kind == CONFIG_WINDOWS_LEVEL
     });
 }
 
@@ -704,6 +732,33 @@ mod tests {
             0,
             "a new character starts on Gameplay"
         );
+    }
+
+    #[test]
+    fn the_config_windows_submenu_reopens_on_the_last_window() {
+        let mut app = App::new();
+        app.init_resource::<ConfigWindowsRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_config_windows_row);
+        let open = |app: &mut App| {
+            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+            stack.push(CONFIG_WINDOWS_LEVEL);
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                unreachable!()
+            };
+            stack.levels.last().unwrap().cursor
+        };
+        assert_eq!(open(&mut app), 0);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = 2;
+        }
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open(&mut app), 2);
     }
 
     #[test]
