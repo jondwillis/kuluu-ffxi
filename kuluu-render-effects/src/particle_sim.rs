@@ -5948,10 +5948,9 @@ pub fn sync_particle_meshes(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
     time: Res<Time>,
-    (draw, collision, background_aspect): (
+    (draw, collision): (
         Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
         Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
-        Option<Res<kuluu_render_core::view_camera::BackgroundAspectRatio>>,
     ),
     zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
     mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
@@ -5970,10 +5969,7 @@ pub fn sync_particle_meshes(
         Some(Projection::Perspective(p)) => Some(1.0 / (p.fov * 0.5).tan()),
         _ => None,
     });
-    let footprint_spread = projected::footprint_spread(
-        cam.iter().find_map(|(_, _, p)| p),
-        background_aspect.map_or_else(Default::default, |a| *a),
-    );
+    let footprint_spread = projected::footprint_spread(cam.iter().find_map(|(_, _, p)| p));
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);

@@ -36,7 +36,6 @@ pub(super) const fn slider_spec(help: u16, initial: u16) -> SliderSpec {
         end_marks: true,
         label_tint: None,
         value_text: false,
-        level_labels: None,
     }
 }
 

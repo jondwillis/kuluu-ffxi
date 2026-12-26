@@ -1,5 +1,3 @@
-use bevy::camera::primitives::Frustum;
-use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 
 pub use kuluu_render_actors::scene::third_person_anchor_y;
@@ -12,8 +10,8 @@ pub use kuluu_render_core::nameplate_locator::{
     FALLBACK_ACTOR_HEIGHT, MOUNTED_ANCHOR_RISE,
 };
 pub use kuluu_render_core::view_camera::{
-    in_game, reference_projection_aspect, self_body_fade_system, BackgroundAspectRatio, CameraMode,
-    OperatorCamera, SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
+    in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
+    SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
 };
 pub use kuluu_render_gfx::graphics::operator_camera::build_operator_camera;
 
@@ -777,14 +775,9 @@ pub struct ReferenceProjectionAspectPlugin;
 
 impl Plugin for ReferenceProjectionAspectPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<BackgroundAspectRatio>().add_systems(
+        app.add_systems(
             PostUpdate,
-            (
-                reference_projection_aspect_system.after(bevy::camera::CameraUpdateSystems),
-                widen_frustum_system
-                    .after(VisibilitySystems::UpdateFrusta)
-                    .before(VisibilitySystems::CheckVisibility),
-            ),
+            reference_projection_aspect_system.after(bevy::camera::CameraUpdateSystems),
         );
     }
 }
@@ -793,13 +786,11 @@ impl Plugin for ReferenceProjectionAspectPlugin {
 /// target.
 pub fn reference_clip_from_view(
     perspective: &PerspectiveProjection,
-    background: BackgroundAspectRatio,
     sub_view: Option<&bevy::camera::SubCameraView>,
 ) -> Mat4 {
     use bevy::camera::CameraProjection;
     let mut drawn = perspective.clone();
-    drawn.aspect_ratio =
-        reference_projection_aspect(background.scene_aspect(perspective.aspect_ratio));
+    drawn.aspect_ratio = reference_projection_aspect(perspective.aspect_ratio);
     match sub_view {
         Some(sub_view) => drawn.get_clip_from_view_for_sub(sub_view),
         None => drawn.get_clip_from_view(),
@@ -809,38 +800,15 @@ pub fn reference_clip_from_view(
 /// Writes the reference clip matrix only when it differs, so `Camera` change ticks stay quiet on
 /// frames where Bevy left the matrix alone.
 pub fn reference_projection_aspect_system(
-    background: Res<BackgroundAspectRatio>,
     mut cameras: Query<(&mut Camera, &Projection), With<OperatorCamera>>,
 ) {
     for (mut camera, projection) in &mut cameras {
         let Projection::Perspective(perspective) = projection else {
             continue;
         };
-        let clip =
-            reference_clip_from_view(perspective, *background, camera.sub_camera_view.as_ref());
+        let clip = reference_clip_from_view(perspective, camera.sub_camera_view.as_ref());
         if camera.computed.clip_from_view != clip {
             camera.computed.clip_from_view = clip;
-        }
-    }
-}
-
-/// Keeps culling a superset of the drawn view when the chosen scene aspect is wider than the
-/// window the [`Projection`] component is sized to.
-fn widen_frustum_system(
-    background: Res<BackgroundAspectRatio>,
-    mut cameras: Query<(&Projection, &GlobalTransform, &mut Frustum), With<OperatorCamera>>,
-) {
-    use bevy::camera::CameraProjection;
-    for (projection, transform, mut frustum) in &mut cameras {
-        let Projection::Perspective(perspective) = projection else {
-            continue;
-        };
-        let drawn_aspect =
-            reference_projection_aspect(background.scene_aspect(perspective.aspect_ratio));
-        if drawn_aspect > perspective.aspect_ratio {
-            let mut drawn = perspective.clone();
-            drawn.aspect_ratio = drawn_aspect;
-            *frustum = drawn.compute_frustum(transform);
         }
     }
 }
@@ -1818,8 +1786,7 @@ mod tests {
     #[test]
     fn operator_camera_draws_with_the_reference_aspect() {
         let mut app = App::new();
-        app.init_resource::<BackgroundAspectRatio>()
-            .add_systems(Update, reference_projection_aspect_system);
+        app.add_systems(Update, reference_projection_aspect_system);
         let window_aspect = 1280.0 / 720.0;
         let cam = app
             .world_mut()
@@ -1854,6 +1821,39 @@ mod tests {
             panic!("perspective projection expected")
         };
         assert_eq!(p.aspect_ratio, window_aspect);
+    }
+
+    #[test]
+    fn the_scene_projection_follows_the_window_shape() {
+        let mut app = App::new();
+        app.add_systems(Update, reference_projection_aspect_system);
+        let fov = ViewFov::deg_for_focal(350.0).to_radians();
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Camera::default(),
+                Projection::from(PerspectiveProjection { fov, ..default() }),
+            ))
+            .id();
+        for (width, height) in [(960.0, 720.0), (1280.0, 720.0), (1680.0, 720.0)] {
+            let window_aspect: f32 = width / height;
+            let mut projection = app.world_mut().get_mut::<Projection>(cam).unwrap();
+            let Projection::Perspective(p) = &mut *projection else {
+                panic!("perspective projection expected")
+            };
+            p.aspect_ratio = window_aspect;
+            app.update();
+            let clip = app
+                .world()
+                .get::<Camera>(cam)
+                .unwrap()
+                .computed
+                .clip_from_view;
+            let drawn = clip.y_axis.y / clip.x_axis.x;
+            let want = reference_projection_aspect(window_aspect);
+            assert!((drawn - want).abs() < 1e-4, "{drawn} != {want}");
+        }
     }
 
     #[test]

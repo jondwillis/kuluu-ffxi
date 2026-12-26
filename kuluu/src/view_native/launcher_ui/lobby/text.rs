@@ -46,10 +46,6 @@ pub(super) mod entry {
         247,
         "Set the game to return to the character selection screen upon logging out.",
     );
-    pub(crate) const ASPECT_RATIO_HELP: (usize, &str) = (
-        248,
-        "Adjust the background screen proportions to match your monitor's aspect ratio. Recommended for monitors with an aspect ratio other than 4:3.",
-    );
     /// The Gamepad row help is not in the lobby text table; the wording is
     /// the observed reference line. The index is out of range, so the
     /// fallback shows.
