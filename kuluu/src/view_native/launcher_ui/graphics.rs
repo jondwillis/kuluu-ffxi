@@ -10,7 +10,7 @@ use bevy::ui_widgets::{Activate, ControlOrientation, Scrollbar, ScrollbarThumb};
 use kuluu_render::graphics_settings::{
     GraphicsSection, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
 };
-use kuluu_render::{GraphicsField, GraphicsLevers, GraphicsSettings};
+use kuluu_render::{GraphicsField, GraphicsSettings, SettingField, SettingsReader, SettingsWriter};
 
 use super::common::{
     hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
@@ -41,6 +41,9 @@ const SCROLLBAR_WIDTH: f32 = 6.0;
 /// Shortest the thumb shrinks to on a long list, so it stays grabbable.
 const SCROLLBAR_MIN_THUMB: f32 = 28.0;
 
+/// The main DLSS on/off row, absent when this build cannot run DLSS.
+const DLSS_ROW: SettingField = SettingField::Graphics(GraphicsField::Dlss);
+
 #[derive(Component)]
 pub(super) struct GraphicsRoot;
 
@@ -56,7 +59,7 @@ pub(super) struct GraphicsScrollList;
 pub(super) struct GraphicsScrollbar;
 
 #[derive(Component)]
-pub(super) struct GraphicsValueText(GraphicsField);
+pub(super) struct GraphicsValueText(SettingField);
 
 /// A field row gated behind the "Advanced" disclosure (the indented sky/light
 /// sub-knobs). Toggled visible/hidden by [`redraw_advanced_visibility`].
@@ -107,7 +110,7 @@ const DLSS_EXPANDED: &str = "v DLSS configuration";
 
 pub(super) fn spawn_ui(
     mut commands: Commands,
-    settings: GraphicsLevers,
+    settings: SettingsReader,
     server: Res<ServerInfo>,
     advanced: Res<GraphicsAdvancedOpen>,
     dlss_open: Res<GraphicsDlssOpen>,
@@ -118,7 +121,7 @@ pub(super) fn spawn_ui(
     let from_elsewhere = back.is_some_and(|back| back.0.is_some());
     let open = advanced.0;
     let dlss_open = dlss_open.0;
-    let focus_field = first_focusable_field(GRAPHICS_SECTIONS, &settings);
+    let focus_field = first_focusable_field(GRAPHICS_SECTIONS, &settings.graphics);
     commands
         .spawn((GraphicsRoot, screen_root()))
         .with_children(|root| {
@@ -163,7 +166,7 @@ pub(super) fn spawn_ui(
                                 ))
                                 .with_children(|list| {
                                     for section in GRAPHICS_SECTIONS {
-                                        if !section_has_visible_row(section, &settings) {
+                                        if !section_has_visible_row(section, &settings.graphics) {
                                             continue;
                                         }
                                         list.spawn(section_header(section.header));
@@ -418,8 +421,8 @@ fn section_has_visible_row(section: &GraphicsSection, settings: &GraphicsSetting
         .any(|f| main_row_visible(*f, settings))
 }
 
-fn main_row_visible(field: GraphicsField, settings: &GraphicsSettings) -> bool {
-    !field.is_advanced() && (settings.dlss_supported || field != GraphicsField::Dlss)
+fn main_row_visible(field: SettingField, settings: &GraphicsSettings) -> bool {
+    !field.is_advanced() && (settings.dlss_supported || field != DLSS_ROW)
 }
 
 /// Where the pad's focus ring lands when the screen opens: the first stepper
@@ -428,7 +431,7 @@ fn main_row_visible(field: GraphicsField, settings: &GraphicsSettings) -> bool {
 fn first_focusable_field(
     sections: &[GraphicsSection],
     settings: &GraphicsSettings,
-) -> Option<GraphicsField> {
+) -> Option<SettingField> {
     sections
         .iter()
         .flat_map(|s| s.fields.iter())
@@ -442,18 +445,18 @@ fn first_focusable_field(
 /// A row whose graphics enhancement plugin is absent reads N/A and refuses steps.
 fn spawn_field_row(
     panel: &mut ChildSpawnerCommands,
-    field: GraphicsField,
-    settings: &GraphicsLevers,
+    field: SettingField,
+    settings: &SettingsReader,
     group: RowGroup,
     advanced_open: bool,
     dlss_open: bool,
     default_focus: bool,
 ) {
     let value_color = crate::view_native::widgets::BODY_TEXT;
-    let owners = settings.owners();
-    let dlss_supported = settings.dlss_supported;
+    let owners = settings.graphics.owners();
+    let dlss_supported = settings.graphics.dlss_supported;
     let visible = match group {
-        RowGroup::Main => !(field == GraphicsField::Dlss && !dlss_supported),
+        RowGroup::Main => !(field == DLSS_ROW && !dlss_supported),
         RowGroup::Advanced => advanced_open,
         RowGroup::Dlss => dlss_open && dlss_supported,
     };
@@ -478,7 +481,7 @@ fn spawn_field_row(
             row_cmd.insert(DlssRow);
         }
     }
-    if field == GraphicsField::Dlss {
+    if field == DLSS_ROW {
         row_cmd.insert(DlssGated);
     }
     row_cmd.with_children(|rowc| {
@@ -511,11 +514,9 @@ fn spawn_field_row(
         if default_focus {
             dec.insert(DefaultFocusTarget);
         }
-        dec.observe(
-            move |_ev: On<Activate>, mut settings: ResMut<GraphicsSettings>| {
-                owners.cycle(&mut settings, field, -1);
-            },
-        );
+        dec.observe(move |_ev: On<Activate>, mut settings: SettingsWriter| {
+            settings.edit().cycle(owners, field, -1);
+        });
 
         rowc.spawn((
             Node {
@@ -523,7 +524,7 @@ fn spawn_field_row(
                 justify_content: JustifyContent::Center,
                 ..default()
             },
-            Text::new(owners.value_label(settings, field)),
+            Text::new(settings.value_label(field)),
             TextFont {
                 font_size: ROW_FONT_SIZE.into(),
                 ..default()
@@ -544,24 +545,21 @@ fn spawn_field_row(
                 Node { flex_grow: 1.0 }
                 InheritableFont { font: {Handle::<Font>::default()} }
             })
-            .observe(
-                move |_ev: On<Activate>, mut settings: ResMut<GraphicsSettings>| {
-                    owners.cycle(&mut settings, field, 1);
-                },
-            );
+            .observe(move |_ev: On<Activate>, mut settings: SettingsWriter| {
+                settings.edit().cycle(owners, field, 1);
+            });
     });
 }
 
 pub(super) fn redraw_graphics_system(
-    settings: GraphicsLevers,
+    settings: SettingsReader,
     mut q: Query<(&GraphicsValueText, &mut Text)>,
 ) {
     if !settings.is_changed() {
         return;
     }
-    let owners = settings.owners();
     for (cell, mut text) in q.iter_mut() {
-        let want = owners.value_label(&settings, cell.0);
+        let want = settings.value_label(cell.0);
         if text.0 != want {
             text.0 = want;
         }
@@ -670,10 +668,10 @@ pub(super) fn update_scrollbar_visibility(
 
 pub(super) fn spawn_config_ui(
     mut commands: Commands,
-    settings: GraphicsLevers,
+    settings: SettingsReader,
     server: Res<ServerInfo>,
 ) {
-    let focus_field = first_focusable_field(CONFIG_SECTIONS, &settings);
+    let focus_field = first_focusable_field(CONFIG_SECTIONS, &settings.graphics);
     commands
         .spawn((GraphicsRoot, screen_root()))
         .with_children(|root| {

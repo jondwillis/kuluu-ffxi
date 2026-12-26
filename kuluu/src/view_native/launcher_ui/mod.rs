@@ -1708,7 +1708,7 @@ mod tests {
         .insert_resource(DatSetupReturn(Some(LauncherState::Settings)))
         .insert_resource(ServerEditForm::default())
         .insert_resource(settings::SettingsForm::default())
-        .insert_resource(kuluu_render::GraphicsSettings::default())
+        .add_plugins(kuluu_render::client_settings::ClientSettingsPlugin)
         .insert_resource(graphics::GraphicsAdvancedOpen::default())
         .insert_resource(graphics::GraphicsDlssOpen::default())
         .insert_resource(ChangePasswordForm::default())

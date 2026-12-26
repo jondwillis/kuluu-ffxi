@@ -4,6 +4,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
 use crate::hud::style;
+use kuluu_render_core::client_settings::SettingField;
 use kuluu_render_core::graphics_settings::{
     config_rows, dlss_config_rows, graphics_rows, GraphicsField, GraphicsSection, GraphicsSettings,
     MenuRow, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
@@ -570,7 +571,7 @@ pub fn settings_field_at(
     kind: MenuKind,
     slot: usize,
     dlss_supported: bool,
-) -> Option<GraphicsField> {
+) -> Option<SettingField> {
     settings_row_at(kind, slot, dlss_supported)?.field()
 }
 
@@ -2816,10 +2817,7 @@ fn format_row_body(
                 Some(field) => format!(
                     "{:<16}[{}]",
                     format!("{}:", field.label()),
-                    settings
-                        .graphics
-                        .owners()
-                        .value_label(&settings.graphics, field)
+                    settings.value_label(field)
                 ),
                 None => label.to_string(),
             }
@@ -2858,7 +2856,7 @@ fn format_row_body(
                 if label == RETAIL_KNOCKBACK {
                     return format!(
                         "{label:<14}[{}]",
-                        if settings.graphics.ignore_knockback_self {
+                        if settings.feedback.ignore_knockback_self {
                             "off"
                         } else {
                             "on"
@@ -4699,12 +4697,9 @@ mod tests {
 
     #[test]
     fn settings_pages_are_disjoint_and_have_no_duplicate_rows() {
-        let mut seen: Vec<GraphicsField> = Vec::new();
-        for page in [
-            kuluu_render_core::graphics_settings::graphics_fields(),
-            kuluu_render_core::graphics_settings::config_fields(),
-            kuluu_render_core::graphics_settings::dlss_config_fields(),
-        ] {
+        let mut seen: Vec<SettingField> = Vec::new();
+        for sections in [GRAPHICS_SECTIONS, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS] {
+            let page = kuluu_render_core::graphics_settings::section_fields(sections);
             for f in page {
                 assert!(!seen.contains(&f), "{f:?} appears on more than one page");
                 seen.push(f);
@@ -4744,10 +4739,9 @@ mod tests {
     fn graphics_rows_drop_both_dlss_rows_when_unsupported() {
         use kuluu_render_core::graphics_settings::MenuAction;
         let bare = graphics_rows(false);
-        assert!(!bare
-            .iter()
-            .any(|r| *r == MenuRow::Field(GraphicsField::Dlss)
-                || *r == MenuRow::Action(MenuAction::DlssConfig)));
+        assert!(!bare.iter().any(|r| *r
+            == MenuRow::Field(SettingField::Graphics(GraphicsField::Dlss))
+            || *r == MenuRow::Action(MenuAction::DlssConfig)));
         assert_eq!(
             bare.last(),
             Some(&MenuRow::Action(MenuAction::ResetToMinimum))
@@ -4756,7 +4750,7 @@ mod tests {
         let full = graphics_rows(true);
         let dlss = full
             .iter()
-            .position(|r| *r == MenuRow::Field(GraphicsField::Dlss))
+            .position(|r| *r == MenuRow::Field(SettingField::Graphics(GraphicsField::Dlss)))
             .expect("DLSS row present when supported");
         assert_eq!(
             full[dlss + 1],
@@ -4798,8 +4792,12 @@ mod tests {
             .filter(|s| s.header != ENHANCED_SECTION)
         {
             assert!(
-                !section.fields.contains(&GraphicsField::DepthOfField)
-                    && !section.fields.contains(&GraphicsField::BloomIntensity),
+                !section
+                    .fields
+                    .contains(&SettingField::Graphics(GraphicsField::DepthOfField))
+                    && !section
+                        .fields
+                        .contains(&SettingField::Graphics(GraphicsField::BloomIntensity)),
                 "{} must not hold a row the original client never had",
                 section.header
             );

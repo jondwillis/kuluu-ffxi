@@ -118,6 +118,7 @@ pub use kuluu_render_core::env_flags;
 pub use kuluu_render_core::equip_slot;
 pub use kuluu_render_core::frame_clock;
 pub use kuluu_render_core::graphics_settings;
+pub use kuluu_render_core::input_feedback_settings;
 pub use kuluu_render_core::launcher_filter;
 pub use kuluu_render_core::lcg;
 pub use kuluu_render_core::lock_on;
@@ -287,7 +288,7 @@ pub use camera::{
     ViewFov, WheelZoom, ZoomArm, WORLD_GIZMO_LAYER,
 };
 pub use camera_preferences::CameraPreferences;
-pub use client_settings::{SettingsEdit, SettingsReader, SettingsWriter};
+pub use client_settings::{SettingField, SettingsEdit, SettingsReader, SettingsWriter};
 pub use components::{
     CurrRenderPos, EntityModel, HpIndicator, InGameEntity, IsSelf, LookComp, Nameplate,
     PrevRenderPos, WorldEntity,
@@ -306,6 +307,7 @@ pub use graphics_settings::{
     QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
+pub use input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,
     PassiveCursorFocus, PassiveCursorState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,

@@ -6,6 +6,9 @@ use bevy::prelude::*;
 use bevy::render::view::Tonemapping;
 use serde::{Deserialize, Serialize};
 
+use crate::client_settings::SettingField;
+use crate::input_feedback_settings::FeedbackField;
+
 /// The word every surface uses for "matches the original client". Menus, the
 /// launcher and slash-command replies import these instead of retyping them
 /// (pinned by ui_never_says_retail).
@@ -471,7 +474,6 @@ pub enum GraphicsField {
     Fov,
     UiScale,
     ChatLayout,
-    Vibration,
     DebugChat,
     Fullscreen,
     Windowed,
@@ -535,7 +537,6 @@ impl GraphicsField {
             GraphicsField::Fov => "FOV",
             GraphicsField::UiScale => "UI Scale",
             GraphicsField::ChatLayout => "Chat Layout",
-            GraphicsField::Vibration => "Vibration",
             GraphicsField::DebugChat => "Debug Chat",
             GraphicsField::Fullscreen => "Fullscreen",
             GraphicsField::Windowed => "Windowed",
@@ -612,9 +613,6 @@ impl GraphicsField {
 pub fn default_ui_scale() -> f32 {
     1.0
 }
-pub fn default_vibration() -> bool {
-    true
-}
 /// The RenoDX addon's NR Intensity default: 1.0 is the parser default and can
 /// read as "no visible effect", so kuluu starts one notch above it.
 pub fn default_nr_intensity() -> f32 {
@@ -690,14 +688,6 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub mob_hp_under: bool,
 
-    /// Retail+ gate: the player character ignores knockback displacement (the push and the
-    /// flinch ride on, only the travel is dropped). OFF by default — retail knocks players back.
-    /// The `enhanced-ignore-knockback-self` feature is its compile-time half: without it this
-    /// field has no effect (the row doesn't exist either). Persisted here so the choice sticks
-    /// across runs.
-    #[serde(default)]
-    pub ignore_knockback_self: bool,
-
     #[serde(default)]
     pub texture_filtering: TextureFiltering,
 
@@ -712,11 +702,6 @@ pub struct GraphicsSettings {
     pub draw_distance_scale: f32,
     pub vsync: bool,
 
-    /// Controller vibration from effects and party calls (kuluu-render-world/src/rumble.rs).
-    /// The reference sets this outside the game (docs/controller-vibration-research-20261202.md
-    /// section 4), so the Config row is Kuluu's. On by default.
-    #[serde(default = "default_vibration")]
-    pub vibration: bool,
     /// 0 disables the cap (framepace Auto); RETAIL_FPS-adjacent slots otherwise.
     #[serde(default)]
     pub fps_cap: u32,
@@ -1005,14 +990,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Vanilla,
                 bloom_intensity: 0.0,
                 volumetric_fog: false,
                 fog_step_count: 32,
                 draw_distance_scale: 0.5,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1051,14 +1034,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Vanilla,
                 bloom_intensity: 0.0,
                 volumetric_fog: false,
                 fog_step_count: 32,
                 draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1097,14 +1078,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso2x,
                 bloom_intensity: 0.04,
                 volumetric_fog: false,
                 fog_step_count: 64,
                 draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1143,14 +1122,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso4x,
                 bloom_intensity: 0.08,
                 volumetric_fog: false,
                 fog_step_count: 64,
                 draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1193,14 +1170,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso8x,
                 bloom_intensity: 0.12,
                 volumetric_fog: true,
                 fog_step_count: 96,
                 draw_distance_scale: 1.5,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1240,14 +1215,12 @@ impl GraphicsSettings {
                 dlss_supported: false,
                 dlss_menu_enabled: false,
                 mob_hp_under: false,
-                ignore_knockback_self: false,
                 texture_filtering: TextureFiltering::Aniso16x,
                 bloom_intensity: 0.16,
                 volumetric_fog: true,
                 fog_step_count: 128,
                 draw_distance_scale: 2.0,
                 vsync: true,
-                vibration: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
                 ui_scale: 1.0,
@@ -1290,7 +1263,7 @@ impl GraphicsSettings {
     /// A two-state row's value, tagged by which side is faithful
     /// (`GraphicsField::bool_parity`).
     fn toggle_label(&self, field: GraphicsField, on: bool) -> String {
-        parity_label(bool_label(on), field.bool_parity().of(on))
+        toggle_label(field.bool_parity(), on)
     }
 
     /// The menu text for one row. Arm notes: AntiAliasing reads "DLSS (N/A)"
@@ -1352,7 +1325,6 @@ impl GraphicsSettings {
             }
             GraphicsField::UiScale => format!("{:.0}%", self.ui_scale * 100.0),
             GraphicsField::ChatLayout => self.chat_layout.label(),
-            GraphicsField::Vibration => self.toggle_label(field, self.vibration),
             GraphicsField::DebugChat => self.toggle_label(field, self.debug_chat),
 
             GraphicsField::DynamicLights => {
@@ -1547,7 +1519,6 @@ impl GraphicsSettings {
                 let debug_chat = self.debug_chat;
                 let ui_scale = self.ui_scale;
                 let vsync = self.vsync;
-                let vibration = self.vibration;
                 let fps_cap = self.fps_cap;
                 let was_dlss = matches!(self.anti_aliasing, AaMode::Dlss);
                 let dlss_quality = self.dlss_quality;
@@ -1572,7 +1543,6 @@ impl GraphicsSettings {
                 self.chat_layout = chat_layout;
                 self.debug_chat = debug_chat;
                 self.vsync = vsync;
-                self.vibration = vibration;
                 self.fps_cap = fps_cap;
                 self.dlss_quality = dlss_quality;
                 self.dlss_supported = dlss_supported;
@@ -1662,11 +1632,6 @@ impl GraphicsSettings {
             }
             GraphicsField::FrameRateCap => {
                 self.fps_cap = cycle_slot_u32(self.fps_cap, FPS_CAP_SLOTS, delta);
-            }
-            GraphicsField::Vibration => {
-                if delta != 0 {
-                    self.vibration = !self.vibration;
-                }
             }
             GraphicsField::DebugChat => {
                 if delta != 0 {
@@ -1813,7 +1778,6 @@ impl GraphicsSettings {
             self.ui_scale,
             self.chat_layout,
             self.debug_chat,
-            self.vibration,
         );
         *self = Self::for_level(QualityPreset::Minimum, self.fidelity);
         (
@@ -1821,7 +1785,6 @@ impl GraphicsSettings {
             self.ui_scale,
             self.chat_layout,
             self.debug_chat,
-            self.vibration,
         ) = config;
         self.dlss_supported = dlss_supported;
         self.dlss_menu_enabled = dlss_menu_enabled;
@@ -1922,64 +1885,67 @@ pub const ENHANCED_SECTION: &str = "Enhanced (no Vanilla equivalent)";
 /// is no second label array to keep in lockstep.
 pub struct GraphicsSection {
     pub header: &'static str,
-    pub fields: &'static [GraphicsField],
+    pub fields: &'static [SettingField],
 }
 
 pub const GRAPHICS_SECTIONS: &[GraphicsSection] = &[
     GraphicsSection {
         header: "Quality",
-        fields: &[GraphicsField::Preset, GraphicsField::Fidelity],
+        fields: &[
+            SettingField::Graphics(GraphicsField::Preset),
+            SettingField::Graphics(GraphicsField::Fidelity),
+        ],
     },
     GraphicsSection {
         header: "Display",
         fields: &[
-            GraphicsField::Fullscreen,
-            GraphicsField::Windowed,
-            GraphicsField::VSync,
-            GraphicsField::FrameRateCap,
-            GraphicsField::RenderScale,
-            GraphicsField::Fov,
+            SettingField::Graphics(GraphicsField::Fullscreen),
+            SettingField::Graphics(GraphicsField::Windowed),
+            SettingField::Graphics(GraphicsField::VSync),
+            SettingField::Graphics(GraphicsField::FrameRateCap),
+            SettingField::Graphics(GraphicsField::RenderScale),
+            SettingField::Graphics(GraphicsField::Fov),
         ],
     },
     GraphicsSection {
         header: "World",
         fields: &[
-            GraphicsField::DrawDistanceScale,
-            GraphicsField::TextureFiltering,
+            SettingField::Graphics(GraphicsField::DrawDistanceScale),
+            SettingField::Graphics(GraphicsField::TextureFiltering),
         ],
     },
     GraphicsSection {
         header: "Lighting",
         fields: &[
-            GraphicsField::DynamicLights,
-            GraphicsField::ShadowedLights,
-            GraphicsField::LightFlicker,
-            GraphicsField::ModelLightCount,
+            SettingField::Graphics(GraphicsField::DynamicLights),
+            SettingField::Graphics(GraphicsField::ShadowedLights),
+            SettingField::Graphics(GraphicsField::LightFlicker),
+            SettingField::Graphics(GraphicsField::ModelLightCount),
         ],
     },
     GraphicsSection {
         header: "Shadows & Shading",
         fields: &[
-            GraphicsField::CharacterLighting,
-            GraphicsField::CharacterShadowReceive,
-            GraphicsField::CharacterShadowCast,
-            GraphicsField::ShadowMapSize,
-            GraphicsField::ShadowCascadeCount,
-            GraphicsField::ShadowMaxDistance,
+            SettingField::Graphics(GraphicsField::CharacterLighting),
+            SettingField::Graphics(GraphicsField::CharacterShadowReceive),
+            SettingField::Graphics(GraphicsField::CharacterShadowCast),
+            SettingField::Graphics(GraphicsField::ShadowMapSize),
+            SettingField::Graphics(GraphicsField::ShadowCascadeCount),
+            SettingField::Graphics(GraphicsField::ShadowMaxDistance),
         ],
     },
     GraphicsSection {
         header: ENHANCED_SECTION,
         fields: &[
-            GraphicsField::AntiAliasing,
-            GraphicsField::Dlss,
-            GraphicsField::BloomIntensity,
-            GraphicsField::VolumetricFog,
-            GraphicsField::FogStepCount,
-            GraphicsField::DepthOfField,
-            GraphicsField::DofAperture,
-            GraphicsField::ZoneShadowCast,
-            GraphicsField::ActorArrival,
+            SettingField::Graphics(GraphicsField::AntiAliasing),
+            SettingField::Graphics(GraphicsField::Dlss),
+            SettingField::Graphics(GraphicsField::BloomIntensity),
+            SettingField::Graphics(GraphicsField::VolumetricFog),
+            SettingField::Graphics(GraphicsField::FogStepCount),
+            SettingField::Graphics(GraphicsField::DepthOfField),
+            SettingField::Graphics(GraphicsField::DofAperture),
+            SettingField::Graphics(GraphicsField::ZoneShadowCast),
+            SettingField::Graphics(GraphicsField::ActorArrival),
         ],
     },
 ];
@@ -1988,15 +1954,18 @@ pub const CONFIG_SECTIONS: &[GraphicsSection] = &[
     GraphicsSection {
         header: "Interface",
         fields: &[
-            GraphicsField::MinimapRadar,
-            GraphicsField::UiScale,
-            GraphicsField::ChatLayout,
-            GraphicsField::Vibration,
+            SettingField::Graphics(GraphicsField::MinimapRadar),
+            SettingField::Graphics(GraphicsField::UiScale),
+            SettingField::Graphics(GraphicsField::ChatLayout),
+            SettingField::Feedback(FeedbackField::Vibration),
         ],
     },
     GraphicsSection {
         header: ENHANCED_SECTION,
-        fields: &[GraphicsField::DebugChat, GraphicsField::ZoneLineDisplay],
+        fields: &[
+            SettingField::Graphics(GraphicsField::DebugChat),
+            SettingField::Graphics(GraphicsField::ZoneLineDisplay),
+        ],
     },
 ];
 
@@ -2005,15 +1974,15 @@ pub const CONFIG_SECTIONS: &[GraphicsSection] = &[
 pub const DLSS_CONFIG_SECTIONS: &[GraphicsSection] = &[
     GraphicsSection {
         header: "Super Resolution",
-        fields: &[GraphicsField::DlssQuality],
+        fields: &[SettingField::Graphics(GraphicsField::DlssQuality)],
     },
     GraphicsSection {
         header: "Neural Uplift",
         fields: &[
-            GraphicsField::DlssNeuralUplift,
-            GraphicsField::DlssNrIntensity,
-            GraphicsField::DlssNrLocalTone,
-            GraphicsField::DlssNrStructure,
+            SettingField::Graphics(GraphicsField::DlssNeuralUplift),
+            SettingField::Graphics(GraphicsField::DlssNrIntensity),
+            SettingField::Graphics(GraphicsField::DlssNrLocalTone),
+            SettingField::Graphics(GraphicsField::DlssNrStructure),
         ],
     },
 ];
@@ -2042,7 +2011,7 @@ impl MenuAction {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuRow {
     Header(&'static str),
-    Field(GraphicsField),
+    Field(SettingField),
     Action(MenuAction),
 }
 
@@ -2060,7 +2029,7 @@ impl MenuRow {
         !matches!(self, MenuRow::Header(_))
     }
 
-    pub const fn field(self) -> Option<GraphicsField> {
+    pub const fn field(self) -> Option<SettingField> {
         match self {
             MenuRow::Field(f) => Some(f),
             _ => None,
@@ -2073,7 +2042,7 @@ impl MenuRow {
 /// directly under it rather than at the foot of a long page.
 pub fn section_rows(
     sections: &'static [GraphicsSection],
-    keep: impl Fn(GraphicsField) -> bool,
+    keep: impl Fn(SettingField) -> bool,
 ) -> Vec<MenuRow> {
     let mut rows = Vec::new();
     for section in sections {
@@ -2090,7 +2059,7 @@ pub fn section_rows(
         rows.push(MenuRow::Header(section.header));
         if let Some(i) = body
             .iter()
-            .position(|r| *r == MenuRow::Field(GraphicsField::Dlss))
+            .position(|r| *r == MenuRow::Field(SettingField::Graphics(GraphicsField::Dlss)))
         {
             body.insert(i + 1, MenuRow::Action(MenuAction::DlssConfig));
         }
@@ -2103,7 +2072,7 @@ pub fn section_rows(
 /// advertises neither the DLSS row nor its config row.
 pub fn graphics_rows(dlss_supported: bool) -> Vec<MenuRow> {
     let mut rows = section_rows(GRAPHICS_SECTIONS, |f| {
-        dlss_supported || !matches!(f, GraphicsField::Dlss)
+        dlss_supported || f != SettingField::Graphics(GraphicsField::Dlss)
     });
     rows.push(MenuRow::Action(MenuAction::ResetToMinimum));
     rows
@@ -2123,23 +2092,31 @@ pub fn dlss_config_rows() -> Vec<MenuRow> {
 
 /// Every field of a page in section order, headers dropped. The launcher
 /// iterates these to spawn one value row per option.
-pub fn section_fields(sections: &'static [GraphicsSection]) -> Vec<GraphicsField> {
+pub fn section_fields(sections: &'static [GraphicsSection]) -> Vec<SettingField> {
     sections
         .iter()
         .flat_map(|s| s.fields.iter().copied())
         .collect()
 }
 
-pub fn graphics_fields() -> Vec<GraphicsField> {
-    section_fields(GRAPHICS_SECTIONS)
+/// The rows of a page that the render settings own.
+fn render_fields(sections: &'static [GraphicsSection]) -> Vec<GraphicsField> {
+    section_fields(sections)
+        .into_iter()
+        .filter_map(SettingField::graphics)
+        .collect()
 }
 
-pub fn config_fields() -> Vec<GraphicsField> {
+pub fn graphics_fields() -> Vec<GraphicsField> {
+    render_fields(GRAPHICS_SECTIONS)
+}
+
+pub fn config_fields() -> Vec<SettingField> {
     section_fields(CONFIG_SECTIONS)
 }
 
 pub fn dlss_config_fields() -> Vec<GraphicsField> {
-    section_fields(DLSS_CONFIG_SECTIONS)
+    render_fields(DLSS_CONFIG_SECTIONS)
 }
 
 pub fn cycle_slot<T: PartialEq + Copy>(current: T, slots: &[T], delta: i32) -> Option<T> {
@@ -2167,6 +2144,11 @@ pub fn cycle_slot_f32(current: f32, slots: &[f32], delta: i32) -> f32 {
         .unwrap_or(0) as i32;
     let next = (i + delta).rem_euclid(n);
     slots[next as usize]
+}
+
+/// A two-state row's value, tagged by which side matches the original client.
+pub fn toggle_label(parity: BoolParity, on: bool) -> String {
+    parity_label(bool_label(on), parity.of(on))
 }
 
 pub fn bool_label(b: bool) -> &'static str {

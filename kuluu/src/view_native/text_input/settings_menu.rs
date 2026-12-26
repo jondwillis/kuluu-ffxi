@@ -171,9 +171,7 @@ fn cycle(kind: MenuKind, cursor: usize, delta: i32, targets: &mut SettingsTarget
         cursor,
         targets.settings.graphics.dlss_supported,
     ) {
-        targets
-            .owners
-            .cycle(&mut targets.settings.graphics, field, delta);
+        targets.settings.cycle(targets.owners, field, delta);
     }
 }
 

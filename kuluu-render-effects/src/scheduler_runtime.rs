@@ -2417,7 +2417,7 @@ pub fn dispatch_knockback_stages(
 
 #[cfg(not(target_arch = "wasm32"))]
 fn self_knockback_travels(
-    settings: &kuluu_render_core::graphics_settings::GraphicsSettings,
+    settings: &kuluu_render_core::input_feedback_settings::InputFeedbackSettings,
 ) -> bool {
     !(cfg!(feature = "enhanced-ignore-knockback-self") && settings.ignore_knockback_self)
 }
@@ -2529,10 +2529,10 @@ fn switch_actor_camera_of_unrun_routines(
 pub fn tick_knockbacks(
     time: Res<Time>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
-    // Minimal harness apps (and any pre-settings boot frame) have no GraphicsSettings
+    // Minimal harness apps (and any pre-settings boot frame) have no InputFeedbackSettings
     // resource; the field default means "knockback travels", which is what those
     // harnesses pin, so absence keeps current behaviour rather than panicking.
-    settings: Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
+    settings: Option<Res<kuluu_render_core::input_feedback_settings::InputFeedbackSettings>>,
     mut self_kb: ResMut<kuluu_render_actors::ffxi_actor_render::SelfKnockback>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
@@ -6037,7 +6037,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn persisted_ignore_knockback_self_follows_its_feature() {
-        let settings = kuluu_render_core::graphics_settings::GraphicsSettings {
+        let settings = kuluu_render_core::input_feedback_settings::InputFeedbackSettings {
             ignore_knockback_self: true,
             ..Default::default()
         };
@@ -6046,7 +6046,7 @@ mod tests {
             !cfg!(feature = "enhanced-ignore-knockback-self")
         );
         assert!(self_knockback_travels(
-            &kuluu_render_core::graphics_settings::GraphicsSettings::default()
+            &kuluu_render_core::input_feedback_settings::InputFeedbackSettings::default()
         ));
     }
 

@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use bevy::prelude::{DetectChanges, Local, Res, Resource};
 use kuluu_render::camera_preferences::CameraPreferences;
 use kuluu_render::graphics_settings::ChatLayout;
-use kuluu_render::GraphicsSettings;
+use kuluu_render::{GraphicsSettings, InputFeedbackSettings};
 use serde::Serialize;
 
 /// Everything `graphics.json` holds: one flat object whose keys belong to separate setting
@@ -16,6 +16,8 @@ pub struct StoredSettings {
     /// Kept as written and never applied; see [`CameraPreferences`].
     #[serde(flatten)]
     pub camera: CameraPreferences,
+    #[serde(flatten)]
+    pub feedback: InputFeedbackSettings,
 }
 
 #[derive(Resource, Debug, Clone)]
@@ -153,9 +155,6 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "vsync") {
         s.vsync = x;
     }
-    if let Some(x) = take(&v, "vibration") {
-        s.vibration = x;
-    }
     if let Some(x) = take(&v, "fps_cap") {
         s.fps_cap = x;
     }
@@ -238,7 +237,17 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     Ok(StoredSettings {
         graphics: s,
         camera: parse_camera(&v),
+        feedback: parse_feedback(&v),
     })
+}
+
+fn parse_feedback(v: &serde_json::Value) -> InputFeedbackSettings {
+    let default = InputFeedbackSettings::default();
+    InputFeedbackSettings {
+        vibration: take(v, "vibration").unwrap_or(default.vibration),
+        ignore_knockback_self: take(v, "ignore_knockback_self")
+            .unwrap_or(default.ignore_knockback_self),
+    }
 }
 
 fn parse_camera(v: &serde_json::Value) -> CameraPreferences {
@@ -289,15 +298,17 @@ pub fn load_or_default_from(store: &GraphicsStore) -> StoredSettings {
 /// their values differs from the last save.
 pub fn persist_graphics_on_change(
     settings: Res<GraphicsSettings>,
+    feedback: Res<InputFeedbackSettings>,
     state: Res<GraphicsStateRes>,
     mut last_saved: Local<Option<StoredSettings>>,
 ) {
-    if !settings.is_changed() {
+    if !(settings.is_changed() || feedback.is_changed()) {
         return;
     }
     let mut stored = StoredSettings {
         graphics: settings.clone(),
         camera: state.stored_camera.clone(),
+        feedback: feedback.clone(),
     };
     if let Some(layout) = state.preserved_chat_layout {
         if stored.graphics.chat_layout == ChatLayout::Unified {
@@ -345,6 +356,19 @@ mod tests {
         parse_stored_settings(bytes).map(|stored| stored.graphics)
     }
 
+    /// Every domain at its default, saved to `store` on a change.
+    fn persisting_app(store: &GraphicsStore) -> App {
+        let mut app = App::new();
+        app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin)
+            .insert_resource(GraphicsStateRes {
+                store: store.clone(),
+                preserved_chat_layout: None,
+                stored_camera: default(),
+            })
+            .add_systems(Update, persist_graphics_on_change);
+        app
+    }
+
     /// `settings` with every other domain at its default.
     fn stored(settings: &GraphicsSettings) -> StoredSettings {
         StoredSettings {
@@ -372,6 +396,7 @@ mod tests {
 
         let mut app = App::new();
         app.insert_resource(loaded.graphics)
+            .insert_resource(loaded.feedback)
             .insert_resource(GraphicsStateRes {
                 store: store.clone(),
                 preserved_chat_layout: None,
@@ -399,18 +424,39 @@ mod tests {
         assert!(!parse_graphics(b"{}").unwrap().enhanced_actor_arrival);
     }
 
+    /// The feedback values load from the keys an older build wrote, are saved under the same
+    /// keys, and are written when only they change.
     #[test]
-    fn vibration_off_survives_a_reload_and_a_custom_preset() {
+    fn feedback_values_keep_their_keys_and_leave_graphics_alone() {
+        let legacy = br#"{"preset": "Low", "vibration": false, "ignore_knockback_self": true}"#;
+        let loaded = parse_stored_settings(legacy).unwrap();
+        assert_eq!(
+            loaded.feedback,
+            InputFeedbackSettings {
+                vibration: false,
+                ignore_knockback_self: true,
+            }
+        );
+        assert_eq!(
+            parse_stored_settings(b"{}").unwrap().feedback,
+            InputFeedbackSettings::default()
+        );
+
         let store = GraphicsStore::new(tmp_path());
-        let mut settings = GraphicsSettings::for_preset(QualityPreset::Low);
-        settings.cycle(GraphicsField::BloomIntensity, 1);
-        assert_eq!(settings.preset, QualityPreset::Custom);
-        settings.cycle(GraphicsField::Vibration, 1);
-        store.save(&stored(&settings)).unwrap();
-        let loaded = store.load().unwrap().expect("present after save").graphics;
-        assert!(!loaded.vibration);
-        assert_eq!(loaded, settings);
-        assert!(parse_graphics(b"{}").unwrap().vibration);
+        let mut app = persisting_app(&store);
+        app.update();
+        let before = store.load().unwrap().expect("written");
+        app.world_mut()
+            .resource_mut::<InputFeedbackSettings>()
+            .vibration = false;
+        app.update();
+        let after = store.load().unwrap().expect("written");
+        assert!(!after.feedback.vibration);
+        assert_eq!(after.graphics, before.graphics);
+        let file: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(store.path()).unwrap()).unwrap();
+        assert_eq!(file["vibration"], false);
+        assert_eq!(file["ignore_knockback_self"], false);
         std::fs::remove_file(store.path()).ok();
     }
 
@@ -602,14 +648,7 @@ mod tests {
     #[test]
     fn only_a_real_settings_change_is_written() {
         let store = GraphicsStore::new(tmp_path());
-        let mut app = App::new();
-        app.init_resource::<GraphicsSettings>()
-            .insert_resource(GraphicsStateRes {
-                store: store.clone(),
-                preserved_chat_layout: None,
-                stored_camera: default(),
-            })
-            .add_systems(Update, persist_graphics_on_change);
+        let mut app = persisting_app(&store);
         app.update();
         assert!(store.path().exists(), "the first settings are written");
 
@@ -646,7 +685,7 @@ mod tests {
     fn a_preserved_chat_layout_is_written_instead_of_the_live_one() {
         let store = GraphicsStore::new(tmp_path());
         let mut app = App::new();
-        app.init_resource::<GraphicsSettings>()
+        app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin)
             .insert_resource(GraphicsStateRes {
                 store: store.clone(),
                 preserved_chat_layout: Some(ChatLayout::Tabbed),
@@ -690,16 +729,17 @@ mod tests {
     fn a_layout_picked_over_the_hidden_one_is_saved() {
         let store = GraphicsStore::new(tmp_path());
         let mut app = App::new();
-        app.insert_resource(GraphicsSettings {
-            chat_layout: ChatLayout::Vertical,
-            ..default()
-        })
-        .insert_resource(GraphicsStateRes {
-            store: store.clone(),
-            preserved_chat_layout: Some(ChatLayout::Tabbed),
-            stored_camera: default(),
-        })
-        .add_systems(Update, persist_graphics_on_change);
+        app.init_resource::<InputFeedbackSettings>()
+            .insert_resource(GraphicsSettings {
+                chat_layout: ChatLayout::Vertical,
+                ..default()
+            })
+            .insert_resource(GraphicsStateRes {
+                store: store.clone(),
+                preserved_chat_layout: Some(ChatLayout::Tabbed),
+                stored_camera: default(),
+            })
+            .add_systems(Update, persist_graphics_on_change);
         app.update();
         assert_eq!(
             store.load().unwrap().expect("written").graphics.chat_layout,

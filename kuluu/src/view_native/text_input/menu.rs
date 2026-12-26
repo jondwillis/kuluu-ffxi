@@ -315,8 +315,8 @@ fn activate_current_time(
 
 /// Retail+ section rows (dev-only Debug menu). Returns true when the label is
 /// one of them and it was handled here — the caller must not fall through to
-/// `toggle_debug_panel`. The live toggles flip GraphicsSettings fields, so
-/// `persist_graphics_on_change` writes graphics.json automatically. Mob HP
+/// `toggle_debug_panel`. The live toggles flip fields of the setting domains,
+/// so `persist_graphics_on_change` writes graphics.json automatically. Mob HP
 /// Under / Job Display only exist in enhanced builds (their rows are absent
 /// from DEBUG_ENTRIES without their feature). The section-chrome rows
 /// (separator + label) carry no state and answer with no banner. The DLSS
@@ -382,12 +382,12 @@ fn handle_retail_plus_row(
         #[cfg(feature = "enhanced-ignore-knockback-self")]
         RETAIL_KNOCKBACK => {
             // [on] reports the feature live: knockback applied (the default).
-            settings.graphics.ignore_knockback_self = !settings.graphics.ignore_knockback_self;
+            settings.feedback.ignore_knockback_self = !settings.feedback.ignore_knockback_self;
             push_system_chat_line(
                 scene_state,
                 format!(
                     "[menu] {label}: {}",
-                    if settings.graphics.ignore_knockback_self {
+                    if settings.feedback.ignore_knockback_self {
                         "off"
                     } else {
                         "on"

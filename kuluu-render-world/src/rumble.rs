@@ -23,7 +23,7 @@ use crate::camera_shake::{frame_ticks, CameraShakeState, TICKS_PER_SEC};
 use crate::system_sound::{CallTagPlugin, CallTagReceived, CallTagSet};
 use kuluu_render_core::components::IsSelf;
 use kuluu_render_core::effect_filter::EffectFilter;
-use kuluu_render_core::graphics_settings::GraphicsSettings;
+use kuluu_render_core::input_feedback_settings::InputFeedbackSettings;
 use kuluu_render_core::snapshot::SceneState;
 pub use kuluu_render_effects::particle_sim::rumble_source::{distance_falloff, RumbleSource};
 use kuluu_render_effects::scheduler_runtime::ActionTarget;
@@ -230,7 +230,7 @@ fn update_call_pulse(
 /// Sends the frame's summed strength to every pad every five ticks. Disabled vibration, a lost
 /// window focus or an app exit stops the motors at once.
 fn drive_motors(
-    settings: Res<GraphicsSettings>,
+    settings: Res<InputFeedbackSettings>,
     clock: Res<RumbleClock>,
     mut focus: MessageReader<WindowFocused>,
     mut exit: MessageReader<AppExit>,
@@ -386,7 +386,7 @@ mod tests {
     fn output_app() -> (App, Entity) {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<InputFeedbackSettings>()
             .init_resource::<RumbleClock>()
             .init_resource::<RumbleFrame>()
             .init_resource::<MotorState>()
@@ -425,10 +425,14 @@ mod tests {
     fn disabled_vibration_and_lost_focus_stop_the_motors() {
         let (mut app, _) = output_app();
         sent(&mut app, 128.0);
-        app.world_mut().resource_mut::<GraphicsSettings>().vibration = false;
+        app.world_mut()
+            .resource_mut::<InputFeedbackSettings>()
+            .vibration = false;
         assert_eq!(sent(&mut app, 128.0), vec![0.0]);
         assert_eq!(sent(&mut app, 128.0), Vec::<f32>::new());
-        app.world_mut().resource_mut::<GraphicsSettings>().vibration = true;
+        app.world_mut()
+            .resource_mut::<InputFeedbackSettings>()
+            .vibration = true;
         sent(&mut app, 128.0);
         let focus = |app: &mut App, focused| {
             app.world_mut().write_message(WindowFocused {
@@ -452,7 +456,9 @@ mod tests {
     #[test]
     fn vibration_off_from_the_start_sends_nothing() {
         let (mut app, _) = output_app();
-        app.world_mut().resource_mut::<GraphicsSettings>().vibration = false;
+        app.world_mut()
+            .resource_mut::<InputFeedbackSettings>()
+            .vibration = false;
         assert_eq!(sent(&mut app, 128.0), Vec::<f32>::new());
         assert_eq!(sent(&mut app, 0.0), Vec::<f32>::new());
     }
@@ -595,7 +601,7 @@ mod tests {
     fn source_life_counts_whole_ticks_per_frame_not_wall_time() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<InputFeedbackSettings>()
             .init_resource::<CameraShakeState>()
             .init_resource::<RumbleClock>()
             .init_resource::<RumbleFrame>()
@@ -638,7 +644,7 @@ mod tests {
     fn base_value_follows_the_local_player_relation() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<InputFeedbackSettings>()
             .init_resource::<CameraShakeState>()
             .init_resource::<RumbleClock>()
             .init_resource::<RumbleFrame>()
@@ -729,7 +735,7 @@ mod tests {
     fn screen_shaking_row_on_requests_no_shake() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<InputFeedbackSettings>()
             .init_resource::<CameraShakeState>()
             .init_resource::<RumbleClock>()
             .init_resource::<RumbleFrame>()

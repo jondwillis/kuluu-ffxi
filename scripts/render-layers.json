@@ -107,6 +107,7 @@
   "graphics_settings": "core",
   "hud": "windows",
   "hud_hide": "ui",
+  "input_feedback_settings": "core",
   "input_mode": "ui",
   "journal_metadata": "windows",
   "keybinds": "ui",

@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera_preferences::CameraPreferences;
 use kuluu_render::graphics_settings::ChatLayout;
-use kuluu_render::{Bindings, GraphicsSettings, PadBindings};
+use kuluu_render::{Bindings, GraphicsSettings, InputFeedbackSettings, PadBindings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
 use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
@@ -27,6 +27,7 @@ pub(super) struct LoadedGraphics {
     store: GraphicsStore,
     preserved_chat_layout: Option<ChatLayout>,
     stored_camera: CameraPreferences,
+    feedback: InputFeedbackSettings,
 }
 
 impl LoadedGraphics {
@@ -45,6 +46,7 @@ impl LoadedGraphics {
         let StoredSettings {
             graphics: mut settings,
             camera: stored_camera,
+            feedback,
         } = stored;
         crate::platform::defaults::apply_form_factor_defaults(
             profile,
@@ -59,6 +61,7 @@ impl LoadedGraphics {
             store,
             preserved_chat_layout,
             stored_camera,
+            feedback,
         }
     }
 }
@@ -66,6 +69,7 @@ impl LoadedGraphics {
 impl Plugin for LoadedGraphics {
     fn build(&self, app: &mut App) {
         app.insert_resource(self.settings.clone())
+            .insert_resource(self.feedback.clone())
             .insert_resource(GraphicsStateRes {
                 store: self.store.clone(),
                 preserved_chat_layout: self.preserved_chat_layout,

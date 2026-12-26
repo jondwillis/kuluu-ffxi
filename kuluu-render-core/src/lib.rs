@@ -27,6 +27,7 @@ pub mod env_flags;
 pub mod equip_slot;
 pub mod frame_clock;
 pub mod graphics_settings;
+pub mod input_feedback_settings;
 pub mod launcher_filter;
 pub mod lcg;
 pub mod lock_on;

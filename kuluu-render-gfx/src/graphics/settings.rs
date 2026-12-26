@@ -1242,6 +1242,9 @@ mod tests {
     fn config_preferences_survive_graphics_presets_and_reset() {
         let mut settings = GraphicsSettings::default();
         for field in config_fields() {
+            let Some(field) = field.graphics() else {
+                continue;
+            };
             assert!(!graphics_fields().contains(&field));
             settings.cycle(field, 1);
         }
@@ -1250,7 +1253,6 @@ mod tests {
             settings.ui_scale,
             settings.chat_layout,
             settings.debug_chat,
-            settings.vibration,
         );
         assert_eq!(settings.preset, QualityPreset::Low);
         settings.cycle(GraphicsField::Preset, 1);
@@ -1259,8 +1261,7 @@ mod tests {
                 settings.minimap_radar,
                 settings.ui_scale,
                 settings.chat_layout,
-                settings.debug_chat,
-                settings.vibration
+                settings.debug_chat
             ),
             preferences
         );
@@ -1271,8 +1272,7 @@ mod tests {
                 settings.minimap_radar,
                 settings.ui_scale,
                 settings.chat_layout,
-                settings.debug_chat,
-                settings.vibration
+                settings.debug_chat
             ),
             preferences
         );
@@ -1653,7 +1653,11 @@ mod tests {
             dlss_menu_enabled: true,
             ..Default::default()
         };
-        let pages = [graphics_fields(), config_fields(), dlss_config_fields()];
+        let config = config_fields()
+            .into_iter()
+            .filter_map(|field| field.graphics())
+            .collect();
+        let pages = [graphics_fields(), config, dlss_config_fields()];
         for page in &pages {
             for &f in page {
                 for _ in 0..CYCLE_SWEEP_STEPS {
