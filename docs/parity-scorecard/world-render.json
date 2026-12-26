@@ -737,11 +737,11 @@
   {
    "family": "world-render",
    "scenario": "Waterfall surface at the North Gustaberg falls (-200, 5.7, 459.3): spray and sheet layers at the arrival pose",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.15.6",
-   "evidence": "artifacts/implement-c399-w69/ng (m1-m4, n1-n4 frame pairs), identity.json",
+   "evidence": "docs/water-ripple-ring-paired-implement-084c-w574-20261226.json; artifacts/implement-c399-w69/ng (m1-m4, n1-n4 frame pairs), identity.json",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-24 on cb3b4f1fd, camera matched pixelwise, Vana 21:27: spray streaks and sheets now match (Kuluu/reference per channel: upper sheet 0.98-0.99, mid 1.02-1.03, lip 0.96-0.97, basin 0.88-0.90). The reference also draws a concentric ripple ring above the player at about (640,250) in all 8 frames; Kuluu draws none.",
+   "reason": "Spray and sheets match on cb3b4f1fd, 2026-12-24, camera matched (upper sheet 0.98-0.99, mid 1.02-1.03, lip 0.96-0.97, basin 0.88-0.90). The ripple ring that Kuluu lacked is fixed: paired 2026-12-26 on 77c2d1965 at this position, the particle census reads the ring at y 3.0 in both clients. No new frame pair was taken.",
    "identity": "november"
   },
   {
