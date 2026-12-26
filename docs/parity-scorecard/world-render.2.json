@@ -10424,11 +10424,10 @@
   {
    "family": "world-render",
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-d433-w131 2026-12-26: paired self views, Barblizzard and Barfire sphere phase. The reference smears the caster head and hair and more of the torso; Kuluu keeps head and hair sharp.",
+   "status": "matched",
+   "reason": "Two Barblizzard and two Barfire self casts on Kuluu aa9ed67c1 smear head, hair, torso and arms as the stored reference. Paralyze and Bind not observed.",
    "bead": "kuluu-next-7q903",
-   "evidence": "docs/barblizzard-selfview-smear-observations-implement-d433-w131-20261226.json; artifacts/implement-d433-w131/head.jpg",
+   "evidence": "docs/barblizzard-barfire-selfview-recheck-implement-d433-w135-20261226.json",
    "identity": "november"
   },
   {

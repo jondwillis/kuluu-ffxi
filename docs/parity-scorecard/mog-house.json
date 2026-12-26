@@ -1411,21 +1411,39 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: a placed mannequin stands on the floor in the room",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu raises it 0.255.",
+   "status": "matched",
+   "reason": "Feet at 0.00 for Tarutaru male, Galka and Hume male on Kuluu 2d8680b05.",
    "bead": "kuluu-next-v6k0t",
-   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: mannequin drawn size by race",
+   "status": "matched",
+   "reason": "Tarutaru male, Galka and Hume male within 1 percent of the stored reference frames. Other races not observed.",
+   "bead": "kuluu-next-fasbd",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: Rearrange moves the placed mannequin figure with the cursor",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws them larger: Tarutaru 1.2 times, Hume male and Galka about 1.06.",
-   "bead": "kuluu-next-fasbd",
-   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
+   "reason": "Kuluu moves a straw disc and leaves the figure at the old cell.",
+   "bead": "kuluu-next-6nawx",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: a placed mannequin has a contact shadow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws none.",
+   "bead": "kuluu-next-eelpa",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
    "identity": "november"
   }
  ]
