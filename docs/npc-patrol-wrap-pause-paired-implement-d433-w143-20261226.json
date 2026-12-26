@@ -1,0 +1,60 @@
+{
+ "id": "npc-patrol-wrap-pause-paired-implement-d433-w143-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w143",
+ "beads": [
+  "kuluu-next-wws.16.3.1.1.1"
+ ],
+ "identity": {
+  "kuluu": "aa9ed67c1, --timing, baseline menu profile",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "server": "shared xi-trial; sv5ref1114 / sv5nat1114"
+ },
+ "method": "Both clients in Bastok Markets at !pos -238 -2 58. motion_trace of Zon-Fobun 17739841 in both at once, 511 s, 500/515 position packets, 479 matched; clocks aligned by the packet target changes (Kuluu minus reference median +0.052 s, p10 -0.096, p90 +0.214). Kuluu ran at 22 samples/s median and 29 late in the run (host load about 20 from other builds); the reference at 29.",
+ "counter_wraps_s": {
+  "25.7": "end of a walk, budget 6 ticks",
+  "254.7": "mid-walk, 29 ticks",
+  "373.2": "mid-walk, 52 ticks",
+  "488.2": "mid-walk, 22 ticks"
+ },
+ "results": {
+  "wrap": "At the three mid-walk wraps the walk is held in both clients. None had an arrival expiry longer than one frame; the 21-tick late-packet pause of the controlled v7 case did not recur.",
+  "wrap_25.7": "Reference runs run0 0.10 s then wlk0 0.25 s and idles at 26.16; Kuluu goes to idl0 at 25.92. Largest drawn-point difference of the run (0.628 yalm). One observation; run playback is unspecified.",
+  "short_arrival_gaps": "20 mid-walk arrival expiries under 1 s. Reference holds the walk in 4 (all but one under 0.15 s); Kuluu holds it in 7, including the 4.",
+  "long_pause": "74 reference idle runs of 1 s or more; all 74 overlap a Kuluu idle; duration difference median +0.023 s.",
+  "drawn_point_yalm": {
+   "median": 0.0103,
+   "p95": 0.17,
+   "max": 0.628
+  },
+  "speed_yalm_per_s": {
+   "abs_error_median": 0.03,
+   "p95": 0.302,
+   "mean_moving_reference": 0.552,
+   "mean_moving_kuluu": 0.548
+  },
+  "gait_agreement": "11959 of 12966 reference frames (92 percent)",
+  "gait_start_lag_s_median": {
+   "wlk0": -0.067,
+   "idl0": -0.037
+  },
+  "walk_playhead": "Keys per drawn yalm in steady walks: reference 17.9 at every frame rate; Kuluu 16.9 at 29 samples/s (5.6 percent low, inside tolerance) and 15.8 median over the run (12 percent low, loaded host). Cause not established."
+ },
+ "acceptance": {
+  "holds": [
+   "Observable specification recorded (docs/remote-npc-motion-observations.md).",
+   "Short and long pause and natural patrol compared live: walk/idle choice and layers."
+  ],
+  "present_not_run_here": [
+   "Replay of both captures within 0.002 yalm, 0.0001 speed and 0.0001 key step: recorded_render_points_speed_and_cadence_match in kuluu-render-actors/src/npc_presentation_motion.rs on testdata/recorded_npc_presentation.json (45 key steps).",
+   "Lifecycle, omission and one-writer unit tests in npc_presentation_adapter.rs."
+  ],
+  "not_tested": [
+   "Transition entry phase live.",
+   "Run playback, initialization and logical-clock specification.",
+   "Cold/warm publication, look replacement, zone/disconnect, cutscene handoff and unrelated actor classes live.",
+   "Visible nameplate, locator and camera consumers."
+  ]
+ },
+ "evidence": "artifacts/implement-d433-w143/patrol/, analyze_patrol.py, analyze_patrol2.py, step_ratio.py"
+}
