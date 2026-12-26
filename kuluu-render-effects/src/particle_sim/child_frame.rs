@@ -8,7 +8,7 @@ use std::collections::VecDeque;
 /// The reference updates effects at 30 Hz, which is two clock frames.
 pub(super) const REFERENCE_TICK_FRAMES: f32 = 2.0;
 
-/// The parent element's state that the sec2 0x45..0x49 parent-copy blocks of a child read.
+/// The parent element's state that the sec2 parent-copy blocks of a child read.
 #[derive(Clone, Copy)]
 pub(super) struct AnchorState {
     /// Where the parent element draws, in world space.
@@ -51,6 +51,32 @@ impl AnchorState {
             scale: p.scale,
             scale_z: p.scale_z,
         }
+    }
+
+    /// Applies the child's sec2 parent-copy blocks to a new element
+    /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
+    /// position copy adds to the element's own base and spread.
+    pub(super) fn copy_into(&self, def: &ParticleGeneratorDef, p: &mut Particle) {
+        if def.parent_position_copy {
+            p.pos += self.local;
+            p.spawn_pos += self.local;
+        }
+        if let Some(mult) = def.parent_velocity {
+            p.vel += self.vel * mult;
+        }
+        if def.parent_rotate {
+            p.rotation = self.rotation;
+        }
+        if def.parent_color {
+            p.rgb = self.rgb;
+        }
+        if def.parent_scale {
+            p.scale = self.scale;
+            p.scale_z = self.scale_z;
+        }
+        p.rotation_seed = p.rotation;
+        p.scale_seed = p.scale;
+        p.scale_z_seed = p.scale_z;
     }
 }
 
@@ -229,6 +255,14 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
 }
 
 impl LiveGenerator {
+    /// Places a sec4 0x01 burst that copies the parent position (sec2 0x45) in the parent
+    /// generator's frame, where it adds the dying element's local position, as a 0x44 child does.
+    pub(super) fn sit_in_parent_frame(&mut self, parent: &LiveGenerator) {
+        let frame = world_frame(parent, BirthFrame::of(parent), self.vel_basis);
+        self.place_in(&frame.into());
+        self.frame_owner = (!parent.def.camera_attached_base).then_some(parent.entity);
+    }
+
     pub(super) fn take_place(&mut self, place: &ChildPlace) {
         self.place_in(&place.frame);
         self.anchor = Some(place.anchor);

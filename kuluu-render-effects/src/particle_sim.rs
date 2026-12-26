@@ -994,9 +994,8 @@ struct LiveGenerator {
     // Child-generator indices whose parent particle expired this tick. The tick detaches them
     // so their own particles finish their life.
     detached_child_gens: Vec<usize>,
-    // (world position, factory index) pairs queued by reap for sec4 0x01 emit-on-expiry, drained
-    // by the tick system after advance.
-    pending_expiry_spawns: Vec<(Vec3, usize)>,
+    // sec4 0x01 bursts queued by reap, drained by the tick system after advance.
+    pending_expiry_spawns: Vec<ExpirySpawn>,
     // Key of the last BUILT mesh (spawn writes `empty_mesh`, hence `MeshKey::Empty`), so
     // quantization error is bounded by one quantum and never accumulates across skipped frames.
     built_key: MeshKey,
@@ -1028,6 +1027,13 @@ struct LiveGenerator {
     /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
     /// fields (`haze`), never as a mesh.
     haze_offset: Option<f32>,
+}
+
+/// One sec4 0x01 burst: the dying element, which anchors the child's parent-copy blocks.
+#[derive(Clone, Copy)]
+struct ExpirySpawn {
+    factory: usize,
+    anchor: AnchorState,
 }
 
 /// How a generator schedules emission and when its particles expire.
@@ -4056,35 +4062,26 @@ fn lineage_origin(generators: &[LiveGenerator], mut index: usize) -> Option<Rout
     }
 }
 
-// research/xim ParticleInitializers.kt ChildGeneratorSetup + sec4
-// EmitChildHandler — each parent particle gets its own child generator instance; a child is an
-// ordinary LiveGenerator anchored to the parent, so nothing new in the draw path.
-//
-// Returns whether a child took its first update, which can leave more children to instantiate.
-fn instantiate_child_generators(
-    sim: &mut ParticleSimulator,
-    frames: f32,
-    commands: &mut Commands,
-    meshes: &mut Assets<Mesh>,
-    tracing: bool,
-    trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
-    sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
-    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
-) -> bool {
-    struct SpawnReq {
-        // The generator that holds child_factories[factory_idx].
-        factory_owner: usize,
-        // (generator index, particle id) the child is anchored to; None for an independent
-        // sec4 expiry spawn.
-        owner: Option<(usize, u64)>,
-        pos: Vec3,
-        factory_idx: usize,
-        window: f32,
-        // The attachment context an expiry child inherits
-        // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
-        // Per-update follow).
-        frame: AttachFrame,
-    }
+/// One child generator the tick owes: a sec2 child of a new element, or a sec4 0x01 burst.
+struct SpawnReq {
+    // The generator that holds child_factories[factory_idx].
+    factory_owner: usize,
+    // (generator index, particle id) the child is anchored to; None for an independent
+    // sec4 expiry spawn.
+    owner: Option<(usize, u64)>,
+    pos: Vec3,
+    factory_idx: usize,
+    window: f32,
+    // The dying element of an expiry burst.
+    anchor: Option<AnchorState>,
+    // The attachment context an expiry child inherits
+    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
+    // Per-update follow).
+    frame: AttachFrame,
+}
+
+/// Drains the child bindings that emission and expiry queued.
+fn take_spawn_requests(sim: &mut ParticleSimulator) -> Vec<SpawnReq> {
     let inherited_frame = |g: &LiveGenerator, translation: Vec3| AttachFrame {
         translation,
         rotation: g.frame_rot,
@@ -4093,17 +4090,18 @@ fn instantiate_child_generators(
     };
     let mut reqs: Vec<SpawnReq> = Vec::new();
     for (gi, g) in sim.generators.iter().enumerate() {
-        for &(pos, fidx) in &g.pending_expiry_spawns {
-            if g.child_factories.get(fidx).is_some_and(|f| f.on_expiry) {
+        for &ExpirySpawn { factory, anchor } in &g.pending_expiry_spawns {
+            if g.child_factories.get(factory).is_some_and(|f| f.on_expiry) {
                 reqs.push(SpawnReq {
                     factory_owner: gi,
                     owner: None,
-                    pos,
-                    factory_idx: fidx,
+                    pos: anchor.pos,
+                    factory_idx: factory,
                     // research/xim ParticleExpirationHandlers.kt EmitChildHandler — one burst at
                     // expiry, never again (nothing re-emits the child afterwards).
                     window: 0.0,
-                    frame: inherited_frame(g, pos),
+                    anchor: Some(anchor),
+                    frame: inherited_frame(g, anchor.pos),
                 });
             }
         }
@@ -4127,6 +4125,7 @@ fn instantiate_child_generators(
                         pos: at,
                         factory_idx: fidx,
                         window,
+                        anchor: None,
                         frame: inherited_frame(g, at),
                     });
                 }
@@ -4139,6 +4138,25 @@ fn instantiate_child_generators(
             p.pending_child_factories.clear();
         }
     }
+    reqs
+}
+
+// research/xim ParticleInitializers.kt ChildGeneratorSetup + sec4
+// EmitChildHandler — each parent particle gets its own child generator instance; a child is an
+// ordinary LiveGenerator anchored to the parent, so nothing new in the draw path.
+//
+// Returns whether a child took its first update, which can leave more children to instantiate.
+fn instantiate_child_generators(
+    sim: &mut ParticleSimulator,
+    frames: f32,
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    tracing: bool,
+    trace_writer: &mut MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
+    sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
+    distortion: &mut kuluu_render_gfx::distortion_pass::ActiveDistortion,
+) -> bool {
+    let reqs = take_spawn_requests(sim);
     let mut updated = false;
     for r in reqs {
         let Some(f) = sim
@@ -4300,7 +4318,8 @@ fn instantiate_child_generators(
                     retire_live_resource(sim, expiry_origin);
                 }
                 let new_idx = sim.generators.len();
-                let setup_position = if r.owner.is_some() {
+                let in_parent_frame = r.anchor.is_some() && d.def.parent_position_copy;
+                let setup_position = if r.owner.is_some() || in_parent_frame {
                     Vec3::from_array(d.def.base_position)
                 } else {
                     Vec3::ZERO
@@ -4314,6 +4333,7 @@ fn instantiate_child_generators(
                     child_placement: placement,
                     child_label: Some(d.label),
                     child_factories: children,
+                    anchor: r.anchor,
                     orientation: particle_orientation(&d.def),
                     ..LiveGenerator::new(
                         d.def,
@@ -4326,7 +4346,11 @@ fn instantiate_child_generators(
                         r.pos,
                     )
                 };
-                child.place_in(&r.frame);
+                if in_parent_frame {
+                    child.sit_in_parent_frame(&sim.generators[r.factory_owner]);
+                } else {
+                    child.place_in(&r.frame);
+                }
                 if let Some((ogi, _)) = r.owner {
                     let owner = &sim.generators[ogi];
                     child.cam_view = owner.cam_view;
@@ -5344,7 +5368,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
         _ => spin,
     };
-    let (mut scale, mut scale_z) = initial_scale(g);
+    let (scale, scale_z) = initial_scale(g);
     let (scale_vel, scale_z_vel) = initial_scale_velocity(g, random_velocity);
     // 0x17 ColorVarianceSetup (handler 0x10051daf): each rgb byte gains one integer draw in
     // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
@@ -5396,28 +5420,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             heading: oscillation_heading(pos * g.vel_basis),
         }
     });
-    // sec2 0x45..0x49 parent-copy blocks (research/xim ParticleInitializers.kt Parent*Config):
-    // a child particle takes its anchor's state at init, after every other initializer. The
-    // position copy adds to the element's own base and spread.
-    let mut vel_world = vel * g.vel_basis;
-    if let Some(a) = g.anchor {
-        if g.def.parent_position_copy {
-            pos += a.local;
-        }
-        if let Some(mult) = g.def.parent_velocity {
-            vel_world += a.vel * mult;
-        }
-        if g.def.parent_rotate {
-            rotation = a.rotation;
-        }
-        if g.def.parent_color {
-            rgb = a.rgb;
-        }
-        if g.def.parent_scale {
-            scale = a.scale;
-            scale_z = a.scale_z;
-        }
-    }
+    let vel_world = vel * g.vel_basis;
     // Every shipped 0x4E / 0x4F record follows the spread, velocity and parent-copy records, so
     // the point moves the element after all of them and steers no velocity.
     pos += point_offset;
@@ -5433,7 +5436,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     let pending_child_factories: Vec<usize> = (0..g.child_factories.len())
         .filter(|i| !g.child_factories[*i].on_expiry)
         .collect();
-    g.particles.push(Particle {
+    let mut particle = Particle {
         pos,
         spawn_pos: pos,
         spawn_origin: g.origin,
@@ -5466,7 +5469,11 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         cloud,
         uv: Vec2::ZERO,
         birth,
-    });
+    };
+    if let Some(a) = g.anchor {
+        a.copy_into(&g.def, &mut particle);
+    }
+    g.particles.push(particle);
 }
 
 // CYyGenerator.cpp CYyGenerator::ElemDie case 5 — a relife generator resets an expiring element's
@@ -5479,7 +5486,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
 // (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
 // A reaped particle hands its child generators to the tick for detaching, so their own
 // particles finish their life; sec4 0x01 (research/xim ParticleExpirationHandlers.kt
-// EmitChildHandler) queues one burst at the death position.
+// EmitChildHandler) queues one burst anchored on the dying element.
 fn reap_expired(g: &mut LiveGenerator) {
     reap_expired_within(g, usize::MAX);
 }
@@ -5504,9 +5511,11 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     let mut expiry_spawns = Vec::new();
     for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
         detached_child_gens.extend_from_slice(&p.child_gens);
-        for (fidx, f) in g.child_factories.iter().enumerate() {
+        for (factory, f) in g.child_factories.iter().enumerate() {
             if f.on_expiry {
-                expiry_spawns.push((particle_world(g, p), fidx));
+                // Every child generator is world space.
+                let anchor = AnchorState::from_particle(g, p, WORLD_PARTICLE_VEL_BASIS);
+                expiry_spawns.push(ExpirySpawn { factory, anchor });
             }
         }
     }
@@ -17964,6 +17973,58 @@ mod tests {
         assert_eq!(cp.rotation, p.rotation);
         assert_eq!(cp.rgb, p.rgb);
         assert_eq!(cp.scale, Vec2::new(0.3, 0.4));
+    }
+
+    fn child_factory_with(cd: ParticleGeneratorDef, on_expiry: bool) -> ChildFactory {
+        let mut factory = child_factory(on_expiry);
+        if let ChildPayload::Draw(d) = &mut factory.payload {
+            d.def = cd;
+        }
+        factory
+    }
+
+    // sec4 0x01 anchors the burst on the dying element, so the burst's parent-copy blocks take its
+    // position, rotation, colour and scale (the shipped example is ROM/104/4.DAT ef_1/1081/g006 ->
+    // g007, which carries 0x47, 0x48 and 0x49).
+    #[test]
+    fn expiry_burst_copies_the_dying_element() {
+        const PARENT_LIFE: f32 = 1.5;
+        let mut pd = def(PARENT_LIFE, 30.0, 0);
+        pd.init_velocity = [2.0, 0.0, 0.0];
+        pd.init_color = [0.5, 0.25, 0.125, 1.0];
+        pd.init_scale = [0.3, 0.4, 0.5];
+        pd.init_rotation = [0.1, 0.2, 0.3];
+        let mut cd = def(30.0, 30.0, 0);
+        cd.parent_position_copy = true;
+        cd.parent_rotate = true;
+        cd.parent_color = true;
+        cd.parent_scale = true;
+        let c_base = Vec3::from_array(cd.base_position) * WORLD_PARTICLE_VEL_BASIS;
+
+        let mut sim = ParticleSimulator::default();
+        let mut parent = live(pd, f32::MAX);
+        parent.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        prime(&mut parent);
+        parent.child_factories.push(child_factory_with(cd, true));
+        sim.generators.push(parent);
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // the element is born
+        world.resource_mut::<ParticleSimulator>().generators[0].stopped = true;
+        tick_world(&mut world, ONE_FRAME_SECS);
+        let before = world.resource::<ParticleSimulator>().generators[0].particles[0].clone();
+        tick_world(&mut world, ONE_FRAME_SECS); // the element dies and queues its burst
+        tick_world(&mut world, ONE_FRAME_SECS); // the burst child emits
+
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(sim.generators[0].particles.is_empty());
+        let burst = &sim.generators[1].particles[0];
+        let dying_pos = before.pos + before.vel;
+        assert_eq!(sim.generators[1].origin, sim.generators[0].origin);
+        assert!(burst.pos.distance(dying_pos + c_base) < 1e-5);
+        assert_eq!(burst.rotation, before.rotation);
+        assert_eq!(burst.rgb, before.rgb);
+        assert_eq!(burst.scale, before.scale);
+        assert_eq!(burst.scale_z, before.scale_z);
     }
 
     // The weather transition fades a whole celestial set through its root generator. The
