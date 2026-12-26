@@ -1211,12 +1211,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit: view from behind the moogle before the fade to black",
-   "status": "different",
-   "reason": "On 2b0a693c4 the view no longer stays behind the moogle after Exit: chase yaw, pitch, distance, position and heading equal the pre-event values at 4 s and 40 s, facing toward and away from the moogle. Not compared: the reference view behind the moogle for about 1.2 s and then black; needs a paired burst of the exit.",
+   "status": "matched",
+   "reason": "Paired exit: neither client shows a view from behind the moogle. Both fade to black in about 1 s, stay black about 9 s and fade in on the chase camera behind the player, within 10% (reference 9.4 s black, Kuluu 8.8 s).",
    "bead": "kuluu-next-f6s0.32.7.8",
-   "evidence": "artifacts/implement-084c-w677/anc_exit_sheet.png artifacts/implement-084c-w677/anc_after40_kuluu.png; artifacts/implement-084c-w591/anc/",
-   "identity": "084c-w677-2b0a693c4",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref.jpg; artifacts/implement-084c-w691/anc_exit_kuluu.jpg",
+   "identity": "084c-w691-102dc2e83"
   },
   {
    "family": "lobby",
@@ -1264,6 +1263,16 @@
    "bead": "kuluu-next-f6s0.32.7.9",
    "evidence": "artifacts/implement-084c-w591/anc/anc8_pair.png",
    "identity": "084c-w591-91c4d761c"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "One paired run: the reference draws the previewed model for about 5 s after the fade in; Kuluu draws the worn model at once.",
+   "bead": "kuluu-next-w97nj",
+   "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref_preview_model.jpg",
+   "identity": "084c-w691-102dc2e83"
   }
  ]
 }
