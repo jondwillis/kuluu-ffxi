@@ -678,11 +678,11 @@
   {
    "family": "map",
    "scenario": "Selbina Map: Wide Scan marker positions and grid cell against the reference",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired !zone 248, same player pose, Kuluu 839504a3c, 2026-12-25. Map pictures align exactly (ref = 2.0*Kuluu-720p - (846.75, 363.75)). The selection crosshair sits 11 to 12 reference px higher (north) in Kuluu: Explorer Moogle (475,515) against (475,504), Flandiace (515,430) against (519,418). The grid label reads H-7 in the reference and H-6 in Kuluu at one position. The limit is 2 px.",
+   "reason": "Kuluu implement-d433-w137 build, 2026-12-26: Explorer Moogle dot and crosshair at (664.5,145.5) against the recorded reference (665,146) at 1280x720 fit zoom; grid cell reads H-7 at the zone 248 arrival point (H-6 before the sheet-pixel rounding), I-10 at !pos 46 1.04 -47.5; 60 dots; Thunder Hawk on one row, rows 24 apart.",
    "bead": "kuluu-next-dn6eo",
-   "evidence": "artifacts/implement-084c-w560/y9pe-compare.png; artifacts/implement-084c-w560/yf-sheet.png; artifacts/implement-084c-w560/yem-sheet.png; artifacts/implement-084c-w560/y1-grid.png; artifacts/implement-084c-w560/y9pe-transform.txt",
+   "evidence": "artifacts/implement-d433-w137/v14_ws_end_kuluu.png; artifacts/implement-d433-w137/new_zoned_map_kuluu.png",
    "identity": "november"
   },
   {

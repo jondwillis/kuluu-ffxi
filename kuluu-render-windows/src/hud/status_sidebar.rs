@@ -5,7 +5,7 @@
 
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuPageId, MenuRoute};
@@ -13,6 +13,14 @@ use super::status_panel::PRIMARY_ATTRS;
 use super::style::{self, bar, space, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+/// Space after each character of a Status column line. The reference letter-spaces
+/// these lines, so its labels, job lines and vitals run wider than the bare face.
+const TRACKING: LetterSpacing = LetterSpacing::Px(TRACKING_PX);
+const TRACKING_PX: f32 = 0.75;
+/// The room of a name or job line: [`space::PANEL_WIDTH`] less the frame border and
+/// [`IDENTITY_PADDING`].
+const IDENTITY_LINE_WIDTH: style::Length = style::Length::points(104.0);
 
 /// ILv, HP, MP and TP, then the seven attributes.
 const VALUE_LINES: usize = 4 + PRIMARY_ATTRS.len();
@@ -64,6 +72,7 @@ pub(super) fn status_text_style() -> impl Bundle {
         style::text_font(TEXT_SIZE),
         value_line_height(TEXT_SIZE.pt()),
         style::text_outline(),
+        TRACKING,
         super::typography::MenuLabelFace,
     )
 }
@@ -74,6 +83,7 @@ pub(super) fn status_name_style() -> impl Bundle {
         style::text_font(NAME_TEXT_SIZE),
         LineHeight::RelativeToFont(line_pitch(TEXT_SIZE.pt()).pt() / NAME_TEXT_SIZE.pt()),
         style::text_outline(),
+        TRACKING,
         super::typography::MenuLabelFace,
     )
 }
@@ -84,6 +94,7 @@ pub(super) fn status_job_style() -> impl Bundle {
         style::text_font(JOB_TEXT_SIZE),
         value_line_height(JOB_TEXT_SIZE.pt()),
         style::text_outline(),
+        TRACKING,
         super::typography::MenuLabelFace,
     )
 }
@@ -198,7 +209,12 @@ impl Plugin for StatusSidebarPlugin {
             .add_systems(
                 Update,
                 (
-                    (update_status_sidebar, arrange_value_rows).chain(),
+                    (
+                        update_status_sidebar,
+                        arrange_value_rows,
+                        fit_identity_lines,
+                    )
+                        .chain(),
                     update_cost_block,
                     update_covered_name_box,
                 ),
@@ -487,6 +503,33 @@ fn text_colour(role: StatusSidebarText, model: &StatusSidebarModel) -> Color {
     }
 }
 
+/// The spacing of a name or job line: [`TRACKING`], reduced where the full spacing
+/// would push a long line past [`IDENTITY_LINE_WIDTH`] and wrap it.
+fn fitted_tracking(line: &str, size: f32) -> f32 {
+    let chars = line.chars().count();
+    if chars == 0 {
+        return TRACKING_PX;
+    }
+    let room = IDENTITY_LINE_WIDTH.pt() - kuluu_render_ui::ui_font::menu_text_width_px(line, size);
+    (room / chars as f32).clamp(0.0, TRACKING_PX)
+}
+
+fn fit_identity_lines(
+    mut lines: Query<(&StatusSidebarText, &Text, &mut LetterSpacing), Changed<Text>>,
+) {
+    for (role, text, mut spacing) in &mut lines {
+        let size = match role {
+            StatusSidebarText::Name => NAME_TEXT_SIZE,
+            StatusSidebarText::Job | StatusSidebarText::SubJob => JOB_TEXT_SIZE,
+            _ => continue,
+        };
+        let want = LetterSpacing::Px(fitted_tracking(&text.0, size.pt()));
+        if *spacing != want {
+            *spacing = want;
+        }
+    }
+}
+
 fn line(justify: JustifyContent) -> Node {
     Node {
         justify_content: justify,
@@ -571,6 +614,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 TextColor(theme::TEXT),
                                 style::text_outline(),
                                 super::typography::MenuLabelFace,
+                                TRACKING,
                                 TextLayout::no_wrap(),
                             ))
                             .with_child((
@@ -580,6 +624,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 value_line_height(TEXT_SIZE.pt()),
                                 TextColor(theme::GOOD),
                                 super::typography::MenuLabelFace,
+                                TRACKING,
                             ));
                         });
                 }
@@ -637,6 +682,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
                                 block.spawn((
                                     StatusSidebarText::Level,
                                     Text::new(""),
+                                    TRACKING,
                                     style::text_font(TEXT_SIZE),
                                     TextColor(theme::TEXT),
                                     style::text_outline(),
@@ -1298,6 +1344,18 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_long_job_line_gives_up_spacing_to_stay_on_one_line() {
+        let size = JOB_TEXT_SIZE.pt();
+        assert_eq!(fitted_tracking("Lv37 White Mage", size), TRACKING_PX);
+        let long = "Lv99 Puppetmaster";
+        let spacing = fitted_tracking(long, size);
+        assert!(spacing < TRACKING_PX, "{spacing}");
+        let width =
+            kuluu_render_ui::ui_font::menu_text_width_px(long, size) + spacing * long.len() as f32;
+        assert!(width <= IDENTITY_LINE_WIDTH.pt() + 0.01, "{width}");
+    }
+
     /// The reference draws the whole Status window in a proportional italic
     /// face (docs/ui-check-fixed-pitch-surfaces-implement-084c-w336-20261225.json).
     #[test]
@@ -1323,6 +1381,12 @@ mod tests {
             .iter(world)
             .count();
         assert_eq!(plain_raises, 0);
+        let untracked = world
+            .query_filtered::<&LetterSpacing, Or<(With<StatusSidebarText>, With<ValueRaise>)>>()
+            .iter(world)
+            .filter(|spacing| **spacing != TRACKING)
+            .count();
+        assert_eq!(untracked, 0);
     }
 
     /// TP and the attributes end in a column inside the window; ILv and the

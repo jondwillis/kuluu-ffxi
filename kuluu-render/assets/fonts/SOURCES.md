@@ -1,7 +1,7 @@
 # Font sources
 
-All five files are patched: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
-U+3010 and U+3011. No other glyph differs from the original files.
+All five files carry the bracket patch: `scripts/add_bracket_glyphs.py` adds Kuluu-owned outlines for
+U+3010 and U+3011. No other glyph differs from the original files, except in `KuluuListSans.ttf`.
 Each entry gives the hash of the original file and the hash of the patched file in this directory.
 
 `DejaVuSansMono-Oblique.ttf` is patched from the official DejaVu 2.37 release.
@@ -21,12 +21,16 @@ Each entry gives the hash of the original file and the hash of the patched file 
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
 - Use: menu list labels.
 
-`DejaVuSans.ttf` is patched from the same release archive.
+`KuluuListSans.ttf` is a modified DejaVu Sans, renamed. `scripts/embolden_list_face.py` thickens the
+vertical stems by 14 font units; advances and vertical metrics are unchanged. Its hinting is removed.
 
-- Archive path: `dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf`
+- Archive path of the original: `dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf`
 - Original SHA-256: `7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954`
-- Patched SHA-256: `3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270`
+- Source of the script run: the original with the bracket glyphs added, SHA-256 `3e4b8ac4f09c7c9870d88062ce3aaf9880f95b706b8aabda0259a836d29e8270`
+  (`git show a2ac25bc3:kuluu-render/assets/fonts/DejaVuSans.ttf`).
+- Output SHA-256: `b468cc7fcd608a6247a91b75f506ffba444d78ff859fc4c9bd2c86a2bb22478e`
 - Archive SHA-256: `fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7`
+- License: [DejaVu-LICENSE.txt](DejaVu-LICENSE.txt), which permits modified copies under a name without "Bitstream" or "Vera".
 - Use: list rows, the help bar, chat log lines and event messages.
 
 `DejaVuSansMono-Bold.ttf` is patched from the same release archive.
