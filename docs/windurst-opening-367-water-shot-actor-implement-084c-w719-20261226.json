@@ -1,0 +1,33 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w719",
+  "bead": "kuluu-next-f6s0.67.127",
+  "identities": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyref (charid 9)",
+    "kuluu": "a32ee3516, baseline, --timing, Surveynat (charid 10)",
+    "server": "local slot 2, lazy"
+  },
+  "evidence": "artifacts/implement-084c-w719/e367/w127/ (dump.json, dump4.json, k-query.json, r4.png, c.png, s.png, dump.py, proj.py)",
+  "answer": "The staff-bearer is Jack of Spades: actor index 171, server id 17764523 (0x010F10AB), model 840, a participant of event 367.",
+  "identification": "Its feet project to (293, 171) on the 1280x720 frame with the reference's view and projection matrices; the figure is drawn at (290, 156). No other actor with a model projects there.",
+  "shot": "The script loads map 239 with 0x34 at 0xb7f. The camera stays at the chase pose behind the player in zone 241, so the flat fill is map 239 seen from there.",
+  "kuluu_at_the_same_offset": {
+    "received": true,
+    "model": "27 meshes, built from model 840 at dat 2140",
+    "position": "same as the reference",
+    "hidden": "yes: no mesh is visible (inherited_meshes 0)",
+    "cause": "EntityTable::set_event_scene hides every spawn except the player while an event draws its own map, unless a show cue names it (read from the code; no hide cue names this actor before offset 0xe0f)."
+  },
+  "reference_flag_words_0x120": {
+    "columns": ["index", "name", "word", "drawn in the shot"],
+    "rows": [
+      [171, "Jack of Spades", "0x40500380", true],
+      [15, "Nanaa Mihgo", "0x40474380", false],
+      [178, "Abby Jalunshi", "0x40400381", false],
+      [129, "Dhahih", "0x40430380", false]
+    ],
+    "limit": "Nanaa Mihgo projects inside the frame and is not drawn. The other two were not checked for culling."
+  },
+  "not_established": "Which write or test lets the reference draw index 171 and not index 15 over the scene map. No fix is written."
+}
