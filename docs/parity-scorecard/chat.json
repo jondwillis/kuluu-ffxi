@@ -1640,11 +1640,11 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: Tab on a typed prefix of a Key Item name completes it",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu ceef3f633 completes 'Limit' to limit breaker in the reference order. It has no name for ids 1738-1743 and 2544, so Job breaker and the Job gesture rows are missing.",
+   "reason": "'/s Job' Tab gives 16 rows and page 1 equals the stored w489 frame; [Key Items] lists the same 8 rows.",
    "bead": "kuluu-next-16mub",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w504/tab_limit.png; artifacts/implement-084c-w504/tab_job_p2.png; artifacts/implement-084c-w489/tab/q_job.png",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json",
    "identity": "november"
   },
   {

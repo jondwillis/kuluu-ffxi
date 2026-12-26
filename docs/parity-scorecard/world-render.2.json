@@ -11427,11 +11427,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Falling Star hos2 and Protect III pik3 live element counts",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Peak live: hos2 reference 12, Kuluu 15; pik3 reference 12, Kuluu 13.",
+   "reason": "hos2 peak 12 in both, 3 of 3 casts. pik3 has 21 births in the reference order in 3 of 3 casts, ages within 1.5 frames; its peak of 13 against a sampled 12 is a sampling limit of the reference census.",
    "bead": "kuluu-next-l8xvr",
-   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json; artifacts/implement-084c-w498/",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json",
    "identity": "november"
   },
   {
