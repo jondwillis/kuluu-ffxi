@@ -1341,6 +1341,72 @@
    "bead": "kuluu-next-4aus2",
    "evidence": "docs/zone-line-black-hold-kuluu-implement-d433-w98-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout placement (Rearrange) arrows in view mode 2 are screen-relative",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu moves the furnishing opposite on both axes.",
+   "bead": "kuluu-next-59ts5",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout placement (Rearrange) arrows in view modes 0 and 1",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.42",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin dress view: camera direction, distance and height",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stands behind the placed facing; the reference stands toward the room origin.",
+   "bead": "kuluu-next-k28qi",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening close view: camera stands 1.5 yalm from the pot toward the room origin",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu uses a fixed offset.",
+   "bead": "kuluu-next-42x24",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout view modes 1 and 2 on 1F: link-999 roof visibility",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.42",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Leaving Layout puts the chase camera behind the character",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu restores the pre-Layout orbit.",
+   "bead": "kuluu-next-26kh9",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: a mannequin item with no stored race is drawn",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws nothing.",
+   "bead": "kuluu-next-26wjh",
+   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "identity": "november"
   }
  ]
 }
