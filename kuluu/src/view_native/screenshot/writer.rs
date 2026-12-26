@@ -217,9 +217,9 @@ mod tests {
     /// Occupy the writer until the returned sender sends or drops.
     fn hold(app: &App) -> mpsc::Sender<()> {
         let (release, gate) = mpsc::channel::<()>();
-        app.world()
-            .resource::<ScreenshotWriter>()
-            .submit(move || drop(gate.recv()));
+        app.world().resource::<ScreenshotWriter>().submit(move || {
+            let _ = gate.recv();
+        });
         release
     }
 
