@@ -3980,11 +3980,26 @@ fn sync_halo_suppression(
 }
 
 // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
+/// The camera turn a generator's 0x1F ring takes. A camera-space generator's frame is already the
+/// view.
+fn ring_camera_view(camera_space: bool, cam_rot: Quat) -> Quat {
+    if camera_space {
+        Quat::IDENTITY
+    } else {
+        cam_rot
+    }
+}
+
 fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     let light = sim.clock.environment_light;
     let day_fraction = sim.clock.day_fraction;
     let voyage_frame = sim.voyage_frame;
+    let camera_rot = sim.camera_rot;
     for g in &mut sim.generators {
+        // A new generator emits before the first sync that would set its camera turn.
+        if let Some(cam_rot) = camera_rot {
+            g.cam_view = ring_camera_view(g.camera_space, cam_rot);
+        }
         g.day_fraction = day_fraction;
         g.environment_light = light.filter(|_| g.def.environment_lit);
     }
@@ -4526,6 +4541,10 @@ fn instantiate_child_generators(
                 if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
                     refresh_child(sim, new_idx, 0.0);
+                    if let (None, Some(cam_rot)) = (r.owner, sim.camera_rot) {
+                        let child = &mut sim.generators[new_idx];
+                        child.cam_view = ring_camera_view(child.camera_space, cam_rot);
+                    }
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     advance_generator(&mut sim.generators[new_idx], first);
                     sim.generators[new_idx].stopped |= single || r.one_update;
@@ -5872,13 +5891,10 @@ pub fn sync_particle_meshes(
         };
         // The 0x1F camera-oriented ring resolves against the camera and the actor's world
         // rotation; sync runs after tick, so both reach emit() one frame behind like
-        // `emit_culled` (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
+        // `emit_culled`. [`advance_simulator`] gives a generator sync has not seen the same
+        // camera turn (research/xim ParticleGeneratorParser.kt SphericalPositionVarianceFull).
         // A camera-space generator's frame is already the view, so its ring takes no camera turn.
-        g.cam_view = if g.camera_space {
-            Quat::IDENTITY
-        } else {
-            cam_rot
-        };
+        g.cam_view = ring_camera_view(g.camera_space, cam_rot);
         g.entity_world = *entity_xf;
         if g.camera_space && g.haze_offset.is_none() {
             // A camera-space mesh element is built in view space, so its entity rides the camera
@@ -9209,6 +9225,34 @@ mod tests {
             oriented[0].1 < 0.0 && oriented[1].1 > 0.0,
             "the ring spans the z axis"
         );
+    }
+
+    #[test]
+    fn a_new_generator_takes_the_camera_turn_before_its_first_emission() {
+        let mut d = def(60.0, 1.0, 2);
+        d.init_velocity = [0.0; 3];
+        d.spherical_full = Some(ffxi_dat::particle_gen::SphericalPositionVarianceFull {
+            radius_variance: 0.0,
+            base_radius: 2.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: true,
+            azimuth_steps: 2,
+        });
+        let mut sim = ParticleSimulator {
+            camera_rot: Some(Quat::from_axis_angle(Vec3::Y, std::f32::consts::FRAC_PI_2)),
+            ..Default::default()
+        };
+        sim.generators.push(live(d, f32::MAX));
+        advance_simulator(&mut sim, 1.0);
+        let particles = &sim.generators[0].particles;
+        assert!(!particles.is_empty());
+        for p in particles {
+            assert!(p.pos.x.abs() < 1e-5, "{}", p.pos);
+        }
     }
 
     // The camera flag lays the ring out against the camera in the world, so the attach frame's
