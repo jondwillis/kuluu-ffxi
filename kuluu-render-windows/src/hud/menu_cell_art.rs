@@ -334,7 +334,7 @@ fn update_menu_pointer(
     mut ready: ResMut<MenuPointerReady>,
     cells: Query<&MenuCellCursor>,
     anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
-    layers: Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+    layers: Query<PointerLayerData>,
     art: Option<Res<MenuListCursorArt>>,
     mut pointers: Query<(Entity, &MenuPointer, &ChildOf, &mut Visibility)>,
     mut frames: Query<(&MenuPointerFrame, &mut Visibility), Without<MenuPointer>>,
@@ -379,7 +379,7 @@ fn update_menu_pointer(
                         ..default()
                     },
                     // The arrow overhangs the next cell, which draws later.
-                    GlobalZIndex(POINTER_Z),
+                    pointer_layer(window_layer(anchor, &layers)),
                     Visibility::Hidden,
                     ChildOf(anchor),
                 ))
@@ -431,39 +431,54 @@ fn update_menu_pointer(
     }
 }
 
-/// The global layer of the window that holds `anchor`: its nearest
-/// [`GlobalZIndex`] ancestor's.
-fn window_layer(
-    anchor: Entity,
-    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
-) -> Option<i32> {
+type PointerLayerData = (
+    Option<&'static GlobalZIndex>,
+    Option<&'static ZIndex>,
+    Option<&'static ChildOf>,
+);
+
+/// The layer of the window or panel that holds `anchor`: that of its nearest
+/// [`GlobalZIndex`] ancestor.
+fn window_layer(anchor: Entity, layers: &Query<PointerLayerData>) -> Option<(i32, ZIndex)> {
     let mut at = anchor;
     loop {
-        let (layer, parent) = layers.get(at).ok()?;
-        if let Some(layer) = layer {
-            return Some(layer.0);
+        let (global, local, parent) = layers.get(at).ok()?;
+        if let Some(global) = global {
+            return Some((global.0, local.copied().unwrap_or_default()));
         }
         at = parent?.parent();
     }
 }
 
-/// Puts `pointer` on [`POINTER_Z`], or one above a window that sits higher,
-/// such as the connection-lost and idle-disconnect dialogs.
+/// The pointer draws just over a HUD panel it points into. Elsewhere it takes
+/// [`POINTER_Z`], or one above a window that sits higher, such as the
+/// connection-lost and idle-disconnect dialogs.
+fn pointer_layer(window: Option<(i32, ZIndex)>) -> (GlobalZIndex, ZIndex) {
+    match window {
+        Some((crate::hud::style::HUD_PANEL_Z, panel)) => {
+            crate::hud::style::hud_pointer_layer(panel)
+        }
+        Some((global, _)) => (
+            GlobalZIndex(POINTER_Z.max(global.saturating_add(1))),
+            ZIndex::default(),
+        ),
+        None => (GlobalZIndex(POINTER_Z), ZIndex::default()),
+    }
+}
+
 fn set_pointer_layer(
     commands: &mut Commands,
     pointer: Entity,
     anchor: Entity,
-    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+    layers: &Query<PointerLayerData>,
 ) {
-    let layer = window_layer(anchor, layers)
-        .map_or(POINTER_Z, |window| POINTER_Z.max(window.saturating_add(1)));
-    if layers
-        .get(pointer)
-        .is_ok_and(|(current, _)| current.is_some_and(|z| z.0 == layer))
-    {
+    let (global, local) = pointer_layer(window_layer(anchor, layers));
+    if layers.get(pointer).is_ok_and(|(current, z, _)| {
+        current.is_some_and(|current| current.0 == global.0) && z.is_some_and(|z| z.0 == local.0)
+    }) {
         return;
     }
-    commands.entity(pointer).insert(GlobalZIndex(layer));
+    commands.entity(pointer).insert((global, local));
 }
 
 /// The anchor that takes the pointer. A window above [`POINTER_Z`] covers the
@@ -472,7 +487,7 @@ fn set_pointer_layer(
 fn selected_pointer_anchor(
     cells: &Query<&MenuCellCursor>,
     anchors: &Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
-    layers: &Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+    layers: &Query<PointerLayerData>,
 ) -> Option<(Entity, bool, bool)> {
     anchors
         .iter()
@@ -483,7 +498,7 @@ fn selected_pointer_anchor(
                 MenuCellCursor::Framed => false,
                 MenuCellCursor::Side | MenuCellCursor::Answer => true,
             };
-            let covers = window_layer(anchor, layers).is_some_and(|z| z > POINTER_Z);
+            let covers = window_layer(anchor, layers).is_some_and(|(z, _)| z > POINTER_Z);
             let rank = (covers, cursor == MenuCellCursor::Answer);
             Some((std::cmp::Reverse(rank), (anchor, side, list)))
         })
@@ -496,7 +511,7 @@ fn update_owned_list_pointer(
     art: Res<MenuListCursorArt>,
     cells: Query<&MenuCellCursor>,
     anchors: Query<(Entity, &ChildOf, Has<ListMenuPointerAnchor>), With<MenuPointerAnchor>>,
-    layers: Query<(Option<&GlobalZIndex>, Option<&ChildOf>)>,
+    layers: Query<PointerLayerData>,
     mut pointers: Query<(Entity, &ChildOf, &mut Visibility), With<OwnedListMenuPointer>>,
 ) {
     use crate::hud::style::Length;
@@ -794,6 +809,32 @@ mod tests {
             .single(app.world())
             .map(|layer| layer.0);
         assert_eq!(layer.unwrap(), POINTER_Z);
+    }
+
+    #[test]
+    fn the_pointer_draws_just_over_the_hud_panel_it_points_into() {
+        use crate::hud::style;
+        let mut app = App::new();
+        app.init_resource::<MenuListCursorArt>()
+            .add_systems(Update, update_owned_list_pointer);
+        let menu = app.world_mut().spawn(style::command_menu_layer()).id();
+        let cell = app
+            .world_mut()
+            .spawn((MenuCellCursor::Side, ChildOf(menu)))
+            .id();
+        app.world_mut()
+            .spawn((MenuPointerAnchor, ListMenuPointerAnchor, ChildOf(cell)));
+        app.update();
+        app.update();
+        let (global, local) = app
+            .world_mut()
+            .query_filtered::<(&GlobalZIndex, &ZIndex), With<OwnedListMenuPointer>>()
+            .single(app.world())
+            .map(|(global, local)| (global.0, local.0))
+            .unwrap();
+        let order = |(global, local): (GlobalZIndex, ZIndex)| (global.0, local.0);
+        assert!(order(style::command_menu_layer()) < (global, local));
+        assert!((global, local) < order(style::party_box_layer()));
     }
 
     #[test]
