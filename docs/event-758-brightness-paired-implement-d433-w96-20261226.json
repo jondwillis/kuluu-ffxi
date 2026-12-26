@@ -1,0 +1,127 @@
+{
+ "bead": "kuluu-next-yxn4.138",
+ "date": "2026-12-26",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "fps": 15
+ },
+ "kuluu": {
+  "commit": "bb2e88e0c",
+  "profile": "baseline",
+  "fps": 15
+ },
+ "accounts": {
+  "reference": "Surveythrr (charid 13)",
+  "kuluu": "Surveythrn (charid 14)",
+  "server": "shared xi-trial"
+ },
+ "scenario": "!cs 758 in zone 230 from !pos 80 0 113 230, both clients in lockstep, one frame pair per dialog line and at 0.8 s steps after lines 1, 5 and 22",
+ "conditions": {
+  "run1": "Vana hour 22.75 to 23.9 (both, within 0.02); weather suny 1.0 both",
+  "run2": "Vana hour 0.8 to 2.0; weather suny 1.0 both",
+  "weather_blend_sync": "during the zone-in blend clod to suny the reference read suny 0.5417 and Kuluu 0.5415"
+ },
+ "mean_rgb_reference_vs_kuluu": {
+  "high_angle_ground_left (run2 g05-2)": [
+   [
+    88.2,
+    89.8,
+    113.4
+   ],
+   [
+    88.1,
+    89.5,
+    113.2
+   ]
+  ],
+  "high_angle_ground_right (run2 g05-2)": [
+   [
+    95.2,
+    96.8,
+    122.7
+   ],
+   [
+    96.1,
+    97.5,
+    122.7
+   ]
+  ],
+  "close_shot_sky (run2 g01-1)": [
+   [
+    23.8,
+    24.2,
+    32.1
+   ],
+   [
+    23.4,
+    23.9,
+    31.5
+   ]
+  ],
+  "plaza_line1_wall (run2 01)": [
+   [
+    47.4,
+    52.3,
+    56.9
+   ],
+   [
+    46.5,
+    51.8,
+    54.7
+   ]
+  ],
+  "street_sky_line10 (run2 10)": [
+   [
+    24.6,
+    23.9,
+    28.0
+   ],
+   [
+    24.8,
+    24.2,
+    28.2
+   ]
+  ],
+  "street_ground_line10 (run2 10)": [
+   [
+    74.0,
+    74.8,
+    95.1
+   ],
+   [
+    74.3,
+    75.0,
+    95.0
+   ]
+  ],
+  "wall_line22 (run2 g22-1)": [
+   [
+    51.5,
+    51.8,
+    66.8
+   ],
+   [
+    51.6,
+    51.9,
+    66.9
+   ]
+  ]
+ },
+ "result": "matched: every patch is within 2.2 screen values per channel; the high-angle shot and the later shots look the same",
+ "earlier_difference": "implement-d433-w62 filmed the two clients in separate runs without logged Vana hour or weather. The difference did not reproduce when both matched; its exact cause in those runs is not recorded.",
+ "evidence": [
+  "artifacts/implement-d433-w96/run1/log.jsonl",
+  "artifacts/implement-d433-w96/run1/sheet.png",
+  "artifacts/implement-d433-w96/run2/log.jsonl",
+  "artifacts/implement-d433-w96/highangle.png",
+  "artifacts/implement-d433-w96/lum.py",
+  "artifacts/implement-d433-w96/ev758.py"
+ ],
+ "not_covered": [
+  "daylight Vana hours",
+  "weather other than suny",
+  "timing (15 FPS launch)"
+ ]
+}

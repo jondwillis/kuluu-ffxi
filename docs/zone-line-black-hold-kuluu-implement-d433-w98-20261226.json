@@ -1,0 +1,236 @@
+{
+ "id": "zone-line-black-hold-kuluu-implement-d433-w98-20261226",
+ "bead": "kuluu-next-4aus2",
+ "date": "2026-12-26",
+ "identities": {
+  "kuluu": "2c3750874 (not on main), baseline, --timing (30 FPS), 1280x720, Surveyfivn",
+  "server": "shared xi-trial",
+  "reference": "not run; stored captures show a black hold with no lit frame (docs/zone-arrival-fade-curve-kuluu-implement-d433-w92-20261226.json)"
+ },
+ "host": "Mac mini, quiet hold. A coordinator check overlapped mh4, mh5 and out1-out5 (from 09:48 UTC). Time Machine backupd ran during the later takes.",
+ "method": "Client capture_burst at 30 FPS. Black is mean RGB below 0.004. A lit frame is any non-black frame between the first and the last black frame of a take. Walked with numpad8 into the zone line.",
+ "town_to_mog_house": {
+  "line": "Southern San d'Oria zmr0",
+  "takes": {
+   "mh1": {
+    "black_frames": 93,
+    "black_s": 3.27,
+    "lit_frames_inside": 0,
+    "fps": 28.1,
+    "gaps_over_70ms_s_and_time_from_first_black": []
+   },
+   "mh2": {
+    "black_frames": 105,
+    "black_s": 3.7,
+    "lit_frames_inside": 0,
+    "fps": 28.0,
+    "gaps_over_70ms_s_and_time_from_first_black": []
+   },
+   "mh3": {
+    "black_frames": 95,
+    "black_s": 3.35,
+    "lit_frames_inside": 0,
+    "fps": 28.2,
+    "gaps_over_70ms_s_and_time_from_first_black": []
+   },
+   "mh4": {
+    "black_frames": 93,
+    "black_s": 3.29,
+    "lit_frames_inside": 0,
+    "fps": 28.1,
+    "gaps_over_70ms_s_and_time_from_first_black": []
+   },
+   "mh5": {
+    "black_frames": 92,
+    "black_s": 3.25,
+    "lit_frames_inside": 0,
+    "fps": 28.1,
+    "gaps_over_70ms_s_and_time_from_first_black": []
+   }
+  }
+ },
+ "outdoor": {
+  "lines": "Southern San d'Oria z6e2 and West Ronfaure z2s0, alternating",
+  "takes": {
+   "out6": {
+    "black_frames": 81,
+    "black_s": 3.06,
+    "lit_frames_inside": 0,
+    "fps": 27.7,
+    "gaps_over_70ms_s_and_time_from_first_black": [
+     [
+      0.242,
+      2.63
+     ]
+    ]
+   },
+   "out7": {
+    "black_frames": 75,
+    "black_s": 2.84,
+    "lit_frames_inside": 0,
+    "fps": 27.8,
+    "gaps_over_70ms_s_and_time_from_first_black": [
+     [
+      0.241,
+      2.4
+     ]
+    ]
+   },
+   "out8": {
+    "black_frames": 81,
+    "black_s": 3.03,
+    "lit_frames_inside": 0,
+    "fps": 27.8,
+    "gaps_over_70ms_s_and_time_from_first_black": [
+     [
+      0.239,
+      2.57
+     ]
+    ]
+   },
+   "out10": {
+    "black_frames": 83,
+    "black_s": 3.15,
+    "lit_frames_inside": 0,
+    "fps": 27.7,
+    "gaps_over_70ms_s_and_time_from_first_black": [
+     [
+      0.262,
+      2.7
+     ]
+    ]
+   },
+   "out12": {
+    "black_frames": 72,
+    "black_s": 2.53,
+    "lit_frames_inside": 0,
+    "fps": 27.3,
+    "gaps_over_70ms_s_and_time_from_first_black": [
+     [
+      0.486,
+      2.53
+     ]
+    ]
+   }
+  }
+ },
+ "mog_house_exits": {
+  "mhexit1": {
+   "black_frames": 122,
+   "black_s": 4.58,
+   "lit_frames_inside": 0,
+   "fps": 27.5,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.298,
+     4.13
+    ]
+   ]
+  },
+  "mhexit2": {
+   "black_frames": 110,
+   "black_s": 4.36,
+   "lit_frames_inside": 0,
+   "fps": 27.4,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.485,
+     3.88
+    ]
+   ]
+  }
+ },
+ "repeated": "out1-out5 were repeated as out6-out10 after the overlap. out9 had a 1.16 s gap at the start of the fade-in and was replaced by out12. out11 walked the wrong way and crossed no line. mh4 and mh5 have no gap over 70 ms and were not repeated.",
+ "supplementary_with_no_lit_frame": {
+  "out1": {
+   "black_frames": 83,
+   "black_s": 3.17,
+   "lit_frames_inside": 0,
+   "fps": 27.7,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.162,
+     2.69
+    ],
+    [
+     0.14,
+     2.86
+    ]
+   ]
+  },
+  "out2": {
+   "black_frames": 89,
+   "black_s": 3.34,
+   "lit_frames_inside": 0,
+   "fps": 25.2,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.265,
+     2.84
+    ]
+   ]
+  },
+  "out3": {
+   "black_frames": 85,
+   "black_s": 3.36,
+   "lit_frames_inside": 0,
+   "fps": 26.8,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.153,
+     1.33
+    ],
+    [
+     0.284,
+     2.9
+    ]
+   ]
+  },
+  "out4": {
+   "black_frames": 82,
+   "black_s": 3.05,
+   "lit_frames_inside": 0,
+   "fps": 27.8,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.253,
+     2.61
+    ]
+   ]
+  },
+  "out5": {
+   "black_frames": 84,
+   "black_s": 3.19,
+   "lit_frames_inside": 0,
+   "fps": 27.7,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     0.248,
+     2.74
+    ]
+   ]
+  },
+  "out9": {
+   "black_frames": 71,
+   "black_s": 2.49,
+   "lit_frames_inside": 0,
+   "fps": 26.3,
+   "gaps_over_70ms_s_and_time_from_first_black": [
+    [
+     1.158,
+     2.49
+    ]
+   ]
+  }
+ },
+ "limits": [
+  "Every outdoor take has one gap of about 0.24 s or more late in the black hold, or at the start of the fade-in, at any host load. The capture cannot show a frame drawn inside such a gap. The recorded flash came 1.39 s after first black, where spacing was regular in all takes but out3 (0.15 s gap).",
+  "No refused or cancelled zone line was filmed."
+ ],
+ "other": "The last fade-in frame is brighter than the settled picture by about 0.02 to 0.04 mean. The next frame adds the HUD, which darkens the mean.",
+ "score": {
+  "row": "Zone line: black hold shows no lit frame before the fade-in",
+  "status": "matched"
+ },
+ "evidence": "artifacts/implement-d433-w98/zl/ (frames, luma.txt, timestamps.json), zl-sha.txt, zl.py, an.py, z.log"
+}

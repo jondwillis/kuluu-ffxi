@@ -1,0 +1,22 @@
+{
+  "id": "sitchair-own-character-check-implement-d433-w98-20261226",
+  "bead": "kuluu-next-f6s0.67.43",
+  "date": "2026-12-26",
+  "host": "Mac mini, shared server xi-trial, zone 260",
+  "builds": {"control": "kuluu-cc53f0e44", "changed": "kuluu-2c3750874 (not on main)"},
+  "profile": "baseline, 15 FPS, run-client.py",
+  "fixture": "Surveyfivn (charid 18), !addkeyitem 2826 (chair 1); keyitems and position restored by UPDATE and read back",
+  "method": "Typed /sitchair and /sit through key-drive; server status read as the client's last received own status (world_input player.status); one screenshot per step. map_packet trace is not in these builds, so no packet bytes: the request is shown by the server status change.",
+  "results": {
+    "sitchair_from_standing": {"control": "status 0 to 63, chair drawn", "changed": "status 0 to 63, chair drawn"},
+    "sitchair_again": {"control": "status 0 after the mode 2 request", "changed": "status 0"},
+    "sitchair_then_walk": {"control": "stays 63, character moves 4.5 yalms seated", "changed": "stays 63, moves 4.4 yalms seated"},
+    "sit_while_on_chair": {"control": "status 63 to 47, then /sit to 0", "changed": "status stays 63 on both /sit sends"},
+    "sit_from_standing": {"control": "not run separately", "changed": "0 to 47 to 0"},
+    "sitchair_1": {"control": "status 64, red chair; again 0", "changed": "from 63 ends at 0 (64 then the mode 2 request); again 64, red chair; again 0"}
+  },
+  "answer": "Yes. /sitchair seats the own character in 2c3750874 as in cc53f0e44. The one difference is /sit on a chair: kuluu-session/src/session/rest_send_gate.rs sit_admitted_at (5ed57e270) admits status 0 and 47 only, which is the recorded reference rule.",
+  "limits": "Why implement-d433-w93 saw /sitchair fail is not established. Walking while seated on a chair happens in both builds and was not compared with the reference.",
+  "rows_changed": "none",
+  "evidence": "artifacts/implement-d433-w98/ (sit-cc53f0e44.txt, sit-2c3750874.txt, sit-2c3750874-standing.txt, cc53-sheet.png, new-sheet.png, db-before-18.txt)"
+}
