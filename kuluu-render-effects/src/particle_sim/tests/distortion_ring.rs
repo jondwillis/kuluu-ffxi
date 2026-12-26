@@ -185,6 +185,7 @@ fn a_distortion_model_mesh_draws_shifted_and_samples_where_it_stands() {
     assert_eq!(draws.elements.len(), 1);
     assert_eq!(draws.elements[0].kind, RingElementKind::Mesh);
     assert_eq!(draws.elements[0].sort_bias, 0.6);
+    assert_eq!(draws.elements[0].near_shift, 0.6);
     let shift = draws.vertices[0].world - draws.vertices[0].sample;
     // A screen billboard's local y points down the screen.
     assert!(shift.x > 0.0, "{shift}");
