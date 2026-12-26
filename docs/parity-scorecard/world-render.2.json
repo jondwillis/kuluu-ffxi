@@ -11175,9 +11175,9 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25 by element age (Kuluu 9b08a54a8, local server): 1enq has equal count, scale, UV, colour and alpha by day, yet its sheet darkens the Kuluu sky by 24 G levels and the reference sky by at most 1. By night the sheet lightens the reference by 9 and Kuluu by 4 (Kuluu alpha is 0.24 of the reference element colour). Count, alpha and fog range are ruled out; the render-state cause is unknown.",
+   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, camera eye identical (358.00,3.83,-211.00) and pitch 0.313, weather 0, 36 frames by day (Vana 11-16) and by night (22h). Both clients show the same animated wavy crest band above the sea horizon (row 573), top rows about 560-564; the reference does not show plain sea. By day Kuluu's band is darker: band minus sky in green median -5 (p10 -12) against 0 (p10 -4). Night band contrast is close. Cause of the day difference not established.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/yahse-sea-band-element-reading-implement-084c-w515-20261225.json; artifacts/implement-084c-w515/day_ridge.png, night_ridge.png, day_samples.jsonl, night_samples.jsonl",
+   "evidence": "artifacts/implement-084c-w561/yah/ and yahn/ (series.json, paired frames)",
    "identity": "november"
   },
   {
