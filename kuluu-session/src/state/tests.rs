@@ -8601,7 +8601,9 @@ fn campaign_block_lasts_across_zoning_and_ends_at_logout() {
     s.apply_event(&AgentEvent::StageChanged {
         stage: Stage::Zoning,
     });
-    assert!(s.campaign.is_some());
+    let held = s.campaign.clone().expect("the block stays");
+    assert_eq!((held.refresh, held.allied_notes), (1, 1));
+    assert!(held.zones.iter().all(Option::is_none));
     s.apply_event(&AgentEvent::Disconnected {
         reason: String::new(),
     });

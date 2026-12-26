@@ -1,0 +1,39 @@
+{
+  "actor": "implement-084c-w653",
+  "date": "2026-12-26",
+  "identity": {"reference_pin": "4cb22de1 baseline", "game": "30261102_0", "kuluu_commit": "e7d827663"},
+  "evidence": "artifacts/implement-084c-w653/",
+  "observations": [
+    {
+      "bead": "kuluu-next-zqlo.31.161",
+      "window": "800x310, target held",
+      "commands_menu": "Both clients draw it over the Target panel, above the Solo box without overlap. No difference.",
+      "macro_book_list_reference": "Rows Book01-Book16, 16 px pitch, last row clipped by the window bottom. No scroll: cursor on Book20 leaves the list at Book01. List draws above the Solo box and Target panel.",
+      "macro_book_list_kuluu": "Same rows and no scroll. The Solo box draws over the list (difference).",
+      "rule": "Draw the Macro Book list above the party box and Target panel. Do not shrink or scroll it; clip rows below the window."
+    },
+    {
+      "bead": "kuluu-next-f6s0.32.1.13",
+      "select_331": "Box FFXI-3331 (game data updated) with OK only. OK exits the game (process exit 0).",
+      "name_check_331": "Same box. OK fades to black and exits the game. It does not return to the name stage.",
+      "note": "The reference name check needs the PlayOnline viewer dictionaries, else it fails locally with FFXI-3322.",
+      "rule": "Code 331 shows the FFXI-3331 box; OK leaves the lobby entirely."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.59",
+      "method": "Private DAT patch of one NPC event message, both clients, local server.",
+      "reference": "Over 4 wrapped lines: first 4 rows with the prompt marker and a confirm wait. Confirm appends the rest with no second wait. A 00 byte after 7F31 ends the message. Confirming a 7F33 segment in the chat log crashed the reference 2 of 2 times.",
+      "kuluu": "No 4-row break: the whole entry prints with one marker at the end. The frameless narration window does not wrap long text.",
+      "unverified": "What 7F32 and 7F33 clear. Retail English data has no 7F32 or 7F33 entry that events use."
+    },
+    {
+      "bead": "kuluu-next-zdd.23.19",
+      "nation_panel": "On nation or stronghold marker the Controlled Areas panel is replaced by: emblem and two title lines, 'Reconnaissance:' with 'Lv N' right-aligned below, 'Morale:' bar, 'Prosperity:' bar (red on grey). Panel sits on the top corner opposite the cursor. Allied Notes stays.",
+      "titles": {"San d'Oria": "Allied Forces / San d'Oria", "Bastok": "Allied Forces / Bastok", "Windurst": "Allied Forces / Windurst", "Orcish Hosts": "Beastmen / Orcs", "Quadav Shieldwarriors": "Beastmen / Quadav", "Yagudo Theomilitary": "not visited"},
+      "jeuno": "Controlled Areas, no nation panel.",
+      "kuluu_nation_marker": "No panel.",
+      "z13_alone_fresh_page": "After a rezone, camp-0x071-z13 alone draws Controlled Areas 7/6/5/8 and Allied Notes 12345 in both clients; it is not silent. Reference: markers outside that part stay grey. Kuluu: every marker has the z00+z13 colours, so it keeps data across the rezone.",
+      "rule": "Discard 0x071 mode 2 area data on a fresh page or zone change (which of the two was not separated); draw unreceived records as owner grey."
+    }
+  ]
+}

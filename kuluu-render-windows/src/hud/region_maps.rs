@@ -16,8 +16,8 @@ use bevy::window::PrimaryWindow;
 use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
 use ffxi_dat::DatRoot;
 use kuluu_snapshot::{
-    BesiegedInfo, CampaignInfluence, CampaignZone, ColonizationArea, ColonizationInfo,
-    ConquestControl, SceneSnapshot,
+    BesiegedInfo, CampaignInfluence, CampaignNation, CampaignZone, ColonizationArea,
+    ColonizationInfo, ConquestControl, SceneSnapshot,
 };
 
 use kuluu_render_core::components::InGameEntity;
@@ -31,6 +31,7 @@ use super::conquest_presenter::{
     held_direction, map_panel_frame, panel_text, place_anchor, place_map, points_box_frame,
     spawn_crest, spawn_cursor, Crest, CursorNode, MapNode,
 };
+use super::gauge::{Gauge, GaugeKind, GaugePaint};
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::region_map_markers::RegionMarkerSet;
@@ -66,6 +67,25 @@ const BASE_DOT: Length = Length::points(6.0);
 const CAMPAIGN_SIDES: [&str; 4] = ["San d'Oria", "Bastok", "Windurst", "Beastmen"];
 /// The name entry of Jeuno, the one Campaign seat that is not a nation.
 const JEUNO_SEAT_TEXT: u16 = 3;
+/// The name entries of the nation seats and of the beastman strongholds, whose markers open a
+/// nation panel (docs/campaign-research-20261202.md, F4), and the place in the nation words
+/// where the strongholds start.
+const NATION_SEAT_TEXTS: std::ops::RangeInclusive<u16> = 0..=2;
+const STRONGHOLD_TEXTS: std::ops::RangeInclusive<u16> = 42..=45;
+const FIRST_STRONGHOLD_NATION: usize = 3;
+/// The second title line of a nation panel, in nation word order. The reference showed the first
+/// five; the Yagudo panel was not visited, and the seventh word has no known name
+/// (docs/w653-observations-implement-084c-w653-20261226.json).
+const NATION_NAMES: [&str; 6] = [
+    "San d'Oria",
+    "Bastok",
+    "Windurst",
+    "Orcs",
+    "Quadav",
+    "Yagudo",
+];
+/// A morale or prosperity bar is full at this value.
+const NATION_BAR_FULL: f32 = 100.0;
 /// An area's influence bar is full at this value.
 const INFLUENCE_FULL: f32 = 250.0;
 const OWNER_EMBLEM: Length = Length::points(22.0);
@@ -514,6 +534,18 @@ enum TopPanel {
     ControlledAreas,
     /// The Campaign area at this place in s2c 0x071 mode 2.
     CampaignArea(usize),
+    /// The nation or beastman force at this place in the nation words.
+    Nation(usize),
+}
+
+fn nation_index(text_id: u16) -> Option<usize> {
+    if NATION_SEAT_TEXTS.contains(&text_id) {
+        Some(usize::from(text_id))
+    } else if STRONGHOLD_TEXTS.contains(&text_id) {
+        Some(FIRST_STRONGHOLD_NATION + usize::from(text_id - STRONGHOLD_TEXTS.start()))
+    } else {
+        None
+    }
 }
 
 fn top_panel(
@@ -537,7 +569,6 @@ fn top_panel(
             }
         }
         // The pinned selector's rule (docs/campaign-research-20261202.md, F4).
-        // The panel of a nation or stronghold marker is not observed.
         RegionMap::Campaign => match marker {
             None => Some(TopPanel::ControlledAreas),
             Some(marker) => match marker.kind {
@@ -546,7 +577,10 @@ fn top_panel(
                     Some(TopPanel::ControlledAreas)
                 }
                 RegionMarkerKind::Front => Some(TopPanel::ControlledAreas),
-                _ => None,
+                RegionMarkerKind::Seat | RegionMarkerKind::Stronghold => {
+                    nation_index(marker.text_id).map(TopPanel::Nation)
+                }
+                RegionMarkerKind::Territory => None,
             },
         },
     }
@@ -584,6 +618,15 @@ fn spawn_top_panel(commands: &mut Commands, key: &SurfaceKey, markers: &RegionMa
                 spawn_panel(commands, key, |panel| {
                     controlled_rows(panel, data.controlled);
                 });
+            }
+        }
+        TopPanel::Nation(index) => {
+            let nation = key
+                .campaign
+                .as_ref()
+                .and_then(|data| data.nations.get(index).copied());
+            if let Some(nation) = nation {
+                spawn_panel(commands, key, |panel| nation_rows(panel, index, nation));
             }
         }
         TopPanel::CampaignArea(index) => {
@@ -834,6 +877,73 @@ fn campaign_area_rows(panel: &mut ChildSpawnerCommands, zone: CampaignZone) {
                     style::theme::GOOD,
                     empty_bar(),
                 );
+            });
+    }
+}
+
+fn nation_control(index: usize) -> ConquestControl {
+    match index {
+        0 => ConquestControl::SanDOria,
+        1 => ConquestControl::Bastok,
+        2 => ConquestControl::Windurst,
+        _ => ConquestControl::Beastmen,
+    }
+}
+
+/// The nation panel: its emblem and two title lines, the reconnaissance level and the morale and
+/// prosperity bars.
+fn nation_rows(panel: &mut ChildSpawnerCommands, index: usize, nation: CampaignNation) {
+    let text = style::theme::TEXT;
+    let title = style::theme::TITLE;
+    let side = if index < FIRST_STRONGHOLD_NATION {
+        "Allied Forces"
+    } else {
+        "Beastmen"
+    };
+    panel
+        .spawn(Node {
+            align_items: AlignItems::Center,
+            column_gap: style::space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|row| {
+            spawn_crest(row, OWNER_EMBLEM, Crest::Nation(nation_control(index)));
+            row.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                ..default()
+            })
+            .with_children(|lines| {
+                line(lines, side, title, false);
+                let name = NATION_NAMES.get(index).copied().unwrap_or_default();
+                line(lines, name, title, false);
+            });
+        });
+    line(panel, "Reconnaissance:", title, false);
+    panel
+        .spawn(Node {
+            justify_content: JustifyContent::FlexEnd,
+            ..default()
+        })
+        .with_children(|row| {
+            line(row, format!("Lv {}", nation.reconnaissance), text, false);
+        });
+    for (label, value) in [
+        ("Morale:", nation.morale),
+        ("Prosperity:", nation.prosperity),
+    ] {
+        line(panel, label, title, false);
+        panel
+            .spawn(Node {
+                justify_content: JustifyContent::FlexEnd,
+                ..default()
+            })
+            .with_children(|row| {
+                let percent = (f32::from(value) / NATION_BAR_FULL).min(1.0) * 100.0;
+                Gauge::new(GaugeKind::Hp, 1.0, percent)
+                    .paint(GaugePaint::Tinted {
+                        fill: style::theme::DANGER,
+                    })
+                    .spawn(row);
             });
     }
 }
@@ -1310,12 +1420,15 @@ mod tests {
         };
         let (mut area, name) = marker(0, Some(81), 0.8, RegionMarkerKind::Zone, "Area");
         area.area = 1;
+        let (mut stronghold, stronghold_name) =
+            marker(30, None, 0.6, RegionMarkerKind::Stronghold, "Stronghold");
+        stronghold.text_id = 43;
         vec![
             seat(0, 0.1),
             seat(1, 0.2),
             seat(2, 0.3),
             seat(3, 0.5),
-            marker(43, None, 0.6, RegionMarkerKind::Stronghold, "Stronghold"),
+            (stronghold, stronghold_name),
             (area, name),
             marker(35, None, 0.9, RegionMarkerKind::Front, "Front"),
         ]
@@ -1328,6 +1441,12 @@ mod tests {
             refresh: 1,
             ..Default::default()
         };
+        data.nations[0] = kuluu_snapshot::CampaignNation {
+            reconnaissance: 1,
+            morale: 30,
+            prosperity: 25,
+        };
+        data.nations[4].reconnaissance = 3;
         data.zones[1] = Some(CampaignZone {
             battle: false,
             owner: 2,
@@ -1356,9 +1475,12 @@ mod tests {
         let mut markers = campaign_markers().into_iter();
         let mut next = || at(markers.next().expect("a marker"));
         // The three nation seats, then Jeuno.
-        assert_eq!([next(), next(), next()], [None; 3]);
+        assert_eq!(
+            [next(), next(), next()],
+            [0, 1, 2].map(|index| Some(TopPanel::Nation(index)))
+        );
         assert_eq!(next(), Some(TopPanel::ControlledAreas));
-        assert_eq!(next(), None);
+        assert_eq!(next(), Some(TopPanel::Nation(4)));
         assert_eq!(next(), Some(TopPanel::CampaignArea(1)));
         assert_eq!(next(), Some(TopPanel::ControlledAreas));
         assert_eq!(
@@ -1418,14 +1540,29 @@ mod tests {
         );
         assert_eq!(gauges(&mut app), 1);
 
-        // A nation seat: its panel is not observed, so only the notes stay.
+        // A nation seat: its panel takes the place of the counts.
         select(&mut app, RegionMap::Campaign, 0.1);
         assert_shows(
             &mut app,
-            &["Allied Notes"],
+            &[
+                "Allied Forces",
+                "San d'Oria",
+                "Reconnaissance:",
+                "Lv 1",
+                "Morale:",
+                "Prosperity:",
+                "Allied Notes",
+            ],
             &["Controlled Areas", "Fortifications"],
         );
         assert_eq!(gauges(&mut app), 0);
+
+        select(&mut app, RegionMap::Campaign, 0.6);
+        assert_shows(
+            &mut app,
+            &["Beastmen", "Quadav", "Lv 3", "Allied Notes"],
+            &["Controlled Areas", "Allied Forces"],
+        );
     }
 
     #[test]

@@ -786,7 +786,8 @@ pub struct SessionState {
     pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
     #[serde(default)]
     pub conquest_receipt: u64,
-    /// The Campaign block; it lasts until logout, across map changes.
+    /// The Campaign block; it lasts until logout. A map change drops its area records
+    /// (docs/w653-observations-implement-084c-w653-20261226.json).
     pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
     /// The Colonization block, cleared with the other Region Info data.
     #[serde(default)]

@@ -194,18 +194,17 @@ impl RegionMarkerSet {
                 name.as_str()
             };
             let holds_candescence = candescence.is_some_and(|at| usize::from(at) == index);
-            let area = campaign
-                .filter(|_| campaign_area)
-                .and_then(|data| *data.zones.get(usize::from(marker.area))?);
+            let data = campaign.filter(|_| campaign_area);
+            let area = data.and_then(|data| *data.zones.get(usize::from(marker.area))?);
             let position = Vec2::new(marker.map_x, marker.map_y);
             spawn_marker(
                 parent,
                 position,
                 label,
                 marker.label_side,
-                area.map_or_else(
+                data.map_or_else(
                     || marker_style(marker, campaign_area, holds_candescence, unavailable),
-                    |area| owned_area_style(area.owner),
+                    |data| campaign_area_style(data, marker.area),
                 ),
             );
             if area.is_some_and(|area| area.battle) {
@@ -216,6 +215,13 @@ impl RegionMarkerSet {
             }
         }
     }
+}
+
+/// A Campaign area's marker once a table arrived. An area no part has named draws grey, as an
+/// unowned one does (docs/w653-observations-implement-084c-w653-20261226.json).
+fn campaign_area_style(data: &CampaignInfluence, area: u8) -> MarkerStyle {
+    let zone = data.zones.get(usize::from(area)).copied().flatten();
+    owned_area_style(zone.map_or(0, |zone| zone.owner))
 }
 
 /// An area's marker in its owner's colour. Owner codes 1 to 4 are San d'Oria,
@@ -442,6 +448,22 @@ mod tests {
             );
             assert_eq!(owned_area_style(index as u8).crest, None);
         }
+    }
+
+    #[test]
+    fn an_area_no_part_named_draws_as_an_unowned_one() {
+        let mut data = CampaignInfluence::default();
+        data.zones[0] = Some(kuluu_snapshot::CampaignZone {
+            owner: 1,
+            ..Default::default()
+        });
+        assert_eq!(
+            campaign_area_style(&data, 0).color,
+            owned_area_style(1).color
+        );
+        let unnamed = campaign_area_style(&data, 13);
+        assert_eq!(unnamed.color, owned_area_style(0).color);
+        assert_eq!(unnamed.crest, None);
     }
 
     #[test]
