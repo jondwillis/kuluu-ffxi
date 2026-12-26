@@ -11182,12 +11182,11 @@
   {
    "family": "world-render",
    "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
-   "status": "different",
-   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, suny, Vana about 06:30, six samples. tobi/wbi0-wbi8 agree at every sample (wbi5 and wbi6 0,1,1,2,2,3 in both). smk1 differs: the reference holds 4-6 live from the ferry actor's model effect (ship/effe/smk1, ROM3/0/43.DAT); Kuluu draws no ship model and has none. Census only; the smoke was not sighted on screen (about 140 yalms away).",
+   "status": "matched",
+   "reason": "Stage 18: the barge hull draws and effe/smk1 runs 6 live docked and 5 after departure (reference 4 to 6). tobi/wbi6 already agreed.",
    "bead": "kuluu-next-igdd",
-   "evidence": "artifacts/implement-084c-w561/igdd_samples_suny.json, igdd_samples.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-084c-w589/landing_barge_stage18.png | artifacts/implement-084c-w561/igdd_samples_suny.json",
+   "identity": "084c-w589-91c4d761c"
   },
   {
    "family": "world-render",
@@ -11456,12 +11455,11 @@
   {
    "family": "world-render",
    "scenario": "West Ronfaure Planar Rift: ground disk colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a dark disk with a black halo and cyan-green rings; Kuluu draws a pink-red disk.",
+   "status": "matched",
+   "reason": "Stage 18 (91c4d761c) draws the dark disk, black halo, purple centre and cyan-green rings of the stored reference frames. Kuluu frame at night, stored frames by day.",
    "bead": "kuluu-next-8khjj",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/rift_base.jpg, rift_base_series.jpg",
-   "identity": "084c-w544-540f623d1"
+   "evidence": "artifacts/implement-084c-w589/rift2.png | artifacts/implement-084c-w589/rift2c.png | artifacts/implement-084c-w544/rift_base.jpg",
+   "identity": "084c-w589-91c4d761c"
   },
   {
    "family": "world-render",
@@ -11614,10 +11612,10 @@
    "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference has 16 xawa, 10 xham, 2 abw0 and 15 ai90 live elements and more ripple rings; Kuluu 839504a3c and 85b1cd17b list none. Cause not traced.",
+   "reason": "Stage 18: xawa 15 and xham 8 to 10 live match the reference; abw0 1 against 1 to 2. One paired frame still lacks a large ripple ring at the upper left; fefs ai90 is a distortion field that the Kuluu census does not list.",
    "bead": "kuluu-next-wxpgx",
-   "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w589/z265_ref.png | artifacts/implement-084c-w589/z265_kuluu.png",
+   "identity": "084c-w589-91c4d761c"
   }
  ]
 }
