@@ -46,12 +46,11 @@
   {
    "family": "hud",
    "scenario": "Weather indicator for rain, snow and thunder",
-   "status": "different",
+   "status": "unverified",
    "bead": "kuluu-next-hnb3t",
-   "evidence": "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png; docs/weather-icon-shapes-check-implement-d433-w72-20261225.json",
-   "reason": "Rain is within tolerance (14x15 px against 13x15). Thunder draws a branched bolt 15x14 px against 16x16 px: height 0.875, outside 0.9. Snow has no stored reference frame.",
-   "identity": "d433-w72-3b8ae6dac",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
+   "reason": "Rain (14x15 against 13x15 px) and thunder (16x16 against 16x16 px) are within tolerance. Snow has no stored reference frame.",
+   "identity": "d433-w83-9d8c492e0"
   },
   {
    "family": "hud",
@@ -504,10 +503,10 @@
    "family": "hud",
    "scenario": "Weather indicator for wind: icon shape",
    "status": "matched",
-   "reason": "Within tolerance: Kuluu 3b8ae6dac draws a funnel 16x16 px against 15x15 px, 35 px above the compass centre against 34 px.",
+   "reason": "Within tolerance: Kuluu 9d8c492e0 funnel 16x16 px against 15x15 px, same position.",
    "bead": "kuluu-next-hnb3t",
-   "evidence": "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png; docs/weather-icon-shapes-check-implement-d433-w72-20261225.json",
-   "identity": "d433-w72-3b8ae6dac"
+   "evidence": "artifacts/implement-d433-w83/icons_ref_left_kuluu_right.png; docs/weather-icon-check-implement-d433-w83-20261225.json",
+   "identity": "d433-w83-9d8c492e0"
   },
   {
    "family": "hud",
