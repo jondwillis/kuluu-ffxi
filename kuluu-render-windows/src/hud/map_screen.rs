@@ -161,6 +161,10 @@ fn panel_region(mode: MapSubMode) -> HudRegion {
 /// centred in the same row, so a wrapped name reads as one entry.
 const WIDESCAN_ROW_PITCH: style::Length = menu_list::WRAPPED_LINE_HEIGHT.times(2.0);
 
+/// Frame padding right of the Markers list, narrow enough that its slot pills
+/// show a nine-letter member name and a cut marker name on one line.
+const MARKERS_END_PADDING: style::Length = style::Length::points(3.0);
+
 /// The panel's padding and row pitch in `mode`. The reference Wide Scan list
 /// runs its names from close to the left edge to the scrollbar, so it takes no
 /// side padding.
@@ -173,6 +177,12 @@ fn panel_box(mode: MapSubMode) -> (UiRect, menu_list::RowPitch) {
             ..frame
         };
         (padding, menu_list::RowPitch(WIDESCAN_ROW_PITCH))
+    } else if mode == MapSubMode::Markers {
+        let padding = UiRect {
+            right: MARKERS_END_PADDING.val(),
+            ..frame
+        };
+        (padding, menu_list::RowPitch(menu_list::ROW_HEIGHT))
     } else {
         (frame, menu_list::RowPitch(menu_list::ROW_HEIGHT))
     }
@@ -1875,8 +1885,28 @@ mod tests {
         assert_eq!((scan.left, scan.right), (Val::ZERO, Val::ZERO));
         assert!(pitch.0 == menu_list::WRAPPED_LINE_HEIGHT.times(2.0));
         let (markers, pitch) = panel_box(MapSubMode::Markers);
-        assert_eq!(markers, crate::hud::chrome::menu_frame().0.padding);
+        assert_eq!(
+            markers.left,
+            crate::hud::chrome::menu_frame().0.padding.left
+        );
+        assert_eq!(markers.right, MARKERS_END_PADDING.val());
         assert!(pitch.0 == menu_list::ROW_HEIGHT);
+    }
+
+    #[test]
+    fn the_longest_markers_list_names_fit_one_line() {
+        // The window frame's side padding, which the list keeps on the left.
+        const FRAME_SIDE: f32 = 10.0;
+        let room = menu_list::slot_label_room(FRAME_SIDE + MARKERS_END_PADDING.pt());
+        for name in [
+            party_list_name("Lobbyrtwo"),
+            party_list_name("Surveythrr"),
+            list_name("Melody Minstrel"),
+        ] {
+            let width =
+                kuluu_render_ui::ui_font::menu_text_width_px(&name, menu_list::LABEL_SIZE.pt());
+            assert!(width <= room, "{name} is {width} wide in {room}");
+        }
     }
 
     #[test]
