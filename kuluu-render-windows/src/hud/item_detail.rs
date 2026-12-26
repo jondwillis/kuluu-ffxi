@@ -3,9 +3,14 @@
 //! in `hud::item_screen`; the composition helper is `hud::item_ui::focus_detail`.
 
 use bevy::prelude::*;
+use bevy::text::LineBreak;
 
 use crate::hud::item_meta::{ItemDetail, ItemStatic};
+use crate::hud::style::theme;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+
+/// Pale yellow of the augment line on the description's second page.
+const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
 
 pub(crate) mod flag {
     pub use ffxi_dat::item_dat::{ITEM_FLAG_EX as EX, ITEM_FLAG_RARE as RARE};
@@ -107,6 +112,16 @@ pub(crate) struct DetailCard {
     pub footer_greyed: bool,
 }
 
+/// What one item instance adds to its card: the summary field and the lines
+/// of the description page.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct InstanceDetail {
+    pub summary: Option<String>,
+    /// The item's rank is at its cap, which tints the summary.
+    pub summary_capped: bool,
+    pub page: Vec<String>,
+}
+
 /// One page of a [`DetailCard`], as a window draws it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct CardPage {
@@ -122,6 +137,10 @@ pub(crate) struct CardPage {
     pub continues: bool,
     /// The row a window draws in grey.
     pub greyed: Option<usize>,
+    /// The instance's summary field, drawn right-aligned.
+    pub summary: Option<usize>,
+    /// The summary draws in the rank cap tint.
+    pub summary_capped: bool,
 }
 
 pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
@@ -264,18 +283,69 @@ impl DetailCard {
             extra: extra_rows,
             continues,
             greyed: right_aligned.filter(|_| self.footer_greyed),
+            summary: None,
+            summary_capped: false,
         }
+    }
+
+    /// The page to draw for one item instance, turned by `turn`. The first
+    /// page ends with the summary field in angle brackets.
+    pub fn instance_page(
+        &self,
+        turn: &mut ItemDetailPage,
+        focus: Option<(u8, u8, u16)>,
+        capacity: usize,
+        instance: InstanceDetail,
+    ) -> CardPage {
+        let index = turn.resolve(focus, self.has_second_page(capacity, &instance.page));
+        let mut page = self.page(index, capacity, instance.page);
+        if let Some(summary) = instance.summary.filter(|_| index == 0) {
+            page.summary = Some(page.rows.len());
+            page.summary_capped = instance.summary_capped;
+            page.rows.push(format!("<{summary}>"));
+        }
+        page
     }
 }
 
 impl CardPage {
+    /// Whether a window draws `row` at the right.
+    pub fn right_aligns(&self, row: usize) -> bool {
+        [self.right_aligned, self.charge, self.summary].contains(&Some(row))
+    }
+
+    /// How `row` breaks and sits in the card's column. The summary field keeps
+    /// one line, so it sizes to its text at the card's right.
+    pub fn row_layout(&self, row: usize) -> (LineBreak, AlignSelf) {
+        if self.summary == Some(row) {
+            (LineBreak::NoWrap, AlignSelf::FlexEnd)
+        } else {
+            (LineBreak::WordBoundary, AlignSelf::Auto)
+        }
+    }
+
+    /// The colour of a row that the card does not draw in the text colour.
+    pub fn row_color(&self, row: usize) -> Option<Color> {
+        if self.summary == Some(row) {
+            self.summary_capped.then_some(theme::RANK_CAP)
+        } else if self.extra.contains(&row) {
+            Some(AUGMENT_LINE)
+        } else if self.charge == Some(row) {
+            Some(theme::TIMER)
+        } else {
+            (self.greyed == Some(row)).then_some(theme::MUTED)
+        }
+    }
+
     /// The rows of a window that draws no separate page arrow: the arrow
-    /// follows the right-aligned row, or ends the card on a row of its own.
+    /// follows the summary field or the right-aligned row, or ends the card on
+    /// a row of its own.
     pub fn rows_with_arrow(&self) -> Vec<String> {
         let mut rows = self.rows.clone();
         if self.continues {
             let arrow = crate::hud::chat_panel::PROMPT_MARKER;
-            match self.right_aligned.and_then(|row| rows.get_mut(row)) {
+            let last_right = self.summary.or(self.right_aligned);
+            match last_right.and_then(|row| rows.get_mut(row)) {
                 Some(row) => {
                     row.push(' ');
                     row.push_str(arrow);
@@ -289,7 +359,7 @@ impl CardPage {
     /// The row a window right-aligns once [`Self::rows_with_arrow`] adds the
     /// arrow.
     pub fn right_aligned_with_arrow(&self) -> Option<usize> {
-        match self.right_aligned {
+        match self.summary.or(self.right_aligned) {
             Some(row) => Some(row),
             None if self.continues => Some(self.rows.len()),
             None => None,
@@ -332,6 +402,11 @@ impl ItemDetailPage {
         self.page
     }
 }
+
+/// The page of the Equipment window's candidate card. It turns as
+/// [`ItemDetailPage`] does and returns to the first when the window closes.
+#[derive(Resource, Default, Debug)]
+pub struct EquipmentDetailPage(pub ItemDetailPage);
 
 /// A mask covering every job the scraped table knows reads "All Jobs" (unverified lead: the reference
 /// prints it for bait and level-1 gear whose DAT lists all 22).
@@ -930,6 +1005,55 @@ mod tests {
             ready: None,
             bazaar_price: 0,
         }
+    }
+
+    fn one_row_card() -> DetailCard {
+        DetailCard {
+            rows: vec!["DEF:2".to_string()],
+            description: 0..1,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn the_first_page_ends_with_the_bracketed_summary_in_the_cap_tint() {
+        let instance = InstanceDetail {
+            summary: Some("Type:A/Rank:30[30]/NextRP:0".to_string()),
+            summary_capped: true,
+            page: vec!["[1]Attack+5 ".to_string()],
+        };
+        let card = one_row_card();
+        let mut turn = ItemDetailPage::default();
+        let focus = Some((0, 1, 12448));
+        let page = card.instance_page(&mut turn, focus, 11, instance.clone());
+        assert_eq!(page.rows, ["DEF:2", "<Type:A/Rank:30[30]/NextRP:0>"]);
+        assert!(page.continues && page.right_aligns(1) && !page.right_aligns(0));
+        assert_eq!(page.row_layout(1), (LineBreak::NoWrap, AlignSelf::FlexEnd));
+        assert_eq!(
+            page.row_layout(0),
+            (LineBreak::WordBoundary, AlignSelf::Auto)
+        );
+        assert_eq!(page.row_color(1), Some(theme::RANK_CAP));
+        assert_eq!(
+            page.rows_with_arrow()[1],
+            format!(
+                "<Type:A/Rank:30[30]/NextRP:0> {}",
+                crate::hud::chat_panel::PROMPT_MARKER
+            )
+        );
+        assert_eq!(page.right_aligned_with_arrow(), Some(1));
+        assert_eq!(page.row_color(0), None);
+        turn.request_turn();
+        let page = card.instance_page(&mut turn, focus, 11, instance.clone());
+        assert_eq!(page.rows, ["[1]Attack+5 "]);
+        assert_eq!(page.summary, None);
+        assert_eq!(page.row_color(0), Some(AUGMENT_LINE));
+        let below_cap = InstanceDetail {
+            summary_capped: false,
+            ..instance
+        };
+        let page = card.instance_page(&mut ItemDetailPage::default(), focus, 11, below_cap);
+        assert_eq!(page.row_color(1), None);
     }
 
     #[test]

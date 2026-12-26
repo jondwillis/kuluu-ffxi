@@ -191,6 +191,14 @@ pub(crate) fn parse_dmsg_entries(dat_bytes: &[u8]) -> Result<Vec<Vec<u8>>, KeyIt
 }
 
 impl MenuTextTable {
+    /// The table with every entry's text passed through `map`.
+    pub(crate) fn map_entries(mut self, map: impl Fn(&str) -> String) -> Self {
+        for entry in &mut self.entries {
+            *entry = map(entry);
+        }
+        self
+    }
+
     pub fn from_entries(entries: Vec<String>) -> Self {
         Self {
             entries,
