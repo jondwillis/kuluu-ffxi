@@ -17,6 +17,7 @@ FACES = {
     'DejaVuSansMono-Bold': 0.0,
     'DejaVuSansMono-Oblique': 0.194,
     'DejaVuSansCondensed-BoldOblique': 0.194,
+    'DejaVuSans': 0.0,
 }
 # Vertical extent of the face's own square brackets.
 BOTTOM, TOP = -270, 1556
