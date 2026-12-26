@@ -229,10 +229,9 @@ pub struct Entity {
     #[serde(skip)]
     pub mount_id: Option<u8>,
 
-    /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last Model-block
-    /// update. Written only under `SendFlg.Model` — vendor/server/src/map/packets/
-    /// char_update.cpp `CCharUpdatePacket::updateWith` — so a General-block update
-    /// does not refresh it; preserved across non-Model updates like `mount_id`.
+    /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) of the last General-block
+    /// update; preserved across updates without that block, like `mount_id`
+    /// (docs/reference-citation-protocol-decode-contracts.json).
     /// Drives the retail Monstrosity nameplate marker (0xAB).
     /// The retail marker is unverified here.
     #[serde(skip)]

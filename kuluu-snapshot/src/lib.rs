@@ -561,7 +561,7 @@ pub struct Entity {
     pub char_flags: CharFlags,
 
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) — the character is a
-    /// monstrosity (Feretory). Written in the Model block only; drives the retail
+    /// monstrosity (Feretory). Read from a General-block update; drives the retail
     /// Monstrosity nameplate marker. See ffxi-proto's `PosHead::monstrosity`.
     /// The snapshot sets it only for the own character: another player's monipulator shows the
     /// normal player marks.

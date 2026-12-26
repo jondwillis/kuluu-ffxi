@@ -571,7 +571,7 @@ impl SessionState {
                         entity.ballista_info,
                     );
                     let preserved_mount_id = entity.mount_id.or(existing.mount_id);
-                    // Model-block-gated at the source (char_update.cpp), so merge
+                    // General-block-gated at the source, so merge
                     // like mount_id — never off pos_present.
                     let preserved_monstrosity = entity.monstrosity.or(existing.monstrosity);
                     // Every non-despawn 0x0D carries it, so a zero clears it.

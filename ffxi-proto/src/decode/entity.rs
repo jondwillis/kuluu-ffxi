@@ -189,15 +189,16 @@ impl PosHead {
     // 0x00 (our body start), so this is a direct body offset like FLAGS6_OFFSET.
     const MONSTROSITY_FLAGS_OFFSET: usize = 0x3A;
 
-    /// Whether a 0x0D `CHAR_PC` is a monstrosity, from the Model block's
-    /// `MonstrosityFlags`. LSB writes it only under `SendFlg.Model`
-    /// (vendor/server/src/map/packets/char_update.cpp `CCharUpdatePacket::updateWith`):
-    /// `0x8000 | Species` when the character is a monstrosity, else 0. Retail's
+    /// Whether a 0x0D `CHAR_PC` is a monstrosity, from `MonstrosityFlags`. LSB fills it
+    /// under `SendFlg.Model` (vendor/server/src/map/packets/char_update.cpp
+    /// `CCharUpdatePacket::updateWith`): `0x8000 | Species` when the character is a
+    /// monstrosity, else 0. The reference reads it under `SendFlg.General`, so the caller
+    /// gates on that block (docs/reference-citation-protocol-decode-contracts.json). Retail's
     /// nameplate reads it as `AUDIT_210 != 0` → the Monstrosity marker
     /// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `GetPrimaryActorNameMarker`).
     ///
     /// Returns `None` when the packet stops short of the field; `Some(false)` is a
-    /// Model-block update that says "not a monstrosity" and clears any prior state.
+    /// packet that says "not a monstrosity" and clears any prior state.
     pub fn monstrosity(body: &[u8]) -> Option<bool> {
         let b = body.get(Self::MONSTROSITY_FLAGS_OFFSET..Self::MONSTROSITY_FLAGS_OFFSET + 2)?;
         Some(u16::from_le_bytes([b[0], b[1]]) != 0)
@@ -1952,12 +1953,11 @@ mod pos_head_tests {
         assert_eq!(PosHead::mount_index(&short), None);
     }
 
-    /// A General-only update stops before the Model block's field, so the
-    /// short body reads as "not a monstrosity".
+    /// A body that stops before the field gives no answer.
     #[test]
-    fn char_pc_monstrosity_reads_the_model_block_flags() {
+    fn char_pc_monstrosity_reads_the_flags_word() {
         // MonstrosityFlags is the int16 at body 0x3A; LSB writes `0x8000 | Species`
-        // when monstrosity, else leaves it 0 (char_update.cpp Model block). Any
+        // when monstrosity, else leaves it 0. Any
         // non-zero value means "is a monstrosity" to retail's nameplate.
         let mut buf = vec![0u8; PosHead::MONSTROSITY_FLAGS_OFFSET + 2];
         assert_eq!(PosHead::monstrosity(&buf), Some(false));
