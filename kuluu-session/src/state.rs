@@ -2997,6 +2997,7 @@ impl SessionState {
             | AgentEvent::HumanReleased
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
+            | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
@@ -4161,6 +4162,14 @@ pub enum AgentEvent {
         volume: u8,
         /// 60 Hz frames an event script's 0x5D takes to reach `volume`; 0 applies it at once.
         #[serde(default)]
+        fade_frames: u16,
+    },
+
+    /// Event script 0x69/0x6A: take the sound groups named by `mask` to `permille` thousandths
+    /// of the player's level over `fade_frames` 60 Hz frames; 0 applies it at once.
+    EventSoundVolume {
+        mask: u8,
+        permille: u16,
         fade_frames: u16,
     },
 

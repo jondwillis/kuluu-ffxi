@@ -34,9 +34,10 @@ use crate::cue::{
     ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm,
     EMOTE_ANIMATION_KEY, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG,
     MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT,
-    STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
-    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
+    SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT, STATUS_EVENT_CHOCOBO,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
+    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
+    TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -512,6 +513,11 @@ const OP_MUSIC: u8 = 0x5C;
 const OP_MUSICVOLUME: u8 = 0x5D;
 const OP_SET_SOUND_VOLUME: u8 = 0x69;
 const OP_CHANGE_SOUND_VOLUME: u8 = 0x6A;
+const SET_SOUND_VOLUME_CASE_OFS: usize = 1;
+const SET_SOUND_VOLUME_MASK_OFS: usize = 2;
+const CHANGE_SOUND_VOLUME_LEVEL_OFS: usize = 1;
+const CHANGE_SOUND_VOLUME_FRAMES_OFS: usize = 3;
+const CHANGE_SOUND_VOLUME_MASK_OFS: usize = 5;
 const OP_SET_CLOCK_DATE: u8 = 0xA9;
 const OP_ENABLE_TIMER: u8 = 0xC9;
 const OP_WAITSCHEDULOR: u8 = 0x53;
@@ -4894,7 +4900,37 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                OP_SET_SOUND_VOLUME | OP_CHANGE_SOUND_VOLUME => self.advance(op),
+                // 0x69 picks gain 1.0 (case byte 0) or 0.0 and has no ramp; 0x6A
+                // reads a level in thousandths and a frame time, and has no
+                // special-chat bit
+                // (docs/reference-citation-events-scene-cue-contracts.json).
+                OP_SET_SOUND_VOLUME => {
+                    let permille = if self.byte_at(SET_SOUND_VOLUME_CASE_OFS) == 0 {
+                        SOUND_GAIN_UNITY_PERMILLE
+                    } else {
+                        0
+                    };
+                    self.cues.push(EventCue::SoundVolume {
+                        mask: self.getworkofs(SET_SOUND_VOLUME_MASK_OFS, 0) as u8,
+                        permille,
+                        fade_frames: 0,
+                    });
+                    self.advance(op);
+                }
+                OP_CHANGE_SOUND_VOLUME => {
+                    self.cues.push(EventCue::SoundVolume {
+                        mask: self.getworkofs(CHANGE_SOUND_VOLUME_MASK_OFS, 0) as u8
+                            & !SOUND_TYPE_SPECIAL_CHAT,
+                        permille: self
+                            .getworkofs(CHANGE_SOUND_VOLUME_LEVEL_OFS, 0)
+                            .clamp(0, i32::from(u16::MAX)) as u16,
+                        fade_frames: self
+                            .getworkofs(CHANGE_SOUND_VOLUME_FRAMES_OFS, 0)
+                            .clamp(0, i32::from(u16::MAX))
+                            as u16,
+                    });
+                    self.advance(op);
+                }
                 // Status writes: retail-2026-09 RVAs 0xB6950, 0xB6A00, 0xB69B0;
                 // .agents/skills/retail-observe/references/2026-10-02-event-control-clock-doors.md.
                 // Native actor render-bit gating is not represented by VM state.
@@ -12171,21 +12207,39 @@ mod tests {
         );
     }
 
+    /// 0x69: case byte, then the mask work operand. Case 0 is unity, any other case mutes.
     #[test]
-    fn partial_presentation_opcodes_keep_baseline_skip_without_effects() {
-        for op in [OP_SET_SOUND_VOLUME, OP_CHANGE_SOUND_VOLUME] {
-            let size = OPCODE_META[op as usize].size as usize;
-            let mut program = vec![op];
-            program.resize(size, 0);
-            program.push(OP_END);
-            let mut event = vm(program, vec![]);
-            assert_eq!(event.step(), StepResult::Done);
-            assert_eq!(event.exec_pointer(), size);
-            assert!(
-                event.take_cues().is_empty(),
-                "partial opcode {op:#x} emitted an effect"
+    fn set_sound_volume_steps_to_mute_or_unity() {
+        // A references operand, `0x8000 | 0`, names the first reference word.
+        const MASK_REF: [u8; 2] = [0x00, 0x80];
+        for (case, permille) in [(0u8, SOUND_GAIN_UNITY_PERMILLE), (1, 0), (2, 0)] {
+            assert_eq!(
+                cues_of(
+                    OP_SET_SOUND_VOLUME,
+                    &[case, MASK_REF[0], MASK_REF[1]],
+                    vec![0x15]
+                ),
+                [EventCue::SoundVolume {
+                    mask: 0x15,
+                    permille,
+                    fade_frames: 0
+                }]
             );
         }
+    }
+
+    /// 0x6A: level, time and mask work operands. The special-chat bit is not one of its channels.
+    #[test]
+    fn change_sound_volume_carries_level_frames_and_mask() {
+        let operands = [0x00, 0x80, 0x01, 0x80, 0x02, 0x80];
+        assert_eq!(
+            cues_of(OP_CHANGE_SOUND_VOLUME, &operands, vec![300, 120, 0x15]),
+            [EventCue::SoundVolume {
+                mask: 0x05,
+                permille: 300,
+                fade_frames: 120
+            }]
+        );
     }
 
     /// `OP_DEFCAMERA` case 1 takes the camera, case 0 gives it back; case 2

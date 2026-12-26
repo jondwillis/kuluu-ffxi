@@ -5444,6 +5444,15 @@ pub enum ViewerEvent {
         actor_id: u32,
         routine: FourCc,
     },
+
+    /// Event script 0x69/0x6A: the sound groups named by `mask` go to `permille` thousandths of
+    /// the player's level over `fade_frames` 60 Hz frames. [`ViewerEvent::CutsceneEnded`] and a
+    /// zone change restore them.
+    EventSoundVolume {
+        mask: u8,
+        permille: u16,
+        fade_frames: u16,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

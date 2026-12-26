@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use kuluu_render_core::audio_state::TitleAudio;
 
-use super::{db_fade_level, gain_to_millibel, AudioMuteState};
+use super::{db_fade_level, gain_to_millibel, AudioMuteState, EventSoundGains, SoundGroup};
 
 #[derive(Component, Debug, Clone, Copy)]
 pub struct AudioFade {
@@ -91,12 +91,16 @@ pub fn tick_audio_fades(
     mute: Res<AudioMuteState>,
     mut q: Query<(Entity, &mut AudioFade, Option<&mut bevy::audio::AudioSink>)>,
     mut commands: Commands,
+    gains: Option<Res<EventSoundGains>>,
 ) {
     let dt = time.delta_secs();
+    // Only the zone ambient bed fades on the effects gain.
+    let zone_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
     for (entity, mut fade, sink) in q.iter_mut() {
         fade.t += dt;
         let t = (fade.t / fade.duration).clamp(0.0, 1.0);
-        let vol = fade.volume(t, &mute);
+        let group_gain = if fade.effect { zone_gain } else { 1.0 };
+        let vol = fade.volume(t, &mute) * group_gain;
         if fade.db_linear {
             // Millibels are the unit of the reference's sound-volume log, so the two fades
             // compare step by step.
