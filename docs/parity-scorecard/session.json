@@ -155,6 +155,25 @@
    "bead": "kuluu-next-7m8.27.27",
    "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
    "identity": "november"
+  },
+  {
+   "family": "session",
+   "scenario": "Logout to the character list 7 to 10 minutes after sign-in",
+   "status": "matched",
+   "reason": "Both clients reach the character list at about 14 and 33 minutes after sign-in. The one failure was the server refusing a hash that starts with 0.",
+   "bead": "kuluu-next-7m8.27.28",
+   "evidence": "docs/logout-session-hash-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "session",
+   "scenario": "Logout to the character list reuses the first sign-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps its session hash and data connection for the run. Kuluu signs in again after each logout, and so meets the server's 1 in 256 refusal each time.",
+   "bead": "kuluu-next-7m8.27.28",
+   "evidence": "docs/logout-session-hash-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
   }
  ]
 }
