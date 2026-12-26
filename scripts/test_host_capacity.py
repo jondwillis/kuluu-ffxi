@@ -144,6 +144,15 @@ class Admission(unittest.TestCase):
         self.assertEqual(loaded["load1"], 14)
         self.assertEqual(capacity.wait_for_build(environment={"KULUU_CAPACITY": "off"}), (None, True))
 
+    def test_a_build_outwaits_a_quiet_hold(self):
+        held = dict(state(), quiet={"w1": 1e12})
+        clock = iter([0.0, 1000.0, 1000.0, 1010.0])
+        with patch.object(capacity, "measure", side_effect=[held, state()]), \
+                patch.object(capacity.time, "monotonic", side_effect=lambda: next(clock)), \
+                patch.object(capacity.time, "sleep"):
+            _, admitted = capacity.wait_for_build(wait=900, environment={"BEADS_ACTOR": "w2"}, stream=io.StringIO())
+        self.assertTrue(admitted)
+
     def test_admission_records_its_rule(self):
         with tempfile.TemporaryDirectory() as temporary, \
                 patch.object(capacity, "registry_directory", return_value=Path(temporary)), \
