@@ -667,7 +667,13 @@ pub const LAMP_ALPHA_LIFT_DEFAULT: f32 = 1.0;
 // dims every wall wash in a normal session rather than only inside the tester.
 pub const WASH_ALPHA_LIFT_DEFAULT: f32 = 1.0;
 pub const WASH_ALPHA_LIFT_MAX: f32 = 2.0;
+/// Whether the element takes the stage table that ignores texture alpha. The weighted-mesh
+/// element class has one stage list and no such variant, whatever the setup bit says
+/// (docs/particle-weighted-mesh-colour-gain-observations-20261219.json, `stage_table`).
 pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    if def.mesh_kind == ParticleMeshKind::WeightedMesh {
+        return false;
+    }
     def.ignore_texture_alpha
         || (path == D3mDrawPath::Mmb
             && def.blend_byte == D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE)
@@ -9612,6 +9618,17 @@ mod tests {
             d.blend_byte = 0x03;
             assert!(!ignores_texture_alpha(&d, D3mDrawPath::Mmb));
             d.ignore_texture_alpha = true;
+            assert!(ignores_texture_alpha(&d, D3mDrawPath::D3m));
+        }
+
+        // Riverne's warp layers gr02 and gr05 are weighted meshes with the setup bit set.
+        #[test]
+        fn a_weighted_mesh_keeps_its_texture_alpha_despite_the_setup_bit() {
+            let mut d = def(1.0, 1.0, 1);
+            d.ignore_texture_alpha = true;
+            d.mesh_kind = ParticleMeshKind::WeightedMesh;
+            assert!(!ignores_texture_alpha(&d, D3mDrawPath::D3m));
+            d.mesh_kind = ParticleMeshKind::StaticMesh;
             assert!(ignores_texture_alpha(&d, D3mDrawPath::D3m));
         }
 
