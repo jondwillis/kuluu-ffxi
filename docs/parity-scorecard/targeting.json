@@ -987,6 +987,16 @@
    "bead": "kuluu-next-n2df.29",
    "evidence": "artifacts/implement-084c-w667/tab56_kuluu.png, tab555_kuluu.png vs t1_ref.png, u1_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab target cycle: an NPC straight behind the player's figure, with a second PC on the player's spot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Port Bastok Ancestry Moogle: the reference targets it with Tab; Kuluu 102dc2e83 did not in 14 presses. Computed: the moogle and the second PC have equal screen keys in Kuluu. Not yet read: whether the reference ring returns to the moogle after the first press.",
+   "bead": "kuluu-next-sa5jc",
+   "evidence": "docs/tab-target-collinear-tie-implement-084c-w699-20261226.json",
+   "identity": "084c-w691-102dc2e83"
   }
  ]
 }
