@@ -31,6 +31,7 @@ impl CameraSet {
         use kuluu_render::ChaseCamera;
         if let Some(pitch) = self.pitch {
             chase.pitch = pitch.clamp(ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX);
+            chase.seat_pose = true;
         }
         if let Some(yaw) = self.yaw {
             chase.yaw = yaw;
@@ -114,6 +115,20 @@ mod tests {
             .unwrap()
             .apply(&mut chase);
         assert_eq!((chase.distance, chase.yaw), (ChaseCamera::DIST_MIN, 0.5));
+    }
+
+    #[test]
+    fn a_pitch_request_asks_the_camera_to_seat_on_it() {
+        use kuluu_render::ChaseCamera;
+        let set = |line| match super::super::KeyMsg::from_json_line(line) {
+            Some(super::super::KeyMsg::Camera(set)) => set,
+            _ => panic!("{line} must parse"),
+        };
+        let mut chase = ChaseCamera::default();
+        set(r#"{"camera":{"yaw":1}}"#).apply(&mut chase);
+        assert!(!chase.seat_pose, "a turn swings the rig it has");
+        set(r#"{"camera":{"pitch":0.15}}"#).apply(&mut chase);
+        assert!(chase.seat_pose);
     }
 
     /// A paired trial matches Kuluu's zoom to the reference's restored focal

@@ -204,15 +204,9 @@ fn equipment_pointer_input(
             continue;
         }
         if event.button == PointerButton::Secondary {
-            if stack
-                .current()
-                .is_some_and(|level| level.kind != MenuKind::EquipmentStorage)
-            {
-                if !stack.cancel_equipment_flow() {
-                    stack.pop();
-                }
-                canceled = true;
-            }
+            // The client's right click cancel pops the level; a second pop here would skip one.
+            // The same frame's left release must not then activate the level being left.
+            canceled = true;
         } else if event.button == PointerButton::Primary && !activated && !canceled {
             let Some(hit) = resolve(event.entity) else {
                 continue;
@@ -490,29 +484,14 @@ mod tests {
     }
 
     #[test]
-    fn equipment_pointer_cancel_cannot_reactivate_a_pane_with_another_release() {
-        for (kind, pending, expected) in [
-            (MenuKind::Equipment, false, MenuKind::Root),
-            (MenuKind::Equipment, true, MenuKind::EquipInventory),
-            (MenuKind::EquipSlot(0), false, MenuKind::Equipment),
-            (MenuKind::EquipInventory, false, MenuKind::Root),
+    fn equipment_pointer_right_release_pops_nothing_and_blocks_activation() {
+        for kind in [
+            MenuKind::Equipment,
+            MenuKind::EquipSlot(0),
+            MenuKind::EquipInventory,
         ] {
             for secondary_first in [true, false] {
                 let mut app = fixture(kind);
-                if pending {
-                    let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>()
-                    else {
-                        panic!("menu")
-                    };
-                    stack.equipment_pending_item =
-                        Some(kuluu_render_ui::input_mode::EquipmentItemChoice {
-                            reference: kuluu_snapshot::EquippedRef {
-                                container: 0,
-                                container_index: 1,
-                            },
-                            item_no: 13454,
-                        });
-                }
                 let cell = app
                     .world_mut()
                     .spawn(EquipCellFrame(super::super::EquipmentIndex::Main))
@@ -531,25 +510,10 @@ mod tests {
                     app.world_mut().write_message(release(cell, button));
                 }
                 app.update();
-                assert_eq!(level(&app).0, expected);
+                assert_eq!(level(&app).0, kind);
                 assert!(activations(&mut app).is_empty());
             }
         }
-    }
-
-    #[test]
-    fn equipment_pointer_secondary_cancel_does_not_require_a_cell_hit() {
-        let mut app = fixture(MenuKind::Equipment);
-        let outside = app.world_mut().spawn_empty().id();
-        app.world_mut()
-            .write_message(press(outside, PointerButton::Secondary));
-        app.update();
-        assert_eq!(level(&app).0, MenuKind::Equipment);
-        app.world_mut()
-            .write_message(release(outside, PointerButton::Secondary));
-        app.update();
-        assert_eq!(level(&app).0, MenuKind::Root);
-        assert!(activations(&mut app).is_empty());
     }
 
     #[test]

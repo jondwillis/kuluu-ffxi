@@ -199,6 +199,11 @@ pub struct ChaseCamera {
     /// raising the eye; zero when none moved the pitch. The terrain frames read it, so each one
     /// rises for its own time whichever input frames fell between them.
     pub tilt_axis: f32,
+
+    /// Set by a harness camera request that names a pitch: the next chase update seats the eye on
+    /// that pose instead of pricing the pitch change as a tilt, which lands a large jump short.
+    /// Player input never sets it.
+    pub seat_pose: bool,
 }
 
 impl ChaseCamera {
@@ -425,6 +430,7 @@ impl Default for ChaseCamera {
             seat_rise: 0.0,
             turn_owed: 0.0,
             tilt_axis: 0.0,
+            seat_pose: false,
         }
     }
 }
