@@ -925,7 +925,12 @@ pub(super) fn classify(
         OWN_READIES_MODE | NPC_STATUS_EFFECT_MODE if caster != self_id => {
             third_party_relation(kinds)
         }
-        STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
+        // A monster's, pet's or NPC's cast on a party member shares mode 52 but is no player's.
+        STARTS_CASTING_MODE | ABILITY_USE_MODE
+            if caster != self_id && matches!(kinds.caster, None | Some(EntityKind::Pc)) =>
+        {
+            Some(ActorRelation::OtherPc)
+        }
         _ => None,
     };
     for line in lines {
@@ -1840,6 +1845,23 @@ mod tests {
             battle_log_mode(MSG_STARTS_CASTING, STRANGER, MOB, ME, &party, None),
             None
         );
+    }
+
+    /// A monster's cast on a party member keeps its mode but is not labelled another player's.
+    #[test]
+    fn a_monster_casting_on_a_party_member_is_not_another_player() {
+        let mut party = PartyRoster::default();
+        party.replace([(ME, 0), (ALLY, 0)], ME);
+        let mut lines = [ChatLine {
+            channel: ChatChannel::Battle,
+            ..Default::default()
+        }];
+        let kinds = ActorKinds {
+            caster: Some(EntityKind::Mob),
+            target: Some(EntityKind::Pc),
+        };
+        classify(&mut lines, MSG_STARTS_CASTING, MOB, ALLY, ME, &party, kinds);
+        assert_ne!(lines[0].relation, Some(ActorRelation::OtherPc));
     }
 
     /// The player's own plain "uses <ability>." lines take mode 101, white.

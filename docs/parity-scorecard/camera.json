@@ -269,12 +269,11 @@
   {
    "family": "camera",
    "scenario": "Scripted event camera route with nonzero roll: roll direction",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Where route roll is nonzero Kuluu has the opposite sign: reference -0.0571 against Kuluu +0.0566 at Al Zahbi cs 5, and -0.0142 against +0.0123 at cs 955.",
+   "status": "matched",
+   "reason": "Paired, matched by camera eye: cs 5 roll max difference 0.0016 over 21 samples (reference -0.0576, Kuluu -0.0561); cs 955 -0.0142 against -0.0123 (0.0019). Same sign.",
    "bead": "kuluu-next-dwfc.5.45",
-   "evidence": "docs/camera-route-attach-paired-retrial-implement-846d-r50-20261221.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w582/roll-cs5.json, artifacts/implement-084c-w582/roll-cs-.json",
+   "identity": "implement-084c-w582-77c2d1965"
   },
   {
    "family": "camera",

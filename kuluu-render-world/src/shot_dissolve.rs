@@ -14,8 +14,8 @@
 //! names and excludes the interface.
 //!
 //! The held frame is half the screen's width and height, rounded down (the stage handler
-//! sizes it). It is filled and drawn with linear, clamped sampling (VA 0x10013036 to
-//! 0x10013070), so the outgoing shot is softer than the incoming one.
+//! sizes it). It is filled and drawn with linear, clamped sampling (static reading of the
+//! stage handler), so the outgoing shot is softer than the incoming one.
 //!
 //! Kuluu holds the previous frame while an event runs: the pass copies each finished frame
 //! until a dissolve starts. The copy is frozen while the dissolve draws, so the held frame is

@@ -2192,8 +2192,8 @@ struct ZoneMessage {
 /// loaded. A line with the hide-name flag always prints. A line that shows the
 /// speaker prints only when the entity at `ActIndex` is in the entity table
 /// with the packet's `UniqueNo`. A line with its own name, the flag byte and no
-/// `UniqueNo` needs only an entity at `ActIndex` (static reading of FFXiMain.dll
-/// 30261102_0 handler 0x100A12A0; no live observation).
+/// `UniqueNo` needs only an entity at `ActIndex` (static reading of the pinned
+/// reference's zone line handler; no live observation).
 fn zone_line_speaker_absent(
     opcode: u16,
     body: &[u8],
