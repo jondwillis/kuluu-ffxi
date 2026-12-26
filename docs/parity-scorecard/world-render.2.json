@@ -11708,9 +11708,9 @@
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Settled corpse root height is 15.05 (height up) in both clients, ground at the spot 15.28 reference / 15.30 Kuluu, so the floor rule agrees. The settled pose still differs: the reference lays one wing out to the right, Kuluu holds it raised to the upper left. Head, body and timing agree. Cause not isolated.",
+   "reason": "Cause measured at (-701,116): clip, frame, heading, root position and all 116 local joint matrices agree. Kuluu's root floor alignment is 30 deg where the reference's is 2.5 deg (stacked floor faces; Kuluu takes the highest).",
    "bead": "kuluu-next-w7r7.168",
-   "evidence": "artifacts/implement-084c-w671/w7r7167/dead_pair.png (reference left, Kuluu right); alive_pair.png",
+   "evidence": "artifacts/implement-084c-w684/yilbegan_dead_pose.json",
    "identity": "084c-w671-2b0a693c4-local"
   },
   {
