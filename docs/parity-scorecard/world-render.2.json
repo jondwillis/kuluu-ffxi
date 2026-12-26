@@ -11675,11 +11675,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier (248, 17.981 -14.559 60): sky just above the sea horizon",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 87d7505a4 draws a dark strip about 10 px high above the reference sea horizon: 42/44/50 against 79/76/68 at 3:57, 67/82/89 against 131/158/185 at 11:57.",
+   "reason": "Kuluu 15a43fdc8: box 79/77/68 against 79/76/68 at 3:57, 128/155/181 against 131/158/185 at 11:57; sea horizon at row 153.",
    "bead": "kuluu-next-7vt4.1",
-   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/selbina/",
    "identity": "november"
   },
   {
@@ -11698,6 +11698,24 @@
    "reason": "Kuluu 87d7505a4: bead crop 28/29/37 against reference 27/28/36; glass and frame 0.97 to 1.03 per channel.",
    "bead": "kuluu-next-fk50.142",
    "evidence": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Nashmau (53, 0 0 -60 facing -z): far water and skyline with tiles past the zone draw distance",
+   "status": "matched",
+   "reason": "Kuluu 15a43fdc8 culls the 6 water_low tiles past 160; skyline equal to the reference, nothing lost.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/z53/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu (33, 200 3 350 facing -x): far mountains and skyline past the zone draw distance",
+   "status": "matched",
+   "reason": "Kuluu 15a43fdc8 culls 10 md_mnt pieces that 87d7505a4 drew; skyline equal to the reference.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/z33/",
    "identity": "november"
   }
  ]
