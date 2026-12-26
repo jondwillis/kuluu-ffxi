@@ -307,11 +307,11 @@
   {
    "family": "camera",
    "scenario": "Lock-on camera aim height on the target actor",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference lock on Matildie aims about 1.39975 yalm above her feet. Kuluu uses a fixed 1.5 offset for every actor. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c locked first-person aim against reference 4cb22de1: Matildie 1.3995/1.3993, Guilerme 1.4875/1.4836, Anieuvansand 1.4780/1.4847, Home Point 0.008/0.000 yalm; Wild Rabbit paired at one eye, within 0.018 yalm.",
    "bead": "kuluu-next-wws.16.3",
-   "evidence": "artifacts/first-person-pose-20261103/lock-target-reference; docs/first-person-eye-pose.md",
-   "identity": "october"
+   "evidence": "artifacts/implement-084c-w592/aim; docs/first-person-eye-pose.md",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "camera",

@@ -11095,12 +11095,11 @@
   {
    "family": "world-render",
    "scenario": "Stone nuke: upright smoke wisps at the edge of the ground puff",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "From 3.3 to 4.5 s after the cast Kuluu draws thin upright wisps at the edge of the ground puff. The reference shows none.",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, paired Stone cast on a Tunnel Worm: frames 3.0 to 5.0 s after cast start show the same ground puff in both clients and no upright wisps at its edge (impact_3.0_5.0.png).",
    "bead": "kuluu-next-dwfc.20",
-   "evidence": "artifacts/implement-b978-w36/projected/stone_puff_zoom.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w592/stone",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "world-render",

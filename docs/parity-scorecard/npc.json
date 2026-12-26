@@ -4770,12 +4770,11 @@
   {
    "family": "npc",
    "scenario": "Dangruf Wadi geyser event 11: camera height during the event",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference camera eye stays at height -0.39 and looks slightly up at the player. The Kuluu eye rises to -4.13 (up-negative) and looks down (implement-b978-w36, 2026-12-23).",
+   "status": "matched",
+   "reason": "Kuluu 91c4d761c, 2 runs (stepped and direct entry): eye through and 30 s after the event (-216.69..-216.70, -0.27..-0.30, 93.13) against stored reference (-216.70, -0.33, 93.13).",
    "bead": "kuluu-next-dwfc.5.56",
-   "evidence": "artifacts/implement-b978-w36/return/gey11cam.txt, artifacts/implement-b978-w36/return/k/gey11.json, artifacts/implement-b978-w36/return/kuluu-sheet.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w592/gey; docs/dangruf-geyser-camera-implement-084c-w68-20261224.json",
+   "identity": "084c-w592-91c4d761c"
   },
   {
    "family": "npc",
