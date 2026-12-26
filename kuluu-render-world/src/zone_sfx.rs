@@ -5,7 +5,9 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
-use ffxi_dat::particle_gen::{AttachType, SoundGeneratorDef};
+use ffxi_dat::particle_gen::{
+    clock_emission_rate, AttachType, EmissionTiming, KeyFrameTrack, SoundGeneratorDef,
+};
 use ffxi_dat::sep::Sep;
 use ffxi_dat::weather::WeatherTypeId;
 use kuluu_snapshot::Vec3 as WireVec3;
@@ -20,9 +22,9 @@ use kuluu_render_effects::audio::{
     se_mixer, sfx_attenuation_calc3d, AudioMuteState, BgmSlots, PcmAudio, SfxCache,
     ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT,
 };
-use kuluu_render_effects::particle_sim::ActorAutoRunEffects;
+use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator};
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
-use kuluu_render_effects::scheduler_runtime::RETAIL_FPS;
+use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
 
 /// A DAT-placed sound emitter.
@@ -48,10 +50,49 @@ pub struct ZonePlacedSfx {
     frames_per_emission: f32,
     emission_variance: f32,
     countdown_frames: f32,
+    /// The Setup 0x17 track that rates this emitter by the Vana'diel clock, and its keys.
+    clock_rate_track: Option<[u8; 4]>,
+    clock_rate: Option<KeyFrameTrack>,
     rng: u64,
     audio: Option<Entity>,
     /// The camera is close enough to hear it, muted or not.
     in_range: bool,
+}
+
+impl ZonePlacedSfx {
+    /// Steps the wait of a timed one-shot emitter. Returns whether a cue is due. A cue that
+    /// already plays is a child entity and runs to its end whatever the rate becomes.
+    fn cue_due(&mut self, seconds: f32, day_fraction: f32) -> bool {
+        let rate = clock_emission_rate(
+            self.clock_rate_track,
+            self.singleton,
+            self.clock_rate.as_ref(),
+            day_fraction,
+        );
+        let mut frames = seconds * RETAIL_FPS;
+        if let Some(rate) = rate {
+            let mut timing = EmissionTiming {
+                frames_per_emission: self.frames_per_emission,
+                particles_per_emission: 0,
+                wait_frames: self.countdown_frames,
+            };
+            let open = timing.set_rate(rate);
+            self.frames_per_emission = timing.frames_per_emission;
+            self.countdown_frames = timing.wait_frames;
+            if !open {
+                return false;
+            }
+            // A rate counts emissions per second of the 60 Hz generator clock.
+            frames = seconds * ROUTINE_FPS;
+        }
+        self.countdown_frames -= frames;
+        if self.countdown_frames > 0.0 {
+            return false;
+        }
+        let jitter = next_unit(&mut self.rng) * self.emission_variance;
+        self.countdown_frames = self.frames_per_emission + jitter;
+        true
+    }
 }
 
 /// research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition activates the generators
@@ -97,11 +138,19 @@ fn flat_sep_index(node: &ChunkNode<'_>, out: &mut HashMap<[u8; 4], Sep>) {
     }
 }
 
+/// A zone sound generator with the resources it names.
+#[derive(Debug, Clone)]
+struct PlacedSound {
+    def: SoundGeneratorDef,
+    sep: Sep,
+    clock_rate: Option<KeyFrameTrack>,
+}
+
 fn collect_placed_sounds(
     node: &ChunkNode<'_>,
     flat: &HashMap<[u8; 4], Sep>,
     skip_weat: bool,
-    out: &mut Vec<(SoundGeneratorDef, Sep)>,
+    out: &mut Vec<PlacedSound>,
 ) {
     let siblings: HashMap<[u8; 4], Sep> = node
         .children
@@ -137,7 +186,27 @@ fn collect_placed_sounds(
         let Some(sep) = siblings.get(&def.sep_id).or_else(|| flat.get(&def.sep_id)) else {
             continue;
         };
-        out.push((def, *sep));
+        // Every shipped 0x17 record names a track of its own directory.
+        let clock_rate = def.clock_emission_rate_track.and_then(|id| {
+            let track = node
+                .children
+                .iter()
+                .map(|c| &c.chunk)
+                .find(|c| c.kind == ChunkKind::KeyFrame as u8 && c.name == id)?;
+            Some(rated_track(&def, KeyFrameTrack::parse(track.data)))
+        });
+        out.push(PlacedSound {
+            def,
+            sep: *sep,
+            clock_rate,
+        });
+    }
+}
+
+fn rated_track(def: &SoundGeneratorDef, track: KeyFrameTrack) -> KeyFrameTrack {
+    KeyFrameTrack {
+        curve: def.clock_emission_rate_curve,
+        ..track
     }
 }
 
@@ -149,6 +218,7 @@ fn collect_placed_sounds(
 fn emitter(
     def: &SoundGeneratorDef,
     sep: &Sep,
+    clock_rate: Option<KeyFrameTrack>,
     origin: Vec3,
     attached: bool,
     index: usize,
@@ -166,19 +236,17 @@ fn emitter(
         frames_per_emission: def.frames_per_emission,
         emission_variance: def.emission_variance,
         countdown_frames,
+        clock_rate_track: def.clock_emission_rate_track,
+        clock_rate,
         rng,
         audio: None,
         in_range: false,
     }
 }
 
-fn spawn_emitters(
-    defs: &[(SoundGeneratorDef, Sep)],
-    commands: &mut Commands,
-    out: &mut Vec<Entity>,
-) {
-    for (index, (def, sep)) in defs.iter().enumerate() {
-        let bp = def.base_position;
+fn spawn_emitters(sounds: &[PlacedSound], commands: &mut Commands, out: &mut Vec<Entity>) {
+    for (index, sound) in sounds.iter().enumerate() {
+        let bp = sound.def.base_position;
         let origin = mzb_to_bevy(WireVec3 {
             x: bp[0],
             y: bp[1],
@@ -186,7 +254,17 @@ fn spawn_emitters(
         });
         out.push(
             commands
-                .spawn((InGameEntity, emitter(def, sep, origin, false, index)))
+                .spawn((
+                    InGameEntity,
+                    emitter(
+                        &sound.def,
+                        &sound.sep,
+                        sound.clock_rate.clone(),
+                        origin,
+                        false,
+                        index,
+                    ),
+                ))
                 .id(),
         );
     }
@@ -258,12 +336,16 @@ fn spawn_actor_auto_run_sounds(
         }
         for (index, (def, sep)) in actor_auto_run_sounds(&fx.assets).iter().enumerate() {
             let local = Vec3::from_array(def.base_position);
+            let clock_rate = def
+                .clock_emission_rate_track
+                .and_then(|id| fx.assets.keyframes.get(&id))
+                .map(|track| rated_track(def, track.clone()));
             commands.spawn((
                 InGameEntity,
                 ActorAutoRunSound,
                 ChildOf(actor_root),
                 Transform::from_translation(local),
-                emitter(def, sep, local, true, index),
+                emitter(def, sep, clock_rate, local, true, index),
             ));
         }
     }
@@ -354,6 +436,7 @@ fn update_zone_sfx(
     time: Res<Time>,
     slots: Res<BgmSlots>,
     mute: Res<AudioMuteState>,
+    sim: Option<Res<ParticleSimulator>>,
     listener: Query<&GlobalTransform, With<OperatorCamera>>,
     mut cache: ResMut<SfxCache>,
     mut pcm_assets: ResMut<Assets<PcmAudio>>,
@@ -375,7 +458,8 @@ fn update_zone_sfx(
     let Some(eye) = listener.iter().next().map(|t| t.translation()) else {
         return;
     };
-    let frames = time.delta_secs() * RETAIL_FPS;
+    let seconds = time.delta_secs();
+    let day_fraction = sim.map_or(0.0, |sim| sim.clock().day_fraction);
 
     // The playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
     // OnExit(InGame) that reaps the emitter cannot leave a waterfall looping in the void.
@@ -443,13 +527,11 @@ fn update_zone_sfx(
                 continue;
             }
             em.audio = None;
-        } else {
-            em.countdown_frames -= frames;
-            if em.countdown_frames > 0.0 {
-                continue;
-            }
-            let jitter = next_unit(&mut em.rng) * em.emission_variance;
-            em.countdown_frames = em.frames_per_emission + jitter;
+        } else if !em.cue_due(seconds, day_fraction) {
+            continue;
+        } else if em.clock_rate_track.is_some() && index > 0 {
+            // As for a loop, a muted run still records the call.
+            info!(target: "audio::sfx", se_id = em.se_id, day_fraction, index, "zone clock call");
         }
         if gain <= 0.0 {
             continue;
@@ -512,7 +594,7 @@ mod tests {
         flat_sep_index(&tree, &mut flat);
         let mut out = Vec::new();
         collect_placed_sounds(&tree, &flat, skip_weat, &mut out);
-        out
+        out.into_iter().map(|s| (s.def, s.sep)).collect()
     }
 
     const HOME_POINT_MODEL_DAT: u32 = 1351;
@@ -652,7 +734,7 @@ mod tests {
         let mut thunder = Vec::new();
         collect_placed_sounds(weat, &flat, false, &mut thunder);
         assert_eq!(thunder.len(), 2, "weat/thdr/set1 and set2");
-        for (def, sep) in &thunder {
+        for PlacedSound { def, sep, .. } in &thunder {
             assert_eq!(sep.se_id, THUNDERCLAP_SE);
             assert!(!sep.loops());
             assert_eq!((def.far, def.near), (200.0, 150.0));
@@ -716,6 +798,124 @@ mod tests {
             max = max.max(u);
         }
         assert!(min < 0.05 && max > 0.95, "draw range [{min}, {max}]");
+    }
+
+    const NIGHT: f32 = 0.0;
+    const NOON: f32 = 0.5;
+    /// The generator clock at 60 updates per second.
+    const TICK_SECONDS: f32 = 1.0 / ROUTINE_FPS;
+    const RUN_TICKS: u32 = 1200;
+
+    /// The ticks of a run at which a cue is due.
+    fn due_ticks(em: &mut ZonePlacedSfx, day_fraction: f32) -> Vec<u32> {
+        (1..=RUN_TICKS)
+            .filter(|_| em.cue_due(TICK_SECONDS, day_fraction))
+            .collect()
+    }
+
+    fn test_sep() -> Sep {
+        Sep {
+            name: *b"2125",
+            se_id: 2125,
+            flags: 0,
+        }
+    }
+
+    /// A caller that is rated at 0.5 per second by night and at 0 by day.
+    fn night_caller() -> ZonePlacedSfx {
+        let def = SoundGeneratorDef {
+            frames_per_emission: 600.0,
+            emission_variance: 430.0,
+            max_life_frames: 800.0,
+            clock_emission_rate_track: Some(*b"tmse"),
+            ..Default::default()
+        };
+        let track = KeyFrameTrack {
+            points: vec![(0.0, 0.5), (0.2, 0.5), (0.3, 0.0), (0.7, 0.0), (1.0, 0.5)],
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        };
+        emitter(&def, &test_sep(), Some(track), Vec3::ZERO, false, 0)
+    }
+
+    #[test]
+    fn a_zero_clock_rate_starts_no_sound() {
+        let mut em = night_caller();
+        em.countdown_frames = 0.0;
+        assert_eq!(due_ticks(&mut em, NOON), Vec::<u32>::new());
+
+        let mut unresolved = night_caller();
+        unresolved.clock_rate = None;
+        assert_eq!(due_ticks(&mut unresolved, NIGHT), Vec::<u32>::new());
+    }
+
+    #[test]
+    fn a_positive_clock_rate_starts_one_sound_each_period() {
+        // trunc(60 / 0.5) + 1; the random part of the wait never lasts.
+        const PERIOD_TICKS: u32 = 121;
+        let mut em = night_caller();
+        due_ticks(&mut em, NOON);
+        let due = due_ticks(&mut em, NIGHT);
+        assert_eq!(due.len() as u32, RUN_TICKS / PERIOD_TICKS);
+        for (n, tick) in (1u32..).zip(&due) {
+            // One tick of slack for the float sum of the frame steps.
+            assert!(tick.abs_diff(n * PERIOD_TICKS) <= n, "{due:?}");
+        }
+    }
+
+    #[test]
+    fn a_sound_generator_without_a_clock_rate_ignores_the_clock() {
+        let def = SoundGeneratorDef {
+            frames_per_emission: 60.0,
+            max_life_frames: 800.0,
+            ..Default::default()
+        };
+        let run = |day_fraction| {
+            let mut em = emitter(&def, &test_sep(), None, Vec3::ZERO, false, 0);
+            let due = due_ticks(&mut em, day_fraction);
+            (due, em.frames_per_emission)
+        };
+        let (due, period) = run(NOON);
+        assert!(!due.is_empty());
+        assert_eq!(period, def.frames_per_emission);
+        assert_eq!(run(NIGHT), (due, period));
+    }
+
+    // Carpenters' Landing `f_ju/effe/owlb`: nine one-shot owls on the eased track `tmse`, which
+    // is 0 from 05:31 to 17:48 and 0.1 per second at midnight.
+    #[test]
+    fn real_dat_carpenters_landing_owls_call_only_at_night() {
+        const CARPENTERS_LANDING_ZONE_DAT: u32 = 102;
+        const OWL_SE: [u32; 4] = [2123, 2124, 2125, 2126];
+        const OWLS: usize = 9;
+        let Some(bytes) = zone_dat(CARPENTERS_LANDING_ZONE_DAT) else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let mut flat = HashMap::new();
+        flat_sep_index(&tree, &mut flat);
+        let mut found = Vec::new();
+        collect_placed_sounds(&tree, &flat, true, &mut found);
+        let owls: Vec<_> = found
+            .iter()
+            .filter(|s| s.def.clock_emission_rate_track == Some(*b"tmse"))
+            .collect();
+        assert_eq!(owls.len(), OWLS);
+        for owl in owls {
+            assert!(OWL_SE.contains(&owl.sep.se_id), "{:?}", owl.sep);
+            assert!(!owl.sep.loops() && !owl.def.is_singleton());
+            let mut em = emitter(
+                &owl.def,
+                &owl.sep,
+                owl.clock_rate.clone(),
+                Vec3::ZERO,
+                false,
+                0,
+            );
+            assert!(due_ticks(&mut em, NOON).is_empty(), "silent at noon");
+            let calls = due_ticks(&mut em, NIGHT).len();
+            assert!((1..=2).contains(&calls), "a call each 10 s: {calls}");
+        }
     }
 
     // The whole reason the singleton rule has to exist: 58 shipped one-shot emitters author a

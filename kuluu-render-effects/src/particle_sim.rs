@@ -4611,42 +4611,33 @@ fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
 }
 
 /// Section-1 0x17: each update re-derives the emission period and count from the rate curve at
-/// the Vana'diel day fraction, as [`apply_emission_rate`] does at the life progress. A named
-/// track that does not resolve is a rate of zero. A life-0 or continuous generator never reads
-/// its wait, so the rate does not reach it. Returns whether the rate blocks emission
-/// (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
+/// the Vana'diel day fraction, as [`apply_emission_rate`] does at the life progress. Returns
+/// whether the rate blocks emission. The rule is
+/// [`clock_emission_rate`](ffxi_dat::particle_gen::clock_emission_rate).
 fn apply_clock_emission_rate(g: &mut LiveGenerator) -> bool {
-    if g.def.clock_emission_rate_track.is_none() || g.def.continuous || g.def.max_life_frames == 0.0
-    {
-        return false;
-    }
-    let rate = g
-        .tracks
-        .clock_emission_rate
-        .as_ref()
-        .map_or(0.0, |track| track.sample(g.day_fraction));
-    !set_emission_rate(g, rate)
+    let rate = ffxi_dat::particle_gen::clock_emission_rate(
+        g.def.clock_emission_rate_track,
+        g.def.continuous || g.def.max_life_frames == 0.0,
+        g.tracks.clock_emission_rate.as_ref(),
+        g.day_fraction,
+    );
+    rate.is_some_and(|rate| !set_emission_rate(g, rate))
 }
 
-/// Sets the emission period and count for `rate` particles per second. Returns `false` when the
-/// rate parks the wait.
+/// Gives the generator the emission timing of `rate`. Returns `false` when the rate parks the
+/// wait.
 fn set_emission_rate(g: &mut LiveGenerator, rate: f32) -> bool {
-    const PARKED_WAIT_FRAMES: f32 = 32767.0;
-    // The pending wait holds the random part that the last emission added.
-    let wait = g.def.frames_per_emission + g.emit_jitter - g.emit_accum;
+    let mut timing = ffxi_dat::particle_gen::EmissionTiming {
+        frames_per_emission: g.def.frames_per_emission,
+        particles_per_emission: g.def.particles_per_emission,
+        wait_frames: g.def.frames_per_emission + g.emit_jitter - g.emit_accum,
+    };
+    let open = timing.set_rate(rate);
+    g.def.frames_per_emission = timing.frames_per_emission;
+    g.def.particles_per_emission = timing.particles_per_emission;
     g.emit_jitter = 0.0;
-    match ffxi_dat::particle_gen::emission_from_rate(rate) {
-        Some((frames_per_emission, particles_per_emission)) => {
-            g.def.frames_per_emission = frames_per_emission;
-            g.def.particles_per_emission = particles_per_emission;
-            g.emit_accum = frames_per_emission - wait.min(frames_per_emission);
-            true
-        }
-        None => {
-            g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES;
-            false
-        }
-    }
+    g.emit_accum = timing.frames_per_emission - timing.wait_frames;
+    open
 }
 
 // XiZone.cpp XiZone::GetDrawDistance: the band a 0x0A block with no authored maximum falls
