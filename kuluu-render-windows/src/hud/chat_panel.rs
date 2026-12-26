@@ -215,8 +215,8 @@ pub struct ChatPanelDecay {
     /// When the next text line is hidden.
     pub next_drop_secs: f32,
     /// Text lines drawn now; eases to the shown lines one line per
-    /// [`ROW_STEP_SECS`]. A hidden log, and a gain of more than one line,
-    /// apply at once: neither is observed in the reference.
+    /// [`ROW_STEP_SECS`], also from a hidden log. A gain of more than one line
+    /// applies at once: the reference is not observed there.
     pub drawn_lines: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
@@ -229,6 +229,12 @@ pub struct ChatPanelDecay {
 }
 
 impl ChatPanelDecay {
+    /// Counts every line and toast received so far as seen.
+    fn count_seen(&mut self, state: &SceneState) {
+        self.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
+        self.seen_toasts = state.local_toasts_pushed;
+    }
+
     /// New lines show one more row each, up to `cap`, and wait at least one
     /// interval for the next removal. A line of a Hold channel that opens an
     /// empty window waits two intervals. A later line of any channel never
@@ -329,7 +335,7 @@ impl ChatPanelDecay {
         let step = dt / ROW_STEP_SECS;
         self.drawn_lines = if self.drawn_lines > target {
             (self.drawn_lines - step).max(target)
-        } else if self.drawn_lines > 0.0 && target - self.drawn_lines <= 1.0 {
+        } else if target - self.drawn_lines <= 1.0 {
             (self.drawn_lines + step).min(target)
         } else {
             target
@@ -1111,6 +1117,8 @@ pub fn update_chat_panel(
     ),
 ) {
     let log = log_settings.as_deref().copied().unwrap_or_default();
+    let no_holds = Default::default();
+    let holds = holds.as_deref().unwrap_or(&no_holds);
     let now = time.elapsed_secs();
     let dt = time.delta_secs();
     let height_limit = area
@@ -1181,6 +1189,15 @@ pub fn update_chat_panel(
                 }
             }
         }
+        let full = chat_expanded.then_some((active.0, full_log_tab));
+        let accepts = |l: &ChatLine| {
+            panel_lists(&log, panel.kind, full, hud.chat_layout, l.channel)
+                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
+        };
+        let arrived = refill.then(|| new_panel_lines(&state, &decay, holds, accepts));
+        if let Some((arrived, _)) = arrived {
+            shift_measured_rows(&mut row_px, arrived);
+        }
         let view = log.panel_view(panel.kind, hud.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
@@ -1195,11 +1212,6 @@ pub fn update_chat_panel(
         let compact_limit = compact_height_limit - PANEL_CHROME_PX;
         let mut cap = rows_that_fit(&row_px, compact_limit);
 
-        let full = chat_expanded.then_some((active.0, full_log_tab));
-        let accepts = |l: &ChatLine| {
-            panel_lists(&log, panel.kind, full, hud.chat_layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
-        };
         // A positive viewport can clip the newest line when no complete row fits.
         if cap == 0
             && compact_limit > 0.0
@@ -1215,15 +1227,8 @@ pub fn update_chat_panel(
             cap = 1;
         }
         decay.view(view, cap, now);
-        if refill {
-            let (arrived, arrived_held) = new_panel_lines(
-                &state,
-                &decay,
-                holds.as_deref().unwrap_or(&Default::default()),
-                accepts,
-            );
-            decay.seen_server = state.snapshot.chat_base_seq + state.snapshot.chat.len() as u64;
-            decay.seen_toasts = state.local_toasts_pushed;
+        if let Some((arrived, arrived_held)) = arrived {
+            decay.count_seen(&state);
             decay.lines_arrived(arrived, arrived_held, cap, now);
         }
         let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, hud.chat_layout);
@@ -1424,6 +1429,14 @@ pub(crate) fn sync_row_spans(
 /// Text lines in a chat row `height_px` tall. Each line takes one line box.
 fn text_lines(height_px: f32) -> usize {
     (height_px / FALLBACK_ROW_PX).round().max(1.0) as usize
+}
+
+/// Moves the measured heights of `row_px`, newest first, up by the `arrived` new rows. The
+/// layout measures a new row one frame later, so until then it counts as one text line.
+fn shift_measured_rows(row_px: &mut [f32], arrived: usize) {
+    let arrived = arrived.min(row_px.len());
+    row_px.rotate_right(arrived);
+    row_px[..arrived].fill(FALLBACK_ROW_PX);
 }
 
 /// How many of the newest rows fit whole in `limit_px`.
@@ -5272,13 +5285,25 @@ mod tests {
     }
 
     #[test]
+    fn a_new_line_does_not_take_the_height_of_the_wrapped_row_before_it() {
+        let two_lines = 2.0 * FALLBACK_ROW_PX;
+        let mut row_px = [two_lines, FALLBACK_ROW_PX, two_lines];
+        shift_measured_rows(&mut row_px, 1);
+        assert_eq!(row_px, [FALLBACK_ROW_PX, two_lines, FALLBACK_ROW_PX]);
+        shift_measured_rows(&mut row_px, 5);
+        assert_eq!(row_px, [FALLBACK_ROW_PX; 3]);
+    }
+
+    #[test]
     fn a_line_while_hidden_shows_one_row_and_a_burst_fills_to_the_cap() {
         let mut decay = ChatPanelDecay::default();
         decay.lines_arrived(1, false, 8, 0.0);
         run(&mut decay, 8, 0.0, 0.1);
+        assert!(decay.drawn_lines > 0.0 && decay.drawn_lines < 1.0);
+        run(&mut decay, 8, 0.1, 0.4);
         assert_eq!(decay.drawn_lines, 1.0);
-        decay.lines_arrived(20, false, 8, 0.1);
-        run(&mut decay, 8, 0.1, 0.2);
+        decay.lines_arrived(20, false, 8, 0.4);
+        run(&mut decay, 8, 0.4, 0.5);
         assert_eq!(decay.drawn_lines, 8.0, "growth is immediate and capped");
     }
 
