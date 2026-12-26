@@ -43,6 +43,7 @@ pub mod sun_moon;
 pub mod weather;
 pub mod weather_fx;
 pub mod weather_transition;
+pub mod zone_dat;
 pub mod zone_hide_filter;
 pub mod zone_lifts;
 #[cfg(not(target_arch = "wasm32"))]
