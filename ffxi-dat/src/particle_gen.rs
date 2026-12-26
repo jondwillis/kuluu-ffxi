@@ -1641,7 +1641,7 @@ pub struct DrawDistanceBand {
 
 impl DrawDistanceBand {
     /// The four leading floats of a sec3 0x48 or 0x6E payload.
-    fn read(body: &[u8], payload: usize) -> Self {
+    pub(crate) fn read(body: &[u8], payload: usize) -> Self {
         Self {
             start: f32_le(body, payload),
             full: f32_le(body, payload + 4),

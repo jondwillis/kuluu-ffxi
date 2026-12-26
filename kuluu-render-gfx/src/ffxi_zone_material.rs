@@ -959,6 +959,7 @@ mod tests {
             theta_track: None,
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
+            fade: Default::default(),
         };
         let ids = [Some(light.light_id), None, None, None];
         let packed = ZonePointLighting::from_authored(std::slice::from_ref(&light), &ids);
