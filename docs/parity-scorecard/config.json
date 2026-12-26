@@ -3627,6 +3627,16 @@
    "bead": "kuluu-next-8q16.1",
    "evidence": "artifacts/implement-084c-w682/8q16.1 docs/stage26-checks-implement-084c-w682-20261226.json docs/config-log-row-memory-implement-084c-w666-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Weather Effects OFF removes the zone's cloud sheets",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 70 weather 6, camera on the sky: OFF removes the cloud sheets in the reference (flat gradient); Kuluu 102dc2e83 keeps drawing them and drops only rain.",
+   "bead": "kuluu-next-fk50.207",
+   "evidence": "docs/weather-effects-off-clouds-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/fk207_sky_contrast.jpg",
+   "identity": "084c-w691-102dc2e83"
   }
  ]
 }
