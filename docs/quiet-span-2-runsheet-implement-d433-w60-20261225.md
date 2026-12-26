@@ -124,7 +124,7 @@ def run(side, c):
         lines, mark = c.chat_after(mark)
         now = time.monotonic()
         for l in lines:
-            if side == "ref" and l["mode"] != 150:
+            if l["mode"] != (150 if side == "ref" else 152):
                 continue
             log.write(json.dumps({"side": side, "mono": now, "wall": time.time(), "ev": "line", **l}) + "\n")
             last, due, repeated = now, now + 2.5, False
@@ -141,8 +141,8 @@ ts = [threading.Thread(target=run, args=a) for a in (("ref", pd.Reference(rp)), 
 EOF
 ```
 
-`unchecked:` the Kuluu `chat_log` mode value of an event line. The driver accepts every new Kuluu line.
-`unchecked:` the text "had not ruined" in the line as `chat_log` returns it. Read `lines-1.jsonl` after run 1.
+Checked (implement-d433-w62): an event line is `chat_log` mode 152 in Kuluu and 150 in the reference. Filter on
+those modes; `[dbg]` lines otherwise trigger Enter presses. The text "had not ruined" is in both.
 
 Three timing runs, no capture. Each run starts with a fresh zone-in:
 
@@ -154,11 +154,15 @@ python3 build/<A>/lines.py <RP> <SOCK> <KD> build/<A>/lines-<run>.jsonl
 python3 scripts/reference_actor_flags_trace.py --port <RP> read --event-tasks --clear --out build/<A>/ref-758-<run>.json
 ```
 
-`unchecked:` whether a zone change drops the loaded motion files. The acceptance asks for a fresh zone-in only.
+Observed: the reference held the emote wait 6 updates on all three runs; Kuluu held 4 on run 1 and 3 after, so
+Kuluu may keep files across the hop (not shown). The acceptance asks for a fresh zone-in only.
 If run 1 and runs 2 to 3 differ at offsets 1170 or 1533, relaunch both clients and repeat.
-`unchecked:` whether the frame listener survives the zone change. Install it after the zone-in, as above.
+Installing the listener after the zone-in works. The sheet's accounts (sv5) and A2's were leased by the other
+host; implement-d433-w62 used `lease.py acquire --pool pair` (sv3, charid 13 and 14) with no other change.
 
-Run 4, framing capture for yxn4.23 (not counted in the pauses). Same steps, with a hook:
+Run 4, framing capture for yxn4.23 (not counted in the pauses). Same steps, with a hook. The span is over 50 s
+at this Enter pace, so record one side per run: the Kuluu burst (65 s, 10 fps), then a run 5 with only
+`capture_windows.py` (45 s). The high-angle shot starts about 3 s after the trigger line.
 
 ```sh
 HOOK='python3 scripts/capture_windows.py --out build/<A>/c758/refcap --fps 15 --seconds 35 ref=pid:<RPID> & python3 build/<A>/kburst.py <KD> build/<A>/c758/kuluu 15 35; wait'
@@ -171,15 +175,16 @@ If the high-angle shot is not inside 35 s, repeat run 4 with a later trigger str
 
 Measure (both sides by script offset, so driver jitter does not count):
 
-- Pause = time from the first row at or past the start offset to the first row at or past the end offset.
+- Pause = time from the first main-thread row with an offset in [start, end] to the first row at or past the end
+  offset. Ignore offsets of 2500 and more: they are subroutines, and a plain "at or past" rule reads 0.0 s.
+  Reference main thread: `tasks` rows `{frame,id,offset,op,thread}`, id 17719555, thread 0; `clock[frame-1]`.
   "Oh my" 1117 to 1185. "Your lack of reaction" 1469 to 1551. "There is but one thing" 2235 to 2293.
 - Updates held = frames parked at 1124, 1170, 1533 and 2285. Kuluu: count the `prepared event step` lines with
   that `exec_pointer`. Reference: frames between the offset changes in `ref-758-<run>.json`.
 - Deadline releases: count the log lines `motion hold released on its deadline without a renderer finish report`
   per run. w37 counted 6, 7 and 16 per run on a loaded host.
 
-`unchecked:` the row format of `--event-tasks` output. The listener logs offset changes and a per-frame clock
-(its `--help`). Reduce it after the first run.
+The reducer used: `artifacts/implement-d433-w62/a1/an758.py`.
 
 Pass: each pause within 0.1 s of the reference, median of 3 runs. Updates: 1124 4 to 5, 1170 3, 1533 3, 2285 8 to 9.
 Framing (proposed by this sheet): at equal offsets from the first frame of the high-angle shot, figure centre and
@@ -588,8 +593,7 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
 ## Unchecked, in one list
 
 - Nothing was run. The helper scripts in this sheet were only compiled by Python's parser.
-- A1: Kuluu chat mode of event lines; the trigger text; `--event-tasks` output format; motion files after a zone hop;
-  the listener across a zone change.
+- A1: run by implement-d433-w62; still open: motion files after a zone hop.
 - A2: the reference T2 source and the VM clock; a second prompt after a menu row; re-entry by walking.
 - A3: that an own Say line makes a row; the `line.py` crop values.
 - A4: the motion fallback for a locked cursor; the sign of Kuluu pitch.
