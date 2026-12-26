@@ -40,7 +40,7 @@ Kuluu uses the same zero tail in the 0x07 checksum input, so its packets are sel
 
 On LandSandBoat the form and field rules match.
 The checksum bytes differ by policy: the reference hashes its stale tail, and Kuluu hashes a zero tail.
-The md5key value can differ, because Kuluu does not send 0x1F.
+The md5key value can differ, because Kuluu sends 0x1F only on the return to the character list after a map session.
 Kuluu uses a file sum of zero when no install provides `FFXiMain.dll`.
 
 Kuluu fills the LandSandBoat passwd in 0x07 and 0x24, as the reference was observed to do.

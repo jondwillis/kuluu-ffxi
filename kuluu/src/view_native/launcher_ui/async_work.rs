@@ -11,7 +11,7 @@ use tokio::sync::oneshot;
 
 use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
 
-use super::lobby_reopen::{self, LobbyReopenWanted};
+use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
 use super::refusal::{RefusalNotice, RefusalPath};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
@@ -102,12 +102,15 @@ pub(super) fn spawn_auth_task(
     clients: Res<LauncherClients>,
     form: Res<LoginForm>,
     mut creds: ResMut<Credentials>,
+    resume: Option<Res<ResumeKeptSignIn>>,
 ) {
     creds.user = form.user.clone();
     creds.pass = form.pass.clone();
     creds.pol_id = form.pol_id.clone();
     creds.pol_pass = form.pol_pass.clone();
     lobby_reopen::cancel(&mut commands);
+    let resume = resume.is_some();
+    commands.remove_resource::<ResumeKeptSignIn>();
 
     let (tx, rx) = oneshot::channel();
     let auth: Arc<AuthClient> = clients.auth.clone();
@@ -117,7 +120,7 @@ pub(super) fn spawn_auth_task(
     let pol = (form.pol_id.clone(), form.pol_pass.clone());
 
     runtime.0.spawn(async move {
-        let res = run_auth_then_open(&auth, &lobby, &user, &pass, &pol).await;
+        let res = run_auth_then_open(&auth, &lobby, &user, &pass, &pol, resume).await;
         let _ = tx.send(res);
     });
 
@@ -130,18 +133,35 @@ async fn run_auth_then_open(
     user: &str,
     pass: &str,
     pol: &(String, String),
+    resume: bool,
 ) -> Result<AuthOk> {
-    tracing::debug!(user, "auth task: logging in");
-    let session = authenticate(auth, user, pass, pol)
-        .await
-        .map_err(|e| e.context("login"))?;
-    tracing::debug!("auth task: login succeeded, opening lobby");
-    // `context` keeps the typed `LobbyRefusal` in the chain, so the refusal
-    // box can read its code; reformatting the error into a new one drops it.
-    let handle = lobby
-        .open(&session)
-        .await
-        .map_err(|e| e.context("opening lobby"))?;
+    // A sign-in the player submitted is checked by the server, so it takes
+    // nothing kept.
+    let kept = if resume {
+        lobby.resume(user).await
+    } else {
+        lobby.forget_login();
+        None
+    };
+    let (session, mut handle) = match kept {
+        Some(kept) => kept,
+        None => {
+            tracing::debug!(user, "auth task: logging in");
+            let session = authenticate(auth, user, pass, pol)
+                .await
+                .map_err(|e| e.context("login"))?;
+            tracing::debug!("auth task: login succeeded, opening lobby");
+            // `context` keeps the typed `LobbyRefusal` in the chain, so the
+            // refusal box can read its code; reformatting the error into a new
+            // one drops it.
+            let handle = lobby
+                .open(&session)
+                .await
+                .map_err(|e| e.context("opening lobby"))?;
+            (session, handle)
+        }
+    };
+    handle.keep_login(user);
 
     tracing::info!(
         char_count = handle.chars().len(),
@@ -459,11 +479,12 @@ async fn reopen_and_select(
             msg: format!("re-login: {e}"),
             return_to: LoginErrorReturn::Login,
         })?;
-    let handle = lobby.open(&session).await.map_err(|e| ConnectErr {
+    let mut handle = lobby.open(&session).await.map_err(|e| ConnectErr {
         refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
         msg: format!("reopening lobby: {e}"),
         return_to: LoginErrorReturn::CharList,
     })?;
+    handle.keep_login(user);
     let mut key3 = [0u8; 20];
     for (i, b) in key3.iter_mut().enumerate() {
         *b = ((i as u8).wrapping_mul(KEY3_MUL)) ^ KEY3_XOR;
