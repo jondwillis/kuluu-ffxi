@@ -4968,6 +4968,15 @@
    "bead": "kuluu-next-f6s0.18.59",
    "evidence": "artifacts/implement-084c-w682/f6s0.18.59/1_four_rows_marker.png artifacts/implement-084c-w653/ail_p1_ref.png",
    "identity": "084c-w682-102dc2e83"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws",
+   "status": "matched",
+   "reason": "Three yaws at Bastok Markets Home Point #1: same transparency, base effect and occlusion.",
+   "bead": "kuluu-next-g625",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/h.png",
+   "identity": "084c-w711-d601a0203"
   }
  ]
 }

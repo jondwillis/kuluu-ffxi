@@ -11896,6 +11896,34 @@
    "bead": "kuluu-next-yjb4j",
    "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
    "identity": "084c-w701-5434f66d7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge",
+   "status": "matched",
+   "reason": "Unbroken silhouette and the same edge crossing on both. Kuluu length runs 6-8 percent longer; the Bastok shadow row scores length.",
+   "bead": "kuluu-next-lxgn",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/w.png, q.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same shape and direction. At (-340,-154), Vana 4:10, feet to head end is 172 px in the reference and 194 px in Kuluu (13 percent); 17:52 about 10 percent. A second pose at 5:36 is equal.",
+   "bead": "kuluu-next-2abi",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/zz.png, n1.png, d17.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Markets gate lamps at night from two distances: glow outline and quad edges",
+   "status": "matched",
+   "reason": "Same glow size and outline at both distances, no quad edge.",
+   "bead": "kuluu-next-lwfe",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/l.png",
+   "identity": "084c-w711-d601a0203"
   }
  ]
 }

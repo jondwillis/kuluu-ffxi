@@ -1740,11 +1740,12 @@
    "owner_bead": "kuluu-next-g625",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": "[\"npc: Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws\"]"
   },
   {
    "family": "npc",
