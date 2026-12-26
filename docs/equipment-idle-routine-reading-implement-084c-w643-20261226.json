@@ -1,0 +1,104 @@
+{
+ "id": "equipment-idle-routine-reading-implement-084c-w643-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-f6s0.67.121",
+ "source": {
+  "pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "method": "static read of the generated code comments and a chunk scan of every installed DAT; read as evidence only",
+  "class": "read, not observed on screen"
+ },
+ "draw_mask": {
+  "field": "model +0xB2, 16 bits; zero means the body draws this frame",
+  "bits": {
+   "0x01": "view cull or no body to draw; set at build (0x100c6271)",
+   "0x02": "actor hidden (0x10085a10, 0x10085a50)",
+   "0x04": "cleared only; no setter found",
+   "0x08": "event hide (0x100859d0, 0x10085990)",
+   "0x10": "0x101d4e1b, 0x101d4e57",
+   "0x20": "other-team player rule (0x100cd2fd, 0x100cd346)",
+   "0x40": "mount sequence, status 0x55 (set 0x1008b6a4, cleared 0x1008b9f5, 0x1008c88f)",
+   "0x80 and 0x100": "s2c 0x077 visible list (0x10085ac0, 0x10085ab0, 0x10085b10, 0x10085ad0)"
+  },
+  "note": "the bits and sites are read; the owner names are inferred from the callers. The word holds no weapon or stance state."
+ },
+ "started_flag": "model +0x840 bit 7, cleared by the model builder (0x100c6252)",
+ "start": "the first routine found of !in1, !in2, !in3, one only",
+ "stop": "each of !kl1, !kl2, !kl3 that is present",
+ "players": {
+  "site": "0x100973f0, each frame from the nameplate pass (0x100819c1, 0x100d0510, 0x10097840)",
+  "evaluated_when": "the model is ready and the view depth is not negative; behind the camera the state holds",
+  "stops_when": "InvisFlag (s2c 0x00D flags bit 29) is set, or the draw mask is not zero",
+  "starts_when": "the draw mask is zero and the flag is clear"
+ },
+ "other_actors": {
+  "site": "0x1008c480, the model-ready step, once per build",
+  "skipped_for_status": [
+   "0x22",
+   "0x3F..0x53",
+   "0x06",
+   "0x32",
+   "0x38"
+  ],
+  "never": "!kl1..3"
+ },
+ "no_effect": [
+  "draw",
+  "sheathe",
+  "death",
+  "Weapon Effect option"
+ ],
+ "starts_again_after": [
+  "equipment change",
+  "zone change",
+  "model rebuild"
+ ],
+ "dats": {
+  "count": 665,
+  "main !in1/!kl1 models": "474, 494-497, 544-581, 833, 834, 918-928",
+  "sub !in3/!kl3 models": "59, 60, 544, 545, 547, 551, 553, 556, 558-560, 562, 563, 565, 568, 569, 571, 572, 574, 578, 580, 676, 834, 918, 919, 921, 925, 927",
+  "ranged !in2/!kl2 models": "103-110, 151-153",
+  "shape": "!inN starts the looping routine lopN: generators gp0N at frame 0 and fr0N at frame 56. !klN stops both generators, lopN and !inN. No sound stage, no light stage. None carries !w01 or !w11."
+ },
+ "weapons": [
+  {
+   "item": 19840,
+   "name": "Mandau",
+   "slot": "main",
+   "model": 544,
+   "hume_male_dat": "ROM/274/44.DAT"
+  },
+  {
+   "item": 19841,
+   "name": "Excalibur",
+   "slot": "main",
+   "model": 545
+  },
+  {
+   "item": 19842,
+   "name": "Ragnarok",
+   "slot": "main",
+   "model": 546
+  },
+  {
+   "item": 16200,
+   "name": "Aegis",
+   "slot": "sub",
+   "model": 59,
+   "hume_male_dat": "ROM/274/14.DAT"
+  },
+  {
+   "item": 19851,
+   "name": "Annihilator",
+   "slot": "ranged",
+   "model": 103,
+   "hume_male_dat": "ROM/273/74.DAT"
+  }
+ ],
+ "inferred": [
+  "a main hand with !in1 suppresses the sub and ranged routines"
+ ],
+ "open_live": [
+  "whether a geared non-player out of view at its ready frame ever starts: bit 0x01 is 1 at build. Kuluu starts it."
+ ]
+}

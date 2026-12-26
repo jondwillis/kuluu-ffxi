@@ -2116,6 +2116,24 @@ pub fn enqueue_routine(commands: &mut Commands, entity: Entity, active: ActiveSc
         .and_modify(move |mut scheds| scheds.push(active));
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+/// Ends every routine of `entity` that `names` lists, as a [`StageKind::StopRoutine`] stage does.
+/// The removal is a command like [`enqueue_routine`], so it also ends a routine that an earlier
+/// command of the same system queued, and never one queued after it.
+pub fn end_routines(commands: &mut Commands, entity: Entity, names: &'static [[u8; 4]]) {
+    if names.is_empty() {
+        return;
+    }
+    commands
+        .entity(entity)
+        .entry::<ActiveSchedulers>()
+        .and_modify(move |mut scheds| {
+            for name in names {
+                scheds.remove_routine_named(name);
+            }
+        });
+}
+
 /// Insert-or-push an ActiveScheduler onto `entity`. Push when the component already exists;
 /// otherwise buffer into `pending_inserts` instead of issuing a deferred insert: two routines
 /// queued on the same fresh entity in one batch would overwrite each other (last insert wins),
