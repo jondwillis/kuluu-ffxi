@@ -1197,12 +1197,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House exit and floor change: fade and black screen duration",
-   "status": "different",
-   "reason": "Kuluu c6c862cd8 2026-12-25: 0x05E 2.32/2.41 s after confirm (ref 2.27-2.59) and fade-in .91/.91 s (ref .95/.89) now agree; A, 0x00B to login sent, is 2.0 s against 3.2 s, so A+C+D is 3.5 vs 4.7 s and confirm to shown 6.8/6.3 vs 7.6/8.1 s.",
+   "status": "matched",
+   "reason": "Kuluu 0cc2880b9 2026-12-25: 0x00B to login 3.20 s (ref 3.20/3.18); A+C+D 4.74/4.74 s against 4.70/4.67 (floor/exit). Fade-in by log 1.01/1.02 s against video .95/.89; same-method video at c6c862cd8 read .91/.91, fade code unchanged.",
    "bead": "kuluu-next-o1jr",
-   "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w84-20261225.json",
+   "identity": "november"
   },
   {
    "family": "mog-house",

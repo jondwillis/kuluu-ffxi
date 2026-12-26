@@ -459,6 +459,9 @@ enum MapOutcome {
     Reconnect {
         new_addr: std::net::SocketAddr,
         via_zoneline: Option<u32>,
+        /// Set by a fading Mog House exit or floor change; see
+        /// [`keepalive::login_pause`].
+        exit_login_at: Option<std::time::Instant>,
     },
 }
 
@@ -680,6 +683,7 @@ pub async fn run(
             MapOutcome::Reconnect {
                 new_addr,
                 via_zoneline,
+                exit_login_at,
             } => {
                 spawn_fallback = via_zoneline
                     .and_then(ffxi_zone::to_pos_for_line)
@@ -711,7 +715,11 @@ pub async fn run(
                 map.retarget(target, current_seed);
                 emit_stage(&event_tx, Stage::Zoning);
 
-                tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                tokio::time::sleep(keepalive::login_pause(
+                    exit_login_at,
+                    std::time::Instant::now(),
+                ))
+                .await;
             }
         }
     }
@@ -851,6 +859,7 @@ async fn run_map_session(
         flood_zone_messages,
         config_flags,
         self_race,
+        self_server_status: ffxi_proto::decode::animation::NONE,
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         cutscene,
@@ -901,36 +910,7 @@ async fn run_map_session(
     )
     .await;
     ctx.zoneline_spawn_fallback = None;
-    tracing::info!(
-        iteration,
-        total_subs = ctx.total_subs,
-        server_last_seq = ctx.server_last_seq,
-        self_pos_seeded = ctx.self_pos_seeded,
-        "zone-in flood drained"
-    );
-    // The self-position seed (CHAR_PC) is the only hard bootstrap requirement:
-    // without it we cannot seed outbound POS. The s2c 0x00A LOGIN (vendor/server/
-    // src/map/packets/c2s/0x00a_login.cpp GP_CLI_COMMAND_LOGIN::process) carries
-    // the voyage timing but rides a second datagram behind the zone-in burst, so
-    // it is not a hard gate — if it did not land in the pre-GAMEOK drain it is
-    // still processed opportunistically by the keepalive loop (handle_sub_packet).
-    if !ctx.self_pos_seeded {
-        tracing::warn!(
-            iteration,
-            current_zone_id = ctx.current_zone_id,
-            "zone-in flood ended without a self-position seed (no CHAR_PC for self \
-             before deadline) — outbound POS suppressed until a CHAR_PC for self lands"
-        );
-    }
-    if !self_login_received {
-        tracing::info!(
-            iteration,
-            total_subs = ctx.total_subs,
-            server_sync = ctx.server_last_seq,
-            "self 0x00A LOGIN not in the pre-GAMEOK drain (voyage timing deferred \
-             to the keepalive loop)"
-        );
-    }
+    log_flood_outcome(iteration, &ctx, self_login_received);
 
     let mut sub_seq: u16 = map_client::BOOTSTRAP_SUB_SYNC.wrapping_add(1);
 
@@ -1038,6 +1018,40 @@ async fn run_map_session(
         chat_receipts,
     )
     .await
+}
+
+/// Reports what the zone-in flood delivered and which seeds the keepalive loop still waits for.
+fn log_flood_outcome(iteration: u32, ctx: &MapConnectionContext, self_login_received: bool) {
+    tracing::info!(
+        iteration,
+        total_subs = ctx.total_subs,
+        server_last_seq = ctx.server_last_seq,
+        self_pos_seeded = ctx.self_pos_seeded,
+        "zone-in flood drained"
+    );
+    // The self-position seed (CHAR_PC) is the only hard bootstrap requirement:
+    // without it we cannot seed outbound POS. The s2c 0x00A LOGIN (vendor/server/
+    // src/map/packets/c2s/0x00a_login.cpp GP_CLI_COMMAND_LOGIN::process) carries
+    // the voyage timing but rides a second datagram behind the zone-in burst, so
+    // it is not a hard gate — if it did not land in the pre-GAMEOK drain it is
+    // still processed opportunistically by the keepalive loop (handle_sub_packet).
+    if !ctx.self_pos_seeded {
+        tracing::warn!(
+            iteration,
+            current_zone_id = ctx.current_zone_id,
+            "zone-in flood ended without a self-position seed (no CHAR_PC for self \
+             before deadline) — outbound POS suppressed until a CHAR_PC for self lands"
+        );
+    }
+    if !self_login_received {
+        tracing::info!(
+            iteration,
+            total_subs = ctx.total_subs,
+            server_sync = ctx.server_last_seq,
+            "self 0x00A LOGIN not in the pre-GAMEOK drain (voyage timing deferred \
+             to the keepalive loop)"
+        );
+    }
 }
 
 /// Appends the settings the zone-in burst sends after 0x061.
@@ -1302,6 +1316,25 @@ fn track_self_race(opcode: u16, body: &[u8], self_race: &mut Option<u8>) {
     }
 }
 
+/// Follows the character's own animation byte, which s2c 0x00A and 0x037 carry.
+fn track_self_server_status(opcode: u16, body: &[u8], self_char_id: u32, status: &mut u8) {
+    use ffxi_proto::map::s2c;
+    let own = match opcode {
+        s2c::LOGIN => decode::PosHead::decode(body)
+            .ok()
+            .map(|head| (head.unique_no, head.server_status)),
+        s2c::CHAR_STATUS => decode::CharStatus::decode(body)
+            .ok()
+            .map(|own| (own.unique_no, own.server_status)),
+        _ => None,
+    };
+    if let Some((unique_no, server_status)) = own {
+        if unique_no == self_char_id {
+            *status = server_status;
+        }
+    }
+}
+
 fn config_word_of(opcode: u16, body: &[u8]) -> Option<u32> {
     match opcode {
         ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
@@ -1443,10 +1476,12 @@ fn handle_sub_packet(
         self_char_id,
         blue_magic_receipts,
         pending_linkshell_requests,
+        self_server_status,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
+    track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
     if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {

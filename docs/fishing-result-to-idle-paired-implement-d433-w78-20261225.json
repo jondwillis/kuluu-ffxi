@@ -1,0 +1,883 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w78",
+ "beads": [
+  "kuluu-next-dwfc.2.16"
+ ],
+ "identities": {
+  "kuluu": "c6c862cd8, sha256 abfbedd88131ec6dbe4274e7f190d0b18b9f83f6cf5a90218c89ba4e75cffdc7, baseline menu profile, --timing",
+  "reference": "stored only (w64 and w44 records named in docs/fishing-result-to-idle-paired-implement-d433-w64-20261225.json and docs/fishing-send-cadence-observations-implement-0e8f-w43-20261224.json); not launched by this actor",
+  "server": "shared xi-trial",
+  "character": "Surveysixn (Hume M), Selbina (44.5,1.04142,-44.5) rot 64, fishing skill 20, Willow rod 17391, Little Worm 17396"
+ },
+ "method": "Agent-socket result status to the first status 0 on one monotonic clock (artifacts/implement-d433-w78/fish/, scripts build from the w64 driver). Forced: !exec player:setAnimation during the cast wait. Natural: cast, bite, Enter 3.2 s into the fight (60) or the fight bot (58). Host quiet hold; a reference client of implement-d433-w79 ran during part of the forced samples (per-sample count). Frame rate 27.6-29.8, none discarded.",
+ "results": {
+  "62 give-up before the bite": {
+   "n": 7,
+   "samples_s": [
+    3.201,
+    3.212,
+    3.277,
+    3.199,
+    3.257,
+    3.268,
+    3.24
+   ],
+   "median_s": 3.24,
+   "reference_median_s": 3.71,
+   "difference_s": -0.47,
+   "per_sample": [
+    {
+     "idle_s": 3.201,
+     "load_1m": 2.86,
+     "load_end": 3.25,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.9,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 3.212,
+     "load_1m": 3.58,
+     "load_end": 3.74,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.8,
+      28.6
+     ]
+    },
+    {
+     "idle_s": 3.277,
+     "load_1m": 3.23,
+     "load_end": 2.96,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.0,
+      29.3
+     ]
+    },
+    {
+     "idle_s": 3.199,
+     "load_1m": 2.96,
+     "load_end": 3.06,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.6,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 3.257,
+     "load_1m": 2.9,
+     "load_end": 2.9,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.0,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 3.268,
+     "load_1m": 3.07,
+     "load_end": 3.05,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.3,
+      29.0
+     ]
+    },
+    {
+     "idle_s": 3.24,
+     "load_1m": 3.27,
+     "load_end": 3.62,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.0,
+      29.2
+     ]
+    }
+   ]
+  },
+  "59 forced": {
+   "n": 5,
+   "samples_s": [
+    5.016,
+    4.87,
+    4.802,
+    4.827,
+    4.874
+   ],
+   "median_s": 4.87,
+   "reference_median_s": 5.01,
+   "difference_s": -0.14,
+   "per_sample": [
+    {
+     "idle_s": 5.016,
+     "load_1m": 3.57,
+     "load_end": 3.32,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.5,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 4.87,
+     "load_1m": 3.33,
+     "load_end": 3.14,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.1,
+      29.0
+     ]
+    },
+    {
+     "idle_s": 4.802,
+     "load_1m": 2.97,
+     "load_end": 2.82,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.3,
+      29.2
+     ]
+    },
+    {
+     "idle_s": 4.827,
+     "load_1m": 2.92,
+     "load_end": 2.76,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.9,
+      29.3
+     ]
+    },
+    {
+     "idle_s": 4.874,
+     "load_1m": 2.86,
+     "load_end": 2.74,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.3,
+      28.7
+     ]
+    }
+   ]
+  },
+  "60 forced": {
+   "n": 5,
+   "samples_s": [
+    4.796,
+    4.8,
+    4.802,
+    5.003,
+    4.792
+   ],
+   "median_s": 4.8,
+   "reference_median_s": 4.92,
+   "difference_s": -0.12,
+   "per_sample": [
+    {
+     "idle_s": 4.796,
+     "load_1m": 2.64,
+     "load_end": 2.66,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.7,
+      28.8
+     ]
+    },
+    {
+     "idle_s": 4.8,
+     "load_1m": 2.86,
+     "load_end": 3.03,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      28.8,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 4.802,
+     "load_1m": 2.96,
+     "load_end": 3.04,
+     "reference_clients_on_host": [
+      1,
+      1
+     ],
+     "kuluu_fps": [
+      29.0,
+      28.8
+     ]
+    },
+    {
+     "idle_s": 5.003,
+     "load_1m": 2.8,
+     "load_end": 2.66,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.0,
+      27.9
+     ]
+    },
+    {
+     "idle_s": 4.792,
+     "load_1m": 2.61,
+     "load_end": 3.34,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.1,
+      27.9
+     ]
+    }
+   ]
+  },
+  "62 no bite (server)": {
+   "n": 28,
+   "samples_s": [
+    3.271,
+    3.229,
+    3.236,
+    3.237,
+    3.166,
+    3.202,
+    3.274,
+    3.627,
+    3.227,
+    3.645,
+    3.244,
+    3.233,
+    3.318,
+    3.239,
+    3.199,
+    3.282,
+    3.199,
+    3.201,
+    3.2,
+    3.265,
+    3.193,
+    3.231,
+    3.262,
+    3.2,
+    3.242,
+    3.201,
+    3.189,
+    3.201
+   ],
+   "median_s": 3.232,
+   "reference_median_s": null,
+   "difference_s": null,
+   "per_sample": [
+    {
+     "idle_s": 3.271,
+     "load_1m": 5.03,
+     "load_end": 3.55,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.2
+     ]
+    },
+    {
+     "idle_s": 3.229,
+     "load_1m": 3.56,
+     "load_end": 3.17,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.2,
+      28.3
+     ]
+    },
+    {
+     "idle_s": 3.236,
+     "load_1m": 3.07,
+     "load_end": 3.03,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.8,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 3.237,
+     "load_1m": 2.95,
+     "load_end": 2.99,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 3.166,
+     "load_1m": 2.99,
+     "load_end": 3.28,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.2,
+      28.0
+     ]
+    },
+    {
+     "idle_s": 3.202,
+     "load_1m": 3.33,
+     "load_end": 3.17,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.3,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 3.274,
+     "load_1m": 3.36,
+     "load_end": 2.39,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.9,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 3.627,
+     "load_1m": 2.17,
+     "load_end": 2.73,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.3,
+      28.9
+     ]
+    },
+    {
+     "idle_s": 3.227,
+     "load_1m": 3.15,
+     "load_end": 2.57,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 3.645,
+     "load_1m": 2.86,
+     "load_end": 2.38,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.3,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 3.244,
+     "load_1m": 2.24,
+     "load_end": 2.11,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.9,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 3.233,
+     "load_1m": 2.33,
+     "load_end": 2.96,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.7,
+      28.3
+     ]
+    },
+    {
+     "idle_s": 3.318,
+     "load_1m": 2.72,
+     "load_end": 2.97,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.5,
+      28.6
+     ]
+    },
+    {
+     "idle_s": 3.239,
+     "load_1m": 3.05,
+     "load_end": 3.03,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.1
+     ]
+    },
+    {
+     "idle_s": 3.199,
+     "load_1m": 3.49,
+     "load_end": 3.07,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.6,
+      28.6
+     ]
+    },
+    {
+     "idle_s": 3.282,
+     "load_1m": 2.75,
+     "load_end": 2.41,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.1,
+      28.8
+     ]
+    },
+    {
+     "idle_s": 3.199,
+     "load_1m": 2.5,
+     "load_end": 2.32,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.2,
+      27.9
+     ]
+    },
+    {
+     "idle_s": 3.201,
+     "load_1m": 2.29,
+     "load_end": 2.59,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.8
+     ]
+    },
+    {
+     "idle_s": 3.2,
+     "load_1m": 2.7,
+     "load_end": 2.5,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      29.0
+     ]
+    },
+    {
+     "idle_s": 3.265,
+     "load_1m": 2.7,
+     "load_end": 2.58,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.0,
+      28.3
+     ]
+    },
+    {
+     "idle_s": 3.193,
+     "load_1m": 2.64,
+     "load_end": 3.09,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.3,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 3.231,
+     "load_1m": 3.25,
+     "load_end": 4.33,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      29.1
+     ]
+    },
+    {
+     "idle_s": 3.262,
+     "load_1m": 4.14,
+     "load_end": 4.85,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.2,
+      29.6
+     ]
+    },
+    {
+     "idle_s": 3.2,
+     "load_1m": 4.88,
+     "load_end": 4.63,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.7,
+      28.6
+     ]
+    },
+    {
+     "idle_s": 3.242,
+     "load_1m": 4.37,
+     "load_end": 3.79,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.7,
+      28.1
+     ]
+    },
+    {
+     "idle_s": 3.201,
+     "load_1m": 3.41,
+     "load_end": 3.73,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      27.8,
+      28.0
+     ]
+    },
+    {
+     "idle_s": 3.189,
+     "load_1m": 3.6,
+     "load_end": 4.06,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      27.9,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 3.201,
+     "load_1m": 3.9,
+     "load_end": 3.03,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.0,
+      27.9
+     ]
+    }
+   ]
+  },
+  "60 natural": {
+   "n": 7,
+   "samples_s": [
+    4.915,
+    4.933,
+    4.809,
+    4.803,
+    4.855,
+    4.802,
+    4.889
+   ],
+   "median_s": 4.855,
+   "reference_median_s": 4.92,
+   "difference_s": -0.065,
+   "per_sample": [
+    {
+     "idle_s": 4.915,
+     "load_1m": 3.35,
+     "load_end": 3.7,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.2,
+      29.0
+     ]
+    },
+    {
+     "idle_s": 4.933,
+     "load_1m": 3.3,
+     "load_end": 3.59,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.8,
+      29.0
+     ]
+    },
+    {
+     "idle_s": 4.809,
+     "load_1m": 3.24,
+     "load_end": 3.28,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.5,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 4.803,
+     "load_1m": 2.71,
+     "load_end": 2.76,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.2,
+      29.2
+     ]
+    },
+    {
+     "idle_s": 4.855,
+     "load_1m": 3.51,
+     "load_end": 2.96,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.9,
+      28.4
+     ]
+    },
+    {
+     "idle_s": 4.802,
+     "load_1m": 2.38,
+     "load_end": 2.83,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.5
+     ]
+    },
+    {
+     "idle_s": 4.889,
+     "load_1m": 3.11,
+     "load_end": 2.45,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.4,
+      28.9
+     ]
+    }
+   ]
+  },
+  "58 natural": {
+   "n": 5,
+   "samples_s": [
+    5.6,
+    5.6,
+    5.691,
+    5.611,
+    5.786
+   ],
+   "median_s": 5.611,
+   "reference_median_s": 5.8,
+   "difference_s": -0.189,
+   "per_sample": [
+    {
+     "idle_s": 5.6,
+     "load_1m": 3.16,
+     "load_end": 3.15,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      27.6,
+      28.0
+     ]
+    },
+    {
+     "idle_s": 5.6,
+     "load_1m": 3.44,
+     "load_end": 2.62,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      29.5,
+      28.3
+     ]
+    },
+    {
+     "idle_s": 5.691,
+     "load_1m": 2.54,
+     "load_end": 3.54,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.2,
+      28.7
+     ]
+    },
+    {
+     "idle_s": 5.611,
+     "load_1m": 4.11,
+     "load_end": 3.45,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.5,
+      28.1
+     ]
+    },
+    {
+     "idle_s": 5.786,
+     "load_1m": 2.38,
+     "load_end": 2.96,
+     "reference_clients_on_host": [
+      0,
+      0
+     ],
+     "kuluu_fps": [
+      28.6,
+      28.6
+     ]
+    }
+   ]
+  }
+ },
+ "notes": [
+  "The 58 catches were released by the server because the inventory was full; the status sequence was 57 then 58.",
+  "No natural 59 happened.",
+  "Kuluu time minus the release routine: 62 give-up 0.51 s (164 ticks), 59 0.74 s, 60 0.67-0.70 s, 58 0.74 s. Reference minus the same routine: 62 0.98 s, 59 0.88 s, 60 0.79 s, 58 0.93 s."
+ ],
+ "score": "Rule 0.3 s. 59 forced, 60 forced, 60 natural and 58 natural hold. 62 fails: give-up -0.47 s against 3.71 (reference n=3; -0.52 against the w43 give-up 3.765, n=6); natural no-bite median 3.24 against the stored 3.58-3.85 range.",
+ "golden": "none: timing has no state path",
+ "evidence": "artifacts/implement-d433-w78/fish/"
+}

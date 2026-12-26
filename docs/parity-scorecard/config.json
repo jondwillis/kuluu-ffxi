@@ -711,15 +711,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
-   "status": "different",
-   "evidence": "docs/config-visuals-paired-observations-20261201.json; docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json",
-   "reason": "On Kuluu 046d1f263 (branch implement-084c-shadow) Off, Normal and High actor silhouettes match: player and mobs, near and at 47 yalms. High on mounts, rods and chairs is not yet checked in a client, and the branch is not on the hub.",
-   "reason_class": "needs-fix",
-   "identity": "084c-w521-046d1f263",
-   "bead": "kuluu-next-ctw2.3.1",
-   "needs": [
-    "kuluu-next-ctw2.3.1.4"
-   ]
+   "status": "matched",
+   "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json; docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "reason": "Player and mobs checked by w521; mounts, riders and chairs checked by d433-w86 against the w418 readings. Held rods under High have their own row.",
+   "identity": "d433-w86-cc53f0e44",
+   "bead": "kuluu-next-ctw2.3.1"
   },
   {
    "family": "config",
@@ -3530,15 +3526,11 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Left and Right page the row list",
-   "needs": [
-    "kuluu-next-vxne.90"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Right and Left page 15 rows; Kuluu 6b7cc771f ignores them.",
+   "status": "matched",
+   "reason": "All recorded Left/Right cases from rows 0 and 3 and the Effects list reproduced.",
    "bead": "kuluu-next-vxne.90",
-   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w575/cf0_kuluu.png artifacts/implement-084c-w575/a.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "config",
@@ -3571,21 +3563,50 @@
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 vertical right-drag: tilt rate and total change",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Drag origin. The reference measures a third-person Type 2 right-drag from the window, not the press: x = W/2 - 3.5, y = H/2 - 15 at three window sizes and five press positions. Kuluu builds before this change measure from the press. The window-centre origin is written and not yet compiled or paired.",
+   "reason_class": "intentional",
+   "reason": "Only the reference's drag origin offset (-3.5, -15 px) is left. The port reports a 23 px caption and 4 px frame for a frameless window, so the game stretches mouse positions by W/(W-8) and H/(H-31) (runtime/portable/user32.c; conversion at 0x10001880; kuluu-next-vxne.18 notes). A real Windows window gives the exact centre, which Kuluu uses.",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json",
-   "identity": "november"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag: 15 px origin offset at a centre press",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "A centre-press vertical drag changes pitch 0.659 rad in the reference and 0.735 rad in Kuluu, and a still centre press moves only the reference camera. The reference origin sits (-3.5, -15) px off the window centre. Suspected reference-port defect (client size less Windows frame metrics), not established; Kuluu does not copy the offset.",
+   "reason_class": "intentional",
+   "reason": "Only the reference's drag origin offset (-3.5, -15 px) is left. The port reports a 23 px caption and 4 px frame for a frameless window, so the game stretches mouse positions by W/(W-8) and H/(H-31) (runtime/portable/user32.c; conversion at 0x10001880; kuluu-next-vxne.18 notes). A real Windows window gives the exact centre, which Kuluu uses.",
    "bead": "kuluu-next-vxne.18",
-   "evidence": "docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json",
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "identity": "november",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 still right-press after a right-drag release aims from the drag end",
+   "status": "matched",
+   "reason": "Reference: +0.02269 rad per frame from the drag end; Kuluu c6c862cd8 (w78): 0.02233. Synthetic input on both.",
+   "bead": "kuluu-next-jupb6",
+   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/jupb6/",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
+   "status": "unverified",
+   "reason": "Reference pointer stays at the drag end. Kuluu locks the OS cursor, so the pointer is expected at the press point; not observed on real hardware.",
+   "bead": "kuluu-next-jupb6",
+   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows High, held fishing rod shadow",
+   "status": "unverified",
+   "reason": "Kuluu cc53f0e44 draws the rod shadow under High as a short dashed line; Normal gives one unbroken line. No reference frame of a held rod under High.",
+   "bead": "kuluu-next-lfmpq",
+   "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; artifacts/implement-d433-w86/rod_high_kuluu.png",
+   "identity": "d433-w86-cc53f0e44"
   }
  ]
 }

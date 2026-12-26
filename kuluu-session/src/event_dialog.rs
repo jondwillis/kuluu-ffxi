@@ -1798,11 +1798,12 @@ impl DialogSession {
         self.event_ground = slot;
     }
 
-    /// Install the host's race data for every later event VM.
+    /// Install the host's music readout for every later event VM.
     pub fn set_music_readout(&mut self, readout: ffxi_event::MusicReadout) {
         self.music = Some(readout);
     }
 
+    /// Install the host's race data for every later event VM.
     pub fn set_chocobo_race_data(&mut self, data: Option<ffxi_event::ChocoboRaceData>) {
         self.chocobo_race_data = data;
     }

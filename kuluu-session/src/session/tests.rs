@@ -9901,21 +9901,31 @@ async fn key_item_late_table_scenario() {
 /// send one 0x0E8 and one 0x0EA.
 #[test]
 fn a_burst_of_rest_requests_sends_one_packet_of_each_kind() {
+    run_rest_request_burst(ffxi_proto::decode::animation::NONE, 1);
+}
+
+/// While the own status is 4, `/heal`, its stop request and `/sit` send nothing.
+#[test]
+fn rest_requests_send_nothing_at_the_event_status() {
+    run_rest_request_burst(ffxi_proto::decode::animation::EVENT, 0);
+}
+
+fn run_rest_request_burst(status: u8, packets_of_each: usize) {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .unwrap()
-        .block_on(rest_request_burst_scenario());
+        .block_on(rest_request_burst_scenario(status, packets_of_each));
 }
 
-async fn rest_request_burst_scenario() {
+async fn rest_request_burst_scenario(status: u8, packets_of_each: usize) {
     use ffxi_proto::map::{c2s, s2c};
     use std::sync::{Arc, Mutex};
 
-    let login = fixture_packet(
-        s2c::LOGIN,
-        &login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION),
-    );
+    const STATUS_OFFSET: usize = 27;
+    let mut login_body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+    login_body[STATUS_OFFSET] = status;
+    let login = fixture_packet(s2c::LOGIN, &login_body);
     let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = server.local_addr().unwrap();
     let opcodes = Arc::new(Mutex::new(Vec::new()));
@@ -10011,7 +10021,7 @@ async fn rest_request_burst_scenario() {
     for id in [codec::CAMP, codec::SIT] {
         assert_eq!(
             opcodes.iter().filter(|&&opcode| opcode == id).count(),
-            1,
+            packets_of_each,
             "0x{id:03X} in {opcodes:04X?}"
         );
     }
@@ -13609,10 +13619,13 @@ fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
     const PLAYER: u32 = 7;
     const STATUS_OFFSET: usize = 27;
     const STATUS_EVENT: u8 = 4;
-    let opened = |status: u8, deliveries: usize| {
+    const EVENT_NUM_OFFSET: usize = 0x5E;
+    const ZONE: u16 = 235;
+    let opened = |status: u8, event_num: u16, deliveries: usize| {
         let mut body = vec![0; decode::ServerLogin::WEATHER_NUMBER_OFFSET];
         body[..4].copy_from_slice(&PLAYER.to_le_bytes());
         body[STATUS_OFFSET] = status;
+        body[EVENT_NUM_OFFSET..EVENT_NUM_OFFSET + 2].copy_from_slice(&event_num.to_le_bytes());
         let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
         let mut ctx = MapConnectionContext::for_test(tx, PLAYER);
         for _ in 0..deliveries {
@@ -13627,7 +13640,7 @@ fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
                 &mut ChatReceiptScope::new(false),
             );
         }
-        std::iter::from_fn(|| rx.try_recv().ok())
+        let cutscenes = std::iter::from_fn(|| rx.try_recv().ok())
             .filter(|event| {
                 matches!(
                     event,
@@ -13635,10 +13648,16 @@ fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
                 )
             })
             .map(|event| matches!(event, AgentEvent::CutsceneStarted { .. }))
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+        (cutscenes, ctx.mog.zone_in_event_queued())
     };
-    assert_eq!(opened(STATUS_EVENT, 2), [false, true, false, true]);
-    assert_eq!(opened(0, 1), [false]);
+    // The event id stays 0 throughout: it names a real event.
+    assert_eq!(
+        opened(STATUS_EVENT, ZONE, 2),
+        (vec![false, true, false, true], true)
+    );
+    assert_eq!(opened(STATUS_EVENT, 0, 1), (vec![false], false));
+    assert_eq!(opened(0, ZONE, 1), (vec![false], false));
 }
 
 fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {

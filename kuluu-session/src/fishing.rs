@@ -25,7 +25,7 @@ use std::time::Duration;
 // (eight races, Hume M `ROM/90/15.DAT`) carry the same lengths. The reference queues Release
 // (c2s 0x110 mode 4) once the result's routine stops playing, and the request leaves with the
 // next periodic datagram (`docs/fishing-release-rule-survey-131d-w257-20261206.json`). The
-// send hold and the server turnaround follow these lengths, so neither is added to them.
+// send hold and the server turnaround follow the routine, so neither is added here.
 
 /// `fsh2`, caught fish (status 58, phase 2).
 const CAUGHT_ROUTINE_TICKS: u16 = 292;
@@ -42,6 +42,11 @@ const MONSTER_ROUTINE_TICKS: u16 = 198;
 /// `fsh6`, no bite, give up and timeout (status 62, phase 6).
 const STOP_ROUTINE_TICKS: u16 = 164;
 
+/// The reference's routine ends this long after the result status plus the routine length.
+/// Its status 62 Release leaves no earlier than 2.95 s after the status, and passes over a
+/// datagram sent at 2.91 s (`docs/fishing-status62-release-lag-implement-d433-w81-20261225.json`).
+const ROUTINE_END_LAG_TICKS: u16 = 10;
+
 /// Seconds from a result animation phase to the Release request.
 fn finish_delay(phase: u8) -> f32 {
     let ticks = match phase {
@@ -51,7 +56,7 @@ fn finish_delay(phase: u8) -> f32 {
         5 => MONSTER_ROUTINE_TICKS,
         _ => STOP_ROUTINE_TICKS,
     };
-    f32::from(ticks) / f32::from(TICKS_PER_SECOND)
+    f32::from(ticks + ROUTINE_END_LAG_TICKS) / f32::from(TICKS_PER_SECOND)
 }
 
 /// Hook wait drawn when a fishing start carries no delay: 900 to 1500 ticks.
@@ -1855,11 +1860,11 @@ mod tests {
     #[test]
     fn release_delay_follows_the_result_phase() {
         for (phase, expected) in [
-            (2, 292.0 / 60.0),
-            (3, 248.0 / 60.0),
-            (4, 248.0 / 60.0),
-            (5, 198.0 / 60.0),
-            (6, 164.0 / 60.0),
+            (2, 302.0 / 60.0),
+            (3, 258.0 / 60.0),
+            (4, 258.0 / 60.0),
+            (5, 208.0 / 60.0),
+            (6, 174.0 / 60.0),
         ] {
             let got = release_after(phase);
             assert!(
@@ -1869,6 +1874,27 @@ mod tests {
         }
     }
 
+    /// Release leaves with the first datagram after the delay. Status 62 takes the eighth
+    /// after the result, as in the reference; its routine length alone would take the seventh.
+    #[test]
+    fn stop_result_release_takes_the_eighth_datagram() {
+        assert_eq!(release_datagram(6), 8);
+    }
+
+    #[test]
+    fn other_results_release_on_the_same_datagram_as_their_routine_length() {
+        for (phase, datagram) in [(2, 13), (3, 11), (4, 11), (5, 9)] {
+            assert_eq!(release_datagram(phase), datagram, "phase {phase}");
+        }
+    }
+
+    fn release_datagram(phase: u8) -> u32 {
+        /// Mean idle interval of Kuluu's periodic datagram
+        /// (`docs/fishing-send-cadence-observations-implement-0e8f-w43-20261224.json`).
+        const SEND_INTERVAL_SECS: f32 = 0.404;
+        (release_after(phase) / SEND_INTERVAL_SECS).ceil() as u32
+    }
+
     #[test]
     fn line_break_releases_later_than_stop() {
         assert!(release_after(4) - release_after(6) > 1.3);
@@ -1876,7 +1902,7 @@ mod tests {
 
     #[test]
     fn result_during_fight_releases_without_end_mini_game() {
-        for (phase, expected) in [(3, 248.0 / 60.0), (5, 198.0 / 60.0)] {
+        for (phase, expected) in [(3, 258.0 / 60.0), (5, 208.0 / 60.0)] {
             let mut m = FishingMachine::with_seed(false, 0);
             m.start();
             confirm_now(&mut m);
@@ -1917,7 +1943,7 @@ mod tests {
             }
             assert!(t < 20.0);
         }
-        assert!((t - 198.0 / 60.0).abs() < 0.05);
+        assert!((t - 208.0 / 60.0).abs() < 0.05);
     }
 
     #[test]

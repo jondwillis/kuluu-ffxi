@@ -1,0 +1,101 @@
+{
+ "id": "hud-draw-order-check-implement-d433-w83-20261225",
+ "bead": "kuluu-next-2zjkf",
+ "author": "implement-d433-w83",
+ "date": "2026-12-25",
+ "identity": {
+  "kuluu": "9d8c492e0, baseline profile, 15 FPS, shared xi-trial, Surveythrn (charid 14), zones 243 and 100, --chat-keep-visible",
+  "reference": "stored frames of docs/hud-draw-order-reference-implement-d433-w74-20261225.json, not relaunched"
+ },
+ "sizes": [
+  "800x310",
+  "640x240",
+  "640x200",
+  "1280x720"
+ ],
+ "agree": [
+  "Commands menu and submenus draw over the Target panel (800x310, 640x240)",
+  "Party box draws over the Commands menu (640x240, 640x200) and the Party submenu (640x200)",
+  "Ability and Magic lists draw over the chat log and help bar (800x310)",
+  "Chat log and party box draw over the Map screen (800x310, 1280x720)",
+  "With three trusts the taller party box still draws over the menu and the Party submenu (640x240); no reference frame"
+ ],
+ "not_scored": [
+  "Choice box (Survival Guide, 800x310): Kuluu's box ends just above the chat log, so no overlap was seen. It stays clear of the party box."
+ ],
+ "observed": [
+  "The menu pointer draws over the party box when the party box covers its row (640x240, Search row). Reference unobserved.",
+  "Kuluu keeps the Target panel on the Map screen; the w74 record says the reference showed none. Whether the reference had a target then is not stated."
+ ],
+ "no_regression": [
+  "1280x720: menu with target, help bar, Magic and Abilities lists, Items and Equipment windows, Config list and Gameplay page, Commands page 2, Region Info list, Conquest map and Escape back, Map screen: no text or pointer hidden behind another panel",
+  "800x310 and 1280x720 Conquest map: no command list over the map; it returns on Escape"
+ ],
+ "unobserved": [
+  "item, delivery, trade, macro and View House overlaps (kuluu-next-2i7v1)",
+  "dialog panel over event picture or Map screen (not reachable in baseline)",
+  "alliance lists"
+ ],
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w83/k800-menu.png",
+   "sha256": "5300a9ef353a19b9d82c5850f2a4e3a6f3fc035488ba2b2936f6dbf366e91b4d"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k800-abillist.png",
+   "sha256": "cc08e5d3812d92d3ab2451df3705a3a4b59ba9ae73aaa6ca6cd278242ffff1e3"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k800-choice2.png",
+   "sha256": "2802dfb274afeec00b80cf0effac136aa423e58d90a0fe449a9e8ad39137c8ea"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k800-mapscreen.png",
+   "sha256": "3170f67e1736772d643be2fd1f5131bd8fd5d57e03734f0fac79dbc4df49bd4b"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k640-menu.png",
+   "sha256": "7bddd9e09f2006cc78daddaff79db626050f9adb002a4dd64901f5318ee3779a"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k640-partysub.png",
+   "sha256": "3a10a47e5747a61d8ff8ba120b5b1d70c4525791a18b16b929b97512fd9316c3"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k640-pointer-search.png",
+   "sha256": "62e55cf8d0da6ac2944ea1cd5ae3f7c540f0a0149c3527e6b643c54ffaea7069"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k200-menu.png",
+   "sha256": "d19e9fc7bf14a086860edffc0bf4bce830dfb43e686774ed9ed553ade33e9fe4"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k200-partysub.png",
+   "sha256": "8dbb4cda07bac6ff2ad9103b0b9f0dab29dd6805fcf9c1d0e253f29f0293f33b"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k640-trust-menu.png",
+   "sha256": "7e939985e70413edd9f7dfb00334b249a06b671d9772c3a495e515f73e50165a"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k640-trust-partysub.png",
+   "sha256": "f8ca3c66ff6f95baed19615ba09bb389dfd131bcb4da910afb72047af6fc1006"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k720-target-menu.png",
+   "sha256": "8ad95eff7a82f6d82f22cc68ff0e2714d2e9b19def053dee5fd962df2b86d7f2"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k720-regionmap.png",
+   "sha256": "0ee75258fafea4631ff62484a2103c97d15fe2e351370bafd0b908096ec02673"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k720-mapscreen.png",
+   "sha256": "c971d2b11e9a1ebcb223a46fb72e19f485d1d5f9dea5f99bca3503afa5f94517"
+  },
+  {
+   "path": "artifacts/implement-d433-w83/k720-config-page.png",
+   "sha256": "f219c2f52639656eb445918dc619a45974afe60a1c39b3d10b8e3dc96ae0da16"
+  }
+ ]
+}

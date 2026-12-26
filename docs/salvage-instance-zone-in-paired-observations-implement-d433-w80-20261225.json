@@ -1,0 +1,33 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w80",
+  "beads": ["kuluu-next-yxn4.140"],
+  "question": "What do both clients do with the zone 73 entry whose 0x00A has server_status 4 and event 0 / zone 0, and does it come from the GM entry route?",
+  "identities": {
+    "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing, 1280x720, character Shadecheck",
+    "kuluu": "c6c862cd8, baseline profile, --timing, character Shadenative",
+    "server": "local slot 0, --full, --from trial; LSB 73e01519",
+    "steps": "Both characters at zone 72 (-580, 0, -433), GM level 5. One '!instance 7300'. The server's 35 s failsafe timer moves the player with setPos(0,0,0,0,73). The second '!instance' of the w72 run only fails the instance and was not repeated."
+  },
+  "observed": {
+    "server_packets": "At login in zone 73, one datagram: 0x032 (event 101, EventNum 73) before 0x00A. The 0x00A has server_status 4, EventNum 0, EventPara 0, EventMode 0. Then 0x037 updates.",
+    "server_state": "player:getAnimation() 4 and player:isInEvent() false, on both characters.",
+    "reference_sent": "No 0x05B and no 0x05C in minutes. Event 101 did not run (none of its end messages). Sent 0x00A, 0x011, 0x00C, 0x015.",
+    "kuluu_sent": "0x05B with EventPara 0, EventNum 73, 26 s after the 0x00A (29 s in the second entry). The server logs 'Not in an event' and ignores it.",
+    "reference_control": "Status 4 for the whole visit, client and server. It walks (10.3 yalms in 2 s) and opens the main menu within 3 to 5 s of the zone-in.",
+    "kuluu_control": "Status 4. The walk key and the menu key do nothing during the zone-in scene (tried 0.7 to 7.5 s after zone-in). The walk key works after the release (tried at 46 s); the menu opens at status 4.",
+    "actions_at_status_4": "Both send 0x01A for /ja; the server refuses it ('invalid animation state'). /heal: the reference sends no 0x0E8 and stays 4 (at status 0 the same line sends 0x0E8 and rests). Kuluu sends it, the server accepts it, the status becomes 33, and standing up leaves status 0.",
+    "not_measured": "Kuluu releases with a different delay on each run; no timing value beyond tens of seconds is evidence. /sit and other commands at status 4 were not tried. The status 4 heal control used player:setAnimation(4) on the reference; Kuluu's used the real stuck state."
+  },
+  "cause_of_the_fields": {
+    "server": "LSB defect on the instance entry path, not the GM route. CZoneInstance::InsertChar calls Zhayolm onInstanceZoneIn, which starts event 101 (0x032, animation 4). Then GP_CLI_COMMAND_LOGIN calls luautils::OnZoneIn, which writes the -1 of Zone.onZoneIn into currentEvent->eventId. The 0x00A writes no event fields but keeps server_status 4. No event is left to end, so the status stays.",
+    "normal_entry": "The server has none for zone 73: the trigger in Alzadaal_Undersea_Ruins/npcs/_20v.lua is commented out. A normal entry also arrives by setPos(0,0,0,0,73), so it takes the same code. Read from code; not run."
+  },
+  "rule": "A 0x00A with server_status 4 and EventNum 0 carries no event: the player has control at zone-in and the client sends no event end. The status byte stays 4. At status 4 the client refuses /heal locally; walking and menus stay available.",
+  "fix_design": [
+    "Owner ffxi-proto/src/decode/login.rs: zone_in_event is Some only when server_status is 4 and EventNum is not 0. Do not test EventPara: 0 is a valid event id. Unit test: (EventNum 0, EventPara 0) gives None; (EventNum 230, EventPara 0) gives Some.",
+    "Owner kuluu-session/src/session/keepalive/character_commands.rs, AgentCommand::Heal: send no 0x0E8 while the self status byte is 4."
+  ],
+  "evidence": "artifacts/implement-d433-w80/yxn4.140/"
+}

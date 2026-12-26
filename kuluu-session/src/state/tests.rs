@@ -3941,6 +3941,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::EditMonstrosity { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
+        AgentCommand::Entities { .. } => (),
         AgentCommand::Screenshot { .. } => (),
         AgentCommand::ParticleCensus { .. } => (),
         AgentCommand::MotionTrace { .. } => (),

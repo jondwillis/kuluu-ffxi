@@ -263,6 +263,7 @@ fn spawn_window(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             EmoteOptions,
             super::layout::HudPlace::at(super::layout::HudRegion::RightMenus),
+            style::command_menu_layer(),
             Node {
                 display: Display::None,
                 ..default()
