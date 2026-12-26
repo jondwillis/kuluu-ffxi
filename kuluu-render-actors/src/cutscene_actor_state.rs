@@ -96,6 +96,14 @@ impl CutsceneActorState {
         self.event_flags.get(&id).copied()
     }
 
+    /// The event model variant of each actor that 0x95 holds in model mode.
+    pub fn event_model_variants(&self) -> HashMap<u32, u8> {
+        self.event_flags
+            .iter()
+            .filter_map(|(&id, flags)| Some((id, flags.event_model_variant()?)))
+            .collect()
+    }
+
     /// Records whether `id`'s current event walk is an 0x5A spatial move.
     pub fn set_spatial_walk(&mut self, id: u32, spatial: bool) {
         if spatial {
