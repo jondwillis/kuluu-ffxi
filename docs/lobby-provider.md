@@ -217,7 +217,7 @@ A new entry copies bytes +0x2C..+0x8C from `appearance_from`, then sets the name
 | 0x07 select | 0x58 | +0x1C content id, +0x20 u16 char id, +0x24 name | Rewrites to `select_as`, or answers `replies.select` |
 | 0x14 delete | 0x34 | +0x1C content id | Answers `replies.delete` |
 | 0x1F get characters | 0x2C | none | Answers `login.list_error` |
-| 0x21 register | 0x90 (Kuluu 0x40) | +0x1C content id, +0x30 0x60-byte info block | Answers `replies.register`; adds the character |
+| 0x21 register | 0x90 | +0x1C content id, +0x30 0x60-byte info block | Answers `replies.register`; adds the character |
 | 0x22 name check | 0x60 | +0x20 name, +0x40 world name | Answers `replies.name_check`; keeps the name |
 | 0x24 get worlds | 0x2C | none | Forwards. Replaces the 0x23 reply with the fixture worlds. Answers `login.list_error` |
 | 0x26 login | 0x98 | none | Answers `login.error` |
@@ -230,9 +230,9 @@ Builder cases (jump table at `0x10116d90`, index at `0x10116db8`):
 - 0x21 at `0x101169de`: +0x1C slot content id, +0x20 password, +0x30 0x60 bytes from entry +0x2C.
 - So the reference sends the new character's appearance in the shape of a roster entry at +0x2C.
   The provider copies those 0x60 bytes to entry +0x2C of the new roster entry.
-- Kuluu sends the 0x22 in the reference shape (`kuluu-session` `build_view_name_check`).
-  It sends the 0x21 as 0x40 bytes (`build_view_register_char`), with no content id. Race is at +0x30 and face at +0x3C.
-  The provider copies +0x30..+0x40 to entry +0x2C..+0x3C. The rest of the entry comes from `appearance_from`.
+- Kuluu sends the 0x22 and 0x21 in the reference shapes (`kuluu-session` `build_view_name_check`
+  and `build_view_register_char`). Race is at +0x30 and face at +0x3C.
+  The provider copies +0x30..+0x90 to entry +0x2C. The rest of the entry comes from `appearance_from`.
 - LSB answers 0x21 only for the name that its 0x22 reserved. So `validate` rejects a local `name_check` with a forwarded `register`.
 
 A content id shared by an aliased row and its real character goes to one row by `Profile.resolve`.
