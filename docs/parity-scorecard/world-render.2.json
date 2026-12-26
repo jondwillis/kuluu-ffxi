@@ -11786,6 +11786,16 @@
    "bead": "kuluu-next-7vt4.1",
    "evidence": "docs/far-zone-cull-check-implement-d433-w116-20261226.json; artifacts/implement-d433-w116/z33/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Al'Taieu (33, 200 3 350 facing -x): dark translucent haze band just above the horizon (zone generators spec grd1 and grd2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu runs both disks at the player's height; the reference places them at world height 0, so the band above the horizon is absent in Kuluu",
+   "bead": "kuluu-next-y333e",
+   "evidence": "docs/altaieu-horizon-band-research-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/z33/h1_ref.png; artifacts/implement-d433-w123/z33/h1_kuluu.png",
+   "identity": "november"
   }
  ]
 }
