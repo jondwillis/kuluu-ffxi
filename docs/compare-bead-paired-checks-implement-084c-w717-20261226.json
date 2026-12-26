@@ -1,0 +1,19 @@
+{
+ "schema": "paired-observations",
+ "observer": "implement-084c-w717",
+ "date": "2026-12-26",
+ "identity": "084c-w717-f901c428c (docs/parity-scorecard/_meta.json)",
+ "beads": [
+  "kuluu-next-fk50.206"
+ ],
+ "fk50.206": {
+  "fixture": "West Ronfaure (100), local slot 3. Reference observer Surveythrr and Kuluu observer Surveythrn at (108,-50,115) (near-flat) and (114,-52,135) (hillside); headless Surveyfoun mounted at (113,-50,118) and (122,-53,138). Vana 11:00-15:00. /localsettings shadows high|normal on both.",
+  "verdict": "matched",
+  "measured": "Shadow mask (High frame darker than Normal frame by 20% or more, both at 1280x720), bbox px reference / Kuluu. Flat chocobo 85x59 / 76x60 (visual left edge equal; the mask drops a faint tip). Flat raptor (/mount) both observers' frames 95x85 / 94x87 (observer plus mount window). Slope raptor 62x29 / 60x27 excluding one Kuluu tail-motion line. Slope chocobo 58x31 / 56x29. Normal: a small blob under the mount in both.",
+  "frames": "artifacts/implement-084c-w717/fk50206/{n1,h1}: flat chocobo Normal,High; {m3,m2}: flat raptor Normal,High; {s5,s4}: slope raptor Normal,High; {c5,c4}: slope chocobo Normal,High",
+  "fixture_notes": [
+   "The GM !mount command adds the effect without setting the server mount index, so the other-player packet carries index 0: the reference drew nothing and Kuluu drew the raptor. Use the mount action (c2s 0x01A, after !addallmounts). Real /mount traffic does not produce that state.",
+   "The reference did not draw an already-mounted other player after that player was warped within the zone, until the player dismounted and mounted again. Not investigated; Kuluu drew the player throughout."
+  ]
+ }
+}
