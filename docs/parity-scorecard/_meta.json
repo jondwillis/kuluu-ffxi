@@ -1053,6 +1053,17 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "084c-w545-85b1cd17b": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing; live for campfire pops and Zhayolm, stored records for the other rows",
+   "kuluu_commit": "85b1cd17b",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 14, not on main",
+   "server": "shared xi-trial and local lazy slot 1",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
   "084c-w524-461346ed7": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

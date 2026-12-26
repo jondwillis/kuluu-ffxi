@@ -12,15 +12,12 @@
   {
    "family": "config",
    "scenario": "Config page Chat Filters opens with reference fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.89",
-   "evidence": "docs/chat-filter-defaults-escape-log-and-party-panel-paired-observations-implement-0e8f-w91-20261225.json#item1_chat_filter_defaults; artifacts/implement-0e8f-w91/",
-   "reason": "A fresh reference USER folder shows all 55 rows OFF; a fresh Kuluu 6b7cc771f profile shows Hold on Tell, Party and Linkshell.",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-vxne.89"
-   ],
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#chat_filter_defaults; artifacts/implement-084c-w545/cf_local_fresh.png",
+   "reason": "2026-12-25 Kuluu 85b1cd17b: a fresh profile shows all rows OFF, as the stored w91 reference record; a set Hold survives relaunch.",
+   "identity": "084c-w545-85b1cd17b",
+   "reason_class": "none"
   },
   {
    "family": "config",

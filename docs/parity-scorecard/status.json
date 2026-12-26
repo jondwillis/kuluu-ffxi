@@ -1261,12 +1261,12 @@
   {
    "family": "status",
    "scenario": "Network indicator: arrow colour band at reduced percentage (60-100, 30-59, 1-29, 0)",
-   "status": "different",
-   "reason": "Good matches. Backbuffer reference shaft: fair (157,163,80) vs Kuluu (163,157,99); poor (157,83,80) plus two crimson gradient phases vs (139,89,82); 0 percent (157,83,80) vs (135,88,80). Kuluu b6f58ce1c (stage 12).",
+   "status": "matched",
+   "reason": "Within tolerance: 2026-12-25 Kuluu 85b1cd17b shaft colours equal or within 4 levels of the stored reference in each band; the two-tone shaft rows are not drawn.",
    "bead": "kuluu-next-xgt2",
-   "evidence": "docs/network-arrow-bands-paired-implement-084c-w526-20261225.json; artifacts/implement-084c-w526/pause/bands_compare.png",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; artifacts/implement-084c-w545/pause/",
+   "identity": "084c-w545-85b1cd17b",
+   "reason_class": "none"
   },
   {
    "family": "status",
@@ -1297,6 +1297,24 @@
    "bead": "kuluu-next-f6s0.27.23.20",
    "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
    "identity": "084c-w502-e9d545869"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: crimson arrow phases in the 1-29 percent band",
+   "status": "matched",
+   "reason": "Phases 1 and 2 of 4 draw crimson with a top-to-bottom gradient, as in the stored w526 reference; other bands stay plain.",
+   "bead": "kuluu-next-ucg3.28",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; artifacts/implement-084c-w545/pause/",
+   "identity": "084c-w545-85b1cd17b"
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: arrow animation step rate by percentage",
+   "status": "matched",
+   "reason": "Frames per step follow ceil((100-pct)/10)+1 at 100, 58, 40, 34, 16 and 10 percent; 0 percent is static (stored w528 reference rule).",
+   "bead": "kuluu-next-ucg3.28",
+   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; docs/network-arrow-step-rate-implement-084c-w528-20261225.json",
+   "identity": "084c-w545-85b1cd17b"
   }
  ]
 }
