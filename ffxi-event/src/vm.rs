@@ -823,6 +823,9 @@ const MUSIC_SONG_VOLUME_OFS: usize = 4;
 // 0x005C's 0x80-0x87 band: the slot is the sub-byte's low three bits
 // (research/XiEvents/OpCodes/0x005C.md).
 const MUSIC_SONG_SLOT_MASK: u8 = 0x07;
+const MUSIC_SUB_QUERY_PLAYING: u8 = 0xB0;
+const MUSIC_SUB_RESTART: u8 = 0xB1;
+const MUSIC_QUERY_RESULT_OFS: usize = 2;
 
 /// 0x77's hour and weather work operands (research/XiEvents/OpCodes/0x0077.md).
 const STOP_CLOCK_HOUR_OFS: usize = 1;
@@ -4917,6 +4920,24 @@ impl EventVm {
                             });
                             self.exec_pointer += 6;
                         }
+                        // 0xB0 and 0xB1 read and restart the player's stream
+                        // without a yield (docs/event-music-research-20261202.md F5).
+                        MUSIC_SUB_QUERY_PLAYING => {
+                            let playing = self
+                                .event_signals
+                                .lock()
+                                .unwrap()
+                                .music
+                                .as_ref()
+                                .and_then(crate::MusicReadout::state)
+                                .is_some_and(|state| state.playing);
+                            self.setworkofs(MUSIC_QUERY_RESULT_OFS, i32::from(playing), 0);
+                            self.exec_pointer += 4;
+                        }
+                        MUSIC_SUB_RESTART => {
+                            self.cues.push(EventCue::MusicRestart);
+                            self.exec_pointer += 2;
+                        }
                         _ => return StepResult::Unimplemented(op),
                     }
                 }
@@ -7103,6 +7124,39 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting, "0x9A still yields once");
         assert_eq!(e.exec_pointer(), 5);
         assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn music_sub_b0_stores_whether_the_stream_plays() {
+        let script = vec![OP_MUSIC, MUSIC_SUB_QUERY_PLAYING, 0x02, 0x00, OP_END];
+        for playing in [true, false] {
+            let mut e = vm(script.clone(), vec![]);
+            e.set_music_readout(readout(crate::MusicState {
+                playing,
+                ..audible(0, 107)
+            }));
+            e.actor_state.lock().unwrap().work_local[2] = 7;
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(
+                e.actor_state.lock().unwrap().work_local[2],
+                u32::from(playing)
+            );
+        }
+        let mut e = vm(script, vec![]);
+        e.actor_state.lock().unwrap().work_local[2] = 7;
+        assert_eq!(
+            e.step(),
+            StepResult::Done,
+            "no player does not stop the event"
+        );
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+    }
+
+    #[test]
+    fn music_sub_b1_asks_for_a_restart() {
+        let mut e = vm(vec![OP_MUSIC, MUSIC_SUB_RESTART, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues(), [EventCue::MusicRestart]);
     }
 
     /// A zero-length wait still yields once — retail sets RetFlag before

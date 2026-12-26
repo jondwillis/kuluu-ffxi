@@ -4229,6 +4229,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ObjectiveUtilityReceived { .. } => (),
         AgentEvent::MusicVolumeChanged { .. } => (),
         AgentEvent::EventSoundVolume { .. } => (),
+        AgentEvent::EventMusicRestart => (),
         AgentEvent::LevelUp { .. } => (),
         AgentEvent::SkillLevelUp { .. } => (),
         AgentEvent::EngageRefused { .. } => (),

@@ -17,7 +17,7 @@ pub fn publish_music_readout_system(slots: Res<BgmSlots>, readout: Option<Res<Ev
     };
     let selected = slots.active.filter(|&(slot, _)| slot != TITLE_SLOT);
     readout.0.publish(MusicState {
-        playing: selected.is_some(),
+        playing: selected.is_some() && selected != slots.stream.failed,
         slot: selected.map(|(slot, _)| slot),
         track: selected.map(|(_, track)| track),
     });
@@ -45,6 +45,12 @@ mod tests {
                 slot: Some(2),
                 track: Some(101),
             })
+        );
+        app.world_mut().resource_mut::<BgmSlots>().stream.failed = Some((2, 101));
+        app.update();
+        assert!(
+            !readout.0.state().unwrap().playing,
+            "the song never started"
         );
         app.world_mut().resource_mut::<BgmSlots>().active = Some((TITLE_SLOT, 10));
         app.update();

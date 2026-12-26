@@ -701,6 +701,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             volume,
             fade_frames,
         }),
+        AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
         AgentEvent::EventSoundVolume {
             mask,
             permille,

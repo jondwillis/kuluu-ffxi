@@ -2997,6 +2997,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
+            | AgentEvent::EventMusicRestart
             | AgentEvent::LevelUp { .. }
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
@@ -4643,6 +4644,9 @@ pub enum AgentEvent {
 
     /// The 0x05E Mog House exit request was sent.
     MogHouseExitRequested,
+
+    /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
+    EventMusicRestart,
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;

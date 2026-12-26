@@ -5453,6 +5453,9 @@ pub enum ViewerEvent {
         permille: u16,
         fade_frames: u16,
     },
+
+    /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
+    EventMusicRestart,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

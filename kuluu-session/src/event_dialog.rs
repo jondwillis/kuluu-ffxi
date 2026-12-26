@@ -2494,6 +2494,8 @@ pub enum ResolvedCue {
         track: u16,
         volume: u8,
     },
+    /// 0x5C sub 0xB1 rides [`AgentEvent::EventMusicRestart`] instead of the cue stream.
+    MusicRestart,
     /// 0x69/0x6A ride [`AgentEvent::EventSoundVolume`] instead of the cue stream.
     SoundVolume {
         mask: u8,
@@ -2588,6 +2590,7 @@ fn window_or_audio_cue(cue: &EventCue) -> Option<ResolvedCue> {
             track,
             volume,
         },
+        EventCue::MusicRestart => ResolvedCue::MusicRestart,
         EventCue::SoundVolume {
             mask,
             permille,
@@ -2863,6 +2866,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         | EventCue::QueryConfirm(_)
         | EventCue::MusicVolume { .. }
         | EventCue::MusicSong { .. }
+        | EventCue::MusicRestart
         | EventCue::SoundVolume { .. } => {
             unreachable!("window and audio cues resolve before this match")
         }
@@ -3167,6 +3171,10 @@ impl CutsceneScope {
                     volume,
                     fade_frames: 0,
                 });
+            }
+            ResolvedCue::MusicRestart => {
+                tracing::debug!("event script asked for the stopped song again (0x5C)");
+                let _ = event_tx.send(AgentEvent::EventMusicRestart);
             }
             ResolvedCue::SoundVolume {
                 mask,
@@ -12267,6 +12275,22 @@ pub(crate) mod tests {
             slots,
             (0..crate::state::MUSIC_SLOT_COUNT).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn a_music_restart_reaches_the_viewer_as_its_own_event() {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        drain(&mut rx);
+        scope.push(
+            resolve_cue(EventCue::MusicRestart, 0x010E_80C8, 232, 1),
+            &tx,
+        );
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentEvent::EventMusicRestart]
+        ));
     }
 
     /// 0x69/0x6A reach the viewer as their own event, and a session closed by any exit still
