@@ -1,7 +1,7 @@
 //! Harness readout of the zone placement mesh variant drawn this frame.
 //!
 //! [`report_zone_lod`] runs after `select_zone_mmb_lod` and only reads. It measures
-//! the same eye-to-placement distance and applies the same threshold test, so the
+//! the same eye-to-placement distance and applies the same draw test, so the
 //! query answers what selection chose without feeding anything back into it.
 
 use bevy::prelude::*;
@@ -45,17 +45,18 @@ fn placement_name(id: &[u8; 16]) -> String {
 pub fn zone_lod_entry(
     lod: &ZoneMeshLod,
     listed: bool,
-    translation: Vec3,
-    eye: Vec3,
+    chunk: &GlobalTransform,
+    camera: &GlobalTransform,
     cull: ZoneChunkCull,
 ) -> ZoneLodEntry {
-    let dist_sq = translation.distance_squared(eye);
+    let translation = chunk.translation();
+    let dist_sq = translation.distance_squared(camera.translation());
     ZoneLodEntry {
         placement: placement_name(&lod.placement),
         translation,
         eye_distance: dist_sq.sqrt(),
         level: lod.thresholds.select(dist_sq),
-        drawn: listed && lod.is_drawn_at(dist_sq, cull),
+        drawn: listed && lod.is_drawn_from(chunk, camera, cull),
         level_mask: lod.level_mask,
         near: lod.thresholds.near_sq.sqrt(),
         mid: lod.thresholds.mid_sq.sqrt(),
@@ -75,13 +76,12 @@ pub fn report_zone_lod(
         readout.eye = None;
         return;
     };
-    let eye = camera_t.translation();
-    readout.eye = Some(eye);
+    readout.eye = Some(camera_t.translation());
     let cull = cull.cull();
     readout.entries.extend(lod_q.iter().map(|(t, lod, slot)| {
         let slot = slot.map_or(ZONE_SLOT_MAIN, |s| s.0);
         let listed = visibility.admits(slot, lod.placement_index);
-        zone_lod_entry(lod, listed, t.translation(), eye, cull)
+        zone_lod_entry(lod, listed, t, camera_t, cull)
     }));
 }
 
@@ -103,6 +103,7 @@ mod tests {
             uses_lod_rendering: true,
             placement,
             placement_index: 0,
+            high_box: None,
         }
     }
 
@@ -113,8 +114,10 @@ mod tests {
 
     #[test]
     fn level_changes_at_near_and_mid_distances() {
-        let at =
-            |d: f32| zone_lod_entry(&lod(0b111), true, Vec3::new(0.0, 0.0, d), Vec3::ZERO, CULL);
+        let at = |d: f32| {
+            let chunk = GlobalTransform::from_xyz(0.0, 0.0, d);
+            zone_lod_entry(&lod(0b111), true, &chunk, &GlobalTransform::IDENTITY, CULL)
+        };
         assert_eq!(at(62.0).level, MmbLodLevel::Low);
         assert_eq!(at(50.0).level, MmbLodLevel::Medium);
         assert_eq!(at(30.0).level, MmbLodLevel::High);
@@ -127,8 +130,8 @@ mod tests {
 
     #[test]
     fn drawn_follows_the_entity_level_mask() {
-        let pos = Vec3::new(0.0, 0.0, 40.0);
-        let eye = Vec3::ZERO;
+        let pos = &GlobalTransform::from_xyz(0.0, 0.0, 40.0);
+        let eye = &GlobalTransform::IDENTITY;
         assert!(zone_lod_entry(&lod(MmbLodLevel::Medium.mask()), true, pos, eye, CULL).drawn);
         assert!(!zone_lod_entry(&lod(MmbLodLevel::High.mask()), true, pos, eye, CULL).drawn);
         assert!(!zone_lod_entry(&lod(MmbLodLevel::Medium.mask()), false, pos, eye, CULL).drawn);
