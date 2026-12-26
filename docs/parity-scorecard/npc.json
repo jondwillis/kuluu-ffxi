@@ -4978,12 +4978,11 @@
   {
    "family": "npc",
    "scenario": "NPC sent with HP percent 0 and idle animation: standing or corpse",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the injected Mog-Tablet standing; Kuluu 3e710153b draws it dead with a grey name.",
+   "status": "matched",
+   "reason": "a32ee3516: the injected Mog-Tablet stands with the NPC name colour, targets and blocks, as m0_ref.png. A killed mob still collapses and greys.",
    "bead": "kuluu-next-3vkl0",
-   "evidence": "docs/mog-tablet-model0-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/mog-pair-hp.png",
-   "identity": "084c-w704-local-3e710153b"
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516"
   },
   {
    "family": "npc",
