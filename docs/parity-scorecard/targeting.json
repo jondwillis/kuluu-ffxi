@@ -897,10 +897,10 @@
   {
    "family": "targeting",
    "scenario": "Tab from the lower Fort Ghelsba lever deck with another player above or nearby",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Tab selected nothing in the reference and the other player in Kuluu (survey ref-sh56/nat-sh56, 2026-11-14). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Other player 24 yalms above: Tab selects nothing in both clients. At 2.2 yalms both select it (w560).",
    "bead": "kuluu-next-f6s0.31.14",
-   "evidence": "Bead kuluu-next-f6s0.31.14 description",
+   "evidence": "docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w726/",
    "identity": "november"
   },
   {
