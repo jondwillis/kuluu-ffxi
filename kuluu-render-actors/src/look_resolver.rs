@@ -3,11 +3,9 @@ use bevy::prelude::*;
 use ffxi_dat::main_dll::MainDll;
 use kuluu_snapshot::EntityLook;
 
-use crate::held_look_change::{
-    restores_actor_after_hold, HeldLookAbsent, HeldLookBuild, HeldLooks,
-};
+use crate::held_look_change::{HeldLookAbsent, HeldLookBuild, HeldLooks};
 use crate::routine_colour::RoutineActorColour;
-use crate::routine_timeline::{ActionTarget, ActiveSchedulers};
+use crate::routine_timeline::{ActionTarget, ActiveScheduler, ActiveSchedulers};
 use crate::scene::TrackedEntities;
 use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
@@ -733,7 +731,10 @@ pub fn dispatch_look_driven_models(
                     if was_held.remove(&we.id) {
                         commands.entity(bevy_e).try_insert(HeldLookAbsent);
                         if routines.is_some_and(|running| {
-                            running.routines.iter().any(restores_actor_after_hold)
+                            running
+                                .routines
+                                .iter()
+                                .any(ActiveScheduler::ends_on_held_look)
                         }) {
                             commands
                                 .entity(bevy_e)
@@ -1436,7 +1437,7 @@ mod tests {
     /// colour. `None` without a test install.
     fn busy_pc(tag: &str, records: &[[u8; 12]]) -> Option<(App, Entity, Entity)> {
         use crate::ffxi_actor_render::FfxiRenderRoot;
-        use crate::routine_timeline::{ActiveScheduler, RoutineLookup};
+        use crate::routine_timeline::RoutineLookup;
         let (mut app, wire) = pc_dispatch_app(tag, equipped_body(0))?;
         assert_eq!(requests_sent(&mut app), 1);
         let root = app.world_mut().spawn_empty().id();
@@ -1498,7 +1499,7 @@ mod tests {
     /// A 0x29 caster colour record that fades to the neutral colour over 26 frames.
     const FADE_IN_RECORD: [u8; 12] = [0x29, 3, 0, 0, 0, 0, 26, 0, 0x80, 0x80, 0x80, 0x80];
 
-    /// The job-change shape: the look arrives during a 250-frame busy stage of a routine that
+    /// The job change: the look arrives during a 250-frame busy stage of a marked routine that
     /// fades its actor back in at frame 287.
     #[test]
     fn a_released_job_change_look_ends_the_routine_and_delays_the_new_body() {
@@ -1507,6 +1508,9 @@ mod tests {
         else {
             return;
         };
+        let mut running = app.world_mut().get_mut::<ActiveSchedulers>(wire).unwrap();
+        let marked = running.routines[0].clone().ending_on_held_look();
+        running.routines[0] = marked;
         app.world_mut()
             .entity_mut(wire)
             .insert(LookComp(equipped_body(8)));
@@ -1542,9 +1546,13 @@ mod tests {
         assert!(app.world().get::<RoutineActorColour>(wire).is_some());
     }
 
+    /// Spell and ability routines of the pinned install also fade their actor in after a busy
+    /// stage. A look they hold keeps its timing.
     #[test]
-    fn a_look_held_by_a_stage_without_a_later_fade_in_keeps_its_timing() {
-        let Some((mut app, wire, root)) = busy_pc("pc-busy-look", &[busy_record(0)]) else {
+    fn a_look_held_by_another_routine_keeps_its_timing() {
+        let Some((mut app, wire, root)) =
+            busy_pc("pc-busy-look", &[busy_record(90), FADE_IN_RECORD])
+        else {
             return;
         };
         app.world_mut()

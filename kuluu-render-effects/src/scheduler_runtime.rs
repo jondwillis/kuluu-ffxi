@@ -1723,6 +1723,7 @@ pub fn poll_action_dat_tasks(
                 active.cutscene_motion_actor = cutscene_actor;
                 active.cutscene_motion_key = motion_key;
                 active = apply_dispatch_flags(active, fit_motion, no_action_request);
+                active = job_change::mark_job_change_routine(file_id, active);
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
                 active.assets = Some(Arc::clone(&parsed.assets));
                 if !active.stages.is_empty() {

@@ -445,6 +445,11 @@ pub struct ActiveScheduler {
     /// multi-swing attack round ([`crate::melee_swing::follow_up_swing::round_swing_speed`]).
     speed: f32,
 
+    /// True when a held look change that this routine releases also ends it
+    /// ([`crate::held_look_change`]). Only the job-change caller sets it: the pinned install has
+    /// spell and ability routines with the same busy stage and later fade-in.
+    ends_on_held_look: bool,
+
     /// True when s2c 0x038 started this routine under a name other than `hov1`. The Config >
     /// Effects relation rows then leave its particles alone: a paired trial drew `hit2` with
     /// You -> you ON, and removed `hov1` under the same row.
@@ -545,6 +550,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -659,6 +665,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -738,6 +745,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -810,6 +818,16 @@ impl ActiveScheduler {
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
         self.target = target;
         self
+    }
+
+    /// Marks the routine as one that a released held look ends (see `ends_on_held_look`).
+    pub fn ending_on_held_look(mut self) -> Self {
+        self.ends_on_held_look = true;
+        self
+    }
+
+    pub fn ends_on_held_look(&self) -> bool {
+        self.ends_on_held_look
     }
 
     /// Marks the routine as started by s2c 0x038, so the Effects relation rows leave it alone.
