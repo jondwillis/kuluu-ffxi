@@ -1,0 +1,19 @@
+{
+  "bead": "kuluu-next-f6s0.67.124",
+  "actor": "implement-084c-w708",
+  "date": "2026-12-26",
+  "identity": "084c-w708-3e710153b",
+  "method": "Local lock server (slot 2). Both characters got char var HQuest[newCharacterCS]notSeen=1, then !exec set NEW_CHARACTER_CUTSCENE=1. Both clients received '!zone 241' at the same instant. Each side was captured about every 1.5 s from that line (--timing, one run).",
+  "evidence": "artifacts/implement-084c-w708/e367/ (sheetA.png, sheetB.png, blue-pair.png, npc4.png, k.json, r.json, cs.py)",
+  "blue_shot": {
+    "reference": "Flat fill (51,51,163) over the lower screen from 19.6 s to 24.1 s. It is the same surface Kuluu draws.",
+    "kuluu": "Flat fill (51,51,162) from 12.1 s to 15.1 s.",
+    "geometry": "Same outline. At 1280x720 the Kuluu content sits 11 px higher and 0 px sideways, about 1.5% of the height.",
+    "verdict": "matched: the reference draws no more geometry there than Kuluu does"
+  },
+  "differences_seen": [
+    "Reference draws its own character in the first ground shot (to 13.6 s) and in a later dialogue shot with Nanaa Mihgo. Kuluu draws it in neither.",
+    "Reference holds the first ground shot from 4.5 s to 18.1 s. Kuluu holds it from 7.5 s to 10.5 s. Later shots stay 8 to 9 s earlier in Kuluu. One run.",
+    "Reference draws a small walking actor with a staff on the fill in the blue shot (21.1 s to 24.1 s). Kuluu draws none."
+  ]
+}
