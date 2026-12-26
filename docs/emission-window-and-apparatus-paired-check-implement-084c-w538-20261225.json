@@ -1,0 +1,78 @@
+{
+ "label": "Paired check of the stage 13 build: login zone, routine emission windows, and a continuous routine generator with a stage duration",
+ "actor": "implement-084c-w538",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-fk50.137",
+  "kuluu-next-l8xvr",
+  "kuluu-next-fk50.81"
+ ],
+ "identity": {
+  "kuluu": "540f623d1 (build/implement-084c-stage13, branch implement-084c-stage13, not on main), baseline, 1280x720, --timing",
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivn (Kuluu), Surveyfivr (reference)",
+  "host": "MacBook"
+ },
+ "login_zone": {
+  "login_decoded_zone": 260,
+  "navmesh_loaded_zone": 260,
+  "zone_id_0_lines": 0,
+  "unknown_nav_lines": 0,
+  "logins": 1
+ },
+ "emission_windows": {
+  "clock": "Element age in 60 FPS frames. Births are chained from element ages and counted from the first birth. Kuluu steps about 2.04 frames per update; the reference steps 2 and its census read about every second update.",
+  "falling_star_hos2": {
+   "reference_stored_w498": "6 at 0 and 6 at 2, 3 casts, peak 12",
+   "kuluu": "6 at 0 and 6 at 2, 3 of 3 casts, peak 12"
+  },
+  "protect_iii_pik3": {
+   "reference_stored_w498_births": [
+    0,
+    4,
+    6,
+    10,
+    12,
+    16,
+    18,
+    22,
+    24,
+    28,
+    30,
+    34,
+    36,
+    40,
+    44,
+    48,
+    52,
+    58,
+    64,
+    70,
+    80
+   ],
+   "kuluu": "21 births in each of 3 casts; largest difference from the reference age 1.0, 1.5 and 1.5 frames. Peak live 13, not judged."
+  },
+  "shell_yur1": {
+   "reference_stored_w498": "yur0 born at yur1 ages 0,4,8 then every 4",
+   "kuluu": "0,4,8 then every 4 in 3 of 3 casts (within 0.5 frame; one late read in cast 3)"
+  },
+  "apple_pie_kir3": {
+   "reference": "2 births, ages 0 and 12, 2 uses",
+   "kuluu": "2 births, ages 0 and 12.5, 2 uses"
+  },
+  "potion_kir0": {
+   "reference": "25 births, last at 120, peak 11",
+   "kuluu": "25 births, last at 119, peak 12; no birth more than 2 frames from the reference"
+  }
+ },
+ "strange_apparatus": {
+  "scenario": "!pos -494 -4 -100 191, !cs 3, one Enter after 'The voice of a young woman rings in your head'; the dialog then stays on 'commencin...rocess'",
+  "reference": "yaz1 (life 450) one live element, replaced at age 448 then 446 by an element of age 2 and 0; naz1 (life 580) replaced at 576",
+  "kuluu": "yaz1 one live element, replaced at 447 and 450 by ages 0 and 1; naz1 replaced at 578 and 580",
+  "note": "Without the Enter neither generator starts. In the first reference run, further Enters ended the event and both elements were removed.",
+  "not_observed": "The screen pixels; the camera faced away from the apparatus."
+ },
+ "evidence": "artifacts/implement-084c-w538/",
+ "fixtures": "Surveyfivn: !godmode off for the casts and on again; !changejob RDM 99 (prior job not recorded); 20 Falling Stars, 6 Apple Pies and 6 Potions added, part used. Surveyfivr: 6 Apple Pies and 6 Potions added, part used. Both returned to zone 260 near the login position."
+}

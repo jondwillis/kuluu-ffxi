@@ -11452,6 +11452,42 @@
    "bead": "kuluu-next-ptu4.23",
    "evidence": "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json; artifacts/implement-084c-w506/trust/; artifacts/implement-084c-w506/trust.tap.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Falling Star shoo/hos2 birth count and ages",
+   "status": "matched",
+   "reason": "Both clients: 6 births at age 0 and 6 at age 2, peak 12, 3 casts.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Protect III prot/pik3 birth ages under the rate track",
+   "status": "matched",
+   "reason": "21 births in both; Kuluu ages within 1.5 frames of the reference in 3 casts.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Item effect particles: Apple Pie up_i/kir3 and Potion poti/kir0 birth count and window",
+   "status": "matched",
+   "reason": "Pie 2 births 12 frames apart in both; Potion 25 births to age 119 or 120 in both.",
+   "bead": "kuluu-next-l8xvr",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Routine effect particles: a continuous generator with a stage duration keeps replacing its element (Strange Apparatus yaz1, naz1)",
+   "status": "matched",
+   "reason": "Both clients keep one live element and replace it at life 450 (yaz1) and 580 (naz1) while event 3 holds.",
+   "bead": "kuluu-next-fk50.81",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
+   "identity": "november"
   }
  ]
 }
