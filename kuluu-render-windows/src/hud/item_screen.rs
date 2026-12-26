@@ -443,9 +443,6 @@ pub(crate) struct ItemDetailBadges;
 #[derive(Component)]
 struct ItemDetailContinue;
 
-/// Pale yellow of the augment line on the description's second page.
-const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
-
 /// A surface that takes the place of the compass and clock while its node is
 /// displayed. The surface owner adds this mark; only
 /// [`yield_compass_and_clock`] changes the cluster.
@@ -1254,7 +1251,7 @@ fn instance_detail_lines(
     instance: Option<(u8, u8, u16)>,
     dat_root: &ItemDatRoot,
     icon_cache: &mut ItemIconCache,
-) -> (Option<String>, Vec<String>) {
+) -> item_detail::InstanceDetail {
     let escutcheon = instance.and_then(|key| {
         snap.item_escutcheons
             .iter()
@@ -1264,26 +1261,26 @@ fn instance_detail_lines(
         escutcheon.and_then(|entry| icon_cache.escutcheon(dat_root).map(|text| (entry, text)))
     {
         let progress = entry.progress;
-        return (
-            text.summary(progress.hundredths),
-            text.objective_lines(progress.penalty, progress.objective),
-        );
+        return item_detail::InstanceDetail {
+            summary: text.summary(progress.hundredths),
+            summary_capped: false,
+            page: text.objective_lines(progress.penalty, progress.objective),
+        };
     }
     if let Some(detail) = extdata_detail(snap, instance, dat_root, icon_cache) {
-        return (detail.summary, drawable_lines(detail.page));
+        return item_detail::InstanceDetail {
+            summary: detail.summary,
+            summary_capped: detail.summary_capped,
+            page: drawable_lines(detail.page),
+        };
     }
     let augments = instance.and_then(|(container, index, item_no)| {
         crate::hud::item_meta::find_augments(snap, container, index, item_no)
     });
-    (
-        None,
-        augment_description_lines(snap, instance, augments, dat_root, icon_cache),
-    )
-}
-
-/// The summary field as the card draws it.
-fn summary_field(summary: &str) -> String {
-    format!("<{summary}>")
+    item_detail::InstanceDetail {
+        page: augment_description_lines(snap, instance, augments, dat_root, icon_cache),
+        ..Default::default()
+    }
 }
 
 /// The text of the focused instance's own extdata builder, if it has one.
@@ -1439,20 +1436,14 @@ pub(crate) fn update_item_screen(
     let focused_instance = focused_slot
         .zip(focused_item)
         .map(|((container, index), item_no)| (container, index, item_no));
-    let (summary, second_page) =
-        instance_detail_lines(snap, focused_instance, &dat_root, &mut icon_cache);
-    let has_second_page = card.has_second_page(style::DETAIL_ROWS, &second_page);
-    let page = presentation.page.resolve(focused_instance, has_second_page);
-    let card_page = card.page(page, style::DETAIL_ROWS, second_page);
-    let extra_rows = card_page.extra.clone();
-    let charge_row = card_page.charge;
-    let greyed_row = card_page.greyed;
-    let mut summary_row = card_page.right_aligned;
-    let mut detail_rows = card_page.rows;
-    if let Some(summary) = summary.filter(|_| page == 0) {
-        summary_row = summary_row.or(Some(detail_rows.len()));
-        detail_rows.push(summary_field(&summary));
-    }
+    let instance = instance_detail_lines(snap, focused_instance, &dat_root, &mut icon_cache);
+    let card_page = card.instance_page(
+        &mut presentation.page,
+        focused_instance,
+        style::DETAIL_ROWS,
+        instance,
+    );
+    let has_second_page = card_page.continues;
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
     }
@@ -1519,7 +1510,7 @@ pub(crate) fn update_item_screen(
             cursor,
             start,
             &detail_name,
-            &detail_rows,
+            &card_page.rows,
             &sort_label,
             &focus,
             &dim,
@@ -1535,7 +1526,7 @@ pub(crate) fn update_item_screen(
             write_game_text(&mut text, ti.as_mut(), value.text);
         }
         if let ItemRole::DetailRow(i) = tag.0 {
-            let is_summary = summary_row == Some(i) || charge_row == Some(i);
+            let is_summary = card_page.right_aligns(i);
             let justify = if is_summary {
                 Justify::Right
             } else {
@@ -1554,9 +1545,7 @@ pub(crate) fn update_item_screen(
             }
         }
         let line_color = match tag.0 {
-            ItemRole::DetailRow(i) if extra_rows.contains(&i) => AUGMENT_LINE,
-            ItemRole::DetailRow(i) if charge_row == Some(i) => theme::TIMER,
-            ItemRole::DetailRow(i) if greyed_row == Some(i) => theme::MUTED,
+            ItemRole::DetailRow(i) => card_page.row_color(i).unwrap_or(value.color),
             ItemRole::ListRowText(i) if amount_row == Some(start + i) => PICKED,
             _ => value.color,
         };
@@ -2807,11 +2796,6 @@ mod cover_tests {
                 kuluu_render_ui::ui_font::ElementIcon::Earth.cell()
             )]
         );
-    }
-
-    #[test]
-    fn the_summary_field_wraps_a_builder_summary_in_angle_brackets() {
-        assert_eq!(summary_field("Bahamut No. 00042"), "<Bahamut No. 00042>");
     }
 
     #[test]
