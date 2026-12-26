@@ -17,6 +17,33 @@
    "bead": "kuluu-next-f6s0.38.4",
    "evidence": "artifacts/implement-0e8f-w50/c_z_mid.json, artifacts/implement-0e8f-w50/c_z_after.json, artifacts/implement-0e8f-w50/c_z2_mid2.json, artifacts/implement-0e8f-w50/c_z2_after.json; docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Relic weapon or shield idle effect: starts once on equip and zone-in, loops drawn and stowed (Mandau, Aegis)",
+   "status": "matched",
+   "reason": "One start on equip and on zone-in, none on engage or disengage, and the loop draws drawn and stowed in both.",
+   "bead": "kuluu-next-f6s0.67.121",
+   "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Relic idle effect under Invisible: stops once and starts again when it wears off",
+   "status": "matched",
+   "reason": "Both run !kl once on Invisible and start the loop once after it.",
+   "bead": "kuluu-next-f6s0.67.121",
+   "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Relic idle effect of another player leaving and re-entering view: stops off the left edge only",
+   "status": "matched",
+   "reason": "Both run !kl1 once off the left edge and !in1 once on return; off the right edge neither stops.",
+   "bead": "kuluu-next-f6s0.67.121",
+   "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
+   "identity": "november"
   }
  ]
 }

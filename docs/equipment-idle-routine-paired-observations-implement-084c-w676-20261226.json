@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-26",
+  "bead": "kuluu-next-f6s0.67.121",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing"},
+  "kuluu": "2b0a693c4 (stage 24); self equip, zone and engage steps from implement-084c-w659 on 5114af0e3",
+  "server": "shared xi-trial, La Theine Plateau; lease zone:102 for the engage steps",
+  "fixture": "Surveythrr (reference) and Surveythrn (Kuluu). Aegis 16200 on PLD99/WHM49 sub; Mandau 19840 on RDM99 main. Removed and jobs restored after the trial.",
+  "method": "reference_scheduler_names.py for !in1/!in3/lop0/lop1/!kl1/!kl3; Kuluu key-drive routine_census",
+  "reference_counts": {
+    "equip": "one !in3 (Aegis, loop lop1) or !in1 (Mandau, loop lop0); the short !inN row is sometimes missed and the loop row is the witness",
+    "unequip": "loop ends, no !kl",
+    "invisible_on": "one !kl3 or !kl1, loop ends",
+    "invisible_off": "one loop start",
+    "zone_in": "one loop start",
+    "engage": 0,
+    "disengage": 0,
+    "loop_drawn_and_stowed": "both"
+  },
+  "second_player": "Both clients: the other player's body panned off the left edge gives one !kl1 and ends lop0; panned back gives one !in1. Panned off the right edge gives nothing and the loop runs on.",
+  "event": "Both clients: !cs 200 with the loop running starts no !kl1 and no !in1, and the aura stays. This event does not hide the player, so event hide is not observed.",
+  "evidence": "artifacts/implement-084c-w676/f6s0.67.121/ and artifacts/implement-084c-w659/"
+}
