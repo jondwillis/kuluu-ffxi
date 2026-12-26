@@ -4097,6 +4097,12 @@ impl EventVm {
                 // host arms its hold from the drained cue.
                 OP_EMOT => {
                     let actor = ActorLookup(self.eventgetcode2(EMOT_ACTOR_OFS));
+                    // Like 0x99, it yields while the actor's one animation slot is busy.
+                    if self.actor_resolved(actor) && self.emote_running(actor) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
                     if self.actor_resolved(actor) {
                         // The gathering events hold the emote id in the low
                         // byte and 0 above it. Reading the next byte as the
@@ -4122,9 +4128,18 @@ impl EventVm {
                     self.parked_on_action_hold = false;
                     self.advance(op);
                 }
-                // No recorded event plays 0x63 yet, so its operand layout is
-                // unobserved and it still advances without a cue.
-                OP_PLAYANIM => self.advance(op),
+                // 0x63 yields while the event entity's animation slot is busy. It
+                // then stores its work value as a motion package number and plays
+                // that package's `emot` routine, not an emote id, so it emits no
+                // [`EventCue::Emote`]. No shipped event reaches it.
+                OP_PLAYANIM => {
+                    if self.emote_running(ActorLookup::EVENT_ENTITY) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
+                    self.advance(op);
+                }
 
                 // XiEvent MAPSCHEDULOR (research/XiEvents/OpCodes/0x002D.md): start the
                 // zone-level routine `key`, waited on by 0x54. Kuluu resolves `key` out
@@ -7707,6 +7722,43 @@ mod tests {
             StepResult::Done,
             "the file routine still runs, and 0x99 does not wait for it"
         );
+    }
+
+    /// A second 0x6E on an actor whose emote still holds it yields until the hold is gone.
+    #[test]
+    fn a_second_emote_waits_for_the_first() {
+        const WAVE: u32 = 8;
+        let player = ActorLookup(0x7FFF_FFF0);
+        let mut data = vec![];
+        for _ in 0..2 {
+            data.push(OP_EMOT);
+            data.extend_from_slice(&player.0.to_le_bytes());
+            data.extend_from_slice(&REF0);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![WAVE]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_cues().len(), 1, "only the first emote has started");
+        e.hold_action_pending(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.release_action_hold(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues().len(), 1);
+    }
+
+    /// 0x63 yields on the event entity's busy animation slot, then advances with no cue.
+    #[test]
+    fn playanim_waits_for_the_event_entitys_emote() {
+        let size = OPCODE_META[OP_PLAYANIM as usize].size as usize;
+        let mut data = vec![OP_PLAYANIM];
+        data.resize(size, 0);
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        event.hold_action_pending(ActorLookup::EVENT_ENTITY, EMOTE_ANIMATION_KEY);
+        assert_eq!(event.step(), StepResult::Waiting);
+        event.release_action_hold(ActorLookup::EVENT_ENTITY, EMOTE_ANIMATION_KEY);
+        assert_eq!(event.step(), StepResult::Done);
+        assert!(event.take_cues().is_empty());
     }
 
     #[test]
