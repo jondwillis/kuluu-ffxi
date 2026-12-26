@@ -890,6 +890,16 @@
    "bead": "kuluu-next-f6s0.27.5.5",
    "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/race_lineup_ref_vs_kuluu.png",
    "identity": "084c-w696-5434f66d7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws camera-space banner and countdown elements mirrored top to bottom, and places DAT -y below the centre. A fix is committed, not built or checked.",
+   "bead": "kuluu-next-f6s0.27.5.6",
+   "evidence": "docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json; artifacts/implement-084c-w712/reference_banner_sheet.png; artifacts/implement-084c-w712/s24_start_banner.png",
+   "identity": "084c-w712-f901c428c"
   }
  ]
 }

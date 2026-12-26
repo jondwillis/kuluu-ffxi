@@ -33,6 +33,9 @@
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
   ],
+  "chocobo race/banners": [
+   {"path": "artifacts/implement-084c-w712/reference_banner_sheet.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json", "note": "Chocobo Races title, countdown 3/2/1 and START, zone 70 event 210"}
+  ],
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
