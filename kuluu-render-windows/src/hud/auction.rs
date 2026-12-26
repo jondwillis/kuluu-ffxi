@@ -15,6 +15,7 @@ use ffxi_proto::decode::AugmentBadges;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::HashMap;
 
+use ffxi_dat::item_dat::LogArticle;
 use ffxi_dat::MenuTextTable;
 
 use crate::hud::bazaar_view::group_digits;
@@ -1975,7 +1976,7 @@ fn frame_model(
             });
             model.confirm = Some(ConfirmModel {
                 text: bid_confirm_text(
-                    &item_wording(state, *item_no, *stack, false),
+                    &definite_item_wording(state, *item_no, *stack),
                     spinner.value,
                 ),
                 cursor: *cursor,
@@ -2219,7 +2220,7 @@ pub struct ItemFacts {
     /// The plural chat-log name ("bags of San d'Orian flour").
     pub log_plural: String,
     /// The log name's indefinite article, when the DAT records one.
-    pub article: Option<&'static str>,
+    pub article: Option<LogArticle>,
     /// The item DAT flags; `None` when the DAT has no record.
     pub flags: Option<u16>,
     /// The item DAT type word; 0 when the DAT has no record.
@@ -2360,9 +2361,21 @@ pub fn item_wording(
         return item_name(item_no);
     }
     match facts.article.filter(|_| articled && !stack) {
-        Some(article) => format!("{article} {name}"),
+        Some(article) => format!("{} {name}", article.word()),
         None => name.clone(),
     }
+}
+
+/// The wording that follows "the", where a paired item keeps its counter.
+pub fn definite_item_wording(state: &AuctionScreenState, item_no: u16, stack: bool) -> String {
+    let name = item_wording(state, item_no, stack, false);
+    let counter = state
+        .item_facts
+        .get(&item_no)
+        .and_then(|facts| facts.article)
+        .filter(|_| !stack)
+        .map_or("", LogArticle::counter);
+    format!("{counter}{name}")
 }
 
 /// Fills `item_facts` for the listed and sellable items once the item DAT is
@@ -2402,9 +2415,7 @@ fn cache_listing_facts(
             let facts = table
                 .lookup(id)
                 .map(|s| ItemFacts {
-                    article: table
-                        .log_article(id)
-                        .map(ffxi_dat::item_dat::LogArticle::word),
+                    article: table.log_article(id),
                     ..ItemFacts::from_static(&s)
                 })
                 .unwrap_or_default();

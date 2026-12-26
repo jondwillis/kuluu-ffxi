@@ -38,7 +38,7 @@ fn flour_and_hide_facts() -> AuctionScreenState {
         ItemFacts {
             log_name: "bag of San d'Orian flour".into(),
             log_plural: "bags of San d'Orian flour".into(),
-            article: Some("a"),
+            article: Some(LogArticle::A),
             ..Default::default()
         },
     );
@@ -47,7 +47,7 @@ fn flour_and_hide_facts() -> AuctionScreenState {
         ItemFacts {
             log_name: "rabbit hide".into(),
             log_plural: "rabbit hides".into(),
-            article: Some("a"),
+            article: Some(LogArticle::A),
             ..Default::default()
         },
     );
@@ -73,6 +73,32 @@ fn prompts_use_the_log_name_with_its_article_or_the_plural_for_a_stack() {
     assert_eq!(
         item_wording(&AuctionScreenState::default(), 856, false, true),
         item_name(856)
+    );
+}
+
+#[test]
+fn the_bid_question_keeps_the_counter_of_a_paired_item() {
+    let mut state = flour_and_hide_facts();
+    state.item_facts.insert(
+        16385,
+        ItemFacts {
+            log_name: "cesti".into(),
+            log_plural: "cesti".into(),
+            article: Some(LogArticle::PairOf),
+            ..Default::default()
+        },
+    );
+    assert_eq!(
+        bid_confirm_text(&definite_item_wording(&state, 16385, false), 1),
+        "Make a bid of 1 gil for the pair of cesti?"
+    );
+    assert_eq!(
+        bid_confirm_text(&definite_item_wording(&state, 856, false), 3),
+        "Make a bid of 3 gil for the rabbit hide?"
+    );
+    assert_eq!(
+        place_confirm_text(&item_wording(&state, 16385, false, true), 5),
+        "Place a pair of cesti up on auction for 5 gil?"
     );
 }
 
