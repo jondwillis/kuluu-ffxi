@@ -2918,6 +2918,7 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::graphics_settings::GraphicsField;
 
     fn snapshot_with_shells(slots: [bool; 2]) -> kuluu_snapshot::SceneSnapshot {
         use kuluu_snapshot::{

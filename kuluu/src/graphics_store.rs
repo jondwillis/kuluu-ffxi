@@ -54,7 +54,7 @@ impl GraphicsStore {
     pub fn load(&self) -> Result<Option<StoredSettings>> {
         match std::fs::read(&self.path) {
             Ok(bytes) => {
-                let settings = parse_graphics_settings(&bytes)
+                let settings = parse_stored_settings(&bytes)
                     .with_context(|| format!("parse {}", self.path.display()))?;
                 Ok(Some(settings))
             }
@@ -357,7 +357,7 @@ mod tests {
         p
     }
 
-    fn parse_graphics(bytes: &[u8]) -> Result<GraphicsSettings> {
+    fn parse_graphics(bytes: &[u8]) -> anyhow::Result<GraphicsSettings> {
         parse_stored_settings(bytes).map(|stored| stored.graphics)
     }
 
