@@ -561,9 +561,6 @@ fn prepare_distortion_rings(
     mut packed: Local<Vec<u8>>,
 ) {
     *batch = RingBatch::default();
-    if data.draws.elements.is_empty() {
-        return;
-    }
     let Some(operator_cam) = data.operator_cam else {
         return;
     };
@@ -573,6 +570,7 @@ fn prepare_distortion_rings(
     }) else {
         return;
     };
+    // The pipelines queue before the empty check, so the first effect does not compile them.
     let format = target.main_texture_format();
     let samples = msaa.map_or(1, Msaa::samples);
     let ids = match pipelines
@@ -618,6 +616,9 @@ fn prepare_distortion_rings(
             ids
         }
     };
+    if data.draws.elements.is_empty() {
+        return;
+    }
 
     let size = target.main_texture().size();
     let viewport_px = Vec2::new(size.width as f32, size.height as f32);

@@ -918,9 +918,6 @@ fn prepare_distortion_fans(
     (device, queue, pipeline_cache): (Res<RenderDevice>, Res<RenderQueue>, Res<PipelineCache>),
 ) {
     *batch = FanBatch::default();
-    if data.fields.is_empty() {
-        return;
-    }
     let Some(operator_cam) = data.operator_cam else {
         return;
     };
@@ -931,9 +928,9 @@ fn prepare_distortion_fans(
     }) else {
         return;
     };
+    // The pipelines queue before the empty check, so the first effect does not compile them.
     let format = target.main_texture_format();
     let samples = msaa.map_or(1, Msaa::samples);
-    gpu.ensure_copy_target(&device, format);
     let (field_id, copy_id) = match pipelines
         .0
         .iter()
@@ -956,6 +953,11 @@ fn prepare_distortion_fans(
             (field, copy)
         }
     };
+
+    if data.fields.is_empty() {
+        return;
+    }
+    gpu.ensure_copy_target(&device, format);
 
     let size = target.main_texture().size();
     let viewport_px = Vec2::new(size.width as f32, size.height as f32);
