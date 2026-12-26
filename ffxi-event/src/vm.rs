@@ -14,6 +14,7 @@ pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod model_load;
 mod motion_load;
+mod routine_start;
 pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
@@ -1318,12 +1319,10 @@ pub struct EventVm {
     step_elapsed: Option<f32>,
     /// Elapsed seconds at `step_inner` entry, kept after `arm_wait` takes `step_elapsed`.
     run_elapsed: f32,
-    /// A 0x45 scheduler (or a twin) ran earlier in this update's run.
-    /// Reference observation (docs/event-wait-arm-after-scheduler-20261215.json):
-    /// a 0x1C WAIT armed in the same run after a 0x45 already reads two frame
-    /// deltas less than its operand; one armed after any other opcode reads one.
-    /// The reference mechanism behind the second delta is not identified yet.
-    scheduler_started_in_run: bool,
+    /// The last routine this run started makes the reference run its event pass twice in this
+    /// frame, so a 0x1C WAIT armed later in the run loses two frame deltas (`routine_start`).
+    event_pass_repeats: bool,
+    routine_starts: routine_start::RoutineStarts,
     update_yielded: bool,
     /// Transport payload metadata; the shared SENDTAG marker owns its instruction gate.
     pending_ack: Option<PendingTag>,
@@ -1886,7 +1885,8 @@ impl EventVm {
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             run_elapsed: 0.0,
-            scheduler_started_in_run: false,
+            event_pass_repeats: false,
+            routine_starts: Default::default(),
             update_yielded: false,
             pending_ack: None,
             a7_result: 0,
@@ -2882,21 +2882,21 @@ impl EventVm {
         self.pending_ack = Some(tag);
     }
 
-    /// `charge_after_scheduler` is true only for 0x1C: the record behind
-    /// [`Self::scheduler_started_in_run`] covers 0x1C alone, so 0x6F keeps
-    /// one delta until a record covers it.
+    /// `charge_repeated_pass` is true only for 0x1C: the measured sites behind
+    /// [`Self::event_pass_repeats`] cover 0x1C alone, so 0x6F keeps one delta
+    /// until a record covers it.
     fn arm_wait(
         &mut self,
         initial: impl FnOnce(&Self) -> f32,
         advance: usize,
-        charge_after_scheduler: bool,
+        charge_repeated_pass: bool,
     ) -> StepResult {
         let mut remaining = self.task_wait_remaining();
         if remaining < 0.0 {
             remaining = initial(self);
         }
         if let Some(elapsed) = self.step_elapsed.take() {
-            let deltas = if charge_after_scheduler && self.scheduler_started_in_run {
+            let deltas = if charge_repeated_pass && self.event_pass_repeats {
                 2.0
             } else {
                 1.0
@@ -3470,7 +3470,8 @@ impl EventVm {
         self.pending_action_starts.clear();
         self.pending_move_starts.clear();
         self.parked_on_request = false;
-        self.scheduler_started_in_run = false;
+        self.event_pass_repeats = false;
+        self.routine_starts.begin_update();
         if self.finished {
             return self.finish_result();
         }
@@ -4052,6 +4053,7 @@ impl EventVm {
                         // plays only when the actor's own resources hold `key`,
                         // which the VM cannot know, so it arms no hold.
                         if accepted {
+                            self.event_pass_repeats = false;
                             self.pending_action_starts
                                 .push((self.resolve_hold_actor(actor1), key));
                         }
@@ -4226,6 +4228,7 @@ impl EventVm {
                     // the drained cue takes over from the bridge.
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), key));
+                    self.event_pass_repeats = false;
                     self.cues.push(EventCue::ActorMotion {
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(SCHEDULOR_ACTOR2_OFS)),
@@ -4245,16 +4248,17 @@ impl EventVm {
                     let file = dat_id_helper(self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0));
                     let actor1 = ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR1_OFS));
                     let tag = self.fourcc_at(LOADEVENTSCHEDULER2_TAG_OFS);
+                    let dat_id = SCHEDULER_DAT_ID_BASE.wrapping_add(file as u32);
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), tag));
                     self.cues.push(EventCue::Scheduler {
-                        dat_id: SCHEDULER_DAT_ID_BASE.wrapping_add(file as u32),
+                        dat_id,
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR2_OFS)),
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
-                    self.scheduler_started_in_run = true;
+                    self.note_routine_start(dat_id, tag);
                     self.advance(op);
                 }
                 // The 0x45 twins: the same helper and layout, but each on its
@@ -4264,19 +4268,19 @@ impl EventVm {
                 OP_SCHED_TWIN_62 | OP_SCHED_TWIN_9F | OP_SCHED_TWIN_BB | OP_SCHED_TWIN_C5
                 | OP_SCHED_TWIN_CD | OP_SCHED_TWIN_D0 | OP_SCHED_TWIN_D5 => {
                     let base = scheduler_twin_base(op).expect("matched a 0x45 twin");
-                    let file = self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0) as u32;
+                    let dat_id = base + self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0) as u32;
                     let actor1 = ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR1_OFS));
                     let tag = self.fourcc_at(LOADEVENTSCHEDULER2_TAG_OFS);
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), tag));
                     self.cues.push(EventCue::Scheduler {
-                        dat_id: base + file,
+                        dat_id,
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR2_OFS)),
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
-                    self.scheduler_started_in_run = true;
+                    self.note_routine_start(dat_id, tag);
                     self.advance(op);
                 }
                 // 0x50 kills the tag-named action on actor1
