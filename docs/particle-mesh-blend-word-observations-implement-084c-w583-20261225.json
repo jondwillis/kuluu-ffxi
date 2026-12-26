@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-25",
+ "worker": "implement-084c-w583",
+ "beads": ["kuluu-next-4g4t0"],
+ "reference": {"pin": "4cb22de1", "game": "30261102_0"},
+ "method": "Static reading of the element blend-state setter at VA 0x100467e0 and of its callers in the pinned recomp, with its two jump tables read from the unpacked DLL. A scan of the generator chunks of all 52957 DATs of the install. No live draw was captured.",
+ "rule": {
+  "who": "The base element draw builds TEXTUREFACTOR from the element colour and then applies the 0x1E word, so the rule holds for every element class that uses that draw, projected or not.",
+  "state_by_low_byte": {
+   "0x00": "ONE / ZERO",
+   "0x03, 0x44": "SRCALPHA / INVSRCALPHA",
+   "0x41, 0x42, 0x43, 0x62": "SRCALPHA / ONE with BLENDOP REVSUBTRACT (one shared path)",
+   "0x46, 0x47": "ZERO / INVSRCALPHA",
+   "0x48": "SRCALPHA / ONE, and the setter reports the additive case to its caller",
+   "0x49": "SRCALPHA / ONE. The textured D3m draw then replaces it with DESTCOLOR / SRCALPHA.",
+   "0x64": "SRCALPHA / INVSRCALPHA, fixed alpha",
+   "0x68": "SRCALPHA / ONE, fixed alpha",
+   "other": "The setter changes no blend factor."
+  },
+  "fixed_alpha": "0x64 and 0x68 replace the TEXTUREFACTOR alpha with twice the high byte, at most 0xFF. 0x62 replaces it with the high byte itself, not doubled. The replaced value held the keyframe, weather and distance factors, so those no longer change the alpha."
+ },
+ "shipped_generators": {
+  "columns": ["low byte", "mesh", "sprite", "weighted", "ring", "null", "ground-projected"],
+  "rows": [
+   ["0x41", 497, 5, 4, 3, 0, 0],
+   ["0x42", 1203, 117, 180, 116, 0, 0],
+   ["0x43", 44, 0, 0, 0, 0, 0],
+   ["0x44", 56662, 9534, 872, 626, 53, 216],
+   ["0x46", 95, 5, 0, 2, 0, 0],
+   ["0x47", 1, 11, 0, 0, 0, 0],
+   ["0x48", 29260, 10462, 166, 95, 1737, 39],
+   ["0x49", 60, 0, 0, 0, 0, 0],
+   ["0x4b", 1, 0, 0, 0, 0, 0],
+   ["0x4c", 2, 0, 0, 0, 0, 0],
+   ["0x62", 0, 1, 0, 0, 0, 0],
+   ["0x64", 1210, 0, 243, 0, 0, 7],
+   ["0x68", 10, 0, 0, 0, 0, 18],
+   ["0x6c", 2, 0, 0, 0, 0, 0],
+   ["0x74", 1, 0, 0, 0, 0, 0],
+   ["0x84", 4, 0, 0, 0, 0, 0]
+  ],
+  "note": "Counts are generator chunks, with the copies that different files hold. Sound, light, distortion and lens-flare generators are left out. No shipped word sets the opaque bit 0x10 except 0x74 (one mesh). Words with a high byte: 0x62 (0x2862), 0x64 (0x1e64 to 0x8064), 0x68 (0x0868 to 0x8068), 0x6c (0x146c)."
+ },
+ "kuluu_before": "0x43 and 0x47 drew as alpha blend. 0x43 and 0x62 did not take the reverse-subtract state. The fixed alpha reached projected elements only, and 0x62 had none. 0x49 drew as alpha blend off the textured D3m path.",
+ "open": [
+  "Fixed alpha is a static claim. It changes elements whose authored or keyframed alpha is not the fixed value, and needs one paired frame.",
+  "0x41 keeps the multiply approximation in Kuluu (509 generators). The static table gives it the same state as 0x42.",
+  "0x4b, 0x4c, 0x6c, 0x74 and 0x84 (10 generators) inherit the previous blend factors in the reference. Kuluu draws them as alpha blend.",
+  "The reference reports only 0x48 to its caller as additive. Kuluu picks black fog for every additive element, including 0x68 and 0x49 off the textured D3m path (the latter keeps zone fog after this change)."
+ ]
+}

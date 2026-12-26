@@ -112,13 +112,11 @@ impl Footprint {
     }
 }
 
-/// The alpha of a projected element's colour. Its mesh blend word can fix it, and the ground pass
-/// then draws with the same value.
+/// The alpha of an element's colour. Its blend word can fix it, which replaces the keyframe,
+/// weather and distance factors. The ground pass of a projected element draws with the same value.
 pub(super) fn element_alpha(def: &ParticleGeneratorDef, drawn: f32) -> f32 {
-    match def.fixed_blend_alpha {
-        Some(alpha) if def.zone_projected => f32::from(alpha) / f32::from(u8::MAX),
-        _ => drawn,
-    }
+    def.fixed_blend_alpha
+        .map_or(drawn, |alpha| f32::from(alpha) / f32::from(u8::MAX))
 }
 
 /// Draws `g`'s footprint for the current scene projection and the floor under its first element.
@@ -196,14 +194,14 @@ mod tests {
 
     /// Leviathan's `nam3` (ROM/118/61.DAT) has the mesh blend word 0x5068.
     #[test]
-    fn a_fixed_alpha_word_replaces_the_alpha_of_a_projected_element_only() {
+    fn a_fixed_alpha_word_replaces_the_element_alpha() {
         let def = |zone_projected| ParticleGeneratorDef {
             zone_projected,
             fixed_blend_alpha: Some(0xA0),
             ..default()
         };
         assert_eq!(element_alpha(&def(true), 0.1), 160.0 / 255.0);
-        assert_eq!(element_alpha(&def(false), 0.1), 0.1);
+        assert_eq!(element_alpha(&def(false), 0.1), 160.0 / 255.0);
         assert_eq!(element_alpha(&ParticleGeneratorDef::default(), 0.1), 0.1);
     }
 

@@ -41,17 +41,19 @@ const PREMULTIPLY_REVERSE_SUBTRACT: f32 = 3.0;
 // darkening_layer). A textured MMB at the same byte draws the Ru'Aun Gardens warp ring
 // glyphs the same way (docs/zone-immediate-generator-observations-20261222.json). An untextured
 // MMB at the same byte draws the Selbina water band `scol`
-// (docs/selbina-water-draw-order-implement-c399-w47-20261224.json). The other subtract bytes
-// keep the multiply approximation; no reference draw covers them yet.
-const D3M_BLEND_BYTE_42: u8 = 0x42;
+// (docs/selbina-water-draw-order-implement-c399-w47-20261224.json). Bytes 0x43 and 0x62 take the
+// same state by static reading
+// (docs/particle-mesh-blend-word-observations-implement-084c-w583-20261225.json). Byte 0x41 keeps
+// the multiply approximation.
+const REVERSE_SUBTRACT_BLEND_BYTES: [u8; 3] = [0x42, 0x43, 0x62];
 
-/// Whether an element subtracts from the destination as blend byte 0x42 does.
+/// Whether an element draws with the reverse-subtract state.
 pub(crate) fn d3m_reverse_subtract_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
     matches!(
         path,
         D3mDrawPath::D3m | D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured
     ) && def.blend == ParticleBlend::Subtract
-        && def.blend_byte == D3M_BLEND_BYTE_42
+        && REVERSE_SUBTRACT_BLEND_BYTES.contains(&def.blend_byte)
 }
 
 /// The reverse-subtract colour blend: `dst - src`, with the fragment premultiplying `rgb * a`.
@@ -256,7 +258,7 @@ pub struct FfxiParticleMaterial {
     sky_sorted: bool,
     // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
     dest_color: bool,
-    // Blend byte 0x42 (d3m_reverse_subtract_blend): the blend subtracts the premultiplied source.
+    // d3m_reverse_subtract_blend: the blend subtracts the premultiplied source.
     reverse_subtract: bool,
     // `ParticleBlend::Darken`: the blend only scales the destination down.
     darken: bool,
@@ -294,7 +296,14 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
     }
 }
 
-fn def_blend_mode(def: &ParticleGeneratorDef) -> D3mBlendMode {
+// Blend byte 0x49 sets SRCALPHA / ONE on the element. Only the textured D3m draw replaces that
+// state (d3m_dest_color_blend); the other draw paths stay additive.
+const ADDITIVE_BLEND_BYTE_49: u8 = 0x49;
+
+fn def_blend_mode(def: &ParticleGeneratorDef, path: D3mDrawPath) -> D3mBlendMode {
+    if def.blend_byte == ADDITIVE_BLEND_BYTE_49 && path != D3mDrawPath::D3m && !def.zone_projected {
+        return D3mBlendMode::Additive;
+    }
     match def.blend {
         ParticleBlend::Additive => D3mBlendMode::Additive,
         ParticleBlend::Blend | ParticleBlend::Darken => D3mBlendMode::Blended,
@@ -327,7 +336,7 @@ impl FfxiParticleMaterial {
         };
         let mut part = self.clone();
         part.data.params.z = f32::from(ignores_texture_alpha(def, path));
-        part.data.params.w = path.stage_selector(def_blend_mode(def));
+        part.data.params.w = path.stage_selector(def_blend_mode(def, path));
         part.texture = texture;
         part.sort_bias += index as f32 * MESH_PART_SORT_STEP;
         part
@@ -350,7 +359,7 @@ impl FfxiParticleMaterial {
             *def
         };
         let mut material = Self::new(
-            def_blend_mode(&blended),
+            def_blend_mode(&blended, path),
             texture,
             ParticleFog::for_def(&blended),
             transparent_sort_bias(def, dat_offset),
@@ -1167,6 +1176,18 @@ mod tests {
     }
 
     #[test]
+    fn blend_byte_49_is_additive_off_the_textured_d3m_path() {
+        let def = ParticleGeneratorDef {
+            blend: ParticleBlend::Blend,
+            blend_byte: 0x49,
+            ..Default::default()
+        };
+        let material = |path| FfxiParticleMaterial::for_def(&def, None, 0, path);
+        assert_eq!(material(D3mDrawPath::Mmb).alpha_mode, AlphaMode::Add);
+        assert_eq!(material(D3mDrawPath::D3m).alpha_mode, AlphaMode::Blend);
+    }
+
+    #[test]
     fn untextured_mmb_at_blend_42_reverse_subtracts_the_premultiplied_source() {
         let material = |blend_byte| {
             FfxiParticleMaterial::for_def(
@@ -1185,7 +1206,11 @@ mod tests {
         assert_eq!(band.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
         assert_eq!(band.data.params.w, PATH_D3M_UNTEXTURED);
         assert!(band.byte_space_eligible());
-        for other_byte in [0x00, 0x41, 0x43] {
+        for listed_byte in [0x43, 0x62] {
+            let listed = material(listed_byte);
+            assert!(FfxiParticleMaterialKey::from(&listed).reverse_subtract);
+        }
+        for other_byte in [0x00, 0x41] {
             let other = material(other_byte);
             assert!(!FfxiParticleMaterialKey::from(&other).reverse_subtract);
             assert_eq!(other.data.params.x, PREMULTIPLY_MULTIPLY);
