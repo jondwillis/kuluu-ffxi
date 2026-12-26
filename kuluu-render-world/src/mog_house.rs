@@ -31,7 +31,9 @@ use ffxi_dat::furnishing::{
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
-use kuluu_render_actors::ffxi_actor_render::{spawn_prop_actors, tick_prop_actors, PropActorLoad};
+use kuluu_render_actors::ffxi_actor_render::{
+    colour_prop_actors, spawn_prop_actors, tick_prop_actors, PropActorLoad,
+};
 use kuluu_render_gfx::action_assets::{
     parse_action_bytes, ActionAssets, ActorAutoRunEffects, EffectFileLoad,
 };
@@ -68,6 +70,7 @@ impl Plugin for PlacedFurnitureViewPlugin {
                 request_furniture_models,
                 spawn_prop_actors,
                 tick_prop_actors,
+                colour_prop_actors,
             )
                 .chain()
                 .in_set(PlacedFurnitureSet)
