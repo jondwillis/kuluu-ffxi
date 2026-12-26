@@ -2,6 +2,7 @@
 name = "kuluu-render-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
@@ -34,3 +35,6 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 
 [dev-dependencies]
 ffxi-dat = { path = "../ffxi-dat", features = ["test-support"] }
+
+[lints]
+workspace = true

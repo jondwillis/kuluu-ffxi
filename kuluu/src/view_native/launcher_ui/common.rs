@@ -1,5 +1,6 @@
 use bevy::app::PropagateOver;
 use bevy::ecs::hierarchy::ChildOf;
+use bevy::ecs::system::SystemParam;
 use bevy::feathers::controls::{ButtonVariant, FeathersButton};
 use bevy::feathers::font_styles::InheritableFont;
 use bevy::feathers::theme::ThemedText;
@@ -26,6 +27,7 @@ use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
 use bevy::ecs::hierarchy::ChildSpawnerCommands;
 use bevy::ecs::system::EntityCommands;
 
+use super::lobby::LobbyPromptOpen;
 use super::{LauncherState, ServerInfo};
 
 #[derive(Clone)]
@@ -601,6 +603,31 @@ pub(super) struct ChipDelete(pub(super) Entity);
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct CommitSendsEnter;
 
+/// On a screen whose own cursor the pad directions move, as the arrow keys do.
+#[derive(Component, Debug, Default, Clone, Copy)]
+pub(super) struct OwnsPadDirections;
+
+/// Whether an [`OwnsPadDirections`] screen has the input now. The character
+/// list stays drawn under the screens and boxes opened over it, so its marker
+/// alone does not say so.
+#[derive(SystemParam)]
+pub(super) struct PadDirectionOwner<'w, 's> {
+    screens: Query<'w, 's, (), With<OwnsPadDirections>>,
+    state: Option<Res<'w, State<LauncherState>>>,
+    prompt: Option<Res<'w, LobbyPromptOpen>>,
+}
+
+impl PadDirectionOwner<'_, '_> {
+    pub(super) fn claimed(&self) -> bool {
+        !self.screens.is_empty()
+            && self
+                .state
+                .as_ref()
+                .is_some_and(|state| *state.get() == LauncherState::CharList)
+            && !self.prompt.as_ref().is_some_and(|prompt| prompt.0)
+    }
+}
+
 /// On a delete button while pad delete is armed on its chip.
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct ArmedDeleteCue;
@@ -711,7 +738,7 @@ fn activation_for(is_button: bool, is_toggle: bool, disabled: bool) -> Activatio
 /// and the widgets' own hover styling stay the single visual) and confirms
 /// through each widget's own trigger, falling back to the Enter/Escape every
 /// screen already handles. Reads only pad messages, so mouse and keyboard are
-/// untouched.
+/// untouched. Directions move no focus while [`PadDirectionOwner`] claims them.
 pub(super) fn launcher_focus_nav_system(
     mut nav: MessageReader<LauncherNav>,
     mut mode: ResMut<LauncherFocusMode>,
@@ -738,6 +765,7 @@ pub(super) fn launcher_focus_nav_system(
     mut keys: MessageWriter<KeyboardInput>,
     mut commands: Commands,
     mut osk: MessageWriter<super::steam_keyboard::OskRequest>,
+    directions: PadDirectionOwner,
 ) {
     let Ok(window) = windows.single() else {
         return;
@@ -760,7 +788,7 @@ pub(super) fn launcher_focus_nav_system(
         match outcome {
             NavOutcome::Nothing | NavOutcome::Page(_) => {}
             NavOutcome::MoveFocus(dir) => {
-                if moved {
+                if moved || directions.claimed() {
                     continue;
                 }
                 moved = true;

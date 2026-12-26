@@ -2,6 +2,7 @@
 name = "kuluu-render"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
@@ -15,7 +16,7 @@ default = []
 # SDK/toolchain setup: CONTRIBUTING.md#optional-dlss-and-neural-uplift-builds.
 dlss = ["bevy/dlss", "kuluu-render-gfx/dlss"]
 # Experimental Windows NR requires SR's NGX static library in the link graph.
-enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr", "kuluu-render-core/enhanced-neural-uplift", "kuluu-render-gfx/enhanced-neural-uplift"]
+enhanced-neural-uplift = ["dlss", "kuluu-render-core/enhanced-neural-uplift", "kuluu-render-gfx/enhanced-neural-uplift"]
 # Enhanced (non-retail) mouse-over tooltips on the status-effect ribbon showing
 # each buff's name. Retail has no such tooltip; the info comes from the scraped
 # status-effect name table.
@@ -92,7 +93,6 @@ debug-menu = ["kuluu-render-windows/debug-menu"]
 # the workspace bevy (full default features) for the native build.
 
 [dependencies]
-web-time = "1"
 # `serialize` enables serde derives on `KeyCode`, `Modifiers` modifiers, and
 # the rest of `bevy_input` — needed by `keybinds::KeyBind` so the on-disk
 # `keybinds.json` can name keys (`"KeyW"`, `"Numpad8"`, etc.) without a
@@ -102,35 +102,22 @@ web-time = "1"
 bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
 kuluu-snapshot = { path = "../kuluu-snapshot" }
 ffxi-dat = { path = "../ffxi-dat" }
-# The cutscene staging contracts (`cutscene.rs`): the fade scheduler's DAT id and
-# FourCC tags are the event VM's, matched here rather than re-typed.
-ffxi-event = { path = "../ffxi-event" }
 # Phase 3 faithful character render path: pure-Rust XIM port of per-joint
 # world pose (`skeleton_instance`), the 8-slot animation coordinator
 # (`animation`), and animation *selection* (`actor_state`). Glam-only, no
 # Bevy — `ffxi_actor_render` adapts its glam `Mat4` pose into the custom
 # skinned material's bone uniform.
 ffxi-actor = { path = "../ffxi-actor" }
-# Compile-time name tables (spell / ability / item id → English name)
-# scraped from LSB SQL. The HUD's menu modules — Equipment (Stage 1),
-# Magic / Abilities (Stage 2), Items (Stage 3) — look up display
-# strings here so SceneSnapshot stays small (carries u16 ids only).
-ffxi-proto = { path = "../ffxi-proto" }
-ffxi-vocab = { path = "../ffxi-vocab" }
-serde = { workspace = true }
-# Diagnostic lines (target "mob_hp") in the nameplate billboard system.
-tracing = { workspace = true }
-# Local-timezone civil date for the Current Time menu's Earth-time chat line
-# (hud/vana_clock.rs). `clock` only — no serde/oldtime; on wasm (no wasmbind)
-# chrono's Local stubs to UTC, which is acceptable for the browser viewer.
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
-# Glyph rasterizer for the 3D nameplate billboards. Bevy's text path is
-# locked to the 2D pipeline (UI / Text2d), which doesn't depth-test
-# against 3D meshes — so for true world-space occluded labels we
-# rasterize text → Image ourselves and stamp it onto a 3D quad. ab_glyph
-# is already a transitive dep (bevy_text pulls it in); declaring it
-# directly keeps that path stable across future Bevy version bumps.
-ab_glyph = "0.2"
+# Why the layer crates take their external dependencies:
+# - ffxi-audio: ADPCM/PCM decoders for the local install's `.bgw` / `.spw`, native
+#   only. Bevy builds rodio without decoders, so audio.rs feeds it pre-decoded f32.
+# - chrono: the local civil date of the Current Time menu's Earth-time chat line.
+#   `clock` only; on wasm (no wasmbind) chrono's Local stubs to UTC.
+# - ab_glyph: rasterizes the 3D nameplate billboards. Bevy's text path is 2D only,
+#   so occluded world-space labels are drawn to an image and put on a quad.
+# - wgpu: a few raw types Bevy does not re-export; share Bevy's version.
+# - uuid: a stable id for the picking pointer of the render-scale target.
+#   `from_u128` only, so no getrandom.
 # The layer crates; this crate composes their plugins.
 kuluu-render-core = { path = "../kuluu-render-core" }
 kuluu-render-gfx = { path = "../kuluu-render-gfx" }
@@ -140,27 +127,12 @@ kuluu-render-effects = { path = "../kuluu-render-effects" }
 kuluu-render-world = { path = "../kuluu-render-world" }
 kuluu-render-windows = { path = "../kuluu-render-windows" }
 
-# Native-only: ADPCM/PCM decoders for `.bgw` / `.spw`. The audio plugin
-# (see `audio.rs`) reads BGM tracks from the local install in response
-# to LSB's 0x05F music-change packets. wasm has no local install to
-# read from; a browser viewer would have to receive pre-decoded PCM
-# over the websocket if/when that's wanted.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-ffxi-audio = { path = "../ffxi-audio" }
-# Share Bevy's wgpu version.
-# graphics/dlss_nr.rs names a few raw wgpu types that bevy does not re-export
-# (TextureTransition/TextureUses). Native-only; wasm never sees it.
-wgpu = { version = "30", default-features = false, features = ["std"] }
-# Stable id for the synthetic picking pointer that bridges window-space mouse
-# input onto the off-screen render-scale target (graphics::render_scale, which
-# is itself native-only). from_u128 only — no getrandom needed.
-uuid = { version = "1", default-features = false }
-# We bypass rodio's format detection entirely (see audio.rs ::
-# `RawPcmSource`) because Bevy 0.17 builds rodio without any
-# decoder features. So no hound dep needed — we feed rodio
-# pre-decoded f32 samples directly.
-
 [dev-dependencies]
+# Test-only: the tables and names that the tests under tests/ look up.
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+# The capture tests name raw wgpu types. Share Bevy's wgpu version.
+wgpu = { version = "30", default-features = false, features = ["std"] }
 # JSON round-trip test for `GraphicsSettings`. Not in the runtime deps:
 # the resource itself only needs `serde` derives; serialization is the
 # `kuluu::graphics_store` layer's concern.
@@ -177,6 +149,5 @@ kuluu-render-effects = { path = "../kuluu-render-effects", features = ["test-sup
 kuluu-render-world = { path = "../kuluu-render-world", features = ["test-support"] }
 kuluu-render-windows = { path = "../kuluu-render-windows", features = ["test-support"] }
 
-[target.'cfg(target_os = "windows")'.dependencies]
-# The optional Neural Uplift FFI loads Windows DLLs.
-kuluu-dlss-nr = { path = "../kuluu-dlss-nr", optional = true }
+[lints]
+workspace = true

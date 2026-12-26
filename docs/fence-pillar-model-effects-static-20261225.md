@@ -23,6 +23,19 @@ Source: static reading of the reference at pin 4cb22de1, game 30261102_0
 
 The glow pulse in the reference comes from this data. Kuluu adds no wave of its own.
 
+## Mog House furnishings
+
+Source: static reading of the reference, game 30261102_0 (kuluu-next-dwfc.25). Not run live.
+
+- A resource file is read and its meshes are prepared in one synchronous call (VA 0x100731B0).
+  The mesh load pass doubles vertex bytes only while the zone renderer's zone-read flag is set.
+- That flag is set and cleared by the zone DAT read (VA 0x10179D90).
+- A furnishing actor reads its model file when it is made (VA 0x101CE980). The room's per-frame
+  update (VA 0x101D5FF0, in the in-game state) or Layout makes it, once an item is placed.
+- The room's constructor reads only the furnishing table (file 0x809A, VA 0x101D46F0).
+- Furnishing models are thus read on demand, and their effect meshes keep the authored bytes.
+  A plant's model is read the same way (VA 0x101CF030).
+
 ## Computed
 
 A pixel model of a blue pillar at 70.5 px per yalm, minimum/median/maximum over a pass:

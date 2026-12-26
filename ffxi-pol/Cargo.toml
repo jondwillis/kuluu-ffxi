@@ -2,6 +2,7 @@
 name = "ffxi-pol"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "The PlayOnline account services (profile and chat) as a client library: cipher suite, key agreement, transaction framing, lobby session derivation."
 
@@ -18,3 +19,6 @@ tracing.workspace = true
 [features]
 default = ["client"]
 client = []
+
+[lints]
+workspace = true

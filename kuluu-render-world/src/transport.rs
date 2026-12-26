@@ -18,7 +18,7 @@ use {
         vana_time::VanaClock,
     },
     kuluu_render_gfx::{
-        action_assets::{ActionAssets, ActorAutoRunEffects, EffectFileLoad},
+        action_assets::{ActionAssets, ActorAutoRunEffects},
         dat_mmb::LoadMmbRequest,
     },
 };
@@ -58,11 +58,7 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
         meshes: hull_mesh_chunks(&bytes),
         routines: Vec::new(),
         paths: HashMap::new(),
-        effects: crate::mog_house::auto_run_effects(&bytes).map(|mut effects| {
-            // A ship's model is read on demand, so its meshes keep their authored colour.
-            Arc::make_mut(&mut effects).apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
-            effects
-        }),
+        effects: crate::mog_house::auto_run_effects(&bytes),
     };
     for chunk in walk(&bytes).filter_map(Result::ok) {
         match ChunkKind::from_u8(chunk.kind) {

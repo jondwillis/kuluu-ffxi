@@ -2,6 +2,7 @@
 name = "kuluu-session"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "The Tokio FFXI session runtime for LSB/Phoenix servers: supervisor/reactor/session pipeline, auth/lobby/map transports, SessionState, and the wire-snapshot translation. No rendering — the Bevy client lives in kuluu."
 
@@ -65,3 +66,6 @@ tracing-subscriber.workspace = true
 # Browser fishing accepts explicit host seeds without requiring that backend.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rand = { workspace = true, features = ["std_rng", "sys_rng"] }
+
+[lints]
+workspace = true

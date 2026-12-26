@@ -2,6 +2,7 @@
 name = "kuluu-dlss-nr"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
@@ -31,3 +32,6 @@ wgpu = { version = "30", default-features = false, features = ["std", "vulkan"] 
 # public `Handle` trait: ash handle tuple fields are private, so raw u64
 # extraction goes through `as_raw()`.
 ash = "0.38"
+
+[lints]
+workspace = true
