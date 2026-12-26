@@ -41,6 +41,7 @@ Add `--volume` for the base and placed volume (0 to 127) of a zone sound generat
 Add `--routines` to list the effect routines and option 0x92 when a hit-phase generator shows no instances.
 Both are read-only. Compare `live_particles` per id, and expect the reference to count each duplicated DAT copy.
 Checked live in both clients 2026-12-05 (survey-67d9-p4). For per-age pairing send `{"query":"particle_census","id":"wta4","elements":true}` on key-drive and run the reference script with `--elements`.
+For routine overlay colour, alpha, U and V offset and frames left per actor, send `{"query":"body_overlay"}` on key-drive.
 For routine start and end times, send `{"query":"routine_census","id":"d1s1"}` on key-drive.
 It pairs with `python3 scripts/reference_scheduler_names.py --port PORT`; see the agent socket reference.
 `!pos` takes `x y z zone` only; a fifth argument is read as a player name.
