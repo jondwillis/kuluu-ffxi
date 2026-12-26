@@ -1024,9 +1024,9 @@
    "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "At equal turn time (1.02 s) the run heading minus the camera heading is 65/58/48 degrees in Kuluu and 76/69/57 in the reference at 0.55/0.7/1.0 s after the turn (Kuluu e7d827663, reference 4cb22de1, 2026-12-26). A 1.18 s Kuluu turn gives the reference values, but the two turn times are not equal.",
+   "reason": "At equal turn time the run heading holds the gap: the reference turns 4.1 degrees a frame from the first turning frame with no ramp; Kuluu 5114af0e3 eases in and out and turns 10 to 14 degrees less.",
    "bead": "kuluu-next-xc79",
-   "evidence": "artifacts/implement-084c-w656/xc79/runs-118.json",
+   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/xc79/",
    "identity": "november"
   },
   {
