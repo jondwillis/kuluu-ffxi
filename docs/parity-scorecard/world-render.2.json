@@ -11590,6 +11590,35 @@
    "bead": "kuluu-next-fk50.30",
    "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
    "identity": "084c-w545-85b1cd17b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Day-fraction position tracks: Dho Gates sow1 aw00, aw21, aw22, aw30, aw40 element positions at two Vana'diel times",
+   "status": "matched",
+   "reason": "Kuluu 839504a3c element positions equal the reference to 0.01 yalm at both times (aw22 height 3.26 near 11:47, 2.37 near 19:00); paired frames alike.",
+   "bead": "kuluu-next-dwfc.4.28",
+   "evidence": "artifacts/implement-084c-w555/census/pz-aw22.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Zone 273 Woh Gates. Reference emits no tps1 or tsb0 element at this pose and draws gr00; Kuluu 839504a3c draws tps1 5 and tsb0 32 and no gr00. Kuluu 85b1cd17b draws the same tps1 and tsb0, so the stage did not cause it. Still frames look alike.",
+   "bead": "kuluu-next-dwfc.4.33",
+   "evidence": "artifacts/implement-084c-w555/census/pz-tps1.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference has 16 xawa, 10 xham, 2 abw0 and 15 ai90 live elements and more ripple rings; Kuluu 839504a3c and 85b1cd17b list none. Cause not traced.",
+   "bead": "kuluu-next-wxpgx",
+   "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
+   "identity": "november"
   }
  ]
 }
