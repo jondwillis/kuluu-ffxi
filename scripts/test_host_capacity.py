@@ -374,6 +374,17 @@ class Reservations(unittest.TestCase):
         self.assertTrue(admitted)
 
 
+class CommandLine(unittest.TestCase):
+    def test_reserve_kuluu_flag_is_refused(self):
+        argv = ["host_capacity.py", "reserve", "--actor", "w1", "--kuluu"]
+        with patch("sys.argv", argv), patch("sys.stderr", new_callable=io.StringIO) as err, \
+                patch.object(capacity, "reserve") as reserve, self.assertRaises(SystemExit) as exit_:
+            capacity.main()
+        self.assertEqual(exit_.exception.code, 2)
+        self.assertIn("--kuluu", err.getvalue())
+        reserve.assert_not_called()
+
+
 class IdleSamples(unittest.TestCase):
     """Snapshots are (idle, total) ticks on 10 CPUs, so a 0.6 idle share is 6 cores."""
 

@@ -1,4 +1,5 @@
 import argparse
+import io
 import json
 import os
 import shutil
@@ -758,6 +759,26 @@ class CompareGoldenTest(unittest.TestCase):
         out = later.golden("g1", directory=self.tmp)
         self.assertEqual(out["mode"], "check")
         self.assertEqual([d["path"] for d in out["diffs"]], ["rows"])
+
+    def test_golden_check_never_writes_with_a_reference_attached(self):
+        self.pair({"menu": "equip"}).golden("g1", ["menu"], directory=self.tmp)
+        golden = Path(self.tmp) / "g1.json"
+        before = golden.read_bytes()
+        out = self.pair({"menu": "equip"}).golden("g1", directory=self.tmp, check=True, side="ref")
+        self.assertEqual((out["mode"], out["sides"], out["match"]), ("check", ["ref"], True))
+        with mock.patch.object(pd, "build_pair", return_value=self.pair({"menu": "items"}, {"menu": "equip"})), \
+                mock.patch.object(pd.trial_timing, "record"), mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            code = pd.main(["golden", "g1", "--side", "ref", "--check", "--dir", str(self.tmp)])
+        self.assertEqual(code, pd.EXIT_MISMATCH)
+        self.assertIn('"live": "items"', err.getvalue())
+        self.assertEqual(golden.read_bytes(), before)
+
+    def test_golden_check_of_both_sides_names_the_side_that_differs(self):
+        self.pair({"menu": "equip"}).golden("g1", ["menu"], directory=self.tmp)
+        step = {"do": "golden", "name": "g1", "dir": str(self.tmp), "check": True}
+        with self.assertRaises(pd.StateMismatch) as ctx:
+            pd.run_step(self.pair({"menu": "equip"}, {"menu": "items"}), step)
+        self.assertEqual([d["side"] for d in json.loads(str(ctx.exception))["diffs"]], ["kuluu"])
 
     def test_golden_check_without_record_is_an_error(self):
         with self.assertRaises(pd.DriveError):

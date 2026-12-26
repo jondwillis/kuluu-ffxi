@@ -13,7 +13,8 @@ Use `--query-first` to check the key-drive port before the timed run.
 `--burst` sends one {"capture_burst":{"dir","fps","count"}} request instead. The client reads
 the window back every frame, encodes PNGs off the render thread, and writes timestamps.json
 itself, with request, readback, and written stamps per frame on its own clock (no host polling).
-It needs a visible window; the per-request route above stays the fallback for an occluded one.
+For an occluded or locked window it renders to an image target for the whole burst (unchecked live);
+the per-request route above stays the fallback.
 """
 import argparse, json, os, socket, struct, sys, time, zlib
 
