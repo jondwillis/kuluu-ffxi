@@ -48,7 +48,9 @@ const OWN_SILHOUETTE_TEXELS_MAX: u32 = 2048;
 
 /// The silhouette spans `2.4 * mss` (`ShadowRenderer::Render`).
 const SILHOUETTE_SPAN_PER_MSS: f32 = 2.4;
-/// The silhouette camera: `pi/16` field of view, `12 * mss` from the actor.
+/// The silhouette camera: `pi/16` field of view, `12 * mss` from the feet, on the side away from
+/// the light. It looks up along the light, so a part draws smaller the higher it is
+/// (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json, `silhouette_camera`).
 const SILHOUETTE_FOV: f32 = PI / 16.0;
 pub(super) const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
 
@@ -81,7 +83,7 @@ fn framing_extent(feet: Vec3, dir: Vec3, corners: &[Vec3; 8]) -> f32 {
         .map(|corner| {
             let rel = *corner - feet;
             let across = rel.dot(right).abs().max(rel.dot(up).abs());
-            (across / edge + rel.dot(toward)) / SILHOUETTE_DISTANCE_PER_MSS
+            (across / edge - rel.dot(toward)) / SILHOUETTE_DISTANCE_PER_MSS
         })
         .fold(light_view_extent(corners, dir), f32::max)
         .max(MIN_MSS)
@@ -144,7 +146,7 @@ impl SilhouetteFrame {
     ) -> Option<Self> {
         let extent = framing_extent(feet, dir, corners);
         let span = SILHOUETTE_SPAN_PER_MSS * extent;
-        let view = Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
+        let view = Transform::from_translation(feet - dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
             .looking_at(feet, Vec3::Y);
         let right = view.right().as_vec3();
         let away = view
@@ -589,6 +591,45 @@ mod tests {
 
         let body = box_corners(Vec3::new(-0.5, 0.0, -0.5), Vec3::new(0.5, 2.0, 0.5));
         assert!((extent_of(&lay(&body)) - light_view_extent(&body, dir)).abs() < 1e-4);
+    }
+
+    /// The ground coordinate and the camera have to agree on both axes, and a high part has to
+    /// land nearer the feet than a parallel projection along the light would put it.
+    #[test]
+    fn a_silhouette_is_seen_from_the_side_away_from_the_light() {
+        const HEIGHT: f32 = 1.8;
+        const PARALLEL_TOLERANCE: f32 = 0.002;
+        let geom = tiled_floor();
+        // A low light is raised to this elevation.
+        let elevation = (PI / 3.0).sin().atan();
+        let dir = Vec3::new(elevation.cos(), elevation.sin(), 0.0);
+        let body = box_corners(Vec3::new(-0.25, 0.0, -0.45), Vec3::new(0.25, HEIGHT, 0.45));
+        let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, &body, SilhouetteReach::Frame, 1.0)
+            .expect("ground");
+        assert!(laid.view.translation.y < 0.0, "{}", laid.view.translation);
+
+        let extent = light_view_extent(&body, dir);
+        let span = SILHOUETTE_SPAN_PER_MSS * extent;
+        let to_camera = laid.view.to_matrix().inverse();
+        let edge = (SILHOUETTE_FOV * 0.5).tan();
+        let head = to_camera.transform_point3(Vec3::Y * HEIGHT);
+        let length = head.y / (-head.z * edge) * span * 0.5;
+        let frame_gain = SILHOUETTE_SPAN_PER_MSS / (2.0 * edge * SILHOUETTE_DISTANCE_PER_MSS);
+        let parallel = HEIGHT * elevation.cos() * frame_gain;
+        let depth = SILHOUETTE_DISTANCE_PER_MSS * extent;
+        let expected = parallel * depth / (depth + HEIGHT * elevation.sin());
+        assert!((length - expected).abs() < PARALLEL_TOLERANCE, "{length}");
+        assert!(length < parallel * 0.96, "{length} against {parallel}");
+
+        let sampled = laid
+            .ground
+            .positions
+            .iter()
+            .zip(&laid.ground.uvs)
+            .map(|(p, uv)| (Vec3::from_array(*p).dot(*laid.view.right()), uv[0]))
+            .find(|(right, _)| *right > 0.5)
+            .expect("ground to the camera's right");
+        assert!(sampled.1 > 0.5, "{sampled:?}");
     }
 
     #[test]

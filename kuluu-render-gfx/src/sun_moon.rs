@@ -45,34 +45,6 @@ const LIGHT_DISTANCE: f32 = 200.0;
 // Margin under the `> 0.0` sun-up/moon-up tests so a SkyFxOverride-pinned body stays hidden.
 const SKY_FX_BELOW_HORIZON_ALTITUDE: f32 = -0.25;
 
-// research/XIClient Rendering/ShadowRenderer.cpp ShadowRenderer::Init — retail never lets a shadow rake:
-// whenever the light's elevation is shallower than ANGLE_PI_OVER_3 it rewrites the vertical
-// component to `-(sin(ANGLE_PI_OVER_3) * |xz|)` and renormalises, and :75-79 snaps a
-// below-horizon light to a fixed steep vector outright. Without it a low sun stretches every
-// cast shadow across the whole zone at dawn and dusk. research/XIClient/src/XIClient/source/Constants/Floats.cpp Values::ANGLE_PI_OVER_3.
-const SHADOW_ELEVATION_SIN_ARG: f32 = PI / 3.0;
-
-/// Elevation retail's rewrite actually settles at: `sin(ANGLE_PI_OVER_3) * |xz|` over an
-/// unchanged `|xz|` is `atan(sin(ANGLE_PI_OVER_3))`, whatever the light started at.
-pub fn shadow_min_elevation() -> f32 {
-    SHADOW_ELEVATION_SIN_ARG.sin().atan()
-}
-
-/// Ground-projected shadow direction; unsuitable for depth-map self-shadowing.
-pub fn shadow_cast_direction(to_light: Vec3) -> Vec3 {
-    let horizontal = Vec2::new(to_light.x, to_light.z).length();
-    if to_light.y.atan2(horizontal) >= SHADOW_ELEVATION_SIN_ARG {
-        return to_light;
-    }
-    Vec3::new(
-        to_light.x,
-        SHADOW_ELEVATION_SIN_ARG.sin() * horizontal,
-        to_light.z,
-    )
-    .try_normalize()
-    .unwrap_or(Vec3::Y)
-}
-
 // Maps an F1 diffuse brightness k onto a DirectionalLight illuminance so the
 // zone/actor fallback consumers' `k = illuminance / DIR_REF_LUX` recovers it (both
 // use DIR_REF_LUX = 12000.0). Those Bevy lights stay capped at k = 1.0, because
@@ -2071,61 +2043,5 @@ mod tests {
         let a = vana_sky_from_unix(base);
         let b = vana_sky_from_unix(base + 0.1);
         assert!(a.hour != b.hour, "hour did not advance sub-second");
-    }
-
-    #[test]
-    fn shadow_direction_never_rakes_below_retails_minimum_elevation() {
-        // research/XIClient ShadowRenderer.cpp ShadowRenderer::Init rewrites any light shallower than
-        // ANGLE_PI_OVER_3 to sit at atan(sin(ANGLE_PI_OVER_3)) ~= 40.9 degrees, in either
-        // hemisphere.
-        for hour in 0..24 {
-            let to_sun = sun_direction(hour as f32);
-            let clamped = shadow_cast_direction(to_sun);
-            let horizontal = Vec2::new(clamped.x, clamped.z).length();
-            let elevation = clamped.y.atan2(horizontal);
-            assert!(
-                elevation >= shadow_min_elevation() - 1e-4,
-                "hour {hour}: shadow elevation {elevation} below the retail minimum"
-            );
-            assert!(
-                (clamped.length() - 1.0).abs() < 1e-4,
-                "hour {hour}: not unit"
-            );
-        }
-    }
-
-    #[test]
-    fn a_steep_sun_keeps_its_own_direction() {
-        let noon = sun_direction(12.0);
-        assert!(noon.y > 0.9, "noon sun should be near-overhead: {noon}");
-        assert_eq!(shadow_cast_direction(noon), noon);
-    }
-
-    // The predicate and the assignment are two different angles, so a sun already steeper
-    // than the 40.9-degree landing but shallower than the 60-degree test is FLATTENED. A
-    // one-sided clamp would leave hour 9.9 alone and draw shadows ~40% short.
-    #[test]
-    fn a_sun_inside_the_rewrite_band_is_snapped_down_to_the_landing_elevation() {
-        let mid = sun_direction(9.9);
-        let horizontal = Vec2::new(mid.x, mid.z).length();
-        let before = mid.y.atan2(horizontal);
-        assert!(
-            (shadow_min_elevation()..SHADOW_ELEVATION_SIN_ARG).contains(&before),
-            "hour 9.9 should sit inside the rewrite band, got {before}"
-        );
-        let after = shadow_cast_direction(mid);
-        let after_elev = after.y.atan2(Vec2::new(after.x, after.z).length());
-        assert!(
-            (after_elev - shadow_min_elevation()).abs() < 1e-4,
-            "expected the landing elevation, got {after_elev}"
-        );
-    }
-
-    #[test]
-    fn the_lit_sun_direction_is_untouched_by_the_shadow_clamp() {
-        // The clamp must not be folded into sun_direction itself — the 0x2F lit
-        // direction and the cast direction are different vectors at dawn/dusk.
-        let dawn = sun_direction(6.5);
-        assert_ne!(shadow_cast_direction(dawn), dawn);
     }
 }
