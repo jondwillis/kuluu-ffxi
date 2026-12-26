@@ -96,6 +96,7 @@ ABSOLUTE_NODE_REASONS = {
         "equipment_screen/wardrobe_badges": "badge art over the cell corner",
         "gauge": "fill and shading layers over the gauge track",
         "help_desk": "cursor pointer art overlaid on the cursor row",
+        "help_desk_list": "scroll bar on the frame edge with its thumb at the scroll offset, and the cursor pointer art",
         "item_grid": "slot name and stack count drawn over the cell's icon",
         "item_grid/count_art": "digit art drawn from its own coordinates",
         "item_screen": "continue mark in the detail card's corner, which takes no card row",
