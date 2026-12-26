@@ -135,14 +135,6 @@ pub(crate) fn halo_depth_shift(def: &ParticleGeneratorDef) -> f32 {
     }
 }
 
-/// The factor that the near plane, and so every reverse-Z depth of the element, takes for
-/// `shift` at view depth `view_depth`. ffxi_particle.wesl applies the same rule per vertex.
-#[cfg(test)]
-fn near_plane_scale(shift: f32, view_depth: f32) -> f32 {
-    let fade = (1.0 - view_depth / 32.0).max(0.0);
-    1.0 + 0.3 * shift * fade.powi(3)
-}
-
 impl D3mDrawPath {
     fn selector(self) -> f32 {
         match self {
@@ -790,6 +782,7 @@ mod tests {
     // 0.0003 that every blended draw adds, over the camera near of 0.1.
     #[test]
     fn the_near_plane_scale_matches_the_reference_draws() {
+        use kuluu_render_core::element_sort::near_plane_scale;
         let close = |actual: f32, expected: f32| (actual - expected).abs() < 2.0e-4;
         // A gate lamp glow (-0.4) at view depth 3.05: near 0.109185.
         assert!(close(
