@@ -2552,12 +2552,11 @@
   {
    "family": "combat",
    "scenario": "Level-up body glow on a second or later level-up in one session",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "w664 body-box peak blue gain 0.80 to 0.87. w669: the box is mostly banner and sparkle pixels; on the legs below the banner, second level-up: peak 0.84, median of strong frames 0.94 (Kuluu rendered about 3.5 fps, so peaks are sampled coarsely). Kuluu exposes no overlay readback. Not scored matched.",
+   "status": "matched",
+   "reason": "body_overlay readback on two level-ups in one session equals the reference per-frame trace: V 0 to 0.5 in 90 ticks, alpha to 128 by tick 20, colour [71,99,128] held to tick 60, back to [128,128,128] a0 by tick 90. A fourth level-up draws the blue glow on the legs. w669 leg pixel gain median 0.94 (peak 0.84 sampled at 3.5 fps, not re-measured).",
    "bead": "kuluu-next-ptu4.32",
-   "evidence": "artifacts/implement-084c-w669/ptu432/l4/burst.json, artifacts/implement-084c-w669/ptu432/l4_overlay.json, artifacts/implement-084c-w664/ptu432",
-   "identity": "w669-1aa804447"
+   "evidence": "artifacts/implement-084c-w709/ptu432/lv1.json, artifacts/implement-084c-w709/ptu432/lv2.json, artifacts/implement-084c-w709/ptu432/peak.png, artifacts/implement-084c-w669/ptu432/l2_overlay.json",
+   "identity": "084c-w709-d601a0203"
   },
   {
    "family": "combat",

@@ -339,12 +339,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: Total fewell fed line with element icons",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ehxn",
-   "evidence": "artifacts/implement-084c-w667/ehxn_side_by_side.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
-   "identity": "084c-w667-2b0a693c4",
-   "reason_class": "needs-fix",
-   "reason": "In chat each element icon overlaps the second digit of the value before it; reference draws them apart. Also present in control 1aa804447."
+   "evidence": "artifacts/implement-084c-w709/ehxn/fewell_crop.png, artifacts/implement-084c-w667/ehxn_side_by_side.png",
+   "identity": "084c-w709-d601a0203",
+   "reason": "Each element icon sits left of its own value with no overlap; the icon line is indented as in the reference zone message. Order, subject and colour match."
   },
   {
    "family": "content",
