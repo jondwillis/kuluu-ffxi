@@ -476,6 +476,9 @@ fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
     })
 }
 
+/// The longest texture side that every supported GPU accepts.
+const MAX_TEXTURE_SIDE: u32 = 8192;
+
 fn parse_texture(file: &mut Reader) -> Result<Option<ModelTexture>> {
     const PART: &str = "textures";
     file.align();
@@ -487,6 +490,10 @@ fn parse_texture(file: &mut Reader) -> Result<Option<ModelTexture>> {
     let [width, height, depth] = [image[7], image[8], image[9]];
     let [entry_size, entries] = [image[12] as usize, image[13] as usize];
     let pixels = if image[10] == FILLER {
+        let sides = 1..=MAX_TEXTURE_SIDE;
+        if !sides.contains(&width) || !sides.contains(&height) {
+            return Err(CreationMovieError::Model("image size"));
+        }
         file.align();
         let count = (width as usize)
             .checked_mul(height as usize)
@@ -847,6 +854,24 @@ mod tests {
         let image = model.texture(second).unwrap();
         assert_eq!(image.pixels, [4, 5, 6, 7, 0, 1, 2, 3]);
         assert_eq!(model.material(mesh, 3), first);
+    }
+
+    #[test]
+    fn a_texture_without_a_drawable_size_is_an_error() {
+        let mut size = Vec::new();
+        words(&mut size, &[2, 1, 3, FILLER]);
+        for width in [0, MAX_TEXTURE_SIDE + 1] {
+            let mut bytes = model();
+            let at = bytes
+                .windows(size.len())
+                .position(|found| found == size)
+                .unwrap();
+            bytes[at..at + 4].copy_from_slice(&width.to_le_bytes());
+            assert!(matches!(
+                CreationModel::parse(&bytes, &geometry()),
+                Err(CreationMovieError::Model("image size"))
+            ));
+        }
     }
 
     #[test]

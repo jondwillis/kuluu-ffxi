@@ -98,6 +98,11 @@ const NEXT_LOGIN_PACKET_SIZE: u32 = 0x48;
 
 const LOBBY_IO_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
 
+/// How long a kept data connection may take to answer the 0x1F. A connection that died
+/// without a close (sleep, another network) never answers, and the player waits for the
+/// sign-in that follows.
+const KEPT_REPLY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+
 async fn lobby_io<T>(
     step: &'static str,
     fut: impl std::future::Future<Output = Result<T>>,
@@ -830,8 +835,10 @@ impl LobbyClient {
             view.write_all(&request).await?;
             view.flush().await?;
             tracing::info!("lobby: 0x1F player data request sent");
-            let message =
-                read_data_message(&mut data, &mut view, "0x01 request (data)", "0x1F").await?;
+            let reply = read_data_message(&mut data, &mut view, "0x01 request (data)", "0x1F");
+            let message = tokio::time::timeout(KEPT_REPLY_TIMEOUT, reply)
+                .await
+                .context("the kept data connection did not answer the 0x1F")??;
             if message[0] != DATA_REQ_CHAR_LIST {
                 bail!("expected 0x01 after 0x1F, got {message:?}");
             }

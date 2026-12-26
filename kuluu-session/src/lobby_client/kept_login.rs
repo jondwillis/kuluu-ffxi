@@ -253,6 +253,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_silent_data_connection_gives_up_the_resume_early() {
+        let (view, data, client) = loopback_lobby().await;
+        let _silent = first_entry(&view, &data, &client, Some(ACCOUNT)).await;
+
+        let server = async {
+            let (mut view, _) = view.accept().await.unwrap();
+            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+            view.read_exact(&mut login).await.unwrap();
+            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+                .await
+                .unwrap();
+            let mut request = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+            view.read_exact(&mut request).await.unwrap();
+            assert!(is_closed(&mut view).await);
+        };
+        let resumed = async {
+            tokio::time::timeout(LOBBY_IO_TIMEOUT / 2, client.resume(ACCOUNT))
+                .await
+                .expect("the resume ends before the lobby limit")
+        };
+        let (_, resumed) = tokio::join!(server, resumed);
+        assert!(resumed.is_none());
+    }
+
+    #[tokio::test]
     async fn a_server_without_the_session_refuses_the_resume_at_once() {
         let (view, data, client) = loopback_lobby().await;
         let mut server_data = first_entry(&view, &data, &client, Some(ACCOUNT)).await;
