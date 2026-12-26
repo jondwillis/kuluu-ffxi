@@ -150,6 +150,7 @@ fn a_filtered_line_is_not_held() {
     let mut out = Vec::new();
     held.flush_all(&mut out);
     assert_eq!(out, vec![1, 2]);
+    assert_eq!(state.chat_held.iter().copied().collect::<Vec<_>>(), [1, 2]);
 }
 
 // Composition: without the plugin, nothing holds the log; with it, a caster without a loaded

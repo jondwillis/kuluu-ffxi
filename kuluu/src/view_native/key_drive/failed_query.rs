@@ -38,6 +38,7 @@ pub(super) fn response(query: StateQuery, status: &str) -> serde_json::Value {
             chat_log::Toasts {
                 lines: &[],
                 pushed: 0,
+                held: None,
             },
             since,
             limit,
