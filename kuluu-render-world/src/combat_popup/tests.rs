@@ -972,3 +972,28 @@ fn an_echo_leaves_with_its_popup() {
     app.update();
     assert_eq!(echo_count(&mut app), 0);
 }
+
+#[test]
+fn a_swingless_round_shows_its_main_hits_at_once_and_no_follower() {
+    let added = follower(HARE, 1, 163, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_DANCE_FINISH,
+        &[miss(HARE)],
+        0.0,
+    );
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[damage(HARE, 37), added, damage(HARE, 41)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.flush_swings(PLAYER, &mut out);
+    assert_eq!(out, vec![damage(HARE, 37), damage(HARE, 41)]);
+    out.clear();
+    pending.hit(PLAYER, 0.0, &mut out);
+    assert_eq!(out, vec![miss(HARE)], "the finish keeps its own callback");
+    assert!(pending.is_empty());
+}

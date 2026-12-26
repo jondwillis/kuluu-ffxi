@@ -271,7 +271,7 @@ fn handle_markers_key(
 
     let zone = scene_state.snapshot.zone_id;
     let slot = map_state.marker_slot();
-    let held = zone.and_then(|zone| map_markers.slots(zone)[slot].cloned());
+    let held = zone.and_then(|zone| map_markers.listed(zone, map_state.event_view)[slot].cloned());
 
     // Naming step: the name is typed into the cursor slot's row.
     if let Some(entry) = map_state.marker_entry.as_mut() {
@@ -295,14 +295,14 @@ fn handle_markers_key(
                 });
             if let Some(zone) = zone {
                 let world = placed.or(held.as_ref().and_then(|m| m.world));
-                map_markers.set_slot(
+                map_markers.set_listed(
                     zone,
                     slot,
-                    Some(MapMarker {
+                    MapMarker {
                         world,
                         label,
                         slot: None,
-                    }),
+                    },
                 );
             }
             return None;
@@ -383,7 +383,7 @@ fn handle_markers_key(
                         world: None,
                         ..held
                     };
-                    map_markers.set_slot(zone, slot, Some(named));
+                    map_markers.set_listed(zone, slot, named);
                 }
             }
         }

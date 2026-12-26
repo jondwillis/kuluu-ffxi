@@ -2196,6 +2196,9 @@ pub struct ZoneMmbSpawn {
     pub voyage_backdrop: bool,
     pub chunk_idx: usize,
     pub bevy_transform: Mat4,
+    /// [`mzb::MmbPlacement::mirrored_winding`]; the sign cannot be recovered from
+    /// `bevy_transform`.
+    pub mirrored_winding: bool,
     // None when the placement resolved to a single mesh for all three LOD bands
     // (the majority), which needs no per-frame variant pick.
     pub lod: Option<ZoneMeshLod>,
@@ -2758,6 +2761,7 @@ pub fn build_zone_mmb_spawns(
                 area_id,
                 chunk_idx: mmb_indices[local],
                 bevy_transform,
+                mirrored_winding: p.mirrored_winding(),
                 door,
                 sub_area_link: p.sub_area_link,
                 lod: Some(ZoneMeshLod {
@@ -3575,6 +3579,7 @@ fn spawn_mzb_overlay(
                     entity_id: None,
                     parent: None,
                     world_transform: Some(offset * s.bevy_transform),
+                    mirrored_winding: s.mirrored_winding,
                     light_bindings: s.light_bindings,
                     area_id: s.area_id,
                     lod: s.lod,

@@ -1165,6 +1165,14 @@ impl MmbPlacement {
         self.block_id != 0 && (first == BLOCK_ID_UNDERSCORE_GROUP || first == BLOCK_ID_AT_GROUP)
     }
 
+    /// Whether the placement's cull winding is reversed. The reference reads only the X and Z
+    /// scales, so a placement mirrored through Y alone keeps the normal winding
+    /// (docs/zone-render-lod-stage-static-research-20261202.md AC2). Collision contacts carry
+    /// their own winding rule.
+    pub fn mirrored_winding(&self) -> bool {
+        self.scale[0] * self.scale[2] < 0.0
+    }
+
     /// ZoneBlockFormat.h — `PositionedMeshBlockData::UsesLodRendering`.
     pub fn uses_lod_rendering(&self) -> bool {
         self.special_effects & SPECIAL_EFFECTS_LOD_RENDERING != 0
@@ -2762,6 +2770,25 @@ mod tests {
 
     fn fourcc(s: &[u8; 4]) -> u32 {
         u32::from_le_bytes(*s)
+    }
+
+    #[test]
+    fn placement_winding_follows_the_x_and_z_scales_only() {
+        let mirrored = |scale: [f32; 3]| {
+            let mut p = placement(0, 0);
+            p.scale = scale;
+            p.rot = [2.072, 5.544, 4.016];
+            p.mirrored_winding()
+        };
+        assert!(!mirrored([1.0, -1.0, 1.0]), "Kamihr Drifts wreckage08");
+        assert!(
+            !mirrored([-1.1, -1.1, -1.1]),
+            "Hall of the Gods prmsa_kusari03"
+        );
+        assert!(mirrored([-1.0, 1.0, 1.0]));
+        assert!(mirrored([1.0, 1.0, -1.0]));
+        assert!(mirrored([-1.0, -1.0, 1.0]));
+        assert!(!mirrored([1.0, 1.0, 1.0]));
     }
 
     fn area_placement(block_id: u32, area: &[u8; 4]) -> MmbPlacement {

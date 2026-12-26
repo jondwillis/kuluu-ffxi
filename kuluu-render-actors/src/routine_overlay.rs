@@ -23,7 +23,7 @@ use bevy::prelude::*;
 use ffxi_dat::scheduler::{OverlayAxis, OverlayStage, StageKind};
 use kuluu_render_gfx::action_assets::{ActionAssets, GlobalEffectDir};
 use kuluu_render_gfx::skinned_ffxi_material::{
-    FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+    BodyTextures, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
 };
 
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
@@ -380,7 +380,8 @@ pub fn apply_routine_overlays(
             let material = overlay.attached.as_ref().map(|a| {
                 let body = part_material
                     .and_then(|m| res.materials.get(&m.0))
-                    .and_then(|m| m.base_color_texture.clone());
+                    .map(BodyTextures::of)
+                    .unwrap_or_default();
                 res.material_cache
                     .get_overlay(body, a.texture.clone(), &mut res.materials)
             });

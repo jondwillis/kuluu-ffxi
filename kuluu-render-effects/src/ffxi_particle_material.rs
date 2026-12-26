@@ -181,8 +181,7 @@ pub enum ParticleFog {
 
 impl ParticleFog {
     pub fn for_def(def: &ffxi_dat::particle_gen::ParticleGeneratorDef) -> Self {
-        // The specular class turns fog off for its elements (particle_sim::specular).
-        if !def.fog_enabled || crate::particle_sim::is_specular_element(def) {
+        if !def.fog_enabled {
             Self::Off
         } else {
             match def.blend {

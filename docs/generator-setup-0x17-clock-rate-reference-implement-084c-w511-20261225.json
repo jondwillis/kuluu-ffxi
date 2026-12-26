@@ -207,7 +207,7 @@
       ],
       "peak_rate": 0.1,
       "place": "zone 1 Phanauet Channel",
-      "kuluu_path": "sound, not started by Kuluu"
+      "kuluu_path": "sound, changed"
     },
     {
       "file": "ROM3/0/0.DAT",
@@ -655,8 +655,8 @@
     "rule": "One generator update serves every element kind. The kind decides only what an emission creates. A sound generator therefore reads the rate, parks its wait and shortens it exactly as a particle generator does.",
     "playing_call": "The rate handler writes only the period, the count and the wait. It does not touch live elements, so a call that already plays continues when the rate falls to 0. An owl element has a life of 800 frames.",
     "owls": "se01 to se09 in effe/owlb. They are one-shots (se 2123 to 2126) with header variance 430. Track tmse is eased: 0.1 per second at midnight, 0 from 05:31 to 17:48. At 0.1 per second a call starts about every 600 frames of 1/60 s, or 10 s.",
-    "zone_1": "The 8 owls of zone 1 have attach words 0x0004 and 0x0001, not a zone placement. Kuluu's zone sound path does not start attached zone generators, so these owls are silent at every hour.",
-    "clock": "Kuluu steps the wait of zone sounds without a 0x17 record at 30 frames per second. The reference steps every generator wait at 60 per second. Kuluu's other timed zone sounds then call half as often. That is a static finding and was not changed here."
+    "zone_1": "The 8 owls of zone 1 have attach mode 20, the voyage frame of a ship zone (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).",
+    "clock": "Corrected: Kuluu steps the wait of a zone sound without a 0x17 record at 30 frames per second, and the reference uses 60. No shipped zone sound takes that path (docs/zone-sound-wait-unit-reference-implement-084c-w511-20261225.json)."
   },
   "unverified": [
     "The Kuluu change and its tests are not compiled.",

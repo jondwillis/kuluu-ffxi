@@ -34,9 +34,10 @@ use crate::cue::{
     ActorLookup, EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, QueryConfirm,
     EMOTE_ANIMATION_KEY, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG,
     MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT,
-    STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2,
-    STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE,
-    STATUS_EVENT_MOUNT, TURN_HOLD_KEY,
+    SOUND_GAIN_UNITY_PERMILLE, SOUND_TYPE_SPECIAL_CHAT, STATUS_EVENT_CHOCOBO,
+    STATUS_EVENT_DOOR_CLOSE, STATUS_EVENT_DOOR_CLOSE2, STATUS_EVENT_DOOR_OPEN,
+    STATUS_EVENT_DOOR_OPEN2, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
+    TURN_HOLD_KEY,
 };
 use crate::opcode_meta::{
     OPCODE_META, OP_B7, OP_ENTITYSPEED, OP_EVENTPOSSET, OP_ITEMINFO, OP_LOADROOM, OP_LOOKSET,
@@ -512,6 +513,11 @@ const OP_MUSIC: u8 = 0x5C;
 const OP_MUSICVOLUME: u8 = 0x5D;
 const OP_SET_SOUND_VOLUME: u8 = 0x69;
 const OP_CHANGE_SOUND_VOLUME: u8 = 0x6A;
+const SET_SOUND_VOLUME_CASE_OFS: usize = 1;
+const SET_SOUND_VOLUME_MASK_OFS: usize = 2;
+const CHANGE_SOUND_VOLUME_LEVEL_OFS: usize = 1;
+const CHANGE_SOUND_VOLUME_FRAMES_OFS: usize = 3;
+const CHANGE_SOUND_VOLUME_MASK_OFS: usize = 5;
 const OP_SET_CLOCK_DATE: u8 = 0xA9;
 const OP_ENABLE_TIMER: u8 = 0xC9;
 const OP_WAITSCHEDULOR: u8 = 0x53;
@@ -920,6 +926,9 @@ const WORK_STR_WRITE_LEN: usize = 64;
 const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
+/// String writes start below this word of the 0x1700 band, though reads and integer stores
+/// reach all of it (docs/reference-citation-events-vm3-contracts.json).
+const PARAM_EXT_STR_WRITE_LEN: usize = 0x10;
 
 /// Alliance member slots of the reference's party table.
 pub const MOG_VISIT_SLOTS: usize = 20;
@@ -4097,6 +4106,12 @@ impl EventVm {
                 // host arms its hold from the drained cue.
                 OP_EMOT => {
                     let actor = ActorLookup(self.eventgetcode2(EMOT_ACTOR_OFS));
+                    // Like 0x99, it yields while the actor's one animation slot is busy.
+                    if self.actor_resolved(actor) && self.emote_running(actor) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
                     if self.actor_resolved(actor) {
                         // The gathering events hold the emote id in the low
                         // byte and 0 above it. Reading the next byte as the
@@ -4122,9 +4137,18 @@ impl EventVm {
                     self.parked_on_action_hold = false;
                     self.advance(op);
                 }
-                // No recorded event plays 0x63 yet, so its operand layout is
-                // unobserved and it still advances without a cue.
-                OP_PLAYANIM => self.advance(op),
+                // 0x63 yields while the event entity's animation slot is busy. It
+                // then stores its work value as a motion package number and plays
+                // that package's `emot` routine, not an emote id, so it emits no
+                // [`EventCue::Emote`]. No shipped event reaches it.
+                OP_PLAYANIM => {
+                    if self.emote_running(ActorLookup::EVENT_ENTITY) {
+                        self.parked_on_action_hold = true;
+                        return StepResult::Waiting;
+                    }
+                    self.parked_on_action_hold = false;
+                    self.advance(op);
+                }
 
                 // XiEvent MAPSCHEDULOR (research/XiEvents/OpCodes/0x002D.md): start the
                 // zone-level routine `key`, waited on by 0x54. Kuluu resolves `key` out
@@ -4879,7 +4903,37 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                OP_SET_SOUND_VOLUME | OP_CHANGE_SOUND_VOLUME => self.advance(op),
+                // 0x69 picks gain 1.0 (case byte 0) or 0.0 and has no ramp; 0x6A
+                // reads a level in thousandths and a frame time, and has no
+                // special-chat bit
+                // (docs/reference-citation-events-scene-cue-contracts.json).
+                OP_SET_SOUND_VOLUME => {
+                    let permille = if self.byte_at(SET_SOUND_VOLUME_CASE_OFS) == 0 {
+                        SOUND_GAIN_UNITY_PERMILLE
+                    } else {
+                        0
+                    };
+                    self.cues.push(EventCue::SoundVolume {
+                        mask: self.getworkofs(SET_SOUND_VOLUME_MASK_OFS, 0) as u8,
+                        permille,
+                        fade_frames: 0,
+                    });
+                    self.advance(op);
+                }
+                OP_CHANGE_SOUND_VOLUME => {
+                    self.cues.push(EventCue::SoundVolume {
+                        mask: self.getworkofs(CHANGE_SOUND_VOLUME_MASK_OFS, 0) as u8
+                            & !SOUND_TYPE_SPECIAL_CHAT,
+                        permille: self
+                            .getworkofs(CHANGE_SOUND_VOLUME_LEVEL_OFS, 0)
+                            .clamp(0, i32::from(u16::MAX)) as u16,
+                        fade_frames: self
+                            .getworkofs(CHANGE_SOUND_VOLUME_FRAMES_OFS, 0)
+                            .clamp(0, i32::from(u16::MAX))
+                            as u16,
+                    });
+                    self.advance(op);
+                }
                 // Status writes: retail-2026-09 RVAs 0xB6950, 0xB6A00, 0xB69B0;
                 // .agents/skills/retail-observe/references/2026-10-02-event-control-clock-doors.md.
                 // Native actor render-bit gating is not represented by VM state.
@@ -6020,11 +6074,14 @@ impl EventVm {
     }
 
     /// Write the words that [`Self::getworkstr`] reads. Only the first
-    /// [`WORK_STR_WRITE_LEN`] local slots and [`WORK_ZONE_STR_WRITE_LEN`] zone
-    /// words can start a write.
+    /// [`WORK_STR_WRITE_LEN`] local slots, [`WORK_ZONE_STR_WRITE_LEN`] zone words
+    /// and [`PARAM_EXT_STR_WRITE_LEN`] extension words can start a write.
     fn setworkstr(&mut self, index: usize, src: [u8; 16]) {
         let val = self.eventgetcode(index) as u32;
         if let Some(start) = Self::extension_string_start(val) {
+            if start >= PARAM_EXT_STORE + PARAM_EXT_STR_WRITE_LEN {
+                return;
+            }
             let mut store = self.work_zone.lock().unwrap();
             for (word, chunk) in store[start..PARAM_EXT_WRITTEN]
                 .iter_mut()
@@ -7707,6 +7764,43 @@ mod tests {
             StepResult::Done,
             "the file routine still runs, and 0x99 does not wait for it"
         );
+    }
+
+    /// A second 0x6E on an actor whose emote still holds it yields until the hold is gone.
+    #[test]
+    fn a_second_emote_waits_for_the_first() {
+        const WAVE: u32 = 8;
+        let player = ActorLookup(0x7FFF_FFF0);
+        let mut data = vec![];
+        for _ in 0..2 {
+            data.push(OP_EMOT);
+            data.extend_from_slice(&player.0.to_le_bytes());
+            data.extend_from_slice(&REF0);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![WAVE]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_cues().len(), 1, "only the first emote has started");
+        e.hold_action_pending(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.release_action_hold(player, EMOTE_ANIMATION_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues().len(), 1);
+    }
+
+    /// 0x63 yields on the event entity's busy animation slot, then advances with no cue.
+    #[test]
+    fn playanim_waits_for_the_event_entitys_emote() {
+        let size = OPCODE_META[OP_PLAYANIM as usize].size as usize;
+        let mut data = vec![OP_PLAYANIM];
+        data.resize(size, 0);
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        event.hold_action_pending(ActorLookup::EVENT_ENTITY, EMOTE_ANIMATION_KEY);
+        assert_eq!(event.step(), StepResult::Waiting);
+        event.release_action_hold(ActorLookup::EVENT_ENTITY, EMOTE_ANIMATION_KEY);
+        assert_eq!(event.step(), StepResult::Done);
+        assert!(event.take_cues().is_empty());
     }
 
     #[test]
@@ -12119,21 +12213,39 @@ mod tests {
         );
     }
 
+    /// 0x69: case byte, then the mask work operand. Case 0 is unity, any other case mutes.
     #[test]
-    fn partial_presentation_opcodes_keep_baseline_skip_without_effects() {
-        for op in [OP_SET_SOUND_VOLUME, OP_CHANGE_SOUND_VOLUME] {
-            let size = OPCODE_META[op as usize].size as usize;
-            let mut program = vec![op];
-            program.resize(size, 0);
-            program.push(OP_END);
-            let mut event = vm(program, vec![]);
-            assert_eq!(event.step(), StepResult::Done);
-            assert_eq!(event.exec_pointer(), size);
-            assert!(
-                event.take_cues().is_empty(),
-                "partial opcode {op:#x} emitted an effect"
+    fn set_sound_volume_steps_to_mute_or_unity() {
+        // A references operand, `0x8000 | 0`, names the first reference word.
+        const MASK_REF: [u8; 2] = [0x00, 0x80];
+        for (case, permille) in [(0u8, SOUND_GAIN_UNITY_PERMILLE), (1, 0), (2, 0)] {
+            assert_eq!(
+                cues_of(
+                    OP_SET_SOUND_VOLUME,
+                    &[case, MASK_REF[0], MASK_REF[1]],
+                    vec![0x15]
+                ),
+                [EventCue::SoundVolume {
+                    mask: 0x15,
+                    permille,
+                    fade_frames: 0
+                }]
             );
         }
+    }
+
+    /// 0x6A: level, time and mask work operands. The special-chat bit is not one of its channels.
+    #[test]
+    fn change_sound_volume_carries_level_frames_and_mask() {
+        let operands = [0x00, 0x80, 0x01, 0x80, 0x02, 0x80];
+        assert_eq!(
+            cues_of(OP_CHANGE_SOUND_VOLUME, &operands, vec![300, 120, 0x15]),
+            [EventCue::SoundVolume {
+                mask: 0x05,
+                permille: 300,
+                fade_frames: 120
+            }]
+        );
     }
 
     /// `OP_DEFCAMERA` case 1 takes the camera, case 0 gives it back; case 2
@@ -14056,6 +14168,67 @@ mod tests {
                 [0; WORK_LOCAL_LEN],
                 "dest 0x{dest:04X} must not store"
             );
+        }
+    }
+
+    /// The 0xB4 case 0 program that writes `literal` to the work string `dest` selects.
+    fn literal_to_work_string(dest: u16, literal: [u8; 16]) -> Vec<u8> {
+        let mut data = vec![OP_WINDOW, 0x00];
+        data.extend_from_slice(&dest.to_le_bytes());
+        data.extend_from_slice(&literal);
+        data.push(OP_END);
+        data
+    }
+
+    /// The name 0xB5 case 0 reads from the work string `src` selects.
+    fn name_read_from(e: &EventVm, src: u16) -> [u8; 16] {
+        let mut data = vec![OP_NAMESET, 0x00];
+        data.extend_from_slice(&src.to_le_bytes());
+        data.push(OP_END);
+        let mut reader = vm(data, vec![0, 0, 0, 0]);
+        reader.actor_state = e.actor_state.clone();
+        reader.work_zone = e.work_zone.clone();
+        assert_eq!(step_through_yields(&mut reader), StepResult::Done);
+        match reader.take_cues()[..] {
+            [EventCue::EntityName { name, .. }] => name,
+            ref cues => panic!("expected one rename, got {cues:?}"),
+        }
+    }
+
+    /// A Work_Zone string is the four zone words at its index, and a VM sharing the zone table
+    /// reads it.
+    #[test]
+    fn a_zone_work_string_is_shared_with_a_sibling_vm() {
+        let literal: [u8; 16] = *b"Sajj'aka\0\0\0\0\0\0\0\0";
+        let mut e = vm(
+            literal_to_work_string(WORK_ZONE_BASE as u16 + 2, literal),
+            vec![],
+        );
+        assert_eq!(step_through_yields(&mut e), StepResult::Done);
+        let words = [2, 3, 4, 5].map(|index| e.work_zone(index).to_le_bytes());
+        assert_eq!(words.concat(), literal);
+        assert_eq!(name_read_from(&e, WORK_ZONE_BASE as u16 + 2), literal);
+    }
+
+    #[test]
+    fn work_string_writes_past_a_band_bound_change_nothing() {
+        let literal: [u8; 16] = *b"Sajj'aka\0\0\0\0\0\0\0\0";
+        for dest in [
+            WORK_ZONE_BASE as u16 + WORK_ZONE_STR_WRITE_LEN as u16,
+            PARAM_EXT_BASE as u16 + PARAM_EXT_STR_WRITE_LEN as u16,
+        ] {
+            let mut e = vm(literal_to_work_string(dest, literal), vec![]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            assert_eq!(name_read_from(&e, dest), [0; 16], "dest {dest:#06X}");
+        }
+    }
+
+    #[test]
+    fn a_references_operand_and_an_unserved_value_read_an_empty_string() {
+        for src in [0x8003u16, 0x1800] {
+            let e = vm(vec![OP_END], vec![]);
+            set_work_str(&e, 3, *b"0123456789ABCDE\0");
+            assert_eq!(name_read_from(&e, src), [0; 16], "src {src:#06X}");
         }
     }
 

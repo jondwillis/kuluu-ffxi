@@ -822,6 +822,13 @@ impl ActiveScheduler {
         self
     }
 
+    /// [`Self::holding_busy`] for a routine that also blocks its actor's standing swing
+    /// ([`RoutineBusy::WholeRoutineBlockingSwing`]).
+    pub fn holding_busy_and_swings(mut self) -> Self {
+        self.busy = RoutineBusy::WholeRoutineBlockingSwing;
+        self
+    }
+
     /// Marks the routine as a melee swing whose busy stages hold its caster and target
     /// ([`RoutineBusy::Stages`]).
     pub fn holding_busy_by_stages(mut self) -> Self {
@@ -834,7 +841,7 @@ impl ActiveScheduler {
     pub fn holds_busy(&self, who: BusyHold) -> bool {
         match self.busy {
             RoutineBusy::None => false,
-            RoutineBusy::WholeRoutine => {
+            RoutineBusy::WholeRoutine | RoutineBusy::WholeRoutineBlockingSwing => {
                 !self.finished() || self.current_frame() < self.end_frame()
             }
             RoutineBusy::Stages => {
@@ -1151,6 +1158,10 @@ pub enum RoutineBusy {
     /// routines that an s2c 0x028 action started keep this until an observation of their own
     /// busy stages replaces it.
     WholeRoutine,
+    /// [`Self::WholeRoutine`] for a weapon skill, dance or rune finish. While it runs, its actor
+    /// draws no standing swing. FFXiMain.dll 30261102_0 tags only those routines (VA 0x100A95D9),
+    /// and its swing pick skips an actor that runs one (VA 0x1005A96B).
+    WholeRoutineBlockingSwing,
     /// Each busy stage holds its actor while its interval covers the routine's current frame
     /// ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). Stage times are on the routine
     /// clock, so the hold ends on the same clip frame at any swing tempo.
@@ -1198,6 +1209,13 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.item_motion)
+    }
+
+    /// Whether a routine that blocks its actor's standing swing is still running.
+    pub fn blocks_standing_swing(&self) -> bool {
+        self.routines.iter().any(|r| {
+            r.busy == RoutineBusy::WholeRoutineBlockingSwing && r.holds_busy(BusyHold::Actor)
+        })
     }
 
     /// Whether the routine instance `instance` is a melee swing

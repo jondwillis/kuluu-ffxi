@@ -161,12 +161,26 @@ fn foreign_event_map_and_roster_follow_the_marker_while_change_map_shows_the_who
             .single(world)
             .unwrap();
         assert!(roster.rows[0].label.is_empty());
-        if event {
-            assert_eq!(roster.rows[3].label, "Gwinar");
-            assert_ne!(roster.rows[0].slot_pill, roster.rows[3].slot_pill);
-        } else {
-            // Outside the event view the list holds only the user slots.
-            assert!(roster.rows[3].label.is_empty());
-        }
+        assert_eq!(roster.rows[3].label, "Gwinar");
+        assert_ne!(roster.rows[0].slot_pill, roster.rows[3].slot_pill);
     }
+
+    world.resource_mut::<MapScreenState>().marker_page = 0;
+    world.run_system_once(update_map_placed_markers).unwrap();
+    world.run_system_once(update_map_panel).unwrap();
+    let (_, dot) = world
+        .query::<(&MapPlacedMarker, &Node)>()
+        .iter(world)
+        .find(|(marker, _)| marker.slot == MARKER_SLOTS + 3)
+        .unwrap();
+    assert_eq!(
+        dot.display,
+        Display::None,
+        "no landmark dot on the red page"
+    );
+    let roster = world
+        .query_filtered::<&MenuList, With<MapPanelRoot>>()
+        .single(world)
+        .unwrap();
+    assert!(roster.rows[3].label.is_empty());
 }

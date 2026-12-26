@@ -45,6 +45,7 @@ use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::config_values::{ConfigFieldValues, ConfigKey};
 use kuluu_render_core::element_sort::GROUND_SHADOW_SORT_BIAS;
 use kuluu_render_gfx::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
+use kuluu_render_gfx::skinned_ffxi_material::{FfxiSkinRegistry, FfxiSkinSlot};
 use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
 use kuluu_render_gfx::weather::{ZoneDirectionalLighting, ZoneWeather};
@@ -147,6 +148,7 @@ impl Plugin for CharacterShadowPlugin {
                 (
                     load_shadow_assets,
                     update_character_shadows,
+                    light_actor_highlights,
                     spawn_silhouette_slots,
                     draw_silhouette_slots,
                     tag_silhouette_meshes,
@@ -1089,6 +1091,45 @@ fn update_character_shadows(
     let quad_shown = write_shown_once(quad, &mut meshes, &entities.quad_mesh);
     set_shown(&mut visibility, entities.blob, blob_shown);
     set_shown(&mut visibility, entities.quad, quad_shown);
+}
+
+/// Hands each actor's shadow light to its skin record, where the highlight of a reflecting part
+/// follows it. An actor that this frame's shadow pass skipped, or every actor with Shadows off,
+/// has no fresh eased direction and takes the light it would ease toward.
+///
+/// The reference reads one direction for both. That it keeps the highlight's light with Shadows
+/// off is assumed, not observed.
+fn light_actor_highlights(
+    registry: Option<ResMut<FfxiSkinRegistry>>,
+    zone_lighting: Option<Res<ZoneDirectionalLighting>>,
+    lights: Query<
+        (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+        Or<(With<IsSun>, With<IsMoon>)>,
+    >,
+    actors: Query<(&FfxiRenderRoot, Option<Ref<ShadowLight>>)>,
+    bodies: Query<(&FfxiSkinSlot, Option<&FfxiRenderActor>)>,
+) {
+    let Some(mut registry) = registry else {
+        return;
+    };
+    let zone_light = toward_light(zone_lighting.as_deref(), &lights);
+    for (root, shadow_light) in &actors {
+        let Ok((slot, body)) = bodies.get(root.0) else {
+            continue;
+        };
+        let direction = highlight_direction(
+            shadow_light
+                .filter(|light| light.is_changed())
+                .map(|light| light.direction()),
+            body.and_then(FfxiRenderActor::shadow_point_light)
+                .unwrap_or(zone_light),
+        );
+        registry.set_skin_shadow_light(slot.0, direction);
+    }
+}
+
+fn highlight_direction(eased: Option<Vec3>, toward_light: Vec3) -> Vec3 {
+    eased.unwrap_or_else(|| ShadowLight::default().advance(toward_light, f32::MAX))
 }
 
 /// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
@@ -2287,6 +2328,37 @@ mod tests {
         let after = s.advance(tilted, 1.0);
         assert!(after.distance(before) > 0.0);
         assert!(after.distance(tilted) > 0.5 * before.distance(tilted));
+    }
+
+    #[test]
+    fn a_highlight_follows_the_eased_light_and_falls_back_to_a_settled_one() {
+        let mut eased = ShadowLight::default();
+        eased.advance(Vec3::Y, f32::MAX);
+        let sun = Vec3::new(0.5, 1.0, 0.0).normalize();
+        eased.advance(sun, 1.0);
+        assert_eq!(
+            highlight_direction(Some(eased.direction()), sun),
+            eased.direction()
+        );
+        assert!(highlight_direction(None, sun).distance(sun) < 1e-5);
+    }
+
+    #[test]
+    fn an_actor_without_a_shadow_pass_still_lights_its_highlight() {
+        let mut registry = FfxiSkinRegistry::default();
+        let slot = registry.alloc_skin();
+        let mut app = App::new();
+        app.insert_resource(registry)
+            .add_systems(Update, light_actor_highlights);
+        let body = app.world_mut().spawn(FfxiSkinSlot(slot)).id();
+        app.world_mut().spawn(FfxiRenderRoot(body));
+        app.update();
+        let light = app
+            .world()
+            .resource::<FfxiSkinRegistry>()
+            .skin(slot)
+            .shadow_light;
+        assert!(light.truncate().distance(Vec3::Y) < 0.02, "{light}");
     }
 
     #[test]
