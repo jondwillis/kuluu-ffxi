@@ -86,6 +86,8 @@ ABSOLUTE_NODE_REASONS = {
     _HUD + name + ".rs": reason
     for name, reason in {
         "auction": "empty-list line drawn over the blank catalogue rows",
+        "list_view": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
+        "list_view/plates": "item art and stack count drawn over the slot plate",
         "chrome": "panel chrome layers and the title that straddles the top rule",
         "compass": "compass art placed from the heading",
         "entity_hover_card": "card follows the pointer",
