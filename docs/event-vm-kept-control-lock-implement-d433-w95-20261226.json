@@ -1,0 +1,35 @@
+{
+ "id": "event-vm-kept-control-lock-implement-d433-w95-20261226",
+ "bead": "kuluu-next-yxn4.135",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, generated/all and FFXiMain.unpacked.dll (game 30261102_0), read as evidence only",
+  "kuluu": "bb2e88e0c"
+ },
+ "method": "Static. No client ran. Control-flow walk of the event DATs of zones 0-299 with the successor rules of scripts/event_dat_flag_scan.py. Both sides of each branch are followed. An indexed call with a work index follows every table entry. The 0x20 operand and the request actor are immediate bytes. The path state is (0x20 value, 0x30 ran) in one task; the union count also follows 0x27-0x29 requests.",
+ "walk": {
+  "zones": 299,
+  "event_entries": 209146,
+  "entries_with_a_nonzero_0x20": 11145,
+  "entries_with_0x30": 826,
+  "entries_reaching_both_with_requests": 365,
+  "entries_ending_locked_after_0x30_in_one_task": 339,
+  "zones_with_such_an_entry": 238,
+  "zone_event_pairs_the_dev_server_scripts_start": 31,
+  "incomplete_walks": 224,
+  "entries_with_an_unresolved_request_target": 4626
+ },
+ "witnesses": [
+  {"zone": 44, "event": 3, "block": "0x102c01b", "lock": "0x1", "keep": "0x32", "start": "Pursuivant talk; only one menu row reaches 0x30"},
+  {"zone": 267, "event": 57, "block": "0x110b18f", "lock": "0x1", "keep": "0x2a", "start": "Blockaded Path talk; only one menu row reaches 0x30"},
+  {"zone": 11, "event": 56, "block": "0x100b107", "lock": "0x1c0", "keep": "0x1c2", "start": "Twinkbrix trade"}
+ ],
+ "reference_releases": {
+  "next_event_end_without_0x30": "Event start 0x100aed00 sets the reset flag 0x104892b0 to 1. Event end 0x100ae3f0 then clears the lock byte 0x104840c8 (0x100ae858).",
+  "s2c_0x052_mode_0": "0x100a2050 case 0 clears it at 0x100a207d, unless the words 0x10481aac or 0x10480cf0 carry 0x2000. The effect of that guard after a kept 0x38 event is not traced.",
+  "s2c_0x05B_and_0x065_mode_5": "0x1009ee60 dispatches on packet byte +0x16 through the table at 0x1009f29c. Mode 5 reaches 0x1009f147 and clears the lock for the local player. Modes 0-3 do not.",
+  "zone_reset": "0x10093720 clears it at 0x100937b1.",
+  "other": "Writes in the talk-target path 0x10096c27 and elsewhere are outside this record."
+ },
+ "kuluu": "bad1c4171 already keeps the lock and releases it on an event end without 0x30, 0x052 mode 0, zone change and disconnect. The mode 5 release is added with this record.",
+ "open": "The reference also sets the lock byte when a server event starts (0x1009679a), without opcode 0x20. Kuluu sets it on a Talk send or on 0x20 only."
+}

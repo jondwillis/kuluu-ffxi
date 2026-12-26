@@ -999,9 +999,14 @@ impl SessionState {
                 changed
             }
 
-            AgentEvent::ForcedMove { target, .. } => {
+            AgentEvent::ForcedMove { mode, target, .. } => {
                 // A position from the server replaces the one the event draws.
                 let mut changed = self.self_drawn_pos.take().is_some();
+                // The reset mode also releases the control lock, whether a Talk
+                // or an event that ran 0x30 left it set
+                // (docs/event-vm-kept-control-lock-implement-d433-w95-20261226.json).
+                let released = *mode == ffxi_proto::decode::PosMode::Reset as u8
+                    && std::mem::take(&mut self.control_lock) != Default::default();
                 if let Some(char_id) = self.char_id {
                     if let Some(idx) = self.entity_index.get(&char_id).copied() {
                         let ent = &mut self.entities[idx];
@@ -1013,7 +1018,7 @@ impl SessionState {
                         }
                     }
                 }
-                changed
+                changed || released
             }
             // 0x058 (GP_SERV_COMMAND_ASSIST) is pushed by
             // vendor/server/src/map/ai/controllers/player_controller.cpp
