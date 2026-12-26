@@ -5684,6 +5684,43 @@ mod tests {
         assert!((value.y - plain_value.y).abs() < 0.01, "the baseline moved");
     }
 
+    /// On a later line of an indented message the icon shifts with its text.
+    #[test]
+    fn an_icon_on_a_continuation_line_is_indented_with_its_value() {
+        use crate::hud::icon_cell::tests::glyph_cell_left;
+        use kuluu_render_ui::ui_font::ElementIcon;
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        let fire = char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE)).unwrap();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::Say,
+            sender: "A".into(),
+            text: format!("Total:\n{fire}99"),
+            ..default()
+        }];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let info = bodies
+            .iter(world)
+            .find(|info| !info.inline_boxes.is_empty())
+            .expect("the icon row");
+        let cell = info.inline_boxes[0].2;
+        let value = info
+            .glyphs
+            .iter()
+            .position(|glyph| glyph.line_index == 1)
+            .expect("the value is on the second line");
+        let value = glyph_cell_left(info, value);
+        assert!((value.x - cell.max.x).abs() < 0.6, "{value} {cell:?}");
+        assert!(cell.min.x >= CONTINUATION_INDENT_PX - 0.6, "{cell:?}");
+    }
+
     /// Window 1 keeps its routed Say/Shout history while Log Window mode (F)
     /// holds both displayed windows, at 2 s and 27 s after the last line.
     /// After F releases, the reactive shrink stops at the Minimum lines floor.
