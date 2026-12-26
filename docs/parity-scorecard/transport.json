@@ -1571,11 +1571,12 @@
    "family": "transport",
    "scenario": "Chocobo: mount again within the dismount routine after the departing chocobo has faded",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws the new chocobo. The reference keeps the rider standing without a chocobo, own and remote view, while mounted.",
+   "reason_class": "intentional",
+   "reason": "Kuluu draws the new chocobo. The reference keeps the rider standing without a chocobo, own and remote view, while mounted. A mounted rider with no mount is a stale fade in the reference; Kuluu keeps the mount visible.",
    "bead": "kuluu-next-boad.1",
    "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json; artifacts/implement-084c-w571/sheets/remount-ref-self.png",
-   "identity": "084c-w571-77c2d1965"
+   "identity": "084c-w571-77c2d1965",
+   "intent": "reference-defect"
   }
  ]
 }
