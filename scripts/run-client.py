@@ -429,6 +429,8 @@ def main():
     env['KULUU_CERT_SHA256'] = hashlib.sha256(der).hexdigest()
     env.pop('KULUU_CREDENTIALS_FILE', None)
     if args.credentials:
+        if not args.credentials.is_file():
+            parser.error(f'Credential file not found: {args.credentials}')
         if stat.S_IMODE(args.credentials.stat().st_mode) & 0o077:
             parser.error('Credential file must be private (chmod 600).')
         env['KULUU_CREDENTIALS_FILE'] = str(args.credentials.resolve())

@@ -810,6 +810,8 @@ def main():
         audio_mode = 'no-device'
     if args.character is not None and not args.character.isalpha():
         ap.error('Character must be a nonempty alphabetic name.')
+    if not args.credentials.is_file():
+        ap.error(f'Credential file not found: {args.credentials}')
     if stat.S_IMODE(args.credentials.stat().st_mode) & 0o077:
         ap.error('Credential file must be private (chmod 600).')
     try:

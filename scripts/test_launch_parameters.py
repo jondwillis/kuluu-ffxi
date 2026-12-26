@@ -124,6 +124,14 @@ class LaunchParameters(unittest.TestCase):
             self.reference()
         self.assertNotIn('secret-value', output.getvalue())
 
+    def test_a_missing_credential_file_is_named_before_launch(self):
+        absent = str(self.root / 'gone.json')
+        for launch in (self.native, self.reference):
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                launch(['--credentials', absent])
+            self.assertIn(absent, errors.getvalue())
+
     def native(self, args=(), env=None):
         module = load('run-client')
         certificate = self.root / 'cert'

@@ -119,6 +119,7 @@ class LeaseTest(unittest.TestCase):
         code, out, err = self.run_lease("acquire", "--account", "k2", "--owner", "a")
         self.assertEqual((code, out), (lease.EXIT_HELD, ""))
         self.assertIn("missing", err)
+        self.assertIn("k2.json", err)
 
     def test_pool_reports_missing_credentials_on_exhaustion(self):
         self.temp_registry(set())

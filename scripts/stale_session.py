@@ -7,6 +7,8 @@ client's UDP port, and its `accounts_sessions` row. Until the map server times t
 FFXI-3201 ("already logged in"). The timeout deletes the row, so a missing row means a clean login.
 `run-client.py` and `run-reference.py` call `prepare_login` before they launch:
 
+- A local slot whose database lacks the account: stop with exit 2. The sign-in would fail after the
+  launch.
 - A local slot that loads a zone list does not load the character's saved zone: stop with exit 2.
   The login would hang before zone-in and leave a session row that blocks the next try.
 - No row: log in.
@@ -36,6 +38,7 @@ import host_capacity  # noqa: E402
 
 EXIT_ATTACHED = 2
 EXIT_UNLOADED_ZONE = 2
+EXIT_NO_ACCOUNT = 2
 EXIT_QUEUE = 75
 SHARED_AUTH_PORT = 58431
 # synthetic_provider.py local slots: slot N publishes auth on 57431 + 10 * N.
@@ -76,6 +79,11 @@ def session_rows(server, user, sql=run_sql):
     return [tuple(row[:2]) for row in sql(server, (
         "SELECT s.charid, IFNULL(c.charname, '') FROM accounts_sessions s JOIN accounts a ON a.id = s.accid "
         f"LEFT JOIN chars c ON c.charid = s.charid WHERE a.login = '{user}';"))]
+
+
+def account_missing(server, user, sql=run_sql):
+    """Whether the server's database has no such login. An answer that is not a zero count is not."""
+    return [row[:1] for row in sql(server, f"SELECT COUNT(*) FROM accounts WHERE login = '{user}';")] == [["0"]]
 
 
 def unloaded_zone_characters(server, user, character=None, sql=run_sql):
@@ -122,8 +130,8 @@ def attached_clients(user, names, clients=host_capacity.running_clients, text=pr
 
 def prepare_login(auth_port, user, environment=os.environ, *, character=None, sql=run_sql,
                   attached=attached_clients, sleep=time.sleep, clock=time.monotonic, stream=sys.stderr, wait=None):
-    """Return when the account has no session row. Exit 2 when a local client holds it or the character's
-    saved zone is not loaded, 75 on timeout."""
+    """Return when the account has no session row. Exit 2 when a local client holds it, a local slot lacks
+    it or does not load the character's saved zone, 75 on timeout."""
     server = server_for(auth_port)
     if server is None or not user or not ACCOUNT_NAME.match(user):
         return "skipped"
@@ -133,6 +141,17 @@ def prepare_login(auth_port, user, environment=os.environ, *, character=None, sq
     started = clock()
     say = lambda text: print(f"session: {text}", file=stream, flush=True)  # noqa: E731
     if server["name"].startswith("local"):
+        try:
+            absent = account_missing(server, user, sql)
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
+            absent = False
+        if absent:
+            slot = server["name"].split()[-1]
+            say(f"{server['name']} has no account {user}: its database is older than the account or the "
+                f"credential file names the shared login. Write the slot's file with `synthetic_provider.py "
+                f"local {slot} creds SOURCE OUT`; for a newer account, reseed the slot (`local {slot} down`, "
+                f"then `local {slot} seed --force`).")
+            raise SystemExit(EXIT_NO_ACCOUNT)
         try:
             outside = unloaded_zone_characters(server, user, character, sql)
         except (OSError, RuntimeError, subprocess.TimeoutExpired):
