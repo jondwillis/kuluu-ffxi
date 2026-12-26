@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use ffxi_dat::d3m::D3m;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum D3mBlendMode {
     #[default]
     Additive,

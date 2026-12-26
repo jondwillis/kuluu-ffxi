@@ -2,12 +2,10 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use bevy::asset::{embedded_asset, RenderAssetUsages};
-use bevy::camera::visibility::NoFrustumCulling;
+use bevy::asset::embedded_asset;
 use bevy::core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
-use bevy::light::NotShadowCaster;
-use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
-use bevy::pbr::{DistanceFog, Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
+use bevy::mesh::MeshVertexBufferLayoutRef;
+use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
 use bevy::render::render_resource::{
@@ -23,15 +21,10 @@ use bevy::shader::ShaderRef;
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
-use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::element_sort::{
     constant_key_distance, constant_order_key, transparent_sort_bias,
 };
-use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
-use kuluu_render_gfx::skinned_ffxi_material::FfxiSkinnedMaterial;
-
-const PARTICLE_SHADER: &str = "embedded://kuluu_render_effects/ffxi_particle.wesl";
 
 // `ffxi_particle.wesl`'s `PREMULTIPLY_*`: which premultiply the blend state this alpha mode
 // resolves to expects. Bevy applies these inside `pbr_functions::premultiply_alpha`, which
@@ -276,7 +269,7 @@ pub struct FfxiParticleMaterial {
     zone_projected: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FfxiParticleMaterialKey {
     pub depth_write: bool,
     soft_glow: bool,
@@ -299,52 +292,6 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             darken: m.darken,
             byte_space_target: m.byte_space_target,
             zone_projected: m.zone_projected,
-        }
-    }
-}
-
-/// What tells one particle pipeline from another within a view: the material key, the blend
-/// family and the mesh layout. Every particle mesh is a triangle list.
-#[cfg(test)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub(crate) struct ParticlePipelineVariant {
-    blend: D3mBlendMode,
-    key: FfxiParticleMaterialKey,
-    /// Only a specular element's mesh carries normals.
-    normals: bool,
-}
-
-/// The variants the warm-up proxies draw.
-#[cfg(test)]
-pub(crate) fn warm_pipeline_variants() -> BTreeSet<ParticlePipelineVariant> {
-    let texture = Handle::default();
-    WARM_VARIANTS
-        .iter()
-        .map(|warm| ParticlePipelineVariant::of(&warm.material(&texture), warm.normals))
-        .collect()
-}
-
-/// A warm-up proxy mesh.
-#[cfg(test)]
-pub(crate) fn warm_proxy_mesh(normals: bool) -> Mesh {
-    warm_mesh(normals)
-}
-
-#[cfg(test)]
-impl ParticlePipelineVariant {
-    /// The variant `material` draws once the byte-space pass has marked it.
-    pub(crate) fn of(material: &FfxiParticleMaterial, normals: bool) -> Self {
-        let blend = match material.alpha_mode {
-            AlphaMode::Add => D3mBlendMode::Additive,
-            AlphaMode::Multiply => D3mBlendMode::Subtractive,
-            _ => D3mBlendMode::Blended,
-        };
-        let mut key = FfxiParticleMaterialKey::from(material);
-        key.byte_space_target = material.byte_space_eligible();
-        Self {
-            blend,
-            key,
-            normals,
         }
     }
 }
@@ -611,11 +558,11 @@ impl Material for FfxiParticleMaterial {
     // A custom @vertex stage: the per-particle factor rides the TANGENT slot (location 4),
     // which the default mesh vertex function does not forward.
     fn vertex_shader() -> ShaderRef {
-        PARTICLE_SHADER.into()
+        "embedded://kuluu_render_effects/ffxi_particle.wesl".into()
     }
 
     fn fragment_shader() -> ShaderRef {
-        PARTICLE_SHADER.into()
+        "embedded://kuluu_render_effects/ffxi_particle.wesl".into()
     }
 
     fn alpha_mode(&self) -> AlphaMode {
@@ -725,191 +672,6 @@ impl Material for FfxiParticleMaterial {
     }
 }
 
-/// What a warmed pipeline does beyond its blend family.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum WarmEffect {
-    Plain,
-    ZoneProjected,
-    Darken,
-    DestColor,
-    ReverseSubtract,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct WarmVariant {
-    blend: D3mBlendMode,
-    effect: WarmEffect,
-    depth_write: bool,
-    normals: bool,
-}
-
-const fn warm(
-    blend: D3mBlendMode,
-    effect: WarmEffect,
-    depth_write: bool,
-    normals: bool,
-) -> WarmVariant {
-    WarmVariant {
-        blend,
-        effect,
-        depth_write,
-        normals,
-    }
-}
-
-/// Every variant that the effect and zone DATs of the reference install draw, apart from the
-/// sky and soft-glow layers. `pipeline_variant_census` fails when a DAT needs one more.
-const WARM_VARIANTS: [WarmVariant; 19] = {
-    use D3mBlendMode::{Additive, Blended, Subtractive};
-    use WarmEffect::{Darken, DestColor, Plain, ReverseSubtract, ZoneProjected};
-    [
-        warm(Additive, Plain, false, false),
-        warm(Blended, Plain, false, false),
-        warm(Blended, Plain, true, false),
-        warm(Additive, ZoneProjected, false, false),
-        warm(Blended, Plain, false, true),
-        warm(Additive, Plain, false, true),
-        warm(Blended, Plain, true, true),
-        warm(Subtractive, ReverseSubtract, false, false),
-        warm(Additive, Plain, true, false),
-        warm(Additive, Plain, true, true),
-        warm(Blended, Darken, false, false),
-        warm(Subtractive, Plain, false, false),
-        warm(Blended, DestColor, false, false),
-        warm(Subtractive, Plain, false, true),
-        warm(Subtractive, ReverseSubtract, false, true),
-        warm(Subtractive, Plain, true, false),
-        warm(Blended, Darken, false, true),
-        warm(Blended, Darken, true, false),
-        warm(Subtractive, ReverseSubtract, true, false),
-    ]
-};
-
-/// Frames between two new proxies. macOS compiles a pipeline inside the frame that first asks
-/// for it, so each frame asks for one at most.
-const WARM_SPACING_FRAMES: u32 = 2;
-
-/// Frames a proxy stays, enough for its material to prepare and its pipeline to build.
-const WARM_FRAMES: u32 = 90;
-
-/// A draw of one [`WarmVariant`] with a zero-area triangle, so it covers no pixel. It exists only
-/// so that the pipeline builds during zone-in and not in the frame of a first effect.
-#[derive(Component)]
-struct ParticleWarmProxy {
-    frames_left: u32,
-}
-
-impl WarmVariant {
-    fn material(self, texture: &Handle<Image>) -> FfxiParticleMaterial {
-        let mut material = FfxiParticleMaterial::new(
-            self.blend,
-            Some(texture.clone()),
-            ParticleFog::Off,
-            0.0,
-            self.depth_write,
-            D3mDrawPath::D3m,
-            false,
-        );
-        match self.effect {
-            WarmEffect::Plain => {}
-            WarmEffect::ZoneProjected => material.zone_projected = true,
-            WarmEffect::Darken => material.darken = true,
-            WarmEffect::DestColor => material.dest_color = true,
-            WarmEffect::ReverseSubtract => material.reverse_subtract = true,
-        }
-        material
-    }
-}
-
-/// A particle element mesh whose three vertices are all zero.
-fn warm_mesh(normals: bool) -> Mesh {
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    );
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, vec![[0.0f32; 3]; 3]);
-    if normals {
-        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0f32; 3]; 3]);
-    }
-    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0f32; 2]; 3]);
-    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![[0.0f32; 4]; 3]);
-    mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[0.0f32; 4]; 3]);
-    mesh.insert_indices(Indices::U32(vec![0, 1, 2]));
-    mesh
-}
-
-/// The view whose pipelines the proxies are building, and how far they are.
-#[derive(Default)]
-struct WarmProgress {
-    /// The camera and whether it has distance fog, which is part of the view key.
-    view: Option<(Entity, bool)>,
-    next: usize,
-    wait: u32,
-}
-
-/// The shader, and so every particle pipeline, can build. A pipeline asked for earlier waits for
-/// it, and all the waiting ones then compile in one frame.
-fn particle_shader_loaded(assets: Res<AssetServer>, mut shader: Local<Handle<Shader>>) -> bool {
-    if *shader == Handle::default() {
-        *shader = assets.load(PARTICLE_SHADER);
-    }
-    assets.is_loaded_with_dependencies(&*shader)
-}
-
-/// Spawns one proxy for each [`WARM_VARIANTS`] entry, spaced by [`WARM_SPACING_FRAMES`], once an
-/// actor part shows that the world is in view, and removes each after [`WARM_FRAMES`].
-fn warm_particle_pipelines(
-    mut commands: Commands,
-    cameras: Query<(Entity, Has<DistanceFog>), With<OperatorCamera>>,
-    parts: Query<(), With<MeshMaterial3d<FfxiSkinnedMaterial>>>,
-    mut proxies: Query<(Entity, &mut ParticleWarmProxy)>,
-    mut progress: Local<WarmProgress>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<FfxiParticleMaterial>>,
-    mut images: ResMut<Assets<Image>>,
-) {
-    for (entity, mut proxy) in &mut proxies {
-        proxy.frames_left -= 1;
-        if proxy.frames_left == 0 {
-            commands.entity(entity).despawn();
-        }
-    }
-    let Some(view) = cameras.iter().next() else {
-        return;
-    };
-    if parts.is_empty() {
-        return;
-    }
-    if progress.view != Some(view) {
-        *progress = WarmProgress {
-            view: Some(view),
-            ..default()
-        };
-    }
-    if progress.wait > 0 {
-        progress.wait -= 1;
-        return;
-    }
-    let Some(variant) = WARM_VARIANTS.get(progress.next) else {
-        return;
-    };
-    progress.next += 1;
-    progress.wait = WARM_SPACING_FRAMES - 1;
-    let texture = images.add(Image::default());
-    commands.spawn((
-        InGameEntity,
-        ParticleWarmProxy {
-            frames_left: WARM_FRAMES,
-        },
-        Mesh3d(meshes.add(warm_mesh(variant.normals))),
-        MeshMaterial3d(materials.add(variant.material(&texture))),
-        Transform::IDENTITY,
-        Visibility::default(),
-        NoFrustumCulling,
-        NotShadowCaster,
-    ));
-}
-
 pub struct FfxiParticleMaterialPlugin;
 
 fn update_lamp_glow_blending(
@@ -993,15 +755,7 @@ impl Plugin for FfxiParticleMaterialPlugin {
         embedded_asset!(app, "ffxi_particle.wesl");
         kuluu_render_gfx::ffxi_zone_material::load_sky_and_fog_libraries(app);
         app.add_plugins(MaterialPlugin::<FfxiParticleMaterial>::default())
-            .add_systems(
-                PostUpdate,
-                (
-                    update_lamp_glow_blending,
-                    warm_particle_pipelines
-                        .run_if(particle_shader_loaded)
-                        .before(crate::byte_space_particles::ByteSpaceParticleSet::Mark),
-                ),
-            );
+            .add_systems(PostUpdate, update_lamp_glow_blending);
         let Some(render) = app.get_sub_app_mut(RenderApp) else {
             return;
         };
@@ -1809,65 +1563,5 @@ mod tests {
             flattened_scope_redefinitions(src, &["A", "B"]),
             vec!["t".to_string()]
         );
-    }
-
-    fn warm_test_app() -> App {
-        let mut app = App::new();
-        app.init_resource::<Assets<Mesh>>()
-            .init_resource::<Assets<Image>>()
-            .init_resource::<Assets<FfxiParticleMaterial>>()
-            .add_systems(Update, warm_particle_pipelines);
-        app.world_mut().spawn(OperatorCamera);
-        app.world_mut()
-            .spawn(MeshMaterial3d::<FfxiSkinnedMaterial>(Handle::default()));
-        app
-    }
-
-    #[test]
-    fn warm_proxies_arrive_one_at_a_time_and_then_go_away() {
-        let mut app = warm_test_app();
-        let mut proxies = app.world_mut().query::<(Entity, &ParticleWarmProxy)>();
-        let mut seen = std::collections::HashSet::new();
-        let mut last_spawn = None;
-        let spawn_frames = WARM_VARIANTS.len() as u32 * WARM_SPACING_FRAMES;
-        for frame in 0..spawn_frames + WARM_FRAMES {
-            app.update();
-            let fresh: Vec<_> = proxies
-                .iter(app.world())
-                .map(|(entity, _)| entity)
-                .filter(|entity| !seen.contains(entity))
-                .collect();
-            assert!(fresh.len() <= 1, "frame {frame} spawned {}", fresh.len());
-            if let Some(&entity) = fresh.first() {
-                assert!(last_spawn.is_none_or(|last| frame - last >= WARM_SPACING_FRAMES));
-                last_spawn = Some(frame);
-                seen.insert(entity);
-            }
-        }
-        assert_eq!(seen.len(), WARM_VARIANTS.len());
-        assert_eq!(proxies.iter(app.world()).count(), 0);
-    }
-
-    #[test]
-    fn no_proxy_spawns_before_an_actor_part_is_in_view() {
-        let mut app = App::new();
-        app.init_resource::<Assets<Mesh>>()
-            .init_resource::<Assets<Image>>()
-            .init_resource::<Assets<FfxiParticleMaterial>>()
-            .add_systems(Update, warm_particle_pipelines);
-        app.world_mut().spawn(OperatorCamera);
-        app.update();
-        let mut proxies = app.world_mut().query::<&ParticleWarmProxy>();
-        assert_eq!(proxies.iter(app.world()).count(), 0);
-    }
-
-    #[test]
-    fn each_warm_variant_is_a_distinct_pipeline() {
-        let texture = Handle::default();
-        let variants: BTreeSet<_> = WARM_VARIANTS
-            .iter()
-            .map(|warm| ParticlePipelineVariant::of(&warm.material(&texture), warm.normals))
-            .collect();
-        assert_eq!(variants.len(), WARM_VARIANTS.len());
     }
 }
