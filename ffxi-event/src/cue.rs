@@ -689,7 +689,7 @@ pub enum EventCue {
     /// operand (research/XiEvents/OpCodes/0x0039.md).
     ActorFace { actor: ActorLookup, heading: i32 },
     /// 0x4B: turn `actor` to the work heading of its operand. The body eases there from its
-    /// drawn heading, and 0x76 waits under [`TURN_HOLD_KEY`] until the host reports it there
+    /// drawn heading, and 0x70 and 0x76 wait under [`TURN_HOLD_KEY`] until the host reports it there
     /// (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json).
     ActorTurn { actor: ActorLookup, heading: i32 },
     /// 0x4A DTURA, 0x79 lookat case 0 and the motion half of 0x1E
