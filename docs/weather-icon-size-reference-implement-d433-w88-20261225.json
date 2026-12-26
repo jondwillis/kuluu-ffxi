@@ -1,0 +1,103 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w88",
+ "beads": [
+  "kuluu-next-y9tmb"
+ ],
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, 15 FPS",
+   "character": "Surveyfour (charid 15)"
+  },
+  "window": "1280x720",
+  "server": "local slot 0, --full --from trial; restarted once by synmob (zone 100)",
+  "state": "West Ronfaure (100) at !pos -230 -10 0, idle; !setweather N, captured 25 s later"
+ },
+ "method": "w86: box of pixels whose summed absolute RGB difference from the row background is over 25. A per-channel maximum over 25 gives the second figure.",
+ "icons": [
+  {
+   "weather": 12,
+   "name": "snow",
+   "orbs": 1,
+   "box_px": "16x16",
+   "per_channel_box": "14x16"
+  },
+  {
+   "weather": 4,
+   "name": "fire",
+   "orbs": 1,
+   "box_px": "15x16",
+   "per_channel_box": "15x16"
+  },
+  {
+   "weather": 5,
+   "name": "fire",
+   "orbs": 2,
+   "box_px": "15x16 each, pitch 16",
+   "per_channel_box": "15x16 each"
+  },
+  {
+   "weather": 16,
+   "name": "light",
+   "orbs": 1,
+   "box_px": "16x16",
+   "per_channel_box": "15x14"
+  },
+  {
+   "weather": 17,
+   "name": "light",
+   "orbs": 2,
+   "box_px": "16 wide cells, pitch 16",
+   "per_channel_box": "15x14 each"
+  },
+  {
+   "weather": 18,
+   "name": "dark",
+   "orbs": 1,
+   "box_px": "16x16",
+   "per_channel_box": "15x16"
+  },
+  {
+   "weather": 19,
+   "name": "dark",
+   "orbs": 2,
+   "box_px": "16 wide cells, pitch 16",
+   "per_channel_box": "15x16 each"
+  }
+ ],
+ "answer": "Every orb is 16 px (15 to 16 wide, 16 tall) like snow. None is 14 px. A shared 16 px orb cell is right; the snow orb needs no own size. Two orbs sit at a 16 px pitch.",
+ "limits": "The navigation block moved down between captures as the chat log idled; only icon size and pitch are read. No Kuluu frame was taken.",
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w88/weather/snow_ref.png",
+   "sha256": "1e38607cde5910d90fd02ea8aef9b18db879fd7421e8f9b47ff1fe81f01957d4"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/fire4_ref.png",
+   "sha256": "b3ee77be57ba666b9475660a5440b2e45e6364011628feb8d5416f35d56df4f8"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/fire5_ref.png",
+   "sha256": "d7bbcfe22fb49544c7e06e81bde07f542dc9edc711162dfddfeeb5dc22966022"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/light16_ref.png",
+   "sha256": "07224e1ab9bd2aee1c8d2e3937a183c159542b18b64159a3dbe7723232f19c01"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/light17_ref.png",
+   "sha256": "9d129df7872faddf1423d589b763e0811369fd447503ebff751949205ed453ae"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/dark18_ref.png",
+   "sha256": "a62296dea4472d88fa1cd640156d7a6706ca95da813088d360101bacbaf75416"
+  },
+  {
+   "path": "artifacts/implement-d433-w88/weather/dark19_ref.png",
+   "sha256": "c82e02fb63c1278fbdc601291ebb8b952a92d5c2185308a2a0a2ca9e8647104c"
+  }
+ ]
+}

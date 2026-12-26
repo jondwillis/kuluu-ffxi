@@ -694,6 +694,13 @@ fn drive_zone_overlay_fade(
     }
 }
 
+/// The alpha that dims the screen's stored values by `alpha`. UI blends in linear light, where a
+/// plain `alpha` reaches half brightness a quarter of the way into the fade-in. The reference
+/// gets there at .41 to .47 of its 1.0 s.
+fn overlay_cover(alpha: f32) -> f32 {
+    1.0 - Srgba::gamma_function(1.0 - alpha)
+}
+
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
     behind_hud: Res<OverlayBehindHud>,
@@ -721,8 +728,9 @@ fn apply_zone_overlay_alpha(
     if node.display != want_display {
         node.display = want_display;
     }
-    if (bg.0.alpha() - alpha).abs() > 0.001 {
-        bg.0 = Color::BLACK.with_alpha(alpha);
+    let cover = overlay_cover(alpha);
+    if (bg.0.alpha() - cover).abs() > 0.001 {
+        bg.0 = Color::BLACK.with_alpha(cover);
     }
 
     // Only the overlay's own indicator fades. The streaming bar's indicator is shown after the
@@ -1162,6 +1170,18 @@ mod tests {
             FADE_IN_SECS,
         );
         assert_eq!(s, ZoneOverlayFade::Idle);
+    }
+
+    #[test]
+    fn the_overlay_dims_stored_brightness_in_a_straight_line() {
+        for alpha in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            let light_left = 1.0 - overlay_cover(alpha);
+            let brightness = Srgba::gamma_function_inverse(light_left);
+            assert!(
+                (brightness - (1.0 - alpha)).abs() < 1e-3,
+                "{alpha}: {brightness}"
+            );
+        }
     }
 
     /// The streaming bar shows after the overlay has gone idle at alpha 0, so the overlay's fade
