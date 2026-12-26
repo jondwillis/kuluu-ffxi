@@ -797,7 +797,8 @@ fn page_row(node: &mut Mut<Node>, held: bool) {
 }
 
 /// Moves the marker, the last glyph of a held line, from a line the row clips to the end of
-/// the last line the row shows. `width` is the row text's physical width.
+/// the last line the row shows. `width` is the row's physical width: the text node is only as
+/// wide as its widest line before the continuation shift.
 fn keep_marker_on_page(info: &mut TextLayoutInfo, width: f32) {
     let line_px = FALLBACK_ROW_PX * info.scale_factor;
     let Some(marker) = info.glyphs.last() else {
@@ -833,14 +834,14 @@ fn keep_marker_on_page(info: &mut TextLayoutInfo, width: f32) {
 
 /// The write bypasses change detection: the continuation indent reapplies on a changed layout.
 fn show_page_marker(
-    rows: Query<&Node, With<ChatRow>>,
-    mut bodies: Query<(&ChildOf, &ComputedNode, &mut TextLayoutInfo), Changed<TextLayoutInfo>>,
+    rows: Query<(&Node, &ComputedNode), With<ChatRow>>,
+    mut bodies: Query<(&ChildOf, &mut TextLayoutInfo), Changed<TextLayoutInfo>>,
 ) {
-    for (parent, computed, mut info) in &mut bodies {
-        let held = rows
-            .get(parent.parent())
-            .is_ok_and(|row| row.max_height != Val::Auto);
-        if held {
+    for (parent, mut info) in &mut bodies {
+        let Ok((row, computed)) = rows.get(parent.parent()) else {
+            continue;
+        };
+        if row.max_height != Val::Auto {
             keep_marker_on_page(info.bypass_change_detection(), computed.size().x);
         }
     }
@@ -1398,7 +1399,7 @@ pub fn update_chat_panel(
             let held_row = line.zip(marked).is_some_and(|(l, m)| std::ptr::eq(l, m));
             page_row(&mut row_node, held_row);
             let want_indent = line.map_or(0.0, continuation_indent_px);
-            let want_reserve = pt(line.map_or(0.0, indent_reserve_px));
+            let want_reserve = pt(line.map_or(0.0, row_reserve_px));
             if row_node.padding.right != want_reserve {
                 row_node.padding.right = want_reserve;
             }
@@ -1710,20 +1711,21 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
     }
 }
 
-/// Width to take off a row for its shifted later lines. Event dialogue takes
-/// none, so it keeps its wrap points.
-fn indent_reserve_px(line: &ChatLine) -> f32 {
+/// Width to take off a row's wrap width for what is drawn past it: the shift of the later
+/// lines, and on event dialogue one em for [`PROMPT_MARKER`] after the last line of a page.
+fn row_reserve_px(line: &ChatLine) -> f32 {
     let event_dialogue = matches!(
         line.channel,
         ChatChannel::GameMessage {
             log_mode: Some(EVENT_DIALOGUE_LOG_MODE)
         }
     );
-    if event_dialogue {
-        0.0
+    let marker = if event_dialogue {
+        style::text_size::BODY.pt()
     } else {
-        continuation_indent_px(line)
-    }
+        0.0
+    };
+    continuation_indent_px(line) + marker
 }
 
 /// The reference draws the arrival stamp in the colour of its option lines,
@@ -3120,7 +3122,10 @@ mod tests {
             continuation_indent_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))),
             CONTINUATION_INDENT_PX
         );
-        assert_eq!(indent_reserve_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))), 0.0);
+        assert_eq!(
+            row_reserve_px(&game(Some(EVENT_DIALOGUE_LOG_MODE))),
+            CONTINUATION_INDENT_PX + style::text_size::BODY.pt()
+        );
         assert_eq!(continuation_indent_px(&game(Some(151))), 0.0);
         assert_eq!(continuation_indent_px(&game(None)), 0.0);
     }
@@ -5629,6 +5634,42 @@ mod tests {
         assert_eq!(heights[0], heights[2]);
         assert!(heights[1] >= 2.0 * heights[0]);
         assert!(heights[0] < 1.5 * FALLBACK_ROW_PX, "{heights:?}");
+    }
+
+    #[test]
+    fn wrapped_event_dialogue_stays_inside_its_row() {
+        let mut app = chat_layout_app();
+        app.world_mut().spawn(ChatArea {
+            panel_height: 600.0,
+            horizontal: false,
+        });
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: Some(EVENT_DIALOGUE_LOG_MODE),
+            },
+            text: "a ".repeat(400),
+            ..default()
+        }];
+        for _ in 0..60 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut rows = world.query::<(&Children, &ComputedNode, &ChatRow)>();
+        let mut bodies = world.query_filtered::<&TextLayoutInfo, With<ChatRowBody>>();
+        let (children, node, _) = rows
+            .iter(world)
+            .find(|(.., row)| row.slot == EXPANDED_ROWS - 1)
+            .expect("the newest row");
+        let info = children
+            .iter()
+            .find_map(|child| bodies.get(world, child).ok())
+            .expect("the row's text");
+        let right = info
+            .run_geometry
+            .iter()
+            .fold(0.0_f32, |right, run| right.max(run.bounds.max.x));
+        assert!(info.run_geometry.len() > 1, "the line wraps");
+        assert!(right <= node.size().x, "{right} > {}", node.size().x);
     }
 
     /// A row lays an element icon out as one cell, 16/9 of a digit, with the
