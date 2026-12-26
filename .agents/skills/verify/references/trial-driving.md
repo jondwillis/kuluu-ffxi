@@ -244,3 +244,5 @@ Rules for `!addtime`:
 ## Harness limits
 
 - The reference harness delivers its first burst frame about 0.4 s after a key press. It cannot resolve shorter transitions.
+- Hold a mob with `!synmob hold`, `!synpin <mobId>`, or `pair_drive.py hold-mob`. By hand, apply the pin after the spawn, because the spawn restores the saved mob mods and starts a roam path.
+  The pin is `NO_MOVE 1`, `ROAM_DISTANCE 0`, `m:clearPath()`, then `m:setPos(...)`. Add `NO_DESPAWN 1` for a mob placed away from its spawn point. Send the pin again after a respawn.

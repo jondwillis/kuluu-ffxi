@@ -1087,12 +1087,15 @@ def face_line(x, y, z, tx, tz):
 def hold_mob_lines(mob_id, x, y, z):
     """GM lines that stop a mob roaming, keep it alive, and put it at (x, y, z) in setPos coordinates.
 
-    Pin before placing: a placed mob that can still move walks off before the next line. Lines go 2.2 s apart, as GM lines need.
-    Each `!exec` runs in its own environment, so each line looks the mob up again.
+    Pin before placing: a placed mob that can still move walks off before the next line. NO_MOVE alone leaves a path
+    that is under way, so the roam distance goes to 0 and the path is cleared. NO_DESPAWN keeps a mob that now stands
+    far from home. A respawn restores the mob's own mods, so send these again after one.
+    Lines go 2.2 s apart, as GM lines need. Each `!exec` runs in its own environment, so each line looks the mob up again.
     """
     mob = f"local m=GetMobByID({int(mob_id)})"
     return [f"!exec {mob};m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
-            f"!exec {mob};m:setPos({x:g},{y:g},{z:g},0)"]
+            f"!exec {mob};m:setMobMod(xi.mobMod.NO_DESPAWN,1);m:setMobMod(xi.mobMod.ROAM_DISTANCE,0)",
+            f"!exec {mob};m:clearPath();m:setPos({x:g},{y:g},{z:g},0)"]
 
 
 def check_line(line, limit=MAX_LINE_BYTES):

@@ -387,13 +387,14 @@ class ClientTest(Base):
     def test_hold_mob_pins_before_placing_and_sends_from_one_side(self):
         lines = pd.hold_mob_lines(17187262, -429.5, -50.4, 370)
         self.assertEqual(lines, ["!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setUnkillable(true)",
-                                 "!exec local m=GetMobByID(17187262);m:setPos(-429.5,-50.4,370,0)"])
+                                 "!exec local m=GetMobByID(17187262);m:setMobMod(xi.mobMod.NO_DESPAWN,1);m:setMobMod(xi.mobMod.ROAM_DISTANCE,0)",
+                                 "!exec local m=GetMobByID(17187262);m:clearPath();m:setPos(-429.5,-50.4,370,0)"])
         for line in lines:
             pd.check_line(line)
         with self.assertRaises(pd.DriveError):
             self.pair.hold_mob(17187262, 0, 0, 0, side="both")
         self.pair.hold_mob(17187262, -429.5, -50.4, 370, side="kuluu")
-        self.assertEqual([m["text"] for m in self.kul.agent_lines[-2:]], lines)
+        self.assertEqual([m["text"] for m in self.kul.agent_lines[-3:]], lines)
 
     def test_long_line_is_refused(self):
         with self.assertRaises(pd.DriveError):
