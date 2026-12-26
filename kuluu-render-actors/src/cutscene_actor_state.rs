@@ -624,4 +624,44 @@ mod tests {
             .unwrap()
             .actor_released());
     }
+
+    #[test]
+    fn a_mount_hides_while_its_rider_is_hidden_by_the_cutscene() {
+        use crate::actor_visibility::ActorVisibility;
+        use crate::scene::{apply_invis_flag_system, mount_actor_id, TrackedEntities};
+        const RIDER: u32 = 0x0104_6011;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::entity_table::EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .insert_resource(crate::scene::tests::dummy_materials())
+            .add_systems(Update, apply_invis_flag_system);
+        let mut spawn = |id| {
+            let entity = app
+                .world_mut()
+                .spawn(WorldEntity {
+                    id,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                })
+                .id();
+            app.world_mut()
+                .resource_mut::<TrackedEntities>()
+                .by_id
+                .insert(id, entity);
+            entity
+        };
+        let rider = spawn(RIDER);
+        let mount = spawn(mount_actor_id(RIDER));
+        app.world_mut().entity_mut(rider).insert(CutsceneHidden);
+        app.update();
+        let hidden = |app: &App| {
+            app.world()
+                .get::<ActorVisibility>(mount)
+                .is_some_and(|visibility| visibility.hides_model())
+        };
+        assert!(hidden(&app));
+        app.world_mut().entity_mut(rider).remove::<CutsceneHidden>();
+        app.update();
+        assert!(!hidden(&app));
+    }
 }

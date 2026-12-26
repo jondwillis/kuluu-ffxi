@@ -649,6 +649,14 @@ pub enum EventCue {
         status_event: u8,
         mount_id: Option<u16>,
     },
+    /// 0x7E cases 3 and 6: the chocobo of the [`Self::Mount`] cue before this
+    /// one. `race` is 32 plus a colour. `models` are the head, body, hands,
+    /// legs and feet words; case 3 has no legs word and leaves it 0.
+    ChocoboMount {
+        target: ActorLookup,
+        race: u8,
+        models: [u16; 5],
+    },
     /// 0x1F MOVE / 0x5A MOVE2 case 0 on a non-player actor: the task's goal
     /// and the speed it starts with (research/XiEvents/OpCodes/0x001F.md).
     /// This is request metadata, not a position. A scene-attached VM moves the
@@ -681,7 +689,7 @@ pub enum EventCue {
     /// operand (research/XiEvents/OpCodes/0x0039.md).
     ActorFace { actor: ActorLookup, heading: i32 },
     /// 0x4B: turn `actor` to the work heading of its operand. The body eases there from its
-    /// drawn heading, and 0x76 waits under [`TURN_HOLD_KEY`] until the host reports it there
+    /// drawn heading, and 0x70 and 0x76 wait under [`TURN_HOLD_KEY`] until the host reports it there
     /// (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json).
     ActorTurn { actor: ActorLookup, heading: i32 },
     /// 0x4A DTURA, 0x79 lookat case 0 and the motion half of 0x1E
@@ -885,6 +893,15 @@ impl EventCue {
                 target: resolve(target),
                 status_event,
                 mount_id,
+            },
+            Self::ChocoboMount {
+                target,
+                race,
+                models,
+            } => Self::ChocoboMount {
+                target: resolve(target),
+                race,
+                models,
             },
             Self::ActorMove {
                 actor,

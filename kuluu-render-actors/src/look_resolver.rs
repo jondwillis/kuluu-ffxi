@@ -474,6 +474,9 @@ pub fn dispatch_mount_models(
                     models: crate::ffxi_actor_render::RIDDEN_CHOCOBO_MODELS,
                 }
             }
+            kuluu_snapshot::Mount::EventChocobo { race, models } => {
+                crate::ffxi_actor_render::ActorSubject::Mount { race, models }
+            }
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one
             // contiguous file-table block ordered by MOUNTTYPE.
             kuluu_snapshot::Mount::Other { mount_id } => {
@@ -1171,6 +1174,42 @@ mod tests {
         );
         assert_eq!(sent(&mut app), 1);
         assert_eq!(sent(&mut app), 0);
+    }
+
+    #[test]
+    fn an_event_chocobo_loads_the_parts_its_event_names() {
+        use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        const PARTS: [u16; 5] = [1, 2, 3, 0, 4];
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .add_message::<LoadActorRequest>()
+            .add_systems(Update, (spawn_mount_actor, dispatch_mount_models).chain());
+        let mut rider = pc_wire(EntityLook::Standard { modelid: 0 });
+        rider.mount = Some(kuluu_snapshot::Mount::EventChocobo {
+            race: 33,
+            models: PARTS,
+        });
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.entities = vec![rider];
+            state.dirty = true;
+        }
+        app.update();
+        let requests: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<LoadActorRequest>>()
+            .drain()
+            .collect();
+        assert_eq!(requests.len(), 1);
+        assert!(matches!(
+            requests[0].subject,
+            ActorSubject::Mount {
+                race: 33,
+                models: PARTS
+            }
+        ));
     }
 
     #[test]

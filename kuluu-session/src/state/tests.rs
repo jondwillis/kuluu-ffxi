@@ -4177,6 +4177,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TalkSent { .. } => (),
         AgentEvent::ControlReleased => (),
         AgentEvent::EventActorLook { .. } => (),
+        AgentEvent::EventActorMount { .. } => (),
         AgentEvent::EventActorScale { .. } => (),
         AgentEvent::ShopUpdated { .. } => (),
         AgentEvent::ShopSellAppraisal { .. } => (),
@@ -4970,6 +4971,36 @@ fn event_actor_looks_and_scales_hold_until_the_event_ends() {
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
     assert!(s.event_looks.is_empty());
     assert!(s.event_scales.is_empty());
+}
+
+/// Riders of an event that the server never mounts. A status write that
+/// dismounts an actor on foot changes nothing.
+#[test]
+fn an_event_mount_holds_until_the_event_ends() {
+    use kuluu_snapshot::Mount;
+    const RIDER: u32 = 17_063_953;
+    const BIRD: Mount = Mount::EventChocobo {
+        race: 33,
+        models: [1, 2, 3, 0, 4],
+    };
+    let mut s = SessionState::default();
+    s.entity_index.insert(RIDER, 0);
+    s.entities
+        .push(make_test_entity(RIDER, None, EntityKind::Npc));
+    let drawn =
+        |s: &SessionState| crate::wire_translate::entity_to_wire_in(s, &s.entities[0]).mount;
+    let put = |mount| AgentEvent::EventActorMount { id: RIDER, mount };
+
+    assert!(!s.apply_event(&put(None)), "the actor is on foot");
+    assert!(s.apply_event(&put(Some(BIRD))));
+    assert!(!s.apply_event(&put(Some(BIRD))), "a repeat changes nothing");
+    assert_eq!(drawn(&s), Some(BIRD));
+    assert!(s.apply_event(&put(None)));
+    assert_eq!(drawn(&s), None);
+
+    assert!(s.apply_event(&put(Some(BIRD))));
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(drawn(&s), None);
 }
 
 /// A session holding an NPC frame, vendor stock, and an owned pet index.
@@ -8852,6 +8883,54 @@ fn door_animation(s: &SessionState) -> u8 {
         .npc_state
         .expect("the door has a state")
         .animation
+}
+
+/// The status cue alone gives the yellow chocobo, and the part words replace it.
+#[test]
+fn the_mount_cues_of_an_event_npc_reach_its_wire_mount() {
+    use crate::event_dialog::{CutsceneScope, ResolvedCue};
+    use ffxi_proto::decode::animation::{CHOCOBO, NONE};
+    use kuluu_snapshot::Mount;
+    const RIDER: u32 = 17_063_953;
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(RIDER, None, EntityKind::Npc),
+        pos_present: true,
+    });
+    let target = CutsceneActor::Entity { server_id: RIDER };
+    let status = |status_event| {
+        ResolvedCue::Scene(CutsceneCue::Mount {
+            target,
+            status_event,
+            mount_id: None,
+        })
+    };
+    let bird = |race, models| Some(Mount::EventChocobo { race, models });
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = CutsceneScope::default();
+    scope.start(210, &tx);
+    for (cue, mount) in [
+        (status(CHOCOBO), bird(32, [0; 5])),
+        (
+            ResolvedCue::ChocoboMount {
+                target,
+                race: 33,
+                models: [1, 2, 3, 0, 4],
+            },
+            bird(33, [1, 2, 3, 0, 4]),
+        ),
+        (status(NONE), None),
+    ] {
+        scope.push(cue, &tx);
+        while let Ok(event) = rx.try_recv() {
+            s.apply_event(&event);
+        }
+        let entity = &s.entities[s.entity_index[&RIDER]];
+        assert_eq!(
+            crate::wire_translate::entity_to_wire_in(&s, entity).mount,
+            mount
+        );
+    }
 }
 
 /// The reference stores the event status of a kept entity as its server status at the event end
