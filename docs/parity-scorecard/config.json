@@ -711,15 +711,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
-   "status": "different",
-   "evidence": "docs/config-visuals-paired-observations-20261201.json; docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json",
-   "reason": "On Kuluu 046d1f263 (branch implement-084c-shadow) Off, Normal and High actor silhouettes match: player and mobs, near and at 47 yalms. High on mounts, rods and chairs is not yet checked in a client, and the branch is not on the hub.",
-   "reason_class": "needs-fix",
-   "identity": "084c-w521-046d1f263",
-   "bead": "kuluu-next-ctw2.3.1",
-   "needs": [
-    "kuluu-next-ctw2.3.1.4"
-   ]
+   "status": "matched",
+   "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; docs/shadows-high-paired-check-implement-084c-w521-20261225.json; docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json",
+   "reason": "Player and mobs checked by w521; mounts, riders and chairs checked by d433-w86 against the w418 readings. Rods under High have a static reading only.",
+   "identity": "d433-w86-cc53f0e44",
+   "bead": "kuluu-next-ctw2.3.1"
   },
   {
    "family": "config",
