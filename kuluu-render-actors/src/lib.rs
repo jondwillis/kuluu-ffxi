@@ -65,6 +65,7 @@ pub mod npc_presentation_adapter;
 pub mod npc_presentation_motion;
 pub mod pose_update_gate;
 mod ranged_motion;
+pub mod riding_camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]

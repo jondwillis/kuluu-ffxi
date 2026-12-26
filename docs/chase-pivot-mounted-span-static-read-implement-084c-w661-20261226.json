@@ -1,0 +1,69 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w661",
+ "bead": "kuluu-next-fk50.205",
+ "method": "Static read of the pinned reference (pin 4cb22de1, game 30261102_0, build/reference-november/generated, FFXiMain.unpacked.dll sha256 9ffe724c...), DAT data of game 30261102_0, and the stored live eye reads of implement-084c-w655. No client was launched and nothing was compiled.",
+ "rule": [
+  "The chase pivot is 0.6 x span above the feet, on foot and riding.",
+  "On foot the span is the height of the first skeleton box, at most 2.5.",
+  "While the followed actor's server status is 5 (chocobo) or 85 (mount), the span is the height of the skeleton's second box, with no cap, plus the lift of the mount model.",
+  "The mount lift is byte 14 of the mount model's Info chunk, in hundredths of a yalm. 255 (unset) gives 0. The same byte is the range type of a weapon model.",
+  "The branch is taken on each camera update from the current status. No ease of its own exists: the target steps, and the chase follow moves the eye."
+ ],
+ "certainty": {
+  "span, cap, lift, status test": "proven by reading",
+  "Hume male on foot 1.14 and riding 1.26": "proven by a live value (eye 2.6398 and 2.7596 less 4 x tan(0.3587))",
+  "no separate ease": "read; not observed frame by frame",
+  "mount and dismount moment in Kuluu (MountedRider, which the dismount routine holds)": "inferred"
+ },
+ "handlers": {
+  "chase update": "0x1001ee60 (branch 0x1001f37b-0x1001f438)",
+  "status 5": "0x10095680",
+  "status 85": "0x100956a0",
+  "box by status": "0x100cfb40 (box 1 for 5 and 85)",
+  "first box": "0x100cfb00",
+  "mount lift": "0x100223b0, field set at 0x100cf351"
+ },
+ "pivot_yalms_no_mount_lift": {
+  "Hume male": [
+   1.14,
+   1.26
+  ],
+  "Hume female": [
+   1.2,
+   1.32
+  ],
+  "Elvaan": [
+   1.356,
+   1.56
+  ],
+  "Tarutaru": [
+   0.624,
+   1.08
+  ],
+  "Mithra": [
+   1.2,
+   1.32
+  ],
+  "Galka": [
+   1.5,
+   1.8
+  ]
+ },
+ "mounts_with_a_lift": {
+  "note": "model file 0x19131 + n - 1; value in yalms, times 0.6 at the pivot. All other mount files have 255.",
+  "n": {
+   "13": 1.5,
+   "20": 1.3,
+   "22": 1.6,
+   "24": 1.4,
+   "25": 1.4,
+   "32": 2.0
+  }
+ },
+ "gaps": [
+  "Kuluu reads no Info for a chocobo of a race config, so it lifts nothing there; the chocobo part files were not checked.",
+  "Kuluu's status_box_index (blob shadow and floor tilt) gives a riding actor box 0; the same reference table gives box 1. Not changed."
+ ],
+ "live_check": "!pos -342 -10 -154 235, focal 350, pitch 0.359, distance 4, Hume male: Kuluu eye height over the feet on foot 2.640 and mounted 2.760, each within 0.02; own plate anchor within 0.01 screen heights of the reference."
+}

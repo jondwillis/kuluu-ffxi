@@ -249,6 +249,17 @@ impl Cib {
         })
     }
 
+    /// How much a mount raises its rider's chase-camera span, in yalms: the byte that a weapon
+    /// model uses for its range type, in hundredths. Unset raises nothing
+    /// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
+    pub fn rider_camera_lift(&self) -> f32 {
+        const HUNDREDTH: f32 = 0.01;
+        match self.range_type.to_u8() {
+            CIB_UNSET => 0.0,
+            byte => f32::from(byte) * HUNDREDTH,
+        }
+    }
+
     /// The model multiplier for one `GraphSize`, per
     /// research/XIClient/src/XIClient/source/CYy/Model/KzCibCollect.cpp
     /// `KzCibCollect::GetScale`: an out-of-range index falls back to 0,
@@ -304,6 +315,18 @@ mod tests {
         assert_eq!(c.scale_factor(2), 1.0, "CIB_UNSET is 'no scale authored'");
         assert_eq!(c.scale_factor(3), 0.0, "a shipped 0 really is zero-size");
         assert_eq!(c.scale_factor(4), c.scale_factor(0), "out of range -> 0");
+    }
+
+    #[test]
+    fn rider_camera_lift_is_the_range_byte_in_hundredths_and_nothing_when_unset() {
+        let lift = |byte: u8| {
+            let mut body = [CIB_UNSET; CIB_LEN];
+            body[0x0E] = byte;
+            Cib::parse(*b"info", &body).unwrap().rider_camera_lift()
+        };
+        assert_eq!(lift(CIB_UNSET), 0.0);
+        assert!((lift(0x96) - 1.5).abs() < 1e-6);
+        assert!((lift(0xC8) - 2.0).abs() < 1e-6);
     }
 
     #[test]

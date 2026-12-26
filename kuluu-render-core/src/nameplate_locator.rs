@@ -179,6 +179,13 @@ pub fn anchor_bias_y(h_span: f32) -> f32 {
     h_span.min(ANCHOR_MAX_SPAN) * ANCHOR_SPAN_SCALE
 }
 
+/// The pivot height of a rider: the same share of its span, without the on-foot cap
+/// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
+#[inline]
+pub fn riding_anchor_bias_y(span: f32) -> f32 {
+    span * ANCHOR_SPAN_SCALE
+}
+
 /// Actor height assumed while an actor has no measured size.
 pub const FALLBACK_ACTOR_HEIGHT: f32 = 2.3;
 

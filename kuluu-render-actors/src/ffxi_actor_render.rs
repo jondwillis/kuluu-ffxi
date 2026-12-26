@@ -7779,12 +7779,31 @@ pub fn poll_load_actor_tasks(
             && q_world
                 .get(wire_entity)
                 .is_ok_and(|world| world.kind == kuluu_snapshot::EntityKind::Pc);
+        if crate::scene::mount_actor_rider(entity_id).is_some() {
+            let lift = prepared
+                .loaded
+                .cib
+                .as_ref()
+                .map_or(0.0, Cib::rider_camera_lift);
+            commands
+                .entity(wire_entity)
+                .insert(crate::riding_camera::RiderCameraLift(lift));
+        } else if let Some(span) = prepared.loaded.skeleton.riding_height_span() {
+            commands
+                .entity(wire_entity)
+                .insert(crate::riding_camera::RidingBoxSpan(span));
+        } else {
+            commands
+                .entity(wire_entity)
+                .try_remove::<crate::riding_camera::RidingBoxSpan>();
+        }
         match prepared.parts.bounds {
             Some((lo, hi)) if !model_file || player => {
                 commands.entity(wire_entity).insert(BakedActor {
                     min_mesh_y: lo.y,
                     actor_height: (hi.y - lo.y).max(0.1),
                     skeleton_span: prepared.loaded.skeleton.height_span(),
+                    riding_span: None,
                 });
             }
             _ if model_file => {

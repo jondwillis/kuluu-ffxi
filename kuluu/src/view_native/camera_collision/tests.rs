@@ -231,6 +231,7 @@ fn a_body_arriving_after_zone_in_reseats_the_camera() {
         min_mesh_y: 0.0,
         actor_height: span,
         skeleton_span: Some(span),
+        riding_span: None,
     });
     for _ in 0..30 {
         app.update();
@@ -241,6 +242,7 @@ fn a_body_arriving_after_zone_in_reseats_the_camera() {
             min_mesh_y: 0.0,
             actor_height: span,
             skeleton_span: Some(span),
+            riding_span: None,
         }));
     assert!(drop > 0.1);
     assert!(
@@ -292,6 +294,7 @@ fn a_zone_in_that_drops_the_body_while_loading_ends_on_the_reference_seed_height
             min_mesh_y: 0.0,
             actor_height: 1.9,
             skeleton_span: Some(1.9),
+            riding_span: None,
         });
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::Zoning;
         app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
@@ -2686,6 +2689,7 @@ fn seats_by_the_bench(
         min_mesh_y: 0.0,
         actor_height: span,
         skeleton_span: Some(span),
+        riding_span: None,
     });
     app.update();
     app.insert_resource(ZoneCollisionBvh(Some(bench_box())));
@@ -2802,6 +2806,7 @@ fn eyes_after_teleport(seed: Vec3, feet: Vec3, heading: u8, world: CollisionBvh)
         min_mesh_y: 0.0,
         actor_height: 1.9,
         skeleton_span: Some(1.9),
+        riding_span: None,
     });
     app.update();
     app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
