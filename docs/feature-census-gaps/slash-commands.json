@@ -259,7 +259,7 @@
    "scenario": "/autogroup on and off switch the automatic party flag",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-cysvf",
+   "owner_bead": "kuluu-next-d2lh7",
    "basis": "command help in ROM/119/65.DAT lists on and off; Kuluu code prints not supported for any argument"
   }
  ]

@@ -1,0 +1,17 @@
+{
+ "bead": "kuluu-next-h2jju",
+ "date": "2026-12-26",
+ "reference": "xi-on-anything 4cb22de1, baseline, 1280x720, 15 FPS, game 30261102_0",
+ "kuluu": "d601a0203 (build/implement-084c-stage30/bin/kuluu-d601a0203), run-client.py baseline, Standard keys",
+ "server": "local synthetic provider slot 0 (--why inject), from baseline",
+ "characters": "reference Shadecheck (7), Kuluu Shadenative (8), both GM 5",
+ "evidence_dir": "artifacts/implement-084c-w710/h2jju",
+ "setup": "!exec player:addLinkpearl(\"Surveyls\",true) fills the second slot only; the pearl was then set as No.1 (reference Linkshell menu, Kuluu agent linkshell_equip). !exec player:setNewPlayer(false), because the new-adventurer mark takes the icon place",
+ "steps": {
+  "second_slot_only_with_new_player_mark": "no pearl in either",
+  "equipped_no1": "pearl on the own plate in both",
+  "after_zone_change_selbina_to_mhaura": "pearl on the own plate in both",
+  "unequipped": "no pearl on the own plate in either"
+ },
+ "verdict": "matched"
+}

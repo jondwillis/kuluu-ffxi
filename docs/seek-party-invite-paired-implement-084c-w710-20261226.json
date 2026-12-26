@@ -1,0 +1,84 @@
+{
+ "bead": "kuluu-next-cysvf",
+ "date": "2026-12-26",
+ "reference": "xi-on-anything 4cb22de1, baseline, 1280x720, 15 FPS, game 30261102_0",
+ "kuluu": "d601a0203 (build/implement-084c-stage30/bin/kuluu-d601a0203), run-client.py baseline, Standard keys",
+ "server": "local synthetic provider slot 0 (--why inject), from baseline",
+ "characters": "reference Shadecheck (7), Kuluu Shadenative (8), both GM 5",
+ "evidence_dir": "artifacts/implement-084c-w710/cysvf",
+ "method": "each line sent to both clients, solo, in Selbina; after each step: frames, chars.settings of both characters, and a reference c2s packet tap (tap-invite.json)",
+ "columns": "line; reference c2s 0x0DC flag word and mode; reference settings; Kuluu settings; own icon in both",
+ "steps": [
+  [
+   "/invite on",
+   "0x00000001 mode 1",
+   "0x0001",
+   "0x0001",
+   "seek icon"
+  ],
+  [
+   "/invite off",
+   "0x00000001 mode 2",
+   "0x0000",
+   "0x0000",
+   "new-adventurer mark (no seek icon)"
+  ],
+  [
+   "/invite",
+   "0x00000001 mode 1",
+   "0x0001",
+   "0x0001",
+   "seek icon"
+  ],
+  [
+   "/invite",
+   "0x00000001 mode 2",
+   "0x0000",
+   "0x0000",
+   "no seek icon"
+  ],
+  [
+   "/autogroup",
+   "0x00008000 mode 1",
+   "0x8000",
+   "0x0000 (Kuluu sends nothing)",
+   "no icon change"
+  ],
+  [
+   "/invite",
+   "0x00000001 mode 1",
+   "0x8001",
+   "0x0001",
+   "seek icon"
+  ],
+  [
+   "/invite off",
+   "0x00000001 mode 2",
+   "0x8000",
+   "0x0000",
+   "no seek icon"
+  ],
+  [
+   "/autogroup",
+   "0x00008000 mode 2",
+   "0x0000",
+   "0x0000",
+   "no icon change"
+  ]
+ ],
+ "chat_lines": "none in either client at any step",
+ "party_menu_row_1": {
+  "flag_off": "Seek Party in both",
+  "flag_on": "Play Solo in both"
+ },
+ "packet_scope": "Kuluu outbound bytes not traced; the server setting is the Kuluu evidence",
+ "verdict": {
+  "/invite on, /invite off, bare /invite": "matched",
+  "bare /autogroup": "different (kuluu-next-d2lh7)"
+ },
+ "not_observed": [
+  "/invite inside an automatic party",
+  "/invite on or off with a mob targeted",
+  "/autogroup on and off"
+ ]
+}
