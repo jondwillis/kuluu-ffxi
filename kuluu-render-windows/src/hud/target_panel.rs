@@ -740,6 +740,9 @@ pub fn update_target_panel_system(
 
     let target_id = match &*mode {
         kuluu_render_ui::input_mode::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        // The reference hides the target window on the Map screen and keeps the
+        // selection (docs/menu-weather-reference-check-implement-d433-w86-20261225.json).
+        mode if crate::hud::map_screen::map_open(mode.menu_presentation()) => None,
         // The reference hides the target window while the trade window is open.
         kuluu_render_ui::input_mode::InputMode::Trade => None,
         // The reference hides the target window while the wares list is open
@@ -1236,6 +1239,47 @@ mod tests {
             app.world().get::<Node>(panel).unwrap().display,
             Display::None
         );
+    }
+
+    #[test]
+    fn the_map_screen_hides_the_target_window_and_keeps_the_target() {
+        use kuluu_render_ui::input_mode::{ChatBuffer, InputMode, MenuKind, MenuStack};
+        use kuluu_snapshot::{SceneSnapshot, Stage};
+
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>()
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            entities: vec![ent("Fixture", EntityKind::Npc, Some(100), 0.0)],
+            ..default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(1);
+        let panel_display = |app: &mut App| {
+            let world = app.world_mut();
+            let panel = world
+                .query_filtered::<Entity, With<TargetPanel>>()
+                .single(world)
+                .unwrap();
+            world.get::<Node>(panel).unwrap().display
+        };
+        let map = InputMode::Menu(MenuStack::direct(MenuKind::Map));
+        let mut line = ChatBuffer::from_world();
+        line.under_menu = Some(Box::new(map.clone()));
+        for mode in [map, InputMode::Chat(line)] {
+            *app.world_mut().resource_mut::<InputMode>() = mode;
+            app.update();
+            assert_eq!(panel_display(&mut app), Display::None);
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            app.update();
+            assert_eq!(panel_display(&mut app), Display::Flex);
+            assert_eq!(app.world().resource::<Target>().id, Some(1));
+        }
     }
 
     #[test]
