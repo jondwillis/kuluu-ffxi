@@ -1,6 +1,6 @@
-//! The pop routines of s2c 0x05B. The reference rebuilds the named actor, so `init` and the mode
-//! routine run first and the pop routine starts after them
-//! (docs/model-special-mode-rule-implement-084c-w531-20261225.json, `pop_routines`).
+//! The pop routines of s2c 0x05B. The reference tears the named actor down and builds it again,
+//! so its old effects end, `init` and the mode routine run first and the pop routine starts after
+//! them (docs/model-special-mode-rule-implement-084c-w531-20261225.json, `pop_routines`).
 
 use super::LOAD_ROUTINE;
 use kuluu_render_core::snapshot::EventLog;
@@ -71,6 +71,15 @@ impl PopRequests {
         });
         due.sort_unstable();
         due
+    }
+}
+
+/// The rebuild moves the applied mode into the history that the rebuilt `init` reads (routine
+/// field 0x3C). The reference also drops a received mode of 1 to 3 to 0; Kuluu keeps it, because
+/// its pose follows the latest snapshot and the dropped value would start the mode routine again.
+pub(super) fn rebuild_history(pose: &mut ffxi_actor::actor_state::SpecialPose) {
+    if pose.created {
+        pose.previous_mode = Some(pose.sub);
     }
 }
 
@@ -161,6 +170,22 @@ mod tests {
             start_pop(&mut ready, (7, POP1), sub);
             assert_eq!(ready, [(7, INIT), (7, POP1)], "sub {sub}");
         }
+    }
+
+    #[test]
+    fn the_rebuild_keeps_the_applied_mode_as_history() {
+        let mut pose = ffxi_actor::actor_state::SpecialPose {
+            sub: 5,
+            created: true,
+            previous_mode: Some(1),
+            ..Default::default()
+        };
+        rebuild_history(&mut pose);
+        assert_eq!((pose.sub, pose.previous_mode), (5, Some(5)));
+
+        let mut unbuilt = ffxi_actor::actor_state::SpecialPose::default();
+        rebuild_history(&mut unbuilt);
+        assert_eq!(unbuilt.previous_mode, None);
     }
 
     #[test]

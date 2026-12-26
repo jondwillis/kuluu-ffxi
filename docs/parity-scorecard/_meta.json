@@ -24,6 +24,17 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
+  "implement-084c-w582-77c2d1965": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "77c2d1965",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS; build stage 17",
+   "server": "synthetic_provider.py local slot 2, --full --why inject",
+   "host": "MacBook",
+   "date": "2026-12-25",
+   "reference_profile": "run-reference.py baseline, 15 FPS"
+  },
   "october": {
    "reference_commit": "feca21f0",
    "game": "30261006_0"
@@ -1174,6 +1185,39 @@
    "date": "2026-12-25",
    "reference_profile": "stored footage and frames, not relaunched"
   },
+  "084c-w571-77c2d1965": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "77c2d1965",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 17, not on main",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
+  "084c-w578-77c2d1965": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 1280x720, --timing, build/reference-november",
+   "kuluu_commit": "77c2d1965",
+   "kuluu_profile": "run-client.py baseline, 1280x720, --timing; stage 17 build",
+   "server": "local lazy slot (--from trial)",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
+  "implement-084c-w581-77c2d1965": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "build/reference-november baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "77c2d1965",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS; stage 17, not on main",
+   "server": "local lock server slot 1, --why weather (full)",
+   "host": "MacBook",
+   "date": "2026-12-25"
+  },
   "d433-w83-9d8c492e0": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1185,6 +1229,17 @@
    "date": "2026-12-25",
    "reference_profile": "stored frames (implement-d433-w74, survey-c8a2), not relaunched"
   },
+  "d433-w89-9384f23fa": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "9384f23fa",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 15 FPS",
+   "server": "shared xi-trial; local slot 1",
+   "host": "Mac mini",
+   "date": "2026-12-25",
+   "reference_profile": "stored frames (implement-d433-w86, w88), not relaunched"
+  },
   "d433-w86-cc53f0e44": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1195,6 +1250,17 @@
    "host": "Mac mini",
    "date": "2026-12-25",
    "reference_profile": "baseline, 15 FPS, live; stored w418 readings for High shadows"
+  },
+  "084c-w575-77c2d1965": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, paired session or stored frames",
+   "kuluu_commit": "77c2d1965",
+   "kuluu_profile": "run-client.py baseline, 1280x720; stage 17",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-25"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

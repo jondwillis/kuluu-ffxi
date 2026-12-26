@@ -238,6 +238,7 @@ impl Plugin for CutsceneEventPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
+            .init_resource::<FrameFade>()
             .init_resource::<ScreenAdd>()
             .init_resource::<FadePrograms>()
             .init_resource::<ScreenColourCueLog>()
@@ -322,6 +323,7 @@ pub fn release_cutscene_control(
     mut mode: ResMut<CutsceneMode>,
     mut fade: ResMut<ScreenFade>,
     add: Option<ResMut<ScreenAdd>>,
+    frame: Option<ResMut<FrameFade>>,
     mut names: ResMut<EventNameOverrides>,
     hud_hidden: Option<ResMut<HudHidden>>,
     plates: Option<ResMut<EventNameplates>>,
@@ -332,6 +334,9 @@ pub fn release_cutscene_control(
     fade.clear();
     if let Some(mut add) = add {
         add.clear();
+    }
+    if let Some(mut frame) = frame {
+        frame.clear();
     }
     names.clear();
     if let Some(mut hidden) = hud_hidden {
@@ -372,6 +377,7 @@ mod tests {
             .init_resource::<HudHidden>()
             .init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
+            .init_resource::<FrameFade>()
             .init_resource::<ScreenAdd>()
             .init_resource::<ScreenColourCueLog>()
             .add_message::<ScreenAddStage>()
@@ -433,6 +439,31 @@ mod tests {
             .iter(app.world())
             .next()
             .map_or(0.0, |pass| 1.0 - pass.tint().iter().sum::<f32>() / 3.0)
+    }
+
+    // Event DAT 30904 `fdos` and `fdis` stage only 0x51, so they cover the whole frame and
+    // leave the scene's screen colour alone.
+    #[test]
+    fn a_frame_colour_cue_covers_the_frame_and_the_event_end_clears_it() {
+        let mut app = test_app();
+        app.world_mut().resource_mut::<FadePrograms>().insert_frame(
+            *b"fdos",
+            frame_program(*b"fdos", [0, 0, 0, SCREEN_COLOR_UNIT]),
+        );
+        step(&mut app, 0.0);
+
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 225 });
+        push(&mut app, fade_cue(*b"fdos"));
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(
+            app.world().resource::<FrameFade>().tint()[..3],
+            [0.0, 0.0, 0.0]
+        );
+        assert_eq!(drawn_dark(&mut app), 0.0, "the scene colour is untouched");
+
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 0.0);
+        assert!(app.world().resource::<FrameFade>().is_clear());
     }
 
     #[test]

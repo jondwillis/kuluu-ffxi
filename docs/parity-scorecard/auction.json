@@ -522,12 +522,37 @@
   {
    "family": "auction",
    "scenario": "Auction item menu after a bid: cursor row when the same item is selected again",
+   "status": "matched",
+   "reason": "Paired: menu reopens on Bid after a bid and on Price History after a history visit.",
+   "bead": "kuluu-next-56mk.13",
+   "evidence": "artifacts/implement-084c-w575/h13_ref.png artifacts/implement-084c-w575/h13_kuluu.png artifacts/implement-084c-w575/h15_ref.png artifacts/implement-084c-w575/h15_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item menu: cursor row after a cursor move closed without a choice",
+   "needs": [
+    "kuluu-next-56mk.14"
+   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference reopens Price History/Bid/Sort with the cursor on Bid; Kuluu opens it on Price History. implement-b978-w43 2026-12-23, frame not kept.",
-   "bead": "kuluu-next-56mk.13",
-   "evidence": "Bead kuluu-next-56mk.13 description",
-   "identity": "november"
+   "reason": "Reference reopens on the row the cursor was left on; Kuluu on the last activated row.",
+   "bead": "kuluu-next-56mk.14",
+   "evidence": "artifacts/implement-084c-w575/h14_ref.png artifacts/implement-084c-w575/h14_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid confirm question: counter noun in the item name",
+   "needs": [
+    "kuluu-next-56mk.15"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 'for the pair of cesti?'; Kuluu: 'for the cesti?'.",
+   "bead": "kuluu-next-56mk.15",
+   "evidence": "artifacts/implement-084c-w575/h11_ref.png artifacts/implement-084c-w575/h11_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   }
  ]
 }

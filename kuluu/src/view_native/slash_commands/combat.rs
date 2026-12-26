@@ -92,6 +92,13 @@ pub(crate) const COMBAT_COMMANDS: &[Command] = &[
                     action: kuluu_render::input_mode::SubTargetAction::TypedAttack,
                     narrow: Some(STNPC_FLAGS),
                 }
+            } else if let Some(narrow) = sub_target_token(c.rest) {
+                // The pick becomes the main target
+                // (docs/scorecard-unverified-rows-implement-084c-w540-20261225.json).
+                match c.facts.sub_target_pick {
+                    Some(id) => SlashOutcome::SetTarget(Some(id)),
+                    None => SlashOutcome::HoldForSubTarget { narrow },
+                }
             } else if c.rest.starts_with(TARGET_TOKEN_OPEN) && c.rest.ends_with(TARGET_TOKEN_CLOSE)
             {
                 match resolve_target_token(c.rest, c) {
@@ -996,12 +1003,9 @@ pub(super) fn nearby_entities(
 pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
     let arg = c.rest.trim();
     if arg.starts_with(TARGET_TOKEN_OPEN) && arg.ends_with(TARGET_TOKEN_CLOSE) {
-        let lower = arg.to_ascii_lowercase();
-        if let Some((_, narrow)) = SUB_TARGET_TOKENS.iter().find(|(t, _)| *t == lower) {
+        if let Some(narrow) = sub_target_token(arg) {
             let Some(id) = c.facts.sub_target_pick else {
-                return Some(CheckArg::Hold(
-                    narrow.map(ffxi_vocab::valid_target::TargetFlags),
-                ));
+                return Some(CheckArg::Hold(narrow));
             };
             let ent = c.entities.iter().find(|e| e.id == id)?;
             return Some(CheckArg::Entity(ent.id, ent.act_index));

@@ -20,11 +20,12 @@
 //! is ready.
 //!
 //! The root has one row per selectable entry. The Records of Eminence
-//! heading, the Current count out of 30 and the Plaudits, Sparks, Deeds,
-//! Unity Accolades and Number Completed values from the session's RoE state
-//! go to the quest journal presentation through [`QuestJournalView`]. The
-//! reference shows 0 for every value before s2c 0x110 arrives. Unity
-//! Accolades has no decoded source yet and stays 0.
+//! heading, the Current count out of 30 and the Plaudits, Sparks, Deeds and
+//! Number Completed values from the session's RoE state go to the quest
+//! journal presentation through [`QuestJournalView`]. The reference shows 0
+//! for every value before s2c 0x110 arrives. Unity Accolades is the Unity
+//! word of s2c 0x061, shown as 0 until the first s2c 0x119
+//! (docs/roe-data-sources-20261215.md, "Header values").
 //!
 //! The quest Current and Completed rows open the region lists that
 //! `quest_journal` publishes; they open nothing until those pages exist.
@@ -245,14 +246,23 @@ fn root_page(
     content
 }
 
+/// The Unity Accolades total of the root's block: 0 until a complete s2c
+/// 0x119 has arrived, then the value of the last s2c 0x061.
+fn unity_accolades(snapshot: &kuluu_snapshot::SceneSnapshot) -> u32 {
+    if !snapshot.ability_recasts_received {
+        return 0;
+    }
+    snapshot.unity_info.unity_points.unwrap_or(0)
+}
+
 /// The Records of Eminence block beside the root rows.
-fn root_view(roe: &RoeState, current: usize) -> QuestsRootView {
+fn root_view(roe: &RoeState, current: usize, unity_accolades: u32) -> QuestsRootView {
     let currencies = roe.currencies.unwrap_or_default();
     let completed: u32 = roe.completed.iter().map(|byte| byte.count_ones()).sum();
     let counters = [
         ("Plaudits", currencies.plaudits.into()),
         ("Sparks", currencies.sparks),
-        ("Unity Accolades", 0),
+        ("Unity Accolades", unity_accolades),
         ("Deeds", currencies.deeds.into()),
         ("Number Completed", completed),
     ];
@@ -345,7 +355,7 @@ fn publish(
         .unwrap_or_default();
     view.set_if_neq(VanaboutListView { rows });
     let current = log.map_or(0, |log| log.current_slots().len());
-    let block = Some(root_view(&snapshot.roe, current));
+    let block = Some(root_view(&snapshot.roe, current, unity_accolades(snapshot)));
     if journal_view.root != block {
         journal_view.root = block;
     }
@@ -583,13 +593,24 @@ mod tests {
             values
         };
         assert_eq!(
-            values(root_view(&RoeState::default(), 0)),
+            values(root_view(&RoeState::default(), 0, 0)),
             ["0/30", "0", "0", "0", "0", "0"]
         );
         assert_eq!(
-            values(root_view(&roe, 2)),
-            ["2/30", "789", "1234", "0", "56", "0"]
+            values(root_view(&roe, 2, 300)),
+            ["2/30", "789", "1234", "300", "56", "0"]
         );
+    }
+
+    #[test]
+    fn unity_accolades_wait_for_the_first_ability_recast_list() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        snapshot.unity_info.unity_points = Some(300);
+        assert_eq!(unity_accolades(&snapshot), 0);
+        snapshot.ability_recasts_received = true;
+        assert_eq!(unity_accolades(&snapshot), 300);
+        snapshot.unity_info.unity_points = None;
+        assert_eq!(unity_accolades(&snapshot), 0);
     }
 
     #[test]

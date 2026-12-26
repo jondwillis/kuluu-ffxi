@@ -328,8 +328,8 @@ mod dialogue_target_hud {
     #[test]
     fn dialogue_hides_and_restores_the_target_hud_including_on_zone_change() {
         use crate::cutscene::{
-            drain_cutscene_events, CutsceneMode, EventNameOverrides, FadePrograms, ScreenAdd,
-            ScreenColourCueLog, ScreenFade,
+            drain_cutscene_events, CutsceneMode, EventNameOverrides, FadePrograms, FrameFade,
+            ScreenAdd, ScreenColourCueLog, ScreenFade,
         };
         use crate::hud::target_panel::{TargetPanel, TargetPanelPlugin};
         const NPC: u32 = 17_739_860;
@@ -343,6 +343,7 @@ mod dialogue_target_hud {
             .init_resource::<crate::InputMode>()
             .init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
+            .init_resource::<FrameFade>()
             .init_resource::<ScreenAdd>()
             .init_resource::<ScreenColourCueLog>()
             .init_resource::<FadePrograms>()

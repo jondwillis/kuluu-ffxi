@@ -845,11 +845,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Equip. Set equip: number of c2s packets sent for a stored set",
-   "status": "different",
-   "reason": "Kuluu 540f623d1 sends one 0x050 per changed slot (two for two slots) and no 0x051. The one-packet reference value is from static research; it was not captured live.",
+   "status": "matched",
+   "reason": "Exact: /equipset 1 on a two-entry set sends one c2s 0x051 of 0x48 bytes with entry count 2 in both clients; Kuluu sends no 0x050.",
    "bead": "kuluu-next-f6s0.103",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/q5_kuluu.png",
-   "identity": "084c-w540-540f623d1",
+   "evidence": "artifacts/implement-084c-w578/equipset_ref_tap.json; artifacts/implement-084c-w578/equipset_kuluu_c2s.txt",
+   "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
   }
  ]

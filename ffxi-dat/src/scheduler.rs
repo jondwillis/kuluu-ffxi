@@ -161,6 +161,9 @@ const ELEVATOR_TRAVEL_OPCODE: u8 = 0x1D;
 // RVA 0x5C647) builds a 0x7C-byte task whose constructor (RVA 0x61E00) raises the override and whose destructor (RVA
 // 0x61DB0) drops it, so the hand holds for the stage's duration; 0xA7 (case 0xA5, RVA 0x5C697) raises it and 0xA8 (case
 // 0xA6, RVA 0x5C6D0) drops it, each at once.
+// The stage that holds its actor's eye blink for its duration. Every shipped record is two dwords
+// (header, delay and duration).
+const BLINK_HOLD_OPCODE: u8 = 0xB5;
 const WEAPON_HOLD_FOR_OPCODE: u8 = 0x9B;
 const WEAPON_HOLD_OPCODE: u8 = 0xA7;
 const WEAPON_RELEASE_OPCODE: u8 = 0xA8;
@@ -928,7 +931,7 @@ pub struct SchedulerStage {
     pub model_transform: Option<ModelTransform>,
     pub follow_points: Option<FollowPoints>,
 
-    // `Some` exactly for `ScreenColorDrive` and `ScreenColorAdd`: research/XIClient
+    // `Some` exactly for `ScreenColorDrive`, `ScreenColorAdd` and `FrameColorDrive`: research/XIClient
     // HandleTag0x0F reads destination{Red,Green,Blue,Alpha} out of the dword the generic
     // decoder takes `id` from, and stage 0x72 carries its colour in the same dword, so `id`
     // is `NO_STAGE_ID` there for the same reason as a model transform.
@@ -1130,6 +1133,13 @@ pub enum StageKind {
     /// (docs/event-entrance-cs205-carbuncle-implement-6f5f-w16-20261214.json).
     ScreenColorAdd,
 
+    /// Stage 0x51: drive a second persistent screen colour, laid over the finished frame with
+    /// the HUD, chat and windows in it, linearly to [`SchedulerStage::screen_color`] over
+    /// `duration_frames`, then latch there. Event DAT 30904 `fdos` blacks the whole frame with
+    /// it and `fdis` clears it, around event pictures
+    /// (docs/event-frame-colour-stage-implement-084c-w564-20261225.json).
+    FrameColorDrive,
+
     /// Stage 0x0E: drive the global afterimage state to [`SchedulerStage::afterimage`] over
     /// `duration_frames`, then latch there. While the strength is above zero, the pass draws
     /// the previous displayed frame, tinted and zoomed, over the scene.
@@ -1292,6 +1302,10 @@ pub enum StageKind {
     /// 0x1F - the routine's actor is busy for `duration_frames` (see `BUSY_FOR_OPCODE`). The engage machine does not
     /// step while any of these runs, so a draw raises the engaged flag only as its own busy stages end.
     BusyFor,
+
+    /// 0xB5 - the routine's actor starts no eye blink for `duration_frames`; the blink timer keeps drawing its
+    /// gaps (see `BLINK_HOLD_OPCODE`).
+    BlinkHold,
 
     /// 0x20 - the routine's target is busy for `duration_frames` (see `TARGET_BUSY_FOR_OPCODE`): the 0x1F hold on the
     /// target instead of the actor.
@@ -1500,6 +1514,7 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | SHOT_DISSOLVE_OPCODE
             | ADDITIONAL_EFFECT_OPCODE
             | BEARING_SWING_OPCODE
+            | BLINK_HOLD_OPCODE
     )
 }
 
@@ -1511,10 +1526,16 @@ pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_
 /// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
 pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
 
+/// The whole-frame screen colour stage; see [`StageKind::FrameColorDrive`].
+pub const FRAME_COLOR_OPCODE: u8 = 0x51;
+
 impl StageKind {
     /// Whether the stage's id dword is a [`ScreenColor`].
     pub const fn stages_screen_color(self) -> bool {
-        matches!(self, Self::ScreenColorDrive | Self::ScreenColorAdd)
+        matches!(
+            self,
+            Self::ScreenColorDrive | Self::ScreenColorAdd | Self::FrameColorDrive
+        )
     }
 
     pub fn from_stage(b: u8, length_words: usize) -> Self {
@@ -1541,6 +1562,7 @@ impl StageKind {
             }
             0x0F => Self::ScreenColorDrive,
             SCREEN_COLOR_ADD_OPCODE => Self::ScreenColorAdd,
+            FRAME_COLOR_OPCODE => Self::FrameColorDrive,
             0x27 if length_words * 4 >= FOLLOW_POINTS_PAYLOAD_LEN => Self::FollowPoints,
             // research/xim EffectRoutineParser.kt parseSection2 — StopParticleGeneratorRoutine, id =
             // the generator DatId to stop (ROM/0/0.DAT `stbk` stops the cast aura's gn10..gn13).
@@ -1643,6 +1665,7 @@ impl StageKind {
             WEAPON_RELEASE_OPCODE => Self::WeaponRelease,
             HAND_ROUTINE_OPCODE => Self::HandRoutine,
             BUSY_FOR_OPCODE => Self::BusyFor,
+            BLINK_HOLD_OPCODE => Self::BlinkHold,
             TARGET_BUSY_FOR_OPCODE => Self::TargetBusyFor,
             MOTION_END_HOLD_OPCODE => Self::MotionEndHold,
             ACTOR_CAMERA_OPCODE => Self::ActorCamera,
@@ -4139,6 +4162,28 @@ mod tests {
         );
     }
 
+    #[test]
+    fn stage_0x51_drives_the_frame_colour() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(
+            FRAME_COLOR_OPCODE,
+            SCREEN_COLOR_STAGE_WORDS,
+            60,
+            60,
+        ));
+        body.extend_from_slice(&[0x00, 0x00, 0x00, SCREEN_COLOR_UNIT]);
+
+        let stage = Scheduler::parse(*b"fdos", &body).unwrap().stages[0].stage;
+        assert_eq!(stage.kind, StageKind::FrameColorDrive);
+        assert_eq!(stage.duration_frames, 60);
+        assert_eq!(
+            stage.screen_color,
+            Some(ScreenColor {
+                rgba: [0x00, 0x00, 0x00, SCREEN_COLOR_UNIT]
+            })
+        );
+    }
+
     const AFTERIMAGE_STAGE_WORDS: u8 = (AFTERIMAGE_PAYLOAD_LEN / 4) as u8;
 
     #[test]
@@ -4699,6 +4744,26 @@ mod vehicle_contract_tests {
         stage.extend_from_slice(&duration.to_le_bytes());
         stage.extend_from_slice(&payload);
         stage
+    }
+
+    #[test]
+    fn a_two_dword_blink_hold_stage_decodes_with_its_duration() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend([BLINK_HOLD_OPCODE, 0x02, 0, 0]);
+        body.extend(0u16.to_le_bytes());
+        body.extend(298u16.to_le_bytes());
+
+        let s = Scheduler::parse(*b"dead", &body).unwrap();
+        let stage = &s.stages[0];
+        assert_eq!(
+            (
+                stage.frame,
+                stage.stage.kind,
+                stage.stage.duration_u32(),
+                stage.stage.id
+            ),
+            (0, StageKind::BlinkHold, 298, NO_STAGE_ID)
+        );
     }
 
     #[test]

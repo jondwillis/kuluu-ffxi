@@ -7,7 +7,7 @@ use super::*;
 use crate::view_native::style_lock::StyleLockState;
 use ffxi_dat::item_dat::ItemTable;
 use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
-use kuluu_session::state::StyleLockMode;
+use kuluu_session::state::{EquipSetEntry, StyleLockMode};
 
 use kuluu_render::hud::equip_set::{
     apply_plan, default_name, piece_row_index, piece_rows, EditList, EquipSet, EquipSetAsk,
@@ -494,10 +494,9 @@ fn answer_yes(sets: &mut EquipmentSets, scene_state: &SceneState, set: u8, ask: 
     }
 }
 
-/// Wear a stored set: one equip change per slot it changes. With `echo` it
-/// names each item it did not find, then prints the reference's notice.
-/// The reference sends the whole set as one 0x051 packet; the session has
-/// only the per-slot 0x050 change, which the server applies the same way.
+/// Wear a stored set with one request for all its slots, as the reference
+/// does. With `echo` it names each item it did not find, then prints the
+/// reference's notice.
 /// `/equipset N` calls this with `echo` only when the line asks for it.
 pub(super) fn equip_set(
     chosen: &EquipSet,
@@ -507,11 +506,19 @@ pub(super) fn equip_set(
     echo: bool,
 ) {
     let plan = apply_plan(chosen, &scene_state.snapshot);
-    for entry in &plan.entries {
-        (send.send)(AgentCommand::Equip {
-            container: entry.container,
-            container_index: entry.index,
-            equip_slot: entry.equip_slot,
+    // LSB rejects a zero count, and what the reference sends for a set with no
+    // entry is not recorded.
+    if !plan.entries.is_empty() {
+        (send.send)(AgentCommand::EquipSet {
+            entries: plan
+                .entries
+                .iter()
+                .map(|entry| EquipSetEntry {
+                    container_index: entry.index,
+                    equip_slot: entry.equip_slot,
+                    container: entry.container,
+                })
+                .collect(),
         });
     }
     if echo {
@@ -730,6 +737,27 @@ mod tests {
         let state = app.world().resource::<SceneState>();
         let text = format!("{:?}", state.local_toasts);
         assert!(text.contains("Set #5 equipped."), "{text}");
+    }
+
+    #[test]
+    fn equip_on_a_two_slot_set_sends_one_request() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetOptions { set: 0 });
+        let mut set = EquipSet::blank(0);
+        set.pieces[1] = SetPiece::Remove;
+        set.pieces[2] = SetPiece::Remove;
+        app.world_mut()
+            .resource_mut::<EquipmentSets>()
+            .store(0, set);
+        options_row(&mut app, EQUIP);
+        tap(&mut app, Key::Enter);
+        match rx.try_recv() {
+            Ok(AgentCommand::EquipSet { entries }) => assert_eq!(
+                entries.iter().map(|e| e.equip_slot).collect::<Vec<_>>(),
+                [1, 2]
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]

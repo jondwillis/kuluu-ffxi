@@ -4789,10 +4789,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo Circuit Michaela event ended with Quit: player stays on the floor",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference stays on the floor at (-319.419, -527, 0). The Kuluu player pose z grows about 30 per second without limit and draws an empty void (survey-a0a0-w35, 2026-12-04). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 77c2d1965 (2026-12-25, local slot, michaela-talk-404-405): after Quit on event 404 the drawn and published height stayed 0.0 in 27 samples over 7 s and 12 more at 60 s, at the fixture position (-319.419, -527). The reference stays on the floor there.",
    "bead": "kuluu-next-f6s0.27.19.2",
-   "evidence": "Bead kuluu-next-f6s0.27.19.2 description",
+   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/michaela/quit7.json; artifacts/implement-084c-w573/michaela/quit60.json",
    "identity": "november"
   },
   {
@@ -4840,6 +4840,15 @@
    "bead": "kuluu-next-yxn4.137",
    "evidence": "artifacts/implement-d433-w72/ev200/pairs_ref_left_kuluu_right.png; docs/event-200-participants-check-implement-d433-w72-20261225.json",
    "identity": "d433-w72-3b8ae6dac"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 0x9A holds the event until the event song has loaded (Port San d'Oria cs 4)",
+   "status": "matched",
+   "reason": "Kuluu c63702114: song change to first line reference 29.76 and 29.94 s, Kuluu 29.92 and 29.79 s.",
+   "bead": "kuluu-next-zm81.24",
+   "evidence": "artifacts/implement-084c-w568/summary.json",
+   "identity": "november"
   }
  ]
 }

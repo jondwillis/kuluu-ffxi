@@ -1208,6 +1208,7 @@ pub fn update_menu_help_bar(
                 counter: None,
                 hint: crate::hud::check_view::job_ribbon(
                     scene.snapshot.check.as_ref().filter(|c| c.target_id == id),
+                    sources.status_text.as_deref(),
                 ),
             }),
             false,

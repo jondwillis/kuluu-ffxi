@@ -546,12 +546,11 @@
   {
    "family": "quests-roe",
    "scenario": "Quests root: Unity Accolades value",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu reads 0 while the server holds 300; no decoded source.",
+   "status": "matched",
+   "reason": "Paired: both clients show Unity Accolades : 300 with 300 on the server.",
    "bead": "kuluu-next-f6s0.21.5",
-   "evidence": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json; artifacts/implement-084c-w395/quests_root_kuluu720.png",
-   "identity": "084c-w395-e00492145"
+   "evidence": "artifacts/implement-084c-w575/q2r_ref.png artifacts/implement-084c-w575/q1_kuluu.png",
+   "identity": "084c-w575-77c2d1965"
   },
   {
    "family": "quests-roe",

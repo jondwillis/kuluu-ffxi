@@ -42,6 +42,8 @@ Static rule (message manager, executable addresses for the research record only)
 Kuluu contract:
 
 - Hold the level-up chat line and the level-up event together from receipt.
+- Hold the lines of messages 1, 11, 50, 719, 811, and 813 by the same rule. This rests on the
+  static rule; only message 9 is observed (`kuluu-next-zm81.35.2`).
 - Key the wait on the packet target (`UniqueNoTar`), and play the presentation on the leveller.
 - Hold 10 s when the target is a present entity, and 1 s when it is not.
 - Hold 1 s from the moment the target's `server_status` is 2 or 3, whether before or during the wait.

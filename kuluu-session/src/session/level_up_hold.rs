@@ -1,8 +1,9 @@
-//! The hold before a level-up battle message is presented.
+//! The hold before a level-up battle message, or one that shares its wait, is presented.
 //!
 //! Specification: docs/level-up-presentation-reference-observations-20261207.md. The
 //! reference queues battle message 9 and presents it only after a wait. The chat line,
-//! the effect routine, and its cues then start together on the leveller.
+//! the effect routine, and its cues then start together on the leveller. Each message of
+//! [`HELD_MESSAGES`] waits by the same rule.
 //!
 //! The wait follows the message target, not the leveller. After a kill the target is the
 //! defeated monster, so its death cuts the wait to one second. After a server command the
@@ -16,6 +17,10 @@ use std::time::{Duration, Instant};
 
 /// Battle message 9, "<player> attains level N!".
 pub(crate) const LEVEL_UP_MESSAGE: u16 = 9;
+
+/// The battle messages whose presentation waits on the target (static reading; only
+/// message 9 has been observed live).
+pub(crate) const HELD_MESSAGES: [u16; 7] = [1, LEVEL_UP_MESSAGE, 11, 50, 719, 811, 813];
 
 /// The wait for a target that is present when the message arrives: 600 ticks at 60 Hz.
 pub(crate) const PRESENT_HOLD: Duration = Duration::from_secs(10);
@@ -38,7 +43,7 @@ struct Held {
     events: Vec<AgentEvent>,
 }
 
-/// Level-up presentations waiting for release, in arrival order.
+/// Held presentations waiting for release, in arrival order.
 #[derive(Debug, Default)]
 pub(crate) struct LevelUpHold {
     held: Vec<Held>,

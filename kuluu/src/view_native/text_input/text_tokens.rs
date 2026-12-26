@@ -26,10 +26,10 @@
 //! must stay a token for the slash parser, which resolves it to an entity id
 //! rather than to a name that several monsters can share.
 //!
-//! `<st>` as a check's target holds the line for the sub-target cursor. Tab
-//! moves the cursor, Enter sends the line again with the token resolved to
-//! the pick, and Escape drops the line. With no current target the pick
-//! becomes the target. In chat text `<st>` stays literal, as the reference
+//! `<st>` as the target of a check, `/target` or an emote holds the line for
+//! the sub-target cursor. Tab moves the cursor, Enter sends the line again
+//! with the token resolved to the pick, and Escape drops the line. With no
+//! current target the pick becomes the target. In chat text `<st>` stays literal, as the reference
 //! sent `/say hi <st>`.
 
 use bevy::input::keyboard::Key;
@@ -1335,6 +1335,36 @@ pub(crate) mod tests {
                 assert_eq!(held_candidate(&app), None, "{line} opens no cursor");
                 assert!(checks(&mut rx).is_empty(), "{line} sends no check");
             }
+        }
+
+        #[test]
+        fn target_stnpc_makes_the_pick_the_main_target() {
+            let (mut app, _rx) = pick_app(true);
+            app.world_mut().resource_mut::<Target>().id = Some(20);
+            submit(&mut app, "/target <stnpc>");
+            assert_eq!(held_candidate(&app), Some(Some(20)));
+            app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(app.world().resource::<Target>().id, Some(40));
+        }
+
+        #[test]
+        fn bow_stnpc_bows_at_the_pick_and_keeps_the_main_target() {
+            let (mut app, mut rx) = pick_app(true);
+            app.world_mut().resource_mut::<Target>().id = Some(20);
+            submit(&mut app, "/bow <stnpc>");
+            app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            let bowed: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok())
+                .filter_map(|c| match c {
+                    AgentCommand::Emote { target_id, .. } => Some(target_id),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(bowed, [Some(40)]);
+            assert_eq!(app.world().resource::<Target>().id, Some(20));
         }
 
         #[test]

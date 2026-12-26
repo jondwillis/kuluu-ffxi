@@ -855,11 +855,11 @@
   {
    "family": "items",
    "scenario": "Item list display order after items are added to free slots (Items menu and synthesis crystal list)",
-   "status": "different",
-   "reason": "Rule: slot order at login, then each arrival is appended and a vacated slot leaves; order persists across zoning. Kuluu follows it for arrivals but lists worn items first in the Items menu and the material list.",
+   "status": "matched",
+   "reason": "Within tolerance: after a login both clients list the bag in slot order, worn items at their slots, later arrivals last (Items menu, synthesis crystal list and material list).",
    "bead": "kuluu-next-oh87",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/i4_ref.png",
-   "identity": "084c-w540-540f623d1",
+   "evidence": "artifacts/implement-084c-w578/it_r4_ref.png; artifacts/implement-084c-w578/it_3_kuluu.png; artifacts/implement-084c-w578/sy_5_kuluu.png",
+   "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
   },
   {

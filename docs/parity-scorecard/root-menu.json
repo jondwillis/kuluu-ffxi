@@ -322,11 +322,11 @@
   {
    "family": "root-menu",
    "scenario": "Main and Commands menus just after zone-in: Magic and Abilities enabled",
-   "status": "different",
-   "reason": "Three zone-ins: Kuluu keeps Magic grey for 2.6 to 3.3 s after in_zone; Abilities is enabled at once. The recorded reference value is about 1 s. Quick menu not measured.",
+   "status": "matched",
+   "reason": "Within tolerance: Magic and Abilities are enabled in the main and quick menus from the first capture after zone-in (0.4 s), as in the recorded reference (about 1 s).",
    "bead": "kuluu-next-zn0j",
-   "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/bs.png",
-   "identity": "084c-w540-540f623d1",
+   "evidence": "artifacts/implement-084c-w578/zn_main_0.4_kuluu.png; artifacts/implement-084c-w578/zn_quick_1_kuluu.png; docs/magic-abilities-availability-observations.json",
+   "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
   }
  ]

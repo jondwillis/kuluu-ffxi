@@ -271,16 +271,18 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
                 centered_node(Vec2::ZERO, Vec2::splat(CARDINAL_SIZE_PX)),
             ))
             .with_children(|letter| {
-                letter.spawn((
+                style::spawn_outlined(
+                    letter,
+                    Node::default(),
                     super::typography::CatalogueItalic,
-                    Text::new(label),
-                    style::text_font(CARDINAL_SIZE_PX),
-                    TextColor(if label == "N" {
+                    label,
+                    CARDINAL_SIZE_PX,
+                    if label == "N" {
                         NORTH_FALLBACK_COLOR
                     } else {
                         theme::TEXT
-                    }),
-                ));
+                    },
+                );
             });
         }
         #[cfg(not(target_arch = "wasm32"))]

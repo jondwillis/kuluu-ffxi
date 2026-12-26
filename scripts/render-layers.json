@@ -114,6 +114,7 @@
   "pointer_marks": "ui",
   "local_mount_view_visibility": "world",
   "lock_on": "core",
+  "lock_target_anchor": "actors",
   "logout_flow": "core",
   "look_at_gates": "actors",
   "look_resolver": "actors",

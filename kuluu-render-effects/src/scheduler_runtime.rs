@@ -1008,6 +1008,7 @@ fn scale_shot_dissolves(
                 | StageKind::AfterimageDrive
                 | StageKind::ScreenColorAdd
                 | StageKind::ScreenColorDrive
+                | StageKind::FrameColorDrive
         )
     }) {
         timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio)
@@ -3404,7 +3405,7 @@ pub fn dispatch_cutscene_motion(
                         tracing::debug!(
                             target: "kuluu_render::scheduler_runtime",
                             key = %fourcc(key),
-                            "0x66 out-of-range package: no container and no owned routine; nothing to play"
+                            "ext scheduler cue with no motion resource: the actor owns no routine under the key"
                         );
                     }
                     (None, Some(ExtSchedulerMotion::Event(file_id))) => {
@@ -5684,6 +5685,12 @@ impl Plugin for SchedulerRuntimePlugin {
                 crate::particle_sim::release_effects_of_changed_models
                     .after(kuluu_render_actors::ffxi_actor_render::tick_look_change_gap)
                     .before(kuluu_render_actors::ffxi_actor_render::poll_load_actor_tasks)
+                    .before(tick_active_schedulers),
+            );
+            app.add_systems(
+                Update,
+                crate::particle_sim::release_effects_of_popped_actors
+                    .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors)
                     .before(tick_active_schedulers),
             );
             // The applied battle status counts the routines this frame's actions queued.
@@ -8405,6 +8412,30 @@ mod tests {
         let now = probe.lock_look_at_intervals_now();
         assert_eq!(now.len(), 1);
         assert_eq!((now[0].fire_frame, now[0].end_frame), (6, 30));
+    }
+
+    #[test]
+    fn a_blink_hold_stage_holds_only_while_its_routine_runs_it() {
+        let mut hold = stage(6, StageKind::BlinkHold, 0xB5, *b"    ");
+        hold.stage.duration_frames = 24;
+        let mut scheds = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"dead",
+            vec![hold],
+        )));
+        for (frame, held) in [(5u32, false), (6, true), (29, true), (30, false)] {
+            assert_eq!(
+                scheds.routines[0].blink_held_at(frame),
+                held,
+                "frame {frame}"
+            );
+        }
+        scheds.routines[0].elapsed = 6.0 / ROUTINE_FPS;
+        assert!(scheds.holds_blink_now());
+        scheds.routines.clear();
+        assert!(
+            !scheds.holds_blink_now(),
+            "a stopped routine releases the hold"
+        );
     }
 
     /// Two instances of one routine running at once must keep separate look-lock identities: retiring
@@ -13015,6 +13046,7 @@ mod tests {
             .init_resource::<kuluu_render_core::cutscene_mode::CutsceneMode>()
             .init_resource::<crate::cutscene_control::FadePrograms>()
             .init_resource::<crate::cutscene_control::ScreenFade>()
+            .init_resource::<crate::cutscene_control::FrameFade>()
             .init_resource::<crate::cutscene_control::ScreenAdd>()
             .init_resource::<crate::cutscene_control::ScreenColourCueLog>()
             .init_resource::<crate::cutscene_control::EventNameOverrides>()

@@ -314,6 +314,7 @@ async fn event_503_full_playback_against_live_lsb() {
         dat_root: Some(Arc::new(dat_root)),
         event_end: kuluu_session::session::EventEndPolicy::Immediate,
         casting_time: Default::default(),
+        music: Default::default(),
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),
@@ -334,7 +335,6 @@ async fn event_503_full_playback_against_live_lsb() {
     let hard_deadline = t0 + LOGIN_DEADLINE + PLAYBACK_DEADLINE;
     let mut tally = Tally::default();
     let mut observed_state = SessionState::default();
-
     let stop_reason: Option<String> = loop {
         if Instant::now() >= hard_deadline {
             break Some("hard deadline reached".into());
