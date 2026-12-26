@@ -11,26 +11,9 @@ use super::super::{PadConfigOpen, PadConfigRequested};
 use super::model::{assign, row_at, PadConfigEvent, PadCursor, PadRow, ASSIGNABLE};
 use crate::view_native::gamepad_input::LauncherNav;
 
-/// The pad's Confirm and Cancel reach this window as the Enter and Escape that launcher focus
-/// navigation synthesizes, so only its directions are read from the pad itself. Otherwise one
-/// press would act twice.
-fn pressed_keys(
-    keys: &mut MessageReader<KeyboardInput>,
-    pad: &mut MessageReader<LauncherNav>,
-) -> Vec<LobbyKey> {
-    keys.read()
-        .filter_map(input::from_keyboard)
-        .chain(
-            pad.read()
-                .filter(|nav| matches!(nav, LauncherNav::Move(_)))
-                .filter_map(input::from_pad),
-        )
-        .collect()
-}
-
 /// Opens the window when asked, moves its cursor, and assigns the next pad button to a row that
-/// waits for one. It runs after launcher focus navigation, so that a pad press and the key
-/// synthesized from it are read in the same frame.
+/// waits for one. It runs after launcher focus navigation, so that the key synthesized from a
+/// pad press is read in the frame the pad was read.
 pub(super) fn pad_config_keys_system(
     mut keys: MessageReader<KeyboardInput>,
     mut pad: MessageReader<LauncherNav>,
@@ -43,7 +26,7 @@ pub(super) fn pad_config_keys_system(
     mut cues: LobbyCues,
 ) {
     let requested = requests.read().count() > 0;
-    let pressed = pressed_keys(&mut keys, &mut pad);
+    let pressed = input::read(&mut keys, &mut pad);
     if open.is_none() {
         // The press that asked for the window is spent; it does nothing here.
         if requested {
@@ -95,6 +78,7 @@ fn rebind(
 #[cfg(test)]
 mod tests {
     use super::super::super::cues;
+    use super::super::super::input::pad_press;
     use super::*;
     use bevy::input::gamepad::GamepadButton;
     use bevy::input::keyboard::{Key, NativeKey};
@@ -152,6 +136,29 @@ mod tests {
             .digital_mut()
             .clear();
         press(&mut app, KeyCode::Escape);
+        assert!(!app.world().contains_resource::<PadConfigOpen>());
+    }
+
+    #[test]
+    fn one_pad_press_starts_capture_and_one_cancel_closes_the_window() {
+        let mut app = App::new();
+        app.add_message::<PadConfigRequested>()
+            .init_resource::<PadCursor>()
+            .insert_resource(PadBindings::retail())
+            .insert_resource(PadConfigOpen)
+            .add_systems(Update, pad_config_keys_system);
+        pad_press::add_focus_nav(&mut app);
+        cues::capture(&mut app);
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert!(app.world().resource::<PadCursor>().capturing);
+        assert_eq!(cues::played(&mut app), [2]);
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert!(!app.world().resource::<PadCursor>().capturing);
+        assert!(app.world().contains_resource::<PadConfigOpen>());
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
         assert!(!app.world().contains_resource::<PadConfigOpen>());
     }
 }

@@ -230,6 +230,38 @@ mod tests {
     }
 
     #[test]
+    fn one_pad_press_on_the_name_field_does_one_thing() {
+        use super::super::input::pad_press;
+        use crate::view_native::gamepad_input::LauncherNav;
+        use crate::view_native::launcher_ui::common::{CommitSendsEnter, LauncherFocusMode};
+        use crate::view_native::widgets::TextField;
+        use bevy::input_focus::tab_navigation::TabIndex;
+        use bevy::input_focus::{FocusCause, InputFocus};
+
+        let mut app = creation_app();
+        pad_press::add_focus_nav(&mut app);
+        *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Name;
+        app.world_mut().resource_mut::<CharCreateForm>().name = "Probe".into();
+        let field = app
+            .world_mut()
+            .spawn((TabIndex(0), TextField::default(), CommitSendsEnter))
+            .id();
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(field, FocusCause::Navigated);
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(
+            *app.world().resource::<LauncherFocusMode>(),
+            LauncherFocusMode::TextEntry(field)
+        );
+        assert_eq!(stage(&app), CreationStage::Name);
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert_eq!(Some(stage(&app)), CreationStage::Name.next());
+    }
+
+    #[test]
     fn enter_on_the_pass_stage_asks_for_the_check_and_holds_the_keys() {
         let mut app = creation_app();
         *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Pass;

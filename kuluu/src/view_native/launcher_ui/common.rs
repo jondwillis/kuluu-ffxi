@@ -595,6 +595,12 @@ pub(super) enum LauncherFocusMode {
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct ChipDelete(pub(super) Entity);
 
+/// On a text field that does not submit on Enter itself and whose screen acts
+/// on a screen-wide Enter. Committing pad text entry sends that Enter, as no
+/// other pad press can reach a focused field's screen.
+#[derive(Component, Debug, Clone, Copy)]
+pub(super) struct CommitSendsEnter;
+
 /// On a delete button while pad delete is armed on its chip.
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct ArmedDeleteCue;
@@ -720,7 +726,7 @@ pub(super) fn launcher_focus_nav_system(
         ),
         (With<TabIndex>, Without<PadDeleteStop>),
     >,
-    q_fields: Query<&TextField>,
+    q_fields: Query<(&TextField, Has<CommitSendsEnter>)>,
     q_chip_delete: Query<&ChipDelete>,
     q_widgets: Query<(
         Has<Button>,
@@ -812,8 +818,16 @@ pub(super) fn launcher_focus_nav_system(
             NavOutcome::CommitTextEntry => {
                 if let LauncherFocusMode::TextEntry(e) = *mode {
                     commands.entity(e).try_remove::<TextEntryActive>();
-                    if q_fields.get(e).is_ok_and(|f| f.submit_on_enter) {
-                        commands.trigger(TextFieldSubmitted { entity: e });
+                    match q_fields.get(e) {
+                        Ok((field, _)) if field.submit_on_enter => {
+                            commands.trigger(TextFieldSubmitted { entity: e });
+                        }
+                        Ok((_, true)) => {
+                            if let Some(events) = synth_key(window, KeyCode::Enter) {
+                                keys.write_batch(events);
+                            }
+                        }
+                        _ => {}
                     }
                 }
                 *mode = LauncherFocusMode::Navigate;
@@ -2052,6 +2066,25 @@ mod tests {
             1,
             "the release must survive or ButtonInput keeps reporting the key held"
         );
+    }
+
+    #[test]
+    fn committing_a_lobby_field_sends_its_screen_one_enter() {
+        let mut app = nav_app();
+        let field = app
+            .world_mut()
+            .spawn((TabIndex(0), TextField::default(), CommitSendsEnter))
+            .id();
+        focus_on(&mut app, field);
+        app.world_mut().write_message(LauncherNav::Confirm);
+        app.update();
+        assert!(app.world().resource::<SeenKeys>().0.is_empty());
+
+        app.world_mut().write_message(LauncherNav::Confirm);
+        app.update();
+        let seen = &app.world().resource::<SeenKeys>().0;
+        assert_eq!(seen.len(), 2);
+        assert!(seen.iter().all(|k| k.logical_key == Key::Enter));
     }
 
     #[derive(Resource, Default)]
