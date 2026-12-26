@@ -21,14 +21,17 @@ pub const WINDOW_Z: i32 = 20;
 // | (19, -3) | [`help_bar_layer`]     | menu help bar                                     |
 // | (19, -2) | [`target_panel_layer`] | target panel                                      |
 // | (19, -1) | [`command_menu_layer`] | Commands menu, its submenus and command lists     |
-// | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes                              |
-// | (19, 1)  | [`party_box_layer`]    | solo, party and alliance boxes                    |
+// | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes, pointer into a command menu |
+// | (19, 1)  | [`hud_pointer_layer`]  | menu pointer into a map box                       |
+// | (19, 2)  | [`party_box_layer`]    | solo, party and alliance boxes                    |
 // | (20, 0)  | [`window_layer`]       | dialog panel, pop-up windows                      |
-// | 21 up    | `WINDOW_Z + n`         | boxes over a window, menu pointer, notices        |
+// | 21 up    | `WINDOW_Z + n`         | boxes over a window, window pointer, notices      |
 //
 // The order target panel, command menus, party box, and a command list over the
 // chat log and the help bar, are reference observations:
-// docs/hud-draw-order-reference-implement-d433-w74-20261225.json. The other
+// docs/hud-draw-order-reference-implement-d433-w74-20261225.json. The party box
+// over the menu pointer is one too:
+// docs/menu-weather-reference-check-implement-d433-w86-20261225.json. The other
 // places in the table have no reference observation.
 
 /// The chat log's layer: one under the HUD panels.
@@ -56,7 +59,14 @@ pub const fn command_menu_layer() -> (GlobalZIndex, ZIndex) {
 
 /// The layer of the party and alliance boxes.
 pub const fn party_box_layer() -> (GlobalZIndex, ZIndex) {
-    (GlobalZIndex(HUD_PANEL_Z), ZIndex(1))
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(2))
+}
+
+/// The layer of the menu pointer that points into a [`HUD_PANEL_Z`] panel with
+/// `panel` as its `ZIndex`: just over that panel, so whatever covers the panel
+/// covers the pointer.
+pub const fn hud_pointer_layer(panel: ZIndex) -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(panel.0 + 1))
 }
 
 /// The layer of the dialog panel and of a pop-up window.

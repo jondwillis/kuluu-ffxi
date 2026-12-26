@@ -1328,9 +1328,9 @@
    "family": "mog-house",
    "scenario": "Zone arrival fade-in: brightness curve over the fade",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Mog House arrivals 2026-12-25: half of peak brightness at .47/.41 s in the reference (linear in screen values) against .25/.24 s in Kuluu (fast start); total fade length agrees.",
-   "bead": "kuluu-next-o1jr",
+   "reason_class": "needs-fix",
+   "reason": "Mog House arrivals 2026-12-25: half of peak brightness at .47/.41 s in the reference (linear in screen values) against .25/.24 s in Kuluu, whose overlay blends in linear light. Total fade length agrees.",
+   "bead": "kuluu-next-hveti",
    "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json",
    "identity": "november"
   }
