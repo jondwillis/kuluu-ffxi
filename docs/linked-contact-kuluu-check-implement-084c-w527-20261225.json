@@ -1,0 +1,41 @@
+{
+  "beads": ["kuluu-next-0cy.7"],
+  "actor": "implement-084c-w527",
+  "date": "2026-12-25",
+  "reference": {"name": "xi-on-anything", "pin": "4cb22de1", "game": "30261102_0"},
+  "reference_record": "docs/mzb-linked-section-contact-reference-implement-084c-w509-20261225.json",
+  "reference_positions": "artifacts/implement-084c-w509/live-236-closed-door-walk.json, live-236-interior-walk.json, live-236-settle.json, live-231-settle.json",
+  "kuluu": {"build": "b6f58ce1c (stage 12)", "profile": "baseline menu profile, 15 FPS, private local server slot 3 (--why db, lazy), Surveysixr (charid 20)"},
+  "axes": "Positions are [game x, game z, height] in yalms, height negative up.",
+  "results": {
+    "closed_door_236_6ka": {
+      "inputs": "!pos 42 -6.62 53.7 236 facing +z, hold numpad8",
+      "reference": "stops at the closed door; walk frames alternate between z 55.291 and z 55.459 (rest 55.482 after release)",
+      "kuluu": "stops at the closed door at z 55.295; while the key is held some samples read z 55.443; rest 55.296, height -6.622",
+      "result": "matched"
+    },
+    "open_door_236_6ka": {
+      "inputs": "Tab to Door:House (17743959), Enter, waypoint walk (42,56.8) (40.8,58.4) (39.8,60.4), then the reference interior path",
+      "kuluu": "passes the open door; walks the 14 reference path points inside; heights -6.62, -6.82, -6.77, -6.80; no fall, no snag",
+      "note": "A straight leg from (41.37,61.23) to (37.34,60.27), which the reference did not walk, stops at (39.23,60.00) in front of the barrels.",
+      "result": "matched"
+    },
+    "settle_236": [
+      {"inputs": "!pos 37.837 -6.62 60.27 236", "kuluu": [37.837, 60.27, -6.623], "reference": [37.837, 60.27, -6.62], "result": "matched"},
+      {"inputs": "!pos 40 -6.62 60 236", "kuluu": [40.0, 60.0, -6.623], "reference": [40.0, 60.0, -6.623], "result": "matched"},
+      {"inputs": "!pos 37.34 -6.7 60.27 236 (inside a wall)", "kuluu": [37.809, 60.406, -6.623], "reference": [37.837, 60.27, -6.62], "result": "differs by 0.14 yalm horizontally, inside the 0.9 presentation tolerance; the cause was not isolated"}
+    ],
+    "settle_231_interior_359": [
+      {"inputs": "!pos 102.44 0 128.69 231", "kuluu": [102.44, 128.69, 0.0], "reference": [102.44, 128.69, 0.0]},
+      {"inputs": "!pos 101.4 -0.01 126.7 231", "kuluu": [101.4, 126.7, -0.013], "reference": [101.4, 126.7, -0.0137]},
+      {"inputs": "!pos 101.33 -0.02 126.8 231", "kuluu": [101.33, 126.8, -0.021], "reference": [101.33, 126.8, -0.0217]},
+      {"inputs": "!pos 101.646912 0 127.853088 231", "kuluu": [101.647, 127.853, 0.0], "reference": [101.646912, 127.853088, 0.0]}
+    ],
+    "plain_contact_zone_100": {
+      "inputs": "waypoint walk from (-214.2,2.5): +x 26 yalms up to a cliff, back, +z 25 yalms up a slope (height -29.7 to -38.5), back",
+      "kuluu": "no snag and no fall; stops only at the cliff",
+      "reference": "not captured"
+    }
+  },
+  "not_observed": ["a door at a yaw that is not a right angle", "a zone with the 5x5 extended grid", "two doors in one cell"]
+}
