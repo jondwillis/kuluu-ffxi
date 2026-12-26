@@ -3008,6 +3008,7 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. }
             | AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ActorPop { .. }
             | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }
@@ -3721,6 +3722,13 @@ pub enum AgentEvent {
         key: [u8; 4],
         zone_id: u16,
         zone_dat: bool,
+    },
+
+    /// s2c 0x05B in a pop mode: `actor_id` is rebuilt, then starts its model's `routine`,
+    /// `pop0` or `pop1`. The local player follows the same rule.
+    ActorPop {
+        actor_id: u32,
+        routine: [u8; 4],
     },
 
     /// A job pick in the Mog House job grid starts the job-change effect on the local

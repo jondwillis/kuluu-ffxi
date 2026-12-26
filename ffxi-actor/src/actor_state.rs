@@ -42,6 +42,9 @@ pub const LOAD_ROUTINE: [u8; 4] = *b"init";
 /// trust (docs/avatar-summon-arrival-spec-20261221.md).
 pub const SPECIAL_SPAWN_ROUTINE: [u8; 4] = *b"spop";
 
+/// The stance bits of an animationsub byte that does not select the mode.
+const STANCE_MASK: u8 = 3;
+
 /// The wire sub's spawn flag (bit 2), which LSB sets on a spawned mob with a non-zero sub.
 const SPAWN_FLAG: u8 = 4;
 
@@ -72,6 +75,14 @@ pub fn special_routine(animationsub: u8) -> Option<[u8; 4]> {
     (name != LOAD_ROUTINE).then_some(name)
 }
 
+/// The mode routine an actor built with this sub starts after `init`: table[sub] when the sub
+/// carries the spawn flag. A plain sub, and a spawn-flagged zero, start none.
+pub fn spawn_mode_routine(animationsub: u8) -> Option<[u8; 4]> {
+    (animationsub >= SPAWN_FLAG)
+        .then(|| special_routine(animationsub))
+        .flatten()
+}
+
 /// The wire state retail's special-pose mechanism consumes: the raw animationsub byte, whether
 /// status hides the actor, and which routine was last triggered.
 /// No per-mob interpretation: what a sub value does is defined by the model DAT's routine of
@@ -79,9 +90,14 @@ pub fn special_routine(animationsub: u8) -> Option<[u8; 4]> {
 /// models may point sp?? clips at entirely different things, or ship nothing).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct SpecialPose {
-    /// Raw animationsub byte as last seen on the wire. Retail indexes its table with the raw
-    /// 3-bit value and lets the mod-4 wrap absorb the spawn flag, so no masking here.
+    /// The animationsub byte that last selected this actor's mode, 0 while none did
+    /// ([`sub_selects_mode`]). It indexes the routine table unmasked: the table's mod-4 wrap
+    /// absorbs the spawn flag.
     pub sub: u8,
+
+    /// The stance, 0 to 3: the low bits of an animationsub byte that does not select the mode.
+    /// A non-zero stance keeps a routine's motion off the waist role.
+    pub stance: u8,
 
     /// status == INVISIBLE(3): the actor is hidden. Retail destroys it; we keep one hidden
     /// actor instead of destroying/rebuilding, so the resurface's `init` runs on our actor.
@@ -115,8 +131,20 @@ pub struct SpecialPose {
 /// the model entirely while a burrowing mob is underground.
 pub const INVISIBLE_STATUS: u8 = 3;
 
-/// LSB `STATUS_TYPE::CUTSCENE_ONLY`: an actor that only an event shows.
-const CUTSCENE_ONLY_STATUS: u8 = 6;
+/// Bit 0 of the 0x00E status byte, the monster flag. LSB sets it with statuses 1 and 3.
+const MONSTER_STATUS_BIT: u8 = 0x01;
+
+/// Bit 2 of the 0x00E name-visibility byte. Its name is not known. LSB data sets it on objects
+/// that change shape with their sub, such as the Mhaura ferry sign and the synergy furnaces.
+const NAME_VIS_MODE_BIT: u8 = 0x04;
+
+/// Whether an entity update's animationsub byte selects the special mode. Without the monster
+/// flag or [`NAME_VIS_MODE_BIT`] the reference files the byte as the stance: the mode stays 0
+/// and no `ini?` routine starts, so a Yahse campfire at sub 5 keeps burning
+/// (docs/model-special-mode-rule-implement-084c-w531-20261225.json).
+pub fn sub_selects_mode(status: u8, name_vis: Option<u8>) -> bool {
+    status & MONSTER_STATUS_BIT != 0 || name_vis.is_some_and(|flags| flags & NAME_VIS_MODE_BIT != 0)
+}
 
 /// One frame's special-pose transition: the new state plus the routine retail would start on
 /// this entity now, if any (None when nothing triggers).
@@ -129,8 +157,7 @@ pub struct SpecialPoseStep {
     pub triggered: Option<[u8; 4]>,
 
     /// A routine to play straight after `triggered`: table[sub] at a first appearance whose sub
-    /// carries the spawn flag (sub >= 4). A spawn-flagged zero names no routine, so it adds none,
-    /// and neither does a `CUTSCENE_ONLY` actor.
+    /// carries the spawn flag (sub >= 4). A spawn-flagged zero names no routine, so it adds none.
     pub follow_up: Option<[u8; 4]>,
 }
 
@@ -160,16 +187,27 @@ pub struct SpecialPoseStep {
 /// Our port keeps one hidden actor instead of destroying/rebuilding it (retail destroys on
 /// INVISIBLE and constructs a fresh model on resurface), so `hidden` stands in for "actor
 /// destroyed" and the resurface's 'init' runs on our kept-hidden actor.
-pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> SpecialPoseStep {
+///
+/// An `animationsub` that does not select the mode ([`sub_selects_mode`]) sets only the stance:
+/// the earlier mode stays applied and the change starts nothing.
+pub fn next_special_pose(
+    prev: &SpecialPose,
+    status: u8,
+    name_vis: Option<u8>,
+    animationsub: u8,
+) -> SpecialPoseStep {
+    let (animationsub, stance) = if sub_selects_mode(status, name_vis) {
+        (animationsub, prev.stance)
+    } else {
+        (prev.sub, animationsub & STANCE_MASK)
+    };
     let hidden = status == INVISIBLE_STATUS;
     let mut follow_up = None;
     let (active_routine, slot_held, triggered) = if hidden {
         (prev.active_routine, prev.slot_held, None)
     } else if prev.hidden {
-        // An event actor spawns `CUTSCENE_ONLY`; the reference runs only its `init`
-        // (docs/throne-room-32004-timeline-implement-c399-w18-20261223.json).
-        if !prev.created && animationsub >= SPAWN_FLAG && status != CUTSCENE_ONLY_STATUS {
-            follow_up = special_routine(animationsub);
+        if !prev.created {
+            follow_up = spawn_mode_routine(animationsub);
         }
         (follow_up.or(Some(LOAD_ROUTINE)), false, Some(LOAD_ROUTINE))
     } else if animationsub != prev.sub {
@@ -190,6 +228,7 @@ pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> Sp
     SpecialPoseStep {
         pose: SpecialPose {
             sub: animationsub,
+            stance,
             hidden,
             active_routine,
             slot_held,
@@ -1284,8 +1323,91 @@ mod tests {
         assert!(!sel.idle);
     }
 
+    /// The two observed name-visibility bytes of actors at status 0
+    /// (docs/model-special-mode-rule-implement-084c-w531-20261225.json): the Mhaura ferry sign
+    /// selects a mode with its sub byte, the Yahse campfire does not.
+    const SIGN_NAME_VIS: Option<u8> = Some(4);
+    const CAMPFIRE_NAME_VIS: Option<u8> = Some(104);
+
+    /// One step of an actor whose sub byte selects its mode at every status.
     fn step(prev: &SpecialPose, status: u8, animationsub: u8) -> SpecialPoseStep {
-        next_special_pose(prev, status, animationsub)
+        next_special_pose(prev, status, SIGN_NAME_VIS, animationsub)
+    }
+
+    fn campfire_step(prev: &SpecialPose, animationsub: u8) -> SpecialPoseStep {
+        next_special_pose(prev, 0, CAMPFIRE_NAME_VIS, animationsub)
+    }
+
+    #[test]
+    fn the_monster_bit_or_the_name_vis_bit_lets_the_sub_select_the_mode() {
+        for (status, name_vis, selects) in [
+            (0, None, false),
+            (0, Some(0), false),
+            (0, CAMPFIRE_NAME_VIS, false),
+            (0, SIGN_NAME_VIS, true),
+            (0, Some(68), true),
+            (0, Some(100), true),
+            (1, None, true),
+            (1, CAMPFIRE_NAME_VIS, true),
+            (2, None, false),
+            (INVISIBLE_STATUS, None, true),
+            (6, Some(0), false),
+            (6, SIGN_NAME_VIS, true),
+        ] {
+            assert_eq!(
+                sub_selects_mode(status, name_vis),
+                selects,
+                "status {status}, name_vis {name_vis:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_campfire_first_seen_at_any_sub_runs_init_in_mode_zero() {
+        for sub in [0u8, 1, 5] {
+            let s = campfire_step(&first_sight(), sub);
+            assert_eq!(s.triggered, Some(*b"init"), "sub {sub}");
+            assert_eq!(s.follow_up, None, "sub {sub}");
+            assert_eq!(s.pose.sub, 0, "sub {sub}");
+            assert_eq!(s.pose.previous_mode, None, "sub {sub}");
+            assert_eq!(s.pose.stance, sub & 3, "sub {sub}");
+        }
+    }
+
+    #[test]
+    fn a_later_sub_change_on_a_campfire_starts_nothing() {
+        let mut pose = campfire_step(&first_sight(), 5).pose;
+        for sub in [1u8, 0, 5, 0, 1, 5] {
+            let s = campfire_step(&pose, sub);
+            assert_eq!(s.triggered, None, "sub {sub}");
+            assert_eq!(s.follow_up, None, "sub {sub}");
+            assert_eq!(s.pose.sub, 0, "sub {sub}");
+            assert_eq!(s.pose.previous_mode, None, "sub {sub}");
+            assert_eq!(s.pose.stance, sub & 3, "sub {sub}");
+            pose = s.pose;
+        }
+    }
+
+    #[test]
+    fn a_monster_sub_selects_the_mode_without_a_name_vis_bit() {
+        let seen = next_special_pose(&first_sight(), 1, None, 5);
+        assert_eq!(seen.triggered, Some(*b"init"));
+        assert_eq!(seen.follow_up, Some(*b"ini1"));
+        assert_eq!(seen.pose.sub, 5);
+        assert_eq!(seen.pose.stance, 0, "a mode byte leaves the stance alone");
+        let changed = next_special_pose(&seen.pose, 1, Some(0), 6);
+        assert_eq!(changed.triggered, Some(*b"ini2"));
+        assert_eq!(changed.pose.previous_mode, Some(5));
+    }
+
+    #[test]
+    fn an_actor_that_stops_selecting_modes_keeps_its_applied_mode() {
+        let seen = next_special_pose(&first_sight(), 1, None, 5).pose;
+        let s = next_special_pose(&seen, 0, None, 2);
+        assert_eq!(s.triggered, None);
+        assert_eq!(s.pose.sub, 5);
+        assert_eq!(s.pose.previous_mode, None);
+        assert_eq!(s.pose.stance, 2);
     }
 
     #[test]
@@ -1525,11 +1647,14 @@ mod tests {
         assert_eq!(s.follow_up, None, "a spawn-flagged zero names no routine");
     }
 
+    /// The throne room event actor: status 6, no name-visibility bit, sub 6
+    /// (docs/throne-room-32004-timeline-implement-c399-w18-20261223.json).
     #[test]
     fn first_sight_of_a_cutscene_only_actor_with_spawn_flag_plays_init_only() {
-        let s = step(&first_sight(), CUTSCENE_ONLY_STATUS, 6);
+        let s = next_special_pose(&first_sight(), 6, Some(0), 6);
         assert_eq!(s.triggered, Some(*b"init"));
         assert_eq!(s.follow_up, None);
+        assert_eq!(s.pose.sub, 0);
     }
 
     #[test]
