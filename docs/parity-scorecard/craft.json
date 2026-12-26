@@ -587,11 +587,12 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.29.4",
-   "evidence": "docs/fishing-paired-observations-20261202.json case R1; ref pin 4cb22de baseline, game 30261102_0, Kuluu idx-survey-w35 main fd76dfae, xi-trial Selbina bank, survey-fish1 2026-12-02",
-   "reason": "Reference 3.2-4.3 s from status 62 to idle, Kuluu 3.6-4.0 s; the 3.25 s constant plus server turnaround stays inside 0.5 s.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.16",
+   "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
+   "reason": "Kuluu c6c862cd8 releases early: give-up before the bite 3.24 s median (n=7) against reference 3.71 s; natural no-bite 3.23 s median (n=28) against stored 3.58-3.85 s. About 0.5 s short, outside the 0.3 s acceptance.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "craft",
