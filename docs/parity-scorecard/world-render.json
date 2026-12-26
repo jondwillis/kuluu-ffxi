@@ -2248,10 +2248,10 @@
    "family": "world-render",
    "scenario": "La Theine wata spray: reference runs two generator nodes per wata id (wta2/3/4: 16 live particles each), Kuluu one (8 each); wta6 matches (census harness)",
    "status": "matched",
-   "bead": "kuluu-next-dwfc.4.4",
-   "evidence": "docs/effects-particle-wata-census-implement-ad37-w75-20261217.json legs.W1_wata_census; reference counts docs/effects-particle-paired-observations-survey-131d-w6-20261205.json block_L_dwfc.4.4",
-   "identity": "november",
-   "reason": "Kuluu commit d34785419 runs both La Theine wata copies: wta2/3/4 two nodes and 16 live particles each, wta6 16-17, against reference 16. Earlier: different (Kuluu 8)."
+   "bead": "kuluu-next-vjqo",
+   "evidence": "artifacts/implement-084c-w591/wata_census.json",
+   "identity": "084c-w591-91c4d761c",
+   "reason": "Recount on build 91c4d761c, 20 paired census reads: live counts reference 16/16/16, wta6 16-17, wat7 0; Kuluu 16-18/16/16-18, wta6 16-17, wat7 0. All within 10 percent. Vana 03:57, weather none, La Theine wta4 ledge."
   },
   {
    "family": "world-render",
