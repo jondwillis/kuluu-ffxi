@@ -1609,10 +1609,10 @@
   {
    "family": "chat",
    "scenario": "Window 2 box height after leaving Config when one new line arrives",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: After Config, the reference shrinks to a one-row box on the next line; Kuluu stayed 15 rows tall for 80 s. implement-b978-w64 2026-12-23; conditions not identical. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired with the stored reference half. After a Window 2 Max lines edit (6 to 5, Vertical, Reactive ON, Min 0, Resize Time max), the box stays at the Max height when one new line arrives, then drops one row per interval, as the reference does. Kuluu 3b8fe867c, 2026-12-26.",
    "bead": "kuluu-next-8q16",
-   "evidence": "artifacts/implement-b978-w64/buf2/hold2_ref.png, off2_kuluu.png",
+   "evidence": "artifacts/implement-084c-w581/8q16/t1_ref.png to t6_ref.png; artifacts/implement-084c-w606/q16_t1.png to q16_t7.png",
    "identity": "november"
   },
   {

@@ -1,0 +1,31 @@
+{
+ "name": "treasure-coffer-key-success-lines-yxn4-123",
+ "specs": [
+  {
+   "path": "chat",
+   "contains": "You unlock the chest!",
+   "name": "You unlock the chest!"
+  },
+  {
+   "path": "chat",
+   "contains": "obtains ",
+   "name": "obtains"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Treasure Coffer 17596814 key trade; the gil amount is server random and not compared.",
+ "recorded_at": 1798243200,
+ "ref": {
+  "You unlock the chest!": true,
+  "obtains": true
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}

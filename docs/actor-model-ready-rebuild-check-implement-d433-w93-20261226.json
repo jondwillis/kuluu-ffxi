@@ -1,0 +1,31 @@
+{
+  "id": "actor-model-ready-rebuild-check-implement-d433-w93-20261226",
+  "bead": "kuluu-next-f6s0.67.43",
+  "date": "2026-12-26",
+  "host": "Mac mini, shared server xi-trial",
+  "builds": {"changed": "kuluu-5622ac5d2 (not on main)", "control": "kuluu-9384f23fa"},
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+  "fixture": "sv5 pair: Surveyfivn (Kuluu observer and own character), Surveyfivr (reference, second player)",
+  "method": "key-drive routine_census rows started after each step; combat routine names left out. Reference: reference_scheduler_names.py (not filtered by actor). No timing value is evidence.",
+  "gear_rebuilds": {
+    "cases": "body off, body on and main weapon change; own and second player; idle, engaged, resting (/heal), mounted; plus mount and dismount",
+    "result": "Same model routines in both builds in every case: one init on the rebuilt actor. Dismount adds coff in both.",
+    "limits": "Changed build: own character engaged by a real attack; second player engaged by setAnimation(1). Control: own and second player engaged by setAnimation(1) (the repeated real attack failed). No reference gear change was needed."
+  },
+  "scenes": {
+    "zone50_event_3036": "Same event routines in both (tlb0, tlb1, thb0, thb1). No init during the event in either build.",
+    "seated_rebuild": "setAnimation(63), then gear changes: init runs in both builds and the chair pose stays. The own character's snapshot entity reads animation 0, so the Seated and LoadThenSettled branches do not apply to the own character.",
+    "sitchair_and_rezone": "/sitchair did not seat the character (changed build; control not tried). The server clears byte 63 on re-zone, so a seated own build after re-zone was not produced.",
+    "indrik_2227": "init on each model change in both builds. Changed build first sight in zone 253 shows no lavender shell. The frames after a forced rebuild in zone 100 do not show the body clearly: shell after rebuild not visually verified.",
+    "posed_mimic_960": "init on rebuild in both builds; closed chest drawn after rebuild in both. setAnimationSub(1) drew no opened lid in the frames, so an opened pose was not produced.",
+    "door_and_lift": "Control: the no-model entity in zone 230 starts no routine; zone 237 starts mv01 and mv10. The changed build also showed mv01 and mv10 in zone 237. By code, a fixture gets no init from the changed step.",
+    "byte_0x22_npc": "NPC model 960 with animation 34, then a model change: changed build init and inte, control init only. This is the one case that starts only in the changed build."
+  },
+  "reference_byte_0x22": {
+    "result": "inte starts 1.4 s after the same model change back to 960 (run 2), and once in run 1. The reference restarts it too.",
+    "limit": "Run 2 logged no init for that same change, only inte. The tool does not name the actor, and init lasts 0.07 s. Cause not established."
+  },
+  "verdict": "publish",
+  "rows_changed": "none: the +0x128 readback bits are not in this change",
+  "evidence": "artifacts/implement-d433-w93/ (ref-routines-b22-run2.jsonl, ref-routines-b22.jsonl, control-a.txt, control-b.txt, s5-changed.txt, changed-*.png, control-*.png, db-before.txt). The changed-build gear matrix output was read live and not saved to a file."
+}

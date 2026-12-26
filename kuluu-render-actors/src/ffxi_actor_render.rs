@@ -8474,42 +8474,27 @@ pub struct FrameScratch {
     dying_routines: Vec<u32>,
     /// The animation byte last observed per non-PC entity, for [`battle_transition_routine`].
     prev_animation: HashMap<u32, u8>,
-    /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
-    /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
+    /// The actor root each entity's model-ready step last ran on. Cross-frame memory like
+    /// `special_mem`, pruned to the same live ids and cleared while the entity is hidden. See
+    /// [`rebuilt_root_inits`] and [`model_ready_routines`].
     init_roots: HashMap<u32, Entity>,
-    /// The model assets that `init` ran with. A rebuilt root of another model owes `init`
-    /// whether or not it has auto-run effects.
-    init_models: HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
-}
-
-/// Whether `assets` are other model assets than the ones the last `init` of `world_id` ran
-/// with.
-fn model_changed(
-    init_models: &HashMap<u32, std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>>,
-    world_id: u32,
-    assets: &std::sync::Arc<kuluu_render_gfx::action_assets::ActionAssets>,
-) -> bool {
-    init_models
-        .get(&world_id)
-        .is_some_and(|last| !std::sync::Arc::ptr_eq(last, assets))
 }
 
 /// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
 ///
 /// A model re-dispatch for a tracked entity (`look_resolver::dispatch_look_driven_models`)
-/// despawns its actor root and spawns another one, even when the model id is unchanged. The new
-/// root restarts its model-load auto-run generators, as the reference does when it builds an
-/// actor from its model. The reference runs `init` with that build, and `init` can stop those
-/// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
-/// `init`.
+/// despawns its actor root and spawns another one, even when the model id is unchanged. The
+/// reference repeats its model-ready step on every model build
+/// (docs/actor-128-high-bits-static-survey-8d0c-w118-20261209.json), so each rebuilt root owes
+/// one `init`. `init` sets the model's mesh slots and can stop the auto-run generators the new
+/// root restarts (an indrik's idle `ids0` stops its aura).
 ///
 /// The pose routine of the current animation sub follows `init`, in the order
 /// [`ffxi_actor::actor_state::next_special_pose`] uses on resurface. `init` sets the model's
 /// plain mesh slots, so a posed model (an opened mimic) needs the pose routine after it.
 ///
-/// `actors` lists the visible actors that carry auto-run effects or another model than at
-/// their last `init`, as (world id, root). An
-/// entity with no recorded root gets its first `init` from the special-pose trigger instead.
+/// `actors` lists the visible actors, as (world id, root). An entity with no recorded root gets
+/// its first `init` from the special-pose trigger instead.
 /// `pending` is true for an entity whose `init` already waits or runs this frame. A world id
 /// listed twice is skipped until the old root is gone.
 fn rebuilt_root_inits(
@@ -8546,21 +8531,97 @@ fn rebuilt_root_inits(
 
 const LOAD_ROUTINE: [u8; 4] = *b"init";
 
+/// The routine an actor already in animation byte [`SETTLED_STATE_ANIMATION`] plays after
+/// `init`: the model's arrival in that state.
+const SETTLED_STATE_ROUTINE: [u8; 4] = *b"inte";
+const SETTLED_STATE_ANIMATION: u8 = 0x22;
+const FISHING_REPLAY_ANIMATIONS: [u8; 3] = [6, 0x32, 0x38];
+
+/// What the reference runs on the first frame a built model is ready, by the actor's record
+/// kind and animation byte (docs/actor-128-high-bits-static-survey-8d0c-w118-20261209.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum InitialMotion {
+    Load,
+    LoadThenSettled,
+    /// A seated actor runs no `init`. The pose pass holds its chair pose.
+    Seated,
+    /// A fishing actor replays its status motion, which the pose pass holds, and runs no `init`.
+    FishingReplay,
+    /// Doors, lifts and ships run no initial motion.
+    Fixture,
+}
+
+impl InitialMotion {
+    fn routines(self) -> &'static [[u8; 4]] {
+        match self {
+            Self::Load => &[LOAD_ROUTINE],
+            Self::LoadThenSettled => &[LOAD_ROUTINE, SETTLED_STATE_ROUTINE],
+            Self::Seated | Self::FishingReplay | Self::Fixture => &[],
+        }
+    }
+}
+
+fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
+    if fixture {
+        InitialMotion::Fixture
+    } else if animation == SETTLED_STATE_ANIMATION {
+        InitialMotion::LoadThenSettled
+    } else if ffxi_proto::decode::animation::chair_index(animation).is_some() {
+        InitialMotion::Seated
+    } else if FISHING_REPLAY_ANIMATIONS.contains(&animation) {
+        InitialMotion::FishingReplay
+    } else {
+        InitialMotion::Load
+    }
+}
+
+/// Replaces each `init` that is the first on its actor root, the model-ready step, with the
+/// routines of that actor's [`InitialMotion`], and records the root. A later `init` on the same
+/// root is a special-pose change and stays as it is.
+fn model_ready_routines(
+    init_roots: &mut HashMap<u32, Entity>,
+    ready: Vec<(u32, [u8; 4])>,
+    root_of: impl Fn(u32) -> Option<Entity>,
+    motion_of: impl Fn(u32) -> InitialMotion,
+) -> Vec<(u32, [u8; 4])> {
+    let mut routines = Vec::with_capacity(ready.len());
+    for (world_id, routine) in ready {
+        let built = (routine == LOAD_ROUTINE)
+            .then(|| root_of(world_id))
+            .flatten()
+            .is_some_and(|root| init_roots.insert(world_id, root) != Some(root));
+        if built {
+            routines.extend(
+                motion_of(world_id)
+                    .routines()
+                    .iter()
+                    .map(|&initial| (world_id, initial)),
+            );
+        } else {
+            routines.push((world_id, routine));
+        }
+    }
+    routines
+}
+
 const ENGAGE_ROUTINE: [u8; 4] = *b"ntob";
 const DISENGAGE_ROUTINE: [u8; 4] = *b"bton";
 const BATTLE_TRANSITION_ROUTINES: [[u8; 4]; 2] = [ENGAGE_ROUTINE, DISENGAGE_ROUTINE];
 
 /// The timeline a model routine runs as. The engage and disengage routines also name a clip
-/// (`ina?`, `in0?`, `ot0?`), which the reference plays. The other model routines only drive
-/// effects here: their pose comes from the special-pose state. So does the pose of a `bton`
-/// started by a death (`at_death`): which pose wins there is not observed.
+/// (`ina?`, `in0?`, `ot0?`), which the reference plays. `inte` keeps its motion too, since the
+/// pose pass holds no pose for its state. The other model routines only drive effects here:
+/// their pose comes from the special-pose state. So does the pose of a `bton` started by a
+/// death (`at_death`): which pose wins there is not observed.
 /// docs/actor-battle-transition-motion-implement-b978-w29-20261222.json
 fn model_routine_timeline(
     lookup: &crate::routine_timeline::RoutineLookup,
     routine: &[u8; 4],
     at_death: bool,
 ) -> Option<crate::routine_timeline::ActiveScheduler> {
-    if !at_death && BATTLE_TRANSITION_ROUTINES.contains(routine) {
+    if *routine == SETTLED_STATE_ROUTINE
+        || (!at_death && BATTLE_TRANSITION_ROUTINES.contains(routine))
+    {
         crate::routine_timeline::ActiveScheduler::from_routine(lookup, routine)
     } else {
         crate::routine_timeline::ActiveScheduler::effects_only(lookup, routine)
@@ -8789,6 +8850,10 @@ pub fn tick_live_ffxi_actors(
                     "fsm"
                 );
             }
+            // The reference holds no actor for a hidden entity, so it builds one again.
+            if step.pose.hidden {
+                frame_scratch.init_roots.remove(&e.id);
+            }
             special_mem.insert(e.id, step.pose);
             index.by_id.insert(
                 e.id,
@@ -8921,9 +8986,6 @@ pub fn tick_live_ffxi_actors(
         frame_scratch
             .init_roots
             .retain(|id, _| live_ids.contains(id));
-        frame_scratch
-            .init_models
-            .retain(|id, _| live_ids.contains(id));
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -8951,12 +9013,6 @@ pub fn tick_live_ffxi_actors(
                 special_mem
                     .get(&a.world_id)
                     .is_some_and(|pose| !pose.hidden)
-                    && (has_auto_run_effects(a.action_assets())
-                        || model_changed(
-                            &frame_scratch.init_models,
-                            a.world_id,
-                            &a.action_assets_arc(),
-                        ))
             })
             .map(|(root, a, _, _, _)| (a.world_id, root)),
         |world_id| {
@@ -8995,6 +9051,33 @@ pub fn tick_live_ffxi_actors(
         }
         pop_routine::start_pop(&mut ready_routines, pop, sub);
     }
+    let ready_routines = model_ready_routines(
+        &mut frame_scratch.init_roots,
+        ready_routines,
+        |world_id| {
+            q_actors
+                .iter()
+                .find(|(_, a, _, _, _)| a.world_id == world_id)
+                .map(|(root, ..)| root)
+        },
+        |world_id| {
+            let fixture = state.snapshot.entities.iter().any(|e| {
+                e.id == world_id
+                    && matches!(
+                        e.drawn_look(),
+                        Some(
+                            kuluu_snapshot::EntityLook::Door { .. }
+                                | kuluu_snapshot::EntityLook::Transport { .. }
+                        )
+                    )
+            });
+            let animation = index
+                .by_id
+                .get(&world_id)
+                .map_or(ffxi_proto::decode::animation::NONE, |s| s.animation);
+            initial_motion(fixture, animation)
+        },
+    );
     let death_routines = take_due_death_routines(
         &mut frame_scratch.dying_routines,
         |world_id| {
@@ -9035,13 +9118,6 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
-        // A model without an `init` still settles its load, or it owes one each frame.
-        if routine == LOAD_ROUTINE {
-            frame_scratch.init_roots.insert(world_id, actor_root);
-            frame_scratch
-                .init_models
-                .insert(world_id, actor.action_assets_arc());
-        }
         let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;
         };

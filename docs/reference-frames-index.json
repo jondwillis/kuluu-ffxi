@@ -26,6 +26,9 @@
   "chat/over-status-screen": [
    {"path": "artifacts/implement-084c-w489/chatkey/s3_slash.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Slash opens a '/' line over the Status screen"}
   ],
+  "check/self-anon": [
+   {"path": "artifacts/implement-084c-w628/chk_anon_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/observe-check-self-rod-shadow-implement-084c-w628-20261226.json", "note": "self check with /anon on: ? ? ?, cursor View Wares"}
+  ],
   "check/window": [
    {"path": "artifacts/implement-084c-w302/item6_check/check_a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "/check of a PC: slot labels drawn under equipped items"},
    {"path": "artifacts/implement-084c-w109/check-self-ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Check window of self: 4x4 cells with slot names"}
@@ -130,7 +133,11 @@
   ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
-   {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"}
+   {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"},
+   {"path": "artifacts/implement-d433-w88/chat/r240b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "12 echo lines: 10 rows, compass and clock above the log"},
+   {"path": "artifacts/implement-d433-w88/chat/r200_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x200, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows, compass off screen"},
+   {"path": "artifacts/implement-d433-w88/chat/r144_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x144, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "log top off screen, 8 of 10 rows visible"},
+   {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
@@ -159,6 +166,15 @@
   ],
   "hud/party-box": [
    {"path": "artifacts/implement-084c-w115/party2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Party box with two members"}
+  ],
+  "hud/weather-icon": [
+   {"path": "artifacts/implement-d433-w88/weather/snow_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 12, one snow orb 16x16"},
+   {"path": "artifacts/implement-d433-w88/weather/fire4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 4, one fire orb"},
+   {"path": "artifacts/implement-d433-w88/weather/fire5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 5, two fire orbs"},
+   {"path": "artifacts/implement-d433-w88/weather/light16_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 16, one light orb"},
+   {"path": "artifacts/implement-d433-w88/weather/light17_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 17, two light orbs"},
+   {"path": "artifacts/implement-d433-w88/weather/dark18_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 18, one dark orb"},
+   {"path": "artifacts/implement-d433-w88/weather/dark19_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/weather-icon-size-reference-implement-d433-w88-20261225.json", "note": "weather 19, two dark orbs"}
   ],
   "hud/weather-snow": [
    {"path": "artifacts/implement-d433-w86/snow_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json", "note": "Snow weather orb, 16x16 px at (20,486)"}
@@ -358,6 +374,12 @@
   "network/arrow-phases": [
    {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
   ],
+  "npc/treasure-coffer-key-illusion": [
+   {"path": "artifacts/implement-d433-w96/coffer/i2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Illusion result: line, Commands menu stays open on Trade"}
+  ],
+  "npc/treasure-coffer-key-success": [
+   {"path": "artifacts/implement-d433-w96/coffer/r2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Kneel, open coffer and result lines after a coffer key trade"}
+  ],
   "objective/area-fence": [
    {"path": "artifacts/implement-084c-w493/289-r10-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 289 radius 10 noon"},
    {"path": "artifacts/implement-084c-w493/230-r6-0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json", "note": "zone 230 radius 6 noon, look along -x"},
@@ -448,6 +470,9 @@
   "search/unity-list": [
    {"path": "artifacts/implement-084c-w484/ref/u2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine Unity opens the Unity list"}
   ],
+  "shadows/high-held-fishing-rod": [
+   {"path": "artifacts/implement-084c-w628/rod_high_selbina_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, Shadows High, 1280x720", "date": "2026-12-26", "record": "docs/observe-check-self-rod-shadow-implement-084c-w628-20261226.json", "note": "Selbina shallows 44.5 -44.5 rot 64, rod cast; rod shadow one thin line"}
+  ],
   "shop/buy": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at 1"}
@@ -507,6 +532,9 @@
   "trade/items-list-focus-b": [
    {"path": "artifacts/implement-084c-w540/v2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "NPC trade beside Items list; compare v1 for focused and unfocused menu body"}
   ],
+  "trade/list-coffer-key-selected": [
+   {"path": "artifacts/implement-d433-w96/coffer/c12_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Trade window with the Garlaige coffer key in slot 1"}
+  ],
   "trade/window": [
    {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
    {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},
@@ -532,6 +560,10 @@
   ],
   "world/size4-furniture": [
    {"path": "artifacts/implement-084c-w582/yk0b-inj_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, zone 230, !exec setPos(-4.5,1.7,-26,194), nine injected 0x00E status-0 reveals", "date": "2026-12-25", "record": "none", "note": "kuluu-next-yk0b: hex tables and chest of entities 17719847..55"}
+  ],
+  "world/southern-sandoria": [
+   {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
+   {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ]
  }
 }

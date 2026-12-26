@@ -48,11 +48,11 @@
   {
    "family": "camera",
    "scenario": "Lift: chase camera kept during the ride",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "build/implement-6f5f-w79/ref-motion.log (reference eye vs feet per frame) vs ride_a.jsonl, ride_d.jsonl, f/{k,r}0*.png: Fort Ghelsba zone 141 @3x0 lever rides both ways, local server slot 2, pin 4cb22de, game 30261102_0, baseline; reference eye 0.97 to 1.14 above the feet ascending and 1.140 descending, Kuluu 1.14 to 1.27 ascending and 1.02 to 1.07 descending (implement-6f5f-w79 2026-12-15); docs/lift-observations.md Fort Ghelsba camera",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png, ride1.json, ride2.json",
    "reason_class": "needs-fix",
-   "reason": "Fixed: the lift deck carries the camera rig by the rider's rise in both directions (lift_carry); frames keep the chase view with the deck under the rider. Residual 0.1 to 0.3 yalm eye offset from the reference is inside the tolerance.",
+   "reason": "Metalworks west lift, Kuluu 3b8fe867c, 2026-12-26: the reference stays behind the player (eye 1.56 yalm above the feet, 3.0 behind); Kuluu pulls to 0.45 behind, holds the eye height while the deck drops and ends 6.3 yalm above the feet, looking down. Fort Ghelsba was matched earlier and was not re-ridden.",
    "identity": "november"
   },
   {
@@ -321,6 +321,28 @@
    "reason": "Kuluu 91c4d761c, 2026-12-25: from zone 118, chase pitch 0.3588, character and waterfall in view, as the stored reference frame.",
    "bead": "kuluu-next-u4uws",
    "evidence": "artifacts/implement-084c-w590/u4uws/y115_kuluu.png; artifacts/implement-084c-w555/sheet-takm.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Bastok Mines zone-in camera seat and zoom by the wall",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 at a fixed entry position: the same eye, and entry, zoom in and zoom out frames agree. Near the rear wall both eyes move over 2.23 to 2.71 yalm (reference every other frame); means differ by 0.01.",
+   "bead": "kuluu-next-h0yo",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/h0yo-zoom-sheet.png, h0yo-eye-series.json",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Event 200 end (Jugner Forest [S]): chase camera yaw and pitch after control returns",
+   "needs": [
+    "kuluu-next-htkkp"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference resets behind the player heading (yaw -1.571, pitch 0.359 at heading 0); Kuluu 2c3750874 restores the pre-event view in 2 of 3 runs and glides to another view in 1 of 3.",
+   "bead": "kuluu-next-e992z",
+   "evidence": "docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; artifacts/implement-d433-w99/",
    "identity": "november"
   }
  ]

@@ -1,0 +1,40 @@
+{
+ "id": "event-vm-unlisted-case-stall-implement-d433-w90-20261225",
+ "bead": "kuluu-next-f6s0.67.76",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, generated/all (game 30261102_0), read as evidence only",
+  "kuluu": "40c4a95ee"
+ },
+ "method": "Static. No client ran. The reference behaviour comes from the handlers and the event update loop. The reach count is a control-flow walk of the event DATs of zones 0-299 that uses the successor rules of scripts/event_dat_flag_scan.py and stops at an unlisted case.",
+ "reference_behaviour": {
+  "loop": "0x100BCCD0 clears the yield byte (task +0x25A) once, then calls the dispatcher 0x100BC280 until a handler sets it. L_100bccda to the test at 0x100BCCFF has no iteration count and no other exit.",
+  "handlers": {
+   "0xB1": "0x100BBA70: a case of 3 or more returns at 0x100BBAE6 with the read pointer and the yield byte unchanged.",
+   "0xAE": "0x100BB620: a case of 9 or more returns at 0x100BB987, unchanged.",
+   "0xAF": "0x100BB9C0: a case of 2 or more returns at 0x100BBA68, unchanged.",
+   "0xD3": "0x100B7140: a case other than 0 returns at 0x100B71D0, unchanged."
+  },
+  "player": "The loop does not return to its caller, so the frame does not end. The event task does not wait for a server or player action and the event does not end. The client stops drawing and handling input and packets until the process is ended. This is inferred from the code and was not observed."
+ },
+ "reach": {
+  "zones": 299,
+  "event_entries": 209146,
+  "incomplete_walks": 30,
+  "all_branches": {
+   "0xB1 case 4": {"sites": 96, "events": 16, "zones": [26, 50, 80, 87, 94, 230, 236, 239, 245, 246, 247, 248, 249, 250, 252, 256], "witness": {"zone": 26, "event": 342, "block": "0x101a06f", "offsets": ["0x2c1", "0x2f1", "0x321", "0x351", "0x384", "0x504"]}},
+   "0xAE case 9 or more": 0,
+   "0xAF case 2 or more": 0,
+   "0xD3 case 1 or more": 0
+  },
+  "player_path": {
+   "events": 0,
+   "gates": [
+    "0xB1 sub 2 (handler 0x100BBA92) stores the constant 1. The 0x02 test after it enters the first group of sites only when the slot is 2 (26:342 0x2a9).",
+    "The same test at 26:342 0x82 to 0x98 sets the mask bit that hides menu row 8. Only result 8 enters the block that holds the second group (26:342 0x299, then 0x504)."
+   ],
+   "sites_left_after_first_gate_only": 16,
+   "sites_left_after_both_gates": 0
+  }
+ },
+ "decision": "Implement nothing. The reference itself traps the player on these cases, and no shipped path reaches them. Candidate reason class: intentional, intent reference-defect. Kuluu keeps stepping the fixed width, so the event continues."
+}

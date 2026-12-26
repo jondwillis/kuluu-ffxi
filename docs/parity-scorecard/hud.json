@@ -45,6 +45,15 @@
   },
   {
    "family": "hud",
+   "scenario": "Weather indicator for snow",
+   "status": "matched",
+   "bead": "kuluu-next-y9tmb",
+   "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
+   "reason": "Kuluu 9384f23fa draws a 16x16 px orb, as the reference does.",
+   "identity": "d433-w89-9384f23fa"
+  },
+  {
+   "family": "hud",
    "scenario": "No weather indicator in fog",
    "status": "matched",
    "bead": "",
@@ -501,16 +510,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Weather indicator for snow",
-   "status": "different",
-   "bead": "kuluu-next-y9tmb",
-   "evidence": "artifacts/implement-d433-w86/snow_icons_ref_left_kuluu_right.png; docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
-   "reason": "Orb shape and position match; Kuluu draws 14x14 px against 16x16 px.",
-   "identity": "d433-w86-cc53f0e44",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "hud",
    "scenario": "Draw order: an open Commands menu or submenu draws over the Target panel",
    "status": "matched",
    "bead": "kuluu-next-2zjkf",
@@ -548,12 +547,11 @@
   {
    "family": "hud",
    "scenario": "Draw order: the event choice box draws over the chat log and stays clear of the party box",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mbu6k",
-   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
-   "identity": "d433-w86-cc53f0e44",
-   "reason": "At 640x240 the reference log has 10 rows under the choice box; the Kuluu log has 7 rows, stops below the clock, and never reaches the box.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
+   "identity": "d433-w89-9384f23fa",
+   "reason": "Kuluu 9384f23fa draws the choice box over the log at 640x240, clear of the party box."
   },
   {
    "family": "hud",
@@ -576,22 +574,29 @@
   {
    "family": "hud",
    "scenario": "Map screen: the Target panel is hidden while the Map is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cc53f0e44 keeps the Target panel on the Map screen; the reference hides it with a target selected.",
+   "status": "matched",
+   "reason": "Kuluu 9384f23fa hides the panel on the Map and shows it again with the same target.",
    "bead": "kuluu-next-tkxi5",
-   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
-   "identity": "d433-w86-cc53f0e44"
+   "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
+   "identity": "d433-w89-9384f23fa"
   },
   {
    "family": "hud",
    "scenario": "Draw order: the party box draws over the menu cursor in a short window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the cursor solid over the party box; the reference draws it under the box.",
+   "status": "matched",
+   "reason": "Kuluu 9384f23fa draws the party box over the cursor at 640x240; the part above the box stays solid.",
    "bead": "kuluu-next-bk742",
-   "evidence": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json",
-   "identity": "d433-w86-cc53f0e44"
+   "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
+   "identity": "d433-w89-9384f23fa"
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log row count under an event choice box in a short window",
+   "status": "matched",
+   "reason": "Within tolerance: 9 rows in the reference and 10 in Kuluu at 640x240 (one reference frame), and the choice box covers most of the extra row. Outside an event both show 10 rows.",
+   "bead": "kuluu-next-mbu6k",
+   "evidence": "docs/menu-weather-kuluu-check-implement-d433-w89-20261225.json",
+   "identity": "d433-w89-9384f23fa"
   }
  ]
 }

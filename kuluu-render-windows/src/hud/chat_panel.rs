@@ -2239,13 +2239,13 @@ pub fn apply_chat_layout(
             ))
         })
         .collect();
-    let tools_height = tools
+    let cluster_height = tools
         .iter()
         .map(|node| node.size().y * node.inverse_scale_factor())
         .fold(0.0_f32, f32::max);
     // A shown input row and its mode tab sit inside the stack under the log
     // (kuluu-next-q7y.4).
-    let tools_height = tools_height
+    let tools_height = cluster_height
         + input
             .iter()
             .map(|node| node.size().y * node.inverse_scale_factor())
@@ -2255,6 +2255,7 @@ pub fn apply_chat_layout(
     // the tools, so neither takes room from its rows.
     let tabbed = hud.chat_layout == ChatLayout::Tabbed && !expanded;
     let tools_height = if expanded { 0.0 } else { tools_height };
+    let cluster_height = if expanded { 0.0 } else { cluster_height };
     // Each window's preferred height follows its Maximum lines.
     let preferred: Vec<f32> = ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat)
         .iter()
@@ -2298,13 +2299,17 @@ pub fn apply_chat_layout(
         if expanded {
             region = full_log_region(region, viewport.y);
         }
-        let room = region.height() - reserved;
+        // The compass and clock stand on the log and take no row from it: in a
+        // short window the log keeps its rows and they rise off the screen, as
+        // on the reference
+        // (docs/menu-weather-reference-check-implement-d433-w86-20261225.json).
+        let room = region.height() - (reserved - cluster_height);
         // Stacked windows of different heights each clamp to their own
         // maximum when all fit; otherwise they share the room equally.
         let panel_height = if rows > 1 && room + 0.5 >= stacked {
             tallest
         } else {
-            room / rows as f32
+            room.min(stacked) / rows as f32
         };
         (region, panel_height.max(0.0))
     };
@@ -3116,6 +3121,42 @@ mod tests {
                     assert_eq!(node.display, Display::None, "tab {tab}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_short_window_keeps_the_logs_rows_over_the_compass_and_clock() {
+        const CLUSTER_PX: f32 = 70.0;
+        for (width, height) in [(640, 240), (800, 600), (1280, 720)] {
+            let mut app = App::new();
+            app.insert_resource(HudSettings::default())
+                .insert_resource(UiScale(1.0))
+                .insert_resource(InputMode::World)
+                .add_systems(Update, apply_chat_layout);
+            app.world_mut().spawn((
+                Window {
+                    resolution: bevy::window::WindowResolution::new(width, height)
+                        .with_scale_factor_override(1.0),
+                    ..default()
+                },
+                bevy::window::PrimaryWindow,
+            ));
+            app.world_mut().spawn((
+                super::super::ChatTools,
+                ComputedNode {
+                    size: Vec2::new(120.0, CLUSTER_PX),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+            ));
+            app.world_mut()
+                .commands()
+                .spawn(Node::default())
+                .with_children(spawn_chat_panels_as_children);
+            app.update();
+            let world = app.world_mut();
+            let area = world.query::<&ChatArea>().single(world).unwrap();
+            assert_eq!(area.panel_height, PANEL_MAX_HEIGHT_PX, "{width}x{height}");
         }
     }
 

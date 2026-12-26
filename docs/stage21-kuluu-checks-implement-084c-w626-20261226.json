@@ -1,0 +1,101 @@
+{
+ "actor": "implement-084c-w626",
+ "date": "2026-12-26",
+ "host": "MacBook",
+ "scope": "Kuluu-only live checks of stage 21; no reference client launched",
+ "build": {
+  "stage21": "kuluu-716b61d65",
+  "control": "kuluu-fb1488e79 (stage20)"
+ },
+ "server": "private local slot 3 (--why inject)",
+ "regression_verdict": "no stage 21 regression found in the areas run",
+ "checks": {
+  "kuluu-next-f6s0.32.1.17": {
+   "result": "pass",
+   "covered": [
+    "title menu B one cue",
+    "title volume slider A/B",
+    "title gamepad config A/B",
+    "roster Load focused B",
+    "create character A per stage, none created"
+   ],
+   "evidence": [
+    "artifacts/implement-084c-w626/l05-volrow.png",
+    "artifacts/implement-084c-w626/l08-after-b.png",
+    "artifacts/implement-084c-w626/l11-gamepad.png",
+    "artifacts/implement-084c-w626/l12-back.png",
+    "artifacts/implement-084c-w626/sheet-config.png",
+    "artifacts/implement-084c-w626/sheet-gamepad.png",
+    "artifacts/implement-084c-w626/sheet-loadb.png",
+    "artifacts/implement-084c-w626/sheet-create.png",
+    "artifacts/implement-084c-w626/sheet-name.png"
+   ]
+  },
+  "kuluu-next-ucg3.26": {
+   "result": "walk-in, walk-out, door zone line pass; !zone warp fails (one flat frame) on stage21 and stage20",
+   "evidence": [
+    "artifacts/implement-084c-w626/sheet-enter.png",
+    "artifacts/implement-084c-w626/sheet-exit.png",
+    "artifacts/implement-084c-w626/sheet-door.png",
+    "artifacts/implement-084c-w626/sheet-warp.png",
+    "artifacts/implement-084c-w626/warp-f045-flat.png",
+    "artifacts/implement-084c-w626/sheet-warp-stage20.png",
+    "artifacts/implement-084c-w626/warp-stage20-f037-flat.png"
+   ],
+   "note": "walk-out cuts to black with no fade-out; not compared with stage20"
+  },
+  "kuluu-next-f6s0.67.120": {
+   "result": "speed-up matches; wlk0 shorter than predicted",
+   "steps_786": [
+    0.07,
+    0.133,
+    0.167,
+    0.202,
+    0.227
+   ],
+   "steps_786_expected": [
+    0.07,
+    0.124,
+    0.165,
+    0.197,
+    0.221
+   ],
+   "wlk0_seconds_observed": "0.06-0.08",
+   "wlk0_seconds_expected": {
+    "786": "0.10-0.17",
+    "782": "0.17-0.21"
+   },
+   "not_established": "camera following a walking actor; no stage20 or reference comparison",
+   "evidence": [
+    "artifacts/implement-084c-w626/ev36-first.json",
+    "artifacts/implement-084c-w626/ev36-walk.json",
+    "artifacts/implement-084c-w626/sheet-ev36-b1.png",
+    "artifacts/implement-084c-w626/sheet-ev36-b2.png",
+    "artifacts/implement-084c-w626/sheet-ev36-b3.png"
+   ]
+  },
+  "kuluu-next-el6o": {
+   "result": "pass",
+   "detail": "heading 0/64 steps with animation 0, no step with animation 85",
+   "evidence": [
+    "artifacts/implement-084c-w626/turn-trace.json"
+   ]
+  },
+  "kuluu-next-mfkx": {
+   "result": "pass at UI scale 100% and 150%, Items and Equipment",
+   "evidence": [
+    "artifacts/implement-084c-w626/sheet-items100.png",
+    "artifacts/implement-084c-w626/sheet-equip100.png",
+    "artifacts/implement-084c-w626/sheet-cards150.png",
+    "artifacts/implement-084c-w626/u02-items-snow.png",
+    "artifacts/implement-084c-w626/u03-items-belt.png",
+    "artifacts/implement-084c-w626/u04-equip-snow.png",
+    "artifacts/implement-084c-w626/u05-equip-belt.png"
+   ]
+  }
+ },
+ "observations": [
+  "Bastok Markets at (-158.4,-4.839,-117) renders almost black on stage21 and stage20 (artifacts/implement-084c-w626/u06-bastok.png, artifacts/implement-084c-w626/c01.png)"
+ ],
+ "scorecard": "no rows changed"
+}
