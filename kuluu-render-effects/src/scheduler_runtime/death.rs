@@ -173,7 +173,7 @@ pub(super) fn dispatch_death_transitions(
             let dead = if dismissed_pet(entity, &transitions.pets) {
                 Some(true)
             } else {
-                entity.hp_pct.map(|hp| hp == 0)
+                entity.hp_pct.map(|_| entity.is_dead())
             };
             (entity.id, dead)
         })

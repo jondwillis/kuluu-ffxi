@@ -159,7 +159,7 @@ pub fn team_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoi
 }
 
 /// The defeated state the grey row follows. The player reads its own status byte; anyone else
-/// reads its broadcast status byte or an HP of 0.
+/// reads its broadcast status byte or [`Entity::is_dead`].
 fn is_defeated(entity: &Entity, ctx: SelfContext<'_>) -> bool {
     if ctx.self_id == Some(entity.id) {
         return defeated_status(ctx.self_server_status);

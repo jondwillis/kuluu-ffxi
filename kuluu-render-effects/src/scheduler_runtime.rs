@@ -5161,7 +5161,7 @@ pub fn dispatch_damage_callback_stages(
                             .snapshot
                             .entities
                             .iter()
-                            .any(|e| e.id == render.world_id && e.hp_pct == Some(0))
+                            .any(|e| e.id == render.world_id && e.is_dead())
                     })
             })
         });

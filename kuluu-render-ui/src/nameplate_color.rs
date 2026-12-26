@@ -472,6 +472,23 @@ mod tests {
     }
 
     #[test]
+    fn an_idle_npc_at_zero_hp_keeps_the_npc_row() {
+        let mut npc = entity(EntityKind::Npc, 0x0100_0100);
+        npc.hp_pct = Some(0);
+        npc.animation = ffxi_proto::decode::animation::NONE;
+        assert_eq!(
+            name_color_choice(&npc, solo(&[])),
+            NameColorChoice::Row(ncol::NPC)
+        );
+        let mut corpse = mob(0);
+        corpse.hp_pct = Some(0);
+        assert_eq!(
+            name_color_choice(&corpse, solo(&[])),
+            NameColorChoice::Row(ncol::DEAD)
+        );
+    }
+
+    #[test]
     fn the_own_plate_follows_the_own_status_byte() {
         let mut own = mob(0);
         own.kind = EntityKind::Pc;
