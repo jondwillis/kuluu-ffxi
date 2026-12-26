@@ -729,6 +729,7 @@ impl Material for FfxiParticleMaterial {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum WarmEffect {
     Plain,
+    ZoneProjected,
     Darken,
     DestColor,
     ReverseSubtract,
@@ -740,7 +741,6 @@ struct WarmVariant {
     effect: WarmEffect,
     depth_write: bool,
     normals: bool,
-    zone_projected: bool,
 }
 
 const fn warm(
@@ -754,29 +754,19 @@ const fn warm(
         effect,
         depth_write,
         normals,
-        zone_projected: false,
-    }
-}
-
-/// A variant that the zone geometry under the element draws. It writes no depth and its mesh has
-/// no normals.
-const fn warm_projected(blend: D3mBlendMode, effect: WarmEffect) -> WarmVariant {
-    WarmVariant {
-        zone_projected: true,
-        ..warm(blend, effect, false, false)
     }
 }
 
 /// Every variant that the effect and zone DATs of the reference install draw, apart from the
 /// sky and soft-glow layers. `pipeline_variant_census` fails when a DAT needs one more.
-const WARM_VARIANTS: [WarmVariant; 22] = {
+const WARM_VARIANTS: [WarmVariant; 19] = {
     use D3mBlendMode::{Additive, Blended, Subtractive};
-    use WarmEffect::{Darken, DestColor, Plain, ReverseSubtract};
+    use WarmEffect::{Darken, DestColor, Plain, ReverseSubtract, ZoneProjected};
     [
         warm(Additive, Plain, false, false),
         warm(Blended, Plain, false, false),
         warm(Blended, Plain, true, false),
-        warm_projected(Additive, Plain),
+        warm(Additive, ZoneProjected, false, false),
         warm(Blended, Plain, false, true),
         warm(Additive, Plain, false, true),
         warm(Blended, Plain, true, true),
@@ -792,9 +782,6 @@ const WARM_VARIANTS: [WarmVariant; 22] = {
         warm(Blended, Darken, false, true),
         warm(Blended, Darken, true, false),
         warm(Subtractive, ReverseSubtract, true, false),
-        warm_projected(Blended, Plain),
-        warm_projected(Blended, Darken),
-        warm_projected(Subtractive, ReverseSubtract),
     ]
 };
 
@@ -825,11 +812,11 @@ impl WarmVariant {
         );
         match self.effect {
             WarmEffect::Plain => {}
+            WarmEffect::ZoneProjected => material.zone_projected = true,
             WarmEffect::Darken => material.darken = true,
             WarmEffect::DestColor => material.dest_color = true,
             WarmEffect::ReverseSubtract => material.reverse_subtract = true,
         }
-        material.zone_projected = self.zone_projected;
         material
     }
 }
