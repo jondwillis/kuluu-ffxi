@@ -2310,10 +2310,8 @@ mod tests {
         let mut world = World::new();
         world.init_resource::<Assets<Image>>();
         world.run_system_once(spawn_map_screen).unwrap();
-        let node = world
-            .query_filtered::<&Node, With<MapGridAnchor>>()
-            .single(&world)
-            .unwrap();
+        let mut anchors = world.query_filtered::<&Node, With<MapGridAnchor>>();
+        let node = anchors.single(&world).unwrap();
         assert_eq!(node.position_type, PositionType::Relative);
         assert_eq!(node.align_self, AlignSelf::FlexStart);
         assert_eq!(node.margin.top, style::space::BELOW_TOP_ROW.val());

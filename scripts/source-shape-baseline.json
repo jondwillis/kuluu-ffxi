@@ -310,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 256
+    "kuluu-render-windows": 257
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -420,6 +420,7 @@
     "kuluu-render-windows/src/hud/unity_info.rs": 3,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,
     "kuluu-render-windows/src/hud/vanabout_list.rs": 5,
+    "kuluu-render-windows/src/hud/view_house.rs": 1,
     "kuluu-render-windows/src/hud/weather_icon.rs": 3,
     "kuluu-render-windows/src/hud/window_effect.rs": 2,
     "kuluu-render-windows/src/hud/yes_no_prompt.rs": 1,
@@ -456,6 +457,7 @@
     "kuluu-render-windows/src/hud/pool_marker.rs": "mark drawn over its row",
     "kuluu-render-windows/src/hud/status_ribbon.rs": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
     "kuluu-render-windows/src/hud/target_panel.rs": "lock frame, arrows and marker drawn over the panel and its edges",
+    "kuluu-render-windows/src/hud/view_house.rs": "the container list covers the Commands box behind it",
     "kuluu-render-windows/src/hud/window_effect.rs": "ghost frame over a window"
    }
   },

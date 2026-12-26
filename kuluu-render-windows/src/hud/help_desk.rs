@@ -3,7 +3,7 @@
 use crate::hud::style::pt;
 use std::sync::Arc;
 
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use ffxi_dat::DatRoot;
@@ -119,7 +119,7 @@ impl Plugin for HelpDeskPresentationPlugin {
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
             .add_systems(
                 Update,
-                update_surface
+                (update_surface, ignore_hand_picking)
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
             );
@@ -206,6 +206,7 @@ fn text_layout() -> TextLayout {
 fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
     let (mut node, background, border) = chrome::menu_frame();
     node.width = pt(366.0);
+    node.margin = UiRect::top(style::space::WINDOW_TOP_INSET.val());
     node.height = pt(248.0);
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::FlexStart;
@@ -311,11 +312,29 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
         });
 }
 
+/// The pointer art takes no hover or press from the rows it overlaps. Its
+/// shared spawners add no picking mark of their own.
+fn ignore_hand_picking(
+    mut commands: Commands,
+    hands: Query<Entity, With<Hand>>,
+    children: Query<&Children>,
+    pickable: Query<(), With<Pickable>>,
+) {
+    for hand in &hands {
+        for part in children.iter_descendants(hand) {
+            if !pickable.contains(part) {
+                commands.entity(part).insert(Pickable::IGNORE);
+            }
+        }
+    }
+}
+
 /// The pointer overlays the cursor row, so it takes no room in the row and
 /// moves to whichever row holds the cursor.
 fn spawn_hand(row: &mut ChildSpawnerCommands, art: &HelpDeskArt) {
     row.spawn((
         Hand,
+        Pickable::IGNORE,
         Node {
             position_type: PositionType::Absolute,
             left: HAND_LEFT.val(),
@@ -596,7 +615,7 @@ mod tests {
                 kuluu_render_ui::input_mode::MenuStack::direct(kind),
             ))
             .insert_resource(dynamic)
-            .add_systems(Update, update_surface);
+            .add_systems(Update, (update_surface, ignore_hand_picking));
         app.update();
         app.update();
         let world = app.world_mut();
@@ -621,12 +640,23 @@ mod tests {
                 .all(|node| node.position_type == PositionType::Relative),
             "rows take their places from the panel's flex column"
         );
-        let hand_row = world
-            .query_filtered::<&ChildOf, With<Hand>>()
-            .single(world)
-            .expect("one pointer")
-            .parent();
+        let mut hand_parents = world.query_filtered::<&ChildOf, With<Hand>>();
+        let hand_row = hand_parents.single(world).expect("one pointer").parent();
         assert_eq!(world.get::<Row>(hand_row).map(|row| row.index), Some(0));
+        let mut hands = world.query_filtered::<Entity, With<Hand>>();
+        let hand = hands.single(world).expect("one pointer");
+        let mut parts = vec![hand];
+        let mut next = 0;
+        while next < parts.len() {
+            if let Some(children) = world.get::<Children>(parts[next]) {
+                parts.extend(children.iter());
+            }
+            next += 1;
+        }
+        assert!(parts.len() > 1, "the pointer has art");
+        for part in parts {
+            assert_eq!(world.get::<Pickable>(part), Some(&Pickable::IGNORE));
+        }
         world.resource_mut::<HelpDeskPresentationReady>().0 = false;
         app.update();
         assert_eq!(

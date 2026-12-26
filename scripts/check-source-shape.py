@@ -115,6 +115,7 @@ ABSOLUTE_NODE_REASONS = {
         "pool_marker": "mark drawn over its row",
         "status_ribbon": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
         "target_panel": "lock frame, arrows and marker drawn over the panel and its edges",
+        "view_house": "the container list covers the Commands box behind it",
         "window_effect": "ghost frame over a window",
     }.items()
 }
