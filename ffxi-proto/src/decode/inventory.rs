@@ -328,6 +328,29 @@ fn is_augment_excluded(item_no: u16) -> bool {
     item_no == NO_ITEM || EXCLUDED.contains(&item_no)
 }
 
+/// The item whose extdata the detail card decodes whatever its augment kind
+/// (docs/extdata-detail-builders-20261202.md section 1).
+pub const EVOLITH_ITEM: u16 = 2783;
+
+/// The extdata bytes a detail builder reads.
+pub const DETAIL_EXTDATA_LEN: usize = 12;
+
+/// The leading extdata bytes of an item instance that has an augment header,
+/// or that is the Evolith item.
+pub fn detail_extdata(item_no: u16, extdata: &[u8; 24]) -> Option<[u8; DETAIL_EXTDATA_LEN]> {
+    let kind = AugmentHeader::decode(extdata).kind;
+    if item_no != EVOLITH_ITEM && kind != 0x02 && kind != 0x03 {
+        return None;
+    }
+    extdata.get(..DETAIL_EXTDATA_LEN)?.try_into().ok()
+}
+
+/// Whether an item of DAT type `item_type` carries augment extdata
+/// (docs/augment-text-client-data-20261202.md section 2).
+pub fn takes_augments(item_no: u16, item_type: u8) -> bool {
+    AUGMENT_ITEM_TYPES.contains(&item_type) && !is_augment_excluded(item_no)
+}
+
 /// The augment kind and sub-kind in extdata bytes 0 and 1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct AugmentHeader {
@@ -371,7 +394,7 @@ impl AugmentBadges {
     /// The badge rule from the item id, its DAT type word and extdata bytes 0..1.
     pub fn decode(item_no: u16, item_type: u8, kind: u8, sub_kind: u8) -> Self {
         use augment_extdata::*;
-        let gate = AUGMENT_ITEM_TYPES.contains(&item_type) && !is_augment_excluded(item_no);
+        let gate = takes_augments(item_no, item_type);
         let augmented = match kind {
             KIND_HAS_AUGMENTS => {
                 gate && sub_kind & SUB_KIND_BADGE_HIDDEN == 0
@@ -636,6 +659,21 @@ impl EquipList {
 #[cfg(test)]
 mod item_tests {
     use super::*;
+
+    #[test]
+    fn detail_extdata_keeps_augment_kinds_and_the_evolith_item() {
+        let mut extdata = [0u8; 24];
+        extdata[..4].copy_from_slice(&[2, 0x10, 7, 8]);
+        assert_eq!(
+            detail_extdata(12448, &extdata),
+            Some([2, 0x10, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0])
+        );
+        extdata[0] = 3;
+        assert!(detail_extdata(12448, &extdata).is_some());
+        extdata[0] = 1;
+        assert_eq!(detail_extdata(12448, &extdata), None);
+        assert!(detail_extdata(EVOLITH_ITEM, &extdata).is_some());
+    }
 
     fn extdata(prefix: &[u8]) -> [u8; 24] {
         let mut out = [0u8; 24];

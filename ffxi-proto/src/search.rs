@@ -2864,6 +2864,15 @@ mod tests {
         assert_recorded_conditions(SearchCriterion::Unity(11), "0014e608640002c058000000");
     }
 
+    /// The Unity Lists request of docs/unity-lists-observations-20261221.json:
+    /// the Unity condition alone, asked of all areas.
+    #[test]
+    fn unity_lists_row_asks_all_areas() {
+        let mut set = SearchConditionSet::default();
+        set.add(SearchCriterion::Unity(1));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00640002c008000000");
+    }
+
     #[test]
     fn linkshell_row() {
         assert_recorded_conditions(SearchCriterion::Linkshell(5), "0014e608b000000050");

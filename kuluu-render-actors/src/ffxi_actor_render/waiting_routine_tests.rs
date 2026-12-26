@@ -178,11 +178,14 @@ fn a_seated_build_records_its_root_without_init() {
 
 #[test]
 fn engage_and_disengage_start_the_model_battle_routines() {
-    use ffxi_proto::decode::animation::{ATTACK, DEATH, NONE};
-    assert_eq!(
-        battle_transition_routine(Some(NONE), ATTACK),
-        Some(*b"ntob")
-    );
+    use ffxi_proto::decode::animation::{ATTACK, DEATH, HEALING, NONE};
+    for from in [NONE, HEALING, DEATH] {
+        assert_eq!(
+            battle_transition_routine(Some(from), ATTACK),
+            Some(*b"ntob"),
+            "from {from}"
+        );
+    }
     assert_eq!(
         battle_transition_routine(Some(ATTACK), NONE),
         Some(*b"bton")

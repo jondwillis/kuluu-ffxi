@@ -1282,6 +1282,7 @@ mod tests {
                     min_mesh_y: 0.0,
                     actor_height: anchor_rise / ANCHOR_SPAN_SCALE,
                     skeleton_span: Some(anchor_rise / ANCHOR_SPAN_SCALE),
+                    riding_span: None,
                 },
             ))
             .id();
@@ -2023,6 +2024,7 @@ mod tests {
             min_mesh_y: 0.0,
             actor_height: MESH_EXTENT,
             skeleton_span,
+            riding_span: None,
         };
         assert_eq!(
             third_person_anchor_y(Some(&baked(Some(SKELETON_SPAN)))),
@@ -2032,6 +2034,25 @@ mod tests {
             third_person_anchor_y(Some(&baked(None))),
             anchor_bias_y(MESH_EXTENT)
         );
+    }
+
+    /// Hume male and Galka spans: the reference eye stood 1.14 and 1.26 yalms over the feet of the
+    /// first on foot and riding, less the 1.5 its pitch adds.
+    #[test]
+    fn a_rider_pivot_reads_the_riding_span_without_the_cap() {
+        const EYE_TOLERANCE: f32 = 0.02;
+        for (span, riding, on_foot, mounted) in [(1.9, 2.1, 1.14, 1.26), (2.5, 3.0, 1.5, 1.8)] {
+            let baked = |riding_span| BakedActor {
+                min_mesh_y: 0.0,
+                actor_height: span,
+                skeleton_span: Some(span),
+                riding_span,
+            };
+            let foot = third_person_anchor_y(Some(&baked(None)));
+            let seat = third_person_anchor_y(Some(&baked(Some(riding))));
+            assert!((foot - on_foot).abs() < EYE_TOLERANCE, "{foot}");
+            assert!((seat - mounted).abs() < EYE_TOLERANCE, "{seat}");
+        }
     }
 
     /// The unit horizontal direction behind a body at reference heading `heading`, in Bevy axes.

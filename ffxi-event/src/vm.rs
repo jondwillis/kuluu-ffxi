@@ -972,6 +972,10 @@ const QUERY_CONFIRM: u8 = 0x06;
 /// [`OP_WINDOW`] case 5 `<p>`: parameter 0 turns on the message windows'
 /// auto-confirm flag and parameter 1 clears it.
 const AUTO_CONFIRM: u8 = 0x05;
+/// 0xAB subs that hold the Config Weather Effects factor at full, and release it
+/// (static reading of the 30261102_0 handler).
+const WEATHER_FACTOR_HOLD: u8 = 0x09;
+const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -5504,6 +5508,12 @@ impl EventVm {
                                 _ => None,
                             };
                             self.cues.extend(mode.map(EventCue::QueryConfirm));
+                        }
+                        (OP_RENDERFLAG, WEATHER_FACTOR_HOLD) => {
+                            self.cues.push(EventCue::WeatherFactorHold { hold: true })
+                        }
+                        (OP_RENDERFLAG, WEATHER_FACTOR_RELEASE) => {
+                            self.cues.push(EventCue::WeatherFactorHold { hold: false })
                         }
                         (OP_WINDOW, AUTO_CONFIRM) => {
                             match self.event_data.get(self.exec_pointer + 2) {
@@ -12337,6 +12347,17 @@ mod tests {
             cues_of(OP_SHOW_HUD, &[], vec![]),
             [EventCue::HudHide { hide: false }]
         );
+    }
+
+    /// 0xAB subs 9 and 10 hold the Weather Effects factor and release it.
+    #[test]
+    fn render_flag_subs_hold_and_release_the_weather_factor() {
+        for (sub, hold) in [(WEATHER_FACTOR_HOLD, true), (WEATHER_FACTOR_RELEASE, false)] {
+            assert_eq!(
+                cues_of(OP_RENDERFLAG, &[sub], vec![]),
+                [EventCue::WeatherFactorHold { hold }]
+            );
+        }
     }
 
     /// `OP_STOP_CLOCK`'s hour operand resolves through References and wraps

@@ -32,6 +32,7 @@ pub(super) fn handle(
         mog,
         spell_recasts,
         zoneline_spawn_fallback,
+        pending_actor_requests,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -56,6 +57,13 @@ pub(super) fn handle(
                     if head.unique_no == self_char_id {
                         spell_recasts.invalidate(std::time::Instant::now());
                     }
+                    return true;
+                }
+                if op == s2c::CHAR_NPC
+                    && !kind_cache.contains_key(&head.unique_no)
+                    && !decode::PosHead::creates_char_npc(sub.data)
+                {
+                    pending_actor_requests.insert(head.act_index);
                     return true;
                 }
                 let kind = update_entity_kind(op, sub.data, &head, kind_cache);
@@ -147,13 +155,7 @@ pub(super) fn handle(
                     );
                 }
 
-                let look = if op == s2c::CHAR_NPC {
-                    decode::LookData::decode_char_npc(sub.data)
-                } else if op == s2c::CHAR_PC {
-                    decode::LookData::decode_char_pc(sub.data)
-                } else {
-                    None
-                };
+                let look = update_look(op, sub.data, send_flag);
 
                 if let (Some(look), Some(cached)) = (&look, kind_cache.get_mut(&head.unique_no)) {
                     note_female(cached, look);
@@ -295,6 +297,22 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// The look an update carries. An equipped NPC look is gated on the look block by its decoder;
+/// the single-model kinds are gated here.
+fn update_look(op: u16, body: &[u8], send_flag: u8) -> Option<decode::LookData> {
+    if op == s2c::CHAR_PC {
+        return decode::LookData::decode_char_pc(body);
+    }
+    decode::LookData::decode_char_npc(body).filter(|look| {
+        !matches!(
+            look,
+            decode::LookData::Standard { .. }
+                | decode::LookData::Appearance { .. }
+                | decode::LookData::InitializedAppearance { .. }
+        ) || decode::PosHead::marks_char_npc_look(send_flag)
+    })
 }
 
 /// Publishes what a CHAR_PC update carries beside the entity record itself.
@@ -515,6 +533,53 @@ mod tests {
             flags3: 0,
             bt_target_id: 0,
         }
+    }
+
+    /// A partial update for an actor the table does not hold publishes nothing and queues one
+    /// actor request for its index, however often it repeats.
+    #[test]
+    fn a_partial_update_for_an_unknown_actor_requests_it_instead_of_creating_it() {
+        const ID: u32 = 0x0100_0045;
+        const INDEX: u16 = 0x45;
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+        let mut ctx = MapConnectionContext::for_test(tx, 1);
+        let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+        let mut feed = |ctx: &mut MapConnectionContext, send_flag: u8| {
+            let mut body = [0u8; 48];
+            body[..4].copy_from_slice(&ID.to_le_bytes());
+            body[4..6].copy_from_slice(&INDEX.to_le_bytes());
+            body[6] = send_flag;
+            handle(
+                &framing::SubPacket {
+                    opcode: s2c::CHAR_NPC,
+                    sequence: 0,
+                    data: &body,
+                },
+                ctx,
+                &names,
+                &mut ChatReceiptScope::new(false),
+            );
+            std::iter::from_fn(|| rx.try_recv().ok())
+                .filter(|event| matches!(event, AgentEvent::EntityUpserted { .. }))
+                .count()
+        };
+
+        assert_eq!(feed(&mut ctx, 0x01), 0);
+        assert_eq!(feed(&mut ctx, 0x01), 0);
+        assert_eq!(
+            ctx.pending_actor_requests
+                .iter()
+                .copied()
+                .collect::<Vec<_>>(),
+            [INDEX]
+        );
+
+        ctx.pending_actor_requests.clear();
+        assert_eq!(feed(&mut ctx, 0x0F), 1);
+        assert_eq!(feed(&mut ctx, 0x01), 1);
+        assert_eq!(feed(&mut ctx, 0x20), 0);
+        assert_eq!(feed(&mut ctx, 0x01), 0);
+        assert!(ctx.pending_actor_requests.contains(&INDEX));
     }
 
     /// A first update with no position caches no heading. Only a positioned

@@ -21,6 +21,8 @@ pub mod dmsg;
 pub mod escutcheon_text;
 pub mod event_dat;
 pub mod event_locate;
+pub mod extdata_detail;
+pub mod extdata_tables;
 pub mod file_ids;
 pub mod fixed_light;
 pub mod footstep;

@@ -280,6 +280,15 @@ mod tests {
                 (name, required)
             );
         }
+        for (ids, suffix) in [
+            (&[2987, 2988, 2990, 2991, 2992, 2995, 2999][..], "(VB)"),
+            (&[3064, 3077, 3089, 3090, 3095, 3105, 3106][..], "(VBD)"),
+        ] {
+            for &id in ids {
+                let objective = table.get(id).unwrap_or_else(|| panic!("objective {id}"));
+                assert!(objective.name.ends_with(suffix), "objective {id}");
+            }
+        }
         assert_eq!(
             table.get(1).map(|o| o.name.as_str()),
             Some("First Step Forward")

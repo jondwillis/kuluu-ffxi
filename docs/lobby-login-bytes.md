@@ -44,7 +44,8 @@ The md5key value can differ, because Kuluu does not send 0x1F.
 Kuluu uses a file sum of zero when no install provides `FFXiMain.dll`.
 
 Kuluu fills the LandSandBoat passwd in 0x07 and 0x24, as the reference was observed to do.
-It leaves that field zero in 0x14, 0x21, 0x22 and 0x28, which were not observed.
+It fills 0x14, 0x21 and 0x22 the same way (observed 2026-12-26, below).
+It leaves the field zero in 0x28, which was not observed.
 
 ### LandSandBoat field contents (observed 2026-12-24)
 
@@ -137,6 +138,8 @@ The first look word is `race << 8 | face * 2 + hair`.
 The field names follow the LandSandBoat `TC_OPERATION_MAKE` struct; the values match the choices made.
 The server reads 0x30 (race), 0x32, 0x36, 0x39 and 0x3C (face byte).
 Kuluu's `skip_intro_cs` byte at 0x3A is the low byte of the world number, not a spare byte.
+The flag is a Kuluu port addition. It defaults to 0 and is set only for a server that advertises it.
+Kuluu sends the seven look words after the first as the observed constants; other races and jobs were not observed.
 
 ### 0x14 (0x34 bytes)
 

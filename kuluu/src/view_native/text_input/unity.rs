@@ -1,13 +1,17 @@
 //! Owns the Unity route that Status > Unity opens: the Unity menu, the Unity
 //! Information page with its Unity chat setting, the Ranking Information
-//! lists, and the c2s 0x118 request
-//! that the setting sends.
+//! lists, the Unity Lists page, and the c2s 0x118 request
+//! that the setting sends. Enter on a Unity of the Unity Lists page asks the
+//! player search owner for its members, which opens the Search Results window
+//! (docs/unity-lists-observations-20261221.json).
 //!
 //! Also owns [`UnityNames`], the Unity names of the install's menu text. The
 //! Chat selector reads them. The reference flow and its packets are in
 //! docs/unity-info-observations-20261201.json.
 
 use bevy::prelude::*;
+use ffxi_proto::search::{SearchConditionSet, SearchCriterion};
+use kuluu_render::hud::menu::DynamicMenu;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
@@ -16,10 +20,11 @@ use kuluu_render::hud::menu_navigation::{
 use kuluu_render::hud::unity_info::{UnityInfoPresentationAvailable, UnityInfoView};
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_session::state::AgentCommand;
-use kuluu_snapshot::Stage;
+use kuluu_snapshot::{PlayerSearchScope, Stage};
 
 use super::chat_availability::{ChatAvailabilitySet, SelfChatAvailability, UnityChatPreference};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::{PlayerSearchSubmit, SearchFilter, SearchList, SearchOrigin};
 use crate::view_native::input::CommandTx;
 use crate::view_native::{AppPhase, DatRootRes};
 
@@ -30,6 +35,15 @@ pub const INFO_PAGE: MenuPageId = kuluu_render::hud::unity_info::UNITY_INFO_PAGE
 use kuluu_render::hud::unity_info::{LIST_PAGES, LIST_TITLES, RANKING_PAGE};
 
 const RANKING_HEADING: &str = "Ranking Information";
+
+/// The Unity Lists page.
+pub(super) const LISTS_PAGE: MenuPageId = MenuPageId(5);
+const LISTS_HEADING: &str = "Unity Lists";
+const LISTS_HELP: &str = "Select a Unity.";
+/// The first row names the player's own Unity, whatever it is.
+const OWN_UNITY_LABEL: &str = "Unity";
+/// Rows of the Unity Lists page drawn at once. It scrolls one row at a time.
+const LISTS_VISIBLE_ROWS: u8 = 5;
 
 /// The menu text entry of "no Unity". Entries 419 to 429 name Unity 1 to 11.
 const NO_UNITY_ENTRY: u16 = 418;
@@ -96,6 +110,7 @@ impl Plugin for UnityMenuPlugin {
             .init_resource::<UnityRequest>()
             .init_resource::<InfoCursor>()
             .add_message::<ProviderMenuAction>()
+            .add_message::<PlayerSearchSubmit>()
             .add_systems(
                 Update,
                 load_names.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -106,7 +121,7 @@ impl Plugin for UnityMenuPlugin {
                     publish
                         .in_set(MenuNavigationSet::Providers)
                         .after(ChatAvailabilitySet),
-                    (apply_actions, settle_cursor)
+                    (apply_actions, settle_cursor, follow_lists)
                         .chain()
                         .in_set(NativeProviderMenuSet::Effects),
                     resend.after(NativeProviderMenuSet::Effects),
@@ -226,7 +241,13 @@ fn pages(
                 true,
                 MenuRowAction::OpenPage(RANKING_PAGE),
             ),
-            row(3, "Unity Lists".into(), "", true, MenuRowAction::ReadOnly),
+            row(
+                3,
+                LISTS_HEADING.into(),
+                "Display the members logged in to the designated Unity.",
+                true,
+                MenuRowAction::OpenPage(LISTS_PAGE),
+            ),
         ],
         MenuSurface::Generic,
     );
@@ -334,6 +355,51 @@ fn ranking_pages(
         (LIST_PAGES[0], list(0)),
         (LIST_PAGES[1], list(1)),
     ]
+}
+
+/// The Unity Lists page: the player's own Unity, then each of the eleven
+/// Unities. A row's action carries its Unity id. A player with no Unity has no
+/// own Unity to search.
+fn lists_page(names: &UnityNames, affiliation: u8) -> (MenuPageId, MenuPageContent) {
+    let own = (1..=UNITY_COUNT).contains(&affiliation);
+    let search = |unity: u8| MenuRowAction::Domain(MenuActionId(u64::from(unity)));
+    let first = row(
+        1,
+        OWN_UNITY_LABEL.into(),
+        LISTS_HELP,
+        own,
+        if own {
+            search(affiliation)
+        } else {
+            MenuRowAction::ReadOnly
+        },
+    );
+    let leaders = (1..=UNITY_COUNT).map(|unity| {
+        let label = names.name(unity).unwrap_or_default().to_owned();
+        row(u64::from(unity) + 1, label, LISTS_HELP, true, search(unity))
+    });
+    let mut content = page(
+        LISTS_HEADING,
+        std::iter::once(first).chain(leaders).collect(),
+        MenuSurface::Generic,
+    );
+    content.vertical = MenuVerticalPolicy::Paged(LISTS_VISIBLE_ROWS);
+    content.presentation.untitled_list = true;
+    (LISTS_PAGE, content)
+}
+
+/// The search for every member of Unity `unity`, in all areas.
+fn unity_search(unity: u8) -> PlayerSearchSubmit {
+    let mut set = SearchConditionSet::default();
+    set.add(SearchCriterion::Unity(unity));
+    PlayerSearchSubmit {
+        scope: PlayerSearchScope::World,
+        origin: SearchOrigin::UnityLists,
+        filter: SearchFilter::default(),
+        zone: None,
+        name: None,
+        list: SearchList::Refined(Box::new(set)),
+    }
 }
 
 /// The rank and points columns of each list, in row order.
@@ -457,6 +523,7 @@ fn publish(
     for (page, content) in pages(name, preference.0, owned, preparing)
         .into_iter()
         .chain(ranking_pages(&info, &names, owned))
+        .chain([lists_page(&names, affiliation)])
     {
         providers
             .publish_presented(MenuRoute::Unity, OWNER, page, content)
@@ -472,12 +539,21 @@ fn apply_actions(
     command: Option<Res<CommandTx>>,
     time: Option<Res<Time>>,
     mut request: ResMut<UnityRequest>,
+    mut searches: MessageWriter<PlayerSearchSubmit>,
 ) {
     for action in actions.read() {
         if action.selection.projection.route != MenuRoute::Unity
-            || action.selection.projection.page != INFO_PAGE
             || providers.resolve(action.selection).is_err()
         {
+            continue;
+        }
+        if action.selection.projection.page == LISTS_PAGE {
+            if let Ok(unity) = u8::try_from(action.action.0) {
+                searches.write(unity_search(unity));
+            }
+            continue;
+        }
+        if action.selection.projection.page != INFO_PAGE {
             continue;
         }
         let active = match action.action {
@@ -562,6 +638,38 @@ fn settle_cursor(mode: Option<ResMut<InputMode>>, mut cursor: ResMut<InfoCursor>
     cursor.open = true;
     if level.cursor != want {
         level.cursor = want;
+    }
+}
+
+/// Scrolls the Unity Lists page one row at a time with its cursor.
+fn follow_lists(
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<ResMut<DynamicMenu>>,
+    mut start: Local<usize>,
+) {
+    let cursor = mode.as_deref().and_then(|mode| match mode {
+        InputMode::Menu(stack) => stack
+            .current()
+            .filter(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::Unity,
+                        page: LISTS_PAGE,
+                    }
+            })
+            .map(|level| level.cursor),
+        _ => None,
+    });
+    let Some(cursor) = cursor else {
+        *start = 0;
+        return;
+    };
+    let rows = usize::from(LISTS_VISIBLE_ROWS);
+    *start = (*start).min(cursor).max((cursor + 1).saturating_sub(rows));
+    if let Some(mut dynamic) = dynamic {
+        if dynamic.paged_start != *start {
+            dynamic.paged_start = *start;
+        }
     }
 }
 
@@ -966,5 +1074,68 @@ mod tests {
             .resource::<MenuProviders>()
             .projection(MenuRoute::Unity, MenuPageId::ROOT)
             .is_none());
+    }
+
+    #[test]
+    fn unity_lists_shows_the_own_unity_then_each_unity_five_rows_at_a_time() {
+        let (mut app, _rx) = app();
+        app.init_resource::<DynamicMenu>();
+        let providers = app.world().resource::<MenuProviders>();
+        let lists = providers
+            .projection(MenuRoute::Unity, LISTS_PAGE)
+            .unwrap()
+            .clone();
+        assert_eq!(lists.rows.len(), 12);
+        assert_eq!(lists.rows[0].label, "Unity");
+        assert_eq!(lists.rows[1].label, "Pieuje");
+        assert_eq!(lists.rows[0].action, lists.rows[1].action);
+        assert!(lists.rows.iter().all(|row| row.help == LISTS_HELP));
+        assert_eq!(lists.vertical, MenuVerticalPolicy::Paged(5));
+        assert!(lists.presentation.untitled_list);
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page: LISTS_PAGE,
+        });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        for (cursor, start) in [(0, 0), (4, 0), (5, 1), (11, 7), (7, 7), (6, 6)] {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                panic!("menu");
+            };
+            stack.current_mut().unwrap().cursor = cursor;
+            app.update();
+            assert_eq!(app.world().resource::<DynamicMenu>().paged_start, start);
+        }
+    }
+
+    #[test]
+    fn enter_on_a_unity_row_searches_all_areas_for_that_unity() {
+        let (mut app, _rx) = app();
+        let lists = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Unity, LISTS_PAGE)
+            .unwrap()
+            .clone();
+        app.world_mut()
+            .resource_mut::<Messages<ProviderMenuAction>>()
+            .write(ProviderMenuAction {
+                selection: MenuRowSelection {
+                    projection: lists.key,
+                    row: lists.rows[2].id,
+                },
+                action: MenuActionId(2),
+            });
+        app.update();
+        let sent: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<PlayerSearchSubmit>>()
+            .drain()
+            .collect();
+        assert_eq!(sent, [unity_search(2)]);
+        assert_eq!(sent[0].scope, PlayerSearchScope::World);
+        assert_eq!(sent[0].origin, SearchOrigin::UnityLists);
     }
 }

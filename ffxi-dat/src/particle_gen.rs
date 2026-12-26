@@ -1148,6 +1148,9 @@ pub struct ParticleGeneratorDef {
     // ParticleGeneratorParser.kt sec1Handler GeneratorCullUpdater.
     pub emit_cull: Option<EmitCull>,
 
+    /// Section 1 updater 0x15.
+    pub emit_view_box: Option<EmitViewBox>,
+
     // Section 1 generator-level updater 0x11, research/xim ParticleGeneratorParser.kt
     // sec1Handler AssociationUpdater.
     pub association: Option<AssociationFollow>,
@@ -1666,7 +1669,21 @@ impl EmitCull {
     }
 }
 
+/// The sec1 0x15 updater: a box around the generator. The generator emits only while a corner of
+/// the box is on the screen
+/// (docs/particle-emission-view-box-static-read-implement-084c-w661-20261226.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EmitViewBox {
+    pub half_extent: [f32; 3],
+    /// Every corner must also lie between the near and the far plane.
+    pub whole_depth: bool,
+}
+
 const SEC1_OPCODE_EMIT_CULL: u8 = 0x0A;
+const SEC1_OPCODE_EMIT_VIEW_BOX: u8 = 0x15;
+/// The opcode word, two link words that no shipped record sets, the three half extents and the
+/// flags.
+const EMIT_VIEW_BOX_WORDS: usize = 7;
 const SEC1_OPCODE_ASSOCIATION: u8 = 0x11;
 const SEC1_OPCODE_EMISSION_RATE: u8 = 0x04;
 /// The opcode word, the leading zero and the keyframe id; shorter 0x04 blocks name no track.
@@ -1937,6 +1954,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
     pub(crate) emit_cull: Option<EmitCull>,
+    pub(crate) emit_view_box: Option<EmitViewBox>,
     pub(crate) association: Option<AssociationFollow>,
     pub(crate) emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
@@ -2200,6 +2218,7 @@ impl ParticleGeneratorDef {
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
             emit_cull: s.emit_cull,
+            emit_view_box: s.emit_view_box,
             association: s.association,
             emission_rate_track: s.emission_rate_track,
             clock_emission_rate_track: s.clock_emission_rate_track,
@@ -3456,6 +3475,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     }
 
     let mut emit_cull = None;
+    let mut emit_view_box = None;
     let mut association = None;
     let mut emission_rate_track = None;
     let mut clock_emission_rate_track = None;
@@ -3492,6 +3512,13 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         max_distance: f32_le(body, payload),
                         min_distance: f32_le(body, payload + 4),
                         unlink_out_of_range: u32_le(body, payload + 8) & 1 != 0,
+                    });
+                }
+                SEC1_OPCODE_EMIT_VIEW_BOX if size_words >= EMIT_VIEW_BOX_WORDS => {
+                    let half = |axis: usize| f32_le(body, payload + 8 + 4 * axis);
+                    emit_view_box = Some(EmitViewBox {
+                        half_extent: [half(0), half(1), half(2)],
+                        whole_depth: u32_le(body, payload + 20) & 2 != 0,
                     });
                 }
                 // FFXiMain.dll reference-november Setup handler 0x10049a10: zero, the keyframe
@@ -3702,6 +3729,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             rotation_accel,
             scale_accel,
             emit_cull,
+            emit_view_box,
             association,
             emission_rate_track,
             clock_emission_rate_track,
@@ -8712,6 +8740,32 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.association, None, "no section 1: no follow");
+    }
+
+    #[test]
+    fn emit_view_box_reads_the_half_extents_and_the_depth_bit_from_section_1() {
+        let record = |flags: u32| {
+            let mut p = vec![0; 8];
+            for half in [1.0f32, 4.0, 2.0] {
+                p.extend(half.to_le_bytes());
+            }
+            p.extend(flags.to_le_bytes());
+            p
+        };
+        for (flags, whole_depth) in [(0, false), (1, false), (2, true)] {
+            let mut sec1 = op(SEC1_OPCODE_EMIT_VIEW_BOX, 7, &record(flags));
+            sec1.extend(op(OPCODE_END, 1, &[]));
+            let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            let body = with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), &sec1);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(
+                def.emit_view_box,
+                Some(EmitViewBox {
+                    half_extent: [1.0, 4.0, 2.0],
+                    whole_depth,
+                })
+            );
+        }
     }
 
     #[test]

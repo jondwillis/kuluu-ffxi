@@ -69,7 +69,8 @@ fn haze_generator(
     LiveGenerator {
         auto_run: true,
         camera_relative: opts.camera_relative,
-        emit_culled: def.emit_cull.is_some(),
+        emit_culled: def.emit_cull.is_some()
+            || (def.emit_view_box.is_some() && !opts.camera_relative),
         haze_offset: Some(dist.haze_offset),
         chunk_label: opts.name.map(|name| ChunkLabel {
             directory: opts.directory,

@@ -17,6 +17,7 @@ pub struct ItemIconCache {
     table: Option<Arc<ItemTable>>,
     escutcheon: Option<ffxi_dat::escutcheon_text::EscutcheonText>,
     augment_text: Option<ffxi_dat::augment_text::AugmentText>,
+    detail_data: Option<ffxi_dat::extdata_detail::DetailData>,
 
     unavailable: bool,
 
@@ -93,6 +94,19 @@ impl ItemIconCache {
         )
     }
 
+    /// The installed client's tables for extdata detail text.
+    pub fn detail_data(
+        &mut self,
+        root: &ItemDatRoot,
+    ) -> Option<&ffxi_dat::extdata_detail::DetailData> {
+        self.sync_source(root);
+        let root = self.source.as_deref()?;
+        Some(
+            self.detail_data
+                .get_or_insert_with(|| ffxi_dat::extdata_detail::DetailData::open(root)),
+        )
+    }
+
     pub fn unavailable(&self) -> bool {
         self.unavailable
     }
@@ -110,6 +124,7 @@ impl ItemIconCache {
         self.table = None;
         self.escutcheon = None;
         self.augment_text = None;
+        self.detail_data = None;
         self.icons.clear();
         self.unavailable = false;
     }
@@ -206,6 +221,7 @@ mod tests {
         let mut cache = ItemIconCache {
             escutcheon: None,
             augment_text: None,
+            detail_data: None,
             source: Some(source.clone()),
             table: Some(table.clone()),
             icons: HashMap::from([(536, Some(icon.clone()))]),
@@ -231,6 +247,7 @@ mod tests {
         let mut cache = ItemIconCache {
             escutcheon: None,
             augment_text: None,
+            detail_data: None,
             source: Some(source),
             table: Some(table),
             icons: HashMap::from([(536, Some(stale))]),

@@ -63,12 +63,19 @@ pub struct BakedActor {
     /// The skeleton's authored height span (`ffxi_dat::skel::Skeleton::height_span`), when the actor was
     /// built from one that carries it.
     pub skeleton_span: Option<f32>,
+
+    /// The span that replaces [`Self::skeleton_span`] while the actor rides, from
+    /// [`crate::riding_camera::sync_riding_camera_span`]. `None` on foot.
+    pub riding_span: Option<f32>,
 }
 
-/// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
-/// extent when it was built without one.
+/// The pivot height over the actor's feet: from its riding span while it rides, else from its
+/// skeleton's span, else from its measured mesh extent when it was built without one.
 #[inline]
 pub fn third_person_anchor_y(baked: Option<&BakedActor>) -> f32 {
+    if let Some(span) = baked.and_then(|b| b.riding_span) {
+        return kuluu_render_core::nameplate_locator::riding_anchor_bias_y(span);
+    }
     kuluu_render_core::nameplate_locator::anchor_bias_y(
         baked
             .map(|b| b.skeleton_span.unwrap_or(b.actor_height))

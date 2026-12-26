@@ -158,6 +158,13 @@ impl Skeleton {
     pub fn height_span(&self) -> Option<f32> {
         self.bounding_boxes.first().map(|b| b.y_min - b.y_max)
     }
+
+    /// The vertical extent of the second authored box, which the chase camera reads in place of
+    /// [`Self::height_span`] while the actor rides
+    /// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
+    pub fn riding_height_span(&self) -> Option<f32> {
+        self.bounding_boxes.get(1).map(|b| b.y_min - b.y_max)
+    }
 }
 
 fn read_f32(data: &[u8], off: usize) -> f32 {

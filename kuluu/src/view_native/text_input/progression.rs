@@ -17,7 +17,7 @@
 //!
 //! A job at 99 opens its category page; see [`job_points`].
 //!
-//! Not yet driven: other merit categories and the Gifts page of Job Points.
+//! Not yet driven: other merit categories.
 
 mod job_points;
 
@@ -36,6 +36,7 @@ use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
+pub use self::job_points::SideCursor;
 use self::job_points::{JobAction, JobPointText};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
@@ -290,6 +291,7 @@ impl Plugin for ProgressionMenuPlugin {
             .expect("Progression requires one route owner");
         app.init_resource::<ProgressionPanelView>()
             .init_resource::<JobPointText>()
+            .init_resource::<SideCursor>()
             .add_systems(
                 Update,
                 (
@@ -570,6 +572,11 @@ fn job_pages(snap: &SceneSnapshot) -> Vec<(MenuPageId, MenuPageContent)> {
     vec![(JOB_LIST, list_page("Categories", rows, false))]
 }
 
+/// The side arrows on a Job Points page; see [`job_points::swap_side`].
+pub(super) fn swap_side(stack: &mut MenuStack, memory: &mut SideCursor) -> bool {
+    job_points::swap_side(stack, memory)
+}
+
 fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
@@ -702,6 +709,7 @@ fn apply_actions(
     scene: Option<Res<SceneState>>,
     command: Option<Res<CommandTx>>,
     mut mode: Option<ResMut<InputMode>>,
+    mut side: ResMut<SideCursor>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     for action in actions.read() {
@@ -717,6 +725,10 @@ fn apply_actions(
         let effect = if let Some(action) = MeritAction::of(action.action) {
             step(stack, action, &scene.snapshot)
         } else if let Some(action) = JobAction::of(action.action) {
+            // A job opens with both of its pages at the top.
+            if matches!(action, JobAction::Open(_)) {
+                side.forget();
+            }
             job_points::step(stack, action, &scene.snapshot)
         } else {
             continue;
@@ -1019,6 +1031,7 @@ mod tests {
             .init_resource::<ProviderMenuInputAvailable>()
             .init_resource::<MenuProviders>()
             .init_resource::<JobPointText>()
+            .init_resource::<SideCursor>()
             .add_systems(Update, publish);
         app.world_mut()
             .resource_mut::<MenuProviders>()

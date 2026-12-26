@@ -470,4 +470,57 @@ mod tests {
         let after = RoeState::with_completed([1]);
         assert!(tree.visible_children(ROE_ROOT_KEY, &after).len() > 2);
     }
+
+    /// The Trust Ascension branch of docs/trust-ascension-research-20261202.md,
+    /// F7. Self-skips without an install.
+    #[test]
+    fn installed_trust_ascension_branch_holds_the_slot_objectives() {
+        const TRUST_ASCENSION: u16 = 0xF21A;
+        const UNLOCK_RECORD: u16 = 4044;
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !ROE_OBJECTIVE_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let tree = RoeCategoryTree::open_from_root(&root);
+        let objectives = RoeObjectiveTable::open_from_root(&root);
+        let subcategories: Vec<Vec<u16>> = tree
+            .get(TRUST_ASCENSION)
+            .expect("Trust Ascension category")
+            .children
+            .iter()
+            .map(|child| {
+                let RoeChildKey::Category(key) = child.key else {
+                    panic!("a Trust Ascension child is a category");
+                };
+                tree.get(key)
+                    .expect("subcategory")
+                    .children
+                    .iter()
+                    .map(|c| match c.key {
+                        RoeChildKey::Objective(id) => id,
+                        other => panic!("not an objective: {other:?}"),
+                    })
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            subcategories,
+            [vec![1093, 1094], vec![1102, 1103], vec![1109]]
+        );
+        assert!(subcategories
+            .concat()
+            .iter()
+            .all(|&id| objectives.get(id).is_some()));
+        let shows = |state: &RoeState| {
+            tree.visible_children(ROE_ROOT_KEY, state)
+                .iter()
+                .any(|c| c.key == RoeChildKey::Category(TRUST_ASCENSION))
+        };
+        assert!(shows(&RoeState::with_completed([1, UNLOCK_RECORD])));
+        assert!(!shows(&RoeState::with_completed([1])));
+    }
 }

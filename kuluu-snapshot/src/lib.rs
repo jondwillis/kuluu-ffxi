@@ -1808,8 +1808,9 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub item_augments: Vec<ItemAugments>,
 
-    /// The augment kind and sub-kind (extdata bytes 0 and 1) of container
-    /// items whose extdata byte 0 is 2 or 3, in container and slot order.
+    /// The augment header of container items whose extdata byte 0 is 2 or 3,
+    /// and of items the client decodes from extdata whatever that byte holds,
+    /// in container and slot order.
     #[serde(default)]
     pub item_augment_headers: Vec<ItemAugmentHeader>,
 
@@ -3675,8 +3676,9 @@ pub struct EscutcheonProgress {
     pub objective: u8,
 }
 
-/// The augment kind and sub-kind (extdata bytes 0 and 1) of one item
-/// instance, for the badge row.
+/// The augment header of one item instance: kind and sub-kind (extdata bytes 0
+/// and 1) for the badge row, and the leading extdata bytes that the detail
+/// card decodes.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ItemAugmentHeader {
     pub container: u8,
@@ -3684,6 +3686,8 @@ pub struct ItemAugmentHeader {
     pub item: u16,
     pub kind: u8,
     pub sub_kind: u8,
+    /// Extdata bytes 0..12.
+    pub extdata: [u8; 12],
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
@@ -4906,6 +4910,8 @@ pub enum CutsceneCue {
     SceneReset,
     /// 0x75 case 0: the event opens sub-area interior `sub_area`.
     SceneSubArea { sub_area: u16 },
+    /// 0xAB subs 9 and 10: hold the Weather Effects factor at full, or release it.
+    WeatherFactorHold { hold: bool },
     /// 0x97: set the scene wind pair for the rest of the event.
     WindOverride { base: i32, width: i32 },
     /// 0xAE sub 0 and 0x77: show `weather` for the event, fading over

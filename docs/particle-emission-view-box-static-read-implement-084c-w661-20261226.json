@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w661",
+ "bead": "kuluu-next-dwfc.4.33",
+ "method": "Static read of the pinned reference (pin 4cb22de1, game 30261102_0, build/reference-november/generated, FFXiMain.unpacked.dll sha256 9ffe724c...), DAT data of game 30261102_0, and the stored live census of implement-084c-w656. No client was launched and nothing was compiled.",
+ "rule": [
+  "Section 1 record 0x15 is a view-box test. Its fields are two unused link words, three half extents (x, y, z) and a flag word.",
+  "The box is centred on the generator's op 0x01 position, on the generator's axes, and goes through its frame when it has one.",
+  "The eight corners are projected with the current view and projection. The generator may emit while at least one corner is strictly inside the screen rectangle.",
+  "The projection divides by the absolute depth, so a corner behind the camera can count. A box around the camera with every corner off the screen does not count.",
+  "Flag bit 1 also needs every corner between the near and the far plane, and then an occlusion query for a child generator. Bit 0 has no reader in this handler.",
+  "A blocked update emits nothing, but the countdown and age advance, so a due burst is lost. Record 0x0A does the same for the camera distance.",
+  "A continuous (0x400) or life-0 generator ignores both tests."
+ ],
+ "certainty": {
+  "rule": "proven by reading",
+  "corner test": "proven by live values: 54 of 54 poses and generators agree",
+  "occlusion query": "read; not observed",
+  "view box of a camera-attached generator": "read; not observed, not changed in Kuluu"
+ },
+ "handlers": {
+  "record 0x15": "0x100498bc",
+  "box test": "0x1004a870",
+  "corner projection": "0x1006ed10",
+  "unit box": "0x10354718",
+  "burst skip": "0x1004a6a7",
+  "exempt test": "0x100539e0"
+ },
+ "prediction_check": {
+  "input": "artifacts/implement-084c-w656/census/{sweep,sweep-rot,sweep-dir}.jsonl (18 poses x tps1, tps0, tsb0)",
+  "focal": 350,
+  "aspect": "16:9",
+  "agree": 54,
+  "of": 54,
+  "control": "focal 288 or a 4:3 aspect gives 10 and 5 misses"
+ },
+ "zone_273": {
+  "tps1": "half extents 1, 1, 1; range 40",
+  "tps0": "half extents 1, 1, 1; range 60",
+  "tsb0": "half extents 1, 4, 1; range 40",
+  "base_pose": "tps1 0 corners, tsb0 0, tps0 2"
+ },
+ "shipped": {
+  "records": 22366,
+  "files": 160,
+  "flag_0": 22235,
+  "flag_1": 45,
+  "flag_2": 86,
+  "with_0x0A": 21714,
+  "in_weat": 489,
+  "generators": 335738
+ },
+ "gr00": {
+  "cause": "Kuluu's zone loader (zone_static_defs) dropped every auto-run zone generator with a ring mesh (link kind 0x24).",
+  "reference": "gr00 has no section 1 record, life 0 and one live element at every pose",
+  "shipped_auto_run_ring_generators": {
+   "count": 177,
+   "files": 32
+  },
+  "certainty": "cause proven by reading Kuluu; the drawn ring was not compared"
+ },
+ "gaps": [
+  "Kuluu does not run the occlusion query, and tests the near plane only for flag bit 1.",
+  "Kuluu skips the box for camera-attached generators.",
+  "The point-list offset that some generators add to their position is not applied to the box."
+ ],
+ "live_check": "Zone 273, focal 350, 60 censuses at 1 s: at !pos 254.3 21.2 472.5 tps1 and tsb0 0 live, tps0 7-9 and gr00 1; at 239.3 and 269.3 tps1 4-6, tsb0 26-32, gr00 1. Any live tps1 or tsb0 after 80 frames at the base pose fails."
+}

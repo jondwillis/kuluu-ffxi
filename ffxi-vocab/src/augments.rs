@@ -670,7 +670,7 @@ pub fn description_lines<'a>(
 
 /// Prints one token with its DAT format, repeating the value for each `%d`
 /// (`%+d` keeps the sign, `%%` is a literal percent) (section 6).
-fn format_token(template: &str, value: i32) -> String {
+pub fn format_token(template: &str, value: i32) -> String {
     let mut out = String::new();
     let mut chars = template.chars().peekable();
     while let Some(ch) = chars.next() {

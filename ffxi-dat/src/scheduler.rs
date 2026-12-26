@@ -2837,6 +2837,41 @@ mod tests {
     // Retail-byte guard (skips without an install): the global effect dir's `mdam` routine —
     // the sub-routine every spell's target routine tail-calls — IS the damage callback, a
     // single 0x2B stage. It decoded as Unknown before kuluu-k6tz.
+    /// The Venture Roll event plays `m<face><total>` from the dice file on the
+    /// local player, `m<face>12` for a bust, and `qstc` for a win.
+    #[test]
+    fn real_dat_venture_roll_dice_and_fanfare_routines_resolve() {
+        const DICE_FILE: u32 = 56685 + 60;
+        const FANFARE_FILE: u32 = 30704 + 201;
+        const HIGHEST_FACE: u32 = 6;
+        const BUST_TOTAL: u32 = 12;
+
+        let Some(root) = crate::archive::open_retail_test_install() else {
+            return;
+        };
+        let names = |file: u32| -> Vec<[u8; 4]> {
+            let loc = root.resolve(file).expect("the event's scheduler file");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("scheduler file bytes");
+            crate::resource_dir::ResourceDir::from_bytes(bytes)
+                .collect_schedulers()
+                .into_iter()
+                .map(|scheduler| scheduler.name)
+                .collect()
+        };
+        let dice = names(DICE_FILE);
+        for face in 1..=HIGHEST_FACE {
+            let bust = (face > 1).then_some(BUST_TOTAL);
+            for total in (face..BUST_TOTAL).chain(bust) {
+                let name = format!("m{face}{total:02}");
+                assert!(
+                    dice.iter().any(|n| n == name.as_bytes()),
+                    "{name} is absent from the dice file"
+                );
+            }
+        }
+        assert!(names(FANFARE_FILE).contains(b"qstc"));
+    }
+
     #[test]
     fn real_dat_global_mdam_routine_is_a_damage_callback() {
         const GLOBAL_EFFECT_DIR_FILE: u32 = 0;

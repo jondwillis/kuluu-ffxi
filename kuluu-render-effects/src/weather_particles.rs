@@ -295,6 +295,12 @@ impl GeneratorSpawner<'_, '_> {
     }
 }
 
+/// Config > Misc. Weather Effects OFF stops the emitters; the weather state is
+/// untouched. A running event can hold the factor at full whatever Config says.
+fn effects_off(setting: Option<u16>, held: bool) -> bool {
+    !held && setting == Some(0)
+}
+
 /// Builds the generator set of every weather with a share of the sky, removes the sets
 /// whose weather has dropped out, and applies each set's weight.
 ///
@@ -304,15 +310,17 @@ fn sync_weather_particles(
     scene_state: Res<SceneState>,
     transition: Res<WeatherTransition>,
     panels: Res<kuluu_render_core::debug_panels::HudPanels>,
-    values: Option<Res<kuluu_render_core::config_values::ConfigFieldValues>>,
+    (values, cutscene): (
+        Option<Res<kuluu_render_core::config_values::ConfigFieldValues>>,
+        Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
+    ),
     mut store: ResMut<WeatherParticles>,
     mut spawner: GeneratorSpawner,
     dats: Res<ZoneDats>,
 ) {
-    // Config > Misc. Weather Effects OFF stops the emitters; the weather state is untouched.
-    let effects_off =
-        values.is_some_and(|v| v.get_or(WEATHER_EFFECTS, WEATHER_EFFECTS_INITIAL) == 0);
-    if panels.weather_off || effects_off {
+    let held = cutscene.is_some_and(|mode| mode.weather_factor_held);
+    let setting = values.map(|v| v.get_or(WEATHER_EFFECTS, WEATHER_EFFECTS_INITIAL));
+    if panels.weather_off || effects_off(setting, held) {
         store.despawn_all(&mut spawner.commands);
         store.clear();
         return;
@@ -539,6 +547,14 @@ pub(crate) mod tests {
         let mut out = Vec::new();
         walk(&ffxi_dat::chunk::walk_tree(bytes), false, &mut out);
         out
+    }
+
+    #[test]
+    fn a_held_weather_factor_keeps_the_emitters_on() {
+        assert!(effects_off(Some(0), false));
+        assert!(!effects_off(Some(0), true));
+        assert!(!effects_off(Some(1), false));
+        assert!(!effects_off(None, false));
     }
 
     #[test]

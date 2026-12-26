@@ -669,7 +669,7 @@ pub(super) fn handle_trade_pick_key(
         return None;
     };
     let flags = TargetFlags(state.flags);
-    let ents = cursor_candidates(scene_state, state.candidate_filter, state.typed_spell);
+    let ents = gather_filtered_sub_targets(scene_state, state.candidate_filter);
     if let Some(id) = state.candidate {
         if !ents
             .iter()

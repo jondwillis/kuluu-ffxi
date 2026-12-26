@@ -925,6 +925,7 @@ impl<'a> Keepalive<'a> {
         let key_item_updates = self.tick_position(&mut payload);
         self.tick_mog_exit(&mut payload);
         self.tick_trailing_own_request(&mut payload);
+        self.tick_partial_actor_requests(&mut payload);
         self.tick_held_packets(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
         self.send_tick_payload(
@@ -1248,6 +1249,18 @@ impl<'a> Keepalive<'a> {
         {
             tracing::debug!(index = own, "trailing player actor request");
             payload.extend(build_subpacket_actor_request(self.sub_seq, own));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+    }
+
+    /// Adds the c2s 0x016 for each actor a partial update named. A participant request walk
+    /// replaces periodic datagrams, so the requests wait for it to end.
+    fn tick_partial_actor_requests(&mut self, payload: &mut Vec<u8>) {
+        if self.event_load_requesting() || !self.send_cadence.due(std::time::Instant::now()) {
+            return;
+        }
+        for index in std::mem::take(&mut self.ctx.pending_actor_requests) {
+            payload.extend(build_subpacket_actor_request(self.sub_seq, index));
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
     }

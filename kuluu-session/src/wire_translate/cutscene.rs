@@ -79,6 +79,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         Cue::ActorAttachmentsReleased => wire::CutsceneCue::ActorAttachmentsReleased,
         Cue::SceneReset => wire::CutsceneCue::SceneReset,
         Cue::SceneSubArea { sub_area } => wire::CutsceneCue::SceneSubArea { sub_area },
+        Cue::WeatherFactorHold { hold } => wire::CutsceneCue::WeatherFactorHold { hold },
         Cue::WindOverride { base, width } => wire::CutsceneCue::WindOverride { base, width },
         Cue::WeatherOverride {
             weather,

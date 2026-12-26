@@ -568,6 +568,8 @@ mod tests {
             status_description_at(&bytes, 42).as_deref(),
             Some("HP are gradually restored.")
         );
+        // Vorseal, docs/escha-vorseal-research-20261202.md.
+        assert!(status_description_at(&bytes, 602).is_some_and(|text| text.contains("vorseal")));
     }
 
     /// Records 187 and 254 hide their timer. Protect (40) and the prowess icon
