@@ -1210,12 +1210,16 @@ fn text_line_height_px(font: &FontArc, px: f32) -> u32 {
     (scaled.ascent() - scaled.descent()).ceil().max(1.0) as u32
 }
 
-// An icon that is not the leftmost glyph draws at 0.8 and advances the pen by
-// 0.625. The job-master tail draws at half scale, nudged back over the star, and
-// does not advance. Unverified: these values and the nudge below. Check: capture
-// a reference plate with two icons (a team glyph and the seeking flag) and
-// measure both.
-const ICON_TRAILING_SCALE: f32 = 0.8;
+// An icon that is not the leftmost glyph draws at 0.64 of its box, its left at
+// 0.60 of the leftmost box's width and its top at 0.42 of its height, measured
+// on plates with a nation flag and the seeking icon
+// (docs/nameplate-rules-paired-implement-084c-w700-20261226.json). It advances
+// the pen by 0.625. The job-master tail draws at half scale, nudged back over
+// the star, and does not advance. Unverified: the advance and the tail values.
+// Check: compare the name's left edge on a reference plate with two icons.
+const ICON_TRAILING_SCALE: f32 = 0.64;
+const ICON_TRAILING_BACKSTEP: f32 = 0.4;
+const ICON_TRAILING_DROP: f32 = 0.42;
 const ICON_TRAILING_ADVANCE: f32 = 0.625;
 const ICON_TAIL_SCALE: f32 = 0.5;
 const ICON_TAIL_OFFSET_UNITS: f32 = -2.0;
@@ -1295,6 +1299,40 @@ struct IconUnits {
     height_units: f32,
 }
 
+/// How one icon of the run draws against its own box: its scale, the share of its
+/// width the pen moves by, and the offset from the pen and the box's top.
+struct IconStep {
+    scale: f32,
+    advance_scale: f32,
+    x_nudge: f32,
+    y_nudge: f32,
+}
+
+fn icon_step(index: usize, is_tail: bool, width_units: f32, height_units: f32) -> IconStep {
+    if is_tail {
+        IconStep {
+            scale: ICON_TAIL_SCALE,
+            advance_scale: 0.0,
+            x_nudge: ICON_TAIL_OFFSET_UNITS - width_units,
+            y_nudge: ICON_TAIL_OFFSET_UNITS,
+        }
+    } else if index == 0 {
+        IconStep {
+            scale: 1.0,
+            advance_scale: 1.0,
+            x_nudge: 0.0,
+            y_nudge: 0.0,
+        }
+    } else {
+        IconStep {
+            scale: ICON_TRAILING_SCALE,
+            advance_scale: ICON_TRAILING_ADVANCE,
+            x_nudge: -width_units * ICON_TRAILING_BACKSTEP,
+            y_nudge: height_units * ICON_TRAILING_DROP,
+        }
+    }
+}
+
 /// Retail's marker layout pass (CXiActorNameDraw.cpp DrawActorNameText), reduced to the
 /// icon run that prefixes the name. Returns the icons and the pen advance the
 /// name text starts after, in glyph units.
@@ -1313,31 +1351,15 @@ fn icon_run_units(
             continue;
         };
         let is_tail = code == kuluu_render_ui::nameplate_marker::glyph::JOB_MASTER_TAIL;
-        let (scale, advance_scale, x_nudge, y_nudge) = if is_tail {
-            (
-                ICON_TAIL_SCALE,
-                0.0,
-                ICON_TAIL_OFFSET_UNITS - glyph.width_units,
-                ICON_TAIL_OFFSET_UNITS,
-            )
-        } else if i == 0 {
-            (1.0, 1.0, 0.0, 0.0)
-        } else {
-            (
-                ICON_TRAILING_SCALE,
-                ICON_TRAILING_ADVANCE,
-                -glyph.width_units / 2.0,
-                glyph.height_units / 2.0,
-            )
-        };
+        let step = icon_step(i, is_tail, glyph.width_units, glyph.height_units);
         run.push(IconUnits {
             code,
-            x_units: pen + glyph.x_offset_units + x_nudge,
-            y_units: glyph.y_offset_units + y_nudge,
-            width_units: glyph.width_units * scale,
-            height_units: glyph.height_units * scale,
+            x_units: pen + glyph.x_offset_units + step.x_nudge,
+            y_units: glyph.y_offset_units + step.y_nudge,
+            width_units: glyph.width_units * step.scale,
+            height_units: glyph.height_units * step.scale,
         });
-        pen += glyph.width_units * advance_scale;
+        pen += glyph.width_units * step.advance_scale;
     }
     (run, pen)
 }
@@ -2017,6 +2039,18 @@ mod icon_raster_tests {
             ),
             0.0
         );
+    }
+
+    #[test]
+    fn the_second_icon_sits_low_over_the_first() {
+        const BOX_UNITS: f32 = 15.0;
+        let first = icon_step(0, false, BOX_UNITS, BOX_UNITS);
+        let second = icon_step(1, false, BOX_UNITS, BOX_UNITS);
+        let pen = BOX_UNITS * first.advance_scale;
+
+        assert_eq!(BOX_UNITS * second.scale, BOX_UNITS * 0.64);
+        assert!((pen + second.x_nudge - BOX_UNITS * 0.60).abs() < 1e-4);
+        assert!((second.y_nudge - BOX_UNITS * 0.42).abs() < 1e-4);
     }
 
     #[test]
