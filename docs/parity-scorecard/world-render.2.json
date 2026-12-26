@@ -10426,9 +10426,9 @@
    "scenario": "Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-3417-w10 2026-12-23: phase-matched Barblizzard. In the orange sphere phase the reference smears the caster and textures in horizontal streaks; Kuluu draws them sharp with the caster visible. Barfire, Paralyze and Bind match.",
+   "reason": "implement-d433-w129 2026-12-26: Barblizzard and Barfire sphere phase; the reference smears the caster head and hair, Kuluu keeps them sharp. The observer stood at the caster's spot, so a Kuluu self-cast view must confirm it.",
    "bead": "kuluu-next-7q903",
-   "evidence": "artifacts/implement-3417-w10/eqoj/barblizzard-sheet.png, barblizzard-sphere-zoom.png",
+   "evidence": "docs/barblizzard-smear-observations-implement-d433-w129-20261226.json",
    "identity": "november"
   },
   {
@@ -11104,11 +11104,11 @@
   {
    "family": "world-render",
    "scenario": "Meteor cast at night: brightness of the effect",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Mean night RGB gain is 34.1 24.4 14.4 in the reference and 53.3 38.4 23.5 in Kuluu; noon agrees within about 10% (implement-b978-w36, 2026-12-22).",
+   "reason": "implement-d433-w129 2026-12-26: night lift R/G ratio 1.03/1.06 at equal effect ages, level ratio 1.05 to 1.07; the 12-22 1.6x gap is gone. Kuluu build c303f6c2d.",
    "bead": "kuluu-next-dwfc.22",
-   "evidence": "docs/zone-projected-footprint-observations-20261222.json",
+   "evidence": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json",
    "identity": "november"
   },
   {
@@ -11795,6 +11795,24 @@
    "reason": "Kuluu runs both disks at the player's height; the reference places them at world height 0, so the band above the horizon is absent in Kuluu",
    "bead": "kuluu-next-y333e",
    "evidence": "docs/altaieu-horizon-band-research-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/z33/h1_ref.png; artifacts/implement-d433-w123/z33/h1_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Meteor cast: impact time after the finish packet",
+   "status": "matched",
+   "reason": "Real casts: bright impact 2.34 to 2.43 s after the finish packet in the reference, 2.01 to 2.63 s in Kuluu (4 casts).",
+   "bead": "kuluu-next-dwfc.22",
+   "evidence": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Black magic cast finish: light column and caster pose (Meteor)",
+   "status": "matched",
+   "reason": "Both clients show the column and arms-out pose; eis3 ge30-ge34 generators live in both.",
+   "bead": "kuluu-next-dwfc.22",
+   "evidence": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json",
    "identity": "november"
   }
  ]

@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-26",
+ "kuluu": {
+  "build": "c303f6c2d (client code of main 6c8a6c192), baseline, --timing",
+  "identity": "observer Surveynat at the caster's spot"
+ },
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "settings": "baseline, --timing, Config option 0x92 = 0",
+  "caster": "Surveyref"
+ },
+ "server": "shared xi-trial; host load 8 to 30, Time Machine running",
+ "camera": "default chase, focal 350 both (preflight)",
+ "bead": "kuluu-next-7q903",
+ "spot": "Zeruhn Mines !pos -74 -1 19 172",
+ "method": "One real cast by Surveyref per run, seen by both clients. Phases timed from the finish packet. Barblizzard 3 runs, Barfire 3 runs.",
+ "sphere_phase": "About 1.7 to 3.4 s after the finish packet in both clients; same stage order and timing.",
+ "barblizzard": {
+  "reference": "Smears head, hair, torso, arms: hair edges double vertically at +2.2 and +3.25 s.",
+  "kuluu": "Smears torso and arms; head and hair stay sharp."
+ },
+ "barfire": {
+  "reference": "Whole caster strongly smeared from +1.9 to +3.4 s, head included.",
+  "kuluu": "Head, hair and torso mostly sharp; smear weak."
+ },
+ "confound": "The observer's own model stands at the caster's spot in both clients. In Kuluu the sharp figure can be the observer or the caster. implement-084c-w660 saw head smear in a Kuluu self-cast view. Verdict on head sharpness: not established.",
+ "controls": {
+  "blizzaga": "One cast on Ding Bats 17481730: projectile and purple ring in both; Kuluu ring peak about 0.5 s later in one sparse run.",
+  "plain_wall": "not run"
+ },
+ "verdict": "Paired frames still differ. Row stays different needs-fix.",
+ "evidence": [
+  "artifacts/implement-d433-w129/blz_zoom.jpg",
+  "artifacts/implement-d433-w129/bfi_zoom.jpg",
+  "artifacts/implement-d433-w129/blz_pairs.jpg",
+  "artifacts/implement-d433-w129/blz1.jpg",
+  "artifacts/implement-d433-w129/bga1.jpg"
+ ]
+}

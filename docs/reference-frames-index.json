@@ -96,6 +96,12 @@
   "disconnect/connection-lost": [
    {"path": "artifacts/implement-084c-w458/run1-90/cap/ref/f000110.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "--timing, 1280x720", "date": "2026-12-25", "record": "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json", "note": "FFXI-4001 notice after 90 s of map silence"}
   ],
+  "effects/barblizzard-sphere": [
+   {"path": "artifacts/implement-d433-w129/blz_zoom.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, focal 350", "date": "2026-12-26", "record": "docs/barblizzard-smear-observations-implement-d433-w129-20261226.json", "note": "Sheet: reference rows R over Kuluu rows K, times from the action packet."}
+  ],
+  "effects/meteor-night": [
+   {"path": "artifacts/implement-d433-w129/night1.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, focal 350", "date": "2026-12-26", "record": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json", "note": "Sheet: reference rows R over Kuluu rows K, times from the action packet."}
+  ],
   "equip-set/edit": [
    {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
   ],
@@ -591,11 +597,11 @@
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ],
-  "zone/235-interior-dark": [
-   {"path": "artifacts/implement-084c-w641/bastok_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Bastok Markets (-158.4,-4.839,-117), Vana 14:40, near-black room"}
-   ],
   "world/zone44-spawn": [
    {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}
+  ],
+  "zone/235-interior-dark": [
+   {"path": "artifacts/implement-084c-w641/bastok_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Bastok Markets (-158.4,-4.839,-117), Vana 14:40, near-black room"}
   ]
  }
 }
