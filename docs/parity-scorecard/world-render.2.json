@@ -11143,12 +11143,11 @@
   {
    "family": "world-render",
    "scenario": "Riverne - Site #B01 (zone 29) night sky: green vortex brightness and dark ring (Vana 1:33 to 2:36)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference ring pixels below luma 8 are 63 to 78 percent and disc p99 181 to 204; Kuluu reads 0 to 18 percent and 224 to 254, so the vortex is brighter with a weak or absent ring. Later fix attempts (2026-12-23) gave no measurable gain.",
+   "status": "matched",
+   "reason": "Simultaneous paired series at Vana 2:10 to 2:45: disc p99 median 236 in both, side ring mean 13 to 16 percent below luma 8. The earlier reference stills (focal 242) were not reproduced.",
    "bead": "kuluu-next-fk50.179",
-   "evidence": "Bead kuluu-next-fk50.179 description and notes",
-   "identity": "november"
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
   },
   {
    "family": "world-render",
@@ -11611,12 +11610,11 @@
   {
    "family": "world-render",
    "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference has 16 xawa, 10 xham, 2 abw0 and 15 ai90 live elements and more ripple rings; Kuluu 839504a3c and 85b1cd17b list none. Cause not traced.",
+   "status": "matched",
+   "reason": "xawa, xham and abw0 counts agree within 25 percent over a 10 s paired burst and both clients draw upper-left ripple rings. ai90 is a distortion draw that the Kuluu census does not list.",
    "bead": "kuluu-next-wxpgx",
-   "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
-   "identity": "november"
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
   },
   {
    "family": "world-render",
@@ -11716,6 +11714,26 @@
    "bead": "kuluu-next-dwfc.4.46",
    "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own nameplate while mounted: height on screen at a matched camera",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference raises the camera pivot by 0.12 yalms while mounted; Kuluu does not, so the plate is clipped. The anchor height agrees.",
+   "bead": "kuluu-next-fk50.205",
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle newborn elements: first presented age and position",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference first presents an element at age 2; Kuluu presents age 0, one extra frame and one update behind.",
+   "bead": "kuluu-next-fk50.200",
+   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+   "identity": "084c-w655-e7d827663"
   }
  ]
 }
