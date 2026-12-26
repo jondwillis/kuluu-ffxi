@@ -72,8 +72,8 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
 ///
 /// A loader inserts this when it claims an entity, before its load task
 /// finishes. Both loaders skip entities that already carry it, so a later
-/// animation change cannot attach a second model. The first route is kept for
-/// the entity's lifetime; whether the reference rebuilds the model after an
+/// animation change cannot attach a second model. The first route is kept
+/// while the entity keeps its model word; whether the reference rebuilds the model after an
 /// animation change is not established.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Size4ModelOwner {
@@ -81,9 +81,122 @@ pub(crate) enum Size4ModelOwner {
     Static,
 }
 
+/// What a loader built for a look size 4 entity: the model word it was built from and the child
+/// node that holds its meshes. Mesh requests name that node, so one still queued when the node
+/// goes is dropped.
+#[derive(Component, Debug, Clone, Copy)]
+pub(crate) struct Size4ModelBody {
+    word: u32,
+    pub(crate) root: Entity,
+}
+
+/// Spawns the mesh node of a claimed look size 4 entity.
+pub(crate) fn spawn_size4_body(
+    commands: &mut Commands,
+    entity: Entity,
+    look: Option<&EntityLook>,
+) -> Option<Size4ModelBody> {
+    let word = size4_word(look)?;
+    let root = commands
+        .spawn((Transform::default(), Visibility::default(), ChildOf(entity)))
+        .id();
+    Some(Size4ModelBody { word, root })
+}
+
+/// The mesh request for one chunk of a look size 4 entity's model.
+pub(crate) fn size4_mesh_request(
+    file_id: u32,
+    chunk_idx: usize,
+    world_id: u32,
+    body: Size4ModelBody,
+) -> LoadMmbRequest {
+    LoadMmbRequest {
+        light_bindings: Default::default(),
+        area_id: 0,
+        file_id,
+        chunk_idx,
+        world_pos: Vec3::ZERO,
+        entity_id: Some(world_id),
+        parent: Some(body.root),
+        world_transform: None,
+        mirrored_winding: false,
+        lod: None,
+        door: None,
+        slot: 0,
+        sub_area_link: 0,
+        voyage_backdrop: false,
+    }
+}
+
+fn size4_word(look: Option<&EntityLook>) -> Option<u32> {
+    match look? {
+        EntityLook::Transport {
+            size: MODEL_SHIP,
+            model_id,
+            ..
+        } => *model_id,
+        _ => None,
+    }
+}
+
+/// Releases the models `owner`'s loader built from a look the entity no longer has: the mesh
+/// node goes, and `forget` removes the loader's own state, so the next pass routes the new look.
+/// A look the server stops reporting, or a size 4 look without a model word, is not a change.
+pub(crate) fn release_stale_size4_bodies(
+    commands: &mut Commands,
+    entities: &EntityTable,
+    claimed: &Query<(Entity, &WorldEntity, &Size4ModelOwner, &Size4ModelBody)>,
+    owner: Size4ModelOwner,
+    forget: impl Fn(&mut EntityCommands),
+) {
+    for (entity, world, claimed_by, body) in claimed {
+        if *claimed_by != owner {
+            continue;
+        }
+        let Some(look) = entities.get(world.id).and_then(|r| r.entity.look.as_ref()) else {
+            continue;
+        };
+        let stale = match look {
+            EntityLook::Transport {
+                size: MODEL_SHIP,
+                model_id,
+                ..
+            } => model_id.is_some_and(|now| now != body.word),
+            _ => true,
+        };
+        if stale {
+            commands.entity(body.root).try_despawn();
+            let mut entity = commands.entity(entity);
+            entity.remove::<(Size4ModelOwner, Size4ModelBody)>();
+            forget(&mut entity);
+        }
+    }
+}
+
+fn release_stale_transports(
+    mut commands: Commands,
+    entities: Res<EntityTable>,
+    claimed: Query<(Entity, &WorldEntity, &Size4ModelOwner, &Size4ModelBody)>,
+) {
+    release_stale_size4_bodies(
+        &mut commands,
+        &entities,
+        &claimed,
+        Size4ModelOwner::Transport,
+        |entity| {
+            entity.remove::<(
+                LoadingTransport,
+                TransportAsset,
+                TransportPlayback,
+                RenderedTransportPose,
+            )>();
+        },
+    );
+}
+
 /// The model source for a look size 4 entity, or `None` for any other look.
 /// The transport loader and the static look model loader both route through
-/// this. [`Size4ModelOwner`] keeps the first route an entity takes.
+/// this. [`Size4ModelOwner`] keeps the first route a model word takes.
 pub(crate) fn size4_route(look: Option<&EntityLook>, animation: u8) -> Option<Size4Model> {
     match look? {
         EntityLook::Transport {
@@ -99,7 +212,7 @@ fn load_transport_models(
     mut commands: Commands,
     entities: Res<EntityTable>,
     candidates: Query<(Entity, &WorldEntity), Without<Size4ModelOwner>>,
-    mut loading: Query<(Entity, &WorldEntity, &mut LoadingTransport)>,
+    mut loading: Query<(Entity, &WorldEntity, &Size4ModelBody, &mut LoadingTransport)>,
     mut models: MessageWriter<LoadMmbRequest>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
 ) {
@@ -117,8 +230,13 @@ fn load_transport_models(
         else {
             continue;
         };
+        let Some(body) = spawn_size4_body(&mut commands, entity, record.entity.look.as_ref())
+        else {
+            continue;
+        };
         commands.entity(entity).insert((
             Size4ModelOwner::Transport,
+            body,
             LoadingTransport {
                 file_id,
                 task: {
@@ -128,29 +246,19 @@ fn load_transport_models(
             },
         ));
     }
-    for (entity, world, mut pending) in &mut loading {
+    for (entity, world, body, mut pending) in &mut loading {
         let Some(result) = future::block_on(future::poll_once(&mut pending.task)) else {
             continue;
         };
         let asset = result.unwrap_or_default();
         {
             for &chunk_idx in &asset.meshes {
-                models.write(LoadMmbRequest {
-                    light_bindings: Default::default(),
-                    area_id: 0,
-                    file_id: pending.file_id,
+                models.write(size4_mesh_request(
+                    pending.file_id,
                     chunk_idx,
-                    world_pos: Vec3::ZERO,
-                    entity_id: Some(world.id),
-                    parent: None,
-                    world_transform: None,
-                    mirrored_winding: false,
-                    lod: None,
-                    door: None,
-                    slot: 0,
-                    sub_area_link: 0,
-                    voyage_backdrop: false,
-                });
+                    world.id,
+                    *body,
+                ));
             }
             commands.entity(entity).insert((
                 asset,
@@ -291,7 +399,7 @@ fn pose_transports(
     table: Res<EntityTable>,
     clock: Res<VanaClock>,
     mut cache: Option<ResMut<kuluu_render_effects::scheduler_runtime::ActionDatCache>>,
-    mut started: Local<HashMap<u32, (u8, Option<u32>)>>,
+    mut started: Local<HashMap<u32, (u32, u8, Option<u32>)>>,
     mut query: Query<(
         &WorldEntity,
         &TransportAsset,
@@ -323,11 +431,10 @@ fn pose_transports(
         let native = wire_native_position(wire.pos);
         // The ship's own sequence routine also starts its wake particles; the pose
         // below reads only its path stages.
-        if let Some(cache) = cache
-            .as_mut()
-            .filter(|_| started.get(&world.id) != Some(&(wire.animation, animation_start)))
-        {
-            started.insert(world.id, (wire.animation, animation_start));
+        if let Some(cache) = cache.as_mut().filter(|_| {
+            started.get(&world.id) != Some(&(asset.file_id, wire.animation, animation_start))
+        }) {
+            started.insert(world.id, (asset.file_id, wire.animation, animation_start));
             if let Some(name) = sequence_name(wire.animation) {
                 cache.start_file_routine(asset.file_id, world.id, name);
             }
@@ -384,7 +491,9 @@ impl Plugin for TransportPlugin {
         app.init_resource::<VoyageState>()
             .add_systems(
                 Update,
-                load_transport_models.after(kuluu_render_actors::scene::sync_entities_system),
+                (release_stale_transports, load_transport_models)
+                    .chain()
+                    .after(kuluu_render_actors::scene::sync_entities_system),
             )
             .add_systems(
                 PostUpdate,
@@ -793,6 +902,98 @@ mod tests {
             });
             assert_eq!(app.world().get::<Size4ModelOwner>(entity), Some(&owner));
         }
+    }
+
+    fn set_look(app: &mut App, animation: u8, look: EntityLook) {
+        let mut entity = size4_entity(animation, 0);
+        entity.look = Some(look);
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&entity);
+    }
+
+    fn ship_look(word: Option<u32>) -> EntityLook {
+        EntityLook::Transport {
+            size: MODEL_SHIP,
+            model_id: word,
+            animation_start: None,
+            travel_secs: None,
+        }
+    }
+
+    fn body_root(world: &World, entity: Entity) -> Option<Entity> {
+        world.get::<Size4ModelBody>(entity).map(|body| body.root)
+    }
+
+    #[test]
+    fn a_new_model_word_replaces_the_built_model() {
+        let root = EmptyRoot::new("word");
+        for animation in [0, 55] {
+            let (mut app, entity) = size4_app(&root, true, animation, 0);
+            update_until(&mut app, |world| {
+                has_transport_model(world, entity) || has_static_model(world, entity)
+            });
+            let first = body_root(app.world(), entity).unwrap();
+            assert_eq!(app.world().get::<ChildOf>(first).unwrap().parent(), entity);
+
+            set_look(&mut app, animation, ship_look(None));
+            app.update();
+            assert_eq!(body_root(app.world(), entity), Some(first), "no word");
+
+            set_look(&mut app, animation, ship_look(Some(0x17B)));
+            update_until(&mut app, |world| {
+                body_root(world, entity).is_some_and(|body| body != first)
+            });
+            assert!(app.world().get_entity(first).is_err(), "{animation}");
+        }
+    }
+
+    #[test]
+    fn a_look_that_is_not_size_4_leaves_no_model_behind() {
+        let root = EmptyRoot::new("relook");
+        for animation in [0, 55] {
+            let (mut app, entity) = size4_app(&root, true, animation, 0);
+            update_until(&mut app, |world| {
+                has_transport_model(world, entity) || has_static_model(world, entity)
+            });
+            let body = body_root(app.world(), entity).unwrap();
+            set_look(&mut app, animation, EntityLook::Standard { modelid: 1 });
+            for _ in 0..5 {
+                app.update();
+            }
+            assert!(app.world().get_entity(body).is_err(), "{animation}");
+            assert!(app.world().get::<Size4ModelOwner>(entity).is_none());
+            assert!(!has_transport_model(app.world(), entity));
+            assert!(!has_static_model(app.world(), entity));
+        }
+    }
+
+    /// Zone changes and despawns both remove the wire entity.
+    #[test]
+    fn a_despawned_entity_takes_its_model_with_it() {
+        let root = EmptyRoot::new("despawn");
+        for animation in [0, 55] {
+            let (mut app, entity) = size4_app(&root, true, animation, 0);
+            update_until(&mut app, |world| {
+                has_transport_model(world, entity) || has_static_model(world, entity)
+            });
+            let body = body_root(app.world(), entity).unwrap();
+            app.world_mut().despawn(entity);
+            app.update();
+            assert!(app.world().get_entity(body).is_err(), "{animation}");
+        }
+    }
+
+    #[test]
+    fn a_size4_mesh_request_names_the_body_node() {
+        let mut world = World::new();
+        let body = Size4ModelBody {
+            word: 0x13B,
+            root: world.spawn_empty().id(),
+        };
+        let request = size4_mesh_request(0xC92A, 3, SIZE4_ID, body);
+        assert_eq!(request.parent, Some(body.root));
+        assert_eq!(request.entity_id, Some(SIZE4_ID));
     }
 
     #[test]

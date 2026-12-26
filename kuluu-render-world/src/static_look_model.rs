@@ -13,7 +13,8 @@
 //! [`Size4ModelOwner`] records it for both loaders. The reference also reads
 //! the animation once per model build. Whether a later animation change
 //! rebuilds the model in the reference is not established, so neither loader
-//! revisits an entity it or the other loader has claimed.
+//! revisits an entity it or the other loader has claimed while the entity keeps
+//! its model word. A new look releases the built model.
 //!
 //! [`STATIC_MODEL_ANIMATION`]: ffxi_dat::vehicle::STATIC_MODEL_ANIMATION
 
@@ -22,14 +23,15 @@ use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::{vehicle::Size4Model, walk, ChunkKind, DatRoot};
 use {
     crate::transport::{
-        heading_yaw, native_model_transform, size4_route, wire_native_position, Size4ModelOwner,
+        heading_yaw, native_model_transform, release_stale_size4_bodies, size4_mesh_request,
+        size4_route, spawn_size4_body, wire_native_position, Size4ModelBody, Size4ModelOwner,
     },
     kuluu_render_core::{components::WorldEntity, entity_table::EntityTable},
     kuluu_render_gfx::dat_mmb::LoadMmbRequest,
 };
 
-/// Marks an entity whose static model has been built. Its MMB children, if
-/// any, are spawned under the entity and despawn with it.
+/// Marks an entity whose static model has been built. Its MMB meshes, if
+/// any, are spawned under its [`Size4ModelBody`] node.
 #[derive(Component)]
 pub(crate) struct StaticLookModel;
 
@@ -60,7 +62,12 @@ fn load_static_look_models(
     mut commands: Commands,
     entities: Res<EntityTable>,
     candidates: Query<(Entity, &WorldEntity), Without<Size4ModelOwner>>,
-    mut loading: Query<(Entity, &WorldEntity, &mut LoadingStaticLookModel)>,
+    mut loading: Query<(
+        Entity,
+        &WorldEntity,
+        &Size4ModelBody,
+        &mut LoadingStaticLookModel,
+    )>,
     mut models: MessageWriter<LoadMmbRequest>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
 ) {
@@ -78,49 +85,60 @@ fn load_static_look_models(
         else {
             continue;
         };
+        let Some(body) = spawn_size4_body(&mut commands, entity, record.entity.look.as_ref())
+        else {
+            continue;
+        };
         let Some(file_id) = file_id else {
             // The reference maps this model word to no file and draws nothing.
             commands
                 .entity(entity)
-                .insert((Size4ModelOwner::Static, StaticLookModel));
+                .insert((Size4ModelOwner::Static, body, StaticLookModel));
             continue;
         };
         let root = root.clone();
         commands.entity(entity).insert((
             Size4ModelOwner::Static,
+            body,
             LoadingStaticLookModel {
                 file_id,
                 task: AsyncComputeTaskPool::get().spawn(async move { mmb_chunks(&root, file_id) }),
             },
         ));
     }
-    for (entity, world, mut pending) in &mut loading {
+    for (entity, world, body, mut pending) in &mut loading {
         let Some(chunks) = future::block_on(future::poll_once(&mut pending.task)) else {
             continue;
         };
         for chunk_idx in chunks {
-            models.write(LoadMmbRequest {
-                light_bindings: Default::default(),
-                area_id: 0,
-                file_id: pending.file_id,
+            models.write(size4_mesh_request(
+                pending.file_id,
                 chunk_idx,
-                world_pos: Vec3::ZERO,
-                entity_id: Some(world.id),
-                parent: None,
-                world_transform: None,
-                mirrored_winding: false,
-                lod: None,
-                door: None,
-                slot: 0,
-                sub_area_link: 0,
-                voyage_backdrop: false,
-            });
+                world.id,
+                *body,
+            ));
         }
         commands
             .entity(entity)
             .remove::<LoadingStaticLookModel>()
             .insert(StaticLookModel);
     }
+}
+
+fn release_stale_static_models(
+    mut commands: Commands,
+    entities: Res<EntityTable>,
+    claimed: Query<(Entity, &WorldEntity, &Size4ModelOwner, &Size4ModelBody)>,
+) {
+    release_stale_size4_bodies(
+        &mut commands,
+        &entities,
+        &claimed,
+        Size4ModelOwner::Static,
+        |entity| {
+            entity.remove::<(LoadingStaticLookModel, StaticLookModel)>();
+        },
+    );
 }
 
 /// Places the model at the wire position and heading. The scene sync writes a
@@ -148,7 +166,9 @@ impl Plugin for StaticLookModelPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            load_static_look_models.after(kuluu_render_actors::scene::sync_entities_system),
+            (release_stale_static_models, load_static_look_models)
+                .chain()
+                .after(kuluu_render_actors::scene::sync_entities_system),
         )
         .add_systems(
             PostUpdate,
