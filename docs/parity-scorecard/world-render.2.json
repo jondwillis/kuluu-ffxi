@@ -11626,6 +11626,24 @@
    "bead": "kuluu-next-mfhct",
    "evidence": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json; artifacts/implement-d433-w91/mfhct/rain_ref.png, rain_kuluu.png, clear_ref.png, clear_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Palborough lift: gate and deck order and times after a lever pull",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: upper gate closes at +4.0 s, deck leaves at +6.5 s, lower gate opens at +14.6 s in both; drawn gates agree in frames through both directions.",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/palborough-gates-down.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Metalworks lift: drawn deck floor at zone entry and at the stops",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: both lifts draw the same floor at entry; a full ride ends on the same floor in both (-9.98 and 1.96) and walking off releases the deck.",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png",
+   "identity": "november"
   }
  ]
 }

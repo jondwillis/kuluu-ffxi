@@ -1,0 +1,127 @@
+{
+ "schema": "paired-observation",
+ "id": "mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w609",
+ "beads": [
+  "kuluu-next-oymg",
+  "kuluu-next-7m8.23.1",
+  "kuluu-next-f6s0.31.8",
+  "kuluu-next-f6s0.31.3",
+  "kuluu-next-h0yo"
+ ],
+ "identity": {
+  "host": "MacBook (laptop), load 34 to 47",
+  "reference": "pin 4cb22de, game 30261102_0, baseline, run-reference.py --timing (30 FPS)",
+  "kuluu": "commit 3b8fe867c, run-client.py --menu-profile baseline --timing",
+  "server": "shared xi-trial, pair sv4ref1114/Surveyfour (reference), sv4nat1114/Surveyfoun (Kuluu)"
+ },
+ "evidence_root": "artifacts/implement-084c-w609",
+ "mounted": {
+  "zone": 100,
+  "start": [
+   147,
+   -49.7,
+   116
+  ],
+  "method": "!mount 0; numpad8 5 s from rest, then six 150 ms taps, both clients at once (mount.py)",
+  "reference": {
+   "speed_yalm_s": 7.97,
+   "onset_s": [
+    1.116,
+    1.119,
+    1.112
+   ],
+   "last_move_s": [
+    6.069,
+    6.074,
+    6.072
+   ],
+   "hold_travel_yalm": [
+    39.75,
+    39.78,
+    39.8
+   ],
+   "tap_travel_yalm": "usually 1.09 or 1.37; partial or zero taps 0, 0.27, 0.55 seen"
+  },
+  "kuluu": {
+   "speed_yalm_s": [
+    8.22,
+    8.05
+   ],
+   "onset_s": [
+    1.117,
+    1.141
+   ],
+   "last_move_s": [
+    6.101,
+    6.074
+   ],
+   "hold_travel_yalm": [
+    40.74,
+    39.64
+   ],
+   "tap_travel_yalm": "1.07 to 1.66",
+   "cadence": "0.267 yalm ticks without stops at 30 FPS; larger steps only on host frame hitches"
+  },
+  "rider_clips": "run0 and chi0 start and end within 0.08 s of the reference; chi0 crossfade frames equal",
+  "frames": [
+   "mount-start.png",
+   "mount-stop.png"
+  ]
+ },
+ "palborough_gates": {
+  "zone": 143,
+  "lever_index": 399,
+  "state_change_s_after_pull": {
+   "396": 14.6,
+   "397": 4.0,
+   "deck_403": 6.46
+  },
+  "kuluu_state_change_s": {
+   "396": 14.7,
+   "397": 4.1,
+   "deck_403": 6.54
+  },
+  "frames": [
+   "palborough-gates-down.png",
+   "palborough-gates-down2.png",
+   "palborough-gates-up.png",
+   "palborough-gates-up-rf.png"
+  ],
+  "note": "Kuluu log 'zone_doors: _3z7' at +0.9 s is the lever (index 399 status change), not a gate"
+ },
+ "metalworks_west_lift": {
+  "zone": 237,
+  "files": [
+   "ride1.json",
+   "ride2.json",
+   "ride1-sheet.png"
+  ],
+  "deck_and_rider": "same floors at entry and at both stops (-9.983, 1.962); the other player is drawn on the deck in both; support released on walking off",
+  "reference_camera": {
+   "eye_behind_yalm": [
+    5.86,
+    3.0
+   ],
+   "eye_above_feet": {
+    "rest_before_first_ride": 2.43,
+    "descent": 1.556,
+    "top_after_ascent": -0.539
+   }
+  },
+  "kuluu_camera": {
+   "eye_behind_yalm": "5.81 at rest, 0.74 at +9.4 s, 0.45 at +11 to +12 s, then 3.0",
+   "eye_above_feet": "2.64 at rest, 2.16 at +9.4 s, 3.44, 6.44, 8.13, then 6.34 held through the bottom stop, the second ride, the top stop and after walking off",
+   "eye_height_up": "held near 10.4 while the deck dropped 6 yalm on the first ride"
+  },
+  "cause_reading": "per-frame lift_carry applied flag and camera collision seat over the first 30 frames of a descent"
+ },
+ "bastok_mines_zone_in": {
+  "zone": 234,
+  "method": "!exec player:setPos(117,0.994,y,127,234) from zone 230; focal matched",
+  "server_position": "s2c 0x00A position equals the reference's resting position: the reference does not displace the player; !zone 234 spawns at a random y",
+  "y_-72": "eye (121.00, 1.645, 71.90) in both; entry, zoom in and zoom out frames agree (h0yo-zoom-sheet.png)",
+  "y_-75.7": "reference eye x alternates 119.230/119.708 every frame; Kuluu moves over 119.23 to 119.70, means 119.47 and 119.46 (h0yo-eye-series.json). One still frame can catch either seat"
+ }
+}

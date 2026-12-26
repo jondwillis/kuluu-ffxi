@@ -1146,6 +1146,24 @@
    "bead": "kuluu-next-6e19j",
    "evidence": "artifacts/implement-084c-w560/gh1-sheet.png; artifacts/implement-084c-w560/ghC-sheet.png",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Mounted movement: forward speed, start and stop",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, West Ronfaure, chocobo, both clients at once: speed 7.97 vs 8.05 y/s, onset 1.11 vs 1.14 s, stop 6.07 vs 6.07 s, 5 s travel 39.8 vs 39.6 yalm, no stop-go bursts.",
+   "bead": "kuluu-next-oymg",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/run4.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Mounted start, stop and repeated taps: rider and chocobo poses",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: rider run and idle clips start and end within 0.08 s with equal blend frames; six taps travel 1.07 to 1.66 yalm in Kuluu against 0 to 1.37 in the reference; chocobo legs and rider seat agree in frames.",
+   "bead": "kuluu-next-7m8.23.1",
+   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/mount-start.png, mount-stop.png",
+   "identity": "november"
   }
  ]
 }
