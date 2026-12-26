@@ -455,6 +455,17 @@ class DefaultPinTest(unittest.TestCase):
             with self.assertRaisesRegex(ps.SceneUnavailable, "no runtime stamp"):
                 ps.ref_recasts(Bound().call)
 
+    def test_the_readback_pin_follows_the_port(self):
+        commit, game = next(iter(rb.PINS))
+        with contextlib.contextmanager(self.pins)(commit) as (_, option_pin):
+            self.assertIs(option_pin(Bound().call), rb.lookup_pin(commit, game))
+
+    def test_readbacks_without_a_runtime_stamp_name_the_cause(self):
+        with contextlib.contextmanager(self.pins)(None):
+            for reader in (ps.ref_env, ps.ref_actors, ps.ref_clock_hold):
+                with self.assertRaisesRegex(ps.SceneUnavailable, "no runtime stamp"):
+                    reader(Bound().call)
+
 
 if __name__ == "__main__":
     unittest.main()
