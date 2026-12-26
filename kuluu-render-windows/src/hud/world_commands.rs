@@ -316,6 +316,12 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
     let mut rows: Vec<CommandRow> = match context.target_kind {
         Kind::Npc => return Vec::new(),
         Kind::Door => return vec![reached(C::Open)],
+        // The reference leaves Chat out of the list on a pet.
+        Kind::None if context.target.is_some() => C::UNTARGETED
+            .into_iter()
+            .filter(|command| *command != C::Chat)
+            .map(row)
+            .collect(),
         Kind::None => C::UNTARGETED.map(row).to_vec(),
         Kind::SelfPc => {
             let mut rows = C::UNTARGETED.map(row).to_vec();
@@ -640,6 +646,19 @@ mod tests {
         assert_eq!(
             commands_of(&other),
             commands_of(&context(CommandsTargetKind::Pc))
+        );
+    }
+
+    #[test]
+    fn a_pet_target_lists_no_chat_row() {
+        use WorldCommand as C;
+        let pet = CommandsContext {
+            target: Some(9),
+            ..context(CommandsTargetKind::None)
+        };
+        assert_eq!(
+            commands_of(&pet),
+            [C::Magic, C::Abilities, C::Trust, C::Items]
         );
     }
 
