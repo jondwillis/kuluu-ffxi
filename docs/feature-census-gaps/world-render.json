@@ -4473,6 +4473,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.207",
    "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.11",
+   "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client"
   }
  ]
 }
