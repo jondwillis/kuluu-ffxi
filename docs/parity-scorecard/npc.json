@@ -3502,12 +3502,11 @@
   {
    "family": "npc",
    "scenario": "Reference sets +0x128 bits 0x20000000 and 0x80000000 on loaded actors a second after spawn",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.43",
-   "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
-   "identity": "november",
-   "reason": "Kuluu 1c04e2582: no cleared bits were sampled at either rebuild of zone 252 event 189 (reference holds them cleared about 0.5 s). After zone 143 event 132 ends, Kuluu reads 0x20001 on actor 453 where the reference reads 0xa0020011.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json; docs/actor-model-ready-marks-paired-implement-d433-w105-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json",
+   "identity": "d433-w152-53862cee0",
+   "reason": "Spawn, door and event 3036 marks match (w105); the 0x95 rebuild clears and sets them (w111); 2026-12-26 Kuluu reads 0xa0020011 on actor 17363397 during and after zone 143 event 132, as the reference."
   },
   {
    "family": "npc",
