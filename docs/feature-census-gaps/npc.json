@@ -1767,7 +1767,8 @@
    "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.67.124",
-   "basis": "w674 2026-12-26: flat blue lower screen in Kuluu 01b8d8a1f; the reference shots are not compared"
+   "basis": "w674 2026-12-26: flat blue lower screen in Kuluu 01b8d8a1f; the reference shots are not compared",
+   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json"
   },
   {
    "family": "npc",
@@ -1776,11 +1777,6 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.11",
    "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed."
-  },
-  {
-   "family": "npc",
-   "basis": "w674 2026-12-26: flat blue lower screen in Kuluu 01b8d8a1f; the reference shots are not compared",
-   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json"
   }
  ]
 }
