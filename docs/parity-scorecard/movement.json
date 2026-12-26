@@ -1143,7 +1143,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Shared server, zone 141, !pos 3.9 -28.0067 98 (and -25.8), 2026-12-25. The reference stands on the lift deck at height -28.0067. Kuluu 839504a3c settles at -25.81 under the deck in the spike pit and draws the deck over its head, in both tries.",
-   "bead": "kuluu-next-f6s0.31.14",
+   "bead": "kuluu-next-6e19j",
    "evidence": "artifacts/implement-084c-w560/gh1-sheet.png; artifacts/implement-084c-w560/ghC-sheet.png",
    "identity": "november"
   }
