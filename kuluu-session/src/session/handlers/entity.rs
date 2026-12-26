@@ -91,6 +91,7 @@ pub(super) fn handle(
                             gm_icon: None,
                             invis: None,
                             job_master_display: None,
+                            linkshell: None,
                         });
                     }
                 }
@@ -435,6 +436,7 @@ fn send_self_entity_patch(event_tx: &EventSender, cs: &decode::CharStatus) {
         gm_icon: Some(cs.gm_icon),
         invis: Some(cs.invis),
         job_master_display: Some(cs.job_master_display),
+        linkshell: Some((cs.linkshell, cs.linkshell_color)),
     });
 }
 
@@ -457,6 +459,7 @@ pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
     });
 }
 
@@ -492,6 +495,7 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
             gm_icon: None,
             invis: None,
             job_master_display: None,
+            linkshell: None,
         });
     }
 }

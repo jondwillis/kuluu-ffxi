@@ -473,13 +473,16 @@ pub enum Mount {
     Chocobo { colour: ChocoboColour },
     /// Any other `MOUNTTYPE`, carried verbatim.
     Other { mount_id: u8 },
+    /// A chocobo that a running event put its rider on. The event names the
+    /// race config and the head, body, hands, legs and feet models.
+    EventChocobo { race: u8, models: [u16; 5] },
 }
 
 impl Mount {
     /// Whether this mount's model comes from the PC race-config family rather
     /// than the NPC mount block.
     pub fn is_chocobo(self) -> bool {
-        matches!(self, Mount::Chocobo { .. })
+        matches!(self, Mount::Chocobo { .. } | Mount::EventChocobo { .. })
     }
 }
 
@@ -834,9 +837,11 @@ impl Entity {
     /// and which the server only answers while [`Entity::is_door_triggerable`].
     /// Targetability authority is the server's untargetable bit (flags1
     /// TargetOffFlag = LSB m_flags FLAG_UNTARGETABLE for NPC/MOB) — namevis
-    /// never gates targeting upstream.
+    /// never gates targeting upstream. A [`Self::visibility_gated`] actor is
+    /// hidden, and the reference's Tab takes no hidden actor
+    /// (docs/tab-target-cycle-reference-spec-20261221.md, Candidates).
     pub fn is_targetable(&self) -> bool {
-        if !self.status_selectable() || self.marker_gated() {
+        if !self.status_selectable() || self.marker_gated() || self.visibility_gated() {
             return false;
         }
         if self.char_flags.untargetable {
@@ -6438,6 +6443,7 @@ mod tests {
             ..base.clone()
         };
         assert!(npc.visibility_gated() && npc.is_invisible());
+        assert!(!npc.is_targetable() && !npc.is_cycle_candidate());
         let listed_npc = Entity {
             char_flags: CharFlags {
                 visibility_listed: true,
@@ -6446,6 +6452,7 @@ mod tests {
             ..npc.clone()
         };
         assert!(!listed_npc.visibility_gated() && !listed_npc.is_invisible());
+        assert!(listed_npc.is_targetable() && listed_npc.is_cycle_candidate());
         let open_npc = Entity {
             kind: EntityKind::Npc,
             ..base.clone()

@@ -15,6 +15,7 @@ mod footer;
 mod graphics;
 pub(crate) mod lobby;
 mod lobby_dialog;
+mod lobby_reopen;
 mod login;
 mod refusal;
 mod server_edit;
@@ -59,6 +60,7 @@ pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProf
     // over from the previous profile would be reused against a server that
     // never issued it. Switching profiles drops it.
     commands.insert_resource(OpenedLobby::default());
+    lobby_reopen::cancel(commands);
     commands.insert_resource(ServerInfo {
         server: profile.host.clone(),
         profile_name: Some(profile.name.clone()),
@@ -1106,6 +1108,7 @@ pub(crate) fn register(
         Update,
         async_work::poll_connect_system.run_if(in_state(LauncherState::ConnectInFlight)),
     );
+    app.add_systems(Update, (lobby_reopen::start, lobby_reopen::poll));
 
     app.add_systems(
         OnEnter(LauncherState::LoginError),

@@ -599,12 +599,21 @@
   },
   {
    "family": "jobs",
-   "scenario": "Blue Magic Set Spells: Remove All confirmation placement",
+   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference: bottom left, help bar hidden. Kuluu: top right under the help bar.",
+   "reason": "Scrollbar clips point numbers and the right header arrow; long SMN gift names wrap onto the next row.",
+   "bead": "kuluu-next-f6s0.23.1.6",
+   "evidence": "artifacts/implement-084c-w667/whm_gift_kuluu.png, smn_end_kuluu.png vs artifacts/implement-b978-w71 *_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: Remove All confirmation placement",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: Lower left, help bar hidden, cursor on No; Left moves to Yes; Escape closes and the help bar returns.",
    "bead": "kuluu-next-ifpcl",
-   "evidence": "artifacts/implement-084c-w669/blu/m7.png",
+   "evidence": "artifacts/implement-084c-w694/ifpcl_remove_all.png; artifacts/implement-084c-w669/blu/m7.png",
    "identity": "w669-1aa804447"
   },
   {

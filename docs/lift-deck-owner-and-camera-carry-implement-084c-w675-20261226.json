@@ -1,0 +1,53 @@
+{
+ "schema": "static-read",
+ "id": "lift-deck-owner-and-camera-carry-implement-084c-w675-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w675",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, FFXiMain.unpacked.dll sha256 9ffe724c...",
+  "method": "static read of the pinned translation plus stored measurements; no client was launched, nothing was compiled"
+ },
+ "bead": "kuluu-next-f6s0.31.3",
+ "proven_by_reading": {
+  "leg_time": "The platform packet gives a start and a travel time in seconds. The leg ends at start + travel. When the client begins the leg it takes end minus its clock's whole seconds, never below 0, as the leg's length. The length field of the zone routine's lift stage is not used.",
+  "leg_start": "A leg begins when the animation byte differs from the running one and the clock has reached the stamp. It starts at the height the platform has, and moves linearly.",
+  "one_height": "One task owns the height. Each frame it writes the deck's collision and drawn pieces and one height on the shaft record.",
+  "actors": "The common actor ground step tests the actor's last and current position against the whole lift box. Inside, the actor's height becomes the record's height. The local player and other players run the same step. There is no rider rate and no height window.",
+  "eye": "While the actor stands on a lift, the camera adds the player's height change to the eye only, before anything else moves it, and sets the input countdown to 10 ticks on each frame with a change. The countdown turns off the height hold and the trail recovery, so a hidden eye moves in front of the hit.",
+  "eye_stop": "The clearance step compares the eye with its position from before the carry. A carried eye therefore counts as moved, and stays 0.17 under a ceiling within 10 yalms.",
+  "first_seen": "A platform that spawns with its animation already set runs a leg with no time left, so it stands at the leg's end at once."
+ },
+ "measured": {
+  "fort_ghelsba": "24.18 yalms in 180 frames both ways; the server states 7 s, so 7 - 1 = 6 s = 180 frames.",
+  "metalworks": "240 or 210 frames for 11.945 yalms; the server states 8 s, so 8 or 7 s. player[frame i+1] = deck[frame i] (w497).",
+  "top_stop": "w609 ride1 and ride2: the eye's height is 9.44 at both top stops while the deck goes on to 9.98, 3.00 behind throughout. The next descent keeps -0.54.",
+  "fort_ghelsba_eye": "The eye rises 0.17 within 1.5 s after the ascent stops. The look point's lag behind the player and the height hold explain it."
+ },
+ "inferred": [
+  "The surface over the eye at 9.44 is the underside of the upper landing at about 9.61. No mesh read confirms it.",
+  "The old lift coordinates after !pos came from moves that waited in the command queue through the zone change. The code path allows it; no log shows it."
+ ],
+ "kuluu": {
+  "deck_clock_before": "routine stage 6.67 s less the fractional seconds gone",
+  "rider_clock_before": "0.1343 yalm per 1/30 s toward the leg's end",
+  "owner": "ElevatorsPlugin publishes ZoneElevators::heights before the fixed movement ticks. Rider, deck collision, other actors and deck draw read it.",
+  "draw_lag": "The local player's drawn height blends between 30 Hz terrain frames, so it can trail the deck by up to one such frame. The reference trails by one frame.",
+  "queued_moves": "For 1 s after a zone-in the session drops moves more than 5 yalms from the placement, until the first nearer one. A placement in the same zone already blocks moves for 1 s and resets the walker."
+ },
+ "open": [
+  "first_seen: Kuluu still draws the computed height part way through the leg.",
+  "Kuluu boards the local player only within 1.5 yalms of the deck; the reference uses the box alone."
+ ],
+ "provenance": {
+  "stage_handler": "0x100586DB",
+  "height_task": "0x100600F0",
+  "platform_height_write": "0x100C3920",
+  "leg_begin": "0x1008B558",
+  "packet_times": "0x1009CCE5",
+  "actor_step": "0x100A5543",
+  "box_test": "0x10177BF0",
+  "eye_carry": "0x1001F27B",
+  "clearance": "0x10020788",
+  "spawn": "0x100902D5"
+ }
+}

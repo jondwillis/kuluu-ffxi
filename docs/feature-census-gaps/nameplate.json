@@ -397,6 +397,14 @@
     "fixture_group": "solo-town",
     "provider": "client-local"
    }
+  },
+  {
+   "family": "nameplate",
+   "scenario": "linkshell pearl icon on the observer's own plate",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-h2jju",
+   "basis": "reference draws the pearl on its own plate after equipping; Kuluu 5434f66d7 drew none. Cause read in code: the 0x037 linkshell flag and colour were not decoded"
   }
  ]
 }

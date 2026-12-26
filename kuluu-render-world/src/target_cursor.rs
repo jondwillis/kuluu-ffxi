@@ -31,8 +31,9 @@ const CURSOR_GROUP: &str = "anc     anc_l   ";
 const SUB_TARGET_IN_RANGE: LinearRgba = LinearRgba::rgb(0.2176, 0.2176, 2.910);
 const SUB_TARGET_OUT_OF_RANGE: LinearRgba = LinearRgba::rgb(2.910, 0.2176, 0.2176);
 
-// Fallback max target distance per action family (yalms), from research/xim GameV0.kt
-// (spells/ranged 24, abilities 8, items 10) pending an LSB per-action range scrape.
+// Max target distance per action family (yalms). Unverified: all three, against
+// the reference. Check: over one actor, step the distance until the sub-target
+// arrow turns red, for a spell, an ability and an item.
 const RANGE_SPELL_RANGED: f32 = 24.0;
 const RANGE_ABILITY_WS: f32 = 8.0;
 const RANGE_ITEM: f32 = 10.0;

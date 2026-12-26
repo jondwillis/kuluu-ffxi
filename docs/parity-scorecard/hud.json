@@ -601,12 +601,30 @@
   {
    "family": "hud",
    "scenario": "Item description box and the newest chat log line at the Synthesis crystal list",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: The card stands above the chat log with the newest line whole; after the log idles out it returns to the lower margin.",
+   "bead": "kuluu-next-305qm",
+   "evidence": "artifacts/implement-084c-w694/305qm_card.png; artifacts/implement-084c-w669/synth/box.png",
+   "identity": "w669-1aa804447"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83 at 800x310: Book01-Book16 unbroken; the Commands menu at 640x240 stays under the party box.",
+   "bead": "kuluu-next-zqlo.31.161",
+   "evidence": "artifacts/implement-084c-w682/zqlo.31.161 artifacts/implement-084c-w653/t800_books_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the description box over the line; the reference draws it above the line.",
-   "bead": "kuluu-next-305qm",
-   "evidence": "artifacts/implement-084c-w669/synth/box.png",
-   "identity": "w669-1aa804447"
+   "reason": "Paired 2026-12-26, Kuluu 01b8d8a1f: the reference card shows the bracketed summary, the arrow and the augment page on numpad minus; Kuluu shows none. Fix 773d9ed5d is in build 5434f66d7 and waits for its check.",
+   "bead": "kuluu-next-zdd.139",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json",
+   "identity": "november"
   }
  ]
 }

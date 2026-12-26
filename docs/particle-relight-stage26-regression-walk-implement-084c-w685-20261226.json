@@ -1,0 +1,11 @@
+{
+ "actor": "implement-084c-w685",
+ "recorded": "2026-12-26",
+ "bead": "kuluu-next-fk50.15.3",
+ "label": "Kuluu-only regression walk, stage 26 against the stage 25 control. No reference client was run and no scorecard row was changed.",
+ "identity": {"stage26": "kuluu-102dc2e83", "control": "kuluu-01b8d8a1f", "game": "30261102_0", "profile": "baseline", "server": "local lazy slot 4", "launch": "--timing"},
+ "method": "Same pose, camera, requested Vana time and !setweather per scene, one client at a time. Drawn effect ids from effect_draws, frames from capture_burst.",
+ "no_regression": ["brazier zone 81", "La Theine spray zone 102", "Attohwa pit zone 7", "Home Point crystal zone 230, four headings", "rain zone 230 (no visible streaks in either)", "blizzard zone 112", "Cure IV on self (same 4.7 s phases)", "weapon skill Combo", "level-up", "Morimar water zone 265", "Reisenjima zone 291", "Abdhaljs zone 44 (generator variants differ by wave phase; control shows the same ids on a second run)", "Nashmau zone 53", "Mount Zhayolm zone 61 two headings"],
+ "not_run": ["Kamihr e1cl entityvisual", "Mamook saka path", "Survival Guide departure", "stored reference frame comparison: stage 26 equals the control in every scene run, so no matched row can have changed in these scenes (inferred)"],
+ "evidence": ["artifacts/implement-084c-w685/walk/walk-ctl-left-s26-right.png", "artifacts/implement-084c-w685/walk/p-cure.png", "artifacts/implement-084c-w685/walk/p-ws.png", "artifacts/implement-084c-w685/walk/p-lv.png"]
+}

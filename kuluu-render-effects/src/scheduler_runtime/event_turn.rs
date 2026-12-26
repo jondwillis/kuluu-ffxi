@@ -20,7 +20,7 @@
 //! So the turn back of an actor that 0x96 rebuilds at the event end has no step: zone 252 event
 //! 189 (docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json).
 //!
-//! The event script waits at 0x76 for a turn. Each turn cue gets one report, when the drawn
+//! The event script waits at 0x70 or 0x76 for a turn. Each turn cue gets one report, when the drawn
 //! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
 use super::*;

@@ -1730,9 +1730,9 @@
    "scenario": "Search Results window open transition: rows and title 0.3 s after the result line",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-084c-w16 2026-12-23: 0.3 s after '/sea all sur' the reference shows the final panel with all rows. Kuluu shows an oversize panel with a dim title and no rows; both agree at 1.4 s.",
+   "reason": "The transition matches. The reference opens the window when the search is sent, before the reply, with Downloading data; Kuluu opens it when the reply arrives, after the result line. Window open against result line: reference -445 ms, Kuluu +98 ms (medians, five runs).",
    "bead": "kuluu-next-zdd.7.9",
-   "evidence": "artifacts/implement-084c-w16/sea2_early_kuluu.png, sea2_early_ref.png",
+   "evidence": "docs/search-results-open-burst-paired-implement-084c-w697-20261226.json",
    "identity": "november"
   },
   {
@@ -1804,12 +1804,21 @@
   {
    "family": "communication",
    "scenario": "Commands menu Linkshell row after a job change with a shell equipped",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: Row stays enabled after two zone changes and a job change; its list opens and /l reaches the shell.",
+   "bead": "kuluu-next-ovjwu",
+   "evidence": "artifacts/implement-084c-w694/ovjwu_zone.png; artifacts/implement-084c-w694/ovjwu_jobchange.png; artifacts/implement-084c-w669/blu/n1.png",
+   "identity": "w669-1aa804447"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Tell row steps through recent Tell names, kept per character (acq.dat); confirm starts Tell mode",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference enabled, Kuluu dim. Seen once.",
-   "bead": "kuluu-next-ovjwu",
-   "evidence": "artifacts/implement-084c-w669/blu/n1.png",
-   "identity": "w669-1aa804447"
+   "reason": "Reference observation 2026-12-26: Right steps the mode name, target and up to 8 recent names; confirm starts Tell mode; acq.dat keeps the list over a relogin. Kuluu showed only the current target and kept no list. The fix is not yet compiled or compared.",
+   "bead": "kuluu-next-0u71g",
+   "evidence": "docs/tell-names-observation-implement-084c-w692-20261226.md",
+   "identity": "084c-w692-tell-names"
   }
  ]
 }

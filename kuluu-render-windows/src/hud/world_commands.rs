@@ -67,6 +67,7 @@ impl WorldChatMode {
             Channel::Linkshell2 => Self::Linkshell2,
             Channel::Unity => Self::Unity,
             Channel::Shout => Self::Shout,
+            Channel::Tell => Self::Tell,
         }
     }
 }
@@ -126,7 +127,10 @@ pub mod chat_detail_tint {
     pub const NO_UNITY: ChatDetailTint = ChatDetailTint([128, 48, 64]);
     /// An equipped shell's name, and the nation label of the chat bypass.
     pub const LINKSHELL: ChatDetailTint = ChatDetailTint([128, 96, 96]);
-    /// The Tell recipient, from frame peaks only: (208, 208, 114) against
+    /// The Tell mode's name on the Tell row, estimated by eye from the green
+    /// name in the reference frames.
+    pub const TELL_MODE: ChatDetailTint = ChatDetailTint([67, 128, 67]);
+    /// The current target on the Tell row, from frame peaks only: (208, 208, 114) against
     /// (209, 209, 219) for the neutral text.
     pub const TELL: ChatDetailTint = ChatDetailTint([128, 128, 67]);
 }

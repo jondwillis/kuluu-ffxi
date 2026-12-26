@@ -17,6 +17,7 @@ pub enum StateQuery {
     EventActors,
     RoutineClock,
     RoutineCensus(Option<[u8; 4]>),
+    BodyOverlay,
     ModelDraws,
     ActorJoints(u32),
     TransportPose,

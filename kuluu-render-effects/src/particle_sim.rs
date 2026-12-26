@@ -89,7 +89,8 @@ pub struct CelestialClock {
     pub wash_alpha_lift: f32,
     /// What a lit element (`ParticleGeneratorDef::lit`) is shaded by this frame.
     pub element_light: ElementLight,
-    /// What a new element of an `environment_lit` generator multiplies its colour by.
+    /// What an `environment_lit` generator multiplies the colour of a new element by, and an
+    /// `environment_relit` one the saved colour of each element at every update.
     pub environment_light: Option<Vec3>,
 }
 
@@ -983,7 +984,7 @@ struct LiveGenerator {
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick;
     // spawn_particle_generators decides it for a routine generator's first update.
     emit_culled: bool,
-    // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
+    // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
     // The Vana'diel day fraction of this step, set by `advance_simulator`.
     day_fraction: f32,
@@ -1051,6 +1052,10 @@ struct LiveGenerator {
     // Next unique id for a particle of this generator (child generators reference their parent
     // particle by it; ids only need to be unique within one generator).
     next_particle_id: u64,
+    // The first particle id with no update since its birth.
+    first_newborn_id: u64,
+    // The first particle id that this tick leaves undrawn.
+    undrawn_from_id: u64,
     // Child-generator indices whose parent particle was reaped this tick, drained by the tick
     // system after advance. The reaper removes these with the parent.
     dead_child_gens: Vec<usize>,
@@ -1312,6 +1317,36 @@ fn varied_life(g: &mut LiveGenerator) -> f32 {
 }
 
 impl LiveGenerator {
+    fn take_zone_light(&mut self, light: Option<Vec3>) {
+        let reads = self.def.environment_lit || self.def.environment_relit;
+        self.environment_light = light.filter(|_| reads);
+    }
+
+    fn updates_at_birth(&self) -> bool {
+        !self.auto_run
+            && !self.weather_container
+            && self.parent.is_none()
+            && self.child_label.is_none()
+    }
+
+    // A continuous generator replaces its element at once. When the reference first draws the
+    // replacement is not established, so it stays drawn from its birth.
+    fn hold_back_newborns(&mut self) {
+        self.undrawn_from_id = if self.def.continuous {
+            u64::MAX
+        } else {
+            self.first_newborn_id
+        };
+    }
+
+    // The elements to draw this tick. The newest elements are at the end.
+    fn drawn_elements(&self) -> &[Particle] {
+        let drawn = self
+            .particles
+            .partition_point(|p| p.id < self.undrawn_from_id);
+        &self.particles[..drawn]
+    }
+
     // A world-space generator primed to emit on its first tick (research/xim
     // ParticleGenerator.kt emit starts framesUntilNextParticle at 0); spawn sites override
     // the fields their kind sets.
@@ -1384,6 +1419,8 @@ impl LiveGenerator {
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
+            first_newborn_id: 0,
+            undrawn_from_id: u64::MAX,
             dead_child_gens: Vec::new(),
             detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
@@ -1523,6 +1560,9 @@ struct Particle {
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
     color_transform: Option<ColorTransformState>,
+    // The colour the element was created with, kept for an `environment_relit` generator: the
+    // relight reads it at each update, and the colour tracks start from it.
+    unlit_rgb: Option<Vec3>,
 
     // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
@@ -3957,16 +3997,25 @@ pub fn tick_particle_simulator(
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     let tracing = trace.is_some_and(|t| t.0);
     // A first child update can itself give birth to parents, so this runs once per nesting level.
-    while instantiate_child_generators(
-        &mut sim,
-        frames,
-        &mut commands,
-        &mut meshes,
-        tracing,
-        &mut trace_writer,
-        &mut sfx_writer,
-        &mut distortion,
-    ) {}
+    let mut instantiate = |sim: &mut ParticleSimulator| {
+        while instantiate_child_generators(
+            sim,
+            frames,
+            &mut commands,
+            &mut meshes,
+            tracing,
+            &mut trace_writer,
+            &mut sfx_writer,
+            &mut distortion,
+        ) {}
+    };
+    let first_new_child = sim.generators.len();
+    instantiate(&mut sim);
+    update_births(&mut sim, first_new_child, frames);
+    instantiate(&mut sim);
+    for g in &mut sim.generators {
+        g.hold_back_newborns();
+    }
 }
 
 fn sync_halo_suppression(
@@ -4023,7 +4072,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
             g.cam_view = ring_camera_view(g.camera_space, cam_rot);
         }
         g.day_fraction = day_fraction;
-        g.environment_light = light.filter(|_| g.def.environment_lit);
+        g.take_zone_light(light);
     }
     let parents: std::collections::HashSet<_> = sim
         .generators
@@ -4568,6 +4617,8 @@ fn instantiate_child_generators(
                         child.cam_view = ring_camera_view(child.camera_space, cam_rot);
                     }
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
+                    let light = sim.clock.environment_light;
+                    sim.generators[new_idx].take_zone_light(light);
                     advance_generator(&mut sim.generators[new_idx], first);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
@@ -4768,10 +4819,8 @@ fn brightness_draw(bound: u8, unit: f32) -> u8 {
     ((unit * f32::from(bound)) as u8).min(bound.saturating_sub(1))
 }
 
-/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
-/// the reference's byte adds do. The channels are bytes/255.
-/// Op 0x90 scales each colour byte by its channel of the weather light and truncates. A result
-/// at or below zero is 0; above 255 only the low 8 bits remain
+/// Ops 0x90 and 0x69 scale each colour byte by its channel of the weather light and truncate it.
+/// A result at or below zero is 0; above 255 only the low 8 bits remain
 /// (docs/particle-environment-light-op90-observations-20261129.json).
 fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
     let lit = |c: f32, k: f32| {
@@ -4785,6 +4834,17 @@ fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
     Vec3::new(lit(rgb.x, term.x), lit(rgb.y, term.y), lit(rgb.z, term.z))
 }
 
+/// Op 0x69 sets the element's colour to its saved colour under the zone light of this update.
+/// Without a zone light the element keeps the colour it has
+/// (docs/particle-relight-op69-static-read-implement-084c-w678-20261226.json).
+fn relight(p: &mut Particle, light: Option<Vec3>) {
+    if let (Some(rgb), Some(term)) = (p.unlit_rgb, light) {
+        p.rgb = environment_lit(rgb, term);
+    }
+}
+
+/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
+/// the reference's byte adds do. The channels are bytes/255.
 fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
     let add = |c: f32| {
         f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(step)) / 255.0
@@ -4890,7 +4950,11 @@ fn emitter_position(g: &LiveGenerator) -> Vec3 {
 
 // Where each movement element is before an update, in its frame's axes. Empty for other billboard
 // types and for an update of no time.
-fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
+fn movement_positions(
+    g: &LiveGenerator,
+    elements: std::ops::Range<usize>,
+    frames: f32,
+) -> Vec<Vec3> {
     let movement = matches!(
         g.def.billboard,
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
@@ -4898,9 +4962,8 @@ fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
     if !movement || frames <= 0.0 {
         return Vec::new();
     }
-    g.particles
+    g.particles[elements]
         .iter()
-        .take(len)
         .map(|p| track_local(g, p, particle_progress(p)))
         .collect()
 }
@@ -4909,8 +4972,8 @@ fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
 // whatever moved it, not its velocity
 // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element matrices
 // per update").
-fn store_motion(g: &mut LiveGenerator, positions_before: Vec<Vec3>) {
-    for (i, before) in positions_before.into_iter().enumerate() {
+fn store_motion(g: &mut LiveGenerator, first: usize, positions_before: Vec<Vec3>) {
+    for (i, before) in (first..).zip(positions_before) {
         let p = &g.particles[i];
         let moved = track_local(g, p, particle_progress(p)) - before;
         let motion = particle_frame(g, p).rotation * moved;
@@ -4918,96 +4981,8 @@ fn store_motion(g: &mut LiveGenerator, positions_before: Vec<Vec3>) {
     }
 }
 
-fn advance_generator(g: &mut LiveGenerator, frames: f32) {
-    if g.hidden {
-        g.particles.clear();
-        return;
-    }
-    let pre_age = g.age_frames;
-    g.age_frames += frames;
-
-    // research/xim ParticleGenerator.kt emit — completed particles are swept
-    // before emission, so a continuous singleton re-emits the same tick its
-    // predecessor expires.
-    reap_expired(g);
-
-    // Particles emitted below were born during this tick, so the ageing pass must not charge them
-    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
-    // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
-    // sweep it before it ever renders.
-    let pre_emit_len = g.particles.len();
-
-    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
-    if matches!(g.emission, EmissionClock::Legacy) {
-        apply_emission_rate(g, pre_age);
-    }
-    let clock_blocked = apply_clock_emission_rate(g);
-
-    // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
-    let singleton = g.def.is_singleton();
-    // A generator whose age has reached its window emits nothing more, whether or not it ever
-    // emitted (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
-    let window_open = pre_age < emit_window_end(g);
-    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
-    if g.hand_off_emissions > 0 {
-        emit_hand_off(g);
-    } else if singleton {
-        // `age_frames <= frames` already pins this to the first tick, so the emit window must not
-        // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
-        // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
-        if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
-            // An element life of 0 has no time limit, for the auto-run zone billboards (the
-            // sun, the moon, the sea) and for a routine stage alike. A routine template with
-            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
-            // gives the same unbounded life. The element stands until a dampen ends it, as
-            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
-            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
-            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
-            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
-            // docs/routine-auto-run-generator-observations-20261129.json.
-            let bounded = g.emit_window_frames.max(g.def.max_life_frames);
-            let life = if g.def.max_life_frames < 0.0 {
-                g.def.max_life_frames
-            } else if bounded <= 0.0 {
-                f32::INFINITY
-            } else {
-                bounded.max(1.0)
-            };
-            emit(g, life);
-        }
-    } else if emit_window_end(g) <= 0.0 {
-        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
-        if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
-        {
-            for _ in 0..emission_count(g) {
-                let life = varied_life(g);
-                emit(g, life);
-            }
-        }
-    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
-        advance_ordinary_emission(g, pre_age, frames);
-    } else if emitting {
-        g.emit_accum += frames;
-        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
-            // research/xim ParticleGenerator.kt emit — a continuous-singleton
-            // generator holds one live particle and re-emits the moment it
-            // expires (the accumulator stays primed, capped to one period).
-            if g.def.continuous && !g.particles.is_empty() {
-                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
-                break;
-            }
-            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
-            g.emit_jitter = emission_jitter(g);
-            for _ in 0..emission_count(g) {
-                let life = varied_life(g);
-                emit(g, life);
-                if g.def.continuous {
-                    break;
-                }
-            }
-        }
-    }
-
+// Ages the given elements by one update and runs their per-element updaters.
+fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, frames: f32) {
     let accel = g
         .def
         .accel
@@ -5020,9 +4995,9 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
     // the only integrator of the position transform's velocity).
     let position_updater = g.def.position_updater;
-    let positions_before = movement_positions(g, pre_emit_len, frames);
+    let positions_before = movement_positions(g, elements.clone(), frames);
     let uv_scroll = Vec2::from_array(g.def.uv_scroll);
-    for p in g.particles.iter_mut().take(pre_emit_len) {
+    for p in &mut g.particles[elements.clone()] {
         p.age_frames += frames;
         // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
@@ -5131,8 +5106,140 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
                 ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
             }
         }
+        // Every shipped generator orders sec3 0x69 after 0x0B and before the colour tracks, so
+        // the relight discards the transform's red, green and blue, and `particle_draw` lets a
+        // track replace the lit channel.
+        relight(p, g.environment_light);
     }
-    store_motion(g, positions_before);
+    store_motion(g, elements.start, positions_before);
+}
+
+// The reference draws no element before its first update. An element of a routine generator gets
+// that update in its birth frame. So do the elements of a child generator that is born with such
+// an element, and the parent's update then drives the child generator a second time. Zone,
+// weather and later child elements wait for the next frame. The step is at most one reference
+// update, so a long frame cannot end an element that nothing has drawn
+// (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json).
+fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f32) {
+    if frames <= 0.0 {
+        return;
+    }
+    let step = frames.min(REFERENCE_TICK_FRAMES);
+    for index in 0..sim.generators.len() {
+        let g = &sim.generators[index];
+        let parent_updated = g
+            .parent
+            .and_then(|(parent, id)| Some(id < sim.generators.get(parent)?.first_newborn_id));
+        if g.updates_at_birth() {
+            update_newborns(&mut sim.generators[index], step);
+        } else if index >= first_new_child && parent_updated == Some(true) {
+            refresh_child(sim, index, step);
+            advance_generator(&mut sim.generators[index], step);
+        }
+    }
+}
+
+fn update_newborns(g: &mut LiveGenerator, step: f32) {
+    let first = g.particles.partition_point(|p| p.id < g.first_newborn_id);
+    g.first_newborn_id = g.next_particle_id;
+    let newborns = first..g.particles.len();
+    if !newborns.is_empty() {
+        update_elements(g, newborns, step);
+    }
+}
+
+fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    g.first_newborn_id = g.next_particle_id;
+    if g.hidden {
+        g.particles.clear();
+        return;
+    }
+    let pre_age = g.age_frames;
+    g.age_frames += frames;
+
+    // research/xim ParticleGenerator.kt emit — completed particles are swept
+    // before emission, so a continuous singleton re-emits the same tick its
+    // predecessor expires.
+    reap_expired(g);
+
+    // Particles emitted below were born during this tick, so the ageing pass must not charge them
+    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
+    // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
+    // sweep it before it ever renders.
+    let pre_emit_len = g.particles.len();
+
+    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
+    if matches!(g.emission, EmissionClock::Legacy) {
+        apply_emission_rate(g, pre_age);
+    }
+    let clock_blocked = apply_clock_emission_rate(g);
+
+    // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
+    let singleton = g.def.is_singleton();
+    // A generator whose age has reached its window emits nothing more, whether or not it ever
+    // emitted (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
+    let window_open = pre_age < emit_window_end(g);
+    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
+    if g.hand_off_emissions > 0 {
+        emit_hand_off(g);
+    } else if singleton {
+        // `age_frames <= frames` already pins this to the first tick, so the emit window must not
+        // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
+        // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
+        if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
+            // An element life of 0 has no time limit, for the auto-run zone billboards (the
+            // sun, the moon, the sea) and for a routine stage alike. A routine template with
+            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
+            // gives the same unbounded life. The element stands until a dampen ends it, as
+            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
+            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
+            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
+            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
+            // docs/routine-auto-run-generator-observations-20261129.json.
+            let bounded = g.emit_window_frames.max(g.def.max_life_frames);
+            let life = if g.def.max_life_frames < 0.0 {
+                g.def.max_life_frames
+            } else if bounded <= 0.0 {
+                f32::INFINITY
+            } else {
+                bounded.max(1.0)
+            };
+            emit(g, life);
+        }
+    } else if emit_window_end(g) <= 0.0 {
+        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
+        if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
+        {
+            for _ in 0..emission_count(g) {
+                let life = varied_life(g);
+                emit(g, life);
+            }
+        }
+    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
+        advance_ordinary_emission(g, pre_age, frames);
+    } else if emitting {
+        g.emit_accum += frames;
+        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
+            // research/xim ParticleGenerator.kt emit — a continuous-singleton
+            // generator holds one live particle and re-emits the moment it
+            // expires (the accumulator stays primed, capped to one period).
+            if g.def.continuous && !g.particles.is_empty() {
+                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
+                break;
+            }
+            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
+            g.emit_jitter = emission_jitter(g);
+            for _ in 0..emission_count(g) {
+                let life = varied_life(g);
+                emit(g, life);
+                if g.def.continuous {
+                    break;
+                }
+            }
+        }
+    }
+
+    update_elements(g, 0..pre_emit_len, frames);
     // Elements born this tick wait for their first update: a negative-life element stays
     // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
     reap_expired_within(g, pre_emit_len);
@@ -5643,7 +5750,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     if let Some(bound) = g.def.brightness_variance {
         rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
     }
-    if let Some(term) = g.environment_light {
+    if let Some(term) = g.environment_light.filter(|_| g.def.environment_lit) {
         rgb = environment_lit(rgb, term);
     }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance (handler 0x10051e4f): the
@@ -5707,6 +5814,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         },
         rgb,
         color_transform,
+        unlit_rgb: None,
         scale,
         rotation_seed: rotation,
         scale_seed: scale,
@@ -5729,6 +5837,10 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     };
     if let Some(a) = g.anchor {
         a.copy_into(&g.def, &mut particle);
+    }
+    if g.def.environment_relit {
+        particle.unlit_rgb = Some(particle.rgb);
+        relight(&mut particle, g.environment_light);
     }
     g.particles.push(particle);
 }
@@ -5862,10 +5974,9 @@ pub fn sync_particle_meshes(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
     time: Res<Time>,
-    (draw, collision, background_aspect): (
+    (draw, collision): (
         Option<Res<kuluu_render_gfx::dat_mzb::DrawDistance>>,
         Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
-        Option<Res<kuluu_render_core::view_camera::BackgroundAspectRatio>>,
     ),
     zone_lighting: Option<Res<kuluu_render_gfx::weather::ZoneDirectionalLighting>>,
     mut rings: Option<ResMut<kuluu_render_gfx::distortion_ring::DistortionRingDraws>>,
@@ -5884,10 +5995,7 @@ pub fn sync_particle_meshes(
         Some(Projection::Perspective(p)) => Some(1.0 / (p.fov * 0.5).tan()),
         _ => None,
     });
-    let footprint_spread = projected::footprint_spread(
-        cam.iter().find_map(|(_, _, p)| p),
-        background_aspect.map_or_else(Default::default, |a| *a),
-    );
+    let footprint_spread = projected::footprint_spread(cam.iter().find_map(|(_, _, p)| p));
     let (cam_rot, cam_pos) = (cam_xf.rotation(), cam_xf.translation());
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
@@ -6188,9 +6296,12 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
     // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
     let mut rgb = p.rgb;
+    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
     for (channel, track) in g.tracks.color.iter().enumerate() {
         if let Some(track) = track {
-            rgb[channel] = track.sample_from(progress, Some(p.rgb[channel])).max(0.0);
+            rgb[channel] = track
+                .sample_from(progress, Some(seed_rgb[channel]))
+                .max(0.0);
         }
     }
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
@@ -6535,7 +6646,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
         cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
         light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
-            .particles
+            .drawn_elements()
             .iter()
             .map(|p| {
                 let draw = particle_draw(g, p, clock);
@@ -6972,7 +7083,7 @@ fn rebuild_mesh_shifted(
     };
     let draw_basis = draw_basis_matrix(g, cam.rot);
 
-    for p in &g.particles {
+    for p in g.drawn_elements() {
         let draw = particle_draw(g, p, clock);
         // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
@@ -7581,6 +7692,7 @@ mod tests {
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod projected_ground;
+    mod relit_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
@@ -7774,6 +7886,7 @@ mod tests {
             haze_offset: None,
             ring: None,
             environment_lit: false,
+            environment_relit: false,
             parent_rotate: false,
             parent_color: false,
             parent_scale: false,
@@ -7873,6 +7986,8 @@ mod tests {
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
+            first_newborn_id: 0,
+            undrawn_from_id: u64::MAX,
             dead_child_gens: Vec::new(),
             detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
@@ -9794,6 +9909,7 @@ mod tests {
                 life_frames: 100.0,
                 rgb: Vec3::ONE,
                 color_transform: None,
+                unlit_rgb: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -11073,6 +11189,7 @@ mod tests {
             rel_vel: Vec3::ZERO,
             motion: None,
             color_transform: None,
+            unlit_rgb: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
@@ -11224,6 +11341,7 @@ mod tests {
                 life_frames: 100.0,
                 rgb: Vec3::ONE,
                 color_transform: None,
+                unlit_rgb: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -12494,6 +12612,7 @@ mod tests {
             life_frames: 1.0,
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
+            unlit_rgb: None,
             scale: Vec2::ONE,
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
@@ -14653,6 +14772,7 @@ mod tests {
             life_frames: 4.0,
             rgb: Vec3::ONE,
             color_transform: None,
+            unlit_rgb: None,
             scale: Vec2::splat(0.1),
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
@@ -18315,6 +18435,46 @@ mod tests {
         world.run_system_once(tick_particle_simulator).unwrap();
     }
 
+    fn newborn_world(mut g: LiveGenerator) -> World {
+        prime(&mut g);
+        child_test_world(ParticleSimulator {
+            generators: vec![g],
+            ..default()
+        })
+    }
+
+    #[test]
+    fn a_routine_element_takes_one_bounded_update_before_its_first_draw() {
+        const LONG_FRAME: f32 = 20.0;
+        const LIFE: f32 = 10.0;
+        for (frames, step) in [(1.0, 1.0), (2.0, 2.0), (LONG_FRAME, 2.0)] {
+            let mut world = newborn_world(live(def(LIFE, 1.0e9, 0), f32::MAX));
+            tick_world(&mut world, frames / ROUTINE_FPS);
+            let g = &world.resource::<ParticleSimulator>().generators[0];
+            let [p] = g.drawn_elements() else {
+                panic!("one drawn element after {frames} frames");
+            };
+            assert!((p.age_frames - step).abs() < 1e-3, "{}", p.age_frames);
+            let moved = p.pos - p.spawn_pos;
+            assert!(moved.distance(p.vel * step) < 1e-4, "{moved}");
+        }
+    }
+
+    #[test]
+    fn a_zone_element_is_first_drawn_after_its_first_update() {
+        let mut g = live(def(60.0, 1.0e9, 0), f32::MAX);
+        g.auto_run = true;
+        let mut world = newborn_world(g);
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+        let g = &world.resource::<ParticleSimulator>().generators[0];
+        assert_eq!((g.particles.len(), g.drawn_elements().len()), (1, 0));
+        assert_eq!(g.particles[0].age_frames, 0.0);
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+        let g = &world.resource::<ParticleSimulator>().generators[0];
+        assert_eq!(g.drawn_elements().len(), 1);
+        assert!((g.particles[0].age_frames - 2.0).abs() < 1e-3);
+    }
+
     fn child_test_world(sim: ParticleSimulator) -> World {
         let mut world = World::new();
         // Messages<T> has no FromWorld, so the bare test world inserts it for the SfxEvent writer.
@@ -18923,7 +19083,7 @@ mod tests {
     // g007, which carries 0x47, 0x48 and 0x49).
     #[test]
     fn expiry_burst_copies_the_dying_element() {
-        const PARENT_LIFE: f32 = 1.5;
+        const PARENT_LIFE: f32 = 2.5;
         let mut pd = def(PARENT_LIFE, 30.0, 0);
         pd.init_velocity = [2.0, 0.0, 0.0];
         pd.init_color = [0.5, 0.25, 0.125, 1.0];

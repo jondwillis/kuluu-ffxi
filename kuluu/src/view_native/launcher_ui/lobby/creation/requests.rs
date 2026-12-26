@@ -10,6 +10,7 @@ use tokio::sync::oneshot;
 use super::model::CreationStage;
 use crate::view_native::launcher_ui::async_work::{char_create_spec, NameChecked, CHECK_HOLD_SECS};
 use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
+use crate::view_native::launcher_ui::lobby_reopen::{LobbyReopenWanted, LobbyReopening};
 use crate::view_native::launcher_ui::login::forget_sign_in;
 use crate::view_native::launcher_ui::refusal::DATA_UPDATED_CODE;
 use crate::view_native::launcher_ui::{
@@ -160,6 +161,7 @@ pub(super) fn drive(
     dat: Option<Res<DatRootRes>>,
     login_form: Option<ResMut<LoginForm>>,
     creds: Option<ResMut<Credentials>>,
+    reopening: LobbyReopening,
 ) {
     // The reference puts the cursor on the first world each time the world
     // stage opens.
@@ -174,6 +176,10 @@ pub(super) fn drive(
                 return;
             }
             let Some((mut handle, auth)) = take_lobby(&opened) else {
+                if !reopening.under_way() {
+                    let message = NO_LOBBY_MESSAGE.to_owned();
+                    fail(&mut commands, &mut error, &mut next, &mut request, message);
+                }
                 return;
             };
             let (tx, rx) = oneshot::channel();
@@ -191,12 +197,18 @@ pub(super) fn drive(
                 *request = LobbyRequest::Idle;
             }
             Ok((_, _, Err(err))) => {
-                fail(&mut error, &mut next, &mut request, format!("{err:#}"));
+                fail(
+                    &mut commands,
+                    &mut error,
+                    &mut next,
+                    &mut request,
+                    format!("{err:#}"),
+                );
             }
             Err(oneshot::error::TryRecvError::Empty) => {}
             Err(oneshot::error::TryRecvError::Closed) => {
                 let message = "world list task dropped its sender".to_owned();
-                fail(&mut error, &mut next, &mut request, message);
+                fail(&mut commands, &mut error, &mut next, &mut request, message);
             }
         },
         LobbyRequest::Leave => {
@@ -213,8 +225,10 @@ pub(super) fn drive(
                 return;
             }
             let Some((handle, auth)) = take_lobby(&opened) else {
-                let message = "no live lobby session available - please log in again".to_owned();
-                fail(&mut error, &mut next, &mut request, message);
+                if !reopening.under_way() {
+                    let message = NO_LOBBY_MESSAGE.to_owned();
+                    fail(&mut commands, &mut error, &mut next, &mut request, message);
+                }
                 return;
             };
             let spec = char_create_spec(&form);
@@ -259,19 +273,23 @@ pub(super) fn drive(
                         Some(refused) => format!("FFXI-{}: {err:#}", refused.ffxi_error_number()),
                         None => format!("{err:#}"),
                     };
-                    fail(&mut error, &mut next, &mut request, message);
+                    fail(&mut commands, &mut error, &mut next, &mut request, message);
                 }
                 Err(oneshot::error::TryRecvError::Empty) => {}
                 Err(oneshot::error::TryRecvError::Closed) => {
                     let message = "name check task dropped its sender".to_owned();
-                    fail(&mut error, &mut next, &mut request, message);
+                    fail(&mut commands, &mut error, &mut next, &mut request, message);
                 }
             }
         }
     }
 }
 
+const NO_LOBBY_MESSAGE: &str = "no live lobby session available - please log in again";
+
+/// A failed request drops the handle it held, so the lobby is opened again.
 fn fail(
+    commands: &mut Commands,
     error: &mut CharCreateError,
     next: &mut NextState<LauncherState>,
     request: &mut LobbyRequest,
@@ -280,6 +298,7 @@ fn fail(
     tracing::error!(error = %message, "creation lobby request failed");
     error.0 = message;
     *request = LobbyRequest::Idle;
+    commands.insert_resource(LobbyReopenWanted);
     next.set(LauncherState::CharCreateError);
 }
 
@@ -294,6 +313,44 @@ mod tests {
             gold_world_pass: "ZZZZ9999QQ".into(),
             ..CharCreateForm::default()
         }
+    }
+
+    fn world_stage_without_a_session(reopening: bool) -> App {
+        let runtime = tokio::runtime::Runtime::new().expect("test runtime");
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .insert_resource(CreationStage::World)
+            .init_resource::<LobbyRequest>()
+            .init_resource::<CharCreateForm>()
+            .init_resource::<CreationWorlds>()
+            .init_resource::<CreationRefusal>()
+            .init_resource::<CharCreateError>()
+            .init_resource::<OpenedLobby>()
+            .init_resource::<Time<Real>>()
+            .insert_resource(RuntimeHandle(runtime.handle().clone()))
+            .add_systems(Update, drive);
+        if reopening {
+            app.insert_resource(LobbyReopenWanted);
+        }
+        app.update();
+        app
+    }
+
+    #[test]
+    fn the_world_stage_waits_for_a_reopening_lobby() {
+        let app = world_stage_without_a_session(true);
+        assert!(app.world().resource::<CharCreateError>().0.is_empty());
+    }
+
+    #[test]
+    fn the_world_stage_without_a_session_reports_it_and_asks_for_one() {
+        let app = world_stage_without_a_session(false);
+        assert_eq!(
+            app.world().resource::<CharCreateError>().0,
+            NO_LOBBY_MESSAGE
+        );
+        assert!(app.world().contains_resource::<LobbyReopenWanted>());
     }
 
     #[test]

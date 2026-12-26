@@ -62,8 +62,8 @@
   }
  },
  "gaps": [
-  "Kuluu reads no Info for a chocobo of a race config, so it lifts nothing there; the chocobo part files were not checked.",
-  "Kuluu's status_box_index (blob shadow and floor tilt) gives a riding actor box 0; the same reference table gives box 1. Not changed."
+  "Kuluu reads no Info for a chocobo of a race config, so it lifts nothing there. implement-084c-w665 2026-12-26 read the files of game 30261102_0 for races 32-36: each skeleton DAT and each slot 5 part file holds one Info record with byte 14 = 255 (unset), and slots 1-4 hold none. The lift of a ridden chocobo is therefore 0, which is what Kuluu uses.",
+  "Kuluu's status_box_index (blob shadow and floor tilt) gave a riding actor box 0; the same reference table gives box 1. Changed by implement-084c-w665 (kuluu-next-fk50.206); not yet checked live."
  ],
  "live_check": "!pos -342 -10 -154 235, focal 350, pitch 0.359, distance 4, Hume male: Kuluu eye height over the feet on foot 2.640 and mounted 2.760, each within 0.02; own plate anchor within 0.01 screen heights of the reference."
 }

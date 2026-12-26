@@ -15,8 +15,8 @@
 //! signing in on their own machine reaches a real host.
 
 use std::io::{BufReader, Read, Write};
-use std::net::TcpStream;
-use std::time::Duration;
+use std::net::{TcpStream, ToSocketAddrs as _};
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use rand::SeedableRng as _;
@@ -106,45 +106,135 @@ impl Credentials {
     }
 }
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
-const READ_TIMEOUT: Duration = Duration::from_secs(30);
+/// How long one request may take, from before its connection opens to the last
+/// byte of its answer. The game measured the age of the whole request, so a
+/// byte that arrives does not extend it
+/// (docs/playonline-request-timeout-implement-084c-w680-20261226.md).
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(100);
 
-/// A byte channel over a blocking TCP socket. The handshake is a short
-/// request/response sequence, so it runs on a blocking socket inside
-/// `spawn_blocking` rather than threading async through every layer.
-struct TcpChannel {
-    reader: BufReader<TcpStream>,
-    writer: TcpStream,
+type Clock = Box<dyn Fn() -> Instant>;
+
+/// The time limit of one request.
+struct RequestDeadline {
+    started: Instant,
+    now: Clock,
 }
 
-impl TcpChannel {
-    fn connect(host: &str, port: u16) -> Result<Self> {
-        let addr = (host, port);
-        let stream =
-            TcpStream::connect(addr).with_context(|| format!("connecting to {host}:{port}"))?;
-        stream.set_read_timeout(Some(READ_TIMEOUT))?;
-        stream.set_write_timeout(Some(CONNECT_TIMEOUT))?;
-        let reader = BufReader::new(stream.try_clone()?);
-        Ok(Self {
-            reader,
-            writer: stream,
-        })
+impl RequestDeadline {
+    fn start(now: Clock) -> Self {
+        Self {
+            started: now(),
+            now,
+        }
+    }
+
+    /// The time left, or [`ffxi_pol::Error::Timeout`] once there is none.
+    fn remaining(&self) -> ffxi_pol::Result<Duration> {
+        let age = (self.now)().saturating_duration_since(self.started);
+        REQUEST_TIMEOUT
+            .checked_sub(age)
+            .filter(|left| !left.is_zero())
+            .ok_or(ffxi_pol::Error::Timeout)
     }
 }
 
-impl ByteChannel for TcpChannel {
-    fn write_all(&mut self, buf: &[u8]) -> ffxi_pol::Result<()> {
-        self.writer.write_all(buf).map_err(ffxi_pol::Error::from)
+/// A blocking stream whose reads and writes can be bounded.
+trait TimedStream: Read + Write {
+    fn limit_read(&self, limit: Duration) -> std::io::Result<()>;
+    fn limit_write(&self, limit: Duration) -> std::io::Result<()>;
+}
+
+impl TimedStream for TcpStream {
+    fn limit_read(&self, limit: Duration) -> std::io::Result<()> {
+        self.set_read_timeout(Some(limit))
+    }
+
+    fn limit_write(&self, limit: Duration) -> std::io::Result<()> {
+        self.set_write_timeout(Some(limit))
+    }
+}
+
+/// Whether a bounded read or write should run again. The deadline decides
+/// when the request ends, so a limit that expires is not itself a failure.
+fn should_retry(error: &std::io::Error) -> bool {
+    use std::io::ErrorKind;
+    matches!(
+        error.kind(),
+        ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+    )
+}
+
+/// A byte channel over a blocking socket that carries one request. The
+/// handshake is a short request/response sequence, so it runs on a blocking
+/// socket inside `spawn_blocking` rather than threading async through every
+/// layer.
+struct RequestChannel<S: TimedStream> {
+    stream: BufReader<S>,
+    deadline: RequestDeadline,
+}
+
+impl RequestChannel<TcpStream> {
+    fn connect(host: &str, port: u16) -> ffxi_pol::Result<Self> {
+        let deadline = RequestDeadline::start(Box::new(Instant::now));
+        let failed = |e: std::io::Error| {
+            ffxi_pol::Error::protocol(format!("connecting to {host}:{port}: {e}"))
+        };
+        let mut last = std::io::Error::from(std::io::ErrorKind::NotFound);
+        for addr in (host, port).to_socket_addrs().map_err(failed)? {
+            match TcpStream::connect_timeout(&addr, deadline.remaining()?) {
+                Ok(stream) => return Ok(Self::new(stream, deadline)),
+                Err(e) => last = e,
+            }
+        }
+        deadline.remaining()?;
+        Err(failed(last))
+    }
+}
+
+impl<S: TimedStream> RequestChannel<S> {
+    fn new(stream: S, deadline: RequestDeadline) -> Self {
+        Self {
+            stream: BufReader::new(stream),
+            deadline,
+        }
+    }
+
+    /// Reads at least one byte into `buf`, or 0 bytes once the peer has closed.
+    fn read_some(&mut self, buf: &mut [u8]) -> ffxi_pol::Result<usize> {
+        loop {
+            let left = self.deadline.remaining()?;
+            if self.stream.buffer().is_empty() {
+                self.stream.get_ref().limit_read(left)?;
+            }
+            match self.stream.read(buf) {
+                Ok(n) => return Ok(n),
+                Err(e) if should_retry(&e) => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
+}
+
+impl<S: TimedStream> ByteChannel for RequestChannel<S> {
+    fn write_all(&mut self, mut buf: &[u8]) -> ffxi_pol::Result<()> {
+        while !buf.is_empty() {
+            let left = self.deadline.remaining()?;
+            let stream = self.stream.get_mut();
+            stream.limit_write(left)?;
+            match stream.write(buf) {
+                Ok(0) => return Err(std::io::Error::from(std::io::ErrorKind::WriteZero).into()),
+                Ok(n) => buf = &buf[n..],
+                Err(e) if should_retry(&e) => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+        Ok(())
     }
 
     fn read_line(&mut self) -> ffxi_pol::Result<Vec<u8>> {
         let mut out = Vec::new();
         let mut byte = [0u8; 1];
-        loop {
-            let n = self.reader.read(&mut byte).map_err(ffxi_pol::Error::from)?;
-            if n == 0 {
-                break;
-            }
+        while self.read_some(&mut byte)? != 0 {
             out.push(byte[0]);
             if byte[0] == b'\n' {
                 break;
@@ -158,9 +248,15 @@ impl ByteChannel for TcpChannel {
 
     fn read_exact(&mut self, n: usize) -> ffxi_pol::Result<Vec<u8>> {
         let mut out = vec![0u8; n];
-        self.reader
-            .read_exact(&mut out)
-            .map_err(ffxi_pol::Error::from)?;
+        let mut filled = 0;
+        while filled < n {
+            match self.read_some(&mut out[filled..])? {
+                0 => {
+                    return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+                }
+                got => filled += got,
+            }
+        }
         Ok(out)
     }
 }
@@ -170,9 +266,7 @@ pub struct TcpConnector;
 
 impl Connector for TcpConnector {
     fn connect(&mut self, host: &str, port: u16) -> ffxi_pol::Result<Box<dyn ByteChannel>> {
-        TcpChannel::connect(host, port)
-            .map(|c| Box::new(c) as Box<dyn ByteChannel>)
-            .map_err(|e| ffxi_pol::Error::protocol(format!("{e:#}")))
+        Ok(Box::new(RequestChannel::connect(host, port)?))
     }
 }
 
@@ -217,8 +311,115 @@ fn login_blocking(creds: &Credentials) -> Result<crate::auth_client::AuthSession
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::Cell;
     use std::net::TcpListener;
+    use std::rc::Rc;
     use std::thread;
+
+    /// A service that sends one byte every `every`, or nothing at all. A read
+    /// waits on the test clock, not on real time.
+    struct SlowService {
+        clock: Rc<Cell<Duration>>,
+        limit: Cell<Duration>,
+        every: Option<Duration>,
+        next_byte_at: Duration,
+    }
+
+    impl Read for SlowService {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let gives_up = self.clock.get() + self.limit.get();
+            match self.every {
+                Some(every) if self.next_byte_at < gives_up => {
+                    self.clock.set(self.clock.get().max(self.next_byte_at));
+                    self.next_byte_at += every;
+                    buf[0] = b'x';
+                    Ok(1)
+                }
+                _ => {
+                    self.clock.set(gives_up);
+                    Err(std::io::ErrorKind::WouldBlock.into())
+                }
+            }
+        }
+    }
+
+    impl Write for SlowService {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl TimedStream for SlowService {
+        fn limit_read(&self, limit: Duration) -> std::io::Result<()> {
+            self.limit.set(limit);
+            Ok(())
+        }
+
+        fn limit_write(&self, _limit: Duration) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    fn slow_channel(every: Option<Duration>) -> (RequestChannel<SlowService>, Rc<Cell<Duration>>) {
+        let clock = Rc::new(Cell::new(Duration::ZERO));
+        let epoch = Instant::now();
+        let read_clock = clock.clone();
+        let deadline = RequestDeadline::start(Box::new(move || epoch + read_clock.get()));
+        let service = SlowService {
+            clock: clock.clone(),
+            limit: Cell::new(Duration::ZERO),
+            every,
+            next_byte_at: every.unwrap_or_default(),
+        };
+        (RequestChannel::new(service, deadline), clock)
+    }
+
+    const SECOND: Duration = Duration::from_secs(1);
+
+    #[test]
+    fn a_silent_service_fails_the_request_at_100_seconds() {
+        let (mut chan, clock) = slow_channel(None);
+        chan.write_all(b"request").unwrap();
+        let error = chan.read_exact(8).unwrap_err();
+        assert_eq!(error.code(), Some(-260), "{error}");
+        assert_eq!(clock.get(), 100 * SECOND);
+
+        let (mut chan, clock) = slow_channel(None);
+        assert_eq!(chan.read_line().unwrap_err().code(), Some(-260));
+        assert_eq!(clock.get(), 100 * SECOND);
+    }
+
+    #[test]
+    fn an_answer_before_100_seconds_completes_the_request() {
+        let (mut chan, clock) = slow_channel(Some(99 * SECOND));
+        assert_eq!(chan.read_exact(1).unwrap(), b"x");
+        assert_eq!(clock.get(), 99 * SECOND);
+    }
+
+    /// The limit covers the whole request: a byte every 50 s never restarts it.
+    #[test]
+    fn a_byte_every_50_seconds_does_not_extend_the_request() {
+        let (mut chan, clock) = slow_channel(Some(50 * SECOND));
+        assert_eq!(chan.read_exact(4).unwrap_err().code(), Some(-260));
+        assert_eq!(clock.get(), 100 * SECOND);
+    }
+
+    #[test]
+    fn time_spent_before_the_first_send_counts() {
+        let (mut chan, clock) = slow_channel(None);
+        clock.set(100 * SECOND);
+        assert_eq!(chan.write_all(b"request").unwrap_err().code(), Some(-260));
+
+        let (mut chan, clock) = slow_channel(None);
+        clock.set(100 * SECOND - Duration::from_millis(1));
+        chan.write_all(b"request").unwrap();
+        assert_eq!(chan.read_exact(1).unwrap_err().code(), Some(-260));
+        assert_eq!(clock.get(), 100 * SECOND);
+    }
 
     #[test]
     fn the_tcp_channel_frames_lines_and_reads_exact_counts() {
@@ -233,7 +434,7 @@ mod tests {
             sock.write_all(&[1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
         });
 
-        let mut chan = TcpChannel::connect(&addr.ip().to_string(), addr.port()).unwrap();
+        let mut chan = RequestChannel::connect(&addr.ip().to_string(), addr.port()).unwrap();
         chan.write_all(b"PING\n").unwrap();
         assert_eq!(chan.read_line().unwrap(), b"first line\r\n");
         assert_eq!(chan.read_exact(8).unwrap(), vec![1, 2, 3, 4, 5, 6, 7, 8]);

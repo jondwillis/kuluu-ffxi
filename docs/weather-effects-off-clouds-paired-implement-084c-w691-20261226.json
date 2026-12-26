@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w691",
+ "bead": "kuluu-next-fk50.207",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, 15 FPS"},
+ "kuluu": {"source": "102dc2e83", "executable": "build/implement-084c-stage26/bin/kuluu-102dc2e83", "profile": "baseline, minimal-ui, 15 FPS"},
+ "server": "local lazy stack slot 1, --why weather; Vana noon offset 1550 s",
+ "scenario": "Zone 70, !pos 144 40 5 (above the race track, camera sees only sky), !setweather 6, focal 350, Config > Misc. Weather Effects ON then OFF",
+ "sky_band": {"box_1280x720": [300, 20, 1000, 125], "mean_rgb_grey": {"reference_on": 54.4, "reference_off": 56.2, "kuluu_on": 108.4, "kuluu_off": 93.9}, "stddev": {"reference_on": 2.32, "reference_off": 1.29, "kuluu_on": 6.84, "kuluu_off": 5.45}},
+ "mid_sky": {"box_1280x720": [100, 300, 500, 500], "mean": {"reference_on": 68.5, "reference_off": 58.0, "kuluu_on": 129.2, "kuluu_off": 109.0}},
+ "reading": "Contrast x6 crops: with the option OFF the reference sky is a plain gradient with no cloud texture; Kuluu keeps the cloud sheets (same mottled texture as ON) and drops only the rain streaks and lower haze.",
+ "verdict": "different: the reference stops drawing the cloud sheets while Weather Effects is OFF; Kuluu keeps drawing them",
+ "smallest_fix": "Gate zone_clouds (kuluu-render-effects/src/zone_clouds.rs) on weather_effects with the weather_factor_held override, as sync_weather_particles does",
+ "side_finding": "The Kuluu sky is about twice as bright as the reference sky in the same setup. The reference readback reports scene hour 3.0 while both HUD clocks show 15:00-16:00; Kuluu reports its real hour.",
+ "artifacts": "artifacts/implement-084c-w691/fk207_{on,off}_{ref,kuluu}.jpg, fk207_sky_contrast.jpg"
+}

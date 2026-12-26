@@ -3,7 +3,7 @@ use kuluu_render::hud::config_page::ConfigPageId;
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 
 use super::*;
-use crate::config_store::{ConfigStore, SHARED_KEYS};
+use crate::config_store::ConfigStore;
 use crate::view_native::gamepad_input::PadKeyEvent;
 use crate::view_native::style_lock::StyleLockState;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
@@ -619,9 +619,9 @@ fn a_fresh_character_has_the_full_dynamic_palette() {
 fn the_palette_rows_publish_the_confirmed_size_and_position() {
     let mut app = app_on(ConfigPageId::Misc2);
     app.update();
-    // Keyboard Size is 3 rows down; Background Aspect Ratio, Key Assignment
-    // and Macro Palette Size follow it.
-    let mut keys = vec![Key::ArrowDown; 6];
+    // Keyboard Size is 3 rows down; Key Assignment and Macro Palette Size
+    // follow it.
+    let mut keys = vec![Key::ArrowDown; 5];
     keys.extend([Key::ArrowRight, Key::Enter]);
     press(&mut app, &keys);
     assert_eq!(value(&app, MACRO_PALETTE_SIZE), 1);
@@ -653,7 +653,7 @@ fn the_palette_choice_is_kept_per_character_across_a_restart() {
             .self_char_id = Some(id);
         app.update();
         if edit {
-            let mut keys = vec![Key::ArrowDown; 7];
+            let mut keys = vec![Key::ArrowDown; 6];
             keys.extend([Key::ArrowRight, Key::Enter]);
             press(&mut app, &keys);
         }
@@ -1157,8 +1157,7 @@ fn saved_assignments(path: &std::path::Path) -> kuluu_render::KeyAssignments {
         .assignments
 }
 
-const TO_KEY_ASSIGNMENT: [Key; 5] = [
-    Key::ArrowDown,
+const TO_KEY_ASSIGNMENT: [Key; 4] = [
     Key::ArrowDown,
     Key::ArrowDown,
     Key::ArrowDown,
@@ -1187,7 +1186,7 @@ fn movement_opens_its_window_assigns_a_key_and_escape_returns_to_the_button() {
             .resource::<ConfigPageCursors>()
             .get(ConfigPageId::Misc2)
             .field,
-        5,
+        4,
         "keys in the window leave the page cursor alone"
     );
     type_key(&mut app, KeyCode::KeyP, "p");
@@ -1201,7 +1200,7 @@ fn movement_opens_its_window_assigns_a_key_and_escape_returns_to_the_button() {
         .world()
         .resource::<ConfigPageCursors>()
         .get(ConfigPageId::Misc2);
-    assert_eq!((cursor.field, cursor.option), (5, 0), "back on Movement");
+    assert_eq!((cursor.field, cursor.option), (4, 0), "back on Movement");
     assert!(
         open_page(app.world().resource::<InputMode>()).is_some(),
         "Escape closes only the window"
@@ -1469,7 +1468,6 @@ fn owned_setting(key: ConfigKey) -> String {
         PARTY_ICON_DISPLAY => option("switches/party_status_icons"),
         TIMER_DISPLAY => option("switches/status_timers"),
         FURNITURE_CAMERA_COLLISION => option("switches/furnishing_camera_collision"),
-        key if SHARED_KEYS.contains(&key) => format!("client-config.json/shared/{}", key.name()),
         key => format!("client-config.json/chars/{ISOLATION_CHAR}/{}", key.name()),
     }
 }

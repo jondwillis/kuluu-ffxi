@@ -378,6 +378,9 @@ pub struct RoutineCall {
     /// The authored end of the routine's own stages, including the calls it makes but not what
     /// those children run.
     pub end_frame: u32,
+    /// The frame on which the routine has waited through its last record. A stage it started, or a
+    /// child it calls, can run on past this frame.
+    pub waits_end_frame: u32,
     /// The branches that must hold for the call to run.
     pub guards: Vec<Guard>,
 }
@@ -441,6 +444,11 @@ pub struct ActiveScheduler {
     /// and each Motion stage's clip plays this much faster. 1.0 except for the swings of a
     /// multi-swing attack round ([`crate::melee_swing::follow_up_swing::round_swing_speed`]).
     speed: f32,
+
+    /// True when a held look change that this routine releases also ends it
+    /// ([`crate::held_look_change`]). Only the job-change caller sets it: the pinned install has
+    /// spell and ability routines with the same busy stage and later fade-in.
+    ends_on_held_look: bool,
 
     /// True when s2c 0x038 started this routine under a name other than `hov1`. The Config >
     /// Effects relation rows then leave its particles alone: a paired trial drew `hit2` with
@@ -542,6 +550,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -656,6 +665,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -735,6 +745,7 @@ impl ActiveScheduler {
             item_motion: false,
             fitted_motion: false,
             speed: 1.0,
+            ends_on_held_look: false,
             relation_exempt: false,
             flinch_suppressed: false,
             no_action_request: false,
@@ -809,6 +820,16 @@ impl ActiveScheduler {
         self
     }
 
+    /// Marks the routine as one that a released held look ends (see `ends_on_held_look`).
+    pub fn ending_on_held_look(mut self) -> Self {
+        self.ends_on_held_look = true;
+        self
+    }
+
+    pub fn ends_on_held_look(&self) -> bool {
+        self.ends_on_held_look
+    }
+
     /// Marks the routine as started by s2c 0x038, so the Effects relation rows leave it alone.
     pub fn relation_exempt(mut self, exempt: bool) -> Self {
         self.relation_exempt = exempt;
@@ -844,16 +865,38 @@ impl ActiveScheduler {
             RoutineBusy::WholeRoutine | RoutineBusy::WholeRoutineBlockingSwing => {
                 !self.finished() || self.current_frame() < self.end_frame()
             }
-            RoutineBusy::Stages => {
-                let frame = self.current_frame();
-                self.stages.iter().enumerate().any(|(index, t)| {
-                    self.branches.stage_admitted(index) == Some(true)
-                        && t.stage.busy_hold() == Some(who)
-                        && t.frame <= frame
-                        && frame < t.frame + t.stage.duration_u32()
-                })
-            }
+            RoutineBusy::Stages => self.in_busy_stage(who),
         }
+    }
+
+    /// Whether one of this routine's authored busy stages holds `who` now, whatever started the
+    /// routine.
+    pub fn in_busy_stage(&self, who: BusyHold) -> bool {
+        let frame = self.current_frame();
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.busy_hold() == Some(who)
+                && t.frame <= frame
+                && frame < t.frame + t.stage.duration_u32()
+        })
+    }
+
+    /// The frame on which this routine has waited through its own last record. The stages it
+    /// started and the routines it calls do not extend it, so it can come before
+    /// [`Self::end_frame`].
+    fn waits_end_frame(&self) -> u32 {
+        self.calls
+            .iter()
+            .filter(|call| call.parent.is_none())
+            .map(|call| call.waits_end_frame)
+            .max()
+            .unwrap_or_else(|| {
+                self.stages
+                    .iter()
+                    .map(|t| t.frame + t.stage.delay_u32())
+                    .max()
+                    .unwrap_or(0)
+            })
     }
 
     /// The routine frame on which the busy stages that hold `who` have all ended, or None when
@@ -1216,9 +1259,10 @@ pub enum RoutineBusy {
     /// routines that an s2c 0x028 action started keep this until an observation of their own
     /// busy stages replaces it.
     WholeRoutine,
-    /// [`Self::WholeRoutine`] for a weapon skill, dance or rune finish. While it runs, its actor
-    /// draws no standing swing. FFXiMain.dll 30261102_0 tags only those routines (VA 0x100A95D9),
-    /// and its swing pick skips an actor that runs one (VA 0x1005A96B).
+    /// [`Self::WholeRoutine`] for a weapon skill, dance or rune finish. Its actor draws no
+    /// standing swing until the finish has waited through its own last record. The reference drops
+    /// the block there, while called routines and started stages can still run
+    /// (docs/finish-swing-block-and-busy-look-hold-implement-084c-w670-20261226.json).
     WholeRoutineBlockingSwing,
     /// Each busy stage holds its actor while its interval covers the routine's current frame
     /// ([`ffxi_dat::scheduler::SchedulerStage::busy_hold`]). Stage times are on the routine
@@ -1269,11 +1313,20 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.item_motion)
     }
 
-    /// Whether a routine that blocks its actor's standing swing is still running.
+    /// Whether a routine still blocks its actor's standing swing
+    /// ([`RoutineBusy::WholeRoutineBlockingSwing`]).
     pub fn blocks_standing_swing(&self) -> bool {
         self.routines.iter().any(|r| {
-            r.busy == RoutineBusy::WholeRoutineBlockingSwing && r.holds_busy(BusyHold::Actor)
+            r.busy == RoutineBusy::WholeRoutineBlockingSwing
+                && r.current_frame() < r.waits_end_frame()
         })
+    }
+
+    /// Whether an authored busy stage of a running routine holds this actor.
+    pub fn in_busy_stage(&self) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.in_busy_stage(BusyHold::Actor))
     }
 
     /// Whether the routine instance `instance` is a melee swing
@@ -2046,6 +2099,7 @@ impl RoutineCompiler<'_, '_> {
         let parent = self.path.last().copied();
         self.path.push(*name);
         let mut end_frame = base_frame;
+        let mut waits_end_frame = base_frame;
         let stages = selected_stages(routine).map(|t| TimedStage {
             frame: base_frame + t.frame.saturating_sub(birth_ticks),
             stage: t.stage,
@@ -2060,6 +2114,7 @@ impl RoutineCompiler<'_, '_> {
         for (mut timed, guards) in items {
             timed.frame += hold;
             end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
+            waits_end_frame = waits_end_frame.max(timed.frame + timed.stage.delay_u32());
             if let Some(caster) = self.caster.filter(|_| {
                 timed.stage.kind == StageKind::BlockingSubRoutine
                     && timed.stage.raw_type == CASTER_BLOCKING_LINK_OPCODE
@@ -2118,6 +2173,7 @@ impl RoutineCompiler<'_, '_> {
             parent,
             start_frame: base_frame,
             end_frame,
+            waits_end_frame,
             guards: outer.to_vec(),
         });
         self.path.pop();

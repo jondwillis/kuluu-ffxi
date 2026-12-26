@@ -1657,6 +1657,7 @@ fn team_state_survives_a_general_update_and_folds_ballista_info_in() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
     });
     entity.ballista_info = None;
     entity.char_flags = Some(Default::default());
@@ -1961,6 +1962,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     });
@@ -1992,6 +1994,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     });
@@ -2027,6 +2030,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     });
@@ -2050,6 +2054,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             gm_icon: None,
             invis: None,
             job_master_display: None,
+            linkshell: None,
             ballista_info: None,
             team_word: None,
         }),
@@ -2071,6 +2076,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     });
@@ -2105,6 +2111,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     };
@@ -2142,6 +2149,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     };
@@ -2180,6 +2188,7 @@ fn entity_patched_job_master_display_sets_and_clears_the_self_flag() {
         gm_icon: None,
         invis: None,
         job_master_display: Some(job_master_display),
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     };
@@ -2241,6 +2250,46 @@ fn name_extraction_miss_round_trips_serde() {
 }
 
 #[test]
+fn the_own_status_patch_sets_and_clears_the_linkshell_pearl() {
+    const ME: u32 = 7;
+    const COLOR: [u8; 3] = [0x1F, 0x2F, 0x3F];
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(ME, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |linkshell| AgentEvent::EntityPatched {
+        id: Some(ME),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: None,
+        ballista_info: None,
+        team_word: None,
+        new_character: None,
+        mentor: None,
+        anonymous: None,
+        away: None,
+        gm_level: None,
+        gm_icon: None,
+        invis: None,
+        job_master_display: None,
+        linkshell,
+    };
+    let pearl = |s: &SessionState| {
+        s.entities[0]
+            .char_flags
+            .map(|f| (f.linkshell, f.linkshell_color))
+    };
+
+    assert!(s.apply_event(&patch(Some((true, COLOR)))));
+    assert_eq!(pearl(&s), Some((true, COLOR)));
+    assert!(s.apply_event(&patch(Some((false, [0; 3])))));
+    assert_eq!(pearl(&s), Some((false, [0; 3])));
+}
+
+#[test]
 fn entity_patched_for_unknown_entity_is_dropped() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::EntityPatched {
@@ -2258,6 +2307,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         gm_icon: None,
         invis: None,
         job_master_display: None,
+        linkshell: None,
         ballista_info: None,
         team_word: None,
     });
@@ -4177,6 +4227,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TalkSent { .. } => (),
         AgentEvent::ControlReleased => (),
         AgentEvent::EventActorLook { .. } => (),
+        AgentEvent::EventActorMount { .. } => (),
         AgentEvent::EventActorScale { .. } => (),
         AgentEvent::ShopUpdated { .. } => (),
         AgentEvent::ShopSellAppraisal { .. } => (),
@@ -4970,6 +5021,36 @@ fn event_actor_looks_and_scales_hold_until_the_event_ends() {
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
     assert!(s.event_looks.is_empty());
     assert!(s.event_scales.is_empty());
+}
+
+/// Riders of an event that the server never mounts. A status write that
+/// dismounts an actor on foot changes nothing.
+#[test]
+fn an_event_mount_holds_until_the_event_ends() {
+    use kuluu_snapshot::Mount;
+    const RIDER: u32 = 17_063_953;
+    const BIRD: Mount = Mount::EventChocobo {
+        race: 33,
+        models: [1, 2, 3, 0, 4],
+    };
+    let mut s = SessionState::default();
+    s.entity_index.insert(RIDER, 0);
+    s.entities
+        .push(make_test_entity(RIDER, None, EntityKind::Npc));
+    let drawn =
+        |s: &SessionState| crate::wire_translate::entity_to_wire_in(s, &s.entities[0]).mount;
+    let put = |mount| AgentEvent::EventActorMount { id: RIDER, mount };
+
+    assert!(!s.apply_event(&put(None)), "the actor is on foot");
+    assert!(s.apply_event(&put(Some(BIRD))));
+    assert!(!s.apply_event(&put(Some(BIRD))), "a repeat changes nothing");
+    assert_eq!(drawn(&s), Some(BIRD));
+    assert!(s.apply_event(&put(None)));
+    assert_eq!(drawn(&s), None);
+
+    assert!(s.apply_event(&put(Some(BIRD))));
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(drawn(&s), None);
 }
 
 /// A session holding an NPC frame, vendor stock, and an owned pet index.
@@ -8601,7 +8682,9 @@ fn campaign_block_lasts_across_zoning_and_ends_at_logout() {
     s.apply_event(&AgentEvent::StageChanged {
         stage: Stage::Zoning,
     });
-    assert!(s.campaign.is_some());
+    let held = s.campaign.clone().expect("the block stays");
+    assert_eq!((held.refresh, held.allied_notes), (1, 1));
+    assert!(held.zones.iter().all(Option::is_none));
     s.apply_event(&AgentEvent::Disconnected {
         reason: String::new(),
     });
@@ -8850,6 +8933,54 @@ fn door_animation(s: &SessionState) -> u8 {
         .npc_state
         .expect("the door has a state")
         .animation
+}
+
+/// The status cue alone gives the yellow chocobo, and the part words replace it.
+#[test]
+fn the_mount_cues_of_an_event_npc_reach_its_wire_mount() {
+    use crate::event_dialog::{CutsceneScope, ResolvedCue};
+    use ffxi_proto::decode::animation::{CHOCOBO, NONE};
+    use kuluu_snapshot::Mount;
+    const RIDER: u32 = 17_063_953;
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(RIDER, None, EntityKind::Npc),
+        pos_present: true,
+    });
+    let target = CutsceneActor::Entity { server_id: RIDER };
+    let status = |status_event| {
+        ResolvedCue::Scene(CutsceneCue::Mount {
+            target,
+            status_event,
+            mount_id: None,
+        })
+    };
+    let bird = |race, models| Some(Mount::EventChocobo { race, models });
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+    let mut scope = CutsceneScope::default();
+    scope.start(210, &tx);
+    for (cue, mount) in [
+        (status(CHOCOBO), bird(32, [0; 5])),
+        (
+            ResolvedCue::ChocoboMount {
+                target,
+                race: 33,
+                models: [1, 2, 3, 0, 4],
+            },
+            bird(33, [1, 2, 3, 0, 4]),
+        ),
+        (status(NONE), None),
+    ] {
+        scope.push(cue, &tx);
+        while let Ok(event) = rx.try_recv() {
+            s.apply_event(&event);
+        }
+        let entity = &s.entities[s.entity_index[&RIDER]];
+        assert_eq!(
+            crate::wire_translate::entity_to_wire_in(&s, entity).mount,
+            mount
+        );
+    }
 }
 
 /// The reference stores the event status of a kept entity as its server status at the event end

@@ -89,6 +89,12 @@ pub struct CharStatus {
     /// stops short of it
     /// (docs/costume-packet-fields-paired-implement-084c-w108-20261224.json).
     pub costume_id: u16,
+    /// `Flags0.LinkShellFlag`: the own character wears a linkshell in slot 1. Self never
+    /// receives its own 0x0D, so this is the only channel for its pearl icon.
+    pub linkshell: bool,
+    /// The equipped linkshell's pearl colour, the `r`, `g` and `b` bytes after
+    /// `server_status`, in the expansion 0x0D carries. Meaningless unless `linkshell` is set.
+    pub linkshell_color: [u8; 3],
 }
 
 impl CharStatus {
@@ -108,6 +114,10 @@ impl CharStatus {
     pub(crate) const HIDE_BIT: u32 = 1;
     pub(crate) const ANONYMOUS_BIT: u32 = 1 << 5;
     pub(crate) const AWAY_BIT: u32 = 1 << 7;
+    /// `flags0_t.LinkShellFlag` (vendor/server/src/map/packets/char_status.cpp flags0_t).
+    pub(crate) const LINKSHELL_BIT: u32 = 1 << 25;
+    /// The `r`, `g` and `b` bytes of the pearl colour (vendor/server/src/map/packets/char_status.cpp).
+    pub(crate) const LINKSHELL_COLOR_OFFSET: usize = 0x2D;
     pub(crate) const GM_LEVEL_SHIFT: u32 = 29;
     pub(crate) const GM_LEVEL_MASK: u32 = 0x7;
     pub(crate) const FLAGS1_OFFSET: usize = 0x28;
@@ -203,6 +213,10 @@ impl CharStatus {
             costume_id: body
                 .get(Self::COSTUME_ID_OFFSET..Self::COSTUME_ID_OFFSET + 2)
                 .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
+            linkshell: flags0 & Self::LINKSHELL_BIT != 0,
+            linkshell_color: std::array::from_fn(|channel| {
+                body[Self::LINKSHELL_COLOR_OFFSET + channel]
+            }),
         })
     }
 
@@ -940,6 +954,20 @@ mod char_status_tests {
     }
 
     #[test]
+    fn char_status_carries_the_own_linkshell_pearl() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        assert!(!CharStatus::decode(&body).unwrap().linkshell);
+
+        body[CharStatus::FLAGS0_OFFSET..CharStatus::FLAGS0_OFFSET + 4]
+            .copy_from_slice(&CharStatus::LINKSHELL_BIT.to_le_bytes());
+        body[CharStatus::LINKSHELL_COLOR_OFFSET..CharStatus::LINKSHELL_COLOR_OFFSET + 3]
+            .copy_from_slice(&[0x1F, 0x2F, 0x3F]);
+        let status = CharStatus::decode(&body).unwrap();
+        assert!(status.linkshell);
+        assert_eq!(status.linkshell_color, [0x1F, 0x2F, 0x3F]);
+    }
+
+    #[test]
     fn char_status_homepoint_seconds_boundaries() {
         let secs = |dc1: u32| {
             CharStatus {
@@ -967,6 +995,8 @@ mod char_status_tests {
                 gm_icon: false,
                 job_master_display: false,
                 costume_id: 0,
+                linkshell: false,
+                linkshell_color: [0; 3],
             }
             .seconds_until_homepoint()
         };

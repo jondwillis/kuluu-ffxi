@@ -1065,6 +1065,14 @@
     "fixture_group": "event-dialogue",
     "provider": "synthetic"
    }
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat name completion: key, candidates and order with recent Tell names",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-0v2r.11",
+   "basis": "Static read of the reference only; neither client observed"
   }
  ]
 }

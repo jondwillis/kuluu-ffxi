@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-2jj0.34",
+ "actor": "implement-084c-w701",
+ "date": "2026-12-26",
+ "kuluu": "5434f66d7, run-client.py baseline (minimal-ui, 15 FPS), window unfocused; all burst frames marked offscreen",
+ "setup": "local slot 6, Port Bastok, setPos(53.2, 8.5, -222.8, 128), synS 4, Talk to Ancestry Moogle 17744239",
+ "mean_brightness": {
+  "preview_scene": {"screenshot": 118.5, "burst_2s_30_frames": 118.9, "screenshot_2": 119.2, "burst_2s_2": 119.5},
+  "service_menu": {"burst_7s_105_frames": 118.6, "screenshot_after": 118.9},
+  "after_exit_black_fade": {"screenshot_at_1.5s": 7.2, "burst_2s_30_frames": 5.8, "screenshot_after": 62.5},
+  "outside_event": {"screenshot": 132.4, "burst_2s_30_frames": 127.8}
+ },
+ "reading": "Not an occluded-capture fault. Offscreen bursts of the event match the screenshots. A burst is near black only when the screen is black: after Exit the event holds black from about 1.5 s to 10 s (docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json), and a screenshot then is black too. A 105 frame burst at 15 FPS (7 s) fits inside that span; that it was the w691 case is inferred. KULUU_WINDOW_HIDDEN was not tried: no burst differed from its screenshot.",
+ "remaining": "scripts/capture_keydrive.py verdict does not name near-black frames (is_blank catches all zero only).",
+ "artifacts": "artifacts/implement-084c-w701/burst_event_menu_screenshot_vs_burst.jpg, burst_exit_black_screenshot_vs_burst.jpg"
+}

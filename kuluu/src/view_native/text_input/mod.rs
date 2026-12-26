@@ -217,6 +217,8 @@ pub struct SlashWriters<'w, 's> {
     pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
     pub chat_availability: Option<Res<'w, chat_availability::SelfChatAvailability>>,
     pub default_chat_mode: Option<ResMut<'w, kuluu_render::input_mode::DefaultChatMode>>,
+    /// Absent without the recent Tell owner; the Tell mode then has no name.
+    pub recent_tells: Option<ResMut<'w, crate::recent_tell_store::RecentTells>>,
     synthesis_screen: Option<Res<'w, kuluu_render::hud::synthesis::SynthesisScreen>>,
     zone_short_names: Option<Res<'w, kuluu_render::hud::party_frame::ZoneShortNames>>,
     pub provider_menu: ProviderMenuBridge<'w>,
@@ -1413,6 +1415,55 @@ fn send_plain_chat(
     }
 }
 
+/// A plain line in the Tell chat mode. A zone load ends the mode's name but
+/// not the mode; what the reference does with a line then is unobserved, so it
+/// answers with the command error.
+fn send_mode_tell(
+    text: &str,
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+    slash_writers: &mut SlashWriters,
+) {
+    use crate::view_native::command_feedback::CommandFeedbackEmitted;
+    use crate::view_native::command_surface::CommandFeedback;
+    let name = slash_writers
+        .recent_tells
+        .as_deref()
+        .and_then(|tells| tells.mode_name());
+    let outcome = match name {
+        Some(to) => crate::view_native::slash_commands::tell_outcome(
+            to,
+            text,
+            &scene_state.snapshot.blacklist,
+        ),
+        None => SlashOutcome::Feedback(CommandFeedback::CommandError {
+            echo: "/tell".into(),
+        }),
+    };
+    echo_sent_command(&outcome, scene_state, slash_writers);
+    match outcome {
+        SlashOutcome::Command(command) => {
+            let told = match &command {
+                AgentCommand::Tell { to, .. } => Some(to.clone()),
+                _ => None,
+            };
+            if let Err(e) = cmd_tx.try_send(command) {
+                push_system_chat_line(scene_state, format!("chat dropped (channel issue): {e}"));
+            } else if let (Some(to), Some(tells)) =
+                (told, slash_writers.recent_tells.as_deref_mut())
+            {
+                tells.record(&to);
+            }
+        }
+        SlashOutcome::Feedback(feedback) => {
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(feedback));
+        }
+        _ => {}
+    }
+}
+
 fn unconscious_refusal() -> crate::view_native::command_surface::CommandFeedback {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
     CommandFeedback::game_message(MessageResource::Errors, error_message::WHILE_UNCONSCIOUS)
@@ -1625,7 +1676,10 @@ fn apply_chat_action_in(
                     .channel
                     .or_else(|| slash_writers.default_chat_mode.as_ref().map(|mode| mode.0))
                     .unwrap_or_default();
-                if !buffer.text.trim().is_empty() && !buffer.text.trim().starts_with('/') {
+                if channel != kuluu_render::input_mode::ChatComposeChannel::Tell
+                    && !buffer.text.trim().is_empty()
+                    && !buffer.text.trim().starts_with('/')
+                {
                     match chat::compose_kind(
                         channel,
                         slash_writers.chat_availability.as_deref(),
@@ -1855,12 +1909,12 @@ fn apply_chat_action_in(
                     *mode = next;
                     return;
                 }
-            } else {
+            } else if let Some(kind) = plain_kind {
                 tracing::debug!(text = %trimmed, "chat submit: selected channel");
 
-                let kind = plain_kind
-                    .expect("nonempty ordinary chat is qualified before consuming editor text");
                 send_plain_chat(kind, trimmed, cmd_tx, scene_state, slash_writers);
+            } else {
+                send_mode_tell(trimmed, cmd_tx, scene_state, slash_writers);
             }
             *mode = chat_return(dialog_return, scene_state);
             if let (Some(target_id), Some(owner)) = (
@@ -3233,11 +3287,13 @@ fn handle_dialog_key(
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        // Retail's 0x42 (research/XiEvents/OpCodes/0x0042.md) disarms
-        // ESC-cancel in the prologue of cutscenes that lock you in (event 503
-        // runs it as its second opcode); while disarmed, ESC is a no-op — no
-        // EVENT_END goes out and the event keeps running.
-        // The retail opcode behaviour is unverified (research/XiEvents).
+        // Event opcode 0x42 clears the event's cancel enable and 0x2E sets it,
+        // and only an enabled event queries the cancel input
+        // (docs/event-cancel-binding-observations.json). While disarmed, ESC
+        // sends nothing and the event keeps running.
+        // Unverified: that the physical Escape key is that input. Check: press
+        // Escape on the reference in an event that ran 0x42 and watch for an
+        // EVENT_END.
         if scene_state
             .snapshot
             .dialog
@@ -4651,10 +4707,8 @@ mod dialog_esc_gate_tests {
         }
     }
 
-    /// Event 503's master block runs 0x42 (research/XiEvents/OpCodes/0x0042.md)
-    /// as its second opcode: while the VM reports cancel_armed=false, ESC must
-    /// not send any command (retail locks you in; no EVENT_END goes out at all).
-    /// The retail behaviour is unverified (research/XiEvents).
+    /// While the VM reports cancel_armed=false (event opcode 0x42,
+    /// docs/event-cancel-binding-observations.json), ESC must not send any command.
     #[test]
     fn esc_is_a_noop_while_the_vm_has_disarmed_cancel() {
         let bindings = Bindings::default();

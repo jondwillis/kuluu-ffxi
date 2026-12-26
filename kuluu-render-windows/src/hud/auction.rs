@@ -34,6 +34,7 @@ use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
 #[path = "auction/market.rs"]
 pub mod market;
+pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
     SALE_MENU_PRICE_HISTORY, SALE_MENU_STOP_SALE, STOP_SALE_QUESTION,
@@ -827,6 +828,8 @@ pub struct AuctionScreenState {
     pub race_filter: bool,
     /// Client-side order chosen from the Sort menu.
     pub client_sort: Option<ClientSort>,
+    /// The order kept for each category, which outlives the screen.
+    pub sort_memory: sort_memory::AuctionSortMemory,
     /// Item DAT facts for the listed items, filled by `cache_listing_facts`.
     pub item_facts: HashMap<u16, ItemFacts>,
     /// Catalog cursor stashed while History/BidPrice sit on top.
@@ -853,6 +856,7 @@ impl Default for AuctionScreenState {
             job_filter: false,
             race_filter: false,
             client_sort: None,
+            sort_memory: Default::default(),
             item_facts: HashMap::new(),
             catalog_cursor: 0,
             awaiting_quote: false,
@@ -873,11 +877,15 @@ impl AuctionScreenState {
     }
 
     /// Drops the screen. The item facts are DAT text, and a bid result that arrives after the
-    /// screen closes still names its item from them.
+    /// screen closes still names its item from them. The kept orders stay for the store, which
+    /// reads them again at the next open.
     fn reset(&mut self) {
         let item_facts = std::mem::take(&mut self.item_facts);
+        let mut sort_memory = std::mem::take(&mut self.sort_memory);
+        sort_memory.stale = true;
         *self = AuctionScreenState {
             item_facts,
+            sort_memory,
             ..Default::default()
         };
     }

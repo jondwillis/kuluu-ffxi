@@ -1,5 +1,6 @@
 use super::*;
 
+mod autorun_turn;
 mod placement;
 
 fn fixture_vec(value: &serde_json::Value) -> Vec3 {
@@ -934,7 +935,7 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
 
     let chase = app.world().resource::<ChaseCamera>();
     assert!(!chase.snap_to_anchor, "snap flag consumed by the update");
-    let expected_yaw = yaw_for_heading(
+    let expected_yaw = yaw_for_server_heading(
         app.world()
             .resource::<SceneState>()
             .snapshot
@@ -1605,7 +1606,7 @@ fn the_initial_yaw_follows_the_heading_until_zone_entry() {
         app.world().resource::<ChaseCamera>().yaw
     };
     use kuluu_snapshot::Stage;
-    let near = |yaw: f32, heading: u8| (yaw - yaw_for_heading(heading)).abs() < 1e-4;
+    let near = |yaw: f32, heading: u8| (yaw - yaw_for_server_heading(heading)).abs() < 1e-4;
     assert!(near(enter(&mut app, 0, Stage::Zoning), 0));
     assert!(near(enter(&mut app, 192, Stage::InZone), 192));
     assert!(
@@ -2211,7 +2212,7 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
     let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
-    // A rider who has outrun the falling deck by more than a boarding step is still carried.
+    // A rider far ahead of the falling deck is still carried.
     lifts.set_destination(u32::from_le_bytes(SHAFT), 0.0);
     let ahead = lift_carry(&lifts, Vec3::new(0.0, 24.1, 0.0), Vec3::new(0.0, 24.0, 0.0)).unwrap();
     assert!((ahead + 0.1).abs() < 1e-5, "{ahead}");

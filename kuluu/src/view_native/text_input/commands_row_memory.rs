@@ -5,6 +5,7 @@
 //! differ from the bare list's.
 
 use super::*;
+use kuluu_render::hud::config_submenu::ConfigSubmenuId;
 use kuluu_render::hud::menu::root_page_bounds;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
 use kuluu_render::hud::synthesis::SynthesisPage;
@@ -78,24 +79,27 @@ pub struct ConfigCategoryRowMemory {
     owner: Option<u32>,
 }
 
-/// The Config > Windows submenu row of the last departure from that list. Kept
-/// for the session; a different character starts again on Shared. The
-/// reference reopens on Window 2 after that page was used.
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ConfigWindowsRowMemory {
-    pub row: usize,
+/// The rows of the Config submenus that the reference reopens where the player left them:
+/// Windows, Font Colors
+/// (`docs/font-colors-for-self-detrimental-probe-implement-846d-w42-20261220.json`) and Log
+/// (`docs/config-log-row-memory-implement-084c-w666-20261226.json`). The lists one level below
+/// Log open on their first row. Rows are kept for the session; a different character starts
+/// again on the first ones.
+#[derive(Resource, Default, Debug)]
+struct ConfigSubmenuRowMemory([SubmenuRow; REMEMBERED_CONFIG_SUBMENUS.len()]);
+
+#[derive(Default, Debug)]
+struct SubmenuRow {
+    row: usize,
     owner: Option<u32>,
+    was_open: bool,
 }
 
-/// The Config > Font Colors submenu row of the last departure from that list.
-/// Kept for the session; a different character starts again on the first row
-/// (docs/font-colors-for-self-detrimental-probe-implement-846d-w42-20261220.json
-/// records that the reference submenu remembers its cursor).
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ConfigFontColorsRowMemory {
-    pub row: usize,
-    owner: Option<u32>,
-}
+const REMEMBERED_CONFIG_SUBMENUS: [ConfigSubmenuId; 3] = [
+    ConfigSubmenuId::Windows,
+    ConfigSubmenuId::Log,
+    ConfigSubmenuId::FontColors,
+];
 
 /// The Synthesis side menu row of the last departure from it, and the
 /// crystal row of the last departure from the crystal list. Kept for the
@@ -113,12 +117,6 @@ const SYNTHESIS_SIDE_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Synthesis,
     page: MenuPageId::ROOT,
 };
-
-const CONFIG_WINDOWS_LEVEL: MenuKind =
-    MenuKind::ConfigSubmenu(kuluu_render::hud::config_submenu::ConfigSubmenuId::Windows);
-
-const CONFIG_FONT_COLORS_LEVEL: MenuKind =
-    MenuKind::ConfigSubmenu(kuluu_render::hud::config_submenu::ConfigSubmenuId::FontColors);
 
 const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Abilities,
@@ -140,8 +138,7 @@ impl Plugin for CommandsRowMemoryPlugin {
             .init_resource::<AbilityCategoryRowMemory>()
             .init_resource::<MagicCategoryRowMemory>()
             .init_resource::<ConfigCategoryRowMemory>()
-            .init_resource::<ConfigWindowsRowMemory>()
-            .init_resource::<ConfigFontColorsRowMemory>()
+            .init_resource::<ConfigSubmenuRowMemory>()
             .init_resource::<ItemsRowMemory>()
             .init_resource::<SynthesisRowMemory>()
             .add_systems(
@@ -152,8 +149,7 @@ impl Plugin for CommandsRowMemoryPlugin {
                     remember_ability_category_row,
                     remember_magic_category_row,
                     remember_config_category_row,
-                    remember_config_windows_row,
-                    remember_config_font_colors_row,
+                    remember_config_submenu_rows,
                     remember_items_row,
                     remember_synthesis_rows,
                 )
@@ -242,32 +238,21 @@ fn remember_config_category_row(
     });
 }
 
-/// Reopens the Config > Windows submenu on the stored row, like the category
-/// list above it.
-fn remember_config_windows_row(
+/// Reopens each remembered Config submenu on its stored row.
+fn remember_config_submenu_rows(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
-    mut memory: ResMut<ConfigWindowsRowMemory>,
-    mut was_open: Local<bool>,
+    mut memory: ResMut<ConfigSubmenuRowMemory>,
 ) {
-    let ConfigWindowsRowMemory { row, owner } = &mut *memory;
-    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
-        kind == CONFIG_WINDOWS_LEVEL
-    });
-}
-
-/// Reopens the Config > Font Colors submenu on the stored row. The color lists
-/// below it still open on their first row.
-fn remember_config_font_colors_row(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<ConfigFontColorsRowMemory>,
-    mut was_open: Local<bool>,
-) {
-    let ConfigFontColorsRowMemory { row, owner } = &mut *memory;
-    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
-        kind == CONFIG_FONT_COLORS_LEVEL
-    });
+    for (id, slot) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip(&mut memory.0) {
+        keep_category_row(
+            &mut mode,
+            &scene,
+            (&mut slot.row, &mut slot.owner),
+            &mut slot.was_open,
+            |kind| kind == MenuKind::ConfigSubmenu(id),
+        );
+    }
 }
 
 /// Reopens the Items list of the inventory on the row where it was left.
@@ -424,6 +409,7 @@ fn remember_engaged_command(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::config_submenu::LogWindow;
 
     fn app() -> App {
         let mut app = App::new();
@@ -763,15 +749,15 @@ mod tests {
     }
 
     #[test]
-    fn the_config_windows_submenu_reopens_on_the_last_window() {
+    fn the_config_submenus_reopen_on_their_own_last_rows() {
         let mut app = App::new();
-        app.init_resource::<ConfigWindowsRowMemory>()
+        app.init_resource::<ConfigSubmenuRowMemory>()
             .insert_resource(InputMode::World)
             .insert_resource(SceneState::default())
-            .add_systems(Update, remember_config_windows_row);
-        let open = |app: &mut App| {
+            .add_systems(Update, remember_config_submenu_rows);
+        let open = |app: &mut App, id| {
             let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
-            stack.push(CONFIG_WINDOWS_LEVEL);
+            stack.push(MenuKind::ConfigSubmenu(id));
             *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
             app.update();
             let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
@@ -779,41 +765,26 @@ mod tests {
             };
             stack.levels.last().unwrap().cursor
         };
-        assert_eq!(open(&mut app), 0);
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels.last_mut().unwrap().cursor = 2;
-        }
-        app.update();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open(&mut app), 2);
-    }
-
-    #[test]
-    fn the_config_font_colors_submenu_reopens_on_the_last_row() {
-        let mut app = App::new();
-        app.init_resource::<ConfigFontColorsRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_config_font_colors_row);
-        let open = |app: &mut App| {
-            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
-            stack.push(CONFIG_FONT_COLORS_LEVEL);
-            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        let leave_on = |app: &mut App, row| {
+            if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+                stack.levels.last_mut().unwrap().cursor = row;
+            }
             app.update();
-            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-                unreachable!()
-            };
-            stack.levels.last().unwrap().cursor
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            app.update();
         };
-        assert_eq!(open(&mut app), 0);
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels.last_mut().unwrap().cursor = 1;
+        for (id, row) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip([2, 1, 3]) {
+            assert_eq!(open(&mut app, id), 0);
+            leave_on(&mut app, row);
         }
-        app.update();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open(&mut app), 1);
+        for (id, row) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip([2, 1, 3]) {
+            assert_eq!(open(&mut app, id), row);
+            leave_on(&mut app, row);
+        }
+        let log_window = ConfigSubmenuId::LogWindow(LogWindow::One);
+        open(&mut app, log_window);
+        leave_on(&mut app, 2);
+        assert_eq!(open(&mut app, log_window), 0);
     }
 
     #[test]

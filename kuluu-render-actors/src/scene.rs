@@ -778,6 +778,9 @@ pub fn sync_entities_system(
 /// The same hide applies to a player character, the own one included, while the running event
 /// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
 ///
+/// The mount of a rider that the running cutscene hides is hidden with it. The
+/// mount can spawn after the hide cue, so this pass reads the rider's marker.
+///
 /// Runs every frame; it owns nodes nothing else writes (the actor root's Visibility is set
 /// only at spawn and here), so there is no fight. The
 /// orb material restore is owned by sync_entities_system: the same UPDATE_HP delta that
@@ -788,6 +791,8 @@ pub fn apply_invis_flag_system(
     table: Res<EntityTable>,
     materials: Res<EntityMaterials>,
     event_pcs: Option<Res<crate::event_other_pcs::EventOtherPcHide>>,
+    tracked: Option<Res<TrackedEntities>>,
+    cutscene_hidden: Query<(), With<kuluu_render_core::components::CutsceneHidden>>,
     mut q_roots: Query<(
         Entity,
         &WorldEntity,
@@ -798,7 +803,10 @@ pub fn apply_invis_flag_system(
     )>,
     #[cfg(not(target_arch = "wasm32"))] look_absent_roots: Query<
         (),
-        With<crate::ffxi_actor_render::LookChangeAbsent>,
+        Or<(
+            With<crate::ffxi_actor_render::LookChangeAbsent>,
+            With<crate::held_look_change::HeldLookAbsent>,
+        )>,
     >,
     #[cfg(not(target_arch = "wasm32"))] redirected_models: Query<
         (),
@@ -823,7 +831,10 @@ pub fn apply_invis_flag_system(
         let is_self = table.is_self(ent.id);
         let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
-        let decision = if look_absent {
+        let rider_hidden = mount_actor_rider(ent.id)
+            .and_then(|rider| tracked.as_deref()?.by_id.get(&rider))
+            .is_some_and(|&rider| cutscene_hidden.contains(rider));
+        let decision = if look_absent || rider_hidden {
             ActorVisibility::Hidden
         } else {
             ActorVisibility::decide(is_self, invis, event_hide, self_participant)
@@ -1611,7 +1622,7 @@ pub(crate) mod tests {
         }
     }
 
-    fn dummy_materials() -> EntityMaterials {
+    pub(crate) fn dummy_materials() -> EntityMaterials {
         EntityMaterials {
             pc: Handle::default(),
             self_pc: Handle::default(),

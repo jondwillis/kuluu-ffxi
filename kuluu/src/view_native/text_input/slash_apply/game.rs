@@ -81,6 +81,10 @@ pub(super) fn apply_game_outcome(
                     ..
                 }
             );
+            let told = match &cmd {
+                AgentCommand::Tell { to, .. } => Some(to.clone()),
+                _ => None,
+            };
             let send_result = crate::view_native::slash_commands::submit_action(
                 slash_writers.item_submission.as_deref(),
                 cmd_tx,
@@ -96,6 +100,9 @@ pub(super) fn apply_game_outcome(
                     slash_writers.real_time.as_deref(),
                 ) {
                     request.arm(time.elapsed_secs());
+                }
+                if let (Some(to), Some(tells)) = (told, slash_writers.recent_tells.as_deref_mut()) {
+                    tells.record(&to);
                 }
                 receipt.attack_on_submitted = attack_on;
             }

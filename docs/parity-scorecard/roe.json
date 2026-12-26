@@ -53,6 +53,24 @@
    "bead": "kuluu-next-zdd.26.2",
    "evidence": "docs/fish-ranking-row-layout-observations-implement-1462-w87-20261223.json; artifacts/implement-1462-w87/z21_ref.png, z22_ref.png, ks21_kuluu.png, ks22_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "roe",
+   "scenario": "Records of Eminence: Trust Ascension category and slot objectives with objectives 1 and 4044 completed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2.5.5",
+   "evidence": "artifacts/implement-084c-w667/ta1_kuluu.png, ta2_kuluu.png, ta3_kuluu.png vs q4_ref.png, q5_ref.png, q6_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "roe",
+   "scenario": "Quests root Number Completed with a completed record above id 2967",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 2, reference 1: Kuluu counts the whole completed set, the reference the first 371 bytes.",
+   "bead": "kuluu-next-npuq8",
+   "evidence": "artifacts/implement-084c-w667/q7_ref.png, ta0_kuluu.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }

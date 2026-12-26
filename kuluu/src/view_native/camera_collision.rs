@@ -8,7 +8,7 @@ use kuluu_render::mog_house::PlacedFurniture;
 use kuluu_render::scene::{BakedActor, SelfMotionCadence, SelfTerrainFacingSystems};
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{
-    third_person_anchor_y, yaw_for_heading, CameraMode, ChaseCamera, OperatorCamera,
+    third_person_anchor_y, yaw_for_server_heading, CameraMode, ChaseCamera, OperatorCamera,
 };
 
 use kuluu_render::ffxi_actor_render::FfxiRenderActor;
@@ -159,6 +159,61 @@ pub struct LeashState {
     feet: Option<Vec3>,
     /// The placement pose of the latest seat, still to be tested against the zone collision.
     placement: Option<Placement>,
+    /// The pose an event's camera lock kept, until the released player stands at home.
+    event_return: Option<EventReturn>,
+}
+
+/// How long after a camera lock ends the player's return still restores the locked pose.
+const EVENT_RETURN_WAIT_SECS: f32 = 1.0;
+
+/// The ground distance from the player's own position at which the drawn player counts as home.
+const EVENT_RETURN_HOME_YALMS: f32 = 1.0;
+
+/// The chase pose an event's camera lock kept. A script can release the lock shortly before the
+/// event ends, while the player is still drawn at the scene spot. The free eye would then be
+/// dragged by the player's return, but the reference shows the view from before the event
+/// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json, `dwfc_5_49`).
+#[derive(Clone, Copy)]
+struct EventReturn {
+    yaw: f32,
+    pitch: f32,
+    distance: f32,
+    seconds_left: f32,
+    /// The player was drawn away from home after the release.
+    away: bool,
+}
+
+impl EventReturn {
+    fn kept_by(chase: &ChaseCamera) -> Self {
+        Self {
+            yaw: chase.yaw,
+            pitch: chase.pitch,
+            distance: chase.distance,
+            seconds_left: EVENT_RETURN_WAIT_SECS,
+            away: false,
+        }
+    }
+
+    fn restore(self, chase: &mut ChaseCamera) {
+        chase.yaw = self.yaw;
+        chase.pitch = self.pitch;
+        chase.distance = self.distance;
+        chase.turn_owed = 0.0;
+    }
+
+    /// Whether the player came home this frame, and the pose to keep waiting with otherwise.
+    fn advance(self, off_home: f32, dt: f32) -> (bool, Option<Self>) {
+        if off_home <= EVENT_RETURN_HOME_YALMS {
+            return (self.away, None);
+        }
+        let seconds_left = self.seconds_left - dt;
+        let waiting = (seconds_left > 0.0).then_some(Self {
+            seconds_left,
+            away: true,
+            ..self
+        });
+        (false, waiting)
+    }
 }
 
 /// The pose a seat placed the camera in: the player's feet (the seed, on a seed above the floor)
@@ -440,8 +495,8 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The Fort
-/// Ghelsba rider descends faster than its deck, so the test is the span of the ride, not the deck.
+/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The test
+/// is the span of the ride, because the feet can be a terrain frame behind the deck.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
 fn lift_carry(
     elevators: &kuluu_render::elevators::ZoneElevators,
@@ -450,6 +505,24 @@ fn lift_carry(
 ) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
     (elevators.in_shaft(wire(now)) && elevators.in_shaft(wire(last))).then_some(now.y - last.y)
+}
+
+/// Moves the eye with the deck under a rider. The pinned reference adds the deck's step to the eye
+/// alone and restarts the height holdoff on each frame that has one. The look point follows the
+/// player as on any ground. While the holdoff runs, the eye keeps its offset instead of its height
+/// over the look point, and an eye that a gate hides moves in front of it instead of walking back
+/// along the trail (docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json).
+fn carry_on_deck(state: &mut LeashState, carried: f32, dt: f32) {
+    if carried == 0.0 {
+        return;
+    }
+    if let Some(eye) = &mut state.eye {
+        eye.y += carried;
+    }
+    if let Some(height) = &mut state.eye_height {
+        // The frame's own ticks come off the count before the eye uses it.
+        height.holdoff = FREE_HEIGHT_HOLDOFF_TICKS + dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    }
 }
 
 /// A lock in play: the target and the locked camera.
@@ -841,7 +914,8 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
 /// advance_cutscene_camera_task) owns the operator camera, and a chase write
 /// would pull the scripted view back behind the player every frame. The leash
 /// resets while held, so on release the chase starts from a clean state with its
-/// kept yaw, pitch and distance. The events that instead seat it behind the
+/// kept yaw, pitch and distance. A player who returns from the scene spot just
+/// after the release starts it from that state again ([`EventReturn`]). The events that instead seat it behind the
 /// player do so through [`ChaseCamera`] (kuluu-render's
 /// apply_cutscene_camera_seats).
 ///
@@ -935,7 +1009,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         ..
     } = inputs;
     let chase = &mut **chase;
-    let previous_pose = rig.drawn.take().map(|[_, newer]| newer);
+    let mut previous_pose = rig.drawn.take().map(|[_, newer]| newer);
     let CameraRig {
         leash: leash_state,
         smoothed_effective,
@@ -955,7 +1029,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // chase must not attach to the player while the script owns the view.
     if cutscene.camera_locked {
         *smoothed_effective = None;
-        *leash_state = LeashState::default();
+        *leash_state = LeashState {
+            event_return: Some(EventReturn::kept_by(chase)),
+            ..Default::default()
+        };
         chase.turn_owed = 0.0;
         return;
     }
@@ -974,7 +1051,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         // belong to whatever session last ran, so a same-zone reentry would otherwise rebuild on them.
         *smoothed_effective = None;
         *leash_state = LeashState::default();
-        chase.yaw = yaw_for_heading(scene_state.snapshot.self_pos.heading);
+        chase.yaw = yaw_for_server_heading(scene_state.snapshot.self_pos.heading);
         // The self actor can exist before the zone-in placement lands, so the
         // yaw follows the heading while the session is still entering the zone.
         chase.synced_initial = !matches!(
@@ -998,26 +1075,35 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         furniture: &furniture,
     });
     let player_pos = frame.map_or(self_t.translation, |frame| frame.position);
+    let routed = route_seed.as_deref().is_some_and(|seed| seed.0.is_some());
+    let mut event_return = None;
+    if let Some(kept) = leash_state
+        .event_return
+        .take()
+        .filter(|_| !chase.snap_to_anchor && !routed)
+    {
+        let home = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
+        let seconds = frame.map_or_else(|| time.delta_secs(), |frame| frame.seconds);
+        let (returned, waiting) = kept.advance(player_pos.xz().distance(home.xz()), seconds);
+        event_return = waiting;
+        if returned {
+            kept.restore(chase);
+            *leash_state = LeashState::default();
+            *smoothed_effective = None;
+            previous_pose = None;
+        }
+    }
     let anchor_rise = third_person_anchor_y(baked);
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
     // instead of the follow treating it as player motion that the eye's height hold ignores.
-    // A lift deck carries the whole rig: the reference eye keeps its offset from the rider through
-    // a rise and a drop, where the free eye alone would ignore the drop.
     let ride = elevators
         .as_deref()
         .zip(leash_state.feet)
         .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
-    // A rider keeps no trail. Reference observation
-    // (docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json): the
-    // Metalworks lift gate closed between the rider and the eye, and the eye stayed out behind the
-    // rider instead of walking back toward earlier look points, which stay at the old deck height.
-    if ride.is_some() {
-        leash_state.trail.clear();
-    }
     let carried = ride.unwrap_or(0.0);
     if let Some(last) = leash_state.anchor_rise {
-        let reseat = Vec3::Y * (anchor_rise - last + carried);
+        let reseat = Vec3::Y * (anchor_rise - last);
         let state = &mut *leash_state;
         for point in [
             &mut state.lead_focus,
@@ -1037,6 +1123,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let mut dt = frame
         .map_or_else(|| time.delta_secs(), |frame| frame.seconds)
         .max(1e-4);
+    carry_on_deck(leash_state, carried, dt);
 
     // The return from first person hands the free camera that view: the eye stays where first
     // person put it, and the focus restarts from the first-person look point. The eye then holds
@@ -1360,15 +1447,17 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     if trail.recovering && (tilted || zoomed || manual_yaw != 0.0 || held_off) {
         trail.clear();
     }
-    // Where the free eye starts this frame, for the settle at the end of it.
+    // Where the free eye starts this frame, for the settle at the end of it. A deck's carry is part
+    // of the frame's move, so a ceiling over a rising deck stops the eye.
     let start = match (eye_prev, previous_focus) {
-        (Some(e), Some(_)) if !zoomed && !locked => Some(e),
+        (Some(e), Some(_)) if !zoomed && !locked => Some(e - Vec3::Y * carried),
         _ => None,
     };
     let eye = match (eye_prev, previous_focus) {
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
-                e + Vec3::Y * (pivot.y - previous.y)
+                // The focus rides the player here, so its rise already holds the deck's.
+                e + Vec3::Y * (pivot.y - previous.y - carried)
             } else if let Some(rise) = tilt_rise {
                 // A tilt lifts the eye by its rise and leaves the standoff alone. Held past the 6.0
                 // band the eye climbs on against the band's pull and eases back on release, as the
@@ -1398,7 +1487,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 }
             } else if let (true, Some(terrain)) = (trail.recovering, terrain) {
                 // Recovery replaces the band for the frame. The terrain test waits until it ends.
-                keep_clearance(e, trail.recover(e, pivot, dt), pivot, &terrain)
+                keep_clearance(
+                    start.unwrap_or(e),
+                    trail.recover(e, pivot, dt),
+                    pivot,
+                    &terrain,
+                )
             } else {
                 let (eye, height) = follow_free_eye_band(
                     e,
@@ -1422,7 +1516,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 eye_holdoff = height.holdoff;
                 match terrain {
                     Some(terrain) => meet_terrain(
-                        e,
+                        start.unwrap_or(e),
                         eye,
                         pivot,
                         eye_holdoff,
@@ -1597,6 +1691,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         feet: Some(player_pos),
         seat_drop,
         placement: placement.filter(|_| settled.is_none()),
+        event_return,
     };
     chase.snap_to_anchor = false;
 }
@@ -2086,6 +2181,10 @@ pub fn draw_camera_collision_debug(
 
 #[cfg(test)]
 mod chase_swing_tests;
+#[cfg(test)]
+mod event_return_tests;
+#[cfg(test)]
+mod lift_tests;
 #[cfg(test)]
 mod route_seed_tests;
 #[cfg(test)]

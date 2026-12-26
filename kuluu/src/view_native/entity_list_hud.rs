@@ -183,10 +183,9 @@ pub fn entity_list_wheel_system(
 /// `&mut Text` queries disjoint (B0001): the header row does not carry
 /// EntityListRow. The target rectangle is the row slot holding the targeted
 /// entity, if it is on the visible page; a stale id (target despawned)
-/// matches nothing. Claim state is read live off the table record: it flips
-/// on every UPDATE_STATUS update (s2c 0x0E,
-/// research/XiPackets/world/server/0x000E) and this panel re-reads at 5 Hz,
-/// so a flip shows up within one refresh.
+/// matches nothing. Claim state is read live off the table record, which the
+/// session updates from the server's entity packets (s2c 0x00E), so a flip
+/// shows up within one refresh.
 pub fn update_entity_list_hud(
     panels: Res<HudPanels>,
     time: Res<Time>,

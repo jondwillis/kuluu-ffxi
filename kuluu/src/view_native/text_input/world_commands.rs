@@ -6,19 +6,23 @@ use super::engaged_action_menu::EngagedActionMenuOwner;
 use super::provider_menu::ProviderMenuAction;
 use super::unity::UnityNames;
 use super::*;
+use crate::recent_tell_store::RecentTells;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
 use kuluu_render::hud::world_commands::{
-    chat_detail_tint, command_rows, pearl_colour, ChatModeDetail, ChatModeDetails, DismountAnswer,
-    WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable, WorldCommandsRight,
-    WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM, MAGIC_ALL,
-    MAGIC_CATEGORIES, MAGIC_TRUST,
+    chat_detail_tint, command_rows, pearl_colour, ChatDetailTint, ChatModeDetail, ChatModeDetails,
+    DismountAnswer, WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable,
+    WorldCommandsRight, WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM,
+    MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
 };
 use kuluu_render::input_mode::{
     ChatComposeChannel, CommandsChatReturn, DefaultChatMode, WorldCommandsCaller,
     WorldCommandsEntry,
 };
+
+mod tell_row;
+use tell_row::tell_recipient;
 
 const OWNER: MenuProviderId = MenuProviderId("world-commands");
 
@@ -40,6 +44,8 @@ struct State {
     session: Option<CommandsContext>,
     chat_context: Option<((u32, u64, u64), u64)>,
     chat_available: Option<[bool; 3]>,
+    /// How far Right has stepped the Tell row since the chat modes opened.
+    tell_step: usize,
 }
 
 #[derive(SystemParam)]
@@ -324,6 +330,13 @@ fn publish(
         availability
             .as_deref()
             .map_or_else(Default::default, |source| {
+                let tell = tell_recipient(
+                    state.tell_step,
+                    capabilities.chat.as_deref(),
+                    chat_text.tells.as_deref(),
+                    snapshot,
+                    context.target,
+                );
                 chat_details(
                     source,
                     chat_available,
@@ -333,7 +346,7 @@ fn publish(
                         .and_then(|preference| preference.0),
                     chat_text.names.as_deref(),
                     snapshot,
-                    context.target,
+                    tell,
                 )
             })
     } else {
@@ -401,6 +414,7 @@ struct ChatDetailSources<'w> {
     preference: Option<Res<'w, UnityChatPreference>>,
     names: Option<Res<'w, UnityNames>>,
     details: Option<ResMut<'w, ChatModeDetails>>,
+    tells: Option<Res<'w, RecentTells>>,
 }
 
 impl ChatDetailSources<'_> {
@@ -424,7 +438,7 @@ fn chat_details(
     preference: Option<bool>,
     names: Option<&UnityNames>,
     snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
-    target: Option<u32>,
+    tell: Option<(String, ChatDetailTint)>,
 ) -> ChatModeDetails {
     let detail = |text: &str, tint, pearl| ChatModeDetail {
         text: text.into(),
@@ -477,16 +491,7 @@ fn chat_details(
         )),
     };
     details.extend(unity.map(|row| (WorldChatMode::Unity, row)));
-    let recipient = target
-        .and_then(entity)
-        .and_then(|entity| entity.name.as_deref())
-        .filter(|name| !name.is_empty());
-    details.extend(recipient.map(|name| {
-        (
-            WorldChatMode::Tell,
-            detail(name, chat_detail_tint::TELL, None),
-        )
-    }));
+    details.extend(tell.map(|(name, tint)| (WorldChatMode::Tell, detail(&name, tint, None))));
     ChatModeDetails(details)
 }
 
@@ -633,6 +638,7 @@ struct CommandEffects<'w> {
     bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
     availability: Option<Res<'w, SelfChatAvailability>>,
+    recent_tells: Option<ResMut<'w, RecentTells>>,
     key_handoff: Option<ResMut<'w, super::chat::ChatKeyHandoff>>,
     feedback: MessageWriter<'w, crate::view_native::command_feedback::CommandFeedbackEmitted>,
 }
@@ -827,7 +833,7 @@ fn effects(
     mut right: MessageReader<WorldCommandsRight>,
     providers: Option<Res<MenuProviders>>,
     mut mode: ResMut<InputMode>,
-    state: Res<State>,
+    mut state: ResMut<State>,
     mut scene: ResMut<SceneState>,
     target: Res<Target>,
     mut writers: CommandEffects,
@@ -901,11 +907,32 @@ fn effects(
             let Some(chat_mode) = WorldChatMode::from_id(row.id) else {
                 continue;
             };
+            if sideways {
+                if chat_mode == WorldChatMode::Tell {
+                    state.tell_step = state.tell_step.wrapping_add(1);
+                }
+                continue;
+            }
             let next = match chat_mode {
                 WorldChatMode::Say => Some(ChatComposeChannel::Say),
                 WorldChatMode::Party => Some(ChatComposeChannel::Party),
                 WorldChatMode::Shout => Some(ChatComposeChannel::Shout),
-                WorldChatMode::Tell => None,
+                // With no name to show, confirm leaves the mode alone.
+                WorldChatMode::Tell => {
+                    let shown = tell_recipient(
+                        state.tell_step,
+                        Some(&*default_chat),
+                        writers.recent_tells.as_deref(),
+                        Some(&scene.snapshot),
+                        session.target,
+                    );
+                    shown
+                        .zip(writers.recent_tells.as_deref_mut())
+                        .map(|((name, _), tells)| {
+                            tells.set_mode_name(name);
+                            ChatComposeChannel::Tell
+                        })
+                }
                 WorldChatMode::Linkshell1
                     if writers
                         .availability
@@ -1001,6 +1028,7 @@ fn effects(
                     .is_some()
                 {
                     stack.world_commands_caller = Some(WorldCommandsCaller::ChatModes);
+                    state.tell_step = 0;
                     stack.push_side(MenuKind::Provided {
                         route: MenuRoute::WorldCommands,
                         page: CHAT_MODES,
@@ -1079,6 +1107,26 @@ pub(super) mod fixture {
     pub const FAR_MOB: u32 = 8;
     pub const DOOR: u32 = 9;
     pub const ZONE_GENERATION: u64 = 7;
+
+    pub fn chat_sources() -> kuluu_snapshot::SelfChatSources {
+        use kuluu_snapshot::{
+            ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
+        };
+        kuluu_snapshot::SelfChatSources {
+            self_id: 3,
+            zone_generation: 7,
+            epoch: 1,
+            revision: 1,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::initialized(ChatLinkshellReference::default()),
+                item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::initialized(0),
+            unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
+        }
+    }
 
     pub fn commands_app() -> (App, Receiver<AgentCommand>) {
         commands_app_with(true)
@@ -1373,7 +1421,7 @@ mod tests {
             Some(false),
             Some(&names),
             Some(&snapshot),
-            Some(7),
+            tell_recipient(0, None, None, Some(&snapshot), Some(7)),
         );
         let ls1 = details.get(WorldChatMode::Linkshell1).unwrap();
         assert_eq!(ls1.text, "Surveyls");
@@ -2080,25 +2128,6 @@ mod tests {
         }
     }
 
-    fn chat_sources() -> kuluu_snapshot::SelfChatSources {
-        use kuluu_snapshot::{
-            ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
-        };
-        kuluu_snapshot::SelfChatSources {
-            self_id: 3,
-            zone_generation: 7,
-            epoch: 1,
-            revision: 1,
-            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
-                reference: ChatSourceValue::initialized(ChatLinkshellReference::default()),
-                item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
-            }),
-            linkshell_bypass: ChatSourceValue::initialized(0),
-            unity_affiliation: ChatSourceValue::initialized(0),
-            unity_ready: ChatSourceValue::initialized(false),
-            unity_chat_preference: ChatSourceValue::initialized(0),
-        }
-    }
     fn canonical_chat_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         canonical_chat_app_with_families(true, true)
     }

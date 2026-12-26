@@ -102,6 +102,17 @@ pub fn dispatch_job_change_effect(
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+/// Marks a routine of the job-change DAT, which a released held look ends
+/// ([`kuluu_render_actors::held_look_change`]).
+pub(super) fn mark_job_change_routine(file_id: u32, active: ActiveScheduler) -> ActiveScheduler {
+    if file_id == JOB_CHANGE_EFFECT_DAT_ID {
+        active.ending_on_held_look()
+    } else {
+        active
+    }
+}
+
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod job_change_tests {
     use super::*;
@@ -190,6 +201,14 @@ mod job_change_tests {
         let mut app = app_with(&[MOOGLE]);
         start(&mut app, PLAYER);
         assert!(pending(&app).is_empty());
+    }
+
+    #[test]
+    fn only_the_job_change_file_marks_its_routine_to_end_on_a_held_look() {
+        let routine = || ActiveScheduler::from_scheduler(&Default::default());
+        let other = JOB_CHANGE_EFFECT_DAT_ID + 1;
+        assert!(!mark_job_change_routine(other, routine()).ends_on_held_look());
+        assert!(mark_job_change_routine(JOB_CHANGE_EFFECT_DAT_ID, routine()).ends_on_held_look());
     }
 
     /// Install-gated: the file id resolves to ROM/16/100.DAT, and its `main` carries the

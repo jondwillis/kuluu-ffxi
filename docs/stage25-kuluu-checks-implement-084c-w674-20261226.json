@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-26",
+  "actor": "implement-084c-w674",
+  "kuluu": "kuluu-01b8d8a1f (branch implement-084c-stage25)",
+  "control": "kuluu-1aa804447 (published code)",
+  "server": "local LSB slot 3",
+  "reference": "stored halves only; no reference launch",
+  "evidence": "artifacts/implement-084c-w674/",
+  "regressions": "none found",
+  "w7r7_68_entity_partial_updates": {
+    "walk": "zones 230, 235, 246 and 100, plus Carbuncle and a trust: same drawn entities as the control in 230, 235 and 246; zone 100 differs only in roaming mob ids and new pet ids",
+    "server_truth": "spawned mobs within 50 yalms matched the client in 9 of 9 rounds",
+    "injected_zone_234": "after 0x30 both actors hidden and Tab skips them; after a partial the unknown actor is not created and the known actor is redrawn within 2 s at the server position; same for zero-body and model-body partials",
+    "reference_half": "docs/despawn-partial-update-paired-observations-20261226.md",
+    "verdict": "matched"
+  },
+  "dwfc_4_33_offscreen_particle_boxes": {
+    "zone_273_counts": {
+      "x254.3": {"tps1": 0, "tsb0": 0, "gr00": 1, "tps0": "7-9"},
+      "x239.3": {"tps1": "4-5", "tsb0": "27-30", "gr00": 1, "tps0": "7-8"},
+      "x269.3": {"tps1": "4-5", "tsb0": "28-31", "gr00": 1}
+    },
+    "regression_zones": [230, 231, 235, 237, 238, 245, 190, 143, 106, 100],
+    "regression": "each zone generator that was live only in the control came back when aimed at or approached; the remaining differences are routine or phase generators that are intermittent in the control too. Not re-tested one by one: hl22 and Rp19 in zone 237",
+    "verdict": "matched"
+  },
+  "fk50_205_mounted_pivot": {
+    "pose": "!pos -342 -10 -154 235, focal 350, pitch 0.3587, distance 4",
+    "eye_above_feet_yalms": {
+      "hume_male_foot": 2.6398,
+      "hume_male_chocobo": 2.7598,
+      "hume_male_raptor_no_reference": 2.7958,
+      "hume_male_after_dismount": 2.6398,
+      "galka_foot": 2.9998,
+      "galka_chocobo": 3.2998
+    },
+    "nameplate_bottom_px_of_720": {"kuluu": 27, "reference": 23, "screen_height_difference": 0.0056},
+    "reference_half": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
+    "verdict": "matched"
+  },
+  "ucg3_26_zone_change_flash": {
+    "bursts_30fps": "two !zone 230, one !zone 220, a Mog House walk-in and walk-out, a door zone line, a Home Point teleport",
+    "result": "no flat non-black frame before black and no (?-?)",
+    "black_frames": {"mog_house_in": {"kuluu": 91, "control": 90}, "mog_house_out": {"kuluu": 132, "control": 120}, "door": 59, "home_point": 51},
+    "reference_half": "none recorded; no scorecard row"
+  },
+  "7m8_27_14_character_create_delete": {
+    "create": "Galka, face 6B, size L, Black Mage, Windurst: name check, register and database values all correct",
+    "second_create": "Hume male, Black Mage, Windurst, for the opening cutscene",
+    "delete": "both characters deleted; the roster returned to 3",
+    "login": "slot 1, slot 2 and slot 4",
+    "opening_cutscene": "event 367 played with narration, camera and dialogue. The local server sets XI_MAIN_NEW_CHARACTER_CUTSCENE=0, so the trial set the value and the quest variable at run time",
+    "observed_not_judged": [
+      "during event 367 the lower screen was one flat blue colour from about 12 s to 16 s; no reference or control frame compared",
+      "one /logout about 7 minutes after sign-in ended in FFXI-3101 (connect log: session requested without a valid session hash); a /logout about 3 minutes after sign-in returned to the lobby menu"
+    ]
+  },
+  "f6s0_32_1_8_title_aspect": "not scored: the user made the setting an intentional difference and kuluu-next-vxne.91 removes it",
+  "f6s0_32_1_5_title_music_volume": "not checked live; commit d8ea0ba71 is the only title_config change since the control"
+}

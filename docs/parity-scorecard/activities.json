@@ -881,6 +881,16 @@
    "bead": "kuluu-next-4zobj",
    "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race scene, zone 70 event 210: chocobos under the riders and names in the announcer rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26, Kuluu 01b8d8a1f: riders have no chocobos. The empty names come from the fixture, which sends no 0x05D strings. Fix 19659ff50 is in build 5434f66d7 and waits for its check.",
+   "bead": "kuluu-next-f6s0.27.5.5",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json",
+   "identity": "november"
   }
  ]
 }

@@ -4,16 +4,18 @@
 //! `sendMenu(xi.menuType.SHOP)` (vendor/server/scripts/globals/shop.lua
 //! `xi.shop.general`), and the server refuses SHOP_BUY outright while the
 //! character is InEvent (vendor/server/src/map/packets/c2s/0x083_shop_buy.cpp
-//! validate). There is likewise no close-shop packet — c2s 0x082 SHOP_REQ is
-//! deprecated and GM-only (research/XiPackets client 0x0082) — so the window
-//! opens on s2c 0x03E and closes entirely on the client's say-so. The server
-//! may pop the list with s2c 0x040, which returns the window to the Buy/Sell
-//! picker without closing it; the rows stay for a later Buy selection.
+//! validate). There is likewise no close-shop packet the server handles, so the
+//! window opens on s2c 0x03E and closes entirely on the client's say-so.
+//! Unverified: that the reference sends nothing on close. Check: capture its
+//! packets while a shop closes. The server may pop the list with s2c 0x040, which
+//! returns the window to the Buy/Sell picker without closing it; the rows stay for
+//! a later Buy selection.
 //!
-//! Retail splits the window across four menu primitives — `shop`, `shopmain`,
-//! `shopbuy`, `shopsell` (unverified implementation history: research/XIClient
-//! src/XIClient/source/UI/Windows/PrimMng.cpp) — which is the Buy/Sell picker
-//! parented over a ware list and a per-side confirm box modelled here.
+//! The reference opens `shopmain` for the Buy/Sell picker and `shop` for the Buy
+//! list (docs/packet-handlers-implement-846d-w4-20261220.json), and its menu set
+//! also names `shopbuy` and `shopsell`
+//! (docs/feature-census-menu-telemetry.json). Modelled here is the Buy/Sell picker
+//! parented over a ware list and a per-side confirm box.
 
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
@@ -40,8 +42,9 @@ use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
 
-/// `ShopNo` in c2s 0x083 SHOP_BUY. The reference client never (unverified lead) sets it and the
-/// server never reads it (research/XiPackets client 0x0083 ShopNo).
+/// `ShopNo` in c2s 0x083 SHOP_BUY, which the server declares and does not read
+/// (vendor/server/src/map/packets/c2s/0x083_shop_buy.h). Unverified: the value the
+/// reference sends. Check: capture its SHOP_BUY.
 pub const SHOP_NO: u16 = 0;
 
 /// How far the player may drift from the vendor before the window closes. LSB

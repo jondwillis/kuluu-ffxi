@@ -255,10 +255,20 @@ fn unity_accolades(snapshot: &kuluu_snapshot::SceneSnapshot) -> u32 {
     snapshot.unity_info.unity_points.unwrap_or(0)
 }
 
+/// The leading bytes of the completed set that Number Completed counts, so
+/// objective ids from 2968 up are left out (docs/roe-data-sources-20261215.md,
+/// "Header values").
+const COUNTED_COMPLETED_BYTES: usize = 371;
+
 /// The Records of Eminence block beside the root rows.
 fn root_view(roe: &RoeState, current: usize, unity_accolades: u32) -> QuestsRootView {
     let currencies = roe.currencies.unwrap_or_default();
-    let completed: u32 = roe.completed.iter().map(|byte| byte.count_ones()).sum();
+    let completed: u32 = roe
+        .completed
+        .iter()
+        .take(COUNTED_COMPLETED_BYTES)
+        .map(|byte| byte.count_ones())
+        .sum();
     let counters = [
         ("Plaudits", currencies.plaudits.into()),
         ("Sparks", currencies.sparks),
@@ -599,6 +609,23 @@ mod tests {
         assert_eq!(
             values(root_view(&roe, 2, 300)),
             ["2/30", "789", "1234", "300", "56", "0"]
+        );
+    }
+
+    #[test]
+    fn number_completed_stops_at_the_counted_bytes() {
+        let mut completed = vec![0u8; RoeState::COMPLETED_BYTES];
+        for id in [1usize, COUNTED_COMPLETED_BYTES * 8 - 1, 4044] {
+            completed[id >> 3] |= 1 << (id & 7);
+        }
+        let roe = RoeState {
+            completed,
+            ..default()
+        };
+        let view = root_view(&roe, 0, 0);
+        assert_eq!(
+            view.counters.last(),
+            Some(&("Number Completed".to_owned(), "2".to_owned()))
         );
     }
 

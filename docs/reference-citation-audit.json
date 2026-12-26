@@ -13554,7 +13554,8 @@
       ],
       "files": [
         {
-          "path": "kuluu-render/src/graphics/settings.rs",
+          "path": "kuluu-render-gfx/src/graphics/settings.rs",
+          "snapshot_path": "kuluu-render/src/graphics/settings.rs",
           "sha256": "11adb157131b4d9e02e295c932a1b9f40c9780c5e88f6524ad76b7cc2bc3a0ac",
           "citations": [
             {
@@ -13603,6 +13604,7 @@
         },
         {
           "path": "kuluu-render/src/hud/action_model.rs",
+          "removed_by_commit": "bcb24f411",
           "sha256": "dfcc6e4b7a4b2b799c67fe33c294d954956e57494051c62912665699fa4e7679",
           "citations": [
             {
@@ -13629,7 +13631,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/dialog.rs",
+          "path": "kuluu-render-windows/src/hud/dialog.rs",
+          "snapshot_path": "kuluu-render/src/hud/dialog.rs",
           "sha256": "914d6530c775a8b2548e8acf9154c8f861ca644ca22ab0d36aa4e947fe1ebab1",
           "citations": [
             {
@@ -13649,7 +13652,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/item_detail.rs",
+          "path": "kuluu-render-windows/src/hud/item_detail.rs",
+          "snapshot_path": "kuluu-render/src/hud/item_detail.rs",
           "sha256": "1fbb0b09ef05ad6733872f70655b269112879559134297f4bcae867df8de8dbe",
           "citations": [
             {
@@ -13662,7 +13666,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/map_screen.rs",
+          "path": "kuluu-render-windows/src/hud/map_screen.rs",
+          "snapshot_path": "kuluu-render/src/hud/map_screen.rs",
           "sha256": "842af54967c0c6e3a4c1b4ed00f2e2c70091d9d9f15657723f832d47197dfdbc",
           "citations": [
             {
@@ -13703,7 +13708,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/shop.rs",
+          "path": "kuluu-render-windows/src/hud/shop.rs",
+          "snapshot_path": "kuluu-render/src/hud/shop.rs",
           "sha256": "d95d7dad56640e8e298a49e2d995a37a983615ca5e476a28cdcafa9c6b4db5c7",
           "citations": [
             {
@@ -13730,7 +13736,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/weather_icon.rs",
+          "path": "kuluu-render-windows/src/hud/weather_icon.rs",
+          "snapshot_path": "kuluu-render/src/hud/weather_icon.rs",
           "sha256": "eb52e1b50f5b853e6f57fe053cba939470cacc4b8fdf2d1650c328f4f1e7f07a",
           "citations": [
             {
@@ -13757,7 +13764,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/hud/zone_flash.rs",
+          "path": "kuluu-render-windows/src/hud/zone_flash.rs",
+          "snapshot_path": "kuluu-render/src/hud/zone_flash.rs",
           "sha256": "63a0eadb1ddd200ce5108546803266e8f7b56a0815f82335d3225de1b3dcbf72",
           "citations": [
             {
@@ -13770,7 +13778,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_billboard.rs",
+          "path": "kuluu-render-world/src/nameplate_billboard.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_billboard.rs",
           "sha256": "d499fd2c04bbd171d39fa159034914f3d9de9cd014677169833638fe4f44614e",
           "citations": [
             {
@@ -13860,7 +13869,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_color.rs",
+          "path": "kuluu-render-ui/src/nameplate_color.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_color.rs",
           "sha256": "276d8b55b0a3e1ab079636059f316a45f5a160ff9196cab918cf6133effae16c",
           "citations": [
             {
@@ -13936,7 +13946,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_final_pass.rs",
+          "path": "kuluu-render-world/src/nameplate_final_pass.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_final_pass.rs",
           "sha256": "0611d6ead245f219feb846198d411e000a030db49a3fed1b45cf916b0c24d3ea",
           "citations": [
             {
@@ -13949,7 +13960,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_icons.rs",
+          "path": "kuluu-render-world/src/nameplate_icons.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_icons.rs",
           "sha256": "53ee98fc2c419d8281965379b6a76d4266d1a7637f84a39605178fe84fc573dc",
           "citations": [
             {
@@ -13962,7 +13974,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_marker.rs",
+          "path": "kuluu-render-ui/src/nameplate_marker.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_marker.rs",
           "sha256": "141fa755ff3e6fc05446ce87ffb4a6b90d060cda25b4f915db132fe9b0105398",
           "citations": [
             {
@@ -14010,7 +14023,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/nameplate_overlay.rs",
+          "path": "kuluu-render-core/src/nameplate_overlay.rs",
+          "snapshot_path": "kuluu-render/src/nameplate_overlay.rs",
           "sha256": "6dca3789ab9e11a61dcf7f2b3496e1438c986f78ce5fd9d36839ade274b2b9ef",
           "citations": [
             {
@@ -14023,7 +14037,8 @@
           ]
         },
         {
-          "path": "kuluu-render/src/target_cursor.rs",
+          "path": "kuluu-render-world/src/target_cursor.rs",
+          "snapshot_path": "kuluu-render/src/target_cursor.rs",
           "sha256": "2ddcddafd722aea726c2c88be2f1e56c302e0a2959bb46818390adb367fb914d",
           "citations": [
             {

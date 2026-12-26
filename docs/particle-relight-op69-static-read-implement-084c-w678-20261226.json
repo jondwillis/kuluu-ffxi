@@ -1,0 +1,114 @@
+{
+ "actor": "implement-084c-w678",
+ "recorded": "2026-12-26",
+ "bead": "kuluu-next-fk50.15.3",
+ "label": "Static reading and DAT census of the per-frame relight (sec3 0x69) and the colour save (sec2 0x91). No client was launched.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "install": "build/game-installs/30261102_0"
+ },
+ "certainty_labels": "read = seen in the reference instructions or DAT bytes; calculated = derived from read values; inferred = not directly established",
+ "handlers": {
+  "sec2_0x91": {
+   "address": "0x1004f757",
+   "rule": "Copies the element's whole colour word, as it stands at that point of the creation script, to the element slot named in the op word. It reads no light and does not read its payload word.",
+   "basis": "read"
+  },
+  "sec3_0x69": {
+   "address": "0x1004aa28",
+   "rules": [
+    {
+     "rule": "Writes red, green and blue. It never writes the alpha byte.",
+     "basis": "read"
+    },
+    {
+     "rule": "The source is the colour in the slot of the op word, not the element's current colour, so nothing accumulates.",
+     "basis": "read"
+    },
+    {
+     "rule": "Light term: A = sun entity light + entity ambient; B = moon entity light + entity ambient. B is used when the moon test passes and its squared length is greater than that of A, otherwise A. The moon test is the one of op 0x90: outdoor record, with the two zone exceptions 182 and 132.",
+     "basis": "read; same accessors as op 0x90 (0x1004f5ac)"
+    },
+    {
+     "rule": "The term belongs to the zone-wide environment node. No element or generator position enters it.",
+     "basis": "read"
+    },
+    {
+     "rule": "Each byte is source x term, truncated. Below 0 it is 0. Above 255 there is no clamp; the low 8 bits stay.",
+     "basis": "read"
+    },
+    {
+     "rule": "With no environment manager the op writes nothing and the element keeps the colour it has.",
+     "basis": "read"
+    }
+   ]
+  },
+  "sec3_0x18_to_0x1A": {
+   "address": "0x1004bc69 and the two after it",
+   "rule": "Replaces one colour channel with the track sample. The start value of the opening segment is a slot value that creation ops 0x2A to 0x2C (0x1005065f on) take from the element's colour at birth. With op 0x91 that colour is not lit.",
+   "basis": "read"
+  },
+  "sec3_0x0B": {
+   "address": "0x1004d808",
+   "rule": "Steps all four colour bytes of the current colour.",
+   "basis": "read"
+  }
+ },
+ "order": {
+  "rule": "The per-frame script runs its ops in DAT order.",
+  "basis": "read (loop 0x1004a9e1, next op 0x1004b87e)",
+  "shipped_order": "In every one of the 8421 generators 0x0B and 0x0C come before 0x69, and 0x18 to 0x1A and 0x3C to 0x3E come after it.",
+  "shipped_basis": "read (census)",
+  "result": "0x69 discards the red, green and blue of 0x0B and keeps its alpha step. A colour track or time-of-day colour then replaces the lit channel, so that channel shows no zone light.",
+  "result_basis": "calculated",
+  "creation_order": "0x91 follows every colour setup op 0x16 to 0x1A in all 8421, so it saves the colour with its random draws.",
+  "creation_basis": "read (census)"
+ },
+ "census": {
+  "generators_0x91": 8421,
+  "generators_0x69": 8421,
+  "both": 8421,
+  "same_slot_and_word_0": "all, one record each",
+  "files": 757,
+  "with_0x0B": 243,
+  "with_colour_track": 31,
+  "with_time_of_day_colour": 85,
+  "zone_files": 66,
+  "zone_file_generators": 4539,
+  "evidence": [
+   "artifacts/implement-084c-w678/op69-census.txt",
+   "artifacts/implement-084c-w678/op69-by-file.json",
+   "artifacts/implement-084c-w678/zones.txt"
+  ]
+ },
+ "light_not_valid_at_birth": {
+  "answer": "Op 0x91 reads no light, so the state of the zone light at birth does not matter. The next 0x69 lights the saved colour. No separate rule is needed.",
+  "basis": "read",
+  "kuluu_before": "Kuluu lit such an element once at birth. An endless element born while its zone light was absent kept the authored colour for good. That the six Reisenjima sheets were born in that state stays inferred; it no longer decides the drawn colour.",
+  "first_drawn_frame": "The reference draws no element before its first update (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json). Kuluu can draw a zone element in its birth frame, so it also applies the relight at birth."
+ },
+ "recheck_matched_rows": {
+  "generator_named_in_the_row": [
+   "Kazham sea surface sheets (t_ka effe/sea sea1 and sea2, generator op 0x91 word 0) take the weather entity light: element colour (TFACTOR) at Vana 15:58, weather suny",
+   "s2c 0x039 !entityvisual e1cl in Kamihr Drifts (zone 267) starts the iced/e1cl routine and its km2x generators",
+   "Mamook: saka fish particles swim on their point-list path"
+  ],
+  "relit_generators_in_the_scene": [
+   "Attohwa Chasm (zone 7) sky band beside the dark-smoke pit by day, front camera (700..1000, 0..100 of 1280x720), fine weather, Vana 11:30-12:05",
+   "Attohwa Chasm (zone 7) pit walls, floor and actor lighting by daylight beside the mm05 pit",
+   "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128",
+   "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
+   "Zone 291 Reisenjima: distant dome hill and water west of the open-sky pose (-250 -85 430)",
+   "Zone 44 Abdhaljs Isle-Purgonorgo terrain colour at Vana 9:12 from the !zone spawn: sand, shallow water, pier and rock under the red terrain sun",
+   "Nashmau (53, 0 0 -60 facing -z): far water and skyline with tiles past the zone draw distance"
+  ],
+  "by_generator_name_only": [
+   "Survival Guide: discounted fare departure effect and fade timing (ho00; the match to file 87256 is inferred)"
+  ],
+  "different_rows": [
+   "Reisenjima river rp01 pose: water surface colour"
+  ],
+  "basis": "The scene list is matched by zone and place, not by a census of the live elements in each frame (inferred)."
+ }
+}

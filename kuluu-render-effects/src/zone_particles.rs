@@ -572,8 +572,8 @@ mod tests {
             assert!(d.def.fog_enabled);
             assert!(!d.def.depth_write);
             assert!(
-                d.def.environment_lit,
-                "op 0x91 word 0 lights the smoke colour"
+                d.def.environment_relit,
+                "ops 0x91 and 0x69 light the smoke colour at each update"
             );
             assert!(crate::ffxi_particle_material::d3m_reverse_subtract_blend(
                 &d.def,
