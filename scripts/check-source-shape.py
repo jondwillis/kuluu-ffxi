@@ -101,6 +101,7 @@ ABSOLUTE_NODE_REASONS = {
         "item_grid": "slot name and stack count drawn over the cell's icon",
         "item_grid/count_art": "digit art drawn from its own coordinates",
         "item_screen": "continue mark in the detail card's corner, which takes no card row",
+        "macro_editor": "book Options window standing beside its list row",
         "map_party_markers": "pins placed at map coordinates",
         "map_screen": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
         "map_screen/marker_menu": "page arrows and slot menu standing outside the Markers frame",

@@ -310,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 253
+    "kuluu-render-windows": 250
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -370,7 +370,7 @@
     "kuluu-render-windows/src/hud/log_view.rs": 2,
     "kuluu-render-windows/src/hud/logout_countdown.rs": 1,
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
-    "kuluu-render-windows/src/hud/macro_editor.rs": 4,
+    "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/map_party_markers.rs": 1,
     "kuluu-render-windows/src/hud/map_screen.rs": 6,
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": 2,
@@ -443,6 +443,7 @@
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
+    "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
     "kuluu-render-windows/src/hud/map_party_markers.rs": "pins placed at map coordinates",
     "kuluu-render-windows/src/hud/map_screen.rs": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": "page arrows and slot menu standing outside the Markers frame",
