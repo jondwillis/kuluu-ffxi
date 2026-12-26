@@ -28,7 +28,7 @@ const GRAPH_BG: Color = Color::srgb(0.08, 0.08, 0.10);
 
 /// `FFXI_PERF_TRACE` logs one `perf: frame` line per frame, independent of the
 /// coalesced spike warnings, and turns on main-thread CPU timing without the panel.
-fn trace_frames_enabled() -> bool {
+pub(crate) fn trace_frames_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| std::env::var_os("FFXI_PERF_TRACE").is_some())
 }

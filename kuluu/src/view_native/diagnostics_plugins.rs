@@ -107,7 +107,7 @@ impl Plugin for PerfInstrumentationPlugin {
                 .run_if(in_state(AppPhase::InGame)),
         );
 
-        if std::env::var_os("FFXI_GPU_TIMING").is_some() {
+        if std::env::var_os("FFXI_GPU_TIMING").is_some() || perf_hud::trace_frames_enabled() {
             if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
                 render_app.add_systems(bevy::render::ExtractSchedule, log_pipeline_compiles);
             }
@@ -262,17 +262,52 @@ impl Plugin for CaptureFacilitiesPlugin {
 // correlated against `perf: frame spike` lines to confirm/deny first-use compilation as the cause.
 fn log_pipeline_compiles(
     cache: Res<bevy::render::render_resource::PipelineCache>,
-    mut prev_ready: Local<usize>,
+    mut logged: Local<std::collections::HashSet<usize>>,
 ) {
     use bevy::render::render_resource::CachedPipelineState;
-    let ready = cache
+    let fresh: Vec<_> = cache
         .pipelines()
-        .filter(|p| matches!(p.state, CachedPipelineState::Ok(_)))
-        .count();
-    if ready > *prev_ready {
-        warn!(target: "perf", "pipeline: +{} compiled (total {ready})", ready - *prev_ready);
+        .enumerate()
+        .filter(|(i, p)| matches!(p.state, CachedPipelineState::Ok(_)) && !logged.contains(i))
+        .collect();
+    for (i, pipeline) in &fresh {
+        logged.insert(*i);
+        warn!(target: "perf", "pipeline #{i} {}", describe_pipeline(&pipeline.descriptor));
     }
-    *prev_ready = ready;
+    if !fresh.is_empty() {
+        warn!(target: "perf", "pipeline: +{} compiled (total {})", fresh.len(), logged.len());
+    }
+}
+
+/// One line naming what sets a render pipeline apart: label, vertex shader,
+/// shader defs, colour blend and depth state.
+fn describe_pipeline(descriptor: &bevy::render::render_resource::PipelineDescriptor) -> String {
+    use bevy::render::render_resource::PipelineDescriptor;
+    let PipelineDescriptor::RenderPipelineDescriptor(render) = descriptor else {
+        return "compute or mesh".to_string();
+    };
+    let shader = render
+        .vertex
+        .shader
+        .path()
+        .map(ToString::to_string)
+        .unwrap_or_default();
+    let fragment = render.fragment.as_ref();
+    let blend: Vec<_> = fragment
+        .map(|f| f.targets.iter().flatten().map(|t| t.blend).collect())
+        .unwrap_or_default();
+    format!(
+        "{:?} [{shader}] vdefs={:?} fdefs={:?} blend={blend:?} depth={:?} cull={:?} samples={}",
+        render.label.as_deref().unwrap_or(""),
+        render.vertex.shader_defs,
+        fragment.map(|f| &f.shader_defs),
+        render
+            .depth_stencil
+            .as_ref()
+            .map(|d| (d.depth_write_enabled, d.depth_compare)),
+        render.primitive.cull_mode,
+        render.multisample.count,
+    )
 }
 
 // The perf HUD's cpu/late marks stop at the main app's Last schedule; these three fences split the

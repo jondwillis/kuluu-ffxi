@@ -1,0 +1,14 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-w7r7.158",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w109",
+ "scope": "Kuluu only, Mac mini, host not quiet. No reference client ran.",
+ "identity": {"before": "87d7505a4 plus the labelled pipeline log", "after": "642552714", "launch": "run-client.py --timing, FFXI_PERF_TRACE=1", "server": "xi-trial, GM-staged garuda 16838674 in zone 15"},
+ "method": "Longest frame and new pipelines from the hpp=0 receipt to +3 s. A cold Metal shader cache is forced with MTL_SHADER_CACHE_SIZE=0; with a warm cache the unfixed client does not stall.",
+ "before": {"first_death_max_ms": [554, 661], "second_death_max_ms": 44, "warm_cache_first_death_max_ms": [62, 43], "pipelines_at_death": "skinned_ffxi FFXI_BODY_OVERLAY x2 (strip and list), distortion_field, distortion_copy"},
+ "after": {"cold_first_death_max_ms": [43, 99, 71], "cold_second_death_max_ms": 43, "new_pipelines_at_death": 0, "warm_cache_first_death_max_ms": 43},
+ "zone_in": {"warm_cache_sum_of_frames_over_100ms_s": {"before": 2.1, "after": 2.75}, "samples": "one each", "added_pipelines_by_launch_total": {"before": 89, "after": 107}},
+ "not_fixed": "First spell effects still compile ffxi_byte_space particle pipelines in the frame: Protect V 324 ms before and 359 ms after, Fire IV 220 ms after (cold cache). The particle material needs its own warm set.",
+ "evidence": "artifacts/implement-d433-w109/"
+}
