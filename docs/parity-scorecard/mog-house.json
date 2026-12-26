@@ -1336,11 +1336,10 @@
   {
    "family": "mog-house",
    "scenario": "Zone line: black hold shows no lit frame before the fade-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "One of two walked Mog House entries showed one frame of the empty scene with HUD during the black hold (Kuluu 9384f23fa). Stored reference fade captures show none.",
+   "status": "matched",
+   "reason": "2026-12-26 Kuluu 2c3750874 at 30 FPS: five walked Mog House entries, five walked outdoor zone lines and two Mog House exits show no lit frame inside the black hold, as the stored reference captures.",
    "bead": "kuluu-next-4aus2",
-   "evidence": "docs/zone-arrival-fade-curve-kuluu-implement-d433-w92-20261226.json",
+   "evidence": "docs/zone-line-black-hold-kuluu-implement-d433-w98-20261226.json",
    "identity": "november"
   }
  ]
