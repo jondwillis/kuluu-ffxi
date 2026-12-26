@@ -1000,12 +1000,11 @@
   {
    "family": "items",
    "scenario": "Items list: Evolith name colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the Evolith name white; Kuluu 5434f66d7 draws it grey.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: Evolith names with three extdata values are white, on and off the cursor.",
    "bead": "kuluu-next-zdd.140",
-   "evidence": "artifacts/implement-084c-w694/evolith_name_colour.png",
-   "identity": "november"
+   "evidence": "docs/evolith-name-colour-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   }
  ]
 }
