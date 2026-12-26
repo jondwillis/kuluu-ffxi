@@ -4118,7 +4118,7 @@ mod tests {
     fn the_item_and_exchange_windows_draw_over_the_target_panel() {
         use bevy::ecs::system::RunSystemOnce;
 
-        let (_, target, _) = log_target_and_party_layers();
+        let HudLayers { target, .. } = hud_layers();
         let mut world = World::new();
         world.init_resource::<Assets<Image>>();
         world
@@ -4136,13 +4136,18 @@ mod tests {
         world
             .run_system_once(crate::hud::view_house::spawn_surface)
             .unwrap();
-        let mut roots =
-            world.query_filtered::<Option<&GlobalZIndex>, (With<Node>, Without<ChildOf>)>();
-        let layers: Vec<i32> = roots.iter(&world).map(|z| z.map_or(0, |z| z.0)).collect();
+        let mut roots = world.query_filtered::<(Option<&GlobalZIndex>, Option<&ZIndex>), (
+            With<Node>,
+            Without<ChildOf>,
+        )>();
+        let layers: Vec<(i32, i32)> = roots
+            .iter(&world)
+            .map(|(global, local)| (global.map_or(0, |z| z.0), local.map_or(0, |z| z.0)))
+            .collect();
         assert!(!layers.is_empty());
         assert!(
-            layers.iter().all(|&z| z > target),
-            "target {target}, windows {layers:?}"
+            layers.iter().all(|&layer| layer > target),
+            "target {target:?}, windows {layers:?}"
         );
     }
 
