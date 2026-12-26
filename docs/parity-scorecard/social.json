@@ -88,6 +88,16 @@
    "reason": "Re-trial 2026-12-13 (w-impl-o, Kuluu main 4e26ba644, 1280x720 minimal-ui) against stored reference m7c.png: left information window at x16-381, help-bar title 'Information', centred 'Unity Information' heading, same row order, lit orb on the current setting and dim orb on the other, pink cursor text on Inactive. Row pitch is about 27 px against 25 in the reference, inside the 0.9 tolerance. The ranking and evaluation values column is tracked by kuluu-next-zdd.32.35. Earlier packet, cursor and dimming matches stand (see prior evidence).",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.37"
+  },
+  {
+   "family": "social",
+   "scenario": "Unity Concord > Unity Lists: submenu, unity list, search request and results window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Unity Points box is hidden while results are open; a row omits the area name for the own zone. The recorded reference keeps the box and shows SSandOria.",
+   "bead": "kuluu-next-f6s0.21.15",
+   "evidence": "artifacts/implement-084c-w667/ay_kuluu.png, pi_kuluu.png, unity_search.log (Kuluu 2b0a693c4, local slot 4, 2026-12-26); recorded reference observation on the Bead",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }

@@ -440,6 +440,9 @@
    {"path": "artifacts/implement-084c-w336/roe_claim_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Receive rewards?\" box"},
    {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Remove objective?\" box"}
   ],
+  "quests/roe-root": [
+   {"path": "artifacts/implement-084c-w667/q7_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "Quests root: Number Completed 1 with objectives 1 and 4044 completed"}
+  ],
   "quests/root": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/quests_root.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Quests root: RoE count, Sparks, Unity Accolades and Deeds rows"},
    {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"},
@@ -447,6 +450,9 @@
   ],
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
+  ],
+  "roe/trust-ascension": [
+   {"path": "artifacts/implement-084c-w667/q4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.2.5.5: two subcategories with objectives 1 and 4044 completed"}
   ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}
@@ -507,6 +513,10 @@
   "status/currencies": [
    {"path": "artifacts/implement-084c-w113/currencies_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Currencies window, cursor on the first row"}
   ],
+  "status/description-help": [
+   {"path": "artifacts/implement-084c-w667/rst1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.17.1: help text of a status icon (Protect)"},
+   {"path": "artifacts/implement-084c-w667/rst2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.17.1: help text of a status icon (Vorseal)"}
+  ],
   "status/job-levels": [
    {"path": "artifacts/implement-084c-w113/job-levels_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Job Levels page"}
   ],
@@ -534,6 +544,9 @@
   "system/auto-disconnect": [
    {"path": "artifacts/implement-084c-w468/no2u/warn.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Warning line 540 s after a zone entry re-armed the timer"}
   ],
+  "target/npc-tab-ring": [
+   {"path": "artifacts/implement-084c-w667/u1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-n2df.29: zone 230 (-2,-2,56) Tab from Ephauge picks Gizel"}
+  ],
   "targeting/subtarget-stnpc-typed": [
    {"path": "artifacts/implement-084c-w540/c8_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Typed <stnpc> command while not engaged: sub-target cursor sequence"}
   ],
@@ -554,6 +567,10 @@
    {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
    {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},
    {"path": "artifacts/implement-084c-w443/e09-esc-from-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape from the item list: focus back on the slot"}
+  ],
+  "weather/flat-background": [
+   {"path": "artifacts/implement-084c-w667/r190b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-dwfc.8.11: zone 190 clouds Vana 17:23, background (188,178,154)"},
+   {"path": "artifacts/implement-084c-w667/r72b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-dwfc.8.11: zone 72 12:18, sky gradient above, flat (27,35,46) below"}
   ],
   "windows/shared": [
    {"path": "artifacts/implement-084c-w115/windows_shared_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Shared settings page"}

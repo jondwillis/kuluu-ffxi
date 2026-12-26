@@ -596,6 +596,16 @@
    "bead": "kuluu-next-f6s0.25.7",
    "evidence": "artifacts/implement-084c-w575/slot2_kuluu.png artifacts/implement-084c-w575/reopen5_kuluu.png",
    "identity": "084c-w575-77c2d1965"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Scrollbar clips point numbers and the right header arrow; long SMN gift names wrap onto the next row.",
+   "bead": "kuluu-next-f6s0.23.1.6",
+   "evidence": "artifacts/implement-084c-w667/whm_gift_kuluu.png, smn_end_kuluu.png vs artifacts/implement-b978-w71 *_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }

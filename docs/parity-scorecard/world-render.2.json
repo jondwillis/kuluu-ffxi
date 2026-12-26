@@ -11721,6 +11721,14 @@
    "bead": "kuluu-next-w7r7.14",
    "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
    "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outdoor record with byte 94 <= 2: flat clear colour (zone 190 clouds, Vana 17:00)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.11",
+   "evidence": "artifacts/implement-084c-w667/s190cl17_kuluu.png (180,177,160 at 17:00) vs r190b_ref.png (188,178,154 at 17:23, on the 17:00-17:44 ramp) (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
   }
  ]
 }
