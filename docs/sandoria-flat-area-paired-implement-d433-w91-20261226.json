@@ -1,0 +1,127 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w91",
+ "beads": [
+  "kuluu-next-mfhct"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0",
+   "profile": "baseline, --timing (30 fps)",
+   "character": "Surveyref (charid 9)"
+  },
+  "kuluu": "9384f23fa, baseline profile, --timing, Surveynat (charid 10)",
+  "server": "local slot 0, --full --from trial, Mac mini",
+  "host_note": "Another client ran on the host; times under 1 s are noise."
+ },
+ "pose": "Zone 230, !exec player:setPos(150,-2,162,0), facing east. Camera chase distance 4, pitch 0.359, yaw -1.5708, focal 350 (preflight: zone, focal, Vana hour, clipping match). Fulchia present.",
+ "cases": [
+  {
+   "name": "clear",
+   "weather": 1,
+   "vana": "13:55",
+   "rgb_ref": [
+    177,
+    186,
+    189
+   ],
+   "rgb_kuluu": [
+    176,
+    185,
+    188
+   ]
+  },
+  {
+   "name": "rain",
+   "weather": 6,
+   "vana": "14:17",
+   "rgb_ref": [
+    181,
+    186,
+    183
+   ],
+   "rgb_kuluu": [
+    180,
+    185,
+    182
+   ]
+  },
+  {
+   "name": "w51time",
+   "weather": 6,
+   "vana": "4:42",
+   "rgb_ref": [
+    109,
+    109,
+    81
+   ],
+   "rgb_kuluu": [
+    105,
+    104,
+    86
+   ]
+  },
+  {
+   "name": "dawnrain",
+   "weather": 6,
+   "vana": "5:35",
+   "rgb_ref": [
+    185,
+    180,
+    129
+   ],
+   "rgb_kuluu": [
+    178,
+    174,
+    126
+   ]
+  }
+ ],
+ "answer": "Both clients draw the same flat area with the same edges. No model, generator or water surface draws it. It is the frame's background colour where the zone has no geometry. The camera stands behind and above a wall, whose top is the dark strip across the frame. The colour follows the time and weather.",
+ "identification": "Kuluu camera_pose pitch 1.4, distance 60 (top60_kuluu.png): the same single colour fills every place without zone geometry. That the colour is the fog or clear colour is an inference from this frame.",
+ "limits": "The flare in the w51 frame did not appear in either client in these four cases. That frame shows the player still fading in. Its cause is not established and it is not scored.",
+ "verdict": {
+  "row": "Southern San d'Oria (150,162) facing east: flat single-colour area lower left",
+  "status": "matched"
+ },
+ "evidence": [
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/clear_ref.png",
+   "sha256": "f3a4f6ec181364f37ce4be76529938171bbea355632110b0dd56d23f4341694e"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/clear_kuluu.png",
+   "sha256": "918253ac4f91282de84c1d56faf7bd6614b9b8e26e852c4d9d838f5866bf0ca2"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/rain_ref.png",
+   "sha256": "a380d253a3437a86d803646a858acde2d49939d314ba98bb2fe94e9d883e1445"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/rain_kuluu.png",
+   "sha256": "1d786fdf359d6a057aa25eac78f462a2d902a0ffd5a7742c338aa78a1ca37b72"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png",
+   "sha256": "6871c76eeea6ca89922a4ce5e4970226c1e050e260571095c134b8983ab51b09"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/w51time_kuluu.png",
+   "sha256": "b0ae614e3596432a826b17b530f16643e7f8dc24d1b04d40b88bdc844b288d42"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/dawnrain_ref.png",
+   "sha256": "e9b09e012ff706050d5f1b2524025600f5bb7e5902375bea024b8dcd98beed4a"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/dawnrain_kuluu.png",
+   "sha256": "d52fff19af39725e80d69223110effa0ba55c17babbba55f1b1c1434b050d40c"
+  },
+  {
+   "path": "artifacts/implement-d433-w91/mfhct/top60_kuluu.png",
+   "sha256": "eedf338cdbab108ea2ceb4bf2fa7276af21578c1477ee3309721b86b55266d26"
+  }
+ ]
+}
