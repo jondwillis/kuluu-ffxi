@@ -13,6 +13,9 @@ from unittest.mock import patch
 HERE = Path(__file__).parent
 REFERENCE = runpy.run_path(str(HERE / 'run-reference.py'))
 FIXTURE_MODULE = runpy.run_path(str(HERE / 'run-reference.test.py'))
+# No test leases a real control port; a free one is picked, since a real reference may hold 54300.
+REFERENCE['main'].__globals__['choose_control_port'] = lambda environ, pid: (int(environ.get('XI_CONTROL_PORT') or next(
+    port for port in range(54300, 54400) if REFERENCE['main'].__globals__['control_port_free'](port))), None)
 SECTION = REFERENCE['CONTROLLER_REGISTRY_SECTION']
 VALUES = REFERENCE['CONTROLLER_SEED_VALUES']
 

@@ -1,0 +1,94 @@
+{
+ "actor": "implement-084c-w573",
+ "date": "2026-12-25",
+ "identities": {
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1; stored reference halves only, no reference launch",
+  "kuluu": "77c2d1965 (build/implement-084c-stage17/bin/kuluu-77c2d1965), baseline profile, 15 FPS",
+  "server": "local slot 0, --why overlay, --from trial",
+  "character": "Trialyk (charid 89)"
+ },
+ "checks": {
+  "michaela_quit": {
+   "beads": [
+    "kuluu-next-f6s0.27.19.2"
+   ],
+   "inputs": "zone 70, (-319.419, -527, 0); agent talk 17064140 index 204; event 404; cursor to Quit, Enter",
+   "measured": "drawn and published height 0.0 in 27 samples over 7 s and 12 at 60 s; x and y unchanged",
+   "expected": "height does not change",
+   "result": "pass"
+  },
+  "michaela_dismiss": {
+   "beads": [
+    "kuluu-next-x7uj"
+   ],
+   "inputs": "Escape at the 404 menu; Enter on No at the 405 query; also Escape on a 405 message and at the 405 query",
+   "measured": "height 0.0 in every sample; Escape ends the 404 menu and is ignored at the 405 message and query",
+   "expected": "height does not change",
+   "result": "pass"
+  },
+  "bookshelf_turns": {
+   "beads": [
+    "kuluu-next-i6k9"
+   ],
+   "inputs": "w48 layout staged by SQL, /furcc on, third person 3.0 pitch 0, two runs of 8 alternating 9 s held turns",
+   "measured": {
+    "within_0.2_yalm_all": "0.79 (reference against itself 0.94)",
+    "within_0.2_yalm_-75..-55": "0.85 (0.94)",
+    "within_0.2_yalm_-110..-80": "0.61 (0.82)"
+   },
+   "expected": "eye distance distribution per azimuth matches the stored reference turns",
+   "result": "row stays different"
+  },
+  "mounted_first_person": {
+   "beads": [
+    "kuluu-next-wws.31.1"
+   ],
+   "inputs": "West Ronfaure, !mount chocobo, numpad5, settled, walk and turn, numpad5",
+   "measured": "no rider, saddle or bird pixel in the first-person frames; chocobo and rider drawn again in chase view",
+   "expected": "no mount part in first person; mount back in chase view",
+   "result": "pass",
+   "not_checked": "looking down (first-person pitch is fixed to key input), nearby mounted actor, dismount inside first person, shadow"
+  },
+  "page_hint_960x540": {
+   "beads": [
+    "kuluu-next-hspn"
+   ],
+   "inputs": "FFXI_WINDOW_SIZE=960x540; Root pages 1 and 2, Items, Status, Config",
+   "measured": "no '- : page' segment; Left pages Root 1 to 2 and the Items list 20 to 10 to 0",
+   "expected": "no page segment, Left still pages",
+   "result": "pass"
+  },
+  "element_icons": {
+   "beads": [
+    "kuluu-next-mfkx"
+   ],
+   "inputs": "Items detail cards of Snowman cap (10875) and Bronze moogle belt (13218), UI scale 100%",
+   "measured": "Fire -12 and Ice +12 icons on the cap, Water +1 icon on the belt, no raw characters",
+   "expected": "element icons, no raw characters",
+   "result": "pass",
+   "not_checked": "Equipment window, UI scale 150%, malformed control fallback"
+  },
+  "title_flythrough": {
+   "beads": [
+    "kuluu-next-zf1e"
+   ],
+   "inputs": "title screen, --timing, scene in zone 130 (Ru'Aun Gardens), capture_burst 300 frames",
+   "measured": "300 frames written at 13.1 fps (not 30); frame-to-frame A-B-A patches fall on moving edges and the scene cross-fade only; no flickering coplanar face on bridges or rock tops",
+   "expected": "no flickering coplanar surfaces",
+   "result": "none seen in one pass",
+   "not_checked": "reference pair, saved graphics profile, the other title scenes of this zone (the user report shows a low-sun one), 30 fps capture",
+   "evidence": "artifacts/implement-084c-w573/title"
+  },
+  "idle_bastok_mines": {
+   "beads": [
+    "kuluu-next-luq3"
+   ],
+   "inputs": "login to Bastok Mines on local slot 0, client open 04:35:37Z to 04:45:05Z, no input after 04:38:45Z",
+   "measured": "0 'bad packet' lines in the map log since login; session in_zone 234 and accounts_sessions row present at the end",
+   "expected": "no bad packet, stays connected",
+   "result": "pass",
+   "not_checked": "the shared server through the relay, or a second host behind the same address"
+  }
+ }
+}

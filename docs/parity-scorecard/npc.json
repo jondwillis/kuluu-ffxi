@@ -4789,10 +4789,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo Circuit Michaela event ended with Quit: player stays on the floor",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference stays on the floor at (-319.419, -527, 0). The Kuluu player pose z grows about 30 per second without limit and draws an empty void (survey-a0a0-w35, 2026-12-04). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu 77c2d1965 (2026-12-25, local slot, michaela-talk-404-405): after Quit on event 404 the drawn and published height stayed 0.0 in 27 samples over 7 s and 12 more at 60 s, at the fixture position (-319.419, -527). The reference stays on the floor there.",
    "bead": "kuluu-next-f6s0.27.19.2",
-   "evidence": "Bead kuluu-next-f6s0.27.19.2 description",
+   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/michaela/quit7.json; artifacts/implement-084c-w573/michaela/quit60.json",
    "identity": "november"
   },
   {
@@ -4817,12 +4817,11 @@
   {
    "family": "npc",
    "scenario": "Event 758 dialogue: pause length before three lines",
-   "status": "different",
-   "reason": "Paired 2026-12-25, Kuluu d58be4bf0, 3 runs. 'Lack of reaction' and 'There is but one thing' agree within 0.01 s. 'Oh my' is 0.105 s shorter (0.478 vs 0.583 median): the emote wait at 1124 holds 3 to 4 updates against 6.",
+   "status": "matched",
+   "reason": "Kuluu c6c862cd8 2026-12-25, 3 runs against stored reference medians: Oh my .577-.612 vs .583, Lack 3.772-3.807 vs 3.781, One thing 1.087-1.089 vs 1.097, 0x99@2039 to 2059 .953-.987 vs .996 (all within 0.1 s).",
    "bead": "kuluu-next-yxn4.24",
-   "evidence": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/event-758-pauses-recheck-implement-d433-w76-20261225.json",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -4831,6 +4830,24 @@
    "reason": "Before, during and after frames agree with the reference: side view, faces the player, turns her back, server heading again.",
    "bead": "kuluu-next-dwfc.3.2",
    "evidence": "docs/event-work-monstrosity-landed-check-implement-084c-w437-20261225.json (Kuluu 0675659b8); artifacts/implement-084c-w437/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Jugner Forest [S] !cs 200 first scene: Excenmille, Zogbog and Fingerfilcher Dradzad are drawn in the camera shots",
+   "status": "matched",
+   "reason": "Kuluu 3b8ae6dac draws the three actors in four compared shots with the reference's places, poses and lines. Sky differs by Vana hour only.",
+   "bead": "kuluu-next-yxn4.137",
+   "evidence": "artifacts/implement-d433-w72/ev200/pairs_ref_left_kuluu_right.png; docs/event-200-participants-check-implement-d433-w72-20261225.json",
+   "identity": "d433-w72-3b8ae6dac"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 0x9A holds the event until the event song has loaded (Port San d'Oria cs 4)",
+   "status": "matched",
+   "reason": "Kuluu c63702114: song change to first line reference 29.76 and 29.94 s, Kuluu 29.92 and 29.79 s.",
+   "bead": "kuluu-next-zm81.24",
+   "evidence": "artifacts/implement-084c-w568/summary.json",
    "identity": "november"
   }
  ]

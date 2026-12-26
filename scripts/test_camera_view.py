@@ -1,4 +1,4 @@
-import json, math, re, runpy, socket, sys, tempfile, threading, unittest
+import contextlib, io, json, math, re, runpy, socket, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -313,6 +313,53 @@ class DistanceTests(unittest.TestCase):
 def wrapped(a):
     return cv.wrap(a)
 
+
+def view_looking(pitch, yaw=0.0):
+    """A row-vector view rotation whose forward axis has this pitch, in FFXI axes (y down)."""
+    view = [0.0] * 16
+    view[2], view[6], view[10] = math.cos(pitch) * math.cos(yaw), -math.sin(pitch), math.cos(pitch) * math.sin(yaw)
+    return view
+
+
+class CannedCamera:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def lua(self, code):
+        return self.reply
+
+
+class ReferencePitchReadback(unittest.TestCase):
+    PIN = next(iter(cv.rb.PINS.values()))
+
+    def read(self, view, sig=None):
+        reply = {"sig": sig or [word for _, word in self.PIN["sun"]["signature"]], "view": view}
+        commit = next(iter(cv.rb.PINS))[0]
+        with mock.patch.object(cv.rb, "read_stamp_commit", return_value=commit), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            return cv.read_reference_pitch(CannedCamera(reply), 54300), err.getvalue()
+
+    def test_the_view_matrix_gives_the_pitch(self):
+        for pitch in (cv.RESET_PITCH, 0.0, 0.8):
+            got, _ = self.read(view_looking(pitch, 1.3))
+            self.assertAlmostEqual(got, pitch, places=6)
+
+    def test_a_wrong_build_or_matrix_gives_no_pitch(self):
+        for view, sig in ((view_looking(0.0), [1]), ([0.0] * 16, None), (None, None)):
+            got, err = self.read(view, sig)
+            self.assertIsNone(got)
+            self.assertIn("assuming the zone-in pitch", err)
+
+    def test_a_second_open_loop_call_starts_from_the_read_pitch(self):
+        fake = FakeReference()
+        out = io.StringIO()
+        argv = ["reference", "--port", str(fake.port), "--pitch", "-1.0", "--look-rot", "0", "--start-rot", "0",
+                "--fps", "30"]
+        with mock.patch.object(cv, "read_reference_pitch", return_value=-1.0), contextlib.redirect_stdout(out):
+            self.assertEqual(cv.main(argv), 0)
+        report = json.loads(out.getvalue())
+        self.assertEqual((report["start_pitch"], report["start_pitch_source"]), (-1.0, "view matrix"))
+        self.assertEqual(report["passes"][0]["dpitch"], 0)
 
 if __name__ == "__main__":
     unittest.main()

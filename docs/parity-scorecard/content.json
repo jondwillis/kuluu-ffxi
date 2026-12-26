@@ -3267,10 +3267,10 @@
   {
    "family": "content",
    "scenario": "Nyzul Isle instance entry: event 51 runs without a cutscene error (zone 77)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: survey-8d0c-w89 2026-12-08: about 5 s after !instance 7704 Kuluu logs that event 51 stalled at 0x43 and cancels it; the reference prints nothing. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired !instance 7704 on the shared server, Kuluu 839504a3c and reference 4cb22de1, 2026-12-25. Kuluu opened event 51 at 03:07:38.8 and closed it at 03:07:47.9 with exit=ScriptEnded; no stall or cancel line. Reference held player status 4 and printed the same three start lines. Kuluu's end-of-event frame and the reference's show the same floor view.",
    "bead": "kuluu-next-nq8z",
-   "evidence": "docs/nyzul-coffer-survey-8d0c-w89-20261208.json",
+   "evidence": "artifacts/implement-084c-w560/nq8z-kuluu-event51.log; artifacts/implement-084c-w560/nq-sheet.png",
    "identity": "november"
   },
   {
@@ -3294,11 +3294,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
-   "status": "matched",
-   "reason": "New adventurer monipulator: Kuluu 2cf850dc3 draws '?' and the character name, as the reference. A non-new target in the Feretory is unobserved on the reference.",
-   "bead": "kuluu-next-fk50.197",
-   "evidence": "docs/monstrosity-remote-nameplate-kuluu-check-implement-d433-w33-20261225.json; artifacts/implement-d433-w33/i7_kuluu.png; artifacts/implement-d433-w14/i9_ref.png",
-   "identity": "d433-w33-2cf850dc3"
+   "status": "different",
+   "reason": "Spawn state: the reference draws the monster icon and 'Rabbit', Kuluu 839504a3c and 85b1cd17b draw '?' and the character name. After a General-only update both draw '?' and the name.",
+   "bead": "kuluu-next-dwfc.6.2",
+   "evidence": "docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json; artifacts/implement-084c-w556/mon/s15b_spawn_r.png; artifacts/implement-084c-w556/mon/s15b_spawn_k.png",
+   "identity": "084c-w556-839504a3c",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
@@ -3355,6 +3356,15 @@
    "bead": "kuluu-next-s141u",
    "evidence": "docs/region-besieged-empire-emblem-kuluu-check-implement-d433-w48-20261225.json; artifacts/implement-d433-w48/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Equipment: metal plates of head and body armour reflect the zone light",
+   "status": "matched",
+   "reason": "Kuluu 839504a3c: crown spike samples within about 4 RGB levels of the reference frames with reflections; mail highlights appear only with the light behind the camera, peak 70 against 58-65. Cloth control unchanged.",
+   "bead": "kuluu-next-fk50.106",
+   "evidence": "artifacts/implement-084c-w556/refl/sheet_crown.png; artifacts/implement-084c-w556/refl/sheet_mail_raised.png; artifacts/implement-084c-w556/refl/sheet_cm_ref.png",
+   "identity": "084c-w556-839504a3c"
   }
  ]
 }

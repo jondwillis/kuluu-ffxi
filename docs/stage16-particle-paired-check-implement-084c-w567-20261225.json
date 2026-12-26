@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-25",
+  "actor": "implement-084c-w567",
+  "beads": ["kuluu-next-dwfc.4.29", "kuluu-next-dwfc.4.31", "kuluu-next-dwfc.4.34"],
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "root": "build/reference-november", "profile": "baseline", "timing": true},
+  "kuluu": {"stage16": "c63702114 (branch implement-084c-stage16)", "stage15": "839504a3c", "profile": "baseline", "timing": true},
+  "setup": "local slot 0, zone 230 at 11 1.7 -30.5 heading 0, focal 350; the Kuluu character runs injectActionPacket on itself and both clients census it",
+  "evidence": "artifacts/implement-084c-w567/ (census JSON and ref|Kuluu sheets)",
+  "results": {
+    "e4-59_wa00_step_phase": "stage16 elements 1..n follow the reference N+1 order; element 0 sits in the x-y plane (x +0.37) instead of the y-z plane. Stage 15 element 0 lay on the shared axis, so it did not show there.",
+    "e4-268_ds20_ring_plane": "first emission ring lies in Kuluu x-y, reference y-z, on stage 15 and stage 16 alike (pre-existing)",
+    "e4-268_pal0_rotation_track": "stage16 world axes equal the reference within 0.02; stage15 had the first two axes negated",
+    "e4-165_th03": "stage16 world axes equal the reference within 0.02",
+    "e11-1218_m_ty_g001_0x2000": "world axes have the reference form [+a,-b,1]; one camera pitch only",
+    "e4-961": "Kuluu flash is brighter than the reference on stage15 and stage16 alike; no stage regression",
+    "e4-43_e4-48_e4-1": "per-generator peaks within 2 and extents close; no stage regression seen",
+    "melee_1_0_0_8_1": "reference draws damv/dam0 and dam1 and no hit1; Kuluu draws hit1/g010..g013 and no damv particles, on stage15 and stage16 alike",
+    "not_checked": "weapon skill ready streaks ei11/ge10 (injection category 7 started no effect in either client)"
+  }
+}

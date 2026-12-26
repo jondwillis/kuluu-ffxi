@@ -2246,6 +2246,21 @@ fn tnw(mes_num: u16, num: [i32; 4], name: &str) -> ZoneMessage {
 }
 
 #[test]
+fn zone_message_requests_the_sound_of_each_cue() {
+    let cue = ffxi_dat::dmsg::MESSAGE_CUE_MARKER_PREFIX;
+    let text = format!("The battle commences!{cue}1}}{cue}3}}");
+    let sent: Vec<_> = zone_message_sounds(Some(&text), &[0, 21, 0, 23])
+        .into_iter()
+        .map(|event| match event {
+            AgentEvent::MessageSound { se_id } => se_id,
+            other => panic!("expected a sound request, got {other:?}"),
+        })
+        .collect();
+    assert_eq!(sent, [21, 23]);
+    assert!(zone_message_sounds(None, &[21]).is_empty());
+}
+
+#[test]
 fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
     let line = |name: &str| {
         zone_message_chat_line(
@@ -3151,6 +3166,56 @@ fn buffered_flood_talknumwork_replays_as_chat_line() {
         "no-DAT replay degrades to the placeholder: {}",
         line.text
     );
+}
+
+/// Humilitie's ferry line (Selbina zone text 7031) shows its speaker, so it
+/// prints only while the timekeeper is loaded.
+#[test]
+fn a_named_talknumwork_line_waits_for_a_loaded_speaker() {
+    use ffxi_proto::map::s2c;
+    const HUMILITIE: u32 = 0x010F_8001;
+    const INDEX: u16 = 1;
+    const FERRY_ARRIVING: u16 = 7031;
+
+    let packet = |unique_no: u32, mes_num: u16, flag: u8, name: &str| {
+        let mut body = vec![0u8; decode::TalkNumWork::SIZE];
+        body[0..4].copy_from_slice(&unique_no.to_le_bytes());
+        body[20..22].copy_from_slice(&INDEX.to_le_bytes());
+        body[22..24].copy_from_slice(&mes_num.to_le_bytes());
+        body[25] = flag;
+        body[26..26 + name.len()].copy_from_slice(name.as_bytes());
+        body
+    };
+    let named = packet(HUMILITIE, FERRY_ARRIVING, 0, "");
+    let hidden = packet(
+        HUMILITIE,
+        FERRY_ARRIVING | decode::TalkNumWork::MESNUM_HIDE_NAME_FLAG,
+        0,
+        "",
+    );
+    let own_name = packet(0, FERRY_ARRIVING, 1, "Humilitie");
+
+    let mut kinds = std::collections::HashMap::new();
+    let absent = |body: &[u8], kinds: &std::collections::HashMap<u32, CachedEntityKind>| {
+        zone_line_speaker_absent(s2c::TALKNUMWORK, body, kinds)
+    };
+    assert!(absent(&named, &kinds));
+    assert!(!absent(&hidden, &kinds));
+    assert!(absent(&own_name, &kinds));
+
+    kinds.insert(
+        HUMILITIE,
+        CachedEntityKind {
+            act_index: INDEX,
+            ..CachedEntityKind::from(EntityKind::Npc)
+        },
+    );
+    assert!(!absent(&named, &kinds));
+    assert!(!absent(&own_name, &kinds));
+    assert!(absent(
+        &packet(HUMILITIE + 1, FERRY_ARRIVING, 0, ""),
+        &kinds
+    ));
 }
 
 /// The three newly-handled family members must each reach chat. Every LSB

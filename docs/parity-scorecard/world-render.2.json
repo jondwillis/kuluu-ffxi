@@ -10939,9 +10939,9 @@
    "family": "world-render",
    "scenario": "North Gustaberg fall pool: ripple ring at a player character standing in the water",
    "status": "matched",
-   "reason": "Both clients draw fefs/i900 at the water surface (y 3.0, feet 4.91), 3 live rings 30 frames apart, life 90 frames, at x -199 to -199.95; neither draws at x <= -200.05. The Bead pose x = -200.0 lies on the shared edge of two collision objects, where only the reference draws (Kuluu takes the other object's water height); an exact-edge tie, inside tolerance.",
+   "reason": "Both clients draw fefs/i900 at y 3.0 at x -200.0, the shared collision edge, and neither draws at x -200.05. Earlier 2026-12-24 trial: 3 live rings, life 90 frames, at x -199 to -199.95.",
    "bead": "kuluu-next-f6s0.20.42",
-   "evidence": "artifacts/implement-c399-w65/ripple/observations.json; artifacts/implement-c399-w65/ripple/census_pos2-199_5.0_459.3.json; Kuluu 56bde294f, reference 4cb22de baseline, Mac mini",
+   "evidence": "docs/water-ripple-ring-paired-implement-084c-w574-20261226.json; artifacts/implement-084c-w574/ripple/; ref 4cb22de1; Kuluu 77c2d1965",
    "identity": "november"
   },
   {
@@ -11125,11 +11125,10 @@
   {
    "family": "world-render",
    "scenario": "Shallow-water ripple ring: Reisenjima river bed where the water surface is far below the feet",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At !pos -577.31 -40.2 -99.55 291 the reference draws no ring; Kuluu draws one at the feet (2026-12-24, pin 4cb22de). Related falls row treats the shared-edge tie as matched.",
+   "status": "matched",
+   "reason": "Neither client draws a ring at !pos -577.31 -40.2 -99.55 291; Kuluu puts the i900 origin at absolute height 0 and does not emit.",
    "bead": "kuluu-next-f6s0.20.45",
-   "evidence": "artifacts/implement-c399-w69/riv/, docs/ripple-shadow-river-reference-readings-implement-c399-w70-20261224.json",
+   "evidence": "docs/water-ripple-ring-paired-implement-084c-w574-20261226.json; artifacts/implement-084c-w574/ripple/; ref 4cb22de1; Kuluu 77c2d1965",
    "identity": "november"
   },
   {
@@ -11175,19 +11174,20 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25 by element age (Kuluu 9b08a54a8, local server): 1enq has equal count, scale, UV, colour and alpha by day, yet its sheet darkens the Kuluu sky by 24 G levels and the reference sky by at most 1. By night the sheet lightens the reference by 9 and Kuluu by 4 (Kuluu alpha is 0.24 of the reference element colour). Count, alpha and fog range are ruled out; the render-state cause is unknown.",
+   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, camera eye identical (358.00,3.83,-211.00) and pitch 0.313, weather 0, 36 frames by day (Vana 11-16) and by night (22h). Both clients show the same animated wavy crest band above the sea horizon (row 573), top rows about 560-564; the reference does not show plain sea. By day Kuluu's band is darker: band minus sky in green median -5 (p10 -12) against 0 (p10 -4). Night band contrast is close. Cause of the day difference not established.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/yahse-sea-band-element-reading-implement-084c-w515-20261225.json; artifacts/implement-084c-w515/day_ridge.png, night_ridge.png, day_samples.jsonl, night_samples.jsonl",
+   "evidence": "artifacts/implement-084c-w561/yah/ and yahn/ (series.json, paired frames)",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Particle census 2026-12-22: reference has tobi/wbi6 2 live and effe/smk1 4; Kuluu has wbi6 15 (no directory label) and smk1 0. Single sample; no visual was checked. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, suny, Vana about 06:30, six samples. tobi/wbi0-wbi8 agree at every sample (wbi5 and wbi6 0,1,1,2,2,3 in both). smk1 differs: the reference holds 4-6 live from the ferry actor's model effect (ship/effe/smk1, ROM3/0/43.DAT); Kuluu draws no ship model and has none. Census only; the smoke was not sighted on screen (about 140 yalms away).",
    "bead": "kuluu-next-igdd",
-   "evidence": "artifacts/implement-b978-w36/f2yc/z2.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w561/igdd_samples_suny.json, igdd_samples.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -11427,11 +11427,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Falling Star hos2 and Protect III pik3 live element counts",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Peak live: hos2 reference 12, Kuluu 15; pik3 reference 12, Kuluu 13.",
+   "reason": "hos2 peak 12 in both, 3 of 3 casts. pik3 has 21 births in the reference order in 3 of 3 casts, ages within 1.5 frames; its peak of 13 against a sampled 12 is a sampling limit of the reference census.",
    "bead": "kuluu-next-l8xvr",
-   "evidence": "docs/water-ripple-first-sight-kuluu-check-implement-084c-w498-20261225.json; artifacts/implement-084c-w498/",
+   "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json",
    "identity": "november"
   },
   {
@@ -11584,12 +11584,40 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds campfire pop routines: server positionSpecial modes 3 and 6 on NPC 17842642",
+   "status": "matched",
+   "reason": "kag0 live particles 2, 4, 4, 4, 4 on both clients for modes 3, 6, 3, 6.",
+   "bead": "kuluu-next-fk50.30",
+   "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json",
+   "identity": "084c-w571-77c2d1965"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Day-fraction position tracks: Dho Gates sow1 aw00, aw21, aw22, aw30, aw40 element positions at two Vana'diel times",
+   "status": "matched",
+   "reason": "Kuluu 839504a3c element positions equal the reference to 0.01 yalm at both times (aw22 height 3.26 near 11:47, 2.37 near 19:00); paired frames alike.",
+   "bead": "kuluu-next-dwfc.4.28",
+   "evidence": "artifacts/implement-084c-w555/census/pz-aw22.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Zone 273 Woh Gates. Reference emits no tps1 or tsb0 element at this pose and draws gr00; Kuluu 839504a3c draws tps1 5 and tsb0 32 and no gr00. Kuluu 85b1cd17b draws the same tps1 and tsb0, so the stage did not cause it. Still frames look alike.",
+   "bead": "kuluu-next-dwfc.4.33",
+   "evidence": "artifacts/implement-084c-w555/census/pz-tps1.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Live kag0 instances before, after mode 3 and after mode 6: reference 2, 4, 4; Kuluu 2, 5, 8 (Kuluu 85b1cd17b).",
-   "bead": "kuluu-next-fk50.30",
-   "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#campfire_and_special_mode",
-   "identity": "084c-w545-85b1cd17b"
+   "reason": "Reference has 16 xawa, 10 xham, 2 abw0 and 15 ai90 live elements and more ripple rings; Kuluu 839504a3c and 85b1cd17b list none. Cause not traced.",
+   "bead": "kuluu-next-wxpgx",
+   "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
+   "identity": "november"
   }
  ]
 }

@@ -87,6 +87,16 @@ def launched_fps(key):
         return None
 
 
+def character_refusal(state, port, expected):
+    """Why a control `state` reply is not from the client of `expected`, or None when it is."""
+    player = state.get('player') if isinstance(state, dict) else None
+    name = player.get('name') if isinstance(player, dict) else None
+    if name and name.lower() == expected.lower():
+        return None
+    return (f'reference control port {port} answers for {name or "no in-zone character"}, not {expected}; '
+            'it can be another session\'s client, so nothing was sent')
+
+
 def shortfall(key, need, what):
     """Return the refusal text when the client is known to run slower than `need`, else None."""
     fps = launched_fps(key)

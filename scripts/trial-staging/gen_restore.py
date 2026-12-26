@@ -12,7 +12,7 @@ for line in open(before, 'rb'):
     if not m: continue
     t = m[1].decode()
     if t == 'chars':
-        chars_rows[int(re.match(rb"INSERT INTO `chars`.*? VALUES \((\d+),", line)[1])] = line.decode('utf-8')
+        chars_rows[int(re.match(rb"INSERT INTO `chars`.*? VALUES \((\d+),", line)[1])] = line.rstrip(b'\n')
     elif t != 'accounts_sessions':
         ins.setdefault(t, []).append(line.rstrip(b'\n'))
 ids = ','.join(map(str, chars)); out = sys.stdout.buffer

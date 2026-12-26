@@ -18,6 +18,8 @@ Conventions (kuluu-next-xjqd):
 The reference side is open loop unless the reference runs with FFXI_MOTIONLOG=<file>. Then the
 tool reads the camera eye and look rows, reports the achieved pitch and yaw, and corrects up to
 three times; it also learns the sign of the arrow key from the first yaw move.
+Open loop takes the start pitch from --start-pitch, else from the reference view matrix
+(reference_readback.py pins), else it assumes the zone-in reset pitch and says so on stderr.
 
 The arrow keys orbit at a fixed speed in time, so one held frame turns further at a lower frame rate.
 The reference side takes the rate from --fps, else from the launcher's record of the control port.
@@ -34,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import client_pacing  # noqa: E402
+import reference_readback as rb  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 
 TAU = 2 * math.pi
@@ -238,6 +241,32 @@ def read_motionlog_distance(path):
     return None
 
 
+def pitch_of_view(view):
+    """Camera look pitch from a row-vector view matrix in FFXI axes (y down); negative looks down."""
+    forward = [float(view[i]) for i in (2, 6, 10)]
+    if not abs(math.hypot(*forward) - 1.0) < 0.01:
+        raise rb.ReadbackError(f"view matrix forward axis is not a unit vector: {forward}")
+    return math.asin(max(-1.0, min(1.0, -forward[1])))
+
+
+def read_reference_pitch(ctl, port):
+    """The pitch the reference view holds now, or None with the reason on stderr."""
+    try:
+        pin = rb.lookup_pin(rb.read_stamp_commit(None, port), "30261102_0")
+        reply = ctl.lua(rb.build_sun_code(pin))
+        if isinstance(reply, str):
+            reply = json.loads(reply)
+        rb.check_sun_signature(pin, reply["sig"])
+        pitch = pitch_of_view(reply["view"])
+        if abs(pitch) > PITCH_LIMIT + 0.2:
+            raise rb.ReadbackError(f"pitch {pitch:.3f} is outside the reference range")
+        return pitch
+    except (rb.ReadbackError, OSError, RuntimeError, KeyError, IndexError, ValueError, TypeError) as err:
+        print(f"camera_view: cannot read the reference pitch ({err}); assuming the zone-in pitch {RESET_PITCH} "
+              "(pass --start-pitch after an earlier turn)", file=sys.stderr)
+        return None
+
+
 def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep):
     """Turn the wheel until the motion-log standoff matches distance, learning yalms per notch.
 
@@ -421,7 +450,8 @@ def main(argv=None):
     r = sub.choices["reference"]
     r.add_argument("--start-rot", type=float, help="view rotation byte now, right after !pos (default: motionlog)")
     r.add_argument("--start-pitch", type=float,
-                   help="pitch the view holds now, for open-loop calls after the first (default: zone-in reset)")
+                   help="pitch the view holds now, for an open-loop call (default: read from the view matrix, "
+                        "else the zone-in reset)")
     r.add_argument("--motionlog", help="FFXI_MOTIONLOG file of this reference, for closed-loop correction")
     r.add_argument("--yaw-key", choices=("left", "right"), default="right",
                    help="arrow key that raises the rotation byte (assumed; learned with --motionlog)")
@@ -446,8 +476,16 @@ def main(argv=None):
                 print(f"camera_view: no launch record for port {args.port}; assuming {fps} FPS (pass --fps)",
                       file=sys.stderr)
             ctl = Reference(args.port)
+            start_pitch, pitch_source = args.start_pitch, "--start-pitch"
+            if start_pitch is None and not args.motionlog:
+                start_pitch = read_reference_pitch(ctl, args.port)
+                pitch_source = "zone-in reset" if start_pitch is None else "view matrix"
             out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key,
-                                start_pitch=args.start_pitch, fps=fps)
+                                start_pitch=start_pitch, fps=fps)
+            if not args.motionlog:
+                out["start_pitch_source"] = pitch_source
+                if pitch_source == "view matrix":
+                    out["readback_pitch"] = read_reference_pitch(ctl, args.port)
             out["fps"] = {"value": fps, "source": fps_source}
             if args.distance is not None:
                 # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the

@@ -1021,6 +1021,15 @@
    "bead": "kuluu-next-kva4.17",
    "evidence": "docs/tab-target-order-three-hares-kuluu-check-implement-d433-w22-20261225.json | docs/gamepad-dpad-left-right-target-order-observations-implement-3471-w201-20261221.json",
    "identity": "d433-w22-78326630d"
+  },
+  {
+   "family": "input",
+   "scenario": "Typed text with the Commands menu open moves nothing (Compact2)",
+   "status": "matched",
+   "reason": "Kuluu c63702114: typed wwwasdqe in the menu and world left position and heading unchanged, as in the stored reference observation; a w key hold moved.",
+   "bead": "kuluu-next-n2df.5",
+   "evidence": "artifacts/implement-7934-w8/n2df5-observation-20261221.json",
+   "identity": "november"
   }
  ]
 }

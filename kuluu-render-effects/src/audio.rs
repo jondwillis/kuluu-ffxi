@@ -21,6 +21,8 @@ mod readout;
 pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
 pub mod footstep;
+#[cfg(test)]
+mod message_sound_tests;
 mod party_cause;
 pub mod se_mixer;
 mod slot_ramp;
@@ -1253,6 +1255,10 @@ pub fn fire_system_sfx_events(
             for &se_id in &table.level_up {
                 writer.write(SfxEvent::new(se_id));
             }
+            continue;
+        }
+        if let ViewerEvent::MessageSound { se_id } = ev {
+            writer.write(SfxEvent::new(*se_id));
             continue;
         }
         let id = match ev {

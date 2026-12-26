@@ -2188,6 +2188,34 @@ struct ZoneMessage {
     chat_mode: u8,
 }
 
+/// Whether the reference drops this TALKNUMWORK because its speaker is not
+/// loaded. A line with the hide-name flag always prints. A line that shows the
+/// speaker prints only when the entity at `ActIndex` is in the entity table
+/// with the packet's `UniqueNo`. A line with its own name, the flag byte and no
+/// `UniqueNo` needs only an entity at `ActIndex` (static reading of FFXiMain.dll
+/// 30261102_0 handler 0x100A12A0; no live observation).
+fn zone_line_speaker_absent(
+    opcode: u16,
+    body: &[u8],
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    if opcode != ffxi_proto::map::s2c::TALKNUMWORK {
+        return false;
+    }
+    let Ok(t) = decode::TalkNumWork::decode(body) else {
+        return false;
+    };
+    if t.flag != 0 && t.speaker_name().is_some() && t.unique_no == 0 {
+        return !kind_cache
+            .values()
+            .any(|cached| cached.act_index == t.act_index);
+    }
+    !t.hide_name()
+        && !kind_cache
+            .get(&t.unique_no)
+            .is_some_and(|cached| cached.act_index == t.act_index)
+}
+
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the
 /// keepalive receive path and the zone-in flood replay so both honor the
 /// never-drop-silently invariant of [`zone_message_chat_line`].
@@ -2292,6 +2320,9 @@ fn emit_zone_message_chat(
             }
             let zone_text = zone_text.map(|text| dialog_session.apply_basic_message_gil(text));
             let print_nums = dialog_session.zone_print_nums(&msg.nums);
+            for event in zone_message_sounds(zone_text.as_deref(), &print_nums) {
+                let _ = event_tx.send(event);
+            }
             let _ = event_tx.send(AgentEvent::ChatLine {
                 line: zone_message_chat_line(
                     &msg,
@@ -2326,6 +2357,14 @@ fn fish_size_of_offset(offset: u8) -> Option<crate::state::FishSize> {
         kind::HOOKED_LARGE_FISH => Some(crate::state::FishSize::Large),
         _ => None,
     }
+}
+
+/// The sound requests of a zone message's dialog entry, in text order.
+fn zone_message_sounds(zone_text: Option<&str>, nums: &[i32]) -> Vec<AgentEvent> {
+    ffxi_event::message_sounds(zone_text.unwrap_or_default(), nums)
+        .into_iter()
+        .map(|se_id| AgentEvent::MessageSound { se_id })
+        .collect()
 }
 
 /// Render a TALKNUM-family message as a chat line: the zone dialog DAT entry at

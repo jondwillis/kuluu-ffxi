@@ -29,16 +29,26 @@ class LaunchParameters(unittest.TestCase):
         self.credentials = self.root / 'private.json'
         self.credentials.write_text(json.dumps({'user': 'account', 'password': 'secret-value'}))
         self.credentials.chmod(0o600)
+        self.reference_root = self.root / 'ref'
+        executable = self.reference_root / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+        executable.parent.mkdir(parents=True)
+        executable.write_bytes(b'')
 
     def reference(self, args=(), env=None):
+        """Run the launcher against a stand-in reference tree, so no launch directory reaches the real one."""
         module = load('run-reference')
         module.DATA = self.root
         with patch.dict(os.environ, env or {}, clear=True), \
-                patch('sys.argv', ['run-reference', '--credentials', str(self.credentials), *args]), \
+                patch('sys.argv', ['run-reference', '--credentials', str(self.credentials),
+                                   '--reference-root', str(self.reference_root), *args]), \
                 patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
+                patch.object(module, 'link_beads', lambda root: False), \
+                patch.object(module, 'check_game_build', lambda ref, game: None), \
+                patch.object(module, 'inspect_executable', lambda exe, marker=None: ('0' * 64, True)), \
                 patch.object(module, 'keep_user_focus', lambda: None), \
                 patch.object(module, 'admit', lambda kind: None), \
-                patch.object(module, 'control_port_free', lambda port: True):
+                patch.object(module, 'control_port_free', lambda port: True), \
+                patch.object(module, 'choose_control_port', lambda environ, pid: (54300, None)):
             module.main()
             return execute.call_args.args[1], dict(os.environ)
 
@@ -50,7 +60,8 @@ class LaunchParameters(unittest.TestCase):
             other.listen()
             port = other.getsockname()[1]
             self.assertFalse(module.control_port_free(port))
-            with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port)}, clear=True), \
+            leases = str(self.root / 'leases')
+            with patch.dict(os.environ, {'XI_CONTROL_PORT': str(port), 'KULUU_LEASE_DIR': leases}, clear=True), \
                     patch('sys.argv', ['run-reference', '--credentials', str(self.credentials)]), \
                     patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
                     patch.object(module, 'keep_user_focus', lambda: None), \
@@ -67,20 +78,25 @@ class LaunchParameters(unittest.TestCase):
         self.assertEqual(env['FFXI_CHARACTER'], 'Launchtwo')
         self.assertEqual(env['FFXI_PASSWORD'], 'secret-value')
         self.assertNotIn('secret-value', argv)
+        # The launcher accepts the known agreement by default, with or without a named character.
+        self.assertEqual(env['FFXI_ACCEPT_AGREEMENT'], '1')
+        _, env = self.reference(['--character', 'Launchtwo', '--no-accept-agreement'])
         self.assertEqual(env['FFXI_ACCEPT_AGREEMENT'], '0')
 
     def test_reference_window_and_ui_resolution_registry(self):
-        def registry():
-            return (self.root / 'windowed.reg').read_text()
-        self.reference()
-        self.assertIn('"0001"=dword:00000500\n"0002"=dword:000002d0', registry())
-        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', registry())
-        self.reference(['--window', '1728x1080'])
-        self.assertIn('"0003"=dword:000006c0\n"0004"=dword:00000438', registry())
-        self.assertIn('"0037"=dword:000006c0\n"0038"=dword:00000438', registry())
-        self.reference(['--window', '1728x1080', '--ui', '1280x720'])
-        self.assertIn('"0001"=dword:000006c0', registry())
-        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', registry())
+        def registry(args=()):
+            # Each launch writes its own registry file and names it to the client with --reg-final.
+            argv, _ = self.reference(args)
+            return Path(argv[argv.index('--reg-final') + 1]).read_text()
+        default = registry()
+        self.assertIn('"0001"=dword:00000500\n"0002"=dword:000002d0', default)
+        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', default)
+        window = registry(['--window', '1728x1080'])
+        self.assertIn('"0003"=dword:000006c0\n"0004"=dword:00000438', window)
+        self.assertIn('"0037"=dword:000006c0\n"0038"=dword:00000438', window)
+        separate = registry(['--window', '1728x1080', '--ui', '1280x720'])
+        self.assertIn('"0001"=dword:000006c0', separate)
+        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', separate)
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.reference(['--window', '0x720'])
 
@@ -115,6 +131,9 @@ class LaunchParameters(unittest.TestCase):
         with patch.dict(os.environ, env or {}, clear=True), \
                 patch('sys.argv', ['run-client', '--certificate', str(certificate), '--game', str(self.root), *args]), \
                 patch.object(module.ssl, 'PEM_cert_to_DER_cert', return_value=b'der'), \
+                patch.object(module, 'link_beads', lambda root: False), \
+                patch.object(module, 'resolve', lambda rel, root: Path(root) / rel), \
+                patch.object(module, 'prepare_login', lambda *args, **kwargs: None), \
                 patch.object(module.subprocess, 'run', return_value=SimpleNamespace(stdout=b'spki')), \
                 patch.object(module.os, 'chdir'), patch.object(module.os, 'execve') as execute, \
                 patch.object(module, 'keep_user_focus', lambda: None), \

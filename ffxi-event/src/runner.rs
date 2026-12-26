@@ -7,7 +7,7 @@ use ffxi_dat::dmsg::{DialogPrompt, SegmentWait, StringDat, TextPlacement};
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{ActorLookup, EventCue, FourCc};
-use crate::dialog_text::{clean_display, clean_display_marked, split_color_runs};
+use crate::dialog_text::{clean_display, clean_display_marked, message_sounds, split_color_runs};
 use crate::vm::{
     AreaPicker, EventMessage, EventTextInput, EventVm, ListSelection, NameSlot, PendingTag,
     StepResult, NAME_SLOTS,
@@ -105,6 +105,9 @@ pub struct FrameSegment {
     pub text: String,
     pub wait: SegmentWait,
     pub clear_after: bool,
+    /// The sound effect ids that the segment requests when it is first shown
+    /// ([`crate::message_sounds`]).
+    pub sounds: Vec<u32>,
 }
 
 impl DialogFrame {
@@ -1138,6 +1141,7 @@ fn message_segments(
             text: clean_display_marked(&segment.text, params),
             wait: segment.wait,
             clear_after: segment.clear_after,
+            sounds: message_sounds(&segment.text, params),
         })
         .collect();
     let prompt = segments
@@ -1765,6 +1769,19 @@ mod tests {
         );
         assert_eq!(clean_display(option, &params), text);
         assert_eq!(split_color_runs("plain"), ("plain".to_string(), Vec::new()));
+    }
+
+    #[test]
+    fn each_message_segment_carries_its_own_sound_requests() {
+        // `0E 00 7F 31` then `0E 1E`: one cue on each side of a confirm prompt.
+        let strings = strings_with(&[b"one\x0e\x00\x7f\x31two\x0e\x1e\x00"]);
+        let mut params = vec![0; 40];
+        params[0] = 11;
+        params[30] = 130;
+        let (text, _, segments) = message_segments(&strings, 0, &params);
+        assert_eq!(text, "one");
+        let sounds: Vec<_> = segments.iter().map(|s| s.sounds.clone()).collect();
+        assert_eq!(sounds, [vec![11], vec![130]]);
     }
 
     #[test]
