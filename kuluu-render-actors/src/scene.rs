@@ -172,6 +172,19 @@ impl ShadowCaster {
         }
     }
 
+    /// The same boxes for an owner whose transform maps the model's own space
+    /// into the world, as a placed prop's does, where a wire entity's holds the
+    /// model below a root turned by the basis.
+    pub fn in_model_space(self) -> Self {
+        let turn = kuluu_render_core::coords::ffxi_to_bevy_basis().inverse();
+        Self {
+            boxes: self
+                .boxes
+                .map(|b| b.map(|corners| corners.map(|corner| turn * corner))),
+            ..self
+        }
+    }
+
     /// The corners that size the shadow of an actor with this server status.
     pub fn corners(&self, server_status: u8) -> Option<[Vec3; 8]> {
         self.boxes[status_box_index(server_status)]

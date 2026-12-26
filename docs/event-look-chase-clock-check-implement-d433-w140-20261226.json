@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-v0uln",
+ "actor": "implement-d433-w140",
+ "date": "2026-12-26",
+ "build": "stage25: merge 7d7f9e44a plus the uncommitted look chase on the 60 Hz routine clock (stage worktree implement-d433-w63)",
+ "profile": "baseline, --timing, Surveyfoun, xi-trial",
+ "evidence": "artifacts/implement-d433-w140/",
+ "reference_half": "artifacts/implement-d433-w134/ref-189-joints.json (not re-run)",
+ "host": "Mac mini; the client ran at about 25 FPS in runs 3 and 4 and about 8 FPS in run 2 (another build and client pair ran)",
+ "zone_252_cs189": {
+  "clock": "seconds after the chat send on each side; degrees are joint local rotation against the reference",
+  "run3_raw_seconds_j50_j51": [[4.25,3.0,8.3],[4.5,2.6,5.5],[4.75,3.3,4.8],[5.25,1.4,1.5],[5.75,2.1,1.4],[6.25,0.8,3.2],[7.0,3.4,2.0],[8.25,3.0,2.3],[10.0,2.5,2.2],[12.25,1.3,2.3],[18.25,1.7,2.2]],
+  "run3_shift_minus_0.23s_j50_j51": [[4.25,1.6,2.9],[4.5,1.5,2.2],[4.75,2.4,2.0],[5.25,0.6,0.9],[5.75,0.2,1.9],[6.25,0.5,2.7],[7.0,1.2,2.0],[8.25,1.1,2.2],[10.0,0.5,2.1],[12.25,0.7,2.2],[18.25,3.8,2.1]],
+  "run4": "same Kuluu trajectory as run3, starting 0.7 s earlier after the chat send. Best single shift -1.01 s: both joints within 2.8 degrees from 4.5 to 12 s (3.9 from 4.25). Raw up to 23.5 degrees.",
+  "time_shift": "The event start after the chat send varies between runs (the Kuluu rebuild fell at about 2.3 to 3.0 s; the reference rebuild at 3.3 s). Joint 50 after the look settles is idle clip only, so its phase also shows the offset. One constant shift removes the excess from 4.25 s on (run3). At 4.0 s (7.4 degrees at any shift) the reference still blends from the motion before the rebuild.",
+  "bead_acceptance": "1, 4, 8 and 14 s after the cut (cut taken as 4.25 s): 1.5, 2.3, 2.3 and 2.2 degrees on joint 51 and 1.4, 3.0, 1.3 and 1.7 on joint 50 without a shift",
+  "result": "matched"
+ },
+ "regression_looks": {
+  "method": "Kuluu only, one launch, screenshots and actor_joints around each event; compared with the text of the stored records. Their frames are not on this host, and they record no turn speed, so only the end pose and order of poses are compared.",
+  "zone102_cs205_carbuncle": "Head low and pitched as Carbuncle settles (about 9 s after the chat send), upright and facing the camera from 11 to 29 s: as recorded",
+  "zone230_event60_daggao": "Talk action: Daggao turns to the player with the head toward the listener at 1 to 13 s: as recorded",
+  "zone230_event73_daggao": "Started with !cs 73, not by talk with the quest variable; first query page only, the 0x7B release was not driven. Daggao faces the player with the head toward the listener",
+  "zone53_event300_halshaob": "Started with !cs 300. The 0x79 sub 2 page: Halshaob turns away, raises his fist to his face, head forward and down; the next pages face the listener again and the body ends in profile toward the player: as recorded",
+  "result": "no difference seen; matched rows left as they are"
+ }
+}

@@ -4905,11 +4905,10 @@
   {
    "family": "npc",
    "scenario": "Event opcode 0x95 model variant: idle, walk and event emote of the rebuilt actor (zone 252 !cs 189, Ryoma)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Clip, motion set, camera and torso match; the talk-look neck rotation differs for the first seconds and settles 4 to 8 degrees off.",
+   "status": "matched",
+   "reason": "Clip, motion set, camera, torso and neck match. The held neck is within 2.3 degrees; the transient is within 2.9 degrees from 4.25 s after a 0.23 s event-start alignment, and within 3.0 at 1, 4, 8 and 14 s after the cut without it.",
    "bead": "kuluu-next-v0uln",
-   "evidence": "docs/event-model-variant-look-paired-implement-d433-w124-20261226.json",
+   "evidence": "docs/event-look-chase-clock-check-implement-d433-w140-20261226.json",
    "identity": "november"
   }
  ]

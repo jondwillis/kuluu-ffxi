@@ -1004,11 +1004,11 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: filtered render position and walk playback speed",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Reference renders a filtered point, steps the walk playhead by its speed and can keep walking through a short wrap pause. Kuluu follows arrival positions directly, uses a wire-base multiplier and selects idle in that pause. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired 511 s on aa9ed67c1 (2026-12-26): drawn point median 0.010 yalm (p95 0.17), mean moving speed 0.548 against 0.552 yalm/s, gait agrees on 92 percent of frames, walk held at three mid-walk counter wraps and idle in all 74 long pauses as in the reference. Walk keys per yalm 5.6 percent low at 29 FPS, 12 percent over a loaded-host run.",
    "bead": "kuluu-next-wws.16.3.1.1.1",
-   "evidence": "artifacts/remote-npc-locomotion-20261104",
-   "identity": "october"
+   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json; artifacts/implement-d433-w143/patrol/",
+   "identity": "november"
   },
   {
    "family": "movement",

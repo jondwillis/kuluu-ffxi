@@ -16,8 +16,9 @@ pub const MENU_FONT: &[u8] =
 
 /// The proportional upright face of list rows, the help bar, chat log lines and unboxed event
 /// messages. The reference draws them proportional, and this face keeps most of its frames' line
-/// widths within 0.95 to 1.05.
-pub const LIST_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSans.ttf");
+/// widths within 0.95 to 1.05. It is DejaVu Sans with thicker vertical stems, which the
+/// reference's heavier lettering needs; `scripts/embolden_list_face.py` holds the one weight setting.
+pub const LIST_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/KuluuListSans.ttf");
 
 const BOLD_FONT: &[u8] = include_bytes!("../../kuluu-render/assets/fonts/DejaVuSansMono-Bold.ttf");
 
@@ -767,6 +768,21 @@ mod tests {
         let drawn = drawable_text("Growth\u{30FB}\u{2605}\u{2606}\u{30FB}");
         assert_eq!(drawn, "Growth\u{00B7}\u{2605}\u{2606}\u{00B7}");
         assert!(drawn.chars().all(|ch| font.glyph_id(ch).0 != 0));
+    }
+
+    /// The list face is DejaVu Sans with 14 more units on each vertical stem.
+    #[test]
+    fn the_list_face_thickens_stems_and_keeps_advances_and_heights() {
+        let font = FontArc::try_from_slice(LIST_FONT).expect("valid ttf");
+        // DejaVu Sans: 'l' is a lone 184 unit stem from x 193, 'H' is 1493 units tall.
+        let stem = font.glyph_id('l');
+        let bounds = font.outline(stem).expect("outline").bounds;
+        assert_eq!(font.h_advance_unscaled(stem), 569.0);
+        assert_eq!((bounds.min.x, bounds.max.x), (193.0, 391.0));
+        let cap = font.glyph_id('H');
+        let bounds = font.outline(cap).expect("outline").bounds;
+        assert_eq!(font.h_advance_unscaled(cap), 1540.0);
+        assert_eq!(bounds.min.y.abs().max(bounds.max.y.abs()), 1493.0);
     }
 
     #[test]
