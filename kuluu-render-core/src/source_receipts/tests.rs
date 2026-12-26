@@ -58,6 +58,7 @@ fn action(scope: ReceiptScope, catalog: u64, ordinal: u64, effect: u16) -> Sourc
             catalog_generation: catalog,
             effect_ordinal: Some(ordinal - 1),
             effects: Some(effects),
+            self_action_state: Some(0),
         })),
     })
 }

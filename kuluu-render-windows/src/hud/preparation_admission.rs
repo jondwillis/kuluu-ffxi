@@ -1,11 +1,16 @@
 //! Preparation scope and per-receipt admission from the indexed source receipts.
 //!
 //! [`kuluu_render_core::source_receipts::SourceReceiptPlugin`] stamps each received action
-//! with the receipt scope and the local status effects that held when it
-//! arrived. This provider turns those facts into the
+//! with the receipt scope, and with the local status effects and action state
+//! that held when it arrived. This provider turns those facts into the
 //! [`PreparationScope`] and [`PreparationAdmissionSource`] that the receipt
 //! publisher requires. A receipt without facts from the current scope is not
 //! admitted, so the publisher ends any gauge it owns instead of guessing.
+//!
+//! The local actor's own receipt also needs both facts to be known, and an
+//! action state outside the reference's refusing set
+//! (`docs/preparation-admission-branch-observations.json`,
+//! `blocked_active_state_values`). Other actors skip this test.
 //!
 //! A source gap ends the scope even when the receipt identity is unchanged. A
 //! lagged folded stream invalidates the log and then restates the same scope
@@ -23,7 +28,9 @@ use super::preparation_lifecycle::{
     PreparationReceiptAdmission,
 };
 use kuluu_render_core::snapshot::EventLog;
-use kuluu_render_core::source_receipts::{ReceiptScope, SourceReceiptContextSet};
+use kuluu_render_core::source_receipts::{
+    ActionReceiptFacts, ReceiptScope, SourceReceiptContextSet,
+};
 
 /// Publishes scope and admission before the receipt publisher reads them.
 pub struct PreparationAdmissionPlugin;
@@ -87,6 +94,31 @@ fn local_actor(identity: &ReceiptScope) -> Option<u32> {
         .filter(|id| *id != 0)
 }
 
+/// Whether the reference refuses a local actor's receipt in this action state.
+/// These are action states, not status-effect ids.
+fn action_state_refuses(state: u8) -> bool {
+    matches!(state, 6 | 38..=43 | 50..=53 | 56..=62)
+}
+
+/// The admission of one receipt from the current scope. Missing knowledge
+/// never admits the local actor's receipt.
+fn admit(local: bool, target: u32, facts: &ActionReceiptFacts) -> PreparationReceiptAdmission {
+    let status_effects = if local {
+        let allowed = facts
+            .self_action_state
+            .is_some_and(|state| !action_state_refuses(state));
+        facts.effects.filter(|_| allowed)
+    } else {
+        Some(facts.effects.unwrap_or([None; 32]))
+    };
+    status_effects.map_or(PreparationReceiptAdmission::Rejected, |status_effects| {
+        PreparationReceiptAdmission::Admitted {
+            target,
+            status_effects,
+        }
+    })
+}
+
 fn publish(
     events: Option<Res<EventLog>>,
     mut cursor: ResMut<ScopeCursor>,
@@ -117,6 +149,7 @@ fn publish(
         .filter(|(index, _)| *index >= cursor.first_event)
         .filter_map(|(index, event)| {
             let ViewerEvent::ActionStarted {
+                actor_id,
                 target_id: Some(target),
                 ..
             } = event
@@ -125,10 +158,7 @@ fn publish(
             };
             let facts = events.action_receipt(index)?;
             let witness = if facts.scope.same_identity(&identity) {
-                PreparationReceiptAdmission::Admitted {
-                    target: *target,
-                    status_effects: facts.effects.unwrap_or([None; 32]),
-                }
+                admit(*actor_id == actor, *target, facts)
             } else {
                 PreparationReceiptAdmission::Rejected
             };
@@ -214,6 +244,53 @@ mod tests {
             app.world().resource::<PreparationScope>().0,
             Some(after.scope)
         );
+    }
+
+    fn facts(
+        effects: Option<[Option<u16>; 32]>,
+        self_action_state: Option<u8>,
+    ) -> ActionReceiptFacts {
+        ActionReceiptFacts {
+            scope: identity(1),
+            fold_ordinal: 1,
+            output_ordinal: 1,
+            context_epoch: 1,
+            catalog_generation: 1,
+            effect_ordinal: None,
+            effects,
+            self_action_state,
+        }
+    }
+
+    fn admitted(local: bool, facts: &ActionReceiptFacts) -> bool {
+        matches!(
+            admit(local, 28, facts),
+            PreparationReceiptAdmission::Admitted { .. }
+        )
+    }
+
+    #[test]
+    fn the_local_actor_is_refused_in_each_listed_action_state() {
+        let refused = [
+            6, 38, 39, 40, 41, 42, 43, 50, 51, 52, 53, 56, 57, 58, 59, 60, 61, 62,
+        ];
+        for state in 0..=u8::MAX {
+            let receipt = facts(Some([None; 32]), Some(state));
+            assert_eq!(
+                admitted(true, &receipt),
+                !refused.contains(&state),
+                "state {state}"
+            );
+            assert!(admitted(false, &receipt), "other actor, state {state}");
+        }
+    }
+
+    #[test]
+    fn an_unknown_fact_never_admits_the_local_actor() {
+        for receipt in [facts(Some([None; 32]), None), facts(None, Some(0))] {
+            assert!(!admitted(true, &receipt));
+            assert!(admitted(false, &receipt));
+        }
     }
 
     #[test]
