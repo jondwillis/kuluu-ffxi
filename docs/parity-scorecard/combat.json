@@ -2538,6 +2538,16 @@
    "bead": "kuluu-next-hi4j",
    "evidence": "artifacts/implement-084c-w636/a3/{tpg.png,kul.log}",
    "identity": "084c-w636-39d42d10d"
+  },
+  {
+   "family": "combat",
+   "scenario": "Non-PC battle entry routine when the animation byte changes to attack from 33",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference starts ntob; Kuluu starts it only from 0.",
+   "bead": "kuluu-next-f6s0.67.123",
+   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
+   "identity": "november"
   }
  ]
 }

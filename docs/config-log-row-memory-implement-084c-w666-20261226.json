@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-8q16.1",
+  "date": "2026-12-26",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "profile": "baseline 1280x720, 15 FPS",
+    "account": "jwref1102 (Shadecheck), West Ronfaure",
+    "manifest": "baseline-j9c222uw"
+  },
+  "kuluu": {
+    "build": "kuluu-1aa804447",
+    "settings": "run-client.py minimal-ui, baseline menu profile, UI Scale 1.0"
+  },
+  "steps": "Open Config > Log, move the cursor, close every menu, reopen Commands > Config > Log. Repeat one level down in Log > Window 1.",
+  "observed": {
+    "Config > Log": {
+      "moved_to": "Window 2 (row 1)",
+      "reference_reopen_row": "Window 2",
+      "kuluu_reopen_row": "Window 1"
+    },
+    "Config > Log > Window 1": {
+      "moved_to": "System (row 3), then For Others (row 2) on a second reference pass",
+      "reference_reopen_row": "Chat (row 0), both passes",
+      "kuluu_reopen_row": "Chat (row 0)"
+    }
+  },
+  "verdict": "Differs for the Config > Log list only: the reference remembers its cursor and Kuluu does not. The Window 1 list matches: neither client remembers.",
+  "not_observed": "Log > Window 2, and the lists under Chat, For Self, For Others and System.",
+  "evidence": [
+    "artifacts/implement-084c-w666/5_ref_log_row1.png",
+    "artifacts/implement-084c-w666/5_ref_log_reopen.png",
+    "artifacts/implement-084c-w666/5_ref_logw1_row3.png",
+    "artifacts/implement-084c-w666/5_ref_w1_reopen_sub.png",
+    "artifacts/implement-084c-w666/5_ref_w1_row2.png",
+    "artifacts/implement-084c-w666/5_ref_w1_reopen2_sub.png",
+    "artifacts/implement-084c-w666/5_kuluu_log_reopen.png",
+    "artifacts/implement-084c-w666/5_kuluu_logw1_reopen.png"
+  ]
+}

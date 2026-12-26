@@ -1024,9 +1024,9 @@
    "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "After a 1.18 s A hold, run minus camera angle at 0.7 s is 69 degrees in the reference and 76 in Kuluu, so a D press there keeps auto-run in the reference and ends it in Kuluu.",
+   "reason": "At equal turn time (1.02 s) the run heading minus the camera heading is 65/58/48 degrees in Kuluu and 76/69/57 in the reference at 0.55/0.7/1.0 s after the turn (Kuluu e7d827663, reference 4cb22de1, 2026-12-26). A 1.18 s Kuluu turn gives the reference values, but the two turn times are not equal.",
    "bead": "kuluu-next-xc79",
-   "evidence": "docs/movement-autorun-reverse-steer-observations-20261223.json; artifacts/implement-b978-w68/",
+   "evidence": "artifacts/implement-084c-w656/xc79/runs-118.json",
    "identity": "november"
   },
   {
