@@ -1,0 +1,116 @@
+{
+ "actor": "implement-084c-w682",
+ "date": "2026-12-26",
+ "identity": {
+  "kuluu_commit": "102dc2e83",
+  "control_commit": "01b8d8a1f",
+  "game": "30261102_0",
+  "reference": "stored halves only (pin 4cb22de1 baseline)"
+ },
+ "evidence": "artifacts/implement-084c-w682/",
+ "results": {
+  "kuluu-next-xc79": {
+   "verdict": "differs",
+   "offsets_at_0.55_0.7_1.0_s": {
+    "reference": [
+     75,
+     68,
+     56
+    ],
+    "kuluu_hold_1.05": [
+     [
+      68,
+      64,
+      51
+     ],
+     [
+      68,
+      66,
+      52
+     ],
+     [
+      68,
+      63,
+      49
+     ]
+    ],
+    "control_hold_1.05": [
+     [
+      60,
+      56,
+      47
+     ],
+     [
+      64,
+      58,
+      46
+     ]
+    ]
+   },
+   "run_heading_total": {
+    "reference": 127.5,
+    "kuluu": [
+     130,
+     126,
+     124
+    ]
+   },
+   "camera_heading_at_1.6_s": {
+    "reference": 53,
+    "kuluu": [
+     61,
+     58,
+     60
+    ],
+    "control": [
+     53,
+     52
+    ]
+   },
+   "walking_turn_heading_rate": "same as control for A and D"
+  },
+  "kuluu-next-8q16.1": {
+   "verdict": "passes",
+   "log": "reopens on Window 2",
+   "log_window_1": "reopens on Chat",
+   "font_colors": "For Others remembered",
+   "windows": "Window 1 remembered"
+  },
+  "kuluu-next-zqlo.31.161": {
+   "verdict": "passes",
+   "800x310": "Book01-Book16 unbroken over Solo and Target",
+   "640x240": "Commands menu under the party box"
+  },
+  "kuluu-next-tyq": {
+   "verdict": "passes",
+   "list_366_150": {
+    "background": "90,93,77",
+    "unfocused": "48,49,67",
+    "focused": "26,22,64"
+   },
+   "grid_130_58": {
+    "unfocused": "25,20,45",
+    "focused": "22,18,52"
+   },
+   "detail_300_265": "58,58,68 in both states",
+   "note": "background differs from the w664 reference pose"
+  },
+  "kuluu-next-f6s0.18.59": {
+   "verdict": "passes",
+   "four_rows_marker": true,
+   "one_enter_shows_rest": true,
+   "not_checked": "frameless narration wrap",
+   "separate_difference": "wrapped lines 2 and 4 clip at the right edge of the log window; the control build does the same"
+  },
+  "kuluu-next-zdd.23.19": {
+   "verdict": "passes",
+   "panels": "San d'Oria, Bastok, Windurst, Orcs, Quadav titles, Lv 1/2/3/4/1, bar fills within 0.1",
+   "after_rezone_z13_alone": "markers outside z13 grey, Allied Notes stays"
+  },
+  "kuluu-next-f6s0.32.1.19": {
+   "verdict": "passes",
+   "sequence": "FFXI-3208, OK, title menu, Create Character shows the world list; Delete Character deletes the provider character"
+  }
+ },
+ "not_run": "open questions 8a and 8b (context limit)"
+}
