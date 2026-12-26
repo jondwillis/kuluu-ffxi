@@ -12013,11 +12013,19 @@ fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     };
     assert_eq!(feed(&owned), Some(EntityKind::Pet));
     assert_eq!(feed(&motion), Some(EntityKind::Pet));
+    const GENERAL_ONLY: u8 = 0x04;
     let mut released = owned.clone();
-    released[6] = 4;
+    released[6] = GENERAL_ONLY;
     released[PET_OWNER_FLAGS_OFFSET] &= !PET_OWNED_BY_PC;
-    released[28] |= 1;
-    assert_eq!(feed(&released), Some(EntityKind::Mob));
+    assert_eq!(feed(&released), Some(EntityKind::Npc));
+    let mut charmed = owned.clone();
+    charmed[28] |= 1;
+    assert_eq!(feed(&charmed), Some(EntityKind::Pet));
+    assert_eq!(
+        feed(&released),
+        Some(EntityKind::Mob),
+        "a charmed monster is a monster again when its owner releases it"
+    );
     assert_eq!(feed(&owned), Some(EntityKind::Pet));
     let mut despawn = owned;
     despawn[6] = 0x20;
