@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::task::Poll;
 
 use bevy::prelude::*;
-use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef, ParticleMeshKind};
+use ffxi_dat::particle_gen::{DistortionGeneratorDef, ParticleGeneratorDef};
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -96,7 +96,7 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
         let Ok(Some(def)) = ParticleGeneratorDef::parse_reporting(data, &mut |_, _, _| {}) else {
             return;
         };
-        if def.mesh_kind != ParticleMeshKind::RingMesh && is_zone_static(&def) {
+        if is_zone_static(&def) {
             out.push(ZoneStaticDef {
                 directory,
                 name,
@@ -363,6 +363,7 @@ mod tests {
     use super::*;
     use crate::scheduler_runtime::{parse_action_bytes, GLOBAL_EFFECT_DIR_FILE_ID};
     use crate::weather_particles::tests::weat_generator_names;
+    use ffxi_dat::particle_gen::ParticleMeshKind;
     use kuluu_render_core::test_support::zone_dat;
 
     #[test]
@@ -432,6 +433,22 @@ mod tests {
         let abw0 = defs.iter().find(|d| d.name == *b"abw0").expect("abw0 runs");
         assert_eq!(abw0.def.mesh_kind, ParticleMeshKind::Null);
         assert_eq!(abw0.def.child_generator, Some(*b"xawa"));
+    }
+
+    /// The reference holds one live gr00 element in zone 273 at every camera pose.
+    #[test]
+    fn real_dat_zone_273_ring_generator_is_a_zone_static() {
+        const ZONE_273_FILE: u32 = 83908;
+        let Some(bytes) = zone_dat(ZONE_273_FILE) else {
+            return;
+        };
+        let defs = zone_static_defs(&bytes);
+        let gr00 = defs.iter().find(|d| d.name == *b"gr00").expect("gr00 runs");
+        assert_eq!(gr00.def.mesh_kind, ParticleMeshKind::RingMesh);
+        assert!(gr00.def.ring.is_some());
+        let tsb0 = defs.iter().find(|d| d.name == *b"tsb0").expect("tsb0 runs");
+        let bounds = tsb0.def.emit_view_box.expect("tsb0 tests the view");
+        assert_eq!(bounds.half_extent, [1.0, 4.0, 1.0]);
     }
 
     /// Before the weat/ subtree was carved out this path spawned 16 weather emitters as

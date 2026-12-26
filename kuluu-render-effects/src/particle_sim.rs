@@ -2,6 +2,7 @@ mod census;
 mod child_frame;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
+mod emit_gate;
 mod mesh_parts;
 pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
@@ -1656,14 +1657,24 @@ pub struct AttachQueries<'w, 's> {
     children: Query<'w, 's, &'static Children>,
     render: Query<'w, 's, &'static FfxiRenderActor>,
     host_bounds: Query<'w, 's, &'static EffectHostBounds>,
-    cam: Query<'w, 's, &'static GlobalTransform, With<ZoneViewCamera>>,
+    cam: Query<
+        'w,
+        's,
+        (&'static GlobalTransform, Option<&'static Projection>),
+        With<ZoneViewCamera>,
+    >,
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
     draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
 }
 
 impl AttachQueries<'_, '_> {
     fn camera_eye(&self) -> Option<Vec3> {
-        self.cam.iter().next().map(|xf| xf.translation())
+        self.cam.iter().next().map(|(xf, _)| xf.translation())
+    }
+
+    fn emit_view(&self) -> Option<emit_gate::EmitView> {
+        let (xf, projection) = self.cam.iter().next()?;
+        emit_gate::EmitView::new(xf, projection)
     }
 }
 
@@ -2843,7 +2854,8 @@ pub fn spawn_particle_generators(
         // out of range is lost (rule A of
         // docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json).
         if let Some(culled) = attach.camera_eye().and_then(|eye| {
-            out_of_emit_range(&generator, eye, zone_draw_distance(attach.draw.as_deref()))
+            let zone_draw = zone_draw_distance(attach.draw.as_deref());
+            emit_gate::blocked(&generator, eye, attach.emit_view().as_ref(), zone_draw)
         }) {
             generator.emit_culled = culled;
         }
@@ -3472,7 +3484,7 @@ fn mmb_bounds_half_extent(
 // world space rather than parented to an actor. `origin` is already mzb->bevy;
 // velocity/accel take the same basis so the spray arcs in Bevy space.
 //
-// `emit_culled` starts true when the def carries a camera-distance band
+// `emit_culled` starts true when the def carries a camera test
 // (research/xim EnvironmentManager zone-static Generator), so a zone-in does not
 // burst every out-of-band emitter once; the first sync settles the in-band ones
 // a frame later.
@@ -3573,7 +3585,8 @@ fn spawn_zone_generator(
         bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
-        emit_culled: def.emit_cull.is_some() && !range_exempt(&def),
+        emit_culled: emit_gate::has_camera_gate(&def)
+            && (def.emit_cull.is_some() || !opts.camera_relative),
         weather_container: opts.weather_container,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
@@ -4830,21 +4843,23 @@ fn out_of_emit_range(g: &LiveGenerator, eye: Vec3, zone_draw: f32) -> Option<boo
     if range_exempt(&g.def) {
         return Some(false);
     }
-    // A routine generator from a zone DAT keeps origin at the zone origin and carries its
-    // authored position as the element setup position.
-    let emitter = if g.actor_local {
-        g.entity_world.transform_point(g.origin)
-    } else {
-        let setup = g.setup_position * g.vel_basis;
-        // The voyage matrix turns the authored position; no other zone frame here does.
-        g.origin
-            + if g.voyage_placed {
-                g.frame_rot * setup
-            } else {
-                setup
-            }
-    };
-    Some(cull.out_of_range(eye.distance(emitter), zone_draw))
+    Some(cull.out_of_range(eye.distance(emitter_position(g)), zone_draw))
+}
+
+// Where the generator stands in world space. A routine generator from a zone DAT keeps origin at
+// the zone origin and carries its authored position as the element setup position.
+fn emitter_position(g: &LiveGenerator) -> Vec3 {
+    if g.actor_local {
+        return g.entity_world.transform_point(g.origin);
+    }
+    let setup = g.setup_position * g.vel_basis;
+    // The voyage matrix turns the authored position; no other zone frame here does.
+    g.origin
+        + if g.voyage_placed {
+            g.frame_rot * setup
+        } else {
+            setup
+        }
 }
 
 // Where each movement element is before an update, in its frame's axes. Empty for other billboard
@@ -5851,6 +5866,10 @@ pub fn sync_particle_meshes(
     sim.camera_pos = Some(cam_pos);
     sim.camera_rot = Some(cam_rot);
     let zone_draw = zone_draw_distance(draw.as_deref());
+    let emit_view = cam
+        .iter()
+        .next()
+        .and_then(|(xf, _, projection)| emit_gate::EmitView::new(xf, projection));
     let mut clock = sim.clock;
     if let Some(zone) = zone_lighting {
         clock.element_light = ElementLight::from_zone(&zone);
@@ -5894,7 +5913,7 @@ pub fn sync_particle_meshes(
         if g.actor_local {
             g.actor_rot = entity_xf.rotation();
         }
-        if let Some(culled) = out_of_emit_range(g, cam_pos, zone_draw) {
+        if let Some(culled) = emit_gate::blocked(g, cam_pos, emit_view.as_ref(), zone_draw) {
             g.emit_culled = culled;
         }
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
@@ -7674,6 +7693,7 @@ mod tests {
             rotation_accel: None,
             scale_accel: None,
             emit_cull: None,
+            emit_view_box: None,
             association: None,
             emission_rate_track: None,
             clock_emission_rate_track: None,
