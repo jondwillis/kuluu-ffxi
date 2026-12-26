@@ -1470,10 +1470,6 @@ struct Particle {
     // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
     // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
     rel_vel: Vec3,
-    // Euler radians of the particle transform's velocityRotation, set by the sec3 0x2F
-    // VelocityRotationUpdater. Zero while that block is absent, so the integration path stays
-    // a plain add.
-    vel_rot: Vec3,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
@@ -1587,13 +1583,18 @@ fn apply_color_transform_channel(channel: f32, word: i16, step: f32) -> f32 {
     (fixed.clamp(0, 0xffff) >> 8) as f32 / 255.0
 }
 
-// research/xim Particle.kt getTotalVelocity — the velocityRotation rotates the total velocity
-// before integration, negate_rotation_y flipping the y angle sign (yRotationMultiplier). xim's
-// Matrix4f.rotateZYXInPlace builds the transpose of the standard ZYX Euler product,
-// Rx(−x)·Ry(−y)·Rz(−z), which is glam's intrinsic XYZ euler order at negated angles.
-fn velocity_rotation(vel_rot: Vec3, negate_y: bool) -> Quat {
-    let y = if negate_y { -vel_rot.y } else { vel_rot.y };
-    Quat::from_euler(EulerRot::XYZ, -vel_rot.x, -y, -vel_rot.z)
+// sec3 0x2F: the velocity slot keeps its length and points along the element's local +X in the
+// DAT frame. The order is XYZ even with billboard word bit 0x200
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Section 3 0x2F
+// velocity rotation").
+fn velocity_along_local_x(p: &Particle, vel_basis: Vec3) -> Vec3 {
+    let y = if p.negate_rotation_y {
+        -p.rotation.y
+    } else {
+        p.rotation.y
+    };
+    let turn = Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, p.rotation.z);
+    turn * (Vec3::X * p.vel.length()) * vel_basis
 }
 
 // The sec3 0x26 per-update turn Rx(f2)·Ry(f1)·Rz(f0) in the DAT frame, conjugated into the
@@ -4866,22 +4867,13 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         if let (Some(a), true) = (accel, p.cloud.is_empty()) {
             p.vel += a;
         }
-        // sec3 0x2F VelocityRotationUpdater: collapse all velocity into +x and copy the
-        // particle rotation into the velocity rotation (research/xim ParticleUpdaters.kt
-        // VelocityRotationUpdater).
-        if g.def.velocity_rotation_updater {
-            let magnitude = p.vel.length() + p.rel_vel.length();
-            p.vel = Vec3::new(magnitude, 0.0, 0.0);
-            p.rel_vel = Vec3::ZERO;
-            p.vel_rot = p.rotation;
-        }
         if position_updater {
-            let step = if p.vel_rot == Vec3::ZERO {
-                p.vel
-            } else {
-                velocity_rotation(p.vel_rot, p.negate_rotation_y) * p.vel
-            };
-            p.pos += step * frames;
+            p.pos += p.vel * frames;
+        }
+        // sec3 0x2F follows the sec3 0x02 position step, so the new direction moves the element
+        // from the next update.
+        if g.def.velocity_rotation_updater {
+            p.vel = velocity_along_local_x(p, g.vel_basis);
         }
         // sec3 0x26 VelocityRotator turns the stored velocity in place by one fixed matrix per
         // update, after the 0x02 position step and the 0x03 accel step (docs/particle-
@@ -5552,7 +5544,6 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         spin,
         negate_rotation_y,
         rel_vel: rel_vel * g.vel_basis,
-        vel_rot: Vec3::ZERO,
         osc,
         id,
         child_gens: Vec::new(),
@@ -9454,7 +9445,6 @@ mod tests {
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
-                vel_rot: Vec3::ZERO,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -10401,24 +10391,43 @@ mod tests {
         }
     }
 
-    // sec3 0x2F VelocityRotationUpdater: all velocity collapses into +x and the particle's
-    // rotation becomes the velocity rotation (research/xim ParticleUpdaters.kt
-    // VelocityRotationUpdater).
-    #[test]
-    fn velocity_rotation_updater_collapses_into_x() {
-        let mut d = def(100.0, 1.0, 1);
+    // A continuous one-element generator with sec3 0x2F, its element born on the first update.
+    fn turning_velocity(mut d: ParticleGeneratorDef) -> LiveGenerator {
         d.continuous = true;
         d.init_velocity = [3.0, 4.0, 0.0];
+        d.init_rotation = [0.3, 0.5, 0.7];
         d.velocity_rotation_updater = true;
         let mut g = live(d, 1000.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
         advance(&mut g, 1.0);
-        assert_eq!(g.particles.len(), 1);
         g.stopped = true;
+        g
+    }
+
+    // sec3 0x2F points the velocity along the element's drawn local +X and keeps its length.
+    #[test]
+    fn velocity_rotation_updater_points_the_velocity_along_local_x() {
+        let mut g = turning_velocity(def(100.0, 1.0, 0));
         advance(&mut g, 1.0);
         let p = &g.particles[0];
-        // |vel| + |rel_vel| = 5 on +x; the zero rotation keeps it there.
-        assert!((p.vel.x - 5.0).abs() < 1e-6 && p.vel.y.abs() < 1e-6);
-        assert!((p.pos.x - 5.0).abs() < 1e-6);
+        let want = particle_rotation(p, &g.def) * Vec3::X * g.vel_basis;
+        assert!((p.vel.length() - 5.0).abs() < 1e-5, "{}", p.vel);
+        assert!(p.vel.normalize().distance(want) < 1e-5, "{}", p.vel);
+    }
+
+    // The sec3 0x02 step runs before 0x2F, so the first update keeps the authored direction.
+    #[test]
+    fn velocity_rotation_updater_turns_the_path_from_the_next_update() {
+        let mut g = turning_velocity(def(100.0, 1.0, 0));
+        let born = g.particles[0].pos;
+        let authored = g.particles[0].vel;
+        advance(&mut g, 1.0);
+        let first = g.particles[0].pos;
+        assert!(first.distance(born + authored) < 1e-5, "{first}");
+        advance(&mut g, 1.0);
+        let step = g.particles[0].pos - first;
+        let want = particle_rotation(&g.particles[0], &g.def) * Vec3::X * g.vel_basis * 5.0;
+        assert!(step.distance(want) < 1e-5, "{step}");
     }
 
     // sec2 0x31 RandomVelocitySetup: the base velocity is replaced by one [-v, v) draw shared
@@ -10703,7 +10712,6 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
-            vel_rot: Vec3::ZERO,
             color_transform: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
@@ -10867,7 +10875,6 @@ mod tests {
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
-                vel_rot: Vec3::ZERO,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -12070,7 +12077,6 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
-            vel_rot: Vec3::ZERO,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -13994,7 +14000,6 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
-            vel_rot: Vec3::ZERO,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -18228,15 +18233,14 @@ mod tests {
         assert_eq!(burst.scale_z, before.scale_z);
     }
 
-    // A parent element with a velocity slot, a turned velocity, scale, life and oscillation for the
-    // parent-copy blocks to read.
+    // A parent element with a velocity slot, scale, life and oscillation for the parent-copy
+    // blocks to read.
     fn anchor_parent() -> LiveGenerator {
         let mut parent = live(def(60.0, 1.0, 0), 0.0);
         emit(&mut parent, 60.0);
         let p = &mut parent.particles[0];
         p.vel = Vec3::new(1.0, 2.0, 3.0);
         p.rel_vel = Vec3::new(0.5, 0.0, 0.0);
-        p.vel_rot = Vec3::new(0.0, std::f32::consts::FRAC_PI_2, 0.0);
         p.rotation = Vec3::new(0.1, 0.2, 0.3);
         p.scale = Vec2::new(0.3, 0.4);
         p.scale_z = 0.5;
