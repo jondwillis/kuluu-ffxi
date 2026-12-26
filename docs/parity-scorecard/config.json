@@ -3588,6 +3588,24 @@
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 still right-press after a right-drag release aims from the drag end",
+   "status": "matched",
+   "reason": "Reference: +0.02269 rad per frame from the drag end; Kuluu c6c862cd8 (w78): 0.02233. Synthetic input on both.",
+   "bead": "kuluu-next-jupb6",
+   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/jupb6/",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
+   "status": "unverified",
+   "reason": "Reference pointer stays at the drag end. Kuluu locks the OS cursor, so the pointer is expected at the press point; not observed on real hardware.",
+   "bead": "kuluu-next-jupb6",
+   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
+   "identity": "november"
   }
  ]
 }

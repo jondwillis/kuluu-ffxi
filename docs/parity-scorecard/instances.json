@@ -418,6 +418,35 @@
    "evidence": "docs/landed-check-implement-8d80-w33-20261223.json; artifacts/implement-8d80-w33/brenner_7587_kuluu.png; reference half artifacts/zz36/batch-s8.json (survey-e1c4-zz36, pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason": "Kuluu dd26cdfaf prints the same mode 142 message as the stored reference chat line: the prompt and Return, Information, No, Yes. Synthetic provider (0x02A injection). Residual gap: no reference screenshot was taken at injection, so whether the reference also drew a window is not known."
+  },
+  {
+   "family": "instances",
+   "scenario": "Instance zone-in with 0x00A status 4 and event 0 in zone 0: control at arrival and event end packet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference walks and opens menus at once and sends no 0x05B. Kuluu pins the player for tens of seconds, then sends 0x05B for event 0, which the server ignores.",
+   "bead": "kuluu-next-yxn4.140",
+   "evidence": "docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/yxn4.140/",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Self status 4 left by an instance zone-in: /heal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends no 0x0E8 and stays 4. Kuluu sends it, rests (33) and stands up at 0.",
+   "bead": "kuluu-next-yxn4.140",
+   "evidence": "docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/yxn4.140/",
+   "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Self status 4 left by an instance zone-in: status persists, walk, menu and job ability after arrival",
+   "status": "matched",
+   "reason": "Both keep status 4, walk, open the menu and send 0x01A for /ja, which the server refuses.",
+   "bead": "kuluu-next-yxn4.140",
+   "evidence": "docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/yxn4.140/",
+   "identity": "november"
   }
  ]
 }
