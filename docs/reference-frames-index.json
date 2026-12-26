@@ -543,6 +543,9 @@
   "windows/window2": [
    {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
   ],
+  "world/lower-jeuno-tower-window": [
+   {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
+  ],
   "world/objective-fence": [
    {"path": "artifacts/implement-084c-w421/r3b-y063.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -89.2, pillars 240..345 (8), r3 ring on character"},
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},

@@ -11690,6 +11690,15 @@
    "bead": "kuluu-next-fk50.183",
    "evidence": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno tower window at Vana 22:55: glass and frame colour",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: bead crop 28/29/37 against reference 27/28/36; glass and frame 0.97 to 1.03 per channel.",
+   "bead": "kuluu-next-fk50.142",
+   "evidence": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
   }
  ]
 }
