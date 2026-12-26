@@ -1300,9 +1300,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         _ => (focus, None),
     };
     let pivot = Vec3::new(focus.x, pivot_y, focus.y);
-    let zoomed = leash_state
-        .distance
-        .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
+    let zoomed = std::mem::take(&mut chase.seat_pose)
+        || leash_state
+            .distance
+            .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
     let held_axis = frame.map_or(0.0, |_| chase.tilt_axis);
     let tilt_rise = tilt_rise(
         leash_state.pitch.map(|last| (last, chase.pitch)),
