@@ -116,7 +116,10 @@ fn light_change_below_one_colour_byte_does_not_rebuild_the_mesh() {
         key
     };
     let mut sim = sim_of(relit_def(), Some(Vec3::splat(0.5)));
+    // An element is not drawn in the update that emits it.
+    advance_simulator(&mut sim, 1.0);
     let built = first(&sim);
+    assert!(matches!(&built, MeshKey::Live { particles, .. } if particles.len() == 1));
     sim.set_environment_light(Some(Vec3::splat(0.501)));
     advance_simulator(&mut sim, 1.0);
     assert!(!needs_rebuild(&built, &first(&sim)));
