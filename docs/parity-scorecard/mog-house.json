@@ -1327,11 +1327,20 @@
   {
    "family": "mog-house",
    "scenario": "Zone arrival fade-in: brightness curve over the fade",
+   "status": "matched",
+   "reason": "2026-12-26 Kuluu 9384f23fa at 30 FPS against the stored reference: half of peak at .51 s (exits) and .52 s (floor changes) against .41 and .47 s; linear in screen values; 97 percent at .93/.92 s against .89/.95 s.",
+   "bead": "kuluu-next-hveti",
+   "evidence": "docs/zone-arrival-fade-curve-kuluu-implement-d433-w92-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Zone line: black hold shows no lit frame before the fade-in",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Mog House arrivals 2026-12-25: half of peak brightness at .47/.41 s in the reference (linear in screen values) against .25/.24 s in Kuluu, whose overlay blends in linear light. Total fade length agrees.",
-   "bead": "kuluu-next-hveti",
-   "evidence": "docs/mog-house-transition-recheck-kuluu-implement-d433-w76-20261225.json",
+   "reason": "One of two walked Mog House entries showed one frame of the empty scene with HUD during the black hold (Kuluu 9384f23fa). Stored reference fade captures show none.",
+   "bead": "kuluu-next-4aus2",
+   "evidence": "docs/zone-arrival-fade-curve-kuluu-implement-d433-w92-20261226.json",
    "identity": "november"
   }
  ]
