@@ -1,0 +1,117 @@
+{
+ "id": "event-window-zone-line-gates-static-implement-d433-w154-20261226",
+ "beads": [
+  "kuluu-next-yxn4.132",
+  "kuluu-next-yxn4.131"
+ ],
+ "author": "implement-d433-w154",
+ "date": "2026-12-26",
+ "method": "Static reading only. No client, server or build. Nothing in this record was observed except where marked observed (earlier records).",
+ "pin": {
+  "reference": "reference/xi-on-anything 4cb22de1",
+  "game": "30261102_0 FFXiMain.dll",
+  "kuluu": "implement-d433-w63 at 423d2e7d2",
+  "server": "build/lsb-server 73e01519"
+ },
+ "reference_static": {
+  "dispatcher": {
+   "va": "0x100FA710",
+   "rules": [
+    "A stage-2 handler runs only if its table slot is non-null. The return value is ignored; nothing is queued or replayed.",
+    "Stage 2 is skipped when network flag 0x200 is set without 0x400, or 0x2000 without 0x4000. The 0x00A stage-1 handler (0x100FAE40) sets 0x200 or 0x2000 only for LoginState 3, 4, 5. A zone change (GAME=2) or Mog House (1) does not set them.",
+    "The slots for 0x02A, 0x032, 0x033, 0x034 are registered only by the field init at 0x10094190. It runs from 0x10096640, which queues c2s 0x00C (0x10093DB0) after it.",
+    "The network object, tables included, is zeroed by 0x100F9A80 (connection init). No per-zone unregistration was found. Whether a zone change runs the connection init is NOT established."
+   ]
+  },
+  "event_start": {
+   "handlers": {
+    "0x032": "0x100A0200",
+    "0x034": "0x100A02D0",
+    "0x033": "0x100A03C0"
+   },
+   "gates_in_order": [
+    "Event busy byte 0x10488FF8 must be 0. Otherwise the client prints or raises a notice (not identified) and discards the packet.",
+    "Mode word at [0x10457BD8] (0x10457B34) must be 0x60. Otherwise the packet is discarded with no effect."
+   ],
+   "not_tested": "No zone-load flag, entity table entry, actor pointer or ActIndex range check in the three handlers.",
+   "on_pass": "Sets busy=1, stores mode|0x2000, event number, params, UniqueNo, ActIndex, then calls the event start at 0x100AED00. Nothing is stored for a discarded packet.",
+   "clears": "Busy is cleared by event end (0x100AE3F0) and by field teardown (0x10093720). Field init sets busy=1 when 0x00A itself carries an event.",
+   "mode_note": "0x60 is set at first field entry (0x100142B0). No write that leaves 0x60 on a zone change was found; the search was partial."
+  },
+  "talknumwork_0x02A": {
+   "va": "0x100A12A0",
+   "rule": "MesNum bit 0x8000: no actor check. Otherwise ActIndex < 0x901, entity table slot non-null, its id equal to UniqueNo and non-zero. Flag != 0, String[0] != 0 and UniqueNo == 0: only a non-null slot. A failure discards the line. No busy or mode test before these checks."
+  },
+  "yxn4_132_explanation": {
+   "verdict": "NOT DECIDED by static reading.",
+   "candidates": [
+    "A: the 0x032 slot was empty at receipt (field init not yet run for a rebuilt network object). Predicts busy=0 while stuck.",
+    "B: the handler accepted (slot persisted, busy 0, mode 0x60) and the start was lost because the field and event data were not up; field init followed. Predicts event number 202 or 255 stored, and busy=1 unless teardown ran later.",
+    "Ruled out for a ferry arrival: the network-flag skip (LoginState GAME does not set those flags)."
+   ],
+   "status_4": "Likely the server's own status (s2c 0x037/0x00D) for the event it believes is running; inference.",
+   "discriminator": "Read 0x10488FF8, 0x1048712C and the 0x032 slot while stuck; a hide-name 0x02A sent in the same window prints only if the slots are registered."
+  }
+ },
+ "kuluu_static": {
+  "window": "c2s 0x00C is sent after drain_zone_flood returns (kuluu-session/src/session/mod.rs:901, send at :931-975).",
+  "event_starts": "In the drain, 0x032/0x033/0x034 are stashed (session/handlers/event.rs:26-30 into mog.zone_in_triggers) and replayed after ENTERZONE and c2s 0x011 (session/keepalive.rs:1172-1180). After the drain they run at once (session/keepalive.rs:1933-1956). No busy, mode or load gate drops them; an overlap prints a warning (session/mod.rs:1699-1722). A 0x00A handled later clears the stash (session/handlers/login.rs:92).",
+  "zone_lines": "0x02A in the drain is buffered (session/mod.rs:1240-1251) and replayed after the whole drain (session/keepalive.rs:412-423). zone_line_speaker_absent (session/mod.rs:2236-2258) tests kind_cache at replay time. Live path: session/keepalive.rs:1916-1927. The event starts are not reordered against held zone lines in the drain."
+ },
+ "specification": [
+  {
+   "case": "0x00A, 0x032, then client 0x00C",
+   "reference": {
+    "event": "not run",
+    "status": "4",
+    "c2s": "no 0x05B for over 30 s",
+    "basis": "observed twice, ferry, event-255 record"
+   },
+   "kuluu": {
+    "event": "runs after ENTERZONE",
+    "status": "4 until the script ends",
+    "c2s": "0x00C, 0x011, then 0x05B at script end",
+    "basis": "static"
+   },
+   "reason_class": "undecided",
+   "note": "The reference outcome needs a GM release; a reference-defect intent is a candidate. No Kuluu change proposed."
+  },
+  {
+   "case": "0x00A, 0x02A (speaker shown, not loaded), then 0x00C",
+   "reference": {
+    "log": "no row",
+    "basis": "static: speaker rule, and no slot before field init"
+   },
+   "kuluu": {
+    "log": "no row only if the speaker is still unknown when the drain ends; a 0x00E later in the drain makes the row print",
+    "basis": "static"
+   },
+   "reason_class": "needs-fix for the late-0x00E ordering (static)",
+   "fix": "Apply zone_line_speaker_absent at receipt, at session/mod.rs:1240, not at replay."
+  },
+  {
+   "case": "0x00A, 0x02A with MesNum bit 0x8000, then 0x00C",
+   "reference": {
+    "log": "row if the 0x02A slot is registered, else none",
+    "basis": "static, unresolved"
+   },
+   "kuluu": {
+    "log": "row",
+    "basis": "static"
+   },
+   "reason_class": "undecided"
+  },
+  {
+   "case": "0x02A after field entry, speaker loaded",
+   "reference": {
+    "log": "row with speaker",
+    "basis": "static"
+   },
+   "kuluu": {
+    "log": "row with speaker",
+    "basis": "observed, implement-d433-w72"
+   }
+  }
+ ],
+ "trial": "artifacts/implement-d433-w154/RUNSHEET.md (main checkout, not in git)"
+}
