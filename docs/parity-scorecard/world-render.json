@@ -1245,11 +1245,10 @@
   {
    "family": "world-render",
    "scenario": "Distant ground texture shimmer on the baseline profile (West Ronfaure grass band, 0.2-yalm steps)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.4",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case C_distant_shimmer_mip (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference distant grass shows per-pixel speckle that changes between steps (Laplacian 46.6-50.2, step change 13.9-16.7 on a 640x360 grid); Kuluu is smooth and stable (16.0-17.0, 3.0-5.4). Render resolution (640x360 vs 2560x1440) confounds part of it.",
+   "evidence": "docs/zone-point-minify-paired-implement-084c-w574-20261226.json; artifacts/implement-084c-w574/shimmer/; ref 4cb22de1; Kuluu 77c2d1965",
+   "reason": "At 640x360 on both, Laplacian and step change on the grass bands agree (far 38.8-45.7 against 39.5-46.5, step 6.0-7.9 against 6.2-7.9); stage 16 c63702114 was smoother than the reference.",
    "identity": "november"
   },
   {
