@@ -89,7 +89,8 @@ pub struct CelestialClock {
     pub wash_alpha_lift: f32,
     /// What a lit element (`ParticleGeneratorDef::lit`) is shaded by this frame.
     pub element_light: ElementLight,
-    /// What a new element of an `environment_lit` generator multiplies its colour by.
+    /// What an `environment_lit` generator multiplies the colour of a new element by, and an
+    /// `environment_relit` one the saved colour of each element at every update.
     pub environment_light: Option<Vec3>,
 }
 
@@ -981,7 +982,7 @@ struct LiveGenerator {
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick;
     // spawn_particle_generators decides it for a routine generator's first update.
     emit_culled: bool,
-    // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
+    // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
     // The Vana'diel day fraction of this step, set by `advance_simulator`.
     day_fraction: f32,
@@ -1314,6 +1315,11 @@ fn varied_life(g: &mut LiveGenerator) -> f32 {
 }
 
 impl LiveGenerator {
+    fn take_zone_light(&mut self, light: Option<Vec3>) {
+        let reads = self.def.environment_lit || self.def.environment_relit;
+        self.environment_light = light.filter(|_| reads);
+    }
+
     fn updates_at_birth(&self) -> bool {
         !self.auto_run
             && !self.weather_container
@@ -1551,6 +1557,9 @@ struct Particle {
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
     color_transform: Option<ColorTransformState>,
+    // The colour the element was created with, kept for an `environment_relit` generator: the
+    // relight reads it at each update, and the colour tracks start from it.
+    unlit_rgb: Option<Vec3>,
 
     // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
@@ -4037,7 +4046,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
             g.cam_view = ring_camera_view(g.camera_space, cam_rot);
         }
         g.day_fraction = day_fraction;
-        g.environment_light = light.filter(|_| g.def.environment_lit);
+        g.take_zone_light(light);
     }
     let parents: std::collections::HashSet<_> = sim
         .generators
@@ -4582,6 +4591,8 @@ fn instantiate_child_generators(
                         child.cam_view = ring_camera_view(child.camera_space, cam_rot);
                     }
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
+                    let light = sim.clock.environment_light;
+                    sim.generators[new_idx].take_zone_light(light);
                     advance_generator(&mut sim.generators[new_idx], first);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
@@ -4782,10 +4793,8 @@ fn brightness_draw(bound: u8, unit: f32) -> u8 {
     ((unit * f32::from(bound)) as u8).min(bound.saturating_sub(1))
 }
 
-/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
-/// the reference's byte adds do. The channels are bytes/255.
-/// Op 0x90 scales each colour byte by its channel of the weather light and truncates. A result
-/// at or below zero is 0; above 255 only the low 8 bits remain
+/// Ops 0x90 and 0x69 scale each colour byte by its channel of the weather light and truncate it.
+/// A result at or below zero is 0; above 255 only the low 8 bits remain
 /// (docs/particle-environment-light-op90-observations-20261129.json).
 fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
     let lit = |c: f32, k: f32| {
@@ -4799,6 +4808,17 @@ fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
     Vec3::new(lit(rgb.x, term.x), lit(rgb.y, term.y), lit(rgb.z, term.z))
 }
 
+/// Op 0x69 sets the element's colour to its saved colour under the zone light of this update.
+/// Without a zone light the element keeps the colour it has
+/// (docs/particle-relight-op69-static-read-implement-084c-w678-20261226.json).
+fn relight(p: &mut Particle, light: Option<Vec3>) {
+    if let (Some(rgb), Some(term)) = (p.unlit_rgb, light) {
+        p.rgb = environment_lit(rgb, term);
+    }
+}
+
+/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
+/// the reference's byte adds do. The channels are bytes/255.
 fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
     let add = |c: f32| {
         f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(step)) / 255.0
@@ -5060,6 +5080,10 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
                 ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
             }
         }
+        // Every shipped generator orders sec3 0x69 after 0x0B and before the colour tracks, so
+        // the relight discards the transform's red, green and blue, and `particle_draw` lets a
+        // track replace the lit channel.
+        relight(p, g.environment_light);
     }
     store_motion(g, elements.start, positions_before);
 }
@@ -5700,7 +5724,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     if let Some(bound) = g.def.brightness_variance {
         rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
     }
-    if let Some(term) = g.environment_light {
+    if let Some(term) = g.environment_light.filter(|_| g.def.environment_lit) {
         rgb = environment_lit(rgb, term);
     }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance (handler 0x10051e4f): the
@@ -5764,6 +5788,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         },
         rgb,
         color_transform,
+        unlit_rgb: None,
         scale,
         rotation_seed: rotation,
         scale_seed: scale,
@@ -5786,6 +5811,10 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     };
     if let Some(a) = g.anchor {
         a.copy_into(&g.def, &mut particle);
+    }
+    if g.def.environment_relit {
+        particle.unlit_rgb = Some(particle.rgb);
+        relight(&mut particle, g.environment_light);
     }
     g.particles.push(particle);
 }
@@ -6245,9 +6274,12 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
     // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
     let mut rgb = p.rgb;
+    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
     for (channel, track) in g.tracks.color.iter().enumerate() {
         if let Some(track) = track {
-            rgb[channel] = track.sample_from(progress, Some(p.rgb[channel])).max(0.0);
+            rgb[channel] = track
+                .sample_from(progress, Some(seed_rgb[channel]))
+                .max(0.0);
         }
     }
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
@@ -7638,6 +7670,7 @@ mod tests {
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod projected_ground;
+    mod relit_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
@@ -7831,6 +7864,7 @@ mod tests {
             haze_offset: None,
             ring: None,
             environment_lit: false,
+            environment_relit: false,
             parent_rotate: false,
             parent_color: false,
             parent_scale: false,
@@ -9852,6 +9886,7 @@ mod tests {
                 life_frames: 100.0,
                 rgb: Vec3::ONE,
                 color_transform: None,
+                unlit_rgb: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -11131,6 +11166,7 @@ mod tests {
             rel_vel: Vec3::ZERO,
             motion: None,
             color_transform: None,
+            unlit_rgb: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
@@ -11282,6 +11318,7 @@ mod tests {
                 life_frames: 100.0,
                 rgb: Vec3::ONE,
                 color_transform: None,
+                unlit_rgb: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -12552,6 +12589,7 @@ mod tests {
             life_frames: 1.0,
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
+            unlit_rgb: None,
             scale: Vec2::ONE,
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
@@ -14711,6 +14749,7 @@ mod tests {
             life_frames: 4.0,
             rgb: Vec3::ONE,
             color_transform: None,
+            unlit_rgb: None,
             scale: Vec2::splat(0.1),
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
