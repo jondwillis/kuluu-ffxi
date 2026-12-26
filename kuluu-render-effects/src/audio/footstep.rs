@@ -140,21 +140,23 @@ pub struct EquippedFootInfo(HashMap<(u8, u16), Option<FootInfo>>);
 
 pub fn load_zone_footstep_tables(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<kuluu_render_gfx::zone_dat::ZoneDats>,
     mut zone: ResMut<ZoneFootstepTables>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene.snapshot);
     if current == zone.file_id {
         return;
     }
+    let std::task::Poll::Ready(dat) = dats.poll(current) else {
+        if zone.file_id.is_some() {
+            *zone = ZoneFootstepTables::default();
+        }
+        return;
+    };
+    let _work = kuluu_render_gfx::zone_dat::MainThreadWork::start("footstep_tables", current);
     zone.file_id = current;
-    zone.tables = current
-        .and_then(|file_id| root.resolve(file_id).ok())
-        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        .map(|bytes| FootstepTables::from_tree(&ffxi_dat::chunk::walk_tree(&bytes)))
+    zone.tables = dat
+        .map(|dat| FootstepTables::from_tree(&ffxi_dat::chunk::walk_tree(dat.bytes())))
         .unwrap_or_default();
     info!(
         target: "audio::footstep",
@@ -394,6 +396,7 @@ pub struct FootstepSoundPlugin;
 
 impl Plugin for FootstepSoundPlugin {
     fn build(&self, app: &mut App) {
+        kuluu_render_gfx::zone_dat::require_zone_dats(app);
         app.add_message::<crate::footmark::FootLanded>()
             .add_message::<SchedulerStageEvent>()
             .init_resource::<ZoneFootstepTables>()
@@ -408,6 +411,7 @@ impl Plugin for FootstepSoundPlugin {
                 )
                     .chain()
                     .run_if(kuluu_render_core::view_camera::in_game)
+                    .after(kuluu_render_gfx::zone_dat::ZoneDatSet)
                     .before(super::play_sfx_system),
             );
     }
@@ -416,6 +420,19 @@ impl Plugin for FootstepSoundPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_tables_load_when_the_zone_dat_lands_late() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut app = app_awaiting_a_dat();
+        app.init_resource::<ZoneFootstepTables>()
+            .add_systems(Update, load_zone_footstep_tables);
+        app.update();
+        assert_eq!(app.world().resource::<ZoneFootstepTables>().file_id, None);
+        let file_id = land_empty_dat(&mut app);
+        let loaded = app.world().resource::<ZoneFootstepTables>().file_id;
+        assert_eq!(loaded, Some(file_id));
+    }
 
     const HUME_FEET: FootInfo = FootInfo {
         material: 1,

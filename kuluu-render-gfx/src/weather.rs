@@ -1111,6 +1111,38 @@ mod tests {
         assert_eq!(got[0].fog_landscape[0], 0.5);
     }
 
+    #[test]
+    fn the_last_light_stays_until_the_new_sets_land() {
+        use crate::zone_dat::{app_awaiting_a_dat, land_empty_dat, ZoneDatSet};
+        let mut app = app_awaiting_a_dat();
+        app.add_message::<kuluu_render_core::snapshot::ToastEvent>()
+            .insert_resource(ZoneWeather {
+                sets: zone_and_area_sets(),
+                file_id: Some(1),
+                current: Some(WeatherRecord::default()),
+                ..Default::default()
+            })
+            .init_resource::<crate::weather_fx::CurrentWeather>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(
+                Update,
+                (load_zone_weather, sample_zone_weather)
+                    .chain()
+                    .after(ZoneDatSet),
+            );
+        for _ in 0..3 {
+            app.update();
+        }
+        let weather = app.world().resource::<ZoneWeather>();
+        assert!(weather.awaiting_dat && weather.sets.is_empty() && weather.current.is_some());
+        let file_id = land_empty_dat(&mut app);
+        let weather = app.world().resource::<ZoneWeather>();
+        assert_eq!(weather.file_id, Some(file_id));
+        assert!(!weather.awaiting_dat && weather.current.is_none());
+    }
+
     // WeatherTransition.cpp WeatherTransition::FindPrevSound reads the beds off the zone's own `weat` resource, and
     // ffxi_dat harvests them from nowhere else, so walking into a modelled sub-area must not
     // take the bed away with the fog.

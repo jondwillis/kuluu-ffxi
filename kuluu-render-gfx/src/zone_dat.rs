@@ -341,6 +341,31 @@ pub fn update_until_settled(app: &mut App) {
     }
 }
 
+/// An app whose zone is a scene map with no install, so its DAT arrives only through
+/// [`land_empty_dat`].
+#[cfg(any(test, feature = "test-support"))]
+pub fn app_awaiting_a_dat() -> App {
+    AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let mut app = App::new();
+    let mut scene = SceneState::default();
+    scene.snapshot.event_scene_zone = Some(1);
+    app.insert_resource(scene);
+    require_zone_dats(&mut app);
+    app
+}
+
+/// Lands a DAT without chunks for the zone of `app` and runs its consumers.
+#[cfg(any(test, feature = "test-support"))]
+pub fn land_empty_dat(app: &mut App) -> u32 {
+    let file_id = effective_zone_file_id(&app.world().resource::<SceneState>().snapshot)
+        .expect("the app has a zone");
+    app.world_mut()
+        .resource_mut::<ZoneDats>()
+        .insert(file_id, Some(Vec::new()));
+    update_until_settled(app);
+    file_id
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
