@@ -7,8 +7,19 @@
 //! paired record
 //! docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json
 //! confirmed one pot and one mannequin on the ground floor.
+//!
+//! The builders of both close views move the eye and the look point 0.3 of the
+//! remaining way once per game update ([`crate::mog_view_pose`]), from the
+//! camera they take over, without reading the elapsed routine frames, and cut
+//! the field of view. The reference's camera log at 30 updates a second shows
+//! that share on every update of a gardening view's opening and of a move from
+//! one pot to another.
 
 use bevy::prelude::*;
+
+use kuluu_render_core::view_camera::OperatorCamera;
+
+use crate::mog_view_pose::{eased, PlayerBody, ShownViewPose, ViewPose, REFERENCE_FRAME_SECONDS};
 
 /// Half the height of the reference's frame, the unit of its focal lengths.
 const HALF_FRAME: f32 = 192.0;
@@ -40,6 +51,59 @@ impl CloseView {
     /// The vertical field of view, in radians.
     pub fn fov(self) -> f32 {
         2.0 * (HALF_FRAME / self.focal).atan()
+    }
+}
+
+/// The running ease of an open close view.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct CloseEase {
+    pose: ViewPose,
+    /// Time since the view opened.
+    age: f32,
+}
+
+/// Eases the cameras one frame of `seconds` toward `goal`, from the pose in
+/// `ease` or, on the opening frame, the pose the view takes over. The view's
+/// first reference frame heads for `opening` instead.
+pub(crate) fn ease_close_view(
+    opening: CloseView,
+    goal: CloseView,
+    seconds: f32,
+    ease: &mut Option<CloseEase>,
+    shown: &mut ShownViewPose,
+    player: &PlayerBody,
+    cameras: &mut Query<&mut Transform, With<OperatorCamera>>,
+) {
+    let (Some(first), Some(end)) = (opening.pose(), goal.pose()) else {
+        return;
+    };
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let mut running = ease.unwrap_or_else(|| {
+        let player = player.iter().next().map(|body| body.translation);
+        CloseEase {
+            pose: shown.take_over(camera, player),
+            age: 0.0,
+        }
+    });
+    let opening_seconds = (REFERENCE_FRAME_SECONDS - running.age).clamp(0.0, seconds);
+    for (to, look, seconds) in [
+        (first, opening.target, opening_seconds),
+        (end, goal.target, seconds - opening_seconds),
+    ] {
+        running.pose = ViewPose {
+            eye: eased(running.pose.eye, to.translation, seconds),
+            target: eased(running.pose.target, look, seconds),
+        };
+    }
+    running.age += seconds;
+    *ease = Some(running);
+    shown.show(running.pose);
+    let pose = running.pose.transform();
+    for mut transform in cameras {
+        transform.translation = pose.translation;
+        transform.rotation = pose.rotation;
     }
 }
 

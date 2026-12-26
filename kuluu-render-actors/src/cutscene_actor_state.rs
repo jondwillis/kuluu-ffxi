@@ -250,7 +250,10 @@ pub fn release_cutscene_actors(
     mut q_scheds: Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
     q_children: Query<&Children>,
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
-    q_models: Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    (q_models, q_stepped): (
+        Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
+        Query<(), With<crate::ffxi_actor_render::ModelReadyStep>>,
+    ),
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
     mut commands: Commands,
     mut tracked_variants: Local<HashSet<u32>>,
@@ -316,6 +319,11 @@ pub fn release_cutscene_actors(
                 in_flight.cancel(id);
             }
             if let Ok(model) = q_models.get(entity) {
+                if q_stepped.contains(model.0) {
+                    commands
+                        .entity(entity)
+                        .try_insert(crate::ffxi_actor_render::ModelReadyKept);
+                }
                 commands.entity(model.0).try_despawn();
             }
             commands.entity(entity).try_remove::<(
@@ -599,6 +607,9 @@ mod tests {
             (wire, root)
         };
         let (gone, gone_root) = spawn(&mut app, 1, status_type::CUTSCENE_ONLY);
+        app.world_mut()
+            .entity_mut(gone_root)
+            .insert(crate::ffxi_actor_render::ModelReadyStep);
         let (kept, kept_root) = spawn(&mut app, 2, status_type::CUTSCENE_ONLY);
         app.world_mut()
             .resource_mut::<EntityTable>()
@@ -610,6 +621,10 @@ mod tests {
 
         assert!(app.world().get_entity(gone_root).is_err());
         assert!(app.world().get::<FfxiRenderRoot>(gone).is_none());
+        assert!(app
+            .world()
+            .get::<crate::ffxi_actor_render::ModelReadyKept>(gone)
+            .is_some());
         assert!(app.world().get_entity(kept_root).is_ok());
         assert!(app.world().get::<FfxiRenderRoot>(kept).is_some());
 

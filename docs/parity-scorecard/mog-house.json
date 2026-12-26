@@ -1448,50 +1448,118 @@
    "scenario": "Mog House: a selected or carried mannequin pulses in brightness",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws it constant.",
+   "reason": "Period agrees (0.86-0.88 s against 0.93-1.05 s); Kuluu runs 0.30-1.33 of rest, the reference 0.72-1.06.",
    "bead": "kuluu-next-z8u8m",
-   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
-   "identity": "d433-w138-49b0ccd60"
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: arrow over a carried furnishing",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws a pale triangle over the figure.",
-   "bead": "kuluu-next-s2jxw",
-   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
-   "identity": "d433-w138-49b0ccd60"
+   "reason": "Shape and place agree; the reference arrow is translucent and colour-cycling, Kuluu opaque gold (mean right half 218,185,142 against 126,83,58).",
+   "bead": "kuluu-next-m6132",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: start cell and selection when a furnishing is placed from storage",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Another start cell; cursor returns to the previous furnishing.",
+   "reason": "Footprint starts at (0,6) in both; the new mannequin stays selected after Enter.",
    "bead": "kuluu-next-ngpag",
-   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
-   "identity": "d433-w138-49b0ccd60"
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: cells of the Layout placement grid",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu grids floor that the reference leaves out.",
+   "reason": "Same cells, rug strip and furnishings left out, in paired frames.",
    "bead": "kuluu-next-y5etk",
-   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
-   "identity": "d433-w138-49b0ccd60"
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: the Moogle has a ground shadow",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws none.",
+   "reason": "Reference draws a patch in Layout only; place code 1 and mode 2 in Layout and chase view. Kuluu draws none.",
    "bead": "kuluu-next-6dcx6",
-   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
-   "identity": "d433-w138-49b0ccd60"
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: a carried bed stays steady in brightness",
+   "status": "matched",
+   "reason": "No pulse in either client.",
+   "bead": "kuluu-next-z8u8m",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: colour of the grid and footprint lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Grid (96,96,255) against (127,138,237); red footprint (255,129,129) against (246,184,195).",
+   "bead": "kuluu-next-3vfh1",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: furnishing drawn while a bed is rearranged",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the old bed drawn and adds a second bed at the footprint.",
+   "bead": "kuluu-next-7gvmm",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: selection after leaving the mannequin Equip view",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the mannequin; Kuluu selects the bed.",
+   "bead": "kuluu-next-zn8bu",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: remembered row of the placed-item menu for a mannequin after a bed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After Layout was chosen in the bed menu, the reference mannequin menu opens on Equip, Kuluu on Layout.",
+   "bead": "kuluu-next-zn8bu",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: camera ease into the mannequin Equip view and the gardening view",
+   "status": "matched",
+   "reason": "0.3 per 30 Hz step and the same settled eye; Kuluu against stored reference path.",
+   "bead": "kuluu-next-c8kdv",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: chase camera after leaving a close view",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu stays at (0,2.15,3.0); the recorded reference takeover settles at (0,2.64,4.0).",
+   "bead": "kuluu-next-dpc04",
+   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
+   "identity": "d433-w148-232c006cc"
   }
  ]
 }

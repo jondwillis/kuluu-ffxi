@@ -560,6 +560,16 @@ impl FfxiSkinRegistry {
         self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
+    /// Sets the per-mesh modulation of the body draw.
+    pub fn set_instance_tint(&mut self, slot: u32, tint: Vec4) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.tint == tint {
+            return;
+        }
+        inst.tint = tint;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
+    }
+
     /// Sets the ambient tint that scales only the ambient term of the body draw.
     pub fn set_instance_ambient_tint(&mut self, slot: u32, tint: Vec3) {
         let inst = &mut self.instances[slot as usize];
