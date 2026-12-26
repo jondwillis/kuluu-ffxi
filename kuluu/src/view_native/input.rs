@@ -2553,13 +2553,15 @@ pub fn dispatch_movement_system(
         if let Some((_, heading)) = server_reposition {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
-            chase.yaw = kuluu_render::yaw_for_heading(heading);
+            let behind = kuluu_render::yaw_for_heading(heading);
             // A reposition takes the resting seat inside a room too
             // (docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json).
             if matches!(*camera_mode, CameraMode::Chase) {
-                (chase.distance, chase.pitch) = ChaseCamera::zone_in_seat(false);
+                chase.seat_behind(behind);
+            } else {
+                chase.yaw = behind;
+                chase.snap_to_anchor = true;
             }
-            chase.snap_to_anchor = true;
             chase.snap_in_zone = true;
             chase.seat_shift = Vec2::ZERO;
             // A run held through the placement re-aims behind the new facing.

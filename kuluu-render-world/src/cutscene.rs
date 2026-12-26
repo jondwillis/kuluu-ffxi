@@ -156,6 +156,76 @@ pub fn drain_cutscene_clock(
     *cursor = total;
 }
 
+/// Seats the chase camera for the event cues that do so, in cue order.
+///
+/// [`CutsceneCue::CameraSeat`] puts the eye behind the player at the resting standoff and pitch
+/// (reference observation:
+/// docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; which events seat is a
+/// static reading of the pinned translated client, kuluu-next-htkkp). Mid-event the heading is the one the event drew; at the end it is the
+/// player's own, because an event that seats then has put the player back. First person keeps
+/// its view. [`CutsceneCue::CameraOffset`] seats at the event's offset.
+pub fn apply_cutscene_camera_seats(
+    events: Res<EventLog>,
+    mut cursor: Local<u64>,
+    chase: Option<ResMut<crate::camera::ChaseCamera>>,
+    camera_mode: Option<Res<kuluu_render_core::view_camera::CameraMode>>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    #[cfg(not(target_arch = "wasm32"))] placement: Option<
+        Res<kuluu_render_effects::cutscene_self_placement::CutsceneSelfPlacement>,
+    >,
+) {
+    #[cfg(not(target_arch = "wasm32"))]
+    let placed = placement.and_then(|p| p.held());
+    #[cfg(target_arch = "wasm32")]
+    let placed: Option<(Vec3, Quat)> = None;
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let from = (*cursor).max(first_global);
+    *cursor = total;
+    let Some(mut chase) = chase else {
+        return;
+    };
+    let first_person = camera_mode.is_some_and(|mode| {
+        matches!(
+            *mode,
+            kuluu_render_core::view_camera::CameraMode::FirstPerson
+        )
+    });
+    for g in from..total {
+        let ViewerEvent::Cutscene { cue } = &events.recent[(g - first_global) as usize] else {
+            continue;
+        };
+        match *cue {
+            CutsceneCue::CameraSeat { at_end } if !first_person => {
+                let Some(scene) = scene.as_deref() else {
+                    continue;
+                };
+                let yaw = if at_end {
+                    kuluu_render_core::coords::yaw_for_heading(scene.snapshot.self_pos.heading)
+                } else if let Some((_, rotation)) = placed {
+                    let forward = rotation * Vec3::X;
+                    (-forward.x).atan2(-forward.z)
+                } else {
+                    kuluu_render_core::coords::yaw_for_heading(
+                        scene.snapshot.drawn_self_pos().heading,
+                    )
+                };
+                chase.seat_behind(yaw);
+                chase.seat_rise = 0.0;
+                chase.snap_in_zone = false;
+                chase.seat_shift = Vec2::ZERO;
+                chase.turn_owed = 0.0;
+            }
+            CutsceneCue::CameraOffset {
+                x_milli,
+                y_milli,
+                z_milli,
+            } => seat_at_event_offset(&mut chase, x_milli, y_milli, z_milli),
+            _ => {}
+        }
+    }
+}
+
 /// Seats the free camera at the offset a 0x46 case 3 cue names. The Ancestry Moogle event
 /// releases the camera lock and then sends (4000, -1200, 0) thousandths
 /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md, "Camera").
@@ -168,30 +238,7 @@ pub fn drain_cutscene_clock(
 /// On the reference the eye goes to the offset and looks at a point 0.5 above the feet. Then eye
 /// and target rise together by 1.0, so the eye stays 0.7 above the target
 /// (docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json). The pitch keeps that 0.7.
-pub fn apply_cutscene_camera_offset(
-    events: Res<EventLog>,
-    mut cursor: Local<u64>,
-    chase: Option<ResMut<crate::camera::ChaseCamera>>,
-) {
-    let total = events.pushed_total;
-    let first_global = total.saturating_sub(events.recent.len() as u64);
-    let latest = ((*cursor).max(first_global)..total).rev().find_map(|g| {
-        match events.recent[(g - first_global) as usize] {
-            ViewerEvent::Cutscene {
-                cue:
-                    CutsceneCue::CameraOffset {
-                        x_milli,
-                        y_milli,
-                        z_milli,
-                    },
-            } => Some((x_milli, y_milli, z_milli)),
-            _ => None,
-        }
-    });
-    *cursor = total;
-    let (Some((x, y, z)), Some(mut chase)) = (latest, chase) else {
-        return;
-    };
+fn seat_at_event_offset(chase: &mut crate::camera::ChaseCamera, x: i32, y: i32, z: i32) {
     const EVENT_UNITS: f32 = 1000.0;
     // The height above the feet that the reference eye looks at when the offset seats it.
     const OFFSET_TARGET_HEIGHT: f32 = 0.5;
@@ -258,11 +305,21 @@ impl Plugin for CutsceneEventPlugin {
                     apply_screen_fade_stages,
                     tick_screen_fade,
                     drain_cutscene_clock,
-                    apply_cutscene_camera_offset,
                 )
                     .chain()
                     .in_set(CutsceneSet::Control),
             );
+
+        #[cfg(target_arch = "wasm32")]
+        app.add_systems(Update, apply_cutscene_camera_seats);
+        // Outside the control set: a seat mid-event reads the placement the same frame's cues
+        // made.
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_systems(
+            Update,
+            apply_cutscene_camera_seats
+                .after(kuluu_render_effects::cutscene_self_placement::hold_cutscene_self_placement),
+        );
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
@@ -715,7 +772,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<EventLog>()
             .insert_resource(crate::camera::ChaseCamera::default())
-            .add_systems(Update, apply_cutscene_camera_offset);
+            .add_systems(Update, apply_cutscene_camera_seats);
         push(
             &mut app,
             ViewerEvent::Cutscene {
@@ -732,6 +789,100 @@ mod tests {
         assert!((chase.pitch - 0.7f32.atan2(4.0)).abs() < 1e-6);
         assert!((chase.distance - 4.0).abs() < 1e-6);
         assert!(chase.snap_to_anchor);
+    }
+
+    const DRAWN_HEADING: u8 = 64;
+    const SERVER_HEADING: u8 = 192;
+
+    fn moved_camera() -> crate::camera::ChaseCamera {
+        crate::camera::ChaseCamera {
+            yaw: 1.0,
+            pitch: 0.1,
+            distance: 7.0,
+            snap_to_anchor: false,
+            ..Default::default()
+        }
+    }
+
+    fn seat_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<SceneState>()
+            .insert_resource(moved_camera())
+            .add_systems(Update, apply_cutscene_camera_seats);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_pos.heading = SERVER_HEADING;
+        let mut drawn = scene.snapshot.self_pos;
+        drawn.heading = DRAWN_HEADING;
+        scene.snapshot.self_drawn_pos = Some(drawn);
+        app
+    }
+
+    fn assert_seated(app: &App, heading: u8) {
+        let chase = app.world().resource::<crate::camera::ChaseCamera>();
+        assert_eq!(
+            chase.yaw,
+            kuluu_render_core::coords::yaw_for_heading(heading)
+        );
+        assert_eq!(chase.pitch, 1.5f32.atan2(4.0));
+        assert_eq!(chase.distance, 4.0);
+        assert!(chase.snap_to_anchor);
+    }
+
+    fn assert_kept(app: &App) {
+        let chase = app.world().resource::<crate::camera::ChaseCamera>();
+        assert_eq!((chase.yaw, chase.pitch, chase.distance), (1.0, 0.1, 7.0));
+        assert!(!chase.snap_to_anchor);
+    }
+
+    fn seat_cue(at_end: bool) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::CameraSeat { at_end },
+        }
+    }
+
+    #[test]
+    fn a_case_zero_seats_behind_the_drawn_heading() {
+        let mut app = seat_app();
+        push(&mut app, seat_cue(false));
+        app.update();
+        assert_seated(&app, DRAWN_HEADING);
+    }
+
+    #[test]
+    fn an_end_seat_takes_the_players_own_heading_over_a_moved_camera() {
+        let mut app = seat_app();
+        push(&mut app, seat_cue(false));
+        app.update();
+        *app.world_mut().resource_mut::<crate::camera::ChaseCamera>() = moved_camera();
+        push(&mut app, seat_cue(true));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_seated(&app, SERVER_HEADING);
+    }
+
+    #[test]
+    fn an_end_without_a_seat_cue_keeps_the_view() {
+        let mut app = seat_app();
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::CameraLock { lock: false },
+            },
+        );
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_kept(&app);
+    }
+
+    #[test]
+    fn a_first_person_view_is_not_seated() {
+        let mut app = seat_app();
+        app.insert_resource(kuluu_render_core::view_camera::CameraMode::FirstPerson);
+        push(&mut app, seat_cue(false));
+        push(&mut app, seat_cue(true));
+        app.update();
+        assert_kept(&app);
     }
 
     fn clock_hold(stop: bool, hour: Option<u32>) -> ViewerEvent {
