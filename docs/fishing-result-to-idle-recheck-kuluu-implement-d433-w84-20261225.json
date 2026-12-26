@@ -1,0 +1,289 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "id": "fishing-result-to-idle-recheck-kuluu-implement-d433-w84-20261225",
+ "date": "2026-12-25",
+ "actor": "implement-d433-w84",
+ "beads": [
+  "kuluu-next-dwfc.2.16"
+ ],
+ "identities": {
+  "kuluu": "0cc2880b9 (kuluu-0cc2880b9, sha256 dfa34a67d016665323ea3e7fc6d406ec88fe07d77352b16da4407c7d194c58c1), baseline menu profile, --timing (30 FPS), Surveysixn (sv6nat1114)",
+  "server": "shared xi-trial",
+  "reference": "not run; stored reference halves",
+  "character": "Surveysixn (Hume M), Selbina (44.5,1.04142,-44.5) rot 64, fishing skill 20, Willow rod, Little Worm"
+ },
+ "method": "One clock. Status receipt is the inbound 0x037 log line; datagram sends and c2s 0x110 mode 4 are map_packet trace lines (KULUU_TRACE_OUT_IDS=0x110); idle is the agent status 0 event. Forced 59/60 by !exec setAnimation in the cast wait. Natural bites: Enter 3.2 s into the fight (60) or the fight bot (58, or 60 on a broken line). Datagram 1 is the first send after the status.",
+ "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 1.9 to 6.1",
+ "frame_rate": "perf summaries 27.1 to 28.7 FPS; the first give-up cast (idle 3.589 s, FPS 7.7 to 24.8 after launch) is discarded",
+ "datagram_interval_s": {
+  "n": 281,
+  "median": 0.401,
+  "min": 0.398,
+  "max": 0.416
+ },
+ "results": {
+  "62 give-up before the bite": {
+   "n": 10,
+   "idle_s": {
+    "median": 3.649,
+    "min": 3.6,
+    "max": 3.772,
+    "samples": [
+     3.668,
+     3.611,
+     3.652,
+     3.6,
+     3.687,
+     3.687,
+     3.631,
+     3.646,
+     3.772,
+     3.639
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 3.223,
+    "samples": [
+     3.267,
+     3.2,
+     3.194,
+     3.198,
+     3.218,
+     3.282,
+     3.073,
+     3.237,
+     3.246,
+     3.227
+    ]
+   },
+   "release_datagram_number": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.035,
+    0.101,
+    0.117,
+    0.102,
+    0.082,
+    0.027,
+    0.227,
+    0.073,
+    0.055,
+    0.084
+   ],
+   "reference_s": "3.71"
+  },
+  "62 natural no-bite": {
+   "n": 11,
+   "idle_s": {
+    "median": 3.619,
+    "min": 3.544,
+    "max": 3.827,
+    "samples": [
+     3.544,
+     3.598,
+     3.692,
+     3.662,
+     3.593,
+     3.653,
+     3.827,
+     3.6,
+     3.619,
+     3.565,
+     3.644
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 3.201,
+    "samples": [
+     3.092,
+     3.198,
+     3.28,
+     3.252,
+     3.058,
+     3.24,
+     3.255,
+     3.201,
+     3.219,
+     3.155,
+     3.144
+    ]
+   },
+   "release_datagram_number": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.219,
+    0.101,
+    0.03,
+    0.058,
+    0.243,
+    0.068,
+    0.056,
+    0.099,
+    0.083,
+    0.145,
+    0.166
+   ],
+   "reference_s": "3.58-3.85"
+  },
+  "59 forced": {
+   "n": 3,
+   "idle_s": {
+    "median": 4.802,
+    "min": 4.802,
+    "max": 5.17,
+    "samples": [
+     4.802,
+     4.802,
+     5.17
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 4.401,
+    "samples": [
+     4.401,
+     4.4,
+     4.626
+    ]
+   },
+   "release_datagram_number": [
+    11,
+    11,
+    12
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.3,
+    0.301,
+    0.075
+   ],
+   "reference_s": 5.01,
+   "difference_s": -0.208
+  },
+  "60 forced": {
+   "n": 3,
+   "idle_s": {
+    "median": 4.838,
+    "min": 4.799,
+    "max": 4.857,
+    "samples": [
+     4.799,
+     4.857,
+     4.838
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 4.426,
+    "samples": [
+     4.369,
+     4.445,
+     4.426
+    ]
+   },
+   "release_datagram_number": [
+    11,
+    11,
+    11
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.341,
+    0.264,
+    0.286
+   ],
+   "reference_s": 4.92,
+   "difference_s": -0.082
+  },
+  "60 natural": {
+   "n": 6,
+   "idle_s": {
+    "median": 4.81,
+    "min": 4.743,
+    "max": 5.201,
+    "samples": [
+     4.821,
+     4.788,
+     4.832,
+     4.799,
+     5.201,
+     4.743
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 4.376,
+    "samples": [
+     4.383,
+     4.358,
+     4.42,
+     4.368,
+     4.674,
+     4.329
+    ]
+   },
+   "release_datagram_number": [
+    11,
+    11,
+    11,
+    11,
+    12,
+    11
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.316,
+    0.342,
+    0.291,
+    0.331,
+    0.026,
+    0.382
+   ],
+   "reference_s": 4.92,
+   "difference_s": -0.11
+  },
+  "58 natural": {
+   "n": 1,
+   "idle_s": {
+    "median": 5.63,
+    "min": 5.63,
+    "max": 5.63,
+    "samples": [
+     5.63
+    ]
+   },
+   "release_sent_after_status_s": {
+    "median": 5.187,
+    "samples": [
+     5.187
+    ]
+   },
+   "release_datagram_number": [
+    13
+   ],
+   "previous_datagram_before_timer_due_s": [
+    0.246
+   ],
+   "reference_s": 5.8,
+   "difference_s": -0.17
+  }
+ },
+ "status_62_grid": "All 21 kept casts (10 give-up, 11 no-bite) put mode 4 on the 8th datagram; none on the 7th. The 7th left 0.027 s (give-up) and 0.030 s (no-bite) or more before the 2.9 s timer was due.",
+ "score": "Rule 0.3 s. Every measured ending holds. Natural 58 is n=1; no natural 59 happened; status 61 was not run.",
+ "evidence": "artifacts/implement-d433-w84/fish"
+}
