@@ -338,12 +338,14 @@ impl CardPage {
     }
 
     /// The rows of a window that draws no separate page arrow: the arrow
-    /// follows the right-aligned row, or ends the card on a row of its own.
+    /// follows the summary field or the right-aligned row, or ends the card on
+    /// a row of its own.
     pub fn rows_with_arrow(&self) -> Vec<String> {
         let mut rows = self.rows.clone();
         if self.continues {
             let arrow = crate::hud::chat_panel::PROMPT_MARKER;
-            match self.right_aligned.and_then(|row| rows.get_mut(row)) {
+            let last_right = self.summary.or(self.right_aligned);
+            match last_right.and_then(|row| rows.get_mut(row)) {
                 Some(row) => {
                     row.push(' ');
                     row.push_str(arrow);
@@ -357,7 +359,7 @@ impl CardPage {
     /// The row a window right-aligns once [`Self::rows_with_arrow`] adds the
     /// arrow.
     pub fn right_aligned_with_arrow(&self) -> Option<usize> {
-        match self.right_aligned {
+        match self.summary.or(self.right_aligned) {
             Some(row) => Some(row),
             None if self.continues => Some(self.rows.len()),
             None => None,
@@ -400,6 +402,11 @@ impl ItemDetailPage {
         self.page
     }
 }
+
+/// The page of the Equipment window's candidate card. It turns as
+/// [`ItemDetailPage`] does and returns to the first when the window closes.
+#[derive(Resource, Default, Debug)]
+pub struct EquipmentDetailPage(pub ItemDetailPage);
 
 /// A mask covering every job the scraped table knows reads "All Jobs" (unverified lead: the reference
 /// prints it for bait and level-1 gear whose DAT lists all 22).
@@ -1027,6 +1034,14 @@ mod tests {
             (LineBreak::WordBoundary, AlignSelf::Auto)
         );
         assert_eq!(page.row_color(1), Some(theme::RANK_CAP));
+        assert_eq!(
+            page.rows_with_arrow()[1],
+            format!(
+                "<Type:A/Rank:30[30]/NextRP:0> {}",
+                crate::hud::chat_panel::PROMPT_MARKER
+            )
+        );
+        assert_eq!(page.right_aligned_with_arrow(), Some(1));
         assert_eq!(page.row_color(0), None);
         turn.request_turn();
         let page = card.instance_page(&mut turn, focus, 11, instance.clone());
