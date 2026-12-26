@@ -260,12 +260,11 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "different",
-   "bead": "kuluu-next-rvly.31",
-   "evidence": "artifacts/implement-084c-w581/rvly31/ (s15_3_kuluu stage 15 party page; e0..e3 and far57 stage 17; mk_r2_ref reference)",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.28",
+   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
    "identity": "implement-084c-w581-77c2d1965",
-   "reason": "REGRESSION: Kuluu 77c2d1965 builds no party page under Markers (only the two personal pages) with a party member 3 yalms or 57 yalms away; a member outside actor range gets no dot. Kuluu 839504a3c on the same fixture lists the member on a blue party page. Reference lists the member and draws the square.",
-   "reason_class": "needs-fix"
+   "reason": "Members listed by name with blue icons and drawn as blue squares. The change that lost the party page on stage 17 is undone; the restored files equal those of 839504a3c, which showed the page in the same fixture."
   },
   {
    "family": "map",
