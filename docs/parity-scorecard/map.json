@@ -716,31 +716,28 @@
   {
    "family": "map",
    "scenario": "Full Map party squares draw only while a party page of the Markers list shows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the square only on the party page. Kuluu fb1488e79 also draws it on the red and green marker pages.",
+   "status": "matched",
+   "reason": "The square draws on the party page and not on the red and green pages (w638).",
    "bead": "kuluu-next-rvly.45",
-   "evidence": "artifacts/implement-084c-w623/rvly31_b2.png; artifacts/implement-084c-w581/rvly31/mk_r1_ref.png",
+   "evidence": "artifacts/implement-084c-w638/markers_party.jpg; artifacts/implement-084c-w638/markers_red.jpg; artifacts/implement-084c-w638/markers_green.jpg",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Map Wide Scan and party page rows keep a name that fits the column on one line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 20 build fb1488e79 breaks 'Tunnel Worm' and 'Lobbyrtwo' into two rows. The reference shows 'Tunnel Worm' on one row.",
+   "status": "matched",
+   "reason": "Tunnel Worm and Lobbyrtwo stand on one row, as in the reference (w638).",
    "bead": "kuluu-next-rvly.46",
-   "evidence": "artifacts/implement-084c-w623/widescan_list_entry.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "evidence": "artifacts/implement-084c-w638/widescan_tunnel_worm.jpg; artifacts/implement-084c-w638/markers_party.jpg",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Full Map Markers party page: a nine-letter member name stays on one line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 716b61d65 breaks Lobbyrtwo into two lines in the pill; the reference lists a name of nine letters or fewer whole on one line. Fix 6769b9680 is not yet built.",
+   "status": "matched",
+   "reason": "Lobbyrtwo stands on one line (w638).",
    "bead": "kuluu-next-rvly.46",
-   "evidence": "artifacts/implement-084c-w629/s21_markers_party_wraps.png; docs/full-map-party-cases-paired-observations-implement-b978-w40-20261222.json",
+   "evidence": "artifacts/implement-084c-w638/markers_party.jpg",
    "identity": "november"
   },
   {

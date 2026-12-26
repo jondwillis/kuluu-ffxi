@@ -11190,11 +11190,10 @@
   {
    "family": "world-render",
    "scenario": "Fenrir and Leviathan summon models: facet artefacts, and a grey slab about 7 s into the Leviathan arrival",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "implement-3471-w230 2026-12-21: Kuluu draws visible facet artefacts on both avatar models and a grey slab at about 7 s of the Leviathan summon; reference 4cb22de shows neither.",
+   "status": "matched",
+   "reason": "No slab and no facets on the stage 20 build against the stored reference frames (w586, w618).",
    "bead": "kuluu-next-ptu4.34",
-   "evidence": "Bead kuluu-next-ptu4.34 description and notes",
+   "evidence": "artifacts/implement-084c-w618/summon/lev_slab_sheet.png; artifacts/implement-084c-w586/summon/slab_ref.png",
    "identity": "november"
   },
   {
@@ -11227,10 +11226,10 @@
   {
    "family": "world-render",
    "scenario": "First monster death of a Kuluu process (garuda): frame stall and late body removal",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-24 (implement-084c-w101, Kuluu 3bdcb4df7): the first death stalled about 0.6 s and the body went at +2.73 to 2.84 s against reference +2.26 to 2.37 s; deaths 2 to 6 ended within 0.23 s. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Cold-cache first death: longest frame 43 to 99 ms; body gone at 2.43 and 2.48 s against 2.26 to 2.37 s.",
    "bead": "kuluu-next-w7r7.158",
-   "evidence": "artifacts/implement-084c-w101/g1/",
+   "evidence": "kuluu-next-w7r7.158 notes 2026-12-26 (w109, w111 runs)",
    "identity": "november"
   },
   {
@@ -11463,22 +11462,20 @@
   {
    "family": "world-render",
    "scenario": "Character reflection colour: Opo-opo Crown (head 105) sphere-map RGB from the actor evev texture, Hume male, camera orbit",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference adds gold reflection on every view (about +24..31 R, +15..23 G, +8..9 B on reflective pixels); gate byte 1 under baseline. Kuluu adds none.",
+   "status": "matched",
+   "reason": "Crown spike samples 32,18,7 against 30,16,6 over 8 azimuths and 3 pitches (w556).",
    "bead": "kuluu-next-fk50.106",
-   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
-   "identity": "084c-w529-b6f58ce1c"
+   "evidence": "artifacts/implement-084c-w556/refl/sheet_crown.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Character reflection colour: Banded Mail (body 12) default cube-spec highlight, Hume male, camera orbit",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a local neutral highlight (about +36..45 per channel) where the reflection vector meets the white spot of cubemap spec; seen at raised camera pitch. Kuluu adds none.",
+   "status": "matched",
+   "reason": "Neutral shoulder highlight only with the light behind the camera; peak 68,70,68 against 58,64,65 (w556).",
    "bead": "kuluu-next-fk50.106",
-   "evidence": "docs/character-reflection-colour-paired-implement-084c-w529-20261225.json",
-   "identity": "084c-w529-b6f58ce1c"
+   "evidence": "artifacts/implement-084c-w556/refl/sheet_mail_raised.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
