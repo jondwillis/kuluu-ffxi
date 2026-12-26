@@ -11455,8 +11455,6 @@
   },
   {
    "family": "world-render",
-<<<<<<< HEAD
-=======
    "scenario": "West Ronfaure Planar Rift: ground disk colour",
    "status": "different",
    "reason_class": "needs-fix",
@@ -11467,7 +11465,6 @@
   },
   {
    "family": "world-render",
->>>>>>> main
    "scenario": "Character reflection colour: Opo-opo Crown (head 105) sphere-map RGB from the actor evev texture, Hume male, camera orbit",
    "status": "different",
    "reason_class": "needs-fix",
@@ -11583,19 +11580,6 @@
    "bead": "kuluu-next-fk50.81",
    "evidence": "docs/emission-window-and-apparatus-paired-check-implement-084c-w538-20261225.json; artifacts/implement-084c-w538/; ref 4cb22de1; Kuluu 540f623d1; 2026-12-25",
    "identity": "november"
-<<<<<<< HEAD
-  },
-  {
-   "family": "world-render",
-   "scenario": "West Ronfaure Planar Rift: ground disk colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a dark disk with a black halo and cyan-green rings; Kuluu draws a pink-red disk.",
-   "bead": "kuluu-next-8khjj",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/rift_base.jpg, rift_base_series.jpg",
-   "identity": "084c-w544-540f623d1"
-=======
->>>>>>> main
   },
   {
    "family": "world-render",
