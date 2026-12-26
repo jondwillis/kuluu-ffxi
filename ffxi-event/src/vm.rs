@@ -4357,6 +4357,12 @@ impl EventVm {
                     }
                     self.advance(op);
                 }
+                // With an actor that is not loaded, the pinned executable's handlers step
+                // this opcode 6 whatever the sub and do not step 0xD3 at all, so it runs
+                // an operand as an opcode or repeats 0xD3 without end (static read, not
+                // observed). Kuluu keeps the full width for both on purpose, as a
+                // reference defect:
+                // docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json.
                 OP_ACTOR_ROTATION => {
                     if let Some(cue) = self.actor_rotation_cue() {
                         self.cues.push(cue);
@@ -11155,6 +11161,44 @@ mod tests {
             cues_of(OP_WIND_OVERRIDE, &operands, vec![0, 1]),
             [EventCue::WindOverride { base: 0, width: 1 }]
         );
+    }
+
+    /// Whether `actor` is loaded or not, the VM steps the whole instruction.
+    fn assert_width_kept(instruction: &[u8], references: Vec<u32>) {
+        let op = instruction[0];
+        for loaded in [true, false] {
+            let mut data = instruction.to_vec();
+            data.push(OP_END);
+            let mut e = vm(data, references.clone());
+            if loaded {
+                e.set_actor_types(&bridge_types(NPC_SERVER_ID));
+            }
+            assert_eq!(e.actor_resolved(ActorLookup(NPC_SERVER_ID)), loaded);
+            assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X} loaded {loaded}");
+            assert_eq!(
+                e.exec_pointer(),
+                instruction.len(),
+                "op 0x{op:02X} loaded {loaded}"
+            );
+        }
+    }
+
+    /// 0xD8 sub 3, the shape at offset 0x75E of zone 51 event 519.
+    #[test]
+    fn actor_rotation_keeps_its_width_for_an_actor_that_is_not_loaded() {
+        let mut instruction = vec![OP_ACTOR_ROTATION, 3];
+        instruction.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        instruction.extend_from_slice(&REF0);
+        assert_width_kept(&instruction, vec![1024]);
+    }
+
+    /// 0xD3 sub 0, the shape at offset 0x1B12 of zone 25 event 17.
+    #[test]
+    fn op_d3_keeps_its_width_for_an_actor_that_is_not_loaded() {
+        const OP_D3: u8 = 0xD3;
+        let mut instruction = vec![OP_D3, 0];
+        instruction.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        assert_width_kept(&instruction, vec![]);
     }
 
     /// 0x33 acts on the event entity and takes its value from bit 0.
