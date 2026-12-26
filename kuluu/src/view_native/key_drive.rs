@@ -761,6 +761,7 @@ pub struct HostControlRequests<'w, 's> {
     screen_colour: screen_colour::Reads<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
     weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
+    model_ready: kuluu_render::ffxi_actor_render::ModelReadyMarks<'w, 's>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     transports: Query<

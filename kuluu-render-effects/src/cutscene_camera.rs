@@ -951,9 +951,10 @@ pub fn advance_cutscene_camera_task(
             kuluu_snapshot::ViewerEvent::CutsceneEnded
             | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
             | kuluu_snapshot::ViewerEvent::Disconnected { .. }
-            // DEFCAMERA case 0: retail kills every camera task and re-seats the chase at
-            // the player (research/XiEvents/OpCodes/0x0046.md); drop route and hold, hand
-            // the focal back to the settings default.
+            // DEFCAMERA case 0: retail kills every camera task
+            // (research/XiEvents/OpCodes/0x0046.md); drop route and hold, hand the focal
+            // back to the settings default. kuluu-render-world's
+            // apply_cutscene_camera_seats owns the chase re-seat.
             | kuluu_snapshot::ViewerEvent::Cutscene {
                 cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: false },
             } => {
