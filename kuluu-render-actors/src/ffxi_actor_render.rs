@@ -15897,6 +15897,7 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
+                            target_height: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -15979,6 +15980,7 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
+                            target_height: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -17022,6 +17024,7 @@ mod pose_resolution_tests {
                 stage: ffxi_dat::scheduler::SchedulerStage {
                     clock_window: None,
                     hand_off_to: None,
+                    target_height: None,
                     id: *b"mi1?",
                     ..stage.stage
                 },

@@ -7387,6 +7387,7 @@ mod tests {
             stage: SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
+                target_height: None,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
