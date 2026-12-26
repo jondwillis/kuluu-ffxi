@@ -46,7 +46,7 @@ fn decode(bytes: &[u8]) -> Result<BTreeMap<u8, Vec<SortKey>>> {
         bail!("checksum mismatch");
     }
     Ok((0u8..)
-        .zip(keys.chunks_exact(KEYS_PER_CATEGORY).zip(counts))
+        .zip(keys.as_chunks::<KEYS_PER_CATEGORY>().0.iter().zip(counts))
         .map(|(category, (keys, count))| {
             let keys = keys.iter().take(usize::from(*count));
             let keys = keys.filter_map(|key| SortKey::from_id(key & 0x0F));
