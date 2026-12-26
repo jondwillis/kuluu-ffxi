@@ -266,7 +266,7 @@ fn taken_over_pose(camera: &Transform, player: Option<Vec3>) -> LayoutPose {
 }
 
 fn place_layout_camera(
-    view: Res<MogLayoutView>,
+    mut view: ResMut<MogLayoutView>,
     time: Res<Time>,
     mut ease: Local<Option<LayoutEase>>,
     player: Query<&Transform, (With<IsSelf>, Without<OperatorCamera>)>,
@@ -274,6 +274,9 @@ fn place_layout_camera(
 ) {
     if !view.active {
         *ease = None;
+        if view.eye_north {
+            view.eye_north = false;
+        }
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -284,7 +287,13 @@ fn place_layout_camera(
         let player = player.iter().next().map(|body| body.translation);
         LayoutEase::from_pose(taken_over_pose(camera, player), goal)
     });
-    let pose = running.advance(goal, time.delta_secs()).transform();
+    let shown = running.advance(goal, time.delta_secs());
+    // Bevy south is +Z.
+    let eye_north = shown.eye.z <= shown.target.z;
+    if view.eye_north != eye_north {
+        view.eye_north = eye_north;
+    }
+    let pose = shown.transform();
     for mut transform in &mut cameras {
         transform.translation = pose.translation;
         transform.rotation = pose.rotation;
@@ -643,6 +652,25 @@ mod tests {
         assert_near(shown.translation, want.eye);
         assert_near(*shown.forward(), *want.transform().forward());
         assert!(shown.translation.distance(goal.pose.eye) > 1.0);
+    }
+
+    #[test]
+    fn the_shown_eye_reverses_the_arrows_only_from_the_north() {
+        let mut app = app();
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default(), Projection::default()));
+        for (mode, north) in [
+            (LayoutViewMode::TopDown, false),
+            (LayoutViewMode::FromSouth, false),
+            (LayoutViewMode::FromNorth, true),
+        ] {
+            app.world_mut().resource_mut::<MogLayoutView>().mode = mode;
+            show(&mut app, Some(MogHouseMenuLevel::LayoutPlacing));
+            let view = *app.world().resource::<MogLayoutView>();
+            assert_eq!(view.eye_north, north, "{mode:?}");
+        }
+        show(&mut app, None);
+        assert!(!app.world().resource::<MogLayoutView>().eye_north);
     }
 
     #[test]

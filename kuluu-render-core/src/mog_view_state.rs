@@ -51,9 +51,25 @@ pub struct MogLayoutView {
     pub upper_floor: bool,
     /// Where the cursor mark stands in this view, if it draws one.
     pub cursor_mark: Option<Vec3>,
+    /// The eye shown is not south of the point it looks at. The view's owner
+    /// writes it each frame, so it follows the ease.
+    pub eye_north: bool,
 }
 
 impl MogLayoutView {
+    /// The world step, (east, north), of a placement arrow given as it points
+    /// on the screen. The reference reverses both axes while the eye on screen
+    /// is not south of its target (`FFXiMain.dll` 30261102_0 VA 0x101CE630).
+    /// Its Config option 0xC1 keeps them unreversed; that option was not
+    /// identified or observed.
+    pub fn placement_arrow(self, right: i8, up: i8) -> (i8, i8) {
+        if self.eye_north {
+            (-right, -up)
+        } else {
+            (right, up)
+        }
+    }
+
     /// Whether the view hides the placements that stand between a view from
     /// above and the floor. Only the top-down view does (static reading
     /// recorded with docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json).
@@ -87,6 +103,22 @@ mod tests {
         assert_eq!(LayoutViewMode::FromSouth.screen_arrow(0, 1), (0, 1));
         assert_eq!(LayoutViewMode::FromNorth.screen_arrow(1, 0), (-1, 0));
         assert_eq!(LayoutViewMode::FromNorth.screen_arrow(0, -1), (0, 1));
+    }
+
+    #[test]
+    fn placement_arrows_follow_the_shown_eye() {
+        let south = MogLayoutView::default();
+        let north = MogLayoutView {
+            eye_north: true,
+            ..Default::default()
+        };
+        for arrow in [(0, 1), (0, -1), (-1, 0), (1, 0)] {
+            assert_eq!(south.placement_arrow(arrow.0, arrow.1), arrow);
+            assert_eq!(
+                north.placement_arrow(arrow.0, arrow.1),
+                (-arrow.0, -arrow.1)
+            );
+        }
     }
 
     #[test]
