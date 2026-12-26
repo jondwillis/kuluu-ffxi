@@ -1793,6 +1793,14 @@ impl DialogSession {
         self.casting_time = readout;
     }
 
+    /// The published floor query of `zone`, if the host has one.
+    pub(crate) fn event_ground_of(
+        &self,
+        zone: u16,
+    ) -> Option<Arc<dyn crate::event_ground::EventGround>> {
+        self.event_ground.for_zone(zone)
+    }
+
     /// Install the slot the host publishes the zone collision into.
     pub fn set_event_ground(&mut self, slot: crate::event_ground::EventGroundSlot) {
         self.event_ground = slot;
