@@ -203,7 +203,8 @@ Server: shared. Characters: Surveyref (reference), Surveynat (Kuluu). One client
 Fixture, offline, before each launch of that character (`<C>` = 9 or 10):
 
 ```sh
-printf '%s\n' 'UPDATE chars SET pos_zone=230,pos_x=0,pos_y=-0.01,pos_z=0,pos_rot=192,moghouse=<C>,mhflag=167 WHERE charid=<C>;' |
+printf '%s\n' 'UPDATE chars SET pos_zone=230,pos_x=0,pos_y=-0.01,pos_z=0,pos_rot=192,moghouse=<C> WHERE charid=<C>;' \
+  'UPDATE char_stats SET mhflag=167 WHERE charid=<C>;' |
   docker --context xi-trial exec -i xi-trial-database-1 sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" xidb'
 ```
 
@@ -228,10 +229,11 @@ Reference tap, once per launch:
 transition `python3 scripts/reference_packet_tap.py --port <RP> read --clear --out build/<A>/tap-<run>.json`.
 Its `t_mono` is the clock of `capture_windows.py`.
 
-`unchecked:` the reference T2. The w41 record names the main-loop state, and no script reads it.
-Use the B1 tcpdump line with `--net container:xi-trial-map-1` for the reference launches and take the first
-client datagram after T1. `unchecked:` the VM clock against the host clock; note both times at the start.
-If T2 cannot be read, report T5 minus T1 and T3, and leave the row unverified.
+Checked (implement-d433-w62): no packet capture is needed. `docker --context xi-trial logs -t xi-trial-map-1`
+has `Zoning from zone ... (process:373)` when the server gets 0x05E and `IncreaseZoneCounter` when it gets the new
+login. Calibrate the server-to-host offset on the Kuluu runs (`IncreaseZoneCounter` minus `map login sent`,
+0.02 to 0.20 s) and apply the median to the reference. Record the 0x05E time too: the reference sends it after the
+door fade-out, outside segments A to D. `zone_transition` PNG means include alpha; use `-alpha off` in `magick`.
 
 Capture around each confirm (start it, wait 2 s, confirm):
 
@@ -241,6 +243,9 @@ python3 scripts/capture_windows.py --out build/<A>/o1jr/<run> --fps 30 --seconds
 # Kuluu
 python3 build/<A>/kburst.py <KD> build/<A>/o1jr/<run> 30 35
 ```
+
+`mhflag` is in `char_stats`, not `chars`. On 2F the reference must face the door first (`numpad2` for 0.8 s,
+then `tab`). Kuluu menu labels end with a period (`"Change floors."`). Fixture and restore need two statements.
 
 Launch 1 of each client: 1F to 2F three times (go back to 1F between them; do not score 2F to 1F), then one exit.
 Launches 2 and 3: one exit each, after the fixture UPDATE.
@@ -262,7 +267,7 @@ python3 scripts/pair_drive.py --agent <SOCK> --key-drive <KD> menu-goto "Change 
 python3 scripts/pair_drive.py --key-drive <KD> --side kuluu key enter
 ```
 
-`unchecked:` whether a second prompt follows either row. The w48 and w53 records name one Enter.
+Checked: one Enter starts either row; no second prompt.
 `unchecked:` whether a clean exit can re-enter by walking back into the zone line. The relaunch is the known route.
 
 Server side, resends: `docker --context xi-trial logs -t xi-trial-map-1 --since 10m` and count the login lines
@@ -594,7 +599,8 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
 
 - Nothing was run. The helper scripts in this sheet were only compiled by Python's parser.
 - A1: run by implement-d433-w62; still open: motion files after a zone hop.
-- A2: the reference T2 source and the VM clock; a second prompt after a menu row; re-entry by walking.
+- A2: re-entry by walking (the relaunch was used). Run by implement-d433-w62; its Kuluu captures ran 27.3 to
+  28.0 FPS.
 - A3: that an own Say line makes a row; the `line.py` crop values.
 - A4: the motion fallback for a locked cursor; the sign of Kuluu pitch.
 - B1: the tcpdump container command; clear header bytes; event order around the idle status.

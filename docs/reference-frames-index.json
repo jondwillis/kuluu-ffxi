@@ -274,6 +274,9 @@
    {"path": "artifacts/implement-084c-w468/dig/c3b.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Conflict match: Dig row listed and selected, nothing sent"},
    {"path": "artifacts/implement-084c-w468/dig/r1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Refused ground: Chat and Dismount only"}
   ],
+  "mog-house/floor-change-black": [
+   {"path": "artifacts/implement-d433-w62/a2/ref-floor1/f000187.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json", "note": "black screen with Downloading data during the 1F-2F change"}
+  ],
   "mog-house/furnishing-card": [
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the light element icon (Vana'clock)"},
    {"path": "artifacts/implement-084c-w315/l-bed1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the blue water drop (Simple Bed) and storage number"}
