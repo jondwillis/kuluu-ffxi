@@ -12,10 +12,12 @@
 //! entity record, name plate and target data but has no body, so it takes no
 //! budget position and no mesh.
 //!
-//! While an event draws its own scene map (opcode 0x34) the radius does not
-//! apply. The scene's actors stand in the scene map's coordinates, hundreds of
-//! yalms from the player's zone position, and the reference draws them
-//! (docs/monarch-linn-cs15-scene-camera-20261215.json).
+//! The radius does not apply to an actor that takes part in the running event.
+//! In a scene map (opcode 0x34) such actors stand hundreds of yalms from the
+//! player's zone position, and the reference draws them
+//! (docs/monarch-linn-cs15-scene-camera-20261215.json). The scene map itself
+//! lifts no limit for other NPCs
+//! (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
 //!
 //! The reference view test of an actor body tests the top, bottom and left
 //! planes of the view, each with its own margin, and has no right plane. A body
@@ -269,7 +271,6 @@ struct BudgetInputs<'w> {
     limit: Res<'w, CharacterModelsLimit>,
     log: Option<Res<'w, EventLog>>,
     cutscene: Option<Res<'w, CutsceneActorState>>,
-    scene: Option<Res<'w, kuluu_render_core::snapshot::SceneState>>,
     event: Option<Res<'w, EventOtherPcHide>>,
 }
 
@@ -317,12 +318,8 @@ fn apply_actor_draw_budget(
         limit,
         log,
         cutscene,
-        scene,
         event,
     } = inputs;
-    let scene_map = scene
-        .as_deref()
-        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
     let BodyQueries {
         parts,
         parents,
@@ -413,7 +410,6 @@ fn apply_actor_draw_budget(
                 return false;
             };
             entity.kind == EntityKind::Npc
-                && !scene_map
                 && !event
                     .as_deref()
                     .is_some_and(|event| event.participates(entity.id))
@@ -860,7 +856,7 @@ mod tests {
     /// Monarch Linn event 15 shows its actors in scene map 640, about 450 yalms
     /// from the player's zone position.
     #[test]
-    fn a_scene_map_draws_npcs_beyond_the_player_radius() {
+    fn a_scene_map_draws_only_participants_beyond_the_player_radius() {
         let mut s = scene(1);
         s.app.world_mut().spawn((
             WorldEntity {
@@ -882,7 +878,13 @@ mod tests {
         let mut scene_state = kuluu_render_core::snapshot::SceneState::default();
         scene_state.snapshot.event_scene_zone = Some(540);
         s.app.insert_resource(scene_state);
-        assert!(s.settle().is_empty(), "a scene map keeps the body");
+        s.app.insert_resource(EventOtherPcHide::with_mode(0));
+        assert_eq!(s.settle(), vec![0], "a bystander stays out");
+
+        let id = s.app.world().get::<WorldEntity>(s.actors[0]).unwrap().id;
+        s.app
+            .insert_resource(EventOtherPcHide::with_mode(0).with_participant(id));
+        assert!(s.settle().is_empty(), "a participant keeps its body");
     }
 
     /// Metalworks event 930 places its participant NPCs about 48 yalms from the
