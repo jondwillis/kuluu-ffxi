@@ -5,7 +5,10 @@ usage: flow_report.py [--update] [--notify] [--summary | --line | --flags | --ve
                       [--since YYYY-MM-DD] [--baseline YYYY-MM-DD..YYYY-MM-DD]
 
 Per day it reports:
-  rows     scorecard rows fixed (different or missing to matched), regressed, and born, from Git history
+  rows     scorecard rows left unsettled, settled, and reopened, from Git history. A settled row is matched, or
+           different by decision. `settled` adds the rows that were open the day before and the rows that a bug
+           Bead added already settled, because a fault found and fixed in one day never shows as an open row.
+           `fixed` (different or missing to matched) stays for the trial rule, whose baseline uses it
   beads    Beads created and closed by actor kind (survey, implement, other), from the Beads event log
   tokens   input, cache write, cache read, and output tokens by session mode, model, and effort,
            from the Claude Code, Codex, and pi transcripts on each host
@@ -60,16 +63,17 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import parity_scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
-# Anthropic list prices of 2026-11-03 in USD per million tokens: (input, output, cache read).
+# Anthropic list prices of 2026-12-10 in USD per million tokens: (input, output, cache read).
 # An exact model id wins; otherwise the longest prefix that matches wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
 # Fast mode doubles every rate. Haiku 5.5 costs more above a 100K prompt; this table holds its base rate.
 ANTHROPIC_PRICES = {
     'claude-fable-5-2': (8, 40, 0.20), 'claude-mythos-5-2': (8, 40, 0.20),
     'claude-fable-5-1': (10, 50, 0.25), 'claude-fable-5': (10, 50, 1.0),
-    'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
-    'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
+    'claude-opus-5-6': (4, 20, 0.20), 'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
+    'claude-sonnet-5-6': (2, 10, 0.10), 'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
     'claude-haiku-5-5': (0.1, 0.5, 0.01), 'claude-haiku-4': (1, 5, 0.1),
 }
 # Fireworks serverless list prices of 2026-12-18 in USD per million tokens: (input, output, cached input).
@@ -108,7 +112,7 @@ KINDS = ('in', 'cw', 'cr', 'out')
 # The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
 LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
 # Version of the stored cost model. A state file with another version is read again from the transcripts.
-SCHEMA = 5
+SCHEMA = 6
 # The longest pause between two messages of one worker that still counts as time at work.
 WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
@@ -1049,10 +1053,14 @@ def update(notify=False, now=None):
     now = now or time.time()
     directory = flow_dir()
     state = read_json(directory / f'{HOST}.state.json', {})
-    if state.get('schema') != SCHEMA:
-        state = {'schema': SCHEMA, 'notified': state.get('notified', {})}
-    update_transcripts(state, now=now)
     oldest = (datetime.fromtimestamp(now) - timedelta(days=HORIZON_DAYS)).strftime('%Y-%m-%d')
+    kept = {}
+    if state.get('schema') != SCHEMA:
+        # Transcripts older than the horizon are not read again, so their days keep the costs of the old schema.
+        kept = {day: cell for day, cell in state.get('days', {}).items() if day <= oldest}
+        state = {'schema': SCHEMA, **{key: state[key] for key in ('notified', 'load', 'probes') if key in state}}
+    update_transcripts(state, now=now)
+    state.setdefault('days', {}).update(kept)
     for session in list(state.get('hours', {})):
         state['hours'][session] = {hour: cell for hour, cell in state['hours'][session].items() if hour >= oldest}
     timing = timing_days()
@@ -1103,7 +1111,7 @@ def scorecard_days(since):
         commit = last[day]
         if day >= since and previous:
             key = f'{previous}..{commit}'
-            if key not in cache:
+            if 'unsettled' not in cache.get(key, {}):
                 if rows_before is None or rows_before[0] != previous:
                     rows_before = (previous, row_states(previous))
                 rows_now = (commit, row_states(commit))
@@ -1117,23 +1125,67 @@ def scorecard_days(since):
 
 
 def row_states(revision):
-    return {f"{row.get('family')}\t{row.get('scenario')}": row.get('status')
+    return {f"{row.get('family')}\t{row.get('scenario')}": {key: row.get(key) for key in ('status', 'reason_class', 'bead')}
             for row in scorecard_store.load_at(revision, MAIN)['rows']}
 
 
+def unsettled(row):
+    """Whether the row still needs work."""
+    return row['status'] != 'excluded' and not parity_scorecard.settled(row)
+
+
 def transitions(before, after):
-    """Count the row movements between two scorecard snapshots."""
-    counts = collections.Counter(rows=len(after))
-    for key, status in after.items():
-        old = before.get(key)
+    """Count the row movements between two scorecard snapshots.
+
+    `born_settled_beads` counts the new, already settled rows per owning Bead; `settled_counts` reads it.
+    """
+    counts = collections.Counter(rows=len(after), unsettled=sum(map(unsettled, after.values())))
+    born = collections.Counter()
+    for key, row in after.items():
+        status, old = row['status'], before.get(key)
         if old is None:
             counts['born_matched' if status == 'matched' else 'born_open' if status in OPEN else 'born_other'] += 1
-        elif old in OPEN and status == 'matched':
+            if unsettled(row):
+                counts['born_unsettled'] += 1
+            elif status != 'excluded':
+                born[row.get('bead') or ''] += 1
+            continue
+        if old['status'] in OPEN and status == 'matched':
             counts['fixed'] += 1
-        elif old == 'matched' and status in OPEN:
+        elif old['status'] == 'matched' and status in OPEN:
             counts['regressed'] += 1
+        if unsettled(old) and parity_scorecard.settled(row):
+            counts['settled_open'] += 1
+        elif parity_scorecard.settled(old) and unsettled(row):
+            counts['reopened'] += 1
     counts['removed'] = sum(1 for key in before if key not in after)
-    return dict(counts)
+    return {**counts, 'born_settled_beads': dict(born)}
+
+
+def settled_counts(cell, bugs):
+    """Return a day's settled rows by source. `born_fixed` is None when the tracker did not name the bug Beads."""
+    born = cell.get('born_settled_beads') or {}
+    fixed = None if bugs is None else sum(count for bead, count in born.items() if bead in bugs)
+    return {'settled': cell.get('settled_open', 0) + (fixed or 0), 'settled_open': cell.get('settled_open', 0),
+            'born_fixed': fixed, 'born_checked': sum(born.values()) - (fixed or 0),
+            'born_unsettled': cell.get('born_unsettled', 0), 'reopened': cell.get('reopened', 0)}
+
+
+def bead_sql(query):
+    """Return the records of one tracker query, or None when the tracker is unreachable."""
+    environment = {**os.environ, 'BEADS_DIR': os.environ.get('BEADS_DIR') or str(MAIN / '.beads')}
+    try:
+        result = subprocess.run(['bd', 'sql', '--json', query], capture_output=True, text=True, timeout=60,
+                                env=environment)
+        return json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def bug_beads():
+    """Return the ids of the bug Beads, or None when the tracker is unreachable."""
+    records = bead_sql("select id from issues where issue_type = 'bug'")
+    return None if records is None else {record['id'] for record in records}
 
 
 def bead_days(since):
@@ -1141,13 +1193,7 @@ def bead_days(since):
     query = ("select date_format(created_at,'%Y-%m-%dT%H:00:00Z') h, substring_index(actor,'-',1) k, event_type e, "
              f"count(*) n from events where event_type in ('created','closed') and created_at >= '{since}' - interval 1 day "
              'group by h, k, e')
-    environment = {**os.environ, 'BEADS_DIR': os.environ.get('BEADS_DIR') or str(MAIN / '.beads')}
-    try:
-        result = subprocess.run(['bd', 'sql', '--json', query], capture_output=True, text=True, timeout=60,
-                                env=environment)
-        records = json.loads(result.stdout) if result.returncode == 0 else None
-    except (OSError, ValueError, subprocess.SubprocessError):
-        records = None
+    records = bead_sql(query)
     if records is None:
         return None
     days = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
@@ -1203,6 +1249,7 @@ def collect(since, now=None):
     now = now or time.time()
     hosts = host_files()
     rows, beads, commits = scorecard_days(since), bead_days(since), commit_days(since)
+    bugs, left = bug_beads(), None
     names = set(rows) | set(commits) | {day for host in hosts.values() for day in host['days'] if day >= since}
     days = []
     for day in sorted(names):
@@ -1225,6 +1272,9 @@ def collect(since, now=None):
         total = sum(cost.values())
         unpriced = sum(cell['unpriced'] for cell in tokens.values())
         fixed = (rows.get(day) or {}).get('fixed', 0)
+        settled = settled_counts(rows.get(day) or {}, bugs)
+        left = (rows.get(day) or {}).get('unsettled', left)
+        closed = None if beads is None else sum(cell.get('closed', 0) for cell in beads.get(day, {}).values())
         workers = {key: round(sum(cell.get(key, 0) for cell in tokens.values())) for key in (*WORKER_COUNTS, 'sub')}
         buckets = {}
         for host in hosts.values():
@@ -1235,6 +1285,9 @@ def collect(since, now=None):
         days.append({
             'day': day, **{key: (rows.get(day) or {}).get(key, 0)
                            for key in ('fixed', 'regressed', 'born_matched', 'born_open', 'rows')},
+            **settled, 'unsettled': left, 'closed': closed,
+            'tokens_per_settled': round(total / settled['settled']) if settled['settled'] and total else None,
+            'tokens_per_closed': round(total / closed) if closed and total else None,
             'beads': None if beads is None else beads.get(day, {}),
             'tokens': {mode: dict(cell) for mode, cell in tokens.items()},
             'weighted': {mode: round(value) for mode, value in cost.items()}, 'weighted_total': round(total),
@@ -1401,12 +1454,17 @@ def window_stats(days, first, last):
     tokens = sum(day['weighted_total'] for day in chosen)
     daily = [day['weighted_total'] / day['fixed'] for day in chosen if day['fixed'] and day['weighted_total']]
     born = sum(day.get('born_matched', 0) + day.get('born_open', 0) for day in chosen)
+    settled = sum(day.get('settled', 0) for day in chosen)
+    closed = sum(day.get('closed') or 0 for day in chosen)
     return {'days': len(chosen), 'fixed_rows_per_day': round(fixed / len(chosen), 1),
             'regressed_rows_per_day': round(sum(day['regressed'] for day in chosen) / len(chosen), 1),
             'tokens_per_fixed_row': round(tokens / fixed) if fixed and tokens else None,
             'tokens_per_fixed_row_min': round(min(daily)) if daily else None,
             'tokens_per_fixed_row_max': round(max(daily)) if daily else None,
             'new_rows_per_day': round(born / len(chosen), 1),
+            'settled_rows_per_day': round(settled / len(chosen), 1), 'closed_beads_per_day': round(closed / len(chosen), 1),
+            'tokens_per_settled_row': round(tokens / settled) if settled and tokens else None,
+            'unsettled_rows': chosen[-1].get('unsettled'),
             'list_usd_per_fixed_row': round(dollars(tokens / fixed), 2) if fixed and tokens else None,
             'weighted_tokens_per_day': round(tokens / len(chosen))}
 
@@ -1505,20 +1563,27 @@ def trial_text(trial):
     return f"{trial['name']}, {stage}, ends {trial['end']}; {word} {trial['decision']}" + (f': {rules}' if rules else '')
 
 
+def rows_text(day):
+    """Describe a day's row work: what is left first, then what moved."""
+    left = '?' if day.get('unsettled') is None else day['unsettled']
+    born = ('unknown, tracker not reachable' if day.get('born_fixed') is None else f"{day['born_fixed']} added with their fix")
+    return (f"{left} unsettled left; settled {day.get('settled', 0)} ({day.get('settled_open', 0)} open before, {born}), "
+            f"reopened {day.get('reopened', 0)}, added unsettled {day.get('born_unsettled', 0)}; "
+            f"{day.get('born_checked', 0)} more rows added already settled")
+
+
 def summary_lines(report):
     """Return the FLOW lines that a session copies into its batch report."""
     today = local_day(report['generated'])
     day = next((item for item in report['days'] if item['day'] == today), None) or {
         'fixed': 0, 'regressed': 0, 'born_matched': 0, 'born_open': 0, 'beads': {}, 'weighted': {},
-        'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0,
+        'weighted_total': 0, 'worker_share': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0,
         'worker_counts': {}, 'wait_share': None, 'builds': {}, 'load': {}, 'buckets': {}}
-    base = ((trial_file() or {}).get('baseline') or {})
     ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old"
                      + ('' if info['current'] else ' and model-blind (run flow_report.py --update there)')
                      for name, info in report['hosts'].items())
     lines = [f"FLOW {today}: {ages or 'no host data; run flow_report.py --update'}",
-             f"FLOW rows today: fixed {day['fixed']} (baseline {base.get('fixed_rows_per_day', '?')}/day), "
-             f"regressed {day['regressed']}, born matched {day['born_matched']}, born different or missing {day['born_open']}"]
+             f'FLOW rows today: {rows_text(day)}']
     if day['beads'] is None:
         lines.append('FLOW beads today: tracker not reachable')
     else:
@@ -1530,7 +1595,7 @@ def summary_lines(report):
     unpriced = day.get('unpriced_share') or 0
     lines.append(f"FLOW tokens today: {millions(total)} weighted, ${dollars(total):,.0f} at list price ({shares}; workers "
                  f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%')}); "
-                 f"{millions(day['tokens_per_fixed'])} per fixed row"
+                 f"{millions(day.get('tokens_per_settled'))} per settled row, {millions(day.get('tokens_per_closed'))} per closed Bead"
                  + (f'; {unpriced:.0%} from models without a list price' if unpriced >= 0.005 else ''))
     at_once = ', '.join(f'{mode} {value:.1f}' for mode, value in (day.get('workers_at_once') or {}).items())
     lines.append(f"FLOW workers today: mean at once per session, {at_once or 'no session hours'}")
@@ -1575,37 +1640,41 @@ def summary_lines(report):
 def status_line(report):
     trial = report['trial']
     parts = []
-    if trial and trial['started']:
+    if trial and trial['started'] and not trial['ended']:
         stats = trial['stats'] or {}
-        parts.append(f"trial {'ended' if trial['ended'] else 'd%d/%d' % (trial['day'], trial['length'])} {trial['decision']}")
+        parts.append(f"trial d{trial['day']}/{trial['length']} {trial['decision']}")
         parts.append(f"fixed {stats.get('fixed_rows_per_day', '-')}/d")
         parts.append(f"{millions(stats.get('tokens_per_fixed_row'))} tok/row")
     else:
         recent = report['days'][-1] if report['days'] else {}
-        parts.append(f"fixed {recent.get('fixed', 0)} today")
+        parts.append(f"{'?' if recent.get('unsettled') is None else recent['unsettled']} rows left")
+        parts.append(f"settled {recent.get('settled', 0)} today")
+        parts.append(f"closed {'?' if recent.get('closed') is None else recent['closed']} Beads")
         parts.append(f"{millions(recent.get('weighted_total'))} tok")
     parts.append(f"flags {len(report['flags'])}")
     return 'flow ' + ' · '.join(parts)
 
 
 def day_table(report):
-    lines = ['day         fixed regr born_m born_o  closed impl/survey  weighted tokens  per fixed row  workers  '
+    lines = ['day          left settled  open/new reopened added  closed impl/survey  weighted tokens  per settled  per closed  workers  '
              'trial h  wait  commits rust  l/s/d/f workers']
     for day in report['days']:
         beads = day['beads'] or {}
         closed = '/'.join(str((beads.get(kind) or {}).get('closed', 0)) for kind in ('implement', 'survey'))
         share, _ = wait_share(day)
-        lines.append(f"{day['day']}  {day['fixed']:5} {day['regressed']:4} {day['born_matched']:6} {day['born_open']:6}  "
-                     f"{closed:>18}  {millions(day['weighted_total']):>15}  {millions(day['tokens_per_fixed']):>13}  "
+        left = '-' if day['unsettled'] is None else day['unsettled']
+        source = f"{day['settled_open']}/{'?' if day['born_fixed'] is None else day['born_fixed']}"
+        lines.append(f"{day['day']}  {left:>5} {day['settled']:7}  {source:>8} {day['reopened']:8} {day['born_unsettled']:5}  "
+                     f"{closed:>18}  {millions(day['weighted_total']):>15}  {millions(day['tokens_per_settled']):>11}  {millions(day['tokens_per_closed']):>10}  "
                      f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%'):>7}  "
                      f"{day['trial_s'] / 3600:7.1f}  {'   -' if share is None else format(share, '4.0%')}  "
                      f"{day['commits']:7} {day['rust'] / day['commits'] if day['commits'] else 0:4.0%}  "
                      + '/'.join(str((day['buckets'].get(name) or {}).get('workers', 0)) for name in BUCKETS))
     total = collections.Counter()
     for day in report['days']:
-        total.update({key: day[key] for key in ('fixed', 'regressed', 'born_matched', 'born_open')})
-    lines.append(f"total       fixed {total['fixed']}, regressed {total['regressed']}, "
-                 f"born matched {total['born_matched']}, born different or missing {total['born_open']}")
+        total.update({key: day[key] for key in ('settled', 'reopened', 'born_unsettled', 'born_checked')})
+    lines.append(f"total       settled {total['settled']}, reopened {total['reopened']}, added unsettled {total['born_unsettled']}, "
+                 f"added already settled without a bug Bead {total['born_checked']}")
     return lines
 
 
@@ -1626,8 +1695,9 @@ def verdict_lines(report, check_gates=True):
         for segment in trial['segments']:
             stats = segment['stats'] or {}
             lines.append(f"    from {segment['from']} ({segment['change']}): " + (
-                f"{stats['fixed_rows_per_day']} fixed/day, {stats['regressed_rows_per_day']} regressed/day, "
-                f"{stats['tokens_per_fixed_row']} tokens/fixed row over {stats['days']} day(s)" if stats else 'no complete day yet'))
+                f"{stats['settled_rows_per_day']} settled/day, {stats['unsettled_rows']} left, "
+                f"{stats['closed_beads_per_day']} Beads closed/day, {stats['tokens_per_settled_row']} tokens/settled row "
+                f"over {stats['days']} day(s)" if stats else 'no complete day yet'))
     decision = trial['decision']
     if trial['final'] and check_gates:
         for command, passed in gates_pass():

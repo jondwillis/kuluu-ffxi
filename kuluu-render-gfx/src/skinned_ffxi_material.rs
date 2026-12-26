@@ -1,10 +1,14 @@
 #![cfg(not(target_arch = "wasm32"))]
 
-use bevy::asset::embedded_asset;
+use bevy::asset::{embedded_asset, RenderAssetUsages};
+use bevy::camera::visibility::NoFrustumCulling;
 use bevy::ecs::lifecycle::Remove;
 use bevy::ecs::system::lifetimeless::SRes;
 use bevy::ecs::system::SystemParamItem;
-use bevy::mesh::{Mesh, MeshVertexAttribute, MeshVertexBufferLayoutRef, VertexFormat};
+use bevy::mesh::{
+    Indices, Mesh, MeshVertexAttribute, MeshVertexBufferLayoutRef, PrimitiveTopology,
+    VertexAttributeDescriptor, VertexAttributeValues, VertexFormat,
+};
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin, MeshPipelineKey};
 use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
@@ -19,6 +23,7 @@ use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::texture::{FallbackImage, GpuImage};
 use bevy::render::{Extract, ExtractSchedule, RenderApp};
 use bevy::shader::ShaderRef;
+use kuluu_render_core::view_camera::OperatorCamera;
 use std::collections::{BTreeSet, HashMap};
 
 use crate::byte_space_target::{retarget_to_byte_space, HDR_FORMAT};
@@ -1189,17 +1194,7 @@ impl Material for FfxiSkinnedMaterial {
         layout: &MeshVertexBufferLayoutRef,
         key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        let vertex_layout = layout.0.get_layout(&[
-            ATTR_POSITION0.at_shader_location(0),
-            ATTR_POSITION1.at_shader_location(1),
-            ATTR_NORMAL0.at_shader_location(2),
-            ATTR_NORMAL1.at_shader_location(3),
-            Mesh::ATTRIBUTE_UV_0.at_shader_location(4),
-            ATTR_JOINT_WEIGHT.at_shader_location(5),
-            ATTR_JOINT0.at_shader_location(6),
-            ATTR_JOINT1.at_shader_location(7),
-            ATTR_COLOR.at_shader_location(8),
-        ])?;
+        let vertex_layout = layout.0.get_layout(&skinned_vertex_attributes())?;
         descriptor.vertex.buffers = vec![vertex_layout];
 
         descriptor.primitive.cull_mode = None;
@@ -1216,6 +1211,21 @@ impl Material for FfxiSkinnedMaterial {
 
         Ok(())
     }
+}
+
+/// The vertex attributes of a skinned part mesh, in shader location order.
+fn skinned_vertex_attributes() -> [VertexAttributeDescriptor; 9] {
+    [
+        ATTR_POSITION0.at_shader_location(0),
+        ATTR_POSITION1.at_shader_location(1),
+        ATTR_NORMAL0.at_shader_location(2),
+        ATTR_NORMAL1.at_shader_location(3),
+        Mesh::ATTRIBUTE_UV_0.at_shader_location(4),
+        ATTR_JOINT_WEIGHT.at_shader_location(5),
+        ATTR_JOINT0.at_shader_location(6),
+        ATTR_JOINT1.at_shader_location(7),
+        ATTR_COLOR.at_shader_location(8),
+    ]
 }
 
 /// Lets the body draw write an outline tag into the scene alpha. A blended draw must not: its
@@ -1425,6 +1435,131 @@ fn upload_ffxi_shared_buffers(
     registry.mark_skin_extract_complete();
 }
 
+/// A skinned draw of an actor part: opaque, fading, depth-only or routine overlay.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct WarmVariant {
+    fading: bool,
+    depth_only: bool,
+    overlay: bool,
+}
+
+const WARM_VARIANTS: [WarmVariant; 4] = [
+    WarmVariant {
+        fading: false,
+        depth_only: false,
+        overlay: false,
+    },
+    WarmVariant {
+        fading: true,
+        depth_only: false,
+        overlay: false,
+    },
+    WarmVariant {
+        fading: false,
+        depth_only: true,
+        overlay: false,
+    },
+    WarmVariant {
+        fading: false,
+        depth_only: false,
+        overlay: true,
+    },
+];
+
+/// Actor part buffers come as strips or lists, and the topology is part of the pipeline key.
+const WARM_TOPOLOGIES: [PrimitiveTopology; 2] = [
+    PrimitiveTopology::TriangleList,
+    PrimitiveTopology::TriangleStrip,
+];
+
+/// Frames a warm-up proxy stays, enough for its material to prepare and its pipeline to build.
+const WARM_FRAMES: u32 = 90;
+
+/// A draw of one [`WarmVariant`] with a zero-area triangle, so it covers no pixel. It exists only
+/// so that the pipeline builds during zone-in: macOS compiles a pipeline inside the frame that
+/// first asks for it, so a first fade or overlay would stall that frame.
+#[derive(Component)]
+struct SkinnedWarmProxy {
+    frames_left: u32,
+}
+
+impl WarmVariant {
+    fn material(self, overlay_image: &Handle<Image>) -> FfxiSkinnedMaterial {
+        FfxiSkinnedMaterial {
+            base_color_texture: None,
+            reflection_texture: None,
+            fading: self.fading,
+            depth_only: self.depth_only,
+            overlay_texture: self.overlay.then(|| overlay_image.clone()),
+            byte_space_target: false,
+        }
+    }
+}
+
+/// A part mesh whose three vertices are all zero.
+fn warm_mesh(topology: PrimitiveTopology) -> Mesh {
+    let mut mesh = Mesh::new(topology, RenderAssetUsages::default());
+    for attribute in [ATTR_POSITION0, ATTR_POSITION1, ATTR_NORMAL0, ATTR_NORMAL1] {
+        mesh.insert_attribute(attribute, vec![[0.0f32; 3]; 3]);
+    }
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0f32; 2]; 3]);
+    mesh.insert_attribute(ATTR_JOINT_WEIGHT, vec![0.0f32; 3]);
+    for attribute in [ATTR_JOINT0, ATTR_JOINT1] {
+        mesh.insert_attribute(attribute, VertexAttributeValues::Uint32(vec![0; 3]));
+    }
+    mesh.insert_attribute(ATTR_COLOR, vec![[0.0f32; 4]; 3]);
+    mesh.insert_indices(Indices::U32(vec![0, 1, 2]));
+    mesh
+}
+
+/// Spawns the proxies once for each operator camera, as soon as an actor part exists, and removes
+/// them after [`WARM_FRAMES`]. A part must exist first: it fills the shared buffers that every
+/// skinned material binds.
+fn warm_skinned_pipelines(
+    mut commands: Commands,
+    cameras: Query<Entity, With<OperatorCamera>>,
+    parts: Query<
+        (),
+        (
+            With<MeshMaterial3d<FfxiSkinnedMaterial>>,
+            Without<SkinnedWarmProxy>,
+        ),
+    >,
+    mut proxies: Query<(Entity, &mut SkinnedWarmProxy)>,
+    mut warmed: Local<Option<Entity>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    for (entity, mut proxy) in &mut proxies {
+        proxy.frames_left -= 1;
+        if proxy.frames_left == 0 {
+            commands.entity(entity).despawn();
+        }
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    if *warmed == Some(camera) || parts.is_empty() {
+        return;
+    }
+    *warmed = Some(camera);
+    let overlay_image = images.add(Image::default());
+    for topology in WARM_TOPOLOGIES {
+        let mesh = meshes.add(warm_mesh(topology));
+        for variant in WARM_VARIANTS {
+            commands.spawn((
+                SkinnedWarmProxy {
+                    frames_left: WARM_FRAMES,
+                },
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(materials.add(variant.material(&overlay_image))),
+                NoFrustumCulling,
+            ));
+        }
+    }
+}
+
 pub struct FfxiMaterialPlugin;
 
 impl Plugin for FfxiMaterialPlugin {
@@ -1442,7 +1577,11 @@ impl Plugin for FfxiMaterialPlugin {
         app.add_observer(free_instance_slot_on_remove);
         app.add_systems(
             PostUpdate,
-            (remark_materials_on_buffer_growth, prune_ffxi_material_cache),
+            (
+                remark_materials_on_buffer_growth,
+                prune_ffxi_material_cache,
+                warm_skinned_pipelines,
+            ),
         );
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
@@ -1456,6 +1595,7 @@ impl Plugin for FfxiMaterialPlugin {
 mod tests {
     use super::*;
     use crate::byte_space_target::{BYTE_SPACE_SHADER_DEF, SCRATCH_FORMAT};
+    use bevy::mesh::MeshVertexBufferLayouts;
     use bevy::render::render_resource::{
         ColorTargetState, CompareFunction, DepthStencilState, FragmentState, TextureFormat,
     };
@@ -1577,6 +1717,40 @@ mod tests {
         assert!(marked(None));
         assert!(!marked(Some(BlendState::ALPHA_BLENDING)));
         assert!(include_str!("skinned_ffxi.wesl").contains(&format!("@if({OPAQUE_BODY_DEF})")));
+    }
+
+    #[test]
+    fn warm_variants_cover_every_pipeline_key_on_both_topologies() {
+        let image = Handle::<Image>::default();
+        let keys: Vec<_> = WARM_VARIANTS
+            .iter()
+            .map(|variant| variant.material(&image))
+            .flat_map(|mut material| {
+                let unflagged = material.bind_group_data();
+                material.set_byte_space_target(true);
+                [unflagged, material.bind_group_data()]
+            })
+            .collect();
+        for (depth_only, overlay, byte_space_target) in [
+            (false, false, false),
+            (false, false, true),
+            (true, false, false),
+            (true, false, true),
+            (false, true, false),
+        ] {
+            assert!(keys.contains(&FfxiSkinnedMaterialKey {
+                depth_only,
+                overlay,
+                byte_space_target,
+            }));
+        }
+        let mut layouts = MeshVertexBufferLayouts::default();
+        for topology in WARM_TOPOLOGIES {
+            let mesh = warm_mesh(topology);
+            let layout = mesh.get_mesh_vertex_buffer_layout(&mut layouts);
+            assert!(layout.0.get_layout(&skinned_vertex_attributes()).is_ok());
+            assert_eq!(mesh.primitive_topology(), topology);
+        }
     }
 
     fn main_pass_descriptor(

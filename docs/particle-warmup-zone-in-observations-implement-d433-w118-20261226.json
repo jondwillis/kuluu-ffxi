@@ -1,0 +1,384 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-llgea",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w118",
+ "identity": {
+  "before": "kuluu 4c239fdcf (skinned and distortion warm-up)",
+  "after": "kuluu 4914949d7 (adds particle warm-up f46e7042f)",
+  "control": "kuluu 87d7505a4 (no warm-up; has no pipeline log lines)",
+  "host": "Mac mini M1",
+  "launch": "run-client.py --timing, FFXI_PERF_TRACE=1",
+  "server": "xi-trial shared",
+  "character": "Surveyfivn (GodMode=1 as found), zone 15 at -227.8 72.4 678.8"
+ },
+ "method": {
+  "cold": "MTL_SHADER_CACHE_SIZE=0, read back from the client process environment; three fresh processes per build, alternating; host quiet hold, no rustc and no other client in any accepted run",
+  "warm": "no override; one discarded priming launch per build, then two fresh processes per build",
+  "casts": "/ma Protect V <me> twice 10 s apart, then /ma Fire IV <t> twice 32 s apart on a Licorice; Licorice given UDMGMAGIC -10000 for the runs and reset after",
+  "zone_in": "frames over 100 ms. The first world frame is the longest frame after 0x00A LOGIN (cold about 2 s, under black); two burst runs (10 fps, one per build) confirm the world is shown at about that time"
+ },
+ "cold_zone_in": {
+  "4c239fdcf": {
+   "slow_frame_sum_s_select_to_login_plus_25": {
+    "median": 5.88,
+    "min": 5.5,
+    "max": 6.0
+   },
+   "slow_frame_sum_s_login_to_plus_25": {
+    "median": 4.73,
+    "min": 4.37,
+    "max": 4.83
+   },
+   "longest_frame_ms": {
+    "median": 2170,
+    "min": 2157,
+    "max": 2195
+   },
+   "slow_frame_sum_s_after_first_world_frame": {
+    "median": 1.68,
+    "min": 1.67,
+    "max": 1.74
+   },
+   "longest_frame_ms_after_first_world_frame": {
+    "median": 725,
+    "min": 722,
+    "max": 727
+   },
+   "pipelines_whole_process_to_login_plus_25": {
+    "median": 99,
+    "min": 98,
+    "max": 101
+   },
+   "pipelines_from_login": {
+    "median": 37,
+    "min": 37,
+    "max": 38
+   },
+   "particle_pipelines_after_first_world_frame": {
+    "median": 0,
+    "min": 0,
+    "max": 1
+   },
+   "last_pipeline_s_after_first_world_frame": {
+    "median": 2.43,
+    "min": 2.33,
+    "max": 16.85
+   }
+  },
+  "4914949d7": {
+   "slow_frame_sum_s_select_to_login_plus_25": {
+    "median": 6.67,
+    "min": 6.03,
+    "max": 6.71
+   },
+   "slow_frame_sum_s_login_to_plus_25": {
+    "median": 5.51,
+    "min": 4.84,
+    "max": 5.57
+   },
+   "longest_frame_ms": {
+    "median": 1776,
+    "min": 1753,
+    "max": 1816
+   },
+   "slow_frame_sum_s_after_first_world_frame": {
+    "median": 2.62,
+    "min": 2.62,
+    "max": 2.74
+   },
+   "longest_frame_ms_after_first_world_frame": {
+    "median": 724,
+    "min": 724,
+    "max": 765
+   },
+   "pipelines_whole_process_to_login_plus_25": {
+    "median": 112,
+    "min": 111,
+    "max": 112
+   },
+   "pipelines_from_login": {
+    "median": 49,
+    "min": 49,
+    "max": 49
+   },
+   "particle_pipelines_after_first_world_frame": {
+    "median": 17,
+    "min": 17,
+    "max": 17
+   },
+   "last_pipeline_s_after_first_world_frame": {
+    "median": 3.46,
+    "min": 3.42,
+    "max": 3.58
+   }
+  }
+ },
+ "warm_zone_in": {
+  "87d7505a4": {
+   "slow_frame_sum_s_select_to_login_plus_25": {
+    "median": 0.95,
+    "min": 0.84,
+    "max": 1.06
+   },
+   "slow_frame_sum_s_login_to_plus_25": {
+    "median": 0.51,
+    "min": 0.49,
+    "max": 0.52
+   },
+   "longest_frame_ms": {
+    "median": 371.0,
+    "min": 352,
+    "max": 390
+   },
+   "slow_frame_sum_s_after_first_world_frame": {
+    "median": 0.14,
+    "min": 0.13,
+    "max": 0.14
+   },
+   "longest_frame_ms_after_first_world_frame": {
+    "median": 134.0,
+    "min": 133,
+    "max": 135
+   }
+  },
+  "4c239fdcf": {
+   "slow_frame_sum_s_select_to_login_plus_25": {
+    "median": 0.89,
+    "min": 0.83,
+    "max": 0.94
+   },
+   "slow_frame_sum_s_login_to_plus_25": {
+    "median": 0.53,
+    "min": 0.48,
+    "max": 0.59
+   },
+   "longest_frame_ms": {
+    "median": 219.5,
+    "min": 170,
+    "max": 269
+   },
+   "slow_frame_sum_s_after_first_world_frame": {
+    "median": 0.32,
+    "min": 0.31,
+    "max": 0.32
+   },
+   "longest_frame_ms_after_first_world_frame": {
+    "median": 172.5,
+    "min": 169,
+    "max": 176
+   },
+   "pipelines_whole_process_to_login_plus_25": {
+    "median": 103.0,
+    "min": 102,
+    "max": 104
+   },
+   "pipelines_from_login": {
+    "median": 37.0,
+    "min": 37,
+    "max": 37
+   },
+   "particle_pipelines_after_first_world_frame": {
+    "median": 0.0,
+    "min": 0,
+    "max": 0
+   },
+   "last_pipeline_s_after_first_world_frame": {
+    "median": 3.11,
+    "min": 3.05,
+    "max": 3.17
+   }
+  },
+  "4914949d7": {
+   "slow_frame_sum_s_select_to_login_plus_25": {
+    "median": 1.14,
+    "min": 1.09,
+    "max": 1.18
+   },
+   "slow_frame_sum_s_login_to_plus_25": {
+    "median": 0.68,
+    "min": 0.6,
+    "max": 0.75
+   },
+   "longest_frame_ms": {
+    "median": 375.5,
+    "min": 284,
+    "max": 467
+   },
+   "slow_frame_sum_s_after_first_world_frame": {
+    "median": 0.3,
+    "min": 0.28,
+    "max": 0.32
+   },
+   "longest_frame_ms_after_first_world_frame": {
+    "median": 168.5,
+    "min": 153,
+    "max": 184
+   },
+   "pipelines_whole_process_to_login_plus_25": {
+    "median": 112.0,
+    "min": 111,
+    "max": 113
+   },
+   "pipelines_from_login": {
+    "median": 46.0,
+    "min": 46,
+    "max": 46
+   },
+   "particle_pipelines_after_first_world_frame": {
+    "median": 14.5,
+    "min": 14,
+    "max": 15
+   },
+   "last_pipeline_s_after_first_world_frame": {
+    "median": 7.52,
+    "min": 2.97,
+    "max": 12.07
+   }
+  }
+ },
+ "cold_casts": {
+  "c1-4c23": {
+   "protect_v_first": {
+    "longest_ms": 81,
+    "new_pipelines": [
+     "fullscreen_material_pipeline<kuluu_render_world::screen_add_view::ScreenColourPass> fullscreen_vertex_shader.wesl"
+    ]
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 45,
+    "new_pipelines": [
+     "ffxi_byte_space ffxi_particle.wesl"
+    ]
+   },
+   "fire_iv_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   }
+  },
+  "c2-4c23": {
+   "protect_v_first": {
+    "longest_ms": 74,
+    "new_pipelines": [
+     "fullscreen_material_pipeline<kuluu_render_world::screen_add_view::ScreenColourPass> fullscreen_vertex_shader.wesl",
+     "ffxi_byte_space ffxi_particle.wesl"
+    ]
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 94,
+    "new_pipelines": [
+     "ffxi_byte_space ffxi_particle.wesl"
+    ]
+   },
+   "fire_iv_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   }
+  },
+  "c3-4c23": {
+   "protect_v_first": {
+    "longest_ms": 74,
+    "new_pipelines": [
+     "fullscreen_material_pipeline<kuluu_render_world::screen_add_view::ScreenColourPass> fullscreen_vertex_shader.wesl",
+     "ffxi_byte_space ffxi_particle.wesl"
+    ]
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_second": {
+    "longest_ms": 433,
+    "new_pipelines": [
+     "ffxi_byte_space ffxi_particle.wesl",
+     "premultiplied_alpha_mesh_pipeline skinned_ffxi.wesl"
+    ]
+   }
+  },
+  "c1-4914": {
+   "protect_v_first": {
+    "longest_ms": 80,
+    "new_pipelines": [
+     "fullscreen_material_pipeline<kuluu_render_world::screen_add_view::ScreenColourPass> fullscreen_vertex_shader.wesl"
+    ]
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   }
+  },
+  "c2-4914": {
+   "protect_v_first": {
+    "longest_ms": 72,
+    "new_pipelines": [
+     "fullscreen_material_pipeline<kuluu_render_world::screen_add_view::ScreenColourPass> fullscreen_vertex_shader.wesl"
+    ]
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   }
+  },
+  "c3-4914": {
+   "protect_v_first": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "protect_v_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_first": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   },
+   "fire_iv_second": {
+    "longest_ms": 43,
+    "new_pipelines": []
+   }
+  }
+ },
+ "first_2s_look": "4914949d7 burst: no stray geometry or sprite seen while the warm-up ran (ground, HUD, then actors). 10 fps with stalls up to 1.7 s, so single frames can be missed.",
+ "findings": [
+  "Cold: zone-in slow-frame sum grows by about 0.8 s median (login window 4.73 to 5.51 s; select window 5.88 to 6.67 s). The limit is 0.5 s.",
+  "Cold: in 4914949d7, 17 particle pipelines compile after the world is shown; slow frames after the first world frame rise from 1.68 to 2.62 s median. The stutter is visible, not under the fade.",
+  "Cold: the longest zone-in frame is lower in 4914949d7 (1.78 s against 2.17 s median).",
+  "Cold casts: no frame over 100 ms at any first cast in the accepted runs of either build. 4914949d7 compiled no particle pipeline at a cast. The before build did not repeat the 324 ms stall in three accepted runs; one earlier run of 4c239fdcf (Fire IV refused, so discarded as a set) had 286 ms at the first Protect V.",
+  "One 433 ms frame at the second Fire IV in c3-4c23 came with a new skinned_ffxi premultiplied-alpha pipeline, not a particle pipeline.",
+  "Warm: zone-in sum 4914949d7 0.68 s against 4c239fdcf 0.53 s (login window). 87d7505a4 0.51 s and 4c239fdcf 0.53 s: the 0.65 s growth that implement-d433-w109 saw in one sample did not repeat."
+ ],
+ "result": {
+  "cast_criterion": "pass",
+  "zone_in_criterion": "fail (cold +0.8 s; warm +0.15 s)",
+  "ready_to_close": false
+ },
+ "evidence": "artifacts/implement-d433-w118/"
+}

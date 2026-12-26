@@ -1,0 +1,26 @@
+{
+ "id": "first-person-standing-eye-paired-implement-d433-w116-20261226",
+ "bead": "kuluu-next-wws.16",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial",
+ "identity": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing, FFXI_MOTIONLOG"},
+  "kuluu": "15a43fdc8 build kuluu-far-plane, baseline, --timing",
+  "characters": "Hume M: Surveysixr (reference), Surveysixn (Kuluu). Elvaan M: Lobbyrtwo (reference), Lobbyktwo (Kuluu)."
+ },
+ "method": "Both clients setPos(-12.922,-0.199,79.869,0,231), standing. Read the settled pose 6 s and 9 s after the view toggle (reference V, Kuluu Standard keyboard numpad5). Reference: eye, player and look point from the motion log. Kuluu: key-drive world_input camera and drawn pose. rise = eye height above the feet, behind = horizontal eye offset, pitch in radians, down positive.",
+ "tolerance": {"position_yalms": 0.05, "pitch_degrees": 1},
+ "results": {
+  "hume": {"reference": {"rise": 1.6493, "behind": 0.5092, "pitch": 0.0505}, "kuluu": {"rise": 1.6471, "behind": 0.5, "pitch": 0.05}},
+  "elvaan": {"reference": {"rise": 1.904, "behind": 0.5075, "pitch": 0.0505}, "kuluu": {"rise": 1.9019, "behind": 0.5, "pitch": 0.05}},
+  "enter_end_values": "as above, stable between the two reads",
+  "leave_end_values_third_person": {
+   "hume": {"reference": {"behind": 3.0, "rise": 2.2587, "pitch": 0.357}, "kuluu": {"behind": 3.0, "rise": 2.3123, "pitch": 0.3725}, "note": "rise differs 0.054 yalm and pitch 0.9 degrees, stable 36 s after the toggle. This is the chase view, not the standing first-person eye. Read twice on Hume."},
+   "elvaan": {"reference": {"behind": 3.0, "rise": 2.5407, "pitch": 0.3761}, "kuluu": {"behind": 3.0, "rise": 2.5463, "pitch": 0.3777}}
+  },
+  "frames": "both clients draw the back of the own head and shoulders in first person; the views agree"
+ },
+ "result": "standing first-person eye matched for Hume M and Elvaan M",
+ "not_run": "Other races and sizes, sitting, mounts, movement, lock-on, transition timing.",
+ "evidence": "artifacts/implement-d433-w116/fp/ (hume.jsonl, elvaan.jsonl, hume_fp2_*.png, elv_fp_*.png)"
+}

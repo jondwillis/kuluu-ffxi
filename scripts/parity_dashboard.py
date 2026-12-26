@@ -5,7 +5,7 @@ usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open
 
 Reads docs/parity-scorecard/, docs/feature-census-gaps/, `bd list --all --json`, and `bd blocked --json`.
 The "Decisions and questions" section reads scripts/decisions.py and the trial's workflow changes.
-The "Flow and trial" section comes from scripts/flow_report.py: rows fixed, tokens, slot waits, flags, and the trial verdict.
+The "Flow and trial" section comes from scripts/flow_report.py: rows settled and left, tokens, slot waits, flags, and the trial verdict.
 The output embeds its data and needs no server. scripts/goal rebuilds it while a goal session runs.
 """
 from collections import Counter

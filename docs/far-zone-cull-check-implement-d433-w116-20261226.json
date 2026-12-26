@@ -1,0 +1,34 @@
+{
+ "id": "far-zone-cull-check-implement-d433-w116-20261226",
+ "bead": "kuluu-next-7vt4.1",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial",
+ "identity": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+  "kuluu_after": "15a43fdc8 build kuluu-far-plane, baseline, --timing",
+  "kuluu_before": "87d7505a4 build, baseline, --timing"
+ },
+ "selbina": {
+  "method": "Kuluu only. setPos(17.981,-14.5586,60,64,248), Surveysixn (Hume; camera eye 0.06 yalm below the w108 eye), weather 1 suny, default view. Compared with the stored reference frames and values of docs/selbina-far-water-paired-implement-d433-w108-20261226.json. Mean RGB per box.",
+  "strip [470,143,590,152]": {"0357_kuluu": [79.4, 77.0, 67.7], "0357_reference": [78.5, 76.4, 68.1], "1157_kuluu": [128.4, 154.5, 181.3], "1157_reference": [130.8, 157.5, 184.6]},
+  "sea_horizon_row": "153 in Kuluu and in the reference at 3:57 and 11:57 (column mean of x 470..590)",
+  "turn": "Camera yaw turned through 360 degrees in 181 steps of 2 degrees at Vana about 3:40, with the zone placement readout at each step and a screenshot every 12 degrees. 134 of 546 listed placements changed drawn state; none changed more than twice, so none flickered. The screenshots show no missing scenery."
+ },
+ "zones": {
+  "53_nashmau": {
+   "pose": "setPos(0,0,-60,64,53), facing -z along the pier",
+   "drawn_change": "water_low: 87d7505a4 draws 12 of 12; 15a43fdc8 draws 6 and culls the 6 tiles at dat z=-280 (zone draw distance 160)",
+   "comparison": "Skyline and horizon equal to the reference in both builds. Fog ends before 160, so the culled tiles are fog colour. Boxes above the horizon differ by at most 1 level.",
+   "lost_in_kuluu": "nothing"
+  },
+  "33_altaieu": {
+   "pose": "setPos(200,3,350,128,33), facing -x",
+   "drawn_change": "md_mnt_b, c, d and e: 10 more pieces drawn by 87d7505a4 than by 15a43fdc8 (pieces at dat x -700 to -780; draw distance 820 to 866, fog end 728)",
+   "comparison": "Skyline equal in the reference, 87d7505a4 and 15a43fdc8 frames.",
+   "lost_in_kuluu": "nothing",
+   "other": "The reference draws a thin translucent band over the left buildings above the horizon that neither Kuluu build draws. It does not depend on this change; not scored here."
+  }
+ },
+ "result": "horizon strip matched; no far scenery lost in zones 53 and 33; no flicker in a 360 degree turn",
+ "evidence": "artifacts/implement-d433-w116/ (selbina/, turn/, z53/, z33/)"
+}

@@ -414,18 +414,18 @@ function renderFlow() {
     : '<p class="sub">No flag is raised.</p>';
   const [b0, b1] = (t && t.baseline_window || '..').split('..');
   const mark = (d) => t && d >= t.start && d < t.end ? ' <span class="pill">trial</span>' : b0 && d >= b0 && d <= b1 ? ' <span class="pill">baseline</span>' : '';
-  const most = Math.max(1, ...f.days.map((d) => d.fixed));
+  const most = Math.max(1, ...f.days.map((d) => d.settled));
   const closed = (d, k) => d.beads ? ((d.beads[k] || {}).closed || 0) : '—';
   const share = (a, b) => b ? `${Math.round(100 * a / b)}%` : '—';
-  $('flow-days').innerHTML = '<tr><th>Day</th><th>Fixed rows</th><th class="num">Regressed</th><th class="num">Born matched</th><th class="num">Born different or missing</th>' +
-    '<th class="num">Beads closed by implement</th><th class="num">Beads closed by survey</th><th class="num">Weighted tokens</th><th class="num">Per fixed row</th>' +
+  $('flow-days').innerHTML = '<tr><th>Day</th><th class="num">Rows left</th><th>Rows settled</th><th class="num">Open before</th><th class="num">Added with fix</th><th class="num">Reopened</th><th class="num">Added unsettled</th>' +
+    '<th class="num">Beads closed by implement</th><th class="num">Beads closed by survey</th><th class="num">Weighted tokens</th><th class="num">Per settled row</th><th class="num">Per closed Bead</th>' +
     '<th class="num">Worker share</th><th class="num">Scripted trial hours</th><th class="num">Capacity wait</th><th class="num">Commits with Rust</th></tr>' +
     [...f.days].reverse().map((d) => `<tr><td style="white-space:nowrap">${d.day}${mark(d.day)}</td>
-      <td><div style="display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center"><span style="text-align:right;font-variant-numeric:tabular-nums">${d.fixed}</span>
-        <div class="meter" data-tip="${d.day}: ${d.fixed} rows fixed"><i style="width:${100 * d.fixed / most}%"></i></div></div></td>
-      <td class="num">${d.regressed}</td><td class="num">${d.born_matched}</td><td class="num">${d.born_open}</td>
+      <td class="num">${d.unsettled ?? '—'}</td><td><div style="display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center"><span style="text-align:right;font-variant-numeric:tabular-nums">${d.settled}</span>
+        <div class="meter" data-tip="${d.day}: ${d.settled} rows settled"><i style="width:${100 * d.settled / most}%"></i></div></div></td>
+      <td class="num">${d.settled_open}</td><td class="num">${d.born_fixed ?? '—'}</td><td class="num">${d.reopened}</td><td class="num">${d.born_unsettled}</td>
       <td class="num">${closed(d, 'implement')}</td><td class="num">${closed(d, 'survey')}</td>
-      <td class="num">${big(d.weighted_total || null)}</td><td class="num">${big(d.tokens_per_fixed)}</td>
+      <td class="num">${big(d.weighted_total || null)}</td><td class="num">${big(d.tokens_per_settled)}</td><td class="num">${big(d.tokens_per_closed)}</td>
       <td class="num">${d.worker_share == null ? '—' : Math.round(100 * d.worker_share) + '%'}</td>
       <td class="num">${(d.trial_s / 3600).toFixed(1)}</td><td class="num">${share(d.admit_s, d.trial_s + d.admit_s)}</td>
       <td class="num">${share(d.rust, d.commits)}</td></tr>`).join('');

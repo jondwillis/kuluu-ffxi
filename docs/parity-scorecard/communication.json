@@ -1719,12 +1719,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell Concierge list: the character's own listing name colour",
-   "status": "different",
-   "reason": "Reference stored frame (implement-b978-w39 g2_ref) draws the own listing name light green, brightest pixels RGB (169,249,197), and another listing white (245,244,252). Kuluu 839504a3c has no own-listing path: ffxi-proto ConciergePacket::decode drops the header's SlotIndex (body offset 4) and Registered (24), and hud/linkshell_concierge.rs colours every row with list_view::row_color. Scored from the source and the stored frame; no new Kuluu frame.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3 draws the own listing name (169,249,197), also on the cursor row, and other listings (232,235,242); the own row is white once the linkshell is unequipped. The stored reference frame draws (169,249,197) and white (245,244,252). Kuluu-only check against the stored half.",
    "bead": "kuluu-next-f6s0.66.28",
-   "evidence": "artifacts/implement-b978-w39/concierge-pick/pick.png; artifacts/implement-084c-w560/concierge-ref-crop.png",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-b978-w39/concierge-pick/pick.png; artifacts/implement-084c-w560/concierge-ref-crop.png; artifacts/implement-084c-w660/conc-list.png artifacts/implement-084c-w660/conc-noshell.png",
+   "identity": "november"
   },
   {
    "family": "communication",

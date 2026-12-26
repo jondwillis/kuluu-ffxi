@@ -2548,6 +2548,16 @@
    "bead": "kuluu-next-f6s0.67.123",
    "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up body glow on a second or later level-up in one session",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Night, West Ronfaure, paired 30 fps: peak body-box blue gain Kuluu/reference 13.5/15.5 (0.87) and 12.5/15.6 (0.80); mean over the glow 10.1/11.2 (0.90) and 10.0/11.2 (0.89). The glow scrolls and covers the body. No first level-up control in this scene.",
+   "bead": "kuluu-next-ptu4.32",
+   "evidence": "artifacts/implement-084c-w664/ptu432",
+   "identity": "084c-w664-1aa804447"
   }
  ]
 }

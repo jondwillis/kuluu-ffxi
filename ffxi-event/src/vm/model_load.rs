@@ -14,7 +14,7 @@ use crate::cue::ActorLookup;
 /// A model load that an event task started.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelRequest {
-    /// 0xB6 case 0 gave this actor a new model.
+    /// 0xB6 case 0, 0x95 or 0x96 gave this actor a new model.
     Look(ActorLookup),
     /// The last pass of a MAPLOAD. Its first pass released every actor's model, and the actors
     /// ask for them again in the next update.
@@ -50,7 +50,7 @@ impl EventVm {
         std::mem::take(&mut self.event_signals.lock().unwrap().model_requests)
     }
 
-    /// 0xB6 case 0 starts a load of the event entity's model.
+    /// 0xB6 case 0, 0x95 and 0x96 start a load of the event entity's model.
     pub(super) fn request_look_model(&mut self) {
         let actor = self.model_actor(ActorLookup::EVENT_ENTITY);
         self.request_model(ModelRequest::Look(actor));
@@ -163,6 +163,21 @@ mod tests {
         vm.set_model_residency(loading(&[], true));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.exec_pointer(), 0);
+    }
+
+    /// Zone 252 event 189 runs 0x95, then 0x80, then the 0x6E emote: the emote waits for the
+    /// rebuilt model.
+    #[test]
+    fn a_model_rebuild_holds_a_load_wait() {
+        for rebuild in [vec![0x95, 0x00, 0x80], vec![0x96]] {
+            let size = rebuild.len();
+            let mut program = rebuild;
+            program.extend(load_wait(ActorLookup::EVENT_ENTITY));
+            let mut vm = event(program);
+            vm.set_model_residency(loading(&[], false));
+            assert_eq!(vm.step(), StepResult::Waiting);
+            assert_eq!(vm.exec_pointer(), size);
+        }
     }
 
     /// The look request holds the 0x80 in its own pass, before the host drains it. A host with

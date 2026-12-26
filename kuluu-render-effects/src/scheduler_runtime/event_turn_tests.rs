@@ -165,6 +165,23 @@ impl Talk {
         &self.app.world().resource::<Reports>().0
     }
 
+    fn leave_model_mode(&mut self) {
+        self.push(kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: CutsceneCue::ActorFlag {
+                target: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+                flag: kuluu_snapshot::EventActorFlag::ModelMode,
+                set: false,
+            },
+        });
+    }
+
+    fn stop_routines(&mut self) {
+        self.app
+            .world_mut()
+            .entity_mut(self.npc)
+            .remove::<ActiveSchedulers>();
+    }
+
     fn end_event(&mut self) {
         self.push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
     }
@@ -447,4 +464,65 @@ fn an_actor_that_despawns_in_a_turn_reports() {
         .remove(&FEMITTE);
     talk.frame();
     assert_eq!(talk.reports(), [TURN_REPORT]);
+}
+
+/// Zone 252 event 189 runs 0x96 and ends with no wait. The reference has no model for the actor
+/// when the turn back would step, and it shows the idle only.
+#[test]
+fn an_end_that_rebuilds_the_model_turns_back_without_a_step() {
+    let mut talk = Talk::new(BEHIND);
+    talk.look_at_player();
+    talk.settle();
+    talk.stop_routines();
+    talk.leave_model_mode();
+    talk.end_event();
+    talk.assert_eases(heading_to_rad(REST_HEADING), -3.1305);
+    talk.settle();
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
+
+/// The script asks for the rebuild a moment before its end, and Kuluu has the new model at once.
+#[test]
+fn an_end_soon_after_a_rebuild_turns_back_without_a_step() {
+    let mut talk = Talk::new(BEHIND);
+    talk.look_at_player();
+    talk.settle();
+    talk.stop_routines();
+    talk.leave_model_mode();
+    for _ in 0..4 {
+        talk.frame();
+    }
+    talk.end_event();
+    talk.settle();
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new());
+}
+
+#[test]
+fn a_rebuild_before_the_end_keeps_the_step_of_the_turn_back() {
+    let mut talk = Talk::new(BEHIND);
+    talk.look_at_player();
+    talk.settle();
+    talk.stop_routines();
+    talk.leave_model_mode();
+    talk.settle();
+    talk.end_event();
+    talk.settle();
+    assert_eq!(talk.started(), [LEFT]);
+}
+
+#[test]
+fn a_turn_while_the_model_builds_plays_no_step() {
+    let mut talk = Talk::new(BEHIND);
+    talk.app
+        .world_mut()
+        .entity_mut(talk.npc)
+        .insert(kuluu_render_actors::routine_timeline::ActorBuildPending);
+    talk.look_at_player();
+    talk.settle();
+    talk.app
+        .world_mut()
+        .entity_mut(talk.npc)
+        .remove::<kuluu_render_actors::routine_timeline::ActorBuildPending>();
+    talk.settle();
+    assert_eq!(talk.started(), Vec::<[u8; 4]>::new(), "the step is lost");
 }

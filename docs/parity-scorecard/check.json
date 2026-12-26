@@ -30,12 +30,11 @@
   {
    "family": "check",
    "scenario": "Self check window: cursor start row and detail card, with and without a priced bazaar item",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference cursor starts on View Wares with no detail card; Kuluu starts on Main with an empty card box, also with a priced item",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3: own check opens on View Wares with no detail card and the comment bar; pill grey with nothing priced, lit with a priced item.",
    "bead": "kuluu-next-ucg3.29",
-   "evidence": "artifacts/implement-084c-w628/chk_baz_ref.png, artifacts/implement-084c-w628/chk_baz_kuluu.png",
-   "identity": "084c-w628-3b8fe867c"
+   "evidence": "artifacts/implement-084c-w659/ucg3.29-nopriced.png; artifacts/implement-084c-w659/ucg3.29-priced.png; reference artifacts/implement-084c-w628/chk_{anon,off,baz}_ref.png",
+   "identity": "084c-w659-5114af0e3"
   }
  ]
 }

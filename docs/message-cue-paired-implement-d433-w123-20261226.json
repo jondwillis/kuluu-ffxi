@@ -1,0 +1,40 @@
+{
+ "id": "message-cue-paired-implement-d433-w123-20261226",
+ "bead": "kuluu-next-yxn4.126",
+ "author": "implement-d433-w123",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial",
+ "identity": {
+  "reference": "pin 4cb22de1 with the silent-sound diagnostics patches (/Volumes/Kuluu/src/xi-ref-audio), app sha256 30aaa625, game 30261102_0, baseline, --timing --silent-audio, FFXI_SOUND_LOG=1",
+  "kuluu": "1c04e2582 (stage 21), baseline, --timing --sound --master-volume 0.001, RUST_LOG audio::sfx=debug"
+ },
+ "reference": {
+  "7989_param_1": "se000001.spw requested; play starts -15..+9 ms from the text (5 runs, text_in hook against the sound log; clock offset bound 68 ms round trip)",
+  "7989_param_2": "a buffer plays -4 ms from the text with no new file open; its hash (168a2cb0) equals the play that followed the se000002.spw open at startup",
+  "7989_no_param": "no sound request",
+  "upper_jeuno_13806": "two runs: line prints, no sound request",
+  "text_after_packet_ms": "4..52 (one to two 30 FPS frames)"
+ },
+ "kuluu": {
+  "7989_param_1": "sfx requested se_id=1; 411, 149, 56, 80, 28 ms after the zone message packet",
+  "7989_param_2": "sfx requested se_id=2; 58 ms after the packet",
+  "7989_no_param": "no sound request",
+  "upper_jeuno_13806": "two runs: no sound request",
+  "text_timing": "not measured. The session sends MessageSound immediately before the ChatLine of the same packet (kuluu-session session/mod.rs zone message arm)."
+ },
+ "which_lines_use_it": "Decode proof only. No script in vendor/server sends zone 139 text 7989-7999 (A.M.A.N. Trove coffer lines, 0E 00) or Upper Jeuno 13806 (0E 1E), so no live server line puts an id in the parameter. The other 0E lines in the DATs are 'The battle commences!' (0E 01, nine zones) and zone 210 #9238 (0E 00); no vendor/server script reference was found.",
+ "result": "Matched: same id and silence cases; reference plays on the text frame, Kuluu requests in the handler that emits the text.",
+ "not_checked": [
+  "13806 during a running event, where event work 0x1716 can hold an id",
+  "Kuluu on-screen text time against its sound time",
+  "event-segment cues (unit tests only)",
+  "ids 0x80F and 0x8BF play-once latch"
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w123/msgcue/trace.jsonl",
+  "artifacts/implement-d433-w123/msgcue/ref_sound_lines.log",
+  "artifacts/implement-d433-w123/msgcue/ref_summary.txt",
+  "artifacts/implement-d433-w123/msgcue/kuluu_audio_lines.log",
+  "artifacts/implement-d433-w123/msgcue/uj13806_ref.png"
+ ]
+}

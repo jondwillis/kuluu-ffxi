@@ -646,10 +646,10 @@
   {
    "family": "audio",
    "scenario": "Engage: footstep sound as the player blends into the battle stance",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: On engage the reference requests se101006 (West Ronfaure grass) with the draw sound. Kuluu requested no step because its stance blend never crosses pose height 0. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu requests 101006 and then the draw sound 6083, in the reference order (w590).",
    "bead": "kuluu-next-zm81.10",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; artifacts/zm81.7-c7a1/n1",
+   "evidence": "artifacts/implement-084c-w590/zm81/engage-sfx.log",
    "identity": "november"
   },
   {
@@ -731,6 +731,14 @@
    "reason": "Each visitor heard 126 during the owner's preview and 112 after Yes, with each client as owner and as visitor.",
    "bead": "kuluu-next-zm81.56",
    "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json; artifacts/implement-d433-w31/; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline, Kuluu ccfa9ae18; chars Surveyfour/Surveyfoun, xi-trial, 2026-12-25",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone message code 0E nn: sound requested for the parameter's value, silent with no value (Horlais Peak 7989, Upper Jeuno 13806)",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.126",
+   "evidence": "docs/message-cue-paired-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/msgcue/ref_summary.txt; artifacts/implement-d433-w123/msgcue/kuluu_audio_lines.log",
    "identity": "november"
   }
  ]
