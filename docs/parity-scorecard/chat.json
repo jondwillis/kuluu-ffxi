@@ -1667,21 +1667,21 @@
   {
    "family": "chat",
    "scenario": "Auto-translate: match list rows start with a capital letter",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference capitalizes every row ('Limit', 'Limit brea...'); Kuluu ceef3f633 draws 'limit' and 'limit breaker'.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu 461346ed7 (stage 11, not on main): rows for 'Limit', 'Job' and 'maple' start with capitals as the reference.",
    "bead": "kuluu-next-wr1qr",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w504/tab_limit.png; artifacts/implement-084c-w489/tab/q_limit.png",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/tab_limit.png; artifacts/implement-084c-w517/tab_maple.png; artifacts/implement-084c-w489/tab/q_limit.png; artifacts/implement-084c-w489/tab/q_maple.png",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Chat line over a menu window: window title, help text and cursor while the line is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference blanks the title and help text and hides the cursor; Kuluu ceef3f633 keeps title and help text and the Items cursor.",
+   "status": "matched",
+   "reason_class": "none",
+   "reason": "Kuluu 461346ed7 (stage 11, not on main): title, help text, cursor hand and Items row highlight go while a Space or slash line is open over Items or Status, and return on close.",
    "bead": "kuluu-next-04y0e",
-   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w504-20261225.json; artifacts/implement-084c-w504/items_sheet.png; artifacts/implement-084c-w489/chatkey/i1_space.png",
+   "evidence": "docs/chat-key-tab-netarrow-kuluu-check-implement-084c-w517-20261225.json; artifacts/implement-084c-w517/items_space.png; artifacts/implement-084c-w517/status_space.png; artifacts/implement-084c-w489/chatkey/i1_space.png; artifacts/implement-084c-w489/chatkey/s1_space.png",
    "identity": "november"
   }
  ]

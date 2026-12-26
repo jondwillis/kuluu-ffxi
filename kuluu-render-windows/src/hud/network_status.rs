@@ -257,7 +257,7 @@ fn scaled(color: Color, factor: f32) -> Color {
 fn head_color(base: Color, band: HealthBand, phase: usize) -> Color {
     match band {
         HealthBand::Down => base,
-        _ if phase % 2 == 0 => scaled(base, HEAD_BRIGHT),
+        _ if phase.is_multiple_of(2) => scaled(base, HEAD_BRIGHT),
         _ => scaled(base, HEAD_DIM),
     }
 }

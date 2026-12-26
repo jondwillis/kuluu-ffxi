@@ -1096,10 +1096,10 @@
    "family": "movement",
    "scenario": "Metalworks lift carries a boarded player up and down",
    "status": "matched",
-   "reason": "1.49 yalm/s both ways after the first sample; reference paired ride 2026-12-15 in docs/lift-observations.md. Ride-start jump is kuluu-next-0cy.46",
+   "reason": "Both ways 11.945 yalm, ends on the floor, 1.50 to 1.80 yalm/s on time (Kuluu e9d545869); reference paired ride 2026-12-15 in docs/lift-observations.md",
    "bead": "kuluu-next-0cy.5",
-   "evidence": "docs/lift-deck-and-fishing-blob-kuluu-check-implement-084c-w491-20261225.json",
-   "identity": "084c-w491-9b08a54a8"
+   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json",
+   "identity": "084c-w514-e9d545869"
   },
   {
    "family": "movement",
@@ -1113,12 +1113,11 @@
   {
    "family": "movement",
    "scenario": "Metalworks lift ride start: first height step and rate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: deck and rider start from rest at the floor; every step is 0.0498 (8 s ride) or 0.0569 (7 s ride) yalm a frame, no jump. Kuluu 9b08a54a8: first step 0.99 (descent) and 0.75 (ascent), then 1.49 yalm/s.",
+   "status": "matched",
+   "reason": "Kuluu e9d545869 (not on main): no start jump; 19 full rides, first step median 0.060 against later mean 0.059 yalm (before: 0.99/0.75). 3 of 19 exceed 1.5x (max 0.157), the size of later frame-jitter steps. Rate 1.50 to 1.80 against 1.49 to 1.71 yalm/s. Rate part: under host load 30+, legs seen late are compressed to 2.6 to 5.3 yalm/s (outside 0.9 to 1.1).",
    "bead": "kuluu-next-0cy.46",
-   "evidence": "docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
-   "identity": "084c-w497-9b08a54a8"
+   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json; reference docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
+   "identity": "084c-w514-e9d545869"
   },
   {
    "family": "movement",

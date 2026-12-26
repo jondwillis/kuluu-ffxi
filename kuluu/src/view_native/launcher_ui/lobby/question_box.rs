@@ -91,7 +91,8 @@ pub(crate) fn frame() -> impl Bundle {
     frame_at_least(HEIGHT)
 }
 
-/// [`frame`] with its own least height, such as the taller OK notice.
+/// [`frame`] with its own least height, such as the settings confirm. OK notices use
+/// [`notice_frame`].
 pub(crate) fn frame_at_least(height: Length) -> impl Bundle {
     let (node, fill, edge) = style::window_frame();
     (

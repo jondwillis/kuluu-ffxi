@@ -591,5 +591,506 @@
   "occlusion": "Zone 230 had the seasonal decorated tree (date 12-25) behind the r6 pillars 210 and 195, which the reference frames do not have; the 'unoccluded' row drops them (and 180 is behind the character in both clients and is in neither set)."
  },
  "depth_note": "Per-case camera depth is the median pillar depth in each table row; it matches the record within 0.04 yalm.",
- "verdict": "STILL DIFFERS. Mean Kuluu/reference over the four cases: core 0.68, half brightness 0.82, half blueness 0.84, glow20 0.80. Only 230 r10 half blueness (0.91) and 230 r6 glow20 (0.91) are within 0.9 to 1.1. Height 0.95 to 0.96 (289 r10). No scorecard row changed."
+ "verdict": "STILL DIFFERS. Mean Kuluu/reference over the four cases: core 0.68, half brightness 0.82, half blueness 0.84, glow20 0.80. Only 230 r10 half blueness (0.91) and 230 r6 glow20 (0.91) are within 0.9 to 1.1. Height 0.95 to 0.96 (289 r10). No scorecard row changed.",
+ "stage10_reading": {
+  "kuluu_commit": "e9d545869 (branch implement-084c-stage10, not on main at the time of the reading)",
+  "executable": "build/implement-084c-stage10/bin/kuluu-e9d545869",
+  "change": "PILLAR_WIDTH 0.7 to 0.86 yalm, PILLAR_HEIGHT 4.3 to 4.5, no pulse",
+  "identity": "private local slot 2, lazy, zones 230,289, --why inject, removed; Surveyfoun (sv4nat1114); same scripts, thresholds, eye positions, reference half, packets and noon (captures end 12:36 and 12:38)",
+  "frames_dir": "artifacts/implement-084c-w502/stage10/ (local only); 3 no-fence and 10 fence frames per case",
+  "rule": "230 r6 drops pillars 210 and 195 (seasonal tree): the '230 r6 unoccluded' entry and mean_unoccluded are the result; '230 r6' and mean_record keep them",
+  "table": {
+   "289 r10": {
+    "pillars": [
+     "45",
+     "30",
+     "330",
+     "315"
+    ],
+    "reference": {
+     "px": {
+      "core": 1.0,
+      "halfbright": 13.0,
+      "blue50": 13.0,
+      "blue20": 26.5
+     },
+     "depth": 10.7,
+     "yalm": {
+      "core": 0.015,
+      "halfbright": 0.2,
+      "blue50": 0.2,
+      "blue20": 0.408
+     }
+    },
+    "kuluu": {
+     "px": {
+      "core": 1.0,
+      "halfbright": 12.5,
+      "blue50": 13.0,
+      "blue20": 22.0
+     },
+     "depth": 10.66,
+     "yalm": {
+      "core": 0.015,
+      "halfbright": 0.192,
+      "blue50": 0.199,
+      "blue20": 0.337
+     },
+     "range_px": {
+      "core": [
+       1.0,
+       1.0
+      ],
+      "halfbright": [
+       12.5,
+       12.5
+      ],
+      "blue50": [
+       13.0,
+       13.0
+      ],
+      "blue20": [
+       22.0,
+       22.0
+      ]
+     }
+    },
+    "ratio": {
+     "core": 1.0,
+     "halfbright": 0.96,
+     "blue50": 1.0,
+     "blue20": 0.83
+    },
+    "ratio_per_pillar_median": {
+     "core": 1.0,
+     "halfbright": 0.97,
+     "blue50": 0.97,
+     "blue20": 0.81
+    }
+   },
+   "230 r10": {
+    "pillars": [
+     "225",
+     "210"
+    ],
+    "reference": {
+     "px": {
+      "core": 1.5,
+      "halfbright": 11.0,
+      "blue50": 11.5,
+      "blue20": 25.5
+     },
+     "depth": 11.61,
+     "yalm": {
+      "core": 0.025,
+      "halfbright": 0.184,
+      "blue50": 0.192,
+      "blue20": 0.426
+     }
+    },
+    "kuluu": {
+     "px": {
+      "core": 1.5,
+      "halfbright": 11.5,
+      "blue50": 12.5,
+      "blue20": 27.0
+     },
+     "depth": 11.6,
+     "yalm": {
+      "core": 0.025,
+      "halfbright": 0.192,
+      "blue50": 0.209,
+      "blue20": 0.451
+     },
+     "range_px": {
+      "core": [
+       1.5,
+       1.5
+      ],
+      "halfbright": [
+       11.5,
+       11.5
+      ],
+      "blue50": [
+       12.5,
+       12.5
+      ],
+      "blue20": [
+       26.5,
+       27.0
+      ]
+     }
+    },
+    "ratio": {
+     "core": 1.0,
+     "halfbright": 1.05,
+     "blue50": 1.09,
+     "blue20": 1.06
+    },
+    "ratio_per_pillar_median": {
+     "core": 1.0,
+     "halfbright": 1.06,
+     "blue50": 1.09,
+     "blue20": 1.08
+    }
+   },
+   "289 r6": {
+    "pillars": [
+     "45",
+     "30",
+     "330",
+     "315"
+    ],
+    "reference": {
+     "px": {
+      "core": 1.75,
+      "halfbright": 16.75,
+      "blue50": 16.25,
+      "blue20": 32.0
+     },
+     "depth": 7.53,
+     "yalm": {
+      "core": 0.019,
+      "halfbright": 0.181,
+      "blue50": 0.176,
+      "blue20": 0.347
+     }
+    },
+    "kuluu": {
+     "px": {
+      "core": 2.5,
+      "halfbright": 17.5,
+      "blue50": 16.5,
+      "blue20": 30.0
+     },
+     "depth": 7.5,
+     "yalm": {
+      "core": 0.027,
+      "halfbright": 0.189,
+      "blue50": 0.178,
+      "blue20": 0.324
+     },
+     "range_px": {
+      "core": [
+       2.5,
+       2.5
+      ],
+      "halfbright": [
+       17.5,
+       17.5
+      ],
+      "blue50": [
+       16.5,
+       16.5
+      ],
+      "blue20": [
+       30.0,
+       30.0
+      ]
+     }
+    },
+    "ratio": {
+     "core": 1.42,
+     "halfbright": 1.04,
+     "blue50": 1.01,
+     "blue20": 0.93
+    },
+    "ratio_per_pillar_median": {
+     "core": 1.6,
+     "halfbright": 1.05,
+     "blue50": 0.98,
+     "blue20": 0.92
+    }
+   },
+   "230 r6": {
+    "pillars": [
+     "225",
+     "210",
+     "195",
+     "165",
+     "150",
+     "135",
+     "120"
+    ],
+    "reference": {
+     "px": {
+      "core": 2.5,
+      "halfbright": 13.0,
+      "blue50": 14.0,
+      "blue20": 29.5
+     },
+     "depth": 9.07,
+     "yalm": {
+      "core": 0.033,
+      "halfbright": 0.17,
+      "blue50": 0.183,
+      "blue20": 0.385
+     }
+    },
+    "kuluu": {
+     "px": {
+      "core": 2.0,
+      "halfbright": 13.0,
+      "blue50": 15.0,
+      "blue20": 34.0
+     },
+     "depth": 9.07,
+     "yalm": {
+      "core": 0.026,
+      "halfbright": 0.17,
+      "blue50": 0.196,
+      "blue20": 0.443
+     },
+     "range_px": {
+      "core": [
+       2,
+       2
+      ],
+      "halfbright": [
+       13,
+       13
+      ],
+      "blue50": [
+       15,
+       15
+      ],
+      "blue20": [
+       33,
+       34
+      ]
+     }
+    },
+    "ratio": {
+     "core": 0.8,
+     "halfbright": 1.0,
+     "blue50": 1.07,
+     "blue20": 1.15
+    },
+    "ratio_per_pillar_median": {
+     "core": 0.55,
+     "halfbright": 1.03,
+     "blue50": 1.06,
+     "blue20": 1.06
+    }
+   },
+   "230 r6 unoccluded": {
+    "pillars": [
+     "225",
+     "165",
+     "150",
+     "135",
+     "120"
+    ],
+    "reference": {
+     "px": {
+      "core": 3.5,
+      "halfbright": 14.5,
+      "blue50": 14.5,
+      "blue20": 33.5
+     },
+     "depth": 8.42,
+     "yalm": {
+      "core": 0.042,
+      "halfbright": 0.176,
+      "blue50": 0.176,
+      "blue20": 0.406
+     }
+    },
+    "kuluu": {
+     "px": {
+      "core": 2.0,
+      "halfbright": 15.0,
+      "blue50": 16.0,
+      "blue20": 34.0
+     },
+     "depth": 8.42,
+     "yalm": {
+      "core": 0.024,
+      "halfbright": 0.182,
+      "blue50": 0.194,
+      "blue20": 0.412
+     },
+     "range_px": {
+      "core": [
+       2,
+       2
+      ],
+      "halfbright": [
+       13,
+       13
+      ],
+      "blue50": [
+       15,
+       15
+      ],
+      "blue20": [
+       33,
+       34
+      ]
+     }
+    },
+    "ratio": {
+     "core": 0.57,
+     "halfbright": 1.03,
+     "blue50": 1.1,
+     "blue20": 1.01
+    },
+    "ratio_per_pillar_median": {
+     "core": 0.55,
+     "halfbright": 1.03,
+     "blue50": 1.06,
+     "blue20": 1.06
+    }
+   },
+   "mean_record": {
+    "core": 1.05,
+    "halfbright": 1.01,
+    "blue50": 1.04,
+    "blue20": 0.99
+   },
+   "mean_unoccluded": {
+    "core": 1.0,
+    "halfbright": 1.02,
+    "blue50": 1.05,
+    "blue20": 0.96
+   },
+   "height_289_r10": {
+    "45": {
+     "reference_top_y": [
+      154,
+      154,
+      156
+     ],
+     "kuluu_top_y": [
+      154.0,
+      154,
+      154
+     ],
+     "reference_yalm": 4.03,
+     "kuluu_yalm": 4.02,
+     "ratio": 1.0
+    },
+    "30": {
+     "reference_top_y": [
+      184,
+      184,
+      186
+     ],
+     "kuluu_top_y": [
+      184.0,
+      184,
+      184
+     ],
+     "reference_yalm": 4.02,
+     "kuluu_yalm": 4.01,
+     "ratio": 1.0
+    },
+    "330": {
+     "reference_top_y": [
+      186,
+      186,
+      188
+     ],
+     "kuluu_top_y": [
+      186.0,
+      186,
+      186
+     ],
+     "reference_yalm": 4.03,
+     "kuluu_yalm": 4.03,
+     "ratio": 1.0
+    },
+    "315": {
+     "reference_top_y": [
+      159,
+      158,
+      162
+     ],
+     "kuluu_top_y": [
+      159.0,
+      159,
+      159
+     ],
+     "reference_yalm": 4.04,
+     "kuluu_yalm": 4.03,
+     "ratio": 1.0
+    }
+   }
+  },
+  "kuluu_per_frame_range_px": {
+   "289 r10": {
+    "core": [
+     1.0,
+     1.0
+    ],
+    "halfbright": [
+     12.5,
+     12.5
+    ],
+    "blue50": [
+     13.0,
+     13.0
+    ],
+    "blue20": [
+     22.0,
+     22.0
+    ]
+   },
+   "230 r10": {
+    "core": [
+     1.5,
+     1.5
+    ],
+    "halfbright": [
+     11.5,
+     11.5
+    ],
+    "blue50": [
+     12.5,
+     12.5
+    ],
+    "blue20": [
+     26.5,
+     27.0
+    ]
+   },
+   "289 r6": {
+    "core": [
+     2.5,
+     2.5
+    ],
+    "halfbright": [
+     17.5,
+     17.5
+    ],
+    "blue50": [
+     16.5,
+     16.5
+    ],
+    "blue20": [
+     30.0,
+     30.0
+    ]
+   },
+   "230 r6": {
+    "core": [
+     2,
+     2
+    ],
+    "halfbright": [
+     13,
+     13
+    ],
+    "blue50": [
+     15,
+     15
+    ],
+    "blue20": [
+     33,
+     34
+    ]
+   }
+  },
+  "verdict": "Means over the cases: core 1.00, half brightness 1.02, half blueness 1.05, glow20 0.96, height (289 r10) 1.00. One case is outside 0.85 to 1.15: 289 r10 glow20 at 0.83 (22 px against 26.5). Fence row left different."
+ }
 }
