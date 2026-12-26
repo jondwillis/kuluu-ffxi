@@ -74,12 +74,33 @@ class NextBatch(unittest.TestCase):
         kept = [b['id'] for b in next_batch.candidates(ready, 'implement', '', scope='k-a')]
         self.assertEqual(kept, ['k-a.1', 'k-a.1.2'])
 
-    def test_groups_order_by_priority_then_unsettled_rows_then_size(self):
+    def test_groups_with_unsettled_rows_come_first_then_priority_then_size(self):
         unsettled = collections.Counter({'k-b.1': 3})
         ready = [bead('k-a.1'), bead('k-a.2'), bead('k-b.1'), bead('k-c.1', priority=1),
                  bead('k-solo', priority=0)]
         grouped = next_batch.batches(ready, unsettled)
-        self.assertEqual([parent for parent, _ in grouped], ['k-c', 'k-b', 'k-a', ''])
+        self.assertEqual([parent for parent, _ in grouped], ['k-b', 'k-c', 'k-a', ''])
+
+    def test_a_group_ranks_by_the_priority_of_the_beads_that_own_rows(self):
+        unsettled = collections.Counter({'k-a.2': 1, 'k-b.1': 1, 'k-solo': 1})
+        ready = [bead('k-a.1', priority=0), bead('k-a.2', priority=3), bead('k-b.1'), bead('k-solo', priority=0),
+                 bead('k-c.1', priority=0)]
+        grouped = next_batch.batches(ready, unsettled)
+        self.assertEqual([parent for parent, _ in grouped], ['k-b', 'k-a', '', 'k-c'])
+
+    def test_rows_without_an_open_owner_are_listed(self):
+        rows = [{'bead': name, 'status': status, 'family': 'map', 'scenario': f'row of {name}'} for name, status in (
+            ('k-closed', 'different'), ('k-open', 'different'), ('k-gone', 'missing'), ('k-closed', 'matched'))]
+        rows.append({'status': 'unverified', 'family': 'map', 'scenario': 'row of nobody'})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            next_batch.print_ownerless(rows, {'k-closed': 'closed', 'k-open': 'open'}, 2)
+        text = out.getvalue()
+        self.assertIn('without an open owner: 3', text)
+        self.assertIn('row of k-closed', text)
+        self.assertIn('row of k-gone', text)
+        self.assertNotIn('row of k-open', text)
+        self.assertIn('... 1 more', text)
 
     def test_a_group_that_another_session_works_comes_after_the_free_groups(self):
         unsettled = collections.Counter({'k-b.1': 3})
@@ -102,11 +123,11 @@ class NextBatch(unittest.TestCase):
             busy = next_batch.busy_parents(records, 'implement-1', live)
         self.assertEqual(busy, {'k-a': {'implement-2-i4'}})
 
-    def test_beads_in_a_group_order_by_priority_then_rows(self):
+    def test_beads_that_own_rows_lead_their_group_then_priority_orders(self):
         unsettled = collections.Counter({'k-a.3': 2})
         ready = [bead('k-a.1'), bead('k-a.2', priority=1), bead('k-a.3')]
         (_, members), = next_batch.batches(ready, unsettled)
-        self.assertEqual([b['id'] for b in members], ['k-a.2', 'k-a.3', 'k-a.1'])
+        self.assertEqual([b['id'] for b in members], ['k-a.3', 'k-a.2', 'k-a.1'])
 
     def test_only_unsettled_rows_count(self):
         rows = [{'bead': 'k-a', 'status': 'different', 'reason_class': 'needs-fix'},
