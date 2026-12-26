@@ -259,11 +259,12 @@
    "family": "camera",
    "scenario": "Camera eye height after repeated /sitchair and stand cycles",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference eye stays 0.57 yalm higher after each cycle until !pos or zoning; Kuluu returns to the default. 2026-12-23; reference-defect not yet decided.",
+   "reason_class": "intentional",
+   "reason": "The reference eye climbs 0.57 yalm with each sit and stand cycle, without limit while the character stays in place, until !pos or zoning. Seated, the look point drops and the eye stays; standing, the free camera keeps the larger height. Kuluu returns to the default eye height. Decided 2026-12-25 by implement-084c: no cycle has a purpose, so Kuluu does not copy the climb.",
    "bead": "kuluu-next-b72y",
    "evidence": "docs/sitchair-camera-observations-20261222.json; artifacts/implement-b978-w38/sit2/reference-motion.log",
-   "identity": "november"
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "camera",
