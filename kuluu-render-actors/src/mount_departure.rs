@@ -275,7 +275,10 @@ fn track_mount_departures(
                 }
                 None => {
                     let left = departures.last_mount.get(&entity.id).copied();
-                    if let Some(mount) = left.filter(|mount| mount.is_chocobo()) {
+                    // Only a server dismount plays the departure. The chocobo
+                    // of an event goes with its event.
+                    let server_chocobo = |mount: &Mount| matches!(mount, Mount::Chocobo { .. });
+                    if let Some(mount) = left.filter(server_chocobo) {
                         departures.begin(entity.id, mount);
                         started = true;
                     }
@@ -596,6 +599,14 @@ mod tests {
     fn other_mounts_and_remounts_present_no_departure() {
         let mut app = app();
         publish(&mut app, Some(Mount::Other { mount_id: 1 }), 1.0);
+        publish(&mut app, None, 1.0);
+        assert_eq!(presented(&app), None);
+
+        let event_chocobo = Mount::EventChocobo {
+            race: 33,
+            models: [0; 5],
+        };
+        publish(&mut app, Some(event_chocobo), 1.0);
         publish(&mut app, None, 1.0);
         assert_eq!(presented(&app), None);
 

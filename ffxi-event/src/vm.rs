@@ -927,6 +927,16 @@ const CHOCOBO_CASE_UNMOUNT: u8 = 8;
 /// `entity->MountId = getworkofs(6) + 1` — the id is stored biased by one.
 const CHOCOBO_MOUNT_ID_BIAS: u16 = 1;
 const CHOCOBO_UNMOUNT_ID: u16 = 0;
+/// The 0x7E cases that name the chocobo's colour and parts. Case 6 adds a legs
+/// word.
+const CHOCOBO_CASE_PARTS: u8 = 3;
+const CHOCOBO_CASE_PARTS_LEGS: u8 = 6;
+const CHOCOBO_COLOUR_OFS: usize = 6;
+const CHOCOBO_BODY_OFS: usize = 8;
+const CHOCOBO_HEAD_OFS: usize = 10;
+const CHOCOBO_FEET_OFS: usize = 12;
+const CHOCOBO_HANDS_OFS: usize = 14;
+const CHOCOBO_LEGS_OFS: usize = 16;
 /// 0x4F's work operand, the value added to `STATUS_EVENT_MOTION_BASE`
 /// (research/XiEvents/OpCodes/0x004F.md).
 const STATUS_EVENT_VALUE_OFS: usize = 1;
@@ -5905,6 +5915,24 @@ impl EventVm {
             status_event,
             mount_id,
         });
+        if matches!(case, CHOCOBO_CASE_PARTS | CHOCOBO_CASE_PARTS_LEGS) {
+            let legs = if case == CHOCOBO_CASE_PARTS_LEGS {
+                self.getworkofs(CHOCOBO_LEGS_OFS, 0) as u16
+            } else {
+                0
+            };
+            self.cues.push(EventCue::ChocoboMount {
+                target,
+                race: CHOCOBO_RACE.wrapping_add(self.getworkofs(CHOCOBO_COLOUR_OFS, 0)) as u8,
+                models: [
+                    self.getworkofs(CHOCOBO_HEAD_OFS, 0) as u16,
+                    self.getworkofs(CHOCOBO_BODY_OFS, 0) as u16,
+                    self.getworkofs(CHOCOBO_HANDS_OFS, 0) as u16,
+                    legs,
+                    self.getworkofs(CHOCOBO_FEET_OFS, 0) as u16,
+                ],
+            });
+        }
     }
 
     /// The marker cue of 0x8B or 0xB8, whose zone operand is at +1 and whose
@@ -12739,6 +12767,39 @@ mod tests {
             cues_of(OP_CHOCOBO, &case(CHOCOBO_CASE_UNMOUNT), vec![]),
             mount(STATUS_EVENT_IDLE, Some(CHOCOBO_UNMOUNT_ID))
         );
+    }
+
+    /// Distinct reference values show which operand each part word takes.
+    #[test]
+    fn mount_cases_three_and_six_name_the_chocobo_colour_and_parts() {
+        const COLOUR: u32 = 2;
+        let references = vec![COLOUR, 11, 12, 13, 14, 15];
+        for (sub, words, legs) in [
+            (CHOCOBO_CASE_PARTS, 5u8, 0),
+            (CHOCOBO_CASE_PARTS_LEGS, 6, 15),
+        ] {
+            let mut operands = vec![sub];
+            operands.extend_from_slice(&ActorLookup::EVENT_ENTITY.0.to_le_bytes());
+            for reference in 0..words {
+                operands.extend_from_slice(&[reference, 0x80]);
+            }
+            assert_eq!(
+                cues_of(OP_CHOCOBO, &operands, references.clone()),
+                [
+                    EventCue::Mount {
+                        target: ActorLookup::EVENT_ENTITY,
+                        status_event: STATUS_EVENT_CHOCOBO,
+                        mount_id: None,
+                    },
+                    EventCue::ChocoboMount {
+                        target: ActorLookup::EVENT_ENTITY,
+                        race: 34,
+                        models: [12, 11, 14, legs, 13],
+                    },
+                ],
+                "0x7E case {sub}"
+            );
+        }
     }
 
     #[test]

@@ -1237,6 +1237,17 @@ impl SessionState {
                 };
                 self.event_looks.insert(id, *look) != Some(*look)
             }
+            AgentEvent::EventActorMount { id, mount } => {
+                // Every event status write reaches this arm. One that dismounts
+                // an actor on foot changes nothing.
+                if mount.is_none()
+                    && !self.event_mounts.contains_key(id)
+                    && !self.server_mounted(*id)
+                {
+                    return false;
+                }
+                self.event_mounts.insert(*id, *mount) != Some(*mount)
+            }
             AgentEvent::EventActorScale { actor, percent } => {
                 let Some(id) = self.event_actor_id(*actor) else {
                     return false;
