@@ -11652,6 +11652,14 @@
    "bead": "kuluu-next-fk50.203",
    "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
    "identity": "084c-w628-3b8fe867c-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Markets interior at (-158.4, -4.839, -117), Vana 14:40: room floor and wall brightness",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.204",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json bastok_dark_room",
+   "identity": "november"
   }
  ]
 }
