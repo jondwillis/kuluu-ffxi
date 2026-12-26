@@ -1,7 +1,10 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+mod model_ready;
 mod npc;
 mod prop;
+use model_ready::is_fixture_look;
+pub use model_ready::{ModelReadyMarks, ModelReadyStep};
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 
@@ -8582,22 +8585,38 @@ fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
     }
 }
 
+/// The animation byte the model-ready step reads. The own character's is its server status,
+/// since its scene entity reads 0 while it sits. `entity` is the byte of any other actor.
+fn model_ready_animation(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    world_id: u32,
+    entity: Option<u8>,
+) -> u8 {
+    if snapshot.self_char_id == Some(world_id) {
+        snapshot.self_server_status
+    } else {
+        entity.unwrap_or(ffxi_proto::decode::animation::NONE)
+    }
+}
+
 /// Replaces each `init` that is the first on its actor root, the model-ready step, with the
-/// routines of that actor's [`InitialMotion`], and records the root. A later `init` on the same
-/// root is a special-pose change and stays as it is.
+/// routines of that actor's [`InitialMotion`], records the root and passes it to `on_ready`. A
+/// later `init` on the same root is a special-pose change and stays as it is.
 fn model_ready_routines(
     init_roots: &mut HashMap<u32, Entity>,
     ready: Vec<(u32, [u8; 4])>,
     root_of: impl Fn(u32) -> Option<Entity>,
     motion_of: impl Fn(u32) -> InitialMotion,
+    mut on_ready: impl FnMut(Entity),
 ) -> Vec<(u32, [u8; 4])> {
     let mut routines = Vec::with_capacity(ready.len());
     for (world_id, routine) in ready {
         let built = (routine == LOAD_ROUTINE)
             .then(|| root_of(world_id))
             .flatten()
-            .is_some_and(|root| init_roots.insert(world_id, root) != Some(root));
-        if built {
+            .filter(|&root| init_roots.insert(world_id, root) != Some(root));
+        if let Some(root) = built {
+            on_ready(root);
             routines.extend(
                 motion_of(world_id)
                     .routines()
@@ -8904,7 +8923,9 @@ pub fn tick_live_ffxi_actors(
             }
             // The reference holds no actor for a hidden entity, so it builds one again.
             if step.pose.hidden {
-                frame_scratch.init_roots.remove(&e.id);
+                if let Some(root) = frame_scratch.init_roots.remove(&e.id) {
+                    commands.entity(root).try_remove::<ModelReadyStep>();
+                }
             }
             special_mem.insert(e.id, step.pose);
             index.by_id.insert(
@@ -9119,21 +9140,19 @@ pub fn tick_live_ffxi_actors(
                 .map(|(root, ..)| root)
         },
         |world_id| {
-            let fixture = state.snapshot.entities.iter().any(|e| {
-                e.id == world_id
-                    && matches!(
-                        e.drawn_look(),
-                        Some(
-                            kuluu_snapshot::EntityLook::Door { .. }
-                                | kuluu_snapshot::EntityLook::Transport { .. }
-                        )
-                    )
-            });
-            let animation = index
-                .by_id
-                .get(&world_id)
-                .map_or(ffxi_proto::decode::animation::NONE, |s| s.animation);
-            initial_motion(fixture, animation)
+            let fixture = state
+                .snapshot
+                .entities
+                .iter()
+                .any(|e| e.id == world_id && is_fixture_look(e.drawn_look().as_ref()));
+            let entity = index.by_id.get(&world_id).map(|s| s.animation);
+            initial_motion(
+                fixture,
+                model_ready_animation(&state.snapshot, world_id, entity),
+            )
+        },
+        |root| {
+            commands.entity(root).try_insert(ModelReadyStep);
         },
     );
     let death_routines = take_due_death_routines(

@@ -1,0 +1,27 @@
+{
+ "bead": "kuluu-next-67jg",
+ "actor": "implement-d433-w106",
+ "date": "2026-12-26",
+ "label": "local server GM command (not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "commit 3f53511e4, baseline profile, --timing (30 FPS), 1280x720",
+  "server": "local slot 0, --why weather",
+  "reference": "stored series A1 and A2 of docs/weather-cloud-restart-reference-implement-084c-w507-20261225.json (pin 4cb22de1, game 30261102_0, offset 18); no reference launch",
+  "host": "Mac mini, quiet hold, Time Machine Running = 0, no other client"
+ },
+ "pose": "Selbina 248 at (46, 1.04, -47.5), camera_view.py kuluu --pitch 0.314 --look-rot 138; !setweather 6 sent at Vana 9:30 in all three runs",
+ "method": "artifacts/implement-d433-w100/wx/wx.py; sky box (200,0)-(1100,230) luma mean and standard deviation (sky_std.py, stdlib copy of wx/sky.py, host has no PIL). The server picks the 0x057 offset at random (4 to 28); the client log gives it per run. Each Kuluu sample at weight w = t / (offset x 2.4 x 1.025) is compared with the reference series at the same weight.",
+ "offsets": {"run1": 4, "run2": 5, "run3": 27, "reference_A1_A2": 18},
+ "kuluu_sky_std_at_0.57_4_8_12_16_20_32_44_s": {
+  "run1": [6.8, 13.6, 22.5, 25.9, 25.5, 24.6, 22.9, 23.1],
+  "run2": [6.8, 10.1, 15.9, 22.0, 23.4, 25.0, 23.1, 24.2],
+  "run3": [6.9, 7.0, 7.2, 7.4, 7.5, 7.8, 11.1, 15.6]
+ },
+ "reference_sky_std_A1": {"0.57": 6.7, "4": 6.4, "8": 6.8, "12": 8.1, "16": 9.6, "20": 11.2, "32": 18.4, "44": 24.1},
+ "std_ratio_at_matched_weight": {"run1": "0.95 to 1.35", "run2": "0.91 to 1.19", "run3": "0.90 to 1.14", "note": "artifacts/implement-d433-w106/wx/norm.txt. The one ratio above 1.2 is run 1 at w 0.41, a 9.6 s fade where 0.5 s of packet latency is 0.05 of weight."},
+ "same_time_reading": "At equal times run 3 reads under 0.9 of the reference (7.5, 7.8, 11.1 at 16, 20, 32 s against 9.6, 11.2, 18.4) because its fade is 66 s against 44 s. Runs 1 and 2 read above it. The earlier w518 misses at 20 and 32 s did not record the offset.",
+ "verdict": "matched: the cloud layer drops out at the packet (std 6.8) and returns at the reference rate per unit of offset. No fade-rate defect.",
+ "not_measured": "Sun window fade: the sun fade row is unchanged.",
+ "incidental": "Kuluu draws the Selbina sea as flat bright teal at this pose by day (wx/r3_pre.png). Not compared with a reference frame here; noted on kuluu-next-7vt4.1.",
+ "evidence": "artifacts/implement-d433-w106/wx/ (frames, run.log, sky.txt, norm.txt, packets.log)"
+}

@@ -1,0 +1,24 @@
+{
+ "id": "seated-gear-change-check-implement-d433-w105-20261226",
+ "bead": "kuluu-next-itlz2",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial; a compile ran on the host, so no timing value is evidence",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "af95da8d9",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)"
+ },
+ "method": "!addkeyitem 2826, /sitchair, then equip and unequip Hume Tunic; key-drive routine_census rows of the own actor after each step; one frame per step. Kuluu only.",
+ "results": {
+  "seated_equip": "status 63, no routine, chair pose kept",
+  "seated_unequip": "status 63, no routine, chair pose kept",
+  "stand": "status 0, no routine",
+  "standing_equip": "one init"
+ },
+ "result": "pass",
+ "evidence": "artifacts/implement-d433-w105/ (chair.jsonl, chair-*.png, chair-sheet.png)"
+}

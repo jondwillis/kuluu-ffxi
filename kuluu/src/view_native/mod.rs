@@ -948,6 +948,8 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             .after(kuluu_render::camera::camera_transition_system)
             // The chase follows the event's placement of the player, not the server pose.
             .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
+            // An event's camera seat lands before the chase resumes from it.
+            .after(kuluu_render::cutscene::apply_cutscene_camera_seats)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             // Scene map framing and the Mog views replace the free camera's pose.

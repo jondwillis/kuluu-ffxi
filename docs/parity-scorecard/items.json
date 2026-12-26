@@ -906,6 +906,16 @@
    "bead": "kuluu-next-zdd.75",
    "evidence": "docs/windows-stage7-kuluu-check-implement-084c-w487-20261225.json; docs/items-numpad-plus-outdoors-reference-implement-084c-w477-20261225.json",
    "identity": "084c-w487-43c251d9f"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment view: enchanted item charge line colour and alignment",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the charge line pale blue and right aligned; Kuluu draws the same text white and left aligned.",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json charge_line",
+   "identity": "november"
   }
  ]
 }

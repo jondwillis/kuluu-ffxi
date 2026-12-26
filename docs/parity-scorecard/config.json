@@ -3602,11 +3602,11 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Shadows High, held fishing rod shadow",
-   "status": "unverified",
-   "reason": "Kuluu cc53f0e44 draws the rod shadow under High as a short dashed line; Normal gives one unbroken line. No reference frame of a held rod under High.",
+   "status": "matched",
+   "reason": "Kuluu 39d42d10d and the reference both draw the held rod shadow as one thin continuous line from the hand to the tip at the same Selbina pose.",
    "bead": "kuluu-next-lfmpq",
-   "evidence": "docs/shadows-high-attached-check-implement-d433-w86-20261225.json; artifacts/implement-d433-w86/rod_high_kuluu.png",
-   "identity": "d433-w86-cc53f0e44"
+   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json; artifacts/implement-084c-w632/rod_shadow_sheet.png",
+   "identity": "w632-39d42d10d"
   }
  ]
 }
