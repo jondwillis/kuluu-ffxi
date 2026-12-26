@@ -3,6 +3,7 @@
 //! in `hud::item_screen`; the composition helper is `hud::item_ui::focus_detail`.
 
 use bevy::prelude::*;
+use bevy::text::LineBreak;
 
 use crate::hud::item_meta::{ItemDetail, ItemStatic};
 use crate::hud::style::theme;
@@ -311,6 +312,16 @@ impl CardPage {
     /// Whether a window draws `row` at the right.
     pub fn right_aligns(&self, row: usize) -> bool {
         [self.right_aligned, self.charge, self.summary].contains(&Some(row))
+    }
+
+    /// How `row` breaks and sits in the card's column. The summary field keeps
+    /// one line, so it sizes to its text at the card's right.
+    pub fn row_layout(&self, row: usize) -> (LineBreak, AlignSelf) {
+        if self.summary == Some(row) {
+            (LineBreak::NoWrap, AlignSelf::FlexEnd)
+        } else {
+            (LineBreak::WordBoundary, AlignSelf::Auto)
+        }
     }
 
     /// The colour of a row that the card does not draw in the text colour.
@@ -1010,6 +1021,11 @@ mod tests {
         let page = card.instance_page(&mut turn, focus, 11, instance.clone());
         assert_eq!(page.rows, ["DEF:2", "<Type:A/Rank:30[30]/NextRP:0>"]);
         assert!(page.continues && page.right_aligns(1) && !page.right_aligns(0));
+        assert_eq!(page.row_layout(1), (LineBreak::NoWrap, AlignSelf::FlexEnd));
+        assert_eq!(
+            page.row_layout(0),
+            (LineBreak::WordBoundary, AlignSelf::Auto)
+        );
         assert_eq!(page.row_color(1), Some(theme::RANK_CAP));
         assert_eq!(page.row_color(0), None);
         turn.request_turn();

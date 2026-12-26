@@ -967,7 +967,6 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                             detail_card_text(ItemText(ItemRole::DetailRow(i))),
                             TintedText::default(),
                             Node {
-                                width: Val::Percent(100.0),
                                 min_width: pt(0.0),
                                 display: Display::None,
                                 ..default()
@@ -1526,8 +1525,9 @@ pub(crate) fn update_item_screen(
             write_game_text(&mut text, ti.as_mut(), value.text);
         }
         if let ItemRole::DetailRow(i) = tag.0 {
-            let is_summary = card_page.right_aligns(i);
-            let justify = if is_summary {
+            let right = card_page.right_aligns(i);
+            let (linebreak, align) = card_page.row_layout(i);
+            let justify = if right && linebreak != bevy::text::LineBreak::NoWrap {
                 Justify::Right
             } else {
                 Justify::Left
@@ -1535,7 +1535,13 @@ pub(crate) fn update_item_screen(
             if layout.justify != justify {
                 layout.justify = justify;
             }
-            let space = if is_summary && has_second_page {
+            if layout.linebreak != linebreak {
+                layout.linebreak = linebreak;
+            }
+            if node.align_self != align {
+                node.align_self = align;
+            }
+            let space = if right && has_second_page {
                 Val::Em(1.0)
             } else {
                 Val::ZERO
