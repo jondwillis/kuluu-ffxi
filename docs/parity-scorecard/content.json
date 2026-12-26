@@ -3296,7 +3296,7 @@
    "scenario": "Monstrosity: another player's monipulator nameplate in the Feretory",
    "status": "different",
    "reason": "Spawn state: the reference draws the monster icon and 'Rabbit', Kuluu 839504a3c and 85b1cd17b draw '?' and the character name. After a General-only update both draw '?' and the name.",
-   "bead": "kuluu-next-dwfc.6.2",
+   "bead": "kuluu-next-18dlx",
    "evidence": "docs/monstrosity-remote-nameplate-spawn-state-implement-084c-w556-20261226.json; artifacts/implement-084c-w556/mon/s15b_spawn_r.png; artifacts/implement-084c-w556/mon/s15b_spawn_k.png",
    "identity": "084c-w556-839504a3c",
    "reason_class": "needs-fix"
