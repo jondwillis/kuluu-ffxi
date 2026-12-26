@@ -656,7 +656,7 @@ mod tests {
                 .map(|c| ffxi_dat::particle_gen::KeyFrameTrack::parse(c.chunk.data))
         };
         let scoped = celestial_assets(set, &bytes);
-        let (_s, whole, _c) = parse_action_bytes(&bytes);
+        let (_s, whole, _c) = crate::scheduler_runtime::parse_action_bytes(&bytes);
         let mut shadowed = false;
         for name in [*b"ksr1", *b"ksg1", *b"ksb1"] {
             let Some(track) = authored(name) else {
