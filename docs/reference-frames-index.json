@@ -120,7 +120,11 @@
   ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
-   {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"}
+   {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"},
+   {"path": "artifacts/implement-d433-w88/chat/r240b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "12 echo lines: 10 rows, compass and clock above the log"},
+   {"path": "artifacts/implement-d433-w88/chat/r200_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x200, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows, compass off screen"},
+   {"path": "artifacts/implement-d433-w88/chat/r144_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x144, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "log top off screen, 8 of 10 rows visible"},
+   {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
