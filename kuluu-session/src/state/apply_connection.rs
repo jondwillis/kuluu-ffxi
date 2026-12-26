@@ -384,6 +384,7 @@ impl SessionState {
             | AgentEvent::TellReceived { .. }
             | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
+            | AgentEvent::EntityList { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }

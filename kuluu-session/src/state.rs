@@ -2995,6 +2995,7 @@ impl SessionState {
             | AgentEvent::TellReceived { .. }
             | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
+            | AgentEvent::EntityList { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
@@ -4061,6 +4062,13 @@ pub enum AgentEvent {
 
     SceneSummary {
         text: String,
+    },
+
+    /// The answer to [`AgentCommand::Entities`]: each entry as
+    /// [`crate::entity_query::entity_json`] writes it, nearest first.
+    EntityList {
+        zone_id: Option<u16>,
+        entities: Vec<serde_json::Value>,
     },
 
     InventoryUpdated {
@@ -5869,6 +5877,15 @@ pub enum AgentCommand {
         slot: u8,
         exdata: [u8; 24],
     },
+
+    /// Lists the session's entities, answered by one [`AgentEvent::EntityList`]. The reactor
+    /// answers it from its own state; nothing goes to the server.
+    Entities {
+        id: Option<u32>,
+        name: Option<String>,
+        kind: Option<EntityKind>,
+        max_distance: Option<f32>,
+    },
 }
 
 /// The item kind a linkshell rank change gives its member. The discriminant
@@ -5889,6 +5906,10 @@ impl AgentCommand {
             | AgentCommand::EventWalkResolved { x, y, z, .. }
             | AgentCommand::PathTo { x, y, z, .. } => &[("x", *x), ("y", *y), ("z", *z)],
             AgentCommand::Follow { distance, .. } => &[("distance", *distance)],
+            AgentCommand::Entities {
+                max_distance: Some(limit),
+                ..
+            } => &[("max_distance", *limit)],
             AgentCommand::Action {
                 kind:
                     ActionKind::CastMagic {

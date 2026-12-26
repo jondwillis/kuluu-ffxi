@@ -36,10 +36,15 @@ local function engage(player, mob, hold)
     mob:setDropID(0)
     if hold then
         mob:setAggressive(false)
-        mob:setMobMod(xi.mobMod.NO_MOVE, 1)
     end
     mob:spawn()
-    if not hold then
+    if hold then
+        -- LSB's spawn restores the saved mob mods and starts a roam path, so the pin goes on after it.
+        mob:setMobMod(xi.mobMod.NO_MOVE, 1)
+        mob:setMobMod(xi.mobMod.ROAM_DISTANCE, 0)
+        mob:clearPath()
+        mob:setPos(player:getXPos() + 4, player:getYPos(), player:getZPos(), player:getRotPos())
+    else
         mob:addEnmity(player, 1, 1)
     end
     table.insert(mobs, mob)

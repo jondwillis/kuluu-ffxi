@@ -719,6 +719,29 @@ fn delivery_box_command_roundtrip() {
 }
 
 #[test]
+fn entities_command_decodes_with_and_without_filters() {
+    let decode = |line| serde_json::from_str::<AgentCommand>(line).unwrap();
+    assert_eq!(
+        decode(r#"{"cmd":"entities"}"#),
+        AgentCommand::Entities {
+            id: None,
+            name: None,
+            kind: None,
+            max_distance: None,
+        }
+    );
+    assert_eq!(
+        decode(r#"{"cmd":"entities","id":7,"name":"Moogle","kind":"npc","max_distance":10.5}"#),
+        AgentCommand::Entities {
+            id: Some(7),
+            name: Some("Moogle".into()),
+            kind: Some(EntityKind::Npc),
+            max_distance: Some(10.5),
+        }
+    );
+}
+
+#[test]
 fn action_kind_talk_decodes() {
     let line = r#"{"cmd":"action","target_id":42,"target_index":7,"kind":{"kind":"talk"}}"#;
     let cmd: AgentCommand = serde_json::from_str(line).unwrap();
@@ -4218,6 +4241,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyCallCue { .. } => (),
         AgentEvent::Reconnected { .. } => (),
         AgentEvent::SceneSummary { .. } => (),
+        AgentEvent::EntityList { .. } => (),
         AgentEvent::InventoryUpdated { .. } => (),
         AgentEvent::InventoryReady { .. } => (),
         AgentEvent::DeliveryBoxUpdated { .. } => (),

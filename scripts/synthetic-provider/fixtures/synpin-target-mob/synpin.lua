@@ -22,6 +22,13 @@ local function usage(player)
     player:printToPlayer('!synpin <mobId> [distance] | !synpin free <mobId>')
 end
 
+local function holdStill(mob)
+    mob:setMobMod(xi.mobMod.NO_MOVE, 1)
+    mob:setMobMod(xi.mobMod.ROAM_DISTANCE, 0)
+    mob:setMobMod(xi.mobMod.NO_DESPAWN, 1)
+    mob:setMobMod(xi.mobMod.NO_AGGRO, 1)
+end
+
 local function pin(player, mobId, distance)
     local mob = GetMobByID(mobId)
     if not mob then
@@ -39,14 +46,14 @@ local function pin(player, mobId, distance)
     local y = player:getYPos()
     local z = player:getZPos() - distance * math.sin(angle)
 
-    mob:setMobMod(xi.mobMod.NO_MOVE, 1)
-    mob:setMobMod(xi.mobMod.NO_DESPAWN, 1)
-    mob:setMobMod(xi.mobMod.NO_AGGRO, 1)
+    holdStill(mob)
     mob:setUnkillable(true)
     mob:setDropID(0)
     mob:setSpawn(x, y, z, player:getRotPos() + 128)
     if not mob:isSpawned() then
         SpawnMob(mobId)
+        -- LSB's spawn restores the saved mob mods, so the pin goes on again.
+        holdStill(mob)
     end
     mob:clearPath()
     mob:setAutoAttackEnabled(false)

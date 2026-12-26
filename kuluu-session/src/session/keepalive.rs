@@ -623,6 +623,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetTargetLock { .. }
             | AgentCommand::PathTo { .. }
             | AgentCommand::Cancel
+            | AgentCommand::Entities { .. }
             | AgentCommand::BankWhenFull { .. } => self.field_command(cmd).await,
             AgentCommand::GuildShopList { .. }
             | AgentCommand::GuildSell { .. }

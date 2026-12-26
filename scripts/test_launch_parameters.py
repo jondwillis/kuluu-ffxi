@@ -124,6 +124,14 @@ class LaunchParameters(unittest.TestCase):
             self.reference()
         self.assertNotIn('secret-value', output.getvalue())
 
+    def test_a_missing_credential_file_is_named_before_launch(self):
+        absent = str(self.root / 'gone.json')
+        for launch in (self.native, self.reference):
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                launch(['--credentials', absent])
+            self.assertIn(absent, errors.getvalue())
+
     def native(self, args=(), env=None):
         module = load('run-client')
         certificate = self.root / 'cert'
@@ -154,6 +162,32 @@ class LaunchParameters(unittest.TestCase):
         argv, env = self.native()
         self.assertNotIn('--character', argv)
         self.assertNotIn('KULUU_CREDENTIALS_FILE', env)
+
+    def seeded(self, env, name):
+        return json.loads((Path(env['HOME']).rglob(name).__next__()).read_text())
+
+    def test_config_set_reaches_the_file_the_client_reads(self):
+        _, env = self.native(['--chat-char-id', '7', '--config-set', 'multi_window=0',
+                              '--config-set', 'party_icon_display=0', '--config-set', 'log1_min_lines=4'])
+        self.assertEqual(self.seeded(env, 'graphics.json')['chat_layout'], 'Vertical')
+        self.assertEqual(self.seeded(env, 'client-options.json')['chars']['7']['switches'],
+                         {'party_status_icons': False})
+        self.assertEqual(self.seeded(env, 'client-config.json')['chars']['7'], {'log1_min_lines': 4})
+
+    def test_chat_layout_is_seeded_under_the_baseline_menu(self):
+        _, env = self.native(['--menu-profile', 'baseline', '--chat-layout', 'Vertical'])
+        self.assertEqual(self.seeded(env, 'graphics.json')['chat_layout'], 'Vertical')
+
+    def test_options_that_cannot_take_effect_are_refused(self):
+        for args, named in (
+                (['--menu-profile', 'baseline', '--chat-layout', 'Tabbed'], '--menu-profile enhanced'),
+                (['--graphics-profile', 'saved', '--chat-layout', 'Vertical'], '--chat-layout'),
+                (['--chat-char-id', '7', '--config-set', 'keyboard_size=1'], '--keyboard'),
+                (['--chat-char-id', '7', '--chat-layout', 'SideBySide', '--config-set', 'multi_window=0'], 'disagree')):
+            errors = io.StringIO()
+            with self.subTest(args=args), contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                self.native(args)
+            self.assertIn(named, errors.getvalue())
 
 
 if __name__ == '__main__':
