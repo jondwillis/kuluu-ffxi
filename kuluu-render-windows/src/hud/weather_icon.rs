@@ -32,9 +32,10 @@ const FUNNEL_BANDS: [[f32; 4]; 5] = [
 ];
 /// Strokes of the branched bolt as start, end and thickness in fractions of the
 /// cell: the diagonal trunk, a fork with its twig to the upper right, and a spur
-/// below.
+/// below. The trunk's round ends reach the cell's edges, so the bolt draws the
+/// cell's full width and height.
 const BOLT_STROKES: [([f32; 2], [f32; 2], f32); 4] = [
-    ([0.09, 0.09], [0.91, 0.91], 0.22),
+    ([0.03, 0.03], [0.97, 0.97], 0.22),
     ([0.56, 0.56], [0.92, 0.08], 0.14),
     ([0.68, 0.40], [0.60, 0.06], 0.12),
     ([0.42, 0.42], [0.36, 0.94], 0.12),
@@ -414,7 +415,8 @@ mod tests {
     }
 
     /// Width and height of the box around a glyph's parts, in fractions of the
-    /// cell, with each turned part counted as its turned rectangle.
+    /// cell. A part with fully rounded ends is a capsule along its width, and
+    /// any other turned part is its turned rectangle.
     fn drawn_size(glyph: WeatherGlyph) -> (f32, f32) {
         let (mut min, mut max) = ([f32::MAX; 2], [f32::MIN; 2]);
         for (_, node, turn) in glyph_parts().into_iter().filter(|part| part.0 == glyph) {
@@ -424,10 +426,16 @@ mod tests {
                 percent(node.top) + size[1] / 2.0,
             ];
             let (sin, cos) = turn.to_radians().sin_cos();
-            let half = [
-                (size[0] * cos.abs() + size[1] * sin.abs()) / 2.0,
-                (size[0] * sin.abs() + size[1] * cos.abs()) / 2.0,
-            ];
+            let half = if node.border_radius == BorderRadius::MAX {
+                let radius = size[1] / 2.0;
+                let reach = size[0] / 2.0 - radius;
+                [reach * cos.abs() + radius, reach * sin.abs() + radius]
+            } else {
+                [
+                    (size[0] * cos.abs() + size[1] * sin.abs()) / 2.0,
+                    (size[0] * sin.abs() + size[1] * cos.abs()) / 2.0,
+                ]
+            };
             for axis in 0..2 {
                 min[axis] = min[axis].min(center[axis] - half[axis]);
                 max[axis] = max[axis].max(center[axis] + half[axis]);
