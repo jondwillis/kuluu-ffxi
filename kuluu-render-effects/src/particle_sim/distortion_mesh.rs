@@ -5,6 +5,7 @@
 
 use bevy::prelude::*;
 use ffxi_dat::particle_gen::ParticleMeshKind;
+use kuluu_render_core::element_sort::transparent_sort_bias;
 
 use super::{rebuild_mesh_shifted, CameraView, CelestialClock, LiveGenerator};
 use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, RingVertex};
@@ -14,10 +15,6 @@ use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, Ri
 /// copy at its own brightness. A static mesh of a spell file already has the authored scale.
 const RAW_COLOR_SCALE: f32 =
     ffxi_dat::d3m::VERTEX_COLOR_DIVISOR / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
-
-/// The local x shift of the drawn mesh per unit of the generator's op 0x32 offset. Fitted on the
-/// reference's Barfire draw dumps, where the shift grows with the element scale.
-const OFFSET_GAIN: f32 = 2.0;
 
 /// Whether `g` draws its mesh through the screen-copy pass. Zone weather and camera-placed
 /// generators stay undrawn: the reference draws nothing for the Heat Wave mesh.
@@ -32,8 +29,9 @@ pub(super) fn draws(g: &LiveGenerator) -> bool {
 
 /// Appends the element's mesh triangles in world space as one element of `out`.
 ///
-/// Each vertex is drawn at its place moved along the element's local x, and samples the scene
-/// copy at the screen position it has without that move.
+/// The reference draws the mesh with the world matrix `T(d, d, 0) * element`, where `d` is the
+/// generator's op 0x32 offset, and samples the scene copy at the screen position each vertex has
+/// without that move (docs/distortion-mesh-barfire-contract-implement-b978-w41-20261223.md).
 pub(super) fn collect(
     g: &LiveGenerator,
     view: CameraView,
@@ -51,7 +49,7 @@ pub(super) fn collect(
         rebuild_mesh_shifted(g, view, clock, shift, &mut mesh);
         mesh
     };
-    let offset = Vec2::new(g.def.haze_offset.unwrap_or(0.0) * OFFSET_GAIN, 0.0);
+    let offset = Vec2::splat(g.def.haze_offset.unwrap_or(0.0));
     let (still, drawn) = (build(Vec2::ZERO), build(offset));
     let (
         Some(bevy::mesh::VertexAttributeValues::Float32x3(sample)),
@@ -96,5 +94,9 @@ pub(super) fn collect(
         }
         triangles.extend(verts);
     }
-    out.push_element(RingElementKind::Mesh, triangles);
+    out.push_element(
+        RingElementKind::Mesh,
+        transparent_sort_bias(&g.def, 0),
+        triangles,
+    );
 }

@@ -129,6 +129,8 @@ struct Vertex {
     // Only a specular element's mesh carries normals.
     @if(VERTEX_NORMALS) @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+    // Only a zone-projected element's mesh carries its place in the ground square.
+    @if(VERTEX_UVS_B) @location(3) square: vec2<f32>,
     @location(4) factor: vec4<f32>,
     @location(5) color: vec4<f32>,
 };
@@ -140,6 +142,7 @@ struct VertexOutput {
     @location(2) color: vec4<f32>,
     @location(3) factor: vec4<f32>,
     @location(4) env_uv: vec2<f32>,
+    @location(5) square: vec2<f32>,
 };
 
 // The specular layer's texture coordinate. Like fixed-function texture generation, it is made
@@ -181,6 +184,11 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.uv = v.uv;
     out.color = v.color;
     out.factor = v.factor;
+    out.square = vec2<f32>(0.0);
+    @if(VERTEX_UVS_B)
+    {
+        out.square = v.square;
+    }
     out.env_uv = vec2<f32>(0.0);
     @if(VERTEX_NORMALS)
     {
@@ -324,6 +332,12 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    @if(ZONE_PROJECTED)
+    {
+        if (max(abs(in.square.x), abs(in.square.y)) > 1.0) {
+            discard;
+        }
+    }
     // CMoD3m.cpp PrepDX clamps the doubled upload byte at 0xFF; D3m templates use byte/128.
     // SpriteSheet and MMB colours are already <= 1.0 (byte/255).
     let d = min(in.color, vec4<f32>(1.0));

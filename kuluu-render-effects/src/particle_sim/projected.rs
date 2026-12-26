@@ -6,6 +6,8 @@
 //! x by the projection's x scale, and along world z by its y scale. The light lands on the floor,
 //! not at the element's height: the Raise disc element floats at the target's waist.
 //! docs/zone-projected-footprint-observations-20261222.json
+//! Nothing outside the 10 by 10 yalm square around the element takes light
+//! (docs/zone-projected-footprint-observations-20261222.json, `zone_pass`).
 //! The ground takes the blend of `ParticleGeneratorDef::ground_blend`, additive or not.
 //! docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json
 
@@ -100,15 +102,25 @@ impl Footprint {
     /// stays at the element's height. `centre` and `offset` are in the mesh frame.
     pub(super) fn offset(&self, mesh: &GlobalTransform, centre: Vec3, offset: Vec3) -> Vec3 {
         let turn = mesh.rotation();
-        let world = turn * offset;
-        let depth = PROJECTION_EYE_HEIGHT - PROJECTION_ELEMENT_SCALE * world.y;
-        let near = PROJECTION_EYE_HEIGHT / depth.max(PROJECTION_NEAR);
-        let flat = Vec2::new(world.x, world.z) * self.spread * near;
+        let flat = self.flat(turn, offset);
         let origin = mesh.transform_point(centre);
         let rise = self
             .floor
             .map_or(0.0, |floor| floor.y(origin.xz() + flat) - origin.y);
         turn.inverse() * Vec3::new(flat.x, rise, flat.y)
+    }
+
+    /// Where [`Self::offset`] puts a vertex in the element's ground square: -1 to 1 on world x
+    /// and z inside it. The shader discards beyond that.
+    pub(super) fn square(&self, mesh: &GlobalTransform, offset: Vec3) -> Vec2 {
+        self.flat(mesh.rotation(), offset) / (PROJECTION_GROUND_SPAN * 0.5)
+    }
+
+    fn flat(&self, turn: Quat, offset: Vec3) -> Vec2 {
+        let world = turn * offset;
+        let depth = PROJECTION_EYE_HEIGHT - PROJECTION_ELEMENT_SCALE * world.y;
+        let near = PROJECTION_EYE_HEIGHT / depth.max(PROJECTION_NEAR);
+        Vec2::new(world.x, world.z) * self.spread * near
     }
 }
 
@@ -179,6 +191,14 @@ mod tests {
         let mesh = GlobalTransform::from(Transform::from_rotation(quarter));
         let stretched = flat(Vec2::new(0.5, 2.0)).offset(&mesh, Vec3::ZERO, Vec3::X);
         assert!(stretched.abs_diff_eq(Vec3::X * 2.0, 1e-6), "{stretched}");
+    }
+
+    #[test]
+    fn a_vertex_past_the_ground_square_reads_outside_it() {
+        let footprint = flat(Vec2::new(0.5, 2.0));
+        let at = |offset| footprint.square(&GlobalTransform::IDENTITY, offset);
+        assert_eq!(at(Vec3::new(5.0, 0.0, 1.25)), Vec2::new(0.5, 0.5));
+        assert_eq!(at(Vec3::new(0.0, 0.0, -3.0)), Vec2::new(0.0, -1.2));
     }
 
     /// A vertex 4 yalms up sits 1 yalm from the eye that is 2 above the centre.
