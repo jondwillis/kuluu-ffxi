@@ -951,8 +951,7 @@
    "bead": "kuluu-next-dwfc.2.16",
    "evidence": "docs/fishing-result-to-idle-paired-implement-d433-w78-20261225.json",
    "reason": "Kuluu c6c862cd8, status forced by !exec during the cast wait (the method that scored it different): 4.87 s median (n=5, 4.80-5.02) against reference 5.01 s. Forcing it inside a fight was not re-run.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "family": "craft",
