@@ -9,7 +9,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 
-use ffxi_dat::furnishing::mannequin_pose_clip;
+use ffxi_dat::furnishing::{mannequin_drawn_race, mannequin_pose_clip};
 use kuluu_snapshot::EntityLook;
 
 use super::*;
@@ -35,9 +35,8 @@ impl PropActorLoad {
 const MANNEQUIN_FACE: u8 = 30;
 
 fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<LoadedActor, String> {
-    let race = look.race;
-    let (motion_file, clip) =
-        mannequin_pose_clip(race, look.pose).ok_or_else(|| format!("mannequin race {race}"))?;
+    let race = mannequin_drawn_race(look.race);
+    let (motion_file, clip) = mannequin_pose_clip(race, look.pose);
     let dll = main_dll_for_root(root.root()).ok_or("FFXiMain.dll unreadable")?;
     let [_, head, body, hands, legs, feet, main, sub, ranged] = look.look;
     let equipped = EntityLook::Equipped {

@@ -79,14 +79,26 @@ const MANNEQUIN_MOTION_FILES: [u32; 8] = [10088, 13264, 16440, 19616, 22792, 230
 /// The clip the reference plays for pose 8.
 const HURRAY_CLIP: u8 = 6;
 
+/// The race a mannequin draws as. The reference's mannequin motion table (VA
+/// 0x1035E83C) opens with the Hume male files twice, for race 0 and race 1, and
+/// its reader takes race 1 from 9 up (VA 0x100D1F70). The extdata byte decides;
+/// the item does not.
+pub fn mannequin_drawn_race(race: u8) -> u8 {
+    if (1..=8).contains(&race) {
+        race
+    } else {
+        1
+    }
+}
+
 /// The motion file and clip number of `pose` for `race`. The clip number names
 /// the clips `mq{clip}{part}`: the low three bits of the pose byte pick it and
 /// the rest pick the file after the race's first (`FFXiMain.dll` 30261102_0 VA
-/// 0x101CE980, names at VA 0x1037F0F0). `None` for a race that is not playable.
-pub fn mannequin_pose_clip(race: u8, pose: u8) -> Option<(u32, u8)> {
-    let base = *MANNEQUIN_MOTION_FILES.get(usize::from(race.checked_sub(1)?))?;
+/// 0x101CE980, names at VA 0x1037F0F0).
+pub fn mannequin_pose_clip(race: u8, pose: u8) -> (u32, u8) {
+    let base = MANNEQUIN_MOTION_FILES[usize::from(mannequin_drawn_race(race) - 1)];
     let clip = if pose == 8 { HURRAY_CLIP } else { pose & 7 };
-    Some((base + u32::from(pose >> 3), clip))
+    (base + u32::from(pose >> 3), clip)
 }
 
 /// Whether the reference draws `item` as a skeleton model from its static
@@ -847,10 +859,21 @@ mod tests {
 
     #[test]
     fn a_pose_picks_its_file_and_clip() {
-        assert_eq!(mannequin_pose_clip(1, 4), Some((10088, 4)));
-        assert_eq!(mannequin_pose_clip(6, 8), Some((23017, 6)));
-        assert_eq!(mannequin_pose_clip(7, 16), Some((26194, 0)));
-        assert_eq!(mannequin_pose_clip(0, 0), None);
+        assert_eq!(mannequin_pose_clip(1, 4), (10088, 4));
+        assert_eq!(mannequin_pose_clip(6, 8), (23017, 6));
+        assert_eq!(mannequin_pose_clip(7, 16), (26194, 0));
+        assert_eq!(mannequin_pose_clip(0, 0), (10088, 0));
+    }
+
+    /// The reference drew item 256 with a zero race byte as a Hume male.
+    #[test]
+    fn a_race_byte_outside_the_playable_races_draws_a_hume_male() {
+        for race in [0, 9, 29, 255] {
+            assert_eq!(mannequin_drawn_race(race), 1, "{race}");
+        }
+        for race in 1..=8 {
+            assert_eq!(mannequin_drawn_race(race), race);
+        }
     }
 
     /// Each row is (slot, up, right, down, left) from the reference's adjacency
