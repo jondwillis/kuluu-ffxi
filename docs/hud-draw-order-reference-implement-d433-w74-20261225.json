@@ -1,0 +1,119 @@
+{
+ "bead": "kuluu-next-2zjkf",
+ "actor": "implement-d433-w74",
+ "date": "2026-12-25",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "fps": 15,
+  "window": "--window WxH; window, 3D and UI (menus) resolution all equal",
+  "server": "xi-trial shared",
+  "character": "Shadecheck (charid 7), solo, WHM99/WAR49, zone 243",
+  "local_changes": "none; fresh USER folder, no settings changed"
+ },
+ "sizes": {
+  "accepted": [
+   "800x310",
+   "640x240",
+   "640x200"
+  ],
+  "refused": "none seen; no smaller size tried"
+ },
+ "draw_order_back_to_front": [
+  "chat log",
+  "Target panel",
+  "Commands menu, submenus, command lists",
+  "party box"
+ ],
+ "observations": [
+  "Commands menu and Party and Magic submenus draw over the Target panel.",
+  "The party box draws over the Commands menu (640x240, 640x200) and over the Party submenu (640x200). At 800x310 they do not overlap.",
+  "A submenu replaces the root command menu; the two are not drawn together.",
+  "The Abilities list draws over the chat log and the help bar.",
+  "Chat log and party box sit side by side; no chat-log against party or Target overlap was produced.",
+  "During events the dialog lines go to the chat log; no dialog panel was drawn, the Target panel was not shown, and the party box stayed.",
+  "The event choice box (Survival Guide) draws over the chat log and does not reach the HUD panels.",
+  "With the Map screen open, the chat log and party box draw over the map, and the command menu and Target panel are not shown.",
+  "An event started with the Map screen open (!cs 10096) closed the Map."
+ ],
+ "not_reached": [
+  "Dialog panel over the event picture, event map preview or Map screen: the reference drew no dialog panel.",
+  "Party box with more than one member.",
+  "Item, delivery, trade, macro and View House windows against HUD panels."
+ ],
+ "frames": {
+  "target800": {
+   "path": "artifacts/implement-d433-w74/target800.png",
+   "size": "800x310",
+   "sha256": "640f77ab9928915461d7fe4301822c1d639723d566cc66649728922b120b34e4",
+   "shows": "Target panel above the party box, no menu"
+  },
+  "menu800": {
+   "path": "artifacts/implement-d433-w74/menu800.png",
+   "size": "800x310",
+   "sha256": "b95eb6485787bb662c9225e742db9ad5d481c7238f08663545a9798cfb1877d8",
+   "shows": "Commands menu drawn over the Target panel"
+  },
+  "sub800": {
+   "path": "artifacts/implement-d433-w74/sub800.png",
+   "size": "800x310",
+   "sha256": "ab8215cc63d25c83c73b6ad6456bba8c879ab50819f6ff152442b24915f83d48",
+   "shows": "Party submenu; root menu gone, Target panel visible below"
+  },
+  "abillist800full": {
+   "path": "artifacts/implement-d433-w74/abillist800full.png",
+   "size": "800x310",
+   "sha256": "8f2df0138f67124771fb398c85ae2ef768bd3fefe630c3901f27c96724068863",
+   "shows": "Ability list drawn over the chat log and the help bar"
+  },
+  "menu640": {
+   "path": "artifacts/implement-d433-w74/menu640.png",
+   "size": "640x240",
+   "sha256": "824698d8467d512163169355ab9e5bd494098a9ded893e7213207590c9f26f5d",
+   "shows": "Party box drawn over the Commands menu; menu over the Target panel"
+  },
+  "party640": {
+   "path": "artifacts/implement-d433-w74/party640.png",
+   "size": "640x240",
+   "sha256": "2a5d6c17e49894eea6012b91139b772380c10744493ea6e97202d66e8371ea70",
+   "shows": "Party submenu drawn over the Target panel"
+  },
+  "menu200": {
+   "path": "artifacts/implement-d433-w74/menu200.png",
+   "size": "640x200",
+   "sha256": "97c91d5bd14feddb036c266c707d075286033ebed00a41192ce7ad3f5bd035d0",
+   "shows": "Party box drawn over the Commands menu"
+  },
+  "party200": {
+   "path": "artifacts/implement-d433-w74/party200.png",
+   "size": "640x200",
+   "sha256": "4a7872aeb7e0147142278839f9275bfbdbc583a57eebb56e6fd47221a1a264b7",
+   "shows": "Party box drawn over the Party submenu"
+  },
+  "ev3": {
+   "path": "artifacts/implement-d433-w74/ev3.png",
+   "size": "800x310",
+   "sha256": "54e626e5076c4849a55ef7e5f717d1248d70e1a14d76819a1de35930c10e6b50",
+   "shows": "Event dialog lines in the chat log; no dialog panel, Target hidden, party box shown"
+  },
+  "sg2": {
+   "path": "artifacts/implement-d433-w74/sg2.png",
+   "size": "800x310",
+   "sha256": "4ee87b11934ead58dad4e7680ec453e79a97aa15fd2cc8b201df4d55c165e187",
+   "shows": "Event choice box drawn over the chat log, clear of the party box"
+  },
+  "map800": {
+   "path": "artifacts/implement-d433-w74/map800.png",
+   "size": "800x310",
+   "sha256": "059bd8f4001ac0aba5880114009d0fad3fb8ddfbf64d604246aa37088999316d",
+   "shows": "Map screen: chat log and party box over the map"
+  },
+  "mapcs": {
+   "path": "artifacts/implement-d433-w74/mapcs.png",
+   "size": "800x310",
+   "sha256": "8eec62f1f92a5b0a44a215ff9bd480a80185f8fc43c3d62af5495ee7cf4c5a29",
+   "shows": "Event started with the Map open: Map closed"
+  }
+ }
+}

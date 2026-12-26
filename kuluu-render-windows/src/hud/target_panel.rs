@@ -492,8 +492,8 @@ pub fn spawn_target_panel(mut commands: Commands) {
             kuluu_render_core::components::InGameEntity,
             TargetPanel,
             crate::hud::window_effect::WindowEffectSurface,
-            // Over the chat log, as the party window below it, and under the windows.
-            GlobalZIndex(style::WINDOW_Z - 1),
+            // Over the chat log, and under the command menus.
+            style::target_panel_layer(),
             HudPlace::at(HudRegion::RightColumn),
             Node {
                 // The title stands above the frame; the margin keeps it clear

@@ -508,6 +508,54 @@
    "bead": "kuluu-next-hnb3t",
    "evidence": "artifacts/implement-d433-w72/weather/icons_ref_left_kuluu_right.png; docs/weather-icon-shapes-check-implement-d433-w72-20261225.json",
    "identity": "d433-w72-3b8ae6dac"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: an open Commands menu or submenu draws over the Target panel",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the party box draws over the open Commands menu in a short window",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the party box draws over an open Commands submenu in a short window",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: an open Ability list draws over the chat log and the help bar",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the event choice box draws over the chat log and stays clear of the party box",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the chat log and party box draw over the Map screen",
+   "status": "unverified",
+   "bead": "kuluu-next-2zjkf",
+   "evidence": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json",
+   "identity": "november"
   }
  ]
 }
