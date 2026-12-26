@@ -44,6 +44,10 @@ pub struct WeatherRecord {
     pub fog_offset: f32,
     pub max_far_clip: f32,
 
+    /// Gradient band count of the sky. The sky is drawn only above [`SKY_BANDS_UNDRAWN_MAX`]
+    /// (docs/weather-record-ambient-drawlog-observations-20261216.json).
+    pub sky_bands: u8,
+
     // research/xim EnvironmentSection.kt clearColor@76 == XIClient
     // WorldParameters.BackgroundColor: the record's own backdrop. Retail's
     // DrawSky overrides it outdoors with the interpolated horizon slice
@@ -119,6 +123,11 @@ impl StoredColours {
 }
 
 impl WeatherRecord {
+    /// Whether the reference draws the sky for this record.
+    pub fn draws_sky(&self) -> bool {
+        self.sky_bands > SKY_BANDS_UNDRAWN_MAX
+    }
+
     /// Sets every colour field from stored bytes and this record's diffuse multipliers.
     fn decode_colours(&mut self, stored: StoredColours) {
         let word = u32::from_le_bytes;
@@ -158,6 +167,9 @@ impl From<WeatherError> for DatError {
 }
 
 pub const WEATHER_DATA_SIZE: usize = 176;
+
+/// The largest band count at which the reference draws no sky.
+pub const SKY_BANDS_UNDRAWN_MAX: u8 = 2;
 
 /// The entity sunlight, moonlight and ambient colours of a weather record as raw bytes / 255,
 /// without the diffuse multiplier or ambient bias. Generator op 0x90 lights an element with
@@ -223,6 +235,7 @@ pub fn parse_weather_record(name: &[u8; 4], body: &[u8]) -> Result<WeatherRecord
         diffuse_mul_landscape: f32_at(68),
         fog_offset: f32_at(80),
         max_far_clip: f32_at(88),
+        sky_bands: body[94],
         skybox_altitudes: std::array::from_fn(|i| f32_at(140 + 4 * i)),
         ..WeatherRecord::default()
     };
@@ -940,6 +953,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
 
         fog_offset: lerp(a.fog_offset, b.fog_offset),
         max_far_clip: lerp(a.max_far_clip, b.max_far_clip),
+        sky_bands: a.sky_bands,
         background_color: lerp4(a.background_color, b.background_color),
         skybox_colors: sk_c,
         skybox_altitudes: sk_a,
@@ -1512,6 +1526,16 @@ mod tests {
     }
 
     #[test]
+    fn the_record_draws_a_sky_only_above_two_bands() {
+        let mut body = [0u8; WEATHER_DATA_SIZE];
+        for (bands, drawn) in [(0, false), (2, false), (3, true), (10, true)] {
+            body[94] = bands;
+            let rec = parse_weather_record(b"1200", &body).unwrap();
+            assert_eq!((rec.sky_bands, rec.draws_sky()), (bands, drawn));
+        }
+    }
+
+    #[test]
     fn sample_tints_interpolated_light_not_keyframes() {
         // Each key has one channel at or above 0.8, so neither key is tinted.
         // Their midpoint has every channel below 0.8.
@@ -1717,6 +1741,7 @@ mod tests {
             diffuse_mul_landscape: brightness,
             fog_offset: 0.0,
             max_far_clip: 0.0,
+            sky_bands: 0,
             background_color: [0.0; 4],
             skybox_colors: [[0.0; 4]; 8],
             skybox_altitudes: [0.0; 8],
