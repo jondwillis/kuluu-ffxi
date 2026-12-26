@@ -1577,6 +1577,16 @@
    "evidence": "docs/stage17-gating-paired-check-implement-084c-w571-20261225.json; artifacts/implement-084c-w571/sheets/remount-ref-self.png",
    "identity": "084c-w571-77c2d1965",
    "intent": "reference-defect"
+  },
+  {
+   "family": "transport",
+   "scenario": "Vessel zone-in draws the ship hull from the first world frame",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu reveals the world about 3 s (frames 345-394 of a 14.5 fps burst, loaded host) before the hull draws: open sea, own character on water. Stored reference observation (2026-12-16): the cabin draws at once. Cause: the reveal gate in zone_transition waits for the MZB task and collision, not for the budgeted MMB placement queue (dat_mmb MmbLoadQueue).",
+   "bead": "kuluu-next-f6s0.30.18",
+   "evidence": "artifacts/implement-084c-w591/ship227_sheet.png; artifacts/implement-084c-w591/ship227/ (build 91c4d761c, local --why transport, !zone 227)",
+   "identity": "084c-w591-91c4d761c"
   }
  ]
 }
