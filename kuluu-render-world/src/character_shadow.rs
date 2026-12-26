@@ -597,8 +597,8 @@ fn load_shadow_assets(
 /// [`BakedActor`], which the camera and picking own.
 type DrawnActor = Or<(With<BakedActor>, With<ShadowCaster>)>;
 
-/// The player's separately drawn actors. Under Normal the mount and rod cast inside the
-/// player's silhouette and the chair in one of its own; under High each casts its own.
+/// The player's separately drawn actors. Under Normal the mount casts inside the player's
+/// silhouette, and the rod and chair each in one of their own; under High each casts its own.
 #[derive(Clone, Copy, Default)]
 struct SelfAttachments {
     mount: Option<Entity>,
@@ -615,7 +615,7 @@ impl SelfAttachments {
     /// meshes stay out, so the silhouette is the mount's alone.
     fn in_player_silhouette(self, player: Entity) -> Vec<Entity> {
         let body = self.mount.is_none().then_some(player);
-        [body, self.mount, self.rod].into_iter().flatten().collect()
+        [body, self.mount].into_iter().flatten().collect()
     }
 }
 
@@ -910,9 +910,8 @@ fn update_character_shadows(
         view.filter(|_| high_setting),
     );
 
-    // Under Normal the player's mount and rod cast inside the player's silhouette, so neither
-    // casts on its own. The reference sizes the silhouette from the player's own skeleton, so the
-    // rod's box does not widen the span. Mounted, the silhouette is the mount's and takes its box.
+    // Under Normal the player's mount casts inside the player's silhouette, so it does not cast
+    // on its own. Mounted, the silhouette is the mount's and takes its box.
     let attachments = self_attachments(&self_worlds, &others);
     let riders: HashSet<u32> = others
         .iter()
@@ -922,9 +921,6 @@ fn update_character_shadows(
     let mut mount_bounds = None;
     if !high_setting {
         mount_bounds = attachments.mount.and_then(|mount| bounds.remove(&mount));
-        if let Some(rod) = attachments.rod {
-            bounds.remove(&rod);
-        }
     }
 
     let self_id = self_worlds.single().ok().map(|world| world.id);
@@ -1027,13 +1023,14 @@ fn update_character_shadows(
         {
             continue;
         }
-        let is_chair = attachments.chair == Some(entity);
+        // The own rod and chair are separate actors with a silhouette each.
+        let is_own_prop = [attachments.rod, attachments.chair].contains(&Some(entity));
         let own = is_self || attachments.holds(entity);
         if high && !own && !in_view.contains(&entity) {
             continue;
         }
         let drawn = box_corners(min, max);
-        let named = is_self || is_chair || roster == Some(&RosterShadow::Silhouette);
+        let named = is_self || is_own_prop || roster == Some(&RosterShadow::Silhouette);
         let corners = if named {
             drawn
         } else {
@@ -2063,28 +2060,45 @@ mod tests {
     /// (docs/ground-shadow-attached-readings-reference-implement-084c-w418-20261225.json,
     /// "own chocobo, low sun, overhead camera").
     #[test]
-    fn the_ridden_mount_and_own_rod_join_the_self_silhouette() {
-        use kuluu_render_actors::fishing_rod::rod_actor_id;
+    fn the_ridden_mount_joins_the_self_silhouette() {
         use kuluu_render_actors::scene::mount_actor_id;
         let mut world = floor_world(SHADOWS_NORMAL);
         let (player, self_mesh) = actor_at_origin(&mut world, SELF_ID, 1.0);
         world.entity_mut(player).insert(IsSelf);
-        let rod_mesh = actor_at_origin(&mut world, rod_actor_id(SELF_ID), 1.0).1;
         let other_mount_mesh = actor_at_origin(&mut world, mount_actor_id(OTHER_ID), 1.0).1;
-        let other_rod_mesh = actor_at_origin(&mut world, rod_actor_id(OTHER_ID), 1.0).1;
         run_ground_shadows(&mut world);
         let layers = silhouette_layers(&world, player);
         assert!(on(&world, self_mesh, &layers));
-        assert!(on(&world, rod_mesh, &layers));
 
         let mount_mesh = actor_at_origin(&mut world, mount_actor_id(SELF_ID), 1.0).1;
         run_ground_shadows(&mut world);
         assert_eq!(live_silhouettes(&world), HashSet::from([player]));
         assert!(on(&world, mount_mesh, &layers));
-        assert!(on(&world, rod_mesh, &layers));
-        for mesh in [self_mesh, other_mount_mesh, other_rod_mesh] {
+        for mesh in [self_mesh, other_mount_mesh] {
             assert_eq!(world.get::<RenderLayers>(mesh), None);
         }
+    }
+
+    /// The player's rod is a separate actor with a silhouette and frame of its own, sized by
+    /// its own box, so its line is not cut at the player's frame
+    /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json,
+    /// "fishing rod or chair of the own player").
+    #[test]
+    fn the_own_rod_casts_a_silhouette_of_its_own_under_normal() {
+        use kuluu_render_actors::fishing_rod::rod_actor_id;
+        let mut world = floor_world(SHADOWS_NORMAL);
+        let (player, self_mesh) = actor_at_origin(&mut world, SELF_ID, 1.0);
+        world.entity_mut(player).insert(IsSelf);
+        let (rod, rod_mesh) = actor_at_origin(&mut world, rod_actor_id(SELF_ID), 1.0);
+        let other_rod_mesh = actor_at_origin(&mut world, rod_actor_id(OTHER_ID), 1.0).1;
+        run_ground_shadows(&mut world);
+        assert_eq!(live_silhouettes(&world), HashSet::from([player, rod]));
+        let player_layers = silhouette_layers(&world, player);
+        let rod_layers = silhouette_layers(&world, rod);
+        assert!(on(&world, self_mesh, &player_layers));
+        assert!(!on(&world, rod_mesh, &player_layers));
+        assert!(on(&world, rod_mesh, &rod_layers));
+        assert_eq!(world.get::<RenderLayers>(other_rod_mesh), None);
     }
 
     /// The character selection screen names one actor for the silhouette, at any Config Shadows
