@@ -781,6 +781,13 @@ const OP_LANGUAGE_CODE: u8 = 0x9C;
 /// What 0x9C stores for the English client, whose region value is 1
 /// (reference handler 0x100ba100; runtime/portable/gamecore_slots.c slot 421).
 const LANGUAGE_CODE_ENGLISH: i32 = 2;
+/// 0xB1: a value from the client's settings word into the +2 operand, picked by the sub byte.
+/// Only [`CLIENT_WORD_CONSTANT`] is written; the settings the other subs read are not identified
+/// (docs/event-client-word-opcodes-reference-implement-084c-w570-20261225.md).
+const OP_CLIENT_WORD: u8 = 0xB1;
+/// The 0xB1 sub that stores 1 whatever the client's settings are.
+const CLIENT_WORD_CONSTANT: u8 = 2;
+const CLIENT_WORD_DEST_OFS: usize = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
@@ -5044,6 +5051,12 @@ impl EventVm {
                 }
                 OP_LANGUAGE_CODE => {
                     self.setworkofs(1, LANGUAGE_CODE_ENGLISH, 0);
+                    self.advance(op);
+                }
+                OP_CLIENT_WORD => {
+                    if self.byte_at(1) == CLIENT_WORD_CONSTANT {
+                        self.setworkofs(CLIENT_WORD_DEST_OFS, 1, 0);
+                    }
                     self.advance(op);
                 }
                 crate::opcode_meta::OP_CHOCOBO_RACE_DATA => {
@@ -11574,6 +11587,19 @@ mod tests {
         let mut e = vm(vec![OP_LANGUAGE_CODE, dest[0], dest[1], OP_END], vec![]);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(2), LANGUAGE_CODE_ENGLISH);
+    }
+
+    /// 0xB1 sub 2 stores 1 and steps 4; the subs that read unidentified settings leave the
+    /// operand alone and step the same width.
+    #[test]
+    fn client_word_sub_two_stores_one() {
+        let dest = (WORK_ZONE_BASE as u16 + 2).to_le_bytes();
+        for (sub, stored) in [(CLIENT_WORD_CONSTANT, 1), (0, 0), (1, 0)] {
+            let mut e = vm(vec![OP_CLIENT_WORD, sub, dest[0], dest[1], OP_END], vec![]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.work_zone(2), stored, "sub {sub}");
+            assert_eq!(e.exec_pointer(), 4, "sub {sub}");
+        }
     }
 
     /// 0x9D case 5 writes through a table of work operands in the event data
