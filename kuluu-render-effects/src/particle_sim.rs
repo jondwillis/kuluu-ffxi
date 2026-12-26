@@ -1049,6 +1049,10 @@ struct LiveGenerator {
     // Next unique id for a particle of this generator (child generators reference their parent
     // particle by it; ids only need to be unique within one generator).
     next_particle_id: u64,
+    // The first particle id with no update since its birth.
+    first_newborn_id: u64,
+    // The first particle id that this tick leaves undrawn.
+    undrawn_from_id: u64,
     // Child-generator indices whose parent particle was reaped this tick, drained by the tick
     // system after advance. The reaper removes these with the parent.
     dead_child_gens: Vec<usize>,
@@ -1310,6 +1314,31 @@ fn varied_life(g: &mut LiveGenerator) -> f32 {
 }
 
 impl LiveGenerator {
+    fn updates_at_birth(&self) -> bool {
+        !self.auto_run
+            && !self.weather_container
+            && self.parent.is_none()
+            && self.child_label.is_none()
+    }
+
+    // A continuous generator replaces its element at once. When the reference first draws the
+    // replacement is not established, so it stays drawn from its birth.
+    fn hold_back_newborns(&mut self) {
+        self.undrawn_from_id = if self.def.continuous {
+            u64::MAX
+        } else {
+            self.first_newborn_id
+        };
+    }
+
+    // The elements to draw this tick. The newest elements are at the end.
+    fn drawn_elements(&self) -> &[Particle] {
+        let drawn = self
+            .particles
+            .partition_point(|p| p.id < self.undrawn_from_id);
+        &self.particles[..drawn]
+    }
+
     // A world-space generator primed to emit on its first tick (research/xim
     // ParticleGenerator.kt emit starts framesUntilNextParticle at 0); spawn sites override
     // the fields their kind sets.
@@ -1381,6 +1410,8 @@ impl LiveGenerator {
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
+            first_newborn_id: 0,
+            undrawn_from_id: u64::MAX,
             dead_child_gens: Vec::new(),
             detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
@@ -3931,16 +3962,25 @@ pub fn tick_particle_simulator(
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     let tracing = trace.is_some_and(|t| t.0);
     // A first child update can itself give birth to parents, so this runs once per nesting level.
-    while instantiate_child_generators(
-        &mut sim,
-        frames,
-        &mut commands,
-        &mut meshes,
-        tracing,
-        &mut trace_writer,
-        &mut sfx_writer,
-        &mut distortion,
-    ) {}
+    let mut instantiate = |sim: &mut ParticleSimulator| {
+        while instantiate_child_generators(
+            sim,
+            frames,
+            &mut commands,
+            &mut meshes,
+            tracing,
+            &mut trace_writer,
+            &mut sfx_writer,
+            &mut distortion,
+        ) {}
+    };
+    let first_new_child = sim.generators.len();
+    instantiate(&mut *sim);
+    update_births(&mut sim, first_new_child, frames);
+    instantiate(&mut *sim);
+    for g in &mut sim.generators {
+        g.hold_back_newborns();
+    }
 }
 
 fn sync_halo_suppression(
@@ -4864,7 +4904,11 @@ fn emitter_position(g: &LiveGenerator) -> Vec3 {
 
 // Where each movement element is before an update, in its frame's axes. Empty for other billboard
 // types and for an update of no time.
-fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
+fn movement_positions(
+    g: &LiveGenerator,
+    elements: std::ops::Range<usize>,
+    frames: f32,
+) -> Vec<Vec3> {
     let movement = matches!(
         g.def.billboard,
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
@@ -4872,9 +4916,8 @@ fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
     if !movement || frames <= 0.0 {
         return Vec::new();
     }
-    g.particles
+    g.particles[elements]
         .iter()
-        .take(len)
         .map(|p| track_local(g, p, particle_progress(p)))
         .collect()
 }
@@ -4883,8 +4926,8 @@ fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
 // whatever moved it, not its velocity
 // (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element matrices
 // per update").
-fn store_motion(g: &mut LiveGenerator, positions_before: Vec<Vec3>) {
-    for (i, before) in positions_before.into_iter().enumerate() {
+fn store_motion(g: &mut LiveGenerator, first: usize, positions_before: Vec<Vec3>) {
+    for (i, before) in (first..).zip(positions_before) {
         let p = &g.particles[i];
         let moved = track_local(g, p, particle_progress(p)) - before;
         let motion = particle_frame(g, p).rotation * moved;
@@ -4892,96 +4935,8 @@ fn store_motion(g: &mut LiveGenerator, positions_before: Vec<Vec3>) {
     }
 }
 
-fn advance_generator(g: &mut LiveGenerator, frames: f32) {
-    if g.hidden {
-        g.particles.clear();
-        return;
-    }
-    let pre_age = g.age_frames;
-    g.age_frames += frames;
-
-    // research/xim ParticleGenerator.kt emit — completed particles are swept
-    // before emission, so a continuous singleton re-emits the same tick its
-    // predecessor expires.
-    reap_expired(g);
-
-    // Particles emitted below were born during this tick, so the ageing pass must not charge them
-    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
-    // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
-    // sweep it before it ever renders.
-    let pre_emit_len = g.particles.len();
-
-    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
-    if matches!(g.emission, EmissionClock::Legacy) {
-        apply_emission_rate(g, pre_age);
-    }
-    let clock_blocked = apply_clock_emission_rate(g);
-
-    // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
-    let singleton = g.def.is_singleton();
-    // FFXiMain.dll 30261102_0 (0x1004a595): a generator whose age has reached its window emits
-    // nothing more, whether or not it ever emitted.
-    let window_open = pre_age < emit_window_end(g);
-    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
-    if g.hand_off_emissions > 0 {
-        emit_hand_off(g);
-    } else if singleton {
-        // `age_frames <= frames` already pins this to the first tick, so the emit window must not
-        // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
-        // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
-        if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
-            // An element life of 0 has no time limit, for the auto-run zone billboards (the
-            // sun, the moon, the sea) and for a routine stage alike. A routine template with
-            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
-            // gives the same unbounded life. The element stands until a dampen ends it, as
-            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
-            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
-            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
-            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
-            // docs/routine-auto-run-generator-observations-20261129.json.
-            let bounded = g.emit_window_frames.max(g.def.max_life_frames);
-            let life = if g.def.max_life_frames < 0.0 {
-                g.def.max_life_frames
-            } else if bounded <= 0.0 {
-                f32::INFINITY
-            } else {
-                bounded.max(1.0)
-            };
-            emit(g, life);
-        }
-    } else if emit_window_end(g) <= 0.0 {
-        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
-        if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
-        {
-            for _ in 0..emission_count(g) {
-                let life = varied_life(g);
-                emit(g, life);
-            }
-        }
-    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
-        advance_ordinary_emission(g, pre_age, frames);
-    } else if emitting {
-        g.emit_accum += frames;
-        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
-            // research/xim ParticleGenerator.kt emit — a continuous-singleton
-            // generator holds one live particle and re-emits the moment it
-            // expires (the accumulator stays primed, capped to one period).
-            if g.def.continuous && !g.particles.is_empty() {
-                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
-                break;
-            }
-            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
-            g.emit_jitter = emission_jitter(g);
-            for _ in 0..emission_count(g) {
-                let life = varied_life(g);
-                emit(g, life);
-                if g.def.continuous {
-                    break;
-                }
-            }
-        }
-    }
-
+// Ages the given elements by one update and runs their per-element updaters.
+fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, frames: f32) {
     let accel = g
         .def
         .accel
@@ -4994,9 +4949,9 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
     // the only integrator of the position transform's velocity).
     let position_updater = g.def.position_updater;
-    let positions_before = movement_positions(g, pre_emit_len, frames);
+    let positions_before = movement_positions(g, elements.clone(), frames);
     let uv_scroll = Vec2::from_array(g.def.uv_scroll);
-    for p in g.particles.iter_mut().take(pre_emit_len) {
+    for p in &mut g.particles[elements.clone()] {
         p.age_frames += frames;
         // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
@@ -5106,7 +5061,135 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             }
         }
     }
-    store_motion(g, positions_before);
+    store_motion(g, elements.start, positions_before);
+}
+
+// The reference draws no element before its first update. An element of a routine generator gets
+// that update in its birth frame. So do the elements of a child generator that is born with such
+// an element, and the parent's update then drives the child generator a second time. Zone,
+// weather and later child elements wait for the next frame. The step is at most one reference
+// update, so a long frame cannot end an element that nothing has drawn
+// (docs/particle-newborn-first-update-static-read-implement-084c-w661-20261226.json).
+fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f32) {
+    if frames <= 0.0 {
+        return;
+    }
+    let step = frames.min(REFERENCE_TICK_FRAMES);
+    for index in 0..sim.generators.len() {
+        let g = &sim.generators[index];
+        let parent_updated = g
+            .parent
+            .and_then(|(parent, id)| Some(id < sim.generators.get(parent)?.first_newborn_id));
+        if g.updates_at_birth() {
+            update_newborns(&mut sim.generators[index], step);
+        } else if index >= first_new_child && parent_updated == Some(true) {
+            refresh_child(sim, index, step);
+            advance_generator(&mut sim.generators[index], step);
+        }
+    }
+}
+
+fn update_newborns(g: &mut LiveGenerator, step: f32) {
+    let first = g.particles.partition_point(|p| p.id < g.first_newborn_id);
+    g.first_newborn_id = g.next_particle_id;
+    let newborns = first..g.particles.len();
+    if !newborns.is_empty() {
+        update_elements(g, newborns, step);
+    }
+}
+
+fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    g.first_newborn_id = g.next_particle_id;
+    if g.hidden {
+        g.particles.clear();
+        return;
+    }
+    let pre_age = g.age_frames;
+    g.age_frames += frames;
+
+    // research/xim ParticleGenerator.kt emit — completed particles are swept
+    // before emission, so a continuous singleton re-emits the same tick its
+    // predecessor expires.
+    reap_expired(g);
+
+    // Particles emitted below were born during this tick, so the ageing pass must not charge them
+    // the whole frame: at 30 fps retail that error is invisible, but one long frame (the blocking
+    // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
+    // sweep it before it ever renders.
+    let pre_emit_len = g.particles.len();
+
+    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
+    if matches!(g.emission, EmissionClock::Legacy) {
+        apply_emission_rate(g, pre_age);
+    }
+    let clock_blocked = apply_clock_emission_rate(g);
+
+    // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
+    let singleton = g.def.is_singleton();
+    // FFXiMain.dll 30261102_0 (0x1004a595): a generator whose age has reached its window emits
+    // nothing more, whether or not it ever emitted.
+    let window_open = pre_age < emit_window_end(g);
+    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
+    if g.hand_off_emissions > 0 {
+        emit_hand_off(g);
+    } else if singleton {
+        // `age_frames <= frames` already pins this to the first tick, so the emit window must not
+        // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
+        // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
+        if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
+            // An element life of 0 has no time limit, for the auto-run zone billboards (the
+            // sun, the moon, the sea) and for a routine stage alike. A routine template with
+            // life 0 keeps its source window of 0 (`routine_emit_window`), so a dur=0 stage
+            // gives the same unbounded life. The element stands until a dampen ends it, as
+            // model 2825's orb does until `kil1`/`efkl` and model 2941's `efon` singletons
+            // tm00/tm02 do until `efof` (reference census: age 0, no remaining frames).
+            // A stop also ends it (`ParticleSimulator::stop_generator_before`).
+            // Specs: docs/waypoint-activation-scheduler-observations-20261129.json,
+            // docs/routine-auto-run-generator-observations-20261129.json.
+            let bounded = g.emit_window_frames.max(g.def.max_life_frames);
+            let life = if g.def.max_life_frames < 0.0 {
+                g.def.max_life_frames
+            } else if bounded <= 0.0 {
+                f32::INFINITY
+            } else {
+                bounded.max(1.0)
+            };
+            emit(g, life);
+        }
+    } else if emit_window_end(g) <= 0.0 {
+        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
+        if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
+        {
+            for _ in 0..emission_count(g) {
+                let life = varied_life(g);
+                emit(g, life);
+            }
+        }
+    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
+        advance_ordinary_emission(g, pre_age, frames);
+    } else if emitting {
+        g.emit_accum += frames;
+        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
+            // research/xim ParticleGenerator.kt emit — a continuous-singleton
+            // generator holds one live particle and re-emits the moment it
+            // expires (the accumulator stays primed, capped to one period).
+            if g.def.continuous && !g.particles.is_empty() {
+                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
+                break;
+            }
+            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
+            g.emit_jitter = emission_jitter(g);
+            for _ in 0..emission_count(g) {
+                let life = varied_life(g);
+                emit(g, life);
+                if g.def.continuous {
+                    break;
+                }
+            }
+        }
+    }
+
+    update_elements(g, 0..pre_emit_len, frames);
     // Elements born this tick wait for their first update: a negative-life element stays
     // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
     reap_expired_within(g, pre_emit_len);
@@ -6509,7 +6592,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
         cam_pos: axial.then(|| cam.pos.to_array().map(spatial)),
         light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
-            .particles
+            .drawn_elements()
             .iter()
             .map(|p| {
                 let draw = particle_draw(g, p, clock);
@@ -6946,7 +7029,7 @@ fn rebuild_mesh_shifted(
     };
     let draw_basis = draw_basis_matrix(g, cam.rot);
 
-    for p in &g.particles {
+    for p in g.drawn_elements() {
         let draw = particle_draw(g, p, clock);
         // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
@@ -7846,6 +7929,8 @@ mod tests {
             frame_trail: FrameTrail::default(),
             child_factories: Vec::new(),
             next_particle_id: 0,
+            first_newborn_id: 0,
+            undrawn_from_id: u64::MAX,
             dead_child_gens: Vec::new(),
             detached_child_gens: Vec::new(),
             pending_expiry_spawns: Vec::new(),
@@ -18226,6 +18311,46 @@ mod tests {
         world.run_system_once(tick_particle_simulator).unwrap();
     }
 
+    fn newborn_world(mut g: LiveGenerator) -> World {
+        prime(&mut g);
+        child_test_world(ParticleSimulator {
+            generators: vec![g],
+            ..default()
+        })
+    }
+
+    #[test]
+    fn a_routine_element_takes_one_bounded_update_before_its_first_draw() {
+        const LONG_FRAME: f32 = 20.0;
+        const LIFE: f32 = 10.0;
+        for (frames, step) in [(1.0, 1.0), (2.0, 2.0), (LONG_FRAME, 2.0)] {
+            let mut world = newborn_world(live(def(LIFE, 1.0e9, 0), f32::MAX));
+            tick_world(&mut world, frames / ROUTINE_FPS);
+            let g = &world.resource::<ParticleSimulator>().generators[0];
+            let [p] = g.drawn_elements() else {
+                panic!("one drawn element after {frames} frames");
+            };
+            assert!((p.age_frames - step).abs() < 1e-3, "{}", p.age_frames);
+            let moved = p.pos - p.spawn_pos;
+            assert!(moved.distance(p.vel * step) < 1e-4, "{moved}");
+        }
+    }
+
+    #[test]
+    fn a_zone_element_is_first_drawn_after_its_first_update() {
+        let mut g = live(def(60.0, 1.0e9, 0), f32::MAX);
+        g.auto_run = true;
+        let mut world = newborn_world(g);
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+        let g = &world.resource::<ParticleSimulator>().generators[0];
+        assert_eq!((g.particles.len(), g.drawn_elements().len()), (1, 0));
+        assert_eq!(g.particles[0].age_frames, 0.0);
+        tick_world(&mut world, 2.0 / ROUTINE_FPS);
+        let g = &world.resource::<ParticleSimulator>().generators[0];
+        assert_eq!(g.drawn_elements().len(), 1);
+        assert!((g.particles[0].age_frames - 2.0).abs() < 1e-3);
+    }
+
     fn child_test_world(sim: ParticleSimulator) -> World {
         let mut world = World::new();
         // Messages<T> has no FromWorld, so the bare test world inserts it for the SfxEvent writer.
@@ -18834,7 +18959,7 @@ mod tests {
     // g007, which carries 0x47, 0x48 and 0x49).
     #[test]
     fn expiry_burst_copies_the_dying_element() {
-        const PARENT_LIFE: f32 = 1.5;
+        const PARENT_LIFE: f32 = 2.5;
         let mut pd = def(PARENT_LIFE, 30.0, 0);
         pd.init_velocity = [2.0, 0.0, 0.0];
         pd.init_color = [0.5, 0.25, 0.125, 1.0];

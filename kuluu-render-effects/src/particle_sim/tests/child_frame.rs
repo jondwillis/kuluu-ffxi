@@ -149,7 +149,7 @@ fn child_offsets(world: &World) -> Vec<Vec3> {
 }
 
 // The casting-hand stars `gn21` to `gn23`: each star stays where it was born while its parent
-// moves on, and the first one is born with the parent.
+// moves on. The first one is born with the parent, and the parent's birth update bears the next.
 #[test]
 fn a_position_copying_child_leaves_a_trail_from_its_own_base() {
     const BASE: [f32; 3] = [0.0, 0.1, 0.0];
@@ -168,8 +168,8 @@ fn a_position_copying_child_leaves_a_trail_from_its_own_base() {
     for ticks in 1..=4 {
         tick_world(&mut world, TICK / ROUTINE_FPS);
         let offsets = child_offsets(&world);
-        assert_eq!(offsets.len(), ticks);
-        for (offset, expected) in offsets.iter().zip(expected(ticks)) {
+        assert_eq!(offsets.len(), ticks + 1);
+        for (offset, expected) in offsets.iter().zip(expected(ticks + 1)) {
             assert!(offset.distance(expected) < 1e-3, "{offset} {expected}");
         }
     }
