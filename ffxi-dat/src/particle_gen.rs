@@ -407,6 +407,11 @@ const BILLBOARD_EULER_ZYX: u16 = 0x0200;
 // The element scales along its parent's axes after it rotates; without the bit it scales its own
 // axes first (same source, "Element matrices per update").
 const BILLBOARD_SCALE_AFTER_ROTATION: u16 = 0x0002;
+// BillBoardType is bits 6..8; types 1 and 2 are the movement types, and bit 0x01 turns either
+// into a streak (same source, "Element matrices per update").
+const BILLBOARD_TYPE_SHIFT: u16 = 6;
+const BILLBOARD_TYPE_MASK: u16 = 0x0007;
+const BILLBOARD_STREAK: u16 = 0x0001;
 
 // research/xim ParticleInitializers.kt read — the billboard-type ladder over the same word,
 // tested in this order. Retail keeps the modes distinct: a `Camera` particle keeps a world
@@ -765,6 +770,9 @@ pub struct ParticleGeneratorDef {
     /// Billboard word bit 0x02: the element rotates and then scales (column form `S * R`), not
     /// the reverse. It holds for every draw class.
     pub scale_after_rotation: bool,
+    /// A movement billboard with billboard word bit 0x01: the element's x runs along its motion
+    /// and its y is square to the motion and the view axis.
+    pub movement_streak: bool,
     // The spawn spread applied to every emitted particle; None puts them all on one point.
     pub position_variance: Option<PositionVariance>,
 
@@ -1724,6 +1732,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) element_projection: bool,
     pub(crate) euler_zyx: bool,
     pub(crate) scale_after_rotation: bool,
+    pub(crate) movement_streak: bool,
     pub(crate) position_variance: Option<PositionVariance>,
     pub(crate) spherical_full: Option<SphericalPositionVarianceFull>,
     pub(crate) continuous: bool,
@@ -1967,6 +1976,7 @@ impl ParticleGeneratorDef {
             element_projection: s.element_projection,
             euler_zyx: s.euler_zyx,
             scale_after_rotation: s.scale_after_rotation,
+            movement_streak: s.movement_streak,
             position_variance: s.position_variance,
             spherical_full: s.spherical_full,
             continuous: s.continuous,
@@ -2199,6 +2209,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut element_projection = false;
     let mut euler_zyx = false;
     let mut scale_after_rotation = false;
+    let mut movement_streak = false;
     let mut position_variance = None;
     let mut spherical_full = None;
     let mut kind_byte = 0u8;
@@ -2348,6 +2359,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
                 euler_zyx = bb & BILLBOARD_EULER_ZYX != 0;
                 scale_after_rotation = bb & BILLBOARD_SCALE_AFTER_ROTATION != 0;
+                movement_streak = bb & BILLBOARD_STREAK != 0
+                    && matches!((bb >> BILLBOARD_TYPE_SHIFT) & BILLBOARD_TYPE_MASK, 1 | 2);
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
@@ -3429,6 +3442,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             element_projection,
             euler_zyx,
             scale_after_rotation,
+            movement_streak,
             position_variance,
             spherical_full,
             continuous,
@@ -5629,6 +5643,27 @@ mod tests {
             let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
             assert_eq!(def.euler_zyx, zyx, "{word:04x}");
             assert_eq!(def.scale_after_rotation, scale_after, "{word:04x}");
+        }
+    }
+
+    // Words 0x41 (the crit flash, hit1 g140) and 0x81 are streaks; 0xC1 is the aim type.
+    #[test]
+    fn billboard_bit_0x01_makes_a_movement_type_a_streak() {
+        for (word, streak) in [
+            (0x0041u16, true),
+            (0x0241, true),
+            (0x0081, true),
+            (0x0040, false),
+            (0x0001, false),
+            (0x00C1, false),
+        ] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            // The word opens the payload, after the four opcode bytes.
+            setup[4..6].copy_from_slice(&word.to_le_bytes());
+            let mut body = build(&setup, 1, 1);
+            body.extend_from_slice(&SEC2_TERMINATOR);
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert_eq!(def.movement_streak, streak, "{word:04x}");
         }
     }
 

@@ -1470,6 +1470,8 @@ struct Particle {
     // The 0x08/0x41 relative-velocity portion in the integration frame, negated by 0x67
     // (research/xim Particle.kt getTotalVelocity keeps it apart from the 0x02 velocity).
     rel_vel: Vec3,
+    // Movement billboards only: the displacement of the last update, in the mesh frame.
+    motion: Option<Vec3>,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
@@ -3576,7 +3578,7 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     let batched_sheet = is_batched_sheet(def);
     // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
     // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
-    // its basis from its velocity (`movement_orientation`).
+    // its basis from its displacement (`movement_basis`).
     let derived_basis = matches!(
         def.billboard,
         ParticleBillboard::Xz | ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
@@ -4744,6 +4746,36 @@ fn out_of_emit_range(g: &LiveGenerator, eye: Vec3, zone_draw: f32) -> Option<boo
     Some(cull.out_of_range(eye.distance(emitter), zone_draw))
 }
 
+// Where each movement element is before an update, in its frame's axes. Empty for other billboard
+// types and for an update of no time.
+fn movement_positions(g: &LiveGenerator, len: usize, frames: f32) -> Vec<Vec3> {
+    let movement = matches!(
+        g.def.billboard,
+        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    );
+    if !movement || frames <= 0.0 {
+        return Vec::new();
+    }
+    g.particles
+        .iter()
+        .take(len)
+        .map(|p| track_local(g, p, particle_progress(p)))
+        .collect()
+}
+
+// The movement billboard's direction source: the element's displacement over this update, from
+// whatever moved it, not its velocity
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element matrices
+// per update").
+fn store_motion(g: &mut LiveGenerator, positions_before: Vec<Vec3>) {
+    for (i, before) in positions_before.into_iter().enumerate() {
+        let p = &g.particles[i];
+        let moved = track_local(g, p, particle_progress(p)) - before;
+        let motion = particle_frame(g, p).rotation * moved;
+        g.particles[i].motion = Some(motion);
+    }
+}
+
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     if g.hidden {
         g.particles.clear();
@@ -4846,6 +4878,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
     // the only integrator of the position transform's velocity).
     let position_updater = g.def.position_updater;
+    let positions_before = movement_positions(g, pre_emit_len, frames);
     let uv_scroll = Vec2::from_array(g.def.uv_scroll);
     for p in g.particles.iter_mut().take(pre_emit_len) {
         p.age_frames += frames;
@@ -4957,6 +4990,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             }
         }
     }
+    store_motion(g, positions_before);
     // Elements born this tick wait for their first update: a negative-life element stays
     // live until the next tick's pre-emit sweep ends it (dwfc.5.3).
     reap_expired_within(g, pre_emit_len);
@@ -5544,6 +5578,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         spin,
         negate_rotation_y,
         rel_vel: rel_vel * g.vel_basis,
+        motion: None,
         osc,
         id,
         child_gens: Vec::new(),
@@ -6271,6 +6306,8 @@ struct ParticleKey {
     factor_rgb: [i32; 3],
     factor_alpha: i32,
     rotation: [i32; 3],
+    // A movement billboard's direction: an element that stops turns without moving.
+    heading: Option<[i32; 3]>,
     // A batched element's age: its sub-particles move with it while the element stays put.
     cloud_age: Option<i32>,
     // The element's own UV-translate: it scrolls per element, so it keys per element.
@@ -6376,6 +6413,9 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(drawn_alpha(&draw, m)),
                     rotation: p.rotation.to_array().map(spatial),
+                    heading: p
+                        .motion
+                        .map(|m| m.normalize_or_zero().to_array().map(spatial)),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
                 }
@@ -6493,23 +6533,51 @@ fn axial_camera_rotation(particle_world: Vec3, cam_pos: Vec3, vel_basis: Vec3) -
     Quat::from_axis_angle(left, angle) * Quat::from_rotation_y(-m.z.atan2(m.x))
 }
 
-// research/xim Particle.kt applyMovementOrientation — the Movement billboard's world basis from its
-// velocity (identity while the element stands still). The rotateY post-multiply lands leftmost in
-// column convention because GLDrawer uploads xim's row-major matrices untransposed. `vel_basis` is an
-// involution, so a Bevy-space velocity folds into the DAT frame the template lives in.
-fn movement_orientation(movement: Vec3) -> Quat {
-    const AXIS_ALIGNED_Y: f32 = 0.999;
+// The movement billboard's basis in the DAT frame. An element that has had no update yet has no
+// displacement, and takes its velocity. `vel_basis` is an involution, so it folds a mesh-frame
+// vector back into the DAT frame the template lives in.
+fn movement_basis(g: &LiveGenerator, p: &Particle, cam: CameraView) -> Mat3 {
+    let motion = p
+        .motion
+        .unwrap_or_else(|| particle_frame(g, p).rotation * p.vel)
+        * g.vel_basis;
+    if g.def.movement_streak {
+        return streak_basis(motion, cam.rot * Vec3::Z * g.vel_basis);
+    }
+    let horizontal = g.def.billboard == ParticleBillboard::MovementHorizontal;
+    Mat3::from_quat(movement_orientation(motion, horizontal))
+}
+
+// Maps local +X onto `movement`, pitch first and then yaw; type 2 (`horizontal`) has no pitch
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Element matrices
+// per update"). No movement gives the identity.
+fn movement_orientation(movement: Vec3, horizontal: bool) -> Quat {
     if movement.length_squared() == 0.0 {
         return Quat::IDENTITY;
     }
-    let m = movement.normalize();
-    if m.y.abs() >= AXIS_ALIGNED_Y {
-        return Quat::from_rotation_z(m.y.signum() * std::f32::consts::FRAC_PI_2);
-    }
-    let left = Vec3::Y.cross(m).normalize();
-    let up = m.cross(left).normalize();
-    let angle = -up.dot(Vec3::Y).clamp(-1.0, 1.0).acos() * m.y.signum();
-    Quat::from_rotation_y(-m.z.atan2(m.x)) * Quat::from_axis_angle(left, angle)
+    let flat = movement.x.hypot(movement.z);
+    let yaw = if flat == 0.0 {
+        0.0
+    } else {
+        movement.z.atan2(movement.x)
+    };
+    let pitch = if horizontal {
+        0.0
+    } else {
+        movement.y.atan2(flat)
+    };
+    Quat::from_rotation_y(-yaw) * Quat::from_rotation_z(pitch)
+}
+
+// Billboard word bit 0x01 with a movement type: x runs along the motion and y is square to the
+// motion and to the axis toward the camera, so a flat quad turns its face to the viewer (same
+// source). No movement gives the identity.
+fn streak_basis(movement: Vec3, toward_camera: Vec3) -> Mat3 {
+    let Some(x) = movement.try_normalize() else {
+        return Mat3::IDENTITY;
+    };
+    let y = movement.cross(toward_camera).normalize_or_zero();
+    Mat3::from_cols(x, y, Vec3::Z.cross(x))
 }
 
 /// The camera as the element math of `g` sees it, in the frame its mesh is built in.
@@ -6539,7 +6607,7 @@ struct ElementOrient {
     /// The element's own Euler rotation.
     spin: Quat,
     /// The billboard basis that applies after the element's own scale and rotation.
-    basis: Quat,
+    basis: Mat3,
     /// A screen billboard's camera rotation, and the DAT-to-view flip it applies after `spin`.
     screen: Option<(Quat, Vec3)>,
     world_basis: bool,
@@ -6613,24 +6681,15 @@ fn element_orient(
         ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
     let basis = if axial {
-        axial_camera_rotation(draw.world, eye, g.vel_basis)
+        Mat3::from_quat(axial_camera_rotation(draw.world, eye, g.vel_basis))
     } else if g.orientation.is_some() {
-        Quat::IDENTITY
+        Mat3::IDENTITY
     } else if movement_bb {
-        let mut velocity = particle_frame(g, p).rotation * p.vel;
-        if g.def.point_list_updater && g.tracks.point_path.is_some() {
-            let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
-            velocity += draw.world - track_position(g, p, previous);
-        }
-        let mut vel_dat = velocity * g.vel_basis;
-        if g.def.billboard == ParticleBillboard::MovementHorizontal {
-            vel_dat.y = 0.0;
-        }
-        movement_orientation(vel_dat)
+        movement_basis(g, p, cam)
     } else {
         // A screen billboard keeps the element's full Euler: hit1's g010 authors a ±π
         // z-variance, so its burst fans out into a starburst.
-        Quat::IDENTITY
+        Mat3::IDENTITY
     };
     // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
     // generator's FFXI->Bevy basis (the same flip on origin/velocity, matching
@@ -7370,6 +7429,7 @@ mod tests {
             element_projection: false,
             euler_zyx: false,
             scale_after_rotation: false,
+            movement_streak: false,
             position_variance: None,
             spherical_full: None,
             continuous: false,
@@ -9445,6 +9505,7 @@ mod tests {
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
+                motion: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -10712,6 +10773,7 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
+            motion: None,
             color_transform: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
@@ -10875,6 +10937,7 @@ mod tests {
                 spin: Vec3::ZERO,
                 negate_rotation_y: false,
                 rel_vel: Vec3::ZERO,
+                motion: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -12077,6 +12140,7 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
+            motion: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -12880,17 +12944,96 @@ mod tests {
         assert!(after.distance(turned * scale) < 1e-5, "{after}");
     }
 
-    // research/xim Particle.kt applyMovementOrientation through GLDrawer's untransposed upload — pin
-    // the full basis by its images of the local axes so both order and sign show up.
     #[test]
-    fn movement_orientation_matches_the_viewers_fold() {
-        assert_eq!(movement_orientation(Vec3::ZERO), Quat::IDENTITY);
-        let vertical = movement_orientation(Vec3::new(0.0, -1.0, 0.0));
-        assert!((vertical - Quat::from_rotation_z(-std::f32::consts::FRAC_PI_2)).length() < 1e-5);
-        let q = movement_orientation(Vec3::new(0.0, -0.4472136, 0.8944272));
-        assert!((q * Vec3::X - Vec3::Z).length() < 1e-4);
-        assert!((q * Vec3::Y - Vec3::new(-0.4472136, 0.8944272, 0.0)).length() < 1e-4);
-        assert!((q * Vec3::Z - Vec3::new(-0.8944272, -0.4472136, 0.0)).length() < 1e-4);
+    fn movement_orientation_maps_local_x_onto_the_motion() {
+        assert_eq!(movement_orientation(Vec3::ZERO, false), Quat::IDENTITY);
+        for m in [
+            Vec3::X,
+            Vec3::Z,
+            Vec3::new(0.3, 0.5, 0.8),
+            Vec3::new(-0.5, -0.4, 0.2),
+        ] {
+            let x = movement_orientation(m, false) * Vec3::X;
+            assert!(x.distance(m.normalize()) < 1e-4, "{m}: {x}");
+            let flat = movement_orientation(m, true) * Vec3::X;
+            let want = Vec3::new(m.x, 0.0, m.z).normalize();
+            assert!(flat.distance(want) < 1e-4, "{m}: {flat}");
+        }
+        let down = movement_orientation(Vec3::new(0.0, -1.0, 0.0), false);
+        assert!((down * Vec3::X).distance(Vec3::NEG_Y) < 1e-4);
+    }
+
+    // One movement element, born at the origin and not yet updated.
+    fn movement_element(mut d: ParticleGeneratorDef) -> LiveGenerator {
+        d.camera_billboard = false;
+        d.billboard = ParticleBillboard::Movement;
+        let mut g = live(d, 100.0);
+        emit(&mut g, 60.0);
+        g.stopped = true;
+        g
+    }
+
+    // The element's drawn local +X without its own Euler: where the movement basis puts it.
+    fn drawn_heading(g: &LiveGenerator) -> Vec3 {
+        let orient = drawn_orient(g);
+        orient.apply(orient.spin.inverse() * Vec3::X)
+    }
+
+    // A position track moves the element up while its velocity points along x.
+    #[test]
+    fn movement_billboard_follows_the_displacement_not_the_velocity() {
+        let mut d = def(60.0, 1.0, 0);
+        d.init_velocity = [1.0, 0.0, 0.0];
+        d.position_updater = false;
+        let mut g = movement_element(d);
+        g.tracks.position_y = Some(ffxi_dat::particle_gen::KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 4.0)],
+        });
+        advance(&mut g, 1.0);
+        let heading = drawn_heading(&g);
+        assert!(heading.distance(Vec3::Y) < 1e-4, "{heading}");
+    }
+
+    // A velocity without sec3 0x02 moves nothing, so the basis is the identity.
+    #[test]
+    fn movement_billboard_of_a_still_element_has_no_basis() {
+        let mut d = def(60.0, 1.0, 0);
+        d.init_velocity = [0.0, 1.0, 0.0];
+        d.position_updater = false;
+        let mut g = movement_element(d);
+        advance(&mut g, 1.0);
+        let heading = drawn_heading(&g);
+        assert!(heading.distance(Vec3::X) < 1e-5, "{heading}");
+    }
+
+    #[test]
+    fn velocity_rotation_updater_turns_a_movement_billboard_with_the_motion() {
+        let mut d = def(100.0, 1.0, 0);
+        d.camera_billboard = false;
+        d.billboard = ParticleBillboard::Movement;
+        let mut g = turning_velocity(d);
+        advance(&mut g, 1.0);
+        advance(&mut g, 1.0);
+        let heading = drawn_heading(&g);
+        let motion = g.particles[0].vel.normalize();
+        assert!(heading.distance(motion) < 1e-4, "{heading} {motion}");
+    }
+
+    // A streak element moving along +x with the camera on +z: x along the motion, the quad plane
+    // facing the camera.
+    #[test]
+    fn streak_billboard_runs_along_the_motion_and_faces_the_camera() {
+        let mut d = def(60.0, 1.0, 0);
+        d.init_velocity = [1.0, 0.0, 0.0];
+        d.movement_streak = true;
+        let mut g = movement_element(d);
+        advance(&mut g, 1.0);
+        let orient = drawn_orient(&g);
+        let (x, y) = (orient.apply(Vec3::X), orient.apply(Vec3::Y));
+        assert!(x.distance(Vec3::X) < 1e-5, "{x}");
+        assert!(y.distance(Vec3::NEG_Y) < 1e-5, "{y}");
+        assert!(x.cross(y).dot(Vec3::Z).abs() > 1.0 - 1e-5);
     }
 
     // hi14's g140 shape: a Movement billboard whose ±π x-variance must fan the burst out of one ray —
@@ -14000,6 +14143,7 @@ mod tests {
             spin: Vec3::ZERO,
             negate_rotation_y: false,
             rel_vel: Vec3::ZERO,
+            motion: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
