@@ -4909,6 +4909,45 @@
    "bead": "kuluu-next-v0uln",
    "evidence": "docs/event-look-chase-clock-check-implement-d433-w140-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, own character before the event and in its shots",
+   "needs": [
+    "kuluu-next-f6s0.67.125"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
+   "bead": "kuluu-next-f6s0.67.125",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
+   "needs": [
+    "kuluu-next-f6s0.67.126"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
+   "bead": "kuluu-next-f6s0.67.126",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
+   "needs": [
+    "kuluu-next-f6s0.67.127"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.67.127",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
   }
  ]
 }
