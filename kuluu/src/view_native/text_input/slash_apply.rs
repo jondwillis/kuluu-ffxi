@@ -766,27 +766,19 @@ pub(super) fn apply_keybind_update(
 ) {
     match update {
         KeybindUpdate::Preset(preset) => {
-            let (new_bindings, save_result) = keybinds_state.apply_preset(preset);
-            *bindings = new_bindings;
+            *bindings = keybinds_state.apply_preset(preset);
             push_system_chat_line(
                 scene_state,
                 format!("/keybinds: preset → {}", preset.slug()),
             );
-            if let Err(e) = save_result {
-                push_system_chat_line(scene_state, format!("/keybinds: save failed: {e}"));
-            }
         }
         KeybindUpdate::Reset => {
             let preset = keybinds_state.persisted.preset;
-            let (new_bindings, save_result) = keybinds_state.apply_reset();
-            *bindings = new_bindings;
+            *bindings = keybinds_state.apply_reset();
             push_system_chat_line(
                 scene_state,
                 format!("/keybinds: reset to {} defaults", preset.slug()),
             );
-            if let Err(e) = save_result {
-                push_system_chat_line(scene_state, format!("/keybinds: save failed: {e}"));
-            }
         }
         KeybindUpdate::List => {
             push_system_chat_line(

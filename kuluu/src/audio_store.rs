@@ -112,17 +112,14 @@ pub fn load_or_default() -> (AudioMuteState, AudioStore) {
     (load_or_default_from(&store), store)
 }
 
-/// The state `store` holds, or the defaults when its file is missing or unreadable.
+/// The state `store` holds, or the defaults when its file is missing or damaged. A damaged file
+/// is set aside so the next save cannot replace it.
 pub fn load_or_default_from(store: &AudioStore) -> AudioMuteState {
     match store.load() {
         Ok(Some(state)) => state,
         Ok(None) => AudioMuteState::default(),
         Err(e) => {
-            tracing::warn!(
-                path = %store.path().display(),
-                error = %e,
-                "audio: parse failed; falling back to unmuted defaults",
-            );
+            crate::atomic_file::set_aside_damaged(store.path(), "audio", &e);
             AudioMuteState::default()
         }
     }

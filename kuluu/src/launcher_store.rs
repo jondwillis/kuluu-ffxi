@@ -375,28 +375,14 @@ fn default_path() -> Option<PathBuf> {
 }
 
 fn parse_store(path: &std::path::Path) -> Option<LauncherStore> {
-    match std::fs::read(path) {
-        Ok(bytes) => match serde_json::from_slice::<LauncherStore>(&bytes) {
-            Ok(store) => Some(store),
-            Err(e) => {
-                tracing::warn!(
-                    path = %path.display(),
-                    error = %e,
-                    "launcher_store: parse failed; using empty defaults",
-                );
-                None
-            }
-        },
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => {
-            tracing::warn!(
-                path = %path.display(),
-                error = %e,
-                "launcher_store: read failed; using empty defaults",
-            );
-            None
-        }
-    }
+    let parsed = match std::fs::read(path) {
+        Ok(bytes) => serde_json::from_slice::<LauncherStore>(&bytes).map_err(anyhow::Error::from),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(e) => Err(e.into()),
+    };
+    parsed
+        .map_err(|e| crate::atomic_file::set_aside_damaged(path, "launcher_store", &e))
+        .ok()
 }
 
 fn load_from(path: &std::path::Path) -> LauncherStore {

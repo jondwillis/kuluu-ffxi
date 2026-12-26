@@ -3,8 +3,8 @@
 //!
 //! The graphics file is loaded ahead of the window, which opens in the saved mode
 //! ([`LoadedGraphics`]). Every other domain loads when [`ClientConfigurationPlugins`] joins the
-//! app. The stores own their paths, formats and defaults. Disable a `*PersistencePlugin` member
-//! to run a domain read-only.
+//! app. The stores own their paths, formats and defaults, and keep a damaged file aside as
+//! `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
@@ -119,8 +119,6 @@ impl Plugin for AudioPersistencePlugin {
     }
 }
 
-/// The key bindings. Their consumers save through [`KeybindsStateRes`], so this domain has no
-/// separate persistence member.
 #[derive(Clone)]
 struct KeybindsConfigurationPlugin {
     bindings: Bindings,
@@ -150,6 +148,18 @@ impl Plugin for KeybindsConfigurationPlugin {
                 store: self.store.clone(),
                 persisted: self.persisted.clone(),
             });
+    }
+}
+
+pub(super) struct KeybindsPersistencePlugin;
+
+impl Plugin for KeybindsPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            crate::keybinds_store::persist_keybinds_on_change
+                .run_if(resource_exists::<KeybindsStateRes>),
+        );
     }
 }
 
@@ -205,6 +215,7 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(self.audio)
             .add(AudioPersistencePlugin)
             .add(self.keybinds)
+            .add(KeybindsPersistencePlugin)
             .add(self.pad)
             .add(OverlayRegistryPlugin)
             .add(crate::marker_store::MarkerStorePlugin)
@@ -301,25 +312,47 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
+    fn defaults_from_every_domain(path_of: impl Fn(&str) -> PathBuf, kept: bool) {
+        let check = |path: &Path| {
+            let mut aside = path.as_os_str().to_owned();
+            aside.push(".damaged");
+            let aside = PathBuf::from(aside);
+            assert!(!path.exists());
+            assert_eq!(aside.exists(), kept);
+            let _ = std::fs::remove_file(aside);
+        };
+        let path = path_of("graphics");
+        assert_eq!(
+            graphics(&path, &PlatformProfile::default(), false).settings,
+            GraphicsSettings::default()
+        );
+        check(&path);
+        let path = path_of("audio");
+        assert_eq!(
+            crate::audio_store::load_or_default_from(&AudioStore::new(&path)),
+            AudioMuteState::default()
+        );
+        check(&path);
+        let path = path_of("keybinds");
+        let (_, keys) = crate::keybinds_store::load_or_default_from(&KeybindsStore::new(&path));
+        assert_eq!(keys, PersistedKeybinds::from_preset(Preset::FIRST_RUN));
+        check(&path);
+        let path = path_of("pad");
+        assert_eq!(
+            crate::padbinds_store::load_or_default_from(&PadBindsStore::new(&path)),
+            PadBindings::retail()
+        );
+        check(&path);
+    }
+
     #[test]
-    fn a_missing_or_damaged_file_gives_the_defaults() {
-        for path in [tmp_path("absent"), damaged("damaged")] {
-            assert_eq!(
-                graphics(&path, &PlatformProfile::default(), false).settings,
-                GraphicsSettings::default()
-            );
-            assert_eq!(
-                crate::audio_store::load_or_default_from(&AudioStore::new(&path)),
-                AudioMuteState::default()
-            );
-            let (_, keys) = crate::keybinds_store::load_or_default_from(&KeybindsStore::new(&path));
-            assert_eq!(keys, PersistedKeybinds::from_preset(Preset::FIRST_RUN));
-            assert_eq!(
-                crate::padbinds_store::load_or_default_from(&PadBindsStore::new(&path)),
-                PadBindings::retail()
-            );
-            let _ = std::fs::remove_file(&path);
-        }
+    fn a_missing_file_gives_the_defaults() {
+        defaults_from_every_domain(tmp_path, false);
+    }
+
+    #[test]
+    fn a_damaged_file_gives_the_defaults_and_is_kept_aside() {
+        defaults_from_every_domain(damaged, true);
     }
 
     #[test]
@@ -381,6 +414,31 @@ mod tests {
             assert_eq!(audio_path.exists(), persist);
             let _ = std::fs::remove_file(&graphics_path);
             let _ = std::fs::remove_file(&audio_path);
+        }
+    }
+
+    #[test]
+    fn keybinds_are_written_only_with_their_persistence_member() {
+        for persist in [false, true] {
+            let path = tmp_path("persist-keybinds");
+            let persisted = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
+            let mut app = App::new();
+            app.add_plugins(KeybindsConfigurationPlugin {
+                bindings: persisted.clone().into_bindings(),
+                persisted,
+                store: KeybindsStore::new(&path),
+            });
+            if persist {
+                app.add_plugins(KeybindsPersistencePlugin);
+            }
+            app.update();
+            assert!(!path.exists(), "startup writes nothing");
+            app.world_mut()
+                .resource_mut::<KeybindsStateRes>()
+                .apply_preset(Preset::Standard);
+            app.update();
+            assert_eq!(path.exists(), persist);
+            let _ = std::fs::remove_file(&path);
         }
     }
 

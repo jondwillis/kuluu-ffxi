@@ -86,17 +86,14 @@ pub fn load_or_default() -> PadBindings {
     load_or_default_from(&PadBindsStore::new(path))
 }
 
-/// The bindings `store` holds, or the retail layout when its file is missing or unreadable.
+/// The bindings `store` holds, or the retail layout when its file is missing or damaged. A
+/// damaged file is set aside so the next save cannot replace it.
 pub fn load_or_default_from(store: &PadBindsStore) -> PadBindings {
     match store.load() {
         Ok(Some(pb)) => pb.into_bindings(),
         Ok(None) => PadBindings::retail(),
         Err(e) => {
-            tracing::warn!(
-                path = %store.path().display(),
-                error = %e,
-                "padbinds: parse failed; falling back to retail defaults",
-            );
+            crate::atomic_file::set_aside_damaged(store.path(), "padbinds", &e);
             PadBindings::retail()
         }
     }
