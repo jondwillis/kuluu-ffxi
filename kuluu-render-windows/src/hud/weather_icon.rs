@@ -237,7 +237,8 @@ fn glyph_parts() -> Vec<(WeatherGlyph, Node, f32)> {
             WeatherGlyph::Orb,
             Node {
                 border_radius: BorderRadius::MAX,
-                ..frac(0.08, 0.08, 0.84, 0.84)
+                // The reference snow orb fills its cell.
+                ..frac(0.0, 0.0, 1.0, 1.0)
             },
             0.0,
         ),
@@ -445,9 +446,10 @@ mod tests {
     }
 
     #[test]
-    fn wind_funnel_and_thunder_bolt_have_the_reference_proportions() {
+    fn orb_wind_funnel_and_thunder_bolt_have_the_reference_proportions() {
         // Reference icons at 1280x720, in fractions of their 16 px cell.
         for (glyph, reference) in [
+            (WeatherGlyph::Orb, (16.0 / 16.0, 16.0 / 16.0)),
             (WeatherGlyph::Funnel, (15.0 / 16.0, 16.0 / 16.0)),
             (WeatherGlyph::Bolt, (16.0 / 16.0, 16.0 / 16.0)),
         ] {
