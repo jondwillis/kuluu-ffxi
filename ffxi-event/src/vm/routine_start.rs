@@ -280,7 +280,10 @@ mod tests {
     fn a_later_start_in_the_run_decides() {
         let one_delta = updates_to_finish(&[], 60);
         let camera = start(CAMERA);
-        assert_eq!(updates_to_finish(&[camera.clone()], 60), one_delta - 1);
+        assert_eq!(
+            updates_to_finish(std::slice::from_ref(&camera), 60),
+            one_delta - 1
+        );
         assert_eq!(
             updates_to_finish(&[camera.clone(), motion_start()], 60),
             one_delta

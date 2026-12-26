@@ -821,6 +821,7 @@ impl Plugin for DistortionRingPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::camera::CameraProjection;
 
     fn vertex(world: Vec3) -> RingVertex {
         RingVertex {
@@ -932,7 +933,13 @@ mod tests {
         const LENS_DEPTH: f32 = 4.443;
         const BACK_DEPTH: f32 = LENS_DEPTH - 0.3;
         const NEAR: f32 = 0.1;
-        let clip_from_view = Mat4::perspective_infinite_reverse_rh(1.0, 16.0 / 9.0, NEAR);
+        let clip_from_view = PerspectiveProjection {
+            fov: 1.0,
+            aspect_ratio: 16.0 / 9.0,
+            near: NEAR,
+            ..default()
+        }
+        .get_clip_from_view();
         let lens = vertex(Vec3::new(0.5, 0.25, -LENS_DEPTH));
         let packed = |near_shift: f32| {
             let mut draws = DistortionRingDraws::default();
