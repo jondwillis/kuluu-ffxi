@@ -297,8 +297,10 @@ for i in 1 2 3 4 5 6 7 8; do
 done; wait'
 ```
 
-Lines go by the agent socket, as Say lines. `unchecked:` that an own Say line draws one row in the log. If it does
-not, start a reference and send the lines from it, as w3 did. Run the take twice.
+Checked (implement-d433-w62): an own Say line sent on the agent socket draws no row, and `/echo` typed by key-drive
+opens the input line, which moves the box. Send `!where` on the agent socket instead: each reply is one row.
+Measure with `artifacts/implement-d433-w62/a3/line_magick.py` (this Mac has no PIL or numpy), crop 500 900 540 695.
+Run the take twice.
 
 Measure with the w3 scripts:
 
@@ -601,7 +603,7 @@ A1 25, A2 35, A3 8, A4 15, B1 20, B2 10 minutes, plus 10 minutes of launches and
 - A1: run by implement-d433-w62; still open: motion files after a zone hop.
 - A2: re-entry by walking (the relaunch was used). Run by implement-d433-w62; its Kuluu captures ran 27.3 to
   28.0 FPS.
-- A3: that an own Say line makes a row; the `line.py` crop values.
+- A3: run by implement-d433-w62 (see the section).
 - A4: the motion fallback for a locked cursor; the sign of Kuluu pitch.
 - B1: the tcpdump container command; clear header bytes; event order around the idle status.
 - B2: the Selbina line text; departure legs other than 08:00.
