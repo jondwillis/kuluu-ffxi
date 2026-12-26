@@ -275,16 +275,16 @@
   },
   {
    "shot": "jugner-s-event-200",
-   "take": "20261225-01",
+   "take": "20261226-01",
    "result": "pass",
-   "load_1min": "3.8-6.3",
+   "load_1min": "2.7-4.1",
    "sync_offset_s": null,
    "sides": {
     "reference": {
-     "seconds": 35.97,
-     "fps": 28.53,
-     "content_fps": 28.53,
-     "max_gap_s": 0.0611,
+     "seconds": 35.95,
+     "fps": 29.1,
+     "content_fps": 29.1,
+     "max_gap_s": 0.0628,
      "excerpt_s": [
       9.0,
       45.0
@@ -292,10 +292,10 @@
      "use": "video"
     },
     "kuluu": {
-     "seconds": 35.98,
-     "fps": 29.83,
-     "content_fps": 29.83,
-     "max_gap_s": 0.0655,
+     "seconds": 35.96,
+     "fps": 28.14,
+     "content_fps": 28.14,
+     "max_gap_s": 0.0467,
      "excerpt_s": [
       9.0,
       45.0
@@ -303,39 +303,39 @@
      "use": "video"
     }
    },
-   "note": "Kuluu build d58be4bf0. Walk-in, 9-45 s. Sides filmed one at a time (!cs 200, Enter every 4 s from 14 s). Vana hour differs: Kuluu 16:45-17:55, reference 17:56-19:08, so the reference is darker and bluer. Event length about 142-143 s on both. No sound."
+   "note": "Walk-in with the first scene's actors. Kuluu build 9384f23fa, local server, one side at a time (Kuluu client burst, reference window recorder), !cs/startEvent 200 with Enter every 4 s from 14 s; Vana 10:00 at event start on both sides, about 11:00 at the end. No sound. Replaces the 20261225 takes (kuluu-next-f973j)."
   },
   {
    "shot": "jugner-s-event-200",
-   "take": "20261225-02",
+   "take": "20261226-02",
    "result": "pass",
-   "load_1min": "4.1-6.3",
+   "load_1min": "2.7-5.1",
    "sync_offset_s": null,
    "sides": {
     "reference": {
-     "seconds": 41.97,
-     "fps": 28.64,
-     "content_fps": 28.64,
-     "max_gap_s": 0.0612,
+     "seconds": 41.96,
+     "fps": 29.1,
+     "content_fps": 29.1,
+     "max_gap_s": 0.0633,
      "excerpt_s": [
-      20.0,
-      62.0
+      108.0,
+      150.0
      ],
      "use": "video"
     },
     "kuluu": {
-     "seconds": 41.97,
-     "fps": 29.11,
-     "content_fps": 28.52,
-     "max_gap_s": 0.0757,
+     "seconds": 41.96,
+     "fps": 28.31,
+     "content_fps": 28.15,
+     "max_gap_s": 0.0579,
      "excerpt_s": [
-      20.0,
-      62.0
+      7.9,
+      49.9
      ],
      "use": "video"
     }
    },
-   "note": "Kuluu build d58be4bf0. Ending and removal, 20-62 s of the second burst. Same runs as take 01. Kuluu draws no event actors in the Orc scenes (first 8 s of the excerpt): kuluu-next-yxn4.24. No sound."
+   "note": "Ending and removal, event seconds 106-148; the event ends at 142 s on both. Kuluu build 9384f23fa, local server, one side at a time (Kuluu client burst, reference window recorder), !cs/startEvent 200 with Enter every 4 s from 14 s; Vana 10:00 at event start on both sides, about 11:00 at the end. No sound. Kuluu from a second run of the event. Replaces the 20261225 takes (kuluu-next-f973j)."
   },
   {
    "shot": "feiyin-event-14",
