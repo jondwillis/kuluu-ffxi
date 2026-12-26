@@ -1017,6 +1017,8 @@ mod tests {
             sub_level: 24,
         };
         snapshot.received_clistatus_jobs = Some(jobs);
+        assert_eq!(binding(&snapshot), None);
+        snapshot.ability_recasts_received = true;
         assert_eq!(binding(&snapshot), Some((1, 24)));
         jobs.main_job = 16;
         jobs.main_level = 99;
