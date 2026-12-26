@@ -611,10 +611,10 @@
    "family": "hud",
    "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
    "status": "matched",
-   "reason": "Kuluu 102dc2e83 at 800x310: Book01-Book16 unbroken; the Commands menu at 640x240 stays under the party box.",
+   "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
    "bead": "kuluu-next-zqlo.31.161",
-   "evidence": "artifacts/implement-084c-w682/zqlo.31.161 artifacts/implement-084c-w653/t800_books_ref.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w703/s1.png, s4.png, s5.png vs artifacts/implement-084c-w653/t800_books_ref.png",
+   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "hud",

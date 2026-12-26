@@ -1813,12 +1813,12 @@
   {
    "family": "communication",
    "scenario": "Commands > Chat selector: Tell row steps through recent Tell names, kept per character (acq.dat); confirm starts Tell mode",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference observation 2026-12-26: Right steps the mode name, target and up to 8 recent names; confirm starts Tell mode; acq.dat keeps the list over a relogin. Kuluu showed only the current target and kept no list. The fix is not yet compiled or compared.",
+   "reason": "Order mode name (green), target (yellow), list newest first, wraps, duplicate kept; confirm opens an empty Tell input; acq.dat is 152 bytes and survives relogin and relaunch; Settings Save and Load restore the list. Name limits are covered by unit tests only.",
    "bead": "kuluu-next-0u71g",
-   "evidence": "docs/tell-names-observation-implement-084c-w692-20261226.md",
-   "identity": "084c-w692-tell-names"
+   "evidence": "artifacts/implement-084c-w703/tell_row_mode.png, tell_row_target.png, tell_row_relogin.png, tell_row_loaded.png, acq.dat vs docs/tell-names-observation-implement-084c-w692-20261226.md",
+   "identity": "084c-w703-3e710153b"
   }
  ]
 }

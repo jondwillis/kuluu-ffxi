@@ -1,0 +1,40 @@
+{
+ "actor": "implement-084c-w703",
+ "date": "2026-12-26",
+ "identity": {
+  "kuluu_commit": "3e710153b",
+  "game": "30261102_0",
+  "reference": "stored halves only (pin 4cb22de1 baseline)"
+ },
+ "evidence": "artifacts/implement-084c-w703/",
+ "results": {
+  "kuluu-next-vxne.91": {
+   "verdict": "passes",
+   "scene": "zone 291 still camera and the character-list backdrop at 960x720, 1280x720, 1680x720: equal-height centre crops match best at horizontal scale 1.0, against 0.75 to 1.333",
+   "limit": "the 0.948 factor itself was not measured live; unit tests and the stored camera row cover it",
+   "config": "Misc. 2 and title Config have no Background Aspect Ratio row; Down from Keyboard Size lands on Key Assignment, Down from Logout Destination on Gamepad; help follows"
+  },
+  "kuluu-next-0u71g": {
+   "verdict": "passes",
+   "row": "Tell mode name (green), target (yellow), list newest first (white), wraps",
+   "store": "acq.dat 152 bytes, written at zone change and logout; same list after relogin and relaunch; Settings Load restores it",
+   "not_run": "online partner delivery, the ninth name and the 16 letter limit (unit tests)"
+  },
+  "kuluu-next-f6s0.18.59": {
+   "verdict": "passes",
+   "wrap": "rows break after W12, W24, W36 and W48, the same as artifacts/implement-084c-w653/ail_p1_ref.png; lines do not wrap earlier than the reference",
+   "marker": "after the last word of row 4, no overlap",
+   "not_run": "frameless long-line wrap; second Enter after a last paged segment on the reference"
+  },
+  "kuluu-next-f6s0.23.1.6": {
+   "verdict": "passes",
+   "gifts": "WHM, BLM, SMN: toggle, header, combo totals, rows, four-digit points, both arrows, one line per name; Job Points and Merit Points lists unchanged"
+  },
+  "kuluu-next-zqlo.31.161": {
+   "verdict": "passes",
+   "800x310": "Book01-Book16 over Target and Solo; Commands menu over Target",
+   "640x240": "Commands menu under the party box, as docs/hud-draw-order-reference-implement-d433-w74-20261225.json records",
+   "not_run": "dialog or Delivery window over the list"
+  }
+ }
+}

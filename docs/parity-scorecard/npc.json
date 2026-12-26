@@ -4950,22 +4950,22 @@
   {
    "family": "npc",
    "scenario": "Event message wrapped continuation lines stay inside the log window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 and 01b8d8a1f at 1280x720: wrapped lines 2 and 4 of message 8168 clip at the right edge (W25, W50). The reference wraps inside the window.",
+   "reason": "Wrapped lines 2 to 5 of message 8168 stay inside the window and break at the reference's words.",
    "bead": "kuluu-next-f6s0.18.59",
-   "evidence": "artifacts/implement-084c-w682/f6s0.18.59 artifacts/implement-084c-w653/ail_p1_ref.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w703/d1.png, d2.png vs artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "npc",
    "scenario": "Event message window: wrapped lines of long dialogue and the page marker stay inside the log window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 and control 01b8d8a1f: wrapped lines 2 and 4 of a long 'Name : text' message are cut at the window's right edge and the page marker overlaps the last word. The reference keeps every line and the marker inside the window.",
+   "reason": "At 1280x720 the four rows break at the same words as the reference frame; no glyph is clipped; the marker follows the last word of row 4; one confirm shows the rest and Q01/Q02.",
    "bead": "kuluu-next-f6s0.18.59",
-   "evidence": "artifacts/implement-084c-w682/f6s0.18.59/1_four_rows_marker.png artifacts/implement-084c-w653/ail_p1_ref.png",
-   "identity": "084c-w682-102dc2e83"
+   "evidence": "artifacts/implement-084c-w703/d1.png, d2.png vs artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "npc",
