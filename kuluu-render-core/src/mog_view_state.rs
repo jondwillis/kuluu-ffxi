@@ -55,8 +55,9 @@ pub struct MogLayoutView {
 
 impl MogLayoutView {
     /// Whether the view hides the placements that stand between a view from
-    /// above and the floor. Only the top-down view does (`FFXiMain.dll`
-    /// 30261102_0 VA 0x101D66A3). The tilted views showing them was not
+    /// above and the floor. Only the top-down view does (static reading
+    /// recorded with docs/mog-house-layout-view-paired-implement-d433-w9-20261225.json).
+    /// The tilted views showing them was not
     /// confirmed in a live frame.
     pub fn hides_roof(&self) -> bool {
         self.active && self.mode == LayoutViewMode::TopDown
