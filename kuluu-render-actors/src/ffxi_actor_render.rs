@@ -6703,18 +6703,17 @@ impl HeadLookPace {
 }
 
 /// An event look's chase (`FFXiMain.dll retail-2026-09` RVA 0x2AD6D..0x2ADB1): the direction from the neck
-/// to the point closes on the direction to the target by 1/32 per 30 FPS frame, and the point keeps its
-/// distance, so it never passes near the head. Retail takes one whole step per started frame, which at its
-/// paced 30 and 15 FPS is `frames` steps; a part frame here takes a part step, so a faster frame rate
-/// turns the head at the same speed.
-fn chase_about_neck(neck: Vec3, point: Vec3, target: Vec3, frames: f32) -> Vec3 {
+/// to the point closes on the direction to the target by 1/32 per routine frame, two of which pass in a
+/// 30 FPS frame, and the point keeps its distance, so it never passes near the head. The look's weight
+/// steps once in that time. A part frame takes a part step, so the frame rate does not change the speed.
+fn chase_about_neck(neck: Vec3, point: Vec3, target: Vec3, routine_frames: f32) -> Vec3 {
     let offset = point - neck;
     let (Some(mut direction), Some(toward)) =
         (offset.try_normalize(), (target - neck).try_normalize())
     else {
         return point;
     };
-    let mut left = frames;
+    let mut left = routine_frames;
     while left > 0.0 {
         let share = if left >= 1.0 {
             RETAIL_HEAD_LOOK_CHASE_FRACTION
@@ -6827,8 +6826,12 @@ impl HeadLook {
                     self.chased_pose += (target - self.chased_pose) * HEAD_LOOK_CHASE_FRACTION;
                 }
                 HeadLookPace::Event => {
-                    self.chased_pose =
-                        chase_about_neck(neck, self.chased_pose, target, elapsed_frames);
+                    self.chased_pose = chase_about_neck(
+                        neck,
+                        self.chased_pose,
+                        target,
+                        elapsed_frames * kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR,
+                    );
                 }
             }
         }
@@ -7317,7 +7320,7 @@ mod head_look_tests {
     }
 
     /// An event look opens at retail's 0.04 per frame (25 frames) and closes 1/32 of the gap between
-    /// the two directions, at the point's own distance.
+    /// the two directions twice per frame, at the point's own distance.
     #[test]
     fn an_event_look_opens_and_chases_at_retail_rates() {
         let target = Vec3::new(0.0, 0.0, 4.0);
@@ -7332,8 +7335,9 @@ mod head_look_tests {
             Vec3::ZERO,
         );
         assert!((head.weight - 0.04).abs() < 1e-6, "weight {}", head.weight);
-        let expected = Vec3::new(31.0, 0.0, 1.0).normalize() * distance;
-        assert!((head.chased_pose - expected).length() < 1e-4);
+        let once = Vec3::new(31.0, 0.0, 1.0).normalize();
+        let twice = (once * 31.0 + Vec3::Z).normalize();
+        assert!((head.chased_pose - twice * distance).length() < 1e-4);
         let mut open_frames = 1;
         while head.weight < 1.0 {
             head.advance(
@@ -7392,6 +7396,33 @@ mod head_look_tests {
             "event point moved to {event_world}, held {held_world}"
         );
         assert!((face.chased_pose - Vec3::new(4.0, -1.0, 0.5)).length() < 1e-5);
+    }
+
+    /// The reference's chased point after a model rebuild, in its own world axes, against the number of
+    /// weight steps taken by then (zone 252 event 189, actor 58;
+    /// docs/event-look-bend-gate-observations-implement-d433-w131-20261226.json).
+    #[test]
+    fn an_event_look_chases_as_fast_as_the_recorded_point() {
+        let neck = Vec3::new(-26.294, -0.954, -8.396);
+        let target = Vec3::new(-25.027, -1.028, -9.045);
+        for (updates, recorded) in [
+            (9, Vec3::new(20.55, -1.48, -12.91)),
+            (24, Vec3::new(18.19, -2.83, -23.64)),
+            (38, Vec3::new(16.57, -3.35, -27.68)),
+        ] {
+            let mut head = HeadLook {
+                chased_pose: Vec3::new(HEAD_LOOK_NEUTRAL_AHEAD, 0.0, 0.0),
+                weight: NEW_MODEL_EVENT_WEIGHT,
+                ..HeadLook::default()
+            };
+            for _ in 0..updates {
+                head.advance(true, Some(target), 1.0, HeadLookPace::Event, None, neck);
+            }
+            let off = (head.chased_pose - neck)
+                .angle_between(recorded - neck)
+                .to_degrees();
+            assert!(off < 1.5, "{off} deg off after {updates} updates");
+        }
     }
 
     /// Where a neck stands in pose space, for the event chase.
