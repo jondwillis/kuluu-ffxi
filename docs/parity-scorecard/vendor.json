@@ -781,6 +781,14 @@
    "bead": "kuluu-next-f6s0.28.9",
    "evidence": "artifacts/implement-084c-w592/shop; artifacts/guild-branches-survey-portal/sell-wolf-quantity.png",
    "identity": "084c-w592-91c4d761c"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop Sell price list at Kueh Igunahmori: title Guild Shop, 'Select from your inventory.' row, guild wares with the held one bright",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.27",
+   "evidence": "artifacts/implement-084c-w628/guild_sell_kueh_kuluu.png; reference artifacts/guild-branches-survey-portal/sell-list.png",
+   "identity": "084c-w628-3b8fe867c-local"
   }
  ]
 }

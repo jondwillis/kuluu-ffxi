@@ -31,6 +31,8 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 const LIST_WIDTH: f32 = 182.0;
 /// The count control's box, which the detail card yields room to.
 const QUANTITY_WIDTH: f32 = 112.0;
+/// Room between the count box and the detail card beside it.
+const DETAIL_STRIP_GAP: style::Length = style::Length::points(5.0);
 const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
 /// The Options box's header lines.
@@ -336,33 +338,69 @@ struct DetailIcon;
 #[derive(Component)]
 struct ViewHouseBadges;
 
-fn frame_at(left: Option<f32>, right: Option<f32>, top: f32, width: f32) -> Node {
-    let mut node = menu_frame().0;
-    node.position_type = PositionType::Absolute;
-    node.left = left.map_or(Val::Auto, Val::Px);
-    node.right = right.map_or(Val::Auto, Val::Px);
-    node.top = pt(top);
-    node.width = pt(width);
-    node.display = Display::None;
-    node
+/// The two panes with the detail strip under them.
+#[derive(Component)]
+struct StorageColumn;
+
+/// The count box and the detail card side by side. It ends the storage
+/// column beside a bank, and stands on the chat log for a read-only window.
+#[derive(Component)]
+struct DetailStrip;
+
+/// The Options box and the Switch list stand in the right menu column.
+fn place_right(node: &mut Node) {
+    node.width = style::space::PANEL_WIDTH.val();
+    node.margin = UiRect::top(style::space::WINDOW_TOP_INSET.val());
 }
 
-/// The container list and the Options box share the upper right corner.
-fn place_right(node: &mut Node) {
+/// The container list covers the Commands box, which stays behind it in the
+/// right menu column, so it takes no place in that column.
+fn cover_commands_box(node: &mut Node) {
     node.position_type = PositionType::Absolute;
-    node.right = pt(16.0);
-    node.top = pt(48.0);
+    node.right = style::space::PANEL_COLUMN_RIGHT.val();
+    node.top = style::space::BELOW_TOP_ROW
+        .plus(style::space::WINDOW_TOP_INSET)
+        .val();
     node.width = style::space::PANEL_WIDTH.val();
 }
 
-fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = item_ui::transparent_placeholder(&mut images);
-    for (surface, pane, left) in [
-        (Surface::Storage, StoragePane::Storage, 16.0),
-        (Surface::Inventory, StoragePane::Inventory, 200.0),
+    let column = commands
+        .spawn((
+            kuluu_render_core::components::InGameEntity,
+            StorageColumn,
+            HudPlace::at(HudRegion::LeftStack),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: style::space::GUTTER.val(),
+                margin: UiRect::top(style::space::WINDOW_TOP_INSET.val()),
+                display: Display::None,
+                ..default()
+            },
+            GlobalZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .id();
+    let panes = commands
+        .spawn((
+            ChildOf(column),
+            Node {
+                column_gap: style::space::GUTTER.val(),
+                align_items: AlignItems::FlexStart,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ))
+        .id();
+    for (surface, pane) in [
+        (Surface::Storage, StoragePane::Storage),
+        (Surface::Inventory, StoragePane::Inventory),
     ] {
-        let (_, bg, border) = menu_frame();
-        let mut node = frame_at(Some(left), None, 48.0, LIST_WIDTH);
+        let (mut node, bg, border) = menu_frame();
+        node.width = pt(LIST_WIDTH);
+        node.display = Display::None;
         node.padding = UiRect {
             left: pt(2.0),
             right: pt(2.0),
@@ -372,12 +410,12 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         node.row_gap = pt(0.0);
         commands
             .spawn((
-                kuluu_render_core::components::InGameEntity,
+                ChildOf(panes),
                 surface,
                 node,
                 bg,
                 border,
-                ZIndex(item_ui::WINDOW_Z),
+                GlobalZIndex(item_ui::WINDOW_Z),
             ))
             .with_children(|list| {
                 for slot in 0..list_view::LIST_ROWS {
@@ -406,7 +444,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             });
     }
     let (list, mut containers, bg, border) = menu_list::frame();
-    place_right(&mut containers);
+    cover_commands_box(&mut containers);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -415,7 +453,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             containers,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|list| {
             menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
@@ -432,7 +470,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             Surface::MoogleContainers,
             HudPlace::at(HudRegion::AboveChat),
             menu_list::frame(),
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|list| {
             menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
@@ -450,11 +488,12 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface::Options,
+            HudPlace::at(HudRegion::RightMenus),
             list,
             options,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|list| {
@@ -504,46 +543,57 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface::Switch,
+            HudPlace::at(HudRegion::RightMenus),
             list,
             switch,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|list| {
             menu_list::spawn_slots(list, SWITCH_ROWS, |_, _| {});
         });
     let (mut quantity, bg, border) = menu_frame();
-    quantity.position_type = PositionType::Absolute;
-    quantity.left = pt(16.0);
     quantity.width = pt(QUANTITY_WIDTH);
     quantity.min_height = pt(56.0);
-    quantity.top = pt(240.0);
     quantity.display = Display::None;
     quantity.align_items = AlignItems::Center;
     quantity.justify_content = JustifyContent::Center;
     quantity.padding = UiRect::axes(pt(14.0), pt(8.0));
+    let strip = commands
+        .spawn((
+            ChildOf(column),
+            kuluu_render_core::components::InGameEntity,
+            DetailStrip,
+            HudPlace::at(HudRegion::AboveChat),
+            Node {
+                align_items: AlignItems::FlexStart,
+                column_gap: DETAIL_STRIP_GAP.val(),
+                margin: UiRect::bottom(style::space::GUTTER.val()),
+                ..default()
+            },
+            GlobalZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .id();
     commands
         .spawn((
-            kuluu_render_core::components::InGameEntity,
+            ChildOf(strip),
             Surface::Quantity,
             quantity,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
     let (mut detail, bg, border) = detail_card_frame();
-    detail.position_type = PositionType::Absolute;
-    detail.left = pt(16.0);
-    detail.top = pt(240.0);
     detail.flex_direction = FlexDirection::Row;
     detail.column_gap = pt(DETAIL_ICON_GAP_PX);
     commands
         .spawn((
-            kuluu_render_core::components::InGameEntity,
+            ChildOf(strip),
             Surface::Detail,
             // Shown with every storage window, which the reference draws
             // without the compass and clock.
@@ -551,7 +601,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             detail,
             bg,
             border,
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
             Pickable::IGNORE,
         ))
         .with_children(|card| {
@@ -604,13 +654,17 @@ fn owned_projection<'a>(
 }
 
 /// Where the read-only window's detail strip rests: on the chat log while
-/// the log shows, else at the screen's lower margin. The reference draws it
-/// in both places (docs/storage-command-observations.json).
-fn read_only_detail_bottom(anchor: &CatalogueChatAnchor) -> f32 {
-    anchor
+/// the log shows, else over the log's place at the lower margin. The reference
+/// draws it in both places (docs/storage-command-observations.json).
+fn read_only_detail_region(anchor: &CatalogueChatAnchor) -> HudRegion {
+    if anchor
         .geometry
-        .and_then(|chat| Some(chat.viewport.y - chat.exposed_top? + 2.0))
-        .unwrap_or(16.0)
+        .is_some_and(|chat| chat.exposed_top.is_some())
+    {
+        HudRegion::AboveChat
+    } else {
+        HudRegion::OnChat
+    }
 }
 
 /// The Options box or the Switch list beside a bank window. The reference
@@ -661,17 +715,49 @@ fn options_list(surface: &Surface, view: &StorageView) -> MenuList {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn update_surface(
+    mut commands: Commands,
     screen: Res<ViewHouseScreen>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     chat: Res<CatalogueChatAnchor>,
     mut surfaces: Query<(&Surface, &mut Node, Option<&mut MenuList>), Without<ContainerRow>>,
     mut rows: Query<&mut ContainerRow>,
+    mut columns: Query<(Entity, &mut Node), (With<StorageColumn>, Without<Surface>)>,
+    strips: Query<(Entity, Option<&ChildOf>, &HudPlace), With<DetailStrip>>,
 ) {
     let level = owned_projection(mode.as_deref(), dynamic.as_deref());
     let projection = level.map(|(projection, _)| projection);
     let view = projection.and(screen.active.as_ref());
+    let read_only = view.is_some_and(|v| v.composition == StorageComposition::ReadOnly);
+    for (column, mut node) in &mut columns {
+        let display = if view.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        for (strip, parent, place) in &strips {
+            let in_column = parent.is_some_and(|parent| parent.parent() == column);
+            if !read_only {
+                if !in_column {
+                    commands.entity(strip).insert(ChildOf(column));
+                }
+                continue;
+            }
+            // The layout places a surface that has no parent.
+            if in_column {
+                commands.entity(strip).remove::<ChildOf>();
+            }
+            let region = read_only_detail_region(&chat);
+            if in_column || place.region != region {
+                commands.entity(strip).insert(HudPlace::at(region));
+            }
+        }
+    }
     for (surface, mut node, mut list) in &mut surfaces {
         let switch = view.and_then(|v| match v.options {
             Some(StorageOptionsFocus::Switch(row)) => Some(row),
@@ -739,20 +825,6 @@ fn update_surface(
         }
         let mut want = node.clone();
         want.display = if show { Display::Flex } else { Display::None };
-        if matches!(surface, Surface::Detail) {
-            let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
-            want.top = if bank { pt(240.0) } else { Val::Auto };
-            want.left = if view.is_some_and(|v| v.quantity.is_some()) {
-                pt(16.0 + QUANTITY_WIDTH + 5.0)
-            } else {
-                pt(16.0)
-            };
-            want.bottom = if bank {
-                Val::Auto
-            } else {
-                pt(read_only_detail_bottom(&chat))
-            };
-        }
         node.set_if_neq(want);
     }
     for mut row in &mut rows {
@@ -1765,15 +1837,43 @@ mod tests {
     fn the_read_only_detail_strip_rests_on_an_exposed_chat_log() {
         use super::super::catalogue_layout::CatalogueChatGeometry;
         let mut anchor = CatalogueChatAnchor::default();
-        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        assert_eq!(read_only_detail_region(&anchor), HudRegion::OnChat);
         anchor.geometry = Some(CatalogueChatGeometry {
             viewport: Vec2::new(1280.0, 720.0),
             exposed_top: None,
             collapsed_bottom: 704.0,
         });
-        assert_eq!(read_only_detail_bottom(&anchor), 16.0);
+        assert_eq!(read_only_detail_region(&anchor), HudRegion::OnChat);
         anchor.geometry.as_mut().unwrap().exposed_top = Some(540.0);
-        assert_eq!(read_only_detail_bottom(&anchor), 182.0);
+        assert_eq!(read_only_detail_region(&anchor), HudRegion::AboveChat);
+    }
+
+    /// The detail strip ends the storage column beside a bank and leaves it
+    /// for the chat log in a read-only window.
+    #[test]
+    fn the_detail_strip_leaves_the_column_only_for_a_read_only_window() {
+        let in_column = |app: &mut App| {
+            let world = app.world_mut();
+            let mut strips = world.query_filtered::<Option<&ChildOf>, With<DetailStrip>>();
+            let parent = strips
+                .single(world)
+                .expect("one strip")
+                .map(ChildOf::parent);
+            parent.is_some_and(|parent| world.get::<StorageColumn>(parent).is_some())
+        };
+        let mut app = presented_app(true);
+        for (composition, expected) in [
+            (StorageComposition::ReadOnly, false),
+            (StorageComposition::Bank, true),
+        ] {
+            {
+                let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+                screen.active.as_mut().unwrap().composition = composition;
+                screen.revision += 1;
+            }
+            app.update();
+            assert_eq!(in_column(&mut app), expected, "{composition:?}");
+        }
     }
 
     /// An inventory name is grey when the open container cannot take it.
@@ -1908,7 +2008,10 @@ mod tests {
         let world = app.world_mut();
         let mut places = world.query_filtered::<&HudPlace, With<Surface>>();
         assert_eq!(
-            places.iter(world).count(),
+            places
+                .iter(world)
+                .filter(|place| place.region == HudRegion::AboveChat)
+                .count(),
             1,
             "only the Moogle list follows the chat log"
         );

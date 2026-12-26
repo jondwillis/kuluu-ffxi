@@ -24,7 +24,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::ChatChannel;
 
 use super::chat_panel::ChatKind;
-use kuluu_render_core::graphics_settings::ChatLayout;
+use kuluu_render_core::hud_settings::ChatLayout;
 
 pub use kuluu_render_ui::config_ids::LogWindow;
 

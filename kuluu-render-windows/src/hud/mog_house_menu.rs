@@ -561,9 +561,8 @@ fn presentation(
 }
 
 /// The safe chooser opens over the Layout menu or a furnishing's menu, and the
-/// reference keeps that menu drawn behind it with Layout marked
-/// (artifacts/implement-084c-w412/02-mogsafe2-chooser.png). The chooser's frame
-/// carries only its own rows, so `opening` holds the last of those menus.
+/// reference keeps that menu drawn behind it with Layout marked. The chooser's frame carries only
+/// its own rows, so `opening` holds the last of those menus.
 fn keep_opening_menu(
     level: Option<MogHouseMenuLevel>,
     lower: &mut Option<MenuList>,
@@ -1290,8 +1289,7 @@ mod tests {
         assert!(choosers.iter(world).all(|covers| !covers));
     }
 
-    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png and the Layout
-    /// and Remove All frames of the reference draw these rows as pills.
+    /// The reference draws the chooser, Layout and Remove All rows as pills.
     #[test]
     fn the_layout_menus_and_their_safe_chooser_draw_pill_rows() {
         let labels =
@@ -1327,7 +1325,7 @@ mod tests {
         }
     }
 
-    /// artifacts/implement-084c-w412/02-mogsafe2-chooser.png: a furnishing's
+    /// As in the reference, a furnishing's
     /// menu stays behind the chooser it opened, with Layout marked.
     #[test]
     fn the_menu_that_opened_the_safe_chooser_stays_behind_it() {

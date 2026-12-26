@@ -137,7 +137,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
-                self.concierge_listing.clear();
+                self.clear_concierge();
 
                 self.logout_countdown = None;
                 self.death_homepoint_secs = None;
@@ -384,6 +384,7 @@ impl SessionState {
             | AgentEvent::TellReceived { .. }
             | AgentEvent::PartyCallCue { .. }
             | AgentEvent::SceneSummary { .. }
+            | AgentEvent::EntityList { .. }
             | AgentEvent::ActionStarted { .. }
             | AgentEvent::EntityEmoted { .. }
             | AgentEvent::EntityJumped { .. }
@@ -439,7 +440,7 @@ impl SessionState {
                 true
             }
             AgentEvent::ConciergeListed { packet } => {
-                packet.apply_to(&mut self.concierge_listing);
+                self.apply_concierge(packet);
                 true
             }
             AgentEvent::BlacklistRequested { op } => {
@@ -514,6 +515,18 @@ impl SessionState {
             | AgentEvent::MoogleJobMenuOpened => false,
             _ => unreachable!("apply_base_event routes no other event here"),
         }
+    }
+
+    fn clear_concierge(&mut self) {
+        self.concierge_listing.clear();
+        self.concierge_own_slot = None;
+    }
+
+    fn apply_concierge(&mut self, packet: &ffxi_proto::linkshell_concierge::ConciergePacket) {
+        if let ffxi_proto::linkshell_concierge::ConciergePacket::Header { own_slot } = *packet {
+            self.concierge_own_slot = own_slot;
+        }
+        packet.apply_to(&mut self.concierge_listing);
     }
 
     /// The target of a Talk that nothing has answered yet left view.
@@ -700,8 +713,7 @@ impl SessionState {
                     .find(|e| e.id == *id)
                     .map(|e| e.act_index)
                 {
-                    self.clear_entity_master(act_index);
-                    self.entity_masters.retain(|_, master| *master != act_index);
+                    self.forget_pet_ownership_of(act_index);
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -739,52 +751,6 @@ impl SessionState {
                     || seller_gone
                     || requester_gone
                     || talk_target_lost
-            }
-            AgentEvent::EntityPetSet {
-                owner_act_index,
-                pet_act_index,
-            } => {
-                let previous = self.entity_masters.len();
-                self.entity_masters.retain(|pet, master| {
-                    master != owner_act_index || Some(*pet) == *pet_act_index
-                });
-                let removed = self.entity_masters.len() != previous;
-                let inserted = pet_act_index.is_some_and(|pet| {
-                    self.entity_masters.insert(pet, *owner_act_index) != Some(*owner_act_index)
-                });
-                removed || inserted
-            }
-            AgentEvent::EntityMasterSet {
-                act_index,
-                master_act_index,
-            } => match master_act_index {
-                Some(master) => self.entity_masters.insert(*act_index, *master) != Some(*master),
-                None => {
-                    // Range exit keeps the 0x068 pet state; an explicit
-                    // master-zero for the own pet ends it.
-                    let own_pet_released = self
-                        .own_pet
-                        .as_ref()
-                        .is_some_and(|pet| pet.act_index == *act_index);
-                    if own_pet_released {
-                        self.own_pet = None;
-                    }
-                    self.clear_entity_master(*act_index) || own_pet_released
-                }
-            },
-            AgentEvent::OwnPetSynced { targid, pet } => {
-                let mut pet = pet.clone();
-                // A sync without a name slot keeps the name of the same pet.
-                if let (Some(next), Some(prev)) = (pet.as_mut(), self.own_pet.as_ref()) {
-                    if next.name.is_none() && next.act_index == prev.act_index {
-                        next.name.clone_from(&prev.name);
-                    }
-                }
-                let targid = pet.as_ref().map(|p| p.act_index).or(*targid);
-                let changed = self.self_pet_targid != targid || self.own_pet != pet;
-                self.self_pet_targid = targid;
-                self.own_pet = pet;
-                changed
             }
             AgentEvent::GeoIndiUpdated {
                 id,

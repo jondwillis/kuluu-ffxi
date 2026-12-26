@@ -894,6 +894,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
             // The reference draws no compass or clock in the send window.
             super::item_screen::CoversCompassClock,
             exchange_panes::root_node(),
+            GlobalZIndex(crate::hud::style::WINDOW_Z),
         ))
         .with_children(|root| {
             exchange_panes::spawn_upper(

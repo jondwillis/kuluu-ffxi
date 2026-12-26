@@ -2612,8 +2612,7 @@ mod tests {
         }
     }
 
-    /// Body bytes after the 4-byte header, from the reference capture
-    /// (artifacts/hud-baseline-20261028/party-packets, kuluu-next-5te).
+    /// Body bytes after the 4-byte header, from the reference capture.
     fn body(packet: &[u8]) -> &[u8] {
         &packet[4..]
     }
@@ -2815,7 +2814,7 @@ mod tests {
             .collect()
     }
 
-    /// Packets captured from the reference client (artifacts/mwmc3-a40b/packets.md).
+    /// Packets captured from the reference client.
     #[test]
     fn linkshell_message_requests_match_the_reference_capture() {
         use crate::state::AgentCommand;
@@ -2957,6 +2956,11 @@ mod tests {
         assert_eq!(
             build_subpacket_map_group(0x00f2, 230),
             [0xd2, 0x04, 0xf2, 0x00, 230, 0, 0, 0]
+        );
+        // The reference's own request off the wire.
+        assert_eq!(
+            build_subpacket_map_group(0x00f6, 230),
+            [0xd2, 0x04, 0xf6, 0x00, 0xe6, 0x00, 0x00, 0x00]
         );
     }
 

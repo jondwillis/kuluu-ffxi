@@ -21,7 +21,6 @@ pub(super) fn insert_dat_roots(
             .as_deref()
             .and_then(|root| ffxi_dat::search_regions::SearchAreas::read(root.root())),
     ));
-    world.insert_resource(kuluu_render::moon_material::MoonDatRoot(dat_root.clone()));
     world.insert_resource(kuluu_render::ui_element_atlas::UiElementDatRoot(
         dat_root.clone(),
     ));

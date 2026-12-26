@@ -1,0 +1,30 @@
+{
+ "beads": [
+  "kuluu-next-vfq67"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w610",
+ "question": "Why does the reference draw no ferry wake when the client enters Selbina with the ferry docked, while the Carpenters' Landing barge keeps its smoke?",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+  "ferry": "file 31008, ROM/62/117.DAT",
+  "barge": "file 31020"
+ },
+ "read_reference": [
+  "A ship sequence that began less than 600 frames ago starts at its first frame.",
+  "An older sequence starts with its age. Every stage before that age runs at once.",
+  "In that catch-up only stages 02, 03, 09, 1E, 26, 27, 3F, 57, 73 and 85 act. Stop stages (2D) and the others do nothing. A child routine catches up by the same rule.",
+  "A catch-up stage 02 that names an auto-run generator first ends the instance the ship already runs. It then starts a new one only if the generator is continuous, its elements have no life limit, or stage duration plus element life reaches the present frame.",
+  "A catch-up path stage (27) whose time is over before its first update ends without placing the ship."
+ ],
+ "read_dat": [
+  "Ferry: g001, g002, g003 and g03a in hune are its only auto-run particle generators. Arrival seq0 calls smv0 at frame 0, which names all four; it later calls sst1 and sst0, which stop them.",
+  "Barge: no sequence names smk1."
+ ],
+ "conclusion": "The catch-up of a docked arrival ends the four wake generators that the model load started and starts none. Nothing names smk1, so it keeps running. The separation is whether the ship's sequence names the generator.",
+ "not_established": [
+  "The missing hull. After the catch-up the ship stays at its wire position. The server source moves that position to the dock (9.294, -69.775) 20 s after arrival begins, so this rule alone predicts a hull at the pier, and the recorded reference frame shows none.",
+  "No live run has checked this rule in either client."
+ ],
+ "hull_measurement": "In the reference, enter Selbina more than 60 s after the ferry docks. Read whether the ship actor (npc 17793088) exists, its drawn position, its wire position, its hide flags and whether its model is attached. Repeat with a client that watched the arrival."
+}

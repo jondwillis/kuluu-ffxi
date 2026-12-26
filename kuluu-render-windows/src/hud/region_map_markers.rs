@@ -33,6 +33,21 @@ const HEROISM_HEIGHT: Length = Length::points(3.0);
 #[derive(Component)]
 pub(super) struct HeroismGauge;
 
+/// The parts of the sword over a Campaign area in battle, Kuluu-owned shapes drawn by
+/// [`spawn_battle_mark`].
+const SWORD_GUARD_WIDTH: Length = Length::points(10.0);
+const SWORD_GUARD_HEIGHT: Length = Length::points(3.0);
+const SWORD_BLADE_WIDTH: Length = Length::points(4.0);
+const SWORD_BLADE_LENGTH: Length = Length::points(14.0);
+const SWORD_GRIP_WIDTH: Length = Length::points(3.0);
+const SWORD_GRIP_LENGTH: Length = Length::points(5.0);
+/// Clockwise from point up, so the point is down and left and the hilt up and right.
+const SWORD_TURN_DEGREES: f32 = 225.0;
+
+/// The mark of a Campaign area in battle.
+#[derive(Component)]
+pub(super) struct BattleMark;
+
 /// The sprites of the Campaign map's four seats.
 const SPRITE_SAN_DORIA: u16 = 4;
 const SPRITE_BASTOK: u16 = 5;
@@ -193,6 +208,9 @@ impl RegionMarkerSet {
                     |area| owned_area_style(area.owner),
                 ),
             );
+            if area.is_some_and(|area| area.battle) {
+                spawn_battle_mark(parent, position);
+            }
             if let Some(area) = area.filter(|_| selected == Some(index)) {
                 spawn_heroism(parent, position, area.heroism);
             }
@@ -218,6 +236,54 @@ fn owned_area_style(owner: u8) -> MarkerStyle {
         label: style::theme::TEXT,
         crest: None,
     }
+}
+
+/// A sword across the area's marker, its point down and left, for the battle bit of s2c 0x071
+/// mode 2 (docs/campaign-research-20261202.md).
+fn spawn_battle_mark(map: &mut ChildSpawnerCommands, position: Vec2) {
+    let part = |width: Length, height: Val, color: Color| {
+        (
+            Node {
+                width: width.val(),
+                height,
+                flex_shrink: 0.0,
+                border: UiRect::all(Length::points(0.5).val()),
+                ..default()
+            },
+            BackgroundColor(color),
+            BorderColor::all(Color::BLACK.with_alpha(0.8)),
+        )
+    };
+    map.spawn(anchor(position)).with_children(|point| {
+        point
+            .spawn((
+                BattleMark,
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                UiTransform::from_rotation(Rot2::degrees(SWORD_TURN_DEGREES)),
+            ))
+            .with_children(|sword| {
+                sword.spawn(part(
+                    SWORD_BLADE_WIDTH,
+                    SWORD_BLADE_LENGTH.val(),
+                    style::theme::TEXT,
+                ));
+                sword.spawn(part(
+                    SWORD_GUARD_WIDTH,
+                    SWORD_GUARD_HEIGHT.val(),
+                    style::theme::COIN_EDGE,
+                ));
+                sword.spawn(part(
+                    SWORD_GRIP_WIDTH,
+                    SWORD_GRIP_LENGTH.val(),
+                    style::theme::COIN_FACE,
+                ));
+            });
+    });
 }
 
 fn spawn_heroism(map: &mut ChildSpawnerCommands, position: Vec2, heroism: u8) {

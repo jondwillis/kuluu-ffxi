@@ -7,7 +7,8 @@
 //! focus required. The same mechanism works in-game: systems that read raw
 //! keyboard events see the synthetic presses exactly like real key hits.
 //!
-//! Protocol — one JSON object per line:
+//! Protocol — one JSON object per line, and one reply line for each: a query's reading, or
+//! `{"ack":true}`, or `{"ack":false,"error":"..."}` (see `listener`):
 //!   {"key":"Enter"}          tap (press + release) a named or single-char key
 //!   {"key":"W","down":true}  press and HOLD (pair with up)
 //!   {"key":"W","up":true}    release a held key
@@ -89,7 +90,10 @@ mod input_injection;
 mod key_names;
 mod knob_query;
 #[cfg(test)]
+mod knob_query_tests;
+#[cfg(test)]
 mod layout_keys;
+mod listener;
 mod menu_stack;
 mod model_draws;
 mod particle_census;
@@ -118,6 +122,7 @@ use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use knob_query::knob_query_reply;
+pub use listener::serve_key_drive;
 pub use state_query::StateQuery;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -514,6 +519,10 @@ impl KeyMsg {
             "numpadsubtract" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
             "numpadmultiply" => (KeyCode::NumpadMultiply, Key::Character("*".into())),
+            // The spellings `scripts/pair_drive.py` takes.
+            "numpad-" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
+            "numpad+" => (KeyCode::NumpadAdd, Key::Character("+".into())),
+            "numpad*" => (KeyCode::NumpadMultiply, Key::Character("*".into())),
             "minus" => (KeyCode::Minus, Key::Character("-".into())),
             "equal" => (KeyCode::Equal, Key::Character("=".into())),
             // F-keys, PrintScreen and ScrollLock: the headless drive's reach into
@@ -640,83 +649,6 @@ async fn queued_state_query_response(
         Err(_) => failed_query::response(query, "timeout"),
     }
 }
-
-/// Bind and serve the `FFXI_STAIR_DRIVE`-style TCP listener. One JSON line per
-/// connection; each valid line enqueues one [KeyMsg]. A [`KNOB_QUERY`] line is answered on that
-/// connection instead. Malformed lines are skipped (the connection stays open over a typo).
-/// `knob_report` is this build's animation-room surface, or None when the room is not compiled in.
-pub async fn serve_key_drive(
-    addr: SocketAddr,
-    queue: Arc<Mutex<Vec<KeyMsg>>>,
-    knob_report: Option<serde_json::Value>,
-) {
-    let Ok(listener) = tokio::net::TcpListener::bind(addr).await else {
-        tracing::warn!(%addr, "FFXI_KEY_DRIVE bind failed");
-        return;
-    };
-    tracing::info!(%addr, "FFXI_KEY_DRIVE listening");
-    loop {
-        let Ok((sock, _)) = listener.accept().await else {
-            break;
-        };
-        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-        let (read_half, mut write_half) = sock.into_split();
-        let mut lines = BufReader::new(read_half).lines();
-        while let Ok(Some(line)) = lines.next_line().await {
-            if let Some(reply) = knob_query_reply(&line, knob_report.as_ref()) {
-                if write_half
-                    .write_all(format!("{reply}\n").as_bytes())
-                    .await
-                    .is_err()
-                {
-                    break;
-                }
-                continue;
-            }
-            match KeyMsg::from_json_line(&line) {
-                Some(KeyMsg::Query(query)) => {
-                    let reply = queued_state_query_response(
-                        &queue,
-                        query,
-                        std::time::Duration::from_secs(2),
-                    )
-                    .await;
-                    if write_half
-                        .write_all(format!("{reply}\n").as_bytes())
-                        .await
-                        .is_err()
-                    {
-                        break;
-                    }
-                }
-                Some(msg) => {
-                    if let Ok(mut q) = queue.lock() {
-                        q.push(msg);
-                    }
-                }
-                None => tracing::debug!(line = %line, "FFXI_KEY_DRIVE: unparseable line"),
-            }
-        }
-        if let Ok(mut q) = queue.lock() {
-            q.retain(|msg| {
-                !matches!(
-                    msg,
-                    KeyMsg::Injection(
-                        Request::Chord(_)
-                            | Request::PadConnect
-                            | Request::PadDisconnect
-                            | Request::PadButton(_, _)
-                            | Request::PadAxis(_, _)
-                    )
-                )
-            });
-            q.push(KeyMsg::Injection(Request::PeerReset));
-        }
-    }
-}
-
-#[cfg(test)]
-mod knob_query_tests;
 
 /// Optional typed outputs keep the input adapter usable without capture consumers.
 #[derive(bevy::ecs::system::SystemParam)]

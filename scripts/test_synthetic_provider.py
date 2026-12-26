@@ -4560,11 +4560,11 @@ class SynmobDynamicMob(unittest.TestCase):
     def run_synmob(self, modes, zone=270, insert_nil=False):
         lua = require_lua(self)
         mock_lua = (
-            "local out={} xi={objType={MOB=0},mobMod={NO_MOVE=11}} "
+            "local out={} xi={objType={MOB=0},mobMod={NO_MOVE=11,ROAM_DISTANCE=12}} "
             "local function mk() local m={} "
             "m.setAggressive=function(_,on) out[#out+1]='aggressive '..tostring(on) end "
             "m.setMobMod=function(_,mod,v) out[#out+1]='mobmod '..mod..' '..v end "
-            "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
+            "for _,n in ipairs({'setSpawn','setDropID','spawn','clearPath','setPos'}) do m[n]=function() out[#out+1]=n end end "
             "m.isSpawned=function() return false end "
             "m.setModelId=function(_,id,slot) out[#out+1]='model '..id..(slot and ' slot '..slot or '') end "
             "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
@@ -4614,7 +4614,9 @@ class SynmobDynamicMob(unittest.TestCase):
         for line, model in (('hold 2467', 'model 2467'), ('hold', None)):
             out = self.run_synmob([line])
             self.assertLess(out.index('aggressive false'), out.index('spawn'))
-            self.assertLess(out.index('mobmod 11 1'), out.index('spawn'))
+            # LSB's spawn wipes mob mods and starts a roam, so the pin and the placement follow it.
+            for after_spawn in ('mobmod 11 1', 'mobmod 12 0', 'clearPath', 'setPos'):
+                self.assertLess(out.index('spawn'), out.index(after_spawn))
             self.assertNotIn('enmity 1 1', out)
             self.assertEqual(model in out, model is not None)
         out = self.run_synmob(['368'])
@@ -4717,6 +4719,8 @@ class PinnedMobFixtures(unittest.TestCase):
             self.assertIn(needle, text)
         self.assertLess(text.index('setMobMod(xi.mobMod.NO_MOVE, 1)'), text.index('SpawnMob(mobId)'))
         self.assertLess(text.index('SpawnMob(mobId)'), text.index('mob:setPos('))
+        # LSB's spawn wipes mob mods, so the pin is applied again after it.
+        self.assertIn('holdStill(mob)', text[text.index('SpawnMob(mobId)'):text.index('mob:clearPath()')])
 
     def test_synpvp_sends_a_pc_to_pc_melee_action(self):
         item = provider.fixture(provider.load_registry(), 'synpvp-battle-action')

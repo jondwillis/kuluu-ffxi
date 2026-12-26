@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
+#[cfg(not(target_arch = "wasm32"))]
+use std::task::Poll;
 
 use bevy::light::FogVolume;
 use bevy::pbr::{DistanceFog, FogFalloff};
@@ -70,6 +72,9 @@ pub struct ZoneWeather {
     /// [`WeatherTransition`], blended into `current` and `area_current`.
     outgoing: Vec<OutgoingRecords>,
     direct_scene_light: bool,
+
+    /// The zone changed to `file_id` and its DAT is still being read, so `sets` is empty.
+    pub(crate) awaiting_dat: bool,
 }
 
 /// A weather fading out of the sky: its zone-wide and area records, selected
@@ -324,12 +329,18 @@ impl Plugin for WeatherPlugin {
         // unset, which is every consumer's existing no-records fallback
         // (kuluu-ehye).
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            (load_zone_weather, load_interior_weather, resolve_zone_area)
-                .chain()
-                .before(WeatherSampleSet),
-        );
+        {
+            crate::zone_dat::require_zone_dats(app);
+            app.add_systems(
+                Update,
+                (load_zone_weather, load_interior_weather, resolve_zone_area)
+                    .chain()
+                    .after(crate::zone_dat::ZoneDatSet)
+                    .before(WeatherSampleSet),
+            );
+            // A weather that changes in the frame the sets land is judged against those sets.
+            app.configure_sets(Update, WeatherTransitionSet.after(load_zone_weather));
+        }
 
         // kuluu-f1hk: remember the app's pre-weather backdrop so the fog
         // horizon painted by apply_zone_weather can be undone when no weather
@@ -385,6 +396,10 @@ pub fn sample_zone_weather(
     if let Some(record) = direct_light {
         zone_weather.current = Some(record);
         zone_weather.area_current = Some(record);
+        return;
+    }
+    // The last light stays while the new zone's DAT is read, which takes a few frames.
+    if zone_weather.awaiting_dat {
         return;
     }
     if zone_weather.sets.is_empty() {
@@ -548,34 +563,35 @@ pub fn load_zone_weather(
     scene_state: Res<SceneState>,
     mut zone_weather: ResMut<ZoneWeather>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<crate::zone_dat::ZoneDats>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let current = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    if current == zone_weather.file_id {
+    if current == zone_weather.file_id && !zone_weather.awaiting_dat {
         return;
     }
-    zone_weather.file_id = current;
-    zone_weather.sets = ZoneWeatherSets::default();
-    zone_weather.records.clear();
-    zone_weather.selected = None;
-    zone_weather.area_records.clear();
-    zone_weather.area_selected = None;
-    zone_weather.area = ZONE_WIDE_AREA;
-    zone_weather.outgoing.clear();
-    zone_weather.interior_file_id = None;
-    zone_weather.interior_areas.clear();
+    if current != zone_weather.file_id {
+        zone_weather.file_id = current;
+        zone_weather.sets = ZoneWeatherSets::default();
+        zone_weather.records.clear();
+        zone_weather.selected = None;
+        zone_weather.area_records.clear();
+        zone_weather.area_selected = None;
+        zone_weather.area = ZONE_WIDE_AREA;
+        zone_weather.outgoing.clear();
+        zone_weather.interior_file_id = None;
+        zone_weather.interior_areas.clear();
+        zone_weather.awaiting_dat = true;
+    }
 
-    let Some(file_id) = current else { return };
-
-    let Ok(location) = root.resolve(file_id) else {
+    let Poll::Ready(dat) = dats.poll(current) else {
         return;
     };
-    let path = location.path_under(root);
-    let Ok(bytes) = fs::read(&path) else { return };
-    zone_weather.sets = collect_zone_weather_sets(&bytes);
+    zone_weather.awaiting_dat = false;
+    let (Some(file_id), Some(dat)) = (current, dat) else {
+        return;
+    };
+    let _work = crate::zone_dat::MainThreadWork::start("zone_weather", current);
+    zone_weather.sets = collect_zone_weather_sets(dat.bytes());
 
     if !zone_weather.sets.is_empty() {
         let types: Vec<String> = {
@@ -610,6 +626,10 @@ pub fn load_interior_weather(
     let Some(root) = dat_root.get() else {
         return;
     };
+    // The zone's own sets replace the whole table when they land.
+    if zone_weather.awaiting_dat {
+        return;
+    }
     let interior = zone_weather
         .file_id
         .and(activation.and_then(|a| a.active()))
@@ -1089,6 +1109,38 @@ mod tests {
         let missing = ffxi_dat::mzb::area_resource_id_from_dir_name(b"ent4");
         let got = select_records(&sets, *b"suny", false, missing);
         assert_eq!(got[0].fog_landscape[0], 0.5);
+    }
+
+    #[test]
+    fn the_last_light_stays_until_the_new_sets_land() {
+        use crate::zone_dat::{app_awaiting_a_dat, land_empty_dat, ZoneDatSet};
+        let mut app = app_awaiting_a_dat();
+        app.add_message::<kuluu_render_core::snapshot::ToastEvent>()
+            .insert_resource(ZoneWeather {
+                sets: zone_and_area_sets(),
+                file_id: Some(1),
+                current: Some(WeatherRecord::default()),
+                ..Default::default()
+            })
+            .init_resource::<crate::weather_fx::CurrentWeather>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(
+                Update,
+                (load_zone_weather, sample_zone_weather)
+                    .chain()
+                    .after(ZoneDatSet),
+            );
+        for _ in 0..3 {
+            app.update();
+        }
+        let weather = app.world().resource::<ZoneWeather>();
+        assert!(weather.awaiting_dat && weather.sets.is_empty() && weather.current.is_some());
+        let file_id = land_empty_dat(&mut app);
+        let weather = app.world().resource::<ZoneWeather>();
+        assert_eq!(weather.file_id, Some(file_id));
+        assert!(!weather.awaiting_dat && weather.current.is_none());
     }
 
     // WeatherTransition.cpp WeatherTransition::FindPrevSound reads the beds off the zone's own `weat` resource, and

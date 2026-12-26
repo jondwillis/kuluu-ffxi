@@ -129,6 +129,8 @@ struct Vertex {
     // Only a specular element's mesh carries normals.
     @if(VERTEX_NORMALS) @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
+    // Only a zone-projected element's mesh carries its place in the ground square.
+    @if(VERTEX_UVS_B) @location(3) square: vec2<f32>,
     @location(4) factor: vec4<f32>,
     @location(5) color: vec4<f32>,
 };
@@ -140,6 +142,7 @@ struct VertexOutput {
     @location(2) color: vec4<f32>,
     @location(3) factor: vec4<f32>,
     @location(4) env_uv: vec2<f32>,
+    @location(5) square: vec2<f32>,
 };
 
 // The specular layer's texture coordinate. Like fixed-function texture generation, it is made
@@ -181,6 +184,11 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.uv = v.uv;
     out.color = v.color;
     out.factor = v.factor;
+    out.square = vec2<f32>(0.0);
+    @if(VERTEX_UVS_B)
+    {
+        out.square = v.square;
+    }
     out.env_uv = vec2<f32>(0.0);
     @if(VERTEX_NORMALS)
     {
@@ -296,6 +304,23 @@ fn stage1(s0: vec4<f32>, d: vec4<f32>, f: vec4<f32>) -> vec4<f32> {
     );
 }
 
+// The projected element class draws its mesh with the stage table into a target cleared to zero,
+// then lays the target on the ground. One layer of a source-alpha or additive mesh blend leaves
+// rgb * a and a * a in that target. The ground pass runs a grey 0x80 vertex colour with opaque
+// alpha through the textured D3m table, with the element's TEXTUREFACTOR still set. Its result is
+// the source of the ground blend, which ffxi_particle_material.rs for_def selects.
+// particle_sim/projected.rs sizes the footprint. A mesh that overlaps itself needs a real target:
+// its layers sum in the target before they multiply.
+// docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json.
+fn projected_ground(mesh: vec4<f32>, factor: vec4<f32>) -> vec4<f32> {
+    let stored_rgb = mesh.rgb * mesh.a;
+    let stored_alpha = min(STAGE_MODULATE_2X * mesh.a * mesh.a, 1.0);
+    return vec4<f32>(
+        min(STAGE_MODULATE_2X * stored_rgb * factor.rgb, vec3<f32>(1.0)),
+        min(STAGE_MODULATE_4X * stored_alpha * factor.a, 1.0),
+    );
+}
+
 fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
     return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
 }
@@ -307,6 +332,12 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+    @if(ZONE_PROJECTED)
+    {
+        if (max(abs(in.square.x), abs(in.square.y)) > 1.0) {
+            discard;
+        }
+    }
     // CMoD3m.cpp PrepDX clamps the doubled upload byte at 0xFF; D3m templates use byte/128.
     // SpriteSheet and MMB colours are already <= 1.0 (byte/255).
     let d = min(in.color, vec4<f32>(1.0));
@@ -320,29 +351,6 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let multiplier = encode_srgb(source.rgb) + vec3<f32>(alpha);
         return vec4<f32>(pow(multiplier, vec3<f32>(STORED_TO_LINEAR_GAMMA)), 0.0);
     }
-    // The projected element class does not draw the linked mesh. It draws the element into a
-    // cleared offscreen target, with the element colour as diffuse and alpha uploaded doubled.
-    // One MODULATE2X stage takes the stored texel, and SRCALPHA / ONE stores rgb * a, alpha a * a.
-    // The zone pass adds that texel again with SRCALPHA / ONE. Its grey 0x80 vertex colour keeps
-    // the colour, stage 1 multiplies it by twice the element colour, and the opaque vertex alpha
-    // doubles the texel alpha. The frame gains rgb * a * (2 * colour) * min(2 * a * a, 1) in
-    // stored bytes. particle_sim/projected.rs sizes the footprint.
-    // docs/zone-projected-footprint-observations-20261222.json records the measured passes.
-    // WESL flattens an `@if` block into this scope, so its names must stay unique here.
-    @if(ZONE_PROJECTED)
-    {
-        let projected_texel = textureSample(particle_texture, particle_sampler, in.uv);
-        let f = min(in.factor, vec4<f32>(1.0));
-        let rgb = min(STAGE_MODULATE_2X * f.rgb * encode_srgb(projected_texel.rgb), vec3<f32>(1.0));
-        let a = min(STAGE_MODULATE_2X * min(STAGE_MODULATE_2X * f.a, 1.0) * projected_texel.a, 1.0);
-        let fogged = apply_element_fog(vec4<f32>(srgb_to_linear(rgb), a), in.world_position.xyz, data.params.y);
-        let zone_factor = min(STAGE_MODULATE_2X * f.rgb, vec3<f32>(1.0));
-        let projected_add = encode_srgb(fogged.rgb) * zone_factor * a * min(STAGE_MODULATE_2X * a * a, 1.0);
-        @if(BYTE_SPACE_TARGET)
-        return vec4<f32>(projected_add, a);
-        @if(!BYTE_SPACE_TARGET)
-        return vec4<f32>(srgb_to_linear(projected_add), 0.0);
-    }
     let textured = data.params.w == PATH_D3M_TEXTURED || data.params.w == PATH_MMB_TEXTURED;
     // The reference runs the stage math on stored bytes. Alpha-blended textured sheets
     // therefore take the stored texel and linearise the result before fog, as
@@ -350,7 +358,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // On the byte-space target, additive textured sheets do the same. Elsewhere, additive
     // and subtractive sheets keep the sampled linear texel.
     var stored_stage = textured && data.params.x == PREMULTIPLY_NONE;
-    @if(BYTE_SPACE_TARGET)
+    @if(BYTE_SPACE_TARGET || ZONE_PROJECTED)
     {
         stored_stage = textured;
     }
@@ -373,6 +381,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var staged = stage1(stage0(d, texel, in.factor), d, in.factor);
     if (specular.params.x > 0.5) {
         staged = specular_add(staged, in.env_uv, in.factor, stored_stage);
+    }
+    @if(ZONE_PROJECTED)
+    {
+        staged = projected_ground(staged, in.factor);
     }
 
     // The textureless tables run their stage math on stored bytes too: the Shisai Kaboku
@@ -426,6 +438,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // value is exact over black, and somewhat darker than the gamma sum over lit geometry.
         if (data.params.w == PATH_MMB_UNTEXTURED_ADD) {
             return vec4<f32>(srgb_to_linear(color.rgb * color.a), 0.0);
+        }
+        @if(ZONE_PROJECTED)
+        {
+            return vec4<f32>(srgb_to_linear(encode_srgb(color.rgb) * color.a), 0.0);
         }
         @if(SOFT_LAMP_GLOW)
         return vec4<f32>(color.rgb * color.a / (vec3<f32>(1.0) + color.rgb * color.a), 0.0);

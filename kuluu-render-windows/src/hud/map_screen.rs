@@ -33,8 +33,10 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use kuluu_render_ui::list_cursor::ListViewport;
 
+mod widescan_dots;
 mod widescan_scroll;
 use kuluu_snapshot::SceneSnapshot;
+pub(crate) use widescan_dots::update_map_widescan_dots;
 pub use widescan_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, WidescanRow};
 
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -103,7 +105,9 @@ impl Plugin for MapScreenPresentationPlugin {
                 update_map_screen_markers
                     .after(crate::hud::widescan_tracking::WideScanTrackingSet)
                     .after(MapRouteChartSet),
-                update_map_widescan_dots.after(update_map_view),
+                update_map_widescan_dots
+                    .after(update_map_view)
+                    .after(update_map_screen_markers),
                 update_map_placed_markers.after(update_map_view),
                 update_map_self_marker.after(MapRouteChartSet),
                 animate_map_self_marker,
@@ -150,6 +154,37 @@ fn panel_region(mode: MapSubMode) -> HudRegion {
         HudRegion::AboveChat
     } else {
         HudRegion::RightMenus
+    }
+}
+
+/// The Wide Scan list's row pitch: two wrapped lines. A one-line name is
+/// centred in the same row, so a wrapped name reads as one entry.
+const WIDESCAN_ROW_PITCH: style::Length = menu_list::WRAPPED_LINE_HEIGHT.times(2.0);
+
+/// Frame padding right of the Markers list, narrow enough that its slot pills
+/// show a nine-letter member name and a cut marker name on one line.
+const MARKERS_END_PADDING: style::Length = style::Length::points(3.0);
+
+/// The panel's padding and row pitch in `mode`. The reference Wide Scan list
+/// runs its names from close to the left edge to the scrollbar, so it takes no
+/// side padding.
+fn panel_box(mode: MapSubMode) -> (UiRect, menu_list::RowPitch) {
+    let frame = crate::hud::chrome::menu_frame().0.padding;
+    if mode == MapSubMode::WideScan {
+        let padding = UiRect {
+            left: Val::ZERO,
+            right: Val::ZERO,
+            ..frame
+        };
+        (padding, menu_list::RowPitch(WIDESCAN_ROW_PITCH))
+    } else if mode == MapSubMode::Markers {
+        let padding = UiRect {
+            right: MARKERS_END_PADDING.val(),
+            ..frame
+        };
+        (padding, menu_list::RowPitch(menu_list::ROW_HEIGHT))
+    } else {
+        (frame, menu_list::RowPitch(menu_list::ROW_HEIGHT))
     }
 }
 
@@ -383,8 +418,13 @@ pub struct MapScreenState {
     pub marker_page: usize,
     /// The party page the Markers list shows; `None` shows `marker_page`.
     pub party_page: Option<usize>,
-    /// Party members held by the open-time snapshot.
+    /// Party members the open Map holds.
     pub party_rows: usize,
+    /// Counts the times the Map opened. The open-time party snapshot follows
+    /// this count, so it is always taken after the reset of the same open.
+    pub opens: u32,
+    /// The open Map has asked the server for member positions.
+    pub member_request_sent: bool,
     /// The slot list cursor, parked while the command menu owns `cursor`.
     /// The reference keeps it when the list closes.
     pub marker_cursor: usize,
@@ -501,19 +541,8 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// Image and backdrop alpha of a map that hides the world: an event map and a
 /// route chart. Linear-light equivalents fitted to the Bastok event frames
 /// (`docs/bastok-opening-map-observations.md`). The reference airship and ferry
-/// charts give the same effective coverage of about 0.2 over black
-/// (artifacts/survey-67d9-p9/map1_ref.png against map file 5470).
+/// charts give the same effective coverage of about 0.2 over black.
 const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
-
-/// The reference shows the whole zone map while the Wide Scan list is open
-/// (artifacts/implement-b978-w39/wide-scan/pair_two_down.png). The player's zoom stays.
-fn drawn_map_zoom(state: &MapScreenState) -> f32 {
-    if state.mode == MapSubMode::WideScan {
-        MapZoom::MIN
-    } else {
-        state.zoom.get()
-    }
-}
 
 /// Window height over width when the map surface has no layout yet.
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
@@ -524,6 +553,7 @@ impl MapScreenState {
     pub fn reset(&mut self) {
         *self = Self {
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
+            opens: self.opens,
             ..Self::default()
         };
     }
@@ -666,7 +696,7 @@ pub(crate) fn update_map_view(
             Some(Vec2::new(player.translation.x, player.translation.z))
         })
         .unwrap_or((full.min + full.max) * 0.5);
-    let visible = map_visible_window(full, focus, drawn_map_zoom(&map_state), aspect);
+    let visible = map_visible_window(full, focus, map_state.zoom.get(), aspect);
     let held = visible.min + MAP_FOCUS_ANCHOR * (visible.max - visible.min);
     if map_state.focus != Some(held) {
         map_state.focus = Some(held);
@@ -693,6 +723,8 @@ impl MapScreenDots {
 #[derive(Resource, Default)]
 pub struct MapWidescanDots {
     pub by_index: HashMap<u16, Entity>,
+    /// Where the player stood when the open Wide Scan list appeared.
+    pub origin: Option<Vec3>,
 }
 
 #[derive(Component)]
@@ -1160,8 +1192,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                             width: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
                             height: pt(WIDESCAN_CURSOR_CROSS_SPAN_PX),
                             margin: UiRect {
-                                left: pt(-whalf),
-                                top: pt(-whalf),
+                                left: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
+                                top: pt(widescan_dots::DOT_ART_OFFSET_PX - whalf),
                                 ..default()
                             },
                             display: Display::None,
@@ -1206,10 +1238,14 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 MapGridAnchor,
                 Node {
-                    position_type: PositionType::Absolute,
-                    // Under the help bar, which carries the map title.
-                    top: style::space::BELOW_TOP_ROW.val(),
-                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                    // Under the help bar, which carries the map title. The map
+                    // layers are out of flow, so this starts at the corner.
+                    align_self: AlignSelf::FlexStart,
+                    margin: UiRect {
+                        top: style::space::BELOW_TOP_ROW.val(),
+                        left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                        ..default()
+                    },
                     ..default()
                 },
             ))
@@ -1236,6 +1272,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // (research/XiEvents/OpCodes/0x0067.md).
             MapPanelRoot,
             MenuList::default(),
+            panel_box(MapSubMode::default()).1,
             HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
             n,
@@ -1247,7 +1284,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             crate::hud::chrome::spawn_title_row(col, |row| {
                 style::spawn_title(row, MapPanelTitle, "Map");
             });
-            menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
+            menu_list::spawn_wrapping_slots(col, PANEL_ROWS, |_, _| {});
             spawn_page_arrows(col);
             spawn_slot_menu(col);
             col.spawn(crate::hud::list_view::scrollbar_dock())
@@ -1301,14 +1338,17 @@ fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
 /// screen opening, so a fresh open always lands on Markers/Wide Scan/Change Map
 /// rather than whatever submode the previous session left behind. A map that an
 /// event opened keeps the state the event gave it.
-pub(crate) fn reset_map_screen_on_open(
+pub fn reset_map_screen_on_open(
     mode: Res<InputMode>,
     mut state: ResMut<MapScreenState>,
     mut was_open: Local<bool>,
 ) {
     let open = map_open(&mode);
-    if open && !*was_open && !state.event_view {
-        state.reset();
+    if open && !*was_open {
+        if !state.event_view {
+            state.reset();
+        }
+        state.opens = state.opens.wrapping_add(1);
     }
     if !open && state.event_view {
         // The event map closed by a route that did not reset the state: zone
@@ -1593,133 +1633,6 @@ pub(crate) fn update_map_screen_markers(
     }
 }
 
-/// Plot the server's wide-scan hits (0x0F4 entries) as dots while the Wide Scan
-/// submode is up, positioned by their self-relative offsets so entries far
-/// beyond the local spawn range still land on the map (kuluu-iw58). Entries
-/// with a locally spawned entity are skipped: the live layer already draws them
-/// with their nameplate color and facing. The list's selected row additionally
-/// gets a cursor ring over its entity (kuluu-zbve).
-pub(crate) fn update_map_widescan_dots(
-    mode: Res<InputMode>,
-    scene_state: Res<SceneState>,
-    map_view: Res<MapView>,
-    map_state: Res<MapScreenState>,
-    mut dots: ResMut<MapWidescanDots>,
-    mut commands: Commands,
-    q_overlay_layer: Query<Entity, With<MapScreenOverlayLayer>>,
-    q_self: Query<&Transform, With<IsSelf>>,
-    q_local: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
-    mut q_dot: Query<&mut Node, (With<MapWidescanDot>, Without<MapWidescanCursorMarker>)>,
-    mut cursor_q: Query<&mut Node, (With<MapWidescanCursorMarker>, Without<MapWidescanDot>)>,
-) {
-    let snap = &scene_state.snapshot;
-    let live_zone = snap.zone_id.unwrap_or(0);
-    let active = map_open(&mode)
-        && map_state.mode == MapSubMode::WideScan
-        && map_state.viewed_override(live_zone).is_none();
-    let inputs = map_view
-        .visible_aabb
-        .zip(q_self.single().ok())
-        .zip(q_overlay_layer.single().ok())
-        .filter(|_| active);
-    let Some(((aabb, self_t), overlay_layer)) = inputs else {
-        for (_, dot) in dots.by_index.drain() {
-            if let Ok(mut ec) = commands.get_entity(dot) {
-                ec.try_despawn();
-            }
-        }
-        if let Ok(mut node) = cursor_q.single_mut() {
-            if node.display != Display::None {
-                node.display = Display::None;
-            }
-        }
-        return;
-    };
-
-    let selected_uv = {
-        let rows = widescan_rows(snap);
-        rows.get(map_state.cursor).and_then(|row| {
-            let world = q_local
-                .iter()
-                .find(|(_, we)| we.act_index == row.act_index)
-                .map(|(t, _)| t.translation)
-                .or_else(|| {
-                    snap.widescan
-                        .entries
-                        .iter()
-                        .find(|e| e.act_index == row.act_index)
-                        .map(|e| widescan_dot_world(self_t.translation, e.rel_x, e.rel_z))
-                })?;
-            aabb.world_to_uv_or_offscreen(world)
-        })
-    };
-    if let Ok(mut node) = cursor_q.single_mut() {
-        set_overlay_marker(&mut node, selected_uv);
-    }
-
-    let local: std::collections::HashSet<u16> =
-        q_local.iter().map(|(_, we)| we.act_index).collect();
-    let mut seen: std::collections::HashSet<u16> =
-        std::collections::HashSet::with_capacity(snap.widescan.entries.len());
-    let half = WIDESCAN_DOT_PX * 0.5;
-    for e in &snap.widescan.entries {
-        if local.contains(&e.act_index) || widescan_entry_hidden(e, snap) {
-            continue;
-        }
-        let world = widescan_dot_world(self_t.translation, e.rel_x, e.rel_z);
-        let Some(uv) = aabb.world_to_uv_or_offscreen(world) else {
-            continue;
-        };
-        seen.insert(e.act_index);
-        match dots.by_index.get(&e.act_index) {
-            Some(&dot) => {
-                if let Ok(mut node) = q_dot.get_mut(dot) {
-                    set_overlay_marker(&mut node, Some(uv));
-                }
-            }
-            None => {
-                let dot = commands
-                    .spawn((
-                        InGameEntity,
-                        MapWidescanDot,
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Percent(uv.x * 100.0),
-                            top: Val::Percent(uv.y * 100.0),
-                            width: pt(WIDESCAN_DOT_PX),
-                            height: pt(WIDESCAN_DOT_PX),
-                            margin: UiRect {
-                                left: pt(-half),
-                                top: pt(-half),
-                                ..default()
-                            },
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BackgroundColor(overlay::widescan_color(e.kind)),
-                        ChildOf(overlay_layer),
-                    ))
-                    .id();
-                dots.by_index.insert(e.act_index, dot);
-            }
-        }
-    }
-
-    let stale: Vec<u16> = dots
-        .by_index
-        .keys()
-        .copied()
-        .filter(|idx| !seen.contains(idx))
-        .collect();
-    for idx in stale {
-        if let Some(dot) = dots.by_index.remove(&idx) {
-            if let Ok(mut ec) = commands.get_entity(dot) {
-                ec.try_despawn();
-            }
-        }
-    }
-}
-
 pub(crate) fn set_overlay_marker(node: &mut Mut<Node>, uv: Option<Vec2>) {
     match uv {
         Some(uv) => {
@@ -1852,7 +1765,15 @@ pub(super) fn update_map_panel(
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
     party: Res<crate::hud::map_party_markers::MapPartySnapshot>,
-    mut panel_root_q: Query<(&mut Node, &mut HudPlace, &mut MenuList), With<MapPanelRoot>>,
+    mut panel_root_q: Query<
+        (
+            &mut Node,
+            &mut HudPlace,
+            &mut MenuList,
+            &mut menu_list::RowPitch,
+        ),
+        With<MapPanelRoot>,
+    >,
     mut title_q: Query<&mut Text, (With<MapPanelTitle>, Without<MapGridLabel>)>,
     mut grid_anchor_q: Query<&mut Node, (With<MapGridAnchor>, Without<MapPanelRoot>)>,
 ) {
@@ -1872,7 +1793,12 @@ pub(super) fn update_map_panel(
         };
         panel_list(&map_state, &rows, start, visible)
     });
-    if let Ok((mut node, mut place, mut list)) = panel_root_q.single_mut() {
+    if let Ok((mut node, mut place, mut list, mut pitch)) = panel_root_q.single_mut() {
+        let (padding, want_pitch) = panel_box(map_state.mode);
+        if node.padding != padding {
+            node.padding = padding;
+        }
+        pitch.set_if_neq(want_pitch);
         let region = panel_region(map_state.mode);
         if place.region != region {
             place.region = region;
@@ -1951,6 +1877,36 @@ mod tests {
             &ChangeMapCatalog::default(),
             &[],
         )
+    }
+
+    #[test]
+    fn the_wide_scan_list_takes_the_whole_width_and_two_lines_a_row() {
+        let (scan, pitch) = panel_box(MapSubMode::WideScan);
+        assert_eq!((scan.left, scan.right), (Val::ZERO, Val::ZERO));
+        assert!(pitch.0 == menu_list::WRAPPED_LINE_HEIGHT.times(2.0));
+        let (markers, pitch) = panel_box(MapSubMode::Markers);
+        assert_eq!(
+            markers.left,
+            crate::hud::chrome::menu_frame().0.padding.left
+        );
+        assert_eq!(markers.right, MARKERS_END_PADDING.val());
+        assert!(pitch.0 == menu_list::ROW_HEIGHT);
+    }
+
+    #[test]
+    fn the_longest_markers_list_names_fit_one_line() {
+        // The window frame's side padding, which the list keeps on the left.
+        const FRAME_SIDE: f32 = 10.0;
+        let room = menu_list::slot_label_room(FRAME_SIDE + MARKERS_END_PADDING.pt());
+        for name in [
+            party_list_name("Lobbyrtwo"),
+            party_list_name("Surveythrr"),
+            list_name("Melody Minstrel"),
+        ] {
+            let width =
+                kuluu_render_ui::ui_font::menu_text_width_px(&name, menu_list::LABEL_SIZE.pt());
+            assert!(width <= room, "{name} is {width} wide in {room}");
+        }
     }
 
     #[test]
@@ -2225,6 +2181,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         });
         let rows = widescan_rows(&snap);
@@ -2254,6 +2211,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -2415,6 +2373,22 @@ mod tests {
         assert_eq!(s.zoom, zoom);
         assert_eq!(s.focus, None);
         assert_eq!(s.mode, MapSubMode::Command);
+    }
+
+    /// The map layers are placed by coordinate; the grid label is the one
+    /// node the surface lays out.
+    #[test]
+    fn the_grid_label_is_laid_out_under_the_top_row() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.run_system_once(spawn_map_screen).unwrap();
+        let mut anchors = world.query_filtered::<&Node, With<MapGridAnchor>>();
+        let node = anchors.single(&world).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.align_self, AlignSelf::FlexStart);
+        assert_eq!(node.margin.top, style::space::BELOW_TOP_ROW.val());
     }
 
     fn square_map() -> crate::minimap::MinimapAabb {

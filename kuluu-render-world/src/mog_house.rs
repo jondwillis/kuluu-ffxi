@@ -32,7 +32,9 @@ use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
 use kuluu_render_actors::ffxi_actor_render::{spawn_prop_actors, tick_prop_actors, PropActorLoad};
-use kuluu_render_gfx::action_assets::{parse_action_bytes, ActionAssets, ActorAutoRunEffects};
+use kuluu_render_gfx::action_assets::{
+    parse_action_bytes, ActionAssets, ActorAutoRunEffects, EffectFileLoad,
+};
 use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
@@ -163,8 +165,13 @@ fn read_furniture_model(root: &ffxi_dat::DatRoot, file_id: u32) -> FurnitureMode
 
 /// The effects of a model file whose generators or sounds run by themselves,
 /// such as the glow of a mature plant.
-fn auto_run_effects(model: &[u8]) -> Option<Arc<ActionAssets>> {
-    let (_, assets, _) = parse_action_bytes(model);
+///
+/// A furnishing, plant or ship model is read on demand, outside the zone read
+/// that doubles vertex colour, so its meshes keep the authored bytes
+/// (docs/fence-pillar-model-effects-static-20261225.md, Mog House furnishings).
+pub(crate) fn auto_run_effects(model: &[u8]) -> Option<Arc<ActionAssets>> {
+    let (_, mut assets, _) = parse_action_bytes(model);
+    assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
     let runs = assets.particle_defs.values().any(|def| def.auto_run)
         || assets.sound_defs.values().any(|def| def.auto_run);
     runs.then(|| Arc::new(assets))
@@ -405,6 +412,33 @@ fn request_furniture_models(
 mod tests {
     use super::*;
     use kuluu_snapshot::MyRoom;
+
+    #[test]
+    fn installed_furnishing_effect_meshes_keep_raw_vertex_colors() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        const ITEM_IDS: std::ops::Range<u32> = 0..0x1000;
+        let (kept, parsed) = ITEM_IDS
+            .filter_map(static_model_file_id)
+            .filter_map(|id| std::fs::read(root.resolve(id).ok()?.path_under(&root)).ok())
+            .find_map(|bytes| {
+                let kept = auto_run_effects(&bytes).filter(|assets| !assets.d3ms.is_empty())?;
+                Some((kept, parse_action_bytes(&bytes).1))
+            })
+            .expect("a furnishing with an effect mesh");
+        let raw = ffxi_dat::d3m::VERTEX_COLOR_DIVISOR / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
+        let mut lit = 0;
+        for (name, mesh) in &parsed.d3ms {
+            for (d, k) in mesh.vertices.iter().zip(&kept.d3ms[name].vertices) {
+                for (d, k) in d.color.into_iter().zip(k.color) {
+                    assert!((k - d * raw).abs() < 1e-6, "{d} -> {k}");
+                    lit += usize::from(d > 0.0);
+                }
+            }
+        }
+        assert!(lit > 0);
+    }
 
     #[test]
     fn an_unlit_model_skips_the_floor_lights() {

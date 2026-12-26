@@ -13,6 +13,7 @@ use bevy::prelude::*;
 
 use crate::hud::chrome::{clear_title, spawn_title_row_at, TitlePlace};
 use crate::hud::item_ui::{text_font, theme};
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
 };
@@ -219,10 +220,10 @@ struct GridName(usize);
 #[derive(Component, Clone, Copy)]
 struct GridKeyLabel(usize);
 
-/// Both Options windows hang at the right margin. The button one starts below
-/// the two button strips.
-const BUTTON_OPTIONS_TOP: Length = space::BELOW_TOP_ROW
-    .plus(menu_field::STRIP_HEIGHT.times(2.0))
+/// Both Options windows stand in the right menu column. The button one starts
+/// below the height of the two button strips.
+const BUTTON_OPTIONS_DROP: Length = menu_field::STRIP_HEIGHT
+    .times(2.0)
     .plus(space::GUTTER.times(3.0));
 /// The reference Options windows close this far below their last row, which
 /// makes the button one 74 points tall and the line one 80.
@@ -232,7 +233,7 @@ const ARROW_WIDTH: f32 = 18.0;
 const ARROW_ROWS: u8 = 9;
 /// How far a grid cell's name box runs past the cell's content box. The
 /// reference shows "Nomin", which is wider than the content box, and cuts
-/// "LeftAns" to "LeftA" (artifacts/implement-084c-w154/pair_set.png).
+/// "LeftAns" to "LeftA".
 const NAME_OVERHANG: Length = Length::points(1.5);
 /// Bevy's default line height, so that a macro name clips to its first line.
 const NAME_LINE: Length = text_size::VALUE.times(1.2);
@@ -474,21 +475,19 @@ fn sync_macro_editor(
     }
 }
 
-fn spawn_macro_grid(mut commands: Commands) {
+pub(crate) fn spawn_macro_grid(mut commands: Commands) {
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MacroGridRoot,
+            HudPlace::at(HudRegion::LeftStack),
             Node {
-                position_type: PositionType::Absolute,
-                top: space::BELOW_TOP_ROW.val(),
-                left: space::MARGIN.val(),
                 flex_direction: FlexDirection::Column,
                 row_gap: space::GUTTER.val(),
                 display: Display::None,
                 ..default()
             },
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
@@ -503,7 +502,7 @@ fn spawn_macro_grid(mut commands: Commands) {
     spawn_options_window(
         &mut commands,
         MacroGridOptions,
-        BUTTON_OPTIONS_TOP,
+        BUTTON_OPTIONS_DROP,
         BUTTON_EDIT_LABEL,
         BUTTON_EDIT_OPTIONS.len(),
     );
@@ -569,14 +568,12 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
 fn spawn_options_window(
     commands: &mut Commands,
     marker: impl Component,
-    top: Length,
+    drop: Length,
     subtitle: &str,
     rows: usize,
 ) {
     let (list, mut node, fill, border) = menu_list::frame();
-    node.position_type = PositionType::Absolute;
-    node.top = top.val();
-    node.right = space::MARGIN.val();
+    node.margin = UiRect::top(drop.val());
     // The right column's width, whatever the subtitle measures.
     node.width = space::PANEL_WIDTH.val();
     node.padding.bottom = OPTIONS_BOTTOM.val();
@@ -584,6 +581,7 @@ fn spawn_options_window(
         .spawn((
             kuluu_render_core::components::InGameEntity,
             marker,
+            HudPlace::at(HudRegion::RightMenus),
             list,
             node,
             fill,
@@ -670,9 +668,6 @@ struct EditKeyLabel;
 
 fn spawn_edit_window(mut commands: Commands) {
     let (mut node, fill, border) = crate::hud::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = space::BELOW_TOP_ROW.val();
-    node.left = space::MARGIN.val();
     node.width = menu_field::FORM_WIDTH.val();
     node.padding = menu_field::form_padding();
     node.row_gap = menu_field::FIELD_GAP.val();
@@ -681,10 +676,11 @@ fn spawn_edit_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             EditWindowRoot,
+            HudPlace::at(HudRegion::LeftStack),
             node,
             fill,
             border,
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|w| {
             spawn_title_row_at(w, TitlePlace::RightOfCentre, |row| {
@@ -731,7 +727,7 @@ fn spawn_edit_window(mut commands: Commands) {
     spawn_options_window(
         &mut commands,
         EditWindowOptions,
-        space::BELOW_TOP_ROW,
+        Length::points(0.0),
         LINE_EDIT_LABEL,
         LINE_EDIT_OPTIONS.len(),
     );
@@ -901,7 +897,7 @@ fn update_edit_window(
         return;
     };
     // The phrase list and the Options window each take input from the lines: the edited line stays lit and loses
-    // its pointer (artifacts/implement-084c-w82/r2_ref.png).
+    // its pointer.
     let fields_have_input =
         focus.line.is_none() && picker.as_ref().is_none_or(|view| view.position.is_none());
     for (field, mut state) in &mut field_q {
@@ -1069,6 +1065,28 @@ mod tests {
                 (NAME_LINE.val(), Overflow::clip())
             );
         }
+    }
+
+    #[test]
+    fn the_editor_windows_take_their_places_from_hud_regions() {
+        let mut app = app();
+        app.update();
+        let mut windows = app.world_mut().query_filtered::<(&HudPlace, &Node), Or<(
+            With<MacroGridRoot>,
+            With<EditWindowRoot>,
+            With<MacroGridOptions>,
+            With<EditWindowOptions>,
+        )>>();
+        let placed: Vec<_> = windows.iter(app.world()).collect();
+        assert_eq!(placed.len(), 4);
+        assert!(placed
+            .iter()
+            .all(|(_, node)| node.position_type == PositionType::Relative));
+        let right = placed
+            .iter()
+            .filter(|(place, _)| place.region == HudRegion::RightMenus)
+            .count();
+        assert_eq!(right, 2);
     }
 
     #[test]

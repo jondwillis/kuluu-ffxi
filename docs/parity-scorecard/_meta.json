@@ -9,11 +9,11 @@
   "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
   "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
   "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed.",
-  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
+  "Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
   "Rows scored on 2026-11-14 and 2026-11-15 by session survey-61fc (evidence under artifacts/parity-survey-61fc/) used reference pin 4cb22de with game 30261102_0 and four Kuluu binaries: 2b6df695 (commit f14efa8a, mostly on install 30261006_0), 61ce26fc, 27a2f450 and 27305347 (clones of implement-session builds that include uncommitted work). Each row's notes name its binary; a match is for that binary.",
   "Muted reference trials before 2026-11-15 ran with no audio device (kuluu-next-zm81.2); audio rows rest on the instrumented reference root described in bd memory reference-audio-instrumented-root.",
   "Some rows were observed on a private survey server with gated events enabled (bd memory survey-private-server); their evidence notes say so.",
-  "docs/feature-census-gaps.json tracks behaviours without a row and cases where an existing row covers only part of the scenario (kuluu-next-f6s0.44)."
+  "docs/feature-census-gaps/ records behaviours that had no row, or a row for only part of the scenario (kuluu-next-f6s0.44). On 2026-12-26 it has no open entry: each entry is scored, an alias, excluded or retail-only. It does not prove that the feature census is complete."
  ],
  "identity": {
   "reference_commit": "feca21f0",
@@ -1251,6 +1251,17 @@
    "date": "2026-12-25",
    "reference_profile": "stored frames (implement-d433-w86, w88), not relaunched"
   },
+  "w632-39d42d10d": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "kuluu_commit": "39d42d10d",
+    "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, --timing",
+    "server": "shared xi-trial; local slot 1 (--why transport)",
+    "host": "MacBook",
+    "date": "2026-12-26",
+    "reference_profile": "run-reference.py baseline, --timing"
+  },
   "d433-w86-cc53f0e44": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1272,6 +1283,17 @@
    "server": "shared xi-trial",
    "host": "laptop",
    "date": "2026-12-25"
+  },
+  "084c-w615-fb1488e79": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, paired session or stored frames",
+   "kuluu_commit": "fb1488e79",
+   "kuluu_profile": "run-client.py baseline, 1280x720 logical; stage 20; against stored 2026-12-25 reference frames",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
   },
   "084c-w591-91c4d761c": {
    "reference_commit": "4cb22de",
@@ -1295,6 +1317,28 @@
    "host": "laptop",
    "date": "2026-12-25"
   },
+  "084c-w589-91c4d761c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, 1280x720, live and stored frames",
+   "kuluu_commit": "91c4d761c",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "shared trial server and private local slot 2, synthetic provider",
+   "host": "laptop",
+   "date": "2026-12-25"
+  },
+  "084c-w620-716b61d65": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, 1280x720, stored frames of w493, w589 and w622",
+   "kuluu_commit": "716b61d65",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "private local slot, synthetic provider",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "d433-w100-2c3750874": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1305,6 +1349,50 @@
    "host": "Mac mini",
    "date": "2026-12-26",
    "reference_profile": "run-reference.py baseline, --timing, 30 FPS"
+  },
+  "084c-w628-3b8fe867c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "3b8fe867c",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 19 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w628-3b8fe867c-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "3b8fe867c",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 19 build",
+   "server": "local synthetic provider slot 2 (--why time), from xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w636-39d42d10d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "39d42d10d",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 22 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w636-39d42d10d-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "39d42d10d",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 22 build",
+   "server": "local synthetic provider slot 3 (--why empty-zone), from xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

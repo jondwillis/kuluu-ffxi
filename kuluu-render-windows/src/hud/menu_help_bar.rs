@@ -348,7 +348,6 @@ fn root_entry_help(label: &str) -> &'static str {
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
         "Map" => "View map of current area.",
-        // build/implement-6f5f-w11/r2/pair_ref.png (root page 2, cursor on Missions).
         "Missions" => "View list of current missions.",
         "Quests" => "View list of current quests.",
         "Bazaar" => super::own_bazaar::ROOT_HELP,
@@ -356,7 +355,6 @@ fn root_entry_help(label: &str) -> &'static str {
         menu::ROOT_COMMUNICATION => "Display the Friend List and the Emote List.",
         "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
         "Graphics" => "Adjust graphics settings.",
-        // artifacts/rmo-config-20261030 frame 04.
         "Config" => "Change the game's options.",
         menu::ROOT_CURRENT_TIME => {
             "Display current time in Vana'diel and on Earth. \
@@ -588,9 +586,8 @@ fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize
     }
 }
 
-/// Settled reference help for the Search rows (kuluu-next-cfv).
-/// Settled reference help for the Config categories (kuluu-next-rmo.1,
-/// artifacts/rmo-config-20261030 frames 06 and 101-113).
+/// Settled reference help for the Search rows.
+/// Settled reference help for the Config categories.
 fn config_category_help(label: &str) -> &'static str {
     match label {
         "Graphics" => "Adjust graphics settings.",
@@ -643,8 +640,7 @@ fn search_entry_help(label: &str) -> &'static str {
 }
 
 /// At Root the reference titles the bar with the highlighted row ("Party",
-/// "Key Items"; Bazaar reads "Set Bazaar"), artifacts/dif-root-20261030 and
-/// artifacts/yxy-party-20261030. Other rows follow the same rule unobserved.
+/// "Key Items"; Bazaar reads "Set Bazaar"). Other rows follow the same rule unobserved.
 fn root_help_title(label: &str) -> &str {
     match label {
         "Bazaar" => "Set Bazaar",
@@ -2283,8 +2279,7 @@ mod tests {
         }
         for (kind, expected) in [
             (MenuKind::Root, Display::None),
-            // The reference Map help bar carries no page key hint
-            // (artifacts/parity-survey-20261111/ref-sh104/ws-a.png).
+            // The reference Map help bar carries no page key hint.
             (MenuKind::Map, Display::None),
             (MenuKind::Equipment, Display::None),
             (MenuKind::EquipSlot(0), Display::None),

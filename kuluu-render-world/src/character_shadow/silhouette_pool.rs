@@ -25,8 +25,9 @@ use super::{
 
 /// How many actors can cast a silhouette in one frame: 25 actors, the player with its mount, rod
 /// and chair, and three spare. Each held slot costs a camera pass and about 2 MiB of colour and
-/// depth. The reference has no such limit, so with more casters in view the farthest keep the
-/// blob or quad they have under Normal.
+/// depth, or [`own_silhouette_texels`] squared times 8 bytes for the player's own. The reference
+/// has no such limit, so with more casters in view the farthest keep the blob or quad they have
+/// under Normal.
 pub(super) const SILHOUETTE_SLOT_LIMIT: usize = 32;
 
 /// The render layer of the first slot. The layers below it belong to the world, the preview, the
@@ -38,7 +39,12 @@ const FIRST_SLOT_LAYER: usize = 5;
 /// its own, so they can share one order.
 const SILHOUETTE_CAMERA_ORDER: isize = -3;
 
+/// The side of the target of every silhouette that is not the player's own.
 const SILHOUETTE_TEXELS: u32 = 512;
+
+/// The largest target side of the player's own silhouettes: a Kuluu memory bound of 32 MiB of
+/// colour and depth each.
+const OWN_SILHOUETTE_TEXELS_MAX: u32 = 2048;
 
 /// The silhouette spans `2.4 * mss` (`ShadowRenderer::Render`).
 const SILHOUETTE_SPAN_PER_MSS: f32 = 2.4;
@@ -49,6 +55,37 @@ pub(super) const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
 /// The side of the ground cells that bound a silhouette under High
 /// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `ground_limit`).
 const GROUND_CELL: f32 = 4.0;
+
+/// The target side of the player's own silhouettes, from the size of the 3D scene view. The
+/// reference's silhouette target has that size
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `silhouette_quality`);
+/// 512 texels leave a held rod's line under one texel wide. The side is the view's longer one,
+/// so neither axis is coarser than the reference's and the frame stays square.
+pub(super) fn own_silhouette_texels(scene_view: Option<UVec2>) -> u32 {
+    scene_view.map_or(SILHOUETTE_TEXELS, |size| {
+        size.max_element()
+            .clamp(SILHOUETTE_TEXELS, OWN_SILHOUETTE_TEXELS_MAX)
+    })
+}
+
+/// The `mss` that sizes a silhouette's frame and places its camera: the box's own, or more when
+/// part of the box would fall outside a frame centred on `feet`. A held rod stands away from the
+/// feet of its actor; a box around the feet never widens its frame.
+fn framing_extent(feet: Vec3, dir: Vec3, corners: &[Vec3; 8]) -> f32 {
+    let toward = dir.normalize_or_zero();
+    let right = Vec3::Y.cross(toward).try_normalize().unwrap_or(Vec3::X);
+    let up = toward.cross(right);
+    let edge = (SILHOUETTE_FOV * 0.5).tan();
+    corners
+        .iter()
+        .map(|corner| {
+            let rel = *corner - feet;
+            let across = rel.dot(right).abs().max(rel.dot(up).abs());
+            (across / edge + rel.dot(toward)) / SILHOUETTE_DISTANCE_PER_MSS
+        })
+        .fold(light_view_extent(corners, dir), f32::max)
+        .max(MIN_MSS)
+}
 
 fn slot_layer(index: usize) -> usize {
     FIRST_SLOT_LAYER + index
@@ -86,9 +123,15 @@ pub(super) struct SilhouetteFrame {
     /// The factor that restores full coverage from a translucent body.
     coverage_gain: f32,
     reach: SilhouetteReach,
+    /// The side of the target that takes the coverage.
+    texels: u32,
 }
 
 impl SilhouetteFrame {
+    pub(super) fn with_texels(self, texels: u32) -> Self {
+        Self { texels, ..self }
+    }
+
     /// Frames the box `corners` from the light and lays the ground that takes the silhouette.
     /// `None` when no ground is near enough to take it.
     pub(super) fn lay(
@@ -99,7 +142,7 @@ impl SilhouetteFrame {
         reach: SilhouetteReach,
         coverage_gain: f32,
     ) -> Option<Self> {
-        let extent = light_view_extent(corners, dir).max(MIN_MSS);
+        let extent = framing_extent(feet, dir, corners);
         let span = SILHOUETTE_SPAN_PER_MSS * extent;
         let view = Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
             .looking_at(feet, Vec3::Y);
@@ -133,13 +176,16 @@ impl SilhouetteFrame {
             view,
             coverage_gain,
             reach,
+            texels: SILHOUETTE_TEXELS,
         })
     }
 
     /// Writes the frame into `draw` and returns whether its ground mesh shows.
     fn draw(
         self,
-        draw: &SilhouetteDraw,
+        draw: &mut SilhouetteDraw,
+        commands: &mut Commands,
+        images: &mut Assets<Image>,
         meshes: &mut ResMut<Assets<Mesh>>,
         materials: &mut ResMut<Assets<CharacterShadowMaterial>>,
         cameras: &mut Query<(&mut Camera, &mut Transform, &mut GlobalTransform)>,
@@ -156,6 +202,16 @@ impl SilhouetteFrame {
             if let Some(mut material) = materials.get_mut(&draw.material) {
                 (material.params.z, material.params.w) = wanted;
             }
+        }
+        if draw.texels != self.texels {
+            let target = images.add(silhouette_target(self.texels));
+            if let Some(mut material) = materials.get_mut(&draw.material) {
+                material.texture = target.clone();
+            }
+            commands
+                .entity(draw.camera)
+                .try_insert(RenderTarget::Image(target.into()));
+            draw.texels = self.texels;
         }
         let shown = write_shown_once(self.ground, meshes, &draw.mesh);
         if let Ok((mut camera, mut transform, mut global)) = cameras.get_mut(draw.camera) {
@@ -178,6 +234,8 @@ pub(super) struct SilhouetteDraw {
     pub(super) entity: Entity,
     material: Handle<CharacterShadowMaterial>,
     pub(super) camera: Entity,
+    /// The side of the camera's target.
+    texels: u32,
 }
 
 impl SilhouetteDraw {
@@ -188,7 +246,7 @@ impl SilhouetteDraw {
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<CharacterShadowMaterial>,
     ) -> Self {
-        let target = images.add(silhouette_target());
+        let target = images.add(silhouette_target(SILHOUETTE_TEXELS));
         let material = materials.add(CharacterShadowMaterial {
             texture: target.clone(),
             params: Vec4::new(1.0, SILHOUETTE_DARKENING_GAIN, 0.0, 0.0),
@@ -223,15 +281,16 @@ impl SilhouetteDraw {
             entity,
             material,
             camera,
+            texels: SILHOUETTE_TEXELS,
         }
     }
 }
 
-fn silhouette_target() -> Image {
+fn silhouette_target(texels: u32) -> Image {
     let mut image = Image::new_fill(
         Extent3d {
-            width: SILHOUETTE_TEXELS,
-            height: SILHOUETTE_TEXELS,
+            width: texels,
+            height: texels,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -351,18 +410,27 @@ pub(super) fn spawn_silhouette_slots(
 
 /// Draws each held slot's frame, and stops the camera and hides the ground mesh of the others.
 pub(super) fn draw_silhouette_slots(
+    mut commands: Commands,
     mut pool: ResMut<SilhouettePool>,
+    mut images: ResMut<Assets<Image>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<CharacterShadowMaterial>>,
     mut cameras: Query<(&mut Camera, &mut Transform, &mut GlobalTransform)>,
     mut visibility: Query<&mut Visibility>,
 ) {
     for slot in &mut pool.slots {
-        let Some(draw) = &slot.draw else {
+        let Some(draw) = &mut slot.draw else {
             continue;
         };
         let shown = match slot.frame.take() {
-            Some(frame) => frame.draw(draw, &mut meshes, &mut materials, &mut cameras),
+            Some(frame) => frame.draw(
+                draw,
+                &mut commands,
+                &mut images,
+                &mut meshes,
+                &mut materials,
+                &mut cameras,
+            ),
             None => {
                 if let Ok((mut camera, _, _)) = cameras.get_mut(draw.camera) {
                     if camera.is_active {
@@ -493,6 +561,48 @@ mod tests {
         super::super::push_terrain_triangles(&geom, Vec3::ZERO, half, |_| Vec2::ZERO, &mut under);
         assert_eq!(framed.ground.positions, under.positions);
         assert!(framed.ground.positions.len() > bounded.ground.positions.len());
+    }
+
+    /// A held rod's box stands away from its actor's feet, so a frame of its own size centred
+    /// on the feet ends before the tip.
+    #[test]
+    fn a_rod_that_reaches_past_its_frame_widens_it_and_a_body_does_not() {
+        let geom = tiled_floor();
+        let dir = Vec3::new(0.0, 3.0_f32.sqrt(), 1.0).normalize();
+        let lay = |corners: &[Vec3; 8]| {
+            SilhouetteFrame::lay(&geom, Vec3::ZERO, dir, corners, SilhouetteReach::Frame, 1.0)
+                .expect("ground")
+        };
+        let extent_of =
+            |frame: &SilhouetteFrame| frame.view.translation.length() / SILHOUETTE_DISTANCE_PER_MSS;
+
+        let rod = box_corners(Vec3::new(-0.02, 1.0, -3.5), Vec3::new(0.02, 2.5, -0.4));
+        let framed = lay(&rod);
+        assert!(extent_of(&framed) > light_view_extent(&rod, dir));
+        let to_camera = framed.view.to_matrix().inverse();
+        let edge = (SILHOUETTE_FOV * 0.5).tan() + 1e-4;
+        for corner in rod {
+            let at = to_camera.transform_point3(corner);
+            assert!((at.x / at.z).abs() <= edge, "{corner}");
+            assert!((at.y / at.z).abs() <= edge, "{corner}");
+        }
+
+        let body = box_corners(Vec3::new(-0.5, 0.0, -0.5), Vec3::new(0.5, 2.0, 0.5));
+        assert!((extent_of(&lay(&body)) - light_view_extent(&body, dir)).abs() < 1e-4);
+    }
+
+    #[test]
+    fn the_own_silhouette_target_follows_the_scene_view_within_bounds() {
+        assert_eq!(own_silhouette_texels(None), SILHOUETTE_TEXELS);
+        assert_eq!(
+            own_silhouette_texels(Some(UVec2::new(320, 240))),
+            SILHOUETTE_TEXELS
+        );
+        assert_eq!(own_silhouette_texels(Some(UVec2::new(1280, 720))), 1280);
+        assert_eq!(
+            own_silhouette_texels(Some(UVec2::new(3840, 2160))),
+            OWN_SILHOUETTE_TEXELS_MAX
+        );
     }
 
     #[test]

@@ -6,12 +6,13 @@ use kuluu_session::lobby_client::CharSlot;
 
 use super::super::cues;
 use super::super::cursor_row::AnswerRow;
-use super::super::input::LobbyKey;
+use super::super::input::{pad_press, LobbyKey};
 use super::super::warning_mark;
 use super::super::{LobbyContractsPlugin, LobbyPromptOpen, LoginRequested};
 use super::model::{Choice, ConfirmPrompt, LoginConfirm, LoginConfirmState, Outcome};
 use super::view::sync_login_confirm_view;
 use super::LoginConfirmPlugin;
+use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{LauncherState, SelectedChar};
 use crate::view_native::AppPhase;
 
@@ -97,8 +98,7 @@ fn the_login_prompt_stands_in_the_framed_question_box() {
 }
 
 /// The reference centres the prompt beside the mark, and its Yes and No are
-/// about 118 of the box's 512
-/// (artifacts/implement-084c-w213/cl-confirm.png).
+/// about 118 of the box's 512.
 #[test]
 fn the_login_box_centres_its_prompt_and_sizes_yes_and_no_to_the_box() {
     use bevy::ecs::system::RunSystemOnce;
@@ -216,6 +216,19 @@ fn a_request_opens_the_prompt_and_the_next_enter_logs_in() {
         Some("Shadecheck")
     );
     assert!(!app.world().resource::<LobbyPromptOpen>().0);
+}
+
+#[test]
+fn one_pad_press_answers_the_prompt_once() {
+    let mut app = confirm_app();
+    pad_press::add_focus_nav(&mut app);
+    cues::capture(&mut app);
+    app.world_mut().write_message(LoginRequested(shadecheck()));
+    app.update();
+    pad_press::press(&mut app, LauncherNav::Confirm);
+    assert_eq!(cues::played(&mut app), [2]);
+    app.update();
+    assert_eq!(state(&app), LauncherState::ConnectInFlight);
 }
 
 /// No closes the prompt and stays on the roster without a login.

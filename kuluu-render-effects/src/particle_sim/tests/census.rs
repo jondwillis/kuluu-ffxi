@@ -186,6 +186,24 @@ fn census_reports_the_distance_fade_the_draw_applies() {
     assert_eq!(plain.fade_near_far, None);
 }
 
+#[test]
+fn census_reports_projection_blend_and_vertex_alpha() {
+    let mut d = def(400.0, 50.0, 1);
+    d.zone_projected = true;
+    d.ground_blend_word = Some(0x44);
+    let mut g = live(d, 1.0e9);
+    g.template.colors = vec![Vec4::ONE, Vec4::ZERO];
+    advance(&mut g, 60.0);
+    let sim = ParticleSimulator {
+        generators: vec![g],
+        ..Default::default()
+    };
+    let e = sim.generator_census(None)[0].elements[0].clone();
+    assert!(e.projected);
+    assert_eq!(e.blend, ffxi_dat::particle_gen::ParticleBlend::Blend);
+    assert_eq!(e.vertex_alpha, Some((0.0, 1.0)));
+}
+
 /// Reference observation: each element's 0x27/0x28 offset is payload x its own age in frames.
 fn uv_scroll_generator(payload: [f32; 2]) -> LiveGenerator {
     let mut d = def(400.0, 4.0, 1);

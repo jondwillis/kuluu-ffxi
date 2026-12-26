@@ -108,6 +108,7 @@ impl FoldedInput {
                                         .self_effects
                                         .map(|effects| effects.fold_ordinal),
                                     effects: receipt.self_effects.map(|effects| effects.slots),
+                                    self_action_state: receipt.self_action_state,
                                 })
                             });
                         out.push(SourceEventUpdate::Event(SourceEvent {

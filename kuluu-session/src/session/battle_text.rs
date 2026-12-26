@@ -1013,7 +1013,7 @@ const MSG_ALTER_EGO_ATTRIBUTE_INCREASED: u16 = 828;
 const MSG_JOB_POINT_CATEGORY_INCREASED: u16 = 720;
 
 /// Chat-log mode of a trust's line: cyan in the reference
-/// (artifacts/parity-survey-61fc/w2/pairs/tr-01.png, "(Shantotto) It's far too late ...").
+/// ("(Shantotto) It's far too late ...").
 pub(super) const TRUST_SPEECH_LOG_MODE: u8 = 210;
 
 /// The line a trust speaks, printed with the party-style "(Name) " prefix. An
@@ -1404,7 +1404,7 @@ pub(super) fn is_alliance_invitation(data: &[u8]) -> bool {
 /// Log line for an s2c 0x0DC invitation. The Kind byte at body offset 7
 /// separates an alliance invitation (5) from a party invitation. The reference
 /// logs "<name> invites you to form an alliance with their party." for the
-/// first (artifacts/parity-survey-61fc/w11/notes.md).
+/// first.
 pub(super) fn party_invitation_text(data: &[u8], inviter: &str) -> String {
     if is_alliance_invitation(data) {
         format!("{inviter} invites you to form an alliance with their party.")
@@ -1490,9 +1490,7 @@ pub(super) fn std_message_number(data: &[u8]) -> Option<u16> {
 /// The text parameters of an s2c 0x009 body. The server writes them as
 /// `<key> <value>` pairs after the attribute byte: the sale reply carried
 /// "Para0 4148 Para1 2" (docs/shop-transaction-observations.json) and the
-/// `/random` reply "string2 Surveyref string3 364"
-/// (artifacts/parity-survey-f643-commands/scope-check). A missing parameter
-/// is zero or absent.
+/// `/random` reply "string2 Surveyref string3 364". A missing parameter is zero or absent.
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct StdMessageParams {
     pub(super) numbers: [u32; 4],

@@ -11,6 +11,7 @@ use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::CoversCompassClock;
 use super::list_view::{self, ScrollGripKey};
 use super::style::{self, space, text_size, theme, Length};
+use super::tinted_text::{add_tinted_text, TintedText};
 
 const ROW_HEIGHT: Length = Length::points(16.0);
 const PANE_WIDTH: Length = Length::points(183.0);
@@ -87,6 +88,7 @@ pub struct TrustAscensionPanelPlugin;
 
 impl Plugin for TrustAscensionPanelPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         app.init_resource::<TrustAscensionPanelView>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
@@ -194,7 +196,7 @@ fn update_surface(
                 .with_children(|preview| {
                     // The description keeps its own line breaks.
                     preview.spawn((
-                        Text::new(view.item_description.clone()),
+                        TintedText(view.item_description.clone()),
                         style::text_font(text_size::BODY),
                         style::text_outline(),
                         TextColor(theme::TEXT),
@@ -320,6 +322,21 @@ mod tests {
             .map(|(_, layout)| layout.linebreak)
             .collect();
         assert_eq!(breaks, [LineBreak::NoWrap]);
+    }
+
+    #[test]
+    fn an_element_icon_in_the_item_description_draws_as_an_icon_cell() {
+        let mut app = drawn(TrustAscensionPanelView {
+            item_description: format!("{}+1", ffxi_dat::dmsg::ELEMENT_ICON_BASE),
+            ..view(1)
+        });
+        app.update();
+        let cells = app
+            .world_mut()
+            .query::<&crate::hud::icon_cell::IconCell>()
+            .iter(app.world())
+            .count();
+        assert_eq!(cells, 1);
     }
 
     #[test]

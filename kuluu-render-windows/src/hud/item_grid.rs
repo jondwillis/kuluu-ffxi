@@ -101,8 +101,7 @@ pub(crate) fn sync_count_outlines(
 }
 
 /// The look of the slot name on an empty equipment tile, shared by the Equipment, Edit Equip. Set
-/// and mannequin grids: bold oblique, bright, with the dark edge. It is the brightest mark there
-/// (artifacts/implement-084c-w243/equip_labels_pair.png).
+/// and mannequin grids: bold oblique, bright, with the dark edge. It is the brightest mark there.
 pub(crate) fn slot_name_style() -> (MenuLabelFace, TextColor, TextShadow) {
     (MenuLabelFace, TextColor(theme::TEXT), text_outline())
 }

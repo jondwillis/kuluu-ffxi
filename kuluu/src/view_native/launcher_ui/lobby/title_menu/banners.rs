@@ -89,8 +89,7 @@ pub(super) struct TitleBanner;
 
 /// The reference banner width, which holds the longest name on one line.
 const BANNER_WIDTH: Length = Length::points(240.0);
-/// The column's proportion of the screen, from the reference frame
-/// (artifacts/implement-084c-w414/02-title.png): its top, its height and the
+/// The column's proportion of the screen, from the reference frame: its top, its height and the
 /// room to its right.
 const COLUMN_TOP_PERCENT: f32 = 10.4;
 const COLUMN_HEIGHT_PERCENT: f32 = 65.0;
@@ -240,7 +239,7 @@ mod tests {
     }
 
     /// The reference column spans rows 75 to 542 of 720, centred on column
-    /// 1080 of 1280 (artifacts/implement-084c-w414/02-title.png).
+    /// 1080 of 1280.
     #[test]
     fn the_banner_column_takes_the_reference_place_and_height() {
         let mut world = World::new();

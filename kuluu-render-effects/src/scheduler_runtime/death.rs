@@ -69,15 +69,20 @@ pub(super) struct DeathTransitions {
     last_seen: u64,
     pending_inserts: HashMap<Entity, Vec<ActiveScheduler>>,
     spell_holds: HashMap<u32, SpellDeathHold>,
+    /// Wire ids an update has shown as a player's pet. The server clears the owner before it
+    /// sends the death byte, so the dismissing update no longer reads as a pet.
+    pets: HashSet<u32>,
 }
 
-/// Whether the server dismissed a Luopan that still has HP, as Full Circle does: it sends the death
-/// status byte with a nonzero HPP, so HP alone never admits this death. The model's `dead` routine
-/// stops its aura (docs/luopan-dismissal-death-implement-084c-w52-20261224.json). Other actors that
-/// carry the death byte with HP left are not observed, and stay on the HP rule.
-fn dismissed_luopan(entity: &kuluu_snapshot::Entity) -> bool {
+/// Whether the server dismissed a pet that still has HP, as Release and Full Circle do: it sends
+/// the death status byte with a nonzero HPP, so HP alone never admits this death. The model's
+/// `dead` routine plays the departure of an avatar and stops the aura of a Luopan
+/// (docs/avatar-release-departure-implement-084c-w595-20261225.json). Other actors that carry the
+/// death byte with HP left are not observed, and stay on the HP rule.
+fn dismissed_pet(entity: &kuluu_snapshot::Entity, pets: &HashSet<u32>) -> bool {
     entity.animation == ffxi_proto::decode::animation::DEATH
-        && kuluu_render_core::nameplate_locator::model_is_luopan(entity.look.as_ref())
+        && (pets.contains(&entity.id)
+            || kuluu_render_core::nameplate_locator::model_is_luopan(entity.look.as_ref()))
 }
 
 /// Snapshot and action notifications share one admission decision for each observed life.
@@ -150,12 +155,22 @@ pub(super) fn dispatch_death_transitions(
     transitions.spell_holds.retain(|_, hold| {
         !landed.contains(&hold.caster) && hold.expires > now && q_world.get(hold.caster).is_ok()
     });
+    let present: HashSet<u32> = state.snapshot.entities.iter().map(|e| e.id).collect();
+    transitions.pets.retain(|id| present.contains(id));
+    transitions.pets.extend(
+        state
+            .snapshot
+            .entities
+            .iter()
+            .filter(|e| e.kind == kuluu_snapshot::EntityKind::Pet)
+            .map(|e| e.id),
+    );
     let mut health: HashMap<_, _> = state
         .snapshot
         .entities
         .iter()
         .map(|entity| {
-            let dead = if dismissed_luopan(entity) {
+            let dead = if dismissed_pet(entity, &transitions.pets) {
                 Some(true)
             } else {
                 entity.hp_pct.map(|hp| hp == 0)
@@ -255,6 +270,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -818,7 +834,27 @@ mod tests {
         );
     }
 
-    /// Only the Luopan models take this rule, and a despawn with no death byte starts no `dead`.
+    /// Release: the update that carries the death byte reads as a mob, because the server has
+    /// cleared the owner. An entity seen as a pet before it still starts its `dead`.
+    #[test]
+    fn a_released_pet_starts_dead_after_its_owner_is_cleared() {
+        let models = [OTHER_MODEL, OTHER_MODEL];
+        let (mut app, [first, _]) = pet_app(models);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities[0]
+            .kind = kuluu_snapshot::EntityKind::Pet;
+        step(&mut app, STEP_SECS);
+        publish_pets(&mut app, models, [ffxi_proto::decode::animation::DEATH, 0]);
+        assert_eq!(
+            app.world().resource::<Stopped>().0,
+            vec![(first, AURA_GENERATOR)]
+        );
+    }
+
+    /// An actor never seen as a pet takes this rule only with a Luopan model, and a despawn with
+    /// no death byte starts no `dead`.
     #[test]
     fn the_death_byte_with_hp_left_or_a_despawn_starts_no_dead_elsewhere() {
         let models = [OTHER_MODEL, LUOPAN_MODEL];

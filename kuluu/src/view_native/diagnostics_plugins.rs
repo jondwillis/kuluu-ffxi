@@ -7,6 +7,7 @@
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
+use bevy::render::render_resource::{CachedPipeline, PipelineCache, PipelineDescriptor};
 use kuluu_render::hud::diagnostics::HudDiagnosticsPlugin;
 use kuluu_render::hud::dialog::RawEventFrameDiagnosticsPlugin;
 
@@ -153,6 +154,9 @@ impl Plugin for PerfInstrumentationPlugin {
                         .before(RenderSystems::Render),
                     stamp_render_graph_done
                         .after(RenderSystems::Render)
+                        .before(RenderSystems::Cleanup),
+                    log_new_pipelines
+                        .after(stamp_render_graph_done)
                         .before(RenderSystems::Cleanup),
                     stamp_render_total
                         .in_set(RenderSystems::PostCleanup)
@@ -358,6 +362,43 @@ fn stamp_render_graph_done(s: Res<RenderSpanStamp>) {
     }
 }
 
+/// Names the pipelines the cache took on this frame. Bevy creates them synchronously on macOS,
+/// inside the render-graph span, so a frame spike there can be matched to the pipelines it built.
+fn log_new_pipelines(cache: Option<Res<PipelineCache>>, mut seen: Local<usize>) {
+    let Some(cache) = cache else {
+        return;
+    };
+    let added: Vec<String> = cache.pipelines().skip(*seen).map(pipeline_name).collect();
+    if added.is_empty() {
+        return;
+    }
+    *seen += added.len();
+    tracing::info!(
+        target: "perf",
+        "pipelines added {} (total {}): {}",
+        added.len(),
+        *seen,
+        added.join(", ")
+    );
+}
+
+/// The pipeline's label, and its fragment shader's asset path where it has one, which tells the
+/// material families apart under the shared mesh pipeline labels.
+fn pipeline_name(pipeline: &CachedPipeline) -> String {
+    let (label, shader) = match &pipeline.descriptor {
+        PipelineDescriptor::RenderPipelineDescriptor(d) => {
+            (&d.label, d.fragment.as_ref().and_then(|f| f.shader.path()))
+        }
+        PipelineDescriptor::ComputePipelineDescriptor(d) => (&d.label, d.shader.path()),
+        PipelineDescriptor::MeshPipelineDescriptor(d) => (&d.label, None),
+    };
+    let label = label.as_deref().unwrap_or("unlabelled");
+    match shader {
+        Some(path) => format!("{label} [{path}]"),
+        None => label.to_string(),
+    }
+}
+
 fn stamp_render_total(s: Res<RenderSpanStamp>) {
     if let Some(begin) = s.begin {
         kuluu_render::perf_probe::note_render_total(begin.elapsed());
@@ -367,6 +408,21 @@ fn stamp_render_total(s: Res<RenderSpanStamp>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pipeline_with_no_shader_path_is_named_by_its_label() {
+        use bevy::render::render_resource::{CachedPipelineState, RenderPipelineDescriptor};
+        let pipeline = CachedPipeline {
+            descriptor: PipelineDescriptor::RenderPipelineDescriptor(Box::new(
+                RenderPipelineDescriptor {
+                    label: Some("opaque_mesh_pipeline".into()),
+                    ..default()
+                },
+            )),
+            state: CachedPipelineState::Queued,
+        };
+        assert_eq!(pipeline_name(&pipeline), "opaque_mesh_pipeline");
+    }
 
     #[test]
     fn group_selects_each_diagnostic_independently() {

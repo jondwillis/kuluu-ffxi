@@ -131,8 +131,7 @@ const SYSTEM_NOTICE_LOG_MODE: u8 = 121;
 /// The lowest System level that hides a mode-121 system notice, or `None` for
 /// any other mode-121 line such as a dice roll or an item find. The reference
 /// hides "Equipment removed." from Lv. 1 and the bazaar browse and leave lines
-/// from Lv. 2 (docs/config-chat-filters-system-bazaar-w94-20261203.json and
-/// artifacts/survey-e1c4-yg).
+/// from Lv. 2.
 fn system_notice_level(text: &str) -> Option<u8> {
     const EQUIPMENT_REMOVED: &str = "Equipment removed.";
     const BAZAAR_BROWSE: &str = " begins to browse the merchandise in your bazaar.";
@@ -763,6 +762,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

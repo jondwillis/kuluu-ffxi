@@ -694,6 +694,12 @@ const GEN_FLAG_AUTO_RUN: u32 = 0x1000;
 const GEN_FLAG_BATCHED: u32 = 0x2000_0000;
 const BLEND_FUNC_OPAQUE_BIT: u8 = 0x01;
 const BLEND_FUNC_MODE_MASK: u8 = 0x0F;
+// Two 0x1E low bytes whose blend state the low nibble alone does not give: 0x43 reverse-subtracts,
+// as 0x41 and 0x42 do, and 0x47 darkens, as 0x46 does.
+const BLEND_BYTE_SUBTRACT_43: u8 = 0x43;
+const BLEND_BYTE_DARKEN_47: u8 = 0x47;
+// The blend of the zone pass of a projected element. The word has the layout of the 0x1E word.
+const SEC2_OPCODE_GROUND_BLEND: u8 = 0x43;
 
 // Vana'diel's elemental week (research/xim EnvironmentManager.kt DayOfWeek) and the
 // 12 moon-phase buckets the 0x45/0x4F celestial opcodes index.
@@ -773,6 +779,18 @@ pub struct ParticleSourceClock {
     pub age: f32,
     pub countdown: f32,
     pub window: i16,
+}
+
+/// The element alpha that a 0x1E blend word fixes, in place of the alpha of the element colour.
+/// With the low byte 0x64 or 0x68 it is twice the high byte, up to 0xFF. With 0x62 it is the high
+/// byte (docs/particle-mesh-blend-word-observations-implement-084c-w583-20261225.json).
+fn fixed_blend_alpha(word: u16) -> Option<u8> {
+    let [low, high] = word.to_le_bytes();
+    match low {
+        0x64 | 0x68 => Some(high.saturating_mul(2)),
+        0x62 => Some(high),
+        _ => None,
+    }
 }
 
 impl ParticleSourceClock {
@@ -1264,6 +1282,12 @@ pub struct ParticleGeneratorDef {
     /// ([`RENDER_STATE_ZONE_PROJECTED`]). The element is not drawn in place: the reference
     /// renders it into an offscreen target and adds that target to the zone geometry under it.
     pub zone_projected: bool,
+    /// The sec2 0x43 word of a projected element. Read it through [`Self::ground_blend`].
+    pub ground_blend_word: Option<u16>,
+    /// The element alpha that the 0x1E word fixes.
+    pub fixed_blend_alpha: Option<u8>,
+    /// The position of the chunk among the generators of its file. The asset loader sets it.
+    pub chunk_rank: u32,
     // sec2 0x5A KeyFrameValueSetup (specular rotation.y): a keyframe track on the specular
     // element's rotation y (research/xim ParticleGeneratorParser.kt — 0x59/0x5A/0x5B are the
     // Specular Rotation x/y/z KeyFrameValueSetup; retail's keyframe pre-load pass references
@@ -1945,6 +1969,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) specular: Option<SpecularParams>,
     pub(crate) distortion_model: bool,
     pub(crate) zone_projected: bool,
+    pub(crate) ground_blend_word: Option<u16>,
+    pub(crate) fixed_blend_alpha: Option<u8>,
     pub(crate) specular_rot_y_track: Option<[u8; 4]>,
     pub(crate) rumble_track: Option<[u8; 4]>,
     pub(crate) rumble_scale: Option<RumbleScale>,
@@ -1999,6 +2025,21 @@ pub(crate) struct GeneratorSections {
 }
 
 impl ParticleGeneratorDef {
+    /// The blend that lays a projected element on the ground. Its low byte selects the state by
+    /// the reference table for blend words; 0x41 to 0x43 and 0x62 subtract. A generator without
+    /// the word keeps the blend of its mesh; no shipped projected generator lacks it.
+    pub fn ground_blend(&self) -> ParticleBlend {
+        let Some(word) = self.ground_blend_word else {
+            return self.blend;
+        };
+        match word.to_le_bytes()[0] {
+            0x41..=0x43 | 0x62 => ParticleBlend::Subtract,
+            0x46 | 0x47 => ParticleBlend::Darken,
+            0x48 | 0x49 | 0x68 => ParticleBlend::Additive,
+            _ => ParticleBlend::Blend,
+        }
+    }
+
     /// The element's ordering-table key with the element `view_depth` yalms in front of the
     /// camera. The key starts from `sort_offset` and grows with depth. A pinned element keeps
     /// the offset alone, and a low-priority element adds 400 even when pinned. FFXiMain.dll
@@ -2017,9 +2058,9 @@ impl ParticleGeneratorDef {
         }
     }
 
-    /// Parses a generator that links a mesh. Zone, weather and celestial consumers use this
-    /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which only a
-    /// routine stage starts ([`Self::parse_detailed`] claims them).
+    /// Parses a generator that links a mesh. Weather, cloud and celestial consumers use this
+    /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which routine
+    /// stages and auto-run zone null generators start ([`Self::parse_detailed`] claims them).
     pub fn parse(body: &[u8]) -> Result<Option<Self>> {
         Ok(Self::parse_reporting(body, &mut |_, _, _| {})?
             .filter(|def| !def.mesh_kind.is_resource_less()))
@@ -2192,6 +2233,9 @@ impl ParticleGeneratorDef {
             specular: s.specular,
             distortion_model: s.distortion_model,
             zone_projected: s.zone_projected,
+            ground_blend_word: s.ground_blend_word,
+            fixed_blend_alpha: s.fixed_blend_alpha,
+            chunk_rank: 0,
             specular_rot_y_track: s.specular_rot_y_track,
             rumble_track: s.rumble_track,
             rumble_scale: s.rumble_scale,
@@ -2392,6 +2436,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut birth_frame = false;
     let mut distortion_model_flag = false;
     let mut zone_projected_flag = false;
+    let mut ground_blend_word = None;
+    let mut fixed_alpha = None;
     let mut specular_rot_y_track = None;
     let mut specular_rot_z_track = None;
     let mut specular_color_a_track = None;
@@ -3028,13 +3074,21 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_OSCILLATION_ACCEL_Y if payload + 8 <= body.len() => {
                 oscillation_accel_y = Some([f32_le(body, payload), f32_le(body, payload + 4)]);
             }
-            // BlendFuncInitializer: p0 @payload+0 — high nibble bit 0x01 = opaque, else low
-            // nibble selects (0x8 additive, 0x4 alpha blend, 0x6 darken, 0x1/0x2 reverse-subtract).
+            // BlendFuncInitializer: p0 @payload+0 — high nibble bit 0x01 = opaque, else 0x43
+            // and 0x47 by the whole byte, else the low nibble selects (0x8 additive, 0x4 alpha
+            // blend, 0x6 darken, 0x1/0x2 reverse-subtract).
             0x1E if payload < body.len() => {
                 let p0 = body[payload];
                 blend_byte = p0;
+                fixed_alpha = (payload + 2 <= body.len())
+                    .then(|| u16_le(body, payload))
+                    .and_then(fixed_blend_alpha);
                 blend = if (p0 >> 4) & BLEND_FUNC_OPAQUE_BIT != 0 {
                     ParticleBlend::Blend
+                } else if p0 == BLEND_BYTE_SUBTRACT_43 {
+                    ParticleBlend::Subtract
+                } else if p0 == BLEND_BYTE_DARKEN_47 {
+                    ParticleBlend::Darken
                 } else {
                     match p0 & BLEND_FUNC_MODE_MASK {
                         0x8 => ParticleBlend::Additive,
@@ -3043,6 +3097,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         _ => ParticleBlend::Blend,
                     }
                 };
+            }
+            SEC2_OPCODE_GROUND_BLEND if payload + 2 <= body.len() => {
+                ground_blend_word = Some(u16_le(body, payload));
             }
             // research/XIClient CYyGenerator.cpp CYyGenerator::ElemGenerate 0x4Cu — the audio
             // range of a sound generator (kind 0x3D); one table for every kind, so mesh
@@ -3686,6 +3743,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         | LinkedDataKind::RING_MESH
                 ),
             zone_projected: zone_projected_flag && kind_byte == LinkedDataKind::STATIC_MESH,
+            ground_blend_word,
+            fixed_blend_alpha: fixed_alpha,
             specular_rot_y_track,
             rumble_track,
             rumble_scale,
@@ -7772,6 +7831,70 @@ mod tests {
         let both = with_flag(LinkedDataKind::STATIC_MESH, 0x0030);
         assert!(both.zone_projected && !both.distortion_model);
         assert!(with_flag(LinkedDataKind::WEIGHTED_MESH, 0x0030).distortion_model);
+    }
+
+    /// The words of the shipped projected generators. The Planar Rift `pou0` and `pou4`
+    /// (ROM/263/55.DAT) hold 0x44 and 0x48.
+    #[test]
+    fn op_0x43_selects_the_ground_blend_of_a_projected_element() {
+        let parsed = |word: u16| {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup[4 + 2..4 + 4].copy_from_slice(&0x0020u16.to_le_bytes());
+            let [low, high] = word.to_le_bytes();
+            setup.extend(op(0x43, 2, &[low, high, 0, 0]));
+            ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+                .unwrap()
+                .unwrap()
+        };
+        for (word, blend) in [
+            (0x48, ParticleBlend::Additive),
+            (0x8068, ParticleBlend::Additive),
+            (0x44, ParticleBlend::Blend),
+            (0x46, ParticleBlend::Darken),
+            (0x42, ParticleBlend::Subtract),
+            (0x43, ParticleBlend::Subtract),
+        ] {
+            let def = parsed(word);
+            assert_eq!(def.ground_blend_word, Some(word));
+            assert_eq!(def.ground_blend(), blend, "{word:#x}");
+            assert_eq!(def.blend, ParticleBlend::Additive, "the mesh blend stays");
+        }
+        let unset = ParticleGeneratorDef {
+            blend: ParticleBlend::Blend,
+            ..Default::default()
+        };
+        assert_eq!(unset.ground_blend(), ParticleBlend::Blend);
+    }
+
+    #[test]
+    fn a_blend_word_with_a_high_byte_fixes_the_element_alpha() {
+        assert_eq!(fixed_blend_alpha(0x8068), Some(0xFF));
+        assert_eq!(fixed_blend_alpha(0x7F64), Some(0xFE));
+        assert_eq!(fixed_blend_alpha(0x5068), Some(0xA0));
+        assert_eq!(fixed_blend_alpha(0x2862), Some(0x28));
+        assert_eq!(fixed_blend_alpha(0x0044), None);
+        let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        setup.extend(op(0x1E, 2, &[0x64, 0x49, 0, 0]));
+        let def = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(def.fixed_blend_alpha, Some(0x92));
+    }
+
+    #[test]
+    fn blend_bytes_0x43_and_0x47_are_read_whole() {
+        for (p0, blend) in [
+            (0x03, ParticleBlend::Blend),
+            (0x43, ParticleBlend::Subtract),
+            (0x47, ParticleBlend::Darken),
+        ] {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup.extend(op(0x1E, 2, &[p0, 0, 0, 0]));
+            let def = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+                .unwrap()
+                .unwrap();
+            assert_eq!(def.blend, blend, "{p0:#x}");
+        }
     }
 
     // CMoD3m.cpp CMoD3m::Draw keys the TEXTUREFACTOR-alpha promotion on the exact blend byte, which

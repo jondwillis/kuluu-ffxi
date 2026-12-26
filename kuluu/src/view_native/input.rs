@@ -937,8 +937,7 @@ pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
 
 /// The unit travel direction `(forward, strafe)` of one locked-on or
 /// first-person step. The reference follows the stick angle while locked on and
-/// steps at the full speed of the sector it falls in
-/// (artifacts/implement-b978-w40/recheck43/), so only the direction counts.
+/// steps at the full speed of the sector it falls in, so only the direction counts.
 pub fn travel_direction(forward: f32, strafe: f32) -> (f32, f32) {
     let length = forward.hypot(strafe);
     if length > 0.0 {
@@ -5888,11 +5887,7 @@ mod tests {
         use kuluu_render::dat_mzb::{LoadMzbInFlight, LoadedZoneGeom};
         bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
         let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async {
-            LoadedZoneGeom {
-                submeshes: std::sync::Arc::new(Vec::new()),
-                instances: std::sync::Arc::new(Vec::new()),
-                mmb_spawns: Err(String::from("test stub")),
-            }
+            LoadedZoneGeom::new(0, Vec::new(), Vec::new(), Err(String::from("test stub")))
         });
         let mut in_flight = LoadMzbInFlight::default();
         in_flight.tasks.insert((0, None, None), (Vec::new(), task));
@@ -6892,6 +6887,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

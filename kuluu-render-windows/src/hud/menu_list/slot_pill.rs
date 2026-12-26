@@ -51,6 +51,19 @@ pub(super) fn stroke_color(pill: bool, (x, y): (f32, f32)) -> Color {
     }
 }
 
+/// The room a slot pill row leaves its label in a panel-width list with
+/// `side_padding` points of frame padding.
+#[cfg(test)]
+pub(in super::super) fn slot_label_room(side_padding: f32) -> f32 {
+    // The frame's border is 1 point on each side.
+    crate::hud::style::space::PANEL_WIDTH.pt()
+        - 2.0
+        - side_padding
+        - super::POINTER_ROOM.pt()
+        - super::PILL_ROW_END.pt()
+        - PILL_LABEL_INSET.pt()
+}
+
 /// The shaded round icon of a slot pill row.
 #[derive(Component)]
 pub(super) struct SlotPillIcon;

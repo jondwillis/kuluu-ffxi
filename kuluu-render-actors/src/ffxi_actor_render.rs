@@ -7047,6 +7047,7 @@ mod head_look_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -7581,6 +7582,7 @@ pub fn poll_load_actor_tasks(
     q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
+    withheld: crate::actor_visibility::WithheldActors,
     mut published: MessageWriter<ActorLookPublished>,
 ) {
     in_flight.retire_stale(&tracked);
@@ -7721,6 +7723,12 @@ pub fn poll_load_actor_tasks(
             entity_id,
             prepared.scale,
         );
+        if q_world
+            .get(wire_entity)
+            .is_ok_and(|world| withheld.hides_model(world))
+        {
+            commands.entity(root).insert(Visibility::Hidden);
+        }
 
         if q_travel.get(wire_entity).is_ok_and(|travel| travel.moved) {
             crate::unbuilt_travel::credit_travel(&mut commands, root);
@@ -9900,6 +9908,7 @@ pub fn dispatch_action_overlay(
     mut spell_suffix: ResMut<SpellSuffixCache>,
     actor_root: Res<ActorDatRoot>,
     follow_ups: Option<Res<crate::melee_swing::follow_up_swing::FollowUpSwings>>,
+    item_use: Option<Res<crate::item_use_presentation::ItemUsePresentation>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -9919,6 +9928,12 @@ pub fn dispatch_action_overlay(
         else {
             continue;
         };
+        if !crate::item_use_presentation::ItemUsePresentation::admits(
+            item_use.as_deref(),
+            action_kind,
+        ) {
+            continue;
+        }
         let Some(mut actor) = q_actors.iter_mut().find(|a| a.world_id == actor_id) else {
             continue;
         };
@@ -11200,6 +11215,32 @@ mod mesh_dedup_tests {
         (app, wire)
     }
 
+    /// Whether the model that loads in one frame for an actor spawns hidden.
+    fn loads_hidden(invis: bool) -> bool {
+        let (mut app, wire) = arrival_app(false);
+        app.init_resource::<kuluu_render_core::entity_table::EntityTable>();
+        let pc = crate::scene::tests::pc_entity(1, invis);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&pc);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(kuluu_render_core::components::WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            });
+        app.update();
+        let root = app.world().get::<FfxiRenderRoot>(wire).unwrap().0;
+        *app.world().get::<Visibility>(root).unwrap() == Visibility::Hidden
+    }
+
+    #[test]
+    fn a_model_that_loads_for_a_hidden_player_spawns_hidden() {
+        assert!(loads_hidden(true));
+        assert!(!loads_hidden(false));
+    }
+
     #[test]
     fn a_costume_and_its_removal_keep_one_model_and_its_extents() {
         const GEAR_HEIGHT: f32 = 2.0;
@@ -12190,6 +12231,7 @@ mod pose_resolution_tests {
                 status: 1,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis: None,
             });
@@ -12400,6 +12442,7 @@ mod pose_resolution_tests {
                 status: 0,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis: None,
             });
@@ -16637,6 +16680,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });
@@ -16737,6 +16781,7 @@ mod pose_resolution_tests {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });
@@ -17363,6 +17408,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             None,
+                            None,
                         )
                     },
                 )
@@ -17537,6 +17583,24 @@ mod pose_resolution_tests {
         assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
     }
 
+    // Retail-DAT guard (skips without an install).
+    #[test]
+    fn an_item_start_without_the_item_plugin_holds_no_pose() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+        let (mut world, ent) = ranged_overlay_world(actor);
+        world.remove_resource::<crate::item_use_presentation::ItemUsePresentation>();
+        dispatch_item_action(
+            &mut world,
+            ffxi_proto::melee::CATEGORY_ITEM_START,
+            4_112,
+            None,
+        );
+        assert!(!world.get::<FfxiRenderActor>(ent).unwrap().has_action());
+    }
+
     pub(super) fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
         let mut world = World::new();
         world.init_resource::<kuluu_render_core::snapshot::EventLog>();
@@ -17544,6 +17608,7 @@ mod pose_resolution_tests {
         world.init_resource::<crate::melee_swing::MeleeTravel>();
         world.init_resource::<ActorDatRoot>();
         world.init_resource::<crate::combat_stance::EntityMotion>();
+        world.insert_resource(crate::item_use_presentation::ItemUsePresentation);
         let ent = world.spawn(actor).id();
         (world, ent)
     }
@@ -17623,6 +17688,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             follow_ups,
+                            None,
                         )
                     },
                 )
@@ -17687,6 +17753,7 @@ mod pose_resolution_tests {
                         last,
                         suffix,
                         root,
+                        None,
                         None,
                     )
                 },
@@ -17970,6 +18037,7 @@ mod pose_resolution_tests {
                             suffix,
                             root,
                             None,
+                            None,
                         )
                     },
                 )
@@ -18084,6 +18152,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                         )
                     },
@@ -18208,6 +18277,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                         )
                     },
@@ -20158,6 +20228,7 @@ mod pose_resolution_tests {
                     status: 0,
                     char_flags: Default::default(),
                     monstrosity: false,
+                    monster_name: None,
                     costume: None,
                     name_vis: None,
                 });
@@ -20324,6 +20395,7 @@ mod pose_resolution_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -21355,6 +21427,7 @@ mod entity_death_tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         }

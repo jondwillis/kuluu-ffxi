@@ -655,9 +655,7 @@ mod tests {
         assert_eq!(title.single(world).unwrap().font_size, TITLE_SIZE.into());
     }
 
-    /// Widths measured on the reference at 1280x720
-    /// (artifacts/implement-084c-w115: config_effects_ref, config_chatfilters_ref,
-    /// fontcolors_chat_ref).
+    /// Widths measured on the reference at 1280x720.
     #[test]
     fn row_labels_lay_out_near_the_reference_widths() {
         for (label, reference_px) in [

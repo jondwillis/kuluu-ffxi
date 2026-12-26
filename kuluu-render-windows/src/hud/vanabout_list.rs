@@ -637,7 +637,7 @@ fn spawn_row(
             let Some(progress) = row.progress_text() else {
                 if let Some(name) = &row.name {
                     // The reference marks a category row with the quest list's
-                    // small mark (artifacts/implement-084c-w302/item4_eminence).
+                    // small mark.
                     line.spawn(objective_mark(ORB_SMALL, ORB_IN_LOG));
                     line.spawn(row_name(name, row.class.text_colour(selected)));
                 }

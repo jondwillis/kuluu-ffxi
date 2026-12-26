@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-wui3",
+  "scope": "How the reference draws a remote player between relayed position reports, on foot and mounted.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "settings": "Launcher baseline profile, 30 FPS pacing.",
+    "server": "Local trial server, West Ronfaure (zone 100).",
+    "date": "2026-11-17",
+    "source": "kuluu-next-sbci, comment of 2026-11-17; artifacts/sbci-mount-c9e1/refgate-local (local only)."
+  },
+  "method": "A per-frame observer logged the entity local position, the drawn actor position and the 0x00D arrival times of a second player who ran and rode.",
+  "rule": {
+    "report_position": "On each report the entity position moves in a straight line to the reported position over four frames.",
+    "drawn_position": "The drawn position keeps 0.765625 of the gap to the entity position after each frame (0.875 squared).",
+    "mounted": "The same rule."
+  },
+  "measured": {
+    "cadence_seconds": 0.41,
+    "hop_yalms": [1.5, 2.5],
+    "drawn_speed_over_mean": [0.11, 2.67],
+    "largest_one_frame_speed_change_over_mean": 0.89,
+    "trail_on_foot_yalms": {"median": 0.85, "p90": 2.16, "max": 3.71},
+    "trail_mounted_yalms": {"median": 0.42}
+  },
+  "not_observed": [
+    "Whether the four-frame ramp and the per-frame share count frames or time.",
+    "When the run motion stops after the last report.",
+    "A snap distance for a relayed player."
+  ],
+  "settling_observation": {
+    "reference": "The same observer and mover at a second frame divisor, so the game paces 60 FPS or 15 FPS.",
+    "mover": "artifacts/sbci-mount-c9e1/refgate-local/mover.py",
+    "fields": "Per frame: frame time, entity local position, drawn actor position, 0x00D arrival time.",
+    "decides": "Frames counted: the ramp takes four rendered frames and the share stays 0.765625 per rendered frame. Time counted: the ramp takes 4/30 s and the share per rendered frame is 0.765625 to the power of 30 over the frame rate."
+  }
+}

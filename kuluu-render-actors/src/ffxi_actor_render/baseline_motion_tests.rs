@@ -1073,3 +1073,236 @@ mod event_gestures {
         assert_eq!(newest(&actor), "idl0");
     }
 }
+
+/// Mithra's joint 36 is keyed by her side steps and listed by her idles with every rotation channel
+/// marked. The expected angles and upper-body clips are read from the reference trace.
+mod marked_bone_blend {
+    use super::*;
+    use ffxi_actor::channel_sampling::initially_admits;
+    use ffxi_dat::skel_anim::JointChannelMarkers;
+
+    const TRACE: &str = include_str!("../../../docs/skeletal-marked-bone-blend-observations.json");
+    const TOLERANCE_DEG: f32 = 0.5;
+    /// Frames of standing before the side step, and again after it.
+    const IDLE_FRAMES: usize = 30;
+    /// The trace holds the side step for one second at 30 frames per second.
+    const STEP_FRAMES: usize = 30;
+    const JOINT: usize = 36;
+    const MITHRA: u8 = 7;
+
+    #[derive(Debug)]
+    struct Sample {
+        clips: Vec<String>,
+        degrees: f32,
+    }
+
+    /// One series of the trace, and the number of its frames before the blend starts.
+    fn trace(series: &str) -> (Vec<Sample>, usize) {
+        let record: serde_json::Value = serde_json::from_str(TRACE).expect("trace record");
+        let samples: Vec<Sample> = record["series"][series]
+            .as_array()
+            .expect("series")
+            .iter()
+            .map(|entry| Sample {
+                clips: entry["slot1"]
+                    .as_array()
+                    .expect("slot1")
+                    .iter()
+                    .map(|clip| clip.as_str().expect("clip name").to_string())
+                    .collect(),
+                degrees: entry["j36_deg_from_idle"].as_f64().expect("angle") as f32,
+            })
+            .collect();
+        let lead = samples
+            .iter()
+            .position(|sample| sample.clips.len() == 2)
+            .expect("a blend");
+        (samples, lead)
+    }
+
+    fn degrees_of(rotation: Quat) -> f32 {
+        (2.0 * rotation.w.abs().clamp(0.0, 1.0).acos()).to_degrees()
+    }
+
+    fn upper_clips(actor: &FfxiRenderActor) -> Vec<String> {
+        actor
+            .prepared_motions()
+            .unwrap()
+            .nodes(role(1))
+            .map(|node| node.clip.as_str().to_string())
+            .collect()
+    }
+
+    /// Stands locked on, holds `side` for one second and stops, with one sample for each frame.
+    fn side_step(
+        actor: &mut FfxiRenderActor,
+        side: PoseState,
+        degrees: impl Fn(&FfxiRenderActor) -> f32,
+    ) -> Vec<Sample> {
+        actor.locked_on = true;
+        let mut sequence = 0;
+        (0..IDLE_FRAMES + STEP_FRAMES + IDLE_FRAMES)
+            .map(|index| {
+                let stepping = (IDLE_FRAMES..IDLE_FRAMES + STEP_FRAMES).contains(&index);
+                let pose = if stepping { side } else { PoseState::Idle };
+                actor.inputs = inputs_for_pose(pose, false);
+                frame(actor, &mut sequence);
+                Sample {
+                    clips: upper_clips(actor),
+                    degrees: degrees(actor),
+                }
+            })
+            .collect()
+    }
+
+    /// Checks `shown` against `series`, with the blend of both starting on frame `event`.
+    fn assert_follows(series: &str, event: usize, shown: &[Sample]) {
+        let (expected, lead) = trace(series);
+        let shown = &shown[event - lead..];
+        for (index, (expected, shown)) in expected.iter().zip(shown).enumerate() {
+            assert_eq!(shown.clips, expected.clips, "{series} frame {index}");
+            assert!(
+                (shown.degrees - expected.degrees).abs() <= TOLERANCE_DEG,
+                "{series} frame {index}: {:.2} vs {:.2}",
+                shown.degrees,
+                expected.degrees
+            );
+        }
+    }
+
+    /// A one-joint actor: the idle upper body marks the joint that only the side step keys.
+    fn small_actor() -> FfxiRenderActor {
+        let side_key = trace("stop_mvl_after_1s").0[0].degrees.to_radians();
+        let unkeyed = |id: &str| {
+            let mut unkeyed = (*clip(id)).clone();
+            unkeyed.key_frame_sets.clear();
+            unkeyed
+        };
+        let keyed = |id: &str, rotation: Quat| {
+            let mut keyed = (*clip(id)).clone();
+            for key in keyed.key_frame_sets.get_mut(&0).expect("joint 0") {
+                *key = KeyFrameTransform {
+                    rotation: rotation.to_array(),
+                    ..Default::default()
+                };
+            }
+            keyed
+        };
+        // The marked key is not the rest rotation, so sampling it would show.
+        let mut idle = keyed("idl1", Quat::from_rotation_x(1.0));
+        idle.channel_markers.insert(
+            0,
+            JointChannelMarkers {
+                rotation: [true; 4],
+                ..Default::default()
+            },
+        );
+        let mut actor = actor_with_membership(Some(vec![0]));
+        actor.animations = Arc::new(vec![
+            unkeyed("idl0"),
+            unkeyed("mvl0"),
+            idle,
+            keyed("mvl1", Quat::from_rotation_y(side_key)),
+        ]);
+        actor.apply_motion_producer(MotionProducer::Baseline);
+        actor
+    }
+
+    #[test]
+    fn a_marked_bone_takes_the_side_step_key_at_once_and_fades_to_rest() {
+        let mut actor = small_actor();
+        let shown = side_step(&mut actor, PoseState::StrafeLeft, |actor| {
+            let record = actor.prepared_frame().unwrap().record(0).unwrap();
+            degrees_of(Quat::from_array(record.rotation).normalize())
+        });
+        assert_follows("start_mvl", IDLE_FRAMES, &shown);
+        assert_follows("stop_mvl_after_1s", IDLE_FRAMES + STEP_FRAMES, &shown);
+    }
+
+    /// Mithra in the model 0 gear of slots 1 to 5, whose meshes admit her bones.
+    fn load_mithra_in_gear() -> Option<LoadedActor> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let dll = main_dll_for_root(root.root())?;
+        let gear: Vec<u32> = (1u8..=5)
+            .filter_map(|slot| crate::look_resolver::equipment_dat_id(&dll, slot, 0, MITHRA))
+            .collect();
+        Some(load_pc(&root, MITHRA, false, &gear, None, None, None).expect("load Mithra"))
+    }
+
+    fn baseline_mithra(loaded: &LoadedActor) -> FfxiRenderActor {
+        let mut actor = make_render_actor(loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.apply_motion_producer(MotionProducer::Baseline);
+        assert!(actor.prepared_motions().is_some(), "baseline owns Mithra");
+        actor
+    }
+
+    #[test]
+    fn mithras_side_step_only_bone_follows_the_reference_under_the_baseline_producer() {
+        let Some(loaded) = load_mithra_in_gear() else {
+            return;
+        };
+        assert!(
+            loaded.motion_admission().unwrap().allowed()[JOINT],
+            "the loaded meshes admit joint {JOINT}"
+        );
+        let parent = loaded.skeleton.joints[JOINT].parent.unwrap();
+        let local = |pose: &[Mat4]| pose[parent].inverse() * pose[JOINT];
+        let bind = pose_world(&loaded.skeleton, |_| None, RootTransform::identity(), &[]);
+        let from_rest = |actor: &FfxiRenderActor| {
+            let (_, turn, _) = (local(&bind).inverse() * local(actor.world_pose()))
+                .to_scale_rotation_translation();
+            degrees_of(turn)
+        };
+
+        let mut actor = baseline_mithra(&loaded);
+        let shown = side_step(&mut actor, PoseState::StrafeLeft, from_rest);
+        assert_follows("start_mvl", IDLE_FRAMES, &shown);
+        assert_follows("stop_mvl_after_1s", IDLE_FRAMES + STEP_FRAMES, &shown);
+
+        let mut actor = baseline_mithra(&loaded);
+        let shown = side_step(&mut actor, PoseState::StrafeRight, from_rest);
+        assert_follows("stop_mvr_after_1s", IDLE_FRAMES + STEP_FRAMES, &shown);
+    }
+
+    /// Role zero accepts marked channels (docs/skeletal-signed-channel-observations.json), so the
+    /// joints that `idl0` marks and no upper idle clip supplies are written by role zero.
+    #[test]
+    fn mithras_marked_idle_joints_are_sampled_on_role_zero() {
+        let Some(loaded) = load_mithra_in_gear() else {
+            return;
+        };
+        let admission = loaded.motion_admission().unwrap();
+        let mut actor = baseline_mithra(&loaded);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        let named = |id: &str| {
+            let id = DatId::from_str(id);
+            actor.animations.iter().find(|clip| clip.id == id)
+        };
+        let lower = named("idl0").expect("idl0");
+        let upper: Vec<_> = [(1, "idl1"), (2, "idl2")]
+            .into_iter()
+            .filter_map(|(role, id)| Some((role, named(id)?)))
+            .collect();
+        let marked: Vec<u32> = lower
+            .key_frame_sets
+            .keys()
+            .copied()
+            .filter(|&joint| lower.joint_markers(joint).rotation.contains(&true))
+            .filter(|&joint| admission.allowed().get(joint as usize) == Some(&true))
+            .filter(|&joint| {
+                !upper
+                    .iter()
+                    .any(|&(role, clip)| initially_admits(clip, joint, role))
+            })
+            .collect();
+        assert!(
+            !marked.is_empty(),
+            "idl0 marks joints that only it supplies"
+        );
+        let prepared = actor.prepared_frame().unwrap();
+        for joint in marked {
+            assert_eq!(prepared.writer(joint as usize), Some(0), "joint {joint}");
+        }
+    }
+}

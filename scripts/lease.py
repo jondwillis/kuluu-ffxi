@@ -362,9 +362,9 @@ def named_account(name):
     return [a for a in registry_accounts() if a["account"] == name][:1] or None
 
 
-def has_credentials(group):
-    """Check, without reading contents, that every credential file of a group exists on this host."""
-    return all(Path(a["credentials"]).is_file() for a in group)
+def missing_credentials(group):
+    """The credential files of a group that this host lacks, found without reading any."""
+    return [a["credentials"] for a in group if not Path(a["credentials"]).is_file()]
 
 
 def holder_text(state, resources):
@@ -603,9 +603,10 @@ def acquire(args):
             if group is None:
                 print(f"No account {args.account} in {REGISTRY.name}.", file=sys.stderr)
                 return EXIT_USAGE
-            if not has_credentials(group):
-                print(f"Credential file of {args.account} is missing on this host ({socket.gethostname()}).",
-                      file=sys.stderr)
+            missing = missing_credentials(group)
+            if missing:
+                print(f"Credential file of {args.account} is missing on this host ({socket.gethostname()}): "
+                      f"{', '.join(missing)}", file=sys.stderr)
                 return EXIT_HELD
             names = [a["resource"] for a in group]
             if not all(free_for(state, name, args.owner) for name in names):
@@ -616,7 +617,7 @@ def acquire(args):
             return 0
         if args.pool:
             candidates = pool_candidates(args.pool)
-            usable = [g for g in candidates if has_credentials(g)]
+            usable = [g for g in candidates if not missing_credentials(g)]
             skipped = len(candidates) - len(usable)
             for group in usable:
                 names = [a["resource"] for a in group]
@@ -628,8 +629,9 @@ def acquire(args):
                   "`python3 scripts/provision_trial_pair.py --pairs 2`. It is pre-authorized "
                   "(`--dry-run` shows the plan).", file=sys.stderr)
             if skipped:
+                missing = dict.fromkeys(path for g in candidates for path in missing_credentials(g))
                 print(f"Skipped {skipped} {args.pool} candidates: credential files missing on this host "
-                      f"({socket.gethostname()}).", file=sys.stderr)
+                      f"({socket.gethostname()}): {', '.join(missing)}", file=sys.stderr)
             print(holder_text(state, [a["resource"] for g in usable for a in g]), file=sys.stderr)
             return EXIT_HELD
         busy = []

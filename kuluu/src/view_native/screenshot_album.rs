@@ -28,8 +28,7 @@ pub const ALBUM_HEIGHT: u32 = 382;
 pub const ALBUM_COPYRIGHT: &str = "(C) SQUARE ENIX";
 const ALBUM_QUALITY: u8 = 85;
 /// The mark the reference draws into the lower-right pixels of every capture. Its place and
-/// size are read from a 512x382 reference capture
-/// (artifacts/sv4u-album-failures-20261212/album-final-tree).
+/// size are read from a 512x382 reference capture.
 const ALBUM_MARK: &str = "\u{00A9} SQUARE ENIX";
 const MARK_CAP_PX: f32 = 6.0;
 const MARK_WIDTH_PX: f32 = 37.0;

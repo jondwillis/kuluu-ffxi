@@ -28,6 +28,7 @@ use crate::hud::menu_field::{self, MenuFieldKind, MenuFieldPlugin};
 use crate::hud::status_panel::PRIMARY_ATTRS;
 use crate::hud::status_sidebar::{spawn_value_line, status_name_style};
 use crate::hud::style::{spawn_title, text_size, Length};
+use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -102,6 +103,7 @@ impl AutomatonEquipmentUiPlugin {
 
 impl Plugin for AutomatonEquipmentUiPlugin {
     fn build(&self, app: &mut App) {
+        add_tinted_text(app);
         if !app.is_plugin_added::<MenuFieldPlugin>() {
             app.add_plugins(MenuFieldPlugin);
         }
@@ -384,15 +386,23 @@ fn list_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Colo
     ));
 }
 
-/// Text of the detail box, at the item detail line pitch.
-fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
-    p.spawn((
-        Text::new(text),
+/// The type settings of the detail box, at the item detail line pitch.
+fn detail_style() -> impl Bundle {
+    (
         text_font(text_size::LIST),
         LineHeight::RelativeToFont(DETAIL_LINE_PX / text_size::LIST.pt()),
         LetterSpacing::Px(text_size::NARROW_TRACKING_PX),
-        TextColor(color),
-    ));
+    )
+}
+
+/// Text of the detail box.
+fn detail_label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
+    p.spawn((Text::new(text), detail_style(), TextColor(color)));
+}
+
+/// An item description line of the detail box, which can hold element icons.
+fn description_line(p: &mut ChildSpawnerCommands, line: String) {
+    p.spawn((TintedText(line), detail_style(), TextColor(theme::TEXT)));
 }
 
 fn frame_node(width: f32, height: Option<f32>) -> impl Bundle {
@@ -412,7 +422,7 @@ const SKILL_GAP: Length = crate::hud::style::space::GUTTER.times(4.0);
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 200.0;
 const CELL: f32 = 31.0;
-/// Cells repeat every 34 in the reference (artifacts/cf72-w28/ref/r5.png).
+/// Cells repeat every 34 in the reference.
 const CELL_GAP: f32 = 3.0;
 /// Room over the head and frame cells, and between them and the attachment
 /// cells, in the same frame.
@@ -718,7 +728,7 @@ fn detail_box(p: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog
     detail_label(p, title.clone(), theme::TITLE);
     if attachment {
         for line in entry.description.lines() {
-            detail_label(p, format!(" {line}"), theme::TEXT);
+            description_line(p, format!(" {line}"));
         }
         cost_icons(p, entry);
     } else {
@@ -840,8 +850,7 @@ mod tests {
     }
 
     /// The reference Status column draws the Status window's face, with each
-    /// attribute value mid-column and the vitals at the right edge
-    /// (artifacts/cf72-w28/ref/s3.png).
+    /// attribute value mid-column and the vitals at the right edge.
     #[test]
     fn the_status_column_takes_the_status_window_face_with_values_mid_column() {
         let automaton = SelfAutomaton {
@@ -897,6 +906,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn an_element_icon_in_a_description_line_draws_as_an_icon_cell() {
+        let mut app = App::new();
+        crate::hud::tinted_text::add_tinted_text(&mut app);
+        app.add_systems(Startup, |mut commands: Commands| {
+            let line = format!("{}+1", ffxi_dat::dmsg::ELEMENT_ICON_BASE);
+            commands.spawn(Node::default()).with_children(|parent| {
+                description_line(parent, line);
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let cells = world
+            .query::<&crate::hud::icon_cell::IconCell>()
+            .iter(world)
+            .count();
+        assert_eq!(cells, 1);
+    }
+
     fn marked<M: Component>(app: &mut App) -> Vec<(bool, bool)> {
         let mut query = app.world_mut().query_filtered::<&MenuField, With<M>>();
         query
@@ -925,8 +953,7 @@ mod tests {
         assert!(proportional);
     }
 
-    /// Row widths measured in the reference at 1280x720
-    /// (artifacts/cf72-w28/ref/s3.png).
+    /// Row widths measured in the reference at 1280x720.
     #[test]
     fn attachment_rows_lay_out_near_the_reference_width() {
         for (name, reference) in [

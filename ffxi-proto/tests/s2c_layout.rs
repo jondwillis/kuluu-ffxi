@@ -14,6 +14,7 @@ fn login_body_offsets_match_the_hand_walked_header() {
     assert_eq!(login::POS_HEAD_BT_TARGET_ID, 0x28);
     assert_eq!(login::ZONE_NO, 0x2C);
     assert_eq!(login::GAME_TIME, 0x38);
+    assert_eq!(login::EVENT_NO, 0x3C);
     assert_eq!(login::GRAP_ID_TBL, 0x40);
     assert_eq!(login::GRAP_ID_TBL_LEN, 18);
     assert_eq!(login::MUSIC_NUM, 0x52);

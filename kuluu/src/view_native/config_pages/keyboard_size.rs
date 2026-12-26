@@ -57,11 +57,7 @@ impl KeyboardOwner<'_> {
         if value_for(state.persisted.preset) == value {
             return;
         }
-        let (new_bindings, saved) = state.apply_preset(preset);
-        **bindings = new_bindings;
-        if let Err(e) = saved {
-            tracing::warn!(error = %e, "Config: Keyboard Size not saved");
-        }
+        **bindings = state.apply_preset(preset);
     }
 }
 

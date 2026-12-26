@@ -1,6 +1,5 @@
 //! Reads the Currencies labels and help out of a real retail install's menu
-//! text tables (kuluu-next-zdd.9.2, artifacts/zdd92-currencies-20261030).
-//! Self-skips without an install.
+//! text tables. Self-skips without an install.
 
 use ffxi_dat::menu_text::{MENU_HELP_FILE_ID, MENU_LABEL_FILE_ID, MENU_TEXT_CLIENTS};
 use ffxi_dat::MenuTextTable;

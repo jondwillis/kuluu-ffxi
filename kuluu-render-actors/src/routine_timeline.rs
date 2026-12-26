@@ -905,6 +905,54 @@ impl ActiveScheduler {
         self
     }
 
+    /// Starts the routine `frames` into its timeline, by the rule the reference has for a ship
+    /// sequence that began long ago
+    /// (docs/ship-sequence-seek-static-implement-084c-w610-20261226.json). Every stage before
+    /// that frame runs at once, and only the kinds that leave something running act:
+    ///
+    /// - A Particle stage whose elements would all have expired starts nothing. For an auto-run
+    ///   generator it still ends the instance that the model load started.
+    /// - Stop, sound and pose stages do nothing.
+    ///
+    /// `assets` holds the generators of the routine's file.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn started_at_frame(mut self, frames: u32, assets: &ActionAssets) -> Self {
+        for timed in self.stages.iter_mut().filter(|t| t.frame < frames) {
+            let overshoot = (frames - timed.frame) as f32;
+            let stage = &mut timed.stage;
+            stage.kind = match stage.kind {
+                StageKind::Particle => {
+                    let (auto_run, continuous, life) = assets
+                        .particle_def(stage.local_dir, &stage.id)
+                        .map(|def| (def.auto_run, def.continuous, def.max_life_frames))
+                        .or_else(|| {
+                            assets
+                                .sound_defs
+                                .get(&stage.id)
+                                .map(|def| (false, def.continuous, def.max_life_frames))
+                        })
+                        .unwrap_or((false, true, 0.0));
+                    let endless = continuous || life == 0.0;
+                    if endless || stage.duration_u32() as f32 + life >= overshoot {
+                        StageKind::Particle
+                    } else if auto_run {
+                        StageKind::StopParticle
+                    } else {
+                        StageKind::Unknown
+                    }
+                }
+                kind @ (StageKind::ParticleDampen
+                | StageKind::GeneratorHandOff
+                | StageKind::StartLoopingRoutine
+                | StageKind::StopLinkedRoutine) => kind,
+                _ => StageKind::Unknown,
+            };
+        }
+        // Past its end the routine would be removed before its last starts read its assets.
+        self.elapsed = frames.min(self.end_frame()) as f32 / ROUTINE_FPS;
+        self
+    }
+
     /// Makes every Motion stage of this routine play one loop of its primary clip in the stage
     /// duration, as [`crate::ffxi_actor_render::FfxiRenderActor::begin_fitted_motion`] does.
     pub fn fitting_motion_loops(mut self) -> Self {

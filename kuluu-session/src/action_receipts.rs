@@ -108,6 +108,9 @@ pub struct FoldedActionReceipt {
     pub context_epoch: u64,
     /// `None` means unknown. A complete empty receipt remains `Some` with empty slots.
     pub self_effects: Option<ReceivedActionEffects>,
+    /// The self action state (0x037 byte `0x30`) at this fold boundary. `None`
+    /// means no self receipt since the last scope boundary.
+    pub self_action_state: Option<u8>,
     action: AgentEvent,
 }
 
@@ -143,6 +146,7 @@ pub(crate) struct ActionReceiptPublisher {
     fold_ordinal: u64,
     output_ordinal: u64,
     effects: Option<ReceivedActionEffects>,
+    action_state: Option<u8>,
 }
 
 impl ActionReceiptPublisher {
@@ -162,6 +166,7 @@ impl ActionReceiptPublisher {
             fold_ordinal: 0,
             output_ordinal: 0,
             effects: None,
+            action_state: None,
         };
         publisher.publish_scope();
         publisher
@@ -224,6 +229,7 @@ impl ActionReceiptPublisher {
                 .checked_add(1)
                 .expect("action receipt scope exhausted");
             self.effects = None;
+            self.action_state = None;
             self.publish_scope();
         }
         if let AgentEvent::SelfStatusEffectsReceived { char_id, effects } = event {
@@ -242,6 +248,18 @@ impl ActionReceiptPublisher {
                 });
             }
         }
+        if let AgentEvent::SelfServerStatus { status, .. } = event {
+            // The reducer stores the byte only for a bound self in a map stage.
+            if state.char_id.is_some_and(|id| id != 0)
+                && matches!(
+                    state.stage,
+                    Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                )
+                && state.received_self_server_status == Some(*status)
+            {
+                self.action_state = Some(*status);
+            }
+        }
         if matches!(event, AgentEvent::ActionStarted { .. }) {
             let output_ordinal = self.next_output();
             let _ = self
@@ -252,6 +270,7 @@ impl ActionReceiptPublisher {
                     output_ordinal,
                     context_epoch,
                     self_effects: self.effects,
+                    self_action_state: self.action_state,
                     action: event.clone(),
                 })));
         } else {
@@ -488,6 +507,47 @@ mod tests {
                 &updates[boundary_index + 1],
                 ActionReceiptUpdate::Event { .. }
             ));
+        }
+    }
+
+    fn status(status: u8) -> AgentEvent {
+        AgentEvent::SelfServerStatus {
+            status,
+            mount_id: 0,
+        }
+    }
+
+    #[tokio::test]
+    async fn an_action_keeps_the_action_state_that_held_when_it_folded() {
+        let mut events = ready();
+        events.extend([action(1), status(47), action(2), status(0), action(3)]);
+        let (_, receiver) = fold(events, 32).await;
+        let updates = drain(receiver);
+        let states: Vec<_> = actions(&updates)
+            .iter()
+            .map(|receipt| receipt.self_action_state)
+            .collect();
+        assert_eq!(states, [None, Some(47), Some(0)]);
+    }
+
+    #[tokio::test]
+    async fn a_zone_change_or_reconnect_forgets_the_action_state() {
+        for boundary in [
+            AgentEvent::Reconnected { downtime_ms: 10 },
+            AgentEvent::ZoneChanged {
+                from: Some(231),
+                to: 231,
+                myroom: None,
+                mog_zone_flag: false,
+            },
+        ] {
+            let mut events = ready();
+            events.extend([status(33), action(1), boundary.clone(), action(2)]);
+            let (_, receiver) = fold(events, 32).await;
+            let updates = drain(receiver);
+            let receipts = actions(&updates);
+            assert_eq!(receipts[0].self_action_state, Some(33));
+            assert_eq!(receipts[1].self_action_state, None, "{boundary:?}");
         }
     }
 

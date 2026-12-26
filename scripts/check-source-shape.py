@@ -3,7 +3,9 @@
 
 The check counts source structure (function length, file length, lint allows,
 literal UI values, registration calls, window chrome built outside the shared
-components). It never reads comment prose.
+components). It does not judge comment prose. Two ratchets count comment lines
+that cite an ignored path (artifacts/, build/) or a task id; see
+docs/comment-policy.md.
 
 Baseline layout (scripts/source-shape-baseline.json):
   {"version": 1, "metrics": {<metric>: {"description": str,
@@ -13,6 +15,8 @@ render_layer_forbidden_refs comes from scripts/render_layers.py, which needs eve
 kuluu-render file before it can count one.
 Metrics in PER_FILE_METRICS compare each file, not the crate total, so a new file
 starts at 0.
+hud_absolute_nodes counts PositionType::Absolute in HUD modules. A file in
+ABSOLUTE_NODE_REASONS keeps its nodes for the stated reason; the baseline records it.
 """
 
 import argparse
@@ -77,6 +81,53 @@ CHROME_EXEMPT = (
     "kuluu-render-windows/src/hud/mesh_debug",
     "kuluu-render-windows/src/hud/stair_debug",
 )
+# HUD modules that keep absolute nodes, because the node takes its place from a
+# coordinate or covers another node. Flex layout cannot express either one.
+_HUD = "kuluu-render-windows/src/hud/"
+ABSOLUTE_NODE_REASONS = {
+    _HUD + name + ".rs": reason
+    for name, reason in {
+        "auction": "empty-list line drawn over the blank catalogue rows",
+        "list_view": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
+        "list_view/plates": "item art and stack count drawn over the slot plate",
+        "key_item_window": "unseen orb drawn in the row's label inset",
+        "chrome": "panel chrome layers and the title that straddles the top rule",
+        "compass": "compass art placed from the heading",
+        "entity_hover_card": "card follows the pointer",
+        "equipment_screen": "slot, badge and icon overlays on their plates, and the scrollbar dock on the frame edge",
+        "equipment_screen/captions": "caption glyph art drawn over its cell from glyph coordinates",
+        "equipment_screen/cell_plates": "cell plate art layered over its cell",
+        "equipment_screen/reticle": "reticle art over the selected cell",
+        "equipment_screen/reticle/owned": "reticle art over the selected cell",
+        "equipment_screen/wardrobe_badges": "badge art over the cell corner",
+        "gauge": "fill and shading layers over the gauge track",
+        "help_desk": "cursor pointer art overlaid on the cursor row",
+        "help_desk_list": "scroll bar on the frame edge with its thumb at the scroll offset, and the cursor pointer art",
+        "help_desk_page": "page picture placed at the reference's offset over the window",
+        "item_grid": "slot name and stack count drawn over the cell's icon",
+        "item_grid/count_art": "digit art drawn from its own coordinates",
+        "item_screen": "continue mark in the detail card's corner, which takes no card row",
+        "macro_editor": "book Options window standing beside its list row",
+        "map_party_markers": "pins placed at map coordinates",
+        "map_screen": "map image and coordinate layer over the screen, and the markers and Wide Scan cursor at map coordinates",
+        "map_screen/marker_menu": "page arrows and slot menu standing outside the Markers frame",
+        "map_screen/no_map_stamp": "stamp covers the map",
+        "map_screen/placed_marker": "markers placed at map coordinates",
+        "map_screen/self_marker": "marker placed at map coordinates",
+        "map_screen/widescan_dots": "dots placed at map coordinates",
+        "map_teleport_markers": "icons placed at map coordinates, and their art",
+        "menu_cell_art": "cell art layers and the pointer that overhangs the next cell",
+        "party_frame": "invite icon on the frame corner, row pointer outside the row, MP and TP numerals over the MP gauge",
+        "party_frame/owned_art": "pointer and invite sign art drawn from its own coordinates",
+        "party_frame/pick_columns": "pick mark over the row pointer and job column outside the window",
+        "pixel_shape": "shape art drawn from its own coordinates",
+        "pool_marker": "mark drawn over its row",
+        "status_ribbon": "countdowns drawn over the icon edge without taking row room, and a tooltip that follows the pointer",
+        "target_panel": "lock frame, arrows and marker drawn over the panel and its edges",
+        "view_house": "the container list covers the Commands box behind it",
+        "window_effect": "ghost frame over a window",
+    }.items()
+}
 # Test-only modules whose file name does not say so.
 CHROME_TEST_FILES = tuple(
     f"kuluu-render-windows/src/hud/{name}.rs" for name in ("capture_harness", "chrome_audit", "quantity_capture")
@@ -85,13 +136,21 @@ CHROME_COLORS = r"(?:FRAME_BG|OPAQUE_FRAME_BG|MAP_BACKING|FRAME_EDGE|CELL_BG|CEL
 CHROME_CALL_RE = re.compile(r"\b(?:window_frame|framed_box)\s*\(")
 CHROME_COLOR_RE = re.compile(r"\btheme::" + CHROME_COLORS)
 CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
+ABSOLUTE_RE = re.compile(r"\bPositionType::Absolute\b")
+# A path under an ignored directory. "build/" needs a "-", "_" or "/" in what follows, so
+# prose such as "this build/machine" does not count.
+IGNORED_PATH_RE = re.compile(r"(?<![\w/.-])(?:artifacts/[\w*{<]|build/[\w.]*[-_/]\w)")
+TASK_ID_RE = re.compile(r"\bkuluu-next-\w")
 TEST_MOD_RE = re.compile(
     r"#\[cfg\((?:test|all\(test\b[^\]]*)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{"
 )
 
 
-def mask(text):
-    """Blank comments, strings and char literals, keeping offsets and newlines."""
+def mask(text, comments=None):
+    """Blank comments, strings and char literals, keeping offsets and newlines.
+
+    Appends the (start, end) offsets of each comment to `comments` when a list is given.
+    """
     out = list(text)
     n = len(text)
     i = 0
@@ -107,6 +166,8 @@ def mask(text):
         if two == "//":
             j = text.find("\n", i)
             j = n if j < 0 else j
+            if comments is not None:
+                comments.append((i, j))
             blank(i, j)
             i = j
         elif two == "/*":
@@ -118,6 +179,8 @@ def mask(text):
                     depth, j = depth - 1, j + 2
                 else:
                     j += 1
+            if comments is not None:
+                comments.append((i, j))
             blank(i, j)
             i = j
         elif c in "rb" and re.match(r"b?r#*\"", text[i:i + 12]) and not (i and (text[i - 1].isalnum() or text[i - 1] == "_")):
@@ -210,6 +273,23 @@ def metric_registration(path, crate, text, masked):
     return len(REGISTRATION_RE.findall(masked)) if path in REGISTRATION_FILES else 0
 
 
+def comment_lines_matching(text, pattern):
+    """Count the comment lines that match; strings and code are not read."""
+    if not pattern.search(text):
+        return 0
+    spans = []
+    mask(text, spans)
+    return sum(1 for a, b in spans for line in text[a:b].split("\n") if pattern.search(line))
+
+
+def metric_ignored_path_citations(path, crate, text, masked):
+    return comment_lines_matching(text, IGNORED_PATH_RE)
+
+
+def metric_task_id_comments(path, crate, text, masked):
+    return comment_lines_matching(text, TASK_ID_RE)
+
+
 def without_test_modules(masked):
     """Cut the body of every inline test module."""
     while m := TEST_MOD_RE.search(masked):
@@ -225,15 +305,22 @@ def is_module(path, prefix):
     return path == prefix + ".rs" or path.startswith(prefix + "/")
 
 
-def metric_window_chrome(path, crate, text, masked):
+def is_test_file(path):
     name = path.rsplit("/", 1)[-1]
+    return path in CHROME_TEST_FILES or name == "tests.rs" or name.endswith("_tests.rs") or "/tests/" in path
+
+
+def metric_hud_absolute(path, crate, text, masked):
+    if "/src/hud/" not in path or is_test_file(path):
+        return 0
+    return len(ABSOLUTE_RE.findall(without_test_modules(masked)))
+
+
+def metric_window_chrome(path, crate, text, masked):
     if (
         not path.startswith(CHROME_ROOTS)
         or any(is_module(path, p) for p in CHROME_OWNERS + CHROME_EXEMPT)
-        or path in CHROME_TEST_FILES
-        or name == "tests.rs"
-        or name.endswith("_tests.rs")
-        or "/tests/" in path
+        or is_test_file(path)
     ):
         return 0
     code = without_test_modules(masked)
@@ -252,12 +339,23 @@ METRICS = {
     "val_px_lines": ("Lines that use Val::Px", metric_val_px),
     "inline_color_srgb": ("Color::srgb and Color::srgba calls", metric_color),
     "registration_calls": ("Bevy registration calls in the four central registration files", metric_registration),
+    "hud_absolute_nodes": ("PositionType::Absolute in HUD modules, test code excluded", metric_hud_absolute),
     "window_chrome_outside_shared": (
         "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
         metric_window_chrome,
     ),
+    "comment_ignored_path_citations": (
+        "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
+        metric_ignored_path_citations,
+    ),
+    "comment_task_id_lines": ("Comment lines that name a kuluu-next- task", metric_task_id_comments),
 }
-PER_FILE_METRICS = ("window_chrome_outside_shared",)
+PER_FILE_METRICS = (
+    "hud_absolute_nodes",
+    "window_chrome_outside_shared",
+    "comment_ignored_path_citations",
+    "comment_task_id_lines",
+)
 
 
 def tracked_sources(root):
@@ -314,6 +412,8 @@ def measure(root, problems=None):
     for entry in result.values():
         entry["crates"] = dict(sorted(entry["crates"].items()))
         entry["files"] = dict(sorted(entry["files"].items()))
+    absolute = result["hud_absolute_nodes"]
+    absolute["permanent"] = {p: r for p, r in sorted(ABSOLUTE_NODE_REASONS.items()) if p in absolute["files"]}
     return result
 
 

@@ -2,6 +2,7 @@
 name = "ffxi-install"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Fetch and unpack Square Enix's official FFXI client installer natively (no Wine, no FFXISetup.exe)."
 
@@ -14,3 +15,6 @@ unrar = "0.5"
 
 [dev-dependencies]
 tempfile = "3"
+
+[lints]
+workspace = true

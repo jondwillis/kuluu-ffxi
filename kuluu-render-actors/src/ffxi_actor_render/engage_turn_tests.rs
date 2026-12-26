@@ -102,6 +102,7 @@ impl Scene {
             status: 1,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });

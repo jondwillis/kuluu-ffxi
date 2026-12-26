@@ -2,11 +2,15 @@
 name = "kuluu-snapshot"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
 serde = { workspace = true }
-postcard = { version = "1", features = ["use-std"] }
 
 [dev-dependencies]
+postcard = { version = "1", features = ["use-std"] }
 serde_json = { workspace = true }
+
+[lints]
+workspace = true

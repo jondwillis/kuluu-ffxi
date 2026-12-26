@@ -168,8 +168,7 @@ const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
 const CURSOR_DIGIT: Color = Color::srgb_u8(231, 160, 114);
 const VALUE_BG: Color = theme::FIELD_ACTIVE_BG;
 /// The side arrows' width and row count, and the up and down arrows' width and row count.
-/// The reference draws them about 9.4 by 10.25 and 10.6 by 9.75 at 1280x720
-/// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png).
+/// The reference draws them about 9.4 by 10.25 and 10.6 by 9.75 at 1280x720.
 const SIDE_ARROW: (f32, u8) = (9.5, 11);
 const STEP_ARROW: (f32, u8) = (11.0, 10);
 /// Width and height of the plus and minus marks right of the step arrows.
@@ -574,10 +573,8 @@ mod tests {
             .is_empty());
     }
 
-    /// Sizes are the reference triangles and marks at 1280x720
-    /// (artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png), each within 0.9
-    /// to 1.1: side arrows 9.4 by 10.25, up and down 10.6 by 9.75, plus 5.6 by 7.9, minus
-    /// 6 by 2.5.
+    /// Sizes are the reference triangles and marks at 1280x720, each within 0.9 to 1.1: side arrows
+    /// 9.4 by 10.25, up and down 10.6 by 9.75, plus 5.6 by 7.9, minus 6 by 2.5.
     #[test]
     fn the_arrows_and_step_marks_are_drawn_shapes_at_the_reference_sizes() {
         use bevy::ecs::system::RunSystemOnce;

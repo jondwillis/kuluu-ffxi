@@ -711,7 +711,12 @@ pub fn drain_cutscene_events(
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
-            ViewerEvent::CutsceneStarted { .. } => {
+            ViewerEvent::CutsceneStarted { event_id } => {
+                debug!(
+                    event_id,
+                    was_active = mode.active,
+                    "cutscene mode: event start"
+                );
                 mode.end();
                 mode.active = true;
                 fade.begin_event();
@@ -727,6 +732,7 @@ pub fn drain_cutscene_events(
                 }
             }
             ViewerEvent::CutsceneEnded => {
+                debug!(was_active = mode.active, "cutscene mode: event end");
                 mode.end();
                 fade.release(programs.fade_in());
                 frame.clear();
@@ -736,6 +742,10 @@ pub fn drain_cutscene_events(
             // Belt and braces: the producer guarantees a CutsceneEnded on both of these, so
             // reaching them with the screen still held means that guarantee broke.
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
+                debug!(
+                    was_active = mode.active,
+                    "cutscene mode: zone change or disconnect"
+                );
                 mode.end();
                 fade.clear();
                 frame.clear();

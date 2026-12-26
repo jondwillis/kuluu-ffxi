@@ -6,9 +6,12 @@
 //! x by the projection's x scale, and along world z by its y scale. The light lands on the floor,
 //! not at the element's height: the Raise disc element floats at the target's waist.
 //! docs/zone-projected-footprint-observations-20261222.json
+//! Nothing outside the 10 by 10 yalm square around the element takes light
+//! (docs/zone-projected-footprint-observations-20261222.json, `zone_pass`).
+//! The ground takes the blend of `ParticleGeneratorDef::ground_blend`, additive or not.
+//! docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json
 
 use super::*;
-use ffxi_dat::particle_gen::ParticleBlend;
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
 
 const PROJECTION_EYE_HEIGHT: f32 = 2.0;
@@ -99,16 +102,33 @@ impl Footprint {
     /// stays at the element's height. `centre` and `offset` are in the mesh frame.
     pub(super) fn offset(&self, mesh: &GlobalTransform, centre: Vec3, offset: Vec3) -> Vec3 {
         let turn = mesh.rotation();
-        let world = turn * offset;
-        let depth = PROJECTION_EYE_HEIGHT - PROJECTION_ELEMENT_SCALE * world.y;
-        let near = PROJECTION_EYE_HEIGHT / depth.max(PROJECTION_NEAR);
-        let flat = Vec2::new(world.x, world.z) * self.spread * near;
+        let flat = self.flat(turn, offset);
         let origin = mesh.transform_point(centre);
         let rise = self
             .floor
             .map_or(0.0, |floor| floor.y(origin.xz() + flat) - origin.y);
         turn.inverse() * Vec3::new(flat.x, rise, flat.y)
     }
+
+    /// Where [`Self::offset`] puts a vertex in the element's ground square: -1 to 1 on world x
+    /// and z inside it. The shader discards beyond that.
+    pub(super) fn square(&self, mesh: &GlobalTransform, offset: Vec3) -> Vec2 {
+        self.flat(mesh.rotation(), offset) / (PROJECTION_GROUND_SPAN * 0.5)
+    }
+
+    fn flat(&self, turn: Quat, offset: Vec3) -> Vec2 {
+        let world = turn * offset;
+        let depth = PROJECTION_EYE_HEIGHT - PROJECTION_ELEMENT_SCALE * world.y;
+        let near = PROJECTION_EYE_HEIGHT / depth.max(PROJECTION_NEAR);
+        Vec2::new(world.x, world.z) * self.spread * near
+    }
+}
+
+/// The alpha of an element's colour. Its blend word can fix it, which replaces the keyframe,
+/// weather and distance factors. The ground pass of a projected element draws with the same value.
+pub(super) fn element_alpha(def: &ParticleGeneratorDef, drawn: f32) -> f32 {
+    def.fixed_blend_alpha
+        .map_or(drawn, |alpha| f32::from(alpha) / f32::from(u8::MAX))
 }
 
 /// Draws `g`'s footprint for the current scene projection and the floor under its first element.
@@ -119,7 +139,7 @@ pub(super) fn set_footprint(
     ground: Option<&MzbCollisionGeometry>,
     clock: &CelestialClock,
 ) {
-    if !g.def.zone_projected || g.def.blend != ParticleBlend::Additive {
+    if !g.def.zone_projected {
         return;
     }
     let floor = ground.zip(g.particles.first()).and_then(|(ground, p)| {
@@ -173,6 +193,14 @@ mod tests {
         assert!(stretched.abs_diff_eq(Vec3::X * 2.0, 1e-6), "{stretched}");
     }
 
+    #[test]
+    fn a_vertex_past_the_ground_square_reads_outside_it() {
+        let footprint = flat(Vec2::new(0.5, 2.0));
+        let at = |offset| footprint.square(&GlobalTransform::IDENTITY, offset);
+        assert_eq!(at(Vec3::new(5.0, 0.0, 1.25)), Vec2::new(0.5, 0.5));
+        assert_eq!(at(Vec3::new(0.0, 0.0, -3.0)), Vec2::new(0.0, -1.2));
+    }
+
     /// A vertex 4 yalms up sits 1 yalm from the eye that is 2 above the centre.
     #[test]
     fn an_upright_sheet_lies_flat() {
@@ -182,6 +210,19 @@ mod tests {
             Vec3::new(1.0, 4.0, 0.0),
         );
         assert!(foot.abs_diff_eq(Vec3::X * 2.0, 1e-6), "{foot}");
+    }
+
+    /// Leviathan's `nam3` (ROM/118/61.DAT) has the mesh blend word 0x5068.
+    #[test]
+    fn a_fixed_alpha_word_replaces_the_element_alpha() {
+        let def = |zone_projected| ParticleGeneratorDef {
+            zone_projected,
+            fixed_blend_alpha: Some(0xA0),
+            ..default()
+        };
+        assert_eq!(element_alpha(&def(true), 0.1), 160.0 / 255.0);
+        assert_eq!(element_alpha(&def(false), 0.1), 160.0 / 255.0);
+        assert_eq!(element_alpha(&ParticleGeneratorDef::default(), 0.1), 0.1);
     }
 
     /// An element 1 yalm over a floor that rises 1 in 4 along x lights the floor.

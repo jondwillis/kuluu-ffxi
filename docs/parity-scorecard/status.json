@@ -927,10 +927,11 @@
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
    "status": "matched",
-   "bead": "kuluu-next-hogax",
-   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | docs/fence-monsterskill-roe-stage7-kuluu-check-implement-084c-w485-20261225.json",
-   "identity": "084c-w502-e9d545869",
-   "reason": "Kuluu e9d545869 against the w493 reference reading: mean ratios core 1.00, half brightness 1.02, 20 percent glow 1.05, outer 0.96, height 1.00. One case reads 0.83 on the glow, inside the reference pulse range. Radius 6 and 3, view rule, tips and removal matched on 43c251d9f (w485)."
+   "bead": "kuluu-next-f6s0.27.23.20",
+   "evidence": "artifacts/implement-084c-w620/fence_widths.json | artifacts/implement-084c-w620/fence_red_stage21.png | artifacts/implement-084c-w620/fence_camera_circle_stage21.png",
+   "identity": "084c-w620-716b61d65",
+   "reason": "Stage 21 (716b61d65): eight pillars follow the camera, only the current colour runs, and removal leaves nothing. Half-brightness width is within 1 px of the reference on four pillars; the core is 1 to 3 px wider.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "status",
@@ -1292,10 +1293,10 @@
    "scenario": "Objective area fence: the outer glow of the light pillars pulses",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference outer glow pulses about plus or minus 12 percent with a 1.06 s period (w493, 22.5 to 28.5 px on one pillar). Kuluu e9d545869 does not pulse: widths are constant over 10 frames.",
+   "reason": "Stage 21 pulses at about 1.0 s on the series pillar, but its 20% width is 32 px (25 to 36) against 27.25 px (22 to 28.5). Its dips are irregular. Measured under load at 15 fps.",
    "bead": "kuluu-next-f6s0.27.23.20",
-   "evidence": "docs/fence-halo-width-reference-implement-084c-w493-20261225.json | docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json | artifacts/implement-084c-w502/stage10/",
-   "identity": "084c-w502-e9d545869"
+   "evidence": "artifacts/implement-084c-w620/fence_widths.json",
+   "identity": "084c-w620-716b61d65"
   },
   {
    "family": "status",
@@ -1314,6 +1315,16 @@
    "bead": "kuluu-next-ucg3.28",
    "evidence": "docs/stage14-paired-check-implement-084c-w545-20261225.json#network_arrow; docs/network-arrow-step-rate-implement-084c-w528-20261225.json",
    "identity": "084c-w545-85b1cd17b"
+  },
+  {
+   "family": "status",
+   "scenario": "Ferry docked at Selbina when the client zones in: hull and water at the pier",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Stage 21 (716b61d65) draws the hull at the pier as the reference does from the same view, and no wake foam: hune g001, g002, g003 and g03a have 0 live particles after a mid-dock entry. Replaces the w589 'no ship' reading (w622).",
+   "bead": "kuluu-next-vfq67",
+   "evidence": "artifacts/implement-084c-w620/ferry_docked_east_ref_vs_stage21.png | docs/ship-actor-wait-live-implement-084c-w622-20261226.json",
+   "identity": "084c-w620-716b61d65"
   },
   {
    "family": "status",

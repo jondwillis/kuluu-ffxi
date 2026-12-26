@@ -49,6 +49,12 @@ fn viewer_and_group_select_explicit_nonfinite_policy() {
         };
         let viewer = crate::ViewerCorePlugin::<()>::default().with_pose_policy(policy);
         assert_eq!(viewer.pose_policy, policy);
+        let mut composed = App::new();
+        composed.add_plugins(viewer.actor_pose_plugins());
+        assert_eq!(
+            composed.world().resource::<ActorPoseSettings>().policy,
+            policy
+        );
         let mut app = App::new();
         app.add_plugins(ActorPosePlugins.build().set(ActorPosePlugin {
             policy,
@@ -227,6 +233,20 @@ fn viewer_composition_exposes_optional_flicker_without_disabling_lighting() {
 }
 
 #[test]
+fn viewer_group_exposes_the_entity_name_face_as_a_member() {
+    use crate::entity_typography::{EntityNameFace, EntityTypographyPlugin};
+    let group = crate::ViewerPlugins::<EmptySource>::reference().build();
+    assert!(group.enabled::<EntityTypographyPlugin>());
+    let group = group.set(EntityTypographyPlugin {
+        face: EntityNameFace::Regular,
+    });
+    assert!(group.enabled::<EntityTypographyPlugin>());
+    let group = group.disable::<EntityTypographyPlugin>();
+    assert!(!group.enabled::<EntityTypographyPlugin>());
+    assert!(group.enabled::<crate::ViewerCorePlugin<EmptySource>>());
+}
+
+#[test]
 fn viewer_group_exposes_optional_mount_view_owner() {
     let group = crate::ViewerPlugins::<EmptySource>::default().build();
     assert!(group.enabled::<LocalMountViewVisibilityPlugin>());
@@ -318,6 +338,7 @@ mod dialogue_target_hud {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -601,6 +622,7 @@ mod model_wire_tests {
                 status,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis,
             });

@@ -234,6 +234,11 @@ fn resolve_primary(entity: &Entity, pearl_seed: bool) -> Option<u8> {
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub struct OwnNameplateText(pub Option<String>);
 
+/// The nameplate text of each other player's monipulator, by entity id. The owner of
+/// [`OwnNameplateText`] sets it.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub struct MonsterNameplateText(pub std::collections::HashMap<u32, String>);
+
 /// `GetPrimaryActorNameMarker`, restricted to the states the snapshot carries.
 /// The pet/trust-link markers keyed off `AUDIT_130` come from s2c 0x067
 /// ActorSupplement, which LSB does not implement (no "Supplement" in
@@ -399,6 +404,7 @@ mod tests {
             status: 0,
             char_flags: CharFlags::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

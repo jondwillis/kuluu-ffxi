@@ -288,8 +288,7 @@ pub fn apply_plan(set: &EquipSet, snapshot: &kuluu_snapshot::SceneSnapshot) -> A
 }
 
 /// The piece list's header row, above the pieces. The reference opened the
-/// list with its cursor on it (artifacts/implement-084c-w222/s00_main_ref.png).
-/// Enter on it opens the [`STORAGE_CHOICES`] list.
+/// list with its cursor on it. Enter on it opens the [`STORAGE_CHOICES`] list.
 pub const STORAGE_ROW: &str = "Storage Options";
 
 /// The containers behind [`STORAGE_ROW`], in the order the reference listed

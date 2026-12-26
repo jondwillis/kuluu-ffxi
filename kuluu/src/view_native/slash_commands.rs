@@ -2640,10 +2640,8 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
 
 /// Retail commands the reference leaves available while an event frame is
 /// up. Chat channels stay open with the chat line; `/logout`, `/attack` and
-/// the canned emotes (`/wave`) print message 67 and leave the event open
-/// (docs/event-chat-over-message-observations-20261219.json,
-/// artifacts/survey-e1c4-xf/). Which other commands the reference allows is
-/// not observed.
+/// the canned emotes (`/wave`) print message 67 and leave the event open.
+/// Which other commands the reference allows is not observed.
 const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "echo",
     "say",
@@ -3404,6 +3402,7 @@ pub(crate) mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -10045,8 +10044,8 @@ pub(crate) mod tests {
         }
     }
 
-    /// The Berserk cooldown of artifacts/parity-survey-61fc/g5 printed
-    /// `[Berserk] 4:37` in mode 121.
+    /// The observed Berserk cooldown printed `[Berserk] 4:37` in
+    /// mode 121.
     #[test]
     fn recast_prints_the_remaining_time_of_a_cooling_ability() {
         use crate::view_native::command_surface::PetCommandEntry;

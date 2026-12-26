@@ -29,8 +29,7 @@ pub(super) fn publish_page_on(
 }
 
 /// Publishes the Abilities category list. The reference draws the
-/// monipulator's with no title, so `untitled` names it in the help bar only
-/// (artifacts/implement-084c-w437/n4_ref.png).
+/// monipulator's with no title, so `untitled` names it in the help bar only.
 pub(super) fn publish_ability_root(
     providers: &mut MenuProviders,
     title: &str,

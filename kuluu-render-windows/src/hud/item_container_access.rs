@@ -1,9 +1,8 @@
 //! Which containers can receive an item from the Item action box right now.
 //!
 //! The Item action rows ask this typed contract before listing a move. The
-//! reference Item box offers Use and Drop only outside your own Mog House
-//! (artifacts/parity-survey-20261111, ref-sh11 and ref-sh37), so a transfer
-//! row exists only when the contract reports the destination usable here.
+//! reference Item box offers Use and Drop only outside your own Mog House, so a
+//! transfer row exists only when the contract reports the destination usable here.
 
 use ffxi_proto::map::container as c;
 use kuluu_snapshot::SceneSnapshot;

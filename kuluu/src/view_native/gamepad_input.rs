@@ -474,8 +474,8 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: None,
         },
         (PadAction::MainMenu, false) => none,
-        // At rest the reference cycles the log window, then the status icons, then neither
-        // (artifacts/implement-b978-w59/pad/result.txt), as the keyboard window key does.
+        // At rest the reference cycles the log window, then the status icons, then neither, as the
+        // keyboard window key does.
         (PadAction::ActiveWindow, true) => PadEffect {
             presses: &[],
             key: Some(Action::SelectActiveWindow),
@@ -507,6 +507,11 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: Some(Action::OpenChat),
         },
         (PadAction::OpenChat, false) => none,
+        (PadAction::TargetNearbyNpc, true) => PadEffect {
+            presses: &[Action::TargetNearestNpc],
+            key: None,
+        },
+        (PadAction::TargetNearbyNpc, false) => none,
         // These carry no `Action`: [`PadPressed`] flags them for their owners,
         // and function 12 goes through [`function_12`].
         (

@@ -13,7 +13,7 @@ use crate::hud::chat_panel::ChatKind;
 use crate::hud::pixel_shape;
 use crate::hud::style::{self, theme};
 use crate::hud::typography::MenuLabelFace;
-use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Title of the bar while the Log Window mode is active.
@@ -41,8 +41,7 @@ pub const FULL_LOG_TABS: [&str; 10] = [
     "Shout",
 ];
 
-/// Tabs with Multi-window on: the reference adds Window 2 after Window 1
-/// (artifacts/implement-084c-w270/refhoriz_full_ref.png).
+/// Tabs with Multi-window on: the reference adds Window 2 after Window 1.
 pub const FULL_LOG_TABS_TWO_WINDOWS: [&str; 11] = [
     WINDOW_ONE_TAB,
     WINDOW_TWO_TAB,
@@ -236,9 +235,8 @@ fn sync_log_view_mode(mode: Res<InputMode>, mut view: ResMut<LogViewMode>) {
 
 /// Spawns the tab strip as the first child of the log window group, so it sits
 /// above the full-screen panel at the left instead of inside it. It rests on the
-/// panel's top rule, as the reference tabs do
-/// (artifacts/implement-084c-w136/fulllog_ref.png). The panel clips at its
-/// padding box, so the rule shows from inside its border.
+/// panel's top rule, as the reference tabs do. The panel clips at its padding box, so the rule
+/// shows from inside its border.
 pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
     p.spawn((
         FullLogTabStrip,
@@ -340,7 +338,7 @@ fn spawn_tab_edge(cell: &mut ChildSpawnerCommands) {
 fn update_tab_strip(
     mode: Res<InputMode>,
     view: Res<LogViewMode>,
-    graphics: Option<Res<GraphicsSettings>>,
+    hud: Option<Res<HudSettings>>,
     mut strips: Query<(&mut Node, &Children), With<FullLogTabStrip>>,
     mut cells: Query<
         (&FullLogTabCell, &mut Node, &mut BackgroundColor, &Children),
@@ -352,7 +350,7 @@ fn update_tab_strip(
         InputMode::PassiveCursor(s) => s.full_log_tab,
         _ => 0,
     };
-    let layout = graphics.map(|g| g.chat_layout).unwrap_or_default();
+    let layout = hud.map(|g| g.chat_layout).unwrap_or_default();
     let count = full_log_tabs(layout).len();
     let want = if *view == LogViewMode::FullScreen {
         Display::Flex
@@ -552,7 +550,7 @@ mod tests {
             full_log_tab: 1,
             ..PassiveCursorState::fresh_chat()
         }))
-        .insert_resource(GraphicsSettings {
+        .insert_resource(HudSettings {
             chat_layout: ChatLayout::SideBySide,
             ..Default::default()
         })

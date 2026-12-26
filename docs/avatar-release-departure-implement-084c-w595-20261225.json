@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-c1itf",
+ "recorded": "2026-12-25",
+ "actor": "implement-084c-w595",
+ "scope": "Why a released avatar leaves without its departure in Kuluu. Server source and model DAT reading, joined with the frames of implement-084c-w586. No new live run.",
+ "observed_pair": {
+  "scenario": "West Ronfaure (-80,0,-480.1), SMN99 Leviathan, Release; Kuluu 77c2d1965 against reference 4cb22de1. Seen once.",
+  "reference": "Wings fold and light shafts rise before the avatar leaves.",
+  "kuluu": "The spread pose holds until the avatar vanishes.",
+  "evidence": "artifacts/implement-084c-w586/summon/late_ref.png, late_kuluu.png"
+ },
+ "server_source": {
+  "label": "LSB source in build/lsb-server, not a wire capture",
+  "facts": [
+   "Release calls despawnPet, which reaches petutils::DetachPet and CPetEntity::Die while the avatar still has HP.",
+   "CDeathState::init sets animation Death and UPDATE_HP and does not zero HP.",
+   "DetachPet clears PMaster before the update is built, so the owner flag (0x27 bit 0x08) is off in the update that carries the death byte.",
+   "CPetEntity::Die uses a 2.5 s death time, then the pet fades out and despawns."
+  ]
+ },
+ "model_dat": {
+  "files": "Leviathan ROM/97/70.DAT and Fenrir ROM/97/67.DAT, install 30261102_0",
+  "routines": "In each file `dead` and `sdep` are byte-identical: one opcode 0x19 SpellEffect stage (spell animation 612 for Leviathan, 609 for Fenrir)."
+ },
+ "rule": "An actor an update has shown as a player's pet, and that now carries the death animation byte, starts its `dead` routine whatever its HPP.",
+ "not_observed": [
+  "A routine or motion trace of the reference at Release.",
+  "The 0x00E bytes Kuluu receives at Release.",
+  "Jug pets, wyverns and automatons dismissed with HP left."
+ ]
+}

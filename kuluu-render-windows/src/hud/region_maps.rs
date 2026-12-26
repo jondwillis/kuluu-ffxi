@@ -78,7 +78,7 @@ const STRONGHOLD_ORDERS: [&str; 5] = ["", "Advancing", "Attacking", "Retreating"
 const AL_ZAHBI_ORDERS: [&str; 2] = ["Defend Al Zahbi", "Intercept Enemy"];
 
 /// The coalitions in the order of s2c 0x071 mode 3, as the reference lists
-/// them (artifacts/parity-survey-61fc/w9/pairs/ri12.png).
+/// them.
 const COALITIONS: [&str; 6] = [
     "Pioneers'",
     "Peacekeepers'",
@@ -92,9 +92,8 @@ const COALITIONS: [&str; 6] = [
 const FORCES_TIER: u8 = 100;
 const BAR_WIDTH: Length = Length::points(90.0);
 const BAR_HEIGHT: Length = Length::points(4.0);
-/// The reference drew the Col. Rate bar red at 50% and at 100%
-/// (artifacts/implement-d433-w15/ref_yahse.png, ref_ceizak.png). Its colour at
-/// other rates is unobserved.
+/// The reference drew the Col. Rate bar red at 50% and at 100%. Its colour at other rates is
+/// unobserved.
 const COL_RATE_FILL: Color = style::theme::DANGER;
 
 fn order_word(words: &[&'static str], order: u8) -> &'static str {
@@ -877,7 +876,7 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::region_map_markers::HeroismGauge;
+    use super::super::region_map_markers::{BattleMark, HeroismGauge};
     use super::*;
     use ffxi_dat::conquest_regions::LabelSide;
     use ffxi_dat::region_markers::{RegionMarker, RegionMarkerKind};
@@ -1427,6 +1426,38 @@ mod tests {
             &["Controlled Areas", "Fortifications"],
         );
         assert_eq!(gauges(&mut app), 0);
+    }
+
+    #[test]
+    fn a_campaign_area_in_battle_takes_the_sword_mark() {
+        let marks = |battle| {
+            let mut app = App::new();
+            app.add_plugins(RegionMapsPresentationPlugin)
+                .init_resource::<SceneState>()
+                .insert_resource(page(RegionMap::Campaign.page()));
+            let mut data = campaign_data();
+            if let Some(zone) = data.zones[1].as_mut() {
+                zone.battle = battle;
+            }
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .campaign = Some(data);
+            install_map_image(&mut app, RegionMap::Campaign);
+            install_markers(&mut app, RegionMap::Campaign, campaign_markers());
+            app.update();
+            app.world_mut()
+                .query_filtered::<&UiTransform, With<BattleMark>>()
+                .iter(app.world())
+                .map(|turn| turn.rotation.as_degrees())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(marks(false).len(), 0);
+        let [turn] = marks(true)[..] else {
+            panic!("one sword over the area in battle");
+        };
+        // 225 degrees clockwise from point up, which `Rot2` reads back as -135.
+        assert!((turn + 135.0).abs() < 1e-3, "{turn}");
     }
 
     #[test]

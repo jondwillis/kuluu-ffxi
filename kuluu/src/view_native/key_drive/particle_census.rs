@@ -64,6 +64,9 @@ fn row_json(row: &GeneratorCensus, elements: bool) -> serde_json::Value {
                     "view_axes": e.view_axes.map(|v| v.map(|a| a.to_array())),
                     "owner": e.owner.map(|o| o.to_bits()),
                     "model_fit": e.model_fit.to_array(),
+                    "projected": e.projected,
+                    "blend": format!("{:?}", e.blend).to_lowercase(),
+                    "vertex_alpha": e.vertex_alpha.map(|(low, high)| [low, high]),
                 })
             })
             .collect();
@@ -121,6 +124,9 @@ fn distortion_rows(
 /// `owner` is the bits of the entity the starting routine ran on, `null` for a zone generator.
 /// `model_fit` is the fit vector that `scale` already includes, so `scale / model_fit` is the
 /// element scale before the fit.
+///
+/// `projected` elements lie on the ground; `blend` is then their ground blend. `vertex_alpha` is
+/// the `[least, greatest]` vertex alpha of the drawn template, 1.0 for the DAT byte 0x80.
 pub(super) fn response(
     sim: Option<&ParticleSimulator>,
     distortion: Option<&ActiveDistortion>,

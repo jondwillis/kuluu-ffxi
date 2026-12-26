@@ -101,12 +101,15 @@ pub fn size4_model(model_word: u32, animation: u8) -> Size4Model {
     }
 }
 
-/// The reference's static-model file map for a size 4 model word. Words in
-/// `0x200..0xE00` map to no file. Words from `0x1000` all share the first
+/// The reference's static-model file map for a size 4 model word. It compares
+/// the word as signed, so a word with bit 31 set takes the lowest range and
+/// its file id wraps (`docs/actor-appearance-source-observations.json`,
+/// `size_four_input_domain`). Words in `0x200..0xE00`, and the one word that
+/// wraps to file 0, map to no file. Words from `0x1000` all share the first
 /// file of the low range.
 pub fn static_model_file_id(model_word: u32) -> Option<u32> {
-    match model_word {
-        0..0x100 => Some(0x809F + model_word),
+    match model_word as i32 {
+        ..0x100 => Some(0x809F_u32.wrapping_add(model_word)).filter(|&file| file != 0),
         0x100..0x200 => Some(0xC7EF + model_word),
         0x200..0xE00 => None,
         0xE00..0x1000 => Some(0xE75B + model_word),
@@ -312,7 +315,22 @@ mod tests {
         assert_eq!(static_model_file_id(0xE00), Some(0xF55B));
         assert_eq!(static_model_file_id(0xFFF), Some(0xF75A));
         assert_eq!(static_model_file_id(0x1000), Some(0x809F));
-        assert_eq!(static_model_file_id(u32::MAX), Some(0x809F));
+        assert_eq!(static_model_file_id(i32::MAX as u32), Some(0x809F));
+    }
+
+    #[test]
+    fn static_model_file_map_compares_the_word_as_signed() {
+        for (word, file) in [
+            (0x8000_0000, Some(0x8000_809F)),
+            (0xFFFF_7F61, None),
+            (0xFFFF_7F62, Some(1)),
+            (0xFFFF_7FFF, Some(0x9E)),
+            (0xFFFF_8000, Some(0x9F)),
+            (0xFFFF_FFFE, Some(0x809D)),
+            (u32::MAX, Some(0x809E)),
+        ] {
+            assert_eq!(static_model_file_id(word), file, "word {word:#x}");
+        }
     }
 
     #[test]

@@ -1,6 +1,8 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use std::collections::HashMap;
+use std::sync::Arc;
+use std::task::Poll;
 
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
@@ -12,16 +14,19 @@ use crate::particle_sim::{
     spawn_bound_zone_particle_generator, spawn_zone_particle_generator, CelestialClock,
     ParticleSimulator, ZoneGeneratorOptions,
 };
-use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
+use crate::scheduler_runtime::{parse_action_tree, ActionAssets};
 use crate::zone_clouds::CLOUD_CANOPY_GENERATOR_NAMES;
 use ffxi_dat::weather::find_weat_set;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_gfx::action_assets::{EffectFileLoad, GlobalEffectDir};
-use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
+use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, ResourceScopes};
 use kuluu_render_gfx::sun_moon::{
     moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial,
 };
 use kuluu_render_gfx::weather_transition::{SetShare, WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::zone_dat::{
+    require_zone_dats, MainThreadWork, ZoneDat, ZoneDatJob, ZoneDatSet, ZoneDats,
+};
 
 // The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
 // camera (draw-log translations at Selbina, every hour). Riding those spheres keeps each
@@ -49,6 +54,44 @@ pub struct CelestialParticles {
     resolved: HashMap<WeatherTypeId, Option<WeatherTypeId>>,
     // Resolved container -> its spawned generator entities.
     sets: HashMap<WeatherTypeId, Vec<Entity>>,
+    // The parse of the weathers of one zone DAT that have no entry in `resolved` yet.
+    job: ZoneDatJob<(u32, Vec<WeatherTypeId>), Vec<(WeatherTypeId, Option<CelestialSetDefs>)>>,
+}
+
+/// One weather's sun and moon generators, parsed in a job.
+struct CelestialSetDefs {
+    set: WeatherTypeId,
+    defs: Vec<([u8; 4], ParticleGeneratorDef, usize)>,
+    last_canopy: Option<usize>,
+    assets: ActionAssets,
+}
+
+/// Parses each of `weathers`; `None` for one that ships no sun or moon generators.
+fn read_celestial_sets(
+    dat: &ZoneDat,
+    weathers: Vec<WeatherTypeId>,
+) -> Vec<(WeatherTypeId, Option<CelestialSetDefs>)> {
+    let tree = ffxi_dat::chunk::walk_tree(dat.bytes());
+    let mut whole = None;
+    weathers
+        .into_iter()
+        .map(|weather| {
+            let read = find_weat_set(&tree, weather).and_then(|found| {
+                let defs = collect_celestial_defs_at(found.dir);
+                if defs.is_empty() {
+                    return None;
+                }
+                let whole = whole.get_or_insert_with(|| dat.whole_assets());
+                Some(CelestialSetDefs {
+                    set: found.dir.chunk.name,
+                    defs,
+                    last_canopy: last_canopy_offset(found.dir),
+                    assets: scoped_celestial_assets(found, &tree, whole),
+                })
+            });
+            (weather, read)
+        })
+        .collect()
 }
 
 impl CelestialParticles {
@@ -135,7 +178,11 @@ fn last_canopy_offset(weather_dir: &ChunkNode<'_>) -> Option<usize> {
 // Sprite sheets and textures resolve by name across the whole `weat` container, first match in
 // file order (WeatSet). Static-mesh links bind by the DAT-tree rule instead (spawn_celestial_set).
 // Links the container does not carry fall back to the whole file.
-pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
+fn scoped_celestial_assets(
+    set: WeatSet<'_>,
+    tree: &ChunkNode<'_>,
+    whole: &ActionAssets,
+) -> ActionAssets {
     let (_schedulers, mut assets, _cameras) = parse_action_tree(set.dir);
     // parse_action_tree keeps the last chunk of each name. Feeding it the container's
     // resources in reverse file order makes the first chunk in file order win.
@@ -145,13 +192,17 @@ pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
     };
     let (_schedulers, first_in_file, _cameras) = parse_action_tree(&reversed);
     take_weat_resources(&mut assets, first_in_file);
-    let (_schedulers, whole, _cameras) = parse_action_bytes(bytes);
-    assets.extend_missing_from(&whole);
-    assets
-        .texture_links
-        .widen_zone_local_halves(&ffxi_dat::chunk::walk_tree(bytes));
+    assets.extend_missing_from(whole);
+    assets.texture_links.widen_zone_local_halves(tree);
     assets.apply_d3m_load_context(EffectFileLoad::ZoneLoad);
     assets
+}
+
+/// [`scoped_celestial_assets`] of a set in the zone DAT `bytes`.
+#[cfg(test)]
+pub(crate) fn celestial_assets(set: WeatSet<'_>, bytes: &[u8]) -> ActionAssets {
+    let (_schedulers, whole, _cameras) = crate::scheduler_runtime::parse_action_bytes(bytes);
+    scoped_celestial_assets(set, &ffxi_dat::chunk::walk_tree(bytes), &whole)
 }
 
 // Replace the name-keyed mesh, sprite-sheet and texture maps that resolve_zone_mesh reads.
@@ -183,7 +234,7 @@ fn celestial_generator_options(name: [u8; 4]) -> ZoneGeneratorOptions {
 // `suns` and `sun2` is model `sunsphere`, so one zone draws a single sun glow mesh in every
 // weather. The reference drawlog shows Attohwa Chasm (DAT 107) drawing `clod/sun2` for the
 // `fine` and `dust` suns and Selbina (DAT 348) drawing `suny/suns` for `fine`.
-// The other link kinds keep the name-keyed lookup of `celestial_assets`.
+// The other link kinds keep the name-keyed lookup of `scoped_celestial_assets`.
 fn spawn_celestial_set(
     assets: &ActionAssets,
     defs: &[([u8; 4], ParticleGeneratorDef, usize)],
@@ -255,12 +306,9 @@ fn sync_celestial_particles(
     mut images: ResMut<Assets<Image>>,
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
     global: Option<Res<GlobalEffectDir>>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let file_id = effective_zone_file_id(&scene_state.snapshot);
     // OnExit(InGame) does not fire on a zone warp, so the previous zone's sets are
     // despawned explicitly here.
@@ -272,7 +320,12 @@ fn sync_celestial_particles(
         store.sets.clear();
         store.resolved.clear();
         store.file_id = Some(file_id);
-        dat_celestials.active = false;
+        store.job.cancel();
+        // With a new zone to read, the hand-authored discs wait for its answer: they would
+        // flash in every zone that ships its own sun and moon.
+        if file_id.is_none() {
+            dat_celestials.active = false;
+        }
     }
 
     let live: Vec<WeatherTypeId> = transition.weights().map(|(weather, _)| weather).collect();
@@ -282,25 +335,37 @@ fn sync_celestial_particles(
         .filter(|weather| !store.resolved.contains_key(weather))
         .collect();
 
-    if !missing.is_empty() {
-        let bytes = file_id.and_then(|id| {
-            root.resolve(id)
-                .ok()
-                .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        });
-        let tree = bytes.as_deref().map(ffxi_dat::chunk::walk_tree);
-        let resources = bytes.as_ref().map(|b| DatResourceTree::new(b.clone()));
-        let scopes = resources.as_ref().map(|local| ResourceScopes {
-            local,
+    let landed = match dats.poll(file_id) {
+        Poll::Ready(Some(dat)) if !missing.is_empty() => {
+            let source = Arc::clone(&dat);
+            let weathers = missing.clone();
+            let work = move || read_celestial_sets(&source, weathers);
+            let key = (dat.file_id(), missing.clone());
+            store
+                .job
+                .poll(&dats, "celestial_particles", key, work)
+                .map(|sets| (Some(dat), sets))
+        }
+        Poll::Ready(None) if !missing.is_empty() => Some((
+            None,
+            missing.iter().map(|weather| (*weather, None)).collect(),
+        )),
+        _ => None,
+    };
+    let waiting = !missing.is_empty() && landed.is_none();
+    if let Some((dat, sets)) = landed {
+        let _work = MainThreadWork::start("celestial_particles", file_id);
+        let scopes = dat.as_deref().map(|dat| ResourceScopes {
+            local: dat.tree(),
             global: global.as_ref().and_then(|g| g.resource_tree.as_deref()),
         });
-        for weather in missing {
-            let weat_set = tree.as_ref().and_then(|t| find_weat_set(t, weather));
-            let defs = weat_set
-                .map(|found| collect_celestial_defs_at(found.dir))
-                .unwrap_or_default();
-            let (Some(weat_set), Some(bytes)) =
-                (weat_set.filter(|_| !defs.is_empty()), bytes.as_deref())
+        for (weather, read) in sets {
+            let Some(CelestialSetDefs {
+                set,
+                defs,
+                last_canopy,
+                assets,
+            }) = read
             else {
                 info!(
                     "celestial: DAT {file_id:?} weather {} ships no sun/moon generators",
@@ -309,13 +374,10 @@ fn sync_celestial_particles(
                 store.resolved.insert(weather, None);
                 continue;
             };
-            let set = weat_set.dir.chunk.name;
             store.resolved.insert(weather, Some(set));
             if store.sets.contains_key(&set) {
                 continue;
             }
-            let last_canopy = last_canopy_offset(weat_set.dir);
-            let assets = celestial_assets(weat_set, bytes);
             let entities = spawn_celestial_set(
                 &assets,
                 &defs,
@@ -355,7 +417,7 @@ fn sync_celestial_particles(
         }
     }
 
-    if store.is_changed() {
+    if store.is_changed() && !waiting {
         dat_celestials.active = store.entities().next().is_some();
     }
 }
@@ -442,7 +504,7 @@ fn mark_celestial_sky_layers(
 /// stages resets them to the untilted live clock.
 fn sync_zone_celestial(
     scene_state: Res<SceneState>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
     mut celestial: ResMut<ZoneCelestial>,
     mut loaded: Local<Option<Option<u32>>>,
 ) {
@@ -450,17 +512,13 @@ fn sync_zone_celestial(
     if *loaded == Some(file_id) {
         return;
     }
-    let Some(root) = dat_root.get() else {
+    let Poll::Ready(dat) = dats.poll(file_id) else {
         return;
     };
+    let _work = MainThreadWork::start("zone_celestial", file_id);
     *loaded = Some(file_id);
-    let bytes = file_id.and_then(|id| {
-        root.resolve(id)
-            .ok()
-            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-    });
-    let next = bytes
-        .map(|bytes| ZoneCelestial::from_zone_dat(&bytes))
+    let next = dat
+        .map(|dat| ZoneCelestial::from_zone_dat(dat.bytes()))
         .unwrap_or_default();
     if celestial.set_if_neq(next) {
         info!("celestial: zone DAT {file_id:?} sun inputs {next:?}");
@@ -471,12 +529,15 @@ pub struct CelestialParticlesPlugin;
 
 impl Plugin for CelestialParticlesPlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<CelestialParticles>()
             .init_resource::<DatCelestials>()
             .init_resource::<ZoneCelestial>()
             .add_systems(
                 Update,
-                sync_zone_celestial.before(kuluu_render_gfx::sun_moon::sun_moon_system),
+                sync_zone_celestial
+                    .after(ZoneDatSet)
+                    .before(kuluu_render_gfx::sun_moon::sun_moon_system),
             )
             .add_systems(
                 Update,
@@ -487,6 +548,7 @@ impl Plugin for CelestialParticlesPlugin {
                     track_celestial_bodies,
                 )
                     .chain()
+                    .after(ZoneDatSet)
                     .after(WeatherTransitionSet)
                     .after(kuluu_render_gfx::sun_moon::sun_moon_system)
                     // The simulator bakes each generator's colour into its mesh, so the
@@ -502,6 +564,35 @@ impl Plugin for CelestialParticlesPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The hand-authored discs stay off until the late DAT says that it ships no set, and a
+    /// weather change under the same DAT is read too.
+    #[test]
+    fn a_late_dat_and_a_later_weather_both_resolve() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut transition = WeatherTransition::default();
+        transition.snap(*b"fine");
+        let mut app = app_awaiting_a_dat();
+        app.insert_resource(transition)
+            .insert_resource(DatCelestials { active: true })
+            .init_resource::<CelestialParticles>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>()
+            .init_resource::<ParticleSimulator>()
+            .add_systems(Update, sync_celestial_particles.after(ZoneDatSet));
+        app.update();
+        assert!(app.world().resource::<DatCelestials>().active);
+        land_empty_dat(&mut app);
+        assert!(!app.world().resource::<DatCelestials>().active);
+        app.world_mut()
+            .resource_mut::<WeatherTransition>()
+            .snap(*b"rain");
+        app.update();
+        kuluu_render_gfx::zone_dat::update_until_settled(&mut app);
+        let store = app.world().resource::<CelestialParticles>();
+        assert_eq!(store.resolved.get(b"rain"), Some(&None));
+    }
 
     /// The census labels a sun or moon generator by its chunk id, not four NUL bytes.
     #[test]
@@ -522,13 +613,14 @@ mod tests {
             .insert_resource(kuluu_render_core::dat_root::SharedDatRoot(Some(
                 std::sync::Arc::new(root),
             )))
-            .add_systems(Update, sync_zone_celestial);
+            .add_systems(Update, sync_zone_celestial.after(ZoneDatSet));
+        require_zone_dats(&mut app);
         let enter = |app: &mut App, zone: u16| {
             app.world_mut()
                 .resource_mut::<SceneState>()
                 .snapshot
                 .zone_id = Some(zone);
-            app.update();
+            kuluu_render_gfx::zone_dat::update_until_settled(app);
             *app.world().resource::<ZoneCelestial>()
         };
         assert_eq!(enter(&mut app, 291).tilt_deg, 36.0);
@@ -564,7 +656,7 @@ mod tests {
                 .map(|c| ffxi_dat::particle_gen::KeyFrameTrack::parse(c.chunk.data))
         };
         let scoped = celestial_assets(set, &bytes);
-        let (_s, whole, _c) = parse_action_bytes(&bytes);
+        let (_s, whole, _c) = crate::scheduler_runtime::parse_action_bytes(&bytes);
         let mut shadowed = false;
         for name in [*b"ksr1", *b"ksg1", *b"ksb1"] {
             let Some(track) = authored(name) else {
@@ -590,7 +682,7 @@ mod tests {
             .into_iter()
             .find(|(name, ..)| *name == generator)
             .expect("the weather ships this sun generator");
-        let resources = DatResourceTree::new(bytes.to_vec());
+        let resources = kuluu_render_gfx::mesh_link::DatResourceTree::new(bytes.to_vec());
         let scopes = ResourceScopes {
             local: &resources,
             global: None,

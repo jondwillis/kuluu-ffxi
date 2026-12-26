@@ -770,7 +770,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             // The reference draws no compass or clock while the trade window is open.
             crate::hud::item_screen::CoversCompassClock,
             exchange_panes::root_node(),
-            ZIndex(25),
+            GlobalZIndex(crate::hud::style::WINDOW_Z),
         ))
         .with_children(|root| {
             exchange_panes::spawn_upper(
@@ -2523,7 +2523,7 @@ mod tests {
     }
 
     /// The offered item is described on the shared item card: the plate, a white name and
-    /// proportional text (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    /// proportional text.
     #[test]
     fn the_trade_card_is_the_item_description_card() {
         use crate::hud::item_screen::card_checks;
@@ -2563,7 +2563,7 @@ mod tests {
     }
 
     /// The item lists of the other windows use the compact row, whose name starts where the
-    /// reference draws it (artifacts/implement-084c-w302/item5_count_prompt/trade_max.png).
+    /// reference draws it.
     #[test]
     fn trade_rows_are_the_shared_compact_item_rows() {
         use crate::hud::list_view;
@@ -2674,6 +2674,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });

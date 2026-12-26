@@ -6,8 +6,9 @@ import reference_text as rt
 
 
 class FakePort:
-    def __init__(self):
+    def __init__(self, state=None, chat_open=False):
         self.seen = []
+        self.state, self.chat_open = state or {}, chat_open
         self.srv = socket.socket()
         self.srv.bind(("127.0.0.1", 0))
         self.srv.listen(1)
@@ -19,7 +20,13 @@ class FakePort:
         for line in conn.makefile():
             req = json.loads(line)
             self.seen.append(req)
-            conn.sendall((json.dumps({"id": req["id"], "ok": True, "result": {"ok": True, "pushed": 1}}) + "\n").encode())
+            if req["cmd"] == "state":
+                result = self.state
+            elif req["args"]["code"] == rt.CHAT_OPEN:
+                result = {"open": self.chat_open}
+            else:
+                result = {"ok": True, "pushed": 1}
+            conn.sendall((json.dumps({"id": req["id"], "ok": True, "result": result}) + "\n").encode())
 
 
 class ReferenceTextTest(unittest.TestCase):
@@ -53,7 +60,22 @@ class ReferenceTextTest(unittest.TestCase):
     def test_run_sends_one_lua_action(self):
         fake = FakePort()
         self.assertEqual(rt.run(fake.port, "text", rt.text_items("hi")), {"ok": True, "pushed": 1})
-        self.assertEqual(fake.seen[0]["cmd"], "lua")
+        self.assertEqual([req["cmd"] for req in fake.seen], ["state", "lua"])
+
+    def test_text_with_no_field_focused_is_refused_and_not_pushed(self):
+        fake = FakePort(state={"player": {"name": "Shadecheck"}, "menu": ""})
+        with self.assertRaisesRegex(rt.TextError, "no text field has focus"):
+            rt.run(fake.port, "text", rt.text_items("hi"))
+        self.assertEqual(len(fake.seen), 2)
+
+    def test_a_menu_an_open_chat_line_or_key_events_let_text_through(self):
+        world = {"player": {"name": "Shadecheck"}, "menu": ""}
+        for fake, with_keys in (
+                (FakePort(state={**world, "menu": "lsname"}), False),
+                (FakePort(state=world, chat_open=True), False),
+                (FakePort(state={"login_status": 0}), False),
+                (FakePort(state=world), True)):
+            self.assertEqual(rt.run(fake.port, "text", rt.text_items("hi"), with_keys)["pushed"], 1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,120 @@
+{
+ "title": "Wide Scan dot projection in the reference",
+ "actor": "implement-084c-w593",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-dn6eo"
+ ],
+ "identity": {
+  "host": "laptop",
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu_measured": "77c2d1965",
+  "kuluu_change": "not compiled and not run by the author"
+ },
+ "scenario": "Selbina (248), both characters at east 46, north -47.5. Map > Wide Scan, 1280x720. Frames and packets by implement-084c-w580: artifacts/implement-084c-w580/dn6eo/ (fit1_ref.png, sel_ref.png, map1_*.png, f4.json).",
+ "read_in_the_reference": [
+  "The Wide Scan window keeps the player's east and north position from the moment it opens, with the fraction dropped toward zero.",
+  "Each dot is that whole position plus the whole-yalm offsets of the 0x0F4 record. Loaded actors get no other rule: the list takes only the name from them.",
+  "The sum goes through the projection that all Map markers share: sheet = trunc(yalm * 512 / map width + 0.5), toward zero, with the north axis negated after the rounding. The map width of Selbina is 640 yalms. A sheet pixel is therefore 1.25 yalms.",
+  "The self marker uses the same projection on the exact position, so it differs from the dots by the dropped fraction. The screen place is the sheet pixel, less the view origin, times the zoom, rounded.",
+  "No code of the Wide Scan window writes the map zoom."
+ ],
+ "formula": {
+  "east_sheet": "trunc((trunc(player_east) + rel_x) * 512 / width + 0.5) - x_offset",
+  "down_sheet": "-trunc((trunc(player_north) + rel_z) * 512 / width + 0.5) - y_offset"
+ },
+ "measured": {
+  "method": "Centroids of the green dots, matched to the 0x0F4 records. A free constant offset per frame was removed to compare rules; rms in screen pixels (x, y).",
+  "fit_zoom_59_dots": {
+   "traced_rule": [
+    0.34,
+    0.34
+   ],
+   "traced_rule_with_exact_player_position": [
+    0.34,
+    1.25
+   ],
+   "no_sheet_rounding": [
+    1.36,
+    1.59
+   ]
+  },
+  "zoom_2_48_dots": {
+   "traced_rule": [
+    0.07,
+    0.02
+   ],
+   "traced_rule_with_exact_player_position": [
+    0.07,
+    2.4
+   ],
+   "no_sheet_rounding_40_dots_matched": [
+    2.13,
+    2.79
+   ]
+  },
+  "picture_row_lead": "The map picture stands one sheet pixel higher than the marker coordinates: 2.3 px at 2.5 px per sheet pixel and 4.6 to 5 px at 5. The Arva marker in docs/bastok-opening-map-observations.md shows the same 4.2 px at 4.375. The cause in the picture draw was not found.",
+  "dot_art_offset": "The visible centre of a dot is about 2 px right of and below its marked point at both zooms. Measured, not traced; it is consistent with the sprite's own frame."
+ },
+ "kuluu_formula_residual": {
+  "note": "Kuluu's rule with the picture row lead (1 sheet pixel) and the dot art offset (2 px), no free constant, computed outside the client with the Kuluu map window formula.",
+  "fit_zoom_59_dots": {
+   "mean": [
+    0.13,
+    0.02
+   ],
+   "rms": [
+    0.37,
+    0.35
+   ],
+   "max": [
+    1.12,
+    1.32
+   ],
+   "before": {
+    "mean": [
+     1.69,
+     2.92
+    ],
+    "rms": [
+     2.28,
+     3.63
+    ],
+    "max": [
+     4.75,
+     6.05
+    ]
+   }
+  },
+  "zoom_2_48_dots": {
+   "rms": [
+    0.11,
+    0.08
+   ],
+   "max": [
+    0.14,
+    0.1
+   ],
+   "note": "The measured view shift between the two clients (4.5, 0.45 px) was removed."
+  },
+  "explorer_moogle_fit_zoom": {
+   "reference": [
+    665,
+    146
+   ],
+   "kuluu_predicted": [
+    664.0,
+    145.3
+   ],
+   "kuluu_before": [
+    663,
+    140
+   ]
+  }
+ },
+ "why_the_scale_looked_smaller": "Rounding toward zero moves values below zero up by one sheet pixel on average. Across the zero lines of the zone this lowers a fitted slope below 2.00 px per yalm. The scale itself is the picture scale.",
+ "zoom": {
+  "observation": "Opening Wide Scan in Selbina, the reference kept zoom 2 and drew no crosshair for a chosen entry outside the window.",
+  "earlier_frame": "The West Ronfaure frame of kuluu-next-8nzq.2 shows the whole map. Inferred: that character's saved zoom was already the fit zoom. The zoom before Wide Scan was not recorded there."
+ }
+}

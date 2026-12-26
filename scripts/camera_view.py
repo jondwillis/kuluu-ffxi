@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import client_pacing  # noqa: E402
+import key_drive_reply  # noqa: E402
 import reference_readback as rb  # noqa: E402
 from reference_packet_tap import Control  # noqa: E402
 

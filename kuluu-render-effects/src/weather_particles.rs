@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::task::Poll;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -19,10 +20,11 @@ use crate::zone_clouds::CLOUD_CANOPY_GENERATOR_NAMES;
 use ffxi_dat::weather::find_weat_type;
 use kuluu_render_actors::scene::mzb_to_bevy;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
-use kuluu_render_gfx::mesh_link::{
-    link_zone_mesh_at, DatResourceTree, ResourceScopes, ZoneMeshLookup,
-};
+use kuluu_render_gfx::mesh_link::{link_zone_mesh_at, ResourceScopes, ZoneMeshLookup};
 use kuluu_render_gfx::weather_transition::{WeatherTransition, WeatherTransitionSet};
+use kuluu_render_gfx::zone_dat::{
+    require_zone_dats, MainThreadWork, ZoneDat, ZoneDatSet, ZoneDats,
+};
 
 // The directory holding a zone's per-weather environment subtrees.
 pub const WEAT_DIR: WeatherTypeId = *b"weat";
@@ -294,7 +296,7 @@ fn sync_weather_particles(
     values: Option<Res<kuluu_render_core::config_values::ConfigFieldValues>>,
     mut store: ResMut<WeatherParticles>,
     mut spawner: GeneratorSpawner,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
 ) {
     // Config > Misc. Weather Effects OFF stops the emitters; the weather state is untouched.
     let effects_off =
@@ -322,8 +324,12 @@ fn sync_weather_particles(
         .map(|(weather, _)| weather)
         .filter(|weather| store.needs_build(*weather))
         .collect();
-    if !missing.is_empty() {
-        build_weather_sets(&mut store, &missing, file_id, &dat_root, &mut spawner);
+    // Until the DAT lands, its weathers stay missing.
+    if let Poll::Ready(dat) = dats.poll(file_id) {
+        if !missing.is_empty() {
+            let _work = MainThreadWork::start("weather_particles", file_id);
+            build_weather_sets(&mut store, &missing, dat.as_deref(), &mut spawner);
+        }
     }
 
     let weights = store.container_weights(&transition);
@@ -343,22 +349,12 @@ fn sync_weather_particles(
 fn build_weather_sets(
     store: &mut WeatherParticles,
     weathers: &[WeatherTypeId],
-    file_id: Option<u32>,
-    dat_root: &kuluu_render_core::dat_root::SharedDatRoot,
+    dat: Option<&ZoneDat>,
     spawner: &mut GeneratorSpawner,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
-    let resources = file_id.and_then(|id| {
-        root.resolve(id)
-            .ok()
-            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-            .map(DatResourceTree::new)
-    });
-    let tree = resources
-        .as_ref()
-        .map(|r| ffxi_dat::chunk::walk_tree(r.bytes()));
+    let file_id = dat.map(ZoneDat::file_id);
+    let resources = dat.map(ZoneDat::tree);
+    let tree = dat.map(|dat| ffxi_dat::chunk::walk_tree(dat.bytes()));
     for &weather in weathers {
         let weat = tree.as_ref().and_then(|t| find_weat_type(t, weather));
         let container = weat.map(|dir| dir.chunk.name);
@@ -372,7 +368,7 @@ fn build_weather_sets(
         let defs = collect_precipitation_at(weat);
         let (_schedulers, assets, _cameras) = parse_action_tree(weat);
         let assets = Arc::new(assets);
-        let Some(resources) = resources.as_ref() else {
+        let Some(resources) = resources else {
             continue;
         };
         let mut set = WeatherGeneratorSet {
@@ -478,6 +474,7 @@ pub struct WeatherParticlesPlugin;
 
 impl Plugin for WeatherParticlesPlugin {
     fn build(&self, app: &mut App) {
+        require_zone_dats(app);
         app.init_resource::<WeatherParticles>().add_systems(
             Update,
             (
@@ -486,6 +483,7 @@ impl Plugin for WeatherParticlesPlugin {
                 track_weather_particles,
             )
                 .chain()
+                .after(ZoneDatSet)
                 // The sets follow the transition weights, which advance in this set.
                 .after(WeatherTransitionSet)
                 // The simulator bakes each generator's world positions into its mesh, so the
@@ -627,6 +625,35 @@ pub(crate) mod tests {
                 "persistent followers keep running"
             );
         }
+    }
+
+    #[test]
+    fn a_late_dat_and_a_later_weather_both_resolve() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        let mut transition = WeatherTransition::default();
+        transition.snap(*b"fine");
+        let mut app = app_awaiting_a_dat();
+        app.insert_resource(transition)
+            .init_resource::<kuluu_render_core::debug_panels::HudPanels>()
+            .init_resource::<WeatherParticles>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>()
+            .init_resource::<ParticleSimulator>()
+            .add_systems(Update, sync_weather_particles);
+        app.update();
+        let resolved = |app: &App, weather: WeatherTypeId| {
+            let store = app.world().resource::<WeatherParticles>();
+            store.resolved.contains_key(&weather)
+        };
+        assert!(!resolved(&app, *b"fine"));
+        land_empty_dat(&mut app);
+        assert!(resolved(&app, *b"fine"));
+        app.world_mut()
+            .resource_mut::<WeatherTransition>()
+            .snap(*b"rain");
+        app.update();
+        assert!(resolved(&app, *b"rain"));
     }
 
     #[test]

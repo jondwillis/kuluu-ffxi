@@ -574,7 +574,31 @@ pub struct LoadedZoneGeom {
     pub submeshes: Arc<Vec<MzbSubMesh>>,
     pub instances: Arc<Vec<MzbInstance>>,
 
+    /// The collision block of the meshes at their authored place.
+    pub collision: Arc<MzbCollisionBlock>,
+
     pub mmb_spawns: Result<ZoneMmbBuild, String>,
+}
+
+impl LoadedZoneGeom {
+    /// Builds the collision block of every triangle in the file, so it runs in the load task.
+    pub fn new(
+        file_id: u32,
+        submeshes: Vec<MzbSubMesh>,
+        instances: Vec<MzbInstance>,
+        mmb_spawns: Result<ZoneMmbBuild, String>,
+    ) -> Self {
+        let mut collision = build_collision_geometry(&submeshes, &instances, Some(file_id));
+        if let Ok(build) = &mmb_spawns {
+            collision.visibility = Arc::clone(&build.visibility);
+        }
+        Self {
+            submeshes: Arc::new(submeshes),
+            instances: Arc::new(instances),
+            collision: Arc::new(collision),
+            mmb_spawns,
+        }
+    }
 }
 
 #[derive(Resource, Default)]
@@ -947,8 +971,8 @@ impl MzbCollisionGeometry {
         &self.slots[slot as usize]
     }
 
-    pub fn set_block(&mut self, slot: u8, block: MzbCollisionBlock) {
-        self.slots[slot as usize] = Arc::new(block);
+    pub fn set_block(&mut self, slot: u8, block: impl Into<Arc<MzbCollisionBlock>>) {
+        self.slots[slot as usize] = block.into();
     }
 
     pub fn clear_block(&mut self, slot: u8) {
@@ -3331,10 +3355,7 @@ pub fn load_mzb(
 pub fn kick_load_mzb_tasks(
     mut events: MessageReader<LoadMzbRequest>,
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
-    draw: Res<DrawDistance>,
     mut collision_geometry: ResMut<MzbCollisionGeometry>,
     mut area_map: ResMut<ZoneAreaMap>,
     mut chunk_light_map: ResMut<ZoneChunkLightMap>,
@@ -3347,7 +3368,6 @@ pub fn kick_load_mzb_tasks(
     let Some(root) = dat_root.get() else {
         return;
     };
-    let init_vis = compute_init_visibility(draw.zone_geom_mode);
     for req in events.read() {
         if req.slot as usize >= ZONE_BLOCK_SLOTS {
             warn!(
@@ -3362,16 +3382,12 @@ pub fn kick_load_mzb_tasks(
                 *req,
                 &geom,
                 &mut commands,
-                &mut meshes,
-                &mut materials,
                 &mut toasts,
                 &mut collision_geometry,
                 &mut area_map,
                 &mut chunk_light_map,
                 &mut load_mmb_tx,
                 &mut activation,
-                init_vis,
-                true,
             );
             continue;
         }
@@ -3390,19 +3406,18 @@ pub fn kick_load_mzb_tasks(
             let (submeshes, instances) = match load_mzb_placed(&root, file_id, chunk_idx) {
                 Ok(s) => s,
                 Err(msg) => {
-                    return LoadedZoneGeom {
-                        submeshes: Arc::new(Vec::new()),
-                        instances: Arc::new(Vec::new()),
-                        mmb_spawns: Err(msg),
-                    };
+                    return LoadedZoneGeom::new(file_id, Vec::new(), Vec::new(), Err(msg));
                 }
             };
             let mmb_spawns = build_zone_mmb_spawns(&root, file_id, chunk_idx, active_sub_area);
-            LoadedZoneGeom {
-                submeshes: Arc::new(submeshes),
-                instances: Arc::new(instances),
-                mmb_spawns,
-            }
+            let start = bevy::platform::time::Instant::now();
+            let geom = LoadedZoneGeom::new(file_id, submeshes, instances, mmb_spawns);
+            debug!(
+                file_id,
+                ms = start.elapsed().as_secs_f32() * 1000.0,
+                "zone collision block built off the main thread"
+            );
+            geom
         });
         in_flight.tasks.insert(req.cache_key(), (vec![*req], task));
     }
@@ -3413,10 +3428,7 @@ pub fn kick_load_mzb_tasks(
 /// landed", so an idle poll would read as one.
 pub fn poll_load_mzb_tasks(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
     mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
-    draw: Res<DrawDistance>,
     mut collision_geometry: ResMut<MzbCollisionGeometry>,
     mut area_map: ResMut<ZoneAreaMap>,
     mut chunk_light_map: ResMut<ZoneChunkLightMap>,
@@ -3425,8 +3437,6 @@ pub fn poll_load_mzb_tasks(
     mut cache: ResMut<ZoneGeomCache>,
     mut activation: ResMut<crate::sub_area_activation::SubAreaActivation>,
 ) {
-    let init_vis = compute_init_visibility(draw.zone_geom_mode);
-
     let mut completed: Vec<(ZoneGeomKey, Vec<LoadMzbRequest>, LoadedZoneGeom)> = Vec::new();
     in_flight
         .bypass_change_detection()
@@ -3453,19 +3463,165 @@ pub fn poll_load_mzb_tasks(
                 req,
                 &geom,
                 &mut commands,
-                &mut meshes,
-                &mut materials,
                 &mut toasts,
                 &mut collision_geometry,
                 &mut area_map,
                 &mut chunk_light_map,
                 &mut load_mmb_tx,
                 &mut activation,
-                init_vis,
-                false,
             );
         }
     }
+}
+
+/// The zone geometry whose debug meshes [`build_zone_debug_meshes`] has not built.
+#[derive(Component)]
+pub struct PendingDebugMesh {
+    submeshes: Arc<Vec<MzbSubMesh>>,
+    instances: Arc<Vec<MzbInstance>>,
+}
+
+/// Builds the zone geometry debug meshes while a [`ZoneGeomMode`] shows them. The mode is off by
+/// default, and merging a zone takes too long to do for a mesh that stays hidden.
+pub fn build_zone_debug_meshes(
+    draw: Res<DrawDistance>,
+    pending: Query<(
+        Entity,
+        &PendingDebugMesh,
+        &ZoneBlockSlot,
+        Has<AutoMzbOverlay>,
+    )>,
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    if draw.zone_geom_mode == ZoneGeomMode::Off {
+        return;
+    }
+    let (collision_vis, noncollision_vis) = compute_init_visibility(draw.zone_geom_mode);
+    for (parent, geom, slot, auto_loaded) in &pending {
+        commands.entity(parent).try_remove::<PendingDebugMesh>();
+        let (collision, noncollision) = merge_debug_meshes(&geom.submeshes, &geom.instances);
+        for (mesh, vis, is_collision) in [
+            (collision, collision_vis, true),
+            (noncollision, noncollision_vis, false),
+        ] {
+            let Some(mesh) = mesh else {
+                continue;
+            };
+            let material = materials.add(StandardMaterial {
+                base_color: Color::WHITE,
+                cull_mode: None,
+                ..default()
+            });
+            let mut child = commands.spawn((
+                MzbOverlay,
+                *slot,
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(material),
+                Transform::IDENTITY,
+                vis,
+                ChildOf(parent),
+            ));
+            if is_collision {
+                child.insert(MzbCollisionMesh);
+            } else {
+                child.insert(MzbNonCollisionMesh);
+            }
+            if auto_loaded {
+                child.insert(AutoMzbOverlay);
+            }
+        }
+    }
+}
+
+/// The meshes that block line of sight and those that do not, each merged into one.
+fn merge_debug_meshes(
+    submeshes: &[MzbSubMesh],
+    instances: &[MzbInstance],
+) -> (Option<Mesh>, Option<Mesh>) {
+    let mut collision_positions: Vec<[f32; 3]> = Vec::new();
+    let mut collision_indices: Vec<u32> = Vec::new();
+    let mut collision_tri_mat: Vec<u8> = Vec::new();
+    let mut noncollision_positions: Vec<[f32; 3]> = Vec::new();
+    let mut noncollision_indices: Vec<u32> = Vec::new();
+    let mut noncollision_tri_mat: Vec<u8> = Vec::new();
+
+    for inst in instances.iter() {
+        let sub = &submeshes[inst.submesh_idx];
+        let blocks_los = sub.flags & 1 == 0;
+        let (positions, indices, tri_mat) = if blocks_los {
+            (
+                &mut collision_positions,
+                &mut collision_indices,
+                &mut collision_tri_mat,
+            )
+        } else {
+            (
+                &mut noncollision_positions,
+                &mut noncollision_indices,
+                &mut noncollision_tri_mat,
+            )
+        };
+        let base = positions.len() as u32;
+        for v in &sub.positions {
+            let p = inst
+                .bevy_transform
+                .transform_point(Vec3::new(v[0], v[1], v[2]));
+            positions.push([p.x, p.y, p.z]);
+        }
+        for &i in &sub.indices {
+            indices.push(i + base);
+        }
+        tri_mat.extend_from_slice(&sub.tri_terrain);
+    }
+    (
+        merged_debug_mesh(collision_positions, collision_indices, &collision_tri_mat),
+        merged_debug_mesh(
+            noncollision_positions,
+            noncollision_indices,
+            &noncollision_tri_mat,
+        ),
+    )
+}
+
+fn merged_debug_mesh(positions: Vec<[f32; 3]>, indices: Vec<u32>, tri_mat: &[u8]) -> Option<Mesh> {
+    if positions.is_empty() || indices.is_empty() {
+        return None;
+    }
+
+    let mut vert_mat: Vec<u8> = vec![0u8; positions.len()];
+    for (tri_idx, tri) in indices.as_chunks::<3>().0.iter().enumerate() {
+        let m = tri_mat.get(tri_idx).copied().unwrap_or(0);
+        vert_mat[tri[0] as usize] = m;
+        vert_mat[tri[1] as usize] = m;
+        vert_mat[tri[2] as usize] = m;
+    }
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_indices(Indices::U32(indices));
+
+    mesh.compute_smooth_normals();
+
+    if let Some(normals) = mesh
+        .attribute(Mesh::ATTRIBUTE_NORMAL)
+        .and_then(|a| a.as_float3())
+    {
+        let colors: Vec<[f32; 4]> = normals
+            .iter()
+            .zip(vert_mat.iter())
+            .map(|(n, &m)| {
+                let shade = 0.4 + 0.6 * (n[1] * 0.5 + 0.5);
+                let pal = MZB_TERRAIN_PALETTE[(m & MZB_TERRAIN_PALETTE_INDEX_MASK) as usize];
+                [pal[0] * shade, pal[1] * shade, pal[2] * shade, 1.0]
+            })
+            .collect();
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    }
+    Some(mesh)
 }
 
 fn compute_init_visibility(mode: ZoneGeomMode) -> (Visibility, Visibility) {
@@ -3483,19 +3639,13 @@ fn spawn_mzb_overlay(
     req: LoadMzbRequest,
     geom: &LoadedZoneGeom,
     commands: &mut Commands,
-    meshes: &mut ResMut<Assets<Mesh>>,
-    materials: &mut ResMut<Assets<StandardMaterial>>,
     toasts: &mut MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
     collision_geometry: &mut ResMut<MzbCollisionGeometry>,
     area_map: &mut ResMut<ZoneAreaMap>,
     chunk_light_map: &mut ResMut<ZoneChunkLightMap>,
     load_mmb_tx: &mut MessageWriter<crate::dat_mmb::LoadMmbRequest>,
     activation: &mut ResMut<crate::sub_area_activation::SubAreaActivation>,
-    init_vis: (Visibility, Visibility),
-    _from_cache: bool,
 ) {
-    let (init_collision_vis, init_noncollision_vis) = init_vis;
-
     // Ahead of the no-geometry bail below: the areas describe where the player
     // stands, which is a question the fog answers even for a zone whose
     // collision section is empty.
@@ -3567,165 +3717,38 @@ fn spawn_mzb_overlay(
     let n_submeshes = submeshes.len();
     let n_instances = instances.len();
 
-    let collision_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        cull_mode: None,
-        ..default()
-    });
-    let noncollision_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        cull_mode: None,
-        ..default()
-    });
-
     let mut parent_spawn = commands.spawn((
         kuluu_render_core::components::InGameEntity,
         MzbOverlay,
         ZoneBlockSlot(req.slot),
+        PendingDebugMesh {
+            submeshes: Arc::clone(&geom.submeshes),
+            instances: Arc::clone(&geom.instances),
+        },
         Transform::from_translation(req.world_pos),
         Visibility::default(),
     ));
     if req.auto_loaded {
         parent_spawn.insert(AutoMzbOverlay);
     }
-    let parent = parent_spawn.id();
 
-    let mut collision_positions: Vec<[f32; 3]> = Vec::new();
-    let mut collision_indices: Vec<u32> = Vec::new();
-    let mut collision_tri_mat: Vec<u8> = Vec::new();
-    let mut noncollision_positions: Vec<[f32; 3]> = Vec::new();
-    let mut noncollision_indices: Vec<u32> = Vec::new();
-    let mut noncollision_tri_mat: Vec<u8> = Vec::new();
-
-    for inst in instances.iter() {
+    let mut merged = [(0usize, 0usize); 2];
+    for inst in instances {
         let sub = &submeshes[inst.submesh_idx];
-        let blocks_los = sub.flags & 1 == 0;
-        let (positions, indices, tri_mat) = if blocks_los {
-            (
-                &mut collision_positions,
-                &mut collision_indices,
-                &mut collision_tri_mat,
-            )
-        } else {
-            (
-                &mut noncollision_positions,
-                &mut noncollision_indices,
-                &mut noncollision_tri_mat,
-            )
-        };
-        let base = positions.len() as u32;
-        for v in &sub.positions {
-            let p = inst
-                .bevy_transform
-                .transform_point(Vec3::new(v[0], v[1], v[2]));
-            positions.push([p.x, p.y, p.z]);
-        }
-        for &i in &sub.indices {
-            indices.push(i + base);
-        }
-        tri_mat.extend_from_slice(&sub.tri_terrain);
+        let (verts, tris) = &mut merged[usize::from(sub.flags & 1)];
+        *verts += sub.positions.len();
+        *tris += sub.indices.len() / 3;
     }
+    let [(collision_verts, collision_tris), (noncollision_verts, noncollision_tris)] = merged;
 
-    let spawn_merged = |commands: &mut Commands,
-                        positions: Vec<[f32; 3]>,
-                        indices: Vec<u32>,
-                        tri_mat: Vec<u8>,
-                        material: Handle<StandardMaterial>,
-                        parent: bevy::ecs::entity::Entity,
-                        auto_loaded: bool,
-                        is_collision: bool,
-                        init_vis: Visibility,
-                        meshes: &mut ResMut<Assets<Mesh>>| {
-        if positions.is_empty() || indices.is_empty() {
-            return;
-        }
-
-        let mut vert_mat: Vec<u8> = vec![0u8; positions.len()];
-        for (tri_idx, tri) in indices.as_chunks::<3>().0.iter().enumerate() {
-            let m = tri_mat.get(tri_idx).copied().unwrap_or(0);
-            vert_mat[tri[0] as usize] = m;
-            vert_mat[tri[1] as usize] = m;
-            vert_mat[tri[2] as usize] = m;
-        }
-        let mut mesh = Mesh::new(
-            PrimitiveTopology::TriangleList,
-            RenderAssetUsages::default(),
-        );
-        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
-        mesh.insert_indices(Indices::U32(indices));
-
-        mesh.compute_smooth_normals();
-
-        if let Some(normals) = mesh
-            .attribute(Mesh::ATTRIBUTE_NORMAL)
-            .and_then(|a| a.as_float3())
-        {
-            let colors: Vec<[f32; 4]> = normals
-                .iter()
-                .zip(vert_mat.iter())
-                .map(|(n, &m)| {
-                    let shade = 0.4 + 0.6 * (n[1] * 0.5 + 0.5);
-                    let pal = MZB_TERRAIN_PALETTE[(m & MZB_TERRAIN_PALETTE_INDEX_MASK) as usize];
-                    [pal[0] * shade, pal[1] * shade, pal[2] * shade, 1.0]
-                })
-                .collect();
-            mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
-        }
-        let mut child = commands.spawn((
-            MzbOverlay,
-            ZoneBlockSlot(req.slot),
-            Mesh3d(meshes.add(mesh)),
-            MeshMaterial3d(material),
-            Transform::IDENTITY,
-            init_vis,
-            ChildOf(parent),
-        ));
-        if is_collision {
-            child.insert(MzbCollisionMesh);
-        } else {
-            child.insert(MzbNonCollisionMesh);
-        }
-        if auto_loaded {
-            child.insert(AutoMzbOverlay);
-        }
-    };
-
-    let collision_verts = collision_positions.len();
-    let collision_tris = collision_indices.len() / 3;
-    let noncollision_verts = noncollision_positions.len();
-    let noncollision_tris = noncollision_indices.len() / 3;
-
-    let mut block =
-        build_collision_geometry_at(submeshes, instances, Some(req.file_id), req.world_pos);
-    if let Ok(build) = &geom.mmb_spawns {
-        block.visibility = Arc::clone(&build.visibility);
+    if req.world_pos == Vec3::ZERO {
+        collision_geometry.set_block(req.slot, Arc::clone(&geom.collision));
+    } else {
+        let mut block =
+            build_collision_geometry_at(submeshes, instances, Some(req.file_id), req.world_pos);
+        block.visibility = Arc::clone(&geom.collision.visibility);
+        collision_geometry.set_block(req.slot, block);
     }
-    collision_geometry.set_block(req.slot, block);
-
-    spawn_merged(
-        commands,
-        collision_positions,
-        collision_indices,
-        collision_tri_mat,
-        collision_mat,
-        parent,
-        req.auto_loaded,
-        true,
-        init_collision_vis,
-        meshes,
-    );
-    spawn_merged(
-        commands,
-        noncollision_positions,
-        noncollision_indices,
-        noncollision_tri_mat,
-        noncollision_mat,
-        parent,
-        req.auto_loaded,
-        false,
-        init_noncollision_vis,
-        meshes,
-    );
 
     let total_verts = collision_verts + noncollision_verts;
     let total_tris = collision_tris + noncollision_tris;
@@ -3896,7 +3919,7 @@ pub fn auto_load_zone_geometry_system(
     mmb_queue
         .pending
         .retain(|r| !(r.entity_id.is_none() && r.world_transform.is_some()));
-    mmb_in_flight.tasks.clear();
+    mmb_in_flight.clear();
     last.file_id = current;
 
     match current {
@@ -4637,8 +4660,9 @@ pub mod ground_tests {
             contact: None,
         }];
         for offset in [Vec3::ZERO, OFFSET] {
-            let geom = LoadedZoneGeom {
-                submeshes: Arc::new(vec![MzbSubMesh {
+            let geom = LoadedZoneGeom::new(
+                u32::MAX,
+                vec![MzbSubMesh {
                     positions: submeshes[0].positions.clone(),
                     indices: submeshes[0].indices.clone(),
                     tri_terrain: submeshes[0].tri_terrain.clone(),
@@ -4646,10 +4670,10 @@ pub mod ground_tests {
                     tri_camera_transparent: submeshes[0].tri_camera_transparent.clone(),
                     tri_contact_valid: Vec::new(),
                     flags: submeshes[0].flags,
-                }]),
-                instances: Arc::new(vec![MzbInstance { ..instances[0] }]),
-                mmb_spawns: Err(String::new()),
-            };
+                }],
+                vec![MzbInstance { ..instances[0] }],
+                Err(String::new()),
+            );
             let mut app = App::new();
             app.add_plugins(bevy::transform::TransformPlugin)
                 .init_resource::<Assets<Mesh>>()
@@ -4658,33 +4682,49 @@ pub mod ground_tests {
                 .init_resource::<ZoneAreaMap>()
                 .init_resource::<ZoneChunkLightMap>()
                 .init_resource::<crate::sub_area_activation::SubAreaActivation>()
+                .insert_resource(DrawDistance {
+                    zone_geom_mode: ZoneGeomMode::All,
+                    ..default()
+                })
                 .add_message::<kuluu_render_core::snapshot::ToastEvent>()
                 .add_message::<crate::dat_mmb::LoadMmbRequest>()
-                .add_systems(Update, move |
-                    mut commands: Commands,
-                    mut meshes: ResMut<Assets<Mesh>>,
-                    mut materials: ResMut<Assets<StandardMaterial>>,
-                    mut toasts: MessageWriter<kuluu_render_core::snapshot::ToastEvent>,
-                    mut collision: ResMut<MzbCollisionGeometry>,
-                    mut areas: ResMut<ZoneAreaMap>,
-                    mut lights: ResMut<ZoneChunkLightMap>,
-                    mut mmb: MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-                    mut activation: ResMut<crate::sub_area_activation::SubAreaActivation>,
-                | {
-                    spawn_mzb_overlay(
-                        LoadMzbRequest {
-                            file_id: u32::MAX,
-                            chunk_idx: None,
-                            world_pos: offset,
-                            auto_loaded: false,
-                            slot: ZONE_SLOT_MAIN,
-                            active_sub_area: None,
+                .add_systems(
+                    Update,
+                    (
+                        move |mut commands: Commands,
+                              mut toasts: MessageWriter<
+                            kuluu_render_core::snapshot::ToastEvent,
+                        >,
+                              mut collision: ResMut<MzbCollisionGeometry>,
+                              mut areas: ResMut<ZoneAreaMap>,
+                              mut lights: ResMut<ZoneChunkLightMap>,
+                              mut mmb: MessageWriter<crate::dat_mmb::LoadMmbRequest>,
+                              mut activation: ResMut<
+                            crate::sub_area_activation::SubAreaActivation,
+                        >| {
+                            spawn_mzb_overlay(
+                                LoadMzbRequest {
+                                    file_id: u32::MAX,
+                                    chunk_idx: None,
+                                    world_pos: offset,
+                                    auto_loaded: false,
+                                    slot: ZONE_SLOT_MAIN,
+                                    active_sub_area: None,
+                                },
+                                &geom,
+                                &mut commands,
+                                &mut toasts,
+                                &mut collision,
+                                &mut areas,
+                                &mut lights,
+                                &mut mmb,
+                                &mut activation,
+                            );
                         },
-                        &geom, &mut commands, &mut meshes, &mut materials, &mut toasts,
-                        &mut collision, &mut areas, &mut lights, &mut mmb,
-                        &mut activation, (Visibility::Inherited, Visibility::Inherited), false,
-                    );
-                });
+                        build_zone_debug_meshes,
+                    )
+                        .chain(),
+                );
             app.update();
             let expected: Vec<_> = positions.iter().map(|p| *p + offset).collect();
             let geometry = app.world().resource::<MzbCollisionGeometry>();
@@ -5955,11 +5995,7 @@ mod zone_block_slot_tests {
     const SHELL_SUPPRESSED: &str = "built with the interior swapped in";
 
     fn geom(marker: &str) -> LoadedZoneGeom {
-        LoadedZoneGeom {
-            submeshes: Arc::new(Vec::new()),
-            instances: Arc::new(Vec::new()),
-            mmb_spawns: Err(marker.to_string()),
-        }
+        LoadedZoneGeom::new(0, Vec::new(), Vec::new(), Err(marker.to_string()))
     }
 
     fn request(file_id: u32, slot: u8, active_sub_area: Option<u32>) -> LoadMzbRequest {
@@ -6324,6 +6360,7 @@ mod cull_tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

@@ -1,8 +1,7 @@
-//! Key-item examine text contract (kuluu-next-zdd.3).
+//! Key-item examine text contract.
 //!
 //! The reference opens "Examine <name>?" on a Key Items row; Yes replaces the
-//! list with a bullet + name line and the description lines
-//! (artifacts/zdd-menus-20261029/findings.md, frames 40 and 42). The text is
+//! list with a bullet + name line and the description lines. The text is
 //! the reference in-text name and newline-split description, supplied through
 //! [`KeyItemDescriptions`] by the DAT adapter owner (`KeyItemsUiPlugin`).
 

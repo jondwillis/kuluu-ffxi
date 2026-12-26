@@ -12,6 +12,7 @@ use super::super::text::{entry, label, lobby_entry};
 use super::model::{ConfigCursor, ConfigRow, TitleSettings, MUSIC_CHOICES};
 use super::TitleConfigOpen;
 use crate::launcher_store::TitleConfig;
+use crate::view_native::launcher_ui::{GraphicsReturn, LauncherState};
 use crate::view_native::DatRootRes;
 
 #[derive(Component)]
@@ -60,7 +61,9 @@ pub(super) fn sync_title_config_view(
     let changed = open.as_ref().is_some_and(|open| open.is_changed())
         || cursor.is_changed()
         || settings.is_changed();
-    if is_open == *was_open && !(is_open && changed) {
+    // A trip to the graphics screen despawns an open window.
+    let missing = is_open && roots.is_empty();
+    if is_open == *was_open && !(is_open && changed) && !missing {
         return;
     }
     *was_open = is_open;
@@ -305,14 +308,20 @@ fn spawn_slider(controls: &mut ChildSpawnerCommands, percent: u8, note: Option<&
         });
 }
 
+/// Leaving the title menu closes the window, except for a screen that returns
+/// to it.
 pub(super) fn despawn_title_config(
     mut commands: Commands,
+    display_return: Option<Res<GraphicsReturn>>,
     roots: Query<Entity, With<TitleConfigRoot>>,
 ) {
     for root in &roots {
         commands.entity(root).despawn();
     }
-    commands.remove_resource::<TitleConfigOpen>();
+    let returns = display_return.is_some_and(|back| back.0 == Some(LauncherState::TitleMenu));
+    if !returns {
+        commands.remove_resource::<TitleConfigOpen>();
+    }
 }
 
 #[cfg(test)]
@@ -464,8 +473,7 @@ mod tests {
 
     /// The reference draws both Logout Destination choices, Gamepad and Display
     /// as small pills, each label inside its pill, and marks the chosen
-    /// destination with a line under it
-    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    /// destination with a line under it.
     #[test]
     fn the_choices_and_the_setting_buttons_are_pills() {
         use bevy::ecs::system::RunSystemOnce;

@@ -10,8 +10,7 @@ use kuluu_session::state::{ConfigFlag, FlagChange};
 /// and Escape returns to the row that opened the view. Left and Right move
 /// the Online Stat. choice and wrap. A choice sets the marked status and
 /// sends c2s 0x0DC as `/away` does: Away raises the Away flag; Online and
-/// Invisible lower it, and the reference sends no other packet for Invisible
-/// (artifacts/gw6l-w26, kuluu-next-gw6l).
+/// Invisible lower it, and the reference sends no other packet for Invisible.
 pub struct FriendListMenuPlugin;
 
 impl Plugin for FriendListMenuPlugin {

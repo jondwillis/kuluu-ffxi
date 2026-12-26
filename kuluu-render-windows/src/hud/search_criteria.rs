@@ -561,8 +561,7 @@ fn load_search_criteria_text(root: Res<SharedDatRoot>, mut text: ResMut<SearchCr
 const LIST_SLOTS: usize = 22;
 
 /// Height of a text field and of the OK and Cancel pills. This and the form
-/// sizes below are from the reference Name and Level windows
-/// (artifacts/implement-084c-w103/name_ok_ref.png and level_ref.png).
+/// sizes below are from the reference Name and Level windows.
 const FORM_BOX_HEIGHT: Length = Length::points(16.0);
 const FORM_PADDING_TOP: Length = Length::points(9.0);
 const FORM_PADDING_BOTTOM: Length = Length::points(6.0);
@@ -731,7 +730,7 @@ fn form_text(part: FormPart, text: &str, color: Color) -> impl Bundle {
 }
 
 /// A heading, label or number of a form window, in the italic menu face the
-/// reference draws them in (artifacts/implement-084c-w167/search_pairs_2x.png).
+/// reference draws them in.
 fn form_caption<'a>(
     parent: &'a mut ChildSpawnerCommands,
     part: FormPart,

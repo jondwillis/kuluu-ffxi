@@ -21,6 +21,7 @@
 //! that rate only through the paired Valkurm trial recorded on the owning Bead.
 
 use std::sync::Arc;
+use std::task::Poll;
 
 use bevy::mesh::MeshVertexAttribute;
 use bevy::prelude::*;
@@ -32,6 +33,7 @@ use ffxi_dat::ChunkKind;
 
 use crate::ffxi_zone_material::{FfxiZoneMaterial, ZoneMaterialTouched};
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
+use crate::zone_dat::{MainThreadWork, ZoneDatSet, ZoneDats};
 use kuluu_render_core::frame_clock::RETAIL_FPS;
 
 /// Per-vertex displacement of a vertex-blend section, read by `zone_ffxi.wesl` at
@@ -140,12 +142,9 @@ pub fn zone_sway_curves(dat: &[u8], weather: WeatherTypeId) -> Vec<Arc<KeyFrameT
 fn load_sway_curves(
     scene_state: Res<kuluu_render_core::snapshot::SceneState>,
     transition: Res<WeatherTransition>,
-    dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
+    dats: Res<ZoneDats>,
     mut curves: ResMut<SwayCurves>,
 ) {
-    let Some(root) = dat_root.get() else {
-        return;
-    };
     let Some(file_id) = kuluu_render_core::snapshot::effective_zone_file_id(&scene_state.snapshot)
     else {
         curves.key = None;
@@ -157,12 +156,15 @@ fn load_sway_curves(
     if curves.key == Some((file_id, weather)) {
         return;
     }
+    let Poll::Ready(dat) = dats.poll(Some(file_id)) else {
+        curves.key = None;
+        curves.tracks.clear();
+        return;
+    };
+    let _work = MainThreadWork::start("sway_curves", Some(file_id));
     curves.key = Some((file_id, weather));
-    curves.tracks = root
-        .resolve(file_id)
-        .ok()
-        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        .map(|bytes| zone_sway_curves(&bytes, weather))
+    curves.tracks = dat
+        .map(|dat| zone_sway_curves(dat.bytes(), weather))
         .unwrap_or_default();
 }
 
@@ -209,10 +211,12 @@ pub struct ZoneVegetationSwayPlugin;
 
 impl Plugin for ZoneVegetationSwayPlugin {
     fn build(&self, app: &mut App) {
+        crate::zone_dat::require_zone_dats(app);
         app.init_resource::<SwayCurves>().add_systems(
             Update,
             (load_sway_curves, drive_vegetation_sway)
                 .chain()
+                .after(ZoneDatSet)
                 .after(WeatherTransitionSet),
         );
     }

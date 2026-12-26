@@ -296,10 +296,9 @@ fn resolve_install_root() -> Option<PathBuf> {
 pub const MOG_HOUSE_BGM: u16 = 126;
 
 /// Track the client selects when the local player is K.O. and no Dead-slot (0x05F slot 5)
-/// track has arrived. The LSB server sends only slots 0-4 (see the logs in
-/// artifacts/parity-survey-61fc/g4/nat1/client.log), yet the reference opened music111.bgw
-/// about 2.4 s after '!hp 0' (g4/ref1/client.log, kuluu-next-zm81.5), so 111 is a fixed
-/// client track. A received slot-5 track still overrides it.
+/// track has arrived. The LSB server sends only slots 0-4, yet the reference opened
+/// music111.bgw about 2.4 s after '!hp 0', so 111 is a fixed client track. A received slot-5
+/// track still overrides it.
 pub const DEFEAT_BGM: u16 = 111;
 
 // `play_index` values in research/XIClient/src/XIClient/source/Game/
@@ -1728,6 +1727,7 @@ mod tests {
                 ..Default::default()
             },
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

@@ -481,7 +481,7 @@ mod tests {
     }
 
     /// The reference draws this question in its in-game question box, with
-    /// pill answers (artifacts/implement-084c-w412/05-homepoint-question.png).
+    /// pill answers.
     #[test]
     fn the_home_point_question_is_the_shared_question_box() {
         let mut world = World::new();
@@ -542,8 +542,7 @@ mod tests {
     }
 
     /// The reference Raise box is 112 by 64 at 1280x720, its question lines 94
-    /// and 98 wide over two stacked pills with the cursor on Yes
-    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    /// and 98 wide over two stacked pills with the cursor on Yes.
     #[test]
     fn the_raise_question_stacks_its_pills_in_the_reference_box() {
         use kuluu_render_ui::ui_font::list_text_width_px;

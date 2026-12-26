@@ -15,7 +15,7 @@ use crate::hud::chat_panel::{ActiveChatTab, ChatKind};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, space, text_size, theme};
 use crate::hud::yes_no_prompt::YesNoPrompt;
-use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_core::target_state::Target;
 use kuluu_render_ui::input_mode::{InputMode, LinkAction, LinkLine, PassiveCursorState};
@@ -377,11 +377,7 @@ fn is_link_question(text: &str) -> bool {
 fn update_link_panel(
     mode: Res<InputMode>,
     state: Res<SceneState>,
-    (log, active, graphics): (
-        Res<ChatLogSettings>,
-        Res<ActiveChatTab>,
-        Res<GraphicsSettings>,
-    ),
+    (log, active, hud): (Res<ChatLogSettings>, Res<ActiveChatTab>, Res<HudSettings>),
     gates: Res<LinkRowGates>,
     mut panel: Query<&mut Node, (With<LinkPanel>, Without<LinkList>)>,
     mut speaker: Query<&mut Text, With<LinkSpeaker>>,
@@ -427,15 +423,8 @@ fn update_link_panel(
     let Some((_, s)) = open else {
         return;
     };
-    let name = speaker_for(
-        &s,
-        &state,
-        &log,
-        active.0,
-        graphics.chat_layout,
-        graphics.debug_chat,
-    )
-    .unwrap_or_default();
+    let name = speaker_for(&s, &state, &log, active.0, hud.chat_layout, hud.debug_chat)
+        .unwrap_or_default();
     if let Ok(mut text) = speaker.single_mut() {
         if text.0 != name {
             text.0 = name;
@@ -453,7 +442,7 @@ fn run_link_action(
     mut state: ResMut<SceneState>,
     log: Res<ChatLogSettings>,
     active: Res<ActiveChatTab>,
-    graphics: Res<GraphicsSettings>,
+    hud: Res<HudSettings>,
     mut target: ResMut<Target>,
     mut cancels: MessageWriter<LinkCancelRequest>,
     mut searches: MessageWriter<LinkSearchRequest>,
@@ -471,14 +460,7 @@ fn run_link_action(
     ) {
         return;
     }
-    let name = speaker_for(
-        s,
-        &state,
-        &log,
-        active.0,
-        graphics.chat_layout,
-        graphics.debug_chat,
-    );
+    let name = speaker_for(s, &state, &log, active.0, hud.chat_layout, hud.debug_chat);
     if let InputMode::PassiveCursor(s) = &mut *mode {
         s.link_action = None;
     }
@@ -604,6 +586,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         });
@@ -612,7 +595,7 @@ mod tests {
             .add_message::<LinkSearchRequest>()
             .insert_resource(scene)
             .init_resource::<ChatLogSettings>()
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<HudSettings>()
             .init_resource::<Target>()
             .insert_resource(ActiveChatTab(ChatKind::Social))
             .insert_resource(InputMode::PassiveCursor(PassiveCursorState {

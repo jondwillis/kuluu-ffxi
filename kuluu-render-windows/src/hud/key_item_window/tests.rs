@@ -31,7 +31,7 @@ fn key_items_row(app: &App) -> usize {
 
 fn app(with_window: bool) -> App {
     let mut app = App::new();
-    app.init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+    app.add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
         .init_resource::<crate::hud::HudPanels>()
         .init_resource::<crate::hud::network_status::NetStatusVisible>()
         .init_resource::<SceneState>()
@@ -258,8 +258,7 @@ fn detail_text_uses_the_plain_menu_pitch() {
 }
 
 /// The reference stands the question and its answers lower in the window than
-/// the lists, with the answers further apart
-/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+/// the lists, with the answers further apart.
 #[test]
 fn the_examine_question_stands_lower_with_open_answers() {
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
@@ -297,7 +296,7 @@ fn slot_tops(app: &mut App) -> Vec<(usize, Val)> {
 }
 
 /// The reference answers stand twice as far from the frame as the question
-/// does (artifacts/implement-084c-w412/06-keyitem-question.png).
+/// does.
 #[test]
 fn examine_answers_sit_right_of_the_question_and_inside_the_frame() {
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
@@ -373,8 +372,7 @@ fn list_entity(app: &mut App) -> Entity {
 }
 
 /// The reference draws the answers in the upright list text with the selected one pink and
-/// no bar; the lists keep the command face
-/// (artifacts/implement-084c-w412/06-keyitem-question.png).
+/// no bar; the lists keep the command face.
 #[test]
 fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
     let list_size = style::text_font(style::text_size::LIST).font_size;

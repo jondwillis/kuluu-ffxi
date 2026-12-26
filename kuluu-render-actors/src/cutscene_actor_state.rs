@@ -48,6 +48,8 @@ pub struct CutsceneActorState {
     /// A placement is not travel, so the motion sampler drops the step of a
     /// frame whose count changed. Never cleared, so a count never repeats.
     placements: HashMap<u32, u32>,
+    /// The event walks of the running cutscene. Cleared at CutsceneEnded.
+    walks: crate::event_walk::EventWalks,
 }
 
 impl CutsceneActorState {
@@ -175,6 +177,15 @@ impl CutsceneActorState {
     pub fn record_placement(&mut self, id: u32) {
         let count = self.placements.entry(id).or_default();
         *count = count.wrapping_add(1);
+        self.walks.end(id);
+    }
+
+    pub fn walks(&self) -> &crate::event_walk::EventWalks {
+        &self.walks
+    }
+
+    pub fn walks_mut(&mut self) -> &mut crate::event_walk::EventWalks {
+        &mut self.walks
     }
 
     /// How many event placements moved `id`; 0 when none did.
@@ -205,6 +216,7 @@ impl CutsceneActorState {
         self.spatial_walk.clear();
         self.animation_speeds.clear();
         self.event_statuses.clear();
+        self.walks.clear();
     }
 }
 
@@ -562,6 +574,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };

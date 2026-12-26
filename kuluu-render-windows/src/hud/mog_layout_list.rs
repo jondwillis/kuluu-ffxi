@@ -477,7 +477,7 @@ mod tests {
 
     /// The reference lists its furnishings at the item lists' row pitch, so the
     /// rows touch, and draws the card in the proportional face at the item
-    /// card's size (artifacts/implement-084c-w315/l-full.png).
+    /// card's size.
     #[test]
     fn the_rows_keep_the_item_list_pitch_and_the_card_its_face() {
         let mut app = App::new();
@@ -503,7 +503,7 @@ mod tests {
     }
 
     /// The reference card draws the item's badges at its top right, a green Ex on the
-    /// Vana'clock (artifacts/implement-084c-w315/l-full.png).
+    /// Vana'clock.
     #[test]
     fn the_card_carries_the_shared_badge_row() {
         use crate::hud::detail_badges::DetailBadges;
@@ -565,9 +565,8 @@ mod tests {
     }
 
     /// The reference draws the storage mark as the furnishing's element icon,
-    /// a water drop on the Simple Bed
-    /// (artifacts/implement-084c-w315/l-bed1.png). Skips without a retail
-    /// install, which holds the furnishing's element.
+    /// a water drop on the Simple Bed. Skips without a retail install, which holds the furnishing's
+    /// element.
     #[test]
     fn the_storage_line_draws_the_element_icon() {
         use crate::hud::icon_cell::IconCell;
@@ -613,8 +612,7 @@ mod tests {
         assert_eq!(drawn, [ElementIcon::Water]);
     }
 
-    /// An empty Layout list still rests the cursor on its first slot
-    /// (artifacts/implement-084c-w412/03-mogsafe2-list-t0.png).
+    /// An empty Layout list still rests the cursor on its first slot.
     #[test]
     fn an_empty_layout_list_shows_the_cursor_on_its_first_slot() {
         use kuluu_render_ui::input_mode::DialogCursor;

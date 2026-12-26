@@ -268,7 +268,7 @@ mod tests {
     }
 
     /// The reference's notice OK body is 15 of its 720 rows, as its File Slot
-    /// pills are (artifacts/implement-084c-w336/registered_ref.png).
+    /// pills are.
     #[test]
     fn a_lone_ok_takes_the_small_pill_height() {
         let mut world = World::new();

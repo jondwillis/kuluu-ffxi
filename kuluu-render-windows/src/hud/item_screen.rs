@@ -710,7 +710,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 display: Display::None,
                 ..default()
             },
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|col| {
             col.spawn((
@@ -752,7 +752,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
                 margin: UiRect::top(style::space::TITLE_RULE_OFFSET.val()),
                 ..default()
             },
-            ZIndex(item_ui::WINDOW_Z),
+            GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(spawn_options_box);
 }
@@ -1034,8 +1034,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             ..default()
         })
         .with_children(|list| {
-            // The reference draws all ten rows, empty slots included
-            // (artifacts/kuluu-swr-alpha-20261101/c1.png).
+            // The reference draws all ten rows, empty slots included.
             for i in 0..ITEM_LIST_ROWS {
                 // A zero-height node at the row's top edge. A window that opens
                 // beside a row hangs from it, because the row clips overflow.

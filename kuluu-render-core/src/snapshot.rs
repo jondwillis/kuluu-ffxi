@@ -697,7 +697,43 @@ pub fn ingest_system<
         table.apply_delta(&delta);
     }
 
+    let admitted_from = events.pushed_total;
     events.admit_source_updates(source.drain_event_updates());
+    place_committed_actors(&events, admitted_from, &mut state, &mut table);
+}
+
+/// Applies each pose an ended event committed, so the event-end release does not restore
+/// the pose of a snapshot that predates it.
+fn place_committed_actors(
+    events: &EventLog,
+    admitted_from: u64,
+    state: &mut ResMut<SceneState>,
+    table: &mut ResMut<EntityTable>,
+) {
+    let mut delta = SceneDelta::default();
+    for (index, event) in events.recent_with_index() {
+        let ViewerEvent::EventActorPlaced { id, pos, heading } = event else {
+            continue;
+        };
+        if index < admitted_from {
+            continue;
+        }
+        let Some(entity) = state.snapshot.entities.iter().find(|e| e.id == *id) else {
+            continue;
+        };
+        if entity.pos != *pos || entity.heading != *heading {
+            let mut placed = entity.clone();
+            placed.pos = *pos;
+            placed.heading = *heading;
+            delta.entities_upserted.push(placed);
+        }
+    }
+    if delta.entities_upserted.is_empty() {
+        return;
+    }
+    apply_delta(&mut state.snapshot, &delta);
+    state.dirty = true;
+    table.apply_delta(&delta);
 }
 
 /// Interleave the two chat producers — session lines carried in the snapshot and
@@ -1230,6 +1266,7 @@ mod tests {
             status: 0,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }
@@ -1744,6 +1781,58 @@ mod tests {
             !app.world().resource::<ChangedProbe>().0,
             "an empty poll frame must not tick SceneState (dirty clear bypasses change detection)"
         );
+    }
+
+    /// The committed pose reaches the scene with its event, ahead of the next snapshot.
+    #[test]
+    fn a_committed_event_pose_updates_the_scene_before_the_next_snapshot() {
+        #[derive(Resource, Default)]
+        struct TestSource {
+            events: Vec<ViewerEvent>,
+        }
+        impl SceneSource for TestSource {
+            fn poll_snapshot(&mut self) -> Option<Box<SceneSnapshot>> {
+                None
+            }
+            fn drain_deltas(&mut self) -> Vec<SceneDelta> {
+                vec![]
+            }
+            fn drain_events(&mut self) -> Vec<ViewerEvent> {
+                std::mem::take(&mut self.events)
+            }
+        }
+        const NPC: u32 = 0x0100_0123;
+        let committed = Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: 3.0,
+        };
+        let mut app = App::new();
+        app.init_resource::<TestSource>();
+        app.init_resource::<SceneState>();
+        app.init_resource::<EventLog>();
+        app.init_resource::<EntityTable>();
+        app.add_systems(Update, ingest_system::<TestSource>);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(ent(NPC, 0.0));
+        app.world_mut()
+            .resource_mut::<TestSource>()
+            .events
+            .push(ViewerEvent::EventActorPlaced {
+                id: NPC,
+                pos: committed,
+                heading: 68,
+            });
+
+        app.update();
+
+        let state = app.world().resource::<SceneState>();
+        assert_eq!(state.snapshot.entities[0].pos, committed);
+        assert_eq!(state.snapshot.entities[0].heading, 68);
+        assert!(state.dirty);
     }
 
     fn pm(id: u32, hp: u32, hp_pct: u8) -> PartyMember {

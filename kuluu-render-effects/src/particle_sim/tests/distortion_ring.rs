@@ -145,7 +145,8 @@ fn a_distortion_model_ring_sends_its_triangles_to_the_ring_pass() {
 }
 
 // A distortion-model mesh reaches the pass as a mesh element. It samples the copy where the mesh
-// stands and draws moved by the op 0x32 offset.
+// stands and draws moved by the op 0x32 offset along both of the element's local x and y. Its
+// sort offset places it among the transparent draws.
 #[test]
 fn a_distortion_model_mesh_draws_shifted_and_samples_where_it_stands() {
     const ONE_FRAME: f32 = 1.0;
@@ -153,10 +154,13 @@ fn a_distortion_model_mesh_draws_shifted_and_samples_where_it_stands() {
     let mut definition = ring_def();
     definition.mesh_kind = ParticleMeshKind::StaticMesh;
     definition.haze_offset = Some(OFFSET);
+    // Barblizzard's dis0 offset (DAT 2861).
+    definition.sort_offset = -0.6;
     let mut world = child_test_world(ParticleSimulator::default());
     world.init_resource::<DistortionRingDraws>();
     let mut g = live(definition, f32::INFINITY);
     g.template = ring::ring_template(&GE34);
+    g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
     prime(&mut g);
     advance_generator(&mut g, ONE_FRAME);
     g.stopped = true;
@@ -180,8 +184,12 @@ fn a_distortion_model_mesh_draws_shifted_and_samples_where_it_stands() {
     let draws = world.resource::<DistortionRingDraws>();
     assert_eq!(draws.elements.len(), 1);
     assert_eq!(draws.elements[0].kind, RingElementKind::Mesh);
+    assert_eq!(draws.elements[0].sort_bias, 0.6);
     let shift = draws.vertices[0].world - draws.vertices[0].sample;
-    assert!(shift.length() > 0.0, "the offset moves the drawn mesh");
+    // A screen billboard's local y points down the screen.
+    assert!(shift.x > 0.0, "{shift}");
+    assert!((shift.y + shift.x).abs() < EPS, "{shift}");
+    assert!(shift.z.abs() < EPS, "{shift}");
     for v in &draws.vertices {
         assert!((v.world - v.sample - shift).length() < EPS);
     }

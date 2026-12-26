@@ -13,7 +13,8 @@ import argparse, json, os, socket, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import client_pacing  # noqa: E402
+import client_pacing
+import key_drive_reply  # noqa: E402
 import world_state_guard  # noqa: E402
 
 # Seconds between two lines to one reference; a GM line sent sooner is dropped.
@@ -37,6 +38,8 @@ def ask(sock, buf, msg, key):
         while b"\n" in buf[0]:
             line, buf[0] = buf[0].split(b"\n", 1)
             reply = json.loads(line)
+            if key_drive_reply.refusal(reply):
+                raise RuntimeError(f"key-drive: {key_drive_reply.refusal(reply)}")
             if reply.get("id") == key or "query" in reply and key == "query":
                 return reply
         data = sock.recv(1 << 20)

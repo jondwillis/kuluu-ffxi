@@ -11181,11 +11181,11 @@
   {
    "family": "world-render",
    "scenario": "Carpenters' Landing tobi/wbi6 and effe/smk1 live particle counts at setPos(-150,-5,38)",
-   "status": "different",
-   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, suny, Vana about 06:30, six samples. tobi/wbi0-wbi8 agree at every sample (wbi5 and wbi6 0,1,1,2,2,3 in both). smk1 differs: the reference holds 4-6 live from the ferry actor's model effect (ship/effe/smk1, ROM3/0/43.DAT); Kuluu draws no ship model and has none. Census only; the smoke was not sighted on screen (about 140 yalms away).",
-   "bead": "kuluu-next-igdd",
-   "evidence": "artifacts/implement-084c-w561/igdd_samples_suny.json, igdd_samples.json",
-   "identity": "november",
+   "status": "matched",
+   "reason": "tobi/wbi0 to wbi8 agree. smk1 on the barge: the reference holds 4 to 6 live, Kuluu stage 21 holds 5 to 7 (median 6) while docked and 3 to 7 (median 5) during departure.",
+   "bead": "kuluu-next-vfq67",
+   "evidence": "artifacts/implement-084c-w620/bg1.json | artifacts/implement-084c-w561/igdd_samples_suny.json",
+   "identity": "084c-w620-716b61d65",
    "reason_class": "needs-fix"
   },
   {
@@ -11455,12 +11455,11 @@
   {
    "family": "world-render",
    "scenario": "West Ronfaure Planar Rift: ground disk colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a dark disk with a black halo and cyan-green rings; Kuluu draws a pink-red disk.",
+   "status": "matched",
+   "reason": "Stage 18 (91c4d761c) draws the dark disk, black halo, purple centre and cyan-green rings of the stored reference frames. Kuluu frame at night, stored frames by day.",
    "bead": "kuluu-next-8khjj",
-   "evidence": "docs/chat-world-selbina-paired-implement-084c-w544-20261225.json; artifacts/implement-084c-w544/rift_base.jpg, rift_base_series.jpg",
-   "identity": "084c-w544-540f623d1"
+   "evidence": "artifacts/implement-084c-w589/rift2.png | artifacts/implement-084c-w589/rift2c.png | artifacts/implement-084c-w544/rift_base.jpg",
+   "identity": "084c-w589-91c4d761c"
   },
   {
    "family": "world-render",
@@ -11613,10 +11612,10 @@
    "scenario": "Morimar Basalt Fields water at !pos 0 -1.5 0 zone 265: wat0 xawa, xham, abw0 and fefs ai90 generators and ripple rings",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference has 16 xawa, 10 xham, 2 abw0 and 15 ai90 live elements and more ripple rings; Kuluu 839504a3c and 85b1cd17b list none. Cause not traced.",
+   "reason": "Stage 18: xawa 15 and xham 8 to 10 live match the reference; abw0 1 against 1 to 2. One paired frame still lacks a large ripple ring at the upper left; fefs ai90 is a distortion field that the Kuluu census does not list.",
    "bead": "kuluu-next-wxpgx",
-   "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w589/z265_ref.png | artifacts/implement-084c-w589/z265_kuluu.png",
+   "identity": "084c-w589-91c4d761c"
   },
   {
    "family": "world-render",
@@ -11647,6 +11646,47 @@
   },
   {
    "family": "world-render",
+   "scenario": "Zone particle with fixed-alpha blend word 0x8064 inside its distance-fade band draws solid (Rabao table lantern mld8)",
+   "status": "matched",
+   "bead": "kuluu-next-4g4t0",
+   "evidence": "docs/stage19-mesh-blend-word-paired-implement-084c-w616-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone particle with blend word 0x43 reverse-subtracts (Beadeaux altar smoke kml3)",
+   "status": "matched",
+   "bead": "kuluu-next-4g4t0",
+   "evidence": "docs/stage19-mesh-blend-word-paired-implement-084c-w616-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok ground light across dawn (Vana'diel 5:25 to 6:50, weather none, same pose and minute)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.203",
+   "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
+   "identity": "084c-w628-3b8fe867c-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mamook: saka fish particles swim on their point-list path",
+   "status": "matched",
+   "reason": "Elements at the same age lie on the same path in both clients, and the paired frame shows the fish in the water.",
+   "bead": "kuluu-next-cm1hd",
+   "evidence": "docs/stage22-live-checks-implement-084c-w632-20261226.json; artifacts/implement-084c-w632/mamook_ref.png",
+   "identity": "w632-39d42d10d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Markets interior at (-158.4, -4.839, -117), Vana 14:40: room floor and wall brightness",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.204",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json bastok_dark_room",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Cloud layer after a clear-to-rain change at the Selbina dock: drops out at the packet and fades back over offset x 2.4 s",
    "status": "matched",
    "reason": "Three Kuluu runs on 3f53511e4 against the stored w507 series, compared at the same transition weight (0x057 offsets 4, 5, 27 against 18): sky std ratio 0.90 to 1.14 in the 66 s run, 0.91 to 1.35 in the two short runs. Sun window fade is a separate row.",
@@ -11661,6 +11701,35 @@
    "reason": "Paired 30 fps capture of one injected action on 3f53511e4: ring width and centre agree at equal phase (Kuluu about 0.03 s ahead), edge lift at equal width 0.92 to 1.05, flash peak lift 0.91. A flash lower edge about 24 px lower in Kuluu is noted on the Bead and not attributed to a generator.",
    "bead": "kuluu-next-fk50.89",
    "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): chase and melee (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both clients frame the approach and melee swings with hit effect and damage lines. Magic disabled and HP_STANDBACK -1 to make it walk.",
+   "bead": "kuluu-next-w7r7.14",
+   "evidence": "artifacts/implement-084c-w636/b/{chase,chase-ref,chase-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Head, left wing and timing agree. On the settled corpse Kuluu draws more of the right wing, over the rising hillside, with a hanging tip. Cause not isolated: entity state reads height -15.75 in the reference and -17 (server value) in Kuluu, so floor snap or terrain occlusion is possible.",
+   "bead": "kuluu-next-w7r7.167",
+   "evidence": "artifacts/implement-084c-w636/b/{death-still,death-ref,death-kul}.png",
+   "identity": "084c-w636-39d42d10d-local"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ceizak Battlegrounds weather sheets on point lists (weat fis1 d000, g000, b000): element motion along the authored path",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "implement-084c-w645 2026-12-26: reference elements move on sak1..sak4 point lists (d000 0.04 units a frame); Kuluu keeps them at the generator origin, speed 0.",
+   "bead": "kuluu-next-dwfc.4.46",
+   "evidence": "artifacts/implement-084c-w645/z261.json; ref 4cb22de1 baseline, Kuluu e7d827663, zone 261 !pos 359.0 0.9 -254.0, local server (synthetic provider, not LSB-produced behaviour)",
    "identity": "november"
   },
   {

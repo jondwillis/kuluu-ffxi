@@ -7,8 +7,7 @@
 //! carry the text in four languages: Japanese, English, German and French.
 //! A link is `DEF LINK n` with one `UP slot node target` line: choosing
 //! `slot` of `node` leads to `target`. The reference lists the four root
-//! slots and the first question with these English texts
-//! (artifacts/parity-survey-20261111/pairs/r16-hd2.png).
+//! slots and the first question with these English texts.
 
 use std::collections::BTreeMap;
 

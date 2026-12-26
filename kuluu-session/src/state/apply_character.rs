@@ -137,6 +137,7 @@ impl SessionState {
                     limit_mode: merit.limit_mode,
                     exp_capped: merit.exp_capped,
                     can_use_merit: merit.can_use_merit,
+                    blue_magic_points: merit.blue_magic_points,
                 });
                 let changed = self.progression.merit != next;
                 self.progression.merit = next;
@@ -634,8 +635,7 @@ impl SessionState {
                             }
                         } else {
                             // Keep slot order: the Items (Manual) and Trade
-                            // lists show the bag by ascending slot index
-                            // (artifacts/zdd13-order-20261030).
+                            // lists show the bag by ascending slot index.
                             let at = entry.slots.partition_point(|s| s.index < slot.index);
                             entry.slots.insert(at, slot.clone());
                         }

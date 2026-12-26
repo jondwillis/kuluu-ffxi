@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-25",
+ "worker": "implement-084c-w577",
+ "beads": ["kuluu-next-8khjj"],
+ "supersedes": "The composition formula in docs/zone-projected-footprint-observations-20261222.json. That record had no texture factor and no stage 1 alpha argument. Its footprint size stands.",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0"},
+ "method": "Draw log of the West Ronfaure Planar Rift 17187554 by implement-084c-w561 (artifacts/implement-084c-w561/rift.log), a static reading of the element draw at the same pin, and a scan of all 52957 DATs (artifacts/implement-084c-w577/op43_scan.json).",
+ "rule": {
+  "mesh_pass": "The mesh draws into a 256x256 target cleared to zero, with the ordinary D3m stage table, its own vertex colours and the blend of the 0x1E word (0x48 when absent).",
+  "ground_pass": "The zone triangles draw with that target as texture and the blend of the 0x43 word. The vertex colour is ff808080. Stage 0 is MODULATE2X for colour and alpha. Stage 1 is MODULATE2X for colour and MODULATE4X for alpha, both with the texture factor. The texture factor is the value the mesh pass set; the log shows the same factor in both passes.",
+  "single_layer": "Let s and a be the colour and alpha of the mesh stages, and F the texture factor. For a mesh blend of SRCALPHA/ONE or SRCALPHA/INVSRCALPHA over zero, one layer leaves s*a and a*a. The ground source is then min(2*s*a*F.rgb, 1) with alpha min(4*min(2*a*a, 1)*F.a, 1).",
+  "blend_words": "Low byte 0x03 and 0x44: SRCALPHA/INVSRCALPHA. 0x46 and 0x47: ZERO/INVSRCALPHA. 0x48: SRCALPHA/ONE. 0x41, 0x42, 0x43 and 0x62: SRCALPHA/ONE with BLENDOP REVSUBTRACT. 0x64 is 0x44 and 0x68 is 0x48, with a fixed element alpha of twice the high byte, at most 0xFF.",
+  "fixed_alpha": "The fixed alpha of the mesh word replaces the texture factor alpha for both passes. The high byte of the ground word has no effect, because the ground pass does not set the texture factor again. Static reading only.",
+  "fog": "Black for a SRCALPHA/ONE ground draw and the zone fog colour for a SRCALPHA/INVSRCALPHA ground draw (logged). The mesh pass is 2 yalms from its eye, so its fog is negligible."
+ },
+ "shipped_pairs": {
+  "columns": "mesh word, ground word, generators, result of one combined draw",
+  "rows": [
+   ["none", "0x48", 988, "exact for one layer"],
+   ["none", "0x44", 158, "exact for one layer"],
+   ["0x44", "0x44", 154, "exact for one layer"],
+   ["0x44", "0x48", 60, "exact for one layer"],
+   ["0x48", "0x48", 30, "exact for one layer"],
+   ["none", "0x8068", 10, "exact for one layer"],
+   ["none", "0x43", 10, "exact for one layer"],
+   ["0x8068", "0x48", 9, "exact for one layer"],
+   ["0x48", "0x44", 7, "exact for one layer"],
+   ["0x7f64", "0x48", 5, "exact for one layer"],
+   ["none", "0x46", 4, "exact for one layer"],
+   ["none", "0x42", 4, "exact for one layer"],
+   ["0x7f68", "0x48", 3, "exact for one layer"],
+   ["0x5068", "0x44", 3, "exact for one layer"],
+   ["0x7f68", "0x44", 3, "exact for one layer"],
+   ["0x48", "0x42", 2, "exact for one layer"],
+   ["0x44", "0x8068", 2, "exact for one layer"],
+   ["0x4964", "0x48", 2, "exact for one layer"]
+  ],
+  "note": "No shipped mesh word subtracts or darkens, so the cleared target never loses the mesh. Two of the first row link a weighted mesh (kind 0x1D), which Kuluu does not project."
+ },
+ "why_one_draw": "Each element clears its own target, so elements never mix before the ground pass. With one layer the target holds a function of the one fragment, and a combined draw with the ground blend gives the same source. The present additive draw had neither the ground alpha factor 4*F.a nor the mesh vertex colour, so it was exact only at F.a = 0.25 to 0.5 with a flat 0x80 vertex colour.",
+ "needs_a_target": {
+  "count": "81 generators link a mesh in the same file whose triangles overlap. Another 24 link a mesh outside the file and were not measured.",
+  "meshes": "pp (43 generators, mean 1.17 layers; the Planar Rift pou4 is one), lg01 (7, 6 layers), uz02 (7, 1.03), gg (5, 1.07), pp01 (4, 1.28), gl01 (3, 1.46), glow (3, 1.17)",
+  "effect": "The target sums the layers first. The result holds the sum of a times the sum of a*a, and Kuluu holds the sum of a*a*a. Where two layers of the rift ring overlap (vertex alpha 0x50 and 0x80), Kuluu adds about 0.55 of the reference light. lg01 needs the target most.",
+  "not_modelled": "8-bit rounding and bilinear filtering of the target, and fog of the mesh pass."
+ },
+ "order": {
+  "logged": "pou4 A, pou0 A, pou4 B, pou0 B. A is the younger element. At equal depth the elements follow the generator order of the file.",
+  "kuluu_before": "One mesh holds all elements of a generator, and an actor's generators started in name order, so pou0 could draw before pou4.",
+  "kuluu_after": "pou4 A and B, then pou0 A and B. The light of the older pou4 also passes under the younger pou0. In the logged frame that pou0 has an alpha of at most 0.05."
+ }
+}

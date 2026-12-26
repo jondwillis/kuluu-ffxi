@@ -734,6 +734,7 @@ impl Keepalive<'_> {
             | AgentCommand::SetTargetLock { .. }
             | AgentCommand::PathTo { .. }
             | AgentCommand::Cancel
+            | AgentCommand::Entities { .. }
             | AgentCommand::BankWhenFull { .. } => {
                 let _ = self.event_tx.send(AgentEvent::Error {
                     message: "reactor goal command reached session loop \

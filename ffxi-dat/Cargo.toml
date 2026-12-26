@@ -2,6 +2,7 @@
 name = "ffxi-dat"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Native Rust parser for FFXI client DAT files (VTABLE/FTABLE, MZB, MMB, ANI, textures)."
 build = "build.rs"
@@ -22,3 +23,6 @@ lsb-scrape = { path = "../lsb-scrape" }
 [dev-dependencies]
 lsb-scrape = { path = "../lsb-scrape" }
 tempfile = "3"
+
+[lints]
+workspace = true

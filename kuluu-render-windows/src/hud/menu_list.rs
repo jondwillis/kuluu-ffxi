@@ -15,6 +15,8 @@
 
 mod row_badge;
 mod slot_pill;
+#[cfg(test)]
+pub(super) use slot_pill::slot_label_room;
 
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
@@ -48,6 +50,13 @@ const POINTER_ROOM: Length = Length::points(4.0);
 pub(super) const ROW_END: Length = Length::points(6.0);
 pub(super) const LABEL_SIZE: Length = Length::points(12.5);
 const NOTE_SIZE: Length = Length::points(10.0);
+/// The line pitch of a wrapping label, and the hang of its later lines, as the
+/// reference Wide Scan list draws a two-line name at 1280x720.
+pub(super) const WRAPPED_LINE_HEIGHT: Length = Length::points(12.0);
+const WRAPPED_INDENT: Length = Length::points(3.0);
+/// The least height of each row of a list built with [`spawn_wrapping_slots`].
+#[derive(Component, Clone, Copy, PartialEq)]
+pub(super) struct RowPitch(pub Length);
 /// Marks a row that opens a list with the right key.
 const SIDEWAYS_MARK: &str = ">";
 const PILL_SIDEWAYS_MARK: &str = "\u{25ba}";
@@ -59,7 +68,7 @@ const QUESTION_GAP: Length = Length::points(24.0);
 pub(super) const QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH.times(2.25);
 pub(super) const QUESTION_BOX_HEIGHT: Length = Length::points(88.0);
 /// The reference Raise box, 112 by 64 at 1280x720: two question lines 14 apart
-/// over two stacked pills (artifacts/implement-084c-w443/h02-raise-box.png).
+/// over two stacked pills.
 pub(super) const STACKED_QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH;
 const STACKED_QUESTION_BOX_HEIGHT: Length = ROW_HEIGHT.times(4.0);
 const STACKED_QUESTION_PITCH: Length = Length::points(14.0);
@@ -362,8 +371,7 @@ struct RowIcon;
 const UNDERLINE_WIDTH: Length = Length::points(2.0);
 const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
-/// The note arrow glyph and its red, as the reference Tell row draws it
-/// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
+/// The note arrow glyph and its red, as the reference Tell row draws it.
 const NOTE_ARROW: &str = "\u{25ba}";
 const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
@@ -707,6 +715,25 @@ pub(super) fn spawn_slots_in(
     list: &mut ChildSpawnerCommands,
     role: RowText,
     slots: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slot_rows(list, role, false, slots, mark);
+}
+
+/// [`spawn_slots`] whose labels wrap to the list width, so a long name grows its row.
+pub(super) fn spawn_wrapping_slots(
+    list: &mut ChildSpawnerCommands,
+    slots: usize,
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slot_rows(list, RowText::Menu, true, slots, mark);
+}
+
+fn spawn_slot_rows(
+    list: &mut ChildSpawnerCommands,
+    role: RowText,
+    wrap: bool,
+    slots: usize,
     mut mark: impl FnMut(&mut EntityCommands, usize),
 ) {
     list.spawn((
@@ -736,7 +763,8 @@ pub(super) fn spawn_slots_in(
                 display: Display::None,
                 align_items: AlignItems::Center,
                 column_gap: ROW_END.val(),
-                height: ROW_HEIGHT.val(),
+                height: if wrap { Val::Auto } else { ROW_HEIGHT.val() },
+                min_height: if wrap { ROW_HEIGHT.val() } else { Val::Auto },
                 padding: UiRect::new(POINTER_ROOM.val(), ROW_END.val(), Val::ZERO, Val::ZERO),
                 ..default()
             },
@@ -744,7 +772,12 @@ pub(super) fn spawn_slots_in(
         row.with_children(|row| {
             row_badge::spawn(row);
             // The pointer hangs from the label's left edge.
-            row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
+            let cell_node = if wrap {
+                wrapping_label_cell()
+            } else {
+                label_cell()
+            };
+            row.spawn((MenuCellCursor::Hidden, cell_node, focus_fill(false)))
                 .with_children(|cell| {
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
@@ -752,7 +785,7 @@ pub(super) fn spawn_slots_in(
                     spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
-                    spawn_label(cell, role);
+                    spawn_label(cell, role, wrap);
                     if role == RowText::Item {
                         cell.spawn((
                             RowPart::Heading,
@@ -855,9 +888,24 @@ fn spawn_row_icon(cell: &mut ChildSpawnerCommands, role: RowText) {
         });
 }
 
-fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText) {
+fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
     let size = role.label_size();
     let main = (RowPart::Label, LabelRuns::default());
+    if wrap {
+        style::spawn_outlined_hanging(
+            cell,
+            Node::default(),
+            (main, MenuLabelFace),
+            "",
+            size,
+            theme::TEXT,
+            (
+                LineHeight::Px(WRAPPED_LINE_HEIGHT.pt()),
+                WRAPPED_INDENT.pt(),
+            ),
+        );
+        return;
+    }
     match role {
         RowText::Menu => style::spawn_outlined(
             cell,
@@ -986,6 +1034,15 @@ fn label_cell() -> Node {
     }
 }
 
+fn wrapping_label_cell() -> Node {
+    Node {
+        height: Val::Auto,
+        min_height: FOCUS_BAR_HEIGHT.val(),
+        min_width: Val::ZERO,
+        ..label_cell()
+    }
+}
+
 /// The cursor row's bar: the focus colour, strongest under the label start
 /// and gone at the row end. Rows that the reference draws as pills ask for
 /// them with `MenuListRow::pill`, and other rows stay plain outlined text.
@@ -1107,6 +1164,7 @@ type ListRedrawn = Or<(
     Changed<AnswerLayout>,
     Changed<CursorRow>,
     Changed<RowText>,
+    Changed<RowPitch>,
 )>;
 
 #[allow(clippy::type_complexity)]
@@ -1119,6 +1177,7 @@ fn draw_menu_lists(
             Option<&AnswerLayout>,
             Option<&CursorRow>,
             Option<&RowText>,
+            Option<&RowPitch>,
         ),
         (ListRedrawn, Without<MenuListSlot>, Without<RowPart>),
     >,
@@ -1170,7 +1229,7 @@ fn draw_menu_lists(
         ),
     >,
 ) {
-    for (list, mut list_node, list_children, answer_layout, mark, role) in &mut lists {
+    for (list, mut list_node, list_children, answer_layout, mark, role, pitch) in &mut lists {
         let mark = mark.copied().unwrap_or_default();
         let (direction, wrap, justify, gap) =
             if list.question.is_some() && answer_layout != Some(&AnswerLayout::Stacked) {
@@ -1221,7 +1280,11 @@ fn draw_menu_lists(
             let row = list.rows.get(slot);
             let pill = row.is_some_and(|row| row.pill);
             let pill_bar = pill && list.question.is_none();
-            let (indent, end) = if pill && stacked && list.question.is_some() {
+            let (indent, end) = if row.is_some_and(|row| row.slot_pill.is_some()) {
+                // The reference starts a Markers slot near the window edge,
+                // party member or marker alike.
+                (POINTER_ROOM, PILL_ROW_END)
+            } else if pill && stacked && list.question.is_some() {
                 (STACKED_ANSWER_INDENT, PILL_ROW_END)
             } else if pill_bar && row.is_some_and(|row| row.centered) {
                 (PILL_ROW_INDENT, PILL_ROW_INDENT)
@@ -1231,12 +1294,7 @@ fn draw_menu_lists(
                 (POINTER_ROOM, ROW_END)
             };
             let indent = row.and_then(|row| row.indent).unwrap_or(indent).val();
-            if node.padding.left != indent {
-                node.padding.left = indent;
-            }
-            if node.padding.right != end.val() {
-                node.padding.right = end.val();
-            }
+            fit_slot_row(&mut node, indent, end.val(), pitch);
             set_display(
                 &mut node,
                 if row.is_some() {
@@ -1403,6 +1461,21 @@ fn draw_menu_lists(
                     RowPart::Label | RowPart::Heading | RowPart::Trailing | RowPart::Question => {}
                 }
             }
+        }
+    }
+}
+
+/// A slot row's side padding, and its least height where the list sets one.
+fn fit_slot_row(node: &mut Mut<Node>, left: Val, right: Val, pitch: Option<&RowPitch>) {
+    if node.padding.left != left {
+        node.padding.left = left;
+    }
+    if node.padding.right != right {
+        node.padding.right = right;
+    }
+    if let Some(&RowPitch(height)) = pitch {
+        if node.min_height != height.val() {
+            node.min_height = height.val();
         }
     }
 }
@@ -1887,6 +1960,19 @@ mod tests {
     }
 
     #[test]
+    fn a_wrapping_slot_row_grows_with_its_label() {
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|list| spawn_wrapping_slots(list, 1, |_, _| {}));
+        world.flush();
+        let mut rows = world.query_filtered::<&Node, With<MenuListSlot>>();
+        let row = rows.single(&world).unwrap();
+        assert_eq!((row.height, row.min_height), (Val::Auto, ROW_HEIGHT.val()));
+    }
+
+    #[test]
     fn a_row_picture_carries_the_count_its_list_names() {
         let mut app = App::new();
         app.add_systems(Update, draw_row_counts);
@@ -1918,7 +2004,7 @@ mod tests {
     }
 
     /// The Edit Equip. Set "Storage Options" row is centred in the room after its plate, in the
-    /// style of the Equipment header (artifacts/implement-084c-w115/equipset_edit_ref.png).
+    /// style of the Equipment header.
     #[test]
     fn an_item_list_header_row_draws_the_shared_storage_heading() {
         let mut app = App::new();
@@ -2298,6 +2384,12 @@ mod tests {
             assert_eq!(
                 world.get::<Node>(*cell).unwrap().padding.left,
                 slot_pill::PILL_LABEL_INSET.val()
+            );
+            let row = world.get::<ChildOf>(*cell).unwrap().parent();
+            let padding = world.get::<Node>(row).unwrap().padding;
+            assert_eq!(
+                (padding.left, padding.right),
+                (POINTER_ROOM.val(), PILL_ROW_END.val())
             );
         }
 
@@ -2709,8 +2801,7 @@ mod tests {
     }
 
     /// The reference stacked question, two lines 14 apart, over pills 88 wide
-    /// that start 20 inside the box
-    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    /// that start 20 inside the box.
     #[test]
     fn a_stacked_question_condenses_and_insets_its_pills() {
         let (mut app, list) = app(MenuList {

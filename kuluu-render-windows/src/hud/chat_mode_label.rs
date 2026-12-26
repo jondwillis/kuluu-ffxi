@@ -1,8 +1,6 @@
 //! The chat mode label: the reference names the current chat mode ("Say") on
-//! the top border of the chat log window
-//! (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
-//! With two log windows the lower or left one reads "Window1:Say" and the
-//! other "Window2" (docs/config-page-observations.md, "Chat log consumers").
+//! the top border of the chat log window. With two log windows the lower or left one reads
+//! "Window1:Say" and the other "Window2" (docs/config-page-observations.md, "Chat log consumers").
 
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
@@ -18,7 +16,7 @@ use crate::hud::menu_navigation::MenuRoute;
 use crate::hud::style;
 use crate::hud::typography::CatalogueItalic;
 use crate::hud::world_commands::{WorldChatMode, CHAT_MODES};
-use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_ui::input_mode::{DefaultChatMode, InputMode, MenuKind};
 
 /// From the log window's right edge to the label's centre.
@@ -260,7 +258,7 @@ fn label_target(
 
 fn update_chat_mode_label(
     mode: Option<Res<DefaultChatMode>>,
-    graphics: Option<Res<GraphicsSettings>>,
+    hud: Option<Res<HudSettings>>,
     view: Option<Res<crate::hud::log_view::LogViewMode>>,
     panels: Query<(
         Entity,
@@ -274,9 +272,7 @@ fn update_chat_mode_label(
     mut texts: Query<(&ChatModeLabelText, &mut Text, &ComputedNode)>,
     mut gaps: Query<(Entity, &mut TopRuleGap)>,
 ) {
-    let layout = graphics
-        .map(|graphics| graphics.chat_layout)
-        .unwrap_or_default();
+    let layout = hud.map(|hud| hud.chat_layout).unwrap_or_default();
     let mode = mode.map(|mode| mode.0).unwrap_or_default().label();
     let origin = |kind: Option<ChatKind>| {
         panels

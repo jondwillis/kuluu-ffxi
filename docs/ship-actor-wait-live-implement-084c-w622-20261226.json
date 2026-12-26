@@ -1,0 +1,52 @@
+{
+  "beads": ["kuluu-next-vfq67", "kuluu-next-f6s0.67.119"],
+  "date": "2026-12-26",
+  "actor": "implement-084c-w622",
+  "label": "Live reference reading. Kuluu was not run or compiled. Guest memory was only read.",
+  "identities": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS), build/reference-november",
+    "server": "local slot 0, --why transport (full), LSB 73e01519",
+    "character": "Surveythrr (private copy of sv3ref1114)"
+  },
+  "evidence": "artifacts/implement-084c-w622/",
+  "ship": {
+    "question": "Does the reference have the transport actor, and draw its hull, when it enters Selbina with the ferry docked?",
+    "schedule": "Server cycle second = (unix - 1009810800 - 920) mod 1152: arriving from 0 (moves to the dock at 20), docked 41 to 233, departing 234 (moves away at 20 s, hidden at 38 s).",
+    "reads": {
+      "entity_record": "dword at 0x10481da0 (slot 64); +0x78 server id, +0xee kind, +0x120 flags, +0x4 wire position, +0xa0 actor",
+      "actor": "+0x5c4 hull mesh, +0xb2 hide byte, +0x774 not-yet-drawn word, +0x34 drawn position, +0x8c view depth",
+      "full_list": "count 0x10488ffc, limit 0x1035bf38; zone-wide hide words 0x10481aac, 0x10480cf0"
+    },
+    "cases": [
+      {"case": "zone change from Valkurm Dunes, entry near second 110", "read_at_second": "155 to 213", "frames": ["sel_docked_zonein_1_ref.png", "sel_docked_east_1_ref.png"], "hull_drawn": true},
+      {"case": "watched arrival, character stayed in the zone", "read_at_second": "33 and 131", "frames": ["sel_arrival_watch_ref.png", "sel_arrival_docked_ref.png", "sel_arrival_docked_east_ref.png"], "hull_drawn": true},
+      {"case": "client login into Selbina, first read at second 125", "read_at_second": "125 to 157", "frames": ["sel_docked_login_ref.png"], "hull_drawn": true, "note": "At seconds 125 and 131 slot 64 was still empty and the zone listed 1 entity. At 140 the ship was there."}
+    ],
+    "values_docked_all_cases": {"server_id": 17793088, "kind": 5, "flags_120": "0x40500200", "hull_mesh": "nonzero", "hide_byte": 0, "not_yet_drawn": 0, "view_depth": 1.0, "wire_position": [9.294, 0.0, -69.775], "drawn_position": [9.294, 0.0, -69.775], "entities": "17 of limit 50", "zone_hide_words": [0, 0]},
+    "values_hidden_after_departure": {"from_second": 273, "flags_120": "0x40d14200", "hide_byte": 2, "hull_mesh": "nonzero", "not_yet_drawn_when_zoned_in_hidden": 4, "position": [-401.468, 0.0, -123.873]},
+    "packet_0x00E": {
+      "docked": "mask 0x0f or 0x07, dword at 0x18 0x00028007, bytes 0x1c..0x1f 32 32 64 12, dword at 0x20 0x00080300",
+      "departing": "byte 0x1f 0x13, dword at 0x20 0x00080300",
+      "hidden": "dword at 0x20 0x00080302",
+      "arriving": "byte 0x1f 0x12, dword at 0x20 0x00080300",
+      "sample_docked": "0e240b0040800f0140000f0039b4144100000000cd8c8bc20780020032326412000308000000000000000000000000000400000004000000981dff2e000000000000000000000000"
+    },
+    "camera": {"zone_in_view": "eye (19.06, -4.03, -54.57), look (17, -2.53, -58) in (x, height, z); the dock is in front of the eye", "east_view": "eye (14.00, -2.04, -57.96), look (17, -2.53, -58); the hull fills the right side"},
+    "particles": "After the login case, at second 189: generators hune/g001, g002, g003 and g03a have 0 instances and 0 live particles. They are cloned (2 nodes). Census file census_midlogin.json. The watched arrival frame shows wake foam at the bow.",
+    "decides": "No gate hides the hull. The reference has the actor and draws the hull on a mid-dock entry and after a watched arrival.",
+    "not_reproduced": "artifacts/implement-084c-w589/sel_ref.png shows no hull in the same eastward view. The cause of that frame was not found.",
+    "kuluu": "Keep the hull on a mid-dock entry. Keep the wake generators idle there, as the w610 rule does. Do not add a hull gate."
+  },
+  "wait": {
+    "question": "How many times does the 0x1C handler run on the arming update at exec 0x2520 and 0x2545 of Ceizak event 36?",
+    "method": "A per-frame listener read the event task of 17846829: offset u16 +0x256, thread u16 +0x258, counter float +0x3c + 32 * thread, frame step float at [0x10457aac] + 0x28. The handler count is inferred from the counter drop; the calls were not hooked.",
+    "sites": [
+      {"exec": "0x2520", "operand": 270, "counter_after_arming_frame": 266, "frame_step": 2.0, "handler_runs": 2, "frames_at_site": 134, "previous": "pc 0x2500 opcode 0x52 (s046) in the sample before, then 0x45 s047"},
+      {"exec": "0x2545", "operand": 120, "counter_after_arming_frame": 118, "frame_step": 2.0, "handler_runs": 1, "frames_at_site": 60, "previous": "pc 0x2523 opcode 0xCD in the sample before, then 0x45 1108"}
+    ],
+    "frame_time": "The arming frame at 0x2520 took 38.8 ms against 33 to 35 ms, so its step was not 4.",
+    "decides": "The lost delta at 0x2520 is a second 0x1C handler run in the arming frame. It is not a larger frame step.",
+    "not_known": "What calls the handler twice. At 0x2520 opcode 0x52 (s046) was left in the same frame; at 0x2545 the previous sample was opcode 0xCD. That link is one pair of sites and is not tested.",
+    "kuluu": "No change. At 0x2545 the reference takes one delta. Find the second caller before Kuluu chooses between one and two."
+  }
+}

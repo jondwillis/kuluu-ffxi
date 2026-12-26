@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-wui3",
+  "scope": "How the reference picks idle, walk or run, and the clip rate, for a relayed remote player, on foot and mounted.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "settings": "Launcher baseline profile with timing pacing.",
+    "server": "Shared trial server, West Ronfaure (zone 100).",
+    "date": "2026-12-26",
+    "source": "artifacts/implement-084c-w628/{foot,mount}_ref.json and *_mover.txt (local only); fit script artifacts/implement-084c-w634/fit.py."
+  },
+  "method": "The recorded report position of each frame was fed to a model of the filter. The model's point, clip and rate were compared with the recorded drawn point and the newest clip layer of slot 0.",
+  "rule": {
+    "filter": "On each 30 fps frame the drawn point closes 1 - 0.875^2 of the gap to the previous frame's report position.",
+    "speed": "Distance drawn in the frame over base speed * 1/30 s. A frame of 0.01 yalm or less resets the value to zero. Otherwise it is 0.75 * previous + 0.25 * frame speed, at most 3.",
+    "gait": "Idle at 0.0001 or less. Walk up to 0.5, at three times the value. Run above that, at the value.",
+    "base_speed": {"on_foot_yalms_per_second": 5, "mounted_yalms_per_second": 8},
+    "relation_to_npcs": "The same arithmetic as the server-paced actor filter that Kuluu already runs."
+  },
+  "fit": {
+    "foot": {"drawn_point_error_median_yalms": 0.000035, "clip_agreement": "1034 of 1035 frames", "rate_error_median": 0.0004},
+    "mounted": {"drawn_point_error_median_yalms": 0.000044, "clip_agreement": "630 of 632 frames", "rate_error_median": 0.0003},
+    "mounted_with_base_5": {"clip_agreement": "600 of 632 frames", "rate_error_median": 0.58},
+    "tail_after_last_report_seconds": {
+      "note": "Last frame on which the newest layer is the clip. The four passes of each mover run. Model and reference are equal to the hundredth.",
+      "foot_run": [0.51, 0.38, 0.07, 0.31],
+      "foot_walk": [0.65, 0.55, 0.31, 0.48],
+      "mounted_run": [0.24, 0.38, 0.04, 0.31],
+      "mounted_walk": [0.51, 0.58, 0.41, 0.55]
+    }
+  },
+  "inferred": [
+    "The base speed on foot is the SpeedBase byte or the Speed byte; both are 50 in the trace. Kuluu uses SpeedBase.",
+    "The mounted base of 8 is the Speed byte 40 doubled. The speed bytes were not logged; 40 follows from the server's mount speed setting.",
+    "A mount's own clip follows the same value as its rider. The trace logged the rider only."
+  ],
+  "not_observed": [
+    "A player with a raised or lowered movement speed.",
+    "The clip and rate of the chocobo model."
+  ]
+}

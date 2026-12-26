@@ -73,12 +73,10 @@ impl PluginGroup for CommandMenuPlugins {
     }
 }
 
-/// Reopening Search restores its row (kuluu-next-cfv, cfv-search-20261030
-/// 28-29), and Config its category row. The Commands root row belongs to the
-/// host's `CommandsRowMemoryPlugin` (player-close semantics, page-one
-/// restore); a second owner here restored the flat row over its page-one
-/// restore (kuluu-next-vxne.56). Hosts order [`CommandMenuMemorySet`] after
-/// the menu opens and before menu keys run.
+/// Reopening Search restores its row, and Config its category row. The Commands root row belongs
+/// to the host's `CommandsRowMemoryPlugin` (player-close semantics, page-one restore); a second
+/// owner here restored the flat row over its page-one restore (kuluu-next-vxne.56). Hosts order
+/// [`CommandMenuMemorySet`] after the menu opens and before menu keys run.
 pub struct CommandMenuMemoryPlugin;
 
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]

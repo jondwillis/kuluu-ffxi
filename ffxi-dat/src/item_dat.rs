@@ -733,6 +733,15 @@ impl LogArticle {
             LogArticle::PairOf => "a pair of",
         }
     }
+
+    /// What stays in front of the log name when "the" takes the article's place: the
+    /// reference asks "... for the pair of cesti?".
+    pub fn counter(self) -> &'static str {
+        match self {
+            LogArticle::A | LogArticle::An => "",
+            LogArticle::PairOf => "pair of ",
+        }
+    }
 }
 
 // The count==5 string table is (0=display name, 1=numeric kind flag,

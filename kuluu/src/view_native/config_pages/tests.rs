@@ -495,7 +495,8 @@ fn keyboard_app(path: &std::path::Path, saved: Option<kuluu_render::Preset>) -> 
     });
     let mut app = app_on(ConfigPageId::Misc2);
     app.insert_resource(persisted.clone().into_bindings())
-        .insert_resource(KeybindsStateRes { store, persisted });
+        .insert_resource(KeybindsStateRes { store, persisted })
+        .add_plugins(crate::view_native::client_configuration::KeybindsPersistencePlugin);
     app.update();
     app
 }

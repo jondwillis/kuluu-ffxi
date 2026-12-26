@@ -9713,7 +9713,7 @@ pub(crate) mod tests {
     }
 
     /// The reference printed "2028/10/15 17:44:34" for the staged lease value
-    /// 845462674 at UTC-8 (artifacts/parity-survey-61fc g8).
+    /// 845462674 at UTC-8.
     #[test]
     fn date_markers_print_the_timestamp_in_local_time() {
         let text = "until {DateYear:0}/{DateMonth:0}/{DateDay:0} {DateHour:0}:{DateMinute:0}:\
@@ -11903,9 +11903,8 @@ pub(crate) mod tests {
         );
     }
 
-    /// The Rabao greeting of the dice-game trial (artifacts/dice-games-568a):
-    /// the reference greets a male character as "mister" where Kuluu printed
-    /// "[mister/lady]". Zone 247 entry 10330 of the November build.
+    /// The Rabao greeting of the dice-game trial: the reference greets a male character as "mister"
+    /// where Kuluu printed "[mister/lady]". Zone 247 entry 10330 of the November build.
     #[test]
     fn installed_rabao_greeting_follows_the_player_gender() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {

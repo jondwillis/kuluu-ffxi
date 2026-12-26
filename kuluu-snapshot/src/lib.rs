@@ -563,11 +563,16 @@ pub struct Entity {
     /// `GP_SERV_CHAR_PC.MonstrosityFlags` (body 0x3A) — the character is a
     /// monstrosity (Feretory). Read from a General-block update; drives the retail
     /// Monstrosity nameplate marker. See ffxi-proto's `PosHead::monstrosity`.
-    /// The snapshot sets it only for the own character: another player's monipulator shows the
-    /// normal player marks.
+    /// Another player's monipulator carries it for as long as its last General-block update did.
+    /// The own character's comes from its monster record.
     /// research/XiPackets/world/server/0x000D/
     #[serde(default)]
     pub monstrosity: bool,
+
+    /// The species and Naming words of another player's monipulator, from the same block as
+    /// `monstrosity`. The own character's are in `self_monster`.
+    #[serde(default)]
+    pub monster_name: Option<MonsterPartyName>,
 
     /// Raw name-visibility flags from the General block; absent until received.
     /// Server flag names and executable overhead-label policy differ.
@@ -1062,6 +1067,8 @@ pub struct ConciergeListingRow {
     pub language: Option<ConciergeLanguageView>,
     /// New members the linkshell still wants.
     pub members_left: u8,
+    /// The character's own listing.
+    pub own: bool,
 }
 
 /// One Blacklist entry.
@@ -2222,7 +2229,7 @@ pub struct SelfMonster {
     pub party_name: Option<MonsterPartyName>,
 }
 
-/// The monster name a party box shows.
+/// The species and Naming words that a party box or another player's plate spells.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MonsterPartyName {
     /// The species shown.
@@ -5470,6 +5477,14 @@ pub enum ViewerEvent {
         zone: u16,
         pos: Vec3,
     },
+    /// The pose an ending event committed to an actor. It comes before the
+    /// [`ViewerEvent::CutsceneEnded`] of that event, and can come before the snapshot that
+    /// carries the pose.
+    EventActorPlaced {
+        id: u32,
+        pos: Vec3,
+        heading: u8,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6082,6 +6097,7 @@ mod tests {
                 status: 0,
                 char_flags: CharFlags::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
                 name_vis: None,
             }],
@@ -6363,6 +6379,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -7909,6 +7926,9 @@ pub struct MeritValues {
     /// The server lets the character spend merit points.
     #[serde(default)]
     pub can_use_merit: bool,
+    /// Points added to the Blue Magic set-point maximum.
+    #[serde(default)]
+    pub blue_magic_points: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

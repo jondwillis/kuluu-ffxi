@@ -1,0 +1,25 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.67.119"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w619",
+ "label": "Static research. No client was launched and no code was compiled for this record.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+  "image": "FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+ },
+ "question": "Why does a 0x1C wait lose one or two frame deltas on its first update after a 0x45?",
+ "read_reference": [
+  "0x45 (0x100b44c0, body 0x100b4390) finds the two actors, starts the routine and steps the program counter by 17. It does not yield, and it does not read the routine name to choose a path. A missing actor only skips the start.",
+  "0x1C (0x100b0870) arms the task's counter when it is below 0, subtracts one frame step in the same run, and always yields. It steps the program counter when the counter falls below 0.",
+  "One run of the 0x1C handler therefore takes one frame step."
+ ],
+ "conclusion": "The rule is not in either handler. A second step on the arming update needs a second run of the 0x1C handler in that frame, or a larger frame step on that frame. Neither was read.",
+ "not_done": [
+  "The routine start 0x10062e20 below the handler.",
+  "The DAT stage lists of 0005, 1108, 2005 against s045 to s047 and fdi2."
+ ],
+ "deciding_reading": "On the arming update at 0x2520 and 0x2545: count the runs of 0x100b0870 for the main task in one frame, and read the frame step at each run (dword at [0x10457aac] + 0x28). Two runs: look at who calls the VM again. One run with step 4: the cause is the frame clock.",
+ "kuluu": "No change."
+}

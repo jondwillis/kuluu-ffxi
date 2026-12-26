@@ -2513,6 +2513,31 @@
    "bead": "kuluu-next-zm81.35.2",
    "evidence": "artifacts/implement-084c-w568/summary.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Injected NPC turns, then walks: the walk clip replaces the turn clip (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-el6o",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json turn_stop",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Injected NPC with mounted status 85 turns: no turn clip (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-el6o",
+   "evidence": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json turn_stop",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Solo melee: own TP gauge after each landed auto-attack equals server TP",
+   "status": "matched",
+   "reason": "Both gauges show server TP; 134 per attack round in both (+5 when struck).",
+   "bead": "kuluu-next-hi4j",
+   "evidence": "artifacts/implement-084c-w636/a3/{tpg.png,kul.log}",
+   "identity": "084c-w636-39d42d10d"
   }
  ]
 }

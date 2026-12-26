@@ -316,8 +316,8 @@ pub const KNOWN_CLIENTS: &[KnownClient] = &[
         // This executable has no independently qualified offhand rule yet.
         offhand_model_rule: None,
     },
-    // retail-2026-10 patched to the 2026-11-02 release; measured in place on
-    // build/game-installs/30261102_0 (kuluu-next-g7j8.4).
+    // retail-2026-10 patched to the 2026-11-02 release; measured in place on the
+    // 30261102_0 install.
     KnownClient {
         name: "retail-2026-11",
         ffximain_sha256: "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",

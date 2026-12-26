@@ -434,7 +434,9 @@ fn char_pc_monstrosity_follows_the_general_block() {
         let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
             .into_iter()
             .find_map(|event| match event {
-                AgentEvent::EntityUpserted { entity, .. } => Some(entity.monstrosity),
+                AgentEvent::EntityUpserted { entity, .. } => {
+                    Some(entity.monstrosity.map(|plate| plate.is_monstrosity()))
+                }
                 _ => None,
             });
         assert_eq!(
@@ -4297,13 +4299,21 @@ fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {
 
 /// Message 704 names the objective through the install's objective table and
 /// logs on mode 121. Reference frame ro13.png keeps the curly quotes and
-/// colours the objective name. Self-skips without game files.
+/// colours the objective name. Self-skips without game files, or on a client
+/// whose objective table is not read.
 #[test]
 fn a_roe_start_message_names_the_objective_on_mode_121() {
     let Some(root) = test_dat_root() else {
         eprintln!("skipping: no FFXI install");
         return;
     };
+    if !ffxi_dat::roe_objective::ROE_OBJECTIVE_CLIENTS.contains(&root.profile().name()) {
+        eprintln!(
+            "skipping: no objective table for client {}",
+            root.profile().name()
+        );
+        return;
+    }
     let Some(tables) = MesBasicTables::open(&root) else {
         eprintln!("skipping: install has no basic-message table");
         return;
@@ -5916,8 +5926,7 @@ fn std_message_reads_its_text_parameters() {
     assert_eq!(std_message_params(&[0u8; 4]), [0; 4]);
 }
 
-/// The s2c 0x009 body the pinned reference received for a bare `/random`
-/// (artifacts/parity-survey-f643-commands/scope-check, 2026-11-20).
+/// The s2c 0x009 body the pinned reference received for a bare `/random`.
 const DICE_REPLY_BODY: &str =
     "00000000000058000073747269 6e67322053757276657972656620737472696e673320333634000000000000";
 
@@ -9355,8 +9364,7 @@ async fn event_folder_applies_every_event_when_observers_overflow() {
     assert_eq!(state.target_fps, 60);
 }
 
-/// s2c 0x0DC body from the reference capture
-/// (artifacts/hud-baseline-20261028/party-packets/member.log, kuluu-next-5te).
+/// s2c 0x0DC body from the reference capture.
 fn party_invitation_body() -> Vec<u8> {
     let mut body = vec![0x06, 0, 0, 0, 0, 0, 0, 0];
     let mut name = [0u8; 16];
@@ -10899,6 +10907,25 @@ async fn recast_only_self_removal_forces_full_snapshot_without_entity_changes() 
     }
 }
 
+/// The reply captured on the reference in zone 230
+/// (docs/map-member-pins-cause-implement-084c-w593-20261226.json).
+#[test]
+fn a_map_member_reply_reaches_the_viewer() {
+    let body = [
+        0x0d, 0, 0, 0, 0xe6, 0, 0, 0, 0xcd, 0xcc, 0x2c, 0xc0, 0, 0, 0, 0x40, 0, 0, 0xa0, 0xc1,
+    ];
+    let events = sub_packet_events(ffxi_proto::map::s2c::MAP_GROUP, &body);
+    let viewer: Vec<_> = events
+        .into_iter()
+        .filter_map(crate::wire_translate::event_to_viewer_event)
+        .collect();
+    let [kuluu_snapshot::ViewerEvent::MapGroupMember { id, zone, pos }] = viewer.as_slice() else {
+        panic!("one member position expected, got {viewer:?}");
+    };
+    assert_eq!((*id, *zone), (13, 230));
+    assert_eq!((pos.x, pos.y, pos.z), (-2.7, -20.0, 2.0));
+}
+
 #[test]
 fn packet_fold_emits_atomic_job_context_before_legacy_compatibility_mirror() {
     use crate::state::{SessionState, Stage};
@@ -12386,8 +12413,7 @@ fn job_point_result_line_names_the_category() {
 
 /// The Merit Points result lines name the category from the merit id half in
 /// parameter 0 and the level in parameter 1, as the reference prints them
-/// after a Raise or Lower (artifacts/survey-568a-merit). Self-skips without
-/// game files.
+/// after a Raise or Lower. Self-skips without game files.
 #[test]
 fn merit_result_lines_name_the_category_and_level() {
     let Some(root) = test_dat_root() else {
@@ -13639,6 +13665,26 @@ fn a_login_with_a_zone_in_event_opens_the_cutscene_after_the_zone_change() {
     assert_eq!(opened(0, ZONE, 1), (vec![false], false));
 }
 
+/// Aht Urhgan Whitegate's zone-in cutscene 956 sends `EventNo` 0, so its script and text
+/// come from the shared tables and not from the zone's own.
+#[test]
+fn a_zone_in_event_loads_the_tables_its_event_no_names() {
+    const WHITEGATE: u16 = 50;
+    let table = |event_no| {
+        let event = decode::ZoneInEvent {
+            event_num: WHITEGATE,
+            event_no,
+            event_para: 956,
+            event_mode: 0,
+        };
+        let trigger = zone_in_event_trigger(event, 7, 0x400);
+        assert_eq!((trigger.event_zone, trigger.event_id), (WHITEGATE, 956));
+        trigger.table_id
+    };
+    assert_eq!(table(0), 1000);
+    assert_eq!(table(WHITEGATE), WHITEGATE);
+}
+
 fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::CutsceneCue> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
     let mut scope = crate::event_dialog::CutsceneScope::default();
@@ -13662,6 +13708,7 @@ fn zone_in_hud_cues(hide_hud: bool, zone_in: bool) -> Vec<crate::state::Cutscene
 fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
     let event = |event_num, event_mode| decode::ZoneInEvent {
         event_num,
+        event_no: event_num,
         event_para: 0,
         event_mode,
     };
@@ -13676,6 +13723,7 @@ fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
 fn a_zone_in_event_without_the_hide_bit_or_event_num_keeps_the_hud() {
     let event = |event_num, event_mode| decode::ZoneInEvent {
         event_num,
+        event_no: event_num,
         event_para: 0,
         event_mode,
     };

@@ -27,8 +27,8 @@ const PEARL_FILL: [u8; 3] = [224, 214, 190];
 pub const DEFAULT_COLOUR_LEVEL: u8 = 7;
 const SLIDER_FILLS: [[u8; 3]; 3] = [[208, 72, 72], [64, 168, 88], [72, 96, 216]];
 
-// Sizes of the window head and naming form, measured on the 1280x720 reference
-// frame artifacts/linkshell-568a/r-focus-form.png.
+// Sizes of the window head and naming form, measured on a 1280x720 reference
+// frame.
 const HEAD_HEIGHT: style::Length = style::Length::points(56.0);
 /// Inside the frame's 1 px border.
 const HEAD_PADDING_LEFT: style::Length = style::Length::points(7.0);
@@ -384,8 +384,7 @@ struct HeldIcon {
 #[derive(Component)]
 struct EmptyMemberCell(usize);
 
-/// Cells of one Link List page: members, then empty squares
-/// (artifacts/communications-568a/linkshell-two.png).
+/// Cells of one Link List page: members, then empty squares.
 const MEMBER_CELLS: usize = 10;
 
 #[derive(Component)]

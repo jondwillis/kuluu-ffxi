@@ -34,8 +34,7 @@ pub const ROW_HEIGHT_PX: f32 = ROW_ICON_PX;
 
 const ROW_GAP_PX: f32 = 5.0;
 
-/// The list cursor's plum bar, pink at the left edge (17f frame 68; Items in
-/// artifacts/kuluu-swr-alpha-20261101/c1.png).
+/// The list cursor's plum bar, pink at the left edge (as in the Items list).
 const ROW_BAR_EDGE: Color = Color::srgb_u8(171, 131, 175);
 const ROW_BAR_BODY: Color = Color::srgb_u8(90, 55, 100);
 const ROW_BAR_TAIL: Color = Color::srgb_u8(55, 38, 80);
@@ -75,7 +74,7 @@ pub fn row_node() -> Node {
 }
 
 /// The grey bevelled slot under each row icon, measured from the reference
-/// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png).
+/// Items list.
 const SLOT_FACE: Color = Color::srgb_u8(107, 106, 117);
 const SLOT_TOP: Color = Color::srgb_u8(57, 56, 66);
 const SLOT_LEFT: Color = Color::srgb_u8(62, 60, 71);

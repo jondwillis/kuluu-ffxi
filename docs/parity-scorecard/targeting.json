@@ -949,6 +949,24 @@
    "bead": "kuluu-next-njbc7",
    "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl",
    "identity": "implement-d433-w47-9466a341e"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Mounted self: left click on rider torso, saddle, mount body and adjacent ground, then F1 and Enter; torso on foot",
+   "status": "matched",
+   "reason": "Rider, saddle and mount body: first click targets self, second opens Commands, in both. Ground: one click opens Commands with no target, in both. F1 then Enter and the on-foot torso are the same.",
+   "bead": "kuluu-next-lg9.8",
+   "evidence": "artifacts/implement-084c-w636/a2/{sheet,foot}.png",
+   "identity": "084c-w636-39d42d10d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "F8 with moving monsters from no target picks the nearest monster ahead",
+   "status": "matched",
+   "reason": "Three paired passes in West Ronfaure with moving mobs, 2026-12-26: both clients picked the same nearest monster ahead each time.",
+   "bead": "kuluu-next-7m8.13.6",
+   "evidence": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json; artifacts/implement-084c-w647/7m8136/pass1.json",
+   "identity": "november"
   }
  ]
 }

@@ -77,10 +77,8 @@ fn main() {
             1.0 / 30.0,
         )))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: true,
-            ..Default::default()
-        })
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .insert_resource(ZoneCollisionBvh(Some(bvh)))
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())

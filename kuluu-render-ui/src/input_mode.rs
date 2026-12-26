@@ -267,10 +267,8 @@ impl InputMode {
     }
 
     /// Whether a chat line is up over the Items window or the Status screen.
-    /// The reference then blanks the top bar and draws no cursor on them
-    /// (docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json,
-    /// artifacts/implement-084c-w489/chatkey/). The Equipment window under a
-    /// line is unobserved.
+    /// The reference then blanks the top bar and draws no cursor on them.
+    /// The Equipment window under a line is unobserved.
     pub fn items_or_status_under_chat(&self) -> bool {
         let Self::Chat(buffer) = self else {
             return false;
@@ -855,7 +853,7 @@ pub enum MenuKind {
     PartyLanguages,
 
     /// Player Search criteria menu (reference searchma): observed rows and
-    /// help; queries stay unavailable until specified (kuluu-next-cfv).
+    /// help; queries stay unavailable until specified.
     Search,
 
     /// Original Config categories (reference configwi, kuluu-next-rmo.1);
@@ -868,8 +866,7 @@ pub enum MenuKind {
         page: u8,
     },
 
-    /// Macros submenu (reference mcrmenu): Edit Macro, Edit Equip. Set
-    /// (kuluu-next-awa).
+    /// Macros submenu (reference mcrmenu): Edit Macro, Edit Equip. Set.
     Macros,
 
     /// Macro book list (mcrselec), 20 books per page.

@@ -78,11 +78,9 @@ fn key_items_menu_input_system(
 }
 
 /// A category opens its section. An unseen item asks "Examine <name>?" with
-/// the cursor on Yes; a seen one opens its detail directly (kuluu-next-zdd.3,
-/// zdd.5, artifacts/zdd-menus-20261029 frame 40, dif-root-20261030 20/26).
-/// Yes replaces the prompt with the detail, so Escape from the detail lands
-/// on the list with its cursor kept; No returns to the list. Confirm in the
-/// detail does nothing.
+/// the cursor on Yes; a seen one opens its detail directly. Yes replaces the prompt with the
+/// detail, so Escape from the detail lands on the list with its cursor kept; No returns to the
+/// list. Confirm in the detail does nothing.
 fn confirm_key_items(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: &mut SceneState) {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;

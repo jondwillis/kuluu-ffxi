@@ -1,5 +1,7 @@
 use super::*;
 
+mod placement;
+
 fn fixture_vec(value: &serde_json::Value) -> Vec3 {
     Vec3::from_array(std::array::from_fn(|i| value[i].as_f64().unwrap() as f32))
 }
@@ -898,8 +900,9 @@ fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
             ),
         ))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1002,8 +1005,9 @@ fn swing_trial(
         ))
         .insert_resource(CameraMode::Chase)
         .insert_resource(view)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1086,8 +1090,9 @@ fn full_down_tilt_keeps_the_eye_above_the_floor() {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring: false,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: false,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -1131,6 +1136,7 @@ fn cutscene_camera_lock_holds_the_chase_off_the_camera() {
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
         .insert_resource(kuluu_render::GraphicsSettings::default())
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .init_resource::<ZoneCollisionBvh>()
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
@@ -1277,11 +1283,10 @@ fn same_zone_camera_respawn_discards_old_resolver_state() {
                     std::time::Duration::from_secs_f64(1.0 / TICK_HZ),
                 ))
                 .init_state::<AppPhase>()
-                .insert_resource(kuluu_render::GraphicsSettings {
-                    camera_spring: spring,
-                    camera_leash_yalms: LEASH_YALMS,
-                    volumetric_fog: false,
-                    ..default()
+                .init_resource::<kuluu_render::GraphicsSettings>()
+                .insert_resource(kuluu_render::CameraPreferences {
+                    spring,
+                    leash_yalms: LEASH_YALMS,
                 })
                 .insert_resource(CameraMode::Chase)
                 .init_resource::<SceneState>()
@@ -1411,8 +1416,9 @@ fn manual_orbit_preserves_direction_with_each_spring_setting() {
             let mut app = App::new();
             app.init_resource::<Time>()
                 .insert_resource(CameraMode::Chase)
-                .insert_resource(kuluu_render::GraphicsSettings {
-                    camera_spring: spring,
+                .init_resource::<kuluu_render::GraphicsSettings>()
+                .insert_resource(kuluu_render::CameraPreferences {
+                    spring,
                     ..default()
                 })
                 .init_resource::<SceneState>()
@@ -1471,6 +1477,7 @@ fn the_initial_yaw_follows_the_heading_until_zone_entry() {
     app.init_resource::<Time>()
         .insert_resource(CameraMode::Chase)
         .init_resource::<kuluu_render::GraphicsSettings>()
+        .init_resource::<kuluu_render::CameraPreferences>()
         .init_resource::<SceneState>()
         .init_resource::<ZoneCollisionBvh>()
         .init_resource::<kuluu_render::camera::CameraStepSmoothing>()
@@ -1585,8 +1592,9 @@ fn lock_app(camera_spring: bool, player: Vec3, target: Vec3) -> (App, Entity, En
     app.add_plugins(MinimalPlugins)
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(TEST_FRAME))
         .insert_resource(CameraMode::Chase)
-        .insert_resource(kuluu_render::GraphicsSettings {
-            camera_spring,
+        .init_resource::<kuluu_render::GraphicsSettings>()
+        .insert_resource(kuluu_render::CameraPreferences {
+            spring: camera_spring,
             ..Default::default()
         })
         .insert_resource(SceneState::default())
@@ -2090,10 +2098,10 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     });
     // Bevy feet: up is +y, and the deck stands at wire z -28 (28 up).
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.5);
-    let rise = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.5, 0.0));
+    let rise = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.5, 0.0)).unwrap();
     assert!((rise - 0.1).abs() < 1e-5, "{rise}");
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
-    let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0));
+    let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
     // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
     let outside = lift_carry(
@@ -2101,7 +2109,103 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
         Vec3::new(30.0, 27.4, 0.0),
         Vec3::new(30.0, 27.0, 0.0),
     );
-    assert_eq!(outside, 0.0);
+    assert_eq!(outside, None);
+}
+
+/// The logged Metalworks descent: a walk aboard builds the eye's trail, the lift gate closes between
+/// the rider and the eye one frame before the deck moves, then the deck drops. A trail walked back
+/// then would hold the eye at the upper floor.
+#[test]
+fn a_lift_gate_closing_behind_a_rider_leaves_the_eye_riding_behind() {
+    use ffxi_dat::zone_interaction::ZoneInteraction;
+    use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+    const SHAFT: [u8; 4] = *b"@3x0";
+    const DECK: f32 = 28.0;
+    const BOTTOM: f32 = 16.0;
+    /// The feet's drop on each logged frame from the first that moved.
+    const LOGGED_DROPS: [f32; 14] = [
+        0.087, 0.098, 0.105, 0.095, 0.102, 0.101, 0.102, 0.099, 0.103, 0.098, 0.108, 0.104, 0.091,
+        0.100,
+    ];
+    let mut lifts = ZoneElevators::default();
+    lifts.insert_shaft(Shaft {
+        rect: ZoneInteraction {
+            position: [0.0, -10.0, 0.0],
+            rect_class: 0,
+            orientation: [0.0; 3],
+            size: [40.0, 60.0, 40.0],
+            source_id: ffxi_dat::datid::DatId(SHAFT),
+            dest_id: None,
+            param: 0,
+            terrain_flags: 0,
+            map_id: 0,
+            elevator_bottom_y: 0.0,
+            elevator_top_y: -12.0,
+        },
+        dir: ShaftDir::default(),
+    });
+    let shaft = u32::from_le_bytes(SHAFT);
+    lifts.set_height(shaft, -DECK);
+    lifts.set_destination(shaft, -DECK);
+    let mut feet = Vec3::new(0.0, DECK, 0.0);
+    let (mut app, me, cam) = lock_app(false, feet, Vec3::new(0.0, DECK, 50.0));
+    app.insert_resource(lifts);
+    app.world_mut().resource_mut::<ZoneCollisionBvh>().0 =
+        Some(CollisionBvh::from_world_triangles(Vec::new()));
+    let step = |app: &mut App, feet: Vec3| {
+        app.world_mut()
+            .entity_mut(me)
+            .get_mut::<Transform>()
+            .unwrap()
+            .translation = feet;
+        app.update();
+        camera_of(app, cam).translation
+    };
+    let behind = |eye: Vec3, feet: Vec3| Vec2::new(eye.x - feet.x, eye.z - feet.z);
+    let mut eye = feet;
+    for _ in 0..60 {
+        eye = step(&mut app, feet);
+    }
+    let away = behind(eye, feet).normalize();
+    for _ in 0..30 {
+        feet -= Vec3::new(away.x, 0.0, away.y) * 0.15;
+        eye = step(&mut app, feet);
+    }
+    for _ in 0..60 {
+        eye = step(&mut app, feet);
+    }
+    assert!(behind(eye, feet).length() > 4.5, "{eye} behind {feet}");
+
+    let out = Vec3::new(away.x, 0.0, away.y);
+    let gate = feet.with_y(0.0) + out * 4.0;
+    let side = out.cross(Vec3::Y) * 50.0;
+    let (low, high) = (Vec3::ZERO, Vec3::Y * 100.0);
+    app.world_mut().resource_mut::<ZoneCollisionBvh>().0 =
+        Some(CollisionBvh::from_world_triangles(vec![
+            [gate - side + low, gate + side + low, gate - side + high],
+            [gate + side + low, gate + side + high, gate - side + high],
+        ]));
+    eye = step(&mut app, feet);
+    let above = eye.y - feet.y;
+    app.world_mut()
+        .resource_mut::<ZoneElevators>()
+        .set_destination(shaft, -BOTTOM);
+    let mut drops = LOGGED_DROPS.iter().copied().chain(std::iter::repeat(0.1));
+    for frame in 0..130 {
+        feet.y = (feet.y - drops.next().unwrap()).max(BOTTOM);
+        app.world_mut()
+            .resource_mut::<ZoneElevators>()
+            .set_height(shaft, -feet.y);
+        eye = step(&mut app, feet);
+        let out_by = behind(eye, feet).length();
+        assert!(out_by > 2.9, "frame {frame}: {out_by} behind");
+        assert!(
+            (eye.y - feet.y - above).abs() < 0.2,
+            "frame {frame}: {} above, {above} at the gate",
+            eye.y - feet.y
+        );
+    }
+    assert_eq!(feet.y, BOTTOM);
 }
 
 #[test]
@@ -2297,6 +2401,7 @@ fn overhead_reversal_yaws(renders: &[&[u64]]) -> Vec<f32> {
     app.add_plugins(MinimalPlugins)
         .insert_resource(CameraMode::Chase)
         .insert_resource(kuluu_render::GraphicsSettings::default())
+        .init_resource::<kuluu_render::CameraPreferences>()
         .insert_resource(SceneState::default())
         .init_resource::<ZoneCollisionBvh>()
         .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
@@ -2600,228 +2705,6 @@ fn eyes_after_teleport(seed: Vec3, feet: Vec3, heading: u8, world: CollisionBvh)
     app.insert_resource(ZoneCollisionBvh(Some(world)));
     let arrival = eye_after(&mut app, camera, 1);
     [blind, arrival, eye_after(&mut app, camera, 60)]
-}
-
-/// Ru'Lude Gardens (-9, 3, 118) rotation 96
-/// (docs/camera-zone-in-collision-seat-observations-20261223.json): the reference eye rests 4.0 back
-/// and 2.389 up, under an overhang. An eye that rose without collision sits over its edge, and the
-/// ray from the look point meets the edge 4.16 out.
-#[test]
-fn a_late_collision_leaves_the_eye_under_an_overhang_at_the_reference_distance() {
-    const EDGE: f32 = 3.889;
-    const UNDERSIDE: f32 = 2.559;
-    let mut world = wall_behind(EDGE, UNDERSIDE, 6.0).to_vec();
-    world.extend(slab_behind(EDGE, UNDERSIDE));
-    let look = Vec3::Y * 1.14;
-    let [blind, arrival, rest] = eyes_after_placement(0.1, world.clone());
-    let edge = CollisionBvh::from_world_triangles(world).ray_cast(
-        look,
-        (blind - look).normalize(),
-        blind.distance(look),
-    );
-    assert!(edge.is_some(), "the edge hides the risen eye {blind}");
-    for eye in [arrival, rest] {
-        assert!(
-            eye.distance(Vec3::new(-4.0, 2.389, 0.0)) < 0.03,
-            "{eye} from {blind}"
-        );
-    }
-}
-
-/// Dangruf Wadi `!pos -213.1 3 93.3`
-/// (docs/dangruf-geyser-camera-implement-084c-w68-20261224.json): from the low look point the
-/// reference eye comes off a ledge to 3.061 back and 1.148 over the look point. It then rides the
-/// rise of the look point, where a settled look point sees over the ledge.
-#[test]
-fn an_eye_pulled_off_a_ledge_rides_the_rise_of_its_look_point() {
-    const SEED: f32 = -0.061;
-    const BACK: f32 = 3.061;
-    const OVER_LOOK: f32 = 1.148;
-    let world = wall_behind(3.529, -1.0, 2.0).to_vec();
-    let bvh = CollisionBvh::from_world_triangles(world.clone());
-    let chase = ChaseCamera::default();
-    let placement = Placement {
-        base: Vec3::Y * SEED,
-        offset: Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius(),
-    };
-    let low_look = placement.base + Vec3::Y * PLACEMENT_LOOK_RISE;
-    let settle = |look: Vec3| {
-        let trail = &mut EyeTrail::default();
-        let ticks = &PLACEMENT_RISE_TICKS;
-        settle_placement(placement, look, look.y, ticks, true, trail, &bvh)
-            .expect("the ledge moves the eye")
-            .0
-    };
-    for look in [low_look, Vec3::Y * 1.14] {
-        let eye = settle(look);
-        let reference = look + Vec3::new(-BACK, OVER_LOOK, 0.0);
-        assert!(eye.distance(reference) < 0.01, "{eye} against {reference}");
-    }
-
-    let [blind, arrival, rest] = eyes_after_placement(SEED, world);
-    assert!((blind.x + 4.0).abs() < 0.01, "{blind}");
-    for eye in [arrival, rest] {
-        let reference = Vec3::new(-BACK, 1.14 + OVER_LOOK, 0.0);
-        assert!(eye.distance(reference) < 0.01, "{eye} against {reference}");
-    }
-}
-
-/// The look point heights over the feet, from a placement `seed` over them, on frames of `ticks`.
-fn rise_heights(seed: f32, ticks: &[f32]) -> Vec<f32> {
-    let look = Vec3::Y * 1.14;
-    placement_rise(Vec3::Y * seed, look, look.y, ticks)
-        .map(|(_, rising)| rising.y)
-        .collect()
-}
-
-/// The frames of the recorded run at Ru'Lude Gardens rotation 224, whose third ran 4 ticks.
-const SLOW_THIRD_FRAME: [f32; 8] = [3.0, 3.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
-
-/// The reference's look point after a placement
-/// (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): the recorded run at
-/// Ru'Lude Gardens rotation 224, whose first two rows draw the placement pose, and the one at
-/// Dangruf Wadi `!pos -213.1 3 93.3`, whose look heights are recorded in zone axes, y down.
-#[test]
-fn the_placement_rise_repeats_the_recorded_reference_look_heights() {
-    let record: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json"
-    ))
-    .unwrap();
-    let rows = record["reference_index_7"]["rows"].as_array().unwrap();
-    let rulude: Vec<f32> = rows[2..10]
-        .iter()
-        .map(|row| row[1].as_f64().unwrap() as f32)
-        .collect();
-    const DANGRUF_FEET: f32 = 2.9391;
-    let dangruf =
-        [2.1106, 1.9411, 1.8661, 1.8409, 1.8258, 1.8165].map(|down: f32| DANGRUF_FEET - down);
-    for (seed, ticks, recorded) in [
-        (-0.098, &SLOW_THIRD_FRAME, rulude.as_slice()),
-        (-0.061, &PLACEMENT_RISE_TICKS, dangruf.as_slice()),
-    ] {
-        let heights = rise_heights(seed, ticks);
-        assert!(heights.len() > recorded.len(), "{heights:?}");
-        for (frame, (height, expected)) in heights.iter().zip(recorded).enumerate() {
-            assert!(
-                (height - expected).abs() < 0.001,
-                "frame {frame}: {height} against {expected}"
-            );
-        }
-        assert_eq!(
-            heights.last(),
-            Some(&1.14),
-            "the rise ends on the look point"
-        );
-    }
-}
-
-/// Ru'Lude Gardens rotation 224 as a stand-in: one face that only the ray of the third rise frame
-/// meets pulls the eye in to the recorded 1.474, and the 3.0 inner distance pushes it back out.
-/// The reference rests 3.0 back and 1.935 up, with that third frame 3 or 4 ticks long.
-#[test]
-fn a_pull_in_during_the_placement_rise_pushes_back_out() {
-    let bvh = CollisionBvh::from_world_triangles(wall_behind(1.942, 1.75, 1.9).to_vec());
-    let chase = ChaseCamera::default();
-    let placement = Placement {
-        base: Vec3::Y * -0.098,
-        offset: Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius(),
-    };
-    for ticks in [PLACEMENT_RISE_TICKS, SLOW_THIRD_FRAME] {
-        let trail = &mut EyeTrail::default();
-        let (eye, _) = settle_placement(placement, Vec3::Y * 1.14, 1.14, &ticks, true, trail, &bvh)
-            .expect("the face moves the eye");
-        assert!((eye.x + 3.0).abs() < 0.1, "{eye} on {ticks:?}");
-        assert!((eye.y - 1.935).abs() < 0.1, "{eye} on {ticks:?}");
-    }
-}
-
-/// Every recorded Ru'Lude Gardens placement, run through the camera against the zone's own
-/// collision, which arrives late (docs/camera-zone-in-collision-seat-observations-20261223.json).
-/// Index 7 is rotation 224, index 9 the overhang. Skips without a retail DAT.
-#[test]
-fn late_collision_rests_the_eye_at_the_recorded_rulude_placements() {
-    const RULUDE: u16 = 243;
-    const LOOK_OVER_FEET: f32 = 1.14;
-    let Some(root) = ffxi_dat::archive::open_test_install() else {
-        return;
-    };
-    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
-    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(RULUDE).expect("zone 243");
-    let (submeshes, instances) =
-        kuluu_render::dat_mzb::load_mzb_placed(&root, file_id, None).expect("load zone 243");
-    let block =
-        kuluu_render::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id));
-    let triangles =
-        kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(block).camera_triangles();
-    let record: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../docs/camera-zone-in-collision-seat-observations-20261223.json"
-    ))
-    .unwrap();
-    let number = |value: &serde_json::Value| value.as_f64().unwrap() as f32;
-    let mut misses = Vec::new();
-    for (index, row) in record["placements"].as_array().unwrap().iter().enumerate() {
-        let [x, y, z] = std::array::from_fn(|i| number(&row["placement"][i]));
-        let feet_y = y - PLACEMENT_LOOK_RISE + number(&row["first_look"]);
-        let feet = from_ffxi(x, feet_y, z);
-        let world = CollisionBvh::from_world_triangles(triangles.clone());
-        let heading = row["rotation"].as_u64().unwrap() as u8;
-        let [_, _, rest] = eyes_after_teleport(from_ffxi(x, y, z), feet, heading, world);
-        let look = feet + Vec3::Y * LOOK_OVER_FEET;
-        let back = Vec2::new(rest.x - feet.x, rest.z - feet.z).length();
-        let up = rest.y - feet.y;
-        let pitch = (look.y - rest.y).atan2(back).to_degrees();
-        let reference = &row["reference"];
-        if (back - number(&reference["distance"])).abs() > 0.15
-            || (up - number(&reference["height"])).abs() > 0.15
-            || (pitch - number(&reference["pitch"])).abs() > 2.0
-        {
-            misses.push((index, back, up, pitch));
-        }
-    }
-    assert!(misses.is_empty(), "{misses:?}");
-}
-
-/// Ru'Lude Gardens (-12.75, 2.5, 115.5) rotation 0
-/// (docs/camera-zone-in-collision-seat-observations-20261223.json): a planter box traps the
-/// reference eye level behind it, 1.352 back and 1.139 up. The settled look point sees over the box.
-#[test]
-fn a_low_box_behind_a_placement_still_traps_the_eye() {
-    const FACE: f32 = 1.852;
-    const TOP: f32 = 1.25;
-    let mut world = wall_behind(FACE, -1.0, TOP).to_vec();
-    world.extend(slab_behind(FACE, TOP));
-    let [blind, arrival, rest] = eyes_after_placement(-0.098, world);
-    assert!((blind.x + 4.0).abs() < 0.01, "{blind}");
-    assert!(arrival.x > -FACE && arrival.y < TOP, "{arrival}");
-    assert!(
-        rest.distance(Vec3::new(-1.352, 1.139, 0.0)) < 0.01,
-        "{rest}"
-    );
-}
-
-/// A Q/E turn made while the zone collision loads moves the camera off its placement pose, so a post
-/// behind that pose no longer matters.
-#[test]
-fn a_rotate_turn_before_the_collision_arrives_keeps_its_bearing() {
-    let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
-    app.update();
-    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
-    app.update();
-    owe(&mut app, 0.5);
-    for _ in 0..90 {
-        app.update();
-    }
-    let turned = camera_of(&app, camera).translation;
-    let post = wall_behind(2.0, -1.0, 5.0)
-        .map(|triangle| triangle.map(|p| Vec3::new(p.x, p.y, p.z * 0.1)))
-        .to_vec();
-    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
-        post,
-    ))));
-    app.update();
-    let eye = camera_of(&app, camera).translation;
-    assert!(turned.z.abs() > 1.0, "the turn swung the eye: {turned}");
-    assert!(eye.distance(turned) < 0.01, "{eye} against {turned}");
 }
 
 /// The rays from the look point of the Yorcia site P spot (kuluu-next-0cy.37), fitted to the

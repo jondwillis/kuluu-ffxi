@@ -102,7 +102,9 @@ pub use kuluu_render_actors::skeleton_authority;
 pub use kuluu_render_actors::teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::weapon_routines;
+pub use kuluu_render_core::camera_preferences;
 pub use kuluu_render_core::chat_mask;
+pub use kuluu_render_core::client_settings;
 pub use kuluu_render_core::config_values;
 pub use kuluu_render_core::coords;
 pub use kuluu_render_core::cutscene_mode;
@@ -116,6 +118,8 @@ pub use kuluu_render_core::env_flags;
 pub use kuluu_render_core::equip_slot;
 pub use kuluu_render_core::frame_clock;
 pub use kuluu_render_core::graphics_settings;
+pub use kuluu_render_core::hud_settings;
+pub use kuluu_render_core::input_feedback_settings;
 pub use kuluu_render_core::launcher_filter;
 pub use kuluu_render_core::lcg;
 pub use kuluu_render_core::lock_on;
@@ -197,6 +201,7 @@ pub use kuluu_render_gfx::sun_moon;
 pub use kuluu_render_gfx::weather;
 pub use kuluu_render_gfx::weather_fx;
 pub use kuluu_render_gfx::weather_transition;
+pub use kuluu_render_gfx::zone_dat;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_gfx::zone_lifts;
 #[cfg(not(target_arch = "wasm32"))]
@@ -283,6 +288,8 @@ pub use camera::{
     toggle_camera_mode, yaw_for_heading, CameraMode, CameraTransition, ChaseCamera, OperatorCamera,
     ViewFov, WheelZoom, ZoomArm, WORLD_GIZMO_LAYER,
 };
+pub use camera_preferences::CameraPreferences;
+pub use client_settings::{SettingField, SettingsEdit, SettingsReader, SettingsWriter};
 pub use components::{
     CurrRenderPos, EntityModel, HpIndicator, InGameEntity, IsSelf, LookComp, Nameplate,
     PrevRenderPos, WorldEntity,
@@ -297,10 +304,12 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
-    QualityPreset, TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
+    TextureFiltering, ZoneLineDisplay,
 };
-pub use hud::{add_hud_spawners, HudPlugin};
+pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
+pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
+pub use input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,
     PassiveCursorFocus, PassiveCursorState, CHAT_HISTORY_MAX, DIALOG_MAX_CHOICE,
@@ -339,6 +348,9 @@ use bevy::prelude::*;
 /// The default includes every graphics enhancement plugin; [`Self::reference`]
 /// omits them. Position-derived sub-area selection is an optional port addition
 /// and stays omitted unless selected with `with_position_derived_sub_area_fallback`.
+/// Entity names draw oblique; `set` the
+/// [`entity_typography::EntityTypographyPlugin`] member to change the face, or
+/// disable it to keep the body face.
 pub struct ViewerPlugins<S> {
     _marker: PhantomData<fn() -> S>,
     enhanced_graphics: bool,
@@ -480,6 +492,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let core = core.with_motion_producer(self.motion_producer);
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
+            .add(entity_typography::EntityTypographyPlugin::default())
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
@@ -752,6 +765,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins((
             scheduler_runtime::SchedulerRuntimePlugin,
+            kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin,
             scheduler_runtime::ServerActorRoutinePlugin,
             scheduler_runtime::SynthesisEffectPlugin,
             scheduler_runtime::NpcTurnRoutinePlugin,
@@ -815,7 +829,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 zone_line_hold::ZoneLineHoldPlugin,
             ))
             .init_resource::<ZoneLineState>()
-            .init_resource::<GraphicsSettings>()
+            .add_plugins(client_settings::ClientSettingsPlugin)
             .init_resource::<graphics::settings::FullscreenOverride>()
             .init_resource::<graphics::settings::MsaaCaps>()
             .add_systems(PreStartup, graphics::settings::init_msaa_caps_system)
@@ -834,7 +848,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<nameplate_billboard::OverheadNames>()
             .init_resource::<nameplate_billboard::NameplateBillboardDebug>()
             .init_resource::<ui_font::UiFont>()
-            .add_plugins(entity_typography::EntityTypographyPlugin::default())
             .add_plugins(nameplate_color::NameColorPlugin)
             .add_plugins(PickingPlugin)
             .add_plugins((CursorPlugin, game_pointer::GamePointerSpritePlugin))

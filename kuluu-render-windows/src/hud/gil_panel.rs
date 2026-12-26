@@ -211,7 +211,7 @@ mod tests {
     }
 
     /// The reference letters the box in its proportional slanted face, not the fixed-pitch
-    /// one (artifacts/implement-084c-w87/equipment_ref.png).
+    /// one.
     #[test]
     fn the_box_takes_the_proportional_slanted_face() {
         use crate::hud::typography::MenuLabelFace;

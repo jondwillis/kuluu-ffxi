@@ -97,9 +97,7 @@ fn the_pillars_stand_on_the_floor_once_it_loads() {
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
     let flat = pillars(&mut app);
-    assert!(flat
-        .iter()
-        .all(|at| (at.y - PILLAR_HEIGHT * 0.5).abs() < 1e-3));
+    assert!(flat.iter().all(|at| at.y.abs() < 1e-3));
     app.insert_resource(MzbCollisionGeometry::from_block(slab_block_at(
         Vec2::new(10.0, -20.0),
         2.0,
@@ -107,9 +105,7 @@ fn the_pillars_stand_on_the_floor_once_it_loads() {
     app.update();
     let stood = pillars(&mut app);
     assert_eq!(stood.len(), PILLAR_COUNT);
-    assert!(stood
-        .iter()
-        .all(|at| (at.y - 2.0 - PILLAR_HEIGHT * 0.5).abs() < 1e-3));
+    assert!(stood.iter().all(|at| (at.y - 2.0).abs() < 1e-3));
 }
 
 /// The centre of `fence` on the render-space ground plane.
@@ -140,43 +136,55 @@ fn look(app: &mut App, eye: Vec2, phi_deg: f32) {
 fn game_index(at: Vec3) -> usize {
     let offset = Vec2::new(at.x, at.z) - CENTRE;
     let degrees = (-offset.y).atan2(offset.x).to_degrees();
-    (degrees / 15.0).round().rem_euclid(PILLAR_COUNT as f32) as usize
+    (degrees / 15.0).round().rem_euclid(PLACE_COUNT as f32) as usize
 }
 
-/// The first index of the drawn run, having checked that the drawn pillars
-/// are exactly eight neighbours.
+/// The place of the first pillar, having checked that the pillars stand on
+/// eight neighbouring places in the order of their index.
 fn first_drawn(app: &mut App) -> usize {
-    let drawn: Vec<usize> = app
-        .world_mut()
-        .query_filtered::<(&Transform, &Visibility), With<ObjectiveFencePillar>>()
-        .iter(app.world())
-        .filter(|(_, visibility)| **visibility != Visibility::Hidden)
-        .map(|(transform, _)| game_index(transform.translation))
-        .collect();
-    assert_eq!(drawn.len(), 8, "{drawn:?}");
-    let firsts: Vec<usize> = drawn
-        .iter()
-        .copied()
-        .filter(|index| !drawn.contains(&((index + PILLAR_COUNT - 1) % PILLAR_COUNT)))
-        .collect();
-    assert_eq!(firsts.len(), 1, "{drawn:?}");
-    firsts[0]
-}
-
-#[test]
-fn pillar_index_counts_from_game_x_toward_game_z() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
-    let placed: Vec<(usize, Vec3)> = app
+    let mut stand: Vec<(usize, usize)> = app
         .world_mut()
         .query::<(&ObjectiveFencePillar, &Transform)>()
         .iter(app.world())
-        .map(|(pillar, transform)| (pillar.0, transform.translation))
+        .map(|(pillar, transform)| (pillar.0, game_index(transform.translation)))
         .collect();
-    assert_eq!(placed.len(), PILLAR_COUNT);
-    for (index, at) in placed {
+    stand.sort_unstable();
+    assert_eq!(stand.len(), 8, "{stand:?}");
+    let first = stand[0].1;
+    for (index, place) in stand {
+        assert_eq!(place, (first + index) % PLACE_COUNT, "pillar {index}");
+    }
+    first
+}
+
+#[test]
+fn place_index_counts_from_game_x_toward_game_z() {
+    let fence = fence(3.0, true);
+    for (index, at) in places(&fence, 0.0, None).into_iter().enumerate() {
         assert_eq!(game_index(at), index, "{at}");
     }
+}
+
+/// A turn moves the same eight pillars, so their running effects go with them.
+#[test]
+fn a_turning_camera_moves_the_pillars_and_spawns_none() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let stood = |app: &mut App| -> Vec<Entity> {
+        let mut stood: Vec<Entity> = app
+            .world_mut()
+            .query_filtered::<Entity, With<ObjectiveFencePillar>>()
+            .iter(app.world())
+            .collect();
+        stood.sort_unstable();
+        stood
+    };
+    look(&mut app, CENTRE, 1.0);
+    let before = (stood(&mut app), first_drawn(&mut app));
+    look(&mut app, CENTRE, 91.0);
+    let after = (stood(&mut app), first_drawn(&mut app));
+    assert_eq!(before.0, after.0);
+    assert_ne!(before.1, after.1);
 }
 
 /// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
@@ -257,8 +265,8 @@ fn an_off_centre_eye_does_not_change_the_drawn_pillars() {
 /// `cos(phi) <= 0` branch, the plain reading of the record's `rule`.
 #[test]
 fn a_forward_along_game_z_takes_the_earlier_start() {
-    assert_eq!(first_drawn_pillar(Vec2::new(0.0, 1.0)), 3);
-    assert_eq!(first_drawn_pillar(Vec2::new(0.0, -1.0)), 15);
+    assert_eq!(first_pillar_place(Vec2::new(0.0, 1.0)), 3);
+    assert_eq!(first_pillar_place(Vec2::new(0.0, -1.0)), 15);
 }
 
 #[test]
@@ -310,7 +318,7 @@ fn texture_rows<M: Component>(app: &mut App) -> Vec<Vec<[u8; 4]>> {
         .unwrap()
         .base_color_texture
         .clone()
-        .expect("the profile is a texture");
+        .expect("the curtain is a texture");
     let image = app
         .world()
         .resource::<Assets<Image>>()
@@ -326,97 +334,6 @@ fn texture_rows<M: Component>(app: &mut App) -> Vec<Vec<[u8; 4]>> {
         .collect()
 }
 
-/// One channel of `texel` blended over `ground`, in linear light as the
-/// renderer blends it, back in sRGB.
-fn over_ground(texel: [u8; 4], channel: usize, ground: u8) -> f32 {
-    let linear = |value: u8| Color::srgb_u8(value, value, value).to_linear().red;
-    let alpha = texel[3] as f32 / 255.0;
-    let blended = linear(texel[channel]) * alpha + linear(ground) * (1.0 - alpha);
-    Color::linear_rgb(blended, blended, blended).to_srgba().red * 255.0
-}
-
-fn over_dark_ground(texel: [u8; 4], channel: usize) -> f32 {
-    over_ground(texel, channel, 30)
-}
-
-/// The width in yalms of the columns of `row` that `inside` accepts.
-fn width_yalms(row: &[[u8; 4]], inside: impl Fn([u8; 4]) -> bool) -> f32 {
-    row.iter().filter(|texel| inside(**texel)).count() as f32 / row.len() as f32 * PILLAR_WIDTH
-}
-
-/// docs/fence-halo-width-reference-implement-084c-w493-20261225.json: over four cases the
-/// reference half-brightness width is 0.17 to 0.20 yalm and its core 1 to 2.5 px at 60 to
-/// 93 px per yalm. docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json:
-/// the earlier 0.7 yalm pillar read 0.82 of that width and 0.80 of the 20% glow.
-#[test]
-fn a_pillar_is_a_hairline_core_in_a_narrow_bright_band_and_a_wide_glow() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
-    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
-    let foot = rows.last().unwrap();
-    let core = width_yalms(foot, |texel| over_dark_ground(texel, 1) >= 190.0);
-    let half = width_yalms(foot, |texel| over_dark_ground(texel, 2) >= 160.0);
-    let glow = width_yalms(foot, |texel| texel[3] > 25);
-    assert!((0.005..=0.03).contains(&core), "core {core}");
-    assert!((0.14..=0.19).contains(&half), "half brightness {half}");
-    assert!((0.64..=0.78).contains(&glow), "glow {glow}");
-    assert_eq!(foot[0][3], 0);
-    assert_eq!(foot[foot.len() - 1][3], 0);
-    assert_eq!(foot[foot.len() / 2], [203, 255, 255, 255]);
-}
-
-/// The same record, `glow_colour_r10_rgb_6px_from_centre`: on bright ground the
-/// reference halo there reads (67, 65, 155), darker than the ground in red and
-/// green. At radius 10 that point is about a sixth of the way to the glow's edge.
-#[test]
-fn the_halo_darkens_bright_ground() {
-    let mut app = app();
-    set(&mut app, Some(fence(10.0, true)));
-    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
-    let foot = rows.last().unwrap();
-    let ground = [116, 112, 121];
-    let halo = foot[foot.len() / 2 + foot.len() / 12];
-    let [r, g, b] = std::array::from_fn(|channel| over_ground(halo, channel, ground[channel]));
-    assert!(r < 90.0 && g < 90.0 && b > 135.0, "{r} {g} {b}");
-}
-
-/// Scene fog lifted the pillars' dark halo toward the fog colour, where the
-/// reference's stays dark at radius 10.
-#[test]
-fn scene_fog_leaves_the_fence_alone() {
-    let mut app = app();
-    set(&mut app, Some(fence(10.0, true)));
-    let handles: Vec<Handle<StandardMaterial>> = app
-        .world_mut()
-        .query::<&MeshMaterial3d<StandardMaterial>>()
-        .iter(app.world())
-        .map(|material| material.0.clone())
-        .collect();
-    assert!(!handles.is_empty());
-    let materials = app.world().resource::<Assets<StandardMaterial>>();
-    for handle in handles {
-        assert!(!materials.get(&handle).unwrap().fog_enabled);
-    }
-}
-
-/// The w439 check record, `verdict`: the reference pillar tips taper, as in
-/// artifacts/implement-084c-w412/14-fence-bright-r10-yaw0.png.
-#[test]
-fn a_pillar_tip_narrows_and_fades_out() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
-    let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
-    assert!(rows.len() > 16, "{}", rows.len());
-    assert!(rows[0].iter().all(|texel| texel[3] == 0));
-    let middle = rows[0].len() / 2;
-    let tip = &rows[rows.len() / 16];
-    let foot = rows.last().unwrap();
-    assert!((1..255).contains(&tip[middle][3]), "{:?}", tip[middle]);
-    let lit = |row: &[[u8; 4]]| width_yalms(row, |texel| texel[3] > 25);
-    assert!(lit(tip) < lit(foot));
-    assert_eq!(rows[rows.len() / 2], *foot);
-}
-
 /// The w439 check record, `curtain`: the reference frames show no curtain
 /// edge.
 #[test]
@@ -429,13 +346,51 @@ fn the_curtain_is_barely_visible_and_has_no_top_edge() {
     assert!(rows.last().unwrap().iter().all(|texel| texel[3] > 0));
 }
 
+/// docs/fence-pillar-model-effects-static-20261225.md: each pillar runs the
+/// `efon` routine of its colour's model.
+#[test]
+fn every_pillar_runs_its_model_start_routine() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let root = std::sync::Arc::new(root);
+    for blue in [false, true] {
+        let routine = pillar_routine(&root, blue).expect("the model ships efon");
+        assert_eq!(routine.name, PILLAR_START_ROUTINE);
+        // The meshes author vertex byte 0x80. The doubled scale reads it as 1.0,
+        // and the wide core of a saturated pillar hides the pulse.
+        let raw = 128.0 / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
+        let assets = routine.assets.as_ref().expect("the routine keeps its file");
+        for mesh in [b"glg3", b"glg4"] {
+            let mesh = &assets.d3ms[mesh];
+            assert!(!mesh.vertices.is_empty());
+            for vertex in &mesh.vertices {
+                assert!(
+                    vertex.color.iter().all(|c| (c - raw).abs() < 1e-6),
+                    "{:?}",
+                    vertex.color
+                );
+            }
+        }
+    }
+    let mut app = app();
+    app.insert_resource(SharedDatRoot(Some(root)));
+    set(&mut app, Some(fence(3.0, true)));
+    let running = app
+        .world_mut()
+        .query_filtered::<&ActiveSchedulers, With<ObjectiveFencePillar>>()
+        .iter(app.world())
+        .count();
+    assert_eq!(running, PILLAR_COUNT);
+}
+
 /// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
 /// `contradictions`: at a view angle of exactly 0 the reference shows the set
 /// for an angle just below 0.
 #[test]
 fn a_forward_along_game_x_takes_the_set_below_the_step() {
-    assert_eq!(first_drawn_pillar(Vec2::new(1.0, 0.0)), 21);
-    assert_eq!(first_drawn_pillar(Vec2::new(1.0, -0.0)), 21);
+    assert_eq!(first_pillar_place(Vec2::new(1.0, 0.0)), 21);
+    assert_eq!(first_pillar_place(Vec2::new(1.0, -0.0)), 21);
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
     look(&mut app, CENTRE, 0.0);

@@ -1,0 +1,44 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.66.28"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w630",
+ "label": "Static research. No client was launched and no code was compiled.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, build/reference-november/generated read as evidence only",
+  "paired_frame": "docs/linkshell-concierge-listing-paired-observations-20261206-w275.json"
+ },
+ "pick": {
+  "question": "What does the client wait for after 0x71 0x41 returns a picked listing?",
+  "answer": "Nothing from the server, so no reply releases the hold. This was read by w291 and confirmed live by w294 under kuluu-next-d69im.",
+  "cause_of_the_hold": "The confirm line looks up the linkshell name by list slot. The lookup fails while the record's type byte (item data byte 8, the LSB flag column) is 0, and the message task retries each frame. The w39 fixture left the column at 0. A listing registered at the NPC has 1 to 3.",
+  "words": [
+   "list slot 0 to 15; the name comes from text code 7F 81 with this slot, not from a word",
+   "linkshell group id; 0 for a cancel",
+   "the record's attribute word (language, members wanted, active members, characteristics)"
+  ],
+  "records": [
+   "docs/linkshell-concierge-pick-exchange-static-read-implement-084c-w291-20261225.json",
+   "docs/linkshell-concierge-pick-paired-observation-implement-084c-w294-20261225.json",
+   "docs/linkshell-concierge-pick-kuluu-check-implement-084c-w344-20261225.json"
+  ],
+  "kuluu": "The name and the attribute word are already in Kuluu and were checked live by w344 (commit d7bf330db)."
+ },
+ "own_colour": {
+  "question": "How does the client choose the colour of the character's own listing?",
+  "answer": "By the worn linkshell. The name takes the light green tint when the listing's group id equals the group id of the item in linkshell slot 1. Slot 2 does not count. The header's SlotIndex and Registered are not read.",
+  "read_reference": [
+   "The list builder 0x101e4d00 takes the item in linkshell slot 1 (0x100e9870 with slot 1; the slot table is written by s2c 0x0E0 at 0x100ea8c0) and keeps the first word of its item data.",
+   "For each listing it compares that word with the first word of the record's item data and picks tint 0x80509050 on a match, else 0x80808080. The tint goes to the name column only.",
+   "The s2c 0x048 handler 0x100a0180 clears the table when the packet starts with 0xFE and reads nothing else of the header. It is the only handler."
+  ],
+  "check_against_the_recorded_frame": "In the w275 record the header packet is all zero after the sentinel, so Registered is 0, and the reference still drew Surveyls (group 5) light green.",
+  "consequence": "The header rule of commit d538e95a4 would leave that row white.",
+  "inferred": [
+   "That Surveyref wore Surveyls in linkshell slot 1 in the w275 run. The record does not state it.",
+   "The tint on the cursor row. The builder sets it once and does not look at the cursor."
+  ]
+ },
+ "kuluu": "Uncompiled. The window compares group ids; the header fields are removed."
+}

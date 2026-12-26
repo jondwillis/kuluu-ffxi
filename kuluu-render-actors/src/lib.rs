@@ -35,12 +35,14 @@ pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;
+pub mod event_walk;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_actor_render;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
+pub mod item_use_presentation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;
 #[cfg(not(target_arch = "wasm32"))]

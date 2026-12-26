@@ -95,6 +95,29 @@ class UnloadedZoneTest(unittest.TestCase):
         self.assertFalse(any("zone_settings" in statement for statement in server.statements))
 
 
+class MissingAccountTest(unittest.TestCase):
+    def local(self, count, stream=None):
+        def server(_server, statement):
+            return [[count]] if "COUNT(*) FROM accounts" in statement else []
+        return s.prepare_login(57441, "xstp13", ACTOR, sql=server, attached=lambda *_: [],
+                               stream=stream or io.StringIO())
+
+    def test_an_account_the_slot_lacks_stops_the_launch_and_is_named(self):
+        stream = io.StringIO()
+        with self.assertRaises(SystemExit) as stop:
+            self.local("0", stream)
+        self.assertEqual(stop.exception.code, s.EXIT_NO_ACCOUNT)
+        self.assertIn("local slot 1 has no account xstp13", stream.getvalue())
+
+    def test_a_known_account_logs_in(self):
+        self.assertEqual(self.local("1"), "clear")
+
+    def test_the_shared_server_is_not_asked_for_the_account(self):
+        server = FakeServer([])
+        prepare(server)
+        self.assertFalse(any("COUNT(*)" in statement for statement in server.statements))
+
+
 class ServerTest(unittest.TestCase):
     def test_local_slots_map_to_their_container(self):
         self.assertIn("xi-local-database-1", s.server_for(57431)["sql"])

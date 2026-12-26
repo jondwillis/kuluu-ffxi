@@ -1,0 +1,131 @@
+{
+ "actor": "implement-084c-w641",
+ "date": "2026-12-26",
+ "host": "MacBook",
+ "server": "private local slot 2 (--why inject), lazy",
+ "kuluu": "kuluu-39d42d10d (build/implement-084c-stage22), baseline menu profile, --timing",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "bastok_dark_room": {
+  "bead": "kuluu-next-fk50.204",
+  "pose": "!pos -158.4 -4.839 -117 235, heading 0, focal 350",
+  "vana_hour": {
+   "reference": 14.65,
+   "kuluu": 14.648
+  },
+  "mean_luma_1280x720_grey": {
+   "arch_wall": {
+    "reference": 27.48,
+    "kuluu": 28.54
+   },
+   "left_wall": {
+    "reference": 5.87,
+    "kuluu": 7.11
+   },
+   "floor_left": {
+    "reference": 7.3,
+    "kuluu": 8.36
+   },
+   "floor_front": {
+    "reference": 3.21,
+    "kuluu": 3.37
+   },
+   "right_wall": {
+    "reference": 3.31,
+    "kuluu": 4.0
+   },
+   "right_floor": {
+    "reference": 3.0,
+    "kuluu": 3.51
+   },
+   "above_chat_log": {
+    "reference": 7.21,
+    "kuluu": 8.12
+   }
+  },
+  "verdict": "matched: the reference draws the same near-black room; Kuluu is about 1 grey level brighter",
+  "evidence": [
+   "artifacts/implement-084c-w641/bastok_ref.png",
+   "artifacts/implement-084c-w641/bastok_kuluu.png"
+  ]
+ },
+ "charge_line": {
+  "bead": "kuluu-next-f9jx",
+  "item": "Warp Ring 28540",
+  "items_card": {
+   "reference": "<1/1 0:08/[10:00, 0:08]>, pale blue, right aligned",
+   "kuluu": "same text, pale blue, right aligned",
+   "verdict": "matched"
+  },
+  "equipment_card": {
+   "reference": "<1/1 0:00/[10:00, 0:08]>, pale blue, right aligned",
+   "kuluu": "same text, white, left aligned",
+   "verdict": "different, needs-fix"
+  },
+  "kuluu_cause": "kuluu-render-windows/src/hud/equipment_screen.rs colours every DetailRow theme::TEXT (line 1313) and right-aligns only card_page.right_aligned_with_arrow (lines 1032 and 1132). It never reads card_page.charge. item_screen.rs does (lines 1399, 1489, 1509).",
+  "not_observed": "countdown cadence, empty charges, recast over one hour, UI scale 150 against the reference",
+  "evidence": [
+   "artifacts/implement-084c-w641/items-warp_ref.png",
+   "artifacts/implement-084c-w641/items-warp_kuluu.png",
+   "artifacts/implement-084c-w641/equip-warp_ref.png",
+   "artifacts/implement-084c-w641/equip-warp_kuluu.png"
+  ]
+ },
+ "turn_stop": {
+  "bead": "kuluu-next-el6o",
+  "fixture": "synthetic 0x00E, model 2712, id 17740776, Bastok Markets; not LSB-produced behaviour",
+  "turn_alone": "heading 0 to 64 and back: both clients play the wlk0 half clip for about 0.75 s, then idl0",
+  "turn_then_walk": "turn, then four position steps every 0.4 s: both clients replace the turn clip with the walk clip 0.40 to 0.46 s after the routine starts (two trials)",
+  "gated_mounted": "status 85 already set, heading 0 to 64 and back, four turns: no turn clip in either client",
+  "status_and_turn_in_one_packet": "one packet that sets status 0 to 85 and turns: the reference played the turn clip, Kuluu did not (one observation)",
+  "single_7_yalm_jump": "one position packet 7 yalms away: the reference lets the turn routine finish and shows idl0 while the actor glides, Kuluu plays wlk0; the same difference appears without a turn. This is a gait case, not a stop rule",
+  "not_covered": "event opcodes 0x70 and 0x76 stop, ranged hold, chocobo status 5",
+  "evidence": [
+   "artifacts/implement-084c-w641/r-turn2.json",
+   "artifacts/implement-084c-w641/k-turn2.json",
+   "artifacts/implement-084c-w641/r-turn4.json",
+   "artifacts/implement-084c-w641/k-turn4.json",
+   "artifacts/implement-084c-w641/r-turn5.json",
+   "artifacts/implement-084c-w641/k-turn5.json"
+  ]
+ },
+ "event36": {
+  "bead": "kuluu-next-f6s0.67.120",
+  "scenario": "!zone 261, !cs 36 on both clients, keys from docs/trial-goldens/event-36-ceizak-keys.json",
+  "camera_and_actors": "37 paired captures at 14 to 33.5 s and 383 to 416 s: the same camera shots and the same actors in view. The tilted sky shots at 393 to 398 s and 404 to 407 s are also in the reference",
+  "time_offset": "motion traces of one run: Kuluu runs 0.96 to 1.16 s ahead of the reference from !cs; with that shift the walk paths agree within 0.07 to 0.15 yalm. Capture differences at 396.5 s, 405.5 s and 408 to 413 s are this offset. Cause of the offset not traced",
+  "walk_clip_seconds": {
+   "reference": [
+    0.07,
+    0.14,
+    0.14,
+    0.14,
+    0.17,
+    0.17,
+    0.17
+   ],
+   "kuluu": [
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.07
+   ],
+   "verdict": "difference about 0.1 s, inside the 0.2 s working timing rule; Kuluu stays shorter"
+  },
+  "fixture_difference": "the Kuluu character wore a Bronze Sword and the reference character none, so the sword on the player actor is not a client difference",
+  "ded0_hidden_actor": "already recorded: the reference trace shows no sample",
+  "evidence": [
+   "artifacts/implement-084c-w641/ev36-014-034.png",
+   "artifacts/implement-084c-w641/ev36-383-400.png",
+   "artifacts/implement-084c-w641/ev36-401-416.png",
+   "artifacts/implement-084c-w641/ev36-tiger-408-413.png",
+   "artifacts/implement-084c-w641/ev36-ref-motion.json",
+   "artifacts/implement-084c-w641/ev36-kuluu-motion.json"
+  ]
+ }
+}

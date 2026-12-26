@@ -439,6 +439,7 @@ enum PendingActionDispatch {
         /// ([`ActiveScheduler::marked_without_action_request`]).
         no_action_request: bool,
     },
+    LateFileRoutine(LateFileRoutine),
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
     /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
     /// ffxi-event/src/cue.rs), or an s2c 0x03A type 6 or 9 cast. B's clips join A's assets
@@ -458,7 +459,7 @@ enum PendingActionDispatch {
         flinch: bool,
     },
     /// A routine an event started and that had not loaded when the event ended. It runs
-    /// without its camera stages, so no late route takes the camera back (kuluu-next-htkkp).
+    /// without its camera stages, so no late route takes the camera back.
     AfterEvent(Box<PendingActionDispatch>),
 }
 
@@ -483,6 +484,54 @@ impl PendingActionDispatch {
             } => Self::AfterEvent(Box::new(self)),
             other => other,
         }
+    }
+}
+
+/// A routine of an actor's own model file that began `frames` ago
+/// ([`ActiveScheduler::started_at_frame`]).
+#[cfg(not(target_arch = "wasm32"))]
+struct LateFileRoutine {
+    actor_id: u32,
+    routine: [u8; 4],
+    frames: u32,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl LateFileRoutine {
+    /// Queues the routine on its actor, if the actor is tracked and the file holds it.
+    fn queue(
+        self,
+        parsed: &ParsedActionDat,
+        tracked: &kuluu_render_actors::scene::TrackedEntities,
+        q_children: &Query<&Children>,
+        q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+        global: Option<&GlobalEffectDir>,
+        q_scheds: &mut Query<&mut ActiveSchedulers>,
+        pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+        commands: &mut Commands,
+    ) {
+        let Some(&actor) = tracked.by_id.get(&self.actor_id) else {
+            return;
+        };
+        let Some(active) = flatten_file_routine(
+            &parsed.schedulers,
+            &self.routine,
+            actor,
+            q_children,
+            q_actors,
+            global,
+        ) else {
+            return;
+        };
+        queue_routine_on_actor(
+            parsed,
+            active.started_at_frame(self.frames, &parsed.assets),
+            actor,
+            Some(actor),
+            q_scheds,
+            pending_inserts,
+            commands,
+        );
     }
 }
 
@@ -533,6 +582,25 @@ impl ActionDatCache {
                 motion_key: None,
                 no_action_request: false,
             },
+        );
+    }
+
+    /// [`Self::start_file_routine`] for a routine that began `frames` ago, such as the arrival
+    /// of a ferry that was docked when the client entered the zone.
+    pub fn start_file_routine_late(
+        &mut self,
+        file_id: u32,
+        actor_id: u32,
+        routine: [u8; 4],
+        frames: u32,
+    ) {
+        self.defer(
+            file_id,
+            PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                actor_id,
+                routine,
+                frames,
+            }),
         );
     }
 
@@ -1682,6 +1750,16 @@ pub fn poll_action_dat_tasks(
                     );
                 }
             }
+            PendingActionDispatch::LateFileRoutine(late) => late.queue(
+                &parsed,
+                &tracked,
+                &q_children,
+                &q_actors,
+                global.as_deref(),
+                &mut q_scheds,
+                &mut pending_inserts,
+                &mut commands,
+            ),
             PendingActionDispatch::TpcRoutine {
                 actor_id,
                 target_id,
@@ -1733,21 +1811,9 @@ pub fn poll_action_dat_tasks(
                     }
                     continue;
                 };
-                let assets = if let Some(parsed_b) = &parsed_b {
-                    let mut merged = (*parsed.assets).clone();
-                    let mut a_ids: std::collections::HashSet<ffxi_dat::datid::DatId> =
-                        merged.animations.iter().map(|an| an.id).collect();
-                    merged.animations.extend(
-                        parsed_b
-                            .assets
-                            .animations
-                            .iter()
-                            .filter(|an| a_ids.insert(an.id))
-                            .cloned(),
-                    );
-                    Arc::new(merged)
-                } else {
-                    Arc::clone(&parsed.assets)
+                let assets = match &parsed_b {
+                    Some(b) => assets_with_animations_of(&parsed.assets, &b.assets),
+                    None => Arc::clone(&parsed.assets),
                 };
                 if event_ended {
                     drop_camera_stages(&mut active);
@@ -1791,6 +1857,18 @@ pub fn poll_action_dat_tasks(
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+/// `a` with the animations of `b` whose ids `a` does not have.
+#[cfg(not(target_arch = "wasm32"))]
+fn assets_with_animations_of(a: &ActionAssets, b: &ActionAssets) -> Arc<ActionAssets> {
+    let mut merged = a.clone();
+    let mut ids: std::collections::HashSet<ffxi_dat::datid::DatId> =
+        merged.animations.iter().map(|an| an.id).collect();
+    merged
+        .animations
+        .extend(b.animations.iter().filter(|an| ids.insert(an.id)).cloned());
+    Arc::new(merged)
 }
 
 /// Removes the stages of a routine that would take the camera.
@@ -2398,7 +2476,7 @@ pub fn dispatch_knockback_stages(
 
 #[cfg(not(target_arch = "wasm32"))]
 fn self_knockback_travels(
-    settings: &kuluu_render_core::graphics_settings::GraphicsSettings,
+    settings: &kuluu_render_core::input_feedback_settings::InputFeedbackSettings,
 ) -> bool {
     !(cfg!(feature = "enhanced-ignore-knockback-self") && settings.ignore_knockback_self)
 }
@@ -2510,10 +2588,10 @@ fn switch_actor_camera_of_unrun_routines(
 pub fn tick_knockbacks(
     time: Res<Time>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
-    // Minimal harness apps (and any pre-settings boot frame) have no GraphicsSettings
+    // Minimal harness apps (and any pre-settings boot frame) have no InputFeedbackSettings
     // resource; the field default means "knockback travels", which is what those
     // harnesses pin, so absence keeps current behaviour rather than panicking.
-    settings: Option<Res<kuluu_render_core::graphics_settings::GraphicsSettings>>,
+    settings: Option<Res<kuluu_render_core::input_feedback_settings::InputFeedbackSettings>>,
     mut self_kb: ResMut<kuluu_render_actors::ffxi_actor_render::SelfKnockback>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) {
@@ -2900,7 +2978,11 @@ pub fn action_dat_file_id(
             }
             _ => None,
         },
-        CATEGORY_ITEM_FINISH => item_file_id(animation?),
+        CATEGORY_ITEM_FINISH => Some(
+            kuluu_render_actors::item_use_presentation::ItemUsePresentation::effect_file_id(
+                animation?,
+            ),
+        ),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
         CATEGORY_ABILITY_FINISH => ffxi_vocab::action_anim::ability_file_id(action_id, animation),
         // Mob skills (category 11) and pet skills (category 13) key the effect DAT by the
@@ -2914,23 +2996,6 @@ pub fn action_dat_file_id(
         // names from the ranged model (kuluu_render_actors::ranged_motion).
         _ => None,
     }
-}
-
-// An item finish keys its effect DAT by the received result animation, never by the item id:
-// selectors below 100 sit on one file-table base and the rest on a second one
-// (docs/item-use-motion-observations.json). That DAT's `main` links the caster's own finish
-// routine, so the drink or eat completion plays through the same flatten as a spell.
-fn item_file_id(animation: u16) -> Option<u32> {
-    const LOW_BANK: u32 = 0x1330;
-    const HIGH_BANK: u32 = 0xDCA5;
-    let animation = u32::from(animation);
-    Some(
-        if animation >= 100 {
-            HIGH_BANK
-        } else {
-            LOW_BANK
-        } + animation,
-    )
 }
 
 /// Rows of the FFXiMain.dll per-race weapon-skill table: row 0 plus HumeM=1..Galka=8. The pinned
@@ -3077,6 +3142,7 @@ pub fn dispatch_action_started(
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    item_use: Option<Res<kuluu_render_actors::item_use_presentation::ItemUsePresentation>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -3119,6 +3185,12 @@ pub fn dispatch_action_started(
         else {
             continue;
         };
+        if !kuluu_render_actors::item_use_presentation::ItemUsePresentation::admits(
+            item_use.as_deref(),
+            action_kind,
+        ) {
+            continue;
+        }
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
@@ -3951,6 +4023,7 @@ pub fn apply_cutscene_actor_cues(
             } => {
                 if let Some(id) = moved(actor) {
                     state.set_spatial_walk(id, spatial);
+                    npc_turn::stop_turn_routines(&tracked, &mut q_scheds, id);
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
@@ -3991,6 +4064,7 @@ pub fn apply_cutscene_actor_cues(
                     placed(&state, id, x, y, z)
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
+                    state.walks_mut().step(id, t.translation, translation);
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
@@ -4052,9 +4126,11 @@ pub fn apply_cutscene_actor_cues(
                 let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
                     continue;
                 };
-                let to = self_target.aim(target_id, self_id, to.translation);
-                let dx = to.x - from.translation.x;
-                let dz = to.z - from.translation.z;
+                let scripted = |id, drawn| state.walks().goal(id).unwrap_or(drawn);
+                let from = scripted(id, from.translation);
+                let to = self_target.aim(target_id, self_id, scripted(target_id, to.translation));
+                let dx = to.x - from.x;
+                let dz = to.z - from.z;
                 if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
                     continue;
                 }
@@ -5899,8 +5975,10 @@ impl Plugin for SchedulerRuntimePlugin {
                     apply_event_actor_rotation,
                     close_opened_objects,
                     release_cutscene_actors,
+                    kuluu_render_actors::event_walk::ease_event_walks,
                 )
                     .chain()
+                    .before(kuluu_render_actors::combat_stance::track_entity_motion_system)
                     // An event routine whose cue arrived with the end must be in place before
                     // the end decides what to remove.
                     .after(poll_action_dat_tasks)
@@ -6026,7 +6104,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn persisted_ignore_knockback_self_follows_its_feature() {
-        let settings = kuluu_render_core::graphics_settings::GraphicsSettings {
+        let settings = kuluu_render_core::input_feedback_settings::InputFeedbackSettings {
             ignore_knockback_self: true,
             ..Default::default()
         };
@@ -6035,7 +6113,7 @@ mod tests {
             !cfg!(feature = "enhanced-ignore-knockback-self")
         );
         assert!(self_knockback_travels(
-            &kuluu_render_core::graphics_settings::GraphicsSettings::default()
+            &kuluu_render_core::input_feedback_settings::InputFeedbackSettings::default()
         ));
     }
 
@@ -6499,6 +6577,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
             .init_resource::<ActionDatCache>()
+            .add_plugins(kuluu_render_actors::item_use_presentation::ItemUsePresentationPlugin)
             .add_systems(Update, dispatch_action_started);
         let actor = app.world_mut().spawn_empty().id();
         app.world_mut()
@@ -6585,6 +6664,20 @@ mod tests {
         push_item_action(&mut app, 5, 4112, 30);
         app.update();
         assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 1);
+    }
+
+    #[test]
+    fn omitting_the_item_plugin_loads_no_item_effect_and_keeps_the_spell_effect() {
+        let (mut app, actor) = item_dispatch_app();
+        app.world_mut()
+            .remove_resource::<kuluu_render_actors::item_use_presentation::ItemUsePresentation>();
+        push_item_action(&mut app, 5, 4112, 30);
+        push_item_action(&mut app, ffxi_proto::melee::CATEGORY_MAGIC_FINISH, 1, 0);
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert_eq!(cache.pending.len(), 1);
+        assert_ne!(cache.pending[0].0, 4942);
+        assert!(!app.world().entity(actor).contains::<ActiveSchedulers>());
     }
 
     #[test]
@@ -11879,6 +11972,25 @@ mod tests {
         assert!(cache.tasks.contains_key(&31_000));
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_late_file_routine_request_keeps_its_age() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut cache = ActionDatCache::default();
+        cache.start_file_routine_late(31_000, 0x0100_0001, *b"seq0", 3000);
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(
+                31_000,
+                PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                    actor_id: 0x0100_0001,
+                    routine,
+                    frames: 3000,
+                })
+            )] if routine == b"seq0"
+        ));
+    }
+
     /// `adopt_action_dat_root` and `poll_action_main_dll` only reach a real client through
     /// `SchedulerRuntimePlugin`, and the tests around them register their own copies — so without
     /// this pin the plugin's registrations could be deleted with every test still green while
@@ -12842,6 +12954,7 @@ mod tests {
                 status: 0,
                 char_flags: Default::default(),
                 monstrosity: false,
+                monster_name: None,
                 costume: None,
             };
             app.world_mut()

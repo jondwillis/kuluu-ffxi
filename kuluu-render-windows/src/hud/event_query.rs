@@ -1,6 +1,5 @@
 //! Baseline presentation of NPC event frames, from the pinned reference at
-//! 1280x720 (docs/event-homepoint-live-observations.json and
-//! artifacts/event-homepoint-live-20261110/reference-v1).
+//! 1280x720.
 //!
 //! A message frame draws no window: its text is a chat-log line, and a line
 //! that holds for input ends with a prompt marker. A selection frame draws a
@@ -1603,7 +1602,7 @@ mod tests {
         app.init_resource::<Assets<Image>>()
             .init_resource::<SceneState>()
             .init_resource::<Time>()
-            .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+            .add_plugins(kuluu_render_core::client_settings::ClientSettingsPlugin)
             .init_resource::<chat_panel::ActiveChatTab>()
             .init_resource::<chat_panel::ChatScroll>()
             .init_resource::<chat_panel::BattleScroll>()

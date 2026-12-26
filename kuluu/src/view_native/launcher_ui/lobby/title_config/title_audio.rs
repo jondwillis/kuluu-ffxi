@@ -37,7 +37,9 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
             | S::CharDeleteConfirm
             | S::CharDeleteInFlight,
         ) => TitleScreenMusic::Play,
-        Some(S::AuthInFlight) => TitleScreenMusic::Keep,
+        // The graphics screen keeps what plays: title Config opens it, and no
+        // song plays when the server list does.
+        Some(S::AuthInFlight | S::Graphics) => TitleScreenMusic::Keep,
         _ => TitleScreenMusic::Stop,
     }
 }

@@ -167,7 +167,7 @@ const END_SEAT_HOME_YALMS: f32 = 1.0;
 /// [`CutsceneCue::CameraSeat`] puts the eye behind the player at the resting standoff and pitch
 /// (reference observation:
 /// docs/event-200-end-camera-paired-implement-d433-w99-20261226.json; which events seat is a
-/// static reading of the pinned translated client, kuluu-next-htkkp). Mid-event the heading is
+/// static reading of the pinned translated client). Mid-event the heading is
 /// the one the event drew. At the end it is the player's own, because an event that seats then
 /// has put the player back. The body can stay at the event's place for a frame after the end, so
 /// that seat repeats until the body is home. First person keeps its view.
@@ -428,6 +428,7 @@ pub fn release_cutscene_control(
     dissolve: Option<ResMut<crate::shot_dissolve::ShotDissolve>>,
     other_pcs: Option<ResMut<kuluu_render_actors::event_other_pcs::EventOtherPcHide>>,
 ) {
+    debug!(was_active = mode.active, "cutscene mode: session boundary");
     *mode = CutsceneMode::default();
     fade.clear();
     if let Some(mut add) = add {
@@ -689,6 +690,22 @@ mod tests {
         step(&mut app, 1.0);
         assert!(!app.world().resource::<HudHidden>().cutscene);
         assert!(!app.world().resource::<CutsceneMode>().camera_locked);
+    }
+
+    /// A map load or restore runs inside an event, which stays active across both.
+    #[test]
+    fn a_scene_map_load_and_restore_leave_the_event_active() {
+        let mut app = test_app();
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 214 });
+        step(&mut app, 1.0);
+        for cue in [
+            CutsceneCue::SceneMapLoad { map: 86 },
+            CutsceneCue::SceneMapRestore,
+        ] {
+            push(&mut app, ViewerEvent::Cutscene { cue });
+            step(&mut app, 1.0);
+            assert!(app.world().resource::<CutsceneMode>().active);
+        }
     }
 
     /// 0x20 0 writes only the control lock, so the running event keeps holding the player,

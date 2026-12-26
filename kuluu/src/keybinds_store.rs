@@ -88,6 +88,36 @@ fn refresh_bindings(
     *bindings = state.persisted.bindings_for(char_id);
 }
 
+/// Writes `keybinds.json` when the saved preset or tables change after startup. A failed save
+/// is told to the player and retried at the next change.
+pub fn persist_keybinds_on_change(
+    state: Res<KeybindsStateRes>,
+    mut last_saved: Local<Option<PersistedKeybinds>>,
+    scene: Option<ResMut<SceneState>>,
+) {
+    if last_saved.is_none() {
+        *last_saved = Some(state.persisted.clone());
+        return;
+    }
+    if !state.is_changed() || last_saved.as_ref() == Some(&state.persisted) {
+        return;
+    }
+    if let Err(e) = state.store.save(&state.persisted) {
+        tracing::warn!(
+            path = %state.store.path().display(),
+            error = %e,
+            "keybinds: failed to persist settings",
+        );
+        if let Some(mut scene) = scene {
+            scene.push_local_toast(kuluu_render::snapshot::system_chat_line(format!(
+                "/keybinds: save failed: {e}"
+            )));
+        }
+        return;
+    }
+    *last_saved = Some(state.persisted.clone());
+}
+
 #[derive(Debug, Clone)]
 pub struct KeybindsStore {
     path: PathBuf,
@@ -102,7 +132,7 @@ pub struct KeybindsStateRes {
 impl KeybindsStateRes {
     /// Selects `preset` and drops per-action overrides. The Key Assignment
     /// tables stay.
-    pub fn apply_preset(&mut self, preset: Preset) -> (Bindings, std::io::Result<()>) {
+    pub fn apply_preset(&mut self, preset: Preset) -> Bindings {
         let assignments = std::mem::take(&mut self.persisted.assignments);
         let characters = std::mem::take(&mut self.persisted.characters);
         self.persisted = PersistedKeybinds {
@@ -110,19 +140,14 @@ impl KeybindsStateRes {
             characters,
             ..PersistedKeybinds::from_preset(preset)
         };
-        let new_bindings = self.persisted.clone().into_bindings();
-        (new_bindings, self.save())
+        self.persisted.clone().into_bindings()
     }
 
-    /// Replaces a character's Key Assignment tables and saves them. With no
-    /// character, replaces the install's starting tables.
-    pub fn set_assignments(
-        &mut self,
-        char_id: Option<u32>,
-        assignments: KeyAssignments,
-    ) -> std::io::Result<()> {
+    /// Replaces a character's Key Assignment tables. With no character,
+    /// replaces the install's starting tables.
+    pub fn set_assignments(&mut self, char_id: Option<u32>, assignments: KeyAssignments) {
         if *self.persisted.assignments_for(char_id) == assignments {
-            return Ok(());
+            return;
         }
         match char_id {
             None => self.persisted.assignments = assignments,
@@ -134,16 +159,9 @@ impl KeybindsStateRes {
                 self.persisted.characters.insert(id, assignments);
             }
         }
-        self.save()
     }
 
-    fn save(&self) -> std::io::Result<()> {
-        self.store
-            .save(&self.persisted)
-            .map_err(|e| std::io::Error::other(format!("save keybinds: {e}")))
-    }
-
-    pub fn apply_reset(&mut self) -> (Bindings, std::io::Result<()>) {
+    pub fn apply_reset(&mut self) -> Bindings {
         let preset = self.persisted.preset;
         self.apply_preset(preset)
     }
@@ -191,7 +209,12 @@ pub fn load_or_default() -> (Bindings, PersistedKeybinds) {
             return (kb.clone().into_bindings(), kb);
         }
     };
-    let store = KeybindsStore::new(path);
+    load_or_default_from(&KeybindsStore::new(path))
+}
+
+/// The bindings `store` holds, or the first-run layout when its file is missing or damaged. A
+/// damaged file is set aside so the next save cannot replace it.
+pub fn load_or_default_from(store: &KeybindsStore) -> (Bindings, PersistedKeybinds) {
     match store.load() {
         Ok(Some(kb)) => (kb.clone().into_bindings(), kb),
         Ok(None) => {
@@ -199,11 +222,7 @@ pub fn load_or_default() -> (Bindings, PersistedKeybinds) {
             (kb.clone().into_bindings(), kb)
         }
         Err(e) => {
-            tracing::warn!(
-                path = %store.path().display(),
-                error = %e,
-                "keybinds: parse failed; falling back to the default Compact 2 layout",
-            );
+            crate::atomic_file::set_aside_damaged(store.path(), "keybinds", &e);
             let kb = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
             (kb.clone().into_bindings(), kb)
         }
@@ -353,17 +372,18 @@ mod tests {
         let mut table = KeyAssignments::default();
         let row = &AssignList::Movement.all_rows()[8];
         assert!(table.press(AssignList::Movement, row, KeyCode::KeyP));
-        state.set_assignments(None, table.clone()).unwrap();
+        state.set_assignments(None, table.clone());
+        store.save(&state.persisted).unwrap();
         assert_eq!(store.load().unwrap().unwrap().assignments, table);
 
-        let _ = state.apply_preset(Preset::Compact2);
+        state.apply_preset(Preset::Compact2);
+        store.save(&state.persisted).unwrap();
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.preset, Preset::Compact2);
         assert_eq!(loaded.assignments, table, "Keyboard Size keeps the tables");
 
-        state
-            .set_assignments(None, KeyAssignments::default())
-            .unwrap();
+        state.set_assignments(None, KeyAssignments::default());
+        store.save(&state.persisted).unwrap();
         let json = std::fs::read_to_string(store.path()).unwrap();
         assert!(!json.contains("assignments"), "got: {json}");
         std::fs::remove_file(store.path()).ok();
@@ -380,16 +400,16 @@ mod tests {
         let row = &AssignList::Commands.all_rows()[0];
         let mut table = KeyAssignments::default();
         assert!(table.press(AssignList::Commands, row, KeyCode::KeyG));
-        state.set_assignments(Some(7), table.clone()).unwrap();
-        let _ = state.apply_preset(Preset::Compact2);
+        state.set_assignments(Some(7), table.clone());
+        state.apply_preset(Preset::Compact2);
+        store.save(&state.persisted).unwrap();
 
         let loaded = store.load().unwrap().unwrap();
         assert_eq!(loaded.assignments_for(Some(7)), &table);
         assert!(loaded.assignments_for(Some(8)).is_default());
 
-        state
-            .set_assignments(Some(7), KeyAssignments::default())
-            .unwrap();
+        state.set_assignments(Some(7), KeyAssignments::default());
+        store.save(&state.persisted).unwrap();
         assert!(store.load().unwrap().unwrap().characters.is_empty());
         std::fs::remove_file(store.path()).ok();
     }
@@ -416,9 +436,8 @@ mod tests {
         };
         assert_eq!(key(&state, 7), Some(KeyCode::KeyG));
 
-        state
-            .set_assignments(Some(7), KeyAssignments::default())
-            .unwrap();
+        state.set_assignments(Some(7), KeyAssignments::default());
+        store.save(&state.persisted).unwrap();
         state.persisted = store.load().unwrap().unwrap();
         assert_eq!(key(&state, 7), row.default, "a reset stays reset");
         assert_eq!(key(&state, 8), Some(KeyCode::KeyG));

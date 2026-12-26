@@ -50,8 +50,8 @@ use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
 use kuluu_render_gfx::weather::{ZoneDirectionalLighting, ZoneWeather};
 use silhouette_pool::{
-    draw_silhouette_slots, spawn_silhouette_slots, tag_silhouette_meshes, SilhouetteFrame,
-    SilhouettePool, SilhouetteReach, SilhouetteRequest,
+    draw_silhouette_slots, own_silhouette_texels, spawn_silhouette_slots, tag_silhouette_meshes,
+    SilhouetteFrame, SilhouettePool, SilhouetteReach, SilhouetteRequest,
 };
 
 #[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
@@ -839,6 +839,7 @@ fn update_character_shadows(
             &GlobalTransform,
             Has<crate::camera::OperatorCamera>,
             Option<&VisibleEntities>,
+            Option<&Camera>,
         ),
         With<ZoneViewCamera>,
     >,
@@ -878,7 +879,7 @@ fn update_character_shadows(
     // Sun casting replaces this shadow only while its enhancement plugin owns it.
     let owners =
         kuluu_render_gfx::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
-    let eye = eye.single().ok().filter(|(_, operator, _)| {
+    let eye = eye.single().ok().filter(|(_, operator, _, _)| {
         !operator
             || !settings
                 .as_ref()
@@ -886,13 +887,14 @@ fn update_character_shadows(
     });
     let quality = RetailCharacterShadowQuality::from_values(config.as_deref());
     let off = quality == RetailCharacterShadowQuality::Off;
-    let (Some(geom), Some((eye, _, view)), false) = (geom, eye, off) else {
+    let (Some(geom), Some((eye, _, view, camera)), false) = (geom, eye, off) else {
         set_shown(&mut visibility, entities.blob, false);
         set_shown(&mut visibility, entities.quad, false);
         pool.free_all();
         return;
     };
     let high_setting = quality == RetailCharacterShadowQuality::High;
+    let own_texels = own_silhouette_texels(camera.and_then(Camera::physical_viewport_size));
     let forward = eye.forward().as_vec3();
     let eye = eye.translation();
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
@@ -1074,7 +1076,11 @@ fn update_character_shadows(
                 },
                 own,
                 distance: feet.distance(eye),
-                frame,
+                frame: if own {
+                    frame.with_texels(own_texels)
+                } else {
+                    frame
+                },
                 fallback: cast,
             });
         }
@@ -2019,6 +2025,7 @@ mod tests {
                             ..CharFlags::default()
                         },
                         monstrosity: false,
+                        monster_name: None,
                         name_vis: None,
                         costume: None,
                     }],

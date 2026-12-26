@@ -24,7 +24,8 @@ impl Plugin for TitleMenuPlugin {
                     title_keys_system
                         .in_set(LobbyInputSet::Screen)
                         .before(AudioSet::Play),
-                    redraw_title_menu_system,
+                    // In the set so a window over the menu writes the help bar after it.
+                    redraw_title_menu_system.in_set(LobbyInputSet::Screen),
                 )
                     .chain()
                     .run_if(in_state(LauncherState::TitleMenu)),

@@ -1,7 +1,7 @@
 use super::*;
 
-/// artifacts/implement-084c-w437/n6_ref.png, and help 693 of the Main Menu row
-/// builder in docs/monstrosity-research-20261202.md.
+/// A monipulator reads help 693 on the Abilities row, from the Main Menu row builder in
+/// docs/monstrosity-research-20261202.md.
 #[test]
 fn a_monipulator_reads_the_monster_help_on_abilities() {
     let mut dynamic = DynamicMenu::default();

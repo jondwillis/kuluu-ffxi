@@ -73,7 +73,7 @@ pub fn spawn_vana_clock_as_child(p: &mut ChildSpawnerCommands) {
             p,
             Node::default(),
             VanaClockLabel,
-            "0:00 (?-?)",
+            "0:00",
             12.0,
             theme::TEXT,
         );
@@ -112,11 +112,11 @@ pub fn update_vana_clock(
     #[cfg(not(target_arch = "wasm32"))]
     let cell = player_grid_cell(map_cell.as_deref());
     #[cfg(target_arch = "wasm32")]
-    let cell = GRID_CELL_UNKNOWN;
+    let cell = Some(GRID_CELL_UNKNOWN.to_string());
     let in_house = scene.is_some_and(|s| s.snapshot.self_in_mog_house());
     let want = clock_label(
         &format_vana_time(earth_now),
-        (!in_house).then_some(&cell[..]),
+        cell.as_deref().filter(|_| !in_house),
         tracking.as_deref().and_then(|t| t.name()),
     );
     if **text != want {
@@ -140,7 +140,7 @@ pub fn update_vana_clock(
 
 /// The clock line: time, grid cell, then the Wide Scan target's name when one
 /// is tracked (docs/wide-scan-tracking-observations-20261120.json). There is no
-/// grid cell inside a Mog House or a Rent-a-Room.
+/// grid cell inside a Mog House, a Rent-a-Room or between zones.
 fn clock_label(time: &str, cell: Option<&str>, tracked_name: Option<&str>) -> String {
     let line = match cell {
         Some(cell) => format!("{time} {cell}"),
@@ -248,11 +248,18 @@ pub fn current_time_chat_lines(vana_clock: &VanaClock, host: &HostClock) -> [Str
     current_time_records(vana_clock, host, &chrono::Local)
 }
 
+/// The grid cell text. `None` while no zone is selected, such as between zones. A position with
+/// no cell in a selected zone reads `(?-?)`, as the reference does.
 #[cfg(not(target_arch = "wasm32"))]
-fn player_grid_cell(map_cell: Option<&crate::minimap::retail::CurrentMapCell>) -> String {
-    map_cell
-        .and_then(crate::minimap::retail::CurrentMapCell::label)
-        .unwrap_or_else(|| GRID_CELL_UNKNOWN.to_string())
+fn player_grid_cell(map_cell: Option<&crate::minimap::retail::CurrentMapCell>) -> Option<String> {
+    if map_cell.is_some_and(|cell| cell.zone.is_none()) {
+        return None;
+    }
+    Some(
+        map_cell
+            .and_then(crate::minimap::retail::CurrentMapCell::label)
+            .unwrap_or_else(|| GRID_CELL_UNKNOWN.to_string()),
+    )
 }
 
 #[cfg(test)]
@@ -362,7 +369,21 @@ mod tests {
         // directly (crate::minimap is compiled out there, kuluu-ehye); this pins
         // the native no-grid fallback to the same string so the two targets
         // render identically before a map grid loads.
-        assert_eq!(player_grid_cell(None), GRID_CELL_UNKNOWN);
+        assert_eq!(player_grid_cell(None).as_deref(), Some(GRID_CELL_UNKNOWN));
+    }
+
+    #[test]
+    fn no_grid_cell_is_printed_while_no_zone_is_selected() {
+        use crate::minimap::retail::CurrentMapCell;
+        assert_eq!(player_grid_cell(Some(&CurrentMapCell::default())), None);
+        let no_cell_here = CurrentMapCell {
+            zone: Some(100),
+            ..Default::default()
+        };
+        assert_eq!(
+            player_grid_cell(Some(&no_cell_here)).as_deref(),
+            Some(GRID_CELL_UNKNOWN)
+        );
     }
 
     /// The recorded reference answer is Vana'diel 1517/4/10 Windsday 5:42,

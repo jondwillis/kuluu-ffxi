@@ -652,6 +652,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::SetTargetLock { .. }
             | AgentCommand::PathTo { .. }
             | AgentCommand::Cancel
+            | AgentCommand::Entities { .. }
             | AgentCommand::BankWhenFull { .. } => self.field_command(cmd).await,
             AgentCommand::GuildShopList { .. }
             | AgentCommand::GuildSell { .. }
@@ -2203,16 +2204,8 @@ impl<'a> Keepalive<'a> {
             return;
         }
         self.zone_in_hold.arrival_event = true;
-        let trigger = EventTrigger {
-            event_zone: ev.event_num,
-            mode: ev.event_mode,
-            table_id: ev.event_num,
-            unique_no: self.self_char_id,
-            act_index: self.ctx.self_act_index.unwrap_or(0),
-            event_id: ev.event_para,
-            params: Vec::new(),
-            npc_name: None,
-        };
+        let trigger =
+            zone_in_event_trigger(ev, self.self_char_id, self.ctx.self_act_index.unwrap_or(0));
         if self.queue_event_actor_load(trigger).is_none() {
             if let Some(load) = self.event_actor_load.as_mut() {
                 load.zone_in = Some(self.ctx.current_zone_id);

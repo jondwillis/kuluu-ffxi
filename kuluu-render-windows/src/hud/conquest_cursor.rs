@@ -96,8 +96,7 @@ impl MapView {
     }
 
     /// Keeps the map over the whole window. The reference's Colonization
-    /// map, whose city lies near the east edge, opens this way
-    /// (artifacts/parity-survey-61fc/w9/pairs/ri12.png).
+    /// map, whose city lies near the east edge, opens this way.
     pub fn cover(&mut self, aspect: f32) {
         let low = Vec2::new(aspect - MAP_SIDE, 1.0 - MAP_SIDE).min(Vec2::ZERO);
         self.origin = self.origin.clamp(low, Vec2::ZERO);

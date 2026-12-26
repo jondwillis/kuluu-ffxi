@@ -201,3 +201,38 @@ fn poll_rename_system(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::input::pad_press;
+    use super::*;
+
+    #[test]
+    fn one_pad_press_is_one_step_of_the_rename() {
+        let runtime = tokio::runtime::Runtime::new().expect("a test runtime");
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .add_message::<RenameRequested>()
+            .init_resource::<LobbyPromptOpen>()
+            .init_resource::<LoginErrorMsg>()
+            .init_resource::<OpenedLobby>()
+            .insert_resource(RuntimeHandle(runtime.handle().clone()))
+            .insert_resource(RenameState(Some(Rename::new(Default::default()))))
+            .add_systems(Update, rename_keys_system);
+        pad_press::add_focus_nav(&mut app);
+
+        pad_press::press(&mut app, LauncherNav::Confirm);
+        assert!(matches!(
+            app.world()
+                .resource::<RenameState>()
+                .0
+                .as_ref()
+                .map(|r| &r.stage),
+            Some(Stage::Entry)
+        ));
+
+        pad_press::press(&mut app, LauncherNav::Cancel);
+        assert!(app.world().resource::<RenameState>().0.is_none());
+    }
+}

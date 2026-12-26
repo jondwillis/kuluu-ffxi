@@ -464,6 +464,7 @@ fn load_zone_point_lights(
     scene_state: Res<SceneState>,
     activation: Option<Res<crate::sub_area_activation::SubAreaActivation>>,
     mut store: ResMut<ZonePointLights>,
+    dats: Res<crate::zone_dat::ZoneDats>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
 ) {
     let Some(root) = dat_root.get() else {
@@ -475,14 +476,25 @@ fn load_zone_point_lights(
     if store.file_id == current && store.sub_area_file_id == interior_file {
         return;
     }
+    let std::task::Poll::Ready(dat) = dats.poll(current) else {
+        if store.file_id.is_some() || !store.lights.is_empty() {
+            store.refresh(None, None, |_| Vec::new());
+        }
+        return;
+    };
+    let _work = crate::zone_dat::MainThreadWork::start("zone_point_lights", current);
     store.refresh(current, interior, |file_id| {
-        let Ok(loc) = root.resolve(file_id) else {
-            return Vec::new();
+        let lights = if Some(file_id) == current {
+            dat.as_ref()
+                .map(|dat| point_lights_from_dat(dat.bytes()))
+                .unwrap_or_default()
+        } else {
+            root.resolve(file_id)
+                .ok()
+                .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+                .map(|bytes| point_lights_from_dat(&bytes))
+                .unwrap_or_default()
         };
-        let Ok(bytes) = std::fs::read(loc.path_under(root)) else {
-            return Vec::new();
-        };
-        let lights = point_lights_from_dat(&bytes);
         info!(file_id, count = lights.len(), "loaded zone point lights");
         lights
     });
@@ -622,6 +634,7 @@ pub struct ZonePointLightsPlugin;
 
 impl Plugin for ZonePointLightsPlugin {
     fn build(&self, app: &mut App) {
+        crate::zone_dat::require_zone_dats(app);
         app.add_systems(Update, select_shadowed_zone_lights);
         app.init_resource::<ZonePointLights>()
             .init_resource::<ActiveSceneLights>()
@@ -630,6 +643,7 @@ impl Plugin for ZonePointLightsPlugin {
                 Update,
                 (
                     load_zone_point_lights
+                        .after(crate::zone_dat::ZoneDatSet)
                         .after(crate::sub_area_activation::drive_sub_area_activation),
                     sync_faithful_zone_light_entities,
                     build_active_scene_lights,
@@ -807,6 +821,73 @@ mod tests {
     }
 
     #[test]
+    fn enhancements_without_the_point_lights_base_spawn_no_light() {
+        let mut app = App::new();
+        app.add_plugins(
+            ZoneLightingPlugins
+                .build()
+                .disable::<ZonePointLightsPlugin>(),
+        );
+        app.update();
+        app.update();
+
+        assert!(!app.world().contains_resource::<ZonePointLights>());
+        assert!(!app.world().contains_resource::<ActiveSceneLights>());
+        assert_eq!(
+            app.world_mut()
+                .query::<&PointLight>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+    }
+
+    /// The enhancements add no system, so omitting them leaves every weather,
+    /// material and HUD reader and writer as it was.
+    #[test]
+    fn omitting_the_enhancements_leaves_every_schedule_unchanged() {
+        use bevy::ecs::schedule::ScheduleLabel;
+
+        fn systems(app: &mut App, label: impl ScheduleLabel) -> Vec<String> {
+            let mut names = app
+                .world_mut()
+                .try_schedule_scope(label, |world, schedule| {
+                    schedule.initialize(world).unwrap();
+                    schedule
+                        .systems()
+                        .unwrap()
+                        .map(|(_, system)| system.name().to_string())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            names.sort();
+            names
+        }
+
+        let mut full = App::new();
+        full.add_plugins(ZoneLightingPlugins);
+        let mut omitted = App::new();
+        omitted.add_plugins(
+            ZoneLightingPlugins
+                .build()
+                .disable::<EnhancedLampFlickerPlugin>()
+                .disable::<EnhancedPointShadowsPlugin>(),
+        );
+
+        assert!(!systems(&mut full, Update).is_empty());
+        assert_eq!(systems(&mut full, Startup), systems(&mut omitted, Startup));
+        assert_eq!(
+            systems(&mut full, PreUpdate),
+            systems(&mut omitted, PreUpdate)
+        );
+        assert_eq!(systems(&mut full, Update), systems(&mut omitted, Update));
+        assert_eq!(
+            systems(&mut full, PostUpdate),
+            systems(&mut omitted, PostUpdate)
+        );
+    }
+
+    #[test]
     fn actor_samples_the_strongest_point_once_at_its_origin() {
         const RANGE: f32 = 10.0;
         const NEAR: f32 = 2.0;
@@ -880,8 +961,12 @@ mod tests {
             .insert_resource(kuluu_render_core::dat_root::SharedDatRoot(Some(
                 std::sync::Arc::new(root),
             )))
-            .add_systems(Update, load_zone_point_lights);
-        app.update();
+            .add_systems(
+                Update,
+                load_zone_point_lights.after(crate::zone_dat::ZoneDatSet),
+            );
+        crate::zone_dat::require_zone_dats(&mut app);
+        crate::zone_dat::update_until_settled(&mut app);
         app.world_mut().clear_trackers();
         app.update();
         assert!(!app.world().resource_ref::<ZonePointLights>().is_changed());
