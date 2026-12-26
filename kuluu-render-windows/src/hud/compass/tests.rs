@@ -227,6 +227,24 @@ fn vanilla_colors_and_enemy_job_gate_are_independent_of_terrain_minimap() {
     assert!(dot(&mut world, MOB_ID).is_none(), "no support job");
 }
 
+/// An alliance member of another party takes the PC name colour, but its
+/// Compass dot stays the party tint
+/// (docs/alliance-three-client-paired-observations-20261202.json, `compass-ally-dots`).
+#[test]
+fn an_alliance_member_of_another_party_keeps_the_party_dot() {
+    let mut allied = member(PARTY_ID);
+    allied.party_no = 1;
+    let party = [member(SELF_ID), allied];
+    assert_eq!(
+        radar_color(EntityKind::Pc, PARTY_ID, &party, None, false),
+        Some(PARTY_DOT_COLOR)
+    );
+    assert_eq!(
+        radar_color(EntityKind::Pc, PC_ID, &party, None, false),
+        Some(PC_DOT_COLOR)
+    );
+}
+
 fn set_jobs_raw(world: &mut World, main: &str, sub: u8, sub_lv: u8) {
     let mut scene = world.resource_mut::<SceneState>();
     let member = &mut scene.snapshot.party[0];

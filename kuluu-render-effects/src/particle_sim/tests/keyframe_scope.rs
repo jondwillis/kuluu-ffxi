@@ -50,6 +50,7 @@ fn bound_tracks<'a>(
         out.push((*id, track));
     }
     out.push((def.emission_rate_track, &tracks.emission_rate));
+    out.push((def.clock_emission_rate_track, &tracks.clock_emission_rate));
     out
 }
 

@@ -14,7 +14,11 @@ const NETMETER_STATIC_ELEMENT: usize = 12;
 /// Where each arrow's row starts in the netmeter element's coordinates.
 const SEND_ROW_Y: f32 = 8.0;
 const RECV_ROW_Y: f32 = 17.0;
-const ARROW_PHASE_HZ: f64 = 30.0;
+/// The reference's frame rate; an arrow phase step lasts whole frames.
+const REFERENCE_FRAME_HZ: f64 = 30.0;
+/// Health lost per extra frame in one arrow phase step
+/// (docs/network-arrow-step-rate-implement-084c-w528-20261225.json).
+const HEALTH_PER_STEP_FRAME: u8 = 10;
 
 /// The network indicator: send and receive arrows, rates, and link health.
 /// It reads `SceneState` counters and the shared [`NetStatusVisible`]
@@ -244,6 +248,44 @@ const NOTCH_SHADE: f32 = 0.69;
 const HEAD_BRIGHT: f32 = 1.13;
 const HEAD_DIM: f32 = 0.875;
 
+/// Gradient stop percentages for a shaft or notch: the centres of the first and
+/// last of the reference's four rows.
+const ROW_STOPS: [f32; 2] = [12.5, 87.5];
+/// Stop percentages for the head fill. It is a square turned 45 degrees whose
+/// clip shows the middle 71 percent of its vertical diagonal.
+const HEAD_STOPS: [f32; 2] = [15.0, 85.0];
+/// The head fill's gradient angle in its own frame: straight down on screen
+/// after the fill's 45 degree clockwise turn.
+const HEAD_GRADIENT_ANGLE: f32 = LinearGradient::TO_BOTTOM - std::f32::consts::FRAC_PI_4;
+
+/// Whether the poor band draws this phase crimson: the phases with the notch at
+/// 2-3 px (phase 2) and at 0-1 and 8-9 px (phase 1) from the tail.
+fn is_crimson(band: HealthBand, phase: usize) -> bool {
+    band == HealthBand::Poor && matches!(phase, 1 | 2)
+}
+
+/// A crimson part's gradient, or nothing so that the flat band colour shows.
+fn crimson_gradient(
+    crimson: bool,
+    colors: [Color; 2],
+    stops: [f32; 2],
+    angle: f32,
+) -> BackgroundGradient {
+    if !crimson {
+        return BackgroundGradient::default();
+    }
+    LinearGradient {
+        color_space: InterpolationColorSpace::Srgba,
+        angle,
+        stops: colors
+            .into_iter()
+            .zip(stops)
+            .map(|(color, at)| ColorStop::percent(color, at))
+            .collect(),
+    }
+    .into()
+}
+
 fn scaled(color: Color, factor: f32) -> Color {
     let c = color.to_srgba();
     Color::from(Srgba {
@@ -333,6 +375,7 @@ fn load_owned_arrow_art(
                         },
                         BorderColor::all(Color::BLACK),
                         BackgroundColor(health_color(100)),
+                        BackgroundGradient::default(),
                     ))
                     .with_children(|shaft| {
                         for index in 0..NOTCHES_PER_ARROW {
@@ -344,6 +387,7 @@ fn load_owned_arrow_art(
                                     width,
                                 ),
                                 BackgroundColor(scaled(health_color(100), NOTCH_SHADE)),
+                                BackgroundGradient::default(),
                                 if start.is_some() {
                                     Visibility::Inherited
                                 } else {
@@ -397,6 +441,7 @@ fn load_owned_arrow_art(
                             UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4)),
                             BorderColor::all(Color::BLACK),
                             BackgroundColor(head_color(health_color(100), HealthBand::Good, 0)),
+                            BackgroundGradient::default(),
                             OwnedArrowHeadFill { send: slot.send },
                         ));
                     });
@@ -461,21 +506,33 @@ type NotchParts<'a> = (
     &'a OwnedArrowNotch,
     &'a mut Node,
     &'a mut BackgroundColor,
+    &'a mut BackgroundGradient,
     &'a mut Visibility,
 );
-type HeadFillParts<'a> = (&'a OwnedArrowHeadFill, &'a mut BackgroundColor);
+type HeadFillParts<'a> = (
+    &'a OwnedArrowHeadFill,
+    &'a mut BackgroundColor,
+    &'a mut BackgroundGradient,
+);
+type ShaftGradientParts<'a> = (&'a OwnedArrowShaft, &'a mut BackgroundGradient);
+type NotchOnly = (Without<OwnedArrowHeadFill>, Without<OwnedArrowShaft>);
+type HeadFillOnly = (Without<OwnedArrowNotch>, Without<OwnedArrowShaft>);
+type ShaftOnly = (Without<OwnedArrowNotch>, Without<OwnedArrowHeadFill>);
 
-/// The parts that follow the animation phase: notches and head tone.
+/// The parts that follow the animation phase: notches, head tone and the
+/// poor band's crimson.
 fn update_owned_arrow_motion(
     time: Res<Time>,
     state: Res<SceneState>,
-    mut notches: Query<NotchParts, Without<OwnedArrowHeadFill>>,
-    mut head_fills: Query<HeadFillParts, Without<OwnedArrowNotch>>,
+    mut notches: Query<NotchParts, NotchOnly>,
+    mut head_fills: Query<HeadFillParts, HeadFillOnly>,
+    mut shafts: Query<ShaftGradientParts, ShaftOnly>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
-    for (notch, mut node, mut fill, mut visibility) in &mut notches {
+    let seconds = time.elapsed_secs_f64();
+    for (notch, mut node, mut fill, mut gradient, mut visibility) in &mut notches {
         let health = band_health(&state, notch.send);
         let band = HealthBand::of(health);
+        let phase = arrow_phase(seconds, health);
         let start = NOTCH_STARTS[phase]
             .get(notch.index)
             .filter(|_| band != HealthBand::Down);
@@ -485,6 +542,12 @@ fn update_owned_arrow_motion(
             Visibility::Hidden
         });
         fill.set_if_neq(BackgroundColor(scaled(health_color(health), NOTCH_SHADE)));
+        gradient.set_if_neq(crimson_gradient(
+            is_crimson(band, phase),
+            theme::NETWORK_CRIMSON_NOTCH,
+            ROW_STOPS,
+            LinearGradient::TO_BOTTOM,
+        ));
         if let Some(&start) = start {
             let (_, width) = owned_shaft_span(notch.send, band);
             let want = owned_notch_node(notch.send, start, width);
@@ -493,13 +556,35 @@ fn update_owned_arrow_motion(
             }
         }
     }
-    for (head, mut fill) in &mut head_fills {
+    for (head, mut fill, mut gradient) in &mut head_fills {
         let health = band_health(&state, head.send);
+        let band = HealthBand::of(health);
+        let phase = arrow_phase(seconds, health);
         fill.set_if_neq(BackgroundColor(head_color(
             health_color(health),
-            HealthBand::of(health),
+            band,
             phase,
         )));
+        let tones = if phase % 2 == 0 {
+            theme::NETWORK_CRIMSON_HEAD_BRIGHT
+        } else {
+            theme::NETWORK_CRIMSON_HEAD_DIM
+        };
+        gradient.set_if_neq(crimson_gradient(
+            is_crimson(band, phase),
+            tones,
+            HEAD_STOPS,
+            HEAD_GRADIENT_ANGLE,
+        ));
+    }
+    for (shaft, mut gradient) in &mut shafts {
+        let health = band_health(&state, shaft.send);
+        gradient.set_if_neq(crimson_gradient(
+            is_crimson(HealthBand::of(health), arrow_phase(seconds, health)),
+            theme::NETWORK_CRIMSON_SHAFT,
+            ROW_STOPS,
+            LinearGradient::TO_BOTTOM,
+        ));
     }
 }
 
@@ -604,14 +689,15 @@ fn update_network_arrow_art(
     state: Res<SceneState>,
     mut layers: Query<(&ArrowArtLayer, &mut ImageNode, &mut Node)>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
+    let seconds = time.elapsed_secs_f64();
     for (layer, mut image, mut node) in &mut layers {
         let health = shown_health(if layer.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
         });
-        let Some(sprite) = layer.elements.get(arrow_element(health, phase)) else {
+        let element = arrow_element(health, arrow_phase(seconds, health));
+        let Some(sprite) = layer.elements.get(element) else {
             continue;
         };
         if image.image != sprite.image {
@@ -630,8 +716,16 @@ fn update_network_arrow_art(
     }
 }
 
-fn arrow_phase(seconds: f64) -> usize {
-    ((seconds * ARROW_PHASE_HZ) as u64 % ARROW_PHASE_COUNT as u64) as usize
+/// How many reference frames one arrow phase lasts: 1 at full health, and one
+/// more for each started [`HEALTH_PER_STEP_FRAME`] percent lost.
+fn arrow_step_frames(health: u8) -> u64 {
+    u64::from(100u8.saturating_sub(health).div_ceil(HEALTH_PER_STEP_FRAME)) + 1
+}
+
+/// The animation phase of an arrow at `health`, `seconds` into the run.
+fn arrow_phase(seconds: f64, health: u8) -> usize {
+    let step = (seconds * REFERENCE_FRAME_HZ) as u64 / arrow_step_frames(health);
+    (step % ARROW_PHASE_COUNT as u64) as usize
 }
 
 fn spawn_network_status(mut commands: Commands) {
@@ -1091,11 +1185,49 @@ mod tests {
         ];
         for &(fps, expected) in cases {
             for (frame, &phase) in expected.iter().enumerate() {
-                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps), phase);
+                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps, 100), phase);
             }
         }
-        assert_eq!(arrow_phase(36000.0), 0);
-        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0), 1);
+        assert_eq!(arrow_phase(36000.0, 100), 0);
+        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0, 100), 1);
+    }
+
+    /// The frames per step read at each percentage
+    /// (docs/network-arrow-step-rate-implement-084c-w528-20261225.json).
+    #[test]
+    fn the_phase_step_lengthens_as_health_falls() {
+        for (health, frames) in [
+            (100, 1),
+            (94, 2),
+            (88, 3),
+            (82, 3),
+            (76, 4),
+            (70, 4),
+            (64, 5),
+            (58, 6),
+            (52, 6),
+            (46, 7),
+            (40, 7),
+            (34, 8),
+            (28, 9),
+            (22, 9),
+            (16, 10),
+            (10, 10),
+            (4, 11),
+        ] {
+            assert_eq!(arrow_step_frames(health), frames, "{health}%");
+            for step in 0..8u64 {
+                let first = (step * frames) as f64;
+                let last = first + frames as f64 - 1.0;
+                for frame in [first, last] {
+                    assert_eq!(
+                        arrow_phase((frame + 0.5) / 30.0, health),
+                        step as usize % 4,
+                        "{health}% frame {frame}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -1141,9 +1273,9 @@ mod tests {
             stats.recv_health = Some(health);
             for tick in 0..8 {
                 let mut time = Time::<()>::default();
-                time.advance_by(std::time::Duration::from_secs_f64(
-                    (tick as f64 + 0.5) / 30.0,
-                ));
+                time.advance_by(std::time::Duration::from_secs_f64(mid_step_seconds(
+                    health, tick,
+                )));
                 app.world_mut().insert_resource(time);
                 app.update();
                 let element = base.map_or(NETMETER_STATIC_ELEMENT, |base| base + tick % 4);
@@ -1192,6 +1324,11 @@ mod tests {
         }
     }
 
+    /// A time inside the `tick`th phase step at `health`.
+    fn mid_step_seconds(health: u8, tick: usize) -> f64 {
+        (tick as f64 * arrow_step_frames(health) as f64 + 0.5) / 30.0
+    }
+
     fn show_health_at_tick(app: &mut App, pct: u8, tick: usize) {
         let stats = &mut app
             .world_mut()
@@ -1201,9 +1338,9 @@ mod tests {
         stats.send_health = Some(pct);
         stats.recv_health = Some(pct);
         let mut time = Time::<()>::default();
-        time.advance_by(std::time::Duration::from_secs_f64(
-            (tick as f64 + 0.5) / 30.0,
-        ));
+        time.advance_by(std::time::Duration::from_secs_f64(mid_step_seconds(
+            pct, tick,
+        )));
         app.world_mut().insert_resource(time);
         app.update();
     }
@@ -1303,6 +1440,91 @@ mod tests {
         assert!(scaled(theme::NETWORK_GOOD, NOTCH_SHADE).to_srgba().green < good.green);
         assert!(scaled(theme::NETWORK_GOOD, HEAD_DIM).to_srgba().green < good.green);
         assert!(scaled(theme::NETWORK_GOOD, HEAD_BRIGHT).to_srgba().green > good.green);
+    }
+
+    /// The stop colours of each part's gradient; a plain part has none.
+    fn gradient_colors<M: Component>(app: &mut App) -> Vec<Vec<Color>> {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&BackgroundGradient, With<M>>();
+        q.iter(world)
+            .map(|gradient| {
+                gradient
+                    .0
+                    .iter()
+                    .flat_map(|layer| match layer {
+                        Gradient::Linear(linear) => {
+                            linear.stops.iter().map(|s| s.color).collect::<Vec<_>>()
+                        }
+                        _ => Vec::new(),
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// The recorded reference colours
+    /// (docs/network-arrow-bands-paired-implement-084c-w526-20261225.json).
+    #[test]
+    fn the_poor_band_draws_two_of_its_four_phases_crimson() {
+        let rgb = |top: (u8, u8, u8), bottom: (u8, u8, u8)| {
+            vec![
+                Color::srgb_u8(top.0, top.1, top.2),
+                Color::srgb_u8(bottom.0, bottom.1, bottom.2),
+            ]
+        };
+        let shaft = rgb((166, 73, 84), (166, 16, 84));
+        let notch = rgb((95, 43, 48), (78, 17, 40));
+        let bright = rgb((190, 67, 96), (157, 29, 80));
+        let dim = rgb((133, 48, 67), (133, 33, 67));
+        // Phase order: notch at 6-7, 0-1 with 8-9, 2-3, then 4-5 px.
+        let phases = [None, Some(&dim), Some(&bright), None];
+        let mut app = owned_app();
+        for tick in 0..8 {
+            show_health_at_tick(&mut app, 16, tick);
+            let (want_shaft, want_notch, want_head) = match phases[tick % 4] {
+                Some(head) => (shaft.clone(), notch.clone(), head.clone()),
+                None => Default::default(),
+            };
+            assert_eq!(
+                gradient_colors::<OwnedArrowShaft>(&mut app),
+                vec![want_shaft; 2],
+                "tick {tick}"
+            );
+            assert_eq!(
+                gradient_colors::<OwnedArrowNotch>(&mut app),
+                vec![want_notch; 4],
+                "tick {tick}"
+            );
+            assert_eq!(
+                gradient_colors::<OwnedArrowHeadFill>(&mut app),
+                vec![want_head; 2],
+                "tick {tick}"
+            );
+        }
+    }
+
+    #[test]
+    fn only_the_poor_band_draws_crimson() {
+        let mut app = owned_app();
+        let plain: Vec<Vec<Color>> = vec![Vec::new(); 2];
+        for pct in [100, 58, 0] {
+            // Leave a crimson phase so the change of band has to clear it.
+            show_health_at_tick(&mut app, 16, 1);
+            assert_ne!(gradient_colors::<OwnedArrowShaft>(&mut app), plain);
+            for tick in 0..4 {
+                show_health_at_tick(&mut app, pct, tick);
+                assert_eq!(
+                    gradient_colors::<OwnedArrowShaft>(&mut app),
+                    plain,
+                    "{pct}%"
+                );
+                assert_eq!(
+                    gradient_colors::<OwnedArrowHeadFill>(&mut app),
+                    plain,
+                    "{pct}%"
+                );
+            }
+        }
     }
 
     #[test]

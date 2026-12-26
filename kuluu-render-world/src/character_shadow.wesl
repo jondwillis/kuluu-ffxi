@@ -12,6 +12,7 @@ struct ShadowParams {
     // x = 1 reads coverage from alpha (the silhouette target), 0 reads the blob's red.
     // y = gain on the darkening.
     // z = gain on the silhouette alpha before it is read as coverage; 0 reads as 1.
+    // w = 1 takes no coverage outside the texture, 0 carries its edge texels on.
     params: vec4<f32>,
 };
 
@@ -52,7 +53,9 @@ fn vertex(v: Vertex) -> VertexOutput {
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let texel = textureSample(shadow_tex, shadow_samp, in.uv);
     let alpha_gain = select(shadow.params.z, 1.0, shadow.params.z <= 0.0);
-    let coverage = mix(texel.r, saturate(texel.a * alpha_gain), shadow.params.x);
+    let inside = all(in.uv >= vec2<f32>(0.0)) && all(in.uv <= vec2<f32>(1.0));
+    let framed = select(0.0, 1.0, inside || shadow.params.w < 0.5);
+    let coverage = framed * mix(texel.r, saturate(texel.a * alpha_gain), shadow.params.x);
     let keep = 1.0 - saturate(coverage * in.gray * shadow.params.y);
     let scale = pow(keep, SCALE_POWER);
     let lift = LIFT * keep * (1.0 - keep) * (1.0 - keep);

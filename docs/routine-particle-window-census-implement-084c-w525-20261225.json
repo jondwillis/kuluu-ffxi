@@ -1,0 +1,194 @@
+{
+ "label": "Routine Particle stages whose template is continuous or has element life 0, game 30261102_0",
+ "actor": "implement-084c-w525",
+ "date": "2026-12-25",
+ "bead": "kuluu-next-fk50.81",
+ "scope": "Static DAT census. No client was launched and nothing was compiled. Behaviour descriptions only.",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_base": "b6f58ce1c (implement-084c-stage12)"
+ },
+ "method": "Every DAT of the install: each routine chunk (kind 7) was walked for stage 0x02, and its generator was resolved in the same file by the longest common directory path. Templates in another file (62 stages) are not classified. Counts are per authored stage, not per launch.",
+ "rule": {
+  "text": "The stage duration is not applied when the template has flag 0x400, has element life 0, or when the clone is auto-run (0x1000). The clone keeps its source window, and every affected template has a source window of 0, which is no end.",
+  "provenance": "Stage handler VA 0x10059B34 to 0x10059B88; continuous or life-0 test 0x100539E0; auto-run test 0x1005E190. Same reading as docs/routine-auto-run-generator-observations-20261129.json rule 1."
+ },
+ "totals": {
+  "particle_stages": 208947,
+  "affected": 4621,
+  "affected_duration_0": 4328,
+  "affected_duration_nonzero": 293,
+  "nonzero_auto_run": 42,
+  "nonzero_not_auto_run": 251,
+  "nonzero_not_auto_run_files": 71,
+  "template_in_another_file": 62
+ },
+ "by_family": {
+  "zone model": {
+   "dur0": 2558,
+   "nonzero": 77,
+   "nonzero_life0": 27,
+   "nonzero_continuous": 44,
+   "nonzero_auto_run": 6,
+   "files_nonzero": 20
+  },
+  "transport": {
+   "dur0": 145,
+   "nonzero": 60,
+   "nonzero_continuous": 60,
+   "files_nonzero": 5
+  },
+  "type 8": {
+   "nonzero": 37,
+   "dur0": 53,
+   "nonzero_continuous": 6,
+   "nonzero_life0": 30,
+   "nonzero_auto_run": 1,
+   "files_nonzero": 12
+  },
+  "type 4 event effect": {
+   "nonzero": 36,
+   "dur0": 53,
+   "nonzero_life0": 36,
+   "files_nonzero": 12
+  },
+  "npc model": {
+   "dur0": 443,
+   "nonzero": 28,
+   "nonzero_life0": 10,
+   "nonzero_continuous": 4,
+   "nonzero_auto_run": 14,
+   "files_nonzero": 14
+  },
+  "other": {
+   "dur0": 508,
+   "nonzero": 18,
+   "nonzero_auto_run": 18,
+   "files_nonzero": 3
+  },
+  "type 5": {
+   "dur0": 57,
+   "nonzero": 16,
+   "nonzero_continuous": 13,
+   "nonzero_life0": 3,
+   "files_nonzero": 6
+  },
+  "type 10": {
+   "dur0": 116,
+   "nonzero": 8,
+   "nonzero_life0": 3,
+   "nonzero_continuous": 2,
+   "nonzero_auto_run": 3,
+   "files_nonzero": 3
+  },
+  "type 12": {
+   "dur0": 30,
+   "nonzero": 6,
+   "nonzero_life0": 6,
+   "files_nonzero": 1
+  },
+  "type 11": {
+   "nonzero": 4,
+   "dur0": 67,
+   "nonzero_life0": 2,
+   "nonzero_continuous": 2,
+   "files_nonzero": 4
+  },
+  "sub-area": {
+   "dur0": 139,
+   "nonzero": 2,
+   "nonzero_life0": 2,
+   "files_nonzero": 2
+  },
+  "type 1 item or synthesis": {
+   "dur0": 10,
+   "nonzero": 1,
+   "nonzero_life0": 1,
+   "files_nonzero": 1
+  },
+  "type 3": {
+   "dur0": 43,
+   "files_nonzero": 0
+  },
+  "no file id": {
+   "dur0": 106,
+   "files_nonzero": 0
+  }
+ },
+ "family_note": "The numbered types are the effect file types of s2c 0x03A and event opcode 0xAD. No spell, job ability, non-skeleton weapon skill or mob skill file has an affected stage, with any duration. The per-race weapon skill tables were not mapped; the files under other have only auto-run cases with a nonzero duration.",
+ "stop_evidence": "Of the 251 stages that are not auto-run, 124 name a generator that a stop (0x2D) or dampen (0x1E) stage in another routine of the same file ends, and 127 name one that no such stage ends. None has a stop in its own routine. The separate stop routines (kila, kill, kilh, hrak) have work to do only if the generator outlives its stage duration.",
+ "cases": [
+  {
+   "name": "Strange Apparatus screen",
+   "file": "ROM/0/52.DAT (file 291), Dangruf Wadi, h_gu/effe/191_/mt_d",
+   "routine": "mntr",
+   "starts": "naz1 at frame 21: continuous, life 580, duration 51; yaz1 at frame 34: continuous, life 450, duration 50",
+   "zones": [
+    171,
+    175,
+    190,
+    191,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    200,
+    204
+   ],
+   "trigger": "Trade an item to the apparatus. The mntr name is in the bytecode of event 3 of actor 0x10BF16D in ROM/21/0.DAT.",
+   "bounded": "yaz1 ends at routine frame 484 and naz1 at frame 601; the screen goes blank.",
+   "reference_rule": "Each element is replaced when it expires."
+  },
+  {
+   "name": "Full Moon Fountain cutscene backdrop",
+   "file": "ROM2/0/12.DAT (file 270)",
+   "routine": "hshi, izum and yomi",
+   "starts": "hshi: krob and 2tki life 0 duration 1; uchu continuous life 1000 duration 1; yomi: ymkm life 0 duration 20",
+   "trigger": "Zone 170 cutscenes; all three names occur in ROM2/13/22.DAT.",
+   "bounded": "krob and 2tki end after 1 frame.",
+   "reference_rule": "They stand until kilh, kili or kily."
+  },
+  {
+   "name": "Chamber of Oracles cutscene",
+   "file": "ROM2/0/11.DAT (file 268)",
+   "routine": "hra1, hrb1, hrc1, hrd1 and hrm1",
+   "starts": "hra2, hra3, hra5 and hra6: continuous, life 300, duration 300",
+   "trigger": "Zone 168 cutscenes; hra1, hrm1 and hrak occur in ROM2/13/21.DAT.",
+   "bounded": "No new element after frame 300.",
+   "reference_rule": "Elements are replaced until hrak."
+  },
+  {
+   "name": "Throne Room cutscene",
+   "file": "ROM/0/74.DAT (file 265)",
+   "routine": "ev1f",
+   "starts": "hut1: continuous, life 0, duration 1",
+   "trigger": "A zone 165 cutscene; ev1f occurs in ROM/20/102.DAT.",
+   "bounded": "hut1 ends after 1 frame.",
+   "reference_rule": "It stands; no stage in the file stops it."
+  },
+  {
+   "name": "Palborough Mines object ksb0",
+   "file": "ROM/0/88.DAT (file 243)",
+   "routine": "ksb0 and ksc0",
+   "starts": "gmb0 at frame 0 and blb0: life 0, duration 100",
+   "trigger": "Routines ints and inte of the same file call it. Which player action starts those was not traced.",
+   "bounded": "Both end after 100 frames.",
+   "reference_rule": "Both stand; no stage in the file stops them."
+  }
+ ],
+ "kuluu_state": {
+  "finding": "Kuluu already has this rule. routine_emit_window returns the source window for a life-0 template (kuluu-next-w7r7.71, 2026-12-12) and for a continuous template (kuluu-next-dwfc.5.38, commit 2b56e2d61, 2026-12-19). The Bead text describes the code before those changes.",
+  "live_evidence": "Reference and Kuluu agree on two duration-0 cases: model 2825 cst1 (life 0) and Pso'Xja b164 brmn (continuous). No observation covers a nonzero duration."
+ },
+ "paired_check": {
+  "case": "Strange Apparatus, event 3",
+  "fixture": "GM character in each client. !pos -494 -4 -100 191, then !cs 3. Leave the event dialog open for at least 12 s.",
+  "reference": "python3 scripts/reference_particle_census.py --port PORT --id yaz1 --elements --routines (and --id naz1)",
+  "kuluu": "python3 artifacts/implement-084c-w498/sample.py KEYDRIVE_PORT '!cs 3' yaz1 14 OUT (agent query particle_census, id yaz1, elements true)",
+  "decides": "From routine frame 484 (yaz1 generator age 450, about 7.5 s after yaz1 starts at 60 frames a second), the rule gives one live yaz1 with an element age below 100 at frame 580. A bounded window gives none. naz1 differs the same way from its age 580.",
+  "risk": "!cs 3 passes no event parameters; if mntr does not start, trade an item to the apparatus."
+ }
+}

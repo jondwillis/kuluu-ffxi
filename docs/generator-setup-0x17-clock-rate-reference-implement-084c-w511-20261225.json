@@ -1,0 +1,665 @@
+{
+  "beads": [
+    "kuluu-next-fk50.138",
+    "kuluu-next-fk50.201"
+  ],
+  "date": "2026-12-25",
+  "actor": "implement-084c-w511",
+  "host": "MacBook",
+  "label": "Static research. No client was launched and no code was compiled for this record.",
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de1, game 30261102_0",
+    "image": "build/reference-november/generated/images/2026-11-02/FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "evidence_root": "artifacts/implement-084c-w511/",
+  "operands": {
+    "+4": "slot, 0 on disk, filled at load",
+    "+8": "keyframe track id",
+    "+12": "curve selector: low nibble 0 is linear, nonzero is eased",
+    "+16": "float, 0 in every shipped record. The 0x17 handler does not read it."
+  },
+  "rule": [
+    "1. Setup opcode 0x17 samples its track at the Vana'diel day fraction on every generator update. The value is a rate in elements per second of 60 frames.",
+    "2. A positive rate sets the period field to trunc(60 / rate), at most 32767, and the count to trunc(rate / 60) in 9 bits. A longer pending wait drops to the new period field.",
+    "3. A rate of 0 or less, or a missing track, sets the pending wait to 32767 on every update. No timed emission can then occur, including the first one.",
+    "4. Live elements keep their life when the rate falls to 0. The generator instance keeps running.",
+    "5. Only a timed generator reads the wait. A generator with element life 0 or the continuous flag emits when it has no live element, whatever the rate is.",
+    "6. Opcode 0x04 has the same effect from life progress. Unlike 0x04, 0x17 has no exception at progress 0 and no authored start value.",
+    "7. Both opcodes pull the wait down on every update. The random part that an emission adds (header variance) therefore never lasts under a positive rate.",
+    "8. A generator with a window stops when its age reaches the window. The test reads no emission count, so a window that ends while the rate is 0 gives no element."
+  ],
+  "reference_code": {
+    "0x17 handler": "0x10049ad4",
+    "0x04 handler": "0x10049a10",
+    "day fraction global": "0x1065DCCC",
+    "linear sampler": "0x10054500",
+    "eased sampler": "0x100547a0",
+    "timed emission": "from 0x1004a62d; the wait test is at 0x1004a688",
+    "end test": "before the emission at 0x1004a595 to 0x1004a5b9 (the update returns done), and after it at 0x1004a7bf to 0x1004a7df",
+    "untimed branch": "0x1004a605 to 0x1004a628; it tests for a live element and skips the wait"
+  },
+  "zhayolm": {
+    "records": "ROM4/0/14.DAT f_ma/weat/{clod,dryw,dust,suny}/kaza. Each emitter has a 0x0A band (500, 0, 0) and one 0x17 record.",
+    "kaz1": {
+      "selector": 1,
+      "track": [
+        [
+          0,
+          0
+        ],
+        [
+          0.013,
+          0.46
+        ],
+        [
+          0.0713,
+          0.46
+        ],
+        [
+          0.0873,
+          0
+        ],
+        [
+          0.4919,
+          0
+        ],
+        [
+          0.5,
+          0.46
+        ],
+        [
+          0.5522,
+          0.46
+        ],
+        [
+          0.5682,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "emits": [
+        "00:00-02:06",
+        "11:48-13:38"
+      ]
+    },
+    "hne1": {
+      "selector": 0,
+      "track": [
+        [
+          0,
+          0
+        ],
+        [
+          0.0175,
+          0
+        ],
+        [
+          0.0297,
+          0.49
+        ],
+        [
+          0.063,
+          0.49
+        ],
+        [
+          0.079,
+          0
+        ],
+        [
+          0.5002,
+          0
+        ],
+        [
+          0.5167,
+          0.49
+        ],
+        [
+          0.5439,
+          0.49
+        ],
+        [
+          0.5599,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "emits": [
+        "00:25-01:54",
+        "12:00-13:26"
+      ]
+    },
+    "agreement": "The reference held one instance of each with 0 live elements at each recorded hour outside these periods, at 40, 170 and 390 yalms.",
+    "prediction": "Inside these periods the reference also shows live kaz1 and hne1 elements. No recording covers one yet."
+  },
+  "kuluu_cause": "ffxi-dat particle_gen.rs did not decode Setup opcode 0x17, so kaz1 and hne1 emitted at their header period all day.",
+  "candidates_ruled_out": {
+    "0x0A distance band": "0 live elements at 40 yalms, inside the 500-yalm band",
+    "routine link or start": "the kaza directory has no routine, and the reference instance runs",
+    "emission window (kuluu-next-l8xvr)": "these are weather generators with no routine stage duration, so the changed window rule does not reach them",
+    "death in the birth update": "not needed; the wait blocks the birth"
+  },
+  "census": {
+    "file": "artifacts/implement-084c-w511/setup-0x17-census.json",
+    "generators_read": 335737,
+    "with_0x17": 439,
+    "timed_particle": 227,
+    "timed_sound": 17,
+    "untimed_particle": 96,
+    "untimed_sound": 99,
+    "note": "All 439 records have the five-word shape and resolve their track in their own directory. The rule changes the 227 timed particle records."
+  },
+  "reach": [
+    {
+      "file": "ROM/156/49.DAT",
+      "directory": "sel_",
+      "track": "bbn5",
+      "element_kind": "0xb",
+      "records": 1,
+      "generators": [
+        "bb03"
+      ],
+      "silent_hours": [],
+      "peak_rate": 38.0,
+      "place": "file id 50746, directory sel_, no zone",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM/342/73.DAT",
+      "directory": "f_hi/weat/*/hota",
+      "track": "htgn",
+      "element_kind": "0xe",
+      "records": 6,
+      "generators": [
+        "ht30",
+        "ht41"
+      ],
+      "silent_hours": [
+        "05:39-20:42"
+      ],
+      "peak_rate": 0.5,
+      "place": "zone 291 Reisenjima",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/0.DAT",
+      "directory": "s_ju/effe/owlb",
+      "track": "tmse",
+      "element_kind": "0x3d",
+      "records": 8,
+      "generators": [
+        "se01",
+        "se02",
+        "se03",
+        "se04",
+        "se05",
+        "se06",
+        "se07",
+        "se08"
+      ],
+      "silent_hours": [
+        "05:31-17:48"
+      ],
+      "peak_rate": 0.1,
+      "place": "zone 1 Phanauet Channel",
+      "kuluu_path": "sound, not started by Kuluu"
+    },
+    {
+      "file": "ROM3/0/0.DAT",
+      "directory": "s_ju/weat/*/hota",
+      "track": "time",
+      "element_kind": "0xb",
+      "records": 50,
+      "generators": [
+        "ht10",
+        "htr1",
+        "htr2",
+        "htr3",
+        "htr4",
+        "htr5",
+        "htr6",
+        "htr7",
+        "htr8",
+        "htr9"
+      ],
+      "silent_hours": [
+        "05:11-18:42"
+      ],
+      "peak_rate": 3.0,
+      "place": "zone 1 Phanauet Channel",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/0.DAT",
+      "directory": "s_ju/weat/*/whtb",
+      "track": "tims",
+      "element_kind": "0x1d",
+      "records": 28,
+      "generators": [
+        "brd1",
+        "brd2",
+        "brd3",
+        "brd4",
+        "brd5",
+        "brd6",
+        "brd7"
+      ],
+      "silent_hours": [
+        "00:00-05:33",
+        "19:12-24:00"
+      ],
+      "peak_rate": 0.2,
+      "place": "zone 1 Phanauet Channel",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/effe/ayuc",
+      "track": "time",
+      "element_kind": "0x1d",
+      "records": 5,
+      "generators": [
+        "ayu1",
+        "ayu2",
+        "ayu3",
+        "ayu4",
+        "ayu5"
+      ],
+      "silent_hours": [
+        "00:00-06:09",
+        "18:07-24:00"
+      ],
+      "peak_rate": 0.13,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/effe/owlb",
+      "track": "tmse",
+      "element_kind": "0x3d",
+      "records": 9,
+      "generators": [
+        "se01",
+        "se02",
+        "se03",
+        "se04",
+        "se05",
+        "se06",
+        "se07",
+        "se08",
+        "se09"
+      ],
+      "silent_hours": [
+        "05:31-17:48"
+      ],
+      "peak_rate": 0.1,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "sound, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/weat/*/hota",
+      "track": "tim2",
+      "element_kind": "0xb",
+      "records": 15,
+      "generators": [
+        "ht10",
+        "htr7",
+        "htr8"
+      ],
+      "silent_hours": [
+        "05:11-18:42"
+      ],
+      "peak_rate": 1.0,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/weat/*/hota",
+      "track": "time",
+      "element_kind": "0xb",
+      "records": 35,
+      "generators": [
+        "htr1",
+        "htr2",
+        "htr3",
+        "htr4",
+        "htr5",
+        "htr6",
+        "htr9"
+      ],
+      "silent_hours": [
+        "05:11-18:42"
+      ],
+      "peak_rate": 1.6,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/weat/*/whtb",
+      "track": "home",
+      "element_kind": "0x1d",
+      "records": 8,
+      "generators": [
+        "brd3",
+        "brd4"
+      ],
+      "silent_hours": [
+        "00:00-15:47",
+        "17:30-24:00"
+      ],
+      "peak_rate": 0.6,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/1.DAT",
+      "directory": "f_ju/weat/*/whtb",
+      "track": "time",
+      "element_kind": "0x1d",
+      "records": 8,
+      "generators": [
+        "brd1",
+        "brd2"
+      ],
+      "silent_hours": [
+        "00:00-05:59",
+        "07:42-24:00"
+      ],
+      "peak_rate": 0.6,
+      "place": "zone 2 Carpenters' Landing",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/6.DAT",
+      "directory": "f_el/effe/hrkb",
+      "track": "tmhk",
+      "element_kind": "0xb",
+      "records": 7,
+      "generators": [
+        "hrk1",
+        "hrk2",
+        "hrk3",
+        "hrk4",
+        "hrk5",
+        "hrk6",
+        "hrk7"
+      ],
+      "silent_hours": [
+        "00:00-05:26",
+        "18:33-24:00"
+      ],
+      "peak_rate": 0.03,
+      "place": "zone 7 Attohwa Chasm",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/6.DAT",
+      "directory": "f_el/effe/hrkb",
+      "track": "tmln",
+      "element_kind": "0x1d",
+      "records": 3,
+      "generators": [
+        "lnc1",
+        "lnc2",
+        "lnc3"
+      ],
+      "silent_hours": [
+        "00:00-04:51",
+        "20:05-24:00"
+      ],
+      "peak_rate": 0.2,
+      "place": "zone 7 Attohwa Chasm",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/7.DAT",
+      "directory": "f_el/effe/hrkb",
+      "track": "tmhk",
+      "element_kind": "0xb",
+      "records": 5,
+      "generators": [
+        "hrk1",
+        "hrk2",
+        "hrk3",
+        "hrk4",
+        "hrk5"
+      ],
+      "silent_hours": [
+        "00:00-05:26",
+        "18:33-24:00"
+      ],
+      "peak_rate": 0.03,
+      "place": "zone 8 Boneyard Gully",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM3/0/7.DAT",
+      "directory": "f_el/effe/hrkb",
+      "track": "tmln",
+      "element_kind": "0x1d",
+      "records": 5,
+      "generators": [
+        "lnc1",
+        "lnc2",
+        "lnc3",
+        "lnc4",
+        "lnc5"
+      ],
+      "silent_hours": [
+        "00:00-04:51",
+        "20:05-24:00"
+      ],
+      "peak_rate": 0.02,
+      "place": "zone 8 Boneyard Gully",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/13.DAT",
+      "directory": "s_gs/effe/krag",
+      "track": "tmgs",
+      "element_kind": "0xb",
+      "records": 1,
+      "generators": [
+        "sol1"
+      ],
+      "silent_hours": [],
+      "peak_rate": 3.0,
+      "place": "zone 60 The Ashu Talif",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/13.DAT",
+      "directory": "s_gs/effe/soul",
+      "track": "gntm",
+      "element_kind": "0xb",
+      "records": 1,
+      "generators": [
+        "ht01"
+      ],
+      "silent_hours": [],
+      "peak_rate": 0.6,
+      "place": "zone 60 The Ashu Talif",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/14.DAT",
+      "directory": "f_ma/weat/*/kaza",
+      "track": "hne1",
+      "element_kind": "0xb",
+      "records": 4,
+      "generators": [
+        "hne1"
+      ],
+      "silent_hours": [
+        "00:00-00:25",
+        "01:54-12:00",
+        "13:26-24:00"
+      ],
+      "peak_rate": 0.49,
+      "place": "zone 61 Mount Zhayolm",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/14.DAT",
+      "directory": "f_ma/weat/*/kaza",
+      "track": "kaz1",
+      "element_kind": "0xb",
+      "records": 4,
+      "generators": [
+        "kaz1"
+      ],
+      "silent_hours": [
+        "02:06-11:48",
+        "13:38-24:00"
+      ],
+      "peak_rate": 0.46,
+      "place": "zone 61 Mount Zhayolm",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/3.DAT",
+      "directory": "t_gu/effe/funs",
+      "track": "ttw1",
+      "element_kind": "0xb",
+      "records": 4,
+      "generators": [
+        "aw01",
+        "aw02",
+        "aw03",
+        "aw04"
+      ],
+      "silent_hours": [
+        "00:00-05:24",
+        "18:32-24:00"
+      ],
+      "peak_rate": 0.52,
+      "place": "zone 50 Aht Urhgan Whitegate",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/0/3.DAT",
+      "directory": "t_gu/effe/funs",
+      "track": "ttw2",
+      "element_kind": "0xb",
+      "records": 1,
+      "generators": [
+        "hmn1"
+      ],
+      "silent_hours": [
+        "00:00-05:36",
+        "18:08-24:00"
+      ],
+      "peak_rate": 1.0,
+      "place": "zone 50 Aht Urhgan Whitegate",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/5/106.DAT",
+      "directory": "wt_c/weat/*/btfl",
+      "track": "itv1",
+      "element_kind": "0x1d",
+      "records": 6,
+      "generators": [
+        "cyo1"
+      ],
+      "silent_hours": [
+        "00:00-05:04",
+        "19:42-24:00"
+      ],
+      "peak_rate": 0.62,
+      "place": "zone 70 Chocobo Circuit",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/5/106.DAT",
+      "directory": "wt_c/weat/*/btfl",
+      "track": "itv2",
+      "element_kind": "0x1d",
+      "records": 6,
+      "generators": [
+        "cyo2"
+      ],
+      "silent_hours": [
+        "00:00-05:04",
+        "19:23-24:00"
+      ],
+      "peak_rate": 0.5,
+      "place": "zone 70 Chocobo Circuit",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/5/106.DAT",
+      "directory": "wt_c/weat/*/btfl",
+      "track": "itv3",
+      "element_kind": "0x1d",
+      "records": 6,
+      "generators": [
+        "cyo3"
+      ],
+      "silent_hours": [
+        "00:00-05:04",
+        "19:23-24:00"
+      ],
+      "peak_rate": 0.36,
+      "place": "zone 70 Chocobo Circuit",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/5/106.DAT",
+      "directory": "wt_c/weat/*/btfl",
+      "track": "itv4",
+      "element_kind": "0x1d",
+      "records": 6,
+      "generators": [
+        "cyo4"
+      ],
+      "silent_hours": [
+        "00:00-05:04",
+        "19:23-24:00"
+      ],
+      "peak_rate": 0.1,
+      "place": "zone 70 Chocobo Circuit",
+      "kuluu_path": "particle, changed"
+    },
+    {
+      "file": "ROM4/5/106.DAT",
+      "directory": "wt_c/weat/*/btfl",
+      "track": "itv5",
+      "element_kind": "0x1d",
+      "records": 12,
+      "generators": [
+        "cyo5",
+        "cyo6"
+      ],
+      "silent_hours": [
+        "05:11-18:32"
+      ],
+      "peak_rate": 0.56,
+      "place": "zone 70 Chocobo Circuit",
+      "kuluu_path": "particle, changed"
+    }
+  ],
+  "reach_note": "Hours use the first record of each track. 'silent_hours' is where both bracketing keys are 0. Outside them the rate also replaces the header period, so the density can change at every hour.",
+  "untimed_reach": "No change: tobi (zones 1 and 2), ups and ayu life-0 emitters, newm miz2, dryw/dis1 of zone 61, and the seso and musi sounds.",
+  "matched_rows_to_recheck": "A text search of docs/parity-scorecard for the reached emitter and directory names found only the Mount Zhayolm ridge row, which is different. That search does not cover rows that show a reached zone without naming an emitter. The matched character selection falcon rows use generator lin2, which has no 0x17 record. What sel_ bb03 draws was not checked.",
+  "sound": {
+    "rule": "One generator update serves every element kind. The kind decides only what an emission creates. A sound generator therefore reads the rate, parks its wait and shortens it exactly as a particle generator does.",
+    "playing_call": "The rate handler writes only the period, the count and the wait. It does not touch live elements, so a call that already plays continues when the rate falls to 0. An owl element has a life of 800 frames.",
+    "owls": "se01 to se09 in effe/owlb. They are one-shots (se 2123 to 2126) with header variance 430. Track tmse is eased: 0.1 per second at midnight, 0 from 05:31 to 17:48. At 0.1 per second a call starts about every 600 frames of 1/60 s, or 10 s.",
+    "zone_1": "The 8 owls of zone 1 have attach words 0x0004 and 0x0001, not a zone placement. Kuluu's zone sound path does not start attached zone generators, so these owls are silent at every hour.",
+    "clock": "Kuluu steps the wait of zone sounds without a 0x17 record at 30 frames per second. The reference steps every generator wait at 60 per second. Kuluu's other timed zone sounds then call half as often. That is a static finding and was not changed here."
+  },
+  "unverified": [
+    "The Kuluu change and its tests are not compiled.",
+    "No live reference reading inside an emission period exists."
+  ]
+}

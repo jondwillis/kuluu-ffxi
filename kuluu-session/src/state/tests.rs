@@ -3855,6 +3855,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::PlayerSearch { .. } => (),
         AgentCommand::PlayerCriterionSearch { .. } => (),
+        AgentCommand::PlayerRefinedSearch { .. } => (),
         AgentCommand::PlayerMonstrositySearch { .. } => (),
         AgentCommand::PlayerSearchEmptyList { .. } => (),
         AgentCommand::PlayerSearchIds { .. } => (),
@@ -4148,6 +4149,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::WeatherUpdated { .. } => (),
         AgentEvent::ZoneRoutineStart { .. } => (),
         AgentEvent::ActorRoutineStart { .. } => (),
+        AgentEvent::ActorPop { .. } => (),
         AgentEvent::ChocoboDigStart { .. } => (),
         AgentEvent::MagicRoutineStart { .. } => (),
         AgentEvent::SynthesisEffectStart { .. } => (),
@@ -4231,6 +4233,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EngageRefused { .. } => (),
         AgentEvent::Knockbacks { .. } => (),
         AgentEvent::FollowUpSwings { .. } => (),
+        AgentEvent::ResultReactions { .. } => (),
         AgentEvent::AdditionalEffect(_) => (),
         AgentEvent::CombatPopups { .. } => (),
         AgentEvent::FishingCast { .. } => (),
@@ -8785,4 +8788,23 @@ fn an_unkept_door_keeps_its_server_status_after_the_event_end() {
         door_animation(&end_an_event_that_opens_a_door(false)),
         ffxi_proto::decode::animation::CLOSE_DOOR
     );
+}
+
+#[test]
+fn connected_before_login_leaves_the_zone_unknown() {
+    let mut state = SessionState::default();
+    let connected = |zone_id| AgentEvent::Connected {
+        account_id: 0,
+        char_id: 7,
+        character: "Tester".into(),
+        zone_id,
+    };
+    state.apply_event(&connected(0));
+    assert_eq!(state.zone_id, None);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).zone_id,
+        None
+    );
+    state.apply_event(&connected(230));
+    assert_eq!(state.zone_id, Some(230));
 }

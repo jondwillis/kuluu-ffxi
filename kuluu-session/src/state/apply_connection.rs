@@ -31,7 +31,7 @@ impl SessionState {
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
-                if !same_character || replaced_account || self.zone_id != Some(*zone_id) {
+                if !same_character || replaced_account || self.zone_id.unwrap_or(0) != *zone_id {
                     self.clear_magic_mode_receipts();
                     self.clear_self_effect_receipt();
                     self.clear_spell_recasts();
@@ -44,7 +44,7 @@ impl SessionState {
                 };
                 self.char_id = Some(*char_id);
                 self.character = Some(character.clone());
-                self.zone_id = Some(*zone_id);
+                self.zone_id = (*zone_id != 0).then_some(*zone_id); // 0: 0x00A not seen yet
                 true
             }
             AgentEvent::StageChanged { stage } => {
@@ -395,6 +395,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. } => false,
@@ -501,6 +502,7 @@ impl SessionState {
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
             AgentEvent::ZoneRoutineStart { .. }
             | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::ActorPop { .. }
             | AgentEvent::ChocoboDigStart { .. }
             | AgentEvent::MagicRoutineStart { .. }
             | AgentEvent::SynthesisEffectStart { .. }

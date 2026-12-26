@@ -1028,6 +1028,12 @@ pub struct ParticleGeneratorDef {
     /// [`emission_from_rate`]). `None` keeps the header's fixed period and count.
     pub emission_rate_track: Option<[u8; 4]>,
 
+    /// Section 1 generator-level updater 0x17: the keyframe track that sets the emission rate,
+    /// in particles per second, from the Vana'diel day fraction (see [`emission_from_rate`]).
+    /// `None` keeps the header's fixed period and count.
+    pub clock_emission_rate_track: Option<[u8; 4]>,
+    pub clock_emission_rate_curve: KeyFrameCurve,
+
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
     // stops following the generator (research/xim Particle.kt updateAssociatedPosition /
@@ -1392,6 +1398,49 @@ pub fn emission_from_rate(rate: f32) -> Option<(f32, u32)> {
     Some((period_field + 1.0, count))
 }
 
+/// The emission rate that the Setup opcode 0x17 track gives at `day_fraction`, for particle and
+/// sound generators alike. `named` is the track the record names and `track` is that track after
+/// lookup; a missing track is a rate of zero. `None` when there is no record, or for an
+/// `untimed` generator (life 0 or continuous), which never reads its wait
+/// (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
+pub fn clock_emission_rate(
+    named: Option<[u8; 4]>,
+    untimed: bool,
+    track: Option<&KeyFrameTrack>,
+    day_fraction: f32,
+) -> Option<f32> {
+    if named.is_none() || untimed {
+        return None;
+    }
+    Some(track.map_or(0.0, |track| track.sample(day_fraction)))
+}
+
+/// The emission timing that a rate track drives.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EmissionTiming {
+    pub frames_per_emission: f32,
+    pub particles_per_emission: u32,
+    /// The frames until the next emission, with its random part.
+    pub wait_frames: f32,
+}
+
+impl EmissionTiming {
+    /// Applies one update's rate, in emissions per second (see [`emission_from_rate`]). A
+    /// positive rate pulls a longer wait down to the period. Any other rate parks the wait.
+    /// Returns whether the rate lets the generator emit.
+    pub fn set_rate(&mut self, rate: f32) -> bool {
+        const PARKED_WAIT_FRAMES: f32 = 32767.0;
+        let Some((frames_per_emission, particles_per_emission)) = emission_from_rate(rate) else {
+            self.wait_frames = PARKED_WAIT_FRAMES;
+            return false;
+        };
+        self.frames_per_emission = frames_per_emission;
+        self.particles_per_emission = particles_per_emission;
+        self.wait_frames = self.wait_frames.min(frames_per_emission);
+        true
+    }
+}
+
 // each frame the camera-eye distance to the generator is tested against `fpos[1]` (0 defers to
 // XiZone::GetDrawDistance) and `fpos[2]`; out of range, the rest of the generator's update
 // script (its emission among it) is skipped for the frame, and with `pos[3] & 1` the generator
@@ -1477,6 +1526,9 @@ const SEC1_OPCODE_ASSOCIATION: u8 = 0x11;
 const SEC1_OPCODE_EMISSION_RATE: u8 = 0x04;
 /// The opcode word, the leading zero and the keyframe id; shorter 0x04 blocks name no track.
 const EMISSION_RATE_MIN_WORDS: usize = 3;
+const SEC1_OPCODE_CLOCK_EMISSION_RATE: u8 = 0x17;
+/// The opcode word, the leading zero, the keyframe id and the curve selector.
+const CLOCK_EMISSION_RATE_MIN_WORDS: usize = 4;
 // docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
 // a track-slot word, the track name, a selector byte and an authored initial value.
 const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
@@ -1727,6 +1779,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) emit_cull: Option<EmitCull>,
     pub(crate) association: Option<AssociationFollow>,
     pub(crate) emission_rate_track: Option<[u8; 4]>,
+    pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
+    pub(crate) clock_emission_rate_curve: KeyFrameCurve,
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -1964,6 +2018,8 @@ impl ParticleGeneratorDef {
             emit_cull: s.emit_cull,
             association: s.association,
             emission_rate_track: s.emission_rate_track,
+            clock_emission_rate_track: s.clock_emission_rate_track,
+            clock_emission_rate_curve: s.clock_emission_rate_curve,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -3172,6 +3228,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emit_cull = None;
     let mut association = None;
     let mut emission_rate_track = None;
+    let mut clock_emission_rate_track = None;
+    let mut clock_emission_rate_curve = KeyFrameCurve::Linear;
     let mut rate_track: Option<ParticleRateTrack> = None;
     let mut rate_records = 0usize;
     let mut sec1_terminated = false;
@@ -3218,6 +3276,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                             qualified: u32_le(body, payload) == 0,
                         });
                     }
+                }
+                // docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json
+                SEC1_OPCODE_CLOCK_EMISSION_RATE if size_words >= CLOCK_EMISSION_RATE_MIN_WORDS => {
+                    clock_emission_rate_track = track_id(body, payload + 4);
+                    clock_emission_rate_curve =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
@@ -3405,6 +3469,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             emit_cull,
             association,
             emission_rate_track,
+            clock_emission_rate_track,
+            clock_emission_rate_curve,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -3546,6 +3612,10 @@ pub struct SoundGeneratorDef {
     /// (research/xim ParticleGeneratorParser.kt — audioConfiguration.volumeMultiplier).
     pub tod_volume_track: Option<[u8; 4]>,
 
+    /// Section 1 updater 0x17, as [`ParticleGeneratorDef::clock_emission_rate_track`].
+    pub clock_emission_rate_track: Option<[u8; 4]>,
+    pub clock_emission_rate_curve: KeyFrameCurve,
+
     /// sec2 0x6B — the Sph rail resource (chunk kind 0x4A) whose nearest point to the camera eye
     /// is this emitter's attenuation origin. No parser for that chunk exists yet, so the engine
     /// falls back to the generator origin and diagnostics records the gap.
@@ -3594,6 +3664,8 @@ impl SoundGeneratorDef {
             position_fit_factor: s.position_fit_factor,
             model_fit_factor: s.model_fit_factor,
             tod_volume_track: s.tod_volume_track,
+            clock_emission_rate_track: s.clock_emission_rate_track,
+            clock_emission_rate_curve: s.clock_emission_rate_curve,
             path_ref: s.sound_path_ref,
         }
     }
@@ -7862,6 +7934,39 @@ mod tests {
         assert_eq!(def.emission_rate_track, None);
     }
 
+    // Mount Zhayolm `kaz1` ships `17 05 00 00 | 0 | "kaz1" | 1 | 0.0f` and `hne1` the same record
+    // with selector 0.
+    #[test]
+    fn clock_emission_rate_reads_the_track_id_and_curve_from_a_section_1_block() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let parse = |sec1: &[u8]| {
+            ParticleGeneratorDef::parse(&with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), sec1))
+                .unwrap()
+                .unwrap()
+        };
+        for (track, selector, curve) in [
+            (*b"kaz1", 1u32, KeyFrameCurve::Eased),
+            (*b"hne1", 0, KeyFrameCurve::Linear),
+        ] {
+            let mut p = Vec::new();
+            p.extend_from_slice(&0u32.to_le_bytes());
+            p.extend_from_slice(&track);
+            p.extend_from_slice(&selector.to_le_bytes());
+            p.extend_from_slice(&0.0f32.to_le_bytes());
+            let mut sec1 = op(SEC1_OPCODE_CLOCK_EMISSION_RATE, 5, &p);
+            sec1.extend(op(OPCODE_END, 0, &[]));
+            let def = parse(&sec1);
+            assert_eq!(def.clock_emission_rate_track, Some(track));
+            assert_eq!(def.clock_emission_rate_curve, curve);
+            assert_eq!(def.emission_rate_track, None);
+            assert_eq!(def.rate_track, None);
+        }
+
+        let mut short = op(SEC1_OPCODE_CLOCK_EMISSION_RATE, 2, &[0; 4]);
+        short.extend(op(OPCODE_END, 0, &[]));
+        assert_eq!(parse(&short).clock_emission_rate_track, None);
+    }
+
     #[test]
     fn emission_from_rate_sets_period_and_count_from_particles_per_second() {
         // 20/s: period field trunc(60/20) = 3, so a 4-frame period; count trunc(20/60) = 0.
@@ -7877,6 +7982,52 @@ mod tests {
         assert_eq!(emission_from_rate(0.0), None);
         assert_eq!(emission_from_rate(-1.0), None);
         assert_eq!(emission_from_rate(f32::NAN), None);
+    }
+
+    #[test]
+    fn a_rate_sets_the_timing_and_only_shortens_the_wait() {
+        let timing = EmissionTiming {
+            frames_per_emission: 600.0,
+            particles_per_emission: 3,
+            wait_frames: 1000.0,
+        };
+        let mut rated = timing;
+        assert!(rated.set_rate(0.1));
+        // trunc(60 / 0.1) is 599 or 600 in f32, plus one frame.
+        let (period, count) = emission_from_rate(0.1).unwrap();
+        assert_eq!(
+            (rated.frames_per_emission, rated.wait_frames),
+            (period, period)
+        );
+        assert_eq!((rated.particles_per_emission, count), (0, 0));
+
+        let mut due_soon = EmissionTiming {
+            wait_frames: 5.0,
+            ..timing
+        };
+        assert!(due_soon.set_rate(0.1));
+        assert_eq!(due_soon.wait_frames, 5.0);
+
+        let mut parked = timing;
+        assert!(!parked.set_rate(0.0));
+        assert_eq!(parked.wait_frames, 32767.0);
+        assert_eq!(parked.frames_per_emission, 600.0, "the period holds");
+    }
+
+    #[test]
+    fn a_clock_rate_needs_a_record_and_a_timed_generator() {
+        let track = KeyFrameTrack {
+            points: vec![(0.0, 2.0), (1.0, 2.0)],
+            curve: KeyFrameCurve::Linear,
+        };
+        let named = Some(*b"tmse");
+        assert_eq!(
+            clock_emission_rate(named, false, Some(&track), 0.5),
+            Some(2.0)
+        );
+        assert_eq!(clock_emission_rate(named, false, None, 0.5), Some(0.0));
+        assert_eq!(clock_emission_rate(None, false, None, 0.5), None);
+        assert_eq!(clock_emission_rate(named, true, Some(&track), 0.5), None);
     }
 
     fn rate_record(slot: u32, track: &[u8; 4], selector: u8, initial: f32) -> Vec<u8> {

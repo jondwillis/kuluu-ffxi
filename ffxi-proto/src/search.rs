@@ -887,9 +887,8 @@ fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, Searc
     Ok(players)
 }
 
-/// The conditions a player search combines: the job, level and name of
-/// `/sea <job> <min>-<max> <name>`, and the race and master level a refine
-/// choice adds.
+/// Job, level and name conditions of a player search, as
+/// `/sea <job> <min>-<max> <name>` sends them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PlayerSearchFilter {
     /// A job id: 1 WAR through 22 RUN. Ids 1, 3 and 20 were captured.
@@ -899,10 +898,6 @@ pub struct PlayerSearchFilter {
     pub levels: Option<(u8, u8)>,
     /// A player name or the start of one, as typed.
     pub name: Option<String>,
-    /// The master level range, minimum first.
-    pub master_levels: Option<(u8, u8)>,
-    /// The race, as its row index from Hume to Galka.
-    pub race: Option<u8>,
 }
 
 /// One criterion of a Search row, asked of the current area. The encodings come
@@ -922,8 +917,10 @@ pub enum SearchCriterion {
     Request,
     /// The Unity leader id, 1 through 11.
     Unity(u8),
-    /// The id of the equipped linkshell.
+    /// The id of the linkshell equipped in the first slot.
     Linkshell(u32),
+    /// The id of the linkshell equipped in the second slot.
+    Linkshell2(u32),
     /// Monstrosity's Current Area. Its other two rows are
     /// [`PlayerSearchRequest::MonstrosityRegion`] and
     /// [`PlayerSearchRequest::MonstrosityAllAreas`].
@@ -984,6 +981,9 @@ pub enum PlayerSearchRequest {
     /// (`testdata/search/player_search_request_list.hex`). An empty list is
     /// sent too, and its answer has no rows.
     RequestList(Vec<String>),
+    /// Several conditions in one query, as a refine choice sends the last
+    /// query's with its own.
+    Combined(Box<SearchConditionSet>),
 }
 
 impl PlayerSearchRequest {
@@ -1004,6 +1004,16 @@ impl PlayerSearchRequest {
         (zone < ZONE_FIELD_LIMIT).then_some(Self::Criterion { zone, criterion })
     }
 
+    /// The request for `set`, or `None` for a zone id the field cannot hold.
+    pub fn combined(set: SearchConditionSet) -> Option<Self> {
+        let fits = match &set.reach {
+            SearchReach::Zone(zone) => *zone < ZONE_FIELD_LIMIT,
+            SearchReach::Zones(zones) => zones.iter().all(|zone| *zone < ZONE_FIELD_LIMIT),
+            SearchReach::Everywhere => true,
+        };
+        fits.then(|| Self::Combined(Box::new(set)))
+    }
+
     /// True when the query fits the fixed 76-byte frame every capture used.
     /// A longer query, such as a region of sixteen zones, has no observed
     /// frame.
@@ -1011,9 +1021,14 @@ impl PlayerSearchRequest {
         self.wire().1.len() <= PLAYER_SEARCH_MAX_CONDITIONS
     }
 
-    /// The bytes a [`Self::RequestList`] appends to its conditions.
+    /// The bytes a query for held requests appends to its conditions.
     fn name_list(&self) -> Vec<u8> {
-        let Self::RequestList(names) = self else {
+        let names = match self {
+            Self::RequestList(names) => Some(names),
+            Self::Combined(set) => set.held_requests.as_ref(),
+            _ => None,
+        };
+        let Some(names) = names else {
             return Vec::new();
         };
         let names = &names[..names.len().min(REQUEST_LIST_MAX)];
@@ -1092,8 +1107,186 @@ impl PlayerSearchRequest {
                 bits.flags2(flags, u32::from(flags));
                 (TCP_SEARCH_ALL, bits.into_header())
             }
+            Self::Combined(set) => (set.request_type(), set.condition_bytes()),
         }
     }
+}
+
+/// Where a combined search looks.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum SearchReach {
+    /// One zone, sent as the current-area request.
+    Zone(u16),
+    /// A region's zones.
+    Zones(Vec<u16>),
+    #[default]
+    Everywhere,
+}
+
+/// Every condition of one player search. The entry order and encodings are the
+/// ones recorded in
+/// docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct SearchConditionSet {
+    pub reach: SearchReach,
+    /// A query that names no zone still ends its condition list, as `/sea all`
+    /// does. A query with zones always ends it.
+    pub end_tag: bool,
+    pub name: Option<String>,
+    pub levels: Option<(u8, u8)>,
+    pub master_levels: Option<(u8, u8)>,
+    pub job: Option<u8>,
+    pub race: Option<u8>,
+    pub country: Option<u8>,
+    /// The mask of the search-flags condition.
+    pub flags_mask: u16,
+    /// The player flags the search asks for.
+    pub flags: u32,
+    pub rank: Option<u8>,
+    pub linkshell: Option<u32>,
+    pub linkshell2: Option<u32>,
+    pub comment: Option<crate::map::search_comment::Genre>,
+    /// The names of the held requests, for a query of the View Request list.
+    pub held_requests: Option<Vec<String>>,
+}
+
+impl SearchConditionSet {
+    /// Adds `criterion`, replacing an earlier value of the same condition.
+    pub fn add(&mut self, criterion: SearchCriterion) {
+        match criterion {
+            SearchCriterion::Country(nation) => self.country = Some(nation),
+            SearchCriterion::Race(race) => self.race = Some(race),
+            SearchCriterion::MasterLevels(min, max) => self.set_master_levels((min, max)),
+            SearchCriterion::Rank(rank) => self.rank = Some(rank),
+            SearchCriterion::Request => self.flags |= REQUEST_SEARCH_FLAG,
+            SearchCriterion::Unity(leader) => {
+                self.flags =
+                    (self.flags & !UNITY_SEARCH_MASK) | (u32::from(leader) << UNITY_SEARCH_SHIFT);
+            }
+            SearchCriterion::Monstrosity => self.flags |= MONSTROSITY_SEARCH_FLAG,
+            SearchCriterion::Linkshell(id) => self.linkshell = Some(id),
+            SearchCriterion::Linkshell2(id) => self.linkshell2 = Some(id),
+            SearchCriterion::Comment(genre) => self.comment = Some(genre),
+        }
+    }
+
+    /// Level and master level share one range: with both conditions present,
+    /// each carries the range set last.
+    pub fn set_levels(&mut self, range: (u8, u8)) {
+        self.levels = Some(range);
+        if self.master_levels.is_some() {
+            self.master_levels = Some(range);
+        }
+    }
+
+    /// As [`Self::set_levels`], for the master level.
+    pub fn set_master_levels(&mut self, range: (u8, u8)) {
+        self.master_levels = Some(range);
+        if self.levels.is_some() {
+            self.levels = Some(range);
+        }
+    }
+
+    /// Keeps only the players the server flags as muted.
+    pub fn ask_muted(&mut self) {
+        self.flags |= MUTED_SEARCH_FLAG;
+    }
+
+    pub fn asks_muted(&self) -> bool {
+        self.flags & MUTED_SEARCH_FLAG != 0
+    }
+
+    /// Keeps only the players seeking a party or in auto-party.
+    pub fn ask_seekers(&mut self) {
+        self.flags_mask |= SEEKER_FLAGS;
+        self.flags |= u32::from(SEEKER_FLAGS);
+    }
+
+    pub fn asks_seekers(&self) -> bool {
+        self.flags_mask & SEEKER_FLAGS != 0
+    }
+
+    fn request_type(&self) -> u8 {
+        let name_alone = self.name.is_some()
+            && *self
+                == Self {
+                    name: self.name.clone(),
+                    ..Self::default()
+                };
+        match self.reach {
+            SearchReach::Zone(_) => TCP_SEARCH,
+            _ if name_alone => PLAYER_SEARCH_NAME_TYPE,
+            _ => TCP_SEARCH_ALL,
+        }
+    }
+
+    fn condition_bytes(&self) -> Vec<u8> {
+        let mut bits = ConditionBits::empty();
+        match &self.name {
+            Some(name) => bits.name(name),
+            None => bits.push(0, 7),
+        }
+        if let Some(range) = self.levels {
+            bits.range(condition_tag::LEVELS, range);
+        }
+        if let Some(range) = self.master_levels {
+            bits.range(condition_tag::MASTER_LEVELS, range);
+        }
+        if let Some(job) = self.job {
+            bits.entry(condition_tag::JOB, 5, u32::from(job));
+        }
+        if let Some(race) = self.race {
+            bits.entry(condition_tag::RACE, 4, u32::from(race));
+        }
+        if let Some(nation) = self.country {
+            bits.entry(condition_tag::NATION, 2, u32::from(nation));
+        }
+        let zones = match &self.reach {
+            SearchReach::Zone(zone) => std::slice::from_ref(zone),
+            SearchReach::Zones(zones) => zones.as_slice(),
+            SearchReach::Everywhere => &[],
+        };
+        for zone in zones {
+            bits.entry(condition_tag::AREA, 10, u32::from(*zone));
+        }
+        if self.end_tag || !zones.is_empty() {
+            bits.push(condition_tag::END, 7);
+        }
+        // The search-flags condition is split: its mask comes before the rank
+        // and linkshell fields, its value after them.
+        let flagged = self.flags != 0 || self.flags_mask != 0;
+        if flagged {
+            bits.entry(condition_tag::FLAGS2, 16, u32::from(self.flags_mask));
+        }
+        if let Some(rank) = self.rank {
+            bits.range(condition_tag::RANK, (rank, rank));
+        }
+        if let Some(id) = self.linkshell {
+            bits.push(condition_tag::LINKSHELL, 5);
+            bits.push(id, 32);
+        }
+        if let Some(id) = self.linkshell2 {
+            bits.push(condition_tag::LINKSHELL_2, 5);
+            bits.push(id, 32);
+        }
+        if let Some(genre) = self.comment {
+            bits.push(condition_tag::COMMENT, 5);
+            bits.push(comment_category(genre), 32);
+        }
+        if flagged {
+            bits.push(u32::from(player_tag::FLAGS2), 5);
+            bits.push(self.flags, 32);
+        }
+        if self.held_requests.is_some() {
+            bits.push(condition_tag::REQUEST_LIST, 5);
+        }
+        bits.into_header()
+    }
+}
+
+/// The 32-bit comment category of `genre`.
+fn comment_category(genre: crate::map::search_comment::Genre) -> u32 {
+    (genre.index() as u32 + 1) << 4
 }
 
 /// TCP_ID_LIST: the search server answers with the listed characters.
@@ -1148,6 +1341,8 @@ mod condition_tag {
     pub const RANK: u32 = 65;
     /// A 32-bit linkshell id. Its tag is five bits wide.
     pub const LINKSHELL: u32 = 11;
+    /// The second slot's 32-bit linkshell id. Its tag is five bits wide.
+    pub const LINKSHELL_2: u32 = 19;
     /// A 32-bit comment category. Its tag is five bits wide.
     pub const COMMENT: u32 = 17;
 }
@@ -1157,12 +1352,16 @@ mod condition_tag {
 const REQUEST_SEARCH_FLAG: u32 = 0x1000_0000;
 const MONSTROSITY_SEARCH_FLAG: u32 = 0x0030_0000;
 const UNITY_SEARCH_SHIFT: u32 = 22;
+/// The four bits a Unity leader id takes.
+const UNITY_SEARCH_MASK: u32 = 0xF << UNITY_SEARCH_SHIFT;
+/// The player flags Find Member asks for.
+const SEEKER_FLAGS: u16 = player_flag::SEEKING_PARTY | player_flag::AUTO_PARTY;
 
 /// The condition bits of a player-search query, most significant bit first:
 /// a name entry or seven zero bits, then entries of a 7-bit tag and a
 /// tag-specific value, then the end tag, zero-padded to a byte. Observed entry
-/// order is name, levels, job, then areas, and name, master level, job, race,
-/// then areas. No capture orders levels against master level or race.
+/// order is name, levels, job, then areas. [`SearchConditionSet`] carries the
+/// order of a query with every kind of condition.
 struct ConditionBits {
     bytes: Vec<u8>,
     used: usize,
@@ -1179,7 +1378,7 @@ impl ConditionBits {
     }
 
     /// The query up to its area entries: the name, or the seven zero bits
-    /// sent without one, then the levels, master level, job and race.
+    /// sent without one, then the levels and the job.
     fn filtered(filter: &PlayerSearchFilter) -> Self {
         let mut bits = Self::empty();
         match &filter.name {
@@ -1193,18 +1392,8 @@ impl ConditionBits {
                 u32::from(min) << 8 | u32::from(max),
             );
         }
-        if let Some((min, max)) = filter.master_levels {
-            bits.entry(
-                condition_tag::MASTER_LEVELS,
-                16,
-                u32::from(min) << 8 | u32::from(max),
-            );
-        }
         if let Some(job) = filter.job {
             bits.entry(condition_tag::JOB, 5, u32::from(job));
-        }
-        if let Some(race) = filter.race {
-            bits.entry(condition_tag::RACE, 4, u32::from(race));
         }
         bits
     }
@@ -1251,9 +1440,13 @@ impl ConditionBits {
                 bits.push(condition_tag::LINKSHELL, 5);
                 bits.push(shell_id, 32);
             }
+            SearchCriterion::Linkshell2(shell_id) => {
+                bits.push(condition_tag::LINKSHELL_2, 5);
+                bits.push(shell_id, 32);
+            }
             SearchCriterion::Comment(genre) => {
                 bits.push(condition_tag::COMMENT, 5);
-                bits.push((genre.index() as u32 + 1) << 4, 32);
+                bits.push(comment_category(genre), 32);
             }
         }
         bits.into_header()
@@ -1291,6 +1484,11 @@ impl ConditionBits {
             self.bytes[last] |= bit << (7 - self.used % 8);
             self.used += 1;
         }
+    }
+
+    /// An entry of two eight-bit ends, minimum first.
+    fn range(&mut self, tag: u32, (min, max): (u8, u8)) {
+        self.entry(tag, 16, u32::from(min) << 8 | u32::from(max));
     }
 
     fn entry(&mut self, tag: u32, width: usize, value: u32) {
@@ -2163,53 +2361,208 @@ mod tests {
         assert_eq!(page.players[0].name, "Surveyfoun");
     }
 
+    /// The reference's requests of
+    /// docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json:
+    /// each condition set must reproduce its recorded bytes and request type.
+    fn assert_set_bytes(set: &SearchConditionSet, request_type: u8, recorded: &str) {
+        let request = PlayerSearchRequest::combined(set.clone()).unwrap();
+        let (sent_type, conditions) = request.wire();
+        let sent: String = conditions.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(
+            (sent_type, sent.as_str()),
+            (request_type, recorded),
+            "{set:?}"
+        );
+        assert!(request.fits_frame(), "{set:?}");
+    }
+
+    const REFINE_ZONE: u16 = 230;
+    const REFINE_REGION: [u16; 4] = [233, 232, 231, 230];
+    const WAR: u8 = 1;
+    const MNK: u8 = 2;
+    const PLD: u8 = 7;
+    const ELVAAN: u8 = 1;
+
+    fn here() -> SearchConditionSet {
+        SearchConditionSet {
+            reach: SearchReach::Zone(REFINE_ZONE),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn refine_rows_add_to_the_current_area_in_the_recorded_order() {
+        use crate::map::search_comment::Genre;
+        let mut set = here();
+        set.add(SearchCriterion::Country(0));
+        assert_set_bytes(&set, TCP_SEARCH, "00240a7304");
+        set.set_levels((10, 10));
+        assert_set_bytes(&set, TCP_SEARCH, "004428284814e608");
+        set.add(SearchCriterion::Rank(2));
+        assert_set_bytes(&set, TCP_SEARCH, "004428284814e609040808");
+        set.add(SearchCriterion::Request);
+        assert_set_bytes(&set, TCP_SEARCH, "004428284814e6086400020810158400000000");
+        set.add(SearchCriterion::Linkshell(5));
+        assert_set_bytes(
+            &set,
+            TCP_SEARCH,
+            "004428284814e608640002081012c00000016c20000000",
+        );
+        set.add(SearchCriterion::Linkshell2(7));
+        assert_set_bytes(
+            &set,
+            TCP_SEARCH,
+            "004428284814e608640002081012c0000001660000000f6100000000",
+        );
+        set.add(SearchCriterion::Comment(Genre::ExpParty));
+        assert_set_bytes(
+            &set,
+            TCP_SEARCH,
+            "004428284814e608640002081012c0000001660000000f100000010b0800000000",
+        );
+
+        let mut set = here();
+        set.job = Some(WAR);
+        assert_set_bytes(&set, TCP_SEARCH, "0034214e6080");
+        set.add(SearchCriterion::Country(0));
+        assert_set_bytes(&set, TCP_SEARCH, "00342240a73040");
+        set.add(SearchCriterion::Rank(2));
+        assert_set_bytes(&set, TCP_SEARCH, "00342240a73048204040");
+    }
+
+    #[test]
+    fn level_and_master_level_carry_the_range_set_last() {
+        let mut set = here();
+        set.set_levels((5, 10));
+        assert_set_bytes(&set, TCP_SEARCH, "0044142829cc10");
+        set.set_master_levels((0, 0));
+        assert_set_bytes(&set, TCP_SEARCH, "00440000e80000539820");
+        set.add(SearchCriterion::Race(ELVAAN));
+        assert_set_bytes(&set, TCP_SEARCH, "00440000e80001510a7304");
+
+        let mut set = here();
+        set.add(SearchCriterion::Race(ELVAAN));
+        assert_set_bytes(&set, TCP_SEARCH, "0054429cc100");
+        set.set_master_levels((0, 0));
+        assert_set_bytes(&set, TCP_SEARCH, "00740000a885398200");
+        set.set_levels((5, 10));
+        assert_set_bytes(&set, TCP_SEARCH, "00441428e82851510a7304");
+    }
+
+    #[test]
+    fn a_name_and_a_second_job_keep_the_recorded_bytes() {
+        let mut set = here();
+        set.job = Some(MNK);
+        assert_set_bytes(&set, TCP_SEARCH, "0034414e6080");
+        set.name = Some("Lobbyrtwo".into());
+        assert_set_bytes(&set, TCP_SEARCH, "02999bf162f3cba77de34414e608");
+        set.job = Some(PLD);
+        assert_set_bytes(&set, TCP_SEARCH, "02999bf162f3cba77de34e14e608");
+    }
+
+    #[test]
+    fn all_areas_and_region_queries_take_conditions() {
+        let mut set = SearchConditionSet::default();
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00");
+        set.add(SearchCriterion::Race(ELVAAN));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "005440");
+        set.set_master_levels((0, 0));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00740000a880");
+
+        let mut set = SearchConditionSet {
+            reach: SearchReach::Zones(REFINE_REGION.to_vec()),
+            ..Default::default()
+        };
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0014e90a740539c29cc100");
+        set.add(SearchCriterion::Race(ELVAAN));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0054429d214e80a738539820");
+        set.job = Some(WAR);
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0034254429d214e80a7385398200");
+    }
+
+    #[test]
+    fn word_searches_mute_list_requests_and_find_member_keep_their_conditions() {
+        let mut set = SearchConditionSet {
+            end_tag: true,
+            ..Default::default()
+        };
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0010");
+        let mut unity = set.clone();
+        unity.add(SearchCriterion::Unity(1));
+        assert_set_bytes(&unity, TCP_SEARCH_ALL, "0010c800058010000000");
+        set.job = Some(WAR);
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00342100");
+
+        let mut set = SearchConditionSet {
+            end_tag: true,
+            job: Some(WAR),
+            ..Default::default()
+        };
+        set.set_levels((1, 10));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00440428684200");
+        set.add(SearchCriterion::Race(ELVAAN));
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00440428684a8840");
+
+        let mut set = SearchConditionSet::default();
+        set.ask_muted();
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00640002c400000000");
+        set.job = Some(WAR);
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "00342640002c40000000");
+
+        let mut set = SearchConditionSet {
+            held_requests: Some(Vec::new()),
+            ..Default::default()
+        };
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0180");
+        set.job = Some(WAR);
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "003438");
+        assert_eq!(
+            PlayerSearchRequest::combined(set).unwrap().name_list(),
+            [0, 0]
+        );
+
+        let mut set = SearchConditionSet {
+            reach: SearchReach::Zones(REFINE_REGION.to_vec()),
+            ..Default::default()
+        };
+        set.ask_seekers();
+        assert_set_bytes(&set, TCP_SEARCH_ALL, "0014e90a740539c29cc10cc0105800020080");
+        set.job = Some(WAR);
+        assert_set_bytes(
+            &set,
+            TCP_SEARCH_ALL,
+            "0034214e90a740539c29cc10cc01058000200800",
+        );
+    }
+
+    /// The Search rows' linkshell requests and a comment category.
+    #[test]
+    fn single_criteria_in_a_condition_set_replay_the_recorded_bytes() {
+        use crate::map::search_comment::Genre;
+        for (criterion, recorded) in [
+            (SearchCriterion::Linkshell(5), "0014e608b000000050"),
+            (SearchCriterion::Linkshell2(7), "0014e6093000000070"),
+            (
+                SearchCriterion::Comment(Genre::BattleContent),
+                "0014e6091000000200",
+            ),
+        ] {
+            let request = PlayerSearchRequest::criterion(REFINE_ZONE, criterion).unwrap();
+            let (request_type, conditions) = request.wire();
+            let sent: String = conditions.iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!((request_type, sent.as_str()), (TCP_SEARCH, recorded));
+            let mut set = here();
+            set.add(criterion);
+            assert_set_bytes(&set, TCP_SEARCH, recorded);
+        }
+    }
+
     fn filter(job: Option<u8>, levels: Option<(u8, u8)>) -> PlayerSearchFilter {
         PlayerSearchFilter {
             job,
             levels,
-            ..PlayerSearchFilter::default()
+            name: None,
         }
-    }
-
-    /// The reference's refine requests, each the earlier conditions of the
-    /// last query and the new one
-    /// (docs/storage-dim-refine-observations-implement-084c-w484-20261225.json
-    /// `search_refine.reference_requests_type_0x03`).
-    #[test]
-    fn refined_searches_encode_the_reference_condition_bytes() {
-        const ZONE: u16 = 230;
-        const WAR: u8 = 1;
-        const MNK: u8 = 2;
-        const PLD: u8 = 7;
-        const ELVAAN: u8 = 1;
-        let area = |filter| {
-            let (request_type, conditions) = PlayerSearchRequest::area_filtered(ZONE, filter)
-                .unwrap()
-                .wire();
-            assert_eq!(request_type, TCP_SEARCH);
-            conditions
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect::<String>()
-        };
-        let mut kept = PlayerSearchFilter::default();
-        assert_eq!(area(kept.clone()), "0014e608");
-        kept.job = Some(WAR);
-        assert_eq!(area(kept.clone()), "0034214e6080");
-        kept.master_levels = Some((0, 0));
-        assert_eq!(area(kept.clone()), "0074000068429cc100");
-        kept.race = Some(ELVAAN);
-        assert_eq!(area(kept), "00740000684a88539820");
-
-        let mut kept = PlayerSearchFilter {
-            job: Some(MNK),
-            ..Default::default()
-        };
-        assert_eq!(area(kept.clone()), "0034414e6080");
-        kept.name = Some("Lobbyrtwo".into());
-        assert_eq!(area(kept.clone()), "02999bf162f3cba77de34414e608");
-        kept.job = Some(PLD);
-        assert_eq!(area(kept), "02999bf162f3cba77de34e14e608");
     }
 
     /// Each filtered search of La Theine Plateau (zone 102) encodes to the
@@ -2428,7 +2781,6 @@ mod tests {
             job,
             levels,
             name: name.map(str::to_string),
-            ..Default::default()
         };
         let area = |filter| PlayerSearchRequest::area_filtered(100, filter).unwrap();
         let cases = [
@@ -2514,6 +2866,11 @@ mod tests {
     #[test]
     fn linkshell_row() {
         assert_recorded_conditions(SearchCriterion::Linkshell(5), "0014e608b000000050");
+    }
+
+    #[test]
+    fn linkshell_2_row() {
+        assert_recorded_conditions(SearchCriterion::Linkshell2(7), "0014e6093000000070");
     }
 
     #[test]

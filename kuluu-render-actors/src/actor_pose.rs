@@ -174,6 +174,8 @@ pub struct ActorPoseContext<'w> {
     pub(crate) battle_status: Option<Res<'w, crate::self_battle_status::SelfBattleStatus>>,
     /// The running event's 0x91 animation speeds.
     pub(crate) cutscene: Option<Res<'w, crate::cutscene_actor_state::CutsceneActorState>>,
+    /// The session events, read for s2c 0x05B pops.
+    pub(crate) events: Option<Res<'w, kuluu_render_core::snapshot::EventLog>>,
 }
 
 impl ActorPoseContext<'_> {

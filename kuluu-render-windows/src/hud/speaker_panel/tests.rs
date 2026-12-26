@@ -1,6 +1,7 @@
 use super::*;
 use crate::hud::chat_log_settings::{row_hide_secs, LogWindowSettings};
 use crate::hud::chat_panel::ChatKind;
+use crate::hud::config_page::STATE_CHIME;
 use kuluu_render_ui::input_mode::PassiveCursorState;
 
 fn say(text: &str) -> ChatLine {
@@ -155,6 +156,13 @@ fn clear_drops_pinned_and_pending_lines() {
 #[test]
 fn hold_follows_the_chat_filter_rows() {
     let mut values = ConfigFieldValues::default();
+    let fresh = SpeakerHolds::from_values(&values);
+    assert_eq!(
+        fresh,
+        SpeakerHolds::default(),
+        "a fresh character holds nothing"
+    );
+    values.set(ConfigKey::new("chat_filter_tell"), STATE_HOLD | STATE_CHIME);
     assert!(SpeakerHolds::from_values(&values).holds(ChatChannel::Tell));
     values.set(ConfigKey::new("chat_filter_tell"), 0);
     assert!(!SpeakerHolds::from_values(&values).holds(ChatChannel::Tell));

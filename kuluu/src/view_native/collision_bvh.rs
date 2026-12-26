@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use bevy::tasks::{block_on, poll_once, AsyncComputeTaskPool, Task};
 use ffxi_dat::zone_interaction::ZoneInteraction;
 use kuluu_render::components::{CameraFaces, CameraOccluder};
 use kuluu_render::dat_mzb::{DrawDistance, MzbCollisionGeometry};
@@ -54,8 +55,17 @@ pub enum ZoneCollisionBvhSystems {
     Rebuild,
 }
 
+/// The zone BVH build that is due or running.
+#[derive(Resource, Default)]
+struct ZoneCollisionBvhBuild {
+    /// Seconds since the last geometry change, while a build waits for the geometry to settle.
+    quiet: Option<f32>,
+    task: Option<Task<CollisionBvh>>,
+}
+
 /// Sole producer of [`ZoneCollisionBvh`] from `MzbCollisionGeometry`, and of [`CameraDoorBoxes`]
-/// from `ZoneDoors`. Without a geometry provider the BVH stays `None`.
+/// from `ZoneDoors`. Without a geometry provider the BVH stays `None`. The zone BVH builds on an
+/// [`AsyncComputeTaskPool`] thread, and the previous tree stays until the new one lands.
 pub struct ZoneCollisionBvhPlugin;
 
 impl Plugin for ZoneCollisionBvhPlugin {
@@ -63,6 +73,7 @@ impl Plugin for ZoneCollisionBvhPlugin {
         use super::AppPhase;
         app.init_resource::<ZoneCollisionBvh>()
             .init_resource::<CameraDoorBoxes>()
+            .init_resource::<ZoneCollisionBvhBuild>()
             .add_systems(
                 Update,
                 build_zone_collision_bvh_system
@@ -81,9 +92,11 @@ impl Plugin for ZoneCollisionBvhPlugin {
 
 fn retire_zone_collision_bvh(
     mut zone_bvh: ResMut<ZoneCollisionBvh>,
+    mut build: ResMut<ZoneCollisionBvhBuild>,
     mut door_boxes: ResMut<CameraDoorBoxes>,
 ) {
     zone_bvh.0 = None;
+    build.task = None;
     *door_boxes = CameraDoorBoxes::default();
 }
 
@@ -119,12 +132,6 @@ pub struct CollisionBvh {
 }
 
 impl CollisionBvh {
-    pub(crate) fn from_zone_geometry(geom: &MzbCollisionGeometry) -> Self {
-        let mut bvh = Self::from_world_triangles(geom.camera_triangles());
-        bvh.source_file_id = geom.source_file_id();
-        bvh
-    }
-
     pub(crate) fn source_file_id(&self) -> Option<u32> {
         self.source_file_id
     }
@@ -454,43 +461,64 @@ pub fn build_collision_bvh_system(
 
 const BVH_REBUILD_QUIET_SECS: f32 = 1.0;
 
-pub fn build_zone_collision_bvh_system(
+fn build_zone_collision_bvh_system(
     geom: Option<Res<MzbCollisionGeometry>>,
     mut zone_bvh: ResMut<ZoneCollisionBvh>,
+    mut build: ResMut<ZoneCollisionBvhBuild>,
     time: Res<Time>,
-    mut debounce: Local<Option<f32>>,
 ) {
     let Some(geom) = geom else {
+        build.task = None;
         return;
     };
     // Zone geometry streams in chunk-by-chunk; rebuilding the full BVH on
-    // every chunk stalls the main thread for the whole load. Wait until the
-    // geometry has been quiet before building once.
+    // every chunk wastes a build per chunk. Wait until the geometry has been
+    // quiet before building once. A change also makes a running build stale.
     if geom.is_changed() {
-        *debounce = Some(0.0);
+        build.task = None;
+        build.quiet = Some(0.0);
         return;
     }
-    let Some(quiet) = debounce.as_mut() else {
+    let finished = build
+        .task
+        .as_mut()
+        .and_then(|task| block_on(poll_once(task)));
+    if let Some(bvh) = finished {
+        build.task = None;
+        zone_bvh.0 = Some(bvh);
+    }
+    let Some(quiet) = build.quiet.as_mut() else {
         return;
     };
     *quiet += time.delta_secs();
     if *quiet < BVH_REBUILD_QUIET_SECS {
         return;
     }
-    *debounce = None;
+    build.quiet = None;
     if geom.tri_count() == 0 {
         zone_bvh.0 = None;
         return;
     }
-    let bvh = CollisionBvh::from_zone_geometry(&geom);
-    let tri_count = bvh.triangles.len();
-    debug!(
-        triangles = tri_count,
-        skipped = geom.tri_count() - tri_count,
-        nodes = bvh.nodes.len(),
-        "built zone-level MZB collision BVH"
-    );
-    zone_bvh.0 = Some(bvh);
+    build.task = Some(spawn_zone_bvh_build(&geom));
+}
+
+/// Builds the camera BVH of `geom` off the main thread. The triangles are copied out here because
+/// the task cannot borrow the resource.
+fn spawn_zone_bvh_build(geom: &MzbCollisionGeometry) -> Task<CollisionBvh> {
+    let triangles = geom.camera_triangles();
+    let skipped = geom.tri_count() - triangles.len();
+    let source_file_id = geom.source_file_id();
+    AsyncComputeTaskPool::get().spawn(async move {
+        let mut bvh = CollisionBvh::from_world_triangles(triangles);
+        bvh.source_file_id = source_file_id;
+        debug!(
+            triangles = bvh.triangles.len(),
+            skipped,
+            nodes = bvh.nodes.len(),
+            "built zone-level MZB collision BVH"
+        );
+        bvh
+    })
 }
 
 fn build_bvh_with_leaf_offsets(triangles: Vec<[Vec3; 3]>) -> CollisionBvh {
@@ -730,22 +758,36 @@ mod plugin_tests {
     use super::super::AppPhase;
     use super::*;
     use bevy::state::app::StatesPlugin;
+    use bevy::tasks::TaskPool;
     use kuluu_render::dat_mzb::MzbCollisionBlock;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
+
+    const BUILD_TIMEOUT: Duration = Duration::from_secs(30);
 
     fn floor_geometry() -> MzbCollisionGeometry {
+        floor_of(1)
+    }
+
+    /// `triangles` copies of one floor triangle, stacked a yalm apart.
+    fn floor_of(triangles: u32) -> MzbCollisionGeometry {
         let mut block = MzbCollisionBlock::default();
-        block.positions = vec![
-            Vec3::new(-10.0, 0.0, -10.0),
-            Vec3::new(10.0, 0.0, -10.0),
-            Vec3::new(-10.0, 0.0, 10.0),
-        ];
-        block.indices = vec![0, 1, 2];
-        block.camera_skip = vec![false];
+        block.positions = (0..triangles)
+            .flat_map(|level| {
+                let y = level as f32;
+                [
+                    Vec3::new(-10.0, y, -10.0),
+                    Vec3::new(10.0, y, -10.0),
+                    Vec3::new(-10.0, y, 10.0),
+                ]
+            })
+            .collect();
+        block.indices = (0..triangles * 3).collect();
+        block.camera_skip = vec![false; triangles as usize];
         MzbCollisionGeometry::from_block(block)
     }
 
     fn app_in(phase: AppPhase) -> App {
+        AsyncComputeTaskPool::get_or_init(TaskPool::new);
         let mut app = App::new();
         app.add_plugins(StatesPlugin)
             .init_resource::<Time>()
@@ -754,12 +796,44 @@ mod plugin_tests {
         app
     }
 
-    fn settle(app: &mut App) {
+    /// Runs the quiet period out, which starts a build when the geometry changed.
+    fn start_build(app: &mut App) {
         app.update();
         app.world_mut()
             .resource_mut::<Time>()
             .advance_by(Duration::from_secs_f32(BVH_REBUILD_QUIET_SECS + 1.0));
         app.update();
+    }
+
+    fn building(app: &App) -> bool {
+        app.world()
+            .resource::<ZoneCollisionBvhBuild>()
+            .task
+            .is_some()
+    }
+
+    /// Waits for the running build without a frame, so its result is not yet published.
+    fn wait_for_build(app: &App) {
+        let deadline = Instant::now() + BUILD_TIMEOUT;
+        let build = app.world().resource::<ZoneCollisionBvhBuild>();
+        let task = build.task.as_ref().expect("a running build");
+        while !task.is_finished() {
+            assert!(Instant::now() < deadline, "the zone BVH build hung");
+            std::thread::yield_now();
+        }
+    }
+
+    fn settle(app: &mut App) {
+        start_build(app);
+        if building(app) {
+            wait_for_build(app);
+            app.update();
+        }
+    }
+
+    fn triangles(app: &App) -> Option<usize> {
+        let bvh = app.world().resource::<ZoneCollisionBvh>().0.as_ref();
+        bvh.map(CollisionBvh::tri_count)
     }
 
     fn built(app: &App) -> bool {
@@ -847,6 +921,81 @@ mod plugin_tests {
             .set(AppPhase::Connecting);
         app.update();
         assert!(app.world().resource::<CameraDoorBoxes>().bvh().is_none());
+    }
+
+    #[test]
+    fn a_finished_build_publishes_once() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        start_build(&mut app);
+        assert!(!built(&app), "the build does not publish on its own frame");
+        wait_for_build(&app);
+        app.update();
+        assert!(built(&app));
+        assert!(!building(&app));
+        app.world_mut().resource_mut::<ZoneCollisionBvh>().0 = None;
+        for _ in 0..3 {
+            app.update();
+        }
+        assert!(!built(&app));
+    }
+
+    #[test]
+    fn a_geometry_change_drops_a_finished_build_that_is_not_yet_published() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        start_build(&mut app);
+        wait_for_build(&app);
+        app.insert_resource(floor_of(2));
+        app.update();
+        assert!(!building(&app));
+        assert!(!built(&app), "the stale tree never publishes");
+        settle(&mut app);
+        assert_eq!(triangles(&app), Some(2));
+    }
+
+    #[test]
+    fn the_previous_bvh_stays_until_the_new_one_lands() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        settle(&mut app);
+        app.insert_resource(floor_of(2));
+        start_build(&mut app);
+        assert_eq!(triangles(&app), Some(1));
+        wait_for_build(&app);
+        app.update();
+        assert_eq!(triangles(&app), Some(2));
+    }
+
+    #[test]
+    fn leaving_the_game_drops_a_running_build() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        start_build(&mut app);
+        assert!(building(&app));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Connecting);
+        app.update();
+        assert!(!building(&app));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        app.update();
+        assert!(!built(&app));
+    }
+
+    #[test]
+    fn a_zone_with_no_triangles_publishes_none() {
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(floor_geometry());
+        settle(&mut app);
+        assert!(built(&app));
+        app.insert_resource(floor_of(0));
+        settle(&mut app);
+        assert!(!built(&app));
+        assert!(!building(&app));
     }
 
     #[test]

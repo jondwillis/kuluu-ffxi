@@ -596,15 +596,13 @@ fn a_routine_motion_on_a_stance_npc_leaves_the_waist_role_on_idle() {
     let own = ["idl0", "idl1", "idl2", "mw10", "mw11", "mw12"];
     for (stance, expected) in [
         (0u8, vec![0, 1, 2]),
-        (4, vec![0, 1, 2]),
-        (5, vec![0, 1]),
         (1, vec![0, 1]),
         (2, vec![0, 1]),
         (3, vec![0, 1]),
     ] {
         let mut actor = baseline_actor(&own, &[]);
         actor.set_routine_stance_gates_waist(true);
-        actor.inputs.special.sub = stance;
+        actor.inputs.special.stance = stance;
         step(&mut actor, 1);
         actor.action = Some(cast_action("mw1?"));
         step(&mut actor, 2);
@@ -667,20 +665,20 @@ fn the_stance_gate_applies_to_routine_motion_and_not_to_idle() {
         turn_over_draw: false,
     };
     let action = cast_action("mw1?");
-    let gated = |tier, action: Option<&_>, stance_gates, sub| {
-        baseline_motion::waist_gated_selection(&selection(tier), action, stance_gates, sub)
+    let gated = |tier, action: Option<&_>, stance_gates, stance| {
+        baseline_motion::waist_gated_selection(&selection(tier), action, stance_gates, stance)
     };
-    assert!(gated(PoseTier::Action, Some(&action), true, 5));
+    assert!(gated(PoseTier::Action, Some(&action), true, 1));
     assert!(
-        !gated(PoseTier::Action, Some(&action), true, 4),
-        "spawn flag only"
+        !gated(PoseTier::Action, Some(&action), true, 0),
+        "no stance"
     );
     assert!(
-        !gated(PoseTier::Action, Some(&action), false, 5),
+        !gated(PoseTier::Action, Some(&action), false, 1),
         "a PC keeps role 2"
     );
     assert!(
-        !gated(PoseTier::Locomotion, None, true, 5),
+        !gated(PoseTier::Locomotion, None, true, 1),
         "idle keeps role 2"
     );
 }

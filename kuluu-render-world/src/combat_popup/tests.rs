@@ -90,12 +90,12 @@ fn each_damage_callback_of_a_melee_round_shows_one_swing() {
         0.0,
     );
     let mut out = Vec::new();
-    pending.hit(PLAYER, &mut out);
+    pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 42)]);
-    pending.hit(PLAYER, &mut out);
+    pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 42), damage(HARE, 41)]);
     assert!(pending.is_empty());
-    pending.hit(PLAYER, &mut out);
+    pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(
         out.len(),
         2,
@@ -117,7 +117,7 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
         0.0,
     );
     let mut out = Vec::new();
-    pending.hit(PLAYER, &mut out);
+    pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 591), damage(PLAYER, 12)]);
     out.clear();
     pending.chain_effect(PLAYER, 2.0);
@@ -125,6 +125,68 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
     assert!(out.is_empty());
     pending.expire(2.0 + SKILLCHAIN_DELAY_SECS, &mut out);
     assert_eq!(out, vec![chain]);
+    assert!(pending.is_empty());
+}
+
+fn follower(
+    target_id: u32,
+    value: u32,
+    message_id: u16,
+    slot: BattleResultSlot,
+) -> CombatPopupResult {
+    CombatPopupResult {
+        battle: BattleResultMeta {
+            slot,
+            ..meta(PLAYER, target_id, message_id)
+        },
+        ..damage(target_id, value)
+    }
+}
+
+#[test]
+fn an_added_effect_and_spikes_follow_the_swing_that_carried_them() {
+    let added = follower(HARE, 1, 163, BattleResultSlot::AdditionalEffect);
+    let spikes = follower(PLAYER, 30, 44, BattleResultSlot::Reaction);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[damage(HARE, 37), added, spikes, damage(HARE, 41)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.hit(PLAYER, 1.0, &mut out);
+    assert_eq!(out, vec![damage(HARE, 37)]);
+    out.clear();
+    pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS - 0.01, &mut out);
+    assert!(out.is_empty());
+    pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS, &mut out);
+    assert_eq!(out, vec![added]);
+    out.clear();
+    pending.expire(1.0 + SPIKES_DELAY_SECS, &mut out);
+    assert_eq!(out, vec![spikes]);
+    out.clear();
+    pending.hit(PLAYER, 2.0, &mut out);
+    assert_eq!(out, vec![damage(HARE, 41)]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn an_added_effect_follows_a_hit_released_by_the_fallback() {
+    let added = follower(HARE, 25, 229, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[damage(HARE, 36), added],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(CALLBACK_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![damage(HARE, 36)]);
+    out.clear();
+    pending.expire(CALLBACK_FALLBACK_SECS + ADDED_EFFECT_DELAY_SECS, &mut out);
+    assert_eq!(out, vec![added]);
     assert!(pending.is_empty());
 }
 
@@ -152,7 +214,7 @@ fn a_spell_waits_past_the_swing_fallback_for_its_callback() {
     let mut out = Vec::new();
     pending.expire(1.0 + CALLBACK_FALLBACK_SECS + 1.6, &mut out);
     assert!(out.is_empty(), "Stone reaches its callback about 4.6 s in");
-    pending.hit(PLAYER, &mut out);
+    pending.hit(PLAYER, 0.0, &mut out);
     assert_eq!(out, vec![damage(HARE, 200)]);
 
     pending.park(PLAYER, 3, &[damage(HARE, 46)], 10.0);

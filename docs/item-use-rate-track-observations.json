@@ -4,6 +4,7 @@
     "kuluu-next-f6s0.38.2",
     "kuluu-next-dwfc.16"
   ],
+  "window_correction": "2026-12-25, kuluu-next-l8xvr: the window is the authored duration, 140. The code replaces a window of 0 by 1.0 and adds nothing. See docs/burst-count-hos2-pik3-implement-084c-w525-20261225.json.",
   "reason_class": "needs-fix",
   "scope": "Potion4942 kir0 section1 opcode4 activation, local clock, linear sampling and emission controls. Identified original binary and installed data research only.",
   "authority": {

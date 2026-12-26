@@ -36,6 +36,16 @@ impl PosMode {
             PosMode::Normal | PosMode::Event | PosMode::Pop | PosMode::Reset | PosMode::Materialize
         )
     }
+
+    /// The model routine this mode starts on the named entity, if any
+    /// (docs/model-special-mode-rule-implement-084c-w531-20261225.json, `pop_routines`).
+    pub fn pop_routine(&self) -> Option<[u8; 4]> {
+        match self {
+            PosMode::Pop => Some(*b"pop0"),
+            PosMode::Materialize => Some(*b"pop1"),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -117,6 +127,19 @@ mod forced_move_tests {
                 !fm.mode.carries_position(),
                 "mode 0x{raw:02x} must not be authoritative for position",
             );
+        }
+    }
+
+    #[test]
+    fn only_modes_three_and_six_name_a_pop_routine() {
+        for raw in 0..=0x0Au8 {
+            let routine = PosMode::from_u8(raw).and_then(|mode| mode.pop_routine());
+            let expected = match raw {
+                3 => Some(*b"pop0"),
+                6 => Some(*b"pop1"),
+                _ => None,
+            };
+            assert_eq!(routine, expected, "mode {raw}");
         }
     }
 
