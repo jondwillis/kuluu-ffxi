@@ -3233,11 +3233,13 @@ fn handle_dialog_key(
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        // Retail's 0x42 (research/XiEvents/OpCodes/0x0042.md) disarms
-        // ESC-cancel in the prologue of cutscenes that lock you in (event 503
-        // runs it as its second opcode); while disarmed, ESC is a no-op — no
-        // EVENT_END goes out and the event keeps running.
-        // The retail opcode behaviour is unverified (research/XiEvents).
+        // Event opcode 0x42 clears the event's cancel enable and 0x2E sets it,
+        // and only an enabled event queries the cancel input
+        // (docs/event-cancel-binding-observations.json). While disarmed, ESC
+        // sends nothing and the event keeps running.
+        // Unverified: that the physical Escape key is that input. Check: press
+        // Escape on the reference in an event that ran 0x42 and watch for an
+        // EVENT_END.
         if scene_state
             .snapshot
             .dialog
@@ -4651,10 +4653,8 @@ mod dialog_esc_gate_tests {
         }
     }
 
-    /// Event 503's master block runs 0x42 (research/XiEvents/OpCodes/0x0042.md)
-    /// as its second opcode: while the VM reports cancel_armed=false, ESC must
-    /// not send any command (retail locks you in; no EVENT_END goes out at all).
-    /// The retail behaviour is unverified (research/XiEvents).
+    /// While the VM reports cancel_armed=false (event opcode 0x42,
+    /// docs/event-cancel-binding-observations.json), ESC must not send any command.
     #[test]
     fn esc_is_a_noop_while_the_vm_has_disarmed_cancel() {
         let bindings = Bindings::default();

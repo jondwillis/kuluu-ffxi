@@ -1777,8 +1777,10 @@ pub(crate) const FISHING_COMMANDS: &[Command] = &[Command {
 /// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
 /// It also prints nothing in the Mog House
 /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
-/// All three come before the water check, whose preflight follows research/xim
-/// FishingStartEvent.kt implementation history.
+/// All three come before the water check. The casting spots the reference
+/// accepts are in docs/selbina-fishing-location-observations-20261120.json.
+/// Unverified: that the reference sends nothing before it refuses. Check:
+/// capture its packets while `/fish` is entered on dry ground.
 fn parse_fish(c: &SlashCtx) -> SlashOutcome {
     if c.facts.healing {
         return status_menus::while_healing();
@@ -3282,9 +3284,9 @@ pub enum SubAreaOp {
     Here,
 }
 
-/// Sub-area ids are quoted in hex by every upstream reference
-/// (research/xi-tools/docs/zone/subareas.md), so `/subarea 0x1CE` has to work as well
-/// as `/subarea 462`.
+/// `//subarea` is a developer command with no reference counterpart. Notes on
+/// zone data often give sub-area ids in hex, so `//subarea 0x1CE` works as well
+/// as `//subarea 462`.
 fn parse_u32_auto_radix(s: &str) -> Option<u32> {
     match s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
         Some(hex) => u32::from_str_radix(hex, 16).ok(),
@@ -7122,8 +7124,7 @@ pub(crate) mod tests {
             other => panic!("expected SubArea List, got {other:?}"),
         }
 
-        // 0x1CE is the Lower Jeuno food-shop interior in
-        // research/xi-tools/docs/zone/subareas.md "Worked example -- Lower Jeuno (`ROM/1/41`, zone 245)".
+        // Both spellings name one id; no zone data is loaded.
         for s in ["//subarea 462", "//subarea 0x1CE", "//subareas 0x1ce"] {
             match parse_slash_t(s, &empty_entities(), pos, None, None) {
                 SlashOutcome::SubArea {
