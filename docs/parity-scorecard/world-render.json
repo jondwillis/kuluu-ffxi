@@ -66,10 +66,9 @@
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "matched",
    "bead": "kuluu-next-45l.4",
-   "evidence": "artifacts/implement-0e8f-w15/tunnel-clean.txt, tunnel_seq_top.png, night/t-seq-02.png, r18-ref-t-seq-02.png | artifacts/implement-0e8f-w22/south-w2/measure.json, pair.png, s-00.png to s-07.png vs artifacts/45l-r18/ref-r18/s-seq-00.png to s-seq-05.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu ba4aa9e7f against the stored r18 reference half, clean frames 02 to 05: right lamp glass 1.00 RGB, near glow 1.00 within 24 px, wall pools 0.94 to 1.04. The earlier right-lamp excess came from reference frames 00 and 01, where the help banner covers that lamp. South pose 2026-12-24, Kuluu ba4aa9e7f, local server, forced weather 2, Vana 20:29, Lightningday waning crescent 17% as r18: all six South boxes (two walls, open ground, three lantern glass) 1.00 to 1.04 of reference luma, six frames of reference against eight of Kuluu, no HUD over a box. The earlier 0.70 to 1.36 gaps came from natural weather and date. Lantern glass 1 s luma RSD is higher in Kuluu (2.7 to 4.1% against 1.4 to 1.7%), eight samples only.",
-   "identity": "november"
+   "evidence": "docs/negative-offset-lamps-paired-implement-084c-w524-20261225.json | artifacts/implement-084c-w524/gate_a_pair.png, gate_1_ref.png to gate_5_kuluu.png",
+   "reason": "Re-trial after 3ea635c00 (negative op 0x30 elements drawn nearer the camera: gin2, gl, kg), live pair on Kuluu 461346ed7: glass, glow, wash and wall boxes 0.94 to 1.02 of the reference, no new cut or shape.",
+   "identity": "084c-w524-461346ed7"
   },
   {
    "family": "world-render",
@@ -310,8 +309,9 @@
    "scenario": "Wall lamp glow size, edge and clipping at night",
    "status": "matched",
    "bead": "kuluu-next-f6s0.31.7",
-   "evidence": "2026-12-21 recheck on the fk50.161 fix build, zone 100 pose -126 -62 273 at Vana 23:2x: build/implement-3471-w166/g/gate_ref.png vs gate_kuluu.png (gate_pair.png). Halos uncut by walls in both; mean abs diff 4.2 at y=60, 5.8 at y=100; near lamp glow 0.986, far band 0.919, right lamp 0.981. Artifact fk50-161-w166-fix.",
-   "identity": "november"
+   "evidence": "docs/negative-offset-lamps-paired-implement-084c-w524-20261225.json | artifacts/implement-084c-w524/gate_a_pair.png, gate_1_ref.png to gate_5_kuluu.png",
+   "identity": "084c-w524-461346ed7",
+   "reason": "Re-trial after 3ea635c00 (negative op 0x30 elements drawn nearer the camera: gin2, gl, kg), live pair on Kuluu 461346ed7: glass, glow, wash and wall boxes 0.94 to 1.02 of the reference, no new cut or shape."
   },
   {
    "family": "world-render",
@@ -2957,9 +2957,9 @@
    "scenario": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
    "status": "different",
    "bead": "kuluu-next-67jg",
-   "evidence": "docs/moon-tint-rain-fade-paired-implement-3417-w14-20261224.json; artifacts/implement-3417-w14/fade",
+   "evidence": "docs/weather-cloud-restart-check-implement-084c-w518-20261225.json; artifacts/implement-084c-w518/wx/compare.json",
    "identity": "november",
-   "reason": "2026-12-24 (pitch 0.31, no sun disc visible in either client, so the flare itself was not measured): after !setweather 6 the reference cloud layer drops out (sky luma 173 to 101 at 5 s, back by 18 s) and Kuluu holds it (156 to 155). Paired 2026-12-23 (implement-1462-w89, docs/actor-texture-clamp-and-weather-layers-implement-1462-w89-20261223.json, HUD 17:16 to 17:45): sun window within 15 levels after 10 s, 26 at the 5 s sample.",
+   "reason": "2026-12-25 Kuluu 461346ed7 against the w507 reference series: the cloud layer now drops out and fades in over about 44 s. Sky std still misses the 0.9 limit in run 1 (0.76 at 32 s, 0.86 at 20 s); run 2 is within 0.92 to 0.98 in std, and raw luma is 1.12 at 32 and 44 s (time of day differs). Sun window at 5 s (2026-12-23) not re-measured.",
    "reason_class": "needs-fix"
   },
   {

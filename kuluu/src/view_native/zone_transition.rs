@@ -18,7 +18,16 @@ use super::AppPhase;
 
 const FADE_OUT_SECS: f32 = 0.2;
 
+/// The fade-in of every arrival except a Mog House door exit or floor change.
 const FADE_IN_SECS: f32 = 0.4;
+
+/// The fade-in after a Mog House door exit or floor change: 60 units of 1/60 s
+/// by the reference's code
+/// (docs/mog-house-zone-black-screen-length-static-implement-d433-w41-20261225.json),
+/// with 0.95 and 0.86 s measured from first light to 97 percent brightness
+/// (docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json).
+/// Other arrivals were not measured paired, so they keep [`FADE_IN_SECS`].
+const MOG_HOUSE_DOOR_FADE_IN_SECS: f32 = 1.0;
 
 const FADE_HOLD_MIN_SECS: f32 = 0.35;
 
@@ -105,13 +114,23 @@ struct EventArrival {
 }
 
 impl ZoneOverlayFade {
-    fn alpha(&self) -> f32 {
+    fn alpha(&self, fade_in_secs: f32) -> f32 {
         match *self {
             ZoneOverlayFade::Idle => 0.0,
             ZoneOverlayFade::FadingOut { elapsed } => (elapsed / FADE_OUT_SECS).clamp(0.0, 1.0),
             ZoneOverlayFade::Holding { .. } | ZoneOverlayFade::StreamHold { .. } => 1.0,
-            ZoneOverlayFade::FadingIn { elapsed } => 1.0 - (elapsed / FADE_IN_SECS).clamp(0.0, 1.0),
+            ZoneOverlayFade::FadingIn { elapsed } => 1.0 - (elapsed / fade_in_secs).clamp(0.0, 1.0),
         }
+    }
+}
+
+/// How long the current arrival's fade-in lasts.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+struct ArrivalFadeIn(f32);
+
+impl Default for ArrivalFadeIn {
+    fn default() -> Self {
+        Self(FADE_IN_SECS)
     }
 }
 
@@ -144,7 +163,13 @@ impl FollowOnGrace {
 /// [`tick`] plus the zone-in cutscene hold. A loaded world that has a cutscene waiting is not
 /// revealed: the reference stays black under its streaming bar until the docking cutscene
 /// starts (`docs/trial-goldens/zone-arrival-ferry-selbina-impl-cc-w-n5-20261213.json`).
-fn step(state: ZoneOverlayFade, dt: f32, ready: bool, event: EventArrival) -> ZoneOverlayFade {
+fn step(
+    state: ZoneOverlayFade,
+    dt: f32,
+    ready: bool,
+    event: EventArrival,
+    fade_in_secs: f32,
+) -> ZoneOverlayFade {
     match state {
         ZoneOverlayFade::Holding { elapsed }
             if ready && event.holds && elapsed + dt >= FADE_HOLD_MIN_SECS =>
@@ -177,11 +202,11 @@ fn step(state: ZoneOverlayFade, dt: f32, ready: bool, event: EventArrival) -> Zo
                 },
             }
         }
-        other => tick(other, dt, ready),
+        other => tick(other, dt, ready, fade_in_secs),
     }
 }
 
-fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
+fn tick(state: ZoneOverlayFade, dt: f32, ready: bool, fade_in_secs: f32) -> ZoneOverlayFade {
     match state {
         ZoneOverlayFade::StreamHold { .. } => state,
         ZoneOverlayFade::Idle => ZoneOverlayFade::Idle,
@@ -203,7 +228,7 @@ fn tick(state: ZoneOverlayFade, dt: f32, ready: bool) -> ZoneOverlayFade {
         }
         ZoneOverlayFade::FadingIn { elapsed } => {
             let next = elapsed + dt;
-            if next >= FADE_IN_SECS {
+            if next >= fade_in_secs {
                 ZoneOverlayFade::Idle
             } else {
                 ZoneOverlayFade::FadingIn { elapsed: next }
@@ -307,6 +332,7 @@ pub struct ZoneTransitionOverlayPlugin;
 impl Plugin for ZoneTransitionOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneOverlayFade>()
+            .init_resource::<ArrivalFadeIn>()
             .init_resource::<HudVisibilityStash>()
             .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
@@ -337,8 +363,10 @@ fn spawn_zone_overlay(
     mut fired: ResMut<PositionTimeoutFired>,
     mut behind_hud: ResMut<OverlayBehindHud>,
     mut hud_hidden: ResMut<HudHidden>,
+    mut fade_in: ResMut<ArrivalFadeIn>,
 ) {
     hud_hidden.zone_load = false;
+    *fade_in = ArrivalFadeIn::default();
     *fade = ZoneOverlayFade::Holding { elapsed: 0.0 };
     *fired = PositionTimeoutFired(false);
     *behind_hud = OverlayBehindHud(false);
@@ -551,6 +579,8 @@ fn drive_zone_overlay_fade(
     mut stash: ResMut<HudVisibilityStash>,
     mut fired: ResMut<PositionTimeoutFired>,
     mut hud_roots: Query<(Entity, &mut Visibility), HudRootFilter>,
+    mut fade_in: ResMut<ArrivalFadeIn>,
+    door_exit: Option<Res<kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
     (screen_fade, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Local<RecentScreenDark>,
@@ -574,6 +604,12 @@ fn drive_zone_overlay_fade(
         )
     {
         *fade = recent_dark.fade_out_start();
+        // The door hold lasts until this overlay hides the HUD, so it is still set here.
+        *fade_in = if door_exit.as_ref().is_some_and(|hold| hold.holds_player()) {
+            ArrivalFadeIn(MOG_HOUSE_DOOR_FADE_IN_SECS)
+        } else {
+            ArrivalFadeIn::default()
+        };
         *fired = PositionTimeoutFired(false);
         behind_hud.0 = false;
         hud_hidden.zone_load = true;
@@ -628,7 +664,7 @@ fn drive_zone_overlay_fade(
         holds: event_holds && pos_real && arrival.event_keeps_black(),
         stream_done: arrival.phase == ZoneArrivalPhase::Ready,
     };
-    *fade = step(*fade, dt, ready, event);
+    *fade = step(*fade, dt, ready, event, fade_in.0);
     if std::mem::discriminant(&prev) != std::mem::discriminant(&*fade) {
         tracing::debug!(
             fade = ?*fade,
@@ -643,6 +679,8 @@ fn drive_zone_overlay_fade(
         && matches!(*fade, ZoneOverlayFade::StreamHold { .. });
     if entered_hold {
         behind_hud.0 = true;
+        // A held cutscene arrival is not the door arrival that was measured.
+        *fade_in = ArrivalFadeIn::default();
     }
 
     if (!matches!(prev, ZoneOverlayFade::Idle) && *fade == ZoneOverlayFade::Idle) || entered_hold {
@@ -659,13 +697,14 @@ fn drive_zone_overlay_fade(
 fn apply_zone_overlay_alpha(
     fade: Res<ZoneOverlayFade>,
     behind_hud: Res<OverlayBehindHud>,
+    fade_in: Res<ArrivalFadeIn>,
     mut root_q: Query<
         (Entity, &mut BackgroundColor, &mut Node, &mut GlobalZIndex),
         With<ZoneOverlayRoot>,
     >,
     mut indicator_q: Query<(&ChildOf, &mut DownloadingIndicator)>,
 ) {
-    let alpha = fade.alpha();
+    let alpha = fade.alpha(fade_in.0);
     let idle = matches!(*fade, ZoneOverlayFade::Idle);
     let want_display = if idle { Display::None } else { Display::Flex };
     let Ok((root, mut bg, mut node, mut z)) = root_q.single_mut() else {
@@ -757,8 +796,8 @@ mod tests {
                     holds: grace.observe(running(frame), fade, 0.1),
                     stream_done: false,
                 };
-                fade = step(fade, 0.1, true, event);
-                fade.alpha()
+                fade = step(fade, 0.1, true, event, FADE_IN_SECS);
+                fade.alpha(FADE_IN_SECS)
             })
             .collect()
     }
@@ -801,33 +840,37 @@ mod tests {
     #[test]
     fn a_loaded_world_with_a_waiting_cutscene_stays_black_until_the_stream_ends() {
         let loaded = ZoneOverlayFade::Holding { elapsed: 1.0 };
-        let mut state = step(loaded, 0.016, true, CUTSCENE_WAITING);
+        let mut state = step(loaded, 0.016, true, CUTSCENE_WAITING, FADE_IN_SECS);
         assert_eq!(
             state,
             ZoneOverlayFade::StreamHold {
                 released_secs: None
             }
         );
-        assert_eq!(state.alpha(), 1.0);
+        assert_eq!(state.alpha(FADE_IN_SECS), 1.0);
         for _ in 0..1000 {
-            state = step(state, 0.1, true, CUTSCENE_WAITING);
+            state = step(state, 0.1, true, CUTSCENE_WAITING, FADE_IN_SECS);
         }
         assert!(matches!(state, ZoneOverlayFade::StreamHold { .. }));
         let done = EventArrival {
             stream_done: true,
             ..CUTSCENE_WAITING
         };
-        state = step(state, 0.1, true, done);
+        state = step(state, 0.1, true, done, FADE_IN_SECS);
         assert!(matches!(
             state,
             ZoneOverlayFade::StreamHold {
                 released_secs: Some(_)
             }
         ));
-        assert_eq!(state.alpha(), 1.0, "the cutscene takes the camera first");
+        assert_eq!(
+            state.alpha(FADE_IN_SECS),
+            1.0,
+            "the cutscene takes the camera first"
+        );
         let mut frames = 0;
         while matches!(state, ZoneOverlayFade::StreamHold { .. }) {
-            state = step(state, 0.1, true, done);
+            state = step(state, 0.1, true, done, FADE_IN_SECS);
             frames += 1;
             assert!(frames < 20, "the hold must end");
         }
@@ -839,18 +882,18 @@ mod tests {
         let loaded = ZoneOverlayFade::Holding { elapsed: 1.0 };
         let plain = EventArrival::default();
         assert_eq!(
-            step(loaded, 0.016, true, plain),
+            step(loaded, 0.016, true, plain, FADE_IN_SECS),
             ZoneOverlayFade::FadingIn { elapsed: 0.0 }
         );
         // A cutscene with the own position at the origin is the first-login placement: its
         // `holds` is false, so the overlay does not wait on a stream the cutscene gates.
         assert!(matches!(
-            step(loaded, 0.016, true, plain),
+            step(loaded, 0.016, true, plain, FADE_IN_SECS),
             ZoneOverlayFade::FadingIn { .. }
         ));
         // A world not yet loaded keeps the overlay either way.
         assert!(matches!(
-            step(loaded, 0.016, false, CUTSCENE_WAITING),
+            step(loaded, 0.016, false, CUTSCENE_WAITING, FADE_IN_SECS),
             ZoneOverlayFade::Holding { .. }
         ));
     }
@@ -859,7 +902,7 @@ mod tests {
     fn a_cutscene_that_starts_during_the_reveal_returns_to_black() {
         let revealing = ZoneOverlayFade::FadingIn { elapsed: 0.1 };
         assert!(matches!(
-            step(revealing, 0.016, true, CUTSCENE_WAITING),
+            step(revealing, 0.016, true, CUTSCENE_WAITING, FADE_IN_SECS),
             ZoneOverlayFade::StreamHold { .. }
         ));
         let done = EventArrival {
@@ -867,7 +910,7 @@ mod tests {
             ..CUTSCENE_WAITING
         };
         assert!(matches!(
-            step(revealing, 0.016, true, done),
+            step(revealing, 0.016, true, done, FADE_IN_SECS),
             ZoneOverlayFade::FadingIn { .. }
         ));
     }
@@ -877,7 +920,7 @@ mod tests {
         let held = ZoneOverlayFade::StreamHold {
             released_secs: None,
         };
-        let state = step(held, 0.1, true, EventArrival::default());
+        let state = step(held, 0.1, true, EventArrival::default(), FADE_IN_SECS);
         assert!(matches!(
             state,
             ZoneOverlayFade::StreamHold {
@@ -1015,18 +1058,21 @@ mod tests {
 
     #[test]
     fn alpha_edges() {
-        assert_eq!(ZoneOverlayFade::Idle.alpha(), 0.0);
-        assert_eq!((ZoneOverlayFade::Holding { elapsed: 0.0 }).alpha(), 1.0);
+        assert_eq!(ZoneOverlayFade::Idle.alpha(FADE_IN_SECS), 0.0);
+        assert_eq!(
+            (ZoneOverlayFade::Holding { elapsed: 0.0 }).alpha(FADE_IN_SECS),
+            1.0
+        );
 
         let half_out = ZoneOverlayFade::FadingOut {
             elapsed: FADE_OUT_SECS / 2.0,
         }
-        .alpha();
+        .alpha(FADE_IN_SECS);
         assert!((half_out - 0.5).abs() < 0.01, "fade-out mid: {half_out}");
         let half_in = ZoneOverlayFade::FadingIn {
             elapsed: FADE_IN_SECS / 2.0,
         }
-        .alpha();
+        .alpha(FADE_IN_SECS);
         assert!((half_in - 0.5).abs() < 0.01, "fade-in mid: {half_in}");
     }
 
@@ -1038,7 +1084,7 @@ mod tests {
         for _ in 0..3 {
             dark.observe(0.0, 1.0 / 30.0);
         }
-        assert_eq!(dark.fade_out_start().alpha(), 1.0);
+        assert_eq!(dark.fade_out_start().alpha(FADE_IN_SECS), 1.0);
         for _ in 0..10 {
             dark.observe(0.0, 1.0 / 30.0);
         }
@@ -1055,6 +1101,7 @@ mod tests {
             ZoneOverlayFade::FadingOut { elapsed: 0.0 },
             FADE_OUT_SECS,
             false,
+            FADE_IN_SECS,
         );
         assert_eq!(s, ZoneOverlayFade::Holding { elapsed: 0.0 });
     }
@@ -1067,6 +1114,7 @@ mod tests {
             },
             0.016,
             false,
+            FADE_IN_SECS,
         );
         assert!(matches!(s, ZoneOverlayFade::Holding { .. }));
 
@@ -1076,13 +1124,19 @@ mod tests {
             },
             0.016,
             true,
+            FADE_IN_SECS,
         );
         assert_eq!(s, ZoneOverlayFade::FadingIn { elapsed: 0.0 });
     }
 
     #[test]
     fn hold_does_not_fade_in_before_minimum_even_if_ready() {
-        let s = tick(ZoneOverlayFade::Holding { elapsed: 0.0 }, 0.016, true);
+        let s = tick(
+            ZoneOverlayFade::Holding { elapsed: 0.0 },
+            0.016,
+            true,
+            FADE_IN_SECS,
+        );
         assert!(matches!(s, ZoneOverlayFade::Holding { .. }));
     }
 
@@ -1094,6 +1148,7 @@ mod tests {
             },
             0.016,
             false,
+            FADE_IN_SECS,
         );
         assert_eq!(s, ZoneOverlayFade::FadingIn { elapsed: 0.0 });
     }
@@ -1104,6 +1159,7 @@ mod tests {
             ZoneOverlayFade::FadingIn { elapsed: 0.0 },
             FADE_IN_SECS,
             false,
+            FADE_IN_SECS,
         );
         assert_eq!(s, ZoneOverlayFade::Idle);
     }
@@ -1122,6 +1178,7 @@ mod tests {
             .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<OverlayBehindHud>()
+            .init_resource::<ArrivalFadeIn>()
             .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
             .add_systems(Update, apply_zone_overlay_alpha);
         app.update();
@@ -1244,6 +1301,7 @@ mod tests {
             .init_resource::<HudVisibilityStash>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<HudHideStash>()
+            .init_resource::<ArrivalFadeIn>()
             .add_plugins(MogHouseExitHoldPlugin)
             .add_systems(Update, drive_zone_overlay_fade)
             .add_systems(PostUpdate, apply_hud_hidden);
@@ -1277,11 +1335,31 @@ mod tests {
             assert_eq!(frame(&mut app, 0.03), Visibility::Hidden);
         }
         assert!(!app.world().resource::<MogHouseExitHold>().holds_player());
+        assert_eq!(
+            *app.world().resource::<ArrivalFadeIn>(),
+            ArrivalFadeIn(MOG_HOUSE_DOOR_FADE_IN_SECS)
+        );
 
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
         frame(&mut app, FADE_OUT_SECS);
         frame(&mut app, MAX_HOLD_SECS);
-        assert_eq!(frame(&mut app, FADE_IN_SECS), Visibility::Inherited);
+        assert_eq!(
+            frame(&mut app, FADE_IN_SECS),
+            Visibility::Hidden,
+            "the door arrival fades in longer than an ordinary one"
+        );
+        assert_eq!(
+            frame(&mut app, MOG_HOUSE_DOOR_FADE_IN_SECS),
+            Visibility::Inherited
+        );
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Zoning;
+        frame(&mut app, 0.03);
+        assert_eq!(
+            *app.world().resource::<ArrivalFadeIn>(),
+            ArrivalFadeIn::default(),
+            "a zone change with no door confirm"
+        );
     }
 
     const MOG_HOUSE: kuluu_snapshot::MyRoom = kuluu_snapshot::MyRoom {
@@ -1319,6 +1397,7 @@ mod tests {
             .init_resource::<HudVisibilityStash>()
             .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
+            .init_resource::<ArrivalFadeIn>()
             .insert_resource(arrival)
             .insert_resource(scene)
             .insert_resource(LastAutoLoadedZone { file_id })
@@ -1378,6 +1457,19 @@ mod tests {
         run_secs(&mut app, 1.0 + 1.0 + EVENT_REVEAL_SECS + FADE_IN_SECS);
         assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
         assert!(!app.world().resource::<PositionTimeoutFired>().0);
+    }
+
+    #[test]
+    fn a_zone_change_without_a_door_confirm_keeps_the_ordinary_fade_in() {
+        let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), false);
+        *app.world_mut().resource_mut::<ZoneOverlayFade>() = ZoneOverlayFade::Idle;
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Zoning;
+        app.update();
+        assert!(matches!(overlay(&app), ZoneOverlayFade::FadingOut { .. }));
+        assert_eq!(
+            *app.world().resource::<ArrivalFadeIn>(),
+            ArrivalFadeIn(FADE_IN_SECS)
+        );
     }
 
     #[test]

@@ -1,0 +1,34 @@
+{
+ "title": "Kuluu check of the chat key over windows, Auto-Translate Tab, and the network arrow cycle against the w489 reference reading",
+ "actor": "implement-084c-w504",
+ "date": "2026-12-25",
+ "beads": ["kuluu-next-xgt2", "kuluu-next-wr1qr", "kuluu-next-1yjl.130"],
+ "reference": {"pin": "4cb22de1", "game": "30261102_0", "build": "build/reference-november", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "launched": false},
+ "kuluu": {"commit": "ceef3f633 (stage branch implement-084c-stage9, not on main)", "profile": "baseline, 1280x720 logical (2560x1440 capture), --timing, shared xi-trial, Surveyfivr in zone 172"},
+ "fixture": "No change: Surveyfivr is the w489 reference character. keyitems md5 809e2350443c5f2a41866a35ab52a186, inventory 9 rows/4998, position unchanged. /translate added names to the isolated client cache only.",
+ "evidence_dir": "artifacts/implement-084c-w504/",
+ "network_arrows": {
+  "method": "key-drive capture_burst with the window raised under the focus lease; 39 consecutive game frames per burst (burst1, burst2). Host load made frame spacing uneven (21 to 24 fps).",
+  "phases_px_from_tail_logical": {"phase_a": {"notches": "0-1.5 and 7-9", "head": "dim (101,133,82)"}, "phase_b": {"notches": "1.5-3.5", "head": "bright (130,172,106)"}, "phase_c": {"notches": "3.5-5", "head": "dim"}, "phase_d": {"notches": "5-6.5", "head": "bright"}},
+  "shaft": "base (115,152,94) in every frame; no pixel lighter than the base; notch (79,105,65)",
+  "period": "4 phases; fit over 39 frames gives 29.9 and 30.1 phases per second, period 133 ms (reference 4 frames, 133 ms at 30 FPS). 8 consecutive frames with one step each: burst1 31-38, burst2 16-23.",
+  "reference": "notches at 6, 0/8, 2, 4 px from the tail of an arrow about 20 px long; Kuluu arrow is 18 px long, step 1.8 px: same proportion and order. Head alternates bright and dim in both.",
+  "colour_difference": "The reference backbuffer (w489 net/ frames, chatkey/i1_space.png) draws shaft (84,167,84), head (96,187,96). Kuluu draws (115,152,94) and (130,172,106). The Kuluu tokens were copied from the w445 window capture, a 2 fps JPEG, which blends the 3 px arrows with the background."
+ },
+ "tab_completion": {
+  "items": "'Excalib' gives Excalibur, Excalib; 'Antid' gives Antidote, Antid; 'Bronze' gives Bronze Sword, Bronze. Matches the reference.",
+  "same_text": "'Linkshell' gives 3 rows. Matches.",
+  "multi_word": "'Hume Tun' gives Tunic, Tun. Matches.",
+  "key_item": "'Limit' gives limit, limit breaker, Limit points, Limit. Same rows and order as the reference (Limit, Limit brea..., Limit points, Limit).",
+  "case_difference": "Kuluu draws the dictionary row 'limit' and the key item 'limit breaker' with a lower-case first letter. The reference draws each row with a capital; its preview keeps the lower case.",
+  "width": "Reference q_limit: 'Limit brea...' ink is 90 px, 'Limit points' 91 px; both texts are 13 and 12 characters, and q_job shows 23 characters. The cut is a width limit of that list, not a character count. Kuluu has a fixed list width and shows 'Limit breaker' in full: same row, order and placement, inside tolerance.",
+  "overflow": "Kuluu draws 'Moghancement: Experience' past the right edge of the list panel (tab_keyitems.png).",
+  "key_item_list": "[Key Items]: reference 8 rows (Limit breaker, Job breaker, six Job gesture rows; tab/ki0.png). Kuluu 3 rows (map of the Garlaige Citadel, Moghancement: Experience, limit breaker). 'Job' gives 9 rows in Kuluu, 16 in the reference. The server owns ids 385,402,520,606,1738-1743,2544; the sc_item_ section of ROM/118/115.DAT has no entry for 1738-1743 or 2544."
+ },
+ "chat_key_over_windows": {
+  "items_and_status": "Space: input_mode chat, empty Say line, window drawn; Escape: menu at the same row. '/': chat with '/'; first Escape empties the line (chat), second closes it (menu). Typed /equipset 1 prints 'You must close the currently open window to use that command.' and leaves the window open.",
+  "equipment": "'/' opens the line, two Escapes return; typed /equipset 1 prints the same refusal.",
+  "remaining_difference": "Under the chat line the reference blanks the window title and help text and hides the cursor hand (and the Items row highlight). Kuluu keeps title and help text, and keeps the Items cursor (the Status cursor hides).",
+  "also_seen": "Kuluu draws the compass with the Status screen open; the w489 frames show none."
+ }
+}

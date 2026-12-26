@@ -1197,11 +1197,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House exit and floor change: fade and black screen duration",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: 2026-12-03: the reference shows a black 'Downloading data' screen for 5 to 9 s; Kuluu fades for 3 to 4 s. Loaded host and shared server latency; needs a quiet-host recheck. Needs a paired trial on a current build.",
+   "status": "different",
+   "reason": "Paired on Kuluu d58be4bf0, medians of 3 (s), reference/Kuluu. Fade-in: floor .946/.408, exit .860/.413. 0x05E sent after confirm: reference 2.27 to 2.59, Kuluu at confirm (confirm to 0x00B 2.87/.66 floor, 3.40/.70 exit). Black screen 4.41/2.13 floor, 5.02/2.13 exit. The o1jr fix is uncompiled and not re-measured.",
    "bead": "kuluu-next-o1jr",
-   "evidence": "docs/mog-house-camera-paired-observations-20261203-w53.json",
-   "identity": "november"
+   "evidence": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
@@ -1269,22 +1270,22 @@
   {
    "family": "mog-house",
    "scenario": "Storage window Options: Auto asks Sort items? and sorts the focused pane",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Enter on Auto does nothing in Kuluu.",
+   "reason": "Kuluu e9d545869 shows the confirm with No chosen, sorts to the recorded order, keeps the cursor row and sends 0x03A with the pane's container.",
    "bead": "kuluu-next-zdd.132",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/sort_yes_kuluu.png | artifacts/implement-084c-w484/ref/sort_yes_safe_ref.png",
+   "identity": "084c-w513-e9d545869"
   },
   {
    "family": "mog-house",
    "scenario": "Storage window Options: Manual move mode in a storage pane",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Enter on Manual does nothing in Kuluu.",
+   "reason": "Kuluu e9d545869 matches the recorded pick, insert, dim refusal, cursor stop, Escape chain and reopen order, with no packet.",
    "bead": "kuluu-next-zdd.132",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/manual_insert_kuluu.png | artifacts/implement-084c-w484/ref/manual_drop2_ref.png",
+   "identity": "084c-w513-e9d545869"
   },
   {
    "family": "mog-house",
@@ -1307,22 +1308,22 @@
   {
    "family": "mog-house",
    "scenario": "Storage window: storage rows dim while the inventory is full",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference dims every storage name at 30/30; Kuluu dims only placed furnishings.",
+   "reason": "Kuluu e9d545869 dims every storage name at 30/30 and only placed furnishings at 29/30; icons untinted.",
    "bead": "kuluu-next-zdd.133",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/full_row5_kuluu.png | artifacts/implement-084c-w484/ref/mogsafe_row5_ref.png",
+   "identity": "084c-w513-e9d545869"
   },
   {
    "family": "mog-house",
    "scenario": "View House outside the Mog House: Mog Safe rows are dim and there is no Options box",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "No Options box in both. Reference dims every row but the cursor row; Kuluu draws them bright.",
+   "reason": "Kuluu e9d545869 draws no Options box and dims every row but the cursor row.",
    "bead": "kuluu-next-zdd.133",
-   "evidence": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json",
-   "identity": "084c-w484-9219f51ea"
+   "evidence": "docs/storage-options-dim-abilities-title-kuluu-check-implement-084c-w513-20261225.json | artifacts/implement-084c-w513/vh_npp_kuluu.png | artifacts/implement-084c-w484/ref/vh_out_add_ref.png",
+   "identity": "084c-w513-e9d545869"
   }
  ]
 }

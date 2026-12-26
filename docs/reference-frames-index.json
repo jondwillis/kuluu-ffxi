@@ -72,6 +72,10 @@
   "config/windows": [
    {"path": "artifacts/implement-084c-w115/config_windows_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Windows list"}
   ],
+  "cutscene/ferry-departure": [
+   {"path": "artifacts/implement-d433-w64/b2/ref_first_ship_shot_line.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-25", "record": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json", "note": "Selbina departure first ship shot with the All aboard line still shown"},
+   {"path": "artifacts/implement-d433-w64/b2/ref_deck_flyover.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-25", "record": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json", "note": "Selbina departure deck fly-over through masts and sails"}
+  ],
   "delivery/count-prompt": [
    {"path": "artifacts/implement-084c-w248/delivery-count-prompt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Delivery count prompt"}
   ],
@@ -103,6 +107,9 @@
   ],
   "equipment/window": [
    {"path": "artifacts/implement-084c-w87/equipment_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Equipment window"}
+  ],
+  "event/csid758-high-angle": [
+   {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"}
   ],
   "help-bar/friend-list": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Friend list handle box with two lines"}
@@ -271,6 +278,9 @@
    {"path": "artifacts/implement-084c-w468/dig/c3b.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Conflict match: Dig row listed and selected, nothing sent"},
    {"path": "artifacts/implement-084c-w468/dig/r1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Refused ground: Chat and Dismount only"}
   ],
+  "mog-house/floor-change-black": [
+   {"path": "artifacts/implement-d433-w62/a2/ref-floor1/f000187.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json", "note": "black screen with Downloading data during the 1F-2F change"}
+  ],
   "mog-house/furnishing-card": [
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the light element icon (Vana'clock)"},
    {"path": "artifacts/implement-084c-w315/l-bed1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the blue water drop (Simple Bed) and storage number"}
@@ -367,17 +377,26 @@
   "search/level": [
    {"path": "artifacts/implement-084c-w103/level_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Level field"}
   ],
+  "search/level-range": [
+   {"path": "artifacts/implement-084c-w484/ref/m1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Master Level Min-Max window"}
+  ],
   "search/monstrosity": [
    {"path": "artifacts/implement-084c-w302/item7_search/mon_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Monstrosity search pick list"}
   ],
   "search/name": [
    {"path": "artifacts/implement-084c-w103/name_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search Name field with OK and Cancel"}
   ],
+  "search/refine-dim-mute-list": [
+   {"path": "artifacts/implement-084c-w484/ref/ml1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine menu under Mute List: Request, Friend, Ballista dim"}
+  ],
   "search/refine-menu": [
    {"path": "artifacts/implement-084c-w484/ref/refine_menu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Refine menu after Enter on the results title"}
   ],
   "search/results": [
    {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"}
+  ],
+  "search/unity-list": [
+   {"path": "artifacts/implement-084c-w484/ref/u2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine Unity opens the Unity list"}
   ],
   "shop/buy": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/shop_buy_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "NPC shop Buy list with count prompt at maximum"},

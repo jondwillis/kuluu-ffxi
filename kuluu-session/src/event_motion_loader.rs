@@ -1,4 +1,5 @@
-//! The loader that answers the event VM's 0x5B and 0x66 motion loads.
+//! The loader that answers the event VM's 0x5B and 0x66 motion loads and the
+//! motion files of a 0x6E emote.
 //!
 //! Reference observation (docs/event-wait-arm-after-scheduler-20261215.json
 //! cold_talk.loader_wait and its replication_mini): an event motion file that
@@ -7,6 +8,9 @@
 //! at 30 fps and at 15 fps, with the DATs cold or hot in the OS page cache,
 //! so it counts loader updates and never wall time. Rezone and login drop the
 //! event motion files, so the first talk after either loads them again.
+//!
+//! An emote motion file is a loader resource too, keyed by its file id
+//! (docs/event-758-emote-wait-cause-implement-d433-w67-20261225.json).
 
 use std::collections::{HashMap, HashSet};
 
@@ -52,6 +56,11 @@ impl EventMotionLoader {
                 self.pending.entry(motion).or_insert(self.update);
             }
         }
+    }
+
+    /// Whether `motion` is usable in the current update.
+    pub(crate) fn is_resident(&self, motion: ExtSchedulerMotion) -> bool {
+        self.resident.contains(&motion)
     }
 
     /// The residency the next event pass reads.

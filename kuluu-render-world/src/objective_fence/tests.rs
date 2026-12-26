@@ -344,10 +344,10 @@ fn width_yalms(row: &[[u8; 4]], inside: impl Fn([u8; 4]) -> bool) -> f32 {
     row.iter().filter(|texel| inside(**texel)).count() as f32 / row.len() as f32 * PILLAR_WIDTH
 }
 
-/// docs/fence-conquest-monsterskill-stage5-kuluu-check-implement-084c-w454-20261225.json,
-/// `median_px_1280`: the reference core is about 1.5 px and its half-brightness
-/// width about 11 px at radius 6, where a yalm spans about 88 px (kuluu-next-hogax
-/// calibration). The soft glow spans about 0.6 yalm.
+/// docs/fence-halo-width-reference-implement-084c-w493-20261225.json: over four cases the
+/// reference half-brightness width is 0.17 to 0.20 yalm and its core 1 to 2.5 px at 60 to
+/// 93 px per yalm. docs/fence-halo-width-kuluu-reading-implement-084c-w502-20261225.json:
+/// the earlier 0.7 yalm pillar read 0.82 of that width and 0.80 of the 20% glow.
 #[test]
 fn a_pillar_is_a_hairline_core_in_a_narrow_bright_band_and_a_wide_glow() {
     let mut app = app();
@@ -357,9 +357,9 @@ fn a_pillar_is_a_hairline_core_in_a_narrow_bright_band_and_a_wide_glow() {
     let core = width_yalms(foot, |texel| over_dark_ground(texel, 1) >= 190.0);
     let half = width_yalms(foot, |texel| over_dark_ground(texel, 2) >= 160.0);
     let glow = width_yalms(foot, |texel| texel[3] > 25);
-    assert!((0.005..=0.02).contains(&core), "core {core}");
-    assert!((0.11..=0.15).contains(&half), "half brightness {half}");
-    assert!((0.52..=0.63).contains(&glow), "glow {glow}");
+    assert!((0.005..=0.03).contains(&core), "core {core}");
+    assert!((0.14..=0.19).contains(&half), "half brightness {half}");
+    assert!((0.64..=0.78).contains(&glow), "glow {glow}");
     assert_eq!(foot[0][3], 0);
     assert_eq!(foot[foot.len() - 1][3], 0);
     assert_eq!(foot[foot.len() / 2], [203, 255, 255, 255]);
@@ -367,7 +367,7 @@ fn a_pillar_is_a_hairline_core_in_a_narrow_bright_band_and_a_wide_glow() {
 
 /// The same record, `glow_colour_r10_rgb_6px_from_centre`: on bright ground the
 /// reference halo there reads (67, 65, 155), darker than the ground in red and
-/// green. At radius 10 that point is about a fifth of the way to the glow's edge.
+/// green. At radius 10 that point is about a sixth of the way to the glow's edge.
 #[test]
 fn the_halo_darkens_bright_ground() {
     let mut app = app();
@@ -375,7 +375,7 @@ fn the_halo_darkens_bright_ground() {
     let rows = texture_rows::<ObjectiveFencePillar>(&mut app);
     let foot = rows.last().unwrap();
     let ground = [116, 112, 121];
-    let halo = foot[foot.len() / 2 + foot.len() / 10];
+    let halo = foot[foot.len() / 2 + foot.len() / 12];
     let [r, g, b] = std::array::from_fn(|channel| over_ground(halo, channel, ground[channel]));
     assert!(r < 90.0 && g < 90.0 && b > 135.0, "{r} {g} {b}");
 }

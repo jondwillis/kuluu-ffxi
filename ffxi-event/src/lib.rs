@@ -40,7 +40,7 @@ pub use cue::{
     STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE, TURN_HOLD_KEY,
 };
 pub use dialog_text::{
-    clean_display, clean_log_line, color_mark, name_slot, resolve_gender_brackets,
+    clean_display, clean_log_line, color_mark, message_sounds, name_slot, resolve_gender_brackets,
     resolve_slot_choice_brackets, split_color_runs, text_color_code, ColorRun, NAME_SLOT_PARAMS,
 };
 pub use ffxi_vocab::casting_time_readout::CastingTimeReadout;

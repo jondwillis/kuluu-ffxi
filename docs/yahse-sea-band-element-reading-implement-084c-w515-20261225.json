@@ -1,0 +1,384 @@
+{
+ "beads": [
+  "kuluu-next-fk50.195"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w515",
+ "host": "MacBook",
+ "label": "local slot 1 synthetic provider (--why weather); not LSB-produced behaviour",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing",
+  "kuluu": "build/implement-084c-stage8/bin/kuluu-9b08a54a8, baseline, --timing (2560x1440 frames box-downsampled to 1280x720)"
+ },
+ "evidence_root": "artifacts/implement-084c-w515/",
+ "method": {
+  "pose": "!exec player:setPos(361,4,-211,0,260), !setweather 0, facing east, chase distance 4, focal 350 both",
+  "pitch_rad": {
+   "day": {
+    "reference": 0.3127,
+    "kuluu": 0.281
+   },
+   "night": {
+    "reference": 0.238,
+    "kuluu": 0.236
+   }
+  },
+  "vana": {
+   "day": "about 08:54 to 10:29",
+   "night": "about 20:50 to 22:00"
+  },
+  "samples": "32 per condition, 4 s apart: particle census of both clients, then a paired capture. Each row is paired by element age.",
+  "files": [
+   "day_samples.jsonl",
+   "night_samples.jsonl",
+   "far_samples.jsonl",
+   "uv_samples.jsonl"
+  ]
+ },
+ "counts": {
+  "1enq_ref": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  },
+  "1enq_kuluu": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  },
+  "2enq_ref": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  },
+  "2enq_kuluu": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  },
+  "3enq_ref": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  },
+  "3enq_kuluu": {
+   "instances_live": [
+    [1, 2]
+   ],
+   "samples": 66
+  }
+ },
+ "element_columns": [
+  "age_bin_frames(200 wide)",
+  "n",
+  "alpha_0_1",
+  "scale_x",
+  "scale_y",
+  "scale_z",
+  "world_x",
+  "world_z",
+  "world_y"
+ ],
+ "alpha_meaning": {
+  "reference": "element colour alpha byte/255 as the census reads it; draw-time multipliers are not included",
+  "kuluu": "drawn alpha: authored alpha times time-of-day sample, weather weight and distance fade"
+ },
+ "elements": {
+  "1enq": {
+   "day": {
+    "ref": [
+     [0, 13, 0.083, 4.908, 4.966, 4.602, 501.5, -202.0, 3.9],
+     [200, 11, 0.176, 4.919, 5.727, 7.273, 490.6, -196.7, 3.9],
+     [400, 10, 0.05, 4.934, 4.372, 7.825, 468.5, -197.9, 3.9],
+     [600, 13, 0.015, 4.918, 2.773, 7.407, 438.2, -200.4, 3.9],
+     [800, 11, 0.007, 4.889, 1.552, 6.721, 417.7, -198.7, 3.9],
+     [1000, 10, 0.0, 4.933, 0.55, 6.296, 398.0, -199.9, 3.9]
+    ],
+    "kuluu": [
+     [0, 14, 0.115, 4.917, 5.209, 4.943, 498.7, -198.5, 3.9],
+     [200, 7, 0.18, 5.004, 5.889, 7.553, 496.9, -195.7, 3.9],
+     [400, 13, 0.078, 4.924, 4.528, 7.84, 470.9, -197.6, 3.9],
+     [600, 14, 0.016, 4.918, 2.533, 7.301, 433.1, -199.1, 3.9],
+     [800, 7, 0.008, 4.832, 1.512, 6.681, 405.1, -202.5, 3.9],
+     [1000, 13, 0.002, 4.933, 0.642, 6.32, 403.2, -197.2, 3.9]
+    ]
+   },
+   "night": {
+    "ref": [
+     [0, 13, 0.123, 4.993, 5.272, 5.187, 501.3, -202.2, 3.9],
+     [200, 7, 0.174, 5.117, 5.725, 7.294, 486.7, -188.8, 3.9],
+     [400, 12, 0.037, 4.981, 4.327, 7.826, 469.4, -199.9, 3.9],
+     [600, 13, 0.013, 5.006, 2.45, 7.255, 432.0, -199.8, 3.9],
+     [800, 7, 0.006, 4.906, 1.54, 6.714, 418.2, -198.1, 3.9],
+     [1000, 12, 0.0, 4.953, 0.522, 6.283, 403.9, -200.5, 3.9]
+    ],
+    "kuluu": [
+     [0, 9, 0.027, 5.102, 5.189, 4.903, 498.3, -196.1, 3.9],
+     [200, 10, 0.042, 5.039, 5.793, 7.241, 484.2, -198.9, 3.9],
+     [400, 13, 0.012, 5.072, 4.258, 7.805, 463.8, -199.3, 3.9],
+     [600, 9, 0.004, 5.037, 2.559, 7.318, 433.9, -197.8, 3.9],
+     [800, 10, 0.002, 5.082, 1.588, 6.74, 416.5, -196.6, 3.9],
+     [1000, 13, 0.0, 5.077, 0.478, 6.285, 398.3, -195.3, 3.9]
+    ]
+   }
+  },
+  "2enq": {
+   "day": {
+    "ref": [
+     [0, 13, 0.054, 4.946, 4.966, 4.46, 501.8, -17.5, 3.9],
+     [200, 11, 0.117, 4.979, 5.727, 6.501, 494.0, -17.7, 3.9],
+     [400, 10, 0.038, 4.902, 4.372, 6.889, 470.9, -16.2, 3.9],
+     [600, 13, 0.015, 4.93, 2.773, 6.375, 442.7, -17.0, 3.9],
+     [800, 11, 0.007, 4.945, 1.552, 5.535, 415.6, -20.2, 3.9],
+     [1000, 10, 0.0, 4.903, 0.55, 5.013, 403.1, -15.3, 3.9]
+    ],
+    "kuluu": [
+     [0, 14, 0.078, 5.007, 5.222, 4.743, 498.8, -21.5, 3.9],
+     [200, 7, 0.12, 4.918, 5.872, 6.728, 487.5, -20.3, 3.9],
+     [400, 13, 0.055, 5.011, 4.51, 6.904, 471.4, -22.1, 3.9],
+     [600, 14, 0.016, 4.982, 2.518, 6.236, 434.1, -24.3, 3.9],
+     [800, 7, 0.008, 5.046, 1.501, 5.478, 416.5, -28.2, 3.9],
+     [1000, 13, 0.002, 4.984, 0.631, 5.039, 404.6, -22.4, 3.9]
+    ]
+   },
+   "night": {
+    "ref": [
+     [0, 13, 0.082, 4.965, 5.272, 4.907, 491.5, -18.0, 3.9],
+     [200, 7, 0.116, 4.942, 5.725, 6.517, 482.2, -5.0, 3.9],
+     [400, 12, 0.031, 4.973, 4.327, 6.89, 460.1, -14.3, 3.9],
+     [600, 13, 0.013, 4.988, 2.45, 6.189, 425.8, -12.4, 3.9],
+     [800, 7, 0.006, 5.108, 1.54, 5.526, 406.1, -14.0, 3.9],
+     [1000, 12, 0.0, 4.999, 0.522, 4.997, 397.4, -16.1, 3.9]
+    ],
+    "kuluu": [
+     [0, 9, 0.018, 4.959, 5.203, 4.709, 497.9, -20.2, 3.9],
+     [200, 10, 0.028, 4.992, 5.786, 6.493, 493.4, -27.0, 3.9],
+     [400, 13, 0.009, 4.984, 4.239, 6.86, 462.2, -23.9, 3.9],
+     [600, 9, 0.004, 4.917, 2.546, 6.259, 435.4, -26.1, 3.9],
+     [800, 10, 0.002, 4.946, 1.578, 5.55, 415.5, -22.0, 3.9],
+     [1000, 13, 0.0, 4.983, 0.466, 4.997, 405.5, -21.6, 3.9]
+    ]
+   }
+  },
+  "3enq": {
+   "day": {
+    "ref": [
+     [0, 13, 0.073, 5.068, 4.966, 4.602, 537.5, 140.3, 3.9],
+     [200, 11, 0.157, 5.005, 5.727, 7.273, 531.3, 138.5, 3.9],
+     [400, 10, 0.046, 4.985, 4.372, 7.825, 507.3, 135.3, 3.9],
+     [600, 13, 0.015, 5.049, 2.773, 7.407, 479.3, 136.8, 3.9],
+     [800, 11, 0.007, 5.104, 1.552, 6.721, 455.2, 136.1, 3.9],
+     [1000, 10, 0.0, 5.032, 0.55, 6.296, 439.7, 139.2, 3.9]
+    ],
+    "kuluu": [
+     [0, 14, 0.0, 4.968, 5.236, 5.002, 540.0, 144.1, 3.9],
+     [200, 7, 0.0, 4.879, 5.856, 7.587, 527.5, 145.0, 3.9],
+     [400, 13, 0.0, 4.976, 4.493, 7.836, 512.5, 145.1, 3.9],
+     [600, 14, 0.0, 4.958, 2.504, 7.286, 472.8, 143.7, 3.9],
+     [800, 7, 0.0, 5.037, 1.491, 6.669, 454.3, 142.5, 3.9],
+     [1000, 13, 0.0, 4.965, 0.62, 6.314, 445.2, 142.9, 3.9]
+    ]
+   },
+   "night": {
+    "ref": [
+     [0, 13, 0.11, 4.955, 5.272, 5.187, 542.5, 141.1, 3.9],
+     [200, 7, 0.155, 4.932, 5.725, 7.294, 531.2, 135.1, 3.9],
+     [400, 12, 0.035, 4.948, 4.327, 7.826, 506.9, 137.5, 3.9],
+     [600, 13, 0.013, 4.901, 2.45, 7.255, 473.2, 139.8, 3.9],
+     [800, 7, 0.006, 4.968, 1.54, 6.714, 464.8, 141.2, 3.9],
+     [1000, 12, 0.0, 4.94, 0.522, 6.283, 443.5, 138.5, 3.9]
+    ],
+    "kuluu": [
+     [0, 9, 0.0, 4.955, 5.219, 4.956, 540.2, 143.6, 3.9],
+     [200, 10, 0.0, 4.979, 5.776, 7.283, 523.4, 145.4, 3.9],
+     [400, 13, 0.0, 5.002, 4.222, 7.8, 504.7, 144.3, 3.9],
+     [600, 9, 0.0, 4.947, 2.531, 7.304, 471.4, 144.5, 3.9],
+     [800, 10, 0.0, 5.031, 1.566, 6.726, 449.4, 144.6, 3.9],
+     [1000, 13, 0.0, 5.023, 0.456, 6.28, 441.3, 141.6, 3.9]
+    ]
+   }
+  }
+ },
+ "element_colour_rgb": "6c6c76 in both clients, all three generators, day and night",
+ "lifetime_frames": 1200,
+ "uv_scroll_v": "equal at equal age (uv_samples.jsonl; for example age 530/529: 0.995/0.995, age 588/588: 0.863/0.861)",
+ "distance_fade": "Kuluu distance_alpha 1.0 (fade 360 to 400)",
+ "contrast": {
+  "columns": "x 280-560 and 740-900 at 1280x720 for the row profile; 380-560 and 720-900 for the block values; each client measured from its own sea horizon row H (day ref 574, kuluu 550; night ref 520, kuluu 519)",
+  "block_median_rgb": {
+   "note": "band = rows H-12..H-3, sky = H-34..H-22, sea = H+1..H+4; frames whose youngest 1enq element is 100-450 frames old",
+   "day": {
+    "reference": {
+     "band_minus_sky": [8.1, -0.1, 0.0],
+     "band_minus_sea": [136.3, 90.4, 88.0]
+    },
+    "kuluu": {
+     "band_minus_sky": [3.7, -12.6, -2.4],
+     "band_minus_sea": [118.3, 82.0, 86.3]
+    },
+    "kuluu_over_reference_band_sea": [0.87, 0.91, 0.98],
+    "kuluu_over_reference_band_sky": "R 0.46; G and B have a reference denominator near 0"
+   },
+   "night": {
+    "reference": {
+     "band_minus_sky": [-1.4, -2.5, -6.9],
+     "band_minus_sea": [38.1, 17.8, 52.7]
+    },
+    "kuluu": {
+     "band_minus_sky": [-0.2, -1.5, -7.0],
+     "band_minus_sea": [41.2, 25.6, 62.5]
+    },
+    "kuluu_over_reference_band_sea": [1.08, 1.44, 1.19]
+   }
+  },
+  "sheet_profile": {
+   "note": "median of young frames minus median of faint frames (youngest age >= 450), rows H-20..H-1, RGB per row. This removes the sky gradient.",
+   "rows": {
+    "day_ref": [
+     [-2.0, 0.0, 0.0],
+     [-2.2, 0.0, 0.0],
+     [-2.1, 0.0, 0.0],
+     [-2.0, 0.0, 0.0],
+     [-2.1, 0.0, 0.0],
+     [-1.9, 0.0, 0.0],
+     [-2.2, 0.0, 0.0],
+     [-2.1, 0.0, 0.0],
+     [-2.1, 0.0, 0.0],
+     [-2.0, -0.0, 0.0],
+     [-2.1, -0.1, 0.0],
+     [-2.0, -0.1, 0.0],
+     [-2.3, -0.2, -0.0],
+     [-3.9, -0.3, -0.0],
+     [-3.7, -0.4, -0.0],
+     [-2.7, -0.3, -0.0],
+     [-2.0, -0.3, -0.1],
+     [-1.8, -0.7, -0.3],
+     [-1.6, -0.1, -0.0],
+     [-0.4, -0.1, 0.2]
+    ],
+    "day_kuluu": [
+     [-0.8, -0.0, 0.1],
+     [-0.6, 0.0, 0.1],
+     [-0.5, 0.0, 0.2],
+     [-0.2, 0.0, 0.2],
+     [-0.0, 0.0, 0.2],
+     [0.1, 0.0, 0.1],
+     [-0.1, 0.0, 0.1],
+     [-0.1, -0.0, -0.0],
+     [-1.1, -0.9, -0.6],
+     [-5.7, -5.2, -3.5],
+     [-8.3, -7.4, -4.9],
+     [-12.4, -12.4, -8.9],
+     [-15.8, -15.6, -11.3],
+     [-18.9, -18.9, -13.6],
+     [-20.1, -21.8, -16.1],
+     [-21.7, -24.1, -17.3],
+     [-19.8, -20.5, -14.9],
+     [-15.9, -16.4, -12.0],
+     [-10.0, -11.6, -8.7],
+     [-1.4, -2.4, -2.0]
+    ],
+    "night_ref": [
+     [1.6, 0.2, 0.3],
+     [1.8, 0.1, 0.1],
+     [1.5, 0.2, 0.4],
+     [1.7, 0.1, 0.2],
+     [1.7, 0.2, 0.1],
+     [1.5, -0.0, 0.1],
+     [1.6, 0.1, 0.1],
+     [1.9, 0.1, 0.1],
+     [1.5, 0.0, 0.1],
+     [1.9, 0.3, 0.4],
+     [1.7, 0.2, -0.1],
+     [3.1, 1.4, 0.1],
+     [4.3, 2.3, -0.3],
+     [4.2, 2.7, -0.8],
+     [4.1, 2.5, -1.0],
+     [6.5, 8.8, 2.6],
+     [5.5, 8.1, 1.2],
+     [2.8, 5.2, 1.0],
+     [2.7, 3.5, -0.6],
+     [1.4, 0.7, -0.2]
+    ],
+    "night_kuluu": [
+     [-1.4, -1.1, -2.8],
+     [-1.3, -1.0, -2.4],
+     [-1.2, -0.9, -1.9],
+     [-0.9, -0.7, -2.0],
+     [-0.8, -0.6, -1.9],
+     [-0.7, -0.5, -2.0],
+     [-0.5, -0.4, -1.8],
+     [-0.4, -0.3, -1.7],
+     [-0.3, -0.1, -1.7],
+     [-0.4, 0.0, -1.2],
+     [-0.6, 0.1, -1.7],
+     [-0.7, 0.2, -2.2],
+     [-0.7, 0.6, -2.6],
+     [-0.8, 0.8, -3.1],
+     [-0.4, 1.0, -3.2],
+     [-0.4, 1.5, -2.9],
+     [-0.3, 1.3, -2.4],
+     [0.7, 1.4, -1.5],
+     [1.0, 3.0, 0.6],
+     [2.2, 3.8, 2.0]
+    ]
+   }
+  },
+  "sheet_peak_G": {
+   "day": {
+    "reference": -1,
+    "kuluu": -24
+   },
+   "night": {
+    "reference": 9,
+    "kuluu": 4
+   }
+  },
+  "second_distance": "x=321 (40 yalms farther, day, 20 samples): no sheet visible in either client against a sky saturated at 255; block band minus sky 0.0 in both. x=401 is under water. Inconclusive."
+ },
+ "fog": {
+  "day": {
+   "kuluu_fog_range_landscape": [0, 302],
+   "reference_draw_log_w499": {
+    "range": [0, 302],
+    "colour": "6f737d"
+   }
+  },
+  "night_kuluu": {
+   "range": [5.03, 138.6],
+   "time": "22:00"
+  },
+  "reference_night": "not read; no readback exists without a draw-log build",
+  "colour_check_rgb": {
+   "night_left_cliff": {
+    "reference": [27.2, 24.8, 46.0],
+    "kuluu": [27.3, 25.3, 48.0]
+   },
+   "night_right_cliff": {
+    "reference": [27.7, 25.0, 43.9],
+    "kuluu": [28.7, 26.2, 44.8]
+   },
+   "day_far_cliff_x321": {
+    "reference": [81.5, 72.6, 69.5],
+    "kuluu": [85.4, 77.6, 76.2]
+   }
+  }
+ },
+ "verdict": {
+  "a_more_elements": "no: 1 instance and 2 live elements per generator per client in every sample",
+  "b_higher_alpha_or_colour": "no: 1enq and 2enq alpha equal by day (0.180, 0.122); Kuluu 0.043 and 0.029 by night against element 0.180 and 0.122; rgb equal",
+  "c_blend_or_missing_fade": "not decided: by day, at equal age, alpha, scale, UV and range, the sheet changes the reference sky by at most 1 G level and the Kuluu sky by 24. The second distance was inconclusive.",
+  "d_fog": "not the cause on this evidence: day range equal, distant cliffs agree within 7 levels",
+  "unexplained": [
+   "why the reference sheet adds almost nothing to the day sky at the same element state",
+   "the reference draw-time alpha multiplier at night (census alpha is the element colour)",
+   "3enq: Kuluu drawn alpha 0 by day and night, reference element alpha 0.161; mostly off screen at this pose"
+  ]
+ },
+ "next_check": "Build the draw-log reference clone (scripts/reference-patches/fog-light-drawlog.patch). At this pose, day about 09:00 and night about 21:00, log the nm1a draws (texture 128x128, tf rgb 6c6c76) with the 1enq element 150-300 frames old. Read the tf alpha, stage args, vertex colours, fog colour and the pixel the sheet lands on, then redraw with the sheet skipped to get its contribution."
+}

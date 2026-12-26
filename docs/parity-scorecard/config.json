@@ -3560,6 +3560,35 @@
    "bead": "kuluu-next-no2u",
    "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: right-button drag release: turn and tilt go on and stop at the reference frame (Type 1 both axes, Type 2 turn)",
+   "status": "matched",
+   "reason": "Kuluu d58be4bf0: median change and first and last changed frames inside 10 percent and 3 frames.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 vertical right-drag: tilt rate and total change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Drag origin. The reference measures a third-person Type 2 right-drag from the window, not the press: x = W/2 - 3.5, y = H/2 - 15 at three window sizes and five press positions. Kuluu builds before this change measure from the press. The window-centre origin is written and not yet compiled or paired.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag: 15 px origin offset at a centre press",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "A centre-press vertical drag changes pitch 0.659 rad in the reference and 0.735 rad in Kuluu, and a still centre press moves only the reference camera. The reference origin sits (-3.5, -15) px off the window centre. Suspected reference-port defect (client size less Windows frame metrics), not established; Kuluu does not copy the offset.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-type2-drag-origin-observations-implement-d433-w66-20261225.json",
+   "identity": "november"
   }
  ]
 }

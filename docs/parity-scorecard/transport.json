@@ -48,9 +48,9 @@
    "scenario": "Ferry departure cutscene",
    "status": "matched",
    "bead": "kuluu-next-yxn4.11",
-   "evidence": "Kuluu check 2026-12-19 implement-e757-w39 (build with c415f352f, 723b95a97 and the ship-routine fix; local --why transport slot, natural clock, Surveythrn, Selbina departure zone 248 DAT 30852 s010; frames artifacts/implement-e757-w39/dep sheets dep_sheet.png, dep_sheet2.png, capture_keydrive 2 fps) vs stored reference artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; reference not launched. Earlier: Kuluu check 2026-12-19 implement-e757-w29 (fixes c415f352f, 723b95a97; local --full server, natural clock, baseline menu, --timing, Surveynat, Mhaura mod-0 departure; frames build/implement-e757-w29/dep2 and dep3, capture_keydrive 2 fps) vs recorded reference sheet artifacts/build-implement-6da8-w20/dep_ref.png (implement-6da8-w20 2026-12-11); reference not launched. Earlier: artifacts/parity-survey-61fc/w6/pairs/dw-ref3.png; pairs/dw-nat2.png; nat2/dw27.png; pairs/md-ref4.png; pairs/md-nat3.png",
+   "evidence": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json",
    "identity": "november",
-   "reason": "Selbina departure matches in shot order (dock view, brief black, ship at dock, ship passing with white wake, water, dock and cliff shots, black, cabin), no PCs or own nameplate in the ship shots, log hidden, black held to the zone change. Residual: the water trail shot draws no foam trail; sky and sea colour differ with the game clock. Within 0.9."
+   "reason": "Paired 2026-12-25 d58be4bf0: fade, first ship shot (within 1 s), 'All aboard!' line on the first shot and expiring about 5 s after it, no characters, HUD and final black match. The dock shed on the cliff is in both. The deck fly-over shot has its own row."
   },
   {
    "family": "transport",
@@ -1546,6 +1546,26 @@
    "reason": "2026-12-21 (implement-846d-w53): Kuluu adds the weather forecast and Humilitie's ship-ready line at the shot start; stored reference arrivals log neither.",
    "bead": "kuluu-next-yxn4.131",
    "evidence": "Bead kuluu-next-yxn4.131 description and notes",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ferry departure cutscene: deck fly-over shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu camera passes near deck level and through the cabin, with no masts or sails; the reference camera rises over them.",
+   "bead": "kuluu-next-yxn4.11.8",
+   "evidence": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ship cabin after departure: chase camera distance at the mast pillar",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Not controlled: the two characters likely stood at different x. A ray test at the pillar gives the 1.5 yalm eye distance seen in Kuluu, and one yalm away the ray is clear. Needs both clients on one spot and heading.",
+   "bead": "kuluu-next-yxn4.139",
+   "evidence": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json",
    "identity": "november"
   }
  ]

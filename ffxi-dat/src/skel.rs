@@ -15,6 +15,11 @@ pub mod standard_position {
     pub const STANDING_CAMERA: usize = 12;
     pub const RIGHT_FOOT: usize = 8;
     pub const LEFT_FOOT: usize = 9;
+    /// The second foot pair that a Large (movement type 2) model's step test samples beside
+    /// [`RIGHT_FOOT`] and [`LEFT_FOOT`]
+    /// (docs/other-actor-footstep-rule-static-read-implement-0e8f-w61-20261224.json).
+    pub const LARGE_FOOT_A: usize = 10;
+    pub const LARGE_FOOT_B: usize = 11;
     pub const LEFT_HAND: usize = 126;
     pub const RIGHT_HAND: usize = 127;
 }

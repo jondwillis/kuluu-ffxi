@@ -3895,6 +3895,9 @@ pub fn cull_mzb_by_distance(
 /// kind-agnostic on purpose); re-showing either would undo the owning system
 /// mid-scene or every frame.
 ///
+/// A running event's participants ([`kuluu_render_core::components::DistanceCullExempt`])
+/// are never hidden for distance.
+///
 /// While an event scene map is loaded the distance is measured from the view
 /// camera: the scene's actors stand in the scene map's coordinates, far from
 /// the player's zone position (docs/monarch-linn-cs15-scene-camera-20261215.json).
@@ -3902,6 +3905,7 @@ pub fn cull_entities_by_distance(
     draw: Res<DrawDistance>,
     table: Res<EntityTable>,
     scene: Option<Res<SceneState>>,
+    exempt: Option<Res<kuluu_render_core::components::DistanceCullExempt>>,
     self_q: Query<&GlobalTransform, With<IsSelf>>,
     view_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     mut ent_q: Query<
@@ -3947,7 +3951,8 @@ pub fn cull_entities_by_distance(
         let p = ent_t.translation();
         let dx = p.x - self_pos.x;
         let dz = p.z - self_pos.z;
-        let want = if dx * dx + dz * dz > cull_sq {
+        let participant = exempt.as_deref().is_some_and(|e| e.0.contains(&ent.id));
+        let want = if !participant && dx * dx + dz * dz > cull_sq {
             Visibility::Hidden
         } else {
             Visibility::Inherited
@@ -6123,6 +6128,56 @@ mod cull_tests {
             app.world().get::<Visibility>(actor),
             Some(&Visibility::Inherited),
             "the scene map culls from the view camera"
+        );
+    }
+
+    /// Jugner Forest [S] event 200 places the player beside its second scene and stages
+    /// Zogbog 424 yalms away, past the zone's 257-yalm draw distance.
+    #[test]
+    fn the_cull_keeps_an_event_participant_far_from_the_player() {
+        const ZOGBOG: u32 = 0x0105_2356;
+        const BYSTANDER: u32 = 0x0105_2316;
+        let mut app = App::new();
+        app.insert_resource(DrawDistance {
+            mob: 257.0,
+            ..Default::default()
+        })
+        .init_resource::<EntityTable>()
+        .insert_resource(kuluu_render_core::components::DistanceCullExempt(
+            [ZOGBOG].into(),
+        ))
+        .add_systems(Update, cull_entities_by_distance);
+        app.world_mut().spawn((
+            IsSelf,
+            GlobalTransform::from(Transform::from_xyz(-326.0, 0.0, 444.6)),
+        ));
+        let spawn = |app: &mut App, id| {
+            app.world_mut()
+                .spawn((
+                    WorldEntity {
+                        id,
+                        act_index: 0,
+                        kind: EntityKind::Npc,
+                    },
+                    GlobalTransform::from(Transform::from_xyz(78.2, 0.0, 316.4)),
+                    Visibility::Inherited,
+                ))
+                .id()
+        };
+        let participant = spawn(&mut app, ZOGBOG);
+        let bystander = spawn(&mut app, BYSTANDER);
+
+        app.update();
+
+        assert_eq!(
+            app.world().get::<Visibility>(participant),
+            Some(&Visibility::Inherited),
+            "a participant draws at any distance from the player"
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(bystander),
+            Some(&Visibility::Hidden),
+            "another actor keeps the distance cull"
         );
     }
 

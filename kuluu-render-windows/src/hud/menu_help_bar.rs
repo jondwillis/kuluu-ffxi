@@ -560,8 +560,8 @@ const ITEM_TARGET_HINT: &str = "Select target to use item on.";
 
 /// Help-bar title and hint while the Items window's Options box has focus
 /// (docs/items-window-observations.md).
-const SORT_CONFIRM_HINT: &str = "Sort items?";
-const MOVE_ITEM_HINT: &str = "Select item to move.";
+pub const SORT_CONFIRM_HINT: &str = "Sort items?";
+pub const MOVE_ITEM_HINT: &str = "Select item to move.";
 
 pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
     match id {
@@ -784,6 +784,9 @@ pub fn update_menu_help_bar(
     // after a drill the right column, and the parent again once focus toggles.
     let presented = mode.menu_presentation();
     let (content, is_menu) = match presented {
+        // A chat line over the Items window or the Status screen leaves the
+        // bar empty.
+        _ if mode.items_or_status_under_chat() => (Some(BarContent::default()), false),
         // The party-list member picker opens with an empty bar, which then
         // fades and stays gone for the rest of the pick.
         // The log window focused over the main menu titles the bar.
@@ -799,14 +802,9 @@ pub fn update_menu_help_bar(
             false,
         ),
         // The reference bar is empty behind the removal question.
-        InputMode::Menu(stack) if stack.level_sync.as_ref().is_some_and(|s| !s.shows_window()) => (
-            Some(BarContent {
-                title: String::new(),
-                counter: None,
-                hint: String::new(),
-            }),
-            false,
-        ),
+        InputMode::Menu(stack) if stack.level_sync.as_ref().is_some_and(|s| !s.shows_window()) => {
+            (Some(BarContent::default()), false)
+        }
         InputMode::Menu(stack) if stack.level_sync.is_some() => (
             Some(BarContent {
                 title: LEVEL_SYNC_TITLE.to_string(),
@@ -1701,6 +1699,7 @@ fn catalogue_target_help(
     })
 }
 
+#[derive(Default)]
 struct BarContent {
     title: String,
     counter: Option<(usize, usize)>,
@@ -1747,6 +1746,8 @@ fn equipment_storage_phrase(cursor: usize) -> String {
     }
 }
 
+#[cfg(test)]
+mod chat_line_tests;
 #[cfg(test)]
 mod mog_house_tests;
 #[cfg(test)]

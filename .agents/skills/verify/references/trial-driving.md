@@ -199,6 +199,7 @@ Rules for `!addtime`:
   `timestamps.json` then has `summary.held_frames` above 0 and larger gaps. A burst that stalls for 10 s ends with the reason in `abandoned`.
 - `capture_keydrive.py --burst` prints PASS only when all of these are true:
   - All requested frames are written, and the sampled frames are not blank.
+    Exit 3 means that they are: `blank frames` (all zero) or `flat frames` (one colour, such as white from a covered window).
   - The achieved rate is 29.5 FPS or more.
   - The largest gap is 100 ms or less. This is the limit that `reel.py` uses for video.
   - At most 10% of the gaps are over 1.5 frame periods (at least 50 ms). A clean 30 FPS burst has about 7% over 50 ms.

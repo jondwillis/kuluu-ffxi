@@ -1,0 +1,16 @@
+{
+ "name": "yahse-campfire-fk50-199",
+ "specs": [
+  "particles.taki.hon0.running",
+  "particles.taki.caf0.running"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798242469,
+ "ref": {
+  "particles.taki.hon0.running": true,
+  "particles.taki.caf0.running": true
+ },
+ "ref_missing": []
+}

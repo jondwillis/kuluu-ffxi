@@ -46,6 +46,7 @@ impl Plugin for NetworkStatusPlugin {
                         load_network_arrow_art,
                         update_network_arrow_art,
                         update_owned_arrow_art,
+                        update_owned_arrow_motion,
                     )
                         .chain(),
                     apply_net_status_visibility,
@@ -196,12 +197,6 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
 }
 
 #[derive(Component)]
-struct OwnedArrowSegment {
-    send: bool,
-    segment: usize,
-}
-
-#[derive(Component)]
 struct OwnedArrowShaft {
     send: bool,
 }
@@ -209,6 +204,18 @@ struct OwnedArrowShaft {
 #[derive(Component)]
 struct OwnedArrowHead {
     send: bool,
+}
+
+#[derive(Component)]
+struct OwnedArrowHeadFill {
+    send: bool,
+}
+
+/// A dark break in the shaft that travels toward the head.
+#[derive(Component)]
+struct OwnedArrowNotch {
+    send: bool,
+    index: usize,
 }
 
 /// A dark break that splits the shaft into dashes at zero health.
@@ -220,6 +227,60 @@ struct OwnedArrowGap {
 /// Each gap's left edge along the dashed shaft, as a percentage of its width.
 const GAP_LEFTS: [f32; 2] = [23.0, 65.0];
 const GAP_WIDTH: f32 = 8.0;
+
+/// The owned arrow's length from tail to tip, as a percentage of the arrow slot.
+const OWNED_ARROW_LENGTH: f32 = 88.0;
+/// A notch's width, as a fraction of the arrow length.
+const NOTCH_WIDTH: f32 = 0.1;
+/// Where each notch starts in each phase, as a fraction of the arrow length
+/// from the tail. The reference moves it a notch width per phase, 0.4 of the
+/// arrow apart, so only one phase shows two
+/// (docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json).
+const NOTCH_STARTS: [&[f32]; ARROW_PHASE_COUNT] = [&[0.3], &[0.0, 0.4], &[0.1], &[0.2]];
+const NOTCHES_PER_ARROW: usize = 2;
+/// The notch and the two head tones against the shaft colour. The reference
+/// was read at 100 percent; the other bands take the same ratios.
+const NOTCH_SHADE: f32 = 0.69;
+const HEAD_BRIGHT: f32 = 1.13;
+const HEAD_DIM: f32 = 0.875;
+
+fn scaled(color: Color, factor: f32) -> Color {
+    let c = color.to_srgba();
+    Color::from(Srgba {
+        red: (c.red * factor).min(1.0),
+        green: (c.green * factor).min(1.0),
+        blue: (c.blue * factor).min(1.0),
+        alpha: c.alpha,
+    })
+}
+
+fn head_color(base: Color, band: HealthBand, phase: usize) -> Color {
+    match band {
+        HealthBand::Down => base,
+        _ if phase.is_multiple_of(2) => scaled(base, HEAD_BRIGHT),
+        _ => scaled(base, HEAD_DIM),
+    }
+}
+
+/// Places a notch of the shaft that spans `shaft_width` percent of the slot.
+/// The send arrow's tail is at its left, the receive arrow's at its right.
+fn owned_notch_node(send: bool, start: f32, shaft_width: f32) -> Node {
+    let of_shaft =
+        |fraction: f32| Val::Percent(fraction * OWNED_ARROW_LENGTH * 100.0 / shaft_width);
+    let (left, right) = if send {
+        (of_shaft(start), Val::Auto)
+    } else {
+        (Val::Auto, of_shaft(start))
+    };
+    Node {
+        position_type: PositionType::Absolute,
+        left,
+        right,
+        width: of_shaft(NOTCH_WIDTH),
+        height: Val::Percent(100.0),
+        ..default()
+    }
+}
 
 /// The owned shaft's left edge and width, as percentages of the arrow slot.
 /// At zero health it covers the whole arrow, which has no head.
@@ -274,17 +335,23 @@ fn load_owned_arrow_art(
                         BackgroundColor(health_color(100)),
                     ))
                     .with_children(|shaft| {
-                        for segment in 0..4 {
+                        for index in 0..NOTCHES_PER_ARROW {
+                            let start = NOTCH_STARTS[0].get(index);
                             shaft.spawn((
-                                Node {
-                                    width: Val::Percent(25.0),
-                                    height: Val::Percent(100.0),
-                                    ..default()
+                                owned_notch_node(
+                                    slot.send,
+                                    start.copied().unwrap_or_default(),
+                                    width,
+                                ),
+                                BackgroundColor(scaled(health_color(100), NOTCH_SHADE)),
+                                if start.is_some() {
+                                    Visibility::Inherited
+                                } else {
+                                    Visibility::Hidden
                                 },
-                                BackgroundColor(health_color(100)),
-                                OwnedArrowSegment {
+                                OwnedArrowNotch {
                                     send: slot.send,
-                                    segment,
+                                    index,
                                 },
                             ));
                         }
@@ -329,35 +396,36 @@ fn load_owned_arrow_art(
                             },
                             UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4)),
                             BorderColor::all(Color::BLACK),
-                            BackgroundColor(health_color(100)),
-                            OwnedArrowSegment {
-                                send: slot.send,
-                                segment: 4,
-                            },
+                            BackgroundColor(head_color(health_color(100), HealthBand::Good, 0)),
+                            OwnedArrowHeadFill { send: slot.send },
                         ));
                     });
             });
     }
 }
 
+fn band_health(state: &SceneState, send: bool) -> u8 {
+    shown_health(if send {
+        state.snapshot.net_stats.send_health
+    } else {
+        state.snapshot.net_stats.recv_health
+    })
+}
+
+type ShaftParts<'a> = (&'a OwnedArrowShaft, &'a mut Node, &'a mut BackgroundColor);
+type HeadOnly = (Without<OwnedArrowGap>, Without<OwnedArrowNotch>);
+type GapOnly = (Without<OwnedArrowHead>, Without<OwnedArrowNotch>);
+
+/// The parts that follow the health band: shaft, head and dashes.
 fn update_owned_arrow_art(
-    time: Res<Time>,
     state: Res<SceneState>,
-    mut segments: Query<(&OwnedArrowSegment, &mut BackgroundColor)>,
-    mut shafts: Query<(&OwnedArrowShaft, &mut Node)>,
-    mut heads: Query<(&OwnedArrowHead, &mut Visibility), Without<OwnedArrowGap>>,
-    mut gaps: Query<(&OwnedArrowGap, &mut Visibility), Without<OwnedArrowHead>>,
+    mut shafts: Query<ShaftParts>,
+    mut heads: Query<(&OwnedArrowHead, &mut Visibility), HeadOnly>,
+    mut gaps: Query<(&OwnedArrowGap, &mut Visibility), GapOnly>,
 ) {
-    let phase = arrow_phase(time.elapsed_secs_f64());
-    let health_of = |send: bool| {
-        shown_health(if send {
-            state.snapshot.net_stats.send_health
-        } else {
-            state.snapshot.net_stats.recv_health
-        })
-    };
-    for (shaft, mut node) in &mut shafts {
-        let band = HealthBand::of(health_of(shaft.send));
+    for (shaft, mut node, mut fill) in &mut shafts {
+        let health = band_health(&state, shaft.send);
+        let band = HealthBand::of(health);
         let (left, width) = owned_shaft_span(shaft.send, band);
         let (left, width, border) = (
             Val::Percent(left),
@@ -369,34 +437,69 @@ fn update_owned_arrow_art(
             node.width = width;
             node.border = border;
         }
+        fill.set_if_neq(BackgroundColor(health_color(health)));
     }
     for (head, mut visibility) in &mut heads {
-        visibility.set_if_neq(
-            if HealthBand::of(health_of(head.send)) == HealthBand::Down {
-                Visibility::Hidden
-            } else {
-                Visibility::Inherited
-            },
-        );
+        let down = HealthBand::of(band_health(&state, head.send)) == HealthBand::Down;
+        visibility.set_if_neq(if down {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
     }
     for (gap, mut visibility) in &mut gaps {
-        visibility.set_if_neq(if HealthBand::of(health_of(gap.send)) == HealthBand::Down {
+        let down = HealthBand::of(band_health(&state, gap.send)) == HealthBand::Down;
+        visibility.set_if_neq(if down {
             Visibility::Inherited
         } else {
             Visibility::Hidden
         });
     }
-    for (segment, mut color) in &mut segments {
-        let health = health_of(segment.send);
-        let base = health_color(health);
-        let shaft_phase = if segment.send { phase } else { 3 - phase };
-        let highlighted = HealthBand::of(health) != HealthBand::Down
-            && (segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1));
-        color.set_if_neq(BackgroundColor(if highlighted {
-            base.mix(&Color::WHITE, 0.35)
+}
+
+type NotchParts<'a> = (
+    &'a OwnedArrowNotch,
+    &'a mut Node,
+    &'a mut BackgroundColor,
+    &'a mut Visibility,
+);
+type HeadFillParts<'a> = (&'a OwnedArrowHeadFill, &'a mut BackgroundColor);
+
+/// The parts that follow the animation phase: notches and head tone.
+fn update_owned_arrow_motion(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut notches: Query<NotchParts, Without<OwnedArrowHeadFill>>,
+    mut head_fills: Query<HeadFillParts, Without<OwnedArrowNotch>>,
+) {
+    let phase = arrow_phase(time.elapsed_secs_f64());
+    for (notch, mut node, mut fill, mut visibility) in &mut notches {
+        let health = band_health(&state, notch.send);
+        let band = HealthBand::of(health);
+        let start = NOTCH_STARTS[phase]
+            .get(notch.index)
+            .filter(|_| band != HealthBand::Down);
+        visibility.set_if_neq(if start.is_some() {
+            Visibility::Inherited
         } else {
-            base
-        }));
+            Visibility::Hidden
+        });
+        fill.set_if_neq(BackgroundColor(scaled(health_color(health), NOTCH_SHADE)));
+        if let Some(&start) = start {
+            let (_, width) = owned_shaft_span(notch.send, band);
+            let want = owned_notch_node(notch.send, start, width);
+            if (node.left, node.right, node.width) != (want.left, want.right, want.width) {
+                *node = want;
+            }
+        }
+    }
+    for (head, mut fill) in &mut head_fills {
+        let health = band_health(&state, head.send);
+        fill.set_if_neq(BackgroundColor(head_color(
+            health_color(health),
+            HealthBand::of(health),
+            phase,
+        )));
     }
 }
 
@@ -853,8 +956,10 @@ mod tests {
         app.world_mut().run_schedule(EnterGame);
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
-        assert_eq!(arrows.iter(world).count(), 10);
+        let mut notches = world.query::<&OwnedArrowNotch>();
+        assert_eq!(notches.iter(world).count(), 4);
+        let mut heads = world.query::<&OwnedArrowHeadFill>();
+        assert_eq!(heads.iter(world).count(), 2);
         let mut sprites = world.query::<&ArrowArtLayer>();
         assert_eq!(sprites.iter(world).count(), 0);
     }
@@ -866,7 +971,7 @@ mod tests {
         app.world_mut().run_schedule(EnterGame);
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
+        let mut arrows = world.query::<&OwnedArrowShaft>();
         assert_eq!(arrows.iter(world).count(), 0);
     }
 
@@ -886,7 +991,7 @@ mod tests {
         let world = app.world_mut();
         let mut layers = world.query::<&ArrowArtLayer>();
         assert!(layers.iter(world).count() > 0);
-        let mut owned = world.query::<&OwnedArrowSegment>();
+        let mut owned = world.query::<&OwnedArrowShaft>();
         assert_eq!(owned.iter(world).count(), 0);
     }
 
@@ -899,7 +1004,7 @@ mod tests {
         *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
+        let mut arrows = world.query::<&OwnedArrowShaft>();
         assert_eq!(arrows.iter(world).count(), 0);
         let mut fallback = world.query_filtered::<&Visibility, With<NetSendArrow>>();
         assert!(fallback
@@ -908,8 +1013,8 @@ mod tests {
         *world.resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
         app.update();
         let world = app.world_mut();
-        let mut arrows = world.query::<&OwnedArrowSegment>();
-        assert_eq!(arrows.iter(world).count(), 10);
+        let mut arrows = world.query::<&OwnedArrowShaft>();
+        assert_eq!(arrows.iter(world).count(), 2);
     }
 
     #[test]
@@ -1087,26 +1192,128 @@ mod tests {
         }
     }
 
-    #[test]
-    fn owned_arrows_hold_still_at_zero() {
-        let mut app = indicator_app();
-        app.insert_resource(HudCursorArt::Owned);
-        app.world_mut().run_schedule(EnterGame);
+    fn show_health_at_tick(app: &mut App, pct: u8, tick: usize) {
         let stats = &mut app
             .world_mut()
             .resource_mut::<SceneState>()
             .snapshot
             .net_stats;
-        stats.send_health = Some(0);
-        stats.recv_health = Some(0);
+        stats.send_health = Some(pct);
+        stats.recv_health = Some(pct);
+        let mut time = Time::<()>::default();
+        time.advance_by(std::time::Duration::from_secs_f64(
+            (tick as f64 + 0.5) / 30.0,
+        ));
+        app.world_mut().insert_resource(time);
         app.update();
-        app.update();
+    }
+
+    /// The shown notches of one arrow as percentages of its shaft, measured
+    /// from the tail, in order.
+    fn shown_notches(app: &mut App, send: bool) -> Vec<f32> {
         let world = app.world_mut();
-        let mut segments = world.query::<(&OwnedArrowSegment, &BackgroundColor)>();
-        assert_eq!(segments.iter(world).count(), 10);
-        assert!(segments
+        let mut q = world.query::<(&OwnedArrowNotch, &Node, &Visibility)>();
+        let mut found: Vec<f32> = q
             .iter(world)
-            .all(|(_, color)| color.0 == theme::NETWORK_DOWN));
+            .filter(|(notch, _, visibility)| {
+                notch.send == send && **visibility != Visibility::Hidden
+            })
+            .map(|(_, node, _)| {
+                let (from_tail, from_head) = if send {
+                    (node.left, node.right)
+                } else {
+                    (node.right, node.left)
+                };
+                assert_eq!(from_head, Val::Auto);
+                let Val::Percent(at) = from_tail else {
+                    panic!("notch not placed: {from_tail:?}");
+                };
+                at
+            })
+            .collect();
+        found.sort_by(f32::total_cmp);
+        found
+    }
+
+    fn fills<M: Component>(app: &mut App) -> Vec<Color> {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&BackgroundColor, With<M>>();
+        q.iter(world).map(|fill| fill.0).collect()
+    }
+
+    fn assert_close(got: &[f32], want: &[f32], context: &str) {
+        assert_eq!(got.len(), want.len(), "{context}: {got:?}");
+        for (got, want) in got.iter().zip(want) {
+            assert!((got - want).abs() < 0.01, "{context}: {got} != {want}");
+        }
+    }
+
+    fn owned_app() -> App {
+        let mut app = indicator_app();
+        app.insert_resource(HudCursorArt::Owned);
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        app
+    }
+
+    #[test]
+    fn owned_notches_step_toward_the_head_and_the_head_alternates() {
+        let mut app = owned_app();
+        // One tenth of the arrow length, as a percentage of the shaft.
+        let tenth = 100.0 * 8.8 / 72.0;
+        let phases: [&[f32]; 4] = [&[3.0], &[0.0, 4.0], &[1.0], &[2.0]];
+        for tick in 0..8 {
+            show_health_at_tick(&mut app, 100, tick);
+            let want: Vec<f32> = phases[tick % 4].iter().map(|at| at * tenth).collect();
+            for send in [true, false] {
+                assert_close(
+                    &shown_notches(&mut app, send),
+                    &want,
+                    &format!("tick {tick} send {send}"),
+                );
+            }
+            let head = if tick % 2 == 0 {
+                scaled(theme::NETWORK_GOOD, HEAD_BRIGHT)
+            } else {
+                scaled(theme::NETWORK_GOOD, HEAD_DIM)
+            };
+            assert_eq!(fills::<OwnedArrowHeadFill>(&mut app), [head; 2], "{tick}");
+        }
+    }
+
+    #[test]
+    fn owned_shafts_keep_the_band_colour_and_only_darken_their_notches() {
+        let mut app = owned_app();
+        for (pct, base) in [
+            (100, theme::NETWORK_GOOD),
+            (58, theme::NETWORK_FAIR),
+            (16, theme::NETWORK_POOR),
+        ] {
+            for tick in 0..4 {
+                show_health_at_tick(&mut app, pct, tick);
+                assert_eq!(fills::<OwnedArrowShaft>(&mut app), [base; 2], "{pct}%");
+                assert_eq!(
+                    fills::<OwnedArrowNotch>(&mut app),
+                    [scaled(base, NOTCH_SHADE); 4],
+                    "{pct}%"
+                );
+            }
+        }
+        let good = theme::NETWORK_GOOD.to_srgba();
+        assert!(scaled(theme::NETWORK_GOOD, NOTCH_SHADE).to_srgba().green < good.green);
+        assert!(scaled(theme::NETWORK_GOOD, HEAD_DIM).to_srgba().green < good.green);
+        assert!(scaled(theme::NETWORK_GOOD, HEAD_BRIGHT).to_srgba().green > good.green);
+    }
+
+    #[test]
+    fn owned_arrows_hold_still_at_zero() {
+        let mut app = owned_app();
+        for tick in 0..4 {
+            show_health_at_tick(&mut app, 0, tick);
+            assert_eq!(fills::<OwnedArrowShaft>(&mut app), [theme::NETWORK_DOWN; 2]);
+            assert!(shown_notches(&mut app, true).is_empty());
+            assert!(shown_notches(&mut app, false).is_empty());
+        }
     }
 
     #[test]

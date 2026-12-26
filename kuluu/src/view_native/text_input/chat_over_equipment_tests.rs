@@ -1,6 +1,7 @@
-//! The chat line with the Equipment window open, and the gear commands that
-//! an open window refuses (kuluu-next-1yjl.106, kuluu-next-1yjl.107,
-//! kuluu-next-1yjl.117, kuluu-next-1yjl.129).
+//! The chat line with the Equipment window, the Items window or the Status
+//! screen open, and the gear commands that an open window refuses
+//! (kuluu-next-1yjl.106, kuluu-next-1yjl.107, kuluu-next-1yjl.117,
+//! kuluu-next-1yjl.129, kuluu-next-1yjl.130).
 
 use super::macros::MacroRun;
 use super::*;
@@ -76,17 +77,6 @@ fn type_after_slash(app: &mut App, line: &str) {
     press(app, KeyCode::Enter, Key::Enter);
 }
 
-/// Sends `line` from a slash line that lies over `window`. The reference reading sent
-/// its line through the control port, so the key that opens a line over the Items window
-/// or the Status screen is not recorded. The test places the line itself.
-fn submit_line_over(app: &mut App, window: MenuStack, line: &str) {
-    let mut buffer = ChatBuffer::with_prefix("/");
-    buffer.origin = kuluu_render::input_mode::ChatOrigin::World;
-    buffer.under_menu = Some(Box::new(InputMode::Menu(window)));
-    app.insert_resource(InputMode::Chat(buffer));
-    type_after_slash(app, line);
-}
-
 fn feedback(app: &mut App) -> Vec<CommandFeedback> {
     app.world_mut()
         .resource_mut::<Messages<CommandFeedbackEmitted>>()
@@ -154,6 +144,50 @@ fn escape_closes_only_the_line_over_the_equipment_window() {
         panic!("Escape must return to the window");
     };
     assert_eq!(stack.current().map(|l| l.kind), Some(MenuKind::Equipment));
+}
+
+fn press_space(app: &mut App) {
+    press(app, KeyCode::Space, Key::Space);
+}
+
+fn press_escape(app: &mut App) {
+    press(app, KeyCode::Escape, Key::Escape);
+}
+
+/// The text of the open line, which must lie over the `kind` window.
+fn line_over(app: &App, kind: MenuKind) -> String {
+    let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+        panic!("{kind:?}: the chat line did not open");
+    };
+    let Some(InputMode::Menu(stack)) = buffer.under_menu.as_deref() else {
+        panic!("{kind:?}: the window must stay under the line");
+    };
+    assert_eq!(stack.current().map(|l| l.kind), Some(kind));
+    buffer.text.clone()
+}
+
+#[test]
+fn space_opens_an_empty_line_over_the_items_window_and_the_status_screen() {
+    for kind in [MenuKind::Items, MenuKind::Status] {
+        let (mut app, _rx) = app(window(kind));
+        press_space(&mut app);
+        assert_eq!(line_over(&app, kind), "");
+        press_escape(&mut app);
+        assert_window_stays(&app, kind);
+    }
+}
+
+#[test]
+fn slash_over_the_items_window_and_the_status_screen_takes_two_escapes_to_close() {
+    for kind in [MenuKind::Items, MenuKind::Status] {
+        let (mut app, _rx) = app(window(kind));
+        open_slash(&mut app);
+        assert_eq!(line_over(&app, kind), "/");
+        press_escape(&mut app);
+        assert_eq!(line_over(&app, kind), "");
+        press_escape(&mut app);
+        assert_window_stays(&app, kind);
+    }
 }
 
 #[test]
@@ -240,7 +274,7 @@ fn a_typed_equipset_over_the_items_window_or_the_status_screen_is_refused() {
     for kind in [MenuKind::Items, MenuKind::Status] {
         let (mut app, mut rx) = app(window(kind));
         store_body_removal_set(&mut app);
-        submit_line_over(&mut app, window(kind), WEAR_SET);
+        submit_line(&mut app, WEAR_SET);
         assert_eq!(feedback(&mut app), [close_window_line()], "{kind:?}");
         assert!(!sent_equip(&mut rx), "{kind:?}");
         assert_window_stays(&app, kind);

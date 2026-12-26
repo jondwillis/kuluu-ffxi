@@ -1,0 +1,31 @@
+{
+ "beads": ["kuluu-next-fk50.138"],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w518",
+ "host": "MacBook",
+ "label": "local lazy server, --why time (synthetic provider; not LSB-produced behaviour). Clock moved with !addtime; clients relaunched to re-read it.",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing",
+  "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7 (461346ed7, not on main at check time), baseline, --timing"
+ },
+ "pose": "Mount Zhayolm 61, pos (682, -24, 363), rotation byte 128, look-rot 128, pitch 0.31 (reference pitch set open loop), weather 1. Eye standoff was not matched.",
+ "evidence_root": "artifacts/implement-084c-w518/",
+ "away_from_gate": {
+  "vana": "about 08:39 to 09:30",
+  "kuluu_two_minutes": "tim1 and tim3 live, no child routine, no bks1 and no 1wkg in 9 samples over 122 s (zh1a_kuluu_census.jsonl)",
+  "reference": "tim1 and tim3 at step 2 opcode 0x52, waits 3296160 and 704160 ticks, the next 00:00 and 12:00; bks1 0 instances",
+  "frames": "zh_night_pair.png (19:06): no plume in either client"
+ },
+ "gate_openings": {
+  "method": "gate0000 and gate1200 series.jsonl: reference particle and routine census, then Kuluu routine and particle census, about every 2.2 s. Times are seconds after the first sample that shows the opening.",
+  "12:00 (tim3)": {"start": "reference about 2 s before the boundary; Kuluu 1.4 s after the reference", "wkg_gone_s": {"reference": 103, "kuluu": 101}, "mkz_gone_s": {"reference": "over 224", "kuluu": 222}, "frames": "gate1200_kuluu_sheet.png: Kuluu frames valid; the reference camera pitched down in this run, so it gives no reference frame"},
+  "00:00 (tim1)": {"start": "same sample in both clients", "wkg_gone_s": {"reference": 103, "kuluu": 101}, "mkz_gone_s": {"reference": 225, "kuluu": 221}, "bks1_gone_s": {"reference": 257, "kuluu": 252}, "frames": "gate0000_sheet.png and gate0000_ridge.png: both clients draw a grey plume over the ridge during the opening"}
+ },
+ "kaz1_hne1": {
+  "verdict": "the difference remains",
+  "after_the_openings": "Kuluu kaz1 2 live particles and hne1 2 live (zh_post_kuluu_census.json); reference 1 instance and 0 live for both",
+  "frames": "zh_post_pair.png (02:54): Kuluu draws a pale round puff and a red glow above the ridge; the reference draws neither. The pairing of puff and glow with hne1 and kaz1 is by position and colour, not isolated by hiding a generator."
+ },
+ "row": {"scenario": "Mount Zhayolm ridge: smoke plume over the ridge at look-rot 0 and 128", "status": "different", "remaining": "weat/<type>/kaza kaz1 and hne1; look-rot 0 was not captured"},
+ "limits": "A same-zone !pos zone-in left a client that never reconnected, twice (reference FFXI-4001; Kuluu silent). Fresh logins were used instead."
+}

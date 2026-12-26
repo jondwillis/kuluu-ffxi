@@ -1,0 +1,31 @@
+{
+ "id": "event-distant-participant-actors-20261225",
+ "bead": "kuluu-next-yxn4.137",
+ "author": "implement-d433-w61",
+ "date": "2026-12-25",
+ "scope": "Zone 82 (Jugner Forest [S]) '!cs 200': actors an event stages far from the place it gives the player.",
+ "identity": {
+  "reference": "pinned xi-on-anything, game 30261102_0, shared trial server",
+  "kuluu": "d58be4bf0, baseline profile"
+ },
+ "event_placements": {
+  "source": "Event DAT ROM/20/19.DAT, driver block 0x01052367, read as evidence only. The other blocks hold only END for event 200.",
+  "player": "0xBA places the local player at about (-326, 445) before both scenes, and at (-321, 434) before the second.",
+  "first_scene": "0xBA places Excenmille, Zogbog and Fingerfilcher Dradzad at about (77-78, 316-321), 424 yalms from the player.",
+  "second_scene": "Rahal and three more actors stand within 15 yalms of the player.",
+  "zone_far_clip": "Zone 82 weather records hold max_far_clip 252.5 to 257.2."
+ },
+ "observed": {
+  "reference": "Draws Excenmille and both Orcs in the first scene's close and wide shots, and the second scene's actors.",
+  "kuluu": "Plays the same first-scene camera shots and dialogue over empty scenery. Draws the second scene's actors.",
+  "frames": "artifacts/implement-d433-w53/event200_actors_missing_ref_left_kuluu_right.png (reference left)"
+ },
+ "rule": "An actor that takes part in the running event is drawn however far it stands from the local player.",
+ "not_established": [
+  "The point the reference measures actor draw distance from during an event (view camera, or no test for participants).",
+  "Whether a participant past draw distance from both the player and the view camera is drawn.",
+  "The rule for non-participants during an event."
+ ],
+ "kuluu_cause": "kuluu-render-gfx dat_mzb cull_entities_by_distance hid every NPC, mob and pet farther than the actor draw distance from the local player's drawn place. actor_draw_budget already exempts participants from its 35-yalm radius.",
+ "scan": "Of 32335 (zone, event) pairs in the install, 1844 give literal 0xBA places to both the player and another actor. In 168 of them (76 zones) an actor stands more than 257 yalms from every player place. 198 exceed 200 yalms and 133 exceed 350. This counts script places, not observed failures: scene-map events already measure from the view camera."
+}

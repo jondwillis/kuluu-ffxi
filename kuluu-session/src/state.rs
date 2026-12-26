@@ -2998,6 +2998,7 @@ impl SessionState {
             | AgentEvent::MusicChanged { .. }
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::LevelUp { .. }
+            | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
@@ -3236,6 +3237,10 @@ pub enum MissionLogUpdate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// A sound effect that a shown message's `0x0E` cue requests.
+    MessageSound {
+        se_id: u32,
+    },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {
         prompt: kuluu_snapshot::GmTellPrompt,
@@ -5771,6 +5776,13 @@ pub enum AgentCommand {
         /// Current Area or World search.
         #[serde(default)]
         name_word: Option<String>,
+        /// A master level range condition, minimum first, as a refined
+        /// search adds it.
+        #[serde(default)]
+        master_levels: Option<(u8, u8)>,
+        /// A race condition as its row index, as a refined search adds it.
+        #[serde(default)]
+        race: Option<u8>,
     },
 
     /// Ask the search server for the players of the current area who match a
