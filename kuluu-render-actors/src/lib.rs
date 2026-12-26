@@ -42,6 +42,8 @@ pub mod ffxi_actor_render;
 pub mod fishing_nudge;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod held_look_change;
 pub mod item_use_presentation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;

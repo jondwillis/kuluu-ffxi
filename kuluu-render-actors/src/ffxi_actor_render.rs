@@ -7397,6 +7397,7 @@ impl Plugin for ActorLoadPlugin {
             .add_plugins((
                 crate::actor_cloth::ActorClothPlugin,
                 crate::actor_highlight::ActorHighlightPlugin,
+                crate::held_look_change::HeldLookChangePlugin,
             ))
             .configure_sets(
                 Update,
@@ -7627,9 +7628,11 @@ pub fn poll_load_actor_tasks(
             Err(e) => {
                 warn!("ffxi actor load failed (entity {entity_id}): {e}");
                 if let Some(&wire) = tracked.by_id.get(&entity_id) {
-                    commands
-                        .entity(wire)
-                        .try_remove::<(LookChangeGap, LookChangeAbsent)>();
+                    commands.entity(wire).try_remove::<(
+                        LookChangeGap,
+                        LookChangeAbsent,
+                        crate::held_look_change::HeldLookAbsent,
+                    )>();
                 }
             }
         }
