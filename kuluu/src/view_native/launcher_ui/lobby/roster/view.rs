@@ -530,8 +530,7 @@ mod tests {
     }
 
     /// The reference draws Load and Save as the File Slot window's pills, the
-    /// focused one orange
-    /// (artifacts/implement-084c-w414/10-slot-picker.png).
+    /// focused one orange.
     #[test]
     fn load_and_save_are_pills_lit_while_focused() {
         use super::super::super::cursor_row::AnswerRow;
@@ -597,9 +596,7 @@ mod tests {
     }
 
     /// The reference Options box is 112 wide and 54 tall at 1280x720, its
-    /// "Settings Management" line 102 wide and its title on the top rule
-    /// (docs/lobby-stage4-kuluu-check-implement-084c-w447-20261225.json,
-    /// artifacts/implement-084c-w414/06-roster.png).
+    /// "Settings Management" line 102 wide and its title on the top rule.
     #[test]
     fn the_options_box_takes_the_reference_size() {
         use bevy::ecs::system::RunSystemOnce;

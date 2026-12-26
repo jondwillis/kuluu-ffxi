@@ -191,6 +191,27 @@ class Ratchet(unittest.TestCase):
         self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); }\n")
         self.assertEqual(self.run_check(), 0)
 
+    def test_new_ignored_path_citation_in_a_test_comment_fails(self):
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write("kuluu/src/tests.rs", "    /// Measured (artifacts/a/b.png).\n// build/game-installs/x\n")
+        self.git("add", ".")
+        rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
+        self.assertEqual(rises, ["comment_ignored_path_citations kuluu/src/tests.rs: 0 -> 2"])
+
+    def test_paths_in_strings_and_prose_are_not_citations(self):
+        self.write(
+            "kuluu/src/ui.rs",
+            'const A: &str = "artifacts/a";\n// this build/machine, a serial-build/read path, docs/build/x\n',
+        )
+        metric = shape.measure(self.root)["comment_ignored_path_citations"]
+        self.assertEqual(metric["files"], {})
+
+    def test_new_task_id_comment_line_fails(self):
+        self.assertEqual(self.run_check("--update"), 0)
+        self.write("kuluu/src/ui.rs", "/* kuluu-next-abc.1\n kuluu-next-abc.2 */\n")
+        rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
+        self.assertEqual(rises, ["comment_task_id_lines kuluu/src/ui.rs: 0 -> 2"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -132,8 +132,7 @@ fn update_window(
             .collect(),
         cursor: Some((row - 1) % PHRASE_PAGE_ROWS),
         // The list takes input, but the reference marks its cursor row with
-        // the bar only and draws no pointer
-        // (artifacts/implement-084c-w82/r2_ref.png).
+        // the bar only and draws no pointer.
         focused: false,
     });
     for (mut list, mut node) in &mut lists {

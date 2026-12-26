@@ -193,8 +193,7 @@ pub mod space {
     /// From the left margin to the window column beside the status panel.
     pub const LIST_COLUMN_INDENT: Length = PANEL_WIDTH.plus(GUTTER);
     /// The narrow list window at the lower left, such as the Emote List.
-    /// Reference window 181 wide at 1280x720
-    /// (artifacts/communications-568a/emote-list.png).
+    /// Reference window 181 wide at 1280x720.
     pub const NARROW_LIST_WIDTH: Length = Length::points(182.0);
     /// The list window under the help bar: Friend List, Blacklist and the
     /// Linkshell Concierge, the Online Stat. chooser's width, and the Config
@@ -842,8 +841,7 @@ pub mod theme {
     pub const PILL_FILL: Color = Color::srgb_u8(112, 112, 164);
     pub const PILL_CURSOR_FILL: Color = Color::srgb_u8(134, 84, 52);
     pub const PILL_CURSOR_TEXT: Color = Color::srgb_u8(255, 204, 100);
-    /// The line under the chosen title Config pill, sampled from the reference
-    /// (artifacts/implement-084c-w414/03-title-config-open.png).
+    /// The line under the chosen title Config pill, sampled from the reference.
     pub const CHOSEN_MARK: Color = Color::srgb_u8(238, 28, 64);
     /// Channel tabs of the full-screen log, sampled from the reference: light
     /// cells with dark labels, and an orange selected cell.
@@ -897,11 +895,9 @@ pub mod theme {
     /// The soft dark edge below and right of a pill label, in place of the
     /// full outline ring of other rows (same record).
     pub const PILL_SHADOW: Color = Color::srgba_u8(10, 10, 26, 115);
-    /// The purple city label of the reference Conquest map
-    /// (artifacts/parity-survey-20261111/ref-z1/k01-conq.png).
+    /// The purple city label of the reference Conquest map.
     pub const CITY_LABEL: Color = Color::srgb_u8(158, 138, 255);
-    /// The pink beastman stronghold names of the reference Campaign map
-    /// (artifacts/parity-survey-61fc/w9/pairs/ri5.png).
+    /// The pink beastman stronghold names of the reference Campaign map.
     pub const STRONGHOLD_LABEL: Color = Color::srgb_u8(255, 156, 255);
     /// The gold front names of the same map. The reference draws (190, 158, 66);
     /// Kuluu's map sheet is lighter, so that gold does not read over it.
@@ -946,7 +942,7 @@ pub mod theme {
     /// The red mark of a party row Rearrange picked first.
     pub const PICK_MARK: Color = Color::srgb_u8(222, 48, 36);
     /// The edge, tint and label of the equipment slot under the cursor, from the
-    /// reference Equipment window (artifacts/implement-084c-w87/equipment_ref.png).
+    /// reference Equipment window.
     pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
     /// The overhead target arrow's shaded and lit halves and its edge.
     pub const TARGET_ARROW_SHADE: Color = Color::Srgba(css::DARK_GOLDENROD);
@@ -994,8 +990,7 @@ pub mod theme {
     /// Tint on an item icon whose delivery slot is already sent.
     pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
     /// The mid tones of the two Search rows the reference sets apart, red for
-    /// Monstrosity and olive for Edit Comment
-    /// (artifacts/implement-084c-w261/search/s1_ref.png).
+    /// Monstrosity and olive for Edit Comment.
     pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);
     pub const PILL_TINT_OLIVE: Color = Color::srgb_u8(138, 142, 98);
 

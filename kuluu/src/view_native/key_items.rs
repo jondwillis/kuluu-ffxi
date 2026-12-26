@@ -1,9 +1,8 @@
 //! Key Items examine ownership (kuluu-next-zdd.3): the retail key-item text
 //! table behind [`KeyItemDescriptions`], and mark-seen tracking. A row becomes
 //! seen only when its detail pane opens (Examine -> Yes); hovering and No leave
-//! it unseen, as in the reference (artifacts/zdd-menus-20261029 frames 44-47).
-//! Leaving the detail pane flushes one [`AgentCommand::MarkKeyItemsSeen`] per
-//! 512-id table (c2s 0x064).
+//! it unseen, as in the reference. Leaving the detail pane flushes one
+//! [`AgentCommand::MarkKeyItemsSeen`] per 512-id table (c2s 0x064).
 
 use bevy::prelude::*;
 use kuluu_render::hud::key_item_detail::KeyItemDescriptions;

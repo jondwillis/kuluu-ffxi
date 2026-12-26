@@ -284,8 +284,7 @@ mod tests {
             table.get(1).map(|o| o.name.as_str()),
             Some("First Step Forward")
         );
-        // The reference marks a next page on the first and not on the second
-        // (artifacts/implement-084c-w336/roe_set_ref.png, roe_remove_ref.png).
+        // The reference marks a next page on the first and not on the second.
         let deeds = table.get(1061).expect("Deeds are the Best!");
         assert!(deeds.next_page.starts_with("A.M.A.N. Validator locations:"));
         assert_eq!(table.get(932).expect("Call Forth").next_page, "");

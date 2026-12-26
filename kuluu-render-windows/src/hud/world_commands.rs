@@ -1138,7 +1138,7 @@ mod tests {
         assert!(InputMode::Menu(menu).ability_target_parent().is_none());
     }
 
-    /// artifacts/implement-084c-w437/n4_ref.png: a monster skill waiting for
+    /// As in the reference, a monster skill waiting for
     /// its target keeps the category page; the job list on the same page does
     /// not.
     #[test]

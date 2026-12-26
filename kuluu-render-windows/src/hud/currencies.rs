@@ -648,8 +648,7 @@ mod tests {
         }
     }
 
-    /// The reference draws the value column slanted and smaller than the names
-    /// (artifacts/implement-084c-w113/currencies_ref.png).
+    /// The reference draws the value column slanted and smaller than the names.
     #[test]
     fn values_draw_slanted_at_the_value_size() {
         let mut app = App::new();

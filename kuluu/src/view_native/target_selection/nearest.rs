@@ -686,8 +686,7 @@ mod tests {
     }
 
     /// The reference Tab first press skipped a player standing on the viewer's
-    /// own spot in this pose (kuluu-next-nhp9,
-    /// `artifacts/implement-3471-w237/tab-ring-live/`).
+    /// own spot in this pose.
     #[test]
     fn an_actor_on_the_viewer_spot_is_not_ahead() {
         let mut beside = npc(5, -432.0, 0.0, 368.0);

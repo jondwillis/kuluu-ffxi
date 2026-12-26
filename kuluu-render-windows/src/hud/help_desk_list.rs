@@ -29,8 +29,7 @@ use super::{chrome, list_view, style};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
 
-/// The text color of the cursor row in the lists, sampled from the reference
-/// (artifacts/parity-survey-20261111/ref-r1/r08r.png).
+/// The text color of the cursor row in the lists, sampled from the reference.
 const CURSOR_ROW: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 /// The arrows at both ends of an entry list's header.
 const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));

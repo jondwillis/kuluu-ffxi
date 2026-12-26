@@ -232,7 +232,7 @@ const ARROW_WIDTH: f32 = 18.0;
 const ARROW_ROWS: u8 = 9;
 /// How far a grid cell's name box runs past the cell's content box. The
 /// reference shows "Nomin", which is wider than the content box, and cuts
-/// "LeftAns" to "LeftA" (artifacts/implement-084c-w154/pair_set.png).
+/// "LeftAns" to "LeftA".
 const NAME_OVERHANG: Length = Length::points(1.5);
 /// Bevy's default line height, so that a macro name clips to its first line.
 const NAME_LINE: Length = text_size::VALUE.times(1.2);
@@ -901,7 +901,7 @@ fn update_edit_window(
         return;
     };
     // The phrase list and the Options window each take input from the lines: the edited line stays lit and loses
-    // its pointer (artifacts/implement-084c-w82/r2_ref.png).
+    // its pointer.
     let fields_have_input =
         focus.line.is_none() && picker.as_ref().is_none_or(|view| view.position.is_none());
     for (field, mut state) in &mut field_q {

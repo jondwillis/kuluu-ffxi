@@ -3,7 +3,9 @@
 
 The check counts source structure (function length, file length, lint allows,
 literal UI values, registration calls, window chrome built outside the shared
-components). It never reads comment prose.
+components). It does not judge comment prose. Two ratchets count comment lines
+that cite an ignored path (artifacts/, build/) or a task id; see
+docs/comment-policy.md.
 
 Baseline layout (scripts/source-shape-baseline.json):
   {"version": 1, "metrics": {<metric>: {"description": str,
@@ -127,13 +129,20 @@ CHROME_CALL_RE = re.compile(r"\b(?:window_frame|framed_box)\s*\(")
 CHROME_COLOR_RE = re.compile(r"\btheme::" + CHROME_COLORS)
 CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
 ABSOLUTE_RE = re.compile(r"\bPositionType::Absolute\b")
+# A path under an ignored directory. "build/" needs a "-", "_" or "/" in what follows, so
+# prose such as "this build/machine" does not count.
+IGNORED_PATH_RE = re.compile(r"(?<![\w/.-])(?:artifacts/[\w*{<]|build/[\w.]*[-_/]\w)")
+TASK_ID_RE = re.compile(r"\bkuluu-next-\w")
 TEST_MOD_RE = re.compile(
     r"#\[cfg\((?:test|all\(test\b[^\]]*)\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{"
 )
 
 
-def mask(text):
-    """Blank comments, strings and char literals, keeping offsets and newlines."""
+def mask(text, comments=None):
+    """Blank comments, strings and char literals, keeping offsets and newlines.
+
+    Appends the (start, end) offsets of each comment to `comments` when a list is given.
+    """
     out = list(text)
     n = len(text)
     i = 0
@@ -149,6 +158,8 @@ def mask(text):
         if two == "//":
             j = text.find("\n", i)
             j = n if j < 0 else j
+            if comments is not None:
+                comments.append((i, j))
             blank(i, j)
             i = j
         elif two == "/*":
@@ -160,6 +171,8 @@ def mask(text):
                     depth, j = depth - 1, j + 2
                 else:
                     j += 1
+            if comments is not None:
+                comments.append((i, j))
             blank(i, j)
             i = j
         elif c in "rb" and re.match(r"b?r#*\"", text[i:i + 12]) and not (i and (text[i - 1].isalnum() or text[i - 1] == "_")):
@@ -252,6 +265,23 @@ def metric_registration(path, crate, text, masked):
     return len(REGISTRATION_RE.findall(masked)) if path in REGISTRATION_FILES else 0
 
 
+def comment_lines_matching(text, pattern):
+    """Count the comment lines that match; strings and code are not read."""
+    if not pattern.search(text):
+        return 0
+    spans = []
+    mask(text, spans)
+    return sum(1 for a, b in spans for line in text[a:b].split("\n") if pattern.search(line))
+
+
+def metric_ignored_path_citations(path, crate, text, masked):
+    return comment_lines_matching(text, IGNORED_PATH_RE)
+
+
+def metric_task_id_comments(path, crate, text, masked):
+    return comment_lines_matching(text, TASK_ID_RE)
+
+
 def without_test_modules(masked):
     """Cut the body of every inline test module."""
     while m := TEST_MOD_RE.search(masked):
@@ -306,8 +336,18 @@ METRICS = {
         "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
         metric_window_chrome,
     ),
+    "comment_ignored_path_citations": (
+        "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
+        metric_ignored_path_citations,
+    ),
+    "comment_task_id_lines": ("Comment lines that name a kuluu-next- task", metric_task_id_comments),
 }
-PER_FILE_METRICS = ("hud_absolute_nodes", "window_chrome_outside_shared")
+PER_FILE_METRICS = (
+    "hud_absolute_nodes",
+    "window_chrome_outside_shared",
+    "comment_ignored_path_citations",
+    "comment_task_id_lines",
+)
 
 
 def tracked_sources(root):

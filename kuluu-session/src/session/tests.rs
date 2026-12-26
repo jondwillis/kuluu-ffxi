@@ -5918,8 +5918,7 @@ fn std_message_reads_its_text_parameters() {
     assert_eq!(std_message_params(&[0u8; 4]), [0; 4]);
 }
 
-/// The s2c 0x009 body the pinned reference received for a bare `/random`
-/// (artifacts/parity-survey-f643-commands/scope-check, 2026-11-20).
+/// The s2c 0x009 body the pinned reference received for a bare `/random`.
 const DICE_REPLY_BODY: &str =
     "00000000000058000073747269 6e67322053757276657972656620737472696e673320333634000000000000";
 
@@ -9357,8 +9356,7 @@ async fn event_folder_applies_every_event_when_observers_overflow() {
     assert_eq!(state.target_fps, 60);
 }
 
-/// s2c 0x0DC body from the reference capture
-/// (artifacts/hud-baseline-20261028/party-packets/member.log, kuluu-next-5te).
+/// s2c 0x0DC body from the reference capture.
 fn party_invitation_body() -> Vec<u8> {
     let mut body = vec![0x06, 0, 0, 0, 0, 0, 0, 0];
     let mut name = [0u8; 16];
@@ -12407,8 +12405,7 @@ fn job_point_result_line_names_the_category() {
 
 /// The Merit Points result lines name the category from the merit id half in
 /// parameter 0 and the level in parameter 1, as the reference prints them
-/// after a Raise or Lower (artifacts/survey-568a-merit). Self-skips without
-/// game files.
+/// after a Raise or Lower. Self-skips without game files.
 #[test]
 fn merit_result_lines_name_the_category_and_level() {
     let Some(root) = test_dat_root() else {

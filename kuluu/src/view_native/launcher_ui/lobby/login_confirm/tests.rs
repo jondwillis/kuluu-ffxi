@@ -97,8 +97,7 @@ fn the_login_prompt_stands_in_the_framed_question_box() {
 }
 
 /// The reference centres the prompt beside the mark, and its Yes and No are
-/// about 118 of the box's 512
-/// (artifacts/implement-084c-w213/cl-confirm.png).
+/// about 118 of the box's 512.
 #[test]
 fn the_login_box_centres_its_prompt_and_sizes_yes_and_no_to_the_box() {
     use bevy::ecs::system::RunSystemOnce;

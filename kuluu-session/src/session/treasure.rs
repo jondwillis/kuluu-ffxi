@@ -885,8 +885,7 @@ mod tests {
         );
     }
 
-    /// The reference printed both lines in mode 121 with the item name green
-    /// (artifacts/ref-3cb8/dbox b1 15 and 18).
+    /// The reference printed both lines in mode 121 with the item name green.
     #[test]
     fn the_install_words_the_take_and_return_lines_as_observed() {
         use crate::delivery_box::{ParcelAction, ParcelLine};

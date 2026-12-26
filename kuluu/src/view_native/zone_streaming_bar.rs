@@ -7,7 +7,7 @@
 //! zone-change golden `docs/trial-goldens/zone-arrival-gm-zone-100-implement-3b15-w1-20261212.json`).
 //!
 //! The same bar shows after the server refuses a zone line: the indicator briefly, then the
-//! empty bar with its captions (stored frames `artifacts/zoneline-refusal-ref-20261130/`).
+//! empty bar with its captions.
 //!
 //! The bar is a [`HelpRowSurface`] in the help bar's place. It yields to the menu help bar,
 //! because a menu opened during streaming has not been observed in the reference.

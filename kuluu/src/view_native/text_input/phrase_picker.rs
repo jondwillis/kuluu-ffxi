@@ -587,7 +587,7 @@ mod tests {
         );
     }
 
-    /// The character of artifacts/implement-084c-w489/tab/ki0.png.
+    /// The key items of the character observed in the reference.
     #[test]
     fn the_installed_key_item_rows_are_the_observed_eight() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {

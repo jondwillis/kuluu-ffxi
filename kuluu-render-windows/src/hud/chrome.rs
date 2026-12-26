@@ -385,13 +385,11 @@ pub(super) fn spawn_focus_mark(panel: &mut ChildSpawnerCommands) {
 }
 
 /// The width of a message box in percent of the screen, from the reference
-/// ending dialog and connection-lost box (512 of 1280 pixels for both,
-/// artifacts/implement-1462-w83/autodisc_ref_dialog_t631.png).
+/// ending dialog and connection-lost box (512 of 1280 pixels for both).
 pub const MESSAGE_BOX_WIDTH_VW: f32 = 40.0;
 
 /// The least height of a message box in percent of the screen height, from the
-/// reference ending dialog and connection-lost box (208 of 720 pixels for both,
-/// artifacts/implement-084c-w191/ref_autodisc_t631.png and ref_o-reconnect.png).
+/// reference ending dialog and connection-lost box (208 of 720 pixels for both).
 /// A longer message grows the box.
 pub const MESSAGE_BOX_MIN_HEIGHT_VH: f32 = 29.0;
 
@@ -728,12 +726,11 @@ pub enum TitlePlace {
 }
 
 /// The rule right of a [`TitlePlace::RightEnd`] title, from the reference help
-/// bar (artifacts/implement-084c-w87/itemmenu_ref.png).
+/// bar.
 const END_TITLE_RULE_TAIL: Length = Length::points(36.0);
 
 /// How many times longer the left side of the rule is than the right side
-/// under [`TitlePlace::RightOfCentre`], from the reference editor frame
-/// (artifacts/implement-084c-w91/editor_prev_ref.png).
+/// under [`TitlePlace::RightOfCentre`], from the reference editor frame.
 const RIGHT_TITLE_RULE_SHARE: f32 = 10.0;
 
 /// Keeps a stacked box's title, which stands above its frame, clear of the box

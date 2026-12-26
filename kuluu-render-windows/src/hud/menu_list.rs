@@ -59,7 +59,7 @@ const QUESTION_GAP: Length = Length::points(24.0);
 pub(super) const QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH.times(2.25);
 pub(super) const QUESTION_BOX_HEIGHT: Length = Length::points(88.0);
 /// The reference Raise box, 112 by 64 at 1280x720: two question lines 14 apart
-/// over two stacked pills (artifacts/implement-084c-w443/h02-raise-box.png).
+/// over two stacked pills.
 pub(super) const STACKED_QUESTION_BOX_WIDTH: Length = style::space::PANEL_WIDTH;
 const STACKED_QUESTION_BOX_HEIGHT: Length = ROW_HEIGHT.times(4.0);
 const STACKED_QUESTION_PITCH: Length = Length::points(14.0);
@@ -362,8 +362,7 @@ struct RowIcon;
 const UNDERLINE_WIDTH: Length = Length::points(2.0);
 const UNDERLINE_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
-/// The note arrow glyph and its red, as the reference Tell row draws it
-/// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
+/// The note arrow glyph and its red, as the reference Tell row draws it.
 const NOTE_ARROW: &str = "\u{25ba}";
 const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
 
@@ -1976,7 +1975,7 @@ mod tests {
     }
 
     /// The Edit Equip. Set "Storage Options" row is centred in the room after its plate, in the
-    /// style of the Equipment header (artifacts/implement-084c-w115/equipset_edit_ref.png).
+    /// style of the Equipment header.
     #[test]
     fn an_item_list_header_row_draws_the_shared_storage_heading() {
         let mut app = App::new();
@@ -2767,8 +2766,7 @@ mod tests {
     }
 
     /// The reference stacked question, two lines 14 apart, over pills 88 wide
-    /// that start 20 inside the box
-    /// (artifacts/implement-084c-w443/h02-raise-box.png).
+    /// that start 20 inside the box.
     #[test]
     fn a_stacked_question_condenses_and_insets_its_pills() {
         let (mut app, list) = app(MenuList {

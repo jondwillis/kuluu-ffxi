@@ -1010,8 +1010,8 @@ impl GraphicsSettings {
             FidelityMode::Reference => Self {
                 // Kuluu scales the zone fog range with this lever too, and the
                 // original fog response to Clipping Plane is unobserved. A
-                // lower value darkened the Mog House walls by 40%
-                // (artifacts/fk50.36-c7a1), so cells keep the Config default.
+                // lower value darkened the Mog House walls by 40%, so cells keep the Config
+                // default.
                 draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
                 ..enhanced.reference_clamped()
             },

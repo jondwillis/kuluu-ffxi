@@ -4,7 +4,7 @@
 //! label, and holds its state under its own [`ConfigKey`]. The window shows a
 //! fixed number of rows and scrolls with the cursor.
 //!
-//! Observed in the reference (artifacts/vxne2-spec):
+//! Observed in the reference:
 //! - Up at the first row and Down at the last row clamp; the cursor does not
 //!   wrap.
 //! - Enter on a row changes only that row's state.

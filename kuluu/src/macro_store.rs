@@ -132,7 +132,7 @@ pub fn set_file_name(index: u16) -> String {
 
 /// The character's USER folder under the install, named by the character id
 /// in lowercase hex as the reference names it (`USER/a` for 10, `USER/1f`
-/// for 31 in build/game-installs/30261102_0).
+/// for 31 in the 30261102_0 install).
 pub fn user_dir(install: &Path, char_id: u32) -> PathBuf {
     install.join("USER").join(format!("{char_id:x}"))
 }

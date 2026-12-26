@@ -452,8 +452,7 @@ mod tests {
         assert_eq!((unknown.1, unknown.2, unknown.3), (&badge, &fill, &edge));
     }
 
-    /// The reference draws the name and the party number italic, and the details upright
-    /// (artifacts/implement-084c-w351/r19_ref.png).
+    /// The reference draws the name and the party number italic, and the details upright.
     #[test]
     fn a_row_name_and_party_number_are_italic() {
         use crate::hud::typography::CatalogueItalic;
@@ -470,8 +469,7 @@ mod tests {
     }
 
     /// The reference starts a row's name 133 px right of its opening bracket and draws the
-    /// sixteen characters of a shown row's details 107 px wide
-    /// (artifacts/implement-084c-w351/r19_ref.png).
+    /// sixteen characters of a shown row's details 107 px wide.
     #[test]
     fn the_row_text_and_name_column_follow_the_reference() {
         use crate::hud::style::{points_of, text_size};

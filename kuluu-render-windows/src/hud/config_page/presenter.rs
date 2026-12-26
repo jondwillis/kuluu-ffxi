@@ -37,15 +37,13 @@ const SUBLABEL_INDENT: Length = space::MARGIN.times(3.0);
 /// Room from the window's left edge to controls.
 const CONTROL_INDENT: Length = space::MARGIN.times(5.0);
 /// Sections the reference sets apart from the one above by
-/// [`space::SECTION_GAP`]; its other sections follow on the row pitch
-/// (artifacts/implement-084c-w115/config_global_ref.png).
+/// [`space::SECTION_GAP`]; its other sections follow on the row pitch.
 const SPACED_SECTIONS: &[(ConfigPageId, &str)] = &[(ConfigPageId::Global, "Auto-Disconnect")];
 /// How far a label beside a section heading sits below it.
 const BESIDE_LABEL_DROP: Length = space::MARGIN.times(0.5);
 /// Extra room between the title strip and the first row of a page.
 const TITLE_GAP: Length = space::MARGIN.times(0.5);
-/// Pages the reference starts close under the title strip, without [`TITLE_GAP`]
-/// (artifacts/implement-084c-w87/configpage_ref.png).
+/// Pages the reference starts close under the title strip, without [`TITLE_GAP`].
 const CLOSE_TITLE_PAGES: &[ConfigPageId] = &[ConfigPageId::Gameplay];
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
@@ -949,7 +947,7 @@ mod tests {
     }
 
     /// The reference sets "Sound Effects Volume" 8 px under its group title "Sound", so the two
-    /// read as group and label (artifacts/implement-084c-w87/configpage_ref.png).
+    /// read as group and label.
     #[test]
     fn a_label_beside_a_heading_sits_below_it() {
         use crate::hud::style::{points_of, space};
@@ -976,9 +974,9 @@ mod tests {
         );
     }
 
-    /// Indents and the gap above the second section follow the reference Global page
-    /// (artifacts/implement-084c-w115/config_global_ref.png): from the window's edge, headings
-    /// start about one margin and a bullet in, their labels three margins and the options five.
+    /// Indents and the gap above the second section follow the reference Global page: from the
+    /// window's edge, headings start about one margin and a bullet in, their labels three margins
+    /// and the options five.
     #[test]
     fn a_form_page_indents_and_spaces_its_sections_as_the_reference_does() {
         use crate::hud::style::space;
@@ -1009,9 +1007,8 @@ mod tests {
     }
 
     /// The reference leaves 28 px from the title's centre to the first section heading's on every
-    /// form page, and its seven idle-time pills span 272 px
-    /// (artifacts/implement-084c-w115/config_global_ref.png, windows_w1_ref.png). Without the room
-    /// above the page body the gap laid out at 21.5 px on Global and 20 px on Window 1.
+    /// form page, and its seven idle-time pills span 272 px. Without the room above the page body
+    /// the gap laid out at 21.5 px on Global and 20 px on Window 1.
     #[test]
     fn a_form_page_leaves_the_title_room_and_spreads_its_idle_pills() {
         use crate::hud::style::points_of;
@@ -1053,8 +1050,7 @@ mod tests {
     }
 
     /// The reference sets the Gameplay page's first heading 19 px below its title's centre, not
-    /// the 28 of the other form pages (artifacts/implement-084c-w87/configpage_ref.png). Kuluu
-    /// measured 28 with the room above the page body (artifacts/implement-084c-w449/gameplay.png).
+    /// the 28 of the other form pages. Kuluu measured 28 with the room above the page body.
     #[test]
     fn the_gameplay_page_starts_close_under_its_title() {
         use crate::hud::style::points_of;

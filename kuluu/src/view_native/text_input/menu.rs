@@ -40,7 +40,7 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        // Macros shell (kuluu-next-awa): the lists open; book and set options
+        // Macros shell: the lists open; book and set options
         // stay unavailable until editing and execution are specified.
         (MenuKind::Macros, "Edit Macro") => {
             MenuDispatch::OpenSubmenu(MenuKind::MacroBooks { page: 0 })
@@ -704,7 +704,7 @@ pub(super) fn handle_menu_key(
     }
 
     // Macro books and equipment sets: Left/Right turn the page, keep the row,
-    // and wrap; Up/Down wrap inside the page below (kuluu-next-awa).
+    // and wrap; Up/Down wrap inside the page below.
     let page_turn = if bindings.matches_logical(Action::NavLeft, key) {
         kuluu_render::hud::macro_menu::turn_page(kind, false)
     } else if bindings.matches_logical(Action::NavRight, key) {

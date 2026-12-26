@@ -1,8 +1,6 @@
 //! The chat mode label: the reference names the current chat mode ("Say") on
-//! the top border of the chat log window
-//! (artifacts/nameplate-size-20261110/reference-v34-chatzone/61-z008.png).
-//! With two log windows the lower or left one reads "Window1:Say" and the
-//! other "Window2" (docs/config-page-observations.md, "Chat log consumers").
+//! the top border of the chat log window. With two log windows the lower or left one reads
+//! "Window1:Say" and the other "Window2" (docs/config-page-observations.md, "Chat log consumers").
 
 use crate::hud::style::pt;
 use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};

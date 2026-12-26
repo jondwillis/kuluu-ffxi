@@ -1,6 +1,6 @@
-//! Macros command-menu shell (kuluu-next-awa).
+//! Macros command-menu shell.
 //!
-//! Observed in artifacts/awa-macros-20261030: Macros opens Edit Macro and
+//! Observed in the reference: Macros opens Edit Macro and
 //! Edit Equip. Set. Books are 2 pages of 20 and equipment sets 10 pages of 20.
 //! Up/Down wrap inside a page; Left/Right turn the page, keep the row, and
 //! wrap. Each list opens an Options level. The macro and equipment set
@@ -122,8 +122,7 @@ fn set_label(set: u8) -> String {
 const SELECT_STORAGE: &str = "Select a form of storage.";
 
 /// The help-bar title of the set editor: the grid, the piece list and the
-/// container list. The reference scrolls it in the title box
-/// (artifacts/implement-084c-w260/17_so_enter.png).
+/// container list. The reference scrolls it in the title box.
 const EQUIP_SETS_EDITOR_TITLE: &str = "Equipment Sets";
 
 /// Settled reference help-bar (title, text) for the macro kinds. `library`
@@ -197,7 +196,6 @@ pub fn macro_help(
             kuluu_render_core::equip_slot::EquipmentIndex::from_index(cursor as u8)
                 .map_or("", super::equipment_screen::slot_help),
         ),
-        // artifacts/implement-084c-w222/s00_main_ref.png.
         MenuKind::EquipSetPiece { .. } => titled(
             EQUIP_SETS_EDITOR_TITLE,
             kuluu_snapshot::prompt_text::SELECT_AN_ITEM,

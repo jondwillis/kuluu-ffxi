@@ -10,19 +10,15 @@
 //! everyone (docs/status-message-observations.json). The player's own
 //! training-regime rewards, "<player> obtains N gil." and "<player> obtains N
 //! tabs.", are 131. Another party member's lines were observed from a party
-//! observer (artifacts/parity-survey-61fc/u1/notes.md): a member's hit or
-//! spell damage on a monster is 25, a monster's hit or spell damage on a
-//! member is 32, and a member's defeat line is 37. A paired lock-server trial
-//! (artifacts/lockhold-572a-20261201/A/ref-aoe-log.json) adds a member's miss
-//! on a monster as 26 and a monster's miss on a member as 33. In the same
-//! trial a monster's area skill takes the hit modes: the skill line with the
-//! player's damage is 28 and a member's secondary damage line is 32. A hit,
-//! with its critical hit form, by or on a character outside the party is mode
-//! 40 and a miss is mode 41
-//! (docs/chat-filters-paired-observations-20261202.json, observer cases;
-//! docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json). The
-//! Chat Filters rows of those modes split on [`ActorRelation`], which follows
-//! the kind of the acting entity.
+//! observer: a member's hit or spell damage on a monster is 25, a monster's hit or spell damage on
+//! a member is 32, and a member's defeat line is 37. A paired lock-server trial adds a member's
+//! miss on a monster as 26 and a monster's miss on a member as 33. In the same trial a monster's
+//! area skill takes the hit modes: the skill line with the player's damage is 28 and a member's
+//! secondary damage line is 32. A hit, with its critical hit form, by or on a character outside the
+//! party is mode 40 and a miss is mode 41 (docs/chat-filters-paired-observations-20261202.json,
+//! observer cases; docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json). The Chat
+//! Filters rows of those modes split on [`ActorRelation`], which follows the kind of the acting
+//! entity.
 //!
 //! The remaining messages take [`MODE_TABLE`], the reference modes of
 //! messages between player characters outside a party
@@ -145,8 +141,7 @@ const MSG_OBTAINS_GIL: u16 = 565;
 /// "<target> obtains N tabs. (Total: M)" after a training regime.
 const MSG_OBTAINS_TABS: u16 = 566;
 /// "<caster> casts <spell> on <target>." with no result text, as Raise prints
-/// it. The reference logged it as mode 122 for the caster and for the target
-/// (artifacts/implement-b978-w38/chat/raise_reference.txt).
+/// it. The reference logged it as mode 122 for the caster and for the target.
 const MSG_CASTS_ON: u16 = 309;
 const CASTS_ON_MODE: u8 = 122;
 /// "<caster> starts casting <spell> on <target>."
@@ -201,8 +196,7 @@ const MSG_SKILL_RISES: u16 = 38;
 /// "<target>'s <skill> skill reaches level N."
 const MSG_SKILL_REACHES_LEVEL: u16 = 53;
 /// Merit Points Raise and Lower results ("Your Max HP modification has risen
-/// to level 1.") and the log modes the reference stored them under
-/// (artifacts/survey-568a-merit/merit-result-lines.json).
+/// to level 1.") and the log modes the reference stored them under.
 const MSG_MERIT_RAISED: u16 = 380;
 const MSG_MERIT_LOWERED: u16 = 381;
 const MERIT_RAISED_MODE: u8 = 132;
@@ -246,8 +240,7 @@ const MSG_LEVEL_SYNC_DEACTIVATION: u16 = 553;
 /// logged it as mode 122 (kuluu-next-1yjl.88, implement-3471-w113 trial).
 const MSG_ITEM_UNABLE_TO_USE: [u16; 2] = [55, 56];
 /// "Unable to use the <item>. <target>'s inventory is full." for a toolbag
-/// used with a full bag; the reference logged it as mode 123
-/// (artifacts/parity-survey-61fc/w3, kuluu-next-0x8c.2).
+/// used with a full bag; the reference logged it as mode 123.
 const MSG_ITEM_NO_USE_INVENTORY: u16 = 308;
 const LIMIT_POINTS_MODE: u8 = 131;
 const RESTRICTION_MODE: u8 = 123;
@@ -746,8 +739,7 @@ pub(super) fn battle_log_mode(
         MSG_MERIT_LOWERED => return Some(MERIT_LOWERED_MODE),
         _ => {}
     }
-    // A paired `!givexp` trial (Bead kuluu-next-o9ra,
-    // build/implement-846d-w36/givexp-run8) shows the unpartied peer's
+    // A paired `!givexp` trial shows the unpartied peer's
     // attains-level line in white, like the player's own line.
     if message_num == MSG_LEVEL_UP {
         return Some(121);

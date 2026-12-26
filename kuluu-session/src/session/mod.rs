@@ -2022,9 +2022,8 @@ struct KeepaliveStart {
     /// The search server listens beside the auth/lobby ports on
     /// session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
-    /// The reference shows the server message in the chat log after login
-    /// (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
-    /// after a zone change is not observed, so only the login zone asks.
+    /// The reference shows the server message in the chat log after login. Its behaviour after a
+    /// zone change is not observed, so only the login zone asks.
     request_server_message: bool,
     /// The lobby login's masks, for c2s 0x0E0.
     login: crate::lobby_client::LoginMasks,
@@ -2338,8 +2337,7 @@ fn emit_zone_message_chat(
                         if let Some((_, log_mode)) = &line {
                             // A TALKNUM-family entry without a mode of its own takes
                             // the packet Type's mode from the shared table: Type 0 is
-                            // 142 (Moogle lease lines, shop greeting, Signet receipt;
-                            // artifacts/parity-survey-61fc g5, g8).
+                            // 142 (Moogle lease lines, shop greeting, Signet receipt).
                             zone_channel = ChatChannel::GameMessage {
                                 log_mode: log_mode.or(Some(msg.chat_mode)),
                             };

@@ -35,9 +35,8 @@ pub struct EngagedCommandMemory {
 }
 
 /// The inventory row the Items list reopens on. The reference reopens on the
-/// last row used (artifacts/implement-b978-w40/recheck34) and scrolls it to
-/// the top (docs/items-cursor-row-rule-implement-084c-w78-20261224.json).
-/// A new character starts on row 1.
+/// last row used and scrolls it to the top
+/// (docs/items-cursor-row-rule-implement-084c-w78-20261224.json). A new character starts on row 1.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ItemsRowMemory {
     pub row: usize,

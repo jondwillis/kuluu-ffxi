@@ -181,8 +181,8 @@ mod tests {
         );
     }
 
-    /// The reference draws the thirteen characters of the job column 86 px wide
-    /// (artifacts/implement-084c-w351/r20_ref.png), which the value text size gives.
+    /// The reference draws the thirteen characters of the job column 86 px wide, which the value
+    /// text size gives.
     #[test]
     fn the_job_column_takes_the_value_text_size() {
         let member = job_member();

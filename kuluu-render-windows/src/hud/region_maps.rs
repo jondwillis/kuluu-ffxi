@@ -78,7 +78,7 @@ const STRONGHOLD_ORDERS: [&str; 5] = ["", "Advancing", "Attacking", "Retreating"
 const AL_ZAHBI_ORDERS: [&str; 2] = ["Defend Al Zahbi", "Intercept Enemy"];
 
 /// The coalitions in the order of s2c 0x071 mode 3, as the reference lists
-/// them (artifacts/parity-survey-61fc/w9/pairs/ri12.png).
+/// them.
 const COALITIONS: [&str; 6] = [
     "Pioneers'",
     "Peacekeepers'",
@@ -92,9 +92,8 @@ const COALITIONS: [&str; 6] = [
 const FORCES_TIER: u8 = 100;
 const BAR_WIDTH: Length = Length::points(90.0);
 const BAR_HEIGHT: Length = Length::points(4.0);
-/// The reference drew the Col. Rate bar red at 50% and at 100%
-/// (artifacts/implement-d433-w15/ref_yahse.png, ref_ceizak.png). Its colour at
-/// other rates is unobserved.
+/// The reference drew the Col. Rate bar red at 50% and at 100%. Its colour at other rates is
+/// unobserved.
 const COL_RATE_FILL: Color = style::theme::DANGER;
 
 fn order_word(words: &[&'static str], order: u8) -> &'static str {

@@ -2548,8 +2548,7 @@ fn zone_change_drops_temporary_items_only() {
 
 #[test]
 fn inventory_fold_keeps_slots_in_index_order() {
-    // LSB's zone-in flood sends equipped items first; the bag lists by slot
-    // (artifacts/zdd13-order-20261030).
+    // LSB's zone-in flood sends equipped items first; the bag lists by slot.
     let mut s = SessionState::default();
     for (index, item_no) in [
         (3u8, 12631u16),

@@ -474,8 +474,8 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
             key: None,
         },
         (PadAction::MainMenu, false) => none,
-        // At rest the reference cycles the log window, then the status icons, then neither
-        // (artifacts/implement-b978-w59/pad/result.txt), as the keyboard window key does.
+        // At rest the reference cycles the log window, then the status icons, then neither, as the
+        // keyboard window key does.
         (PadAction::ActiveWindow, true) => PadEffect {
             presses: &[],
             key: Some(Action::SelectActiveWindow),

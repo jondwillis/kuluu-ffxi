@@ -412,7 +412,7 @@ const SKILL_GAP: Length = crate::hud::style::space::GUTTER.times(4.0);
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 200.0;
 const CELL: f32 = 31.0;
-/// Cells repeat every 34 in the reference (artifacts/cf72-w28/ref/r5.png).
+/// Cells repeat every 34 in the reference.
 const CELL_GAP: f32 = 3.0;
 /// Room over the head and frame cells, and between them and the attachment
 /// cells, in the same frame.
@@ -840,8 +840,7 @@ mod tests {
     }
 
     /// The reference Status column draws the Status window's face, with each
-    /// attribute value mid-column and the vitals at the right edge
-    /// (artifacts/cf72-w28/ref/s3.png).
+    /// attribute value mid-column and the vitals at the right edge.
     #[test]
     fn the_status_column_takes_the_status_window_face_with_values_mid_column() {
         let automaton = SelfAutomaton {
@@ -925,8 +924,7 @@ mod tests {
         assert!(proportional);
     }
 
-    /// Row widths measured in the reference at 1280x720
-    /// (artifacts/cf72-w28/ref/s3.png).
+    /// Row widths measured in the reference at 1280x720.
     #[test]
     fn attachment_rows_lay_out_near_the_reference_width() {
         for (name, reference) in [

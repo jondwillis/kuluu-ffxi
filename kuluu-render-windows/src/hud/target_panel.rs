@@ -86,8 +86,7 @@ pub struct TargetHpGauge;
 #[derive(Component)]
 pub struct TargetHpTrack;
 
-/// The New Adventurer '?' on the frame's top edge (reference draw log,
-/// artifacts/kuluu-5gx-20261101 drawlog/self-draws.txt). Other nameplate
+/// The New Adventurer '?' on the frame's top edge (reference draw log). Other nameplate
 /// markers have not been observed here.
 #[derive(Component)]
 pub struct TargetMarkerIcon;

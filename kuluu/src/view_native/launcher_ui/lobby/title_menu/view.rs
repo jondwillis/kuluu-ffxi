@@ -198,8 +198,7 @@ mod tests {
 
     /// An entry stays on one line in a pill-wide row, with the dark shadow
     /// of the reference's title pills
-    /// (artifacts/survey-568a-lobby-title/title-start-ref.png, recorded in
-    /// docs/lobby-roster-observations-20261122.json).
+    /// (docs/lobby-roster-observations-20261122.json).
     #[test]
     fn each_title_entry_stays_on_one_line_with_the_pill_shadow() {
         let mut app = App::new();
