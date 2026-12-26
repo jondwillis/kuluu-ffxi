@@ -4985,6 +4985,15 @@
    "bead": "kuluu-next-3vkl0",
    "evidence": "docs/mog-tablet-model0-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/mog-pair-hp.png",
    "identity": "084c-w704-local-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws",
+   "status": "matched",
+   "reason": "Three yaws at Bastok Markets Home Point #1: same transparency, base effect and occlusion.",
+   "bead": "kuluu-next-g625",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/h.png",
+   "identity": "084c-w711-d601a0203"
   }
  ]
 }

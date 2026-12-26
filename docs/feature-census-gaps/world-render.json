@@ -4490,11 +4490,12 @@
    "owner_bead": "kuluu-next-2abi",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": "[\"world-render: Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12\"]"
   },
   {
    "family": "world-render",
@@ -4840,11 +4841,12 @@
    "owner_bead": "kuluu-next-lxgn",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": "[\"world-render: Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge\"]"
   },
   {
    "family": "world-render",
