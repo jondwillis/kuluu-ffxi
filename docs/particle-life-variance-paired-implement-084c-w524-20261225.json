@@ -1,0 +1,127 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": [
+  "kuluu-next-fk50.158"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w524",
+ "host": "MacBook",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7 (stage 11, not on main), minimal-ui, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivn (Kuluu, sv5nat1114), Surveyfivr (reference, sv5ref1114)"
+ },
+ "evidence_root": "artifacts/implement-084c-w524/",
+ "method": "element census samples on both clients; life = age_frames + remaining_frames; distinct (instance, life) values (life_ruaun.json, life_mizu.json)",
+ "immediate_parent": {
+  "zone": "Ru'Aun Gardens (130), setPos(0,-56,-590,128,130), p_wa ef02 sec2 0x3C links; 14 samples 6 s apart",
+  "expected": "[max, max+variance)",
+  "3i01": {
+   "max_var": [
+    40,
+    120
+   ],
+   "reference": {
+    "n": 108,
+    "min": 40,
+    "max": 159,
+    "mean": 100.9
+   },
+   "kuluu": {
+    "n": 93,
+    "min": 40,
+    "max": 159,
+    "mean": 106.0
+   }
+  },
+  "3w01": {
+   "max_var": [
+    150,
+    30
+   ],
+   "reference": {
+    "n": 18,
+    "min": 152,
+    "max": 178,
+    "mean": 163.6
+   },
+   "kuluu": {
+    "n": 17,
+    "min": 150,
+    "max": 178,
+    "mean": 163.9
+   }
+  },
+  "3g01": {
+   "max_var": [
+    220,
+    50
+   ],
+   "reference": {
+    "n": 25,
+    "min": 220,
+    "max": 268,
+    "mean": 243.4
+   },
+   "kuluu": {
+    "n": 26,
+    "min": 220,
+    "max": 269,
+    "mean": 244.5
+   }
+  },
+  "3s01": {
+   "max_var": [
+    160,
+    50
+   ],
+   "reference": {
+    "n": 22,
+    "min": 162,
+    "max": 209,
+    "mean": 185.3
+   },
+   "kuluu": {
+    "n": 18,
+    "min": 160,
+    "max": 207,
+    "mean": 185.4
+   }
+  },
+  "ef02_free_running_control": {
+   "max_var": [
+    140,
+    20
+   ],
+   "reference": {
+    "n": 16,
+    "min": 140,
+    "max": 159
+   },
+   "kuluu": {
+    "n": 12,
+    "min": 140,
+    "max": 155
+   }
+  }
+ },
+ "continuous": {
+  "zone": "130 mizu dz01..dz08 (life 100 var 100), 32 elements, 8 samples 8 s apart",
+  "reference": {
+   "min": 100,
+   "max": 179,
+   "mean": 112.0
+  },
+  "kuluu": {
+   "min": 100,
+   "max": 172,
+   "mean": 111.5
+  },
+  "note": "In both clients each instance kept one life across all samples. These generators carry element-die 0x05 (relife), as do brmn b260 (zone 9) and drmz nm11 (zone 282), so the same-tick continuous re-emit path was not exercised. brmn has no running instance in either client at zone-in."
+ },
+ "not_collected": {
+  "zero_time_burst": "No generator with nonzero variance on this path was found: the level-up DAT (3310) has variance 0. Unit test only.",
+  "hand_off": "Stage 0x3F targets mj* in the waypoint DAT 70575 have variance 0; other hand-off users were not searched. Unit test only."
+ }
+}

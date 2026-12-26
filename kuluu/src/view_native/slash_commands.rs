@@ -5254,7 +5254,7 @@ pub(crate) mod tests {
                 filter: SearchFilter {
                     job,
                     levels,
-                    name: None,
+                    ..SearchFilter::default()
                 },
                 zone: None,
                 name: None,
@@ -5291,6 +5291,7 @@ pub(crate) mod tests {
                 job,
                 levels,
                 name: name.map(str::to_string),
+                ..SearchFilter::default()
             };
             assert_eq!(search_words(rest), Some((scope, want)), "{rest}");
         }

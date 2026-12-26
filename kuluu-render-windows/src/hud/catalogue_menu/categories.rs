@@ -27,7 +27,9 @@ pub(super) fn spawn(
                     border,
                 ))
                 .with_children(|panel| {
-                    chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));
+                    if !root.presentation.untitled_list {
+                        chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));
+                    }
                     menu_list::spawn_slots(panel, root.rows.len(), |hit, slot| {
                         hit.insert(Row {
                             sort: false,
@@ -87,6 +89,43 @@ mod tests {
             .unwrap()
             .parent();
         assert_eq!(parent, list);
+    }
+
+    #[test]
+    fn an_untitled_category_list_draws_no_title_row() {
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("untitled-categories");
+        providers.register(MenuRoute::Abilities, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Abilities,
+                owner,
+                MenuPageId::ROOT,
+                crate::hud::menu_navigation::MenuPageContent {
+                    title: "Abilities".into(),
+                    rows: vec![],
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: crate::hud::menu_navigation::MenuPresentation {
+                        untitled_list: true,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let root = providers
+            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+            .unwrap();
+        let mut world = World::new();
+        world
+            .commands()
+            .spawn(Node::default())
+            .with_children(|surface| spawn(surface, MenuRoute::Abilities, root, 0, true));
+        world.flush();
+        assert!(world
+            .query_filtered::<(), With<chrome::TitleRow>>()
+            .iter(&world)
+            .next()
+            .is_none());
     }
 
     #[test]

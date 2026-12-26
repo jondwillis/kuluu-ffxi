@@ -28,8 +28,8 @@ use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_core::vana_time::{VanaClock, EARTH_EPOCH_UNIX};
 use kuluu_render_effects::scheduler_runtime::{enqueue_routine, ActionAssets, ActiveScheduler};
 pub use kuluu_render_gfx::zone_lifts::{
-    load_shafts, platform_height, routine_for, shafts, LiftRider, Shaft, ShaftDir, ZoneElevators,
-    FORT_GHELSBA_RIDER_PER_FRAME, RIDER_FRAME_HZ, RIDE_CAPTURE_YALMS,
+    load_shafts, platform_height, routine_for, shafts, LiftLegs, LiftRider, Shaft, ShaftDir,
+    ZoneElevators, FORT_GHELSBA_RIDER_PER_FRAME, RIDER_FRAME_HZ, RIDE_CAPTURE_YALMS,
 };
 
 pub fn sync_zone_elevators(
@@ -75,10 +75,10 @@ fn shaft_label(four_cc: u32) -> String {
     String::from_utf8_lossy(&four_cc.to_le_bytes()).into_owned()
 }
 
-/// Poses every platform from the wire's leg + timestamp, and starts the leg's
-/// routine (its sounds and effects) when the byte changes. A platform first
-/// seen mid-leg takes its computed height silently, as a door first seen open
-/// takes its pose.
+/// Poses every platform from the wire's leg + timestamp ([`LiftLegs::height`]),
+/// and starts the leg's routine (its sounds and effects) when the byte changes.
+/// A platform first seen mid-leg takes its computed height silently, as a door
+/// first seen open takes its pose.
 pub fn drive_elevators(
     scene_state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
@@ -116,8 +116,14 @@ pub fn drive_elevators(
             .dir
             .travel_secs(&routine)
             .or(travel_secs.map(f32::from));
-        let elapsed = animation_start.map(|start| (now - f64::from(start)).max(0.0) as f32);
-        let Some(height) = platform_height(&shaft.rect, wire.animation, elapsed, travel) else {
+        let Some(height) = lifts.legs.height(
+            four_cc,
+            &shaft.rect,
+            wire.animation,
+            animation_start,
+            travel,
+            now,
+        ) else {
             continue;
         };
         lifts.heights.insert(four_cc, height);
@@ -214,6 +220,7 @@ mod tests {
         TimedStage {
             frame: 0,
             stage: SchedulerStage {
+                clock_window: None,
                 hand_off_to: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: StageKind::ElevatorTravel,
@@ -474,6 +481,104 @@ mod tests {
         assert!(!lifts.in_shaft(in_box(UPPER_FLOOR_Y)));
         lifts.set_destination(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
         assert!(lifts.in_shaft(in_box(-3.0)));
+    }
+
+    const LEG_STAMP: u32 = 700_000_000;
+    const LEG_SECS: f32 = 8.0;
+
+    /// The floors a leg leaves and reaches.
+    fn floors(animation: u8) -> (f32, f32) {
+        if animation == LEG_TO_UPPER {
+            (LOWER_FLOOR_Y, UPPER_FLOOR_Y)
+        } else {
+            (UPPER_FLOOR_Y, LOWER_FLOOR_Y)
+        }
+    }
+
+    /// Deck heights, one per reference frame, of a leg the client watched begin
+    /// `late` seconds after the server's stamp, from the other leg at rest.
+    fn watched_leg(animation: u8, late: f64) -> Vec<f32> {
+        let rect = shaft_rect();
+        let mut legs = LiftLegs::default();
+        let cc = u32::from_le_bytes(SHAFT);
+        let before = if animation == LEG_TO_UPPER {
+            LEG_TO_LOWER
+        } else {
+            LEG_TO_UPPER
+        };
+        let start = f64::from(LEG_STAMP) + late;
+        legs.height(
+            cc,
+            &rect,
+            before,
+            Some(LEG_STAMP - 100),
+            Some(LEG_SECS),
+            start,
+        );
+        (0..300)
+            .map(|frame| {
+                let now = start + f64::from(frame) / f64::from(RIDER_FRAME_HZ);
+                legs.height(cc, &rect, animation, Some(LEG_STAMP), Some(LEG_SECS), now)
+                    .unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_watched_leg_leaves_its_floor_in_equal_steps() {
+        const LATE: f64 = 0.66;
+        for animation in [LEG_TO_UPPER, LEG_TO_LOWER] {
+            let (from, to) = floors(animation);
+            let heights = watched_leg(animation, LATE);
+            assert_eq!(heights[0], from, "no jump on the first drawn height");
+            assert!((heights[299] - to).abs() < 1e-4);
+            let left = LEG_SECS - LATE as f32;
+            let step = (to - from) / (left * RIDER_FRAME_HZ);
+            let moving = (left * RIDER_FRAME_HZ) as usize;
+            for pair in heights[..moving].windows(2) {
+                assert!(
+                    (pair[1] - pair[0] - step).abs() < 1e-4,
+                    "{animation}: step {} against {step}",
+                    pair[1] - pair[0]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_platform_first_seen_part_way_takes_its_computed_height() {
+        let rect = shaft_rect();
+        let mut legs = LiftLegs::default();
+        let height = legs.height(
+            u32::from_le_bytes(SHAFT),
+            &rect,
+            LEG_TO_UPPER,
+            Some(LEG_STAMP),
+            Some(LEG_SECS),
+            f64::from(LEG_STAMP) + 4.0,
+        );
+        let middle = (LOWER_FLOOR_Y + UPPER_FLOOR_Y) / 2.0;
+        assert!((height.unwrap() - middle).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_rider_follows_a_watched_leg_from_its_floor() {
+        let cc = u32::from_le_bytes(SHAFT);
+        for animation in [LEG_TO_UPPER, LEG_TO_LOWER] {
+            let (from, to) = floors(animation);
+            let mut lifts = carry_fixture();
+            let mut rider = LiftRider::default();
+            let mut z = from;
+            for deck in watched_leg(animation, 0.66) {
+                lifts.set_height(cc, deck);
+                lifts.set_destination(cc, to);
+                z = lifts
+                    .carry(&mut rider, in_box(z), 1.0 / RIDER_FRAME_HZ)
+                    .unwrap();
+                assert_eq!(z, deck);
+            }
+            assert!((z - to).abs() < 1e-4);
+        }
     }
 
     #[test]

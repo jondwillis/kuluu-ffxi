@@ -903,7 +903,8 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
 
 /// A row's guild rank cell: a fixed column at the list's right edge, with the
 /// word held against its right side so the price keeps its place on every row
-/// and on shops with no rank words.
+/// of a shop that names a rank. [`size_shop_list`] hides it, and narrows the
+/// list, on a shop with no rank words.
 fn rank_column() -> impl Bundle {
     Node {
         display: Display::None,

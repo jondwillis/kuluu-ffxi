@@ -105,6 +105,61 @@ pub struct Shaft {
     pub dir: ShaftDir,
 }
 
+/// The leg a platform is on, as the client first saw it.
+#[derive(Debug, Clone, Copy)]
+struct LiftLeg {
+    animation: u8,
+    start: Option<u32>,
+    /// Clock time the client saw the leg begin, and the seconds it then had left.
+    /// `None` for a platform first seen with no earlier leg, which is drawn
+    /// where the server's stamp puts it.
+    seen: Option<(f64, f32)>,
+}
+
+/// The current leg of each platform, by FourCC.
+#[derive(Debug, Default)]
+pub struct LiftLegs(HashMap<u32, LiftLeg>);
+
+impl LiftLegs {
+    /// The platform height at `now` on the leg `animation` names. A leg that
+    /// begins while the client watches starts at the floor it leaves and moves at
+    /// a constant rate over the time the server's stamp says is left, so the
+    /// seconds gone before the client saw it do not show as a first jump
+    /// (docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json).
+    /// `start` and `now` are on the server's clock, in seconds.
+    pub fn height(
+        &mut self,
+        four_cc: u32,
+        rect: &ZoneInteraction,
+        animation: u8,
+        start: Option<u32>,
+        travel_secs: Option<f32>,
+        now: f64,
+    ) -> Option<f32> {
+        routine_for(animation)?;
+        let elapsed = start.map(|start| (now - f64::from(start)).max(0.0) as f32);
+        let leg = match self.0.get(&four_cc) {
+            Some(leg) if leg.animation == animation && leg.start == start => *leg,
+            previous => {
+                let left = travel_secs.zip(elapsed).map(|(travel, gone)| travel - gone);
+                let leg = LiftLeg {
+                    animation,
+                    start,
+                    seen: previous.and(left).map(|left| (now, left)),
+                };
+                self.0.insert(four_cc, leg);
+                leg
+            }
+        };
+        match leg.seen {
+            Some((seen_at, left)) => {
+                platform_height(rect, animation, Some((now - seen_at) as f32), Some(left))
+            }
+            None => platform_height(rect, animation, elapsed, travel_secs),
+        }
+    }
+}
+
 #[derive(Resource, Default)]
 pub struct ZoneElevators {
     /// Scopes the state to one zone DAT the way `ZoneDoors::source_file_id` does:
@@ -116,6 +171,7 @@ pub struct ZoneElevators {
     /// Floor each platform's current leg ends at. A rider is carried to it at
     /// the rider rates, whatever the drawn deck is doing.
     pub destinations: HashMap<u32, f32>,
+    pub legs: LiftLegs,
     pub load: Option<Task<HashMap<u32, Shaft>>>,
 }
 
@@ -263,6 +319,7 @@ impl ZoneElevators {
         self.shafts.clear();
         self.heights.clear();
         self.destinations.clear();
+        self.legs.0.clear();
         self.load = None;
     }
 }

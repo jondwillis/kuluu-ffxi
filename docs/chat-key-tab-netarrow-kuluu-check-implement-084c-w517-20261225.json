@@ -1,0 +1,37 @@
+{
+  "title": "Kuluu check of key item names, completion capitals, the chat line over Items and Status, and the good-band arrow colour",
+  "actor": "implement-084c-w517",
+  "date": "2026-12-25",
+  "beads": ["kuluu-next-16mub", "kuluu-next-wr1qr", "kuluu-next-04y0e", "kuluu-next-xgt2"],
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "frames": "artifacts/implement-084c-w489/", "launched": false},
+  "kuluu": {"commit": "461346ed7 (stage branch implement-084c-stage11, not on main)", "profile": "baseline, 1280x720 logical (2560x1440 capture), --timing, shared xi-trial, Surveyfivr in zone 172"},
+  "fixture": "No change. /translate added Maple Table and Maple Wand to the isolated client cache only.",
+  "evidence_dir": "artifacts/implement-084c-w517/",
+  "key_items": {
+    "category": "[Key Items] 1/8 to 8/8: Limit breaker, Job breaker, Job gesture: warrior, monk, white mage, black mage, red mage, thief. Rows 1-7 and their order equal tab/ki0.png; row 8 is off the reference frame. No map or Moghancement row. Preview 'Limit breaker'.",
+    "job_prefix": "'/s Job' + Tab gives 16 rows: Job, [Job Abilities], [Job Abilities2], Job Ability, Job breaker, Job Change, Job gesture: black mage, monk, red mage, thief, warrior, white mage, Job Points, [Job Traits], [Jobs], Job (typed). Rows 1-7 and the count equal tab/q_job.png; rows 8-16 are in no reference frame.",
+    "width": "'Job gesture: white mage' and ': black mage' run a few pixels past the list panel edge; the reference panel holds them. Same row, order and placement."
+  },
+  "capitals": {
+    "Limit": "Limit, Limit breaker, Limit points, Limit; the reference shows the same rows with 'Limit brea...'. A lower-case 'limit' typed gives the same four capitalised rows.",
+    "Job": "First page equals tab/q_job.png.",
+    "maple": "Maple Table, Maple Wand, Maple; equals tab/q_maple.png.",
+    "typed_row_preview": "With the cursor on the typed-word row the line previews 'Limit' (capital). Not in the reference record."
+  },
+  "chat_line_over_windows": {
+    "items": "Space and '/' blank the title and help text and hide the row highlight and cursor hand (items_space.png, items_slash.png against chatkey/i1_space.png, i4_slash.png). All return on close (items_space_esc.png, items_slash_esc2.png).",
+    "status": "Space and '/' blank the help text and hide the cursor hand; Profile stays lit, as s1_space.png. All return on close.",
+    "equipment": "Unchanged: title, help and grid stay under a '/' line (equip_slash.png).",
+    "options_pointer": "With the Options box focused (F), '/' hides the Options pointer and blanks the bar (items_options_slash.png). Space opened no line there (items_options_space.png). Neither case is in the reference record.",
+    "also_seen": "On the Items window the injected key 'numpadadd' did not move focus to or from the Options box; 'f' did. The compass still draws with the Status screen open."
+  },
+  "network_good_band": {
+    "method": "39 consecutive game frames by key-drive capture_burst (PNG), window raised under the focus lease. Arrow pixels read from the PNG.",
+    "shaft": {"kuluu": [84, 167, 84], "reference": [84, 167, 84], "difference": [0, 0, 0]},
+    "head_bright": {"kuluu": [95, 189, 95], "reference": [96, 187, 96], "difference": [-1, 2, -1]},
+    "head_dim": {"kuluu": [73, 146, 73], "reference": "(67,134,67) to (80,159,80), mottled", "difference": "inside the range"},
+    "notch": {"kuluu": [58, 115, 58], "reference": "(48,95,48) to (68,134,68)", "difference": "inside the range"},
+    "cycle": "Four phases in order: notch at 5-6.5 px from the tail with a bright head, 0-1.5 and 7-9 dim, 1.5-3.5 bright, 3.5-5 dim. 38 game frame steps were consecutive; one step skipped a phase (the 30 Hz clock against 29.5 fps).",
+    "not_read": "30-59, 1-29 and 0 percent against a reference backbuffer; 0 percent shape."
+  }
+}

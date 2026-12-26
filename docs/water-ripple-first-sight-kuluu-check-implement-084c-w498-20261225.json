@@ -1,0 +1,114 @@
+{
+ "label": "Kuluu check of the water ripple first-sight gate (stage 9), and provisional Shell yura birth readings",
+ "actor": "implement-084c-w498",
+ "date": "2026-12-25",
+ "beads": [
+  "kuluu-next-6sr7j",
+  "kuluu-next-dwfc.5.60"
+ ],
+ "identity": {
+  "kuluu": "ceef3f633 (build/implement-084c-stage9, branch implement-084c-stage9, not on main), baseline, --timing (30 FPS)",
+  "reference": "not launched; stored halves of docs/model-scale-water-ring-paired-check-implement-084c-w399-20261225.json and docs/particles-overlay-paired-implement-084c-w413-20261225.json (xi-on-anything 4cb22de, game 30261102_0)",
+  "server": "shared xi-trial",
+  "characters": "Surveynat (observer, window client), Surveyref (headless partner with Trusts Kupipi and Nanaa Mihgo)",
+  "host": "laptop, load 6 to 29"
+ },
+ "water_ripple": {
+  "first_sight": {
+   "observer": "zoned into North Gustaberg 106 at -180 4.8 460 with partner, Kupipi and Nanaa Mihgo already in water",
+   "i900_at_20_s_and_40_s": {
+    "instances": 1,
+    "live": 3,
+    "origin": "own character"
+   },
+   "reference_w399": "1 instance, own character only"
+  },
+  "summoned_in_view": {
+   "note": "Trusts summoned beside a ringing partner",
+   "instances": 2,
+   "trusts_ringed": 0
+  },
+  "step_out_and_in": {
+   "walk": "partner and Trusts walked to x -214 (dry) and back to -182",
+   "instances_out": 1,
+   "instances_in": 4,
+   "live_in": 12
+  },
+  "partner_not_dry_at_minus_205": "A first walk to x -205 kept the partner in water, so no ring started; x -213 or farther is dry.",
+  "approach_from_over_40_yalms": {
+   "partner_at": -172,
+   "observer_start": -216,
+   "observer_end": -190,
+   "instances": 1,
+   "owner": "own character, origin -190",
+   "trusts": "not present in this leg"
+  },
+  "own_character_first_sight": "1 ring (unchanged)",
+  "result": "matched"
+ },
+ "shell_yura": {
+  "status": "0,4,8 confirmed at 30 and 15 FPS; row not scored, because two regression counts moved (both toward the reference)",
+  "stage9_note": "Stage 9 (ceef3f633) failed its unit tests; its readings are superseded.",
+  "kuluu": "e9d545869 (stage 10, not on main); Surveyfoun as RDM75; shared xi-trial; laptop load 22 to 41",
+  "reference": "xi-on-anything 4cb22de, build/reference-november, Surveyfour, 30 FPS --timing for Protect III and Falling Star, 15 FPS for Shell; Shell 30 FPS reading is the stored w413 one",
+  "shell_30fps": {
+   "casts": "10, of which 3 kept every parent update within 2.0+-0.25 frames; 7 discarded",
+   "clean_ages": "0, 4.0-4.1, 8.1-8.2 (yur1 minus yur0); all 10 casts read 0,4,8 for the first three births",
+   "later_births": "one birth per clean cast falls one update early, because a mean step of 2.03 adds one tick by age 64"
+  },
+  "shell_15fps": {
+   "kuluu": "5 casts read 0,4,8,12; casts 2-5 one birth on every update (35), cast 1 has 31 distinct birth ages",
+   "reference": "3 casts, births every 4 parent frames (34 or 35 per cast)"
+  },
+  "regression_peak_live_per_cast": {
+   "protect": "pik3 7 and pik5 10 in every stage 8, 9 and 10 cast",
+   "barthunder": "stage 10 full casts equal stage 8 (tb00 10, rng0 3, tm00 3, dis0 3); every stage 10 cast had off frame steps",
+   "falling_star_hos2": {
+    "reference": [
+     12,
+     12,
+     12
+    ],
+    "stage8_pre_fix": [
+     18,
+     18
+    ],
+    "stage9": [
+     15,
+     15,
+     15
+    ],
+    "stage10": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ]
+   },
+   "protect_iii_pik3": {
+    "reference": [
+     12,
+     12,
+     12
+    ],
+    "stage8_pre_fix": [
+     14,
+     14,
+     14
+    ],
+    "stage10": [
+     13,
+     13,
+     13,
+     14,
+     13,
+     13
+    ]
+   },
+   "note": "Falling Star and Protect III casts on stage 10 did not meet the frame-step filter; the counts were stable all the same."
+  }
+ },
+ "evidence": "artifacts/implement-084c-w498/ (local to this host)",
+ "fixtures": "Spells 898 and 901 added to charid 9 and removed; Falling Stars added and used; positions and MP of charid 9 and 10 restored and verified (after.tsv)."
+}
