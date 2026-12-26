@@ -345,6 +345,11 @@ impl VanaClock {
         self.earth_unix_now() as u64
     }
 
+    /// When the last login set the server clock.
+    pub fn synced_at(&self) -> Option<Instant> {
+        self.anchor_instant
+    }
+
     fn anchor(&mut self, game_time: u32) {
         self.anchor_earth_unix = Some(EARTH_EPOCH_UNIX + game_time as u64);
         self.anchor_instant = Some(Instant::now());
