@@ -999,22 +999,20 @@
   {
    "family": "targeting",
    "scenario": "Name colour of a static town NPC sent with allegiance 1 (s2c 0x00E)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Selbina Humilitie after setAllegiance(1): the reference draws the name white (ordinary PC row), Kuluu 5434f66d7 keeps NPC green.",
+   "status": "matched",
+   "reason": "White in both; green in both before the change.",
    "bead": "kuluu-next-dwfc.9.3",
-   "evidence": "artifacts/implement-084c-w700/dwfc/a-ref-allegiance0-then-1.png artifacts/implement-084c-w700/dwfc/a-kuluu-allegiance0-then-1.png",
-   "identity": "november"
+   "evidence": "docs/nameplate-rules-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/dwfc/a1_ref.png, a1_kuluu.png",
+   "identity": "084c-w710-d601a0203"
   },
   {
    "family": "targeting",
    "scenario": "Name colour of a server-spawned dynamic NPC (targid 0x800 up, standard look) with allegiance 0",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "insertDynamicEntity NPC in Valkurm: the reference draws the name NPC green, Kuluu 5434f66d7 draws it monster cream because classify_char_npc takes every dynamic targid as a mob.",
+   "status": "matched",
+   "reason": "NPC green in both; a dynamic mob beside it keeps the mob colour alive and grey dead in both.",
    "bead": "kuluu-next-dwfc.9.3",
-   "evidence": "artifacts/implement-084c-w700/dwfc/a-npc0.png",
-   "identity": "november"
+   "evidence": "docs/nameplate-rules-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/dwfc/d2_ref.png, d2_kuluu.png, k1_kuluu.png",
+   "identity": "084c-w710-d601a0203"
   },
   {
    "family": "targeting",
@@ -1037,12 +1035,11 @@
   {
    "family": "targeting",
    "scenario": "Nameplate with two icons (team flag plus seeking): size, placement and brightness of the second icon",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Second icon width and height are 0.64 of the team flag in the reference, 0.80 by 0.75 in Kuluu 5434f66d7; its left edge is at 0.60 of the flag width against 0.50, its top at 0.42 of the flag height against 0.50 to 0.55. Brightness matches.",
+   "status": "matched",
+   "reason": "Second icon size, left and top within 0.03 flag width or height; name starts 3 px farther right at 1280 width, inside tolerance.",
    "bead": "kuluu-next-dwfc.9.3",
-   "evidence": "artifacts/implement-084c-w700/dwfc/d-crop.png artifacts/implement-084c-w700/dwfc/d4-ref.png artifacts/implement-084c-w700/dwfc/d5-kuluu.png",
-   "identity": "november"
+   "evidence": "docs/nameplate-rules-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/dwfc/d1_ref.png, d1_kuluu.png, icons.png",
+   "identity": "084c-w710-d601a0203"
   }
  ]
 }

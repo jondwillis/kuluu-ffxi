@@ -1,0 +1,67 @@
+{
+ "bead": "kuluu-next-dwfc.9.3",
+ "date": "2026-12-26",
+ "reference": "xi-on-anything 4cb22de1, baseline, 1280x720, 15 FPS, game 30261102_0",
+ "kuluu": "d601a0203 (build/implement-084c-stage30/bin/kuluu-d601a0203), run-client.py baseline, Standard keys",
+ "server": "local synthetic provider slot 0 (--why inject), from baseline",
+ "characters": "reference Shadecheck (7), Kuluu Shadenative (8), both GM 5",
+ "evidence_dir": "artifacts/implement-084c-w710/dwfc",
+ "a_npc_allegiance_1": {
+  "setup": "!exec player:getZone():queryEntitiesByName(\"Humilitie\")[1]:setAllegiance(1), Selbina",
+  "before": "NPC green in both",
+  "after": "white in both",
+  "verdict": "matched"
+ },
+ "a_dynamic_npc_allegiance_0": {
+  "setup": "insertDynamicEntity name Dnpc look 100 (targid 0x801)",
+  "reference": "NPC green",
+  "kuluu": "NPC green",
+  "targeting": "Kuluu Tab ring Humilitie, Dnpc, Shadecheck, Synmob; /targetnpc takes Dnpc, /targetbnpc takes Synmob and takes nothing after the mob dies",
+  "verdict": "matched"
+ },
+ "a_dynamic_mob": {
+  "setup": "!synmob (targid 0x800, model 300)",
+  "alive": "mob colour in both",
+  "dead": "grey in both",
+  "verdict": "matched"
+ },
+ "a_regression_trusts": {
+  "setup": "spawnTrust(896) on both characters",
+  "own_trust": "pale cyan in both",
+  "other_players_trust": "pale green in both",
+  "verdict": "matched"
+ },
+ "d_second_icon": {
+  "setup": "!setallegiance 2 and /invite on, own plate, measured at 1280x720 width",
+  "columns": "second icon width, height, left and top as fractions of the flag",
+  "reference": [
+   0.63,
+   0.61,
+   0.61,
+   0.4
+  ],
+  "kuluu": [
+   0.64,
+   0.62,
+   0.61,
+   0.43
+  ],
+  "name_left_from_flag_left_px": {
+   "reference": 76,
+   "kuluu": 79
+  },
+  "name_width_px": {
+   "reference": 228,
+   "kuluu": 213
+  },
+  "verdict": "matched"
+ },
+ "not_observed": [
+  "pet (spawnPet(8) drew no pet in Selbina)",
+  "despawned dynamic mob",
+  "reference Tab ring (Tab did not target on this reference)",
+  "e near-camera name",
+  "f fog tint",
+  "g sub-target red distance"
+ ]
+}
