@@ -136,43 +136,55 @@ fn look(app: &mut App, eye: Vec2, phi_deg: f32) {
 fn game_index(at: Vec3) -> usize {
     let offset = Vec2::new(at.x, at.z) - CENTRE;
     let degrees = (-offset.y).atan2(offset.x).to_degrees();
-    (degrees / 15.0).round().rem_euclid(PILLAR_COUNT as f32) as usize
+    (degrees / 15.0).round().rem_euclid(PLACE_COUNT as f32) as usize
 }
 
-/// The first index of the drawn run, having checked that the drawn pillars
-/// are exactly eight neighbours.
+/// The place of the first pillar, having checked that the pillars stand on
+/// eight neighbouring places in the order of their index.
 fn first_drawn(app: &mut App) -> usize {
-    let drawn: Vec<usize> = app
-        .world_mut()
-        .query_filtered::<(&Transform, &Visibility), With<ObjectiveFencePillar>>()
-        .iter(app.world())
-        .filter(|(_, visibility)| **visibility != Visibility::Hidden)
-        .map(|(transform, _)| game_index(transform.translation))
-        .collect();
-    assert_eq!(drawn.len(), 8, "{drawn:?}");
-    let firsts: Vec<usize> = drawn
-        .iter()
-        .copied()
-        .filter(|index| !drawn.contains(&((index + PILLAR_COUNT - 1) % PILLAR_COUNT)))
-        .collect();
-    assert_eq!(firsts.len(), 1, "{drawn:?}");
-    firsts[0]
-}
-
-#[test]
-fn pillar_index_counts_from_game_x_toward_game_z() {
-    let mut app = app();
-    set(&mut app, Some(fence(3.0, true)));
-    let placed: Vec<(usize, Vec3)> = app
+    let mut stand: Vec<(usize, usize)> = app
         .world_mut()
         .query::<(&ObjectiveFencePillar, &Transform)>()
         .iter(app.world())
-        .map(|(pillar, transform)| (pillar.0, transform.translation))
+        .map(|(pillar, transform)| (pillar.0, game_index(transform.translation)))
         .collect();
-    assert_eq!(placed.len(), PILLAR_COUNT);
-    for (index, at) in placed {
+    stand.sort_unstable();
+    assert_eq!(stand.len(), 8, "{stand:?}");
+    let first = stand[0].1;
+    for (index, place) in stand {
+        assert_eq!(place, (first + index) % PLACE_COUNT, "pillar {index}");
+    }
+    first
+}
+
+#[test]
+fn place_index_counts_from_game_x_toward_game_z() {
+    let fence = fence(3.0, true);
+    for (index, at) in places(&fence, 0.0, None).into_iter().enumerate() {
         assert_eq!(game_index(at), index, "{at}");
     }
+}
+
+/// A turn moves the same eight pillars, so their running effects go with them.
+#[test]
+fn a_turning_camera_moves_the_pillars_and_spawns_none() {
+    let mut app = app();
+    set(&mut app, Some(fence(3.0, true)));
+    let stood = |app: &mut App| -> Vec<Entity> {
+        let mut stood: Vec<Entity> = app
+            .world_mut()
+            .query_filtered::<Entity, With<ObjectiveFencePillar>>()
+            .iter(app.world())
+            .collect();
+        stood.sort_unstable();
+        stood
+    };
+    look(&mut app, CENTRE, 1.0);
+    let before = (stood(&mut app), first_drawn(&mut app));
+    look(&mut app, CENTRE, 91.0);
+    let after = (stood(&mut app), first_drawn(&mut app));
+    assert_eq!(before.0, after.0);
+    assert_ne!(before.1, after.1);
 }
 
 /// docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json,
@@ -253,8 +265,8 @@ fn an_off_centre_eye_does_not_change_the_drawn_pillars() {
 /// `cos(phi) <= 0` branch, the plain reading of the record's `rule`.
 #[test]
 fn a_forward_along_game_z_takes_the_earlier_start() {
-    assert_eq!(first_drawn_pillar(Vec2::new(0.0, 1.0)), 3);
-    assert_eq!(first_drawn_pillar(Vec2::new(0.0, -1.0)), 15);
+    assert_eq!(first_pillar_place(Vec2::new(0.0, 1.0)), 3);
+    assert_eq!(first_pillar_place(Vec2::new(0.0, -1.0)), 15);
 }
 
 #[test]
@@ -345,6 +357,21 @@ fn every_pillar_runs_its_model_start_routine() {
     for blue in [false, true] {
         let routine = pillar_routine(&root, blue).expect("the model ships efon");
         assert_eq!(routine.name, PILLAR_START_ROUTINE);
+        // The meshes author vertex byte 0x80. The doubled scale reads it as 1.0,
+        // and the wide core of a saturated pillar hides the pulse.
+        let raw = 128.0 / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
+        let assets = routine.assets.as_ref().expect("the routine keeps its file");
+        for mesh in [b"glg3", b"glg4"] {
+            let mesh = &assets.d3ms[mesh];
+            assert!(!mesh.vertices.is_empty());
+            for vertex in &mesh.vertices {
+                assert!(
+                    vertex.color.iter().all(|c| (c - raw).abs() < 1e-6),
+                    "{:?}",
+                    vertex.color
+                );
+            }
+        }
     }
     let mut app = app();
     app.insert_resource(SharedDatRoot(Some(root)));
@@ -362,8 +389,8 @@ fn every_pillar_runs_its_model_start_routine() {
 /// for an angle just below 0.
 #[test]
 fn a_forward_along_game_x_takes_the_set_below_the_step() {
-    assert_eq!(first_drawn_pillar(Vec2::new(1.0, 0.0)), 21);
-    assert_eq!(first_drawn_pillar(Vec2::new(1.0, -0.0)), 21);
+    assert_eq!(first_pillar_place(Vec2::new(1.0, 0.0)), 21);
+    assert_eq!(first_pillar_place(Vec2::new(1.0, -0.0)), 21);
     let mut app = app();
     set(&mut app, Some(fence(3.0, true)));
     look(&mut app, CENTRE, 0.0);

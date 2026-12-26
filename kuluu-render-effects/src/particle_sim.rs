@@ -415,19 +415,6 @@ impl ParticleSimulator {
         }
     }
 
-    /// Hides or shows the meshes of every generator that `owner`'s model or routines started.
-    /// Unlike [`Self::hide_owner`] the generators keep their elements and keep emitting, so a
-    /// shown owner is already mid-effect.
-    pub fn hide_owner_drawing(&mut self, owner: Entity, hidden: bool) {
-        for g in &mut self.generators {
-            let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
-                || g.stage_origin().is_some_and(|o| o.owner == owner);
-            if owned {
-                g.draw_hidden = hidden;
-            }
-        }
-    }
-
     /// Ends every routine generator `owner` started, as the reference does when the actor's
     /// model is released. Finite elements play out; endless ones go with the model.
     pub fn end_owner_routines(&mut self, owner: Entity) {
@@ -978,9 +965,6 @@ struct LiveGenerator {
     // elements, neither ages nor emits, and still answers stop, dampen and hand-off stages.
     // Clearing the flag lets an unstopped generator emit again.
     hidden: bool,
-    // The generator runs as usual, but its mesh is not drawn (see
-    // `ParticleSimulator::hide_owner_drawing`).
-    draw_hidden: bool,
     // `origin` is rewritten from the camera each frame rather than fixed at spawn.
     camera_relative: bool,
     // Elements live in view space and draw with the element projection
@@ -1368,7 +1352,6 @@ impl LiveGenerator {
             auto_owner: None,
             stopped: false,
             hidden: false,
-            draw_hidden: false,
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
@@ -5976,8 +5959,7 @@ pub fn sync_particle_meshes(
                 distortion_mesh::collect(g, view, &clock, rings);
             }
         }
-        let drawable = !g.draw_hidden
-            && !g.def.distortion_model
+        let drawable = !g.def.distortion_model
             && g.haze_offset.is_none()
             && draw_filter::filter_draws(g)
             && (g.camera_relative
@@ -7816,7 +7798,6 @@ mod tests {
             auto_owner: None,
             stopped: false,
             hidden: false,
-            draw_hidden: false,
             camera_relative: false,
             camera_space: false,
             element_xy_scale: 1.0,
@@ -16731,28 +16712,6 @@ mod tests {
         assert_eq!(hidden, vec![true, false, false]);
         sim.hide_auto_run(owner, false);
         assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
-    }
-
-    #[test]
-    fn hiding_an_owners_drawing_keeps_its_generators_running() {
-        let mut sim = ParticleSimulator::default();
-        let owner = Entity::from_raw_u32(7).unwrap();
-        let other = Entity::from_raw_u32(8).unwrap();
-        for who in [owner, other] {
-            let mut g = live(def(100.0, 1.0, 1), 5.0);
-            g.origin_routine = Some(RoutineOrigin {
-                owner: who,
-                gen_id: *b"rr00",
-                routine: *b"lp00",
-            });
-            sim.generators.push(g);
-        }
-        sim.hide_owner_drawing(owner, true);
-        let drawn: Vec<_> = sim.generators.iter().map(|g| !g.draw_hidden).collect();
-        assert_eq!(drawn, vec![false, true]);
-        assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
-        sim.hide_owner_drawing(owner, false);
-        assert!(sim.generators.iter().all(|g| !g.draw_hidden));
     }
 
     // A routine generator that the actor started before its body went (the moogle's `isi0`
