@@ -238,8 +238,8 @@ fn owned_area_style(owner: u8) -> MarkerStyle {
     }
 }
 
-/// A sword across the area's marker, its point down and left (docs/campaign-research-20261202.md, the
-/// battle bit of s2c 0x071 mode 2).
+/// A sword across the area's marker, its point down and left, for the battle bit of s2c 0x071
+/// mode 2 (docs/campaign-research-20261202.md).
 fn spawn_battle_mark(map: &mut ChildSpawnerCommands, position: Vec2) {
     let part = |width: Length, height: Val, color: Color| {
         (
