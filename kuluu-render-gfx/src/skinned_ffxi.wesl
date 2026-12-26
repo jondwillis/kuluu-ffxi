@@ -87,6 +87,8 @@ const AREA_PULSE_GAIN: vec3<f32> = vec3<f32>(0.85, 0.85, 0.85);
 struct FfxiSkin {
     joints: array<mat4x4<f32>, 128>,
     lighting: FfxiLighting,
+    // World direction toward the light of the actor's ground shadow, or zero without one.
+    shadow_light: vec4<f32>,
 };
 
 // Mirror of `FfxiInstance`. `flags.x` = has_texture (1.0 / 0.0),
@@ -113,6 +115,9 @@ struct FfxiInstance {
     linear_composite_gain: f32,
     // Sub-target pulse, added to the lit colour, 0 at rest.
     select_lift: f32,
+    // Lookup of the reflection colour (REFLECTION_*), and what scales the base alpha into its weight.
+    reflection_mode: f32,
+    reflection_strength: f32,
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
     // Phase of the area-cursor pulse, 0 at rest.
@@ -126,6 +131,8 @@ struct FfxiInstance {
 // The overlay texture of the overlay draw; a fallback image in every other draw.
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var overlay_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var overlay_samp: sampler;
+// The reflection texture of a reflecting part, in stored bytes; a fallback image in every other draw.
+@group(constants::MATERIAL_BIND_GROUP) @binding(6) var reflection_tex: texture_2d<f32>;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -148,6 +155,8 @@ struct VertexOutput {
     @location(3) color: vec4<f32>,
     @location(4) @interpolate(flat) inst_idx: u32,
     @location(5) lit_color: vec3<f32>,
+    // Reflection lookup coordinate (`reflection_coord`).
+    @location(6) reflection: vec3<f32>,
 };
 
 @vertex
@@ -178,6 +187,15 @@ fn vertex(v: Vertex) -> VertexOutput {
     out.uv = v.uv;
     out.color = v.color;
     out.inst_idx = inst;
+    out.reflection = vec3<f32>(0.0);
+    // Cloth meshes carry no normals.
+    if (instances[inst].reflection_mode >= REFLECTION_CUBE && dot(model_norm, model_norm) > 0.0) {
+        out.reflection = reflection_coord(
+            instances[inst].reflection_mode,
+            out.world_normal,
+            skins[si].shadow_light.xyz,
+        );
+    }
     out.lit_color = vec3<f32>(0.0);
     if (instances[inst].flags.y <= 0.5 && instances[inst].flags.z <= 0.5) {
         out.lit_color = faithful_lit(
@@ -190,6 +208,46 @@ fn vertex(v: Vertex) -> VertexOutput {
         );
     }
     return out;
+}
+
+// Mirror of actor_reflection.rs `ReflectionMode::shader_value`.
+const REFLECTION_CUBE: f32 = 1.0;
+const REFLECTION_SPHERE_MAP: f32 = 2.0;
+
+// Reflection lookup coordinate, made per vertex as fixed-function texture generation does.
+// The sphere map takes the camera-space normal. The cube takes the reflection of a constant view
+// direction, turned into the axes of the actor's shadow light; its camera-space X is mirrored.
+fn reflection_coord(mode: f32, world_normal: vec3<f32>, toward_light: vec3<f32>) -> vec3<f32> {
+    let n = normalize((view_bindings::view.view_from_world * vec4<f32>(world_normal, 0.0)).xyz);
+    if (mode >= REFLECTION_SPHERE_MAP) {
+        return vec3<f32>(n.xy, 0.0);
+    }
+    if (dot(toward_light, toward_light) == 0.0) {
+        return vec3<f32>(0.0);
+    }
+    let r = 2.0 * n.z * n - vec3<f32>(0.0, 0.0, 1.0);
+    let world = (view_bindings::view.world_from_view * vec4<f32>(-r.x, r.y, r.z, 0.0)).xyz;
+    let z = -toward_light;
+    let x = normalize(cross(vec3<f32>(0.0, 1.0, 0.0), z));
+    let y = cross(z, x);
+    return vec3<f32>(dot(world, x), dot(world, y), dot(world, z));
+}
+
+// Reflection colour in stored bytes. Only the cube's -Z face has an image and the other five are
+// black, so a 2D texture and a face test replace the cube. The coordinate clamps to the edge
+// texel centres, so the lookup does not depend on the address mode of the borrowed sampler.
+fn reflection_texel(mode: f32, coord: vec3<f32>) -> vec3<f32> {
+    var uv = coord.xy;
+    if (mode < REFLECTION_SPHERE_MAP) {
+        let depth = -coord.z;
+        if (depth <= 0.0 || max(abs(coord.x), abs(coord.y)) > depth) {
+            return vec3<f32>(0.0);
+        }
+        uv = vec2<f32>(0.5) - 0.5 * coord.xy / depth;
+    }
+    let edge = vec2<f32>(0.5) / vec2<f32>(textureDimensions(reflection_tex, 0));
+    let inside = clamp(uv, edge, vec2<f32>(1.0) - edge);
+    return textureSampleLevel(reflection_tex, base_samp, inside, 0.0).rgb;
 }
 
 // Fixed-function lit vertex colour, saturated as a D3DCOLOR before the texture stage.
@@ -404,6 +462,12 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         }
     }
 
+    // Added in stored bytes after the base stage. The stored base alpha weights it.
+    var reflection = vec3<f32>(0.0);
+    if (has_texture && rec.reflection_mode >= REFLECTION_CUBE) {
+        reflection = saturate(texel.a * rec.reflection_strength) * reflection_texel(rec.reflection_mode, in.reflection);
+    }
+
     let n = normalize(in.world_normal);
     var shadow_scale = vec2<f32>(1.0);
     if (receive_shadows) {
@@ -432,7 +496,7 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR + rec.select_lift)) * pulse;
-        let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
+        let colour = vec4<f32>(rgb + decode_srgb(reflection) + highlight + arrival_light, presented_alpha(rec));
         return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
     }
 
@@ -452,7 +516,8 @@ fn shade_body(in: VertexOutput, rec: FfxiInstance) -> BodyShade {
     }
     lit = saturate(lit + vec3<f32>(rec.select_lift));
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
-    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb * pulse));
+    let base = saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb * pulse);
+    let rgb = decode_srgb(saturate(base + reflection));
     let colour = vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec));
     return BodyShade(apply_distance_fog(colour, in.world_position, skins[si].lighting.fog_range), kept);
 }
