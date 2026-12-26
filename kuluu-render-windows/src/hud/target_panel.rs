@@ -1684,6 +1684,40 @@ mod tests {
         assert!(!shown(&mut world));
     }
 
+    /// Uses the belligerent glyph, whose art is Kuluu-owned, so no install is needed.
+    #[test]
+    fn header_glyph_clears_on_despawn_and_zone_change() {
+        let mut world = World::new();
+        world.init_resource::<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>();
+        world.init_resource::<kuluu_render_ui::ui_element_atlas::UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.insert_resource(Target { id: Some(1) });
+        let mut belligerent = ent("Readability", EntityKind::Pc, Some(100), 0.0);
+        belligerent.char_flags.allegiance = 8;
+        let mut state = SceneState::default();
+        state.snapshot.entities = vec![belligerent.clone()];
+        world.insert_resource(state);
+        let icon = world.spawn((TargetMarkerIcon, Visibility::Hidden)).id();
+        let shown = |world: &mut World| {
+            world.run_system_once(update_target_marker_system).unwrap();
+            *world.get::<Visibility>(icon).unwrap() == Visibility::Inherited
+        };
+        assert!(shown(&mut world));
+
+        world.resource_mut::<SceneState>().snapshot.entities.clear();
+        assert!(!shown(&mut world), "the target despawned");
+
+        world.resource_mut::<SceneState>().snapshot.entities = vec![belligerent.clone()];
+        assert!(shown(&mut world), "the loaded glyph shows again");
+
+        // The next zone reuses the id for an entity without a marker.
+        world.resource_mut::<SceneState>().snapshot = kuluu_snapshot::SceneSnapshot {
+            entities: vec![ent("Mandy", EntityKind::Pc, Some(100), 0.0)],
+            ..Default::default()
+        };
+        assert!(!shown(&mut world), "zone change");
+    }
+
     #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
