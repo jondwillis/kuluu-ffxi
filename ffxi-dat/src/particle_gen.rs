@@ -1028,6 +1028,12 @@ pub struct ParticleGeneratorDef {
     /// [`emission_from_rate`]). `None` keeps the header's fixed period and count.
     pub emission_rate_track: Option<[u8; 4]>,
 
+    /// Section 1 generator-level updater 0x17: the keyframe track that sets the emission rate,
+    /// in particles per second, from the Vana'diel day fraction (see [`emission_from_rate`]).
+    /// `None` keeps the header's fixed period and count.
+    pub clock_emission_rate_track: Option<[u8; 4]>,
+    pub clock_emission_rate_curve: KeyFrameCurve,
+
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
     // stops following the generator (research/xim Particle.kt updateAssociatedPosition /
@@ -1477,6 +1483,9 @@ const SEC1_OPCODE_ASSOCIATION: u8 = 0x11;
 const SEC1_OPCODE_EMISSION_RATE: u8 = 0x04;
 /// The opcode word, the leading zero and the keyframe id; shorter 0x04 blocks name no track.
 const EMISSION_RATE_MIN_WORDS: usize = 3;
+const SEC1_OPCODE_CLOCK_EMISSION_RATE: u8 = 0x17;
+/// The opcode word, the leading zero, the keyframe id and the curve selector.
+const CLOCK_EMISSION_RATE_MIN_WORDS: usize = 4;
 // docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
 // a track-slot word, the track name, a selector byte and an authored initial value.
 const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
@@ -1727,6 +1736,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) emit_cull: Option<EmitCull>,
     pub(crate) association: Option<AssociationFollow>,
     pub(crate) emission_rate_track: Option<[u8; 4]>,
+    pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
+    pub(crate) clock_emission_rate_curve: KeyFrameCurve,
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -1964,6 +1975,8 @@ impl ParticleGeneratorDef {
             emit_cull: s.emit_cull,
             association: s.association,
             emission_rate_track: s.emission_rate_track,
+            clock_emission_rate_track: s.clock_emission_rate_track,
+            clock_emission_rate_curve: s.clock_emission_rate_curve,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -3172,6 +3185,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emit_cull = None;
     let mut association = None;
     let mut emission_rate_track = None;
+    let mut clock_emission_rate_track = None;
+    let mut clock_emission_rate_curve = KeyFrameCurve::Linear;
     let mut rate_track: Option<ParticleRateTrack> = None;
     let mut rate_records = 0usize;
     let mut sec1_terminated = false;
@@ -3218,6 +3233,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                             qualified: u32_le(body, payload) == 0,
                         });
                     }
+                }
+                // docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json
+                SEC1_OPCODE_CLOCK_EMISSION_RATE if size_words >= CLOCK_EMISSION_RATE_MIN_WORDS => {
+                    clock_emission_rate_track = track_id(body, payload + 4);
+                    clock_emission_rate_curve =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
@@ -3405,6 +3426,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             emit_cull,
             association,
             emission_rate_track,
+            clock_emission_rate_track,
+            clock_emission_rate_curve,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -7860,6 +7883,39 @@ mod tests {
         let body = with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), &sec1);
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!(def.emission_rate_track, None);
+    }
+
+    // Mount Zhayolm `kaz1` ships `17 05 00 00 | 0 | "kaz1" | 1 | 0.0f` and `hne1` the same record
+    // with selector 0.
+    #[test]
+    fn clock_emission_rate_reads_the_track_id_and_curve_from_a_section_1_block() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let parse = |sec1: &[u8]| {
+            ParticleGeneratorDef::parse(&with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), sec1))
+                .unwrap()
+                .unwrap()
+        };
+        for (track, selector, curve) in [
+            (*b"kaz1", 1u32, KeyFrameCurve::Eased),
+            (*b"hne1", 0, KeyFrameCurve::Linear),
+        ] {
+            let mut p = Vec::new();
+            p.extend_from_slice(&0u32.to_le_bytes());
+            p.extend_from_slice(&track);
+            p.extend_from_slice(&selector.to_le_bytes());
+            p.extend_from_slice(&0.0f32.to_le_bytes());
+            let mut sec1 = op(SEC1_OPCODE_CLOCK_EMISSION_RATE, 5, &p);
+            sec1.extend(op(OPCODE_END, 0, &[]));
+            let def = parse(&sec1);
+            assert_eq!(def.clock_emission_rate_track, Some(track));
+            assert_eq!(def.clock_emission_rate_curve, curve);
+            assert_eq!(def.emission_rate_track, None);
+            assert_eq!(def.rate_track, None);
+        }
+
+        let mut short = op(SEC1_OPCODE_CLOCK_EMISSION_RATE, 2, &[0; 4]);
+        short.extend(op(OPCODE_END, 0, &[]));
+        assert_eq!(parse(&short).clock_emission_rate_track, None);
     }
 
     #[test]

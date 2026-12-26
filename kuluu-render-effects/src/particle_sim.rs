@@ -703,6 +703,8 @@ struct GeneratorTracks {
     tod_scale: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_SCALE_AXES],
     // The section-1 0x04 emission-rate curve, sampled at the generator's life progress.
     emission_rate: Option<KeyFrameTrack>,
+    // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
+    clock_emission_rate: Option<KeyFrameTrack>,
 }
 
 impl GeneratorTracks {
@@ -772,6 +774,10 @@ impl GeneratorTracks {
                     .flatten()
             }),
             emission_rate: resolve(def.emission_rate_track),
+            clock_emission_rate: resolve_curve(
+                def.clock_emission_rate_track,
+                def.clock_emission_rate_curve,
+            ),
         }
     }
 
@@ -927,6 +933,8 @@ struct LiveGenerator {
     emit_culled: bool,
     // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
     environment_light: Option<Vec3>,
+    // The Vana'diel day fraction of this step, set by `advance_simulator`.
+    day_fraction: f32,
     // Under the zone's `weat` container. FFXiMain.dll 30261102_0 Open() VA 0x10047E0D sets
     // field_DE |= 0x83 there, which thins an unbatched emission (`emission_count`) and halves a
     // batched element's drawn sub-particles (`batched_draw_count`).
@@ -1102,6 +1110,7 @@ impl OrdinaryEmission {
             && !def.batched
             && !def.auto_run
             && def.immediate_generators[0].is_none()
+            && def.clock_emission_rate_track.is_none()
             && def
                 .rate_track
                 .is_none_or(|r| r.qualified && r.selector == 0);
@@ -1291,6 +1300,7 @@ impl LiveGenerator {
             footprint: None,
             emit_culled: false,
             environment_light: None,
+            day_fraction: 0.0,
             weather_container: false,
             emit_rng: emit_seed(entity),
             elements_emitted: 0,
@@ -3864,7 +3874,9 @@ fn sync_halo_suppression(
 // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
 fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     let light = sim.clock.environment_light;
+    let day_fraction = sim.clock.day_fraction;
     for g in &mut sim.generators {
+        g.day_fraction = day_fraction;
         g.environment_light = light.filter(|_| g.def.environment_lit);
     }
     let parents: std::collections::HashSet<_> = sim
@@ -4351,6 +4363,7 @@ fn instantiate_child_generators(
                 if r.owner.is_some() || single {
                     let first = frames.min(REFERENCE_TICK_FRAMES);
                     refresh_child(sim, new_idx, 0.0);
+                    sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     advance_generator(&mut sim.generators[new_idx], first);
                     sim.generators[new_idx].stopped |= single;
                     updated = true;
@@ -4582,7 +4595,6 @@ fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
 /// frames, so nothing emits until the curve rises again
 /// (docs/item-use-rate-track-observations.json, rate_contract and unscheduled_generators).
 fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
-    const PARKED_WAIT_FRAMES: f32 = 32767.0;
     let Some(track) = g.tracks.emission_rate.as_ref() else {
         return;
     };
@@ -4594,14 +4606,44 @@ fn apply_emission_rate(g: &mut LiveGenerator, pre_age: f32) {
     if progress <= 0.0 {
         return;
     }
+    let rate = track.sample(progress);
+    set_emission_rate(g, rate);
+}
+
+/// Section-1 0x17: each update re-derives the emission period and count from the rate curve at
+/// the Vana'diel day fraction, as [`apply_emission_rate`] does at the life progress. A named
+/// track that does not resolve is a rate of zero. A life-0 or continuous generator never reads
+/// its wait, so the rate does not reach it. Returns whether the rate blocks emission
+/// (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
+fn apply_clock_emission_rate(g: &mut LiveGenerator) -> bool {
+    if g.def.clock_emission_rate_track.is_none() || g.def.continuous || g.def.max_life_frames == 0.0
+    {
+        return false;
+    }
+    let rate = g
+        .tracks
+        .clock_emission_rate
+        .as_ref()
+        .map_or(0.0, |track| track.sample(g.day_fraction));
+    !set_emission_rate(g, rate)
+}
+
+/// Sets the emission period and count for `rate` particles per second. Returns `false` when the
+/// rate parks the wait.
+fn set_emission_rate(g: &mut LiveGenerator, rate: f32) -> bool {
+    const PARKED_WAIT_FRAMES: f32 = 32767.0;
     let wait = g.def.frames_per_emission - g.emit_accum;
-    match ffxi_dat::particle_gen::emission_from_rate(track.sample(progress)) {
+    match ffxi_dat::particle_gen::emission_from_rate(rate) {
         Some((frames_per_emission, particles_per_emission)) => {
             g.def.frames_per_emission = frames_per_emission;
             g.def.particles_per_emission = particles_per_emission;
             g.emit_accum = frames_per_emission - wait.min(frames_per_emission);
+            true
         }
-        None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
+        None => {
+            g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES;
+            false
+        }
     }
 }
 
@@ -4663,6 +4705,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     if matches!(g.emission, EmissionClock::Legacy) {
         apply_emission_rate(g, pre_age);
     }
+    let clock_blocked = apply_clock_emission_rate(g);
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
@@ -4695,7 +4738,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         }
     } else if emit_window_end(g) <= 0.0 {
         // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
-        if frames > 0.0 && !g.stopped && !g.emit_culled && g.age_frames <= frames {
+        if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
+        {
             for _ in 0..emission_count(g) {
                 let life = varied_life(g);
                 emit(g, life);
@@ -7161,6 +7205,7 @@ mod tests {
     mod census;
     mod child_frame;
     mod cleanup_capture;
+    mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
     #[cfg(not(target_arch = "wasm32"))]
@@ -7311,6 +7356,8 @@ mod tests {
             emit_cull: None,
             association: None,
             emission_rate_track: None,
+            clock_emission_rate_track: None,
+            clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
@@ -7430,6 +7477,7 @@ mod tests {
             footprint: None,
             emit_culled: false,
             environment_light: None,
+            day_fraction: 0.0,
             weather_container: false,
             emit_rng: emit_seed(Entity::PLACEHOLDER),
             elements_emitted: 0,
