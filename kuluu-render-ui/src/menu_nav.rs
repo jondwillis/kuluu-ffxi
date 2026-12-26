@@ -508,6 +508,8 @@ pub struct SearchResultsFocus {
     pub over_party: bool,
     /// The window is the Find Member search.
     pub seekers: bool,
+    /// The window lists the members of a Unity, opened from Unity Lists.
+    pub unity: bool,
     /// A player row's Options box or its question, while one is up.
     pub row_option: Option<RowOption>,
 }
