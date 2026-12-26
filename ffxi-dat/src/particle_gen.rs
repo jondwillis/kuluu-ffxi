@@ -374,10 +374,12 @@ pub enum DrawPriority {
 }
 // research/xim ParticleInitializers.kt read `cameraAttachedBasePosition`.
 const RENDER_STATE_CAMERA_ATTACHED_BASE: u16 = 0x0400;
-// research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::HandleOne — the
-// StandardSetup dword's 0x01000000 (0x00200000 CMoD3mSpecialElem and 0x00100000 CMoDistModelElem
-// are tested first) hands the element to CMoD3mSpecularElem; it is the high u16's 0x0100 here.
+// The setup dword's 0x01000000, the high u16's 0x0100 here. See
+// [`selects_specular_element_class`].
 const RENDER_STATE_SPECULAR_ELEMENT: u16 = 0x0100;
+// The linked types whose element factory case tests the specular selector
+// (docs/zone-render-lod-stage-static-research-20261202.md AC3).
+const SPECULAR_CLASS_LINK_TYPES: [u8; 3] = [LinkedDataKind::STATIC_MESH, 0x0C, 0x1F];
 // The setup dword's 0x00100000, the high u16's 0x0010 here. In the pinned reference's element
 // factory (FFXiMain.dll 4cb22de, switch at 0x10050D92) the D3m, ring and 0x25 mesh branches
 // test it first and build a separate element class. That class's draw method projects the mesh
@@ -391,6 +393,18 @@ const RENDER_STATE_ZONE_PROJECTED: u16 = 0x0020;
 // generator (Cure's kr10) sets it; each element then keeps the generator frame it had at emission
 // (docs/parity-scorecard bead kuluu-next-dwfc.4.22 observation).
 const RENDER_STATE_BIRTH_FRAME: u16 = 0x0080;
+
+/// Whether a setup record builds the specular element class. `linked_type` is the record's
+/// linked-data byte and `render_state` the high u16 of its setup dword.
+///
+/// That class turns fog and lighting off before each of its draws, whatever its own
+/// render-state bits say (docs/particle-specular-element-observations-20261214.json). The
+/// zone-projected and distortion-model selectors are tested first and take precedence.
+pub(crate) fn selects_specular_element_class(linked_type: u8, render_state: u16) -> bool {
+    SPECULAR_CLASS_LINK_TYPES.contains(&linked_type)
+        && render_state & RENDER_STATE_SPECULAR_ELEMENT != 0
+        && render_state & (RENDER_STATE_ZONE_PROJECTED | RENDER_STATE_DISTORTION_MODEL) == 0
+}
 
 // research/xim ParticleInitializers.kt read `followCamera` — orthogonal to the billboard-type bits
 // in the same word. The weat/ precipitation curtains ride it (La Theine's `~1ra` is cfg 0x0004:
@@ -885,12 +899,14 @@ pub struct ParticleGeneratorDef {
     // research/XIClient/src/XIClient/source/Resource/Derived/CMoD3m.cpp ZeroOneTSS
     pub ignore_texture_alpha: bool,
 
-    // Clear = the element fogs toward the area's fog colour like terrain (CMoElem.cpp
-    // CMoElem::PrepDX); the weat/ sky layers past the fog range set the bit.
+    // Set = the element fogs toward the area's fog colour like terrain (CMoElem.cpp
+    // CMoElem::PrepDX); the weat/ sky layers past the fog range turn it off. False for every
+    // specular element.
     pub fog_enabled: bool,
 
     /// Set = the element draws with D3D lighting, so its vertex colour is scaled by the
-    /// area's ambient and diffuse lights (CMoElem.cpp CMoElem::PrepDX).
+    /// area's ambient and diffuse lights (CMoElem.cpp CMoElem::PrepDX). False for every
+    /// specular element. The [`Self::environment_lit`] colour term is separate from this.
     pub lit: bool,
 
     pub draw_priority: DrawPriority,
@@ -1140,9 +1156,8 @@ pub struct ParticleGeneratorDef {
     // spawn rotation every 120 frames.
     pub relife_on_expiry: bool,
 
-    // CYyGenerator.cpp CYyGenerator::HandleOne 0x01000000 — the element renders through
-    // CMoD3mSpecularElem, whose draw the XIClient decompile leaves as missing code; the sec2 0x55
-    // record is kept alongside so the reconstruction has its inputs.
+    /// The element draws through the specular class (`selects_specular_element_class`),
+    /// which reads the sec2 0x55 record in [`Self::specular`].
     pub specular_element: bool,
     /// The setup dword's 0x00800000: every element captures the generator frame at emission and
     /// draws with it for its whole life.
@@ -2301,8 +2316,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     bb & BILLBOARD_XYZ != 0 || bb & BILLBOARD_CAMERA_MASK == BILLBOARD_CAMERA_MASK;
                 let render_state = u16_le(body, payload + 2);
                 ignore_texture_alpha = render_state & RENDER_STATE_IGNORE_TEXTURE_ALPHA != 0;
-                fog_enabled = render_state & RENDER_STATE_FOG_DISABLED == 0;
-                lit = render_state & RENDER_STATE_LIGHTING != 0;
+                specular_element = selects_specular_element_class(body[payload + 29], render_state);
+                fog_enabled = !specular_element && render_state & RENDER_STATE_FOG_DISABLED == 0;
+                lit = !specular_element && render_state & RENDER_STATE_LIGHTING != 0;
                 draw_priority = if render_state & RENDER_STATE_LOW_PRIORITY_DRAW != 0 {
                     DrawPriority::Low
                 } else if render_state & RENDER_STATE_PINNED_DRAW != 0 {
@@ -2318,7 +2334,6 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     && bb & BILLBOARD_ELEMENT_PROJECTION_EXCLUDED == 0;
                 euler_zyx = bb & BILLBOARD_EULER_ZYX != 0;
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
-                specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
                 distortion_model_flag = render_state & RENDER_STATE_DISTORTION_MODEL != 0;
                 zone_projected_flag = render_state & RENDER_STATE_ZONE_PROJECTED != 0;
@@ -7326,6 +7341,52 @@ mod tests {
         .unwrap();
         assert!(!common.specular_element);
         assert_eq!(common.specular, None);
+    }
+
+    #[test]
+    fn specular_class_elements_parse_unfogged_and_unlit() {
+        let parsed = |link: u8, render_state: u16| {
+            let mut setup = setup_with_link(link);
+            setup[4 + 2..4 + 4].copy_from_slice(&render_state.to_le_bytes());
+            let def = ParticleGeneratorDef::parse(&build(&setup, 100, 0x1000))
+                .unwrap()
+                .unwrap();
+            (def.specular_element, def.fog_enabled, def.lit)
+        };
+        // Payload fog on and lighting on, both overridden by the class.
+        assert_eq!(
+            parsed(LinkedDataKind::STATIC_MESH, 0x0101),
+            (true, false, false)
+        );
+        // Without the selector the payload bits apply.
+        assert_eq!(
+            parsed(LinkedDataKind::STATIC_MESH, 0x0001),
+            (false, true, true)
+        );
+        // The zone-projected and distortion-model selectors take precedence.
+        assert_eq!(
+            parsed(LinkedDataKind::STATIC_MESH, 0x0121),
+            (false, true, true)
+        );
+        assert_eq!(
+            parsed(LinkedDataKind::STATIC_MESH, 0x0111),
+            (false, true, true)
+        );
+        // A sprite sheet (ROM/216/127.DAT `hh01`) does not build the class.
+        assert_eq!(
+            parsed(LinkedDataKind::SPRITE_SHEET, 0x0101),
+            (false, true, true)
+        );
+    }
+
+    #[test]
+    fn specular_class_takes_all_three_factory_link_types() {
+        for link in [0x0B, 0x0C, 0x1F] {
+            assert!(selects_specular_element_class(link, 0x0100), "{link:#x}");
+        }
+        for link in [LinkedDataKind::SPRITE_SHEET, LinkedDataKind::WEIGHTED_MESH] {
+            assert!(!selects_specular_element_class(link, 0x0100), "{link:#x}");
+        }
     }
 
     /// Heat Wave's `ka01` (Eastern Altepa Desert, `weat/heat`) sets 0x0010 in the high u16 of its

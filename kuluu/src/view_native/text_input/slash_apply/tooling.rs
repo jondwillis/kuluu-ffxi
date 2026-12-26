@@ -92,6 +92,7 @@ fn apply_tooling_outcome(
                 entity_id,
                 parent: None,
                 world_transform: None,
+                mirrored_winding: false,
                 lod: None,
                 door: None,
                 slot: kuluu_render::dat_mzb::ZONE_SLOT_MAIN,

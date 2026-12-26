@@ -108,6 +108,7 @@ fn load_static_look_models(
                 entity_id: Some(world.id),
                 parent: None,
                 world_transform: None,
+                mirrored_winding: false,
                 lod: None,
                 door: None,
                 slot: 0,
