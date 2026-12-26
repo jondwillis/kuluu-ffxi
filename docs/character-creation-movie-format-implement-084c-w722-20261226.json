@@ -2,7 +2,10 @@
  "title": "Character creation race movies: files, motion format, camera and playback",
  "date": "2026-12-26",
  "actor": "implement-084c-w722",
- "beads": ["kuluu-next-7m8.27.1.2"],
+ "beads": [
+  "kuluu-next-7m8.27.1.2",
+  "kuluu-next-7m8.27.1.8"
+ ],
  "identities": {
   "reference": "pin 4cb22de, game 30261102_0; generated code read as evidence, not run",
   "install": "build/game-installs/30261102_0, all eight races parsed",
@@ -46,7 +49,16 @@
   "sampling": "position = time / duration * (frames - 1), blended with the next frame (read)",
   "rate": "30 frames per second in every movie",
   "loop": "The time wraps with its remainder at the end (read); the 79.53 s Hume M repeat is observed.",
-  "durations_s": {"hume_m": 79.5333, "hume_f": 60.2333, "elvaan_m": 41.2, "elvaan_f": 76.6667, "tarutaru_m": 54.1, "tarutaru_f": 43.8, "mithra": 100.0, "galka": 57.5}
+  "durations_s": {
+   "hume_m": 79.5333,
+   "hume_f": 60.2333,
+   "elvaan_m": 41.2,
+   "elvaan_f": 76.6667,
+   "tarutaru_m": 54.1,
+   "tarutaru_f": 43.8,
+   "mithra": 100.0,
+   "galka": 57.5
+  }
  },
  "camera": {
   "matrix": "Channels 0-15 are a 4x4 matrix by rows. Columns 0-2 are the right, up and back axes; column 3 is the position.",
@@ -58,28 +70,91 @@
   "body_channels": "0-2 hips position, 3-6 hips rotation, then joint rotations, with position and scale channels between them on some races. Channel counts: 299 Hume and Elvaan, 251 Tarutaru, 407 Mithra, 389 Galka.",
   "head_channels": "0-2 position, 3-6 rotation, 7-9 scale of the head's root joint, then face and hair joints",
   "facing": "The hips' local -Z axis is the actor's front and +X runs up the spine. Hume M at frames 0, 360 and 540 faces away, left and slightly nearer, and left, as in race-00, race-03 and race-05.",
-  "binding": "The channel order follows the skeleton in the DMB model. The joint tree, rest offsets and skin weights are not decoded, so no joint can be named yet."
+  "binding": "Channels follow the skeleton's joint records in file order. A joint takes 3 position, 4 rotation, then 3 scale channels for each part whose word in its record is not zero. The sum and the trailer kinds match all 144 body and head motions of the BS body and heads HA to HH (read)."
  },
  "model": {
-  "dmb": "A packed memory image: 'DMB', then u32 words where a repeated filler word marks unused fields, counts as pairs, textures, then a name table near the end (materials bodyCHG1M and so on, shapes, a skeleton entry). Only the names were read.",
-  "shape": "Second file of a pair: mesh names, then SQLE blocks whose text is 'SHAPE: TriStrip ver.2, tris, codes, verts'",
-  "hair_row": "A texture whose name ends in CHG and a digit is replaced by the one with digit 1 for Hair A and 2 for Hair B (read)",
+  "basis": "All 80 pairs of ids 31104 to 31262 parse to their last block, with at most 8 bytes of padding (read).",
+  "dmb": {
+   "head": "0x00 'DMB' and a zero. 32-bit words from 0x10. The word 0xefbeddba fills pointers that the file leaves empty. A count is two words, used and room; a list has the larger of the two as its length.",
+   "counts_from_0x10": {
+    "0x24": "textures",
+    "0x34": "materials",
+    "0x44": "updaters",
+    "0x58": "meshes",
+    "0x68": "other slots",
+    "0x7c": "names",
+    "0x90": "file names",
+    "0xa4": "length of the last list, or 0x5c if larger"
+   },
+   "lists_from_0xc0": [
+    "textures x2",
+    "materials x2",
+    "updaters, updater reference",
+    "meshes, matrix (filler = stored below), flags",
+    "other slots x2",
+    "names, name kind, index in its kind",
+    "file names x3",
+    "mesh material index, meshes",
+    "last list"
+   ],
+   "textures": "Aligned to 16. 9 words, word 7 = 0xffffffff means no image. 15 words: 7 width, 8 height, 9 bytes per pixel, 10 filler if pixels follow, 12 bytes per palette entry, 13 palette entries, 14 = 0xffffffff without a palette. Pixels, then the palette, each aligned to 16. Rows run from the top, colours are R, G, B, A.",
+   "materials": "Aligned to 16. Word 0 is the kind: 0xf0001 has 0x180 bytes, 0xf0002 0x16c, 0xf0005 0x6c. 0x28 is an RGB tint. The base texture index is at 0x4c, 0x50 or 0x60 by kind. Other slots hold gloss ramps, highlight maps and environment maps, not used by Kuluu.",
+   "matrices": "Aligned to 16, 64 bytes per mesh whose matrix word is the filler. All are the identity.",
+   "names": "Zero-ended text padded to 4 bytes, names then file names. Kinds: 0 texture, 1 material, 2 updater, 3 mesh.",
+   "flags": "0x4000 on eyelash and hair-end meshes, which blend by texture alpha. The other meshes keep other data in alpha.",
+   "updater_reference": "0xedfeedfe is the skeleton, 0xbc000000 plus a mesh index is its skin. Any other value is a sorting helper without a block in the second file."
+  },
+  "geometry": {
+   "order": "One block per mesh, then one per updater with data. Aligned to 16: a 0x40-byte header with the body size at 4, then an 'SQLE' body. Text at 0x10 names the kind, data starts at 0x60.",
+   "shape": "Vertex count; part count; per part its kind, width and floats (0 position 3, 1 normal 3, 2 texture coordinates 2); code count; codes; one unused word. The codes are a run count, then runs: a negative length starts a strip, a positive one a list of loose triangles. The triangle count equals the one in the text for all 506 meshes, and faces turn with their normals.",
+   "skeleton": "Joint count, then 64 bytes per joint: position 3, rotation x y z w, scale 3, a word each for moving position, rotation and scale (0 rests), 2 unused words, parent index or 0xffffffff. Parents come before children.",
+   "skin": "Cluster count; largest cluster; per cluster its joint, vertex count, vertex indices, weights. Weights add up to 1 for each vertex within 0.00001. The bind pose is the skeleton's rest pose.",
+   "morphs": "None. Faces move by the joints of the head's own skeleton."
+  },
+  "head_mount": "The head is a model with its own skeleton. Its root takes the position and turn of body joint 3 (read). Its own root track stays within 0.55 movie units of that joint, measured on heads HA, HD and HH of all races. Some heads carry a constant offset of 0.34 to 0.53..",
+  "hair_row": "A material whose name ends in CHG, a digit and MT is replaced by the one with digit 1 for Hair A and 2 for Hair B (read)",
+  "body_variant": "The same rule picks the body's skin tone: digit 3 for Hume F Face 6, 2 for Hume F Face 7, 1 for the others (read). Only the Hume F BS body has more than one.",
   "size_row": "Scales the head and body items (read; the factors were not taken)",
-  "head_scale": "A race and face table scales some heads by 0.96 or 1.04 (read)"
+  "head_scale": "A race and face table holds 0.96, 1.0 or 1.04 (read). What it scales is not settled."
  },
  "sound": {
   "music": "Each race starts its own track when its movie starts and again at each loop: Hume M 133, Hume F 168, Elvaan M 132, Elvaan F 131, Tarutaru M 167, Tarutaru F 130, Mithra 166, Galka 165 (read)",
   "cues": "The cue list is 'OC:01.00', a header, then 12-byte records of movie frame, sound number and 0. Sound numbers such as 4017 name entries of the race's sound chunks. They fire as the body movie passes the frame (read)."
  },
  "open_points": [
-  {"point": "Joint tree, rest pose and skin of the DMB and SHAPE files", "settled_by": "Offline work: read the DMB resolver and dump one loaded body. Live reading: the world position of each joint at one held movie time, to check the first posed skeleton."},
-  {"point": "One blended frame at a camera cut", "settled_by": "Live reading: a frame-by-frame capture across one Hume M cut, 60 fps, --timing"},
-  {"point": "Which control steps the camera mode", "settled_by": "Live reading: press the pad buttons in the race stage and watch for the second camera"},
-  {"point": "Lens unit on a 25.04 race", "settled_by": "Live reading: one Galka or Mithra frame at a known time, projected with this record's camera"}
+  {
+   "point": "The posed skeleton against the running reference",
+   "settled_by": "Live reading: world position of body joints 3, 80 and 88 (neck and both toe tips of Hume M) at one held movie time, against this record within 1 percent of body height"
+  },
+  {
+   "point": "One blended frame at a camera cut",
+   "settled_by": "Live reading: a frame-by-frame capture across one Hume M cut, 60 fps, --timing"
+  },
+  {
+   "point": "Which control steps the camera mode",
+   "settled_by": "Live reading: press the pad buttons in the race stage and watch for the second camera"
+  },
+  {
+   "point": "Lens unit on a 25.04 race",
+   "settled_by": "Live reading: one Galka or Mithra frame at a known time, projected with this record's camera"
+  },
+  {
+   "point": "What the race and face scale table and the size row scale",
+   "settled_by": "Live reading: Hume F Face 1 (table 0.96) and Face 2 (1.0) at one held movie time, sizes S and L; compare head height, body height and joint 3 height"
+  }
  ],
  "kuluu_slice": {
   "done": "ffxi-dat creation_movie decodes the motion and gives the camera and the hips at a time. launcher_backdrop/creation_movie.rs plays camera 0 in zone 744 for every stage before the nation; the preview model stands on the ground under the hips, turned to their heading, seen from the same camera.",
   "missing": "The actor stands in its resting pose with the player model, not the movie's joints, model and outfit. No race music, sound cues or camera modes.",
   "state": "uncompiled, not launched"
+ },
+ "model_checks": {
+  "method": "All eight races, movie units (0.1 zone unit). 60 times over each body movie, 12 over each head movie. The control moves every channel after the hips by one joint.",
+  "idle_sole_height": "-0.09 to 0.02 over every idle body motion",
+  "movie_sole_median": "-0.19 to 0.00. Lowest single value -0.63 (Hume M). Values up to 5.6 occur where the actor is off the ground (inferred from the height, Mithra).",
+  "control_sole_median": "0.7 to 5.3 for six races; -0.14 Galka and -0.69 Mithra, so this check does not separate Galka",
+  "edge_stretch_median": "0.009 to 0.036 of the rest length on bodies, control 0.042 to 0.064; at most 0.003 on heads",
+  "joints_in_bounds": "No joint is more than 0.55 outside the bounds of body and head together",
+  "neck_seam": "The gap between neck edges does not separate the mount from the head's own track. The mount rests on the code and the head track."
  }
 }

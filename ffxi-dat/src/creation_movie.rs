@@ -4,7 +4,7 @@
 
 use crate::archive::DatRoot;
 
-const MAGIC: &[u8] = b"SQLE";
+pub(crate) const MAGIC: &[u8] = b"SQLE";
 const KIND: &[u8] = b"\nMOTION: PBChannel v.3,";
 const KIND_OFFSET: usize = 0x10;
 const HEADER_OFFSET: usize = 0x60;
@@ -15,19 +15,25 @@ const FILES_PER_RACE: u32 = 58;
 const LENS: u32 = 0;
 const CAMERA: u32 = 1;
 const BODY: u32 = 8;
+const HEAD: u32 = 14;
+const FILES_PER_HEAD: u32 = 6;
 
 /// Movie units are tenths of a zone unit.
-const UNIT: f32 = 0.1;
+pub(crate) const UNIT: f32 = 0.1;
 
 #[derive(Debug, thiserror::Error)]
 pub enum CreationMovieError {
     #[error("race {0} has no creation movie")]
     Race(u8),
+    #[error("race {0} has no head {1}")]
+    Head(u8, u8),
     #[error("creation movie file {file_id}: {reason}")]
     File { file_id: u32, reason: String },
     #[error("not a PBChannel v.3 motion")]
     Kind,
-    #[error("motion ends inside its {0}")]
+    #[error("not a creation model: {0}")]
+    Model(&'static str),
+    #[error("file ends inside its {0}")]
     Truncated(&'static str),
     #[error("motion channel stores {0} bits per step")]
     Width(u32),
@@ -35,7 +41,7 @@ pub enum CreationMovieError {
     Channels(usize, usize),
 }
 
-type Result<T> = std::result::Result<T, CreationMovieError>;
+pub(crate) type Result<T> = std::result::Result<T, CreationMovieError>;
 
 fn word<const N: usize>(bytes: &[u8], at: usize, part: &'static str) -> Result<[u8; N]> {
     at.checked_add(N)
@@ -44,11 +50,11 @@ fn word<const N: usize>(bytes: &[u8], at: usize, part: &'static str) -> Result<[
         .ok_or(CreationMovieError::Truncated(part))
 }
 
-fn read_u32(bytes: &[u8], at: usize, part: &'static str) -> Result<u32> {
+pub(crate) fn read_u32(bytes: &[u8], at: usize, part: &'static str) -> Result<u32> {
     word(bytes, at, part).map(u32::from_le_bytes)
 }
 
-fn read_f32(bytes: &[u8], at: usize, part: &'static str) -> Result<f32> {
+pub(crate) fn read_f32(bytes: &[u8], at: usize, part: &'static str) -> Result<f32> {
     word(bytes, at, part).map(f32::from_le_bytes)
 }
 
@@ -84,6 +90,10 @@ impl MotionChannels {
         Ok(Self { duration, channels })
     }
 
+    pub(crate) fn channel_count(&self) -> usize {
+        self.channels.len()
+    }
+
     fn expect(self, count: usize) -> Result<Self> {
         if self.channels.len() < count {
             return Err(CreationMovieError::Channels(self.channels.len(), count));
@@ -108,7 +118,7 @@ impl MotionChannels {
         values[from] + (values[from + 1] - values[from]) * step
     }
 
-    fn sample_from<const N: usize>(&self, first: usize, seconds: f32) -> [f32; N] {
+    pub(crate) fn sample_from<const N: usize>(&self, first: usize, seconds: f32) -> [f32; N] {
         std::array::from_fn(|i| self.sample(first + i, seconds))
     }
 }
@@ -187,10 +197,10 @@ fn signed_step(steps: &[u8], index: usize, width: usize) -> i32 {
     }
 }
 
-/// The first file of a race's block. The blocks follow the races' names, not
-/// their numbers.
-fn race_files(race: u8) -> Result<u32> {
-    let block = match race {
+/// The place of a race's files. They follow the races' names, not their
+/// numbers.
+pub(crate) fn race_block(race: u8) -> Result<u32> {
+    Ok(match race {
         1 => 4,
         2 => 3,
         3 => 1,
@@ -200,8 +210,32 @@ fn race_files(race: u8) -> Result<u32> {
         7 => 5,
         8 => 2,
         _ => return Err(CreationMovieError::Race(race)),
-    };
-    Ok(MOVIE_FILES + block * FILES_PER_RACE)
+    })
+}
+
+fn race_files(race: u8) -> Result<u32> {
+    Ok(MOVIE_FILES + race_block(race)? * FILES_PER_RACE)
+}
+
+/// Reads a whole file and decodes it, and names the file in any error.
+pub(crate) fn load_file<T>(
+    root: &DatRoot,
+    file_id: u32,
+    decode: impl FnOnce(&[u8]) -> Result<T>,
+) -> Result<T> {
+    let failed = |reason: String| CreationMovieError::File { file_id, reason };
+    let location = root
+        .resolve(file_id)
+        .map_err(|error| failed(error.to_string()))?;
+    let bytes =
+        std::fs::read(location.path_under(root)).map_err(|error| failed(error.to_string()))?;
+    decode(&bytes).map_err(|error| failed(error.to_string()))
+}
+
+/// The movie of one head, numbered from 0. It runs beside the race's movie.
+pub(crate) fn load_head_motion(root: &DatRoot, race: u8, head: u8) -> Result<MotionChannels> {
+    let file_id = race_files(race)? + HEAD + FILES_PER_HEAD * u32::from(head);
+    load_file(root, file_id, MotionChannels::parse)
 }
 
 /// One moment of a race's movie. Positions and directions are on the axes of
@@ -233,16 +267,7 @@ impl CreationMovie {
     /// Loads the movie of `race`, numbered 1 to 8 from Hume male to Galka.
     pub fn load(root: &DatRoot, race: u8) -> Result<Self> {
         let first = race_files(race)?;
-        let read = |offset: u32| {
-            let file_id = first + offset;
-            let failed = |reason: String| CreationMovieError::File { file_id, reason };
-            let location = root
-                .resolve(file_id)
-                .map_err(|error| failed(error.to_string()))?;
-            let bytes = std::fs::read(location.path_under(root))
-                .map_err(|error| failed(error.to_string()))?;
-            MotionChannels::parse(&bytes).map_err(|error| failed(error.to_string()))
-        };
+        let read = |offset: u32| load_file(root, first + offset, MotionChannels::parse);
         Self::new(read(LENS)?, read(CAMERA)?, read(BODY)?)
     }
 
@@ -256,6 +281,10 @@ impl CreationMovie {
 
     pub fn duration(&self) -> f32 {
         self.camera.duration()
+    }
+
+    pub(crate) fn body(&self) -> &MotionChannels {
+        &self.body
     }
 
     pub fn shot(&self, seconds: f32) -> CreationShot {
@@ -294,6 +323,17 @@ fn unit(v: [f32; 3]) -> [f32; 3] {
 }
 
 #[cfg(test)]
+impl MotionChannels {
+    /// A one-second motion that holds one value per channel.
+    pub(crate) fn still(values: &[f32]) -> Self {
+        Self {
+            duration: 1.0,
+            channels: values.iter().map(|&value| vec![value]).collect(),
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -321,13 +361,6 @@ mod tests {
         bytes.extend(0.5_f32.to_le_bytes());
         bytes.extend(packed.to_le_bytes());
         bytes
-    }
-
-    fn still(values: &[f32]) -> MotionChannels {
-        MotionChannels {
-            duration: 1.0,
-            channels: values.iter().map(|&value| vec![value]).collect(),
-        }
     }
 
     #[test]
@@ -402,14 +435,14 @@ mod tests {
     fn a_shot_reads_the_view_columns_and_the_hips() {
         let half = std::f32::consts::FRAC_1_SQRT_2;
         let movie = CreationMovie::new(
-            still(&[40.0]),
-            still(&[
+            MotionChannels::still(&[40.0]),
+            MotionChannels::still(&[
                 0.0, 0.0, 1.0, 20.0, //
                 0.0, 1.0, 0.0, 15.0, //
                 -1.0, 0.0, 0.0, -30.0, //
                 0.0, 0.0, 0.0, 1.0,
             ]),
-            still(&[1.0, 10.0, -2.0, half, half, 0.0, 0.0]),
+            MotionChannels::still(&[1.0, 10.0, -2.0, half, half, 0.0, 0.0]),
         )
         .unwrap();
         let shot = movie.shot(0.25);
