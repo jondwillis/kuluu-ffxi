@@ -1012,6 +1012,22 @@ pub mod theme {
     pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);
     pub const PILL_TINT_OLIVE: Color = Color::srgb_u8(138, 142, 98);
 
+    /// The lit tone of an element icon: the brightest ink that the reference
+    /// draws for it (docs/element-icon-text-observations.json).
+    pub fn element_icon_highlight(icon: crate::ui_font::ElementIcon) -> Color {
+        use crate::ui_font::ElementIcon;
+        match icon {
+            ElementIcon::Fire => Color::srgb_u8(214, 211, 183),
+            ElementIcon::Ice => Color::srgb_u8(155, 146, 222),
+            ElementIcon::Wind => Color::srgb_u8(101, 172, 168),
+            ElementIcon::Earth => Color::srgb_u8(211, 191, 133),
+            ElementIcon::Lightning => Color::srgb_u8(213, 208, 221),
+            ElementIcon::Water => Color::srgb_u8(155, 202, 209),
+            ElementIcon::Light => Color::srgb_u8(214, 211, 221),
+            ElementIcon::Dark => Color::srgb_u8(128, 77, 136),
+        }
+    }
+
     /// The tint of an element icon in game text. Each value sits between the
     /// median and the brightest ink that the reference draws for that icon
     /// (docs/element-icon-text-observations.json).

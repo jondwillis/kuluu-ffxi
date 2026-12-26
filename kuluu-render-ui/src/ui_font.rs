@@ -225,8 +225,9 @@ impl ElementIcon {
         Self::from_index(u8::try_from(index).ok()?)
     }
 
-    /// A symbol the bundled font draws for this element. The HUD tints it
-    /// with the element's theme colour.
+    /// A symbol the bundled font draws for this element. It stands for the icon
+    /// in laid-out text; a HUD line that holds icon boxes draws the icon art
+    /// instead.
     pub fn glyph(self) -> char {
         match self {
             Self::Fire => '\u{2668}',
