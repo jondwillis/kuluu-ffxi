@@ -1287,7 +1287,6 @@ fn same_zone_camera_respawn_discards_old_resolver_state() {
                 .insert_resource(kuluu_render::CameraPreferences {
                     spring,
                     leash_yalms: LEASH_YALMS,
-                    ..default()
                 })
                 .insert_resource(CameraMode::Chase)
                 .init_resource::<SceneState>()

@@ -449,7 +449,7 @@ fn lift_carry(
 ) -> Option<f32> {
     let wire = |p: Vec3| [p.x, -p.z, -p.y];
     (elevators.ride_height(wire(now)).is_some() && elevators.in_shaft(wire(last)))
-        .then(|| now.y - last.y)
+        .then_some(now.y - last.y)
 }
 
 /// A lock in play: the target and the locked camera.
