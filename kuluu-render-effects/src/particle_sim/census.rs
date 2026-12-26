@@ -5,11 +5,12 @@
 //! element counts with the reference control-port census (`scripts/reference_particle_census.py`).
 
 use bevy::prelude::*;
+use ffxi_dat::particle_gen::ParticleBlend;
 
 use super::{
     depth_scale, draw_basis_matrix, draw_distance_alpha, draw_distance_radius, drawn_alpha,
-    element_orient, element_view, is_axial_camera_billboard, particle_draw, particle_frame,
-    particle_world, CelestialClock, LiveGenerator, ParticleSimulator,
+    element_orient, element_view, flipbook_template, is_axial_camera_billboard, particle_draw,
+    particle_frame, particle_world, CelestialClock, LiveGenerator, ParticleSimulator,
 };
 
 /// How a generator was started. The census groups generators of different kinds separately.
@@ -115,6 +116,13 @@ pub struct CensusElement {
     pub owner: Option<Entity>,
     /// The generator's model fit, which `scale` already includes.
     pub model_fit: Vec3,
+    /// The element draws as a ground projection (`ParticleGeneratorDef::zone_projected`).
+    pub projected: bool,
+    /// The blend that composites the element over the scene: the ground blend when projected.
+    pub blend: ParticleBlend,
+    /// The least and greatest vertex alpha of the drawn template, before lighting; 1.0 is the
+    /// DAT byte 0x80. `None` for a template with no vertices.
+    pub vertex_alpha: Option<(f32, f32)>,
 }
 
 /// The fade fields of one element, from the same computation the mesh rebuild uses.
@@ -267,6 +275,17 @@ impl ParticleSimulator {
                         view_axes,
                         owner: g.origin_routine.map(|o| o.owner),
                         model_fit: g.model_fit,
+                        projected: g.def.zone_projected,
+                        blend: if g.def.zone_projected {
+                            g.def.ground_blend()
+                        } else {
+                            g.def.blend
+                        },
+                        vertex_alpha: flipbook_template(g, draw.flipbook_frame)
+                            .colors
+                            .iter()
+                            .map(|c| (c.w, c.w))
+                            .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))),
                     }
                 }));
         }
