@@ -1,11 +1,16 @@
 """Fake-transport tests for the reference adapters in pair_state: config conversion and entity fields."""
+import contextlib
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import pair_state as ps  # noqa: E402
 import reference_readback as rb  # noqa: E402
+import reference_recast as rr  # noqa: E402
 
 PIN = next(iter(rb.PINS.values()))
 
@@ -416,6 +421,39 @@ class EventAeSectionTest(unittest.TestCase):
         kul = {"event_actors": [{"index": 4, "name_colour": "not_modelled", "link_index": "not_modelled"}]}
         self.assertEqual(pd.lookup(ref, "event_actors[index=4].name_colour"), 23)
         self.assertEqual(pd.lookup(kul, "event_actors[index=4].link_index"), "not_modelled")
+
+
+class Bound:
+    """A `Reference.call` stand-in: the default pin reads the port from the object behind the bound method."""
+
+    port = 54377
+
+    def call(self, cmd, args):
+        raise AssertionError("no control call is expected before the pin lookup")
+
+
+class DefaultPinTest(unittest.TestCase):
+    """The pins come from the tree of the reference that listens on the control port."""
+
+    def pins(self, commit):
+        with tempfile.TemporaryDirectory() as tree:
+            if commit:
+                stamp = Path(tree) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
+                stamp.parent.mkdir(parents=True)
+                stamp.write_text(json.dumps({"commit": commit}))
+            running = lambda port, *args: tree if port == Bound.port else None
+            with mock.patch.object(rb, "running_reference_root", running):
+                yield ps._default_recast_pin, ps._default_pin
+
+    def test_the_recast_pin_follows_the_port(self):
+        commit, game = next(iter(rr.PINS))
+        with contextlib.contextmanager(self.pins)(commit) as (recast_pin, _):
+            self.assertIs(recast_pin(Bound().call), rr.lookup_pin(commit, game))
+
+    def test_recasts_without_a_runtime_stamp_are_unavailable_not_a_traceback(self):
+        with contextlib.contextmanager(self.pins)(None):
+            with self.assertRaisesRegex(ps.SceneUnavailable, "no runtime stamp"):
+                ps.ref_recasts(Bound().call)
 
 
 if __name__ == "__main__":
