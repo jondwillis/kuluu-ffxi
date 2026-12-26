@@ -326,6 +326,38 @@ pub fn spawn_outlined_wrapped_with_line_height(
     });
 }
 
+/// [`spawn_outlined`] with text that wraps to `container`'s width. The layers are direct
+/// children of `container`, so its automatic width has to be bounded by the parent.
+pub fn spawn_outlined_bounded(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: impl Into<FontSize>,
+    color: Color,
+) {
+    let size = size.into();
+    parent
+        .spawn(Node {
+            width: Val::Percent(100.0),
+            min_width: Val::ZERO,
+            max_width: Val::Percent(100.0),
+            flex_shrink: 1.0,
+            ..container
+        })
+        .with_children(|outlined| {
+            spawn_outline_layers(
+                outlined,
+                main,
+                text,
+                size,
+                color,
+                Some(LineHeight::default()),
+                OutlineSpacing::default(),
+            );
+        });
+}
+
 /// Scopes the name and all outline layers for entity typography.
 pub fn spawn_outlined_entity_name(
     parent: &mut ChildSpawnerCommands,
