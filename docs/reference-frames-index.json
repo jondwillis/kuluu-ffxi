@@ -1,5 +1,15 @@
 {
  "surfaces": {
+  "auction/bid-confirm": [
+   {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
+  ],
+  "auction/item-menu": [
+   {"path": "artifacts/implement-084c-w575/h13_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.13: item menu reopens on Bid after a bid"},
+   {"path": "artifacts/implement-084c-w575/h14_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.14: menu reopens on Sort after a cursor move and Escape"}
+  ],
+  "auction/price-history": [
+   {"path": "artifacts/implement-084c-w575/h4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "Price History with no entries keeps a fixed-height box"}
+  ],
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
   ],
@@ -367,13 +377,18 @@
   ],
   "quests/root": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/quests_root.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Quests root: RoE count, Sparks, Unity Accolades and Deeds rows"},
-   {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"}
+   {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"},
+   {"path": "artifacts/implement-084c-w575/q2r_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-f6s0.21.5: Quests root with Unity Accolades 300"}
   ],
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
   ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}
+  ],
+  "search/comment-lines": [
+   {"path": "artifacts/implement-084c-w575/s4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-zdd.7.14: A cut, 40 i whole, 23 W then ..."},
+   {"path": "artifacts/implement-084c-w575/s5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-zdd.7.14: C cut, short line, B cut"}
   ],
   "search/criteria-rows": [
    {"path": "artifacts/implement-084c-w103/searchrows_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/set-search-window-chrome-reference-observations-implement-084c-w103-20261224.json", "note": "Search criteria rows"}
