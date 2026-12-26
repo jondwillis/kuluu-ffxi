@@ -1,0 +1,49 @@
+{
+  "schema": "kuluu.kuluu-check/1",
+  "date": "2026-12-25",
+  "actor": "implement-084c-w513",
+  "beads": ["kuluu-next-zdd.132", "kuluu-next-zdd.133", "kuluu-next-f6s0.27.23.19"],
+  "identity": {
+    "host": "laptop",
+    "kuluu_commit": "e9d545869 (branch implement-084c-stage10, not on main at the check)",
+    "executable": "build/implement-084c-stage10/bin/kuluu-e9d545869",
+    "profile": "run-client.py minimal-ui, baseline menus, 15 FPS",
+    "server": "private ephemeral local slot 4, lazy, --why db --from trial; removed",
+    "character": "Surveyfivn (account sv5nat1114); database staging only, discarded with the slot",
+    "reference": "stored frames only, pin 4cb22de1, game 30261102_0; no reference launch"
+  },
+  "frames_dir": "artifacts/implement-084c-w513/ (local only, not published)",
+  "fixture": "Mog Safe: Simple Bed (placed), Maple Table, Brass Flowerpot (placed), Herb Seeds x2, Fire Crystal x6, Rusty Leggings; own Mog House 1F, then Southern San d'Oria (-110,0,-55). Inventory 29 of 30 (furnishing-only dim), then 30 of 30. Monipulator: !addallmonstrosity, !zone 285, !zone 100, !pos -357 -52 268.",
+  "storage_auto": {
+    "inputs": "Mog Safe, Down, Down, Numpad+, Enter on Auto, Up, Enter; inventory pane: Right, Numpad+, Enter, Up, Enter",
+    "kuluu": "Title Items, help 'Sort items?', Yes/No under Options with No chosen. Mog Safe order became Fire Crystal, Rusty Leggings, Simple Bed, Maple Table, Brass Flowerpot, Herb Seeds. The cursor kept row 3. One 0x03A each: container 1 (Mog Safe), container 0 (inventory). The server merged the inventory stacks.",
+    "result": "matched"
+  },
+  "storage_manual": {
+    "inputs": "Numpad+, Down, Enter; Enter; Down; Enter; Enter; Down; Enter; Down x8; Right; Escape x3; close and reopen",
+    "kuluu": "Help 'Select item to move.', title Mog Safe 6/50, cursor on row 1. Enter turns the name orange. Enter on another row inserts it there; no 0x03A. Enter on the placed Simple Bed with a pick does nothing. The cursor stops at the last item; Right keeps the pane. Escape drops the pick, then returns to Options on Manual (title Manual Sort), then to the window. The order survives reopening.",
+    "result": "matched"
+  },
+  "dim_rows": {
+    "full_inventory": "30/30: every Mog Safe name is dim, the cursor row included; 29/30: only the placed Simple Bed and Brass Flowerpot are dim. Icon mean RGB of Maple Table is 106.0,93.7,87.0 dim and bright.",
+    "view_house_outside": "View House > Mog Safe: no Options box, Numpad+ does nothing, every name but the cursor row is dim.",
+    "result": "matched"
+  },
+  "abilities_title": {
+    "inputs": "monipulator Commands > Abilities > Monster Skills > Foot Kick; job (WHM) Commands > Abilities",
+    "kuluu": "The monipulator submenu draws a plain top rule with no title at the root page and during target selection; help bar keeps the name. The job list is titled Abilities.",
+    "reference": ["artifacts/implement-084c-w437/n4_ref.png", "artifacts/implement-084c-w437/n5_ref.png"],
+    "result": "matched"
+  },
+  "choices_not_in_the_reference_record": {
+    "manual_dim_destination": "refused for a placed furnishing (in the record) and for a worn Maple Wand in the inventory pane (not in the record)",
+    "manual_dim_source": "a placed Simple Bed can be picked and moved",
+    "auto_with_sort_type_2": "the list keeps its order; one 0x03A container 1 is still sent",
+    "manual_in_inventory_pane": "writes the Items window order (Hare Meat moved to the last row there too)",
+    "numpad_plus_during_manual": "does nothing",
+    "typed_command_outdoors": "/sack opens a normal window with Options, not the view-only window (capacity 0, so no storage rows to dim); /satchel with capacity 0 answers 'A command error occurred.'",
+    "order_across_relog": "the Mog Safe order survived /logout and character select in one process"
+  },
+  "not_checked": "order across a zone change or a new client process; dim rows of containers other than the Mog Safe",
+  "goldens": "none: the record holds no reference values as state paths; the deciding values are request ids, row order and draw colors"
+}

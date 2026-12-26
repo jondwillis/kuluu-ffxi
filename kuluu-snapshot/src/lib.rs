@@ -5437,6 +5437,13 @@ pub enum ViewerEvent {
         actor_id: u32,
         swings: Vec<ResultReaction>,
     },
+
+    /// s2c 0x05B in a pop mode: run `init`, the mode routine and then the pop `routine` of the
+    /// model of `actor_id`, the local player included.
+    ActorPopped {
+        actor_id: u32,
+        routine: FourCc,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

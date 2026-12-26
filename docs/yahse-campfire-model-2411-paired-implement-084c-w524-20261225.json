@@ -1,0 +1,52 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "beads": [
+  "kuluu-next-fk50.199"
+ ],
+ "date": "2026-12-25",
+ "actor": "implement-084c-w524",
+ "host": "MacBook",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage11/bin/kuluu-461346ed7 (stage 11, not on main), minimal-ui, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveyfivn (Kuluu, sv5nat1114), Surveyfivr (reference, sv5ref1114)"
+ },
+ "evidence_root": "artifacts/implement-084c-w524/",
+ "scenario": "Yahse Hunting Grounds (260), !exec player:setPos(321,4,-211,0,260)",
+ "object": {
+  "npcs": [
+   17842642,
+   17842643
+  ],
+  "positions": [
+   [
+    324,
+    -0.2,
+    -192
+   ],
+   [
+    324,
+    -0.2,
+    -208
+   ]
+  ],
+  "look": "standard model 2411",
+  "model_dat": "file 52706, ROM/261/112.DAT",
+  "server_animation_sub": 5,
+  "effect": "sub-directory obj_/taki: generators kk00 kk01 kk02 lt00 lt01 lt02 hon0 kag0 caf0, routines st01 (stop), s000/s001 (start), kil0/kil1",
+  "routines": "init -> mse0: mode==1 ? ids1 (calls taki/st01, stop) : ids0 (s000, s001 = start). ini1 -> mse1: mode==0 ? ids0 : ids1. Mode is animationsub masked to 0..3.",
+  "time_gated": false
+ },
+ "cause": "Kuluu reads animationsub 5 as mode 1 (and special_routine(5)=ini1), so init and ini1 both reach ids1 and taki/st01. The reference keeps the fire at server sub 5. Its applied mode, and whether it runs ids1 at all, was not read.",
+ "readings": {
+  "sub5_login": "reference: all 9 taki generators live at both NPCs (caster 17842642 and 17842643). Kuluu: no taki generator live, no poles, pile, flame or smoke. Frames fire_day_pair.png.",
+  "sub0_one_npc": "Kuluu starts all taki generators at the NPC set to 0 (k_census2.json).",
+  "sub0_both": "Both clients draw poles, pile, flame and smoke alike. Frames fire_both0_pair.png.",
+  "live_change_to_5": "Reference keeps both fires; Kuluu ends them (only kag0 stays). k_census3.json, ref_taki3.json.",
+  "sweep_1_0_5": "Reference keeps both fires for sub 1, 0 and 5. Kuluu draws them only at 0; after a second start it holds 4 kag0 elements against 2 in the reference. census_sub1.txt, census_sub0.txt, census_sub5.txt.",
+  "server_state": "Both NPCs set back to animationsub 5; a fresh zone-in shows the same split (census_final.txt)."
+ },
+ "golden": "docs/trial-goldens/yahse-campfire-fk50-199.json (taki hon0 and caf0 running; current Kuluu fails it)",
+ "next_check": "Find why the reference keeps the fire at sub 1 and 5: read the applied mode of actor index 466 (initial word 0x880 at VA 0x1008A4E1, entity update VA 0x1008EF60 and its flag gates near 0x1008F03D), then fix Kuluu and replay the golden at this pose."
+}

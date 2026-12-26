@@ -313,6 +313,37 @@ fn installed_2227_init_stops_the_model_load_aura() {
     assert!(stopped.contains(b"kak0"), "{aura_mode:?}");
 }
 
+// The Yahse campfire. Mode 0 starts its fire; mode 1 takes `ids1`, whose stop leaves `kag0` alive.
+#[test]
+fn installed_2411_init_lights_the_fire_in_mode_zero_and_stops_it_in_mode_one() {
+    let Some(schedulers) = installed_model_routines(2411) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let fire = [b"caf0", b"hon0", b"kk00", b"kk01", b"kk02", b"lt00"];
+    let lit = run_init(&lookup, NO_HISTORY);
+    let started = ids(&lit, StageKind::Particle);
+    for generator in fire {
+        assert!(started.contains(generator), "{lit:?}");
+    }
+    assert!(started.contains(b"kag0"), "{lit:?}");
+    assert!(ids(&lit, StageKind::StopParticle).is_empty(), "{lit:?}");
+
+    let out = run_init(
+        &lookup,
+        ModelRoutineContext {
+            displayed_mode: 1,
+            ..NO_HISTORY
+        },
+    );
+    let stopped = ids(&out, StageKind::StopParticle);
+    for generator in fire {
+        assert!(stopped.contains(generator), "{out:?}");
+    }
+    assert!(!stopped.contains(b"kag0"), "{out:?}");
+    assert!(ids(&out, StageKind::Particle).is_empty(), "{out:?}");
+}
+
 #[test]
 fn the_actors_previous_applied_mode_reaches_the_routine_context() {
     let mut actor = crate::ffxi_actor_render::render_actor_stub(1);

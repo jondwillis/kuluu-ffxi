@@ -47,30 +47,66 @@
   "result": "matched"
  },
  "shell_yura": {
-  "status": "provisional: stage 9 unit tests fail for this change; repeat on the next stage binary",
-  "frame_rate": "30 FPS for every reading; no 15 FPS reading",
-  "measure": "yur0 births counted in yur1 updates (reference: every 2nd update = parent ages 0,4,8)",
-  "stage9_ceef3f633": {
-   "casts": 13,
-   "clean_prefix": "every birth in a run of 2.0-frame steps (within 0.25) falls on an even update: 0,2,4,6,...",
-   "casts_with_ages_0_4_8": [
-    8,
-    10,
-    11,
-    14
-   ],
-   "off_step": "under load, a step more than 0.25 from 2 moves births by one update"
+  "status": "0,4,8 confirmed at 30 and 15 FPS; row not scored, because two regression counts moved (both toward the reference)",
+  "stage9_note": "Stage 9 (ceef3f633) failed its unit tests; its readings are superseded.",
+  "kuluu": "e9d545869 (stage 10, not on main); Surveyfoun as RDM75; shared xi-trial; laptop load 22 to 41",
+  "reference": "xi-on-anything 4cb22de, build/reference-november, Surveyfour, 30 FPS --timing for Protect III and Falling Star, 15 FPS for Shell; Shell 30 FPS reading is the stored w413 one",
+  "shell_30fps": {
+   "casts": "10, of which 3 kept every parent update within 2.0+-0.25 frames; 7 discarded",
+   "clean_ages": "0, 4.0-4.1, 8.1-8.2 (yur1 minus yur0); all 10 casts read 0,4,8 for the first three births",
+   "later_births": "one birth per clean cast falls one update early, because a mean step of 2.03 adds one tick by age 64"
   },
-  "stage8_9b08a54a8_pre_fix": {
-   "casts": 2,
-   "births_updates": "0,1,3,5,... (33 gaps of 2, 2 of 1)"
+  "shell_15fps": {
+   "kuluu": "5 casts read 0,4,8,12; casts 2-5 one birth on every update (35), cast 1 has 31 distinct birth ages",
+   "reference": "3 casts, births every 4 parent frames (34 or 35 per cast)"
   },
-  "regression_summary": {
-   "measure": "peak live per generator, stage 8 against stage 9, 30 FPS",
-   "protect": "equal (pik3 7, pik5 10, bar1 2, cri0 3); stage 8 2 casts, stage 9 3 casts",
-   "barthunder": "equal (tb00 10, rng0 3, tm00 3, dis0 3 with one stage 8 cast at 2); stage 8 2, stage 9 3",
-   "falling_star": "hos2 15 on stage 9 (3 casts) against 18 on stage 8 (2 casts); others within 1",
-   "protect_iii": "stage 8 baseline only (3 casts): pik3 14, pik4 13, pik5 20, cri0 5"
+  "regression_peak_live_per_cast": {
+   "protect": "pik3 7 and pik5 10 in every stage 8, 9 and 10 cast",
+   "barthunder": "stage 10 full casts equal stage 8 (tb00 10, rng0 3, tm00 3, dis0 3); every stage 10 cast had off frame steps",
+   "falling_star_hos2": {
+    "reference": [
+     12,
+     12,
+     12
+    ],
+    "stage8_pre_fix": [
+     18,
+     18
+    ],
+    "stage9": [
+     15,
+     15,
+     15
+    ],
+    "stage10": [
+     15,
+     15,
+     15,
+     15,
+     15
+    ]
+   },
+   "protect_iii_pik3": {
+    "reference": [
+     12,
+     12,
+     12
+    ],
+    "stage8_pre_fix": [
+     14,
+     14,
+     14
+    ],
+    "stage10": [
+     13,
+     13,
+     13,
+     14,
+     13,
+     13
+    ]
+   },
+   "note": "Falling Star and Protect III casts on stage 10 did not meet the frame-step filter; the counts were stable all the same."
   }
  },
  "evidence": "artifacts/implement-084c-w498/ (local to this host)",

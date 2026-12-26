@@ -1,0 +1,567 @@
+//! The silhouettes of the ground shadows: one slot for each actor that casts one.
+//!
+//! A slot owns a render layer, a camera, a target, a material and a ground mesh. The shadow
+//! pass hands [`SilhouettePool::hold`] the actors that cast in this frame, so a slot is free
+//! again as soon as its actor despawns, leaves the view or changes to a blob. A free slot keeps
+//! its entities for the next actor, with the camera stopped and the ground mesh hidden.
+
+use std::collections::{HashMap, HashSet};
+use std::f32::consts::PI;
+
+use bevy::asset::RenderAssetUsages;
+use bevy::camera::visibility::RenderLayers;
+use bevy::camera::{ClearColorConfig, RenderTarget};
+use bevy::image::ImageFilterMode;
+use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
+
+use kuluu_render_actors::ffxi_actor_render::FfxiActorMeshChild;
+use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
+
+use super::{
+    clamped_sampler, light_view_extent, push_ground_triangles, spawn_ground_mesh, write_shown_once,
+    CharacterShadowMaterial, ShadowCast, ShadowMeshData, MIN_MSS, SILHOUETTE_DARKENING_GAIN,
+};
+
+/// How many actors can cast a silhouette in one frame: 25 actors, the player with its mount, rod
+/// and chair, and three spare. Each held slot costs a camera pass and about 2 MiB of colour and
+/// depth. The reference has no such limit, so with more casters in view the farthest keep the
+/// blob or quad they have under Normal.
+pub(super) const SILHOUETTE_SLOT_LIMIT: usize = 32;
+
+/// The render layer of the first slot. The layers below it belong to the world, the preview, the
+/// gizmos, the minimap bake and the name plates. Every slot's layer has to stay below 64, the
+/// limit of `RenderLayers::layer`.
+const FIRST_SLOT_LAYER: usize = 5;
+
+/// The silhouette cameras run before every view that samples their targets. Each has a target of
+/// its own, so they can share one order.
+const SILHOUETTE_CAMERA_ORDER: isize = -3;
+
+const SILHOUETTE_TEXELS: u32 = 512;
+
+/// The silhouette spans `2.4 * mss` (`ShadowRenderer::Render`).
+const SILHOUETTE_SPAN_PER_MSS: f32 = 2.4;
+/// The silhouette camera: `pi/16` field of view, `12 * mss` from the actor.
+const SILHOUETTE_FOV: f32 = PI / 16.0;
+pub(super) const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
+
+/// The side of the ground cells that bound a silhouette under High
+/// (docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json, `ground_limit`).
+const GROUND_CELL: f32 = 4.0;
+
+fn slot_layer(index: usize) -> usize {
+    FIRST_SLOT_LAYER + index
+}
+
+/// How far from the feet a silhouette may lie.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SilhouetteReach {
+    /// Every ground triangle under the frame. The edge texels of the target carry on past the
+    /// frame, on the parts of those triangles that lie outside it.
+    Frame,
+    /// Inside the frame only, on the triangles that touch the 3 x 3 ground cells at the feet.
+    FeetCells,
+}
+
+/// The corners, in x and z, of the 3 x 3 ground cells around `feet`.
+fn feet_cells(feet: Vec3) -> (Vec2, Vec2) {
+    let cell = (feet.xz() / GROUND_CELL).floor();
+    (
+        (cell - Vec2::ONE) * GROUND_CELL,
+        (cell + Vec2::splat(2.0)) * GROUND_CELL,
+    )
+}
+
+/// Whether a triangle's bounds in x and z share area with the box from `lo` to `hi`.
+fn triangle_touches(tri: &[Vec3; 3], lo: Vec2, hi: Vec2) -> bool {
+    let [a, b, c] = tri.map(|v| v.xz());
+    a.min(b).min(c).cmplt(hi).all() && a.max(b).max(c).cmpgt(lo).all()
+}
+
+/// What one silhouette draw takes this frame.
+pub(super) struct SilhouetteFrame {
+    ground: ShadowMeshData,
+    view: Transform,
+    /// The factor that restores full coverage from a translucent body.
+    coverage_gain: f32,
+    reach: SilhouetteReach,
+}
+
+impl SilhouetteFrame {
+    /// Frames the box `corners` from the light and lays the ground that takes the silhouette.
+    /// `None` when no ground is near enough to take it.
+    pub(super) fn lay(
+        geom: &MzbCollisionGeometry,
+        feet: Vec3,
+        dir: Vec3,
+        corners: &[Vec3; 8],
+        reach: SilhouetteReach,
+        coverage_gain: f32,
+    ) -> Option<Self> {
+        let extent = light_view_extent(corners, dir).max(MIN_MSS);
+        let span = SILHOUETTE_SPAN_PER_MSS * extent;
+        let view = Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
+            .looking_at(feet, Vec3::Y);
+        let right = view.right().as_vec3();
+        let away = view
+            .up()
+            .as_vec3()
+            .with_y(0.0)
+            .try_normalize()
+            .unwrap_or(-dir.with_y(0.0));
+        let uv_of = |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
+
+        let half = Vec2::splat(span * 0.5);
+        let (mut min, mut max) = (feet.xz() - half, feet.xz() + half);
+        let cells = (reach == SilhouetteReach::FeetCells).then(|| feet_cells(feet));
+        if let Some((lo, hi)) = cells {
+            min = min.max(lo);
+            max = max.min(hi);
+        }
+        let mut ground = ShadowMeshData::default();
+        push_ground_triangles(
+            geom,
+            feet,
+            (min, max),
+            |tri| cells.is_none_or(|(lo, hi)| triangle_touches(tri, lo, hi)),
+            uv_of,
+            &mut ground,
+        );
+        (!ground.positions.is_empty()).then_some(Self {
+            ground,
+            view,
+            coverage_gain,
+            reach,
+        })
+    }
+
+    /// Writes the frame into `draw` and returns whether its ground mesh shows.
+    fn draw(
+        self,
+        draw: &SilhouetteDraw,
+        meshes: &mut ResMut<Assets<Mesh>>,
+        materials: &mut ResMut<Assets<CharacterShadowMaterial>>,
+        cameras: &mut Query<(&mut Camera, &mut Transform, &mut GlobalTransform)>,
+    ) -> bool {
+        let inside_only = match self.reach {
+            SilhouetteReach::Frame => 0.0,
+            SilhouetteReach::FeetCells => 1.0,
+        };
+        let wanted = (self.coverage_gain, inside_only);
+        if materials
+            .get(&draw.material)
+            .is_some_and(|material| (material.params.z, material.params.w) != wanted)
+        {
+            if let Some(mut material) = materials.get_mut(&draw.material) {
+                (material.params.z, material.params.w) = wanted;
+            }
+        }
+        let shown = write_shown_once(self.ground, meshes, &draw.mesh);
+        if let Ok((mut camera, mut transform, mut global)) = cameras.get_mut(draw.camera) {
+            if camera.is_active != shown {
+                camera.is_active = shown;
+            }
+            transform.set_if_neq(self.view);
+            // Transforms have propagated for this frame. Without this write a slot that changes
+            // actor would draw the new one from the old one's place for a frame.
+            global.set_if_neq(GlobalTransform::from(self.view));
+        }
+        shown
+    }
+}
+
+/// One silhouette darkening: the camera that draws its coverage and the ground mesh that
+/// takes it.
+pub(super) struct SilhouetteDraw {
+    mesh: Handle<Mesh>,
+    pub(super) entity: Entity,
+    material: Handle<CharacterShadowMaterial>,
+    pub(super) camera: Entity,
+}
+
+impl SilhouetteDraw {
+    fn spawn(
+        layer: usize,
+        commands: &mut Commands,
+        images: &mut Assets<Image>,
+        meshes: &mut Assets<Mesh>,
+        materials: &mut Assets<CharacterShadowMaterial>,
+    ) -> Self {
+        let target = images.add(silhouette_target());
+        let material = materials.add(CharacterShadowMaterial {
+            texture: target.clone(),
+            params: Vec4::new(1.0, SILHOUETTE_DARKENING_GAIN, 0.0, 0.0),
+            coplanar: true,
+        });
+        let (mesh, entity) = spawn_ground_mesh(commands, meshes, material.clone());
+        // Renders only its own layer; cleared to transparent so alpha is coverage.
+        let camera = commands
+            .spawn((
+                Camera3d::default(),
+                Camera {
+                    order: SILHOUETTE_CAMERA_ORDER,
+                    is_active: false,
+                    clear_color: ClearColorConfig::Custom(Color::NONE),
+                    ..default()
+                },
+                RenderTarget::Image(target.into()),
+                Projection::Perspective(PerspectiveProjection {
+                    fov: SILHOUETTE_FOV,
+                    aspect_ratio: 1.0,
+                    near: 0.1,
+                    far: 1000.0,
+                    ..default()
+                }),
+                Msaa::Off,
+                RenderLayers::layer(layer),
+                Transform::default(),
+            ))
+            .id();
+        Self {
+            mesh,
+            entity,
+            material,
+            camera,
+        }
+    }
+}
+
+fn silhouette_target() -> Image {
+    let mut image = Image::new_fill(
+        Extent3d {
+            width: SILHOUETTE_TEXELS,
+            height: SILHOUETTE_TEXELS,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        &[0, 0, 0, 0],
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::default(),
+    );
+    image.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT;
+    image.sampler = clamped_sampler(ImageFilterMode::Linear);
+    image
+}
+
+/// An actor that casts a silhouette in this frame.
+pub(super) struct SilhouetteRequest {
+    /// The actor that keeps the slot from frame to frame.
+    pub(super) holder: Entity,
+    /// The actors whose meshes the silhouette is drawn from.
+    pub(super) members: Vec<Entity>,
+    /// The player and its attached models take their slots before every other actor.
+    pub(super) own: bool,
+    /// From the eye, in yalms.
+    pub(super) distance: f32,
+    pub(super) frame: SilhouetteFrame,
+    /// What the actor casts when no slot is left for it.
+    pub(super) fallback: ShadowCast,
+}
+
+#[derive(Default)]
+pub(super) struct SilhouetteSlot {
+    pub(super) holder: Option<Entity>,
+    /// Set by [`SilhouettePool::hold`] and used up by [`draw_silhouette_slots`].
+    frame: Option<SilhouetteFrame>,
+    /// Absent until [`spawn_silhouette_slots`] has met the slot.
+    pub(super) draw: Option<SilhouetteDraw>,
+}
+
+/// The silhouette slots. It grows to the most silhouettes that one frame has needed, up to
+/// [`SILHOUETTE_SLOT_LIMIT`].
+#[derive(Resource, Default)]
+pub(super) struct SilhouettePool {
+    pub(super) slots: Vec<SilhouetteSlot>,
+    /// The render layer on which each casting actor's meshes are drawn for its silhouette.
+    layers: HashMap<Entity, usize>,
+}
+
+impl SilhouettePool {
+    /// Gives each request a slot and frees every slot whose holder made none. A holder keeps its
+    /// slot. Requests past the limit get none, and their fallbacks are returned.
+    pub(super) fn hold(&mut self, mut requests: Vec<SilhouetteRequest>) -> Vec<ShadowCast> {
+        requests.sort_by(|a, b| {
+            b.own
+                .cmp(&a.own)
+                .then(a.distance.total_cmp(&b.distance))
+                .then(a.holder.cmp(&b.holder))
+        });
+        let beyond = requests.split_off(requests.len().min(SILHOUETTE_SLOT_LIMIT));
+
+        let holders: HashSet<Entity> = requests.iter().map(|request| request.holder).collect();
+        for slot in &mut self.slots {
+            if slot.holder.is_some_and(|holder| !holders.contains(&holder)) {
+                slot.holder = None;
+                slot.frame = None;
+            }
+        }
+        self.layers.clear();
+        for request in requests {
+            let index = self.slot_for(request.holder);
+            for member in request.members {
+                self.layers.insert(member, slot_layer(index));
+            }
+            let slot = &mut self.slots[index];
+            slot.holder = Some(request.holder);
+            slot.frame = Some(request.frame);
+        }
+        beyond.into_iter().map(|request| request.fallback).collect()
+    }
+
+    pub(super) fn free_all(&mut self) {
+        self.hold(Vec::new());
+    }
+
+    /// The slot `holder` has, else a free one, else a new one.
+    fn slot_for(&mut self, holder: Entity) -> usize {
+        let find = |wanted: Option<Entity>| self.slots.iter().position(|s| s.holder == wanted);
+        if let Some(index) = find(Some(holder)).or_else(|| find(None)) {
+            return index;
+        }
+        self.slots.push(SilhouetteSlot::default());
+        self.slots.len() - 1
+    }
+}
+
+/// Spawns the camera, target, material and ground mesh of each slot that has none yet.
+pub(super) fn spawn_silhouette_slots(
+    mut commands: Commands,
+    mut pool: ResMut<SilhouettePool>,
+    mut images: ResMut<Assets<Image>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<CharacterShadowMaterial>>,
+) {
+    if pool.slots.iter().all(|slot| slot.draw.is_some()) {
+        return;
+    }
+    for (index, slot) in pool.slots.iter_mut().enumerate() {
+        if slot.draw.is_none() {
+            slot.draw = Some(SilhouetteDraw::spawn(
+                slot_layer(index),
+                &mut commands,
+                &mut images,
+                &mut meshes,
+                &mut materials,
+            ));
+        }
+    }
+}
+
+/// Draws each held slot's frame, and stops the camera and hides the ground mesh of the others.
+pub(super) fn draw_silhouette_slots(
+    mut pool: ResMut<SilhouettePool>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<CharacterShadowMaterial>>,
+    mut cameras: Query<(&mut Camera, &mut Transform, &mut GlobalTransform)>,
+    mut visibility: Query<&mut Visibility>,
+) {
+    for slot in &mut pool.slots {
+        let Some(draw) = &slot.draw else {
+            continue;
+        };
+        let shown = match slot.frame.take() {
+            Some(frame) => frame.draw(draw, &mut meshes, &mut materials, &mut cameras),
+            None => {
+                if let Ok((mut camera, _, _)) = cameras.get_mut(draw.camera) {
+                    if camera.is_active {
+                        camera.is_active = false;
+                    }
+                }
+                false
+            }
+        };
+        super::set_shown(&mut visibility, draw.entity, shown);
+    }
+}
+
+/// Puts the meshes of each casting actor on its slot's layer as well as the world layer, and
+/// takes every other actor's meshes off the slot layers.
+pub(super) fn tag_silhouette_meshes(
+    mut commands: Commands,
+    pool: Res<SilhouettePool>,
+    meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
+    parents: Query<&ChildOf>,
+) {
+    let slot_layers: RenderLayers = (0..SILHOUETTE_SLOT_LIMIT).map(slot_layer).collect();
+    for (entity, layers) in &meshes {
+        let wanted = parents
+            .iter_ancestors(entity)
+            .find_map(|actor| pool.layers.get(&actor).copied());
+        let on = |wanted: &RenderLayers| layers.is_some_and(|l| l.intersects(wanted));
+        match wanted {
+            Some(layer) if !on(&RenderLayers::layer(layer)) => {
+                commands
+                    .entity(entity)
+                    .try_insert(RenderLayers::from_layers(&[0, layer]));
+            }
+            None if on(&slot_layers) => {
+                commands.entity(entity).try_remove::<RenderLayers>();
+            }
+            _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render_actors::scene::box_corners;
+    use kuluu_render_gfx::dat_mzb::MzbCollisionBlock;
+
+    /// A level floor of one-yalm tiles from -12 to 12 in x and z.
+    fn tiled_floor() -> MzbCollisionGeometry {
+        const HALF_TILES: i32 = 12;
+        let mut block = MzbCollisionBlock::default();
+        for x in -HALF_TILES..HALF_TILES {
+            for z in -HALF_TILES..HALF_TILES {
+                let at = |dx: i32, dz: i32| Vec3::new((x + dx) as f32, 0.0, (z + dz) as f32);
+                let cell = (Vec2::new(x as f32, z as f32)
+                    / kuluu_render_gfx::dat_mzb::MZB_GRID_CELL)
+                    .floor()
+                    .as_ivec2();
+                for corners in [
+                    [at(0, 0), at(0, 1), at(1, 0)],
+                    [at(1, 0), at(0, 1), at(1, 1)],
+                ] {
+                    let triangle = block.tri_normals.len() as u32;
+                    for corner in corners {
+                        block.indices.push(block.positions.len() as u32);
+                        block.positions.push(corner);
+                    }
+                    block.tri_normals.push(Vec3::Y);
+                    let ids = block.cell_index.entry((cell.x, cell.y)).or_default();
+                    ids.push(triangle);
+                }
+            }
+        }
+        MzbCollisionGeometry::from_block(block)
+    }
+
+    fn cube(half: f32) -> [Vec3; 8] {
+        box_corners(Vec3::splat(-half), Vec3::splat(half))
+    }
+
+    fn frame(geom: &MzbCollisionGeometry, half: f32, reach: SilhouetteReach) -> SilhouetteFrame {
+        SilhouetteFrame::lay(geom, Vec3::ZERO, Vec3::Y, &cube(half), reach, 1.0).expect("ground")
+    }
+
+    fn request(geom: &MzbCollisionGeometry, holder: Entity, distance: f32) -> SilhouetteRequest {
+        SilhouetteRequest {
+            holder,
+            members: vec![holder],
+            own: false,
+            distance,
+            frame: frame(geom, 0.5, SilhouetteReach::FeetCells),
+            fallback: ShadowCast {
+                feet: Vec3::X * distance,
+                dir: Vec3::Y,
+                corners: cube(0.5),
+                no_blob: false,
+            },
+        }
+    }
+
+    fn holders(pool: &SilhouettePool) -> Vec<Option<Entity>> {
+        pool.slots.iter().map(|slot| slot.holder).collect()
+    }
+
+    fn actors<const N: usize>() -> [Entity; N] {
+        let mut world = World::new();
+        std::array::from_fn(|_| world.spawn_empty().id())
+    }
+
+    #[test]
+    fn a_large_silhouette_lies_on_the_nine_cells_at_the_feet() {
+        let geom = tiled_floor();
+        // An extent of 20 yalms, so the frame is 48 wide.
+        let bounded = frame(&geom, 10.0, SilhouetteReach::FeetCells);
+        let mut span = (f32::MAX, f32::MIN);
+        for [x, _, z] in &bounded.ground.positions {
+            for v in [*x, *z] {
+                assert!((-GROUND_CELL..=2.0 * GROUND_CELL).contains(&v), "{v}");
+                span = (span.0.min(v), span.1.max(v));
+            }
+        }
+        assert_eq!(span, (-GROUND_CELL, 2.0 * GROUND_CELL));
+
+        // Normal takes every triangle under the frame.
+        let framed = frame(&geom, 10.0, SilhouetteReach::Frame);
+        let mut under = ShadowMeshData::default();
+        let half = SILHOUETTE_SPAN_PER_MSS * 10.0;
+        super::super::push_terrain_triangles(&geom, Vec3::ZERO, half, |_| Vec2::ZERO, &mut under);
+        assert_eq!(framed.ground.positions, under.positions);
+        assert!(framed.ground.positions.len() > bounded.ground.positions.len());
+    }
+
+    #[test]
+    fn a_silhouette_without_ground_is_not_laid() {
+        let geom = MzbCollisionGeometry::default();
+        for reach in [SilhouetteReach::Frame, SilhouetteReach::FeetCells] {
+            let laid = SilhouetteFrame::lay(&geom, Vec3::ZERO, Vec3::Y, &cube(1.0), reach, 1.0);
+            assert!(laid.is_none());
+        }
+    }
+
+    #[test]
+    fn a_freed_slot_goes_to_the_next_actor() {
+        let geom = tiled_floor();
+        let [a, b, c] = actors();
+        let mut pool = SilhouettePool::default();
+        pool.hold(vec![request(&geom, a, 1.0), request(&geom, b, 2.0)]);
+        assert_eq!(holders(&pool), [Some(a), Some(b)]);
+
+        pool.hold(vec![request(&geom, b, 2.0)]);
+        assert_eq!(holders(&pool), [None, Some(b)]);
+        assert!(pool.slots[0].frame.is_none());
+        assert_eq!(pool.layers.get(&a), None);
+
+        pool.hold(vec![request(&geom, c, 1.0), request(&geom, b, 2.0)]);
+        assert_eq!(holders(&pool), [Some(c), Some(b)], "b keeps its slot");
+        assert_eq!(pool.layers.get(&c), Some(&slot_layer(0)));
+
+        pool.free_all();
+        assert_eq!(holders(&pool), [None, None]);
+        assert!(pool.layers.is_empty());
+    }
+
+    #[test]
+    fn past_the_limit_the_farthest_actors_fall_back() {
+        let geom = tiled_floor();
+        let actors: [Entity; SILHOUETTE_SLOT_LIMIT + 2] = actors();
+        let mut requests: Vec<_> = actors
+            .iter()
+            .enumerate()
+            .map(|(i, actor)| request(&geom, *actor, 1.0 + i as f32))
+            .collect();
+        // The player's own model wins a slot from any distance.
+        let own = requests.last_mut().expect("requests");
+        own.own = true;
+        requests.reverse();
+
+        let mut pool = SilhouettePool::default();
+        let fallen: Vec<f32> = pool.hold(requests).iter().map(|cast| cast.feet.x).collect();
+        assert_eq!(pool.slots.len(), SILHOUETTE_SLOT_LIMIT);
+        assert_eq!(
+            fallen,
+            [
+                SILHOUETTE_SLOT_LIMIT as f32,
+                SILHOUETTE_SLOT_LIMIT as f32 + 1.0
+            ]
+        );
+        assert!(pool.layers.contains_key(&actors[SILHOUETTE_SLOT_LIMIT + 1]));
+    }
+
+    /// `RenderLayers::layer` panics from 64 on, and the layers below the first slot are taken.
+    #[test]
+    fn every_slot_has_a_layer_of_its_own() {
+        let taken = [
+            kuluu_render_core::view_camera::WORLD_GIZMO_LAYER,
+            kuluu_render_core::map_state::MINIMAP_BAKE_LAYER,
+            kuluu_render_core::nameplate_overlay::NAMEPLATE_RENDER_LAYER,
+        ];
+        assert!(taken.iter().all(|layer| *layer < FIRST_SLOT_LAYER));
+        assert!(slot_layer(SILHOUETTE_SLOT_LIMIT - 1) < u64::BITS as usize);
+    }
+}

@@ -4149,6 +4149,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::WeatherUpdated { .. } => (),
         AgentEvent::ZoneRoutineStart { .. } => (),
         AgentEvent::ActorRoutineStart { .. } => (),
+        AgentEvent::ActorPop { .. } => (),
         AgentEvent::ChocoboDigStart { .. } => (),
         AgentEvent::MagicRoutineStart { .. } => (),
         AgentEvent::SynthesisEffectStart { .. } => (),
