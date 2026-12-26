@@ -33,6 +33,7 @@ pub(crate) use battle_text::{
 };
 mod codec;
 mod context;
+mod equipset;
 mod handlers;
 mod inbound_services;
 mod keepalive;
@@ -75,6 +76,7 @@ pub use codec::{
     build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
+use equipset::*;
 
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,

@@ -179,6 +179,10 @@ pub mod c2s {
 
     pub const EQUIP_SET: u16 = 0x050;
 
+    // GP_CLI_COMMAND_EQUIPSET_SET, vendor/server/src/map/enums/packet_c2s.h: a
+    // whole equipment set in one packet.
+    pub const EQUIPSET_SET: u16 = 0x051;
+
     // Item search: u32 1, then the typed name, 72 bytes with the header. The
     // server answers s2c 0x049 with the item number of that name
     // (docs/action-shorthand-observations.json).

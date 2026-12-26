@@ -930,6 +930,30 @@ impl Keepalive<'_> {
                     });
                 }
             }
+            AgentCommand::EquipSet { entries } => {
+                let (payload, next_seq) = build_equipset_and_status_request(self.sub_seq, &entries);
+                self.sub_seq = next_seq;
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equipset send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("equipset send: {e}"),
+                    });
+                } else {
+                    tracing::info!(
+                        self.sub_seq,
+                        count = entries.len(),
+                        "sent 0x051 EQUIPSET_SET"
+                    );
+                }
+            }
             AgentCommand::EditAutomatonSet {
                 slot,
                 value,
