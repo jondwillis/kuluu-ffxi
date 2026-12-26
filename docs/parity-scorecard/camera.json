@@ -48,12 +48,11 @@
   {
    "family": "camera",
    "scenario": "Lift: chase camera kept during the ride",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png, ride1.json, ride2.json",
-   "reason_class": "needs-fix",
-   "reason": "Metalworks west lift, Kuluu 3b8fe867c, 2026-12-26: the reference stays behind the player (eye 1.56 yalm above the feet, 3.0 behind); Kuluu pulls to 0.45 behind, holds the eye height while the deck drops and ends 6.3 yalm above the feet, looking down. Fort Ghelsba was matched earlier and was not re-ridden.",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/mw.json; artifacts/implement-084c-w659/ghelsba/; reference docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
+   "reason": "Kuluu 5114af0e3. Metalworks west lift: eye stays 3.00 behind (reference 3.0) and 1.29 above the feet on descent (reference 1.56), no pull-in or climb. Fort Ghelsba descent: eye 3.18 behind, 2.26 to 2.33 above the whole way. The rider drawn into the Ghelsba deck mid-descent is a separate defect, not this row.",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "camera",

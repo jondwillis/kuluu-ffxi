@@ -1140,12 +1140,11 @@
   {
    "family": "movement",
    "scenario": "Fort Ghelsba lower lever deck: the player placed on it by !pos stands on the lift deck",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Shared server, zone 141, !pos 3.9 -28.0067 98 (and -25.8), 2026-12-25. The reference stands on the lift deck at height -28.0067. Kuluu 839504a3c settles at -25.81 under the deck in the spike pit and draws the deck over its head, in both tries.",
+   "status": "matched",
+   "reason": "Kuluu 5114af0e3: !pos 3.9 -28.0067 98 settles at -28.0067, the deck height (reference -28.0067); trace at seed: ride_height -28.00668, floor -25.81, one shaft.",
    "bead": "kuluu-next-6e19j",
-   "evidence": "artifacts/implement-084c-w560/gh1-sheet.png; artifacts/implement-084c-w560/ghC-sheet.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w659/6e19j-seed.txt; reference artifacts/implement-084c-w560/",
+   "identity": "084c-w659-5114af0e3"
   },
   {
    "family": "movement",
