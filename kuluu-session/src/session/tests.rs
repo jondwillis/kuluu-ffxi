@@ -445,6 +445,37 @@ fn char_pc_monstrosity_follows_the_general_block() {
     }
 }
 
+/// A team code reaches an already listed player on a General-only s2c 0x0D.
+#[test]
+fn a_general_only_update_carries_a_new_team_code_to_the_snapshot() {
+    use crate::state::SessionState;
+    use crate::wire_translate::state_to_snapshot;
+    const SEND_FLAGS: usize = 6;
+    const GENERAL: u8 = 0x04;
+    // The team byte is the second byte of the third flag word.
+    const TEAM_BYTE: usize = 37;
+    const BODY_LEN: usize = 0x3C;
+    const FIRST_TEAM_CODE: u8 = 0x22;
+
+    let mut state = SessionState::default();
+    for code in [0, FIRST_TEAM_CODE] {
+        let mut body = [0u8; BODY_LEN];
+        body[0] = 1;
+        body[SEND_FLAGS] = GENERAL;
+        body[TEAM_BYTE] = code;
+        for event in &sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+            state.apply_event(event);
+        }
+        let snapshot = state_to_snapshot(&state);
+        let player = snapshot
+            .entities
+            .iter()
+            .find(|entity| entity.id == 1)
+            .expect("listed player");
+        assert_eq!(player.char_flags.allegiance, code);
+    }
+}
+
 #[test]
 // vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith
 // vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN

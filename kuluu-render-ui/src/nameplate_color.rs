@@ -654,6 +654,34 @@ mod tests {
         }
     }
 
+    /// The first team code of a player update moves the plate name, the Target
+    /// window name and the header icon off the plain player's
+    /// (docs/stale-rows-recheck-implement-b978-w40-20261223.json).
+    #[test]
+    fn a_team_code_recolours_both_names_and_gives_the_header_its_icon() {
+        use crate::nameplate_marker::{glyph, header_marker};
+        const FIRST_TEAM_CODE: u8 = 0x22;
+        let surfaces = [NameColorSurface::Nameplate, NameColorSurface::TargetHeader];
+        let mut pc = entity(EntityKind::Pc, STRANGER_ID);
+        for surface in surfaces {
+            assert_eq!(
+                name_color_choice_for(&pc, solo(&[]), surface),
+                NameColorChoice::Row(ncol::PC)
+            );
+        }
+        assert_eq!(header_marker(&pc), None);
+
+        pc.char_flags.allegiance = FIRST_TEAM_CODE;
+        for surface in surfaces {
+            assert_eq!(
+                name_color_choice_for(&pc, solo(&[]), surface),
+                NameColorChoice::Row(ALLEGIANCE_COLOR_INDICES[0].1),
+                "{surface:?}"
+            );
+        }
+        assert_eq!(header_marker(&pc), Some(glyph::BESIEGED_EVEN));
+    }
+
     /// The own plate takes the GM colour from the self flags at allegiance 1.
     #[test]
     fn the_own_plate_takes_the_gm_colour_at_allegiance_one() {
