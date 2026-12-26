@@ -2622,9 +2622,12 @@ impl FfxiRenderActor {
     }
 
     /// The normal of the floor triangle under the root, in Bevy axes; None stands the actor
-    /// upright (a held actor, or no floor found yet).
+    /// upright (a held actor, or no floor found yet). A normal that
+    /// [`ground_tilt::accepts_floor_normal`] refuses changes nothing.
     pub fn set_floor_normal(&mut self, normal: Option<Vec3>) {
-        self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
+        if normal.is_none_or(ground_tilt::accepts_floor_normal) {
+            self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
+        }
     }
 
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.

@@ -12,6 +12,9 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityKind;
 
 #[cfg(not(target_arch = "wasm32"))]
+use crate::leg_floor_fit::LegFloor;
+
+#[cfg(not(target_arch = "wasm32"))]
 /// The race's battle-motion DAT (engaged idle, run, the per-weapon-type stance
 /// files that follow it): the FFXiMain.dll battle-animation table
 /// (`MainDll::base_battle_animation_index`), else the shipped fallback when the
@@ -1902,7 +1905,8 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 /// `ground_remote` with the zone's window.
 ///
 /// The same query gives the floor normal that the render actors align their roots to
-/// (`ffxi_actor::ground_tilt`). The local player, and an actor a cutscene holds the transform of,
+/// (`ffxi_actor::ground_tilt`). A model that stands on its leg pairs takes the normal under them
+/// instead (`LegFloor`). The local player, and an actor a cutscene holds the transform of,
 /// get only that normal, from walkable faces, and only while their root follows the floor.
 ///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
@@ -1921,16 +1925,19 @@ pub fn ground_remote_movers_system(
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     mut q: Query<(Entity, &WorldEntity, &mut Transform), Without<IsSelf>>,
     q_children: Query<&Children>,
-    mut q_render: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    mut q_render: RenderActors,
     q_self: Query<(Entity, &WorldEntity, &Transform), With<IsSelf>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
     scene: Option<Res<SceneState>>,
     elevators: Option<Res<kuluu_render_gfx::zone_lifts::ZoneElevators>>,
 ) {
-    let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow::for_zone(
-        scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
-    );
+    let zone = scene.as_ref().and_then(|scene| scene.snapshot.zone_id);
+    let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow::for_zone(zone);
+    let legs = LegFloor {
+        collision: &collision,
+        window: kuluu_render_gfx::dat_mzb::RemoteGroundWindow::for_leg_pair(zone),
+    };
     let held_by_event = |id: u32| {
         scene
             .as_ref()
@@ -1938,7 +1945,7 @@ pub fn ground_remote_movers_system(
     };
     for (entity, world, transform) in &q_self {
         sample_floor_under(
-            &collision,
+            &legs,
             transform.translation,
             held_by_event(world.id),
             q_children.get(entity).ok(),
@@ -1954,7 +1961,7 @@ pub fn ground_remote_movers_system(
         }
         if cutscene.is_touched(world.id) {
             sample_floor_under(
-                &collision,
+                &legs,
                 transform.translation,
                 held_by_event(world.id),
                 q_children.get(entity).ok(),
@@ -1997,8 +2004,12 @@ pub fn ground_remote_movers_system(
         match collision.ground_remote_floor(xz, sample.server_pos.y, window) {
             Some((ground_y, normal)) => {
                 transform.translation.y = ground_y;
-                let normal = (!held_by_event(world.id)).then_some(normal);
-                set_floor_normal(q_children.get(entity).ok(), &mut q_render, normal);
+                let children = q_children.get(entity).ok();
+                if held_by_event(world.id) {
+                    set_floor_normal(children, &mut q_render, None);
+                } else {
+                    stand_on_floor(&legs, children, &mut q_render, normal);
+                }
             }
             None => {
                 if GROUND_OFF_MESH_SEEN
@@ -2024,15 +2035,25 @@ pub fn ground_remote_movers_system(
 #[cfg(not(target_arch = "wasm32"))]
 const PLACED_FLOOR_REACH: f32 = 0.5;
 
+#[cfg(not(target_arch = "wasm32"))]
+type RenderActors<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut crate::ffxi_actor_render::FfxiRenderActor,
+        &'static GlobalTransform,
+    ),
+>;
+
 /// The floor normal under an actor another system placed, when its root follows the floor. A miss
 /// keeps the last normal.
 #[cfg(not(target_arch = "wasm32"))]
 fn sample_floor_under(
-    collision: &kuluu_render_gfx::dat_mzb::MzbCollisionGeometry,
+    legs: &LegFloor,
     feet: Vec3,
     held: bool,
     children: Option<&Children>,
-    q_render: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    q_render: &mut RenderActors,
 ) {
     if held {
         set_floor_normal(children, q_render, None);
@@ -2042,7 +2063,7 @@ fn sample_floor_under(
         children.iter().any(|child| {
             q_render
                 .get(child)
-                .is_ok_and(|actor| actor.aligns_to_ground())
+                .is_ok_and(|(actor, _)| actor.aligns_to_ground())
         })
     });
     if !follows {
@@ -2052,22 +2073,44 @@ fn sample_floor_under(
         start_above: PLACED_FLOOR_REACH,
         down: PLACED_FLOOR_REACH,
     };
-    if let Some((_, normal)) = collision.ground_remote_walkable_floor(feet.xz(), feet.y, window) {
-        set_floor_normal(children, q_render, Some(normal));
+    if let Some((_, normal)) =
+        legs.collision
+            .ground_remote_walkable_floor(feet.xz(), feet.y, window)
+    {
+        stand_on_floor(legs, children, q_render, normal);
+    }
+}
+
+/// Gives the actor the normal of the triangle under its root, then the normal under its leg pairs
+/// when the model has them and both find a floor.
+#[cfg(not(target_arch = "wasm32"))]
+fn stand_on_floor(
+    legs: &LegFloor,
+    children: Option<&Children>,
+    q_render: &mut RenderActors,
+    root_normal: Vec3,
+) {
+    for child in children.into_iter().flatten() {
+        if let Ok((mut actor, to_world)) = q_render.get_mut(*child) {
+            actor.set_floor_normal(Some(root_normal));
+            if let Some(normal) = legs.normal_under(&actor, to_world) {
+                actor.set_floor_normal(Some(normal));
+            }
+        }
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn set_floor_normal(
     children: Option<&Children>,
-    q_render: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+    q_render: &mut RenderActors,
     normal: Option<Vec3>,
 ) {
     let Some(children) = children else {
         return;
     };
     for child in children.iter() {
-        if let Ok(mut actor) = q_render.get_mut(child) {
+        if let Ok((mut actor, _)) = q_render.get_mut(child) {
             actor.set_floor_normal(normal);
         }
     }

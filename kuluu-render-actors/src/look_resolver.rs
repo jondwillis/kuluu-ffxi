@@ -84,6 +84,10 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
     m + base
 }
 
+/// The file a single-model look loads. A standard look has no empty model: model 0 loads the first
+/// NPC file, and the reference draws that body with the entity's name. Status and flag gates hide
+/// such an entity as they hide any other. The two appearance forms build nothing for model 0
+/// (docs/standard-look-model-0-reference-implement-084c-w690-20261226.json).
 pub(crate) fn resolve_npc_appearance(
     look: EntityLook,
     graph_size: u8,
@@ -91,13 +95,12 @@ pub(crate) fn resolve_npc_appearance(
 ) -> Option<(u16, crate::ffxi_actor_render::ActorSubject)> {
     use crate::ffxi_actor_render::ActorSubject;
     let (modelid, initialized) = match look {
+        EntityLook::Appearance { modelid: 0 }
+        | EntityLook::InitializedAppearance { modelid: 0 } => return None,
         EntityLook::Standard { modelid } | EntityLook::Appearance { modelid } => (modelid, false),
         EntityLook::InitializedAppearance { modelid } => (modelid, true),
         _ => return None,
     };
-    if modelid == 0 {
-        return None;
-    }
     let file_id = npc_dat_id(modelid);
     let subject = if initialized {
         ActorSubject::InitializedNpc {
@@ -1682,10 +1685,21 @@ mod tests {
                 }
             ))
         ));
-        assert!(
-            resolve_npc_appearance(EntityLook::InitializedAppearance { modelid: 0 }, 0, None)
-                .is_none()
-        );
+    }
+
+    #[test]
+    fn model_0_is_a_body_for_a_standard_look_only() {
+        use crate::ffxi_actor_render::ActorSubject;
+        assert!(matches!(
+            resolve_npc_appearance(EntityLook::Standard { modelid: 0 }, 0, None),
+            Some((0, ActorSubject::Npc { file_id: 1300, .. }))
+        ));
+        for look in [
+            EntityLook::Appearance { modelid: 0 },
+            EntityLook::InitializedAppearance { modelid: 0 },
+        ] {
+            assert!(resolve_npc_appearance(look, 0, None).is_none(), "{look:?}");
+        }
     }
 
     /// A monster model whose `init` or `spop` sets the model id draws as the target model; a model with no such

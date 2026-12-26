@@ -172,3 +172,46 @@ fn the_server_status_picks_the_state_box() {
     }
     assert!(status_box(&boxes[..1], 3).is_none());
 }
+
+/// Yilbegan at (-701, 116) in zone 105, alive and dead: the floor points under its two leg pairs
+/// and the root's up vector the reference held. The triangles under both points lean 30 degrees
+/// or more (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+#[test]
+fn yilbegans_leg_line_gives_the_up_vector_of_the_reference() {
+    let cases = [
+        (
+            Vec3::new(-702.23963, -15.170526, 115.928965),
+            Vec3::new(-698.65138, -15.167669, 115.823421),
+            Vec3::new(0.0008, -1.0, -0.00002),
+        ),
+        (
+            Vec3::new(-702.34531, -15.280608, 115.801792),
+            Vec3::new(-698.12104, -15.469869, 115.337758),
+            Vec3::new(-0.04423, -0.99901, 0.00486),
+        ),
+    ];
+    for (front, hind, up) in cases {
+        let got = leg_line_normal(front, hind, UP).unwrap();
+        assert!(got.abs_diff_eq(up, 2e-4), "{got} != {up}");
+    }
+}
+
+#[test]
+fn leg_points_one_above_the_other_give_no_normal() {
+    assert_eq!(leg_line_normal(Vec3::ZERO, Vec3::Y, UP), None);
+}
+
+#[test]
+fn only_a_large_model_with_large_feet_stands_on_its_leg_pairs() {
+    assert!(stands_on_leg_pairs(MovementType::Large, 2));
+    // Model 284 is Large with footstep size 1, and it leaned with the triangle under its root.
+    assert!(!stands_on_leg_pairs(MovementType::Large, 1));
+    assert!(!stands_on_leg_pairs(MovementType::Sliding, 2));
+    assert!(!stands_on_leg_pairs(MovementType::Unset, 2));
+}
+
+#[test]
+fn a_normal_past_the_up_limit_is_refused() {
+    assert!(accepts_floor_normal(Vec3::new(0.64, -0.77, 0.0)));
+    assert!(!accepts_floor_normal(Vec3::new(0.72, -0.69, 0.0)));
+}
