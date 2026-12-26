@@ -4911,9 +4911,9 @@
    "scenario": "Event opcode 0x95 model variant: idle, walk and event emote of the rebuilt actor (zone 252 !cs 189, Ryoma)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu c303f6c2d: walk at the event start only, one lau0 loop after the rebuild and no walk at the end, as the reference. Close-up idle head and torso pose difference not rechecked.",
-   "bead": "kuluu-next-ty5rs",
-   "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
+   "reason": "Clip, motion set, camera and torso match; the talk-look neck rotation differs for the first seconds and settles 4 to 8 degrees off.",
+   "bead": "kuluu-next-v0uln",
+   "evidence": "docs/event-model-variant-look-paired-implement-d433-w124-20261226.json",
    "identity": "november"
   }
  ]
