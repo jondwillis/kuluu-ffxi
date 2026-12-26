@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-yxn4.123",
+ "date": "2026-12-26",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "fps": 15
+ },
+ "kuluu": {
+  "commit": "bb2e88e0c",
+  "profile": "baseline",
+  "fps": 15
+ },
+ "accounts": {
+  "reference": "Surveythrr (charid 13)",
+  "kuluu": "Surveythrn (charid 14)",
+  "server": "shared xi-trial"
+ },
+ "fixture": "zone 200 (zone lease held), Treasure Coffer 17596814, one item 1047 per character, godmode, stand about 1.5 yalms from the coffer facing it",
+ "inputs": "target coffer, menu key, Trade row, enter on the first slot, select Grl. Coffer Key, OK",
+ "observed_rule": {
+  "trade_window": "Both: Trade window with 8 slots, OK, Cancel, gil field, item list and Current Gil box; 'Select an item.' and the key help box.",
+  "success": "Both: the Commands menu closes, the character kneels, the coffer opens, lines 'You unlock the chest!' then '<name> obtains <n> gil.' (reference 13,560; Kuluu 10,080; server random), the key is consumed, the character stands and the coffer fades out.",
+  "illusion": "Both: one line 'The chest was but an illusion...', no kneel, the key is kept, the coffer is removed, and the Commands menu stays open on Trade with help 'Trade items or money with current target.' for at least 8 s."
+ },
+ "order_of_runs": [
+  "reference success",
+  "Kuluu illusion (the npc kept illusionCooldown from the reference success)",
+  "reference illusion",
+  "Kuluu success after !exec GetNPCByID(17596814):setLocalVar('illusionCooldown',0) on the leased zone"
+ ],
+ "coffer_positions": "moved after each result: -183.168,59.951 then -127.756,379.906 then -20.57,296.848 then 100.057,103.2 (x,y horizontal)",
+ "result": "matched for success and illusion",
+ "not_covered": [
+  "fail, trap and mimic results",
+  "item (non-gil) result",
+  "the close animation of the Commands menu and all timing (15 FPS; one Kuluu success frame shows the menu box empty while it closes)"
+ ],
+ "restore": "both characters: gil restored (6082, 13055), extra key deleted, position zone 100 -126 -62 273 rot 99, godmode off before logout; read back by SELECT",
+ "evidence": [
+  "artifacts/implement-d433-w96/coffer/ref_sheet.png",
+  "artifacts/implement-d433-w96/coffer/kuluu_sheet_success.png",
+  "artifacts/implement-d433-w96/coffer/ref_sheet_illusion.png",
+  "artifacts/implement-d433-w96/coffer/kuluu_sheet_illusion.png",
+  "artifacts/implement-d433-w96/coffer/c12_ref.png",
+  "artifacts/implement-d433-w96/coffer/k6_kuluu.png"
+ ]
+}
