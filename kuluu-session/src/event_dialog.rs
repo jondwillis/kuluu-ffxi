@@ -10848,8 +10848,8 @@ pub(crate) mod tests {
         );
         assert_eq!(
             substitute_entity_names(text.to_string(), &[], &wording),
-            text,
-            "a missing parameter stays visible"
+            "you must possess  and have",
+            "a missing parameter prints no name"
         );
     }
 
