@@ -1,0 +1,51 @@
+{
+  "bead": "kuluu-next-7ox.1",
+  "date": "2026-12-26",
+  "game": "30261102_0",
+  "method": "Static only. No client, no server, no build. Parsed the event DAT containers of zones 0 to 299 for actor ids 17719850 and 17719852 (block actors, reference tables, inline operands), byte-searched all 54374 DAT files of the install, and followed the branches of zone 230 events 3627 to 3629.",
+  "searched_hits": {
+    "read": [
+      "Zone 230 event DAT, file 6050 (ROM/21/39.DAT), is the only event container of zones 0 to 299 that names either actor.",
+      "Block actor 17719836 (hidden NPC, model 2365, no position): events 3628 and 3629 name both actors inline. Event 3627 does not.",
+      "Actors 17719850 and 17719852 have their own blocks with tags 3628 and 3629. Both tags hold no instructions.",
+      "Other byte hits are not event containers: ROM/27/39.DAT (zone 230 entity names; both entries are unnamed) and four large asset files."
+    ]
+  },
+  "behaviour": {
+    "read": [
+      "A shared routine reached from events 3628 and 3629 runs opcode 0x2F with value 0 on 17719850 and 17719852.",
+      "A second shared routine reached from both runs opcode 0x4E (event hide) with value 0 on both, which clears the hide flag.",
+      "The dialog of events 3627, 3628 and 3629 is the Mandragora Mania minigame: event 3627 is its menu and reward shop, 3628 its rules tutorial, 3629 a game."
+    ],
+    "inferred": [
+      "The two ship props are part of the Mandragora Mania play area and appear only while event 3628 or 3629 runs.",
+      "The branch or menu choice that reaches the two routines is not established."
+    ]
+  },
+  "trigger": {
+    "read": [
+      "Actor 17719837 is Mandragora Assistant (content tvr), at x 70.3, y 1.15, z -57.3 in vendor/server data.",
+      "Its own block tags 3627, 3628 and 3629 hold no instructions. The code is in the block of actor 17719836.",
+      "No script of the LandSandBoat checkout starts events 3627 to 3629 for this zone."
+    ],
+    "inferred": [
+      "The retail server starts these events with 17719836 as the event NPC after the player talks to Mandragora Assistant."
+    ]
+  },
+  "replay": {
+    "status": "inferred, not run",
+    "server": "local, lock acquire --why inject",
+    "gm_lines": [
+      "!zone 230",
+      "!pos 70.3 1.15 -57.3",
+      "!inject synthetic/sandoria-mandragora-mania-ev3628-z230.bin"
+    ],
+    "fixture": "scripts/synthetic-provider/registry.json id sandoria-mandragora-mania-ev3628-z230",
+    "not_enough": "!cs 3628 sends the player or the last talked-to NPC as the event actor. Neither block holds the code of event 3628."
+  },
+  "open": [
+    "Which of events 3628 and 3629 show the props on screen, and their pose, in the pinned reference.",
+    "Whether the reference runs 3628 from the injected packet alone, without minigame parameters.",
+    "Whether Kuluu draws the props after the 0x4E show on a CUTSCENE_ONLY ship transport."
+  ]
+}

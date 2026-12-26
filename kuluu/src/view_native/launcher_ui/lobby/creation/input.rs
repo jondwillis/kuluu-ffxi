@@ -43,9 +43,7 @@ pub(super) fn keys_system(
     }
     if refusal.0.is_some() {
         if matches!(key, LobbyKey::Confirm | LobbyKey::Cancel) {
-            if let Some(back_to) = refusal.dismiss() {
-                *stage = back_to;
-            }
+            refusal.dismiss(&mut stage, &mut request);
         }
         return;
     }

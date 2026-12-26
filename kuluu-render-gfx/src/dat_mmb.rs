@@ -485,6 +485,26 @@ impl MmbLoadOrigins {
     }
 }
 
+/// Where the player stands for the placement loads. The player entity appears only after the zone's
+/// floor loads, and until then the session's position stands in: with no origin every placement
+/// of the zone would load. A launcher backdrop has no session, so it keeps no origin and loads whole.
+fn mmb_load_player_pos(
+    entity_pos: Option<Vec3>,
+    arriving: bool,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+) -> Option<Vec3> {
+    let session_pos =
+        |s: &kuluu_snapshot::SceneSnapshot| kuluu_render_core::coords::ffxi_to_bevy(s.self_pos.pos);
+    if arriving {
+        return snapshot.map(session_pos).or(entity_pos);
+    }
+    entity_pos.or_else(|| {
+        snapshot
+            .filter(|s| s.stage == kuluu_snapshot::Stage::InZone)
+            .map(session_pos)
+    })
+}
+
 /// An event camera can look far past the player's load radius, so the view camera is a
 /// second origin while a cutscene runs. In free roam it is not one: for some frames at
 /// zone-in its position is stale, and placements loaded around it stay loaded. An event
@@ -621,13 +641,17 @@ pub fn process_load_mmb_requests(
         return;
     }
 
-    let scene_map = scene
-        .as_deref()
-        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
+    let snapshot = scene.as_deref().map(|scene| &scene.snapshot);
+    let arriving = arrival.is_some_and(|arrival| arrival.is_loading());
+    let scene_map = snapshot.is_some_and(|s| s.event_scene_zone.is_some());
     let origins = mmb_load_origins(
         scene_map,
         cutscene.is_some_and(|mode| mode.active),
-        self_q.single().ok().map(|t| t.translation()),
+        mmb_load_player_pos(
+            self_q.single().ok().map(|t| t.translation()),
+            arriving,
+            snapshot,
+        ),
         view_q.single().ok().map(|t| t.translation()),
     );
     if !mmb_repass_needed(
@@ -674,7 +698,7 @@ pub fn process_load_mmb_requests(
         }
     };
 
-    let pace = MmbLoadPace::new(arrival.is_some_and(|arrival| arrival.is_loading()));
+    let pace = MmbLoadPace::new(arriving);
     let mut spawned = 0usize;
     let mut retained: std::collections::VecDeque<LoadMmbRequest> =
         std::collections::VecDeque::with_capacity(queue.pending.len());
@@ -1191,9 +1215,9 @@ fn mesh_debug_bundle(
 #[cfg(test)]
 mod tests {
     use super::{
-        mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins, mmb_repass_needed,
-        submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest, MmbLoadOrigins,
-        MmbLoadPace, MmbLoadRadii, MMB_REEVAL_MOVE_YALMS,
+        mmb_dist_sq_xz, mmb_load_order_key, mmb_load_origins, mmb_load_player_pos,
+        mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
+        MmbLoadOrigins, MmbLoadPace, MmbLoadRadii, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
@@ -1213,6 +1237,34 @@ mod tests {
         let (hidden, shown) = (MmbLoadPace::new(true), MmbLoadPace::new(false));
         assert!(hidden.spawn_budget >= 8 * shown.spawn_budget);
         assert!(hidden.max_in_flight > shown.max_in_flight);
+    }
+
+    #[test]
+    fn an_arrival_gates_placements_before_the_player_entity_exists() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            ..default()
+        };
+        snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+            x: 383.0,
+            y: 272.0,
+            z: 41.7,
+        };
+        let session = kuluu_render_core::coords::ffxi_to_bevy(snapshot.self_pos.pos);
+        let old_zone = Some(Vec3::new(-900.0, 0.0, 900.0));
+        let pos = mmb_load_player_pos;
+        assert_eq!(pos(None, true, Some(&snapshot)), Some(session));
+        assert_eq!(pos(None, false, Some(&snapshot)), Some(session));
+        assert_eq!(pos(old_zone, true, Some(&snapshot)), Some(session));
+        assert_eq!(pos(old_zone, false, Some(&snapshot)), old_zone);
+
+        let far = zone_placement_at(session + Vec3::X * 5_000.0);
+        let origins = player_at(pos(None, true, Some(&snapshot)));
+        assert!(mmb_load_order_key(&far, origins, RADII) > 1.0);
+
+        // The launcher backdrop.
+        snapshot.stage = kuluu_snapshot::Stage::default();
+        assert_eq!(pos(None, false, Some(&snapshot)), None);
     }
 
     #[test]

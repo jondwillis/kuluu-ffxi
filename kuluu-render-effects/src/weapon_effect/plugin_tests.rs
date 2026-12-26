@@ -20,6 +20,7 @@ fn effects(main: bool, sub: bool) -> WeaponEffects {
     WeaponEffects {
         main: main.then(|| routines(WeaponHand::Main)),
         sub: sub.then(|| routines(WeaponHand::Sub)),
+        idle: Vec::new(),
     }
 }
 

@@ -7,6 +7,7 @@ use kuluu_snapshot::{
 use super::column::ObjectiveColumn;
 use super::countdown::{now_unix_ms, CountdownBox};
 use super::progress::ProgressBlock;
+use super::ObjectiveCountdownShown;
 use super::*;
 use crate::hud::gauge::GaugeFill;
 use kuluu_render_core::snapshot::SceneState;
@@ -103,6 +104,24 @@ fn the_box_opens_above_the_rows_and_closes_with_its_flag() {
 }
 
 #[test]
+fn the_box_publishes_whether_it_is_up() {
+    let mut app = app(ObjectiveUtilityPlugins);
+    let up = |app: &App| app.world().resource::<ObjectiveCountdownShown>().0;
+    show(&mut app, ObjectiveView::default());
+    assert!(!up(&app));
+    show(
+        &mut app,
+        ObjectiveView {
+            countdown: countdown(100),
+            ..default()
+        },
+    );
+    assert!(up(&app));
+    show(&mut app, ObjectiveView::default());
+    assert!(!up(&app));
+}
+
+#[test]
 fn the_scoreboard_names_both_sides_and_the_override() {
     let mut app = app(ObjectiveUtilityPlugins);
     app.insert_resource(super::progress::ObjectiveSideNames(Some(
@@ -153,6 +172,10 @@ fn each_member_can_be_omitted_alone() {
         0,
         "no member draws it"
     );
+    assert!(without_box
+        .world()
+        .get_resource::<ObjectiveCountdownShown>()
+        .is_none());
 
     let mut without_rows = app(ObjectiveUtilityPlugins
         .build()

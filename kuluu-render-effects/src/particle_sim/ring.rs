@@ -142,6 +142,9 @@ pub(super) fn collect(
     out.push_element(
         RingElementKind::Ring,
         transparent_sort_bias(&g.def, 0),
+        // The measured ring, ge34, has no offset. A ring with one was not measured, so it keeps
+        // its true depth.
+        0.0,
         triangles,
     );
 }

@@ -6,8 +6,9 @@
 //!
 //! `hidden` is true for a line the Chat Filters policy, Damage Display or the Term Filter keeps out
 //! of the visible log. A driver reads it to check a filter row without a screenshot.
-//! A battle-log entry held for its caster's damage callback is hidden too. Its release prints a
-//! copy as a toast, so a count of drawn lines skips hidden lines.
+//! A battle-log entry held for its caster's damage callback is not listed where it arrived, so the
+//! lines with `hidden` false are the drawn log, one for one. Its release prints a copy, which is
+//! listed; its seq is after the lines that printed while it waited.
 //!
 //! `mode` is the retail log mode number, so a driver can pin lines such as modes 20 and 21. A game
 //! message carries its mode. A chat channel maps to the mode the reference printed it under in
@@ -58,6 +59,8 @@ fn log_mode(line: &ChatLine, own: bool) -> Option<u16> {
 pub(super) struct Toasts<'a> {
     pub lines: &'a [ChatLine],
     pub pushed: u64,
+    /// Absolute history indices of the session lines the battle-log hold took.
+    pub held: Option<&'a std::collections::BTreeSet<u64>>,
 }
 
 /// Session lines and toasts in panel order, each with its seq, hidden flag and
@@ -74,14 +77,20 @@ fn merged<'a>(
     let session = &snapshot.chat;
     let (mut i, mut j) = (0usize, 0usize);
     let mut out = Vec::with_capacity(session.len() + toasts.lines.len());
+    let mut position = 0u64;
     while i < session.len() || j < toasts.lines.len() {
         let take_session = j >= toasts.lines.len()
             || (i < session.len()
                 && snapshot.chat_base_seq + (i as u64) < toasts.lines[j].local_seq);
-        let seq = base + out.len() as u64;
+        // A held line keeps its seq unlisted, so a seq never names two lines.
+        let seq = base + position;
+        position += 1;
         if take_session {
-            let hide = hidden.is_some_and(|set| set.contains(&(snapshot.chat_base_seq + i as u64)));
-            out.push((seq, &session[i], hide, false));
+            let history = snapshot.chat_base_seq + i as u64;
+            if !toasts.held.is_some_and(|set| set.contains(&history)) {
+                let hide = hidden.is_some_and(|set| set.contains(&history));
+                out.push((seq, &session[i], hide, false));
+            }
             i += 1;
         } else {
             out.push((seq, &toasts.lines[j], false, true));
@@ -129,6 +138,7 @@ mod tests {
     const NO_TOASTS: Toasts<'static> = Toasts {
         lines: &[],
         pushed: 0,
+        held: None,
     };
 
     fn line(channel: ChatChannel, text: &str) -> ChatLine {
@@ -217,6 +227,33 @@ mod tests {
     }
 
     #[test]
+    fn a_released_battle_line_is_listed_once_and_two_like_hits_twice() {
+        let hit = || line(ChatChannel::GameMessage { log_mode: Some(20) }, "You hit.");
+        let snapshot = SceneSnapshot {
+            chat_base_seq: 10,
+            chat: vec![hit(), hit(), line(ChatChannel::Say, "filtered")],
+            ..SceneSnapshot::default()
+        };
+        let mut released = [hit(), hit()];
+        for copy in &mut released {
+            copy.local_seq = 13;
+        }
+        let held = std::collections::BTreeSet::from([10, 11]);
+        let hidden = std::collections::BTreeSet::from([10, 11, 12]);
+        let toasts = Toasts {
+            lines: &released,
+            pushed: 2,
+            held: Some(&held),
+        };
+        let reading = response(Some(&snapshot), Some(&hidden), toasts, 0, 50);
+        assert_eq!(seqs(&reading), [12, 13, 14]);
+        let out = reading["lines"].as_array().unwrap();
+        assert_eq!(out[0]["hidden"], true, "a filtered line stays listed");
+        assert_eq!(out[1]["text"], "You hit.");
+        assert_eq!(out[2]["text"], "You hit.");
+    }
+
+    #[test]
     fn since_and_limit_select_the_newest_lines() {
         let snapshot = snapshot();
         assert_eq!(
@@ -247,6 +284,7 @@ mod tests {
         let toasts = Toasts {
             lines: &lines,
             pushed: 2,
+            held: None,
         };
         let reading = response(Some(&snapshot), None, toasts, 0, 50);
         assert_eq!(reading["last"], 16);
@@ -280,6 +318,7 @@ mod tests {
         let toasts = Toasts {
             lines: &lines,
             pushed: 4,
+            held: None,
         };
         let out = response(Some(&snapshot), None, toasts, 0, 50);
         let out = out["lines"].as_array().unwrap();

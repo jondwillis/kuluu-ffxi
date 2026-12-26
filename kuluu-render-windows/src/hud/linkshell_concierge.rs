@@ -15,7 +15,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, space, text_size, theme, Length};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, ListCursor};
-use kuluu_snapshot::{ConciergeLanguageView, ConciergeListingRow};
+use kuluu_snapshot::{ConciergeLanguageView, ConciergeListingRow, SelfChatSources};
 
 pub const TITLE: &str = "Linkshells Seeking Members";
 pub const HELP_TITLE: &str = "Linkshell";
@@ -217,16 +217,28 @@ fn cursor_bar(row: &mut ChildSpawnerCommands) {
     row.spawn((bar, node, fill, Visibility::Inherited));
 }
 
-/// The name, language and members-left columns of one list line.
-/// The own listing keeps its colour; the cursor bar marks the cursor row.
-fn name_color(entry: &ConciergeListingRow, row_color: Color) -> Color {
-    if entry.own {
-        theme::OWN_LISTING_NAME
+/// The group id of the item in linkshell slot 1, from the first word of its item data.
+fn worn_group_id(sources: &SelfChatSources) -> Option<u32> {
+    let worn = &sources.linkshells[0];
+    if worn.reference.value.index == 0 || worn.item.value.item_number == 0 {
+        return None;
+    }
+    let bytes = worn.item.value.metadata.current_bytes()?;
+    Some(u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
+}
+
+/// A listing of the linkshell in slot 1 keeps its colour on the cursor row, which the cursor bar
+/// marks. The reference compares group ids and does not read the list header
+/// (docs/linkshell-concierge-own-colour-static-implement-084c-w630-20261226.json).
+fn name_color(entry: &ConciergeListingRow, worn: Option<u32>, row_color: Color) -> Color {
+    if worn == Some(entry.group_id) {
+        theme::WORN_LISTING_NAME
     } else {
         row_color
     }
 }
 
+/// The name, language and members-left columns of one list line.
 fn columns(
     parent: &mut ChildSpawnerCommands,
     name: &str,
@@ -260,6 +272,7 @@ type FilterFilter = (With<FilterPanel>, Without<ListPanel>);
 #[derive(PartialEq)]
 struct Shown {
     rows: Vec<ConciergeListingRow>,
+    worn: Option<u32>,
     cursor: usize,
     list: ListCursor,
 }
@@ -290,6 +303,11 @@ fn update_panels(
     };
     let next = cursor.filter(|_| open).map(|(cursor, list)| Shown {
         rows: scene.snapshot.concierge_listing.clone(),
+        worn: scene
+            .snapshot
+            .self_chat_sources
+            .as_ref()
+            .and_then(worn_group_id),
         cursor,
         list,
     });
@@ -342,7 +360,7 @@ fn update_panels(
                     &entry.name,
                     language_letter(entry.language),
                     &entry.members_left.to_string(),
-                    name_color(entry, color),
+                    name_color(entry, view.worn, color),
                     color,
                 );
             });
@@ -355,6 +373,10 @@ mod tests {
     use super::*;
     use crate::hud::chrome::PanelChrome;
     use kuluu_render_ui::input_mode::DialogCursor;
+    use kuluu_snapshot::{
+        ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
+        ChatSourceValue,
+    };
 
     fn row(slot: u8, language: ConciergeLanguageView) -> ConciergeListingRow {
         ConciergeListingRow {
@@ -364,16 +386,50 @@ mod tests {
             color: 0x0FFF,
             language: Some(language),
             members_left: 3,
-            own: false,
         }
     }
 
+    /// Sources with an item of group `ids[n]` in linkshell slot n + 1; group 0 is an empty slot.
+    fn wearing(ids: [u32; 2]) -> SelfChatSources {
+        const LINKPEARL: u16 = 515;
+        SelfChatSources {
+            self_id: 1,
+            zone_generation: 1,
+            epoch: 1,
+            revision: 1,
+            linkshells: ids.map(|id| {
+                let worn = id != 0;
+                let mut item_data = [0; 24];
+                item_data[..4].copy_from_slice(&id.to_le_bytes());
+                ChatLinkshellSource {
+                    reference: ChatSourceValue::received(ChatLinkshellReference {
+                        container: 0,
+                        index: u8::from(worn),
+                    }),
+                    item: ChatSourceValue::received(ChatLinkshellItem {
+                        item_number: if worn { LINKPEARL } else { 0 },
+                        name: None,
+                        metadata: ChatItemMetadata::Received(item_data),
+                    }),
+                }
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::initialized(0),
+            unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
+        }
+    }
+
+    /// The reference frame draws Surveyls green for a character that wears it, although the
+    /// list header it received is all zero after the sentinel.
     #[test]
-    fn only_the_own_listing_name_takes_its_colour() {
-        let mut own = row(0, ConciergeLanguageView::English);
-        assert_eq!(name_color(&own, theme::TEXT), theme::TEXT);
-        own.own = true;
-        assert_eq!(name_color(&own, theme::TEXT), theme::OWN_LISTING_NAME);
+    fn only_a_listing_of_the_linkshell_in_slot_one_takes_the_worn_colour() {
+        let entry = row(5, ConciergeLanguageView::English);
+        let color = |ids| name_color(&entry, worn_group_id(&wearing(ids)), theme::TEXT);
+        assert_eq!(color([entry.group_id, 0]), theme::WORN_LISTING_NAME);
+        assert_eq!(color([entry.group_id + 1, 0]), theme::TEXT);
+        assert_eq!(color([0, entry.group_id]), theme::TEXT, "slot 2");
+        assert_eq!(worn_group_id(&wearing([0, 0])), None);
     }
 
     #[test]

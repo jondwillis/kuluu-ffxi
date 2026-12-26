@@ -142,6 +142,19 @@ pub struct OccludedCapture {
     drawable_missing: bool,
     burst_enabled: bool,
     hold_until: Option<Instant>,
+    /// A `capture_burst` is running: keep the offscreen route set up between
+    /// its frames. [`capture_burst`] owns the value.
+    capture_burst_hold: bool,
+}
+
+/// Where a `capture_burst` frame requested now would come from.
+#[derive(Debug, Clone)]
+enum BurstRoute {
+    Primary,
+    Offscreen(RenderTarget),
+    /// The window cannot give frames and the cameras have not rendered to the
+    /// capture image yet.
+    Pending,
 }
 
 impl Default for OccludedCapture {
@@ -160,6 +173,7 @@ impl Default for OccludedCapture {
             drawable_missing: false,
             burst_enabled: std::env::var("KULUU_SCREENSHOT_BURST").as_deref() == Ok("1"),
             hold_until: None,
+            capture_burst_hold: false,
         }
     }
 }
@@ -168,6 +182,15 @@ impl OccludedCapture {
     fn owns_target(&self, current: &RenderTarget) -> bool {
         matches!((self.target.as_ref(), current),
             (Some(RenderTarget::Image(expected)), RenderTarget::Image(actual)) if expected == actual)
+    }
+
+    fn burst_route(&self) -> BurstRoute {
+        match (&self.target, self.restore.is_empty()) {
+            (Some(target), false) if self.captured => BurstRoute::Offscreen(target.clone()),
+            (_, false) => BurstRoute::Pending,
+            _ if self.occluded || self.drawable_missing => BurstRoute::Pending,
+            _ => BurstRoute::Primary,
+        }
     }
 
     fn restore_targets(&mut self, cameras: &mut Query<(Entity, &mut RenderTarget), With<Camera>>) {
@@ -271,6 +294,72 @@ fn drawable_missing(handle: &bevy::window::RawHandleWrapper) -> bool {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn probe_missing_drawable(
+    capture: &mut OccludedCapture,
+    primary: &Query<(Entity, &Window), With<PrimaryWindow>>,
+    handles: &Query<&bevy::window::RawHandleWrapper>,
+    images: &mut Assets<Image>,
+) {
+    if let Some((_, window)) = primary
+        .single()
+        .ok()
+        .filter(|(entity, _)| handles.get(*entity).is_ok_and(drawable_missing))
+    {
+        prepare_capture_image(window, capture, images);
+        capture.drawable_missing = true;
+    }
+}
+
+/// The capture image target and the primary window it stands in for, while that
+/// window cannot give pixels itself.
+fn offscreen_target(
+    capture: &OccludedCapture,
+    primary: &Query<(Entity, &Window), With<PrimaryWindow>>,
+) -> Option<(RenderTarget, Entity)> {
+    if !(capture.occluded || capture.drawable_missing) {
+        return None;
+    }
+    let handle = capture.image.clone()?;
+    let (entity, window) = primary.single().ok()?;
+    let target = RenderTarget::Image(ImageRenderTarget {
+        handle,
+        scale_factor: window.scale_factor(),
+    });
+    Some((target, entity))
+}
+
+/// Phase 1 of an offscreen capture: move the window's cameras to the image for
+/// the next frame.
+fn retarget_cameras(
+    capture: &mut OccludedCapture,
+    commands: &mut Commands,
+    cameras: &mut Query<(Entity, &mut RenderTarget), With<Camera>>,
+    ui_markers: &Query<(), With<IsDefaultUiCamera>>,
+    default_ui_camera: Option<Entity>,
+    primary_entity: Entity,
+    target: RenderTarget,
+) {
+    for (entity, mut current) in cameras {
+        let to_primary = match &*current {
+            RenderTarget::Window(WindowRef::Primary) => true,
+            RenderTarget::Window(WindowRef::Entity(e)) => *e == primary_entity,
+            _ => false,
+        };
+        if to_primary {
+            if Some(entity) == default_ui_camera && !ui_markers.contains(entity) {
+                commands.entity(entity).insert(IsDefaultUiCamera);
+                capture.pinned_ui_camera = Some(entity);
+            }
+            capture.restore.push((entity, current.clone()));
+            *current = target.clone();
+        }
+    }
+    capture.target = Some(target);
+    capture.target_window = Some(primary_entity);
+    capture.captured = false;
+}
+
 pub(crate) fn process_screenshot_requests(
     mut events: MessageReader<ScreenshotRequest>,
     mut commands: Commands,
@@ -307,7 +396,8 @@ pub(crate) fn process_screenshot_requests(
         _ => false,
     });
     let target_valid = target_valid && !new_window_camera;
-    let holding = burst && capture.hold_until.is_some_and(|deadline| now < deadline);
+    let holding = capture.capture_burst_hold
+        || burst && capture.hold_until.is_some_and(|deadline| now < deadline);
     if !capture.restore.is_empty() && (!target_valid || (capture.captured && !holding)) {
         capture.restore_targets(&mut cameras.p1());
     }
@@ -338,27 +428,36 @@ pub(crate) fn process_screenshot_requests(
         .p1()
         .iter()
         .any(|(_, target)| matches!(target, RenderTarget::Window(_)));
+    // A burst reads the capture image every frame, so it sets the route up itself.
+    if capture.capture_burst_hold && capture.restore.is_empty() {
+        #[cfg(target_os = "macos")]
+        if !capture.occluded && has_window_camera {
+            probe_missing_drawable(&mut capture, &primary, &handles, &mut images);
+        }
+        if let Some((target, primary_entity)) =
+            offscreen_target(&capture, &primary).filter(|_| has_window_camera)
+        {
+            retarget_cameras(
+                &mut capture,
+                &mut commands,
+                &mut cameras.p1(),
+                &ui_markers,
+                default_ui_camera,
+                primary_entity,
+                target,
+            );
+        }
+    }
     for req in events.read() {
         let path = req.path.clone();
         let display = path.display().to_string();
         let retargeted = !capture.restore.is_empty();
         #[cfg(target_os = "macos")]
         if req.probe_drawable && !capture.occluded && !retargeted && has_window_camera {
-            if let Some((_, window)) = primary
-                .single()
-                .ok()
-                .filter(|(entity, _)| handles.get(*entity).is_ok_and(drawable_missing))
-            {
-                prepare_capture_image(window, &mut capture, &mut images);
-                capture.drawable_missing = true;
-            }
+            probe_missing_drawable(&mut capture, &primary, &handles, &mut images);
         }
-        let offscreen = (capture.occluded || capture.drawable_missing)
-            .then(|| capture.image.clone())
-            .flatten()
-            .zip(primary.single().ok());
-        let Some((handle, (primary_entity, window))) =
-            offscreen.filter(|_| retargeted || has_window_camera)
+        let offscreen = offscreen_target(&capture, &primary);
+        let Some((target, primary_entity)) = offscreen.filter(|_| retargeted || has_window_camera)
         else {
             tracing::debug!(
                 path = %path.display(),
@@ -389,30 +488,16 @@ pub(crate) fn process_screenshot_requests(
             }
             continue;
         };
-        // Phase 1: move the window's cameras to the image for the next frame.
-        let target = RenderTarget::Image(ImageRenderTarget {
-            handle,
-            scale_factor: window.scale_factor(),
-        });
         if capture.restore.is_empty() {
-            for (entity, mut current) in &mut cameras.p1() {
-                let to_primary = match &*current {
-                    RenderTarget::Window(WindowRef::Primary) => true,
-                    RenderTarget::Window(WindowRef::Entity(e)) => *e == primary_entity,
-                    _ => false,
-                };
-                if to_primary {
-                    if Some(entity) == default_ui_camera && !ui_markers.contains(entity) {
-                        commands.entity(entity).insert(IsDefaultUiCamera);
-                        capture.pinned_ui_camera = Some(entity);
-                    }
-                    capture.restore.push((entity, current.clone()));
-                    *current = target.clone();
-                }
-            }
-            capture.target = Some(target.clone());
-            capture.target_window = Some(primary_entity);
-            capture.captured = false;
+            retarget_cameras(
+                &mut capture,
+                &mut commands,
+                &mut cameras.p1(),
+                &ui_markers,
+                default_ui_camera,
+                primary_entity,
+                target.clone(),
+            );
         }
         tracing::debug!(
             path = %path.display(),

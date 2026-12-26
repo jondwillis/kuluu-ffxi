@@ -161,7 +161,7 @@ pub(super) fn handle_check_key(
         return Some(InputMode::World);
     };
     let snap = &scene_state.snapshot;
-    let wares_enabled = check_view::wares_enabled(snap, target_id);
+    let wares_focusable = check_view::wares_focusable(snap, target_id);
 
     for (action, dx, dy) in [
         (Action::NavUp, 0, -1),
@@ -170,7 +170,7 @@ pub(super) fn handle_check_key(
         (Action::NavRight, 1, 0),
     ] {
         if bindings.matches_logical(action, key) {
-            check.move_focus(dx, dy, wares_enabled);
+            check.move_focus(dx, dy, wares_focusable);
             return None;
         }
     }

@@ -45,6 +45,11 @@ const BODY_SIZE: f32 = 13.0;
 const FINE_SIZE: f32 = 11.5;
 const REGIONS: [&str; 2] = ["us", "eu"];
 
+/// The install the user just accepted from a sign-in screen, waiting for that
+/// screen's server entry to record it.
+#[derive(Resource, Default)]
+pub(super) struct ManualInstallPick(pub Option<String>);
+
 #[derive(Component)]
 pub(super) struct DatSetupRoot;
 
@@ -878,6 +883,7 @@ fn try_continue(
     ret: &mut DatSetupReturn,
     next: &mut NextState<LauncherState>,
     dirty: &mut DatSetupUiDirty,
+    pick: &mut ManualInstallPick,
 ) {
     let path = form.path.trim().to_string();
     if !is_valid(&path) {
@@ -890,11 +896,14 @@ fn try_continue(
         return;
     }
 
-    if let Err(e) = ffxi_client::persist(Path::new(&path)) {
-        form.feedback = Some(Err(format!("Could not make that the default install: {e}")));
-        dirty.0 = true;
-        return;
-    }
+    let name = match ffxi_client::persist(Path::new(&path)) {
+        Ok(name) => name,
+        Err(e) => {
+            form.feedback = Some(Err(format!("Could not make that the default install: {e}")));
+            dirty.0 = true;
+            return;
+        }
+    };
 
     let mut store = launcher_store::load();
     if ffxi_client::shell_dat_path().is_some() {
@@ -912,6 +921,9 @@ fn try_continue(
         Ok(root) => {
             tracing::info!(root = %root.root().display(), "DAT gate: install accepted");
             commands.insert_resource(DatGateDone);
+            if ret.0 == Some(LauncherState::Login) {
+                pick.0 = Some(name);
+            }
             go_back(ret, next);
         }
         Err(e) => {
@@ -928,8 +940,16 @@ fn continue_observer(
     mut ret: ResMut<DatSetupReturn>,
     mut next: ResMut<NextState<LauncherState>>,
     mut dirty: ResMut<DatSetupUiDirty>,
+    mut pick: ResMut<ManualInstallPick>,
 ) {
-    try_continue(&mut form, &mut commands, &mut ret, &mut next, &mut dirty);
+    try_continue(
+        &mut form,
+        &mut commands,
+        &mut ret,
+        &mut next,
+        &mut dirty,
+        &mut pick,
+    );
 }
 
 pub(super) fn keyboard_input_system(
@@ -940,6 +960,7 @@ pub(super) fn keyboard_input_system(
     mut next: ResMut<NextState<LauncherState>>,
     mut dirty: ResMut<DatSetupUiDirty>,
     job: Option<Res<ClientJob>>,
+    mut pick: ResMut<ManualInstallPick>,
 ) {
     if job.is_some() {
         return;
@@ -950,7 +971,14 @@ pub(super) fn keyboard_input_system(
         }
         match ev.logical_key {
             Key::Enter => {
-                try_continue(&mut form, &mut commands, &mut ret, &mut next, &mut dirty);
+                try_continue(
+                    &mut form,
+                    &mut commands,
+                    &mut ret,
+                    &mut next,
+                    &mut dirty,
+                    &mut pick,
+                );
                 return;
             }
             Key::Escape if ret.0.is_some() => {

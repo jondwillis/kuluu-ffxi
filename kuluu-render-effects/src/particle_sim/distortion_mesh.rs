@@ -7,6 +7,8 @@ use bevy::prelude::*;
 use ffxi_dat::particle_gen::ParticleMeshKind;
 use kuluu_render_core::element_sort::transparent_sort_bias;
 
+use crate::ffxi_particle_material::halo_depth_shift;
+
 use super::{rebuild_mesh_shifted, CameraView, CelestialClock, LiveGenerator};
 use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, RingVertex};
 
@@ -97,6 +99,7 @@ pub(super) fn collect(
     out.push_element(
         RingElementKind::Mesh,
         transparent_sort_bias(&g.def, 0),
+        halo_depth_shift(&g.def),
         triangles,
     );
 }

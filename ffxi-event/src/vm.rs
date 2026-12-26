@@ -14,6 +14,7 @@ pub use chocobet::{ChocobetKind, ChocobetWindow};
 pub use ranking::{RankingEntry, RankingReply, RankingRequest, RankingView};
 mod model_load;
 mod motion_load;
+mod routine_start;
 pub use model_load::{ModelRequest, ModelResidency};
 pub use motion_load::MotionResidency;
 mod event_timer;
@@ -1318,12 +1319,10 @@ pub struct EventVm {
     step_elapsed: Option<f32>,
     /// Elapsed seconds at `step_inner` entry, kept after `arm_wait` takes `step_elapsed`.
     run_elapsed: f32,
-    /// A 0x45 scheduler (or a twin) ran earlier in this update's run.
-    /// Reference observation (docs/event-wait-arm-after-scheduler-20261215.json):
-    /// a 0x1C WAIT armed in the same run after a 0x45 already reads two frame
-    /// deltas less than its operand; one armed after any other opcode reads one.
-    /// The reference mechanism behind the second delta is not identified yet.
-    scheduler_started_in_run: bool,
+    /// The last routine this run started makes the reference run its event pass twice in this
+    /// frame, so a 0x1C WAIT armed later in the run loses two frame deltas (`routine_start`).
+    event_pass_repeats: bool,
+    routine_starts: routine_start::RoutineStarts,
     update_yielded: bool,
     /// Transport payload metadata; the shared SENDTAG marker owns its instruction gate.
     pending_ack: Option<PendingTag>,
@@ -1886,7 +1885,8 @@ impl EventVm {
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             run_elapsed: 0.0,
-            scheduler_started_in_run: false,
+            event_pass_repeats: false,
+            routine_starts: Default::default(),
             update_yielded: false,
             pending_ack: None,
             a7_result: 0,
@@ -2882,21 +2882,21 @@ impl EventVm {
         self.pending_ack = Some(tag);
     }
 
-    /// `charge_after_scheduler` is true only for 0x1C: the record behind
-    /// [`Self::scheduler_started_in_run`] covers 0x1C alone, so 0x6F keeps
-    /// one delta until a record covers it.
+    /// `charge_repeated_pass` is true only for 0x1C: the measured sites behind
+    /// [`Self::event_pass_repeats`] cover 0x1C alone, so 0x6F keeps one delta
+    /// until a record covers it.
     fn arm_wait(
         &mut self,
         initial: impl FnOnce(&Self) -> f32,
         advance: usize,
-        charge_after_scheduler: bool,
+        charge_repeated_pass: bool,
     ) -> StepResult {
         let mut remaining = self.task_wait_remaining();
         if remaining < 0.0 {
             remaining = initial(self);
         }
         if let Some(elapsed) = self.step_elapsed.take() {
-            let deltas = if charge_after_scheduler && self.scheduler_started_in_run {
+            let deltas = if charge_repeated_pass && self.event_pass_repeats {
                 2.0
             } else {
                 1.0
@@ -3470,7 +3470,8 @@ impl EventVm {
         self.pending_action_starts.clear();
         self.pending_move_starts.clear();
         self.parked_on_request = false;
-        self.scheduler_started_in_run = false;
+        self.event_pass_repeats = false;
+        self.routine_starts.begin_update();
         if self.finished {
             return self.finish_result();
         }
@@ -4052,6 +4053,7 @@ impl EventVm {
                         // plays only when the actor's own resources hold `key`,
                         // which the VM cannot know, so it arms no hold.
                         if accepted {
+                            self.event_pass_repeats = false;
                             self.pending_action_starts
                                 .push((self.resolve_hold_actor(actor1), key));
                         }
@@ -4226,6 +4228,7 @@ impl EventVm {
                     // the drained cue takes over from the bridge.
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), key));
+                    self.event_pass_repeats = false;
                     self.cues.push(EventCue::ActorMotion {
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(SCHEDULOR_ACTOR2_OFS)),
@@ -4245,16 +4248,17 @@ impl EventVm {
                     let file = dat_id_helper(self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0));
                     let actor1 = ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR1_OFS));
                     let tag = self.fourcc_at(LOADEVENTSCHEDULER2_TAG_OFS);
+                    let dat_id = SCHEDULER_DAT_ID_BASE.wrapping_add(file as u32);
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), tag));
                     self.cues.push(EventCue::Scheduler {
-                        dat_id: SCHEDULER_DAT_ID_BASE.wrapping_add(file as u32),
+                        dat_id,
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR2_OFS)),
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
-                    self.scheduler_started_in_run = true;
+                    self.note_routine_start(dat_id, tag);
                     self.advance(op);
                 }
                 // The 0x45 twins: the same helper and layout, but each on its
@@ -4264,19 +4268,19 @@ impl EventVm {
                 OP_SCHED_TWIN_62 | OP_SCHED_TWIN_9F | OP_SCHED_TWIN_BB | OP_SCHED_TWIN_C5
                 | OP_SCHED_TWIN_CD | OP_SCHED_TWIN_D0 | OP_SCHED_TWIN_D5 => {
                     let base = scheduler_twin_base(op).expect("matched a 0x45 twin");
-                    let file = self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0) as u32;
+                    let dat_id = base + self.getworkofs(LOADEVENTSCHEDULER2_FILE_OFS, 0) as u32;
                     let actor1 = ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR1_OFS));
                     let tag = self.fourcc_at(LOADEVENTSCHEDULER2_TAG_OFS);
                     self.pending_action_starts
                         .push((self.resolve_hold_actor(actor1), tag));
                     self.cues.push(EventCue::Scheduler {
-                        dat_id: base + file,
+                        dat_id,
                         actor1,
                         actor2: ActorLookup(self.eventgetcode2(LOADEVENTSCHEDULER2_ACTOR2_OFS)),
                         tag,
                         duration: self.getworkofs(LOADEVENTSCHEDULER2_DURATION_OFS, 0) as u16,
                     });
-                    self.scheduler_started_in_run = true;
+                    self.note_routine_start(dat_id, tag);
                     self.advance(op);
                 }
                 // 0x50 kills the tag-named action on actor1
@@ -4353,6 +4357,12 @@ impl EventVm {
                     }
                     self.advance(op);
                 }
+                // With an actor that is not loaded, the pinned executable's handlers step
+                // this opcode 6 whatever the sub and do not step 0xD3 at all, so it runs
+                // an operand as an opcode or repeats 0xD3 without end (static read, not
+                // observed). Kuluu keeps the full width for both on purpose, as a
+                // reference defect:
+                // docs/event-vm-list-b-width-check-implement-c399-w21-20261223.json.
                 OP_ACTOR_ROTATION => {
                     if let Some(cue) = self.actor_rotation_cue() {
                         self.cues.push(cue);
@@ -11151,6 +11161,44 @@ mod tests {
             cues_of(OP_WIND_OVERRIDE, &operands, vec![0, 1]),
             [EventCue::WindOverride { base: 0, width: 1 }]
         );
+    }
+
+    /// Whether `actor` is loaded or not, the VM steps the whole instruction.
+    fn assert_width_kept(instruction: &[u8], references: Vec<u32>) {
+        let op = instruction[0];
+        for loaded in [true, false] {
+            let mut data = instruction.to_vec();
+            data.push(OP_END);
+            let mut e = vm(data, references.clone());
+            if loaded {
+                e.set_actor_types(&bridge_types(NPC_SERVER_ID));
+            }
+            assert_eq!(e.actor_resolved(ActorLookup(NPC_SERVER_ID)), loaded);
+            assert_eq!(e.step(), StepResult::Done, "op 0x{op:02X} loaded {loaded}");
+            assert_eq!(
+                e.exec_pointer(),
+                instruction.len(),
+                "op 0x{op:02X} loaded {loaded}"
+            );
+        }
+    }
+
+    /// 0xD8 sub 3, the shape at offset 0x75E of zone 51 event 519.
+    #[test]
+    fn actor_rotation_keeps_its_width_for_an_actor_that_is_not_loaded() {
+        let mut instruction = vec![OP_ACTOR_ROTATION, 3];
+        instruction.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        instruction.extend_from_slice(&REF0);
+        assert_width_kept(&instruction, vec![1024]);
+    }
+
+    /// 0xD3 sub 0, the shape at offset 0x1B12 of zone 25 event 17.
+    #[test]
+    fn op_d3_keeps_its_width_for_an_actor_that_is_not_loaded() {
+        const OP_D3: u8 = 0xD3;
+        let mut instruction = vec![OP_D3, 0];
+        instruction.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        assert_width_kept(&instruction, vec![]);
     }
 
     /// 0x33 acts on the event entity and takes its value from bit 0.

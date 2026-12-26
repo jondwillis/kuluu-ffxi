@@ -35,9 +35,7 @@ pub(super) fn handle(
         }
         s2c::MUSIC => {
             zone_songs.take_packet(sub.data);
-            if sub.data.len() >= 4 {
-                let slot = u16::from_le_bytes([sub.data[0], sub.data[1]]) as u8;
-                let track_id = u16::from_le_bytes([sub.data[2], sub.data[3]]);
+            if let Some((slot, track_id)) = crate::zone_songs::music_packet(sub.data) {
                 tracing::info!(slot, track_id, "0x05F MUSIC packet");
                 let _ = event_tx.send(AgentEvent::MusicChanged { slot, track_id });
             }

@@ -34,6 +34,13 @@ impl PartyNames {
         }
     }
 
+    /// Apply a GROUP_LIST2, which creates an absent record with its name.
+    pub(super) fn add(&mut self, id: u32, has_name: bool) {
+        if has_name {
+            self.named.insert(id, true);
+        }
+    }
+
     pub(super) fn any_nameless(&self) -> bool {
         self.named.values().any(|named| !named)
     }
@@ -56,6 +63,18 @@ mod tests {
         assert!(!names.any_nameless());
         names.table([13, 200]);
         assert!(!names.any_nameless(), "a kept record keeps its name");
+    }
+
+    #[test]
+    fn a_list2_entry_creates_a_named_record() {
+        let mut names = PartyNames::default();
+        names.table([13]);
+        names.add(13, false);
+        assert!(names.any_nameless(), "an empty name is ignored");
+        names.add(13, true);
+        names.add(200, true);
+        names.table([13, 200]);
+        assert!(!names.any_nameless());
     }
 
     #[test]

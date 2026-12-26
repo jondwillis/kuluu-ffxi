@@ -1254,6 +1254,10 @@ pub mod s2c {
 
     pub const GROUP_LIST: u16 = 0x0DD;
 
+    // The GROUP_LIST body layout, but it creates an absent party record and its ZoneNo is the
+    // member's zone (reference observation, synthetic provider). LSB has no sender.
+    pub const GROUP_LIST2: u16 = 0x0E2;
+
     // [`crate::decode::MapGroup`], vendor/server/src/map/packets/s2c/0x0a0_map_group.h.
     pub const MAP_GROUP: u16 = 0x0A0;
 

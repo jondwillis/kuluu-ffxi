@@ -1,0 +1,169 @@
+{
+ "id": "settled-state-transition-reading-implement-084c-w643-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-f6s0.67.122",
+ "source": {
+  "pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "method": "static read of the generated code comments and jump tables, and a chunk scan of every installed DAT; read as evidence only",
+  "class": "read, not observed on screen"
+ },
+ "transition": {
+  "site": "0x1008c6c0, called from 0x1008ec50 on the first loaded frame where the wanted status (+0x16C) differs from the applied status (+0x170)",
+  "skipped_when": "entity +0x120 bit 3 is set, or the model is one of the entity's attached models (0x10085490)",
+  "enter": {
+   "site": "0x1008c9c7",
+   "from": [
+    "0x00"
+   ],
+   "to": [
+    "0x22"
+   ],
+   "stops": [
+    "inte",
+    "eton"
+   ],
+   "starts": "ntoe"
+  },
+  "leave": {
+   "site": "0x1008cbc9",
+   "from": [
+    "0x22"
+   ],
+   "to": [
+    "0x00",
+    "0x04",
+    "0x05",
+    "0x07",
+    "0x21",
+    "0x55"
+   ],
+   "stops": [
+    "inte",
+    "ntoe"
+   ],
+   "starts": "eton"
+  },
+  "other_changes": "No ntoe or eton. 0x22 to 1 runs the ntob case and 0x22 to 2 or 3 runs the death case.",
+  "build": "0x1008f7fb copies the wanted status into the applied one, so an actor first seen or rebuilt in 0x22 runs init and inte (0x1008c551) and no transition.",
+  "actor_kind": "Neither case tests the actor kind."
+ },
+ "dats": {
+  "columns": [
+   "file_id",
+   "path",
+   "npc_model"
+  ],
+  "rows": [
+   [
+    1354,
+    "ROM/3/28.DAT",
+    54
+   ],
+   [
+    1622,
+    "ROM/136/9.DAT",
+    322
+   ],
+   [
+    1623,
+    "ROM/136/10.DAT",
+    323
+   ],
+   [
+    1624,
+    "ROM/136/11.DAT",
+    324
+   ],
+   [
+    1625,
+    "ROM/154/107.DAT",
+    325
+   ],
+   [
+    2109,
+    "ROM/7/90.DAT",
+    809
+   ],
+   [
+    2110,
+    "ROM/7/91.DAT",
+    810
+   ],
+   [
+    2260,
+    "ROM/8/113.DAT",
+    960
+   ],
+   [
+    2261,
+    "ROM/92/101.DAT",
+    961
+   ],
+   [
+    2262,
+    "ROM/92/102.DAT",
+    962
+   ],
+   [
+    2265,
+    "ROM/174/64.DAT",
+    965
+   ],
+   [
+    2266,
+    "ROM/184/21.DAT",
+    966
+   ],
+   [
+    2267,
+    "ROM/220/40.DAT",
+    967
+   ],
+   [
+    2268,
+    "ROM/220/41.DAT",
+    968
+   ],
+   [
+    2269,
+    "ROM/241/93.DAT",
+    969
+   ],
+   [
+    2273,
+    "ROM/119/80.DAT",
+    973
+   ],
+   [
+    2274,
+    "ROM/119/81.DAT",
+    974
+   ],
+   [
+    5023,
+    "ROM/16/85.DAT",
+    null
+   ],
+   [
+    51840,
+    "ROM4/2/17.DAT",
+    1545
+   ],
+   [
+    52720,
+    "ROM/286/103.DAT",
+    2425
+   ],
+   [
+    52721,
+    "ROM/372/19.DAT",
+    2426
+   ]
+  ],
+  "note": "5023 has no skeleton chunk and no NPC model id. The sampled chest models (960, 961, 965, 966, 2425) fade the actor to alpha 0 over 90 frames in ntoe and back in eton (stage 0x29). 322 opens and closes with op0?, op1? and clo?."
+ },
+ "open": [
+  "No paired run has shown the two transitions yet."
+ ]
+}

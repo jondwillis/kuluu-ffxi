@@ -31756,6 +31756,65 @@
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "sandoria-mandragora-mania-ev3628-z230",
+      "kind": "packet-injection",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-7ox.1",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x032",
+        "name": "GP_SERV_COMMAND_EVENT",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 17719836
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 540
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "EventNum",
+            "value": 230
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "EventPara",
+            "value": 3628
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "Mode",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "EventNum2",
+            "value": 230
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "EventPara2",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x032_event.h (LSB, GPL). Event and actor: docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json.",
+      "values_note": "Actor 17719836 as the event NPC is inferred from the event DAT: only its block holds event 3628's code. Mode 0 is a trial choice.",
+      "limits": "Starts the client event only. The server holds no event, so it ignores the end. No minigame state or event parameters."
     }
   ],
   "gaps": [
