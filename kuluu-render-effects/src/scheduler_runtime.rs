@@ -439,6 +439,7 @@ enum PendingActionDispatch {
         /// ([`ActiveScheduler::marked_without_action_request`]).
         no_action_request: bool,
     },
+    LateFileRoutine(LateFileRoutine),
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
     /// clips may also come from container B: a Tpc routine (the LOADEXTSCHEDULER cue,
     /// ffxi-event/src/cue.rs), or an s2c 0x03A type 6 or 9 cast. B's clips join A's assets
@@ -457,6 +458,54 @@ enum PendingActionDispatch {
         /// False when the routine's flinch stages play no clip (an s2c 0x03A action request).
         flinch: bool,
     },
+}
+
+/// A routine of an actor's own model file that began `frames` ago
+/// ([`ActiveScheduler::started_at_frame`]).
+#[cfg(not(target_arch = "wasm32"))]
+struct LateFileRoutine {
+    actor_id: u32,
+    routine: [u8; 4],
+    frames: u32,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl LateFileRoutine {
+    /// Queues the routine on its actor, if the actor is tracked and the file holds it.
+    fn queue(
+        self,
+        parsed: &ParsedActionDat,
+        tracked: &kuluu_render_actors::scene::TrackedEntities,
+        q_children: &Query<&Children>,
+        q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+        global: Option<&GlobalEffectDir>,
+        q_scheds: &mut Query<&mut ActiveSchedulers>,
+        pending_inserts: &mut HashMap<Entity, Vec<ActiveScheduler>>,
+        commands: &mut Commands,
+    ) {
+        let Some(&actor) = tracked.by_id.get(&self.actor_id) else {
+            return;
+        };
+        let Some(active) = flatten_file_routine(
+            &parsed.schedulers,
+            &self.routine,
+            actor,
+            q_children,
+            q_actors,
+            global,
+        ) else {
+            return;
+        };
+        queue_routine_on_actor(
+            parsed,
+            active.started_at_frame(self.frames, &parsed.assets),
+            actor,
+            Some(actor),
+            q_scheds,
+            pending_inserts,
+            commands,
+        );
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -506,6 +555,25 @@ impl ActionDatCache {
                 motion_key: None,
                 no_action_request: false,
             },
+        );
+    }
+
+    /// [`Self::start_file_routine`] for a routine that began `frames` ago, such as the arrival
+    /// of a ferry that was docked when the client entered the zone.
+    pub fn start_file_routine_late(
+        &mut self,
+        file_id: u32,
+        actor_id: u32,
+        routine: [u8; 4],
+        frames: u32,
+    ) {
+        self.defer(
+            file_id,
+            PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                actor_id,
+                routine,
+                frames,
+            }),
         );
     }
 
@@ -1637,6 +1705,16 @@ pub fn poll_action_dat_tasks(
                     );
                 }
             }
+            PendingActionDispatch::LateFileRoutine(late) => late.queue(
+                &parsed,
+                &tracked,
+                &q_children,
+                &q_actors,
+                global.as_deref(),
+                &mut q_scheds,
+                &mut pending_inserts,
+                &mut commands,
+            ),
             PendingActionDispatch::TpcRoutine {
                 actor_id,
                 target_id,
@@ -11778,6 +11856,25 @@ mod tests {
                 if routine == b"seq1"
         ));
         assert!(cache.tasks.contains_key(&31_000));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_late_file_routine_request_keeps_its_age() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut cache = ActionDatCache::default();
+        cache.start_file_routine_late(31_000, 0x0100_0001, *b"seq0", 3000);
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(
+                31_000,
+                PendingActionDispatch::LateFileRoutine(LateFileRoutine {
+                    actor_id: 0x0100_0001,
+                    routine,
+                    frames: 3000,
+                })
+            )] if routine == b"seq0"
+        ));
     }
 
     /// `adopt_action_dat_root` and `poll_action_main_dll` only reach a real client through
