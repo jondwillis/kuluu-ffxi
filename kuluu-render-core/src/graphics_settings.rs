@@ -399,8 +399,9 @@ impl ParityValue for CharacterRenderPath {
 }
 
 /// Texture magnification/minification filtering for zone & model textures.
-/// `Vanilla` is bilinear with no mip chain and no anisotropy; each `Aniso*`
-/// level adds both mips and anisotropic filtering (see `mipmaps`).
+/// `Vanilla` is one level with no anisotropy: zone textures minify by point as
+/// the reference does, everything else is bilinear. Each `Aniso*` level adds
+/// both mips and anisotropic filtering (see `mipmaps`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextureFiltering {
     #[default]
@@ -445,8 +446,8 @@ impl TextureFiltering {
         }
     }
 
-    /// `Vanilla` is bilinear with no mip chain (pixel-faithful to XIM); the
-    /// anisotropic levels add mips so anisotropy has levels to sample.
+    /// `Vanilla` has no mip chain; the anisotropic levels add mips so anisotropy
+    /// has levels to sample.
     pub const fn mipmaps(self) -> bool {
         !matches!(self, TextureFiltering::Vanilla)
     }
@@ -2536,9 +2537,9 @@ pub fn register_owner(app: &mut App, lever: EnhancedLever) {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TextureQuality {
-    /// Generate a mip chain. XIM uploads only mip 0 (bilinear, no mips); mips
-    /// trade a little sharpness for less distance shimmer. Off => a single level,
-    /// pixel-faithful to XIM.
+    /// Generate a mip chain. The reference baseline uploads one zone texture
+    /// level (docs/zone-render-gap-research-20261202.md, item 3); mips trade
+    /// that level's distance shimmer for a softer far field.
     pub mipmaps: bool,
     /// `1` disables anisotropic filtering. Anisotropy only helps with mips.
     pub anisotropy: u16,
