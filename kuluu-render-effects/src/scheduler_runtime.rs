@@ -4062,14 +4062,14 @@ pub struct CastRoutine {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReadyRoutine(pub [u8; 4]);
 
-/// What one category 7 or 11 event plays, in order, and the FourCC it leaves stored.
+/// What one readying event plays, in order, and the FourCC it leaves stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct ReadyRoutinePlan {
     routines: [Option<[u8; 4]>; 2],
     store: Option<[u8; 4]>,
 }
 
-/// `start` is the category 7 FourCC, or `None` for the category 11 finish.
+/// `start` is the category 7 FourCC, or `None` for a finish.
 fn ready_routine_plan(
     stored: Option<[u8; 4]>,
     start: Option<ffxi_vocab::magic::MagicRoutine>,
@@ -4094,6 +4094,31 @@ fn ready_routine_plan(
 /// (`cate` becomes `stte`), as FFXiMain.dll 30261102_0 VA 0x10085450 builds it.
 fn ready_stop_routine(ready: [u8; 4]) -> [u8; 4] {
     [b's', b't', ready[2], ready[3]]
+}
+
+/// Whether an action of this category ends the actor's stored ready. FFXiMain.dll 30261102_0 sends
+/// every finish category to one actor method (switch VA 0x1009E575, vtable +0x2C0 = VA 0x100A9230),
+/// whose effect-load callback clears the FourCC and plays its stop (VA 0x100A8FE7). The melee and
+/// ranged results take another method and keep the ready. A mob skill the server cancels as out of
+/// range arrives as a magic finish.
+#[cfg(not(target_arch = "wasm32"))]
+fn finishes_a_ready(action_kind: u8) -> bool {
+    use ffxi_proto::melee::{
+        CATEGORY_ABILITY_FINISH, CATEGORY_DANCE_FINISH, CATEGORY_ITEM_FINISH,
+        CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH,
+        CATEGORY_RUN_FINISH, CATEGORY_SKILL_FINISH,
+    };
+    matches!(
+        action_kind,
+        CATEGORY_SKILL_FINISH
+            | CATEGORY_MAGIC_FINISH
+            | CATEGORY_ITEM_FINISH
+            | CATEGORY_ABILITY_FINISH
+            | CATEGORY_MOB_SKILL_FINISH
+            | CATEGORY_PET_SKILL_FINISH
+            | CATEGORY_DANCE_FINISH
+            | CATEGORY_RUN_FINISH
+    )
 }
 
 /// Ends a cast routine: drops its pending stages, so none spawns a generator afterwards, and stops
@@ -4132,8 +4157,8 @@ fn end_cast_routine(
 // VA 0x1009E5A8): the actor's own DATs first, then the global effect directory. A monster's `cate`
 // reaches the global `nerm` ready sparks that way. A `ca??` start first stops a still-stored ready;
 // an `sp??` interrupt plays its own routine (`spte` stops the sparks) and leaves the stored FourCC;
-// the mob-skill finish (category 11) plays the stop routine and clears it (VA 0x100A8FE7). Item,
-// ability and ranged starts (9, 10, 12) share that reference path but are not routed here yet.
+// a finish plays the stop routine and clears it (`finishes_a_ready`). Item, ability and ranged
+// starts (9, 10, 12) share that reference path but are not routed here yet.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_cast_routine_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -4159,6 +4184,8 @@ pub fn dispatch_cast_routine_started(
     }
     // A quick cast starts and finishes in one batch, before the CastRoutine insert lands.
     let mut started_now: HashMap<Entity, [u8; 4]> = HashMap::new();
+    // The same holds for a ready and its ReadyRoutine insert.
+    let mut ready_now: HashMap<Entity, Option<[u8; 4]>> = HashMap::new();
     for ev in events.recent.iter().rev().take(new_count).rev() {
         let kuluu_snapshot::ViewerEvent::ActionStarted {
             actor_id,
@@ -4170,22 +4197,68 @@ pub fn dispatch_cast_routine_started(
         else {
             continue;
         };
-        use ffxi_proto::melee::{
-            CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_START,
-        };
+        use ffxi_proto::melee::{CATEGORY_MAGIC_FINISH, CATEGORY_SKILL_START};
         let routed = matches!(
             action_kind,
-            kuluu_render_actors::ffxi_actor_render::MAGIC_START_CATEGORY
-                | CATEGORY_MAGIC_FINISH
-                | CATEGORY_SKILL_START
-                | CATEGORY_MOB_SKILL_FINISH
-        );
+            kuluu_render_actors::ffxi_actor_render::MAGIC_START_CATEGORY | CATEGORY_SKILL_START
+        ) || finishes_a_ready(action_kind);
         if !routed {
             continue;
         }
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
+        if action_kind == CATEGORY_SKILL_START || finishes_a_ready(action_kind) {
+            let stored = ready_now
+                .get(&actor_entity)
+                .copied()
+                .unwrap_or_else(|| q_ready.get(actor_entity).ok().map(|r| r.0));
+            // A category 7 cmd_arg that is no `ca??`/`sp??` FourCC names nothing to play.
+            let start = if action_kind == CATEGORY_SKILL_START {
+                match ffxi_vocab::magic::magic_start_routine(action_id) {
+                    Some(m) => Some(m),
+                    None => continue,
+                }
+            } else {
+                None
+            };
+            let plan = ready_routine_plan(stored, start);
+            if plan.routines.iter().any(Option::is_some) || plan.store != stored {
+                if let Some(actor_routines) =
+                    actor_render_routines(actor_entity, &q_children, &q_render)
+                {
+                    let target = target_id.and_then(|id| tracked.by_id.get(&id).copied());
+                    let mut lookup = RoutineLookup::new().with_actor(actor_routines);
+                    if let Some(g) = global.as_ref() {
+                        lookup = lookup.with_dat(&g.schedulers);
+                    }
+                    for name in plan.routines.iter().flatten() {
+                        if let Some(active) = ActiveScheduler::effects_only(&lookup, name) {
+                            enqueue_routine(
+                                &mut commands,
+                                actor_entity,
+                                active.with_target(target),
+                            );
+                        }
+                    }
+                }
+                ready_now.insert(actor_entity, plan.store);
+                match plan.store {
+                    Some(ready) => {
+                        commands
+                            .entity(actor_entity)
+                            .try_insert(ReadyRoutine(ready));
+                    }
+                    None => {
+                        commands.entity(actor_entity).remove::<ReadyRoutine>();
+                    }
+                }
+            }
+            // A magic finish also ends the actor's own cast below; the other categories are done.
+            if action_kind != CATEGORY_MAGIC_FINISH {
+                continue;
+            }
+        }
         if action_kind == CATEGORY_MAGIC_FINISH {
             let started = started_now
                 .remove(&actor_entity)
@@ -4199,50 +4272,6 @@ pub fn dispatch_cast_routine_started(
                     &mut sim,
                     &mut commands,
                 );
-            }
-            continue;
-        }
-        if matches!(
-            action_kind,
-            CATEGORY_SKILL_START | CATEGORY_MOB_SKILL_FINISH
-        ) {
-            let target = target_id.and_then(|id| tracked.by_id.get(&id).copied());
-            let stored = q_ready.get(actor_entity).ok().map(|r| r.0);
-            // A category 7 cmd_arg that is no `ca??`/`sp??` FourCC names nothing to play.
-            let start = if action_kind == CATEGORY_SKILL_START {
-                match ffxi_vocab::magic::magic_start_routine(action_id) {
-                    Some(m) => Some(m),
-                    None => continue,
-                }
-            } else {
-                None
-            };
-            let plan = ready_routine_plan(stored, start);
-            if plan.routines.iter().all(Option::is_none) && plan.store == stored {
-                continue;
-            }
-            if let Some(actor_routines) =
-                actor_render_routines(actor_entity, &q_children, &q_render)
-            {
-                let mut lookup = RoutineLookup::new().with_actor(actor_routines);
-                if let Some(g) = global.as_ref() {
-                    lookup = lookup.with_dat(&g.schedulers);
-                }
-                for name in plan.routines.iter().flatten() {
-                    if let Some(active) = ActiveScheduler::effects_only(&lookup, name) {
-                        enqueue_routine(&mut commands, actor_entity, active.with_target(target));
-                    }
-                }
-            }
-            match plan.store {
-                Some(ready) => {
-                    commands
-                        .entity(actor_entity)
-                        .try_insert(ReadyRoutine(ready));
-                }
-                None => {
-                    commands.entity(actor_entity).remove::<ReadyRoutine>();
-                }
             }
             continue;
         }
@@ -14155,6 +14184,60 @@ mod tests {
         let plan = ready_routine_plan(Some(*b"cate"), start);
         assert_eq!(plan.routines, [Some(*b"stte"), Some(*b"cabk")]);
         assert_eq!(plan.store, Some(*b"cabk"));
+    }
+
+    #[test]
+    fn every_finish_category_ends_a_ready_and_no_start_or_swing_does() {
+        for category in [3, 4, 5, 6, 11, 13, 14, 15] {
+            assert!(finishes_a_ready(category), "finish {category}");
+        }
+        for category in [1, 2, 7, 8, 9, 10, 12] {
+            assert!(!finishes_a_ready(category), "not a finish {category}");
+        }
+    }
+
+    // A mob skill the server cancels as out of range arrives as a magic finish from the mob.
+    #[test]
+    fn a_magic_finish_ends_the_stored_ready_and_a_swing_keeps_it() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<crate::particle_sim::ParticleSimulator>()
+            .init_resource::<kuluu_render_actors::ffxi_actor_render::SpellSuffixCache>()
+            .insert_resource(kuluu_render_actors::ffxi_actor_render::ActorDatRoot(None))
+            .add_systems(Update, dispatch_cast_routine_started);
+        let actor = app.world_mut().spawn(ReadyRoutine(*b"cate")).id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, actor);
+        push_item_action(&mut app, ffxi_proto::melee::CATEGORY_BASIC_ATTACK, 0, 0);
+        app.update();
+        assert!(app.world().entity(actor).contains::<ReadyRoutine>());
+        push_item_action(&mut app, ffxi_proto::melee::CATEGORY_MAGIC_FINISH, 0, 0);
+        app.update();
+        assert!(!app.world().entity(actor).contains::<ReadyRoutine>());
+    }
+
+    #[test]
+    fn a_ready_and_its_finish_in_one_batch_leave_nothing_stored() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<kuluu_render_actors::scene::TrackedEntities>()
+            .init_resource::<crate::particle_sim::ParticleSimulator>()
+            .init_resource::<kuluu_render_actors::ffxi_actor_render::SpellSuffixCache>()
+            .insert_resource(kuluu_render_actors::ffxi_actor_render::ActorDatRoot(None))
+            .add_systems(Update, dispatch_cast_routine_started);
+        let actor = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, actor);
+        let start = ffxi_proto::melee::CATEGORY_SKILL_START;
+        push_item_action(&mut app, start, u32::from_le_bytes(*b"cate"), 0);
+        push_item_action(&mut app, ffxi_proto::melee::CATEGORY_SKILL_FINISH, 0, 0);
+        app.update();
+        assert!(!app.world().entity(actor).contains::<ReadyRoutine>());
     }
 
     #[test]
