@@ -244,6 +244,19 @@ pub struct NativeRunArgs {
     pub mute: bool,
 }
 
+/// Appends the trial harness's `KULUU_TRIAL_TITLE_TAG`, the hands-off cue of
+/// `scripts/run-client.py --focus`, to a window title.
+fn window_title(base: String) -> String {
+    tagged_title(base, std::env::var("KULUU_TRIAL_TITLE_TAG").ok().as_deref())
+}
+
+fn tagged_title(base: String, tag: Option<&str>) -> String {
+    match tag.map(str::trim).filter(|tag| !tag.is_empty()) {
+        Some(tag) => format!("{base} [{tag}]"),
+        None => base,
+    }
+}
+
 /// The reference marks the selected actor with its arrow only: no ground ring
 /// and no white material pulse (docs/target-status-paired-observations-20261120.json).
 /// The baseline keeps the full retail map and compass. The minimap widget and top-down map are enhancements.
@@ -401,7 +414,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
     let mut plugins = DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: format!("kuluu — {server}"),
+            title: window_title(format!("kuluu — {server}")),
             name: Some(app_icon::APP_ID.into()),
             resolution: resolution.into(),
             mode: window_mode,
@@ -1370,6 +1383,23 @@ mod dat_root_wiring_tests {
         assert!(
             Arc::ptr_eq(&actor_root, &root),
             "load_pc/load_npc must share the launcher's root, not open their own"
+        );
+    }
+}
+
+#[cfg(test)]
+mod window_title_tests {
+    use super::tagged_title;
+
+    #[test]
+    fn window_title_takes_the_trial_tag_only_when_one_is_set() {
+        let base = || "kuluu — 127.0.0.1".to_owned();
+        for tag in [None, Some(""), Some("  ")] {
+            assert_eq!(tagged_title(base(), tag), base());
+        }
+        assert_eq!(
+            tagged_title(base(), Some(" trial: hands off ")),
+            "kuluu — 127.0.0.1 [trial: hands off]"
         );
     }
 }
