@@ -1,0 +1,35 @@
+{
+  "beads": ["kuluu-next-zdd.134", "kuluu-next-zdd.135"],
+  "actor": "implement-084c-w527",
+  "date": "2026-12-25",
+  "reference": {"name": "xi-on-anything", "pin": "4cb22de1", "game": "30261102_0"},
+  "reference_record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json",
+  "kuluu": {"build": "b6f58ce1c (stage 12)", "profile": "baseline menu profile, 15 FPS, Surveysixr (charid 20), Southern San d'Oria (-110,0,-55)", "server": "private local server slot 3 (--why db); search port relayed 57933 to 57032 and logged"},
+  "fixture": "Private database only, removed at release: Linkpearl (515, linkshell 7) in char_equip slot 17 beside linkshell 5 in slot 16; unity_leader 1 for the Unity reading only.",
+  "evidence": "artifacts/implement-084c-w527/search/ (frames, search_kuluu.log, relay.py, dec.py)",
+  "request_bytes": {
+    "record_cases": 46,
+    "equal": 46,
+    "different": 0,
+    "reference_log_distinct_type_and_condition": 39,
+    "reference_log_values_missing_from_kuluu": 0,
+    "extra_kuluu_requests": "Kuluu also sent requests from the storage-dim record path and three mis-keyed job choices (Paladin, Dark Knight). None is a record case that differs."
+  },
+  "title_behaviour": {
+    "earlier_conditions_kept": "matched",
+    "choice_closes_refine_menu_to_results_with_17_rows_and_help": "matched",
+    "search_row_choice_starts_a_new_query": "matched",
+    "dim_rows": "matched: Friend and Ballista under area, /sea and View Request lists; Request, Friend and Ballista under Mute List and Find Member",
+    "wrap": "matched: Up on Area goes to Comment, Down on Comment goes to Area",
+    "row_memory": "matched: the menu reopens where the cursor was left, also after Escape",
+    "unity_without_leader": "matched: inert, no request",
+    "unity_with_leader": "matched: opens 'Select a Unity.' (Unity, Pieuje, Ayame, Invincible Shield, Apururu)"
+  },
+  "linkshell_2_row": "matched: enabled with a shell in slot 2, dim without (same character before the slot 2 item loaded); Search Linkshell 0014e608b000000050 and Linkshell 2 0014e6093000000070 equal the record",
+  "record_correction": "The w484 record said the View Request refine drops the held-request condition. Its bytes 003438 carry tag 24 after Job, and Kuluu sends the same bytes. The record text is corrected.",
+  "other_differences_seen": [
+    "Level window numeric mode: Kuluu Down changes the value by 1; rules.dialogs of the w484 record says 5. docs/search-criteria-evidence-implement-2660-w46-20261219.json reads levels 97/98 after single presses. Conflict not resolved.",
+    "Comment category list from the refine menu: Kuluu puts a clipped 'Comment Type' title in the title box; the stored reference frame artifacts/implement-084c-w484/ref/b_comment_sub_ref.png keeps 'Search'."
+  ],
+  "not_compared": ["the main menu behind the /mutelist results"]
+}

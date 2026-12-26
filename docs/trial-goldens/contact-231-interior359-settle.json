@@ -1,0 +1,27 @@
+{
+ "name": "contact-231-interior359-settle",
+ "specs": [
+  "zone_id",
+  "published_self_pose.pos.x",
+  "published_self_pose.pos.y",
+  "published_self_pose.pos.z"
+ ],
+ "loose": false,
+ "tol": 0.003,
+ "note": "Settle in Northern San d'Oria interior 359. Setup: GM line !pos 101.33 -0.02 126.8 231, wait 7 s. pos.y is game z; pos.z is height.",
+ "recorded_at": 1798156800,
+ "ref": {
+  "zone_id": 231,
+  "published_self_pose.pos.x": 101.330002,
+  "published_self_pose.pos.y": 126.800003,
+  "published_self_pose.pos.z": -0.0216525
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/linked-contact-kuluu-check-implement-084c-w527-20261225.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}
