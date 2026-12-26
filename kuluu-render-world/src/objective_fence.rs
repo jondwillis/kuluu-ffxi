@@ -5,7 +5,7 @@
 //! `rule`). Spacing and size are screen estimates from reference frames
 //! (docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json).
 //! The colour across a pillar is fitted to reference pixel rows at radius 6, 3
-//! and 10; kuluu-next-hogax holds the calibration.
+//! and 10.
 //!
 //! [`ObjectiveFencePlugin`] owns the ring entity and its cleanup. It only reads
 //! `SceneSnapshot::objective.fence`, which the session sets and clears.
