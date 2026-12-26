@@ -527,6 +527,10 @@
   ],
   "world/selbina-water": [
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"}
+  ],
+  "world/southern-sandoria": [
+   {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
+   {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ]
  }
 }
