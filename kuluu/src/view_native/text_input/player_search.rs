@@ -934,6 +934,7 @@ fn open_results(mode: &mut InputMode, origin: SearchOrigin, window: SearchResult
             stack.push(MenuKind::Search);
             stack.search_results = Some(SearchResultsFocus {
                 direct: true,
+                unity: true,
                 ..window
             });
         }
@@ -1468,7 +1469,9 @@ mod tests {
             panic!("menu");
         };
         assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
-        assert!(stack.search_results.is_some_and(|focus| focus.direct));
+        assert!(stack
+            .search_results
+            .is_some_and(|focus| focus.direct && focus.unity));
         close_results(&mut mode);
         let InputMode::Menu(stack) = &mode else {
             panic!("menu");
