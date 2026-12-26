@@ -1,4 +1,4 @@
-//! Title Config state: the six rows, the values and what each key does.
+//! Title Config state: the five rows, the values and what each key does.
 
 use bevy::prelude::*;
 
@@ -40,18 +40,16 @@ pub(super) enum ConfigRow {
     TitleMusic,
     Volume,
     LogoutDestination,
-    AspectRatio,
     Gamepad,
     Display,
 }
 
 impl ConfigRow {
     /// The reference order, top to bottom.
-    pub(super) const ALL: [Self; 6] = [
+    pub(super) const ALL: [Self; 5] = [
         Self::TitleMusic,
         Self::Volume,
         Self::LogoutDestination,
-        Self::AspectRatio,
         Self::Gamepad,
         Self::Display,
     ];
@@ -61,7 +59,6 @@ impl ConfigRow {
             Self::TitleMusic => "Title Music",
             Self::Volume => "Title Music and Sound Effects Volume",
             Self::LogoutDestination => "Logout Destination",
-            Self::AspectRatio => "Background Aspect Ratio",
             Self::Gamepad => "Gamepad Settings",
             Self::Display => "Display Settings",
         }
@@ -76,7 +73,6 @@ impl ConfigRow {
             Self::Volume => entry::TITLE_VOLUME_HELP,
             Self::LogoutDestination if settings.logout_to_roster => entry::LOGOUT_TO_ROSTER_HELP,
             Self::LogoutDestination => entry::LOGOUT_TO_TITLE_HELP,
-            Self::AspectRatio => entry::ASPECT_RATIO_HELP,
             Self::Gamepad => entry::GAMEPAD_HELP,
             Self::Display => entry::NO_HELP,
         }
@@ -89,9 +85,6 @@ pub(super) enum ConfigEvent {
     None,
     /// A value changed; write it to the store.
     Changed,
-    /// Left (`-1`) or Right (`1`) inside the Background Aspect Ratio slider. The level is
-    /// Config > Misc. 2's, not a title value.
-    StepAspect(i8),
     /// The Gamepad button: show the button assignments.
     OpenGamepad,
     /// The Display button: show the graphics screen.
@@ -116,10 +109,10 @@ impl ConfigCursor {
     }
 
     /// Applies one key. Up and Down stop at the ends. On Title Music, Left and
-    /// Right move the icon cursor and Confirm selects. On the volume and aspect rows,
-    /// Confirm enters and leaves the slider; inside it, Up and Down do nothing
-    /// and Escape leaves the slider only. Unverified lead: whether the
-    /// reference wraps at the ends.
+    /// Right move the icon cursor and Confirm selects. On the volume row, Confirm
+    /// enters and leaves the slider; inside it, Up and Down do nothing and Escape
+    /// leaves the slider only. Unverified lead: whether the reference wraps at
+    /// the ends.
     pub(super) fn apply(&mut self, key: LobbyKey, settings: &mut TitleConfig) -> ConfigEvent {
         if self.editing {
             match key {
@@ -141,7 +134,7 @@ impl ConfigCursor {
                     settings.music = self.music;
                     return ConfigEvent::Changed;
                 }
-                ConfigRow::Volume | ConfigRow::AspectRatio => self.editing = true,
+                ConfigRow::Volume => self.editing = true,
                 ConfigRow::Gamepad => return ConfigEvent::OpenGamepad,
                 ConfigRow::Display => return ConfigEvent::OpenDisplay,
                 _ => {}
@@ -157,7 +150,7 @@ impl ConfigCursor {
                 self.music = next.clamp(0, MUSIC_CHOICES as i16 - 1) as u8;
                 ConfigEvent::None
             }
-            ConfigRow::Volume | ConfigRow::AspectRatio => ConfigEvent::None,
+            ConfigRow::Volume => ConfigEvent::None,
             row => step(row, settings, direction),
         }
     }
@@ -167,7 +160,6 @@ fn step(row: ConfigRow, settings: &mut TitleConfig, direction: i8) -> ConfigEven
     let before = settings.clone();
     match row {
         ConfigRow::Volume => settings.volume = slide(settings.volume, direction, VOLUME_STEP),
-        ConfigRow::AspectRatio => return ConfigEvent::StepAspect(direction),
         ConfigRow::LogoutDestination => settings.logout_to_roster = direction > 0,
         ConfigRow::TitleMusic | ConfigRow::Gamepad | ConfigRow::Display => {}
     }

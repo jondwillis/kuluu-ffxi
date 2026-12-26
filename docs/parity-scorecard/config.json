@@ -60,7 +60,7 @@
    "scenario": "Config page Misc. 2 opens with reference fields",
    "status": "matched",
    "evidence": "Reference artifacts/vxne2-spec/frames/misc2_a00.png and artifacts/a40b-research3/vxne.12 (pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-15/16); Kuluu artifacts/vxne12-kuluu (build sha256 8e86e223f270137d, baseline menu profile, Shadenative, 2026-11-16)",
-   "reason": "Rows, order, options and applied values match; the Background Aspect Ratio slider has six levels with the value text (4:3) to (5:4) and opens on (16:9). Within tolerance: Kuluu draws the value beside the Max mark, the reference under it.",
+   "reason": "Rows, order, options and applied values match, apart from the reference's Background Aspect Ratio slider, which Kuluu intentionally omits (kuluu-next-vxne.91; scored on its own row).",
    "identity": "november"
   },
   {
@@ -937,11 +937,13 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2 Background Aspect Ratio levels 0..5 change the 3D projection aspect",
-   "status": "matched",
-   "bead": "kuluu-next-vxne.6.1",
+   "status": "different",
+   "bead": "kuluu-next-vxne.91",
    "evidence": "artifacts/implement-b978-w55/aspect/result.txt",
-   "reason": "Kuluu 98d0d9aa5: levels 0..5 scale the world horizontally 1.335/1.065/1.185/1.000/1.110/1.420 against level 3 (expected from the recorded reference levels 1.333/1.067/1.185/1.000/1.111/1.422), UI unchanged; Escape keeps the level as the reference slider does. An unset level follows the window, as the baseline reference (host aspect auto) does.",
-   "identity": "november"
+   "reason": "User direction 2026-12-26: Kuluu's window takes any size, so the scene follows it and the setting is left out. Misc. 2 and the title Config have no Background Aspect Ratio row; the reference has a six-level slider in both.",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "remaster-presentation"
   },
   {
    "family": "config",

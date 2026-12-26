@@ -8,7 +8,6 @@ use bevy::camera::{visibility::RenderLayers, Camera3dDepthTextureUsage, CameraOu
 use bevy::prelude::*;
 use bevy::render::render_resource::{BlendState, TextureUsages};
 use kuluu_render::launcher_filter::{LauncherFilter, LauncherFilterPlugin};
-use kuluu_render::view_camera::BackgroundAspectRatio;
 use kuluu_render::{graphics_settings::GraphicsSettings, SceneState};
 
 use super::launcher_ui::{char_list::CharCursor, LauncherState};
@@ -105,36 +104,7 @@ impl Plugin for LauncherBackdropPlugin {
                 )
                     .chain()
                     .run_if(in_state(AppPhase::Launcher)),
-            )
-            .add_systems(
-                PostUpdate,
-                apply_backdrop_aspect
-                    .after(bevy::camera::CameraUpdateSystems)
-                    .run_if(in_state(AppPhase::Launcher)),
             );
-    }
-}
-
-/// Projects the backdrop for the chosen Background Aspect Ratio. Only the horizontal scale
-/// changes, and no chosen level leaves the camera following the window.
-fn apply_backdrop_aspect(
-    background: Option<Res<BackgroundAspectRatio>>,
-    mut cameras: Query<(&mut Camera, &Projection), With<BackdropCamera>>,
-) {
-    use bevy::camera::CameraProjection;
-    let Some(aspect) = background.and_then(|background| background.0) else {
-        return;
-    };
-    for (mut camera, projection) in &mut cameras {
-        let Projection::Perspective(perspective) = projection else {
-            continue;
-        };
-        let mut drawn = perspective.clone();
-        drawn.aspect_ratio = aspect;
-        let clip = drawn.get_clip_from_view();
-        if camera.computed.clip_from_view != clip {
-            camera.computed.clip_from_view = clip;
-        }
     }
 }
 
