@@ -1447,12 +1447,17 @@ mod tests {
             install_markers(&mut app, RegionMap::Campaign, campaign_markers());
             app.update();
             app.world_mut()
-                .query::<&BattleMark>()
+                .query_filtered::<&UiTransform, With<BattleMark>>()
                 .iter(app.world())
-                .count()
+                .map(|turn| turn.rotation.as_degrees())
+                .collect::<Vec<_>>()
         };
-        assert_eq!(marks(false), 0);
-        assert_eq!(marks(true), 1);
+        assert_eq!(marks(false).len(), 0);
+        let [turn] = marks(true)[..] else {
+            panic!("one sword over the area in battle");
+        };
+        // 225 degrees clockwise from point up, which `Rot2` reads back as -135.
+        assert!((turn + 135.0).abs() < 1e-3, "{turn}");
     }
 
     #[test]

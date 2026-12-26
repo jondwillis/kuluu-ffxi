@@ -41,7 +41,8 @@ const SWORD_BLADE_WIDTH: Length = Length::points(4.0);
 const SWORD_BLADE_LENGTH: Length = Length::points(14.0);
 const SWORD_GRIP_WIDTH: Length = Length::points(3.0);
 const SWORD_GRIP_LENGTH: Length = Length::points(5.0);
-const SWORD_TURN_DEGREES: f32 = 45.0;
+/// Clockwise from point up, so the point is down and left and the hilt up and right.
+const SWORD_TURN_DEGREES: f32 = 225.0;
 
 /// The mark of a Campaign area in battle.
 #[derive(Component)]
@@ -237,7 +238,7 @@ fn owned_area_style(owner: u8) -> MarkerStyle {
     }
 }
 
-/// A sword across the area's marker, drawn point up (docs/campaign-research-20261202.md, the
+/// A sword across the area's marker, its point down and left (docs/campaign-research-20261202.md, the
 /// battle bit of s2c 0x071 mode 2).
 fn spawn_battle_mark(map: &mut ChildSpawnerCommands, position: Vec2) {
     let part = |width: Length, height: Val, color: Color| {
