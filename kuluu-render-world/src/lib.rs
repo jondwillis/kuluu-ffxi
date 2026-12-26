@@ -29,6 +29,8 @@ pub mod local_mount_view_visibility;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod minimap_bake;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod mog_close_view;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod mog_gardening_view;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod mog_house;

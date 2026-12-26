@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-y333e",
+ "actor": "implement-d433-w131",
+ "date": "2026-12-26",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+ "kuluu": {"build": "kuluu-y333e from branch implement-d433-w63", "profile": "baseline, --timing"},
+ "server": "shared xi-trial, server time not changed",
+ "pose": "setPos(200,3,350,128,33)",
+ "census": {
+  "ids": "grd1 and grd2, directory spec",
+  "height": "0.02 in all three samples",
+  "xz": "equal to the player at (199.94, 349.60), at (-636, 165) and after a walk to (-625.84, 165)"
+ },
+ "paired_frames": {
+  "camera": "focal 350 on both. The Kuluu chase camera kept a yaw from earlier menu input and stood about 8 px off. For the judged pairs it was set with key-drive camera_pose yaw -4.6115, pitch 0.3507, distance 4; far geometry then agrees within 2 px (vertical 0). Near geometry differs more and is not judged.",
+  "hours": "about Vana 19:52 (z33-pair6) and about 22:00 (z33-pair7)",
+  "x540_rows_80_to_120": "every channel within a factor of 1.18; the largest is row 117 (reference 201,180,209; Kuluu 238,212,225)",
+  "x540_rows": {"80": [[215,198,215],[209,200,211]], "98": [[217,205,210],[205,197,200]], "105": "reference 206..209, Kuluu 200", "110": [[202,191,195],[207,193,198]], "113": "ratio 1.11", "117": [[201,180,209],[238,212,225]], "120": [[249,228,217],[248,227,216]]},
+  "x60": {"row98": {"reference": [144,142,143], "kuluu": [159,156,156]}, "row117": {"reference": [132,123,136], "kuluu": [156,142,142]}},
+  "band": "visible in both clients"
+ },
+ "earlier_frames": "A pair taken with the camera 8 px off showed a bright strip at rows 110..117 in Kuluu. The strip was the framing offset, not a missing layer.",
+ "other_change": "Against artifacts/implement-d433-w131 and w123 Kuluu frames, no other change seen by eye.",
+ "rows": {"Al'Taieu (33, 200 3 350 facing -x): dark translucent haze band just above the horizon (zone generators spec grd1 and grd2)": "matched"},
+ "evidence": [
+  "artifacts/implement-d433-w131/z33-census-p1.json",
+  "artifacts/implement-d433-w131/z33-census-p2.json",
+  "artifacts/implement-d433-w131/z33-census-walk.json",
+  "artifacts/implement-d433-w131/z33-pair6/",
+  "artifacts/implement-d433-w131/z33-pair7/",
+  "artifacts/implement-d433-w131/zoom-horizon6.png",
+  "artifacts/implement-d433-w131/prof2.py"
+ ]
+}

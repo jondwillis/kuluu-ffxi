@@ -227,7 +227,7 @@ pub fn apply_cutscene_camera_seats(
                         scene.snapshot.drawn_self_pos().heading,
                     )
                 };
-                seat_for_event(&mut chase, yaw);
+                seat_resting_behind(&mut chase, yaw);
             }
             CutsceneCue::CameraOffset {
                 x_milli,
@@ -245,7 +245,7 @@ pub fn apply_cutscene_camera_seats(
         return;
     };
     let own = scene.snapshot.self_pos;
-    seat_for_event(
+    seat_resting_behind(
         &mut chase,
         kuluu_render_core::coords::yaw_for_heading(own.heading),
     );
@@ -259,7 +259,7 @@ pub fn apply_cutscene_camera_seats(
 }
 
 /// The resting seat behind `yaw`, with no placement rise, shift or owed turn left over.
-fn seat_for_event(chase: &mut crate::camera::ChaseCamera, yaw: f32) {
+pub(crate) fn seat_resting_behind(chase: &mut crate::camera::ChaseCamera, yaw: f32) {
     chase.seat_behind(yaw);
     chase.seat_rise = 0.0;
     chase.snap_in_zone = false;

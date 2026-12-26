@@ -856,6 +856,60 @@ def bits(value):
     return struct.unpack("<I", struct.pack("<f", value))[0]
 
 
+def look_slot(index, listener=(1024, 1, 0x200, 1), flags=0x200, mode=0x100, attach=6, look=None, bend=None):
+    """One EVENT_LOOK_TEMPLATE row. `listener` is index, record present, flag word and drawn actor
+    present; `look` is the look flags and four floats; `bend` is four floats."""
+    other, present, other_flags, other_model = listener
+    row = [index, flags, mode, other, attach, present, other_flags, other_model,
+           int(look is not None), int(bend is not None)]
+    if look is not None:
+        row += [look[0]] + [bits(v) for v in look[1:]]
+    return row + ([bits(v) for v in bend] if bend is not None else [])
+
+
+def look_reply(slots, sig=None, error=None):
+    reply = {"sig": sig or [w for _, w in PIN["event_look"]["signature"]], "slots": slots}
+    if error:
+        reply["error"] = error
+    return reply
+
+
+class EventLookTest(unittest.TestCase):
+    def test_template_reads_only_and_refuses_bad_slots(self):
+        code = rb.build_event_look_code(PIN, [0x3A])
+        self.assertNotIn("@", code)
+        for key in ("table", "listener", "attach", "model", "look_flags", "look_point", "instance", "bend_point"):
+            self.assertIn(str(PIN["event_look"][key]), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+        for bad in ([-1], [PIN["event_look"]["slots"]], ["1"], [True]):
+            with self.assertRaises(rb.ReadbackError):
+                rb.build_event_look_code(PIN, bad)
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_event_look_code({})
+
+    def test_fields_of_a_look_and_of_an_unbuilt_listener(self):
+        full = look_slot(58, look=(1, 1.5, -2.0, 3.0, 0.0), bend=(20.0, 0.5, -1.0, 0.25))
+        bare = look_slot(7, listener=(9, 1, 0x80, 0), mode=0x200)
+        rows = rb.event_look_of(json.dumps(look_reply([full, bare])), PIN)
+        self.assertEqual([r["index"] for r in rows], [7, 58])
+        self.assertEqual((rows[1]["source"], rows[1]["attach"], rows[1]["look_flags"]), (1, 6, 1))
+        self.assertEqual(rows[1]["look_point"], [1.5, -2.0, 3.0, 0.0])
+        self.assertEqual((rows[1]["bend_point"], rows[1]["weight"]), ([20.0, 0.5, -1.0], 0.25))
+        self.assertTrue(rows[1]["listener"]["built"])
+        self.assertEqual(rows[0]["source"], 2)
+        self.assertEqual(rows[0]["listener"],
+                         {"index": 9, "present": True, "flags": 0x80, "built": False, "model": False})
+        self.assertNotIn("look_point", rows[0])
+        self.assertNotIn("weight", rows[0])
+
+    def test_signature_mismatch_error_and_bad_shape_fail_closed(self):
+        for bad in (look_reply([], sig=[1]), look_reply([], error="bad read"), look_reply([[1, 2, 3]]),
+                    look_reply([look_slot(4) + [0]])):
+            with self.assertRaises(rb.ReadbackError):
+                rb.event_look_of(bad, PIN)
+
+
 def d8_slot(index, sid=0x010F4104, model_id=2477, rotation=None, has_object=1):
     """One EVENT_D8_TEMPLATE row: index, server id, model id, object and model flags, four source
     words, then four rotation words when the model sub-object is present."""

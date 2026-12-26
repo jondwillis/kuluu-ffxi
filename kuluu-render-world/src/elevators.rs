@@ -256,6 +256,7 @@ mod tests {
                 local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 random_gate_bit: None,
+                target_height: None,
             },
         }
     }

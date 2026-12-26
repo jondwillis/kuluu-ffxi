@@ -131,6 +131,7 @@
   "minimap": "windows",
   "minimap_bake": "world",
   "model_slot_visibility": "actors",
+  "mog_close_view": "world",
   "mog_gardening_view": "world",
   "mog_house": "world",
   "mog_house_exit_hold": "world",

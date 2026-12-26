@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-d433-w135",
+ "beads": ["kuluu-next-fasbd", "kuluu-next-v6k0t", "kuluu-next-k28qi"],
+ "kuluu": {"build": "kuluu-2d8680b05 (branch implement-d433-w133)", "profile": "baseline, --timing", "character": "Surveynat (10), own Southern San d'Oria Mog House 1F"},
+ "reference": "stored w132 and w124 frames (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0); no reference client in this run",
+ "server": "shared xi-trial",
+ "fixture": "Added mannequins 256 (race byte 0) at (-3.3,0,-6.6), 263 (race 8) at (3.6,0,-4.2), 260 (race 5) at (-3.6,0,2.7). Position restored by UPDATE, the three rows deleted, read back.",
+ "cases": [
+  {"case": "feet in the room view", "result": "matched", "kuluu": "0.00 for Tarutaru male (arrival view, same camera as ref/w0_ref.png), Galka (south view, same camera as ref/south_ref.png, image alike) and Hume male (projected row of height 0 is its sole row)"},
+  {"case": "drawn size", "result": "matched", "kuluu": "Tarutaru male: same height as the reference in the room, Layout and Equip view. Galka: room frame alike, Equip view at like turntable phase within 1 percent. Hume male: Equip view within about 1 percent of w124 dress_ref.png"},
+  {"case": "Equip view", "result": "matched", "kuluu": {"target_height": {"hume_male": 1.160, "tarutaru_male": 0.710, "galka": 1.358}, "hume_male_eye_kuluu_axes": [-2.340, 1.247, 4.679], "focal": 300}, "reference_stored": {"hume_male": 1.160, "tarutaru_male": 0.710, "galka": 1.358}},
+  {"case": "feet after leaving the Equip view", "result": "matched", "kuluu": "Tarutaru back at 0.00 in the chase view"},
+  {"case": "mannequin in Layout and during Rearrange", "result": "size unchanged; Rearrange differs", "kuluu": "Small-scale figure keeps its size. Rearrange draws a large straw disc that follows the cursor; the figure stays at the old cell", "reference_stored": "The figure moves with the footprint and no disc is drawn (w132 ref/mv3_ref.png to mv5_ref.png)", "bead": "kuluu-next-6nawx"},
+  {"case": "contact shadow under the mannequin", "result": "different", "kuluu": "none", "reference_stored": "dark contact shadow under the feet", "bead": "kuluu-next-eelpa"},
+  {"case": "NPC prop size", "result": "not observed", "kuluu": "No NPC prop furniture in the room. The Moogle has the same size as in the stored reference frames"}
+ ],
+ "not_observed": ["2F", "races 2, 3, 4, 6, 7", "Hume male room frame from the same camera as a stored reference frame (w132 ref had it at another cell)"],
+ "evidence": "artifacts/implement-d433-w135/ (m-arrive, s3-s6, dT-spin, dT-pick.png, dG-spin, dG-pick.png, dH-spin, dH-pick.png, q6, galka-room-pair.png, hume-room.png, rearr23.png, r0, r1, fixture-before.tsv)"
+}

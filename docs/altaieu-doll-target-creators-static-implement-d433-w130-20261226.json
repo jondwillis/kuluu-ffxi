@@ -1,0 +1,62 @@
+{
+ "id": "altaieu-doll-target-creators-static-implement-d433-w130-20261226",
+ "bead": "kuluu-next-y333e",
+ "author": "implement-d433-w130",
+ "date": "2026-12-26",
+ "method": "static only: no client launched",
+ "identity": {
+  "image": "xi-on-anything generated/images/2026-11-02/FFXiMain.unpacked.dll (game 30261102_0) and its generated C, read as evidence",
+  "data": "zone DATs of zones 0-299 in build/game-installs/30261102_0"
+ },
+ "creators": {
+  "certainty": "certain: the only direct calls of the actor constructor are in the routine command switch 0x10057fb0 (jump table 0x1005dc1c); the flagless default constructor 0x100abcb0 has no direct caller and no data pointer",
+  "constructor": "0x100abea0(tracked actor, flag): flags +0x424 x, +0x425 height, +0x426 z all = flag; copies tracked position (+0x404), rotation (+0x414), scale and 48 points",
+  "commands": [
+   {"opcode": "0x15", "replaces": "source", "flags_x_height_z": [0, 0, 0], "meaning": "frozen snapshot of the source"},
+   {"opcode": "0x16", "replaces": "target", "flags_x_height_z": [0, 0, 0], "meaning": "frozen snapshot of the target"},
+   {"opcode": "0x22", "replaces": "source", "flags_x_height_z": [1, 1, 1]},
+   {"opcode": "0x23", "replaces": "target", "flags_x_height_z": [1, 1, 1]},
+   {"opcode": "0x9c", "replaces": "source", "flags_x_height_z": [1, 0, 1], "operand": "f32 at command byte 8 = height"},
+   {"opcode": "0x9d", "replaces": "target", "flags_x_height_z": [1, 0, 1], "operand": "f32 at command byte 8 = height"},
+   {"opcode": "0x17", "meaning": "if the source is a doll, restore the doll's tracked actor"},
+   {"opcode": "0x18", "meaning": "if the target is a doll, restore the doll's tracked actor"}
+  ],
+  "tracked_actor": "the routine's current source or target, unwrapped through dolls (0x10062770, 0x100627d0); a null actor skips the command",
+  "scope_of_replacement": "the routine's reference and the items this routine already started (0x10062d50, 0x10062880)",
+  "update": "0x100ac0f0: per followed axis, copy the tracked position and add the change to the 48 points; rotation is not updated there",
+  "lifetime": "reference counted (slots +0x168 add, +0x16c release); deletes itself when no holder remains"
+ },
+ "zone_33": {
+  "routine": "ROM3/0/32.DAT f_si/effe/spec on00",
+  "bytes": "file offset 0xa82808: 9d 03 00 00 | 01 00 00 00 | 00 00 00 00 (opcode 0x9d, 3 words, delay 1, height 0.0), then 02 04 generator grd2 and 02 04 generator grd1",
+  "certainty": "certain; agrees with the live census (caster = player, target = non-entity) and the w128 position reads"
+ },
+ "reach_mode2": {
+  "rule": "a doll exists only where the routine data has one of the commands above; across zone DATs 0-299 there is exactly one such command (the 0x9d above)",
+  "doll": {"33": 2},
+  "no_doll": {"5": 2, "7": 13, "8": 12, "133": 62, "189": 62, "208": 21, "215": 13, "253": 2},
+  "total": 189,
+  "note": "158 of the 187 are in door directories, 29 in effe directories of zones 8 and 208; DATs outside the zone DATs were not scanned"
+ },
+ "start_of_routines": {
+  "auto_start_without_actor": "0x10056a50 and 0x1018bd70 start auto routines with source = target = null",
+  "started_on_an_object": "0x100c4730 (by name) and 0x100c46b0 (auto routines with command 0xa2) pass the owning map object as source and target",
+  "not_traced": "which path starts spec on00, scho sc01-05, efcs unlc and s1ti main; none of them passes the auto-start test"
+ },
+ "predictions": [
+  {"zone": 33, "generator": "grd1, grd2", "world": "(player x, 0 + 0.02, player z)", "certainty": "certain"},
+  {"zone": 208, "generator": "1se1", "world": [-296.6, 6.04, 417.15], "certainty": "inferred: the setup position is already zone space, so the starter adds nothing"},
+  {"zone": 8, "generator": "bm00", "world": [0, 0, 0], "certainty": "low: holds only if s1ti main starts with a null target; an object target would give that object's position"}
+ ],
+ "unit_test_numbers": [
+  {"player_x_height_z": [199.946, 3.033, 349.583], "grd_world": [199.946, 0.02, 349.583], "source": "live, w128 and w123"},
+  {"player_x_height_z": [-636.0, -1.0, 165.0], "grd_world": [-636.0, 0.02, 165.0], "source": "live, w123"},
+  {"command": "0x9d with height 5.0", "setup": [0, 0.02, 0], "player_x_height_z": [10.0, 3.0, 20.0], "world": [10.0, 5.02, 20.0], "source": "synthetic from the static rule"}
+ ],
+ "uncertain": [
+  "The starter of spec on00 and the lifetime end in play (spec kill stops on00 and both generators).",
+  "The starter of the other mode-2 routines, so the point of the 187 generators without a doll.",
+  "Flag bytes were not read live; expected 01 00 01 at +0x424.",
+  "Whether child routines inherit the replaced target."
+ ]
+}
