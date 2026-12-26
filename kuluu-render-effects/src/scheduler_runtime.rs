@@ -5686,6 +5686,12 @@ impl Plugin for SchedulerRuntimePlugin {
                     .before(kuluu_render_actors::ffxi_actor_render::poll_load_actor_tasks)
                     .before(tick_active_schedulers),
             );
+            app.add_systems(
+                Update,
+                crate::particle_sim::release_effects_of_popped_actors
+                    .after(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors)
+                    .before(tick_active_schedulers),
+            );
             // The applied battle status counts the routines this frame's actions queued.
             app.configure_sets(
                 Update,
