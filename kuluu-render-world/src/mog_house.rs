@@ -264,6 +264,19 @@ fn cell(placement: &FurnishingPlacement) -> FurnishingCell {
     }
 }
 
+/// Whether `new` is the mannequin of `old`, looking the same, in another cell.
+fn only_moved(old: &FurnishingPlacement, new: &FurnishingPlacement) -> bool {
+    old.mannequin.is_some()
+        && *new
+            == FurnishingPlacement {
+                column: new.column,
+                level: new.level,
+                row: new.row,
+                rotation: new.rotation,
+                ..*old
+            }
+}
+
 /// The transform and model file of the plant in `placement`, or `None` when it
 /// is no flowerpot or its stage draws no plant.
 fn plant_transform(
@@ -285,7 +298,7 @@ fn sync_placed_furniture(
     scene: Res<kuluu_render_core::snapshot::SceneState>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     mut source: ResMut<FurnishingTableSource>,
-    drawn: Query<(Entity, &PlacedFurniture)>,
+    drawn: Query<(Entity, &PlacedFurniture, &Transform)>,
     plants: Query<(Entity, &PlacedPlant)>,
 ) {
     let Some(table) = source.poll(dat_root.get()) else {
@@ -293,10 +306,31 @@ fn sync_placed_furniture(
     };
     let shown: Vec<FurnishingPlacement> = shown_placements(&scene.snapshot).copied().collect();
     let room_model = scene.snapshot.myroom.map_or(0, |room| room.model);
-    for (entity, furniture) in &drawn {
-        if !shown.contains(&furniture.0) {
-            commands.entity(entity).despawn();
+    // A mannequin that only changed cell keeps its drawn actor: reading its
+    // model again would take it off the floor for that time.
+    let mut moved = Vec::new();
+    for (entity, furniture, _) in &drawn {
+        if shown.contains(&furniture.0) {
+            continue;
         }
+        let new_cell = shown
+            .iter()
+            .find(|placement| only_moved(&furniture.0, placement))
+            .zip(table.as_deref())
+            .and_then(|(placement, table)| {
+                Some((*placement, placed_furnishing(table, room_model, placement)?))
+            });
+        let Some((placement, (transform, _, solid))) = new_cell else {
+            commands.entity(entity).despawn();
+            continue;
+        };
+        let mut furniture = commands.entity(entity);
+        furniture.insert((PlacedFurniture(placement), transform));
+        match solid {
+            Some(solid) => furniture.insert(solid),
+            None => furniture.remove::<FurnitureCollisionBox>(),
+        };
+        moved.push(placement);
     }
     for (entity, plant) in &plants {
         if !shown.contains(&plant.0) {
@@ -307,7 +341,11 @@ fn sync_placed_furniture(
         return;
     };
     for placement in shown {
-        if drawn.iter().any(|(_, furniture)| furniture.0 == placement) {
+        if moved.contains(&placement)
+            || drawn
+                .iter()
+                .any(|(_, furniture, _)| furniture.0 == placement)
+        {
             continue;
         }
         let Some((transform, file_id, solid)) = placed_furnishing(&table, room_model, &placement)
@@ -588,6 +626,45 @@ mod tests {
             .myroom = None;
         app.update();
         assert!(boxes(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_mannequin_that_changes_cell_keeps_its_entity() {
+        let mannequin = |row, pose| FurnishingPlacement {
+            row,
+            mannequin: Some(kuluu_snapshot::Mannequin {
+                race: 1,
+                pose,
+                look: [0; 9],
+            }),
+            ..bed()
+        };
+        let mut app = app(snapshot(vec![mannequin(6, 0)], Some(0)));
+        app.update();
+        let only = |app: &mut App| {
+            let mut query = app
+                .world_mut()
+                .query::<(Entity, &PlacedFurniture, &Transform)>();
+            let (entity, furniture, transform) = query.single(app.world()).unwrap();
+            (entity, furniture.0, transform.translation)
+        };
+        let (entity, ..) = only(&mut app);
+        let place = |app: &mut App, placement| {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .furnishings = vec![placement];
+            app.update();
+        };
+
+        place(&mut app, mannequin(9, 0));
+        let (kept, placement, at) = only(&mut app);
+        assert_eq!((kept, placement), (entity, mannequin(9, 0)));
+        let (pose, ..) = placed_furnishing(&table(), 0x101, &mannequin(9, 0)).unwrap();
+        assert_eq!(at, pose.translation);
+
+        place(&mut app, mannequin(9, 1));
+        assert_ne!(only(&mut app).0, entity, "another pose is another model");
     }
 
     #[test]

@@ -1,0 +1,21 @@
+{
+ "schema": "reference-observations",
+ "observer": "implement-d433-w136",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-6nawx", "kuluu-next-eelpa"],
+ "method": "Re-reading of stored reference frames. No client was launched.",
+ "readings": [
+  {
+   "reading": "a placed mannequin under Layout Rearrange",
+   "frames": ["artifacts/implement-d433-w132/ref/mv3_ref.png", "artifacts/implement-d433-w132/ref/mv4_ref.png", "artifacts/implement-d433-w132/ref/mv5_ref.png"],
+   "observed": "The figure stands in the footprint and moves with it, opaque and lit as at rest (compare mv2_ref.png and mv6_ref.png). No item model is drawn and no figure stays at the old cell. Three stills do not exclude a slow blink.",
+   "not_observed": "the first placement from storage, cancel, confirm, rotation"
+  },
+  {
+   "reading": "ground shadow of a placed mannequin",
+   "frames": ["artifacts/implement-d433-w132/ref/south_ref.png", "artifacts/implement-d433-w124/mog/dress_ref.png", "artifacts/implement-d433-w132/ref/dressG_ref.png"],
+   "observed": "A small dark patch between the feet on the room floor. In the Equip view, with the mannequin raised to 0.3, the patch stays at sole height and not on the floor below, as the flat quad at the feet does.",
+   "not_observed": "any other skeleton furnishing"
+  }
+ ]
+}

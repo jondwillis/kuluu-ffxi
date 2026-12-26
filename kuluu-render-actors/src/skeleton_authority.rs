@@ -51,7 +51,8 @@ pub enum Correction {
 }
 
 /// This pass's look-at: the point it turns toward (pose space), how far it is open, how much it opens or closes per
-/// skeleton frame, and the record count and anchor drop the wire status allows (`crate::look_at_gates`).
+/// skeleton frame, the record count and anchor drop the wire status allows (`crate::look_at_gates`), and which
+/// record takes the look first.
 #[derive(Debug, Clone, Copy)]
 pub struct Look {
     pub point: Vec3,
@@ -59,6 +60,18 @@ pub struct Look {
     pub pace: f32,
     pub records: usize,
     pub anchor_drop: f32,
+    pub split: LookSplit,
+}
+
+/// How the two bend records share one look.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LookSplit {
+    /// The playtest aim outside events ([`aim_turns`]): the chest turns first and the neck takes the rest, each
+    /// from where its bone faces.
+    ChestFirst,
+    /// The reference's aim, which event looks keep ([`look_bend::look_bends`]): the neck turns first and the chest
+    /// takes the rest, each from the actor's forward, on top of the clip.
+    NeckFirst,
 }
 
 pub use ffxi_actor::skeleton_instance::PoseComposition as Composition;
@@ -753,8 +766,8 @@ fn running_blend(slots: &[SlotWatch]) -> Option<f32> {
     slots.iter().filter_map(SlotWatch::left).reduce(f32::max)
 }
 
-/// The correction as multipliers on the records of the bones it turns: the one aim every state shares
-/// ([`aim_turns`]), opened by the look-at's weight under [`Correction::Free`] and whole under [`Correction::Held`], so
+/// The correction as multipliers on the records of the bones it turns: the aim its [`LookSplit`] names, the same in
+/// every state, opened by the look-at's weight under [`Correction::Free`] and whole under [`Correction::Held`], so
 /// at full weight the two are the same turn and a locked stop changes nothing about where the head looks. Turning
 /// every record by its full clamp from the actor's forward against one pre-bend frame instead stacked the chest's turn
 /// under the neck's: on Mithra's clips the head stood at 19.8 deg for a point 10 deg off and 37.1 for 20, twice as far
@@ -775,7 +788,18 @@ fn record_turns(
     if strength <= 0.0 {
         return Vec::new();
     }
-    let turns: Vec<(usize, Quat)> = aim_turns(pose, skeleton, parent_overrides, look, record_bones)
+    let aim = match look.split {
+        LookSplit::ChestFirst => aim_turns(pose, skeleton, parent_overrides, look, record_bones),
+        LookSplit::NeckFirst => look_bend::look_bends(
+            pose,
+            skeleton,
+            look.point,
+            POSE_FORWARD,
+            look.records,
+            look.anchor_drop,
+        ),
+    };
+    let turns: Vec<(usize, Quat)> = aim
         .into_iter()
         .map(|(joint, turn)| (joint, Quat::IDENTITY.slerp(turn, strength)))
         .collect();
@@ -1109,6 +1133,7 @@ mod tests {
             pace: 0.04,
             records: look_bend::BEND_RECORDS_MAX,
             anchor_drop: 0.0,
+            split: LookSplit::ChestFirst,
         }
     }
 
@@ -1433,6 +1458,40 @@ mod tests {
     fn point_at(yaw_deg: f32) -> Vec3 {
         let yaw = yaw_deg.to_radians();
         Vec3::new(20.0 * yaw.cos(), -1.55, 20.0 * yaw.sin())
+    }
+
+    /// An event look splits as the reference does: the neck takes it alone until its ellipse ends, and the
+    /// chest takes the rest, both on top of the clip.
+    #[test]
+    fn a_neck_first_look_turns_the_chest_only_past_the_necks_reach() {
+        let turned = |point_deg: Option<f32>| {
+            let mut bench = Bench::new();
+            bench.play(clip(b"idl0", &[(CHEST, 0.2), (NECK, -0.1)]), 0.0);
+            let look = point_deg.map(|deg| Look {
+                point: point_at(deg),
+                split: LookSplit::NeckFirst,
+                ..ahead()
+            });
+            let pose = bench.pass(look, Correction::Free);
+            (yaw_deg(&pose, CHEST), yaw_deg(&pose, HEAD))
+        };
+        let (chest_clip, head_clip) = turned(None);
+
+        let (chest, head) = turned(Some(-15.0));
+        assert!((chest - chest_clip).abs() < TOLERANCE_DEG, "chest {chest}");
+        assert!(
+            (head - head_clip + 15.0).abs() < TOLERANCE_DEG,
+            "head turned {}",
+            head - head_clip
+        );
+
+        let (chest, head) = turned(Some(-35.0));
+        assert!(chest - chest_clip < -5.0, "chest {chest}");
+        assert!(
+            (head - head_clip + 35.0).abs() < TOLERANCE_DEG,
+            "head turned {}",
+            head - head_clip
+        );
     }
 
     /// The look-at measures from the pose the bones stand in, so while a handover turns the spine under it the head

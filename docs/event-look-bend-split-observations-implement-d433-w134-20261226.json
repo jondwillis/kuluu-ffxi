@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-v0uln",
+ "actor": "implement-d433-w134",
+ "date": "2026-12-26",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "server": "shared xi-trial",
+ "scenario": "zone 252 !cs 189, actor index 58 (Ryoma); control zone 230 !cs 60, actor index 207 (Daggao)",
+ "question": "what status value the bend routine (VA 0x1002AC60) receives for an event talker, and how its two records share one look",
+ "answer": "The status value is 0 (entity record +0x170, reached through drawn actor +0x70). Two records run: the neck takes the look up to its limit ellipse and the chest takes only the rest. A model rebuilt by event opcode 0x95 starts with bend weight -1 and its chased point at world (20, 0, 0).",
+ "status_value": {
+  "actor_58": "0 before the event, after the 0x95 rebuild (a new drawn actor) and in the hold",
+  "actor_207": "0 before and during the event"
+ },
+ "split_test": {
+  "method": "in the dialogue hold of !cs 189, write the chased point (skeleton +0xB0) once, rotated about the vertical from the listener direction, and record joints 49, 50 and 51 per frame. The listener stands about 4.4 degrees off the actor's forward, so the written angle is the rotation plus or minus 4.4 degrees.",
+  "joint_steps_degrees": [
+   {
+    "rotation": 15,
+    "neck_51": 14.1,
+    "chest_50": 0.0
+   },
+   {
+    "rotation": -15,
+    "neck_51": 14.1,
+    "chest_50": 0.0
+   },
+   {
+    "rotation": 35,
+    "neck_51": 21.9,
+    "chest_50": 11.3
+   },
+   {
+    "rotation": -35,
+    "neck_51": 28.7,
+    "chest_50": 4.1
+   },
+   {
+    "rotation": 60,
+    "neck_51": 22.1,
+    "chest_50": 17.6
+   },
+   {
+    "rotation": -60,
+    "neck_51": 29.1,
+    "chest_50": 17.7
+   }
+  ],
+  "note": "joint 50 steps under 1 degree at +/-15 are the idle clip drift. Two records that each took the whole look would turn joint 50 by about 15 degrees there."
+ },
+ "control_daggao": {
+  "joints": {
+   "neck_slot_3": 39,
+   "chest_slot_7": 38
+  },
+  "limits": "record 0 0.24/0.16 at 0.5, record 1 0.16/0.06 at 0.5",
+  "weight_written_zero_step_degrees": {
+   "neck_39": 3.9,
+   "chest_38": 0.2
+  }
+ },
+ "rebuild": {
+  "seconds_after_chat_send": {
+   "rebuild": 3.3,
+   "weight_-0.6": 3.81,
+   "weight_-0.04": 4.31,
+   "weight_0.56": 4.82,
+   "weight_1": 5.32
+  },
+  "bend_point_at_rebuild": "(20, 0, 0) with weight -1, then it chases the listener while the weight is below 0",
+  "bend_point_distance": "the point keeps its 47 yalms from the neck while its direction turns"
+ },
+ "static_reading_evidence_only": "0x1002AC60 writes count 1 for status 5, 0x2F, 0x30, 0x3F to 0x53 and 0x55, else 2. Its first pass runs the records in order and, after each one, turns the look vector by the conjugate of that record's bend (0x10032e10, 0x10032fe0, 0x10028290) before the next record.",
+ "evidence": [
+  "artifacts/implement-d433-w134/ref-189-status.json",
+  "artifacts/implement-d433-w134/ref-189-joints.json",
+  "artifacts/implement-d433-w134/ref-sat-writes.json",
+  "artifacts/implement-d433-w134/ref-sat-joints.json",
+  "artifacts/implement-d433-w134/ref-daggao-state.json",
+  "artifacts/implement-d433-w134/ref-daggao-joints.json"
+ ],
+ "kuluu_189": {
+  "build": "ddcb7cf31",
+  "profile": "baseline, --timing, Surveyfoun, xi-trial",
+  "capture": "artifacts/implement-d433-w134/kul6-189.json (compare with local.py against ref-189-joints.json; seconds from the event chat send)",
+  "neck_joint_51_degrees_from_reference": {
+   "4.25": 1.8,
+   "4.75": 7.0,
+   "5.25": 5.5,
+   "5.75": 4.1,
+   "6.75": 3.4,
+   "7.0": 2.9,
+   "7.75": 2.3,
+   "9.75": 2.1
+  },
+  "chest_joint_50_degrees_from_reference": {
+   "4.25": 1.8,
+   "5.25": 0.0,
+   "5.75": 0.1,
+   "6.75": 0.1,
+   "9.75": 0.0
+  },
+  "result": "hold within 2.1 to 2.4 degrees and settled by the reference time; the neck differs by up to 7.4 degrees from about 1.2 to 3.5 s after the rebuild",
+  "open": "cause of the transient neck difference; regression looks on zone 102 event 205, zone 230 events 60 and 73, zone 53 event 300 were not run"
+ }
+}

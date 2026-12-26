@@ -242,23 +242,19 @@ pub fn clamp_bend_axis(forward: Vec3, look: Vec3, record: &LookAtLimit) -> Optio
     Some((basis.unproject(out).try_normalize()?, true))
 }
 
-/// The bend's two shared vectors, in the space `pose` lives in. They are built once per frame and every record is
-/// clamped against those same operands: pass 1 of retail's bend reaches its clamp call entirely through
-/// loop-invariant instructions (`FFXiMain.dll retail-2026-09` RVA 0x2AED1..0x2AF1B) and never re-samples a frame
-/// inside the record loop, which is why one bone cannot end up aimed at a different target than its shoulder.
+/// The bend's two vectors, in the space `pose` lives in. The axis is shared by the records; [`look_bends`] turns
+/// the look vector back by each record's bend before the next record reads it.
 #[derive(Debug, Clone, Copy)]
 pub struct BendFrame {
     /// The axis every bend starts from and the ellipse is centred on: the actor's forward. Retail derives it from the
-    /// rig (slot 3 minus slot 4, with slot 4 authored behind the neck on shipped rigs: hum_ `(0,-1.5,-1.8)`); kuluu
+    /// rig (slot 4, the anchor, minus slot 3, the neck; hum_ authors the anchor at `(0,-1.5,-1.8)`); kuluu
     /// takes the actor's pose-space forward directly, because its root carries a different bind convention from
     /// retail's node matrix (`update_joint` rotates the root translation by `rotate270`), and running retail's
     /// subtraction through that frame produced a spine-up vector instead of a forward one. Steering a spine axis is
     /// a bow of the torso; steering forward is a head turn.
     pub forward: Vec3,
-    /// The chased look point measured from the neck reference (`model+0xB0` minus the anchor in `FFXiMain.dll
-    /// retail-2026-09`, taken as a subtract operand at RVA 0x2ACD9 / RVA 0x2ACE7). The point sits 20 units out when
-    /// neutral, so measuring from the neck pivot rather than retail's anchor changes the direction by well under a
-    /// degree.
+    /// The chased look point measured from the neck reference (`model+0xB0` minus slot 3 in `FFXiMain.dll
+    /// retail-2026-09`, the subtract at RVA 0x2ACD9 / RVA 0x2ACE7).
     pub look: Vec3,
 }
 
@@ -366,7 +362,9 @@ pub fn apply_look_bends(
 }
 
 /// Pass 1 of the bend on its own: each authored record's full-weight turn in `pose`'s space, shallow-first, for a
-/// caller that composes the bends itself ([`apply_look_bends`] turns `pose` by them).
+/// caller that composes the bends itself ([`apply_look_bends`] turns `pose` by them). The records share one look:
+/// the neck takes it up to its ellipse, and the chest takes only what the neck left
+/// (docs/event-look-bend-split-observations-implement-d433-w134-20261226.json).
 pub fn look_bends(
     pose: &[Mat4],
     skeleton: &Skeleton,
@@ -384,18 +382,18 @@ pub fn look_bends(
     ) else {
         return Vec::new();
     };
-    // Pass 1 (`FFXiMain.dll retail-2026-09` RVA 0x2AED1..0x2AF90) clamps every record against the SAME operands.
+    // Pass 1 (`FFXiMain.dll retail-2026-09` RVA 0x2AED1..0x2AF90) runs in record order, neck then chest, and turns
+    // the look vector by the conjugate of each record's bend before the next record clamps it.
     // Pass 2 (RVA 0x2AFBD..0x2B0F4) multiplies each bend onto that bone's own node orientation and stores it in a
     // per-bone override table (`0x1045F030 + bone*0x34`), which dancer's skeleton build composes through the
     // hierarchy — LOCAL rotations whose world effect multiplies: head = shoulder × head. Rotating world-space
     // subtrees in record order instead lets the shallower chest bend drag an already-bent head, which reads as
-    // "shoulders move, head frozen". Equivalent composition needs every bend computed from
-    // the pre-bend pose — pass 1 reads a cache the bend never writes (RVA 0x2B004..0x2B018) — applied shallow-first so
-    // each pivot already carries its ancestors' motion.
+    // "shoulders move, head frozen". Equivalent composition applies the bends shallow-first, so each pivot already
+    // carries its ancestors' motion.
     let mut bends: Vec<(usize, Quat, usize)> = Vec::new();
+    let mut look = frame.look;
     for bone in authored_bones(skeleton, records) {
-        let Some((aim, _saturated)) = clamp_bend_axis(frame.forward, frame.look, &bone.limit)
-        else {
+        let Some((aim, _saturated)) = clamp_bend_axis(frame.forward, look, &bone.limit) else {
             continue;
         };
         let Some(aim) = aim.try_normalize() else {
@@ -409,11 +407,9 @@ pub fn look_bends(
         // lands here as `slerp(identity, arc, weight)` in [`rotate_about_pivot`]. The axis being steered is the shared
         // forward, never a bone-local axis: on every shipped rig `rot·X` runs up the spine, which is exactly why
         // reading yaw and pitch off those axes turned a sideways target into a bow of the torso.
-        bends.push((
-            bone.joint,
-            Quat::from_rotation_arc(frame.forward, aim),
-            joint_depth(skeleton, bone.joint),
-        ));
+        let bend = Quat::from_rotation_arc(frame.forward, aim);
+        look = bend.inverse() * look;
+        bends.push((bone.joint, bend, joint_depth(skeleton, bone.joint)));
     }
     bends.sort_by_key(|(_, _, depth)| *depth);
     bends
@@ -851,9 +847,7 @@ mod tests {
         assert_ne!(both[2], posed()[2]);
     }
 
-    /// The head sits under the neck, so it holds both bends — and each bend is computed from the shared pre-bend
-    /// axis (`FFXiMain.dll retail-2026-09` pass 1 reads a cache the bend never writes at RVA 0x2B004..0x2B018), not
-    /// re-aimed after its parent moved.
+    /// A look past the neck's ellipse bends both bones, and the head, under the neck, holds both turns.
     #[test]
     fn both_bends_compound_into_the_head_turn() {
         // A subtree rotates about its own pivot, so a bone's own translation never moves — measure how far its
@@ -894,6 +888,41 @@ mod tests {
             turned(&both, 1),
             turned(&head_only, 1),
             turned(&shoulder_only, 1)
+        );
+    }
+
+    /// The neck record takes the look first. The chest takes only the part the neck's ellipse left, so a look the
+    /// neck reaches alone leaves the chest at rest.
+    #[test]
+    fn the_chest_takes_only_what_the_neck_left() {
+        let lim = limit(0.24, 0.16, 0.5);
+        let skel = rig(vec![lim, limit(0.16, 0.06, 0.5)]);
+        let neck_reach = (lim.x_limit / lim.scale).atan().to_degrees();
+        let turns = |yaw: f32| {
+            let look = Vec3::new(yaw.to_radians().sin(), 0.0, yaw.to_radians().cos()) * 20.0
+                + Vec3::new(0.0, -1.5, 0.0);
+            look_bends(
+                &posed(),
+                &skel,
+                look,
+                FIXTURE_FORWARD,
+                BEND_RECORDS_MAX,
+                0.0,
+            )
+            .into_iter()
+            .map(|(joint, turn)| (joint, turn.angle_between(Quat::IDENTITY).to_degrees()))
+            .collect::<std::collections::HashMap<_, _>>()
+        };
+
+        let within = turns(15.0);
+        assert!((within[&1] - 15.0).abs() < 0.1, "neck {within:?}");
+        assert!(within[&2] < 0.1, "chest {within:?}");
+
+        let past = turns(35.0);
+        assert!((past[&1] - neck_reach).abs() < 0.1, "neck {past:?}");
+        assert!(
+            (past[&2] - (35.0 - neck_reach)).abs() < 0.1,
+            "chest {past:?}"
         );
     }
 
