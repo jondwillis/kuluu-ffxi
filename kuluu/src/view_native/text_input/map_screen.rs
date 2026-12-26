@@ -209,6 +209,7 @@ pub(super) fn handle_map_key(
             key,
             bindings,
             scene_state,
+            cmd_tx,
             map_state,
             map_markers,
             map_view.visible_aabb,
@@ -258,6 +259,7 @@ fn handle_markers_key(
     key: &Key,
     bindings: &Bindings,
     scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     // `Mut` so change detection (which triggers the markers.json rewrite in
     // marker_store::sync_markers) fires only on the branch that actually
@@ -398,6 +400,11 @@ fn handle_markers_key(
     }
     if let Some(dir) = page_dir(bindings, key) {
         map_state.turn_marker_page(dir);
+        // The reference asks on the first page turn, once for each Map open
+        // (docs/map-member-pins-cause-implement-084c-w593-20261226.json).
+        if !map_state.member_request_sent {
+            map_state.member_request_sent = cmd_tx.try_send(AgentCommand::RequestMapGroup).is_ok();
+        }
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
@@ -938,6 +945,157 @@ mod tests {
 
         assert!(next.is_none());
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+    }
+
+    const ALLY: u32 = 13;
+
+    fn party_member(id: u32) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            id,
+            name: Some(format!("m{id}")),
+            party_no: 1,
+            zone_no: 230,
+            act_index: 0,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 100,
+            mp_pct: 100,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            is_level_sync: false,
+            in_mog_house: false,
+        }
+    }
+
+    /// The reset on open and the party pins, with the Map opened by a system
+    /// that runs between them, as key input can.
+    fn party_map_app(ally_loaded: bool) -> App {
+        use kuluu_render::hud::map_screen::reset_map_screen_on_open;
+        use kuluu_render::map_state::SelfFloorMapNumberSet;
+
+        fn open_map(mut mode: ResMut<InputMode>) {
+            if matches!(*mode, InputMode::World) {
+                let mut stack = MenuStack::root();
+                stack.push(MenuKind::Map);
+                *mode = InputMode::Menu(stack);
+            }
+        }
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.zone_id = Some(230);
+        scene.snapshot.self_char_id = Some(14);
+        scene.snapshot.party = vec![party_member(14), party_member(ALLY)];
+        app.insert_resource(scene)
+            .insert_resource(InputMode::World)
+            .init_resource::<MapScreenState>()
+            .init_resource::<MapView>()
+            .init_resource::<kuluu_render::snapshot::EventLog>()
+            .add_plugins(kuluu_render::hud::map_party_markers::MapPartyMarkerPlugin)
+            .add_systems(
+                Update,
+                (
+                    reset_map_screen_on_open,
+                    open_map,
+                    (|| {}).in_set(SelfFloorMapNumberSet),
+                )
+                    .chain(),
+            );
+        if ally_loaded {
+            app.world_mut().spawn((
+                Transform::from_xyz(1.0, 0.0, 2.0),
+                kuluu_render::components::WorldEntity {
+                    id: ALLY,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+            ));
+        }
+        for _ in 0..3 {
+            app.update();
+        }
+        app
+    }
+
+    /// Turns the Markers list one page and returns the page and the commands
+    /// sent: `(party page, own marker page)`.
+    fn turn_page(app: &mut App) -> ((Option<usize>, usize), Vec<AgentCommand>) {
+        let (mut scene_state, mut stack, cmd_tx, mut cmd_rx, mut world) = map_key_harness(None);
+        let mut state = app.world_mut().resource_mut::<MapScreenState>();
+        press_with(
+            &Key::ArrowRight,
+            KeyCode::ArrowRight,
+            &mut scene_state,
+            &mut stack,
+            &cmd_tx,
+            &mut world,
+            &mut state,
+        );
+        let page = (state.party_page, state.marker_page);
+        let sent = std::iter::from_fn(|| cmd_rx.try_recv().ok()).collect();
+        app.update();
+        (page, sent)
+    }
+
+    #[test]
+    fn the_markers_list_has_a_party_page_for_a_loaded_and_a_reported_member() {
+        use kuluu_render::hud::map_party_markers::{party_page_rows, MapPartySnapshot};
+
+        for loaded in [true, false] {
+            let mut app = party_map_app(loaded);
+            enter_submode(
+                kuluu_render::hud::map_screen::MapSubMode::Markers,
+                &mut app.world_mut().resource_mut::<MapScreenState>(),
+            );
+            let state = app.world().resource::<MapScreenState>();
+            assert_eq!(state.party_page, loaded.then_some(0), "loaded: {loaded}");
+
+            let (first, sent) = turn_page(&mut app);
+            assert!(matches!(sent.as_slice(), [AgentCommand::RequestMapGroup]));
+            // The list opened on the party page, or on the first own page.
+            assert_eq!(first, (None, usize::from(!loaded)));
+
+            app.world_mut()
+                .resource_mut::<kuluu_render::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::MapGroupMember {
+                    id: ALLY,
+                    zone: 230,
+                    pos: kuluu_snapshot::Vec3 {
+                        x: -2.7,
+                        y: -20.0,
+                        z: 2.0,
+                    },
+                });
+            app.update();
+
+            let mut pages = Vec::new();
+            for _ in 0..3 {
+                let (page, sent) = turn_page(&mut app);
+                assert!(sent.is_empty(), "one request for each Map open");
+                pages.push(page);
+            }
+            let (red, green, party) = ((None, 0), (None, 1), Some(0));
+            let want: [(Option<usize>, usize); 3] = if loaded {
+                [green, (party, 1), red]
+            } else {
+                [(party, 1), red, green]
+            };
+            assert_eq!(pages, want, "loaded: {loaded}");
+
+            let pins = &app.world().resource::<MapPartySnapshot>().pins;
+            assert_eq!(pins.len(), 1, "one pin for one member");
+            let at = if loaded { (1.0, 2.0) } else { (-2.7, 20.0) };
+            assert_eq!((pins[0].position.x, pins[0].position.z), at);
+            let on_party_page = MapScreenState {
+                party_page: Some(0),
+                ..Default::default()
+            };
+            assert_eq!(party_page_rows(pins, &on_party_page)[0].name, "m13");
+        }
     }
 
     #[test]

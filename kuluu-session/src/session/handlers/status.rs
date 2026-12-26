@@ -6,6 +6,7 @@ use ffxi_proto::map::s2c;
 
 /// Opcodes this module owns.
 pub(super) const OPCODES: &[u16] = &[
+    s2c::MAP_GROUP,
     s2c::FISH,
     s2c::CLISTATUS,
     s2c::MISSION,

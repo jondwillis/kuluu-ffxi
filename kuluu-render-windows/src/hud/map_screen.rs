@@ -387,8 +387,13 @@ pub struct MapScreenState {
     pub marker_page: usize,
     /// The party page the Markers list shows; `None` shows `marker_page`.
     pub party_page: Option<usize>,
-    /// Party members held by the open-time snapshot.
+    /// Party members the open Map holds.
     pub party_rows: usize,
+    /// Counts the times the Map opened. The open-time party snapshot follows
+    /// this count, so it is always taken after the reset of the same open.
+    pub opens: u32,
+    /// The open Map has asked the server for member positions.
+    pub member_request_sent: bool,
     /// The slot list cursor, parked while the command menu owns `cursor`.
     /// The reference keeps it when the list closes.
     pub marker_cursor: usize,
@@ -528,6 +533,7 @@ impl MapScreenState {
     pub fn reset(&mut self) {
         *self = Self {
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
+            opens: self.opens,
             ..Self::default()
         };
     }
@@ -1305,14 +1311,17 @@ fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
 /// screen opening, so a fresh open always lands on Markers/Wide Scan/Change Map
 /// rather than whatever submode the previous session left behind. A map that an
 /// event opened keeps the state the event gave it.
-pub(crate) fn reset_map_screen_on_open(
+pub fn reset_map_screen_on_open(
     mode: Res<InputMode>,
     mut state: ResMut<MapScreenState>,
     mut was_open: Local<bool>,
 ) {
     let open = map_open(&mode);
-    if open && !*was_open && !state.event_view {
-        state.reset();
+    if open && !*was_open {
+        if !state.event_view {
+            state.reset();
+        }
+        state.opens = state.opens.wrapping_add(1);
     }
     if !open && state.event_view {
         // The event map closed by a route that did not reset the state: zone

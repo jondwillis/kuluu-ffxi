@@ -10891,6 +10891,25 @@ async fn recast_only_self_removal_forces_full_snapshot_without_entity_changes() 
     }
 }
 
+/// The reply captured on the reference in zone 230
+/// (docs/map-member-pins-cause-implement-084c-w593-20261226.json).
+#[test]
+fn a_map_member_reply_reaches_the_viewer() {
+    let body = [
+        0x0d, 0, 0, 0, 0xe6, 0, 0, 0, 0xcd, 0xcc, 0x2c, 0xc0, 0, 0, 0, 0x40, 0, 0, 0xa0, 0xc1,
+    ];
+    let events = sub_packet_events(ffxi_proto::map::s2c::MAP_GROUP, &body);
+    let viewer: Vec<_> = events
+        .into_iter()
+        .filter_map(crate::wire_translate::event_to_viewer_event)
+        .collect();
+    let [kuluu_snapshot::ViewerEvent::MapGroupMember { id, zone, pos }] = viewer.as_slice() else {
+        panic!("one member position expected, got {viewer:?}");
+    };
+    assert_eq!((*id, *zone), (13, 230));
+    assert_eq!((pos.x, pos.y, pos.z), (-2.7, -20.0, 2.0));
+}
+
 #[test]
 fn packet_fold_emits_atomic_job_context_before_legacy_compatibility_mirror() {
     use crate::state::{SessionState, Stage};
