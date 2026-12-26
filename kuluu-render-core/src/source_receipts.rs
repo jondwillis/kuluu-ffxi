@@ -38,6 +38,8 @@ pub struct ActionReceiptFacts {
     pub catalog_generation: u64,
     pub effect_ordinal: Option<u64>,
     pub effects: Option<[Option<u16>; 32]>,
+    /// The self action state (0x037 byte `0x30`) at the fold boundary.
+    pub self_action_state: Option<u8>,
 }
 
 /// Optional metadata ownership for receipt acquisition; installs no admission or gauge publisher.

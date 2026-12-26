@@ -2938,8 +2938,10 @@ impl SessionState {
     fn clear_learned_receipts(&mut self) -> bool {
         let automaton_cleared = self.self_automaton.take().is_some();
         let monstrosity_cleared = self.monstrosity.clear();
+        let merit_cleared = self.progression.merit.take().is_some();
         let changed = automaton_cleared
             || monstrosity_cleared
+            || merit_cleared
             || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()
@@ -5000,10 +5002,12 @@ pub enum AgentCommand {
         opaque_prefix: [u8; 2],
     },
 
-    /// Edit the Blue Magic set. `selected`, `table` and `opaque_prefix` come from the
-    /// received selection record being edited; `slot` and `command` follow
+    /// Edit the Blue Magic set. `source`, `selected`, `table` and `opaque_prefix` come
+    /// from the received selection record being edited, and the session sends nothing
+    /// once that record is no longer current. `slot` and `command` follow
     /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell.
     EditBlueMagicSet {
+        source: crate::blue_magic_sources::BlueMagicSourceId,
         table: u8,
         opaque_prefix: [u8; 2],
         selected: [u8; 20],

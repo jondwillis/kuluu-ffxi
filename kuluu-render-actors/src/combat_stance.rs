@@ -762,7 +762,7 @@ pub fn track_entity_motion_system(
             }
             let heading_rate = dh / dt;
             let velocity = if chasing {
-                to_target / (chase.segment_duration - chase.segment_elapsed).max(1e-4)
+                chase.chase_velocity(pos)
             } else {
                 Vec3::ZERO
             };
@@ -870,13 +870,31 @@ pub fn track_entity_motion_system(
     }
 }
 
+/// The frame rate the relayed-player motion was observed at
+/// (`docs/remote-pc-motion-observations.json`).
+const RELAY_BASIS_FPS: f32 = 30.0;
+
+/// How long a relayed player's report position takes to reach a new report: four frames at
+/// [`RELAY_BASIS_FPS`]. Whether the reference counts these as frames or as time is not
+/// observed; time is assumed.
+const RELAY_RAMP_SECS: f32 = 4.0 / RELAY_BASIS_FPS;
+
+/// The share of the gap between the drawn player and its report position that stays open
+/// after one frame at [`RELAY_BASIS_FPS`].
+const RELAY_GAP_KEPT_PER_FRAME: f32 = 0.765_625;
+
+/// The drawn player takes its report's place inside this distance, once the ramp has ended.
+/// An engineering bound that lets the chase end; the observation does not give one.
+const RELAY_ARRIVED_YALMS: f32 = 0.05;
+
 /// Who advances an entity between POS updates, which decides the band's distance budget.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mover {
     /// Mobs, pets and NPCs: LSB walks them one StepTo step per AI tick.
     Server,
 
-    /// Remote PCs relay their owner's positions. The received mount state selects the existing speed conversion.
+    /// Remote PCs relay their owner's positions, and are drawn by [`PredictSample::advance_relayed`].
+    /// The received mount state selects the existing speed conversion for the snap band.
     Client { mounted: bool },
 }
 
@@ -1066,6 +1084,12 @@ pub struct PredictSample {
 
     pub(crate) mover: Mover,
 
+    /// Where a relayed player's report position was when the latest report arrived.
+    relay_from: Vec3,
+
+    /// Seconds since that report position started toward the latest report.
+    relay_elapsed: f32,
+
     /// Seconds elapsed in the current arrival segment since its update was consumed. The tween
     /// reaches `server_pos` exactly when this hits `segment_duration`; the segment is also what
     /// holds the moving flag up on target across a late packet.
@@ -1160,6 +1184,8 @@ impl PredictSample {
     fn seed(server_pos: Vec3, heading: u8, speed: u8, speed_base: u8, mover: Mover) -> Self {
         PredictSample {
             mover,
+            relay_from: server_pos,
+            relay_elapsed: RELAY_RAMP_SECS,
             rendered_pos: server_pos,
             server_pos,
             target_heading: heading,
@@ -1198,6 +1224,7 @@ impl PredictSample {
         if position != self.server_pos {
             self.server_pos = position;
             self.rendered_pos = position;
+            self.relay_from = position;
             self.wire_jump_sq = 0.0;
             self.segment_started = false;
             self.sample_dirty = false;
@@ -1213,6 +1240,42 @@ impl PredictSample {
             if let Some(arrival) = self.npc_arrival.as_mut() {
                 arrival.stationary_heading = heading;
                 arrival.turn = None;
+            }
+        }
+    }
+
+    /// A relayed player's report position, which moves in a straight line to each report.
+    fn relay_position(&self) -> Vec3 {
+        let ramp = (self.relay_elapsed / RELAY_RAMP_SECS).min(1.0);
+        self.relay_from.lerp(self.server_pos, ramp)
+    }
+
+    /// Draws a relayed player one frame on: the report position moves to the latest report,
+    /// and the drawn point closes a fixed share of the gap to it, so the player surges and
+    /// settles once for each report. Height comes from the report itself.
+    fn advance_relayed(&mut self, dt: f32) {
+        self.relay_elapsed = (self.relay_elapsed + dt).min(RELAY_RAMP_SECS);
+        let report = self.relay_position();
+        let kept = RELAY_GAP_KEPT_PER_FRAME.powf(dt * RELAY_BASIS_FPS);
+        self.rendered_pos.x = report.x + (self.rendered_pos.x - report.x) * kept;
+        self.rendered_pos.z = report.z + (self.rendered_pos.z - report.z) * kept;
+        let left = self.server_pos.xz() - self.rendered_pos.xz();
+        if self.relay_elapsed >= RELAY_RAMP_SECS && left.length() < RELAY_ARRIVED_YALMS {
+            self.rendered_pos.x = self.server_pos.x;
+            self.rendered_pos.z = self.server_pos.z;
+        }
+    }
+
+    /// The horizontal velocity the gait pick reads while the actor chases. A relayed player's
+    /// drawn speed changes within each report, so it gives the rate of the reports instead:
+    /// the last jump over the widest recent interval.
+    fn chase_velocity(&self, from: Vec3) -> Vec3 {
+        let to_target = Vec3::new(self.server_pos.x - from.x, 0.0, self.server_pos.z - from.z);
+        match self.mover {
+            Mover::Server => to_target / (self.segment_duration - self.segment_elapsed).max(1e-4),
+            Mover::Client { .. } => {
+                let interval = self.segment_duration / EntityPrediction::INTERVAL_HEADROOM;
+                to_target.normalize_or_zero() * (self.wire_jump_sq.sqrt() / interval)
             }
         }
     }
@@ -1450,6 +1513,8 @@ impl EntityPrediction {
                     // fixed distance.
                     let dxw = server_pos.x - e.server_pos.x;
                     let dzw = server_pos.z - e.server_pos.z;
+                    e.relay_from = e.relay_position();
+                    e.relay_elapsed = 0.0;
                     e.last_interval = e.sample_age;
                     e.sample_age = 0.0;
                     e.segment_elapsed = 0.0;
@@ -1615,6 +1680,7 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         if band == SnapBand::Pop {
             s.rendered_pos.x = s.server_pos.x;
             s.rendered_pos.z = s.server_pos.z;
+            s.relay_from = s.server_pos;
         }
         // Y is fully server-resolved (LSB StepTo walks it along the slope and snaps it onto
         // target.y on arrival), so assign it directly on every update. No smoothing, no ground
@@ -1643,6 +1709,8 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
     if let Some(arrival) = s.npc_arrival.as_mut() {
         let ticks = arrival.begin_frame(s.wire_heading, dt);
         s.rendered_pos = arrival.step(s.rendered_pos, s.server_pos, ticks);
+    } else if matches!(s.mover, Mover::Client { .. }) {
+        s.advance_relayed(dt);
     } else {
         let remaining = s.segment_duration - s.segment_elapsed;
         if remaining > dt {
@@ -1719,8 +1787,7 @@ pub struct RemoteTransformSet;
 /// Advances every remote entity's prediction one frame and writes the result to
 /// its transform. A running cutscene owns a touched entity's transform until
 /// CutsceneEnded releases it, so those are skipped. The probe's travel direction
-/// is toward the target at the tween's close-in rate (gap over remaining segment
-/// budget) while chasing, still otherwise. The render actor of an engaging monster
+/// is [`PredictSample::chase_velocity`] while chasing, still otherwise. The render actor of an engaging monster
 /// says when its weapon draw holds the yaw.
 pub fn predict_entities_system(
     time: Res<Time>,
@@ -1777,14 +1844,8 @@ pub fn predict_entities_system(
                     arrival.remaining_ticks, sample.is_chasing(), pos.x, pos.y, pos.z
                 );
             }
-            let to_target = Vec3::new(
-                sample.server_pos.x - pos.x,
-                0.0,
-                sample.server_pos.z - pos.z,
-            );
             let vel = if sample.is_chasing() {
-                let remaining = (sample.segment_duration - sample.segment_elapsed).max(1e-4);
-                to_target * (1.0 / remaining)
+                sample.chase_velocity(pos)
             } else {
                 Vec3::ZERO
             };
@@ -3631,7 +3692,6 @@ mod tests {
     fn remote_pc_sparse_reports_tween_instead_of_popping() {
         const FRAME_SECS: f32 = 1.0 / 60.0;
         const RUN_SPEED: f32 = 4.8;
-        const MAX_SPEED_MULTIPLIER: f32 = 2.0;
         const BASE_BYTE: u8 = 50;
         const REPORT_FRAMES: [usize; 8] = [45, 42, 51, 45, 78, 39, 45, 48];
         let mut prediction = EntityPrediction::default();
@@ -3664,7 +3724,7 @@ mod tests {
                     assert_ne!(u.band, SnapBand::Pop, "a running PC report popped");
                 }
                 assert!(
-                    position.x - previous <= RUN_SPEED * FRAME_SECS * MAX_SPEED_MULTIPLIER,
+                    position.x - previous <= relay_step_bound(confirmed, previous),
                     "leap of {} yalms in one frame",
                     position.x - previous
                 );
@@ -3716,11 +3776,10 @@ mod tests {
     }
 
     #[test]
-    fn remote_pc_captured_tick_cadence_rides_its_speed_byte_rate() {
+    fn remote_pc_captured_tick_cadence_never_pops_or_leaps() {
         const FRAME_SECS: f32 = 1.0 / 60.0;
         const SPEED_BYTE: u8 = 44;
         const BASE_BYTE: u8 = 40;
-        const MAX_SPEED_MULTIPLIER: f32 = 2.0;
         const CAPTURED: [(usize, f32); 10] = [
             (19, 1.21),
             (24, 2.58),
@@ -3733,7 +3792,6 @@ mod tests {
             (24, 1.22),
             (24, 2.43),
         ];
-        let rate = kuluu_snapshot::speed::move_speed_yps(SPEED_BYTE, false);
         let mut prediction = EntityPrediction::default();
         prediction.observe_moved_by(
             7,
@@ -3763,7 +3821,7 @@ mod tests {
                 if let Some(u) = sample.last_update {
                     assert_ne!(u.band, SnapBand::Pop, "a {report} yalm report popped");
                 }
-                assert!(position.x - previous <= rate * FRAME_SECS * MAX_SPEED_MULTIPLIER);
+                assert!(position.x - previous <= relay_step_bound(confirmed, previous));
                 previous = position.x;
             }
         }
@@ -4138,6 +4196,81 @@ mod tests {
             "released: the next update is taken as usual"
         );
     }
+    /// The most one 60 Hz frame can move a relayed player: an eighth of the gap to the
+    /// newest report, or the last snap onto it.
+    fn relay_step_bound(confirmed: f32, previous: f32) -> f32 {
+        (confirmed - previous) * 0.125 + RELAY_ARRIVED_YALMS + 1e-4
+    }
+
+    /// The reference's per-frame rule at 30 FPS: four ramp frames, then the ease alone.
+    #[test]
+    fn a_relayed_player_ramps_to_a_report_in_four_frames_and_eases_after_it() {
+        let dt = 1.0 / RELAY_BASIS_FPS;
+        let mover = Mover::Client { mounted: false };
+        let mut prediction = EntityPrediction::default();
+        prediction.observe_moved_by(7, Vec3::ZERO, 0, 50, 50, mover);
+        advance_prediction(prediction.by_id.get_mut(&7).unwrap(), 0.4, true);
+        prediction.observe_moved_by(7, Vec3::X * 2.0, 0, 50, 50, mover);
+        let sample = prediction.by_id.get_mut(&7).unwrap();
+        let mut drawn = 0.0;
+        for frame in 1..=8 {
+            let report = 2.0 * (frame as f32 / 4.0).min(1.0);
+            drawn = report + (drawn - report) * RELAY_GAP_KEPT_PER_FRAME;
+            let (position, _) = advance_prediction(sample, dt, true);
+            assert!(
+                (position.x - drawn).abs() < 1e-4,
+                "frame {frame}: {}",
+                position.x
+            );
+            assert!(
+                (sample.relay_position().x - report).abs() < 1e-4,
+                "frame {frame}"
+            );
+        }
+        for _ in 0..60 {
+            advance_prediction(sample, dt, true);
+        }
+        assert_eq!(sample.rendered_pos.x, 2.0);
+        assert!(!sample.is_chasing());
+    }
+
+    /// Replays a run reported at the cadence and hop sizes of the observed trial. The
+    /// reference drew 0.11 to 2.67 times the mean speed and trailed the newest report by a
+    /// median 0.85 yalms and a 90th percentile of 2.16.
+    #[test]
+    fn a_relayed_run_surges_and_trails_like_the_reference() {
+        const INTERVAL_FRAMES: [usize; 8] = [12, 9, 15, 12, 13, 12, 9, 15];
+        const YALMS_PER_FRAME: f32 = 5.0 / RELAY_BASIS_FPS;
+        let dt = 1.0 / RELAY_BASIS_FPS;
+        let mover = Mover::Client { mounted: false };
+        let mut prediction = EntityPrediction::default();
+        prediction.observe_moved_by(7, Vec3::ZERO, 0, 50, 50, mover);
+        let (mut confirmed, mut previous) = (0.0, 0.0);
+        let (mut steps, mut trails) = (Vec::new(), Vec::new());
+        for (report, &frames) in INTERVAL_FRAMES.iter().cycle().take(40).enumerate() {
+            confirmed += frames as f32 * YALMS_PER_FRAME;
+            prediction.observe_moved_by(7, Vec3::X * confirmed, 0, 50, 50, mover);
+            for _ in 0..frames {
+                let sample = prediction.by_id.get_mut(&7).unwrap();
+                let (position, _) = advance_prediction(sample, dt, true);
+                if report >= 8 {
+                    steps.push((position.x - previous) / YALMS_PER_FRAME);
+                    trails.push(confirmed - position.x);
+                }
+                previous = position.x;
+            }
+        }
+        let slowest = steps.iter().copied().fold(f32::MAX, f32::min);
+        let fastest = steps.iter().copied().fold(0.0, f32::max);
+        trails.sort_by(f32::total_cmp);
+        let median = trails[trails.len() / 2];
+        let high = trails[trails.len() * 9 / 10];
+        assert!((0.05..0.4).contains(&slowest), "slowest {slowest}");
+        assert!((2.0..2.9).contains(&fastest), "fastest {fastest}");
+        assert!((0.4..1.0).contains(&median), "median trail {median}");
+        assert!((1.6..2.4).contains(&high), "90th percentile trail {high}");
+    }
+
     #[test]
     fn mounted_remote_reports_tween_at_received_speed_and_cadence() {
         const DT: f32 = 1.0 / 60.0;
@@ -4167,7 +4300,7 @@ mod tests {
                     }
                     assert!(position.x >= previous && position.x <= confirmed);
                     assert!(
-                        position.x - previous <= rate * DT * 2.0,
+                        position.x - previous <= relay_step_bound(confirmed, previous),
                         "mounted frame jumped {} at rate {rate}",
                         position.x - previous
                     );

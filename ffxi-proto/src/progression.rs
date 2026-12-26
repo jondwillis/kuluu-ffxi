@@ -29,6 +29,10 @@ const LIMIT_MODE_BIT: u16 = 0x8000;
 const EXP_CAPPED_BIT: u16 = 0x4000;
 /// Set at main job level 75 with the Limit Breaker key item.
 const CAN_USE_MERIT_BIT: u16 = 0x2000;
+/// Bits 23 to 28 of the first 32-bit word, which are these bits of the merit
+/// word (docs/blue-set-capacity-cost-observations.json, `optional_adjustment`).
+const BLUE_POINTS_SHIFT: u32 = 7;
+const BLUE_POINTS_MASK: u16 = 0x3f;
 const MAX_MERITS: usize = 8;
 const MERITS_BYTES: usize = 9;
 const ACCESS: usize = 4;
@@ -47,6 +51,8 @@ pub struct MeritBalances {
     /// Experience is at the level cap, or Limit Points mode is on.
     pub exp_capped: bool,
     pub can_use_merit: bool,
+    /// Points added to the Blue Magic set-point maximum.
+    pub blue_magic_points: u8,
 }
 
 impl MeritBalances {
@@ -66,6 +72,7 @@ impl MeritBalances {
             limit_mode: word & LIMIT_MODE_BIT != 0,
             exp_capped: word & EXP_CAPPED_BIT != 0,
             can_use_merit: word & CAN_USE_MERIT_BIT != 0,
+            blue_magic_points: ((word >> BLUE_POINTS_SHIFT) & BLUE_POINTS_MASK) as u8,
         }))
     }
 }
@@ -302,6 +309,17 @@ mod tests {
         assert_eq!(merits.limit_points, 1234);
         assert_eq!(merits.merit_points, 30);
         assert_eq!(merits.max_merit_points, 30);
+    }
+
+    #[test]
+    fn merits_read_the_blue_magic_point_bonus_from_its_six_bits() {
+        for (word, points) in [(0x001Eu16, 0), (0x009E, 1), (0x1F9E, 63), (0xE07F, 0)] {
+            let mut body = [0u8; 12];
+            body[0] = 2;
+            body[6..8].copy_from_slice(&word.to_le_bytes());
+            let merit = MeritBalances::decode(&body).unwrap().unwrap();
+            assert_eq!(merit.blue_magic_points, points, "{word:#06x}");
+        }
     }
 
     #[test]

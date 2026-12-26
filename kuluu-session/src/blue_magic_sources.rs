@@ -2,15 +2,49 @@
 
 use crate::event_bus::EventSender;
 use crate::state::{AgentEvent, SessionState, Stage};
+use ffxi_proto::self_blue_magic::{ExtendedJob, SlotEditError, SlotEditRequest, BLUE_MAGE_JOB};
 use kuluu_snapshot::{
     BlueMagicTableSource, CurrentJobOrigin, CurrentJobPair, SelfBlueMagicSources,
 };
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 #[derive(Clone, Debug, Default)]
 pub struct BlueMagicReceiptState {
     floor: u64,
     active: Option<(u64, u32)>,
+}
+
+/// The received record an edit was made from. Any later receipt that changes the
+/// record, or a new connection or zone, gives a different identity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BlueMagicSourceId {
+    pub self_id: u32,
+    pub zone_id: u16,
+    pub epoch: u64,
+    pub revision: u64,
+}
+
+impl BlueMagicSourceId {
+    pub fn of(source: &SelfBlueMagicSources) -> Self {
+        Self {
+            self_id: source.self_id,
+            zone_id: source.zone_id,
+            epoch: source.epoch,
+            revision: source.revision,
+        }
+    }
+}
+
+/// Why a set edit was not sent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+pub(crate) enum EditRefusal {
+    #[error("the record the edit was made from is no longer current")]
+    NotCurrent,
+    #[error("the current record holds no Blue Magic set matching the edit")]
+    NotReceived,
+    #[error(transparent)]
+    Codec(SlotEditError),
 }
 
 pub(crate) struct BlueMagicReceiptScope {
@@ -66,6 +100,46 @@ impl BlueMagicReceiptScope {
                 context: self.context,
             });
         }
+    }
+
+    /// Builds the request for one set edit, only while the record the edit names is
+    /// still this connection's current one. A `slot` of `None` removes every set spell.
+    pub(crate) fn edit_request(
+        &self,
+        from: BlueMagicSourceId,
+        table: u8,
+        opaque_prefix: [u8; 2],
+        selected: [u8; 20],
+        slot: Option<u8>,
+        command: u8,
+    ) -> Result<SlotEditRequest, EditRefusal> {
+        let source = self
+            .source
+            .as_ref()
+            .filter(|source| !self.retired && BlueMagicSourceId::of(source) == from)
+            .ok_or(EditRefusal::NotCurrent)?;
+        let table = usize::from(table);
+        let job = source
+            .jobs
+            .and_then(|jobs| [jobs.main, jobs.sub].get(table).copied());
+        let received = BlueMagicTableSource::ReceivedBlue {
+            selected,
+            opaque_prefix: Some(opaque_prefix),
+        };
+        if job != Some(BLUE_MAGE_JOB) || source.tables.get(table) != Some(&received) {
+            return Err(EditRefusal::NotReceived);
+        }
+        let record = ExtendedJob {
+            job: BLUE_MAGE_JOB,
+            table,
+            opaque_prefix,
+            selected,
+        };
+        match slot {
+            Some(slot) => record.slot_edit(usize::from(slot), command),
+            None => record.remove_all(),
+        }
+        .map_err(EditRefusal::Codec)
     }
 
     pub(crate) fn login(&mut self, self_id: u32, zone: u16, body: &[u8], tx: &EventSender) {
@@ -385,6 +459,77 @@ mod tests {
         scope.retire(&tx);
         drain(&mut rx, &mut state);
         assert!(state.self_blue_magic_sources.is_none());
+    }
+
+    #[test]
+    fn an_edit_is_built_only_from_the_current_record() {
+        let (tx, mut rx) = EventSender::channel(64);
+        let mut scope = BlueMagicReceiptScope::new(true);
+        let mut state = state();
+        scope.login(7, 231, &login_body(), &tx);
+        let unreceived = BlueMagicSourceId {
+            self_id: 7,
+            zone_id: 231,
+            epoch: scope.context,
+            revision: 1,
+        };
+        assert_eq!(
+            scope.edit_request(unreceived, 0, [0; 2], [0; 20], Some(0), 5),
+            Err(EditRefusal::NotReceived)
+        );
+        scope.observe(
+            self_blue_magic::EXTENDED_JOB_OPCODE,
+            &record(0, 16, 35),
+            &tx,
+        );
+        drain(&mut rx, &mut state);
+        let current = BlueMagicSourceId::of(state.self_blue_magic_sources.as_ref().unwrap());
+        let edit = |scope: &BlueMagicReceiptScope, from| {
+            scope.edit_request(from, 0, [0; 2], [35; 20], Some(2), 5)
+        };
+        let request = edit(&scope, current).unwrap();
+        assert_eq!(request.body()[0], 5);
+        assert_eq!(&request.body()[4..8], &[16, 0, 0, 0]);
+        assert_eq!(request.body()[10], 5);
+        for foreign in [
+            BlueMagicSourceId {
+                self_id: 8,
+                ..current
+            },
+            BlueMagicSourceId {
+                zone_id: 232,
+                ..current
+            },
+            BlueMagicSourceId {
+                epoch: current.epoch + 1,
+                ..current
+            },
+            unreceived,
+        ] {
+            assert_eq!(edit(&scope, foreign), Err(EditRefusal::NotCurrent));
+        }
+        for (table, prefix, selected) in [
+            (1, [0; 2], [35; 20]),
+            (2, [0; 2], [35; 20]),
+            (0, [1, 0], [35; 20]),
+            (0, [0; 2], [36; 20]),
+        ] {
+            assert_eq!(
+                scope.edit_request(current, table, prefix, selected, Some(2), 5),
+                Err(EditRefusal::NotReceived),
+                "{table} {prefix:?}"
+            );
+        }
+        assert_eq!(
+            scope.edit_request(current, 0, [0; 2], [35; 20], Some(2), 35),
+            Err(EditRefusal::Codec(SlotEditError::Unchanged))
+        );
+        let mut changed = record(0, 16, 35);
+        changed[2] = 1;
+        scope.observe(self_blue_magic::EXTENDED_JOB_OPCODE, &changed, &tx);
+        assert_eq!(edit(&scope, current), Err(EditRefusal::NotCurrent));
+        scope.retire(&tx);
+        assert_eq!(edit(&scope, current), Err(EditRefusal::NotCurrent));
     }
 
     #[test]

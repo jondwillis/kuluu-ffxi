@@ -7915,6 +7915,9 @@ pub struct MeritValues {
     /// The server lets the character spend merit points.
     #[serde(default)]
     pub can_use_merit: bool,
+    /// Points added to the Blue Magic set-point maximum.
+    #[serde(default)]
+    pub blue_magic_points: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
