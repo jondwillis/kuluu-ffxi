@@ -1022,9 +1022,9 @@
   {
    "family": "movement",
    "scenario": "Auto-run steer: camera swing back toward the run direction after A release",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (Kuluu e7d827663, reference 4cb22de1, both --timing, East Saru), run minus camera aligned at the end of the turn. A 1.18 s Kuluu A hold against reference hold_ms 1000: offsets at 0.55/0.7/1.0 s are 73-75/66-69/53-56 vs 76/69/57 degrees, so the reported 76 vs 69 does not repeat. The reference turning span for hold_ms 1000 is 1.03 s; a 1.02 s Kuluu hold gives offsets 9-14 degrees lower, with run turn 118-124 vs 127 (input timing) and camera within about 6 degrees.",
+   "reason": "At equal turn time (1.02 s) the run heading minus the camera heading is 65/58/48 degrees in Kuluu and 76/69/57 in the reference at 0.55/0.7/1.0 s after the turn (Kuluu e7d827663, reference 4cb22de1, 2026-12-26). A 1.18 s Kuluu turn gives the reference values, but the two turn times are not equal.",
    "bead": "kuluu-next-xc79",
    "evidence": "artifacts/implement-084c-w656/xc79/runs-118.json",
    "identity": "november"
