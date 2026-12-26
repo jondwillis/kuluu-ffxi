@@ -600,12 +600,12 @@
   {
    "family": "jobs",
    "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Scrollbar clips point numbers and the right header arrow; long SMN gift names wrap onto the next row.",
+   "reason": "Left/Right toggle the two pages. Header, Combo Total 27/0/2100, ten rows, points, reached/dim split and description match; four-digit points and both arrows are whole; every SMN name is on one line.",
    "bead": "kuluu-next-f6s0.23.1.6",
-   "evidence": "artifacts/implement-084c-w667/whm_gift_kuluu.png, smn_end_kuluu.png vs artifacts/implement-b978-w71 *_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
-   "identity": "084c-w667-2b0a693c4"
+   "evidence": "artifacts/implement-084c-w703/whm_gift.png, whm_end.png, blm_gift.png, smn_sheet.png vs artifacts/implement-b978-w71/n1_ref.png and m5_ref.png",
+   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "jobs",
