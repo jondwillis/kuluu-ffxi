@@ -400,6 +400,14 @@ impl ChaseCamera {
     /// The room zone-in eye's height above the anchor: 18.43 degrees down at the standoff.
     pub const ROOM_RISE: f32 = 1.0;
 
+    /// Seat the eye at the resting standoff and pitch with the bearing `yaw`, snapped: the pose
+    /// of a server reposition and of an event's camera seat.
+    pub fn seat_behind(&mut self, yaw: f32) {
+        self.yaw = yaw;
+        (self.distance, self.pitch) = Self::zone_in_seat(false);
+        self.snap_to_anchor = true;
+    }
+
     /// The zone-in eye's horizontal standoff and polar pitch. The login state of the zone-in
     /// packet selects it, not the zone id, model, race or job
     /// (docs/chase-camera-room-seat-rule-implement-084c-w172-20261224.json).

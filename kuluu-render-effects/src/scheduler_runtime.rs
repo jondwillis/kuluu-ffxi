@@ -457,6 +457,33 @@ enum PendingActionDispatch {
         /// False when the routine's flinch stages play no clip (an s2c 0x03A action request).
         flinch: bool,
     },
+    /// A routine an event started and that had not loaded when the event ended. It runs
+    /// without its camera stages, so no late route takes the camera back (kuluu-next-htkkp).
+    AfterEvent(Box<PendingActionDispatch>),
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl PendingActionDispatch {
+    fn started(&self) -> &Self {
+        match self {
+            Self::AfterEvent(inner) => inner,
+            other => other,
+        }
+    }
+
+    fn after_event(self) -> Self {
+        match self {
+            Self::Routine {
+                cutscene_actor: Some(_),
+                ..
+            }
+            | Self::TpcRoutine {
+                cutscene_actor: Some(_),
+                ..
+            } => Self::AfterEvent(Box::new(self)),
+            other => other,
+        }
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -511,7 +538,7 @@ impl ActionDatCache {
 
     fn defer(&mut self, file_id: u32, dispatch: PendingActionDispatch) {
         self.request(file_id);
-        if let PendingActionDispatch::TpcRoutine { b: Some(b), .. } = &dispatch {
+        if let PendingActionDispatch::TpcRoutine { b: Some(b), .. } = dispatch.started() {
             self.request(*b);
         }
         self.pending.push((file_id, dispatch));
@@ -533,6 +560,15 @@ impl ActionDatCache {
         for (file_id, parsed) in landed {
             self.lru.insert(file_id, parsed);
         }
+    }
+
+    /// The running event ended, or its zone or session did: see
+    /// [`PendingActionDispatch::AfterEvent`].
+    fn end_event_cameras(&mut self) {
+        self.pending = std::mem::take(&mut self.pending)
+            .into_iter()
+            .map(|(file_id, dispatch)| (file_id, dispatch.after_event()))
+            .collect();
     }
 
     fn cancel_pending_item_actor(&mut self, id: u32) {
@@ -1494,7 +1530,7 @@ pub fn poll_action_dat_tasks(
     }
     let pending = std::mem::take(&mut cache.pending);
     for (file_id, dispatch) in pending {
-        let b_file = match &dispatch {
+        let b_file = match dispatch.started() {
             PendingActionDispatch::TpcRoutine { b: Some(b), .. } => Some(*b),
             _ => None,
         };
@@ -1508,7 +1544,13 @@ pub fn poll_action_dat_tasks(
             cache.defer(file_id, dispatch);
             continue;
         }
+        let (dispatch, event_ended) = match dispatch {
+            PendingActionDispatch::AfterEvent(inner) => (*inner, true),
+            other => (other, false),
+        };
         match dispatch {
+            // Unwrapped above; `after_event` wraps a routine once.
+            PendingActionDispatch::AfterEvent(_) => {}
             PendingActionDispatch::Action {
                 actor_id,
                 actor_entity,
@@ -1586,6 +1628,9 @@ pub fn poll_action_dat_tasks(
                     }
                     continue;
                 };
+                if event_ended {
+                    drop_camera_stages(&mut active);
+                }
                 if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
@@ -1704,6 +1749,9 @@ pub fn poll_action_dat_tasks(
                 } else {
                     Arc::clone(&parsed.assets)
                 };
+                if event_ended {
+                    drop_camera_stages(&mut active);
+                }
                 if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
@@ -1743,6 +1791,17 @@ pub fn poll_action_dat_tasks(
         }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
+}
+
+/// Removes the stages of a routine that would take the camera.
+#[cfg(not(target_arch = "wasm32"))]
+fn drop_camera_stages(active: &mut ActiveScheduler) {
+    active.stages.retain(|t| {
+        !matches!(
+            t.stage.kind,
+            StageKind::CameraRoute | StageKind::ActorCamera
+        )
+    });
 }
 
 /// Whether the Dream Bell's note is heard (`/bellsw`). The client options own the value.
@@ -3258,8 +3317,15 @@ pub fn dispatch_cutscene_motion(
     }
     let self_id = table.self_id();
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *ev else {
-            continue;
+        let cue = match *ev {
+            kuluu_snapshot::ViewerEvent::Cutscene { cue } => cue,
+            kuluu_snapshot::ViewerEvent::CutsceneEnded
+            | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                cache.end_event_cameras();
+                continue;
+            }
+            _ => continue,
         };
         let resolve = |a: kuluu_snapshot::CutsceneActor| -> Option<u32> {
             cutscene_actor_server_id(self_id, a)
@@ -13295,6 +13361,90 @@ mod tests {
             near(last, b"c104"),
             "the frame 1920 shot is at {last:?}, not on c104"
         );
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn only_an_events_own_pending_routines_lose_their_camera_at_its_end() {
+        let routine = |cutscene_actor| PendingActionDispatch::Routine {
+            actor_id: 1,
+            target_id: 1,
+            routine: *b"s010",
+            duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+            cutscene_actor,
+            fit_motion: false,
+            motion_key: None,
+            no_action_request: false,
+        };
+        let mut cache = ActionDatCache {
+            pending: vec![
+                (1, routine(Some(kuluu_snapshot::CutsceneActor::LocalPlayer))),
+                (2, routine(None)),
+            ],
+            ..Default::default()
+        };
+        cache.end_event_cameras();
+        cache.end_event_cameras();
+        assert!(matches!(
+            &cache.pending[0].1,
+            PendingActionDispatch::AfterEvent(inner)
+                if matches!(**inner, PendingActionDispatch::Routine { .. })
+        ));
+        assert!(matches!(
+            cache.pending[1].1,
+            PendingActionDispatch::Routine { .. }
+        ));
+    }
+
+    /// The ferry shot routine of [`each_camera_route_stage_starts_at_its_own_frame`], whose
+    /// DAT lands after its event ended. Self-skips without a real install.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_route_that_loads_after_the_event_ended_does_nothing() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        const FERRY_SHOT_DAT: u32 = 30853;
+        if root.resolve(FERRY_SHOT_DAT).is_err() {
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = camera_route_app(Arc::new(root), 1, Vec3::new(80.0, -13.0, -52.0));
+        let camera = |app: &mut App| {
+            *app.world_mut()
+                .query_filtered::<&Transform, With<kuluu_render_core::view_camera::OperatorCamera>>(
+                )
+                .single(app.world())
+                .expect("one operator camera")
+        };
+        let before = camera(&mut app);
+        {
+            let mut log = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>();
+            log.push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 200 });
+            log.push(kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::Scheduler {
+                    dat_id: FERRY_SHOT_DAT,
+                    actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                    tag: *b"s010",
+                    duration: 0,
+                },
+            });
+            log.push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        }
+        for _ in 0..120 {
+            app.update();
+            if app.world().resource::<ActionDatCache>().pending.is_empty() {
+                break;
+            }
+            await_action_dat_loads(&app);
+        }
+        assert!(app.world().resource::<ActionDatCache>().pending.is_empty());
+        let tasks = app.world().resource::<CutsceneCameraTasks>();
+        assert!(!tasks.is_active() && !tasks.has_queued());
+        assert_eq!(camera(&mut app), before);
     }
 
     /// A route that starts at the camera's current state starts at the held cutscene
