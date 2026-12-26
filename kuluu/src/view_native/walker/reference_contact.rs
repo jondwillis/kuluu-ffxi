@@ -804,27 +804,14 @@ mod tests {
 
             let start = json_vector(&case["start"]);
             let requested = json_vector(&case["requested"]);
-            let center = start + Vec3::Y * RADIUS;
-            let mut end = requested + Vec3::Y * RADIUS;
-            if center.y == end.y {
-                end.y -= 0.001;
-            }
-            let ray = MovementRay::new(center, end);
-            // The recorded lists leave out faces whose bounds miss the motion's widened box.
-            let (low, high) = (
-                center.min(end) - Vec3::splat(0.9),
-                center.max(end) + Vec3::splat(0.9),
-            );
+            // The recorded lists take the two points as sphere centres; the recorded
+            // resolved positions take the same points as feet.
+            let ray = MovementRay::new(start, requested);
             let actual: Vec<_> = source
-                .candidates(center, end)
+                .candidates(start, requested)
                 .unwrap()
                 .into_iter()
-                .filter(|face| {
-                    let [a, b, c] = face.vertices;
-                    a.min(b).min(c).cmple(high).all()
-                        && a.max(b).max(c).cmpge(low).all()
-                        && ray.intersects(*face, center)
-                })
+                .filter(|face| ray.intersects(*face, start))
                 .map(|face| (face.vertices, face.normal))
                 .collect();
 
@@ -853,7 +840,7 @@ mod tests {
                                 .iter()
                                 .filter_map(|door| door.section.as_ref())
                                 .find(|section| {
-                                    section.touches(center, end) && section.covers(grid, cell)
+                                    section.touches(start, requested) && section.covers(grid, cell)
                                 })
                                 .unwrap()
                                 .faces[triangle]

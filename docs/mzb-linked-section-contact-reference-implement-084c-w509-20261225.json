@@ -473,6 +473,7 @@
    "triangle indices that pass the motion filter, in order"
   ],
   "radius_note": "0.5 yalm contact radius; one contact query, not a full frame of motion.",
+  "point_note": "The candidate lists take start and requested as sphere centres, as the live probe read them. The resolved positions come from a query that takes the same points as feet.",
   "kuluu_order_result": "the same solver with Kuluu's present order and door boxes",
   "cases": [
    {
