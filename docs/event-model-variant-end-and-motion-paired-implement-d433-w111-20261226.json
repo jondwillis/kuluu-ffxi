@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-ty5rs",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w111",
+ "identity": {
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+  "kuluu": "4c239fdcf (stage 18), --timing",
+  "server": "xi-trial shared; a compile ran on the host",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu)"
+ },
+ "method": "GM !zone, !pos and !cs on own characters. Reference actor flag words and event_state on Kuluu sampled continuously; motion_trace on both sides for zone 252; window captures.",
+ "event_end_rule": {
+  "observed": "Reference +0x12C bit 0x80000 (event variant in bits 20-21) is not cleared at event end. It stays until 0x96 clears it or the actor object goes away; a later 0x95 replaces the variant.",
+  "witness": "zone 143 !cs 132 idx 453, no 0x96 entry for this actor: 0x200b0000 during, 0x95 value 1 at the tail (0x201b0000), 0x201a0000 after the end and 9 s later; slot not loaded after !zone 143.",
+  "with_0x96": "zone 252 cs 189 idx 58 and zone 257 cs 115 idx 200: bit cleared and model rebuilt at the event end.",
+  "kuluu": "4c239fdcf drops the variant at CutsceneEnded, which differs when an event ends with a non-natural variant and runs no 0x96. No on-screen witness of that case was found."
+ },
+ "zone_252_cs_189": {
+  "flags": "Start: 0x128 0xa0020001, 0x20001, 0xa0020001 on both; reference 0x12C bit 0x80000 set, variant 0. Kuluu about 0.5 s earlier.",
+  "swap_visibility": "Reference swaps fall inside a fully black fade (luma 0.0 from +2.25 to +3.44 s and 16.43 to 17.05 s after the send).",
+  "motion": [
+   "Reference plays lau0 (45 frames, one loop) 2.9 s after the send, at the rebuild; Kuluu plays no lau0.",
+   "At event end Kuluu plays wlk0 for about 0.8 s with repeated idl0 restarts; the reference plays idl0 only.",
+   "Close-up idle pose differs (reference head turned and torso angled) with equal heading and clip idl0.",
+   "Both play wlk0 at event start."
+  ],
+  "causes": "Not established. Candidate for lau0: the emote reaches the old model while the rebuilt one loads."
+ },
+ "zone_257_cs_115": "Reference only: variant 0 during, cleared with a rebuild at the end. Kuluu not run.",
+ "not_run": "Kuluu side of zone 257 !cs 115; an event with the local player as the actor; Kuluu on zone 143 cs 132.",
+ "result": "different, needs-fix",
+ "evidence": "artifacts/implement-d433-w111/ty5rs/"
+}

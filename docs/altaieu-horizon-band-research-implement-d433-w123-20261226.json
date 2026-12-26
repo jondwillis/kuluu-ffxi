@@ -1,0 +1,133 @@
+{
+ "id": "altaieu-horizon-band-research-implement-d433-w123-20261226",
+ "bead": "kuluu-next-y333e",
+ "author": "implement-d433-w123",
+ "date": "2026-12-26",
+ "host": "Mac mini, shared server xi-trial",
+ "identity": {
+  "reference": "/Volumes/Kuluu/src/xi-ref-fog at 7dc1469 (pin 4cb22de1 plus the draw-log patches), game 30261102_0, baseline, --timing",
+  "kuluu": "1c04e2582 and 87d7505a4, baseline, --timing"
+ },
+ "pose": "setPos(200,3,350,128,33), facing -x",
+ "measured": {
+  "rows": "about screen rows 96..117 of 720 (horizon row about 119), thickest and darkest at the bottom edge",
+  "reference_rgb_x540": {
+   "row80_sky_above": [
+    220,
+    204,
+    220
+   ],
+   "row98": [
+    216,
+    205,
+    209
+   ],
+   "row105": [
+    207,
+    198,
+    200
+   ],
+   "row110": [
+    202,
+    191,
+    195
+   ],
+   "row117": [
+    195,
+    176,
+    206
+   ]
+  },
+  "kuluu_rgb_x540": {
+   "row80": [
+    222,
+    206,
+    218
+   ],
+   "row98": [
+    233,
+    217,
+    222
+   ],
+   "row105": [
+    243,
+    226,
+    226
+   ],
+   "row110": [
+    222,
+    203,
+    215
+   ],
+   "row117": [
+    248,
+    227,
+    216
+   ]
+  },
+  "reference_rgb_x60_over_building": {
+   "row98": [
+    192,
+    184,
+    188
+   ],
+   "row117": [
+    173,
+    158,
+    174
+   ]
+  },
+  "hours": "Vana 17:59 and 21:43 (and one frame between): reference columns equal within 2 levels",
+  "motion": "two reference frames 20 s apart: columns equal within 2 levels"
+ },
+ "draw": {
+  "names": "zone generators grd1 and grd2, directory f_si/effe/spec, DAT ROM3/0/32.DAT (zone 33, file id 133)",
+  "attach": "attach word 0x0302: mode 2 (target), source reference 48, target reference 0",
+  "mesh": "flat untextured disk, 176 triangles, model radius 10.376, vertex alpha 0..128",
+  "blend": "SRCALPHA / INVSRCALPHA, depth test, no depth write, fog off",
+  "colour": "grd1 ARGB 14587658 (scale 5,1,5: radius 52), grd2 ARGB 324e454e (scale 7,1,7: radius 73); colour op MODULATE2X with TFACTOR, alpha op MODULATE4X",
+  "proof": "draws 1189 and 1202 of the draw log carry TFACTOR equal to the two census colours"
+ },
+ "kuluu": {
+  "present": "Kuluu runs both generators with the same colours, scales and blend (particle census, drawn=true, kind routine)",
+  "why_it_does_not_show": "placement: Kuluu puts the disk at the player's height, the reference at world height 0",
+  "census_height": {
+   "player_y_3": {
+    "reference": 0.02,
+    "kuluu_1c04e2582": 3.05,
+    "kuluu_87d7505a4": 3.06
+   },
+   "player_y_minus_1": {
+    "reference": 0.02,
+    "kuluu_1c04e2582": -0.98
+   }
+  },
+  "build_before_far_plane": "87d7505a4: band absent, same disk height error"
+ },
+ "observable_specification": [
+  "In zone 33, grd1 and grd2 are live around the local player with no resolved routine target.",
+  "Each disk is centred at the player's world x and z and at world height 0 (FFXI y = 0, drawn y 0.02), independent of the player's height.",
+  "The disk follows the player's x and z.",
+  "With the eye just below that plane, each disk shows as a band above the horizon that covers geometry farther than its radius.",
+  "Kuluu code lead: particle_sim attach_frame replaces a missing target with the caster, so mode 2 keeps the caster's height."
+ ],
+ "owner_plugin": "SchedulerRuntimePlugin (routine-started generators); placement in kuluu-render-effects particle_sim attach_frame",
+ "uncertain": [
+  "Whether height 0 is the rule for every target-attached generator with no target, or comes from this routine or zone. Observed for two generators in one zone at two player heights.",
+  "What starts the spec routines (on00, kill) was not traced."
+ ],
+ "evidence": [
+  "artifacts/implement-d433-w123/z33/h1_ref.png",
+  "artifacts/implement-d433-w123/z33/h1_kuluu.png",
+  "artifacts/implement-d433-w123/z33/h2_ref.png",
+  "artifacts/implement-d433-w123/z33/h2b_ref.png",
+  "artifacts/implement-d433-w123/z33/old_ref.png",
+  "artifacts/implement-d433-w123/z33/old_kuluu.png",
+  "artifacts/implement-d433-w123/z33/pos2_ref.png",
+  "artifacts/implement-d433-w123/z33/pos2_kuluu.png",
+  "artifacts/implement-d433-w123/z33/ref_draw_1800.log",
+  "artifacts/implement-d433-w123/z33/ref_census_spec.json",
+  "artifacts/implement-d433-w123/z33/ref_census_spec_pos2.json",
+  "artifacts/implement-d433-w123/z33/zoom_h1_ref_over_kuluu.png"
+ ]
+}
