@@ -11644,6 +11644,24 @@
    "bead": "kuluu-next-f6s0.31.8",
    "evidence": "docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json; artifacts/implement-084c-w609/ride1-sheet.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cloud layer after a clear-to-rain change at the Selbina dock: drops out at the packet and fades back over offset x 2.4 s",
+   "status": "matched",
+   "reason": "Three Kuluu runs on 3f53511e4 against the stored w507 series, compared at the same transition weight (0x057 offsets 4, 5, 27 against 18): sky std ratio 0.90 to 1.14 in the 66 s run, 0.91 to 1.35 in the two short runs. Sun window fade is a separate row.",
+   "bead": "kuluu-next-67jg",
+   "evidence": "docs/weather-rain-cloud-fade-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/wx/norm.txt",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected spell ground ring (mob-skill animation 2617, ROM/369/5.DAT generator rng1) on flat paving at night",
+   "status": "matched",
+   "reason": "Paired 30 fps capture of one injected action on 3f53511e4: ring width and centre agree at equal phase (Kuluu about 0.03 s ahead), edge lift at equal width 0.92 to 1.05, flash peak lift 0.91. A flash lower edge about 24 px lower in Kuluu is noted on the Bead and not attributed to a generator.",
+   "bead": "kuluu-next-fk50.89",
+   "evidence": "docs/projected-glow-paired-recheck-implement-d433-w106-20261226.json; artifacts/implement-d433-w106/burst",
+   "identity": "november"
   }
  ]
 }
