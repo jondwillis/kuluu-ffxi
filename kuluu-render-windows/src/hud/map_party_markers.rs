@@ -4,10 +4,11 @@
 //! 0x0A0) to the request that the first page turn of the Markers list sends
 //! (docs/map-member-pins-cause-implement-084c-w593-20261226.json).
 //!
-//! The reference draws no member marker when the Map opens. Entering the
-//! Markers list names the members and draws a square for each, blue for the
-//! player's own party and teal for the other alliance parties. Positions and
-//! membership hold from the open until the Map closes
+//! The reference draws no member marker when the Map opens. A party page of
+//! the Markers list names the members and a square is drawn for each, blue for
+//! the player's own party and teal for the other alliance parties; the personal
+//! marker pages draw none (docs/alliance-map-marker-research-20261202.md, C7).
+//! Positions and membership hold from the open until the Map closes
 //! (docs/alliance-paired-observations-survey-5ef9-w58-20261203.json,
 //! docs/alliance-paired-observations-survey-5ef9-w65-20261204.json,
 //! docs/alliance-map-party-icon-trial-20261203.json). The Compass keeps live
@@ -293,6 +294,15 @@ fn add_server_pins(
     }
 }
 
+/// Whether the member squares draw: only while a party page of the Markers list
+/// shows, on the map of the player's own zone.
+fn pins_shown(map_is_open: bool, state: &MapScreenState, live_zone: u16) -> bool {
+    map_is_open
+        && state.mode == MapSubMode::Markers
+        && state.party_page.is_some()
+        && state.viewed_override(live_zone).is_none()
+}
+
 #[derive(Component)]
 struct MapPartyPin(u32);
 
@@ -307,9 +317,7 @@ fn draw_map_party_pins(
     mut commands: Commands,
 ) {
     let live_zone = scene.snapshot.zone_id.unwrap_or(0);
-    let shown = map_open(&mode)
-        && state.mode == MapSubMode::Markers
-        && state.viewed_override(live_zone).is_none();
+    let shown = pins_shown(map_open(&mode), &state, live_zone);
     let aabb = view.visible_aabb.filter(|_| shown);
     let at = |pin: &PartyPin| aabb?.world_to_uv_or_offscreen(pin.position);
     let mut present = std::collections::HashSet::new();
@@ -434,6 +442,27 @@ mod tests {
             "self, a stranger and a member on another map get no pin; a loaded member keeps one"
         );
         assert!(!server_pins(&mut pins, &party, Some(1), &reported, |id| id != 4));
+    }
+
+    #[test]
+    fn member_squares_draw_only_while_a_party_page_shows() {
+        let mut state = MapScreenState {
+            mode: MapSubMode::Markers,
+            party_rows: 1,
+            party_page: Some(0),
+            ..Default::default()
+        };
+        assert!(pins_shown(true, &state, 230));
+        assert!(!pins_shown(false, &state, 230));
+        for personal_page in 0..MARKER_PAGES {
+            state.turn_marker_page(1);
+            assert_eq!(state.marker_page, personal_page);
+            assert!(!pins_shown(true, &state, 230));
+        }
+        state.turn_marker_page(1);
+        assert!(pins_shown(true, &state, 230));
+        state.mode = MapSubMode::Command;
+        assert!(!pins_shown(true, &state, 230));
     }
 
     #[test]
