@@ -1,0 +1,104 @@
+{
+ "id": "event36-btl0-repeat-paired-implement-d433-w143-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w143",
+ "beads": [
+  "kuluu-next-f6s0.67.93"
+ ],
+ "identity": {
+  "kuluu": "aa9ed67c1, --timing, baseline menu profile",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "server": "shared xi-trial; sv5ref1114 / sv5nat1114"
+ },
+ "method": "Zone 261, golden event-36-ceizak-keys.json keys up to 166.11 s with side both; !cs 36, then !release and a second !cs 36 without zoning. motion_trace of 17846786 and each player; reference_event_trace on the reference. Times are s after the Kuluu !cs 36 chat send, applied to both clients (one monotonic clock; keys sent by both sides within 0.01 s of schedule).",
+ "btl0": {
+  "columns": "start, idl0 blend-in, btl0 layer removed, length start to idl0",
+  "run1": {
+   "reference": [
+    143.896,
+    164.373,
+    164.618,
+    20.477
+   ],
+   "kuluu": [
+    143.842,
+    164.293,
+    164.54,
+    20.451
+   ]
+  },
+  "run2": {
+   "reference": [
+    143.882,
+    162.978,
+    163.219,
+    19.096
+   ],
+   "kuluu": [
+    143.853,
+    162.896,
+    163.141,
+    19.043
+   ]
+  },
+  "kuluu_minus_reference_s": {
+   "run1": {
+    "start": -0.054,
+    "idl0": -0.08
+   },
+   "run2": {
+    "start": -0.029,
+    "idl0": -0.082
+   }
+  },
+  "stored_reference_length_s": 20.45
+ },
+ "nod": {
+  "reference_0x6E_to_nod0_frame0_s": {
+   "run1": 0.173,
+   "run2": 0.066
+  },
+  "reference_0x6E_at": [
+   161.047,
+   161.027
+  ],
+  "nod0_frame0": {
+   "reference": [
+    161.22,
+    161.093
+   ],
+   "kuluu": [
+    161.211,
+    161.112
+   ]
+  },
+  "kuluu_0x6E": "not observable: the event_state query carries no opcode time and the client logs none",
+  "reading": "The reference's second nod starts 0.1 s sooner: a first-time file load. Kuluu's nod0 moves the same way and matches within one frame in both runs."
+ },
+ "waits_reference_s": {
+  "0x99_at_0x0D88": {
+   "run1": 0.208,
+   "run2": 0.102
+  },
+  "wait_90_at_0x0D8D": {
+   "run1": 1.54,
+   "run2": 1.54
+  },
+  "0x9A_at_0x0D98": {
+   "run1": 1.3,
+   "run2": 0.034
+  },
+  "0x0DAE_to_idl0": {
+   "run1": 0.104,
+   "run2": 0.1
+  }
+ },
+ "reading": "The end is 0.08 s (2.4 frames) early in both runs; measured from nod0 frame 0 it is 0.07 s (run1) and 0.10 s (run2). The nod start is not the cause. The 0x9A music load is not the cause: Kuluu now waits it on run 1 and skips it on run 2 as the reference does. The remaining difference is in the steps after nod0 (0x99 hold, 0x0D99 to 0x0DAE, idl0 blend); Kuluu has no per-opcode time to split it.",
+ "acceptance": {
+  "1": "holds: rule of 0xAC cases 0 to 4 recorded on the Bead (static reading)",
+  "2": "holds: VM and render unit tests exist (statusset_case_1_writes_the_event_status, an_event_status_cue_sets_and_ends_the_battle_idle, the_event_status_sets_and_ends_the_battle_idle); not run here",
+  "3": "does not hold as written: end 2.4 frames early; start -0.9 to -1.6 frames",
+  "4": "holds: 0x5F cases 2 and 4 each have a stated static rule, without a paired witness"
+ },
+ "evidence": "artifacts/implement-d433-w143/ev36/, ev36.py, ev36pc.py, kuluu.log"
+}

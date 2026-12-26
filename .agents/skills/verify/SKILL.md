@@ -355,7 +355,7 @@ Each admission prints the rule that admitted it and appends it to `admissions.js
 `scripts/cargo.py` compilations run at nice 10 (`KULUU_BUILD_NICE`; `0` restores normal priority and the one-core room rule).
 Clients preempt niced builds, so the gate counts niced CPU as free room. Niced builds wait only for another actor's quiet hold.
 Hold the host quiet for a timing capture: `python3 scripts/host_capacity.py quiet --actor A --ttl 20m`, then `quiet --actor A --end`.
-After `KULUU_CAPACITY_WAIT` a waiting build runs with one job. Test binaries get `RUST_TEST_THREADS` equal to the job count.
+After `KULUU_CAPACITY_WAIT` a waiting build runs with one job. A build that waits for a quiet hold waits until the hold ends. Test binaries get `RUST_TEST_THREADS` equal to the job count.
 Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
 Tune the idle reserve per host in its environment. Record the host and the settings with CPU or timing measurements.
 A quiet hold stops new builds only. Running builds and other sessions continue, so check frame pacing in a timing trial before you trust it.

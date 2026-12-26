@@ -21,6 +21,10 @@ pub enum MinimapMode {
 /// Paired clock labels confirm it (kuluu-next-ajou).
 const MAP_GRID_CELLS_PER_SPAN: f32 = 16.0;
 const MAP_GRID_LAST_CELL: i32 = 14;
+/// Pixels of the map sheet that a [`MinimapAabb`] spans.
+pub const MAP_SHEET_PX: f32 = 512.0;
+/// Keeps a pixel that sits exactly on a grid line on its upper side despite float error.
+const GRID_LINE_SLACK: f32 = 1e-3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MinimapAabb {
@@ -71,12 +75,28 @@ impl MinimapAabb {
         Vec2::new(self.min.x + uv.x * span.x, self.min.y + uv.y * span.y)
     }
 
+    /// The grid cell of a world position. The reference rounds the position to a
+    /// whole map sheet pixel before it picks the cell, east and north each
+    /// truncated after adding a half
+    /// (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json), so a
+    /// position within half a pixel of a line reads as the rounded side.
     pub fn world_to_grid(&self, world: Vec3) -> (char, u8) {
-        let uv = self.world_to_uv(world);
-        let cell = |t: f32| {
-            ((MAP_GRID_CELLS_PER_SPAN * t - 0.5).floor() as i32).clamp(0, MAP_GRID_LAST_CELL) as u8
+        let span = self.max - self.min;
+        // `north_sign` turns world south (+z) into the axis the rounding runs on.
+        let cell = |at: f32, min: f32, span: f32, north_sign: f32| {
+            if span.abs() < f32::EPSILON {
+                return 0;
+            }
+            let scale = MAP_SHEET_PX / span;
+            let along = north_sign * at * scale;
+            let rounding = north_sign * ((along + 0.5).trunc() - along - 0.5);
+            let pixel = (at - min) * scale + rounding;
+            let cells = MAP_GRID_CELLS_PER_SPAN * pixel / MAP_SHEET_PX - 0.5;
+            ((cells + GRID_LINE_SLACK).floor() as i32).clamp(0, MAP_GRID_LAST_CELL) as u8
         };
-        ((b'A' + cell(uv.x)) as char, cell(uv.y) + 1)
+        let east = cell(world.x, self.min.x, span.x, 1.0);
+        let south = cell(world.z, self.min.y, span.y, -1.0);
+        ((b'A' + east) as char, south + 1)
     }
 }
 

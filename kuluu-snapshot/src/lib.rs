@@ -4002,6 +4002,9 @@ pub struct LayoutEdit {
     pub item: u16,
     /// The stored cell when Rearrange started the placement.
     pub from: Option<LayoutCell>,
+    /// The race and pose of a mannequin, as [`Mannequin`] has them, so a
+    /// mannequin that is not placed yet can be drawn under the cursor.
+    pub mannequin: Option<(u8, u8)>,
 }
 
 impl LayoutEdit {
@@ -4019,6 +4022,9 @@ impl LayoutEdit {
                 i32::from(from.rotation),
             ]);
         }
+        if let Some((race, pose)) = self.mannequin {
+            nums.extend([i32::from(race), i32::from(pose)]);
+        }
         nums
     }
 
@@ -4032,13 +4038,22 @@ impl LayoutEdit {
             }
             _ => return None,
         };
-        let from = match nums[3..] {
-            [] => None,
-            [column, row, rotation] => Some(LayoutCell {
+        let stored = |column, row, rotation| {
+            Some(LayoutCell {
                 column: cell(column)?,
                 row: cell(row)?,
                 rotation: cell(rotation)?,
-            }),
+            })
+        };
+        let looks = |race, pose| Some((byte(race)?, byte(pose)?));
+        let (from, mannequin) = match nums[3..] {
+            [] => (None, None),
+            [race, pose] => (None, Some(looks(race, pose)?)),
+            [column, row, rotation] => (Some(stored(column, row, rotation)?), None),
+            [column, row, rotation, race, pose] => (
+                Some(stored(column, row, rotation)?),
+                Some(looks(race, pose)?),
+            ),
             _ => return None,
         };
         Some(Self {
@@ -4046,6 +4061,7 @@ impl LayoutEdit {
             slot,
             item,
             from,
+            mannequin,
         })
     }
 }
@@ -5654,6 +5670,7 @@ mod tests {
             slot: 2,
             item: 23,
             from: None,
+            mannequin: None,
         };
         let rearrange = LayoutEdit {
             from: Some(LayoutCell {
@@ -5663,7 +5680,15 @@ mod tests {
             }),
             ..place
         };
-        for edit in [place, rearrange] {
+        let stored_doll = LayoutEdit {
+            mannequin: Some((8, 3)),
+            ..place
+        };
+        let moved_doll = LayoutEdit {
+            mannequin: Some((8, 3)),
+            ..rearrange
+        };
+        for edit in [place, rearrange, stored_doll, moved_doll] {
             assert_eq!(LayoutEdit::from_nums(&edit.to_nums()), Some(edit));
         }
         assert_eq!(LayoutEdit::from_nums(&[1, 2]), None);

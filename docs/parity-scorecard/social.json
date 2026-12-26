@@ -92,12 +92,11 @@
   {
    "family": "social",
    "scenario": "Unity Concord > Unity Lists: submenu, unity list, search request and results window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Unity Points box is hidden while results are open; a row omits the area name for the own zone. The recorded reference keeps the box and shows SSandOria.",
+   "status": "matched",
+   "reason": "Own-zone member rows read SSandOria and the Unity Points box stays with the results, the Options window and the inline /tell; member-row help is blank as recorded. The other checks passed in w667. The plural result line was not reproduced (one player online).",
    "bead": "kuluu-next-f6s0.21.15",
-   "evidence": "artifacts/implement-084c-w667/ay_kuluu.png, pi_kuluu.png, unity_search.log (Kuluu 2b0a693c4, local slot 4, 2026-12-26); recorded reference observation on the Bead",
-   "identity": "084c-w667-2b0a693c4"
+   "evidence": "artifacts/implement-084c-w709/unity/results/f000000.png, artifacts/implement-084c-w709/unity/opt/f000000.png, artifacts/implement-084c-w709/unity/tell/f000000.png, docs/unity-lists-observations-20261221.json",
+   "identity": "084c-w709-d601a0203"
   }
  ]
 }

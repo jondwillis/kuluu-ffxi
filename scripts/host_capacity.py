@@ -44,7 +44,8 @@ Environment overrides, per host:
   KULUU_IDLE_RESERVE       idle cores to keep after a launch (default 0)
   KULUU_LOAD_LIMIT         expected load per logical CPU, used only without CPU counters (default 1.0)
   KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
-  KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
+  KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900);
+                           a build waits out a quiet hold, whatever this value
   KULUU_CAPACITY=off       skip the gate (record why in the Bead)
 """
 
@@ -680,6 +681,7 @@ def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, envi
     """Wait until a compilation may start (see `build_refusal`). Return (state, admitted).
 
     After the wait the build runs anyway, and `admitted` is False so the caller can shrink it.
+    A quiet hold gets at least QUIET_MAX_S, its longest TTL, so no build starts inside a measurement.
     Returns (None, True) when KULUU_CAPACITY=off or the host cannot be measured.
     """
     if environment.get("KULUU_CAPACITY", "").lower() in ("off", "0", "no"):
@@ -696,7 +698,8 @@ def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, envi
         if reason is None:
             return state, True
         waited = time.monotonic() - started
-        if waited >= wait:
+        held_quiet = build_refusal(state, environment.get("BEADS_ACTOR", ""), niced=True) is not None
+        if waited >= (max(wait, QUIET_MAX_S) if held_quiet else wait):
             print(f"host capacity: building with one job after {waited:.0f} s: {reason}", file=stream, flush=True)
             return state, False
         # A periodic line keeps no-output watchdogs from ending a queued build.

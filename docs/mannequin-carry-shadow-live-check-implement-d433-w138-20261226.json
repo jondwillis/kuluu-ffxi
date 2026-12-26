@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-d433-w138",
+ "beads": ["kuluu-next-6nawx", "kuluu-next-eelpa"],
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+ "kuluu": "49b0ccd60, baseline profile, --timing",
+ "server": "shared xi-trial",
+ "characters": "Surveyfour 15 (reference), Surveyfoun 16 (Kuluu), own Southern San d'Oria Mog House 1F; rows restored and read back equal to the saved copy",
+ "fixture": "artifacts/implement-d433-w138/stage.sql: armor box 46, mannequins 256, 263 (Galka), 260 (Tarutaru), flowerpot 217",
+ "cases": [
+  {"case": "Rearrange a placed Tarutaru mannequin, three cursor steps", "result": "matched", "both": "figure in the footprint, camera follows, nothing at the old cell, no disc, footprint grey over the rug"},
+  {"case": "cancel Rearrange", "result": "matched", "both": "figure and camera return to the old cell"},
+  {"case": "remove a placed mannequin", "result": "matched", "both": "figure gone, cursor on the bed"},
+  {"case": "place it from storage and confirm", "result": "matched for the figure", "both": "bare figure in the footprint, no disc, stays on the new cell at Enter with no jump or gap; no second rotation step"},
+  {"case": "Rearrange then confirm", "result": "not observed"},
+  {"case": "blink of a selected or carried mannequin, 2 s bursts", "result": "different", "reference": "brightness pulses, period about 1.1 s, never transparent", "kuluu": "constant", "bead": "kuluu-next-z8u8m"},
+  {"case": "arrow over the carried figure", "result": "different", "bead": "kuluu-next-s2jxw"},
+  {"case": "start cell and selection for placement from storage", "result": "different", "bead": "kuluu-next-ngpag"},
+  {"case": "placement grid cells with a Galka carried", "result": "different", "bead": "kuluu-next-y5etk"},
+  {"case": "rotation", "result": "none found", "reference": "no change of the figure or footprint with add, subtract, multiply, pageup, pagedown, tab, insert, delete, home, end, r, q, e, space, numpad1, 3, 7, 9. numpad5 changed the Layout view. No rotation step after Enter."},
+  {"case": "shadow under a mannequin in Layout, at rest and while carried (Galka, same camera)", "result": "matched"},
+  {"case": "shadow in the Equip view (Galka, same camera, turntable phase differs)", "result": "matched", "both": "soft dark patch between the feet"},
+  {"case": "shadow in the room view (Galka)", "result": "matched", "note": "the two cameras differ; size and darkness judged by eye"},
+  {"case": "Moogle ground shadow", "result": "different", "bead": "kuluu-next-6dcx6"},
+  {"case": "another furnishing with a skeleton", "result": "not observed", "note": "the fixture has none"}
+ ],
+ "evidence": "artifacts/implement-d433-w138/ (a/, burst1, burst-cancel, burst-gmove, burst-place, rr-strip.png, rr-zoom.png, gmove-zoom.png, equip-feet.png, room-feet.png, db-before.tsv, db-after.tsv)"
+}

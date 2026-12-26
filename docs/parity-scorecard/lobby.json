@@ -312,7 +312,7 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json; artifacts/implement-084c-w709/title/audio.log",
    "reason_class": "needs-fix",
    "reason": "Window is 0.95 of the reference height, measured with the aspect row still present; the four entries are pills and the chosen destination is underlined. Kuluu intentionally omits the reference's Background Aspect Ratio row (kuluu-next-vxne.91; scored in the config family). Differ: Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
    "identity": "084c-w474-f037a74a7",
@@ -562,10 +562,10 @@
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
    "status": "different",
    "bead": "kuluu-next-7m8.27.19",
-   "evidence": "Reference half: 2026-12-01 survey-e1c4-xl Slot A round trip (pin 4cb22de, game 30261102_0, baseline; recorded in Bead kuluu-next-7m8.27.13). Kuluu commit 3b8debb8e: artifacts/implement-b978-w50/settings-before.sha, settings-after.sha, settings-load-read.jpg (2026-12-23 implement-b978-w50, local server slot 0).",
+   "evidence": "artifacts/implement-084c-w709/shots/ld2.png, artifacts/implement-084c-w709/shots/r2.png, artifacts/implement-b978-w50/settings-after.sha",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and es*.dat byte for byte and leaves tell history, as the reference does. AUCSORT.DAT and acq.dat are still missing because Kuluu has no store for them (kuluu-next-7m8.27.19).",
-   "identity": "november"
+   "reason": "Kuluu restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl, es*.dat and, on d601a0203, AUCSORT.DAT: after Save, change and Load the 1396-byte file has the saved hash and Body opens in resistance order. acq.dat has a SettingsFile kind (b4a1ec1ea); its live round trip is not checked (recent Tell names).",
+   "identity": "084c-w709-d601a0203"
   },
   {
    "family": "lobby",

@@ -4,7 +4,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use ffxi_dat::main_dll::{MainDll, ZoneMapRecord};
 use ffxi_dat::map_image::{parse_graphic, scan_graphics, GraphicFlag};
 
-use kuluu_render_core::map_state::{SelfFloorMapNumber, SelfFloorMapNumberSet};
+use kuluu_render_core::map_state::{SelfFloorMapNumber, SelfFloorMapNumberSet, MAP_SHEET_PX};
 use kuluu_render_core::snapshot::SceneState;
 
 use super::{MinimapAabb, MinimapState, RetailStatus};
@@ -179,14 +179,12 @@ pub fn update_map_ownership(
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct CurrentMapCellSet;
 
-const MENUMAP_TEX: f32 = 512.0;
-
 pub fn zone_map_to_aabb(rec: &ZoneMapRecord) -> MinimapAabb {
     let size = rec.size as f32;
     let off_x = rec.x_offset as f32;
     let off_y = rec.y_offset as f32;
-    let min_x = -size * (0.5 - off_x) / MENUMAP_TEX;
-    let min_y = size * (0.5 + off_y) / MENUMAP_TEX;
+    let min_x = -size * (0.5 - off_x) / MAP_SHEET_PX;
+    let min_y = size * (0.5 + off_y) / MAP_SHEET_PX;
     MinimapAabb {
         min: Vec2::new(min_x, min_y),
         max: Vec2::new(min_x + size, min_y + size),
@@ -197,13 +195,13 @@ pub fn zone_map_to_aabb(rec: &ZoneMapRecord) -> MinimapAabb {
 /// The marker store uses world coordinates so both map surfaces share it.
 /// See `docs/bastok-opening-map-observations.md` for the November projection.
 pub fn event_marker_world(record: &ZoneMapRecord, east: i32, north: i32) -> kuluu_snapshot::Vec3 {
-    let scale = MENUMAP_TEX / f32::from(record.size);
+    let scale = MAP_SHEET_PX / f32::from(record.size);
     let offset = |milli: i32| (milli as f32 * 0.001 * scale + 0.5).trunc();
     let sheet = Vec2::new(
         offset(east) - f32::from(record.x_offset),
         -offset(north) - f32::from(record.y_offset),
     );
-    let world = zone_map_to_aabb(record).uv_to_world(sheet / MENUMAP_TEX);
+    let world = zone_map_to_aabb(record).uv_to_world(sheet / MAP_SHEET_PX);
     kuluu_snapshot::Vec3 {
         x: world.x,
         y: 0.0,
@@ -515,6 +513,26 @@ fn describe_map_load_failure(dat_root: &ffxi_dat::DatRoot, file_id: u32) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Selbina at its arrival point stands a third of a sheet pixel below the
+    /// row 7 line, which the rounding to a whole pixel puts it on.
+    #[test]
+    fn the_grid_cell_rounds_the_position_to_a_sheet_pixel() {
+        let selbina = super::zone_map_to_aabb(&ffxi_dat::main_dll::ZoneMapRecord {
+            zone_id: 248,
+            sub_zone_id: 0,
+            file_id: 0,
+            key_item: None,
+            size: 640,
+            x_offset: -256,
+            y_offset: -288,
+        });
+        let cell =
+            |east: f32, north: f32| selbina.world_to_grid(bevy::math::Vec3::new(east, 0.0, -north));
+        assert_eq!(cell(17.98, 99.83), ('H', 7));
+        assert_eq!(cell(17.98, 100.7), ('H', 6));
+        assert_eq!(cell(46.0, -47.5), ('I', 10));
+    }
 
     fn temp_root(tag: &str) -> std::path::PathBuf {
         std::env::temp_dir().join(format!(
