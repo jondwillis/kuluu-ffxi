@@ -13624,6 +13624,18 @@ fn a_zone_in_event_waits_for_the_viewer_only_when_one_is_attached() {
     assert!(!hold.holds(true, true, false));
 }
 
+/// LSB names one King NPC and marks none, so the wait runs out instead.
+#[test]
+fn a_zone_in_event_waits_for_its_king_npcs_or_the_timeout() {
+    let mut hold = ZoneInHold::default();
+    assert!(!hold.awaits_king_npcs(0, 0), "no King NPC named");
+    assert!(hold.king_since.is_none());
+    assert!(hold.awaits_king_npcs(1, 0));
+    assert!(!hold.awaits_king_npcs(1, 1), "the named NPC arrived");
+    hold.king_since = Some(std::time::Instant::now() - ZONE_IN_KING_NPC_WAIT);
+    assert!(!hold.awaits_king_npcs(1, 0), "the wait ran out");
+}
+
 /// The Manaclipper arrival: the placement release runs event 12, and the cutscene of event 10,
 /// which s2c 0x034 starts when 12 ends, still waits for the arrival report.
 #[test]
@@ -13705,6 +13717,7 @@ fn a_zone_in_event_loads_the_tables_its_event_no_names() {
             event_no,
             event_para: 956,
             event_mode: 0,
+            send_count: 0,
         };
         let trigger = zone_in_event_trigger(event, 7, 0x400);
         assert_eq!((trigger.event_zone, trigger.event_id), (WHITEGATE, 956));
@@ -13740,6 +13753,7 @@ fn a_zone_in_event_with_the_hide_bit_hides_the_hud_once() {
         event_no: event_num,
         event_para: 0,
         event_mode,
+        send_count: 0,
     };
     assert!(event(235, 0x83).hides_hud());
     assert_eq!(
@@ -13755,6 +13769,7 @@ fn a_zone_in_event_without_the_hide_bit_or_event_num_keeps_the_hud() {
         event_no: event_num,
         event_para: 0,
         event_mode,
+        send_count: 0,
     };
     assert!(!event(235, 0x03).hides_hud());
     assert!(!event(0, 0x83).hides_hud());

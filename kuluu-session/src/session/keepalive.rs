@@ -798,9 +798,15 @@ impl<'a> Keepalive<'a> {
         // session tick.
         let mut began_this_tick = false;
         if let Some(mut load) = self.event_actor_load.take() {
+            // The reference does not begin the zone-in event, its walk or its own-actor
+            // admission until both holds end.
+            let held = load.zone_in.is_some() && self.zone_in_walk_held();
+            self.zone_in_hold.walk_held = held;
             let step =
                 if load.zone_in.unwrap_or(load.trigger.event_zone) != self.ctx.current_zone_id {
                     EventLoadStep::Dropped
+                } else if held {
+                    EventLoadStep::Waiting
                 } else if let Some(own) = self.ctx.self_act_index {
                     load.set_step_period(self.send_cadence.interval());
                     load.step(std::time::Instant::now(), own, |index| {
@@ -809,10 +815,11 @@ impl<'a> Keepalive<'a> {
                 } else {
                     EventLoadStep::Waiting
                 };
-            let own_present = self
-                .ctx
-                .self_act_index
-                .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
+            let own_present = !held
+                && self
+                    .ctx
+                    .self_act_index
+                    .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
             if load.take_own_admission(own_present, step == EventLoadStep::Ready) {
                 tracing::debug!(own_present, "own actor admitted to the event");
                 self.ctx.cutscene.push(
@@ -1229,6 +1236,9 @@ impl<'a> Keepalive<'a> {
     /// Whether a participant load is in its request walk this tick. Its
     /// requests take the place of the periodic datagram.
     fn event_load_requesting(&self) -> bool {
+        if self.zone_in_hold.walk_held {
+            return false;
+        }
         self.event_actor_load.as_ref().is_some_and(|load| {
             load.requests_replace_periodic_datagram(
                 self.ctx.current_zone_id,
@@ -1236,6 +1246,20 @@ impl<'a> Keepalive<'a> {
                 |index| entity_present(&self.ctx.kind_cache, index),
             )
         })
+    }
+
+    /// Whether the zone-in load still waits for the viewer's arrival or for the King NPCs.
+    fn zone_in_walk_held(&mut self) -> bool {
+        let player_driven = self.event_end.player_driven();
+        if self
+            .zone_in_hold
+            .holds(true, player_driven, is_unplaced(self.ctx.self_pos.pos))
+        {
+            return true;
+        }
+        let expected = self.ctx.mog.zone_in_event.map_or(0, |ev| ev.send_count);
+        let seen = self.ctx.mog.zone_in_king_npcs.len();
+        player_driven && self.zone_in_hold.awaits_king_npcs(expected, seen)
     }
 
     /// Adds the player actor request that follows an event end to a
@@ -2227,6 +2251,7 @@ impl<'a> Keepalive<'a> {
             return;
         }
         self.zone_in_hold.arrival_event = true;
+        self.zone_in_hold.walk_held = self.event_end.player_driven();
         let trigger =
             zone_in_event_trigger(ev, self.self_char_id, self.ctx.self_act_index.unwrap_or(0));
         if self.queue_event_actor_load(trigger).is_none() {
