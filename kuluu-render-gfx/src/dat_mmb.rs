@@ -51,6 +51,10 @@ pub struct MmbLoadQueue {
     pub last_eval_pos: MmbLoadOrigins,
 
     pub budget_deferred: bool,
+
+    /// The last pass left a placement inside its load radius undrawn, waiting on its parse
+    /// or on the spawn budget.
+    pub near_placements_waiting: bool,
 }
 
 // Below one yalm of movement the distance-sorted streaming order cannot
@@ -613,6 +617,7 @@ pub fn process_load_mmb_requests(
     queue.pending.extend(events.read().copied());
     let new_events = queue.pending.len() != pending_before;
     if queue.pending.is_empty() {
+        queue.near_placements_waiting = false;
         return;
     }
 
@@ -637,6 +642,7 @@ pub fn process_load_mmb_requests(
     }
     queue.last_eval_pos = origins;
     queue.budget_deferred = false;
+    queue.near_placements_waiting = false;
 
     let radii = MmbLoadRadii::new(
         draw.world,
@@ -714,6 +720,7 @@ pub fn process_load_mmb_requests(
                 let cost = if pool_exists { 1 } else { HEAVY };
                 if spawned > 0 && spawned + cost > MMB_SPAWN_BUDGET {
                     queue.budget_deferred = true;
+                    queue.near_placements_waiting |= is_zone_placement(&req);
                     retained.push_back(req);
                     continue;
                 }
@@ -1069,6 +1076,7 @@ pub fn process_load_mmb_requests(
                         }),
                     );
                 }
+                queue.near_placements_waiting |= is_zone_placement(&req);
                 retained.push_back(req);
             }
         }
