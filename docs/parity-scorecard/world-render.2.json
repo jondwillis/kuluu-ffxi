@@ -11705,12 +11705,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Cause measured at (-701,116): clip, frame, heading, root position and all 116 local joint matrices agree. Kuluu's root floor alignment is 30 deg where the reference's is 2.5 deg (stacked floor faces; Kuluu takes the highest).",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b leg-pair floor fit: the settled body leans 2.54 degrees and all 116 joint world positions are within 0.0031 yalm of the reference pose.",
    "bead": "kuluu-next-w7r7.168",
-   "evidence": "artifacts/implement-084c-w684/yilbegan_dead_pose.json",
-   "identity": "084c-w671-2b0a693c4-local"
+   "evidence": "docs/yilbegan-leg-fit-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/yilbegan-dead-joints.json; artifacts/implement-084c-w684/yilbegan_dead_pose.json",
+   "identity": "084c-w704-local-3e710153b"
   },
   {
    "family": "world-render",
