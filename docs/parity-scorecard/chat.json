@@ -1618,11 +1618,11 @@
   {
    "family": "chat",
    "scenario": "Log mode A1 zone dialog line: stroke weight and dark outline",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the A1 line (Bastok Markets zone dialog entry 3) in thin light-grey glyphs without the dark outline. Kuluu draws it at its usual weight. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Paired at 1280x720, Bastok Markets messageSpecial(3) and (4), baseline, 2026-12-26 (Kuluu e7d827663, reference 4cb22de1). The reference A1 glyphs use the same font and edge as its white lines, only dimmer (ink 173,170,202; Kuluu 175,174,213). Stem A1/white 0.88 reference, 0.84 Kuluu; no separate A1 style. Both show at most a faint dark edge; Kuluu edges are darker on every line, not only A1.",
    "bead": "kuluu-next-u8sx",
-   "evidence": "artifacts/nameplate-size-20261110/reference-v5-symbols/10-symbols-a.png; native-v125-modes/96-modes.png",
-   "identity": "october"
+   "evidence": "artifacts/implement-084c-w656/u8sx/a1_ref.png",
+   "identity": "november"
   },
   {
    "family": "chat",
