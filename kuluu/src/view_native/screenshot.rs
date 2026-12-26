@@ -15,6 +15,7 @@ use kuluu_render::snapshot::ToastEvent;
 
 pub(super) mod capture_burst;
 mod provenance;
+mod writer;
 
 #[cfg(test)]
 mod burst_tests;
@@ -80,6 +81,7 @@ impl ScreenshotRequest {
 }
 
 pub(super) fn configure_provenance(app: &mut App) {
+    writer::configure(app);
     provenance::configure(app);
     capture_burst::configure(app);
 }

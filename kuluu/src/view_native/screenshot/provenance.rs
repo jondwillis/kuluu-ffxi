@@ -9,9 +9,10 @@ use bevy::camera::RenderTarget;
 use bevy::diagnostic::FrameCount;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
-use bevy::render::view::screenshot::{save_to_disk, Capturing, Screenshot, ScreenshotCaptured};
-use bevy::tasks::AsyncComputeTaskPool;
+use bevy::render::view::screenshot::{Capturing, Screenshot, ScreenshotCaptured};
 use sha2::{Digest, Sha256};
+
+use super::writer::{save_off_thread, ScreenshotWriter};
 
 const MAX_PENDING: usize = 8;
 const TIMEOUT: Duration = Duration::from_secs(10);
@@ -95,7 +96,7 @@ pub(super) fn spawn_capture(
     let Some(provenance) = provenance else {
         commands
             .spawn(Screenshot(target))
-            .observe(save_to_disk(path));
+            .observe(save_off_thread(path));
         return;
     };
     let Some((id, permit)) = provenance.admit() else {
@@ -147,7 +148,11 @@ fn record_extraction(
     }
 }
 
-fn publish_capture(event: On<ScreenshotCaptured>, mut pending: Query<&mut PendingCapture>) {
+fn publish_capture(
+    event: On<ScreenshotCaptured>,
+    mut pending: Query<&mut PendingCapture>,
+    writer: Res<ScreenshotWriter>,
+) {
     let Ok(mut pending) = pending.get_mut(event.entity) else {
         return;
     };
@@ -176,15 +181,12 @@ fn publish_capture(event: On<ScreenshotCaptured>, mut pending: Query<&mut Pendin
         image_bytes: 0,
         image_sha256: String::new(),
     };
-    // PNG encoding is CPU work; keep it off the background I/O pool and the measured simulation schedule.
-    AsyncComputeTaskPool::get()
-        .spawn(async move {
-            let _permit = permit;
-            if let Err(error) = publish_image(&path, image, receipt) {
-                tracing::error!(%error, path = %path.display(), "screenshot publication failed");
-            }
-        })
-        .detach();
+    writer.submit(move || {
+        let _permit = permit;
+        if let Err(error) = publish_image(&path, image, receipt) {
+            tracing::error!(%error, path = %path.display(), "screenshot publication failed");
+        }
+    });
 }
 
 fn expire_captures(pending: Query<(Entity, &PendingCapture)>, mut commands: Commands) {
@@ -290,7 +292,7 @@ mod tests {
     use bevy::asset::{AssetPlugin, RenderAssetUsages};
     use bevy::ecs::system::RunSystemOnce;
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    use bevy::render::view::screenshot::ScreenshotPlugin;
+    use bevy::render::view::screenshot::{save_to_disk, ScreenshotPlugin};
     use bevy::render::{ExtractSchedule, MainWorld, RenderApp};
     use bevy::window::{PrimaryWindow, WindowRef};
 
@@ -298,6 +300,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_resource::<CaptureProvenance>()
+            .init_resource::<ScreenshotWriter>()
             .insert_resource(FrameCount(37));
         app.insert_sub_app(RenderApp, SubApp::new());
         app.add_plugins(ScreenshotPlugin);
