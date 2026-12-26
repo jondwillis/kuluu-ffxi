@@ -145,6 +145,14 @@ fn motion_trace(
     Some(reply.unwrap_or_default())
 }
 
+fn event_trace(cmd: &AgentCommand) -> Option<serde_json::Value> {
+    let AgentCommand::EventTrace { op, capacity, keep } = cmd else {
+        return None;
+    };
+    let reply = crate::event_trace::apply(*op, *capacity, *keep);
+    Some(serde_json::to_value(reply).unwrap_or_default())
+}
+
 async fn read_commands<R, W>(
     reader: R,
     cmd_tx: mpsc::Sender<AgentCommand>,
@@ -166,6 +174,11 @@ where
             Ok(cmd) => {
                 if let AgentCommand::ParticleCensus { id } = &cmd {
                     let reply = particle_census(id.as_deref(), debug_ctrl.as_ref()).await;
+                    let mut w = writer.lock().await;
+                    emit_json(&mut *w, &reply).await?;
+                    continue;
+                }
+                if let Some(reply) = event_trace(&cmd) {
                     let mut w = writer.lock().await;
                     emit_json(&mut *w, &reply).await?;
                     continue;
@@ -518,6 +531,22 @@ mod tests {
             census_round_trip("{\"cmd\":\"motion_trace\",\"op\":\"clock\"}\n", Some(ctrl)).await;
         assert!(clock["host_s"].as_f64().is_some());
         assert_eq!(clock["samples"].as_array().map(Vec::len), Some(0));
+    }
+
+    #[tokio::test]
+    async fn event_trace_starts_and_stops_without_a_window_host() {
+        let start = census_round_trip(
+            "{\"cmd\":\"event_trace\",\"op\":\"start\",\"capacity\":8}\n",
+            None,
+        )
+        .await;
+        assert_eq!(start["type"], "event_trace");
+        assert_eq!(start["active"], true);
+        assert_eq!(start["capacity"], 8);
+        let stop = census_round_trip("{\"cmd\":\"event_trace\",\"op\":\"stop\"}\n", None).await;
+        assert_eq!(stop["active"], false);
+        assert!(stop["host_s"].as_f64().is_some());
+        assert_eq!(stop["transitions"].as_array().map(Vec::len), Some(0));
     }
 
     #[tokio::test]

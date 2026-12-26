@@ -794,7 +794,8 @@ impl Keepalive<'_> {
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
             | AgentCommand::ParticleCensus { .. }
-            | AgentCommand::MotionTrace { .. } => {
+            | AgentCommand::MotionTrace { .. }
+            | AgentCommand::EventTrace { .. } => {
                 // GUI-only debug driving: consumed by the native input
                 // path via DebugControlHandle (the agent-socket decoder),
                 // never the network session. No-op here (headless/mcp).

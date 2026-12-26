@@ -4,7 +4,7 @@ mod model_ready;
 mod npc;
 mod prop;
 use model_ready::is_fixture_look;
-pub use model_ready::{ModelReadyMarks, ModelReadyStep};
+pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{spawn_prop_actors, tick_prop_actors, PropActor, PropActorLoad};
 

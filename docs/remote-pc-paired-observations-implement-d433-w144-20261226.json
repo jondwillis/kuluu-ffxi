@@ -1,0 +1,531 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wui3",
+ "scope": "Both observers watch one mover at the same time: relayed remote player on foot and mounted, stop by stop.",
+ "identity": {
+  "kuluu_commit": "03aa94b6c",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "settings": "Both clients --timing, launcher default profiles, one host (Mac mini).",
+  "server": "Shared trial server, West Ronfaure (zone 100).",
+  "date": "2026-12-26"
+ },
+ "method": {
+  "mover": "Headless Kuluu partner, agent move at 30 Hz along x at y 364; 5 yalms/s on foot (8 runs), 8 yalms/s mounted on a chocobo (6 runs), 3.5 s rest. artifacts/implement-d433-w144/mover.py, rebuilt from the recorded method: the named scripts are not on this host.",
+  "trace": "motion_trace.py on the mover in both clients, same monotonic clock. Analysis artifacts/implement-d433-w144/pair.py, table pair_table.json.",
+  "drawn_point": "Reference place.drawn; Kuluu place.arrival (the current-frame drawn point).",
+  "tail": "Last frame on which the newest slot 0 layer is the clip, after the client's last position report. chi counts as idle.",
+  "trail": "Horizontal distance from the drawn point to the newest report, from 1 s after the first report of a run to the last one.",
+  "speed_ratio": "Drawn step over frame time over mover speed, same window, pooled.",
+  "dropped_stops": "None: every stop had 28 samples/s or more in both clients."
+ },
+ "results": {
+  "foot": {
+   "summary": {
+    "ref": {
+     "stops": 8,
+     "fps": 29.1,
+     "trail": 0.659,
+     "ramp_trail": 0.638,
+     "trail_next_sample": 0.505,
+     "vmin": 0.0,
+     "p5": 0.14,
+     "p95": 2.05,
+     "vmax": 3.89,
+     "clip": "1601/1605",
+     "err": 0.0,
+     "run": [
+      0.33,
+      0.03,
+      0.41
+     ],
+     "walk": [
+      0.52,
+      0.28,
+      0.55
+     ],
+     "model_run": [
+      0.33,
+      0.03,
+      0.41
+     ],
+     "model_walk": [
+      0.52,
+      0.28,
+      0.55
+     ]
+    },
+    "kuluu": {
+     "stops": 8,
+     "fps": 28.4,
+     "trail": 0.463,
+     "ramp_trail": 0.451,
+     "trail_next_sample": 0.356,
+     "vmin": 0.0,
+     "p5": 0.19,
+     "p95": 1.99,
+     "vmax": 3.81,
+     "clip": "1502/1565",
+     "err": 0.0385,
+     "run": [
+      0.3,
+      0.0,
+      0.42
+     ],
+     "walk": [
+      0.51,
+      0.28,
+      0.55
+     ],
+     "model_run": [
+      0.28,
+      0.0,
+      0.38
+     ],
+     "model_walk": [
+      0.48,
+      0.24,
+      0.55
+     ]
+    }
+   },
+   "kuluu_minus_reference_per_stop": {
+    "last_report": {
+     "median_abs": 0.09,
+     "largest": 0.3,
+     "median": 0.04
+    },
+    "run": {
+     "median_abs": 0.02,
+     "largest": -0.07,
+     "median": -0.01
+    },
+    "walk": {
+     "median_abs": 0.01,
+     "largest": -0.03,
+     "median": -0.01
+    }
+   },
+   "stops": [
+    {
+     "stop": 1,
+     "ref": {
+      "fps": 29.054,
+      "last_report": 0.687,
+      "run": 0.346,
+      "walk": 0.516,
+      "trail": 0.677,
+      "vmin": 0.064,
+      "vmax": 3.857
+     },
+     "kuluu": {
+      "fps": 28.256,
+      "last_report": 0.985,
+      "run": 0.275,
+      "walk": 0.489,
+      "trail": 0.417,
+      "vmin": 0.0,
+      "vmax": 3.768
+     }
+    },
+    {
+     "stop": 2,
+     "ref": {
+      "fps": 29.114,
+      "last_report": 1.206,
+      "run": 0.308,
+      "walk": 0.516,
+      "trail": 0.39,
+      "vmin": 0.004,
+      "vmax": 3.709
+     },
+     "kuluu": {
+      "fps": 28.44,
+      "last_report": 1.107,
+      "run": 0.319,
+      "walk": 0.523,
+      "trail": 0.359,
+      "vmin": 0.0,
+      "vmax": 3.805
+     }
+    },
+    {
+     "stop": 3,
+     "ref": {
+      "fps": 29.106,
+      "last_report": 0.611,
+      "run": 0.378,
+      "walk": 0.549,
+      "trail": 0.866,
+      "vmin": 0.234,
+      "vmax": 3.764
+     },
+     "kuluu": {
+      "fps": 28.222,
+      "last_report": 0.669,
+      "run": 0.358,
+      "walk": 0.538,
+      "trail": 0.474,
+      "vmin": 0.157,
+      "vmax": 1.98
+     }
+    },
+    {
+     "stop": 4,
+     "ref": {
+      "fps": 29.046,
+      "last_report": 0.853,
+      "run": 0.035,
+      "walk": 0.277,
+      "trail": 0.674,
+      "vmin": 0.185,
+      "vmax": 2.131
+     },
+     "kuluu": {
+      "fps": 28.454,
+      "last_report": 0.898,
+      "run": 0.0,
+      "walk": 0.276,
+      "trail": 0.492,
+      "vmin": 0.208,
+      "vmax": 2.129
+     }
+    },
+    {
+     "stop": 5,
+     "ref": {
+      "fps": 29.078,
+      "last_report": 0.931,
+      "run": 0.204,
+      "walk": 0.447,
+      "trail": 0.657,
+      "vmin": 0.209,
+      "vmax": 2.02
+     },
+     "kuluu": {
+      "fps": 28.372,
+      "last_report": 0.818,
+      "run": 0.249,
+      "walk": 0.438,
+      "trail": 0.467,
+      "vmin": 0.2,
+      "vmax": 2.624
+     }
+    },
+    {
+     "stop": 6,
+     "ref": {
+      "fps": 29.077,
+      "last_report": 0.62,
+      "run": 0.277,
+      "walk": 0.481,
+      "trail": 0.811,
+      "vmin": 0.027,
+      "vmax": 3.887
+     },
+     "kuluu": {
+      "fps": 28.127,
+      "last_report": 0.701,
+      "run": 0.253,
+      "walk": 0.47,
+      "trail": 0.522,
+      "vmin": 0.207,
+      "vmax": 1.97
+     }
+    },
+    {
+     "stop": 7,
+     "ref": {
+      "fps": 29.147,
+      "last_report": 0.633,
+      "run": 0.344,
+      "walk": 0.516,
+      "trail": 0.65,
+      "vmin": 0.2,
+      "vmax": 2.122
+     },
+     "kuluu": {
+      "fps": 28.459,
+      "last_report": 0.688,
+      "run": 0.352,
+      "walk": 0.528,
+      "trail": 0.471,
+      "vmin": 0.204,
+      "vmax": 1.989
+     }
+    },
+    {
+     "stop": 8,
+     "ref": {
+      "fps": 29.088,
+      "last_report": 0.558,
+      "run": 0.413,
+      "walk": 0.551,
+      "trail": 0.663,
+      "vmin": 0.234,
+      "vmax": 2.162
+     },
+     "kuluu": {
+      "fps": 28.441,
+      "last_report": 0.331,
+      "run": 0.421,
+      "walk": 0.555,
+      "trail": 0.516,
+      "vmin": 0.131,
+      "vmax": 3.78
+     }
+    }
+   ]
+  },
+  "mount": {
+   "summary": {
+    "ref": {
+     "stops": 6,
+     "fps": 29.1,
+     "trail": 1.051,
+     "ramp_trail": 1.008,
+     "trail_next_sample": 0.805,
+     "vmin": 0.01,
+     "p5": 0.11,
+     "p95": 2.09,
+     "vmax": 3.81,
+     "clip": "1135/1135",
+     "err": 0.0,
+     "run": [
+      0.34,
+      0.24,
+      0.41
+     ],
+     "walk": [
+      0.58,
+      0.52,
+      0.62
+     ],
+     "model_run": [
+      0.34,
+      0.24,
+      0.41
+     ],
+     "model_walk": [
+      0.58,
+      0.52,
+      0.62
+     ]
+    },
+    "kuluu": {
+     "stops": 6,
+     "fps": 28.3,
+     "trail": 0.75,
+     "ramp_trail": 0.722,
+     "trail_next_sample": 0.568,
+     "vmin": 0.0,
+     "p5": 0.2,
+     "p95": 2.0,
+     "vmax": 3.88,
+     "clip": "1057/1102",
+     "err": 0.0606,
+     "run": [
+      0.36,
+      0.22,
+      0.42
+     ],
+     "walk": [
+      0.58,
+      0.5,
+      0.6
+     ],
+     "model_run": [
+      0.31,
+      0.19,
+      0.39
+     ],
+     "model_walk": [
+      0.56,
+      0.47,
+      0.6
+     ]
+    }
+   },
+   "kuluu_minus_reference_per_stop": {
+    "last_report": {
+     "median_abs": 0.13,
+     "largest": 0.2,
+     "median": 0.09
+    },
+    "run": {
+     "median_abs": 0.02,
+     "largest": 0.03,
+     "median": 0.01
+    },
+    "walk": {
+     "median_abs": 0.01,
+     "largest": -0.03,
+     "median": 0.0
+    }
+   },
+   "stops": [
+    {
+     "stop": 1,
+     "ref": {
+      "fps": 29.109,
+      "last_report": 0.515,
+      "run": 0.238,
+      "walk": 0.515,
+      "trail": 1.074,
+      "vmin": 0.121,
+      "vmax": 2.097
+     },
+     "kuluu": {
+      "fps": 28.363,
+      "last_report": 0.652,
+      "run": 0.219,
+      "walk": 0.501,
+      "trail": 0.736,
+      "vmin": 0.193,
+      "vmax": 1.925
+     }
+    },
+    {
+     "stop": 2,
+     "ref": {
+      "fps": 29.121,
+      "last_report": 0.86,
+      "run": 0.313,
+      "walk": 0.553,
+      "trail": 0.57,
+      "vmin": 0.012,
+      "vmax": 3.815
+     },
+     "kuluu": {
+      "fps": 28.246,
+      "last_report": 0.703,
+      "run": 0.32,
+      "walk": 0.569,
+      "trail": 0.564,
+      "vmin": 0.0,
+      "vmax": 3.882
+     }
+    },
+    {
+     "stop": 3,
+     "ref": {
+      "fps": 29.141,
+      "last_report": 0.537,
+      "run": 0.341,
+      "walk": 0.582,
+      "trail": 1.421,
+      "vmin": 0.234,
+      "vmax": 3.71
+     },
+     "kuluu": {
+      "fps": 28.247,
+      "last_report": 0.654,
+      "run": 0.357,
+      "walk": 0.596,
+      "trail": 0.961,
+      "vmin": 0.174,
+      "vmax": 2.036
+     }
+    },
+    {
+     "stop": 4,
+     "ref": {
+      "fps": 29.106,
+      "last_report": 0.445,
+      "run": 0.343,
+      "walk": 0.581,
+      "trail": 1.053,
+      "vmin": 0.22,
+      "vmax": 2.088
+     },
+     "kuluu": {
+      "fps": 28.434,
+      "last_report": 0.649,
+      "run": 0.362,
+      "walk": 0.604,
+      "trail": 0.743,
+      "vmin": 0.186,
+      "vmax": 2.098
+     }
+    },
+    {
+     "stop": 5,
+     "ref": {
+      "fps": 29.122,
+      "last_report": 0.543,
+      "run": 0.345,
+      "walk": 0.585,
+      "trail": 1.133,
+      "vmin": 0.248,
+      "vmax": 2.305
+     },
+     "kuluu": {
+      "fps": 28.354,
+      "last_report": 0.602,
+      "run": 0.377,
+      "walk": 0.553,
+      "trail": 0.8,
+      "vmin": 0.229,
+      "vmax": 2.093
+     }
+    },
+    {
+     "stop": 6,
+     "ref": {
+      "fps": 29.129,
+      "last_report": 0.444,
+      "run": 0.411,
+      "walk": 0.617,
+      "trail": 1.0,
+      "vmin": 0.133,
+      "vmax": 2.496
+     },
+     "kuluu": {
+      "fps": 28.161,
+      "last_report": 0.505,
+      "run": 0.421,
+      "walk": 0.603,
+      "trail": 0.766,
+      "vmin": 0.199,
+      "vmax": 2.533
+     }
+    }
+   ]
+  }
+ },
+ "report_cadence": {
+  "note": "Reports that the reference received in each run, as [reference frames since the previous report, yalms moved]. From the reference traces of this run; added by kuluu-next-9a3lw.",
+  "foot": [
+   [[0, 2.01], [24, 2.02], [12, 2.0], [12, 1.98], [12, 4.02], [12, 1.99], [17, 1.99], [8, 0.99]],
+   [[0, 1.52], [12, 1.99], [12, 1.99], [12, 2.0], [11, 2.04], [12, 2.13], [27, 4.03]],
+   [[0, 1.33], [12, 2.05], [16, 3.99], [12, 1.96], [12, 2.02], [11, 2.02], [12, 2.0], [13, 1.63]],
+   [[0, 0.87], [12, 2.01], [12, 1.96], [12, 2.04], [12, 1.99], [10, 1.97], [10, 2.02], [13, 2.03], [11, 2.0], [12, 0.12]],
+   [[0, 0.36], [12, 1.98], [12, 2.03], [12, 1.98], [12, 2.01], [12, 1.98], [12, 2.0], [12, 2.01], [12, 2.01], [12, 0.64]],
+   [[0, 0.2], [12, 1.99], [20, 4.03], [11, 1.97], [14, 2.01], [14, 2.0], [9, 1.99], [14, 2.01], [10, 0.79]],
+   [[0, 1.68], [12, 2.03], [12, 1.99], [12, 2.0], [12, 1.97], [12, 2.01], [12, 2.01], [12, 1.98], [12, 1.32]],
+   [[0, 1.05], [12, 1.98], [12, 1.99], [12, 2.02], [12, 1.98], [12, 2.03], [12, 2.12], [12, 2.04], [12, 1.79]]
+  ],
+  "mount": [
+   [[0, 0.58], [12, 3.22], [8, 3.2], [15, 3.21], [9, 3.17], [14, 3.22], [12, 3.18], [12, 3.24], [10, 1.0]],
+   [[0, 2.95], [12, 3.19], [12, 3.19], [11, 3.27], [23, 6.38], [24, 3.42], [12, 1.59]],
+   [[0, 2.73], [12, 3.15], [14, 6.41], [11, 3.24], [12, 3.43], [12, 3.2], [11, 1.84]],
+   [[0, 2.74], [13, 6.38], [12, 3.19], [12, 3.21], [11, 3.18], [12, 3.2], [12, 2.1]],
+   [[0, 2.14], [11, 3.23], [14, 3.5], [10, 3.2], [11, 3.14], [12, 3.5], [12, 3.2], [12, 2.09]],
+   [[0, 1.89], [12, 2.98], [11, 3.17], [14, 3.44], [10, 2.94], [14, 3.47], [12, 2.98], [10, 3.12]]
+  ]
+ },
+ "findings": {
+  "tails": "Match. Per stop, run differs by a median 0.02 s (largest 0.07 s) and walk by 0.01 s (largest 0.03 s), on foot and mounted.",
+  "speed_ratio": "Pooled largest ratio Kuluu/reference 0.98 on foot and 1.02 mounted. The smallest is 0.00 to 0.01 in both.",
+  "trail": "Differs as sampled: Kuluu/reference 0.70 on foot and 0.71 mounted, one frame of travel.",
+  "reference_rule": "Replaying each reference report timeline by the rule with frame counts, the drawn point closing on the previous frame's ramp point, gives median 0.000 y drawn error and 1601/1605 (foot) and 1135/1135 (mounted) clips. The ramp therefore counts frames. Kuluu eases toward the current frame's ramp point and counts time.",
+  "one_frame_reading": "If the reference sample is taken before the actor update, the drawn point on screen is the next sample. Read that way the reference trail is 0.505 y foot and 0.805 y mounted, and Kuluu/reference is 0.92 and 0.93. Not decided by this run.",
+  "chocobo_gait": "One stop inspected in 30 fps burst frames (artifacts/implement-d433-w144/gait_sheet_0.png, gait_zoom.png): the chocobo runs with the rider and stands by about 0.9 s after the last report in both. Visual only; the trace records the rider."
+ },
+ "acceptance": {
+  "1": "Met: frames. See findings.reference_rule.",
+  "2": "Read, not run. a_relayed_run_surges_and_trails_like_the_reference exists; its bounds (fastest 2.0 to 2.9, median trail 0.4 to 1.0 y) are wider than the 0.9 tolerance.",
+  "3": "Partly. Speed ratios and tails pass; the trail median fails as sampled (0.70).",
+  "4": "Cannot be checked: EnhancedRemotePcMotionPlugin is not in this tree."
+ }
+}

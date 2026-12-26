@@ -13,12 +13,16 @@
 //! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
 //! actor no event touched, which the `actors` list omits. `model_words` holds +0x128 for every
 //! scene entity. There and in `actors`, +0x128 also carries the render model-ready marks, bits
-//! 29 and 31. The reading reports state only.
+//! 29 and 31, and the entity's untargetable flag, bit 4. The reading reports state only.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
+
+/// The bit of actor +0x128 that mirrors the entity update's untargetable flag, the reference
+/// handler at `FFXiMain.dll` 30261102_0 VA 0x1009C0C7.
+const UNTARGETABLE_128: u32 = 0x10;
 
 /// Ticks in one real second, the unit of the reference weather object timers.
 const TICKS_PER_REAL_SECOND: f32 = 1500.0;
@@ -61,8 +65,20 @@ pub(super) fn response(
     let saved = active.then_some(EventWind::REST);
     let weather = snapshot.event_weather;
     let rest = EventActorFlags::default();
-    let word_128 =
-        |flags: &EventActorFlags, id: u32| flags.word_128() | marks.get(&id).copied().unwrap_or(0);
+    let untargetable: HashSet<u32> = snapshot
+        .entities
+        .iter()
+        .filter(|e| e.char_flags.untargetable)
+        .map(|e| e.id)
+        .collect();
+    let word_128 = |flags: &EventActorFlags, id: u32| {
+        let server = if untargetable.contains(&id) {
+            UNTARGETABLE_128
+        } else {
+            0
+        };
+        flags.word_128() | marks.get(&id).copied().unwrap_or(0) | server
+    };
     serde_json::json!({
         "query": "event_state",
         "status": "ok",
@@ -252,5 +268,51 @@ mod tests {
         let reading = response(Some(&snapshot), None, &marks);
         assert_eq!(reading["actors"][0]["words"]["0x128"], 0xA000_0001_u32);
         assert_eq!(reading["rest_words"]["0x128"], 0x2_0001);
+    }
+
+    #[test]
+    fn an_untargetable_entity_reads_bit_4_of_word_128() {
+        let snapshot = SceneSnapshot {
+            entities: vec![kuluu_snapshot::Entity {
+                id: 453,
+                act_index: 453,
+                kind: kuluu_snapshot::EntityKind::Npc,
+                name: None,
+                pos: kuluu_snapshot::Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                },
+                heading: 0,
+                hp_pct: None,
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                name_vis: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                animation: 0,
+                animationsub: 0,
+                mount: None,
+                status: 0,
+                char_flags: kuluu_snapshot::CharFlags {
+                    untargetable: true,
+                    ..Default::default()
+                },
+                monstrosity: false,
+                costume: None,
+                monster_name: None,
+            }],
+            event_actor_flags: vec![EventActorFlags {
+                id: 453,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let reading = response(Some(&snapshot), None, &HashMap::new());
+        assert_eq!(reading["actors"][0]["words"]["0x128"], 0x2_0011);
+        assert_eq!(reading["model_words"][0]["0x128"], 0x2_0011);
     }
 }

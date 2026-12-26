@@ -1740,6 +1740,13 @@ impl EventVm {
         }
     }
 
+    /// The actor and queue slot the opcode trace files this task under.
+    pub(super) fn trace_task(&self) -> (u32, usize) {
+        self.scene
+            .as_ref()
+            .map_or((0, 0), |scene| (scene.actor, scene.task.slot))
+    }
+
     pub(super) fn request_phase(&self) -> RequestPhase {
         let Some(scene) = &self.scene else {
             return RequestPhase::New;
