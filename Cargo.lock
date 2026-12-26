@@ -3288,6 +3288,7 @@ dependencies = [
  "anyhow",
  "dirs",
  "ffxi-proto",
+ "ffxi-vocab",
  "lsb-scrape",
  "sha2 0.11.1",
  "tempfile",

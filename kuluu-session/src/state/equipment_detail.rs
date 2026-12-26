@@ -35,12 +35,13 @@ impl SessionState {
                     item: *item_no,
                     words,
                 }),
-                augment_header.map(|[kind, sub_kind]| ItemAugmentHeader {
+                augment_header.map(|extdata| ItemAugmentHeader {
                     container,
                     slot: *index,
                     item: *item_no,
-                    kind,
-                    sub_kind,
+                    kind: extdata[0],
+                    sub_kind: extdata[1],
+                    extdata,
                 }),
                 escutcheon.map(|progress| ItemEscutcheon {
                     container,

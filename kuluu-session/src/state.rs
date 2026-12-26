@@ -2213,9 +2213,10 @@ pub enum InventoryUpdate {
         words: Option<[u16; 5]>,
         #[serde(default)]
         escutcheon: Option<kuluu_snapshot::EscutcheonProgress>,
-        /// Extdata bytes 0 and 1 (augment kind and sub-kind) for kinds 2 and 3.
+        /// The leading extdata bytes of an item with an augment header (kinds 2
+        /// and 3) or an extdata detail of its own.
         #[serde(default)]
-        augment_header: Option<[u8; 2]>,
+        augment_header: Option<[u8; 12]>,
         /// The item help's extra line, from the item's exdata.
         #[serde(default)]
         help_line: Option<ExdataHelpLine>,

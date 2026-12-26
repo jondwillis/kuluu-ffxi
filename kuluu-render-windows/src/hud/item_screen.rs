@@ -1237,6 +1237,71 @@ fn augment_description_lines(
         .unwrap_or_default()
 }
 
+/// What the focused instance adds to its card: the summary field and the
+/// description-page lines, from its escutcheon progress, its extdata builder
+/// or its augment words, in that order.
+fn instance_detail_lines(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> (Option<String>, Vec<String>) {
+    let escutcheon = instance.and_then(|key| {
+        snap.item_escutcheons
+            .iter()
+            .find(|entry| (entry.container, entry.slot, entry.item) == key)
+    });
+    if let Some((entry, text)) =
+        escutcheon.and_then(|entry| icon_cache.escutcheon(dat_root).map(|text| (entry, text)))
+    {
+        let progress = entry.progress;
+        return (
+            text.summary(progress.hundredths),
+            text.objective_lines(progress.penalty, progress.objective),
+        );
+    }
+    if let Some(detail) = extdata_detail(snap, instance, dat_root, icon_cache) {
+        let page = detail
+            .page
+            .iter()
+            .map(|line| kuluu_render_ui::ui_font::drawable_text(line).into_owned())
+            .collect();
+        return (detail.summary, page);
+    }
+    let augments = instance.and_then(|(container, index, item_no)| {
+        crate::hud::item_meta::find_augments(snap, container, index, item_no)
+    });
+    (
+        None,
+        augment_description_lines(snap, instance, augments, dat_root, icon_cache),
+    )
+}
+
+/// The summary field as the card draws it.
+fn summary_field(summary: &str) -> String {
+    format!("<{summary}>")
+}
+
+/// The text of the focused instance's own extdata builder, if it has one.
+fn extdata_detail(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    instance: Option<(u8, u8, u16)>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> Option<ffxi_dat::extdata_detail::DetailText> {
+    let (container, index, item_no) = instance?;
+    let extdata = item_ui::detail_extdata(snap, container, index, item_no)?;
+    let table = icon_cache.table(dat_root)?;
+    let (_, item_type) = crate::hud::item_detail::static_badge_fields(&table, item_no)?;
+    icon_cache
+        .detail_data(dat_root)?
+        .detail(item_no, item_type, &extdata, &|element| {
+            kuluu_render_ui::ui_font::ElementIcon::from_index(element)
+                .map(kuluu_render_ui::ui_font::ElementIcon::cell)
+                .unwrap_or_default()
+        })
+}
+
 /// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
 /// follows whatever SelectActiveWindow is bound to.
 /// The retail glyph is unverified here.
@@ -1370,27 +1435,8 @@ pub(crate) fn update_item_screen(
     let focused_instance = focused_slot
         .zip(focused_item)
         .map(|((container, index), item_no)| (container, index, item_no));
-    let augments = focused_instance.and_then(|(container, index, item_no)| {
-        crate::hud::item_meta::find_augments(snap, container, index, item_no)
-    });
-    let escutcheon = focused_instance.and_then(|key| {
-        snap.item_escutcheons
-            .iter()
-            .find(|entry| (entry.container, entry.slot, entry.item) == key)
-    });
-    let (summary, second_page) = if let Some((entry, text)) =
-        escutcheon.and_then(|entry| icon_cache.escutcheon(&dat_root).map(|text| (entry, text)))
-    {
-        let progress = entry.progress;
-        (
-            text.summary(progress.hundredths),
-            text.objective_lines(progress.penalty, progress.objective),
-        )
-    } else {
-        let lines =
-            augment_description_lines(snap, focused_instance, augments, &dat_root, &mut icon_cache);
-        (None, lines)
-    };
+    let (summary, second_page) =
+        instance_detail_lines(snap, focused_instance, &dat_root, &mut icon_cache);
     let has_second_page = card.has_second_page(style::DETAIL_ROWS, &second_page);
     let page = presentation.page.resolve(focused_instance, has_second_page);
     let card_page = card.page(page, style::DETAIL_ROWS, second_page);
@@ -1401,7 +1447,7 @@ pub(crate) fn update_item_screen(
     let mut detail_rows = card_page.rows;
     if let Some(summary) = summary.filter(|_| page == 0) {
         summary_row = summary_row.or(Some(detail_rows.len()));
-        detail_rows.push(format!("<{summary}>"));
+        detail_rows.push(summary_field(&summary));
     }
     for mut node in &mut presentation.continuation {
         set_display(&mut node, has_second_page);
@@ -2746,6 +2792,11 @@ mod pointer_tests;
 #[cfg(test)]
 mod cover_tests {
     use super::*;
+
+    #[test]
+    fn the_summary_field_wraps_a_builder_summary_in_angle_brackets() {
+        assert_eq!(summary_field("Bahamut No. 00042"), "<Bahamut No. 00042>");
+    }
 
     #[test]
     fn the_compass_and_clock_yield_only_while_a_cover_is_displayed() {

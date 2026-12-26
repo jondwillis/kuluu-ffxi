@@ -166,6 +166,19 @@ pub fn with_slot(
     input
 }
 
+/// The leading extdata bytes of the exact instance at `(container, index)`.
+pub fn detail_extdata(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    container: u8,
+    index: u8,
+    item_no: u16,
+) -> Option<[u8; 12]> {
+    snap.item_augment_headers
+        .iter()
+        .find(|h| h.container == container && h.slot == index && h.item == item_no)
+        .map(|h| h.extdata)
+}
+
 /// The augment kind and sub-kind of the exact instance at `(container, index)`.
 pub fn augment_header(
     snap: &kuluu_snapshot::SceneSnapshot,

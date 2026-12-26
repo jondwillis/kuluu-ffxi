@@ -1808,8 +1808,9 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub item_augments: Vec<ItemAugments>,
 
-    /// The augment kind and sub-kind (extdata bytes 0 and 1) of container
-    /// items whose extdata byte 0 is 2 or 3, in container and slot order.
+    /// The augment header of container items whose extdata byte 0 is 2 or 3,
+    /// and of items the client decodes from extdata whatever that byte holds,
+    /// in container and slot order.
     #[serde(default)]
     pub item_augment_headers: Vec<ItemAugmentHeader>,
 
@@ -3675,8 +3676,9 @@ pub struct EscutcheonProgress {
     pub objective: u8,
 }
 
-/// The augment kind and sub-kind (extdata bytes 0 and 1) of one item
-/// instance, for the badge row.
+/// The augment header of one item instance: kind and sub-kind (extdata bytes 0
+/// and 1) for the badge row, and the leading extdata bytes that the detail
+/// card decodes.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct ItemAugmentHeader {
     pub container: u8,
@@ -3684,6 +3686,8 @@ pub struct ItemAugmentHeader {
     pub item: u16,
     pub kind: u8,
     pub sub_kind: u8,
+    /// Extdata bytes 0..12.
+    pub extdata: [u8; 12],
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]

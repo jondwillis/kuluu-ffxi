@@ -1411,6 +1411,7 @@ fn sell_rows_dim_an_augment_that_adds_ex() {
         item: BRONZE_CAP,
         kind: 2,
         sub_kind: 3,
+        extdata: [2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     }];
     let facts = HashMap::from([(
         BRONZE_CAP,
