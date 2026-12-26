@@ -4,7 +4,8 @@
  "date": "2026-12-26",
  "identity": "084c-w717-f901c428c (docs/parity-scorecard/_meta.json)",
  "beads": [
-  "kuluu-next-fk50.206"
+  "kuluu-next-fk50.206",
+  "kuluu-next-b3hg"
  ],
  "fk50.206": {
   "fixture": "West Ronfaure (100), local slot 3. Reference observer Surveythrr and Kuluu observer Surveythrn at (108,-50,115) (near-flat) and (114,-52,135) (hillside); headless Surveyfoun mounted at (113,-50,118) and (122,-53,138). Vana 11:00-15:00. /localsettings shadows high|normal on both.",
@@ -15,5 +16,10 @@
    "The GM !mount command adds the effect without setting the server mount index, so the other-player packet carries index 0: the reference drew nothing and Kuluu drew the raptor. Use the mount action (c2s 0x01A, after !addallmounts). Real /mount traffic does not produce that state.",
    "The reference did not draw an already-mounted other player after that player was warped within the zone, until the player dismounted and mounted again. Not investigated; Kuluu drew the player throughout."
   ]
+ },
+ "b3hg": {
+  "verdict": "not run (blocked: evidence unavailable)",
+  "reason": "The user screenshot artifacts/world-visual-20261108 is archived on a tier that no mounted volume holds, so the junction instance, zone and asset are unknown.",
+  "ruled_out": "npc_list look model 50 is not the effect. A dynamic NPC with look 50 in West Ronfaure drew nothing in either client (reference entity model [50], Kuluu the same; 8 to 12 yalms ahead, status normal)."
  }
 }
