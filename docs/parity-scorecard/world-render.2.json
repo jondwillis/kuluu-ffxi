@@ -11619,6 +11619,15 @@
    "bead": "kuluu-next-wxpgx",
    "evidence": "artifacts/implement-084c-w555/pz-chex.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria (150,162) facing east: flat single-colour area lower left of the frame, clear and rain",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, pin 4cb22de1, Kuluu 9384f23fa, same pose and camera, weather 1 and 6, Vana 4:42 to 14:17. Both clients show the same flat area with the same edges and colour (within 7 levels). It is the background colour behind the wall where the zone has no geometry, not a drawn surface. The flare in the w51 frame did not appear in either client.",
+   "bead": "kuluu-next-mfhct",
+   "evidence": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json; artifacts/implement-d433-w91/mfhct/rain_ref.png, rain_kuluu.png, clear_ref.png, clear_kuluu.png",
+   "identity": "november"
   }
  ]
 }
