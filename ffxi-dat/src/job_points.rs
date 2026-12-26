@@ -164,8 +164,10 @@ fn read_gift_points(root: &DatRoot, job: u8) -> Vec<u16> {
         .and_then(|loc| std::fs::read(loc.path_under(root)).map_err(|e| e.to_string()));
     match bytes {
         Ok(bytes) => bytes
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| u16::from_le_bytes(*pair))
             .collect(),
         Err(e) => {
             eprintln!("job gifts: job {job} points unread ({e})");
