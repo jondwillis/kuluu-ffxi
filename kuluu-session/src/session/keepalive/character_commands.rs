@@ -1015,22 +1015,21 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::EditBlueMagicSet {
+                source,
                 table,
                 opaque_prefix,
                 selected,
                 slot,
                 command,
             } => {
-                let record = ffxi_proto::self_blue_magic::ExtendedJob {
-                    job: ffxi_proto::self_blue_magic::BLUE_MAGE_JOB,
-                    table: usize::from(table),
+                let request = self.ctx.blue_magic_receipts.edit_request(
+                    source,
+                    table,
                     opaque_prefix,
                     selected,
-                };
-                let request = match slot {
-                    Some(slot) => record.slot_edit(usize::from(slot), command),
-                    None => record.remove_all(),
-                };
+                    slot,
+                    command,
+                );
                 match request {
                     Ok(request) => {
                         let payload = build_subpacket_slot_edit(self.sub_seq, &request);

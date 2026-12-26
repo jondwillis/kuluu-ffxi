@@ -15,6 +15,7 @@ use kuluu_render::hud::menu_navigation::{MenuProviders, MenuRoute};
 use kuluu_render::hud::status_sidebar::{status_sidebar_model, StatusSidebarModel};
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
+use kuluu_session::blue_magic_sources::BlueMagicSourceId;
 use kuluu_snapshot::{BlueMagicTableSource, SceneSnapshot, SelfBlueMagicSources, Stage};
 use std::sync::Arc;
 
@@ -164,13 +165,20 @@ fn settable_in_order(learned: &mut Vec<editor::Choice>, order: &[u16]) {
     learned.dedup_by_key(|choice| choice.id);
 }
 
-fn edit_command(data: &Data, table: usize, prefix: [u8; 2], edit: Edit) -> Option<AgentCommand> {
+fn edit_command(
+    data: &Data,
+    source: BlueMagicSourceId,
+    table: usize,
+    prefix: [u8; 2],
+    edit: Edit,
+) -> Option<AgentCommand> {
     let (slot, command) = match edit {
         Edit::Assign { slot, index } => (Some(slot), index),
         Edit::Remove { slot } => (Some(slot), 0),
         Edit::RemoveAll => (None, 0),
     };
     Some(AgentCommand::EditBlueMagicSet {
+        source,
         table: u8::try_from(table).ok()?,
         opaque_prefix: prefix,
         selected: data.selected,
@@ -417,13 +425,19 @@ pub(super) fn editor_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     load_costs(&mut state.costs, dat_root.as_deref());
-    let Some((data, table, prefix)) = editor_data(
+    let source_id = scene
+        .snapshot
+        .self_blue_magic_sources
+        .as_ref()
+        .map(BlueMagicSourceId::of);
+    let Some(((data, table, prefix), source_id)) = editor_data(
         &scene.snapshot,
         catalog,
         state.costs.costs.as_deref(),
         magic.retained_order(),
         state.cursor.filter,
-    ) else {
+    )
+    .zip(source_id) else {
         // The session, zone or job binding is gone: the editor closes with it.
         if let InputMode::Menu(stack) = &mut *mode {
             stack.pop();
@@ -444,6 +458,18 @@ pub(super) fn editor_system(
             if pending.sends >= MAX_SENDS {
                 state.pending = None;
             } else {
+                // A receipt that left this selection alone can still have moved the
+                // record's revision, which the session would refuse.
+                if let AgentCommand::EditBlueMagicSet {
+                    source,
+                    table: sent_table,
+                    ..
+                } = &mut pending.command
+                {
+                    if usize::from(*sent_table) == table {
+                        *source = source_id;
+                    }
+                }
                 let _ = cmd_tx.0.try_send(pending.command.clone());
                 pending.sent_at = now;
                 pending.sends += 1;
@@ -460,7 +486,7 @@ pub(super) fn editor_system(
             state.pending.is_some(),
         );
         if let Some(edit) = result.edit {
-            if let Some(command) = edit_command(&data, table, prefix, edit) {
+            if let Some(command) = edit_command(&data, source_id, table, prefix, edit) {
                 let _ = cmd_tx.0.try_send(command.clone());
                 state.pending = Some(Pending {
                     before: data.selected,
@@ -851,9 +877,22 @@ mod tests {
     #[test]
     fn edit_commands_carry_the_received_record() {
         let data = data(&[(1, 5)]);
+        let source = BlueMagicSourceId {
+            self_id: 7,
+            zone_id: 231,
+            epoch: 2,
+            revision: 3,
+        };
         assert_eq!(
-            edit_command(&data, 1, [0xa5, 0x5a], Edit::Assign { slot: 3, index: 2 }),
+            edit_command(
+                &data,
+                source,
+                1,
+                [0xa5, 0x5a],
+                Edit::Assign { slot: 3, index: 2 }
+            ),
             Some(AgentCommand::EditBlueMagicSet {
+                source,
                 table: 1,
                 opaque_prefix: [0xa5, 0x5a],
                 selected: data.selected,
@@ -862,7 +901,7 @@ mod tests {
             })
         );
         assert!(matches!(
-            edit_command(&data, 0, [0; 2], Edit::RemoveAll),
+            edit_command(&data, source, 0, [0; 2], Edit::RemoveAll),
             Some(AgentCommand::EditBlueMagicSet {
                 slot: None,
                 command: 0,
@@ -870,7 +909,7 @@ mod tests {
             })
         ));
         assert!(matches!(
-            edit_command(&data, 0, [0; 2], Edit::Remove { slot: 1 }),
+            edit_command(&data, source, 0, [0; 2], Edit::Remove { slot: 1 }),
             Some(AgentCommand::EditBlueMagicSet {
                 slot: Some(1),
                 command: 0,
