@@ -2542,12 +2542,11 @@
   {
    "family": "combat",
    "scenario": "Non-PC battle entry routine when the animation byte changes to attack from 33",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference starts ntob; Kuluu starts it only from 0.",
+   "status": "matched",
+   "reason": "a32ee3516 starts ntob on 0 to 1 and 33 to 1 and not on 1 to 33, as the stored w652 reference.",
    "bead": "kuluu-next-f6s0.67.123",
-   "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516"
   },
   {
    "family": "combat",
