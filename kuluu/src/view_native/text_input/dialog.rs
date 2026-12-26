@@ -359,10 +359,7 @@ pub(crate) fn dialog_input_system(
             continue;
         }
         if let Some(layout) = layout.as_deref_mut() {
-            let view = layout_view
-                .as_deref()
-                .map(|view| view.mode)
-                .unwrap_or_default();
+            let view = layout_view.as_deref().copied().unwrap_or_default();
             if layout_placing_key(
                 &ev.logical_key,
                 &bindings,
@@ -449,7 +446,7 @@ fn layout_placing_key(
     bindings: &Bindings,
     scene_state: &SceneState,
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
-    view: kuluu_render::mog_layout_view::LayoutViewMode,
+    view: kuluu_render::mog_layout_view::MogLayoutView,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
     let level = scene_state
@@ -472,10 +469,11 @@ fn layout_placing_key(
     .find(|(action, _)| bindings.matches_logical(*action, key));
     if let Some((_, (columns, rows))) = step {
         if selecting {
-            let (east, north) = view.screen_arrow(columns, rows);
+            let (east, north) = view.mode.screen_arrow(columns, rows);
             layout.step_object(east, north);
         } else {
-            layout.step(columns, rows);
+            let (east, north) = view.placement_arrow(columns, rows);
+            layout.step(east, north);
         }
         return true;
     }

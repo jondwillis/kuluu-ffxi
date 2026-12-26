@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-from focus_cue import TITLE_TAG, hold
+from focus_cue import LaunchHold
 from host_capacity import admit
 from launch_focus import keep_user_focus
 from checkout_root import link_beads, resolve
@@ -475,12 +475,12 @@ def main():
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('kuluu')
     if args.focus:
-        # A focused launch is for a person at the window: hold the host focus lease and show the cue
-        # until the client exits. The launcher stays as the parent, so the lease always ends.
-        env['KULUU_TRIAL_TITLE_TAG'] = TITLE_TAG
-        with hold(f'run-client --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
+        # The cue and the lease cover only the start, until the client window is in front.
+        # The launcher stays as the parent, so the lease always ends.
+        with LaunchHold(f'run-client --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()) as launch:
             child = subprocess.Popen(command, env=env)
             record_client_process(env['FFXI_KEY_DRIVE'], child.pid)
+            launch.opened(child.pid)
             try:
                 raise SystemExit(child.wait())
             finally:

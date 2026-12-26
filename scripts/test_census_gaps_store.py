@@ -120,6 +120,16 @@ class CensusGapsStoreTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             cgs.set_fields('b: nope', {}, self.docs)
 
+    def test_add_gap_appends_an_open_gap_and_refuses_a_duplicate(self):
+        cgs.save({'bead': 'b', 'gaps': [gap('a', '1')]}, self.docs)
+        cgs.add_gap('a: shop: target is held', {'owner_bead': 'k-1', 'basis': 'seen live'}, self.docs)
+        added = by_key(cgs.load_gaps(self.docs))['a: shop: target is held']
+        self.assertEqual((added['state'], added['owner_bead'], added['priority'], added['basis']),
+                         ('open', 'k-1', 3, 'seen live'))
+        for key, fields in (('a: 1', {'owner_bead': 'k-1'}), ('a: new', {}), ('no family', {'owner_bead': 'k-1'})):
+            with self.assertRaises(ValueError):
+                cgs.add_gap(key, fields, self.docs)
+
     def test_large_family_splits_and_loads_in_order(self):
         doc = {'bead': 'b', 'gaps': [gap('big', str(n), evidence='x' * 400) for n in range(10)]}
         cgs.save(doc, self.docs, split_bytes=1500)

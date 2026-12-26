@@ -242,7 +242,7 @@ class ClientProfileTests(unittest.TestCase):
                 self.assertLessEqual(len(os.fsencode(path)), 103)
                 self.assertEqual(path.startswith(str(root / 'build')), not deep)
 
-    def test_focus_launch_holds_the_lease_and_tags_the_title(self):
+    def test_focus_launch_holds_the_cue_for_the_start(self):
         main = LAUNCHER['main']
         held = []
         with tempfile.TemporaryDirectory() as temp:
@@ -257,13 +257,17 @@ class ClientProfileTests(unittest.TestCase):
             class Hold:
                 def __enter__(self):
                     held.append('enter')
+                    return self
+
+                def opened(self, pid):
+                    held.append(('opened', pid))
 
                 def __exit__(self, *exc):
                     held.append('exit')
 
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a, **k: None, **QUIET,
-                                                   'hold': lambda note: Hold(),
+                                                   'LaunchHold': lambda note: Hold(),
                                                    'record_client_process': lambda port, pid: held.append(pid)}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
@@ -277,8 +281,7 @@ class ClientProfileTests(unittest.TestCase):
                     main()
             self.assertEqual(raised.exception.code, 0)
             execute.assert_not_called()
-            self.assertEqual(held, ['enter', 4242, 'exit'])
-            self.assertEqual(popen.call_args.kwargs['env']['KULUU_TRIAL_TITLE_TAG'], 'trial: hands off')
+            self.assertEqual(held, ['enter', 4242, ('opened', 4242), 'exit'])
             self.assertNotIn('--unfocused', popen.call_args.args[0])
 
 

@@ -339,7 +339,7 @@ def run(a):
 
 
 def raise_kuluu_window(pid):
-    """Put the Kuluu window on top: a burst of an occluded window writes blank frames (live 2026-12-09)."""
+    """Put the Kuluu window on top, for a client without the offscreen burst route."""
     pointer = Path(__file__).resolve().parent / "pointer_window.py"
     r = subprocess.run([sys.executable, str(pointer), "check", "--pid", str(pid)], capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
@@ -435,7 +435,7 @@ def main(argv=None):
     ap.add_argument("--ref-tap", action="store_true", help="stamp the reference 0x028 magic-start packet")
     ap.add_argument("--ref-caster", type=int, help="reference caster id to match in the tap (default any)")
     ap.add_argument("--ready-timeout", type=float, default=30.0)
-    ap.add_argument("--kuluu-pid", type=int, help="Kuluu pid: raise its window before the burst (an occluded window gives blank frames)")
+    ap.add_argument("--kuluu-pid", type=int, help="Kuluu pid: raise its window before the burst; only a client built before c9975ab79 needs it")
     ap.add_argument(world_state_guard.OVERRIDE_FLAG, action="store_true", help="send world-state GM lines to a client on shared xi-trial")
     ap.add_argument("--no-focus", action="store_true", help="do not hold the focus lease")
     a = ap.parse_args(argv)
@@ -443,8 +443,10 @@ def main(argv=None):
         world_state_guard.allow_shared_world_state()
     client_pacing.require([a.ref_port], a.fps, "cast_capture")
     client_pacing.require([a.key_drive, a.agent_socket], a.kuluu_fps or a.fps, "cast_capture")
-    # A burst drops frames when the Kuluu window is occluded, so the host stays hands-off during the run.
-    lease = contextlib.nullcontext() if a.no_focus else hold(f"cast_capture {os.environ.get('BEADS_ACTOR', '')}".strip())
+    # The run takes window focus only to raise the Kuluu window. A burst alone needs no hands-off cue.
+    lease = contextlib.nullcontext() if a.no_focus else hold(
+        f"cast_capture {os.environ.get('BEADS_ACTOR', '')}".strip(), cue=a.kuluu_pid is not None,
+        needs="to bring a game window to the front")
     with lease:
         report, burst, tap = run(a)
     rep = build_report(a, report, burst, tap)

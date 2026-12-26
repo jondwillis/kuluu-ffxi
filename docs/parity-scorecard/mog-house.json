@@ -1354,11 +1354,9 @@
   {
    "family": "mog-house",
    "scenario": "Layout placement (Rearrange) arrows in view mode 2 are screen-relative",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu moves the furnishing opposite on both axes.",
+   "status": "matched",
    "bead": "kuluu-next-59ts5",
-   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
    "identity": "november"
   },
   {
@@ -1372,21 +1370,17 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin dress view: camera direction, distance and height",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu stands behind the placed facing; the reference stands toward the room origin.",
+   "status": "matched",
    "bead": "kuluu-next-k28qi",
-   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Gardening close view: camera stands 1.5 yalm from the pot toward the room origin",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu uses a fixed offset.",
+   "status": "matched",
    "bead": "kuluu-next-42x24",
-   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
    "identity": "november"
   },
   {
@@ -1400,21 +1394,55 @@
   {
    "family": "mog-house",
    "scenario": "Leaving Layout puts the chase camera behind the character",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu restores the pre-Layout orbit.",
+   "status": "matched",
    "bead": "kuluu-next-26kh9",
-   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
    "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: a mannequin item with no stored race is drawn",
+   "status": "matched",
+   "bead": "kuluu-next-26wjh",
+   "evidence": "docs/mog-house-layout-leftovers-recheck-implement-d433-w132-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: a placed mannequin stands on the floor in the room",
+   "status": "matched",
+   "reason": "Feet at 0.00 for Tarutaru male, Galka and Hume male on Kuluu 2d8680b05.",
+   "bead": "kuluu-next-v6k0t",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: mannequin drawn size by race",
+   "status": "matched",
+   "reason": "Tarutaru male, Galka and Hume male within 1 percent of the stored reference frames. Other races not observed.",
+   "bead": "kuluu-next-fasbd",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: Rearrange moves the placed mannequin figure with the cursor",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws nothing.",
-   "bead": "kuluu-next-26wjh",
-   "evidence": "docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json",
+   "reason": "Kuluu moves a straw disc and leaves the figure at the old cell.",
+   "bead": "kuluu-next-6nawx",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: a placed mannequin has a contact shadow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws none.",
+   "bead": "kuluu-next-eelpa",
+   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
    "identity": "november"
   }
  ]

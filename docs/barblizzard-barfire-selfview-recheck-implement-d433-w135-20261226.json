@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-7q903",
+ "actor": "implement-d433-w135",
+ "date": "2026-12-26",
+ "kuluu": {"build": "kuluu-aa9ed67c1 (branch implement-d433-w63, includes 679f18cff)", "profile": "baseline, --timing", "character": "Surveynat"},
+ "reference": "stored implement-d433-w131 self views ref-blz-a, ref-blz-b, ref-bfi-a, ref-bfi-b (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0); no reference client in this run",
+ "server": "shared xi-trial",
+ "spot": "Zeruhn Mines !pos -74 -1 19 172, default chase camera, same framing as the stored frames",
+ "method": "Two self casts per spell. ScreenCaptureKit, 10 to 14 FPS delivered on a loaded host, so a sample can be off by 0.1 s. Kuluu time zero is fitted per cast on the lens onset and the stage after the sphere (about 0.2 s uncertain). Live lenses are effect_draws screen-copy-mesh vertices / 144 on frames where ring_draw_seq advanced.",
+ "offsets_s": [2.0, 2.3, 2.5, 2.8, 3.1],
+ "live_lenses": {"blz_a": [2, 2, 2, 2, 2], "blz_b": [2, 2, 2, 2, 2], "bfi_a": [2, 2, 2, 2, 2], "bfi_b": [1, 2, 3, 2, 2]},
+ "barblizzard": {"result": "matched", "head_hair_torso_arms": "Kuluu smears all four as the reference does; the head is soft and doubled in both"},
+ "barfire": {"result": "matched", "head_hair": "doubled ghost head as the reference; kul-bfi-a +2.04 keeps a sharper head", "torso": "smeared alike", "arms": "ghosted; in kul-bfi-a the left arm stays sharper in two frames", "note": "Kuluu sphere rings are drawn at other sizes at a sampled offset; the pulse phase is inside the time uncertainty"},
+ "barfire_lens_phase": "kul-bfi-a at +4.0 to +4.8 draws the displaced-copy lenses as ref-bfi-a; the matched lens row holds",
+ "rows": {"Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)": "matched"},
+ "not_run": ["Paralyze and Bind", "Blizzaga ring control", "wall 1 yalm in front of the caster control"],
+ "fixture": "Surveynat position, HP and MP restored by UPDATE and read back",
+ "evidence": ["artifacts/implement-d433-w135/head-blz.jpg", "artifacts/implement-d433-w135/head-bfi.jpg", "artifacts/implement-d433-w135/head-bfi2.jpg", "artifacts/implement-d433-w135/bfi-end.png", "artifacts/implement-d433-w135/s-bfi-cmp.png", "artifacts/implement-d433-w135/kul-blz-a", "artifacts/implement-d433-w135/kul-blz-b", "artifacts/implement-d433-w135/kul-bfi-a", "artifacts/implement-d433-w135/kul-bfi-b"]
+}

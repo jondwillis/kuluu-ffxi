@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w132",
+ "beads": [
+  "kuluu-next-59ts5",
+  "kuluu-next-k28qi",
+  "kuluu-next-42x24",
+  "kuluu-next-26kh9",
+  "kuluu-next-26wjh"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "1f0601167, baseline profile, --timing",
+ "server": "xi-trial shared",
+ "host": "Mac mini, another worker ran a pair",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, --timing"
+  },
+  "kuluu": "1f0601167, baseline profile, --timing",
+  "server": "xi-trial shared",
+  "host": "Mac mini, another worker ran a pair"
+ },
+ "characters": "Surveyfour 15 (reference), Surveyfoun 16 (Kuluu), own Southern San d'Oria Mog House 1F; restored by UPDATE, added rows deleted, read back",
+ "fixture": "Added for the run: armor box (46), mannequin 256 with race byte 0 at (-3.3,0,-6.6), mannequin 263 race byte 8 (Galka) at (3.6,0,-4.2), mannequin 260 race byte 5 (Tarutaru) at (-3.6,0,2.7), second Brass Flowerpot at (3.9,0,5.1). The stored reference half (w124) is reused for the original objects.",
+ "axes": "guest: x east, y down, z north; yalms; heights below are positive up from the floor",
+ "cases": [
+  {
+   "case": "placement arrows, view modes 0, 1 and 2, all four arrows",
+   "result": "matched",
+   "kuluu": "mode 0 and 1: Up +z, Down -z, Left -x, Right +x; mode 2: Up -z, Down +z, Left +x, Right -x; 0.6 per press",
+   "bead": "kuluu-next-59ts5"
+  },
+  {
+   "case": "gardening close view, two pots in opposite quarters",
+   "result": "matched",
+   "reference": [
+    {
+     "eye": [
+      -4.745,
+      -0.4,
+      -5.744
+     ],
+     "target": [
+      -5.7,
+      -0.4,
+      -6.9
+     ]
+    },
+    {
+     "eye": [
+      2.989,
+      -0.4,
+      3.908
+     ],
+     "target": [
+      3.9,
+      -0.4,
+      5.1
+     ]
+    }
+   ],
+   "kuluu": "same eye and direction for both pots; frames match",
+   "bead": "kuluu-next-42x24"
+  },
+  {
+   "case": "leaving Layout with a turned camera",
+   "result": "matched",
+   "kuluu": {
+    "eye": [
+     0,
+     -2.65,
+     -4.0
+    ],
+    "target": [
+     0,
+     -1.15,
+     0
+    ]
+   },
+   "reference_stored": {
+    "eye": [
+     0,
+     -2.64,
+     -4.0
+    ],
+    "target": [
+     0,
+     -1.14,
+     0
+    ]
+   },
+   "bead": "kuluu-next-26kh9"
+  },
+  {
+   "case": "mannequin item with race byte 0",
+   "result": "matched",
+   "kuluu": "Hume male drawn in the room and in Layout; no 'mannequin race' log line",
+   "bead": "kuluu-next-26wjh"
+  },
+  {
+   "case": "mannequin Equip view camera, Hume male at (-3.3,0,-6.6)",
+   "result": "matched",
+   "kuluu": {
+    "eye": [
+     -2.339,
+     -1.247,
+     -4.679
+    ],
+    "focal": 300
+   },
+   "reference_stored": {
+    "eye": [
+     -2.34,
+     -1.247,
+     -4.679
+    ],
+    "target": [
+     -3.3,
+     -1.16,
+     -6.6
+    ]
+   },
+   "bead": "kuluu-next-k28qi"
+  },
+  {
+   "case": "mannequin Equip view target height by race and cell",
+   "result": "inside the 0.1 yalm acceptance; the 0.255 constant does not hold for every race",
+   "reference": {
+    "hume_male_cell_-6.6": 1.16,
+    "hume_male_moved_to_-4.8": 1.16,
+    "tarutaru_male": 0.71,
+    "galka": 1.358
+   },
+   "kuluu": {
+    "hume_male": 1.159,
+    "tarutaru_male": 0.755,
+    "galka": 1.405
+   },
+   "note": "Reference target less half the height of skeleton point 12 (1.81, 1.0, 2.30): 0.255, 0.21, 0.208. The cell does not change it. Kuluu adds 0.255 for all. The turntable turns in both.",
+   "bead": "kuluu-next-k28qi"
+  },
+  {
+   "case": "mannequin stands on the floor in the room",
+   "result": "different",
+   "reference": "Feet on the floor in the room view. Projected from the logged camera, Tarutaru feet -0.04; Galka and Hume feet also at floor level.",
+   "kuluu": "Tarutaru feet 0.23 above the floor in the same camera (MANNEQUIN_STAND_HEIGHT 0.255 applies to room and Layout). In the reference Equip view the model does stand above the floor.",
+   "bead": "kuluu-next-v6k0t"
+  },
+  {
+   "case": "mannequin drawn size",
+   "result": "different",
+   "reference": "Tarutaru room height 0.80 and Equip view about 0.81 of Kuluu; Hume male Equip view 0.94 of Kuluu (paired same-camera frame); Galka about 0.95 (rough: the turntable phase differs).",
+   "kuluu": "Tarutaru room height 0.97. The player character has the same size in both clients.",
+   "note": "Cause not found. Do not fit a per-race constant from these three.",
+   "bead": "kuluu-next-fasbd"
+  }
+ ],
+ "regression": "Kuluu Layout view modes 0-2 work. After !cs 955 the chase camera returns to the same seat as before. The close-view module has no player dress view.",
+ "not_observed": [
+  "2F",
+  "mannequin races 2, 3, 4, 6, 7",
+  "option 0xC1"
+ ],
+ "evidence": "artifacts/implement-d433-w132/ (a/, ref/, arrows/, room_taru_pair.png, ref-motion.txt, fixture-before.tsv, fixture-after.tsv), artifacts/implement-d433-w124/mog/"
+}

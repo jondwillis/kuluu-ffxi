@@ -3507,10 +3507,7 @@
    "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
    "identity": "november",
    "reason": "Kuluu 1c04e2582: no cleared bits were sampled at either rebuild of zone 252 event 189 (reference holds them cleared about 0.5 s). After zone 143 event 132 ends, Kuluu reads 0x20001 on actor 453 where the reference reads 0xa0020011.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-ty5rs"
-   ]
+   "reason_class": "needs-fix"
   },
   {
    "family": "npc",

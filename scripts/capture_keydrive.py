@@ -265,8 +265,9 @@ def main():
             sys.exit(f"capture_keydrive: {e}")
         long_s = a.long_gap_ms / 1000 if a.long_gap_ms else long_gap_limit(a.fps)
         client_pacing.require([a.port], min(a.fps, a.min_fps), "capture_keydrive --burst")
-        # An occluded or unfocused window drops burst frames, so the host must stay hands-off.
-        with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip()):
+        # A burst takes no input, and a covered window records through the client's offscreen route, so it
+        # needs no cue. The lease keeps another run from raising a window during the burst.
+        with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip(), cue=False):
             doc = run_burst("127.0.0.1", a.port, a.out, a.fps, a.seconds)
         if doc is None:
             print("capture_keydrive: no timestamps.json from the client within the wait. Causes: old build, occluded or hidden "

@@ -13,6 +13,7 @@ The wind reading (--wind) returns the scene wind pair and the event save slot (W
 The weather reading (--weather) returns the environment weather list and the server weather (WEATHER_RULE below).
 The actor flag reading (--actor-flags) returns the flag words of loaded actor slots (ACTOR_FLAGS_RULE below).
 The event 0xAE reading (--event-ae) returns name colour, motion tag, word +0x20C and leader link per slot (EVENT_AE_RULE).
+The event look reading (--event-look) returns the look source, listener, look point and weight (EVENT_LOOK_RULE).
 The event 0xD8 reading (--event-d8) returns model id and model rotation per slot and the number prompt state (EVENT_D8_RULE).
 
 The moon reading (--moon) returns the moon direction, scene clock and projected anchor (MOON_RULE below).
@@ -33,6 +34,7 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --se-concurrency [--samples 40 --interval 0.25]
   python3 scripts/reference_readback.py --port PORT --event-ae --index 0x1a
   python3 scripts/reference_readback.py --port PORT --event-d8 --index 0x104
+  python3 scripts/reference_readback.py --port PORT --event-look --index 0x3a
 """
 import argparse
 import json
@@ -371,6 +373,36 @@ PINS = {
                 (0x100BB8B6, 0x00000798),  # sub 6: clears actor +0x798
                 (0x100BB91D, 0x0000020C),  # sub 7: writes the operand at +0x20C
                 (0x100BB977, 0x0000020C),  # sub 8: clears +0x20C
+            ),
+        },
+        "event_look": {
+            # Look state of event actors, from a static reading of the talk writer (0x10087F00) and the
+            # look reader (0x100D5B10) in the pinned November image. Contract: EVENT_LOOK_RULE below.
+            "table": 0x10481CA0,  # array of actor record pointers, 4 bytes per slot index
+            "slots": 0x900,
+            "flags": 0x120,  # u32 on the record
+            "built": 0x200,  # flag bit: the model is built. The talk writer requires it of the actor and its listener
+            "mode_word": 0x12C,  # u32 on the record; bits 8-9 select the look source
+            "listener": 0x146,  # u16 on the record: slot index of the listener
+            "attach": 0x148,  # u16 on the record: listener attach point, 0xFFFF asks for the end of the look
+            "model": 0xA0,  # record: pointer to the drawn actor, 0 before one exists
+            "look_flags": 0x840,  # u32 on the drawn actor: bit 0 event look, bit 1 no look
+            "look_point": 0x848,  # four f32 on the drawn actor: x, height, north, state
+            "instance": 0x6B8,  # drawn actor: pointer to the model instance (+0x674 list, +0x44 head)
+            "bend_point": 0xB0,  # four f32 on the instance: actor-local x, height, north, weight
+            "signature": (
+                (0x10087F18, 0x000000A0),  # talk writer: drawn actor pointer
+                (0x10087F30, 0x0000012C),  # ... look source word
+                (0x10087F47, 0x00000148),  # ... attach point
+                (0x1008810E, 0x00000146),  # ... listener index
+                (0x10088115, 0x10481CA0),  # ... actor table
+                (0x1008811F, 0x00000120),  # ... listener flag word
+                (0x100D5B1A, 0x00000674),  # look reader: instance list
+                (0x1002B5A0, 0xC344418D),  # ... list head at +0x44
+                (0x100D5B4B, 0x00000840),  # ... look flags
+                (0x100D5C94, 0x0000084C),  # ... look point height
+                (0x100D5E62, 0x000000B0),  # ... bend point
+                (0x100D5E04, 0x000000BC),  # ... weight
             ),
         },
         "event_d8": {
@@ -1696,6 +1728,117 @@ def read_event_d8(ctl, pin, indexes=None):
     return event_d8_of(ctl.lua(build_event_d8_code(pin, indexes)), pin)
 
 
+EVENT_LOOK_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, slots = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+local ok, err = pcall(function()
+  for _, i in ipairs({ @INDEXES@ }) do
+    local e = m.read_uint32(@TABLE@ + 4 * i)
+    if e ~= 0 then
+      local other = m.read_uint16(e + @LISTENER@)
+      local row = { i, m.read_uint32(e + @FLAGS@), m.read_uint32(e + @MODEWORD@), other,
+                    m.read_uint16(e + @ATTACH@), 0, 0, 0, 0, 0 }
+      if other < @SLOTS@ then
+        local l = m.read_uint32(@TABLE@ + 4 * other)
+        if l ~= 0 then
+          row[6] = 1
+          row[7] = m.read_uint32(l + @FLAGS@)
+          if m.read_uint32(l + @MODEL@) ~= 0 then row[8] = 1 end
+        end
+      end
+      local a = m.read_uint32(e + @MODEL@)
+      if a ~= 0 then
+        row[9] = 1
+        row[#row + 1] = m.read_uint32(a + @LOOKFLAGS@)
+        for k = 0, 3 do row[#row + 1] = m.read_uint32(a + @LOOKPOINT@ + 4 * k) end
+        local s = m.read_uint32(a + @INSTANCE@)
+        if s ~= 0 then
+          row[10] = 1
+          for k = 0, 3 do row[#row + 1] = m.read_uint32(s + @BENDPOINT@ + 4 * k) end
+        end
+      end
+      out.slots[#out.slots + 1] = row
+    end
+  end
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+# EVENT_LOOK_RULE, in our words, from the talk writer and the look reader:
+# - The talk writer runs only while the record's model-built bit holds and a drawn actor exists.
+#   Source 1 looks at a listener slot, source 2 at a fixed direction.
+# - Source 1 needs a listener record with the model-built bit and a drawn actor. When one is missing, the
+#   writer sets the source and the attach point to 0 and leaves the look flags as they are.
+# - Otherwise it writes the listener's point to the look point and sets look flag bit 0.
+# - The look reader raises the weight only while look flag bit 0 (or an ordinary target) gives a point
+#   that passes its angle and distance tests. Else it lowers the weight to 0.
+
+
+def build_event_look_code(pin, indexes=None):
+    look = pin.get("event_look")
+    if not look:
+        raise ReadbackError("this reference pin has no event look layout")
+    indexes = list(range(look["slots"])) if indexes is None else list(indexes)
+    for i in indexes:
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < look["slots"]:
+            raise ReadbackError(f"actor slot index out of range: {i!r}")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in look["signature"]),
+        "@INDEXES@": ", ".join(str(i) for i in indexes),
+        "@TABLE@": look["table"], "@SLOTS@": look["slots"], "@FLAGS@": look["flags"],
+        "@MODEWORD@": look["mode_word"], "@LISTENER@": look["listener"], "@ATTACH@": look["attach"],
+        "@MODEL@": look["model"], "@LOOKFLAGS@": look["look_flags"], "@LOOKPOINT@": look["look_point"],
+        "@INSTANCE@": look["instance"], "@BENDPOINT@": look["bend_point"],
+    }
+    code = EVENT_LOOK_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def event_look_of(reply, pin):
+    """Look state per actor slot from one EVENT_LOOK_TEMPLATE reply.
+
+    Returns [{"index", "flags", "built", "source", "attach", "listener"}] sorted by index.
+    `listener` is {"index", "present", "flags", "built", "model"}. A slot with a drawn actor adds
+    "look_flags" and "look_point" (x, height, north, state); one with a model instance adds
+    "bend_point" (actor-local x, height, north) and "weight". Fails closed on a code-signature
+    mismatch or a read error.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected event look reply: {reply!r}"[:200])
+    look = pin["event_look"]
+    _check_words(look["signature"], reply["sig"], "event look")
+    if reply.get("error"):
+        raise ReadbackError(f"event look readback failed: {reply['error']}")
+    rows = []
+    for slot in _lua_list(reply.get("slots", [])):
+        slot = [int(v) & 0xFFFFFFFF for v in _lua_list(slot)]
+        if len(slot) < 10 or len(slot) != 10 + 5 * slot[8] + 4 * slot[9]:
+            raise ReadbackError("event look reply holds a malformed slot")
+        index, flags, mode, other, attach, present, other_flags, other_model, drawn, instance = slot[:10]
+        row = {"index": index, "flags": flags, "built": bool(flags & look["built"]),
+               "source": (mode >> 8) & 3, "attach": attach,
+               "listener": {"index": other, "present": present == 1, "flags": other_flags,
+                            "built": bool(other_flags & look["built"]), "model": other_model == 1}}
+        if drawn:
+            row["look_flags"] = slot[10]
+            row["look_point"] = [_float_of(b) for b in slot[11:15]]
+        if instance:
+            row["bend_point"] = [_float_of(b) for b in slot[15:18]]
+            row["weight"] = _float_of(slot[18])
+        rows.append(row)
+    return sorted(rows, key=lambda r: r["index"])
+
+
+def read_event_look(ctl, pin, indexes=None):
+    return event_look_of(ctl.lua(build_event_look_code(pin, indexes)), pin)
+
+
 def default_reference_root(environment=os.environ):
     """The tree run-reference.py launches by default, so readings use the running build's addresses."""
     if environment.get("XI_REFERENCE_ROOT"):
@@ -1876,8 +2019,10 @@ def main(argv=None):
     ap.add_argument("--event-ae", action="store_true", help="print the event 0xAE sub-effect fields of loaded actor slots")
     ap.add_argument("--event-d8", action="store_true",
                     help="print the event 0xD8 model rotation of loaded actor slots and the number prompt state")
+    ap.add_argument("--event-look", action="store_true",
+                    help="print the look source, listener, look point and weight of loaded actor slots")
     ap.add_argument("--index", action="append", default=[],
-                    help="actor slot index for --actor-flags, --event-ae or --event-d8, for example 0x1a")
+                    help="actor slot index for --actor-flags, --event-ae, --event-d8 or --event-look, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box, --moon or --se-concurrency readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
@@ -1911,6 +2056,9 @@ def main(argv=None):
         elif args.event_d8:
             indexes = [int(x, 0) for x in args.index] or None
             result = read_event_d8(Control(args.port), pin, indexes)
+        elif args.event_look:
+            indexes = [int(x, 0) for x in args.index] or None
+            result = {"actors": read_event_look(Control(args.port), pin, indexes)}
         elif args.event_ae:
             indexes = [int(x, 0) for x in args.index] or None
             result = {"actors": read_event_ae(Control(args.port), pin, indexes)}
