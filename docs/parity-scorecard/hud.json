@@ -616,6 +616,16 @@
    "bead": "kuluu-next-zqlo.31.161",
    "evidence": "artifacts/implement-084c-w682/zqlo.31.161 artifacts/implement-084c-w653/t800_books_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26, Kuluu 01b8d8a1f: the reference card shows the bracketed summary, the arrow and the augment page on numpad minus; Kuluu shows none. Fix 773d9ed5d is in build 5434f66d7 and waits for its check.",
+   "bead": "kuluu-next-zdd.139",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json",
+   "identity": "november"
   }
  ]
 }

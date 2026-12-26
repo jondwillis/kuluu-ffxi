@@ -4465,6 +4465,14 @@
     "world-render: Outer Ra'Kaznar: direct d1kl clears the active lop1 particle state (synthetic provider)",
     "world-render: Outer Ra'Kaznar: d1s1 after the natural d1s0 loop stops up10 and up20 emission and drains them (synthetic provider)"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather Effects OFF: whether persistent sky elements such as clouds are drawn",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.207",
+   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed"
   }
  ]
 }
