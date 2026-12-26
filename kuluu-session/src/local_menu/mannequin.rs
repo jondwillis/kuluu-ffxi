@@ -458,6 +458,31 @@ mod tests {
         );
     }
 
+    /// The mannequin's menu and another furnishing's keep their own rows.
+    #[test]
+    fn a_row_chosen_in_a_beds_menu_does_not_move_the_mannequins() {
+        use crate::furnishing::tests::{attr, BED};
+        let mut s = session();
+        s.furnishings_mut().apply_attr(&attr(1, 1, 2, BED));
+        s.set_house(true, false);
+        let root = s.open_mog_menu(None);
+        let view = drawn(pick(&mut s, &root, LAYOUT_ROW));
+        assert_eq!(level(&view), Some(MogHouseMenuLevel::LayoutPlace));
+        let bed = s.select_placed(1, 1).expect("the bed's menu");
+        drawn(pick(&mut s, &bed, LAYOUT_ROW));
+        // Out of the safe chooser, then out of the bed's menu.
+        s.back();
+        s.back();
+        let doll = s.select_placed(1, 11).expect("the mannequin's menu");
+        assert_eq!(doll.default_choice, None, "it starts on Equip");
+        s.back();
+        let bed = s.select_placed(1, 1).expect("the bed's menu");
+        assert_eq!(
+            bed.choices[bed.default_choice.unwrap() as usize],
+            LAYOUT_ROW
+        );
+    }
+
     #[test]
     fn the_grid_lists_the_gear_of_every_slot() {
         let mut s = session();

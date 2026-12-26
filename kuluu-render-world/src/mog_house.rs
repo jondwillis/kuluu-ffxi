@@ -117,20 +117,14 @@ pub(crate) struct LoadingFurnitureModel {
 /// without them, as on a floor with no lighting.
 const UNLIT_WAIT_FRAMES: u16 = 150;
 
-/// Requests a [`LoadingFurnitureModel`] without the floor's lights. The
-/// Layout preview's tint was matched against the reference on an unlit model.
-#[derive(Component, Debug, Clone, Copy, Default)]
-pub(crate) struct UnlitFurnitureModel;
-
 /// The lighting a read model is requested with, or `None` while it still
 /// waits for the floor's lights.
 fn request_lighting(
-    unlit: bool,
     ground: Option<kuluu_render_gfx::dat_mzb::GroundLighting>,
     waited_frames: u16,
 ) -> Option<kuluu_render_gfx::dat_mzb::GroundLighting> {
-    if unlit || waited_frames >= UNLIT_WAIT_FRAMES {
-        return Some(ground.filter(|_| !unlit).unwrap_or_default());
+    if waited_frames >= UNLIT_WAIT_FRAMES {
+        return Some(ground.unwrap_or_default());
     }
     ground
 }
@@ -267,17 +261,15 @@ fn cell(placement: &FurnishingPlacement) -> FurnishingCell {
     }
 }
 
-/// Whether `new` is the mannequin of `old`, looking the same, in another cell.
+/// Whether `new` is the furnishing of `old`, looking the same, in another cell.
 fn only_moved(old: &FurnishingPlacement, new: &FurnishingPlacement) -> bool {
-    old.mannequin.is_some()
-        && *new
-            == FurnishingPlacement {
-                column: new.column,
-                level: new.level,
-                row: new.row,
-                rotation: new.rotation,
-                ..*old
-            }
+    *new == FurnishingPlacement {
+        column: new.column,
+        level: new.level,
+        row: new.row,
+        rotation: new.rotation,
+        ..*old
+    }
 }
 
 /// The transform and model file of the plant in `placement`, or `None` when it
@@ -292,8 +284,12 @@ fn plant_transform(
     }
     let word = table.plant_model_word(placement.seed, placement.growth)?;
     let file_id = static_model_file_id(word)?;
-    let raised = pot.translation + Vec3::Y * PLANT_RAISE;
-    Some((pot.with_translation(raised), file_id))
+    Some((plant_pose(pot), file_id))
+}
+
+/// Where the plant of a flowerpot at `pot` stands.
+pub(crate) fn plant_pose(pot: Transform) -> Transform {
+    pot.with_translation(pot.translation + Vec3::Y * PLANT_RAISE)
 }
 
 fn sync_placed_furniture(
@@ -309,8 +305,8 @@ fn sync_placed_furniture(
     };
     let shown: Vec<FurnishingPlacement> = shown_placements(&scene.snapshot).copied().collect();
     let room_model = scene.snapshot.myroom.map_or(0, |room| room.model);
-    // A mannequin that only changed cell keeps its drawn actor: reading its
-    // model again would take it off the floor for that time.
+    // A furnishing that only changed cell keeps its drawn model: reading it
+    // again would take it off the floor for that time.
     let mut moved = Vec::new();
     for (entity, furniture, _) in &drawn {
         if shown.contains(&furniture.0) {
@@ -336,8 +332,24 @@ fn sync_placed_furniture(
         moved.push(placement);
     }
     for (entity, plant) in &plants {
-        if !shown.contains(&plant.0) {
-            commands.entity(entity).despawn();
+        if shown.contains(&plant.0) {
+            continue;
+        }
+        let new_cell = moved
+            .iter()
+            .find(|placement| only_moved(&plant.0, placement))
+            .zip(table.as_deref())
+            .and_then(|(placement, table)| {
+                let (pot, ..) = placed_furnishing(table, room_model, placement)?;
+                Some((*placement, plant_pose(pot)))
+            });
+        match new_cell {
+            Some((placement, pose)) => {
+                commands
+                    .entity(entity)
+                    .insert((PlacedPlant(placement), pose));
+            }
+            None => commands.entity(entity).despawn(),
         }
     }
     let Some(table) = table else {
@@ -394,16 +406,11 @@ fn sync_placed_furniture(
 /// kuluu-next-f6s0.24.3.3).
 fn request_furniture_models(
     mut commands: Commands,
-    mut loading: Query<(
-        Entity,
-        &Transform,
-        &mut LoadingFurnitureModel,
-        Has<UnlitFurnitureModel>,
-    )>,
+    mut loading: Query<(Entity, &Transform, &mut LoadingFurnitureModel)>,
     collision: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     mut models: MessageWriter<LoadMmbRequest>,
 ) {
-    for (entity, transform, mut pending, unlit) in &mut loading {
+    for (entity, transform, mut pending) in &mut loading {
         if pending.chunks.is_none() {
             if let Some(read) = future::block_on(future::poll_once(&mut pending.task)) {
                 pending.chunks = Some(read.chunks);
@@ -415,9 +422,8 @@ fn request_furniture_models(
         }
         let ground = collision
             .as_ref()
-            .filter(|_| !unlit)
             .and_then(|collision| collision.lighting_at(transform.translation));
-        let Some(ground) = request_lighting(unlit, ground, pending.unlit_frames) else {
+        let Some(ground) = request_lighting(ground, pending.unlit_frames) else {
             pending.unlit_frames += 1;
             continue;
         };
@@ -439,8 +445,7 @@ fn request_furniture_models(
                 voyage_backdrop: false,
             });
         }
-        // The Layout preview is a picture of the model, so it runs nothing.
-        if let Some(assets) = pending.effects.take().filter(|_| !unlit) {
+        if let Some(assets) = pending.effects.take() {
             commands
                 .entity(entity)
                 .insert(ActorAutoRunEffects { assets });
@@ -482,22 +487,17 @@ mod tests {
     }
 
     #[test]
-    fn an_unlit_model_skips_the_floor_lights() {
+    fn a_model_waits_for_the_floor_lights_and_then_goes_without() {
         let lit = kuluu_render_gfx::dat_mzb::GroundLighting {
             area: 3,
             ..Default::default()
         };
-        assert_eq!(request_lighting(false, Some(lit), 0), Some(lit));
-        assert_eq!(request_lighting(false, None, 0), None);
+        assert_eq!(request_lighting(Some(lit), 0), Some(lit));
+        assert_eq!(request_lighting(None, 0), None);
         assert_eq!(
-            request_lighting(false, None, UNLIT_WAIT_FRAMES),
+            request_lighting(None, UNLIT_WAIT_FRAMES),
             Some(Default::default())
         );
-        assert_eq!(
-            request_lighting(true, Some(lit), 0),
-            Some(Default::default())
-        );
-        assert_eq!(request_lighting(true, None, 0), Some(Default::default()));
     }
 
     fn bed() -> FurnishingPlacement {
@@ -632,7 +632,7 @@ mod tests {
     }
 
     #[test]
-    fn a_mannequin_that_changes_cell_keeps_its_entity() {
+    fn a_furnishing_that_changes_cell_keeps_its_entity() {
         let mannequin = |row, pose| FurnishingPlacement {
             row,
             mannequin: Some(kuluu_snapshot::Mannequin {
@@ -727,7 +727,7 @@ mod tests {
             .snapshot
             .furnishings = vec![moved];
         app.update();
-        assert_eq!(drawn(&mut app), [moved], "a changed cell respawns");
+        assert_eq!(drawn(&mut app), [moved], "a changed cell is followed");
 
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
