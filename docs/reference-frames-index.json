@@ -105,6 +105,9 @@
   "equip-set/options": [
    {"path": "artifacts/implement-084c-w115/equipset_options_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Equip. Set options box"}
   ],
+  "equipment/detail-card-charge": [
+   {"path": "artifacts/implement-084c-w641/equip-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Warp Ring card in Equipment with charge line"}
+  ],
   "equipment/set-list": [
    {"path": "artifacts/implement-084c-w443/t03-setlist-a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Equipment set list, header Equipment, static"}
   ],
@@ -121,6 +124,15 @@
   ],
   "equipment/window": [
    {"path": "artifacts/implement-084c-w87/equipment_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Equipment window"}
+  ],
+  "event/36-ceizak-014-034": [
+   {"path": "artifacts/implement-084c-w641/ev36-014-034.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
+  ],
+  "event/36-ceizak-383-400": [
+   {"path": "artifacts/implement-084c-w641/ev36-383-400.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
+  ],
+  "event/36-ceizak-401-416": [
+   {"path": "artifacts/implement-084c-w641/ev36-401-416.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
   ],
   "event/csid758-high-angle": [
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"}
@@ -181,6 +193,9 @@
   ],
   "items/description": [
    {"path": "artifacts/implement-084c-w115/itemdesc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Item list with scroll bar and the item description card"}
+  ],
+  "items/detail-card-charge": [
+   {"path": "artifacts/implement-084c-w641/items-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Warp Ring card in Items with charge line"}
   ],
   "items/dim-row-icons": [
    {"path": "artifacts/implement-084c-w484/ref/items_dup_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Equipped and unequipped Pearlsack and Linkpearl: icons equal, names differ"}
@@ -564,6 +579,9 @@
   "world/southern-sandoria": [
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
+  ],
+  "zone/235-interior-dark": [
+   {"path": "artifacts/implement-084c-w641/bastok_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Bastok Markets (-158.4,-4.839,-117), Vana 14:40, near-black room"}
   ]
  }
 }
