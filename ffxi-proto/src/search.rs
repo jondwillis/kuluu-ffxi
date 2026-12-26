@@ -1127,6 +1127,7 @@ pub enum SearchReach {
 /// ones recorded in
 /// docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct SearchConditionSet {
     pub reach: SearchReach,
     /// A query that names no zone still ends its condition list, as `/sea all`

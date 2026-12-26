@@ -407,11 +407,12 @@ pub fn right_release_clears_target_system(
     mut was_world: Local<bool>,
 ) {
     let dragging = pointer.right && pointer.right_dragged;
+    let world = matches!(*input_mode, InputMode::World);
     let drag_released = std::mem::replace(&mut *was_dragging, dragging)
         && !dragging
         && !pointer.right
-        && pointer.cursor_pos.is_some();
-    let world = matches!(*input_mode, InputMode::World);
+        && pointer.cursor_pos.is_some()
+        && world;
     let clicked = pointer.right_clicked && world && std::mem::replace(&mut *was_world, world);
     *was_world = world;
     if !(drag_released || clicked) || target.id.is_none() {
@@ -568,6 +569,15 @@ mod tests {
         set(&mut app, true, true, false);
         app.world_mut().resource_mut::<MousePointer>().cursor_pos = None;
         assert_eq!(set(&mut app, false, false, false), Some(5), "focus loss");
+
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::ZERO);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Trade;
+        set(&mut app, true, true, false);
+        assert_eq!(
+            set(&mut app, false, false, false),
+            Some(5),
+            "a drag outside the world"
+        );
     }
 
     #[test]
