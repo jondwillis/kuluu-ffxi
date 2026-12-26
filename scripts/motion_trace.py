@@ -562,24 +562,25 @@ def trace_document(client, identity, offset, err, samples, extra=None):
 
 
 class KuluuSocket:
-    def __init__(self, path, timeout=10.0):
+    def __init__(self, path, timeout=10.0, command="motion_trace"):
+        self.command = command
         self.sock = socket.socket(socket.AF_UNIX)
         self.sock.settimeout(timeout)
         self.sock.connect(path)
         self.buf = b""
 
     def call(self, **cmd):
-        """Send one motion_trace command; return its reply. Other event lines are skipped."""
-        self.sock.sendall((json.dumps({"cmd": "motion_trace", **cmd}) + "\n").encode())
+        """Send one trace command; return its reply. Other event lines are skipped."""
+        self.sock.sendall((json.dumps({"cmd": self.command, **cmd}) + "\n").encode())
         while True:
             while b"\n" in self.buf:
                 line, self.buf = self.buf.split(b"\n", 1)
                 if not line.strip():
                     continue
                 msg = json.loads(line)
-                if msg.get("type") == "motion_trace":
+                if msg.get("type") == self.command:
                     return msg
-                if msg.get("type") == "error" and "motion_trace" in str(msg.get("message", "")):
+                if msg.get("type") == "error" and self.command in str(msg.get("message", "")):
                     raise RuntimeError(msg["message"])
             data = self.sock.recv(1 << 20)
             if not data:

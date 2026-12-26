@@ -315,3 +315,47 @@ fn nested_requests_share_root_capacity_selection_and_lifetime() {
     drop(vm);
     assert!(lifetime.upgrade().is_none());
 }
+
+/// The one test that starts the global opcode trace.
+#[test]
+fn the_opcode_trace_records_each_instruction_of_a_task_once() {
+    const TRACED: u32 = 0x0177_7001;
+    // A goto to offset 3, then an instruction the task waits on.
+    let program = vec![0x01, 0x03, 0x00, OP_YIELD_FOREVER];
+    let child = |vm: &mut EventVm| {
+        assert!(vm.push_request(TRACED, 8, 1));
+        vm.step();
+        vm.step();
+    };
+    let traced = |keep| {
+        crate::op_trace::read(keep)
+            .0
+            .into_iter()
+            .filter(|entry| entry.actor == TRACED)
+            .map(|entry| (entry.thread, entry.pc, entry.op))
+            .collect::<Vec<_>>()
+    };
+    let start = |root: &[u8]| {
+        let root = block(ZONE_PLAYER_ACTOR, root.to_vec(), 1);
+        let mut vm = EventVm::start_at(&root, 0, 1, vec![]);
+        vm.attach_scene(
+            Arc::new(EventDat {
+                blocks: vec![root, block(TRACED, program.clone(), 256)],
+            }),
+            ZONE_PLAYER_ACTOR,
+            EventPosition::default(),
+        );
+        vm
+    };
+
+    child(&mut start(&[OP_YIELD_FOREVER]));
+    assert!(traced(true).is_empty(), "off until started");
+
+    crate::op_trace::start(None);
+    child(&mut start(&[OP_YIELD_FOREVER]));
+    crate::op_trace::stop();
+    assert_eq!(traced(false), [(15, 0, 0x01), (15, 3, OP_YIELD_FOREVER)]);
+
+    child(&mut start(&[OP_YIELD_FOREVER]));
+    assert!(traced(false).is_empty(), "off after stop");
+}

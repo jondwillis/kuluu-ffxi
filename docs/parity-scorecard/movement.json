@@ -1185,12 +1185,11 @@
   {
    "family": "movement",
    "scenario": "Remote running player on foot and mounted: drawn trail behind the newest relayed report (paired per-frame trace)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "As sampled: trail median reference 0.66/1.05 y, Kuluu 0.46/0.75 y (foot/mounted), one frame of travel; sample phase not settled.",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: trail median reference 0.657/1.057 y, Kuluu 0.609/0.975 y (foot/mounted), ratio 0.93 and 0.92.",
    "bead": "kuluu-next-9a3lw",
-   "evidence": "artifacts/implement-d433-w144/pair_table.json, docs/remote-pc-paired-observations-implement-d433-w144-20261226.json",
-   "identity": "d433-w144-03aa94b6c"
+   "evidence": "artifacts/implement-d433-w152/pair_table.json, docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
+   "identity": "d433-w152-53862cee0"
   },
   {
    "family": "movement",

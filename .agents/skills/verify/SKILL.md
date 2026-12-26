@@ -53,6 +53,8 @@ For per-actor motion playback (clip, frame, completed loops, loop limit, clip mo
 
 For event timing in the reference, use `scripts/reference_event_trace.py --port P install|read|remove`.
 - It records the event VM script offset (`pc`), thread, opcode and script bytes of each event actor, per frame, with `t_mono`.
+- Kuluu: `reference_event_trace.py --socket PATH start`, run the event, then `read --out k.json` and `stop`.
+  `compare --kuluu k.json --reference r.json` pairs both by `pc` and prints the time difference for each opcode.
 - Read the event context, work speed or value table with `--field NAME=BASE.OFFSET:TYPE` (`record`, `actor` or `task`), not a scratch hook.
 - Read script data with `hexN`, which is in memory order; a `u32` printed as hex reads byte-swapped.
 - Read-only; `--event-tasks` of `reference_actor_flags_trace.py` adds the model state that opcode 0x80 waits on.
