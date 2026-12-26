@@ -122,8 +122,36 @@
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
    {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"}
   ],
+  "hud/draw-order": [
+   {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
+   {"path": "artifacts/implement-d433-w74/menu800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Commands menu drawn over the Target panel"},
+   {"path": "artifacts/implement-d433-w74/sub800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Party submenu; root menu gone, Target panel visible below"},
+   {"path": "artifacts/implement-d433-w74/abillist800full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Ability list drawn over the chat log and the help bar"},
+   {"path": "artifacts/implement-d433-w74/menu640.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Party box drawn over the Commands menu; menu over the Target panel"},
+   {"path": "artifacts/implement-d433-w74/party640.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Party submenu drawn over the Target panel"},
+   {"path": "artifacts/implement-d433-w74/menu200.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x200, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Party box drawn over the Commands menu"},
+   {"path": "artifacts/implement-d433-w74/party200.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x200, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Party box drawn over the Party submenu"}
+  ],
+  "hud/event-choice-over-log": [
+   {"path": "artifacts/implement-d433-w86/choice_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json", "note": "Choice box draws over a 10-row chat log"}
+  ],
+  "hud/event-over-hud": [
+   {"path": "artifacts/implement-d433-w74/ev3.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Event dialog lines in the chat log; no dialog panel, Target hidden, party box shown"},
+   {"path": "artifacts/implement-d433-w74/sg2.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Event choice box drawn over the chat log, clear of the party box"},
+   {"path": "artifacts/implement-d433-w74/map800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Map screen: chat log and party box over the map"},
+   {"path": "artifacts/implement-d433-w74/mapcs.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Event started with the Map open: Map closed"}
+  ],
+  "hud/map-target": [
+   {"path": "artifacts/implement-d433-w86/map_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json", "note": "Map screen with a target selected: no Target panel"}
+  ],
+  "hud/menu-cursor-under-party": [
+   {"path": "artifacts/implement-d433-w86/ptr_search_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x240, 15 FPS", "date": "2026-12-25", "record": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json", "note": "Party box draws over the menu cursor on the Search row"}
+  ],
   "hud/party-box": [
    {"path": "artifacts/implement-084c-w115/party2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Party box with two members"}
+  ],
+  "hud/weather-snow": [
+   {"path": "artifacts/implement-d433-w86/snow_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-weather-reference-check-implement-d433-w86-20261225.json", "note": "Snow weather orb, 16x16 px at (20,486)"}
   ],
   "items/description": [
    {"path": "artifacts/implement-084c-w115/itemdesc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Item list with scroll bar and the item description card"}

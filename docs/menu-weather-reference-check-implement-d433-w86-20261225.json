@@ -1,0 +1,115 @@
+{
+ "id": "menu-weather-reference-check-implement-d433-w86-20261225",
+ "bead": "kuluu-next-h465k",
+ "author": "implement-d433-w86",
+ "date": "2026-12-25",
+ "identity": {
+  "host": "Mac mini",
+  "kuluu": "cc53f0e44, baseline profile, 15 FPS",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 15 FPS, launched live",
+  "server": "cases 1-3 shared xi-trial, zone 243; case 4 local slot 0 (--why weather), West Ronfaure",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8); both restored to zone 243 (47, 9.977, -73)"
+ },
+ "cases": [
+  {
+   "case": "Target panel on the Map screen",
+   "window": "640x240",
+   "inputs": "Tab (each client targets the other: the Target panel is shown), /map, Escape",
+   "reference": "Target panel hidden on the Map screen; shown again after Escape with the same target",
+   "kuluu": "Target panel drawn on the Map screen",
+   "verdict": "different",
+   "fix_bead": "kuluu-next-tkxi5",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/tgt_ref.png",
+     "sha256": "ac6d843f255c96586e5d4378dbaadc1f425ee823f5d67485b949df8fc3454372"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/tgt_kuluu.png",
+     "sha256": "3c84f394eb495694eb801fbecabee55d83001a76c36690ecb42c75e9a86e5487"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/map_ref.png",
+     "sha256": "e8562d52ed8f0708bd71ff18f4e1aaad60e2c5309601e14c0f6adb64a7df1adb"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/map_kuluu.png",
+     "sha256": "aa5548666460c9ae2720aa6b1face8405b348456a8505ffd3b24dd2838e120db"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/after_map_ref.png",
+     "sha256": "223ee1271208458d54595ece422fc05eecab18a7fd7b10d7f391d93037763fe8"
+    }
+   ]
+  },
+  {
+   "case": "menu cursor under the party box",
+   "window": "640x240",
+   "inputs": "numpad minus, Down x8 to Search",
+   "reference": "party box draws over the cursor; the cursor shows only faintly through the translucent box",
+   "kuluu": "cursor drawn solid over the party box",
+   "verdict": "different",
+   "fix_bead": "kuluu-next-bk742",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/menu0_ref.png",
+     "sha256": "1c6abab55ec51cf60b9ce4ba1a322be6a147e30f8d6cb26aafce0116ba1d6137"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/ptr_search_ref.png",
+     "sha256": "71c9c4a80205471095246ca00b621e3159ec5ffa4d8ca9d9b3880490ba358e5b"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/ptr_search_kuluu.png",
+     "sha256": "933c544042d536fee7b9fc44c6acc7ae6b13e2c8e6295d4b4113f962f988cf0a"
+    }
+   ]
+  },
+  {
+   "case": "event choice box against the chat log",
+   "window": "640x240",
+   "inputs": "8 /echo lines, Survival Guide (17772855) targeted, Enter until the chapter choice",
+   "reference": "log shows 10 rows and covers the compass and clock; the choice box draws over its top rows",
+   "kuluu": "log shows 7 rows and stops below the clock; the choice box has the same place and size and does not reach the log",
+   "not_observed": "Kuluu draw order with the two boxes overlapping: no overlap was produced. Kuluu ran with --chat-keep-visible; the reference log was fresh from the echo lines.",
+   "verdict": "different",
+   "fix_bead": "kuluu-next-mbu6k",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/choice_ref.png",
+     "sha256": "e859f829b76f07931fda7edfe11142e006e0561cd5b34a5ff2a353acb3775fdb"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/choice_kuluu.png",
+     "sha256": "ec0cddefaa7192c563f7ed7322b7db63481dcf5c67ba3b718f718f092a7ce390"
+    }
+   ]
+  },
+  {
+   "case": "snow weather icon",
+   "window": "1280x720",
+   "inputs": "!pos -230 -10 0 100, !setweather 12",
+   "reference": "shaded blue-violet orb with a dark rim, 16x16 px",
+   "kuluu": "flat blue-violet disc, 14x14 px",
+   "position": "same x; same offset from the clock text row (the whole Kuluu navigation block sits 5 to 6 px higher)",
+   "method": "box of pixels that differ from the row background by more than 25",
+   "verdict": "different: size ratio 0.875",
+   "fix_bead": "kuluu-next-y9tmb",
+   "not_observed": "weather 13 (two orbs)",
+   "evidence": [
+    {
+     "path": "artifacts/implement-d433-w86/snow_ref.png",
+     "sha256": "e022e655ca2a01b9067c3d23e6644c3910f36b180932e29def8ee5f27521af15"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/snow_kuluu.png",
+     "sha256": "11a7e1c638331a33c413cab99b20d7e05c1ba99d8fb76e3026bea1a42b494fdb"
+    },
+    {
+     "path": "artifacts/implement-d433-w86/snow_icons_ref_left_kuluu_right.png",
+     "sha256": "e44c709ce0e04a0bcdb704ba32a5cb237b5cc7d03fa8869e9acb6872d8d263d4"
+    }
+   ]
+  }
+ ]
+}

@@ -757,6 +757,14 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::Heal { mode } => {
+                if !rest_send_gate::camp_admitted_at(self.ctx.self_server_status) {
+                    tracing::debug!(
+                        ?mode,
+                        status = self.ctx.self_server_status,
+                        "heal request refused at this status"
+                    );
+                    return Ok(Flow::Next);
+                }
                 if !self
                     .rest_send_gate
                     .admit(codec::CAMP, std::time::Instant::now())
@@ -789,6 +797,14 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::Sit { mode } => {
+                if !rest_send_gate::sit_admitted_at(self.ctx.self_server_status) {
+                    tracing::debug!(
+                        ?mode,
+                        status = self.ctx.self_server_status,
+                        "sit request refused at this status"
+                    );
+                    return Ok(Flow::Next);
+                }
                 if !self
                     .rest_send_gate
                     .admit(codec::SIT, std::time::Instant::now())

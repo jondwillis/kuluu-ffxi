@@ -142,7 +142,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 border: UiRect::ZERO,
                 ..help_row_node()
             },
-            GlobalZIndex(style::WINDOW_Z),
+            style::help_bar_layer(),
         ))
         .with_children(|p| {
             p.spawn((
