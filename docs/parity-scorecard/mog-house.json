@@ -1429,22 +1429,70 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: Rearrange moves the placed mannequin figure with the cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu moves a straw disc and leaves the figure at the old cell.",
+   "status": "matched",
+   "reason": "Figure follows in the footprint, no disc, nothing at the old cell, cancel returns it.",
    "bead": "kuluu-next-6nawx",
-   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
-   "identity": "november"
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: a placed mannequin has a contact shadow",
+   "status": "matched",
+   "reason": "Like soft shadow in Layout, carried, Equip and room views.",
+   "bead": "kuluu-next-eelpa",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: a selected or carried mannequin pulses in brightness",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws it constant.",
+   "bead": "kuluu-next-z8u8m",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: arrow over a carried furnishing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a pale triangle over the figure.",
+   "bead": "kuluu-next-s2jxw",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: start cell and selection when a furnishing is placed from storage",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Another start cell; cursor returns to the previous furnishing.",
+   "bead": "kuluu-next-ngpag",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: cells of the Layout placement grid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu grids floor that the reference leaves out.",
+   "bead": "kuluu-next-y5etk",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: the Moogle has a ground shadow",
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws none.",
-   "bead": "kuluu-next-eelpa",
-   "evidence": "docs/mannequin-size-and-floor-check-implement-d433-w135-20261226.json",
-   "identity": "november"
+   "bead": "kuluu-next-6dcx6",
+   "evidence": "docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json",
+   "identity": "d433-w138-49b0ccd60"
   }
  ]
 }
