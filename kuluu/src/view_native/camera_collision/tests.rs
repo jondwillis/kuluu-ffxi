@@ -2208,6 +2208,10 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     lifts.set_height(u32::from_le_bytes(SHAFT), -27.3);
     let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
+    // A rider who has outrun the falling deck by more than a boarding step is still carried.
+    lifts.set_destination(u32::from_le_bytes(SHAFT), 0.0);
+    let ahead = lift_carry(&lifts, Vec3::new(0.0, 24.1, 0.0), Vec3::new(0.0, 24.0, 0.0)).unwrap();
+    assert!((ahead + 0.1).abs() < 1e-5, "{ahead}");
     // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
     let outside = lift_carry(
         &lifts,
