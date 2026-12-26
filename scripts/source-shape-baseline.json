@@ -95,7 +95,7 @@
     "kuluu-render-effects": 5,
     "kuluu-render-gfx": 5,
     "kuluu-render-ui": 3,
-    "kuluu-render-windows": 58,
+    "kuluu-render-windows": 59,
     "kuluu-render-world": 13,
     "kuluu-session": 1
    },
@@ -150,7 +150,7 @@
     "kuluu-render-windows/src/hud/target_panel.rs": 1,
     "kuluu-render-windows/src/hud/trade.rs": 2,
     "kuluu-render-windows/src/hud/typography.rs": 1,
-    "kuluu-render-windows/src/hud/view_house.rs": 3,
+    "kuluu-render-windows/src/hud/view_house.rs": 4,
     "kuluu-render-windows/src/lib.rs": 2,
     "kuluu-render-world/src/character_shadow.rs": 1,
     "kuluu-render-world/src/first_person_aim.rs": 1,
@@ -188,7 +188,7 @@
     "kuluu": 168,
     "kuluu-render": 4,
     "kuluu-render-ui": 44,
-    "kuluu-render-windows": 26,
+    "kuluu-render-windows": 24,
     "kuluu-render-world": 14
    },
    "files": {
@@ -198,7 +198,6 @@
     "kuluu-render-ui/src/ui_style.rs": 11,
     "kuluu-render-windows/src/hud/map_screen/marker_menu.rs": 1,
     "kuluu-render-windows/src/hud/pet_gauge.rs": 1,
-    "kuluu-render-windows/src/hud/view_house.rs": 2,
     "kuluu-render-windows/src/minimap/mod.rs": 11,
     "kuluu-render-windows/src/minimap/overlay.rs": 11,
     "kuluu-render-world/src/nameplate.rs": 5,
@@ -311,7 +310,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 262
+    "kuluu-render-windows": 258
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -421,7 +420,6 @@
     "kuluu-render-windows/src/hud/unity_info.rs": 3,
     "kuluu-render-windows/src/hud/vanabout_detail.rs": 1,
     "kuluu-render-windows/src/hud/vanabout_list.rs": 5,
-    "kuluu-render-windows/src/hud/view_house.rs": 4,
     "kuluu-render-windows/src/hud/weather_icon.rs": 3,
     "kuluu-render-windows/src/hud/window_effect.rs": 2,
     "kuluu-render-windows/src/hud/yes_no_prompt.rs": 1,
