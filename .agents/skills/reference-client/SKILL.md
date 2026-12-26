@@ -380,6 +380,7 @@ The host posts those only from SDL events. Injected keys therefore act on the wo
 Typing state is `xi_chat_typing` (chat state 4 or 5); `chat_input` sets the buffer and never opens the line.
 Until the host has a typed text command (`kuluu-next-e4n2`), push SDL key and text events through the `lua` command.
 Use `scripts/reference_text.py --port P text|keys ...` for text and scancodes (tab, enter, backspace, up, down, pageup, pagedown).
+`text` without `--keys` is refused in zone with no menu open and the chat line closed. A menu field needs `keys enter` first; the tool does not detect edit mode.
 The auto-translate picker moves only on these SDL keys; the control `keys` command does not move it.
 Open the line with `RTEXT_KEYS=1 rtext.py <trial> '/p '`, then `rseq.py <trial> tab` opens menu `fep`.
 Observe `state` after each step. Close menus first; a menu can stop the line from opening.

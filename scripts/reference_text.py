@@ -14,6 +14,9 @@ Rules recorded by earlier trials (kuluu-next-e4n2, kuluu-next-0x8c.9):
   reference_text.py --port P text --keys '/p '      # key down/up around each character
   reference_text.py --port P keys enter tab backspace
 
+`text` without --keys is refused in zone when the chat line is closed and no menu is open. A menu
+text field that is not yet in edit mode is not detected: press `keys enter` on the field first.
+
 A non-ASCII character goes as one text event. The host passes Latin-1 to the game and '?' for the rest.
 """
 import argparse
@@ -25,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from reference_packet_tap import Control  # noqa: E402
 
 MAX_TEXT = 64
+CHAT_OPEN = "local _, open = xi.chat.input() return { open = open == true }"
+
 SCANCODES = {"enter": 40, "escape": 41, "backspace": 42, "tab": 43, "space": 44, "plus": 87,
              "home": 74, "pageup": 75, "end": 77, "pagedown": 78, "right": 79, "left": 80, "down": 81, "up": 82}
 
@@ -121,8 +126,22 @@ def key_items(names):
     return out
 
 
+def require_field(control):
+    """Raise TextError in zone with the chat line closed and no menu open: typed text goes nowhere."""
+    state = control.request("state", {})
+    if not isinstance(state, dict) or not state.get("player") or state.get("menu"):
+        return
+    chat = control.lua(CHAT_OPEN)
+    if isinstance(chat, dict) and chat.get("open") is False:
+        raise TextError("no text field has focus: no menu is open and the chat line is closed")
+
+
 def run(port, mode, items, with_keys=False):
-    res = Control(port).lua(build_code(mode, items, with_keys))
+    control = Control(port)
+    code = build_code(mode, items, with_keys)
+    if mode == "text" and not with_keys:
+        require_field(control)
+    res = control.lua(code)
     if not (isinstance(res, dict) and res.get("ok") is True):
         raise TextError(f"push refused: {res}")
     return res
