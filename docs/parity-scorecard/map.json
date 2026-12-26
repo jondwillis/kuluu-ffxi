@@ -704,6 +704,24 @@
    "bead": "kuluu-next-dn6eo",
    "evidence": "artifacts/implement-084c-w590/dn6eo/ws_p_kuluu.png; artifacts/implement-084c-w590/dn6eo/ws_kuluu.png; artifacts/implement-084c-w580/dn6eo/sel_ref.png; artifacts/implement-084c-w580/dn6eo/ws1_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: party squares draw only while the Markers party page shows",
+   "status": "matched",
+   "reason": "Blue square on the party page; none on the red and green pages.",
+   "bead": "kuluu-next-rvly.45",
+   "evidence": "Reference: artifacts/implement-084c-w581/rvly31/mk_r2_ref.png, mk_r3_ref.png. Kuluu ef07cc198: artifacts/implement-084c-w638/markers_party.jpg, markers_red.jpg, markers_green.jpg",
+   "identity": "implement-084c-w638-ef07cc198"
+  },
+  {
+   "family": "map",
+   "scenario": "Map panel rows: names that fit the reference column stay on one row (Tunnel Worm, Lobbyrtwo)",
+   "status": "matched",
+   "reason": "Lobbyrtwo on the Markers party page and Tunnel Worm in Wide Scan each take one row.",
+   "bead": "kuluu-next-rvly.46",
+   "evidence": "Reference: artifacts/implement-b978-w39/wide-scan/pair_two_down.png. Kuluu ef07cc198: artifacts/implement-084c-w638/markers_party.jpg, artifacts/implement-084c-w638/widescan_tunnel_worm.jpg",
+   "identity": "implement-084c-w638-ef07cc198"
   }
  ]
 }

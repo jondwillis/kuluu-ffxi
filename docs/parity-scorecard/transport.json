@@ -1532,11 +1532,11 @@
   {
    "family": "transport",
    "scenario": "Ferry cabin zone-in: hull present on the first 1-2 rendered frames",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: The reference draws the cabin at once. After !zone 220 or 227 Kuluu draws open sea with no hull for about 1-2 frames (implement-ad37-w41, 2026-12-16). Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Kuluu e7d827663: the first revealed frame after !zone 227 and 220 shows the cabin.",
    "bead": "kuluu-next-f6s0.30.18",
-   "evidence": "artifact f6s0-30-1-vessel-hud-20261216",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w638/hull227_first.jpg; artifacts/implement-084c-w638/hull220_first.jpg",
+   "identity": "implement-084c-w638-e7d827663"
   },
   {
    "family": "transport",
@@ -1581,12 +1581,11 @@
   {
    "family": "transport",
    "scenario": "Vessel zone-in draws the ship hull from the first world frame",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu reveals the world about 3 s (frames 345-394 of a 14.5 fps burst, loaded host) before the hull draws: open sea, own character on water. Stored reference observation (2026-12-16): the cabin draws at once. Cause: the reveal gate in zone_transition waits for the MZB task and collision, not for the budgeted MMB placement queue (dat_mmb MmbLoadQueue).",
+   "status": "matched",
+   "reason": "Kuluu e7d827663, local transport server: after !zone 227 and !zone 220 the first revealed burst frame shows the cabin, as the reference does.",
    "bead": "kuluu-next-f6s0.30.18",
-   "evidence": "artifacts/implement-084c-w591/ship227_sheet.png; artifacts/implement-084c-w591/ship227/ (build 91c4d761c, local --why transport, !zone 227)",
-   "identity": "084c-w591-91c4d761c"
+   "evidence": "artifacts/implement-084c-w638/hull227_first.jpg; artifacts/implement-084c-w638/hull220_first.jpg; reference observation 2026-12-16 (kuluu-next-f6s0.30.18)",
+   "identity": "implement-084c-w638-e7d827663"
   }
  ]
 }
