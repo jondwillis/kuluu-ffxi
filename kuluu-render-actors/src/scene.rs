@@ -1464,6 +1464,55 @@ mod tests {
         }
     }
 
+    /// A GM-added mob is listed as `DISAPPEAR` with its pool's look before its spawn record. No
+    /// mesh stands in for it in either state, and its removal takes the wire root with whatever
+    /// model hangs under it.
+    #[test]
+    fn a_dynamic_mob_draws_no_stand_in_and_leaves_nothing_on_despawn() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<crate::combat_stance::EntityPrediction>()
+            .init_resource::<crate::combat_stance::EntityMotion>()
+            .init_resource::<crate::combat_stance::AnimationBlends>()
+            .insert_resource(EntityMesh)
+            .insert_resource(dummy_materials())
+            .add_systems(Update, sync_entities_system);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<kuluu_render_gfx::dat_mzb::LoadMzbInFlight>();
+        let mut mob = entity_with_hp(20, Some(100));
+        mob.act_index = kuluu_snapshot::DYNAMIC_INDEX_START;
+        mob.look = Some(EntityLook::Standard { modelid: 1996 });
+        let publish = |app: &mut App, entities: Vec<kuluu_snapshot::Entity>| {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.entities = entities;
+            scene.dirty = true;
+            app.update();
+        };
+        for status in [
+            kuluu_snapshot::status_type::DISAPPEAR,
+            kuluu_snapshot::status_type::UPDATE,
+        ] {
+            mob.status = status;
+            publish(&mut app, vec![mob.clone()]);
+            let mut meshes = app.world_mut().query::<&Mesh3d>();
+            assert_eq!(meshes.iter(app.world()).count(), 0, "status {status}");
+        }
+        let root = app.world().resource::<TrackedEntities>().by_id[&20];
+        let model = app.world_mut().spawn(ChildOf(root)).id();
+
+        publish(&mut app, Vec::new());
+        assert!(app.world().get_entity(root).is_err());
+        assert!(app.world().get_entity(model).is_err());
+        assert!(!app
+            .world()
+            .resource::<TrackedEntities>()
+            .by_id
+            .contains_key(&20));
+    }
+
     #[test]
     fn mount_actor_id_is_reversible_and_disjoint_from_server_ids() {
         // Largest unique_no LSB can build: (4<<28) | (zone<<12) | targid.
