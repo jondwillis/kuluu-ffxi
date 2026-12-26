@@ -1343,7 +1343,7 @@ fn config_keys_cycle_radar_and_open_controls_without_changing_bindings() {
         assert_eq!(
             harness
                 .settings
-                .resource::<kuluu_render::GraphicsSettings>()
+                .resource::<kuluu_render::HudSettings>()
                 .minimap_radar,
             expected
         );

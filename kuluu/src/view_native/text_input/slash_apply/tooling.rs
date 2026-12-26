@@ -265,8 +265,8 @@ fn apply_devpanel_outcome(
 ) -> Option<SlashOutcome> {
     match outcome {
         SlashOutcome::SetDebugChat(setting) => {
-            let next = setting.unwrap_or(!slash_writers.settings.graphics.debug_chat);
-            slash_writers.settings.graphics.debug_chat = next;
+            let next = setting.unwrap_or(!slash_writers.settings.hud.debug_chat);
+            slash_writers.settings.hud.debug_chat = next;
             push_system_chat_line(
                 scene_state,
                 format!("/debugchat: {}", if next { "on" } else { "off" }),

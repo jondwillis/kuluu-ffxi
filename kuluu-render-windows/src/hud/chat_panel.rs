@@ -17,7 +17,7 @@ use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::apply_wheel_delta;
 use crate::hud::style::{self, theme};
-use kuluu_render_core::graphics_settings::{ChatLayout, GraphicsSettings};
+use kuluu_render_core::hud_settings::{ChatLayout, HudSettings};
 use kuluu_render_core::pointer_state::MousePointer;
 use kuluu_render_core::snapshot::{rendered_chat, SceneState};
 use kuluu_render_ui::byte_space_ui::{ByteSpaceGlyphTint, ByteSpaceUiAvailable, ByteSpaceUiText};
@@ -1097,8 +1097,8 @@ pub fn update_chat_panel(
         With<ChatRowBody>,
     >,
     mut span_q: Query<ChatSpanItem, With<ChatRowSpan>>,
-    (graphics, paint, log_settings, holds): (
-        Res<GraphicsSettings>,
+    (hud, paint, log_settings, holds): (
+        Res<HudSettings>,
         ChatPaint,
         Option<Res<ChatLogSettings>>,
         Option<Res<super::speaker_panel::SpeakerHolds>>,
@@ -1123,7 +1123,7 @@ pub fn update_chat_panel(
         || scroll.is_changed()
         || battle_scroll.is_changed()
         || debug_scroll.is_changed()
-        || graphics.is_changed()
+        || hud.is_changed()
         || paint.palette_changed()
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
@@ -1137,7 +1137,7 @@ pub fn update_chat_panel(
 
     let mut all = refill.then(|| rendered_chat(&state));
 
-    let (full_log_tab, full_kind) = full_log_view(&mode, graphics.chat_layout, active.0);
+    let (full_log_tab, full_kind) = full_log_view(&mode, hud.chat_layout, active.0);
 
     for (
         panel,
@@ -1181,7 +1181,7 @@ pub fn update_chat_panel(
                 }
             }
         }
-        let view = log.panel_view(panel.kind, graphics.chat_layout);
+        let view = log.panel_view(panel.kind, hud.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
         // Pinned speaker rows cover the oldest log rows. The log keeps its own row count under
@@ -1197,8 +1197,8 @@ pub fn update_chat_panel(
 
         let full = chat_expanded.then_some((active.0, full_log_tab));
         let accepts = |l: &ChatLine| {
-            panel_lists(&log, panel.kind, full, graphics.chat_layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+            panel_lists(&log, panel.kind, full, hud.chat_layout, l.channel)
+                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
         };
         // A positive viewport can clip the newest line when no complete row fits.
         if cap == 0
@@ -1226,7 +1226,7 @@ pub fn update_chat_panel(
             decay.seen_toasts = state.local_toasts_pushed;
             decay.lines_arrived(arrived, arrived_held, cap, now);
         }
-        let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, graphics.chat_layout);
+        let shows_say = log.panel_accepts(panel.kind, ChatChannel::Say, hud.chat_layout);
         if let Some(entry) = ZoneEntry::current(&state.snapshot).filter(|_| shows_say) {
             decay.zone_entered(entry, cap, now);
         }
@@ -1246,7 +1246,7 @@ pub fn update_chat_panel(
             .map(lines_of)
             .sum();
         let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines.min(uncovered as f32));
-        let shared_px = if shares_input_line(panel.kind, graphics.chat_layout, horizontal) {
+        let shared_px = if shares_input_line(panel.kind, hud.chat_layout, horizontal) {
             input_line_px
         } else {
             0.0
@@ -2018,7 +2018,7 @@ pub fn chat_wheel_scroll_system(
         ResMut<DebugScrollAccum>,
     ),
     mut pointer: ResMut<MousePointer>,
-    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    (hud, log): (Res<HudSettings>, Option<Res<ChatLogSettings>>),
     #[cfg(not(target_arch = "wasm32"))] (table, mut sfx): (
         Option<Res<kuluu_render_core::audio_state::SystemSfxTable>>,
         MessageWriter<kuluu_render_core::audio_state::SfxEvent>,
@@ -2040,8 +2040,8 @@ pub fn chat_wheel_scroll_system(
     let lines = rendered_chat(&state)
         .iter()
         .filter(|l| {
-            super::log_view::full_log_accepts(&log, kind, tab, graphics.chat_layout, l.channel)
-                && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+            super::log_view::full_log_accepts(&log, kind, tab, hud.chat_layout, l.channel)
+                && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
         })
         .count();
     let (rows, frac) = match kind {
@@ -2094,7 +2094,7 @@ fn chat_hover_wheel_scroll_system(
     mut battle_accum: ResMut<BattleScrollAccum>,
     mut debug_accum: ResMut<DebugScrollAccum>,
     mut pointer: ResMut<MousePointer>,
-    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    (hud, log): (Res<HudSettings>, Option<Res<ChatLogSettings>>),
 ) {
     // The open full log owns the wheel; its own system consumed it.
     if matches!(mode.passive_cursor(), Some(s) if s.chat_expanded) {
@@ -2127,8 +2127,8 @@ fn chat_hover_wheel_scroll_system(
             log.as_deref().copied().unwrap_or_default().panel_accepts(
                 kind,
                 l.channel,
-                graphics.chat_layout,
-            ) && kuluu_render_core::snapshot::chat_line_visible(l.channel, graphics.debug_chat)
+                hud.chat_layout,
+            ) && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
         })
         .count();
     match kind {
@@ -2169,7 +2169,7 @@ pub fn chat_tab_click_system(
 }
 
 pub fn apply_chat_layout(
-    (graphics, log): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
+    (hud, log): (Res<HudSettings>, Option<Res<ChatLogSettings>>),
     ui_scale: Res<UiScale>,
     mode: Res<InputMode>,
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
@@ -2253,24 +2253,23 @@ pub fn apply_chat_layout(
     let expanded = matches!(mode.passive_cursor(), Some(state) if state.chat_expanded);
     // The full-screen log replaces the tab bar with its own strip and covers
     // the tools, so neither takes room from its rows.
-    let tabbed = graphics.chat_layout == ChatLayout::Tabbed && !expanded;
+    let tabbed = hud.chat_layout == ChatLayout::Tabbed && !expanded;
     let tools_height = if expanded { 0.0 } else { tools_height };
     // Each window's preferred height follows its Maximum lines.
-    let preferred: Vec<f32> =
-        ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
-            .iter()
-            .map(|&kind| {
-                if expanded {
-                    PANEL_EXPANDED_HEIGHT_PX
-                } else {
-                    let view = log.panel_view(kind, graphics.chat_layout);
-                    panel_max_height_px(view.settings.max_lines)
-                }
-            })
-            .collect();
+    let preferred: Vec<f32> = ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat)
+        .iter()
+        .map(|&kind| {
+            if expanded {
+                PANEL_EXPANDED_HEIGHT_PX
+            } else {
+                let view = log.panel_view(kind, hud.chat_layout);
+                panel_max_height_px(view.settings.max_lines)
+            }
+        })
+        .collect();
     let tallest = preferred.iter().copied().fold(0.0_f32, f32::max);
     // The full-screen log is one panel in every layout.
-    let mut horizontal = !expanded && horizontal_chat_layout(graphics.chat_layout, viewport.x);
+    let mut horizontal = !expanded && horizontal_chat_layout(hud.chat_layout, viewport.x);
     let layout_region = |horizontal: bool| {
         let rows = if tabbed || horizontal || expanded {
             1
@@ -2310,7 +2309,7 @@ pub fn apply_chat_layout(
         (region, panel_height.max(0.0))
     };
     let (mut region, mut panel_height) = layout_region(horizontal);
-    if horizontal && !horizontal_chat_layout(graphics.chat_layout, region.width()) {
+    if horizontal && !horizontal_chat_layout(hud.chat_layout, region.width()) {
         horizontal = false;
         (region, panel_height) = layout_region(horizontal);
     }
@@ -2336,10 +2335,7 @@ pub fn apply_chat_layout(
         node.set_if_neq(want);
     }
     let width_percent = |kind: ChatKind| {
-        let level = log
-            .panel_view(kind, graphics.chat_layout)
-            .settings
-            .width_level;
+        let level = log.panel_view(kind, hud.chat_layout).settings.width_level;
         panel_width_percent(level, viewport.x, region.width())
     };
     let first_width = width_percent(ChatKind::Battle);
@@ -2349,7 +2345,7 @@ pub fn apply_chat_layout(
         // Window 1's right edge, also where that runs past the screen.
         let second = horizontal && panel.kind == ChatKind::Social;
         let mut want = node.clone();
-        let full_width = expanded && is_multi_window(graphics.chat_layout);
+        let full_width = expanded && is_multi_window(hud.chat_layout);
         want.width = Val::Percent(if routed && !full_width {
             width_percent(panel.kind)
         } else {
@@ -2498,11 +2494,10 @@ pub fn chat_auto_switch_and_unread_system(
     mut active: ResMut<ActiveChatTab>,
     mut unread: ResMut<ChatUnread>,
     mut tracker: ResMut<ChatActivityTracker>,
-    graphics: Res<GraphicsSettings>,
+    hud: Res<HudSettings>,
     mode: Res<InputMode>,
 ) {
-    if !ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat).contains(&active.0)
-    {
+    if !ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat).contains(&active.0) {
         active.0 = ChatKind::Social;
     }
     let all = rendered_chat(&state);
@@ -2510,10 +2505,7 @@ pub fn chat_auto_switch_and_unread_system(
         all.iter()
             .filter(|l| {
                 kind.accepts(l.channel)
-                    && kuluu_render_core::snapshot::chat_line_visible(
-                        l.channel,
-                        graphics.debug_chat,
-                    )
+                    && kuluu_render_core::snapshot::chat_line_visible(l.channel, hud.debug_chat)
             })
             .count()
     };
@@ -2526,8 +2518,7 @@ pub fn chat_auto_switch_and_unread_system(
     for (kind, now_count, prev_count) in kinds {
         if now_count > prev_count
             && kind != active.0
-            && ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
-                .contains(&kind)
+            && ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat).contains(&kind)
         {
             if !unread.get(kind) {
                 unread.set(kind, true);
@@ -2538,7 +2529,7 @@ pub fn chat_auto_switch_and_unread_system(
     tracker.social = kinds[0].1;
     tracker.battle = kinds[1].1;
     tracker.debug = kinds[2].1;
-    if auto.0 && graphics.chat_layout == ChatLayout::Tabbed && matches!(*mode, InputMode::World) {
+    if auto.0 && hud.chat_layout == ChatLayout::Tabbed && matches!(*mode, InputMode::World) {
         if let Some(kind) = to_switch {
             if active.0 != kind {
                 active.0 = kind;
@@ -2546,8 +2537,8 @@ pub fn chat_auto_switch_and_unread_system(
         }
     }
 
-    for &kind in ChatKind::available(graphics.debug_chat) {
-        if (graphics.chat_layout != ChatLayout::Tabbed || kind == active.0) && unread.get(kind) {
+    for &kind in ChatKind::available(hud.debug_chat) {
+        if (hud.chat_layout != ChatLayout::Tabbed || kind == active.0) && unread.get(kind) {
             unread.set(kind, false);
         }
     }
@@ -2557,7 +2548,7 @@ pub fn update_chat_tab_visuals_system(
     active: Res<ActiveChatTab>,
     unread: Res<ChatUnread>,
     auto: Res<ChatAutoSwitch>,
-    graphics: Res<GraphicsSettings>,
+    hud: Res<HudSettings>,
     mode: Option<Res<InputMode>>,
     mut panel_q: Query<(&ChatPanel, &mut Node), Without<ChatTabButton>>,
     mut tab_q: Query<
@@ -2596,12 +2587,12 @@ pub fn update_chat_tab_visuals_system(
         .as_deref()
         .and_then(InputMode::passive_cursor)
         .filter(|s| s.focus == PassiveCursorFocus::Chat && s.chat_expanded)
-        .filter(|_| is_multi_window(graphics.chat_layout))
-        .map(|s| super::log_view::full_log_kind(s.full_log_tab, graphics.chat_layout, active.0));
+        .filter(|_| is_multi_window(hud.chat_layout))
+        .map(|s| super::log_view::full_log_kind(s.full_log_tab, hud.chat_layout, active.0));
     for (panel, mut node) in &mut panel_q {
-        let want = if ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+        let want = if ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat)
             .contains(&panel.kind)
-            && (graphics.chat_layout != ChatLayout::Tabbed || panel.kind == active.0)
+            && (hud.chat_layout != ChatLayout::Tabbed || panel.kind == active.0)
             && full_window.is_none_or(|full| panel.kind == full)
         {
             Display::Flex
@@ -2614,8 +2605,8 @@ pub fn update_chat_tab_visuals_system(
     }
 
     for (button, mut fill, mut border, mut node, children) in &mut tab_q {
-        let shown = ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
-            .contains(&button.kind);
+        let shown =
+            ChatKind::available_in_layout(hud.chat_layout, hud.debug_chat).contains(&button.kind);
         super::item_screen::set_display(&mut node, shown);
         let is_active = button.kind == active.0;
         let is_unread = !is_active && unread.get(button.kind);
@@ -2732,7 +2723,7 @@ mod tests {
             .init_resource::<ActiveChatTab>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatAutoSwitch>()
-            .insert_resource(GraphicsSettings {
+            .insert_resource(HudSettings {
                 chat_layout: ChatLayout::Tabbed,
                 ..Default::default()
             })
@@ -3084,7 +3075,7 @@ mod tests {
     #[test]
     fn the_full_screen_log_is_one_full_width_panel_with_two_windows() {
         let mut app = App::new();
-        app.insert_resource(GraphicsSettings {
+        app.insert_resource(HudSettings {
             chat_layout: ChatLayout::SideBySide,
             ..Default::default()
         })
@@ -3176,7 +3167,7 @@ mod tests {
         use std::time::Duration;
         crate::hud::icon_cell::add_icon_cells(app);
         app.init_resource::<SceneState>()
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<HudSettings>()
             .init_resource::<ActiveChatTab>()
             .init_resource::<ChatScroll>()
             .init_resource::<BattleScroll>()
@@ -3667,7 +3658,7 @@ mod tests {
         #[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
         struct Spawn;
         let mut app = chat_layout_app_with_panels(&[], |app| {
-            app.insert_resource(GraphicsSettings {
+            app.insert_resource(HudSettings {
                 chat_layout: ChatLayout::SideBySide,
                 ..Default::default()
             })
@@ -4386,7 +4377,7 @@ mod tests {
             .init_resource::<ChatAutoSwitch>()
             .init_resource::<ChatUnread>()
             .init_resource::<ChatActivityTracker>()
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<HudSettings>()
             .init_resource::<InputMode>()
             .insert_resource(ActiveChatTab(ChatKind::Battle))
             .add_systems(Update, chat_auto_switch_and_unread_system);
@@ -4399,9 +4390,7 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<ActiveChatTab>().0, ChatKind::Social);
         assert!(!app.world().resource::<ChatUnread>().battle);
-        app.world_mut()
-            .resource_mut::<GraphicsSettings>()
-            .chat_layout = ChatLayout::Tabbed;
+        app.world_mut().resource_mut::<HudSettings>().chat_layout = ChatLayout::Tabbed;
         app.update();
         assert!(!app.world().resource::<ChatUnread>().battle);
     }
@@ -4966,7 +4955,7 @@ mod tests {
         app.add_message::<MouseWheel>()
             .add_message::<kuluu_render_core::audio_state::SfxEvent>()
             .init_resource::<SceneState>()
-            .init_resource::<GraphicsSettings>()
+            .init_resource::<HudSettings>()
             .init_resource::<ActiveChatTab>()
             .init_resource::<ChatScroll>()
             .init_resource::<BattleScroll>()
@@ -5521,13 +5510,11 @@ mod tests {
     #[test]
     fn log_window_mode_holds_every_displayed_window_with_its_routed_history() {
         use crate::hud::chat_log_settings::{ChatLogSettings, LogRoute, LogWindow};
-        use kuluu_render_core::graphics_settings::ChatLayout;
+        use kuluu_render_core::hud_settings::ChatLayout;
         let mut app = chat_layout_app_with_panels(&[ChatKind::Battle, ChatKind::Social], |app| {
             app.init_resource::<ChatLogSettings>();
         });
-        app.world_mut()
-            .resource_mut::<GraphicsSettings>()
-            .chat_layout = ChatLayout::Vertical;
+        app.world_mut().resource_mut::<HudSettings>().chat_layout = ChatLayout::Vertical;
         let say = ChatChannel::Say;
         let shout = ChatChannel::Shout;
         let emote = ChatChannel::Emote;

@@ -7,6 +7,7 @@ use bevy::render::view::Tonemapping;
 use serde::{Deserialize, Serialize};
 
 use crate::client_settings::SettingField;
+use crate::hud_settings::HudField;
 use crate::input_feedback_settings::FeedbackField;
 
 /// The word every surface uses for "matches the original client". Menus, the
@@ -92,44 +93,6 @@ pub trait ParityValue: Copy {
     fn parity(self) -> Parity;
     fn label(self) -> String {
         parity_label(self.name(), self.parity())
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ChatLayout {
-    #[default]
-    Unified,
-    Tabbed,
-    Vertical,
-    SideBySide,
-}
-
-impl ChatLayout {
-    pub const SLOTS: &[Self] = &[
-        Self::Unified,
-        Self::Tabbed,
-        Self::Vertical,
-        Self::SideBySide,
-    ];
-}
-
-impl ParityValue for ChatLayout {
-    fn name(self) -> &'static str {
-        match self {
-            Self::Unified => "Unified",
-            Self::Tabbed => "Tabbed",
-            Self::Vertical => "Vertical",
-            Self::SideBySide => "Side by side",
-        }
-    }
-
-    /// One unified log is the original client's layout (kuluu-gpbu); the split
-    /// and tabbed arrangements are this client's own.
-    fn parity(self) -> Parity {
-        match self {
-            Self::Unified => Parity::Vanilla,
-            Self::Tabbed | Self::Vertical | Self::SideBySide => Parity::Enhanced,
-        }
     }
 }
 
@@ -345,39 +308,6 @@ impl DynamicLights {
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum MinimapRadar {
-    #[default]
-    Vanilla,
-    Enhanced,
-}
-
-impl ParityValue for MinimapRadar {
-    fn name(self) -> &'static str {
-        match self {
-            MinimapRadar::Vanilla => "Compass",
-            MinimapRadar::Enhanced => "Terrain Map",
-        }
-    }
-
-    fn parity(self) -> Parity {
-        match self {
-            MinimapRadar::Vanilla => Parity::Vanilla,
-            MinimapRadar::Enhanced => Parity::Enhanced,
-        }
-    }
-}
-
-impl MinimapRadar {
-    pub const fn panel_visible(self) -> bool {
-        matches!(self, MinimapRadar::Enhanced)
-    }
-
-    pub const fn entity_radar(self) -> bool {
-        matches!(self, MinimapRadar::Enhanced)
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CharacterRenderPath {
     BevyStandard,
 
@@ -472,9 +402,6 @@ pub enum GraphicsField {
     VSync,
     FrameRateCap,
     Fov,
-    UiScale,
-    ChatLayout,
-    DebugChat,
     Fullscreen,
     Windowed,
 
@@ -494,8 +421,6 @@ pub enum GraphicsField {
 
     ZoneLineDisplay,
     ActorArrival,
-
-    MinimapRadar,
 
     RenderScale,
 
@@ -535,9 +460,6 @@ impl GraphicsField {
             GraphicsField::VSync => "VSync",
             GraphicsField::FrameRateCap => "Frame Rate Cap",
             GraphicsField::Fov => "FOV",
-            GraphicsField::UiScale => "UI Scale",
-            GraphicsField::ChatLayout => "Chat Layout",
-            GraphicsField::DebugChat => "Debug Chat",
             GraphicsField::Fullscreen => "Fullscreen",
             GraphicsField::Windowed => "Windowed",
             GraphicsField::DynamicLights => "Dynamic Lights",
@@ -552,7 +474,6 @@ impl GraphicsField {
             GraphicsField::DofAperture => "DoF Aperture",
             GraphicsField::ZoneLineDisplay => "Zone Lines",
             GraphicsField::ActorArrival => "Actor Arrival",
-            GraphicsField::MinimapRadar => "Minimap",
             GraphicsField::RenderScale => "Render Scale",
             GraphicsField::Dlss => "DLSS",
             GraphicsField::DlssQuality => "DLSS Quality",
@@ -591,7 +512,6 @@ impl GraphicsField {
             | GraphicsField::VolumetricFog
             | GraphicsField::ZoneShadowCast
             | GraphicsField::DepthOfField
-            | GraphicsField::DebugChat
             | GraphicsField::LightFlicker => BoolParity::VanillaOff,
             _ => BoolParity::Neutral,
         }
@@ -610,9 +530,6 @@ impl GraphicsField {
     }
 }
 
-pub fn default_ui_scale() -> f32 {
-    1.0
-}
 /// The RenoDX addon's NR Intensity default: 1.0 is the parser default and can
 /// read as "no visible effect", so kuluu starts one notch above it.
 pub fn default_nr_intensity() -> f32 {
@@ -678,16 +595,6 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub dlss_menu_enabled: bool,
 
-    /// Retail+ gate for the mob/pet HP readout on nameplates — both the green
-    /// bar under the billboard plate and the "{name} {pct}%" suffix in the UI
-    /// plates. OFF by default: retail shows no mob HP, so ours stays hidden
-    /// unless explicitly enabled in the dev-only Debug menu. The
-    /// `enhanced-mob-hp-under` feature is its compile-time half: without it this
-    /// field cannot light either (the row doesn't exist either). Persisted
-    /// here so the choice sticks across runs.
-    #[serde(default)]
-    pub mob_hp_under: bool,
-
     #[serde(default)]
     pub texture_filtering: TextureFiltering,
 
@@ -706,15 +613,6 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub fps_cap: u32,
     pub fov_deg: f32,
-    /// HUD logical-pixel multiplier. Reference metrics stay fixed across
-    /// viewport sizes. Bevy applies display DPI separately.
-    #[serde(default = "default_ui_scale")]
-    pub ui_scale: f32,
-    #[serde(default)]
-    pub chat_layout: ChatLayout,
-    #[serde(default)]
-    pub debug_chat: bool,
-
     #[serde(default)]
     pub dynamic_lights: DynamicLights,
 
@@ -765,9 +663,6 @@ pub struct GraphicsSettings {
 
     #[serde(default)]
     pub enhanced_actor_arrival: bool,
-
-    #[serde(default)]
-    pub minimap_radar: MinimapRadar,
 
     #[serde(default = "default_render_scale")]
     pub render_scale: f32,
@@ -932,8 +827,6 @@ pub const ZONE_LINE_DISPLAY_CYCLE: &[ZoneLineDisplay] = &[
     ZoneLineDisplay::Gate,
 ];
 
-pub const MINIMAP_RADAR_CYCLE: &[MinimapRadar] = &[MinimapRadar::Vanilla, MinimapRadar::Enhanced];
-
 pub const DOF_APERTURE_SLOTS: &[f32] = &[1.4, 2.0, 2.8, 4.0, 5.6, 8.0];
 
 /// NR menu slots (RenoDX addon parity): intensity starts at the parser's no-op
@@ -989,7 +882,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Vanilla,
                 bloom_intensity: 0.0,
                 volumetric_fog: false,
@@ -998,9 +890,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Off,
                 shadowed_lights: 0,
                 light_flicker: false,
@@ -1014,7 +903,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1033,7 +921,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Vanilla,
                 bloom_intensity: 0.0,
                 volumetric_fog: false,
@@ -1042,9 +929,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
                 light_flicker: DEFAULT_LIGHT_FLICKER,
@@ -1058,7 +942,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1077,7 +960,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Aniso2x,
                 bloom_intensity: 0.04,
                 volumetric_fog: false,
@@ -1086,9 +968,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
                 light_flicker: DEFAULT_LIGHT_FLICKER,
@@ -1102,7 +981,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1121,7 +999,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Aniso4x,
                 bloom_intensity: 0.08,
                 volumetric_fog: false,
@@ -1130,9 +1007,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Vanilla,
                 shadowed_lights: DEFAULT_SHADOWED_LIGHTS,
                 light_flicker: DEFAULT_LIGHT_FLICKER,
@@ -1146,7 +1020,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1169,7 +1042,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Aniso8x,
                 bloom_intensity: 0.12,
                 volumetric_fog: true,
@@ -1178,9 +1050,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Enhanced,
                 shadowed_lights: 4,
                 light_flicker: DEFAULT_LIGHT_FLICKER,
@@ -1194,7 +1063,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1214,7 +1082,6 @@ impl GraphicsSettings {
                 nr_structure_strength: default_nr_structure(),
                 dlss_supported: false,
                 dlss_menu_enabled: false,
-                mob_hp_under: false,
                 texture_filtering: TextureFiltering::Aniso16x,
                 bloom_intensity: 0.16,
                 volumetric_fog: true,
@@ -1223,9 +1090,6 @@ impl GraphicsSettings {
                 vsync: true,
                 fps_cap: 0,
                 fov_deg: DEFAULT_FOV_DEG,
-                ui_scale: 1.0,
-                chat_layout: ChatLayout::default(),
-                debug_chat: false,
                 dynamic_lights: DynamicLights::Enhanced,
                 shadowed_lights: 4,
                 light_flicker: DEFAULT_LIGHT_FLICKER,
@@ -1239,7 +1103,6 @@ impl GraphicsSettings {
                 dof_aperture_f_stops: DEFAULT_DOF_APERTURE,
                 zone_line_display: ZoneLineDisplay::Off,
                 enhanced_actor_arrival: false,
-                minimap_radar: MinimapRadar::Vanilla,
                 render_scale: DEFAULT_RENDER_SCALE,
                 fullscreen: false,
                 windowed_fullscreen: false,
@@ -1323,9 +1186,6 @@ impl GraphicsSettings {
                 };
                 parity_label(&name, parity)
             }
-            GraphicsField::UiScale => format!("{:.0}%", self.ui_scale * 100.0),
-            GraphicsField::ChatLayout => self.chat_layout.label(),
-            GraphicsField::DebugChat => self.toggle_label(field, self.debug_chat),
 
             GraphicsField::DynamicLights => {
                 if self.dynamic_lights == DynamicLights::Enhanced && !self.lights_fine_is_default()
@@ -1363,7 +1223,6 @@ impl GraphicsSettings {
                     parity_label("Fade", Parity::Vanilla)
                 }
             }
-            GraphicsField::MinimapRadar => self.minimap_radar.label(),
             GraphicsField::RenderScale => {
                 if self.dlss_active() {
                     "DLSS".to_string()
@@ -1514,16 +1373,12 @@ impl GraphicsSettings {
                 let receive = self.faithful_shadow_receive;
                 let zld = self.zone_line_display;
                 let arrival = self.enhanced_actor_arrival;
-                let minimap_radar = self.minimap_radar;
-                let chat_layout = self.chat_layout;
-                let debug_chat = self.debug_chat;
-                let ui_scale = self.ui_scale;
                 let vsync = self.vsync;
                 let fps_cap = self.fps_cap;
                 let was_dlss = matches!(self.anti_aliasing, AaMode::Dlss);
                 let dlss_quality = self.dlss_quality;
                 let dlss_supported = self.dlss_supported;
-                let (dlss_menu_enabled, mob_hp_under) = (self.dlss_menu_enabled, self.mob_hp_under);
+                let dlss_menu_enabled = self.dlss_menu_enabled;
                 let nr = (
                     self.neural_uplift,
                     self.nr_intensity,
@@ -1538,16 +1393,11 @@ impl GraphicsSettings {
                 self.faithful_shadow_receive = receive;
                 self.zone_line_display = zld;
                 self.enhanced_actor_arrival = arrival;
-                self.minimap_radar = minimap_radar;
-                self.ui_scale = ui_scale;
-                self.chat_layout = chat_layout;
-                self.debug_chat = debug_chat;
                 self.vsync = vsync;
                 self.fps_cap = fps_cap;
                 self.dlss_quality = dlss_quality;
                 self.dlss_supported = dlss_supported;
                 self.dlss_menu_enabled = dlss_menu_enabled;
-                self.mob_hp_under = mob_hp_under;
                 (
                     self.neural_uplift,
                     self.nr_intensity,
@@ -1633,22 +1483,6 @@ impl GraphicsSettings {
             GraphicsField::FrameRateCap => {
                 self.fps_cap = cycle_slot_u32(self.fps_cap, FPS_CAP_SLOTS, delta);
             }
-            GraphicsField::DebugChat => {
-                if delta != 0 {
-                    self.debug_chat = !self.debug_chat;
-                }
-            }
-            GraphicsField::ChatLayout => {
-                self.chat_layout =
-                    cycle_slot(self.chat_layout, ChatLayout::SLOTS, delta).unwrap_or_default();
-            }
-            GraphicsField::UiScale => {
-                self.ui_scale = cycle_slot_f32(
-                    self.ui_scale,
-                    &[0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0],
-                    delta,
-                );
-            }
             GraphicsField::Fov => {
                 self.fov_deg = cycle_slot_f32(self.fov_deg, FOV_SLOTS, delta);
                 self.preset = QualityPreset::Custom;
@@ -1705,10 +1539,6 @@ impl GraphicsSettings {
                     cycle_slot(self.zone_line_display, ZONE_LINE_DISPLAY_CYCLE, delta)
                         .unwrap_or(ZoneLineDisplay::Off);
             }
-            GraphicsField::MinimapRadar => {
-                self.minimap_radar = cycle_slot(self.minimap_radar, MINIMAP_RADAR_CYCLE, delta)
-                    .unwrap_or(MinimapRadar::Vanilla);
-            }
             GraphicsField::RenderScale => {
                 if self.dlss_active() {
                     return;
@@ -1764,31 +1594,15 @@ impl GraphicsSettings {
         }
     }
 
-    /// Capability is runtime-detected, not a preference: a menu reset must
-    /// not un-detect DLSS support (the availability system only writes it
-    /// once at startup). The Vanilla+ gates are user choices too — a reset
-    /// returns quality knobs to Minimum on the selected fidelity axis but
-    /// keeps the menu and Mob-HP decisions.
+    /// Returns the quality knobs to Minimum on the selected fidelity axis. The detected DLSS
+    /// capability stays, because the availability system writes it only once at startup, and
+    /// so does the player's DLSS menu gate.
     pub fn reset_to_minimum(&mut self) {
         let dlss_supported = self.dlss_supported;
         let dlss_menu_enabled = self.dlss_menu_enabled;
-        let mob_hp_under = self.mob_hp_under;
-        let config = (
-            self.minimap_radar,
-            self.ui_scale,
-            self.chat_layout,
-            self.debug_chat,
-        );
         *self = Self::for_level(QualityPreset::Minimum, self.fidelity);
-        (
-            self.minimap_radar,
-            self.ui_scale,
-            self.chat_layout,
-            self.debug_chat,
-        ) = config;
         self.dlss_supported = dlss_supported;
         self.dlss_menu_enabled = dlss_menu_enabled;
-        self.mob_hp_under = mob_hp_under;
     }
 
     /// Reset only the DLSS Config surface: quality back to Auto, NR toggle off
@@ -1954,16 +1768,16 @@ pub const CONFIG_SECTIONS: &[GraphicsSection] = &[
     GraphicsSection {
         header: "Interface",
         fields: &[
-            SettingField::Graphics(GraphicsField::MinimapRadar),
-            SettingField::Graphics(GraphicsField::UiScale),
-            SettingField::Graphics(GraphicsField::ChatLayout),
+            SettingField::Hud(HudField::MinimapRadar),
+            SettingField::Hud(HudField::UiScale),
+            SettingField::Hud(HudField::ChatLayout),
             SettingField::Feedback(FeedbackField::Vibration),
         ],
     },
     GraphicsSection {
         header: ENHANCED_SECTION,
         fields: &[
-            SettingField::Graphics(GraphicsField::DebugChat),
+            SettingField::Hud(HudField::DebugChat),
             SettingField::Graphics(GraphicsField::ZoneLineDisplay),
         ],
     },

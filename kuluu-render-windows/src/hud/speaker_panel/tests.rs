@@ -181,7 +181,7 @@ fn app_with_panel() -> (App, Entity) {
         .init_resource::<InputMode>()
         .init_resource::<ActiveChatTab>()
         .init_resource::<SpeakerHolds>()
-        .init_resource::<GraphicsSettings>()
+        .init_resource::<HudSettings>()
         .add_systems(Update, update_speaker_panel);
     let panel = app
         .world_mut()

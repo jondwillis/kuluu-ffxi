@@ -365,12 +365,12 @@ fn handle_retail_plus_row(
         }
         #[cfg(feature = "enhanced-mob-hp-under")]
         RETAIL_MOB_HP_UNDER => {
-            settings.graphics.mob_hp_under = !settings.graphics.mob_hp_under;
+            settings.hud.mob_hp_under = !settings.hud.mob_hp_under;
             push_system_chat_line(
                 scene_state,
                 format!(
                     "[menu] {label}: {}",
-                    if settings.graphics.mob_hp_under {
+                    if settings.hud.mob_hp_under {
                         "on"
                     } else {
                         "off"

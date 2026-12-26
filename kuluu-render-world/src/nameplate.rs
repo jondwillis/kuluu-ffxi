@@ -99,6 +99,9 @@ pub fn format_coord(pos: Vec3) -> String {
 pub fn update_nameplates_system(
     state: Res<SceneState>,
     settings: Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>,
+    #[cfg(feature = "enhanced-mob-hp-under")] hud: Res<
+        kuluu_render_core::hud_settings::HudSettings,
+    >,
     cam_q: Query<(&Camera, &Transform), (With<OperatorCamera>, Without<WorldEntity>)>,
     world_q: Query<
         (
@@ -179,7 +182,7 @@ pub fn update_nameplates_system(
                 // compile-time half, so a persisted on from an enhanced build
                 // can't light it in a plain one (nameplate_billboard.rs).
                 #[cfg(feature = "enhanced-mob-hp-under")]
-                let hp_pct = if settings.mob_hp_under {
+                let hp_pct = if hud.mob_hp_under {
                     hp_by_id.get(&np.entity_id).copied().flatten()
                 } else {
                     None

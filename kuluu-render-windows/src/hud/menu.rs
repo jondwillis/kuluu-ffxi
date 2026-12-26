@@ -2845,7 +2845,7 @@ fn format_row_body(
                 if label == RETAIL_MOB_HP_UNDER {
                     return format!(
                         "{label:<14}[{}]",
-                        if settings.graphics.mob_hp_under {
+                        if settings.hud.mob_hp_under {
                             "on"
                         } else {
                             "off"

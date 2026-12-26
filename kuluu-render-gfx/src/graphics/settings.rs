@@ -15,6 +15,7 @@ use bevy::post_process::dof::{DepthOfField, DepthOfFieldMode};
 
 use crate::sun_moon::{IsMoon, IsSun};
 pub use kuluu_render_core::graphics_settings::*;
+use kuluu_render_core::hud_settings::HudSettings;
 use kuluu_render_core::view_camera::OperatorCamera;
 
 #[derive(Resource, Clone, Copy, Debug)]
@@ -481,7 +482,7 @@ pub fn apply_camera_prepass_system(
 /// Touch UiScale after either physical axis changes so viewport-relative
 /// layout updates even when the selected scale stays unchanged.
 pub fn apply_ui_scale_system(
-    settings: Res<GraphicsSettings>,
+    hud: Res<HudSettings>,
     windows: bevy::ecs::system::Query<
         &bevy::window::Window,
         bevy::ecs::query::With<bevy::window::PrimaryWindow>,
@@ -495,7 +496,7 @@ pub fn apply_ui_scale_system(
     let ph = w.physical_size();
     let resize_fired = *prev_size != ph;
     *prev_size = ph;
-    let want = settings.ui_scale.max(0.25);
+    let want = hud.ui_scale.max(0.25);
     let changed = (ui.0 - want).abs() > 0.001;
     if changed {
         ui.0 = want;
@@ -512,7 +513,7 @@ mod tests {
     fn hud_scale_keeps_reference_metrics_across_viewports_and_dpi() {
         use bevy::window::{PrimaryWindow, WindowResolution};
         let mut app = App::new();
-        app.init_resource::<GraphicsSettings>()
+        app.init_resource::<HudSettings>()
             .init_resource::<bevy::ui::UiScale>()
             .add_systems(Update, apply_ui_scale_system);
         let window = app
@@ -534,10 +535,10 @@ mod tests {
             app.update();
             assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 1.0);
         }
-        app.world_mut().resource_mut::<GraphicsSettings>().ui_scale = 1.5;
+        app.world_mut().resource_mut::<HudSettings>().ui_scale = 1.5;
         app.update();
         assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 1.5);
-        app.world_mut().resource_mut::<GraphicsSettings>().ui_scale = 0.0;
+        app.world_mut().resource_mut::<HudSettings>().ui_scale = 0.0;
         app.update();
         assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 0.25);
     }
@@ -551,7 +552,7 @@ mod tests {
             changes.0 += u32::from(scale.is_changed());
         }
         let mut app = App::new();
-        app.init_resource::<GraphicsSettings>()
+        app.init_resource::<HudSettings>()
             .init_resource::<bevy::ui::UiScale>()
             .init_resource::<Changes>()
             .add_systems(Update, (apply_ui_scale_system, observe).chain());
@@ -1029,51 +1030,6 @@ mod tests {
     }
 
     #[test]
-    fn presets_pin_minimap_radar_vanilla_and_preset_cycle_preserves_it() {
-        for &preset in PRESET_CYCLE {
-            assert_eq!(
-                GraphicsSettings::for_preset(preset).minimap_radar,
-                MinimapRadar::Vanilla,
-                "preset {preset:?} must pin the retail map mode"
-            );
-        }
-
-        let mut s = GraphicsSettings::default();
-        s.cycle(GraphicsField::MinimapRadar, 1);
-        assert_eq!(s.minimap_radar, MinimapRadar::Enhanced);
-        s.cycle(GraphicsField::Preset, 1);
-        assert_eq!(
-            s.minimap_radar,
-            MinimapRadar::Enhanced,
-            "preset cycle kept the opt-in"
-        );
-    }
-
-    #[test]
-    fn minimap_radar_cycles_vanilla_enhanced() {
-        let mut s = GraphicsSettings::default();
-        assert_eq!(
-            s.value_label(GraphicsField::MinimapRadar),
-            "Compass (Vanilla)"
-        );
-        assert!(!s.minimap_radar.panel_visible());
-        assert!(!s.minimap_radar.entity_radar());
-
-        s.cycle(GraphicsField::MinimapRadar, 1);
-        assert_eq!(
-            s.value_label(GraphicsField::MinimapRadar),
-            "Terrain Map (Enhanced)"
-        );
-        assert!(s.minimap_radar.panel_visible());
-        assert!(s.minimap_radar.entity_radar());
-
-        s.cycle(GraphicsField::MinimapRadar, 1);
-        assert_eq!(s.minimap_radar, MinimapRadar::Vanilla, "wrapped");
-        s.cycle(GraphicsField::MinimapRadar, -1);
-        assert_eq!(s.minimap_radar, MinimapRadar::Enhanced, "wraps backwards");
-    }
-
-    #[test]
     fn legacy_dynamic_lights_strings_load_as_vanilla() {
         for legacy in ["\"Few\"", "\"Many\""] {
             let v: DynamicLights = serde_json::from_str(legacy).unwrap();
@@ -1120,9 +1076,6 @@ mod tests {
             shadow_max_distance: 400.0,
             volumetric_fog: true,
             fov_deg: 90.0,
-            ui_scale: 1.0,
-            chat_layout: ChatLayout::default(),
-            debug_chat: false,
             ..Default::default()
         };
         assert_eq!(s.value_label(GraphicsField::Preset), "Ultra");
@@ -1235,96 +1188,6 @@ mod tests {
         assert!(
             !s.zone_shadow_cast,
             "picking a preset turns zone casting back off"
-        );
-    }
-
-    #[test]
-    fn config_preferences_survive_graphics_presets_and_reset() {
-        let mut settings = GraphicsSettings::default();
-        for field in config_fields() {
-            let Some(field) = field.graphics() else {
-                continue;
-            };
-            assert!(!graphics_fields().contains(&field));
-            settings.cycle(field, 1);
-        }
-        let preferences = (
-            settings.minimap_radar,
-            settings.ui_scale,
-            settings.chat_layout,
-            settings.debug_chat,
-        );
-        assert_eq!(settings.preset, QualityPreset::Low);
-        settings.cycle(GraphicsField::Preset, 1);
-        assert_eq!(
-            (
-                settings.minimap_radar,
-                settings.ui_scale,
-                settings.chat_layout,
-                settings.debug_chat
-            ),
-            preferences
-        );
-        settings.reset_to_minimum();
-        assert_eq!(settings.preset, QualityPreset::Minimum);
-        assert_eq!(
-            (
-                settings.minimap_radar,
-                settings.ui_scale,
-                settings.chat_layout,
-                settings.debug_chat
-            ),
-            preferences
-        );
-    }
-
-    #[test]
-    fn chat_layout_cycles_persists_and_defaults_for_old_settings() {
-        let mut settings = GraphicsSettings::default();
-        assert_eq!(settings.chat_layout, ChatLayout::Unified);
-        for expected in [
-            ChatLayout::Tabbed,
-            ChatLayout::Vertical,
-            ChatLayout::SideBySide,
-            ChatLayout::Unified,
-        ] {
-            settings.cycle(GraphicsField::ChatLayout, 1);
-            assert_eq!(settings.chat_layout, expected);
-            let json = serde_json::to_string(&settings).unwrap();
-            assert_eq!(
-                serde_json::from_str::<GraphicsSettings>(&json)
-                    .unwrap()
-                    .chat_layout,
-                expected
-            );
-        }
-        let mut old = serde_json::to_value(&settings).unwrap();
-        old.as_object_mut().unwrap().remove("chat_layout");
-        assert_eq!(
-            serde_json::from_value::<GraphicsSettings>(old)
-                .unwrap()
-                .chat_layout,
-            ChatLayout::Unified
-        );
-    }
-
-    #[test]
-    fn debug_chat_is_opt_in_and_persists_independently() {
-        let mut settings = GraphicsSettings::default();
-        assert!(!settings.debug_chat);
-        settings.cycle(GraphicsField::DebugChat, 1);
-        assert!(settings.debug_chat);
-        let mut saved = serde_json::to_value(&settings).unwrap();
-        assert!(
-            serde_json::from_value::<GraphicsSettings>(saved.clone())
-                .unwrap()
-                .debug_chat
-        );
-        saved.as_object_mut().unwrap().remove("debug_chat");
-        assert!(
-            !serde_json::from_value::<GraphicsSettings>(saved)
-                .unwrap()
-                .debug_chat
         );
     }
 
@@ -1568,22 +1431,15 @@ mod tests {
     }
 
     #[test]
-    fn retail_gates_survive_preset_cycle_and_reset() {
+    fn the_dlss_menu_gate_survives_preset_cycle_and_reset() {
         let mut s = GraphicsSettings {
             dlss_menu_enabled: true,
-            mob_hp_under: true,
             ..Default::default()
         };
         s.cycle(GraphicsField::Preset, 1);
-        assert!(
-            s.dlss_menu_enabled && s.mob_hp_under,
-            "preset cycle kept the gates"
-        );
+        assert!(s.dlss_menu_enabled, "preset cycle kept the gate");
         s.reset_to_minimum();
-        assert!(
-            s.dlss_menu_enabled && s.mob_hp_under,
-            "menu reset kept the gates"
-        );
+        assert!(s.dlss_menu_enabled, "menu reset kept the gate");
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -1705,11 +1561,7 @@ mod tests {
     #[test]
     fn toggle_rows_read_on_or_off_in_title_case() {
         let s = GraphicsSettings::default();
-        for &f in &[
-            GraphicsField::VSync,
-            GraphicsField::Fullscreen,
-            GraphicsField::DebugChat,
-        ] {
+        for &f in &[GraphicsField::VSync, GraphicsField::Fullscreen] {
             let value = s.value_label(f);
             let head = value.split(' ').next().unwrap_or_default();
             assert!(
@@ -2070,19 +1922,18 @@ mod tests {
     #[test]
     fn preset_and_fidelity_cycles_keep_user_preferences() {
         let mut s = GraphicsSettings::for_level(QualityPreset::High, FidelityMode::Enhanced);
-        s.ui_scale = 1.5;
         s.fps_cap = 30;
         s.vsync = false;
         s.enhanced_actor_arrival = true;
         s.cycle(GraphicsField::Fidelity, 1);
-        assert_eq!((s.ui_scale, s.fps_cap, s.vsync), (1.5, 30, false));
+        assert_eq!((s.fps_cap, s.vsync), (30, false));
         assert!(
             !s.enhanced_actor_arrival,
             "Reference omits the arrival enhancement"
         );
         s.cycle(GraphicsField::Preset, -1);
         assert_eq!(s.preset, QualityPreset::Medium);
-        assert_eq!((s.ui_scale, s.fps_cap, s.vsync), (1.5, 30, false));
+        assert_eq!((s.fps_cap, s.vsync), (30, false));
         assert_reference_levers(&s, "Reference Medium");
     }
 

@@ -118,6 +118,7 @@ pub use kuluu_render_core::env_flags;
 pub use kuluu_render_core::equip_slot;
 pub use kuluu_render_core::frame_clock;
 pub use kuluu_render_core::graphics_settings;
+pub use kuluu_render_core::hud_settings;
 pub use kuluu_render_core::input_feedback_settings;
 pub use kuluu_render_core::launcher_filter;
 pub use kuluu_render_core::lcg;
@@ -303,10 +304,11 @@ pub use graphics::enhanced::{
 };
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
-    QualityPreset, TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, ParityValue, QualityPreset,
+    TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin, HudPlugins};
+pub use hud_settings::{ChatLayout, HudField, HudSettings, MinimapRadar};
 pub use input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 pub use input_mode::{
     ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuLevel, MenuStack,

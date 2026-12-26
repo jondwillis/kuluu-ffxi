@@ -7,7 +7,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::ui_widgets::Button;
 
 use crate::hud::style::theme;
-use kuluu_render_core::graphics_settings::{GraphicsSettings, MinimapRadar};
+use kuluu_render_core::hud_settings::{HudSettings, MinimapRadar};
 pub use kuluu_render_core::map_state::{
     MinimapAabb, MinimapMode, MinimapState, RetailStatus, MINIMAP_TEX_SIZE,
 };
@@ -455,10 +455,10 @@ impl MapImagePlacement {
 /// The persisted [`MinimapRadar`] mode owns the widget's open/closed state and
 /// the marker categories, but only when it *changes* (startup included): a
 /// later `//minimap` toggle is the player's own override and must survive every
-/// unrelated graphics-settings write (kuluu-7cqw). `MarkerFilters` has no other
+/// unrelated HUD-settings write (kuluu-7cqw). `MarkerFilters` has no other
 /// writer yet, so this is its sole owner until a per-category UI exists.
 pub fn apply_minimap_radar_setting(
-    settings: Res<GraphicsSettings>,
+    settings: Res<HudSettings>,
     mut applied: Local<Option<MinimapRadar>>,
     mut visible: ResMut<MinimapVisible>,
     mut filters: ResMut<overlay::MarkerFilters>,
@@ -742,7 +742,7 @@ mod tests {
     #[test]
     fn radar_setting_owns_the_defaults_but_not_the_manual_toggle() {
         let mut world = World::new();
-        world.init_resource::<GraphicsSettings>();
+        world.init_resource::<HudSettings>();
         world.init_resource::<MinimapVisible>();
         world.init_resource::<overlay::MarkerFilters>();
         let apply = world.register_system(apply_minimap_radar_setting);
@@ -754,7 +754,7 @@ mod tests {
             overlay::MarkerFilters::for_radar(MinimapRadar::Vanilla)
         );
 
-        world.resource_mut::<GraphicsSettings>().minimap_radar = MinimapRadar::Enhanced;
+        world.resource_mut::<HudSettings>().minimap_radar = MinimapRadar::Enhanced;
         world.run_system(apply).unwrap();
         assert!(world.resource::<MinimapVisible>().0, "enhanced opens it");
         assert_eq!(
@@ -766,7 +766,7 @@ mod tests {
         world
             .resource_mut::<overlay::MarkerFilters>()
             .set(overlay::MarkerCategory::Mob, false);
-        world.resource_mut::<GraphicsSettings>().fov_deg += 1.0;
+        world.resource_mut::<HudSettings>().ui_scale = 1.5;
         world.run_system(apply).unwrap();
         assert!(
             !world.resource::<MinimapVisible>().0,
@@ -779,7 +779,7 @@ mod tests {
             "nor clobber the category bitset"
         );
 
-        world.resource_mut::<GraphicsSettings>().minimap_radar = MinimapRadar::Vanilla;
+        world.resource_mut::<HudSettings>().minimap_radar = MinimapRadar::Vanilla;
         world.run_system(apply).unwrap();
         assert_eq!(
             *world.resource::<overlay::MarkerFilters>(),
@@ -792,7 +792,7 @@ mod tests {
     fn radar_presentations_are_exclusive_after_settings_and_manual_toggles() {
         use crate::hud::compass::CompassPanel;
         let mut world = World::new();
-        world.init_resource::<GraphicsSettings>();
+        world.init_resource::<HudSettings>();
         world.init_resource::<MinimapVisible>();
         world.init_resource::<overlay::MarkerFilters>();
         let apply = world.register_system(apply_minimap_radar_setting);
@@ -803,7 +803,7 @@ mod tests {
         let map = world.spawn((MinimapRoot, Node::default())).id();
         let compass = world.spawn((CompassPanel, Node::default())).id();
         for terrain in [false, true, false] {
-            world.resource_mut::<GraphicsSettings>().minimap_radar = if terrain {
+            world.resource_mut::<HudSettings>().minimap_radar = if terrain {
                 MinimapRadar::Enhanced
             } else {
                 MinimapRadar::Vanilla

@@ -1455,9 +1455,7 @@ fn commands_return_mode(
 
 /// The full chat log focused from the world. A tabbed layout keeps its tab.
 fn focus_chat_log(slash_writers: &mut SlashWriters) -> InputMode {
-    if slash_writers.settings.graphics.chat_layout
-        != kuluu_render::graphics_settings::ChatLayout::Tabbed
-    {
+    if slash_writers.settings.hud.chat_layout != kuluu_render::hud_settings::ChatLayout::Tabbed {
         slash_writers.active_chat_tab.0 = kuluu_render::hud::chat_panel::ChatKind::Social;
     }
     InputMode::PassiveCursor(kuluu_render::input_mode::PassiveCursorState::fresh_chat())
@@ -1957,7 +1955,7 @@ pub(crate) fn push_system_chat_line(scene_state: &mut SceneState, text: String) 
 }
 
 /// Adds a client-internal diagnostic line to the opt-in Debug channel, which
-/// the chat log shows only when `graphics.debug_chat` is on.
+/// the chat log shows only when `HudSettings::debug_chat` is on.
 pub(super) fn push_debug_chat_line(scene_state: &mut SceneState, text: String) {
     scene_state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
 }
@@ -3431,13 +3429,13 @@ fn focused_log_key(
         state,
         scroll_rows,
         &mut slash_writers.active_chat_tab,
-        slash_writers.settings.graphics.chat_layout,
+        slash_writers.settings.hud.chat_layout,
         &slash_writers
             .chat_log
             .as_deref()
             .copied()
             .unwrap_or_default(),
-        slash_writers.settings.graphics.debug_chat,
+        slash_writers.settings.hud.debug_chat,
         scene_state,
     )
 }
@@ -3448,7 +3446,7 @@ fn handle_passive_cursor_key(
     state: &mut kuluu_render::input_mode::PassiveCursorState,
     scroll_rows: &mut usize,
     active_chat_tab: &mut ActiveChatTab,
-    layout: kuluu_render::graphics_settings::ChatLayout,
+    layout: kuluu_render::hud_settings::ChatLayout,
     chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
     debug_chat: bool,
     scene_state: &SceneState,
@@ -3587,13 +3585,13 @@ fn handle_passive_cursor_key(
                 return None;
             }
             // Left/Right cycle which chat tab the focused log shows.
-            if layout != kuluu_render::graphics_settings::ChatLayout::Unified
+            if layout != kuluu_render::hud_settings::ChatLayout::Unified
                 && bindings.matches_logical(Action::NavLeft, key)
             {
                 active_chat_tab.0 = active_chat_tab.0.step(false, debug_chat);
                 return None;
             }
-            if layout != kuluu_render::graphics_settings::ChatLayout::Unified
+            if layout != kuluu_render::hud_settings::ChatLayout::Unified
                 && bindings.matches_logical(Action::NavRight, key)
             {
                 active_chat_tab.0 = active_chat_tab.0.step(true, debug_chat);
@@ -3667,7 +3665,7 @@ fn handle_link_menu_key(
     cursor: usize,
     (kind, layout, debug_chat): (
         kuluu_render::hud::chat_panel::ChatKind,
-        kuluu_render::graphics_settings::ChatLayout,
+        kuluu_render::hud_settings::ChatLayout,
         bool,
     ),
     chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
@@ -3749,8 +3747,8 @@ fn handle_link_menu_key(
 #[cfg(test)]
 mod chat_window_tests {
     use super::*;
-    use kuluu_render::graphics_settings::ChatLayout;
     use kuluu_render::hud::chat_panel::ChatKind;
+    use kuluu_render::hud_settings::ChatLayout;
     use kuluu_render::input_mode::PassiveCursorState;
 
     #[test]

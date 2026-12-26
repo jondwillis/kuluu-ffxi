@@ -6,7 +6,7 @@ use kuluu_snapshot::EntityKind;
 
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
-use kuluu_render_core::graphics_settings::MinimapRadar;
+use kuluu_render_core::hud_settings::MinimapRadar;
 use kuluu_render_core::lock_on::LockOn;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;

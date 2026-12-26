@@ -10,8 +10,8 @@ use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera_preferences::CameraPreferences;
-use kuluu_render::graphics_settings::ChatLayout;
-use kuluu_render::{Bindings, GraphicsSettings, InputFeedbackSettings, PadBindings};
+use kuluu_render::hud_settings::ChatLayout;
+use kuluu_render::{Bindings, GraphicsSettings, HudSettings, InputFeedbackSettings, PadBindings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
 use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
@@ -28,6 +28,7 @@ pub(super) struct LoadedGraphics {
     preserved_chat_layout: Option<ChatLayout>,
     stored_camera: CameraPreferences,
     feedback: InputFeedbackSettings,
+    hud: HudSettings,
 }
 
 impl LoadedGraphics {
@@ -47,6 +48,7 @@ impl LoadedGraphics {
             graphics: mut settings,
             camera: stored_camera,
             feedback,
+            mut hud,
         } = stored;
         crate::platform::defaults::apply_form_factor_defaults(
             profile,
@@ -54,7 +56,7 @@ impl LoadedGraphics {
             &mut settings,
         );
         let preserved_chat_layout = baseline
-            .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut settings.chat_layout))
+            .then(|| crate::graphics_store::hide_enhanced_chat_layout(&mut hud.chat_layout))
             .flatten();
         Self {
             settings,
@@ -62,6 +64,7 @@ impl LoadedGraphics {
             preserved_chat_layout,
             stored_camera,
             feedback,
+            hud,
         }
     }
 }
@@ -70,6 +73,7 @@ impl Plugin for LoadedGraphics {
     fn build(&self, app: &mut App) {
         app.insert_resource(self.settings.clone())
             .insert_resource(self.feedback.clone())
+            .insert_resource(self.hud.clone())
             .insert_resource(GraphicsStateRes {
                 store: self.store.clone(),
                 preserved_chat_layout: self.preserved_chat_layout,
@@ -298,13 +302,6 @@ mod tests {
         LoadedGraphics::prepare(stored, store, profile, baseline)
     }
 
-    fn stored(graphics: GraphicsSettings) -> StoredSettings {
-        StoredSettings {
-            graphics,
-            ..default()
-        }
-    }
-
     /// Camera values that an older build saved must not change the camera.
     #[test]
     fn stored_camera_values_do_not_override_the_baseline() {
@@ -331,15 +328,21 @@ mod tests {
     #[test]
     fn saved_settings_round_trip_through_each_domain() {
         let path = tmp_path("graphics");
-        let saved = GraphicsSettings {
-            ui_scale: 1.5,
-            fullscreen: true,
+        let saved = StoredSettings {
+            graphics: GraphicsSettings {
+                fullscreen: true,
+                ..default()
+            },
+            hud: HudSettings {
+                ui_scale: 1.5,
+                ..default()
+            },
             ..default()
         };
-        GraphicsStore::new(&path).save(&stored(saved)).unwrap();
-        let loaded = graphics(&path, &PlatformProfile::default(), false).settings;
-        assert_eq!(loaded.ui_scale, 1.5);
-        assert!(loaded.fullscreen);
+        GraphicsStore::new(&path).save(&saved).unwrap();
+        let loaded = graphics(&path, &PlatformProfile::default(), false);
+        assert_eq!(loaded.hud.ui_scale, 1.5);
+        assert!(loaded.settings.fullscreen);
         let _ = std::fs::remove_file(&path);
 
         let path = tmp_path("audio");
@@ -437,13 +440,16 @@ mod tests {
     fn the_baseline_load_keeps_the_tabbed_layout_for_the_next_save() {
         let path = tmp_path("layout");
         GraphicsStore::new(&path)
-            .save(&stored(GraphicsSettings {
-                chat_layout: ChatLayout::Tabbed,
+            .save(&StoredSettings {
+                hud: HudSettings {
+                    chat_layout: ChatLayout::Tabbed,
+                    ..default()
+                },
                 ..default()
-            }))
+            })
             .unwrap();
         let loaded = graphics(&path, &PlatformProfile::default(), true);
-        assert_eq!(loaded.settings.chat_layout, ChatLayout::Unified);
+        assert_eq!(loaded.hud.chat_layout, ChatLayout::Unified);
         assert_eq!(loaded.preserved_chat_layout, Some(ChatLayout::Tabbed));
         let _ = std::fs::remove_file(&path);
     }

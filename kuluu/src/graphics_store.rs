@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use bevy::prelude::{DetectChanges, Local, Res, Resource};
 use kuluu_render::camera_preferences::CameraPreferences;
-use kuluu_render::graphics_settings::ChatLayout;
-use kuluu_render::{GraphicsSettings, InputFeedbackSettings};
+use kuluu_render::hud_settings::{ChatLayout, MAX_UI_SCALE, MIN_UI_SCALE};
+use kuluu_render::{GraphicsSettings, HudSettings, InputFeedbackSettings};
 use serde::Serialize;
 
 /// Everything `graphics.json` holds: one flat object whose keys belong to separate setting
@@ -18,6 +18,8 @@ pub struct StoredSettings {
     pub camera: CameraPreferences,
     #[serde(flatten)]
     pub feedback: InputFeedbackSettings,
+    #[serde(flatten)]
+    pub hud: HudSettings,
 }
 
 #[derive(Resource, Debug, Clone)]
@@ -98,8 +100,8 @@ fn take<T: serde::de::DeserializeOwned>(v: &serde_json::Value, key: &str) -> Opt
 /// the Reference clamp (a hand edit) loads as Enhanced.
 fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     use kuluu_render::{
-        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, MinimapRadar,
-        QualityPreset, TextureFiltering, ZoneLineDisplay,
+        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, QualityPreset,
+        TextureFiltering, ZoneLineDisplay,
     };
 
     let v: serde_json::Value = serde_json::from_slice(bytes)?;
@@ -161,9 +163,6 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "fov_deg") {
         s.fov_deg = x;
     }
-    if let Some(x) = take::<f32>(&v, "ui_scale").filter(|x| x.is_finite()) {
-        s.ui_scale = x.clamp(0.5, 2.0);
-    }
     if let Some(x) = take::<DynamicLights>(&v, "dynamic_lights") {
         s.dynamic_lights = x;
     }
@@ -203,9 +202,6 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take::<ZoneLineDisplay>(&v, "zone_line_display") {
         s.zone_line_display = x;
     }
-    if let Some(x) = take::<MinimapRadar>(&v, "minimap_radar") {
-        s.minimap_radar = x;
-    }
     if let Some(x) = take(&v, "render_scale") {
         s.render_scale = x;
     }
@@ -218,15 +214,6 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
     if let Some(x) = take(&v, "dlss_menu_enabled") {
         s.dlss_menu_enabled = x;
     }
-    if let Some(x) = take(&v, "mob_hp_under") {
-        s.mob_hp_under = x;
-    }
-    if let Some(x) = take::<ChatLayout>(&v, "chat_layout") {
-        s.chat_layout = x;
-    }
-    if let Some(x) = take(&v, "debug_chat") {
-        s.debug_chat = x;
-    }
 
     match take::<FidelityMode>(&v, "fidelity") {
         Some(x) => s.fidelity = x,
@@ -238,7 +225,23 @@ fn parse_stored_settings(bytes: &[u8]) -> Result<StoredSettings> {
         graphics: s,
         camera: parse_camera(&v),
         feedback: parse_feedback(&v),
+        hud: parse_hud(&v),
     })
+}
+
+fn parse_hud(v: &serde_json::Value) -> HudSettings {
+    let default = HudSettings::default();
+    HudSettings {
+        chat_layout: take(v, "chat_layout").unwrap_or(default.chat_layout),
+        debug_chat: take(v, "debug_chat").unwrap_or(default.debug_chat),
+        ui_scale: take::<f32>(v, "ui_scale")
+            .filter(|scale| scale.is_finite())
+            .map_or(default.ui_scale, |scale| {
+                scale.clamp(MIN_UI_SCALE, MAX_UI_SCALE)
+            }),
+        mob_hp_under: take(v, "mob_hp_under").unwrap_or(default.mob_hp_under),
+        minimap_radar: take(v, "minimap_radar").unwrap_or(default.minimap_radar),
+    }
 }
 
 fn parse_feedback(v: &serde_json::Value) -> InputFeedbackSettings {
@@ -299,20 +302,22 @@ pub fn load_or_default_from(store: &GraphicsStore) -> StoredSettings {
 pub fn persist_graphics_on_change(
     settings: Res<GraphicsSettings>,
     feedback: Res<InputFeedbackSettings>,
+    hud: Res<HudSettings>,
     state: Res<GraphicsStateRes>,
     mut last_saved: Local<Option<StoredSettings>>,
 ) {
-    if !(settings.is_changed() || feedback.is_changed()) {
+    if !(settings.is_changed() || feedback.is_changed() || hud.is_changed()) {
         return;
     }
     let mut stored = StoredSettings {
         graphics: settings.clone(),
         camera: state.stored_camera.clone(),
         feedback: feedback.clone(),
+        hud: hud.clone(),
     };
     if let Some(layout) = state.preserved_chat_layout {
-        if stored.graphics.chat_layout == ChatLayout::Unified {
-            stored.graphics.chat_layout = layout;
+        if stored.hud.chat_layout == ChatLayout::Unified {
+            stored.hud.chat_layout = layout;
         }
     }
     // A write can mark a domain changed without changing a value. Only a content
@@ -335,7 +340,7 @@ pub fn persist_graphics_on_change(
 mod tests {
     use super::*;
     use bevy::prelude::*;
-    use kuluu_render::{GraphicsField, MinimapRadar, QualityPreset};
+    use kuluu_render::{GraphicsField, HudField, MinimapRadar, QualityPreset};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn tmp_path() -> PathBuf {
@@ -377,6 +382,48 @@ mod tests {
         }
     }
 
+    /// `hud` with every other domain at its default.
+    fn stored_hud(hud: HudSettings) -> StoredSettings {
+        StoredSettings { hud, ..default() }
+    }
+
+    /// Every key of an older flat file loads into its domain and is saved under the same key,
+    /// so no key moves, disappears or appears twice.
+    #[test]
+    fn hud_values_keep_their_keys_and_leave_graphics_alone() {
+        let legacy = br#"{"preset": "Low", "chat_layout": "Vertical", "debug_chat": true,
+            "ui_scale": 1.25, "mob_hp_under": true, "minimap_radar": "Enhanced"}"#;
+        let loaded = parse_stored_settings(legacy).unwrap();
+        assert_eq!(
+            loaded.hud,
+            HudSettings {
+                chat_layout: ChatLayout::Vertical,
+                debug_chat: true,
+                ui_scale: 1.25,
+                mob_hp_under: true,
+                minimap_radar: MinimapRadar::Enhanced,
+            }
+        );
+        let without_hud = parse_stored_settings(br#"{"preset": "Low"}"#).unwrap();
+        assert_eq!(loaded.graphics, without_hud.graphics);
+
+        let text = serde_json::to_string(&loaded).unwrap();
+        for key in [
+            "chat_layout",
+            "debug_chat",
+            "ui_scale",
+            "mob_hp_under",
+            "minimap_radar",
+            "vibration",
+            "ignore_knockback_self",
+            "camera_spring",
+            "camera_leash_yalms",
+        ] {
+            assert_eq!(text.matches(&format!("\"{key}\":")).count(), 1, "{key}");
+        }
+        assert_eq!(parse_stored_settings(text.as_bytes()).unwrap(), loaded);
+    }
+
     /// An older file's camera values stay in the file, under their keys, through a load and
     /// the save that follows a graphics change.
     #[test]
@@ -397,6 +444,7 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(loaded.graphics)
             .insert_resource(loaded.feedback)
+            .insert_resource(loaded.hud)
             .insert_resource(GraphicsStateRes {
                 store: store.clone(),
                 preserved_chat_layout: None,
@@ -466,18 +514,17 @@ mod tests {
     #[test]
     fn chat_layout_and_debug_chat_survive_a_reload() {
         for layout in ChatLayout::SLOTS.iter().copied() {
-            let settings = GraphicsSettings {
+            let settings = stored_hud(HudSettings {
                 chat_layout: layout,
                 debug_chat: true,
                 ..default()
-            };
-            let parsed = parse_graphics(&serde_json::to_vec(&settings).unwrap()).unwrap();
-            assert_eq!(parsed.chat_layout, layout);
-            assert!(parsed.debug_chat);
+            });
+            let parsed = parse_stored_settings(&serde_json::to_vec(&settings).unwrap()).unwrap();
+            assert_eq!(parsed, settings);
         }
         assert_eq!(
-            parse_graphics(b"{}").unwrap().chat_layout,
-            ChatLayout::Unified
+            parse_stored_settings(b"{}").unwrap().hud,
+            HudSettings::default()
         );
     }
 
@@ -491,11 +538,12 @@ mod tests {
             "dynamic_lights": "Off", "draw_distance_scale": 0.5, "shadowed_lights": 0,
             "light_flicker": false, "model_light_count": 4, "shadow_max_distance": 100.0,
             "faithful_shadow_receive": false}"#;
-        let loaded = parse_graphics(legacy_minimum).unwrap();
+        let stored = parse_stored_settings(legacy_minimum).unwrap();
+        assert_eq!(stored.hud.ui_scale, 1.5);
+        let loaded = stored.graphics;
         let mut expected =
             GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference);
         expected.fps_cap = 30;
-        expected.ui_scale = 1.5;
         assert_eq!(loaded, expected);
         assert_eq!(loaded.dynamic_lights, DynamicLights::Vanilla);
 
@@ -581,19 +629,19 @@ mod tests {
             br#"{"preset": "Low", "ui_scale": 100, "vsync": "yes"}"#,
         )
         .unwrap();
-        let loaded = store.load().unwrap().expect("present").graphics;
+        let loaded = store.load().unwrap().expect("present");
         assert_eq!(
-            loaded.preset,
+            loaded.graphics.preset,
             QualityPreset::Low,
             "valid field survives a bad neighbour"
         );
         assert_eq!(
-            loaded.vsync,
+            loaded.graphics.vsync,
             GraphicsSettings::default().vsync,
             "malformed vsync falls back to default"
         );
         assert_eq!(
-            loaded.ui_scale, 2.0,
+            loaded.hud.ui_scale, 2.0,
             "ui_scale clamps into the menu slot range"
         );
     }
@@ -603,29 +651,19 @@ mod tests {
     #[test]
     fn minimap_radar_roundtrips_and_defaults_vanilla() {
         let store = GraphicsStore::new(tmp_path());
-        let mut settings = GraphicsSettings::default();
-        settings.cycle(GraphicsField::MinimapRadar, 1);
+        let mut settings = HudSettings::default();
+        settings.cycle(HudField::MinimapRadar, 1);
         assert_eq!(settings.minimap_radar, MinimapRadar::Enhanced);
 
-        store.save(&stored(&settings)).unwrap();
+        store.save(&stored_hud(settings)).unwrap();
         assert_eq!(
-            store
-                .load()
-                .unwrap()
-                .expect("present")
-                .graphics
-                .minimap_radar,
+            store.load().unwrap().expect("present").hud.minimap_radar,
             MinimapRadar::Enhanced
         );
 
         std::fs::write(store.path(), br#"{"preset": "Low"}"#).unwrap();
         assert_eq!(
-            store
-                .load()
-                .unwrap()
-                .expect("present")
-                .graphics
-                .minimap_radar,
+            store.load().unwrap().expect("present").hud.minimap_radar,
             MinimapRadar::Vanilla,
             "a pre-setting graphics.json keeps the retail default"
         );
@@ -663,16 +701,11 @@ mod tests {
         );
 
         app.world_mut()
-            .resource_mut::<GraphicsSettings>()
-            .cycle(GraphicsField::MinimapRadar, 1);
+            .resource_mut::<HudSettings>()
+            .cycle(HudField::MinimapRadar, 1);
         app.update();
         assert_eq!(
-            store
-                .load()
-                .unwrap()
-                .expect("written")
-                .graphics
-                .minimap_radar,
+            store.load().unwrap().expect("written").hud.minimap_radar,
             MinimapRadar::Enhanced,
             "a real change is written"
         );
@@ -694,11 +727,11 @@ mod tests {
             .add_systems(Update, persist_graphics_on_change);
         app.update();
         assert_eq!(
-            app.world().resource::<GraphicsSettings>().chat_layout,
+            app.world().resource::<HudSettings>().chat_layout,
             ChatLayout::Unified
         );
         assert_eq!(
-            store.load().unwrap().expect("written").graphics.chat_layout,
+            store.load().unwrap().expect("written").hud.chat_layout,
             ChatLayout::Tabbed
         );
         std::fs::remove_file(store.path()).ok();
@@ -729,8 +762,8 @@ mod tests {
     fn a_layout_picked_over_the_hidden_one_is_saved() {
         let store = GraphicsStore::new(tmp_path());
         let mut app = App::new();
-        app.init_resource::<InputFeedbackSettings>()
-            .insert_resource(GraphicsSettings {
+        app.add_plugins(kuluu_render::client_settings::ClientSettingsPlugin)
+            .insert_resource(HudSettings {
                 chat_layout: ChatLayout::Vertical,
                 ..default()
             })
@@ -742,7 +775,7 @@ mod tests {
             .add_systems(Update, persist_graphics_on_change);
         app.update();
         assert_eq!(
-            store.load().unwrap().expect("written").graphics.chat_layout,
+            store.load().unwrap().expect("written").hud.chat_layout,
             ChatLayout::Vertical
         );
         std::fs::remove_file(store.path()).ok();

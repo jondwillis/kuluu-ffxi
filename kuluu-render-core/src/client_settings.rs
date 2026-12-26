@@ -8,6 +8,7 @@ use crate::camera_preferences::CameraPreferences;
 use crate::graphics_settings::{
     EnhancedGraphicsOwners, GraphicsField, GraphicsLevers, GraphicsSettings,
 };
+use crate::hud_settings::{HudField, HudSettings};
 use crate::input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 
 /// A settings menu row that holds a value, tagged with the domain that owns the value.
@@ -15,6 +16,7 @@ use crate::input_feedback_settings::{FeedbackField, InputFeedbackSettings};
 pub enum SettingField {
     Graphics(GraphicsField),
     Feedback(FeedbackField),
+    Hud(HudField),
 }
 
 impl SettingField {
@@ -22,6 +24,7 @@ impl SettingField {
         match self {
             SettingField::Graphics(field) => field.label(),
             SettingField::Feedback(field) => field.label(),
+            SettingField::Hud(field) => field.label(),
         }
     }
 
@@ -33,7 +36,7 @@ impl SettingField {
     pub const fn graphics(self) -> Option<GraphicsField> {
         match self {
             SettingField::Graphics(field) => Some(field),
-            SettingField::Feedback(_) => None,
+            SettingField::Feedback(_) | SettingField::Hud(_) => None,
         }
     }
 }
@@ -45,7 +48,8 @@ impl Plugin for ClientSettingsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<GraphicsSettings>()
             .init_resource::<CameraPreferences>()
-            .init_resource::<InputFeedbackSettings>();
+            .init_resource::<InputFeedbackSettings>()
+            .init_resource::<HudSettings>();
     }
 }
 
@@ -55,6 +59,7 @@ pub struct SettingsReader<'w> {
     pub graphics: GraphicsLevers<'w>,
     pub camera: Res<'w, CameraPreferences>,
     pub feedback: Res<'w, InputFeedbackSettings>,
+    pub hud: Res<'w, HudSettings>,
 }
 
 impl SettingsReader<'_> {
@@ -65,12 +70,13 @@ impl SettingsReader<'_> {
                 self.graphics.owners().value_label(&self.graphics, field)
             }
             SettingField::Feedback(field) => self.feedback.value_label(field),
+            SettingField::Hud(field) => self.hud.value_label(field),
         }
     }
 
     /// True when a value that a menu row shows changed since this system last ran.
     pub fn is_changed(&self) -> bool {
-        self.graphics.is_changed() || self.feedback.is_changed()
+        self.graphics.is_changed() || self.feedback.is_changed() || self.hud.is_changed()
     }
 }
 
@@ -80,6 +86,7 @@ pub struct SettingsWriter<'w> {
     pub graphics: ResMut<'w, GraphicsSettings>,
     pub camera: ResMut<'w, CameraPreferences>,
     pub feedback: ResMut<'w, InputFeedbackSettings>,
+    pub hud: ResMut<'w, HudSettings>,
 }
 
 impl SettingsWriter<'_> {
@@ -89,6 +96,7 @@ impl SettingsWriter<'_> {
             graphics: self.graphics.reborrow(),
             camera: self.camera.reborrow(),
             feedback: self.feedback.reborrow(),
+            hud: self.hud.reborrow(),
         }
     }
 }
@@ -99,6 +107,7 @@ pub struct SettingsEdit<'a> {
     pub graphics: Mut<'a, GraphicsSettings>,
     pub camera: Mut<'a, CameraPreferences>,
     pub feedback: Mut<'a, InputFeedbackSettings>,
+    pub hud: Mut<'a, HudSettings>,
 }
 
 impl SettingsEdit<'_> {
@@ -108,6 +117,7 @@ impl SettingsEdit<'_> {
         match field {
             SettingField::Graphics(field) => owners.cycle(&mut self.graphics, field, delta),
             SettingField::Feedback(field) => self.feedback.cycle(field, delta),
+            SettingField::Hud(field) => self.hud.cycle(field, delta),
         }
     }
 }
@@ -129,12 +139,14 @@ mod tests {
                 |graphics: Res<GraphicsSettings>,
                  camera: Res<CameraPreferences>,
                  feedback: Res<InputFeedbackSettings>,
+                 hud: Res<HudSettings>,
                  mut changed: ResMut<Changed>| {
                     changed.0.clear();
                     for (name, is_changed) in [
                         ("graphics", graphics.is_changed()),
                         ("camera", camera.is_changed()),
                         ("feedback", feedback.is_changed()),
+                        ("hud", hud.is_changed()),
                     ] {
                         if is_changed {
                             changed.0.push(name);
@@ -158,6 +170,10 @@ mod tests {
         assert_eq!(
             changed_after(|s| cycle(s, SettingField::Feedback(FeedbackField::Vibration))),
             ["feedback"]
+        );
+        assert_eq!(
+            changed_after(|s| cycle(s, SettingField::Hud(HudField::ChatLayout))),
+            ["hud"]
         );
     }
 
