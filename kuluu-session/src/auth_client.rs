@@ -99,6 +99,9 @@ const AUTH_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const AUTH_RESPONSE_TIMEOUT: Duration = Duration::from_secs(15);
 const LEGACY_AUTH_HINT: &str = "The server returned a binary authentication response. The server may require Legacy LSB. Confirm the server type and loader version with the server operator. Changing the loader version does not change the connection protocol.";
 
+/// How many further sign-ins replace a hash the server cannot read.
+const UNREADABLE_HASH_RETRIES: usize = 2;
+
 const XILOADER_VERSION_ENV: &str = "FFXI_XILOADER_VERSION";
 
 pub fn resolve_client_version(override_: Option<&str>) -> [u8; 3] {
@@ -196,6 +199,36 @@ async fn auth_timeout<T>(
             limit.as_secs()
         )
     })?
+}
+
+/// Works around a LandSandBoat defect: its login server cuts the random
+/// session hash at the first zero byte, so it refuses one that starts with zero
+/// as FFXI-3101 (docs/logout-session-hash-paired-implement-084c-w708-20261226.json).
+/// Remove this when the server reads all 16 bytes.
+///
+/// It runs only after an accepted sign-in, and a further sign-in that fails
+/// ends it with the last accepted one, so a server never sees repeated
+/// refusals from it.
+async fn replace_unreadable_hash<F, Fut>(mut session: AuthSession, mut sign_in: F) -> AuthSession
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<AuthSession>>,
+{
+    for _ in 0..UNREADABLE_HASH_RETRIES {
+        if session.session_hash[0] != 0 {
+            break;
+        }
+        tracing::warn!("auth: the lobby cannot read this session hash; signing in again");
+        match sign_in().await {
+            Ok(next) => session = next,
+            Err(_) => {
+                // The error can quote the reply, which holds the hash.
+                tracing::warn!("auth: the further sign-in failed; keeping the last one");
+                break;
+            }
+        }
+    }
+    session
 }
 
 // vendor/server/src/login/auth_session.cpp auth_session::read_func
@@ -450,8 +483,11 @@ impl AuthClient {
 
     pub async fn login(&self, username: &str, password: &str) -> Result<AuthSession> {
         match self.flavor {
-            AuthFlavor::Json => {}
-            AuthFlavor::Binary => return self.login_binary(username, password).await,
+            AuthFlavor::Json => {
+                let session = self.login_json(username, password).await?;
+                Ok(replace_unreadable_hash(session, || self.login_json(username, password)).await)
+            }
+            AuthFlavor::Binary => self.login_binary(username, password).await,
             AuthFlavor::PlayOnline => {
                 bail!(
                     "a PlayOnline sign-in needs both the PlayOnline and the Square Enix \
@@ -459,6 +495,9 @@ impl AuthClient {
                 )
             }
         }
+    }
+
+    async fn login_json(&self, username: &str, password: &str) -> Result<AuthSession> {
         let payload = json!({
             "command": LOGIN_ATTEMPT,
             "username": username,
@@ -881,6 +920,43 @@ mod tests {
         if let Ok(b) = c.binary_builder() {
             assert_eq!(b.version, *b"2.1.0");
         }
+    }
+
+    fn session_with_first_hash_byte(first: u8) -> AuthSession {
+        let mut session_hash = [1; SESSION_HASH_LEN];
+        session_hash[0] = first;
+        AuthSession {
+            account_id: 1,
+            session_hash,
+            auth_code: LobbyAuthCode::NONE,
+        }
+    }
+
+    /// Runs the guard from a first sign-in whose hash starts with `first`, with
+    /// `later` as what the further sign-ins answer. Gives the hash byte kept
+    /// and the number of further sign-ins.
+    async fn guard(first: u8, later: &[Option<u8>]) -> (u8, usize) {
+        let mut calls = 0;
+        let kept = replace_unreadable_hash(session_with_first_hash_byte(first), || {
+            let answer = later.get(calls).copied().flatten();
+            calls += 1;
+            async move {
+                answer
+                    .map(session_with_first_hash_byte)
+                    .ok_or_else(|| anyhow!("refused"))
+            }
+        })
+        .await;
+        (kept.session_hash[0], calls)
+    }
+
+    #[tokio::test]
+    async fn only_a_hash_that_starts_with_zero_signs_in_again_and_not_without_bound() {
+        assert_eq!(guard(7, &[Some(9)]).await, (7, 0));
+        assert_eq!(guard(0, &[Some(9)]).await, (9, 1));
+        assert_eq!(guard(0, &[Some(0), Some(9)]).await, (9, 2));
+        assert_eq!(guard(0, &[Some(0), Some(0), Some(9)]).await, (0, 2));
+        assert_eq!(guard(0, &[None, Some(9)]).await, (0, 1));
     }
 
     #[test]
