@@ -770,7 +770,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             // The reference draws no compass or clock while the trade window is open.
             crate::hud::item_screen::CoversCompassClock,
             exchange_panes::root_node(),
-            ZIndex(25),
+            GlobalZIndex(crate::hud::style::WINDOW_Z),
         ))
         .with_children(|root| {
             exchange_panes::spawn_upper(
