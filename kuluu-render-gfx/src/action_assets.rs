@@ -592,6 +592,7 @@ pub fn parse_action_tree_reporting(
                 ) {
                     Ok(Some(mut d)) => {
                         d.resource_scope = particle_resource_scope(ancestry, c);
+                        d.chunk_rank = assets.particle_defs_by_dir.len() as u32;
                         assets.particle_defs.insert(c.name, d);
                         assets.particle_def_dirs.insert(c.name, dir);
                         assets.particle_defs_by_dir.insert((dir, c.name), d);

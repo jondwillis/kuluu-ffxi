@@ -262,7 +262,8 @@ pub struct FfxiParticleMaterial {
     darken: bool,
     // Set only by byte_space_particles.rs while its runner is installed.
     byte_space_target: bool,
-    // An additive element of the projected class (`ParticleGeneratorDef::zone_projected`).
+    // An element of the projected class (`ParticleGeneratorDef::zone_projected`). The other blend
+    // fields of its material hold the ground blend.
     zone_projected: bool,
 }
 
@@ -301,6 +302,11 @@ fn def_blend_mode(def: &ParticleGeneratorDef) -> D3mBlendMode {
     }
 }
 
+/// Added to the sort bias of a projected element for each generator before it in its file. The
+/// reference draws elements of equal depth in file order, and the elements of one effect often
+/// share a centre: the Planar Rift draws the light `pou4`, then the dark `pou0` over it.
+const PROJECTED_CHUNK_SORT_STEP: f32 = 1e-4;
+
 /// Added to the sort bias for each later part of one element mesh, so the parts keep their
 /// draw order.
 const MESH_PART_SORT_STEP: f32 = 1e-3;
@@ -333,11 +339,20 @@ impl FfxiParticleMaterial {
         dat_offset: usize,
         path: D3mDrawPath,
     ) -> Self {
-        let blend = def_blend_mode(def);
+        // The ground pass of a projected element composites it, so its material takes that blend.
+        // The mesh pass goes into a cleared target and is folded into the fragment.
+        let blended = if def.zone_projected {
+            ParticleGeneratorDef {
+                blend: def.ground_blend(),
+                ..*def
+            }
+        } else {
+            *def
+        };
         let mut material = Self::new(
-            blend,
+            def_blend_mode(&blended),
             texture,
-            ParticleFog::for_def(def),
+            ParticleFog::for_def(&blended),
             transparent_sort_bias(def, dat_offset),
             def.depth_write,
             path,
@@ -358,15 +373,18 @@ impl FfxiParticleMaterial {
             material.data.params.w = PATH_D3M_TEXTURED_DEST_COLOR;
             material.dest_color = true;
         }
-        if d3m_reverse_subtract_blend(def, path) {
+        if d3m_reverse_subtract_blend(def, path)
+            || (def.zone_projected && blended.blend == ParticleBlend::Subtract)
+        {
             material.data.params.x = PREMULTIPLY_REVERSE_SUBTRACT;
             material.reverse_subtract = true;
         }
-        material.darken = def.blend == ParticleBlend::Darken;
+        material.darken = blended.blend == ParticleBlend::Darken;
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
-        // The reference adds the projected element to the zone with the same SRCALPHA / ONE
-        // blend. No projected element with another blend has been observed.
-        material.zone_projected = def.zone_projected && material.alpha_mode == AlphaMode::Add;
+        if def.zone_projected {
+            material.zone_projected = true;
+            material.sort_bias += def.chunk_rank as f32 * PROJECTED_CHUNK_SORT_STEP;
+        }
         material
     }
 
@@ -832,26 +850,63 @@ mod tests {
         }
     }
 
+    // docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json lists the
+    // shipped pairs of mesh blend and ground word.
     #[test]
-    fn only_additive_projected_elements_take_the_projected_composition() {
-        let key = |zone_projected, blend| {
+    fn a_projected_element_composites_with_its_ground_blend() {
+        let material = |word, blend| {
             let def = ParticleGeneratorDef {
-                zone_projected,
+                zone_projected: true,
+                ground_blend_word: Some(word),
                 blend,
+                fog_enabled: true,
                 ..default()
             };
-            FfxiParticleMaterialKey::from(&FfxiParticleMaterial::for_def(
-                &def,
-                None,
-                0,
-                D3mDrawPath::D3m,
-            ))
-            .zone_projected
+            FfxiParticleMaterial::for_def(&def, Some(default()), 0, D3mDrawPath::D3m)
         };
-        assert!(key(true, ParticleBlend::Additive));
-        assert!(!key(false, ParticleBlend::Additive));
-        assert!(!key(true, ParticleBlend::Blend));
-        assert!(!key(true, ParticleBlend::Subtract));
+        for blend in [ParticleBlend::Additive, ParticleBlend::Blend] {
+            let add = material(0x48, blend);
+            assert_eq!(add.alpha_mode, AlphaMode::Add);
+            assert_eq!(add.data.params.x, PREMULTIPLY_ADD);
+            assert_eq!(add.data.params.y, FOG_BLACK);
+            let alpha = material(0x44, blend);
+            assert_eq!(alpha.alpha_mode, AlphaMode::Blend);
+            assert_eq!(alpha.data.params.x, PREMULTIPLY_NONE);
+            assert_eq!(alpha.data.params.y, FOG_ZONE);
+            assert!(!alpha.darken && !alpha.reverse_subtract);
+            assert!(material(0x46, blend).darken);
+            for word in [0x42, 0x43] {
+                let subtract = material(word, blend);
+                assert!(subtract.reverse_subtract && subtract.byte_space_eligible());
+                assert_eq!(subtract.data.params.x, PREMULTIPLY_REVERSE_SUBTRACT);
+            }
+            for word in [0x42, 0x43, 0x44, 0x46, 0x48, 0x8068] {
+                let key = FfxiParticleMaterialKey::from(&material(word, blend));
+                assert!(key.zone_projected, "{word:#x}");
+            }
+        }
+        let plain = ParticleGeneratorDef {
+            ground_blend_word: Some(0x44),
+            ..default()
+        };
+        let plain = FfxiParticleMaterial::for_def(&plain, None, 0, D3mDrawPath::D3m);
+        assert_eq!(plain.alpha_mode, AlphaMode::Add);
+        assert!(!plain.zone_projected);
+    }
+
+    #[test]
+    fn projected_elements_of_one_centre_draw_in_file_order() {
+        let bias = |zone_projected, chunk_rank| {
+            let def = ParticleGeneratorDef {
+                zone_projected,
+                chunk_rank,
+                ..default()
+            };
+            FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m).sort_bias
+        };
+        // Bevy draws the smallest sort distance first.
+        assert!(bias(true, 3) < bias(true, 4));
+        assert_eq!(bias(false, 3), bias(false, 4));
     }
 
     #[test]

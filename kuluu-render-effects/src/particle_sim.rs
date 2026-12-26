@@ -6954,7 +6954,7 @@ fn rebuild_mesh_shifted(
         if m == 0.0 {
             continue;
         }
-        let alpha = drawn_alpha(&draw, m);
+        let alpha = projected::element_alpha(&g.def, drawn_alpha(&draw, m));
         let weights = weighted::weights(
             g,
             particle_progress(p),
@@ -7544,6 +7544,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
+    mod projected_ground;
+    #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
@@ -7710,6 +7712,9 @@ mod tests {
             specular: None,
             distortion_model: false,
             zone_projected: false,
+            ground_blend_word: None,
+            fixed_blend_alpha: None,
+            chunk_rank: 0,
             specular_rot_y_track: None,
             rumble_track: None,
             rumble_scale: None,
