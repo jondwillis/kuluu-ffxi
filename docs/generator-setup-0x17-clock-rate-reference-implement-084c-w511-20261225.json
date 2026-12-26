@@ -23,7 +23,9 @@
     "3. A rate of 0 or less, or a missing track, sets the pending wait to 32767 on every update. No timed emission can then occur, including the first one.",
     "4. Live elements keep their life when the rate falls to 0. The generator instance keeps running.",
     "5. Only a timed generator reads the wait. A generator with element life 0 or the continuous flag emits when it has no live element, whatever the rate is.",
-    "6. Opcode 0x04 has the same effect from life progress. Unlike 0x04, 0x17 has no exception at progress 0 and no authored start value."
+    "6. Opcode 0x04 has the same effect from life progress. Unlike 0x04, 0x17 has no exception at progress 0 and no authored start value.",
+    "7. Both opcodes pull the wait down on every update. The random part that an emission adds (header variance) therefore never lasts under a positive rate.",
+    "8. A generator with a window stops when its age reaches the window. The test reads no emission count, so a window that ends while the rate is 0 gives no element."
   ],
   "reference_code": {
     "0x17 handler": "0x10049ad4",
@@ -32,6 +34,7 @@
     "linear sampler": "0x10054500",
     "eased sampler": "0x100547a0",
     "timed emission": "from 0x1004a62d; the wait test is at 0x1004a688",
+    "end test": "before the emission at 0x1004a595 to 0x1004a5b9 (the update returns done), and after it at 0x1004a7bf to 0x1004a7df",
     "untimed branch": "0x1004a605 to 0x1004a628; it tests for a live element and skips the wait"
   },
   "zhayolm": {
@@ -650,7 +653,6 @@
   "unverified": [
     "The Kuluu change and its tests are not compiled.",
     "No live reference reading inside an emission period exists.",
-    "The 17 timed owl sounds (se01 to se09, zones 1 and 2) carry the rule, but the Kuluu sound path does not read it.",
-    "A routine stage whose window ends while the rate is 0 can still emit once in Kuluu when the rate rises, because the older end test needs one emission first."
+    "The 17 timed owl sounds (se01 to se09, zones 1 and 2) carry the rule, but the Kuluu sound path does not read it."
   ]
 }

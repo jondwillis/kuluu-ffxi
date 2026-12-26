@@ -4632,7 +4632,9 @@ fn apply_clock_emission_rate(g: &mut LiveGenerator) -> bool {
 /// rate parks the wait.
 fn set_emission_rate(g: &mut LiveGenerator, rate: f32) -> bool {
     const PARKED_WAIT_FRAMES: f32 = 32767.0;
-    let wait = g.def.frames_per_emission - g.emit_accum;
+    // The pending wait holds the random part that the last emission added.
+    let wait = g.def.frames_per_emission + g.emit_jitter - g.emit_accum;
+    g.emit_jitter = 0.0;
     match ffxi_dat::particle_gen::emission_from_rate(rate) {
         Some((frames_per_emission, particles_per_emission)) => {
             g.def.frames_per_emission = frames_per_emission;
@@ -4709,7 +4711,10 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
-    let emitting = !g.stopped && !g.emit_culled && !emit_done(g);
+    // FFXiMain.dll 30261102_0 (0x1004a595): a generator whose age has reached its window emits
+    // nothing more, whether or not it ever emitted.
+    let window_open = pre_age < emit_window_end(g);
+    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
     if g.hand_off_emissions > 0 {
         emit_hand_off(g);
     } else if singleton {
@@ -4914,6 +4919,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         && g.def.max_life_frames >= 0.0
         && g.particles.is_empty()
         && !g.emit_culled
+        && window_open
         && continuous_active(g)
     {
         let life = varied_life(g);

@@ -109,6 +109,35 @@ fn a_zero_clock_rate_blocks_the_single_burst_of_a_zero_window() {
     }
 }
 
+// Both rate handlers pull the wait down to the period on every update, so the random part that
+// the last emission added never lasts.
+#[test]
+fn a_clock_rate_removes_the_random_part_of_the_wait() {
+    const VARIANCE_FRAMES: f32 = 120.0;
+    let mut g = clock_rated(LIFE_FRAMES, NOON);
+    g.def.emission_variance = VARIANCE_FRAMES;
+    run(&mut g, RUN_FRAMES + 1);
+    assert_eq!(g.elements_emitted, 1 + RUN_PERIODS);
+}
+
+// The reference ends a generator when its age reaches the window, whether or not it emitted.
+#[test]
+fn a_window_that_ends_while_the_rate_is_zero_never_emits() {
+    const WINDOW_FRAMES: usize = 10;
+    for (silent_frames, elements) in [(WINDOW_FRAMES / 2, 1), (WINDOW_FRAMES, 0)] {
+        let mut g = clock_rated(LIFE_FRAMES, NIGHT);
+        g.auto_run = false;
+        g.emit_window_frames = WINDOW_FRAMES as f32;
+        run(&mut g, silent_frames);
+        g.day_fraction = NOON;
+        run(&mut g, RUN_FRAMES);
+        assert_eq!(
+            g.elements_emitted, elements,
+            "{silent_frames} silent frames"
+        );
+    }
+}
+
 // The reference emits a life-0 or continuous element whenever none is live and never reads the
 // wait there, so the clock rate does not reach those generators.
 #[test]
