@@ -114,6 +114,14 @@ const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
         ),
     ),
 ];
+/// The candidate filter of a sub-target token in any case, such as `<stnpc>`.
+/// `None` for any other word.
+fn sub_target_token(word: &str) -> Option<Option<ffxi_vocab::valid_target::TargetFlags>> {
+    SUB_TARGET_TOKENS
+        .iter()
+        .find(|(token, _)| word.eq_ignore_ascii_case(token))
+        .map(|(_, narrow)| narrow.map(ffxi_vocab::valid_target::TargetFlags))
+}
 const BATTLE_TARGET_TOKEN: &str = "<bt>";
 const PET_TARGET_TOKEN: &str = "<pet>";
 
@@ -158,8 +166,9 @@ pub struct SlashFacts<'a> {
     pub job_refuses_spell: Option<&'a dyn Fn(u16) -> bool>,
     /// What `/equip` reads. `None` makes every `/equip` silent.
     pub gear: Option<GearFacts<'a>>,
-    /// The entity picked for a held line's `<st>`. A check's sub-target
-    /// token resolves to it; without it the check holds for a pick.
+    /// The entity picked for a held line's `<st>`. The line's sub-target
+    /// token resolves to it; without it `/check`, `/target` and the emotes
+    /// hold for a pick.
     pub sub_target_pick: Option<u32>,
     /// The last confirmed sub-target pick in this zone (`<lastst>`).
     pub last_sub_target: Option<u32>,
@@ -2759,9 +2768,28 @@ fn parse_emote_mode(arg: &str) -> Option<u8> {
 
 /// The reference waves for `/wave zzz`, so a word that is not a mode counts
 /// as no word (docs/command-feedback-observations.json).
+///
+/// A sub-target token ahead of the mode holds the line for the cursor, and the
+/// pick is the emote's target whatever the main target is
+/// (docs/scorecard-unverified-rows-implement-084c-w540-20261225.json).
 fn emote_outcome(ctx: &SlashCtx, emote_id: u8, mode_arg: &str, param: u16) -> SlashOutcome {
+    let mut words = mode_arg.split_whitespace();
+    let (mode_arg, (target_id, target_index)) = match words.next().and_then(sub_target_token) {
+        Some(narrow) => {
+            let Some(pick) = ctx.facts.sub_target_pick else {
+                return SlashOutcome::HoldForSubTarget { narrow };
+            };
+            let Some(ent) = ctx.entities.iter().find(|e| e.id == pick) else {
+                return SILENT;
+            };
+            (
+                words.next().unwrap_or(""),
+                (Some(ent.id), Some(ent.act_index)),
+            )
+        }
+        None => (mode_arg, emote_target(ctx)),
+    };
     let mode = parse_emote_mode(mode_arg).unwrap_or(ffxi_proto::map::emote::mode::ALL);
-    let (target_id, target_index) = emote_target(ctx);
     SlashOutcome::Command(AgentCommand::Emote {
         emote_id,
         mode,
@@ -3038,12 +3066,8 @@ fn resolve_command_target(args: &[String], ctx: &SlashCtx) -> Result<TargetArg, 
         };
     }
     if first.starts_with(TARGET_TOKEN_OPEN) && first.ends_with(TARGET_TOKEN_CLOSE) {
-        let lower = first.to_ascii_lowercase();
-        if let Some((_, narrow)) = SUB_TARGET_TOKENS.iter().find(|(t, _)| *t == lower) {
-            return Ok(TargetArg::Picker {
-                narrow: narrow.map(ffxi_vocab::valid_target::TargetFlags),
-                used: 1,
-            });
+        if let Some(narrow) = sub_target_token(first) {
+            return Ok(TargetArg::Picker { narrow, used: 1 });
         }
         return resolve_target_token(first, ctx).map(|pair| TargetArg::Resolved(pair, 1));
     }
@@ -8372,6 +8396,81 @@ pub(crate) mod tests {
                 assert_eq!(narrow, None);
             }
             other => panic!("expected the sub-target picker, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn typed_target_and_emotes_hold_for_the_sub_target_cursor() {
+        let mut npc = ent(9, "Npc", EntityKind::Npc, 3.0, 0.0);
+        npc.act_index = 5;
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0), npc];
+        for line in ["/target <stnpc>", "/bow <stnpc>", "/bow <STNPC> motion"] {
+            match parse_slash_as(line, &entities, Some(7), None, &[], None, None) {
+                SlashOutcome::HoldForSubTarget {
+                    narrow: Some(flags),
+                } => assert_eq!(flags, STNPC_FLAGS, "{line}"),
+                other => panic!("{line}: expected a held line, got {other:?}"),
+            }
+        }
+        let picked = |line| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                Some(7),
+                None,
+                None,
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    sub_target_pick: Some(9),
+                    ..Default::default()
+                },
+            )
+        };
+        assert!(matches!(
+            picked("/target <stnpc>"),
+            SlashOutcome::SetTarget(Some(9))
+        ));
+        assert!(matches!(
+            picked("/bow <stnpc> motion"),
+            SlashOutcome::Command(AgentCommand::Emote {
+                mode: ffxi_proto::map::emote::mode::MOTION,
+                target_id: Some(9),
+                target_index: Some(5),
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse_slash_as("/bow", &entities, Some(7), None, &[], None, None),
+            SlashOutcome::Command(AgentCommand::Emote {
+                target_id: Some(7),
+                ..
+            })
+        ));
+    }
+
+    /// Commands that open their own picker on a sub-target token keep it.
+    #[test]
+    fn action_commands_still_open_the_picker_on_a_sub_target_token() {
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
+        for line in [
+            "/ma Cure <stpc>",
+            "/ja \"Mighty Strikes\" <stnpc>",
+            "/ws \"Fast Blade\" <stnpc>",
+            "/ra <stnpc>",
+        ] {
+            assert!(
+                matches!(
+                    parse_slash_as(line, &entities, Some(7), None, &[], None, None),
+                    SlashOutcome::OpenSubTarget { .. }
+                ),
+                "{line}"
+            );
         }
     }
 
