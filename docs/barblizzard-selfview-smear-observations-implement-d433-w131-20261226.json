@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-7q903",
+ "actor": "implement-d433-w131",
+ "date": "2026-12-26",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing", "character": "Surveyref"},
+ "kuluu": {"build": "kuluu-y333e from branch implement-d433-w63", "profile": "baseline, --timing", "character": "Surveynat"},
+ "server": "shared xi-trial",
+ "spot": "Zeruhn Mines !pos -74 -1 19 172, one character at the spot, default chase camera",
+ "stored_reference_check": "The implement-d433-w129 reference halves are not self views: the observer stood at the caster's spot in both clients. Two new reference self views were taken per spell.",
+ "method": "Two casts per spell per client. ScreenCaptureKit at 30 FPS. Reference time is measured from the finish packet. Kuluu has no packet tap: its time zero is 1.91 s before the return of the chat send, fitted on the sphere and end-ring stages of one Barblizzard run (about 0.2 s uncertain).",
+ "sphere_phase_1.9_to_3.1_s": {
+  "barblizzard": {"reference": "head and hair soft and doubled, torso and arms smeared", "kuluu": "hair strands and head outline stay sharp; torso and arms smeared less than the reference", "result": "different"},
+  "barfire": {"reference": "whole caster strongly smeared, double image of the head", "kuluu": "head and hair sharp; torso smear weak, weakest after 2.8 s", "result": "different"}
+ },
+ "barfire_lens_phase_3.8_to_4.6_s": "Both clients draw soft displaced copies of the caster and floor inside the lenses, at like sizes and brightness. Kuluu lenses seem to start and fade about 0.2 s early, inside the time uncertainty. Some Kuluu lenses show a hard-edged notch over the torso. The matched lens row still holds.",
+ "rows": {"Distortion mesh class on self-targeted effects (Paralyze, Bind, Barfire/Barblizzard)": "different, needs-fix", "Barfire self-cast distortion-mesh lenses: displaced scene copy drawn over the caster": "matched, unchanged"},
+ "not_run": ["Paralyze and Bind", "Blizzaga and plain-wall controls"],
+ "evidence": [
+  "artifacts/implement-d433-w131/pair-blz.jpg",
+  "artifacts/implement-d433-w131/pair-bfi.jpg",
+  "artifacts/implement-d433-w131/head.jpg",
+  "artifacts/implement-d433-w131/pair-bfi-lens.jpg",
+  "artifacts/implement-d433-w131/refcast.py",
+  "artifacts/implement-d433-w131/kulcast.py"
+ ]
+}
