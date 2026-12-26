@@ -418,12 +418,18 @@ impl ParticleSimulator {
         self.end_where(|o| o.owner == owner);
     }
 
-    /// Stops every routine generator `owner` started and clears its live elements. Nothing
-    /// of an entity that the server ended is left to draw.
+    /// Stops every routine generator `owner` started and clears its live elements, with the
+    /// child generators those elements hold. Nothing of an entity that the server ended is left
+    /// to draw.
     pub fn clear_owner_routines(&mut self, owner: Entity) {
         for g in &mut self.generators {
             if g.stage_origin().is_some_and(|o| o.owner == owner) {
                 g.stopped = true;
+                let children = g
+                    .particles
+                    .iter()
+                    .flat_map(|p| p.child_gens.iter().copied());
+                g.dead_child_gens.extend(children);
                 g.particles.clear();
             }
         }
@@ -1470,6 +1476,9 @@ struct Particle {
     id: u64,
     // Indices into ParticleSimulator::generators of this particle's child generators.
     child_gens: Vec<usize>,
+    // Set once an op 0x01 bit 29 element reached the end of its life with child generators; it
+    // stays until they hold no element.
+    lingering: bool,
     // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
     pending_child_factories: Vec<usize>,
     // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from 0 at spawn.
@@ -3820,6 +3829,7 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
+    release_lingering_parents(&mut sim);
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
     let tracing = trace.is_some_and(|t| t.0);
     // A first child update can itself give birth to parents, so this runs once per nesting level.
@@ -3944,12 +3954,14 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
     }
 }
 
-// A detached child stops following its parent and finishes its own particles. Endless elements
-// never expire on their own, so detaching drops them as an owner despawn does.
+// A detached child stops following its parent and finishes its own particles; nothing updates it
+// again, so it emits no more. Endless elements never expire on their own, so detaching drops them
+// as an owner despawn does.
 fn detach_child(g: Option<&mut LiveGenerator>) {
     if let Some(g) = g {
         g.parent = None;
         g.anchor = None;
+        g.stopped = true;
         g.drop_endless_elements(true);
     }
 }
@@ -3963,6 +3975,32 @@ fn detach_expired_parent_children(sim: &mut ParticleSimulator) {
         .flat_map(|g| std::mem::take(&mut g.detached_child_gens))
         .collect();
     for gi in detached {
+        detach_child(sim.generators.get_mut(gi));
+    }
+}
+
+/// Removes each lingering element (op 0x01 bit 29) whose child generators hold no element any
+/// more and detaches those generators, which have nothing left to draw.
+fn release_lingering_parents(sim: &mut ParticleSimulator) {
+    let mut released = Vec::new();
+    for gi in 0..sim.generators.len() {
+        for pi in 0..sim.generators[gi].particles.len() {
+            let p = &sim.generators[gi].particles[pi];
+            let drained = p.lingering
+                && p.child_gens.iter().all(|&ci| {
+                    sim.generators
+                        .get(ci)
+                        .is_none_or(|child| child.particles.is_empty())
+                });
+            if drained {
+                released.append(&mut sim.generators[gi].particles[pi].child_gens);
+            }
+        }
+        sim.generators[gi]
+            .particles
+            .retain(|p| !(p.lingering && p.child_gens.is_empty()));
+    }
+    for gi in released {
         detach_child(sim.generators.get_mut(gi));
     }
 }
@@ -4074,6 +4112,8 @@ struct SpawnReq {
     window: f32,
     // The dying element of an expiry burst.
     anchor: Option<AnchorState>,
+    // A 0x44 child of an endless element: only its creation-time update runs.
+    one_update: bool,
     // The attachment context an expiry child inherits
     // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
     // Per-update follow).
@@ -4101,6 +4141,7 @@ fn take_spawn_requests(sim: &mut ParticleSimulator) -> Vec<SpawnReq> {
                     // expiry, never again (nothing re-emits the child afterwards).
                     window: 0.0,
                     anchor: Some(anchor),
+                    one_update: false,
                     frame: inherited_frame(g, anchor.pos),
                 });
             }
@@ -4126,6 +4167,9 @@ fn take_spawn_requests(sim: &mut ParticleSimulator) -> Vec<SpawnReq> {
                         factory_idx: fidx,
                         window,
                         anchor: None,
+                        one_update: g.def.is_singleton()
+                            && g.def.life_variance_frames == 0
+                            && g.child_factories[fidx].placement == ChildPlacement::Generator,
                         frame: inherited_frame(g, at),
                     });
                 }
@@ -4376,7 +4420,7 @@ fn instantiate_child_generators(
                     let first = frames.min(REFERENCE_TICK_FRAMES);
                     refresh_child(sim, new_idx, 0.0);
                     advance_generator(&mut sim.generators[new_idx], first);
-                    sim.generators[new_idx].stopped |= single;
+                    sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
                 }
             }
@@ -5471,6 +5515,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         osc,
         id,
         child_gens: Vec::new(),
+        lingering: false,
         pending_child_factories,
         cloud,
         uv: Vec2::ZERO,
@@ -5492,7 +5537,8 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
 // (docs/effects-particle-retrial-implement-2660-w37-20261219.json).
 // A reaped particle hands its child generators to the tick for detaching, so their own
 // particles finish their life; sec4 0x01 (research/xim ParticleExpirationHandlers.kt
-// EmitChildHandler) queues one burst anchored on the dying element.
+// EmitChildHandler) queues one burst anchored on the dying element. An op 0x01 bit 29 element
+// with child generators lingers instead, and `release_lingering_parents` removes it.
 fn reap_expired(g: &mut LiveGenerator) {
     reap_expired_within(g, usize::MAX);
 }
@@ -5513,10 +5559,17 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
             }
         }
     }
+    let linger = g.def.linger_for_children;
+    let held = |p: &Particle| linger && !p.child_gens.is_empty();
     let mut detached_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
     for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
-        detached_child_gens.extend_from_slice(&p.child_gens);
+        if !held(p) {
+            detached_child_gens.extend_from_slice(&p.child_gens);
+        }
+        if p.lingering {
+            continue;
+        }
         for (factory, f) in g.child_factories.iter().enumerate() {
             if f.on_expiry {
                 // Every child generator is world space.
@@ -5528,10 +5581,12 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     g.detached_child_gens.extend(detached_child_gens);
     g.pending_expiry_spawns.extend(expiry_spawns);
     let mut index = 0;
-    g.particles.retain(|p| {
-        let dead = index < limit && expired(p);
+    g.particles.retain_mut(|p| {
+        let dead = index < limit && expired(&*p);
+        let lingers = dead && held(&*p);
         index += 1;
-        !dead
+        p.lingering |= lingers;
+        !dead || lingers
     });
 }
 
@@ -7397,6 +7452,7 @@ mod tests {
             parent_rotate_add: false,
             parent_scale_add: false,
             parent_life: false,
+            linger_for_children: false,
             batching_setup: false,
             parent_tex_coord: false,
             point_list_position: None,
@@ -9329,6 +9385,7 @@ mod tests {
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
+                lingering: false,
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
@@ -10578,6 +10635,7 @@ mod tests {
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
+            lingering: false,
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
@@ -10740,6 +10798,7 @@ mod tests {
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
+                lingering: false,
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
@@ -11942,6 +12001,7 @@ mod tests {
             osc: None,
             id: 0,
             child_gens: Vec::new(),
+            lingering: false,
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
@@ -13803,6 +13863,7 @@ mod tests {
             osc: None,
             id: 0,
             child_gens: Vec::new(),
+            lingering: false,
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
@@ -18148,6 +18209,114 @@ mod tests {
         let endless = anchored_child(&parent, cd);
         assert_eq!(endless.particles[0].life_frames, 30.0);
         assert!(endless.particles[0].osc.is_none());
+    }
+
+    fn parent_and_child_world(
+        mut pd: ParticleGeneratorDef,
+        cd: ParticleGeneratorDef,
+        origin: Option<RoutineOrigin>,
+    ) -> World {
+        pd.base_position = [0.0; 3];
+        let mut parent = live(pd, f32::MAX);
+        parent.origin_routine = origin;
+        prime(&mut parent);
+        parent.child_factories.push(child_factory_with(cd, false));
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(parent);
+        let mut world = child_test_world(sim);
+        tick_world(&mut world, ONE_FRAME_SECS); // the element and its child are born
+        world.resource_mut::<ParticleSimulator>().generators[0].stopped = true;
+        world
+    }
+
+    fn run_ticks(world: &mut World, ticks: usize) {
+        for _ in 0..ticks {
+            tick_world(world, ONE_FRAME_SECS);
+        }
+    }
+
+    // A dead parent element releases its child generator: the child elements finish their own
+    // life and no more are emitted, even for a continuous parent whose child had no window end.
+    #[test]
+    fn child_elements_outlive_the_parent_and_the_released_generator_emits_no_more() {
+        let mut pd = def(10.0, 1.0e9, 0);
+        pd.continuous = true;
+        let mut world = parent_and_child_world(pd, def(30.0, 5.0, 0), None);
+        run_ticks(&mut world, 12); // the parent element dies
+
+        let child_state = |world: &World| {
+            let child = &world.resource::<ParticleSimulator>().generators[1];
+            (child.elements_emitted, child.particles.len(), child.parent)
+        };
+        assert!(world.resource::<ParticleSimulator>().generators[0]
+            .particles
+            .is_empty());
+        let (emitted, live_elements, parent) = child_state(&world);
+        assert!(live_elements > 0);
+        assert_eq!(parent, None);
+        run_ticks(&mut world, 8);
+        let (later, still_live, _) = child_state(&world);
+        assert_eq!(later, emitted, "a released child emits no more");
+        assert_eq!(still_live, live_elements, "its elements live on");
+        run_ticks(&mut world, 30);
+        assert_eq!(child_state(&world).1, 0, "each ends at its own life");
+    }
+
+    // Op 0x01 bit 29 (ROM/338/71.DAT iro_/nul0): the dying element stays while its child elements
+    // live, and they get no new ones.
+    #[test]
+    fn lingering_element_stays_until_its_child_elements_are_gone() {
+        let mut pd = def(5.0, 1.0e9, 0);
+        pd.linger_for_children = true;
+        let mut world = parent_and_child_world(pd, def(20.0, 1.0e9, 0), None);
+        run_ticks(&mut world, 10);
+        {
+            let sim = world.resource::<ParticleSimulator>();
+            assert_eq!(sim.generators[0].particles.len(), 1);
+            assert!(sim.generators[0].particles[0].lingering);
+            assert_eq!(sim.generators[1].particles.len(), 1);
+            assert!(sim.generators[1].stopped);
+        }
+        run_ticks(&mut world, 20);
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(sim.generators[1].particles.is_empty());
+        assert!(sim.generators[0].particles.is_empty());
+    }
+
+    // The reference updates a 0x44 child of an endless element only at creation: its remaining
+    // life stays 0.
+    #[test]
+    fn child_of_an_endless_element_emits_only_its_creation_burst() {
+        let mut world = parent_and_child_world(def(0.0, 30.0, 0), def(30.0, 5.0, 0), None);
+        run_ticks(&mut world, 15);
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators[0].particles.len(), 1);
+        assert_eq!(sim.generators[1].elements_emitted, 1);
+    }
+
+    // Clearing an owner's routines takes the children its elements hold, and a zone change takes
+    // every generator, released children included.
+    #[test]
+    fn owner_clear_and_zone_change_leave_no_child_generator() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let origin = RoutineOrigin {
+            owner,
+            gen_id: *b"gn10",
+            routine: *b"open",
+        };
+        let mut world =
+            parent_and_child_world(def(60.0, 1.0e9, 0), def(30.0, 5.0, 0), Some(origin));
+        world
+            .resource_mut::<ParticleSimulator>()
+            .clear_owner_routines(owner);
+        tick_world(&mut world, ONE_FRAME_SECS);
+        assert_eq!(world.resource::<ParticleSimulator>().generators.len(), 1);
+
+        let mut world = parent_and_child_world(def(2.0, 1.0e9, 0), def(30.0, 5.0, 0), None);
+        run_ticks(&mut world, 3);
+        let mut sim = world.resource_mut::<ParticleSimulator>();
+        assert_eq!(sim.drain_entities().len(), 2);
+        assert!(sim.generators.is_empty());
     }
 
     // The weather transition fades a whole celestial set through its root generator. The

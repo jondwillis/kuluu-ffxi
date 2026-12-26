@@ -388,6 +388,10 @@ const RENDER_STATE_ZONE_PROJECTED: u16 = 0x0020;
 // generator (Cure's kr10) sets it; each element then keeps the generator frame it had at emission
 // (docs/parity-scorecard bead kuluu-next-dwfc.4.22 observation).
 const RENDER_STATE_BIRTH_FRAME: u16 = 0x0080;
+// The setup dword's 0x20000000, the high u16's 0x2000 here (op 0x01 bit 29). An expiring element of
+// such a generator stays while its child generators still hold live elements
+// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent death").
+const RENDER_STATE_LINGER_FOR_CHILDREN: u16 = 0x2000;
 
 // research/xim ParticleInitializers.kt read `followCamera` — orthogonal to the billboard-type bits
 // in the same word. The weat/ precipitation curtains ride it (La Theine's `~1ra` is cfg 0x0004:
@@ -1292,6 +1296,10 @@ pub struct ParticleGeneratorDef {
     // (same source). No shipped 0x99 or 0x9A exists.
     pub parent_life: bool,
 
+    // Op 0x01 bit 29: an expiring element stays while its child elements live (same source,
+    // "Parent death").
+    pub linger_for_children: bool,
+
     // sec2 0x56 BatchingSetup: one expectZero32 word — xim's apply sets the particle's
     // batched flag, which skips movement-orientation (research/xim ParticleInitializers.kt
     // BatchingSetup; Particle.kt applyMovementOrientation). Kept separate from `batched`:
@@ -1797,6 +1805,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) parent_rotate_add: bool,
     pub(crate) parent_scale_add: bool,
     pub(crate) parent_life: bool,
+    pub(crate) linger_for_children: bool,
     pub(crate) batching_setup: bool,
     pub(crate) parent_tex_coord: bool,
     pub(crate) point_list_updater: bool,
@@ -2037,6 +2046,7 @@ impl ParticleGeneratorDef {
             parent_rotate_add: s.parent_rotate_add,
             parent_scale_add: s.parent_scale_add,
             parent_life: s.parent_life,
+            linger_for_children: s.linger_for_children,
             batching_setup: s.batching_setup,
             parent_tex_coord: s.parent_tex_coord,
             point_list_updater: s.point_list_updater,
@@ -2210,6 +2220,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut parent_rotate_add = false;
     let mut parent_scale_add = false;
     let mut parent_life = false;
+    let mut linger_for_children = false;
     let mut batching_setup = false;
     let mut parent_tex_coord = false;
     let mut point_list_position = None;
@@ -2274,6 +2285,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 birth_frame = render_state & RENDER_STATE_BIRTH_FRAME != 0;
+                linger_for_children = render_state & RENDER_STATE_LINGER_FOR_CHILDREN != 0;
                 distortion_model_flag = render_state & RENDER_STATE_DISTORTION_MODEL != 0;
                 zone_projected_flag = render_state & RENDER_STATE_ZONE_PROJECTED != 0;
                 mesh_id = [
@@ -3490,6 +3502,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             parent_rotate_add,
             parent_scale_add,
             parent_life,
+            linger_for_children,
             batching_setup,
             parent_tex_coord,
             point_list_updater,
@@ -5790,6 +5803,24 @@ mod tests {
             .unwrap();
         assert!(!plain.parent_scale_add);
         assert!(!plain.parent_life);
+    }
+
+    // Op 0x01 bit 29 is bit 13 of the setup's second u16, the fourth byte of its payload.
+    #[test]
+    fn linger_for_children_is_read_from_setup_bit_29() {
+        const PAYLOAD_FOURTH_BYTE: usize = 4 + 3;
+        const BIT_29_IN_FOURTH_BYTE: u8 = 0x20;
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(!plain.linger_for_children);
+        let mut lingering = setup.clone();
+        lingering[PAYLOAD_FOURTH_BYTE] |= BIT_29_IN_FOURTH_BYTE;
+        let def = ParticleGeneratorDef::parse(&build(&lingering, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(def.linger_for_children);
     }
 
     // 0x56 BatchingSetup: one expectZero32 word (research/xim ParticleInitializers.kt

@@ -247,8 +247,9 @@ impl ChildPlace {
 }
 
 /// Refreshes one child generator from its parent, which this update already advanced. A child
-/// whose parent element is gone keeps its last anchor-free state and drains; if it sits in the
-/// parent generator's frame, it keeps following that generator.
+/// whose parent element is gone keeps its last anchor-free state, emits no more and drains; if it
+/// sits in the parent generator's frame, it keeps following that generator. A 0x44 child of an
+/// element that lingers at the end of its life (op 0x01 bit 29) also emits no more.
 pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f32) {
     let child = &sim.generators[index];
     let basis = child.vel_basis;
@@ -266,19 +267,23 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
     };
     let place = sim.generators.get(parent).and_then(|parent| {
         let p = parent.particles.iter().find(|p| p.id == id)?;
-        Some(ChildPlace::of(
+        let place = ChildPlace::of(
             parent,
             p,
             child.child_placement,
             child.def.parent_position_copy,
             basis,
             &sim.clock,
-        ))
+        );
+        Some((place, p.lingering))
     });
     let child = &mut sim.generators[index];
     child.frame_trail.advance(frames);
     match place {
-        Some(place) => child.take_place(&place),
+        Some((place, lingering)) => {
+            child.stopped |= lingering && child.child_placement == ChildPlacement::Generator;
+            child.take_place(&place);
+        }
         None => detach_child(Some(child)),
     }
 }
