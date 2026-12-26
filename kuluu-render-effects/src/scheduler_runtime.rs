@@ -3965,8 +3965,9 @@ pub fn apply_cutscene_actor_cues(
                     apply_actor_pose_cue(&mut state, id, cue);
                 }
             }
+            // The local player is included: its model variant is drawn like any other actor's.
             CutsceneCue::ActorFlag { target, flag, set } => {
-                if let Some(id) = moved(target) {
+                if let Some(id) = cutscene_actor_server_id(self_id, target) {
                     state.assign_event_flag(id, flag, set);
                 }
             }

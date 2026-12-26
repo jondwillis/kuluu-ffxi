@@ -420,6 +420,22 @@ pub(crate) fn npc_built_look(
     })
 }
 
+/// The motion set an actor's model is built with: true for the NPC set. An event model variant
+/// replaces the actor's own: variant 1 takes the NPC set and the others the player set. Only an
+/// equipped look of race 1 to 8 that is not mounted has both sets.
+/// Identified binary 30261102_0: the model build reads the effective variant (0x10087DC0) and
+/// loads the NPC motion DATs for variant 1 alone.
+fn drawn_npc_motion(look: EntityLook, mounted: bool, own: bool, event_variant: Option<u8>) -> bool {
+    match (event_variant, look) {
+        (Some(variant), EntityLook::Equipped { race, .. })
+            if !mounted && (1..=8).contains(&drawn_look_race(race)) =>
+        {
+            variant == 1
+        }
+        _ => own,
+    }
+}
+
 /// Loads the model for each ridden mount. Kept apart from
 /// [`dispatch_look_driven_models`] because a mount is not chosen by the rider's
 /// look at all — it is a separate actor whose model comes from the mount id.
@@ -517,6 +533,8 @@ pub fn dispatch_look_driven_models(
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
     global_dir: Option<Res<kuluu_render_gfx::action_assets::GlobalEffectDir>>,
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    cutscene: Option<Res<crate::cutscene_actor_state::CutsceneActorState>>,
+    mut event_variants: Local<std::collections::HashMap<u32, u8>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;
@@ -527,10 +545,15 @@ pub fn dispatch_look_driven_models(
     // A `LookComp` can be written after this system ran: it is not ordered against
     // `sync_entity_looks_system`. That write runs it again, or the load would wait for the next
     // publication. The gate keeps the unfiltered query cheap; mount changes need that query,
-    // since they move no `LookComp`.
-    if !state.dirty && q_written.is_empty() {
+    // since they move no `LookComp`. An event model variant moves neither.
+    let variants = cutscene
+        .as_deref()
+        .map(|cutscene| cutscene.event_model_variants())
+        .unwrap_or_default();
+    if !state.dirty && q_written.is_empty() && *event_variants == variants {
         return;
     }
+    *event_variants = variants;
 
     let _ = &settings;
     // An NPC `init` that builds a look calls file-0 routines; without that file the look itself still resolves.
@@ -586,7 +609,14 @@ pub fn dispatch_look_driven_models(
             continue;
         }
         let mounted = mounted_riders.contains(&we.id);
-        let (graph_size, npc_motion) = appearance_by_id.get(&we.id).copied().unwrap_or_default();
+        let (graph_size, own_npc_motion) =
+            appearance_by_id.get(&we.id).copied().unwrap_or_default();
+        let npc_motion = drawn_npc_motion(
+            look.0,
+            mounted,
+            own_npc_motion,
+            event_variants.get(&we.id).copied(),
+        );
         let signature = EntityModel {
             npc_motion,
             look: look.0,
@@ -678,7 +708,8 @@ pub fn dispatch_look_driven_models(
             if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
                 // The reference destroys the old model when the look changes and draws no model
                 // until the new one is built (docs/actor-appearance-rebuild-execution-20261213.json).
-                // A size, scale or seat change keeps the old model until its rebuild publishes.
+                // A size, scale, motion set or seat change keeps the old model until its rebuild
+                // publishes.
                 let look_changed = current_model.is_some_and(|before| before.look != look.0);
                 if let (true, Some(old_root)) = (look_changed, render_root) {
                     commands.entity(old_root.0).try_despawn();
@@ -1386,6 +1417,96 @@ mod tests {
                 size
             );
         }
+    }
+
+    #[test]
+    fn an_event_model_variant_picks_the_motion_set_of_a_race_1_to_8_look_only() {
+        let person = |race| EntityLook::Equipped {
+            face: 0,
+            race,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        for own in [false, true] {
+            assert_eq!(drawn_npc_motion(person(1), false, own, None), own);
+            assert!(drawn_npc_motion(person(8), false, own, Some(1)));
+            for variant in [0, 2, 3] {
+                assert!(!drawn_npc_motion(person(2), false, own, Some(variant)));
+            }
+            for (look, mounted) in [
+                (EntityLook::Standard { modelid: 5 }, false),
+                (person(29), false),
+                (person(1), true),
+            ] {
+                for variant in [0, 1] {
+                    assert_eq!(drawn_npc_motion(look, mounted, own, Some(variant)), own);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_event_model_variant_rebuilds_the_motion_set_until_0x96_or_the_event_end() {
+        use crate::cutscene_actor_state::CutsceneActorState;
+        use crate::ffxi_actor_render::{ActorSubject, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        use kuluu_snapshot::EventActorFlag;
+        let look = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let Some((mut app, _)) = pc_dispatch_app("pc-event-variant", look) else {
+            return;
+        };
+        app.init_resource::<CutsceneActorState>();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .char_flags
+            .npc_motion = true;
+        let requested = |app: &mut App| -> Vec<bool> {
+            app.update();
+            app.world_mut().resource_mut::<SceneState>().dirty = false;
+            app.world_mut()
+                .resource_mut::<Messages<LoadActorRequest>>()
+                .drain()
+                .filter_map(|request| match request.subject {
+                    ActorSubject::Pc { npc_motion, .. } => Some(npc_motion),
+                    _ => None,
+                })
+                .collect()
+        };
+        let model_mode = |app: &mut App, set: bool| {
+            app.world_mut()
+                .resource_mut::<CutsceneActorState>()
+                .assign_event_flag(1, EventActorFlag::ModelMode, set);
+        };
+        assert_eq!(requested(&mut app), [true]);
+        model_mode(&mut app, true);
+        assert_eq!(requested(&mut app), [false], "0x95 variant 0");
+        model_mode(&mut app, true);
+        assert!(requested(&mut app).is_empty(), "0x95 variant 0 again");
+        model_mode(&mut app, false);
+        assert_eq!(requested(&mut app), [true], "0x96");
+        model_mode(&mut app, true);
+        assert_eq!(requested(&mut app), [false]);
+        *app.world_mut().resource_mut::<CutsceneActorState>() = CutsceneActorState::default();
+        assert_eq!(requested(&mut app), [true], "event end");
     }
 
     #[test]
