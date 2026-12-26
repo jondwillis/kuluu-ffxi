@@ -3,16 +3,16 @@
 //!
 //! While the snapshot's frame is the Layout placement level, this module keeps
 //! the placement cursor and draws the blue cell grid on the floor. At the
-//! cursor it draws a bright, translucent copy of the furnishing's model, the
-//! footprint's cell lines and a facing arrow. Rearrange draws the footprint as
+//! cursor it draws a bright, translucent copy of the furnishing's model and the
+//! footprint's cell lines. Rearrange draws the footprint as
 //! red cells while it is over the furnishing's old cell. The cell lines and
-//! the arrow draw over every model; the floor grid does not. The module moves
+//! the cursor mark draw over every model; the floor grid does not. The module moves
 //! the Layout camera so the cursor stays at the frame centre. The dialog input
 //! owner steps the cursor and sends the placement; the session owns the
 //! levels and the packets. Placed furniture is drawn without this plugin.
 
 use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
+use bevy::mesh::{MeshVertexBufferLayoutRef, PrimitiveTopology};
 use bevy::pbr::{
     ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline,
     MaterialPlugin,
@@ -80,7 +80,6 @@ const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 const OLD_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
 /// The outlines of the slot under the cursor, redder than the old cell's.
 const WALL_CURSOR_TINT: LinearRgba = LinearRgba::new(1.0, 0.25, 0.25, 0.9);
-const ARROW_TINT: LinearRgba = LinearRgba::new(1.0, 0.8, 0.8, 0.7);
 
 /// The preview model's tint over its lit colour, and its opacity. The
 /// reference preview was much brighter than the placed model and showed the
@@ -199,12 +198,15 @@ impl MogLayoutCursor {
         self.object
     }
 
-    /// Where the cursor mark stands: over the selected furnishing, or over the
-    /// wall slot a wall furnishing moves to. The floor grid draws none
-    /// (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
+    /// Where the cursor mark stands: over the selected furnishing, over the
+    /// footprint of the one being placed, or over the wall slot a wall
+    /// furnishing moves to.
     pub fn marker(&self) -> Option<Vec3> {
         let [x, y, z] = if let Some(wall) = &self.wall {
             ffxi_dat::furnishing::wall_position(wall.room_model, self.floor, wall.slot)?
+        } else if let Some(footprint) = self.footprint {
+            let (centre, _) = footprint_on_floor(self.floor, footprint)?;
+            return Some(centre + Vec3::Y * (CURSOR_MARK_HEIGHT - LIFT));
         } else {
             self.edit.is_none().then_some(())?;
             let (_, object) = self
@@ -536,8 +538,6 @@ enum LayoutPart {
     /// The footprint as separate red cells, shown instead of [`Self::Cells`]
     /// while the footprint is over the furnishing's old cell.
     RedCells,
-    /// The facing arrow, drawn over everything.
-    Arrow,
     /// The outlines round the wall slot under the cursor.
     WallFrame,
     /// The outlines of a wall slot the cursor is not on, one for the slot of
@@ -666,20 +666,6 @@ fn wall_frame_pose(floor: u8, slot: u8, [x, y, z]: [f32; 3]) -> Transform {
     Transform::from_xyz(x, centre, -z).with_rotation(Quat::from_rotation_y(yaw))
 }
 
-/// A flat triangle that points south, Bevy +Z.
-fn arrow_mesh() -> Mesh {
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    )
-    .with_inserted_attribute(
-        Mesh::ATTRIBUTE_POSITION,
-        vec![[-0.15, 0.0, -0.12], [0.15, 0.0, -0.12], [0.0, 0.0, 0.22]],
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0, 1.0, 0.0]; 3])
-    .with_inserted_indices(Indices::U16(vec![0, 2, 1]))
-}
-
 fn overlay_material(tint: LinearRgba) -> StandardMaterial {
     StandardMaterial {
         base_color: Color::LinearRgba(tint),
@@ -803,8 +789,7 @@ fn draw_layout_grid(
     for (entity, part, mut transform, mut visibility, shape) in &mut parts {
         let want_shape = match (part, placing) {
             (LayoutPart::Grid, _) => PartShape(cursor.floor as i8, 0),
-            (LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _)
-            | (_, None) => *shape,
+            (LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _) | (_, None) => *shape,
             (_, Some(footprint)) => PartShape(footprint.width, footprint.depth),
         };
         if placing.is_some() && *shape != want_shape {
@@ -812,7 +797,7 @@ fn draw_layout_grid(
                 LayoutPart::Grid => grid_mesh(cursor.floor),
                 LayoutPart::Cells => Some(cell_lines_mesh(want_shape.0, want_shape.1)),
                 LayoutPart::RedCells => Some(cell_squares_mesh(want_shape.0, want_shape.1)),
-                LayoutPart::Arrow | LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
+                LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
             };
             if let Some(mesh) = mesh {
                 commands
@@ -825,7 +810,6 @@ fn draw_layout_grid(
             LayoutPart::Grid => placing.map(|_| Transform::IDENTITY),
             LayoutPart::Cells => at_footprint().filter(|_| !over_old),
             LayoutPart::RedCells => at_footprint().filter(|_| over_old),
-            LayoutPart::Arrow => at_footprint(),
             LayoutPart::WallFrame => cursor
                 .wall
                 .as_ref()
@@ -882,7 +866,6 @@ fn spawn_parts(
             OLD_CELL_TINT,
             cell_squares_mesh(width, depth),
         ),
-        (LayoutPart::Arrow, ARROW_TINT, arrow_mesh()),
     ] {
         commands.spawn((
             part,
@@ -1159,6 +1142,15 @@ mod tests {
         };
         assert!(blocked(clear, &[placed]));
         assert!(!blocked(step(clear, 0, -4), &[placed]));
+    }
+
+    #[test]
+    fn the_mark_stands_over_the_furnishing_being_placed() {
+        let cursor = rearranging(1);
+        let at = cursor.marker().expect("a mark");
+        let (centre, _) = footprint_on_floor(0, cursor.footprint.unwrap()).unwrap();
+        assert_eq!((at.x, at.z), (centre.x, centre.z));
+        assert!((at.y - CURSOR_MARK_HEIGHT).abs() < 1e-6, "{}", at.y);
     }
 
     #[test]
