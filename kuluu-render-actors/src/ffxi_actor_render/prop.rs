@@ -13,6 +13,7 @@ use ffxi_dat::furnishing::{mannequin_drawn_race, mannequin_pose_clip};
 use kuluu_snapshot::EntityLook;
 
 use super::*;
+use crate::scene::StandingCameraLocator;
 
 /// A prop model that is being read.
 #[derive(Component)]
@@ -123,7 +124,8 @@ pub struct PropActorAssets<'w> {
     images: ResMut<'w, Assets<Image>>,
 }
 
-/// Draws each prop model once it has been read.
+/// Draws each prop model once it has been read, and gives its owner the
+/// skeleton's standing camera point.
 pub fn spawn_prop_actors(
     mut commands: Commands,
     mut pending: Query<(Entity, &mut PropActorLoad)>,
@@ -155,6 +157,9 @@ pub fn spawn_prop_actors(
             1.0,
             settings.texture_quality(),
         );
+        commands
+            .entity(owner)
+            .insert(StandingCameraLocator::from_skeleton(&loaded.skeleton, 1.0));
         // The owner's transform already turns DAT space into world space.
         commands
             .entity(actor)
@@ -176,6 +181,27 @@ mod tests {
     use super::*;
 
     const ELVAAN_MALE: u8 = 3;
+
+    /// The recorded mannequin had a zero race byte, and its Equip view looked
+    /// half way up the Hume male standing camera point. Skips without an
+    /// install.
+    #[test]
+    fn a_mannequin_with_no_race_loads_as_a_hume_male() {
+        let Ok(root) = DatRoot::from_env() else {
+            return;
+        };
+        let look = kuluu_snapshot::Mannequin {
+            race: 0,
+            pose: 0,
+            look: [0; 9],
+        };
+        let loaded = load_mannequin(&root, look).expect("installed mannequin");
+        let rise = StandingCameraLocator::from_skeleton(&loaded.skeleton, 1.0).rise;
+        assert!(
+            rise.is_some_and(|rise| (rise - 1.81).abs() < 1e-3),
+            "{rise:?}"
+        );
+    }
 
     /// Skips without an install, as the other DAT tests of this crate do.
     #[test]

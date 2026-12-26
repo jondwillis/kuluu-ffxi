@@ -264,6 +264,17 @@ fn cell(placement: &FurnishingPlacement) -> FurnishingCell {
     }
 }
 
+/// How far over its floor cell the reference stands a mannequin: its logged
+/// Equip look point (1.16) less half the Hume male standing camera point, and
+/// the gap under the feet in the frame of the same run
+/// (docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json).
+/// Seen once; what sets it in the reference was not found.
+const MANNEQUIN_STAND_HEIGHT: f32 = 0.255;
+
+fn stood(placed: Transform) -> Transform {
+    placed.with_translation(placed.translation + Vec3::Y * MANNEQUIN_STAND_HEIGHT)
+}
+
 /// The transform and model file of the plant in `placement`, or `None` when it
 /// is no flowerpot or its stage draws no plant.
 fn plant_transform(
@@ -313,6 +324,11 @@ fn sync_placed_furniture(
         let Some((transform, file_id, solid)) = placed_furnishing(&table, room_model, &placement)
         else {
             continue;
+        };
+        let transform = if placement.mannequin.is_some() {
+            stood(transform)
+        } else {
+            transform
         };
         let mut furniture = commands.spawn((
             PlacedFurniture(placement),
