@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w715",
+ "beads": ["kuluu-next-2abi", "kuluu-next-zdd.141", "kuluu-next-fk50.208"],
+ "method": "Static read of the pinned reference (pin 4cb22de1, game 30261102_0, build/reference-november/generated, FFXiMain.unpacked.dll sha256 9ffe724c...), DAT data of game 30261102_0, and the stored frames of implement-084c-w711. No client was launched and nothing was compiled.",
+ "silhouette_camera": {
+  "light_direction": {
+   "source": "Unit vector toward the light. An actor state gives straight up. Otherwise the actor's strongest light: a point light in range (score 1 / (squared distance x attenuation)) wins over the area's directional light, whose score is 0.001. A point light gives light position minus actor position.",
+   "below": "A light below the actor is replaced by (0.45, 0.9 up, 0).",
+   "clamp": "When the elevation is under pi/3, the height becomes sin(pi/3) times the horizontal length, so the direction settles at 40.9 degrees. A steeper light keeps its direction.",
+   "easing": "0.04 per tick on the raw and on the clamped vector.",
+   "addresses": ["0x10033EA0", "0x100CC2EA", "0x100CB4E0"],
+   "kuluu": "Already equal. The two constants named on the Bead in kuluu-render-gfx/src/sun_moon.rs had no caller."
+  },
+  "camera": "12 x mss from the feet, on the side AWAY from the light: eye = feet - 12 x mss x (unit vector toward the light), field of view pi/16, aspect 1, looking at the feet. The camera is under the ground and looks up along the light.",
+  "camera_addresses": ["0x100CC4F8 (factor -12.0 at 0x10332384)", "0x100CC539 (right-handed look-at)", "0x100339EE (right-handed perspective)"],
+  "handedness_check": "The ground mapping at 0x10187270 takes u = x*dz - z*dx, with d the horizontal unit vector toward the light. The look-at right axis for an eye under the ground is (dz, 0, -dx), the same function. An eye on the light's side would mirror u.",
+  "effect": "A point at height h draws at h*cos(e) * 1.015 * D / (D + h*sin(e)), D = 12 x mss. Kuluu had the camera on the light's side, so it drew D / (D - h*sin(e)): longer and wider, more so with height.",
+  "computed_yalms": {
+   "body": "box 1.8 high, 0.9 wide, 0.5 deep (nominal, not a measured model box)",
+   "columns": ["elevation_deg", "kuluu_before", "rule", "ratio"],
+   "rows": [[40.9, 1.467, 1.306, 1.124], [60, 1.012, 0.833, 1.216], [70, 0.718, 0.553, 1.298], [80, 0.380, 0.273, 1.393], [90, 0, 0, null]]
+  },
+  "stored_frames": {
+   "bastok_4_10": "zz.png: 172 px and 194 px, ratio 1.128 (w711). The head is wider in Kuluu too, by about the same ratio, which a change of light direction cannot give.",
+   "bastok_5_36": "l2_ref.png and l2_kuluu.png at one scale: heel to head end 153 px and 173 px, ratio 1.13. The w711 reading 'the two ends are equal' does not hold.",
+   "selbina_20_18": "6 to 8 percent (w711); foreshortened along the view, not recomputed"
+  }
+ },
+ "map_cell": {
+  "rule": [
+   "s = 512 * divisor / 2560 map pixels per yalm; Kuluu's row size is 2560 / divisor.",
+   "px = trunc(x * s + 0.5) - x_offset and py = -trunc(north * s + 0.5) - y_offset, both 16-bit integers.",
+   "column = 'A' + (px - 16) / 32 and row = 1 + (py - 16) / 32, both with integer division toward zero.",
+   "No clamp. A position off the sheet gives a label outside A-O and 1-15."
+  ],
+  "addresses": ["0x101F8C10", "0x101F8B00", "0x101F8B80", "0x101F8BD0"],
+  "kuluu_before": "floor of the continuous coordinate with the offset 0.5 folded in. That equals the rule for x east of 0 and for positions south of 0. North of 0 and west of 0 every edge is one map pixel off.",
+  "kuluu_difference_kept": "Kuluu still clamps to A-O and 1-15.",
+  "columns": ["zone", "x", "north", "reference px", "reference py", "reference cell", "kuluu cell before"],
+  "table": [
+   [248, 17.752, 59.993, 270, 240, "H-8", "H-7"],
+   [248, 17.752, 60.6, 270, 240, "H-8", "H-7"],
+   [248, 17.752, 60.65, 270, 239, "H-7", "H-7"],
+   [230, -61.8, 40.6, 240, 240, "H-8", "G-7"],
+   [230, -61.9, 40.7, 239, 239, "G-7", "G-7"],
+   [111, -87.4, 82.4, 240, 240, "H-8", "G-7"],
+   [111, -87.6, 82.6, 239, 239, "G-7", "G-7"]
+  ],
+  "live": "H-8 at the first point in the reference frame s19_ref.png; H-7 in s19_kuluu.png. The other points are computed only."
+ },
+ "point_light_fade": {
+  "light": "Selbina generator pl03 (file 348, t_se/mode/pl), a point light at (22.88, -8.88, 10.4), colour 108 58 8, range 6, theta 8. It lights the ground and the post at the house.",
+  "clock": "Its theta track ktpl is 8 from day fraction 0.765 to 0.255, so the lamp is on at 20:18 in both clients. The clock is not the cause.",
+  "rule": [
+   "A point light is a particle element and runs its section 3 updaters. All seven Selbina lights hold 0x2E with near 30 and far 50.",
+   "0x2E and 0x48 multiply the element's fade factor by the camera-distance fade. For a light the distance is the camera distance alone, with no bounding radius.",
+   "Each drawn frame theta = max(track or authored theta, 0) x theta multiplier x fade factor, and attenuation = 1 / theta. Theta 0 gives colour 0 and attenuation 1. The range does not change."
+  ],
+  "addresses": ["0x1004B052", "0x100563E0", "0x10056400", "0x10179B00"],
+  "at_the_pose": "The player is 50.2 yalms from pl03 and the chase camera behind the player is 54 to 57, past far. The fade is 0, so the reference draws no pool.",
+  "kuluu_before": "The light parser did not read 0x2E or 0x48 and the scene feed had no camera distance.",
+  "not_copied": "An element with fade 0 is not drawn, so its light keeps the values of its last drawn frame. On a walk these are near 0. After a warp inside one zone the reference could keep a lit pool until the camera returns. Code only; not observed."
+ }
+}
