@@ -11600,10 +11600,10 @@
    "family": "world-render",
    "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Zone 273 Woh Gates. Reference emits no tps1 or tsb0 element at this pose and draws gr00; Kuluu 839504a3c draws tps1 5 and tsb0 32 and no gr00. Kuluu 85b1cd17b draws the same tps1 and tsb0, so the stage did not cause it. Still frames look alike.",
+   "reason_class": "needs-fix",
+   "reason": "Zone 273. At this pose the reference (4cb22de1) emits no tps1 or tsb0 for 60 s and draws gr00 1; Kuluu e7d827663 emits tps1 4-5, tsb0 27-32 and no gr00. Not a phase or distance limit: the reference emits both at 15 yalm either side and when the camera alone is turned at this pose, so it gates them on camera pose by an unidentified rule. gr00 differs at all three poses.",
    "bead": "kuluu-next-dwfc.4.33",
-   "evidence": "artifacts/implement-084c-w555/census/pz-tps1.json",
+   "evidence": "artifacts/implement-084c-w656/census/base.json",
    "identity": "november"
   },
   {
