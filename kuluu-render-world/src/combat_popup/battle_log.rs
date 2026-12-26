@@ -28,7 +28,7 @@ use kuluu_snapshot::{BattleResultTag, ViewerEvent};
 use kuluu_render_core::components::WorldEntity;
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_effects::scheduler_runtime::{
-    tick_active_schedulers, ActiveSchedulers, SchedulerStageEvent,
+    tick_active_schedulers, ActiveSchedulers, SchedulerStageEvent, SwinglessRounds,
 };
 
 /// Holds tagged battle-log lines until the caster's damage callback. Baseline profile.
@@ -65,6 +65,8 @@ struct HeldAction {
     action: u32,
     results: VecDeque<HeldResult>,
     deadline: f32,
+    /// A basic attack, whose results one swing each would print.
+    swings: bool,
     /// The caster's routine has run a stage since the packet arrived, so its teardown is
     /// this action's teardown.
     armed: bool,
@@ -98,6 +100,7 @@ impl HeldBattleLog {
                     action: tag.action,
                     results: VecDeque::new(),
                     deadline: now + super::callback_wait(tag.action_kind),
+                    swings: tag.action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
                     armed: false,
                 });
                 self.newest.insert(tag.actor_id, tag.action);
@@ -157,6 +160,23 @@ impl HeldBattleLog {
         };
         queue.retain_mut(|action| {
             if !action.armed {
+                return true;
+            }
+            out.extend(action.results.drain(..).flat_map(|r| r.seqs));
+            false
+        });
+        if queue.is_empty() {
+            self.actors.remove(&actor_id);
+        }
+    }
+
+    /// The attacker drew no swing: its held basic attacks print now ([`SwinglessRounds`]).
+    fn flush_swings(&mut self, actor_id: u32, out: &mut Vec<u64>) {
+        let Some(queue) = self.actors.get_mut(&actor_id) else {
+            return;
+        };
+        queue.retain_mut(|action| {
+            if !action.swings {
                 return true;
             }
             out.extend(action.results.drain(..).flat_map(|r| r.seqs));
@@ -266,6 +286,7 @@ fn release_battle_log(
     mut stages: MessageReader<SchedulerStageEvent>,
     scene: SceneActors,
     mut held: ResMut<HeldBattleLog>,
+    swingless: Option<Res<SwinglessRounds>>,
     mut state: ResMut<SceneState>,
     mut last_event: Local<u64>,
 ) {
@@ -292,6 +313,9 @@ fn release_battle_log(
     });
 
     let mut hits = Vec::new();
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
+        held.flush_swings(actor_id, &mut hits);
+    }
     for ev in stages.read() {
         let Ok((_, actor, _)) = scene.actors.get(ev.actor) else {
             continue;

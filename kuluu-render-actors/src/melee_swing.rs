@@ -152,6 +152,23 @@ pub fn bearing_sector(to_target: Vec3, heading_rad: f32) -> usize {
         .rem_euclid(BEARING_ROUTINES.len() as f32) as usize
 }
 
+/// The `atk0` stage that draws a standing swing and starts it. Only this draw is skipped for an
+/// actor with a blocking routine; the eight-way draw ([`StageKind::BearingSwing`]) has no such
+/// test (FFXiMain.dll 30261102_0, VA 0x1005A95E against VA 0x1005AA0F).
+const STANDING_SWING_PICK_OPCODE: u8 = 0x24;
+
+/// Whether a model's voice routine picks its swing with the standing draw.
+pub fn draws_standing_swing(routines: &HashMap<DatId, Scheduler>) -> bool {
+    routines
+        .get(&DatId::from_name(b"atk0"))
+        .is_some_and(|voice| {
+            voice
+                .stages
+                .iter()
+                .any(|t| t.stage.raw_type == STANDING_SWING_PICK_OPCODE)
+        })
+}
+
 /// The `ati?` routine an eight-way model names for `sector`, or `None` for a model that does not pick by
 /// bearing. A sector routine links one swing routine, or several in a random block, of which one is drawn
 /// without memory of the last.
@@ -252,6 +269,7 @@ fn swing_limb_prefix(animation: ffxi_proto::melee::AttackAnimation) -> Option<[u
 pub struct MeleeTravel {
     answered: std::collections::VecDeque<(u64, actor_state::Direction)>,
     swings: std::collections::VecDeque<(u64, [u8; 4])>,
+    swingless: std::collections::VecDeque<(u64, bool)>,
     last_swing: std::collections::HashMap<u32, [u8; 4]>,
 }
 
@@ -285,6 +303,28 @@ impl MeleeTravel {
             self.swings.pop_front();
         }
         routine
+    }
+
+    /// Whether the melee start plays no swing: answered on first sight and replayed, so the pose
+    /// pass and the dispatch agree even when the blocking routine ends between them.
+    pub fn swingless_for_event(
+        &mut self,
+        event_index: u64,
+        blocked: impl FnOnce() -> bool,
+    ) -> bool {
+        if let Some((_, swingless)) = self
+            .swingless
+            .iter()
+            .find(|(index, _)| *index == event_index)
+        {
+            return *swingless;
+        }
+        let swingless = blocked();
+        self.swingless.push_back((event_index, swingless));
+        while self.swingless.len() > EVENT_LOG_CAP {
+            self.swingless.pop_front();
+        }
+        swingless
     }
 
     /// Forgets the last swing of every actor `present` rejects. The reference keeps it on the actor object,
@@ -508,6 +548,14 @@ mod tests {
             Direction::Left,
             "a different start classifies on its own samples"
         );
+    }
+
+    #[test]
+    fn one_melee_start_gets_one_swingless_answer() {
+        let mut memo = MeleeTravel::default();
+        assert!(memo.swingless_for_event(7, || true));
+        assert!(memo.swingless_for_event(7, || false), "replayed");
+        assert!(!memo.swingless_for_event(8, || false));
     }
 
     #[test]
