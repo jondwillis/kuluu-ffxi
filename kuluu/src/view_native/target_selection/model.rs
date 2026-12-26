@@ -421,6 +421,56 @@ mod tests {
         );
     }
 
+    /// Port Bastok, player at (52, -223.5) with heading 192, a second PC on
+    /// that spot and the Ancestry Moogle 2.5 yalms straight beyond. The chase
+    /// camera stands exactly behind, so both key zero, and a strict step from
+    /// either side reaches only the earlier roster entry.
+    #[test]
+    fn an_actor_straight_behind_a_pc_on_the_player_spot_shares_its_key() {
+        const SELF: u32 = 13;
+        const SECOND_PC: u32 = 20;
+        const MOOGLE: u32 = 17_744_239;
+        const OPOSSUM: u32 = 17_744_184;
+        const MOCORHO: u32 = 17_743_941;
+        const DIST: f32 = 4.0;
+        const PITCH: f32 = 0.359;
+        let at = |id, kind, x, y| {
+            let mut e = actor(id, kind, x, y);
+            e.pos.z = 8.5;
+            e
+        };
+        let entities = vec![
+            at(SELF, EntityKind::Pc, 52.0, -223.5),
+            at(SECOND_PC, EntityKind::Pc, 52.0, -223.5),
+            at(MOOGLE, EntityKind::Npc, 52.0, -221.0),
+            at(OPOSSUM, EntityKind::Npc, 42.141, -183.762),
+            at(MOCORHO, EntityKind::Npc, 73.079, -183.717),
+        ];
+        let anchor = kuluu_render::ffxi_to_bevy(entities[0].pos) + Vec3::Y;
+        let yaw = kuluu_render::yaw_for_heading(192);
+        let eye = anchor
+            + Vec3::new(yaw.sin(), 0.0, yaw.cos()) * (DIST * PITCH.cos())
+            + Vec3::Y * (DIST * PITCH.sin());
+        let everywhere = |_: Vec3| true;
+        let pose = Transform::from_translation(eye).looking_at(anchor, Vec3::Y);
+        let cam = CycleCamera::new(&pose, FOCAL, &everywhere);
+        let key = |i: usize| cam.key(kuluu_render::ffxi_to_bevy(entities[i].pos));
+        assert_eq!(key(1), key(2));
+        assert!(tab_cycle_order(&entities, Some(SELF), &cam).contains(&MOOGLE));
+        let forward = |from| {
+            tab_cycle_step(
+                &entities,
+                Some(SELF),
+                Some(from),
+                &cam,
+                CycleDirection::Forward,
+                || None,
+            )
+        };
+        assert_eq!(forward(OPOSSUM), Some(SECOND_PC));
+        assert_eq!(forward(SECOND_PC), Some(MOCORHO));
+    }
+
     #[test]
     fn no_current_target_uses_the_first_press_pick() {
         let entities = vec![mob(1, 0.0, 10.0)];
