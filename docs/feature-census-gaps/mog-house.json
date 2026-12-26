@@ -376,6 +376,76 @@
     "fixture_group": "mog-house-furnished",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: start cell of a furnishing placed from storage beside a selected furnishing, and the selection after Enter",
+   "basis": "The reference footprint starts beside the previously selected bed and the new item stays selected; Kuluu starts at the room centre and returns the cursor to the bed. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
+   "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Select the bed, place the mannequin from Mog Safe, press Enter; compare the first cell and the final selection.",
+   "owner_bead": "kuluu-next-ngpag",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: shape and place of the arrow over a carried mannequin",
+   "basis": "The reference draws a greyed diamond-and-chevron arrow above the figure; Kuluu draws a pale triangle that covers it. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
+   "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Rearrange the mannequin and compare the arrow.",
+   "owner_bead": "kuluu-next-s2jxw",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: floor cells that the placement grid covers while a mannequin is carried",
+   "basis": "The reference leaves out a floor area that Kuluu grids. The cause is not known; the door area is a candidate only. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
+   "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Carry a Galka mannequin two cells and compare the gridded cells.",
+   "owner_bead": "kuluu-next-y5etk",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: brightness pulse of a selected or carried mannequin",
+   "basis": "The reference pulses the figure with a period of about 1.1 s while it is selected or carried; Kuluu draws it constant. A carried bed did not pulse. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
+   "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Take a 2 s burst with the mannequin selected and one with it carried; compare period and amplitude.",
+   "owner_bead": "kuluu-next-z8u8m",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: round shadow under the hovering Moogle over the carpet",
+   "basis": "The reference draws a soft round shadow under the Moogle in Layout views; Kuluu draws none there. Static reading (implement-d433-w142) does not explain it. Seen in both clients 2026-12-26 by implement-d433-w138 (Kuluu 49b0ccd60, reference pin 4cb22de1, game 30261102_0). That session's record docs/mannequin-carry-shadow-live-check-implement-d433-w138-20261226.json and its frames were not on the hub when this gap was filed, so no row was scored from them.",
+   "reachability": "Own Mog House, a mannequin (item 260) in Mog Safe and a bed placed; --timing capture in both clients with the same camera. Open Layout with the Moogle over the carpet; read reference actor+0x17C and global 0x1045C92A in Layout and in the chase view, then compare frames.",
+   "owner_bead": "kuluu-next-6dcx6",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

@@ -481,6 +481,36 @@
     "fixture_group": "solo-field",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: completed walk loops per yalm over a steady 10 yalm walk on an unloaded host",
+   "basis": "Paired run 2026-12-26 (implement-d433-w143, Kuluu aa9ed67c1, pin 4cb22de1): walk keys per yalm 17.9 in the reference and 16.9 in Kuluu at 29 samples/s, 15.8 on a loaded host. The trace samples once per drawn update, so the cause is not established. The matched row covers position, mean speed and gait.",
+   "reachability": "The patrol NPC of the w143 run, both clients with --timing on a quiet host; count completed wlk0 loops from motion_trace transitions times the loop length per yalm. If Kuluu is over 5 percent low, compare normalized_speed per frame.",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: walk entry phase, run playback, and the first pose after a look change, zone entry and cutscene handoff",
+   "basis": "The w143 paired run lists these as not tested. Kuluu has unit tests for lifecycle and omission only; no live comparison of either client is recorded.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after spawn, after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
   }
  ]
 }
