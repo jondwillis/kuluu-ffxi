@@ -1,0 +1,29 @@
+{
+  "schema": "kuluu.paired-trial.v1",
+  "date": "2026-12-25",
+  "actor": "implement-d433-w62",
+  "beads": ["kuluu-next-vxne.13"],
+  "identities": {
+    "reference": "stored half: docs/chat-row-slide-timing-paired-implement-d433-w3-20261225.json (pin 4cb22de1)",
+    "kuluu": "d58be4bf0, baseline menu, --timing, Surveythrn, shared xi-trial, West Ronfaure !pos -426 -50 375 100, launch defaults",
+    "host": "Mac mini, quiet hold, no cargo or rustc; 1-minute load 4.8 to 6.8 (macOS photoanalysisd was busy)"
+  },
+  "method": "Lines: 8 '!where' GM commands on the agent socket, 2.2 s apart, one row each, no input line. Kuluu key-drive burst 30 fps, 50 s. Edge of the log box in crop x 500-900, y 540-695, line_magick.py, then the w3 steps.py.",
+  "takes": {
+    "where1": {"achieved_fps": 28.5, "used": true},
+    "where2": {"achieved_fps": 27.93, "used": false, "why": "under the 28 FPS limit"},
+    "where3": {"achieved_fps": 28.04, "used": true}
+  },
+  "one_row_seconds": {
+    "growth": {"reference": {"n": 8, "min": 0.21, "median": 0.236, "max": 0.255}, "kuluu": {"n": 14, "min": 0.217, "median": 0.2495, "max": 0.26}},
+    "shrink": {"reference": {"n": 10, "min": 0.21, "median": 0.232, "max": 0.256}, "kuluu": {"n": 12, "min": 0.219, "median": 0.2375, "max": 0.256}}
+  },
+  "row_px": 16,
+  "score": {
+    "rule": "10 percent of the reference median plus one frame: growth 0.180 to 0.292 s, shrink 0.176 to 0.288 s; n of 5 or more.",
+    "Chat log: a new line slides a shown log open by one row, about 0.25 s": "matched",
+    "Chat log: a one-row idle shrink step slides, about 0.25 s": "matched"
+  },
+  "evidence": "artifacts/implement-d433-w62/a3/",
+  "golden": "none: timing"
+}

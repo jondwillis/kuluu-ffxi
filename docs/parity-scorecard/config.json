@@ -3560,6 +3560,25 @@
    "bead": "kuluu-next-no2u",
    "evidence": "docs/observation-readings-kuluu-check-implement-084c-w495-20261225.json",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: right-button drag release: turn and tilt go on and stop at the reference frame (Type 1 both axes, Type 2 turn)",
+   "status": "matched",
+   "reason": "Kuluu d58be4bf0: median change and first and last changed frames inside 10 percent and 3 frames.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 vertical right-drag tilt stops at the release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference stops at release (0.659 rad, last change frame 33). Kuluu goes on to frame 44 and tilts 0.735 rad.",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "docs/mouse-cam-right-drag-release-pitch-paired-implement-d433-w62-20261225.json",
+   "identity": "november"
   }
  ]
 }
