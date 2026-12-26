@@ -670,11 +670,17 @@ pub fn sync_entities_system(
         };
         let mounted = queries.mounted.get(rider_e).unwrap_or(false);
         let riding = snap.mount_of(wire).is_some();
-        if mounted && !riding {
+        // The rider keeps its mounted anchor height while its dismount routine runs.
+        let raised = riding
+            || queries
+                .departures
+                .as_deref()
+                .is_some_and(|departures| departures.rider_raised(wire.id));
+        if mounted && !raised {
             commands
                 .entity(rider_e)
                 .remove::<kuluu_render_core::components::MountedRider>();
-        } else if riding && !mounted {
+        } else if raised && !mounted {
             commands
                 .entity(rider_e)
                 .insert(kuluu_render_core::components::MountedRider);
@@ -1391,7 +1397,7 @@ mod tests {
     }
 
     #[test]
-    fn a_remount_shows_the_hidden_departing_mount() {
+    fn a_dismounting_rider_keeps_its_anchor_and_a_remount_shows_the_mount() {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<EntityTable>()
@@ -1417,13 +1423,23 @@ mod tests {
             scene.dirty = true;
             app.update();
         };
+        let raised = |app: &App| {
+            let rider = app.world().resource::<TrackedEntities>().by_id[&17];
+            app.world()
+                .get::<kuluu_render_core::components::MountedRider>(rider)
+                .is_some()
+        };
         for _ in 0..2 {
             publish(&mut app, Some(chocobo));
         }
+        assert!(raised(&app));
+
         app.world_mut()
             .resource_mut::<crate::mount_departure::MountDepartures>()
             .begin(17, chocobo);
         publish(&mut app, None);
+        assert!(raised(&app), "the dismount routine holds the anchor");
+
         let mount = app.world().resource::<TrackedEntities>().by_id[&mount_actor_id(17)];
         app.world_mut().entity_mut(mount).insert(Visibility::Hidden);
         app.world_mut()
@@ -1434,6 +1450,9 @@ mod tests {
             app.world().get::<Visibility>(mount),
             Some(&Visibility::default())
         );
+
+        publish(&mut app, None);
+        assert!(!raised(&app), "no departure lowers the anchor at once");
     }
 
     #[test]

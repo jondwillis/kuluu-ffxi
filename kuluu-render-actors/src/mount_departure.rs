@@ -8,11 +8,15 @@
 //!   step, run and fade stages come from those schedulers.
 //! * The chocobo is released from its rider and travels along its heading. It fades out over
 //!   the actor fade stage of its routine and then stops drawing.
+//! * The rider keeps its mounted anchor height, for the nameplate and target arrow, until its
+//!   own routine ends ([`MountDepartures::rider_raised`];
+//!   `docs/mount-nameplate-movement-readings-implement-084c-w543-20261225.json`).
 //!
 //! A remount, a zone change or the rider leaving view ends the departure at once. A death does
 //! not; the departure still ends with its routines.
 //!
-//! Without the plugin the mount is removed on the frame the server clears it.
+//! Without the plugin the mount is removed, and the anchor lowers, on the frame the server
+//! clears the mount.
 //!
 //! Observed on the pinned reference for a rented chocobo only
 //! (`docs/mount-dismount-live-observations.json`). Other mounts keep the immediate removal.
@@ -136,10 +140,23 @@ enum Phase {
     Running {
         frame: f32,
         end: f32,
+        /// Frame at which the rider's own routine ends.
+        rider_end: f32,
         travel: Option<Travel>,
         /// The mount stops drawing when this ramp ends.
         fade: Option<Fade>,
     },
+}
+
+impl Phase {
+    fn rider_raised(self) -> bool {
+        match self {
+            Self::Waiting { .. } => true,
+            Self::Running {
+                frame, rider_end, ..
+            } => frame < rider_end,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -162,6 +179,21 @@ impl MountDepartures {
     /// Whether `rider_id` has a chocobo that is still leaving.
     pub fn departing(&self, rider_id: u32) -> bool {
         self.by_rider.contains_key(&rider_id)
+    }
+
+    /// Whether what is anchored on `rider_id` stays at mounted height although the server has
+    /// cleared its chocobo: from the dismount until the rider's routine ends.
+    pub fn rider_raised(&self, rider_id: u32) -> bool {
+        self.by_rider
+            .get(&rider_id)
+            .is_some_and(|departure| departure.phase.rider_raised())
+    }
+
+    fn raised_riders(&self) -> usize {
+        self.by_rider
+            .values()
+            .filter(|departure| departure.phase.rider_raised())
+            .count()
     }
 
     /// Starts the departure of `mount` from `rider_id`. It ends by itself.
@@ -204,6 +236,7 @@ fn track_mount_departures(
 ) {
     let departures = &mut *departures;
     let before = departures.by_rider.len();
+    let raised_before = departures.raised_riders();
     let mut started = false;
 
     let dt_frames = time.delta_secs() * ROUTINE_FPS;
@@ -254,8 +287,9 @@ fn track_mount_departures(
         departures.last_mount = seen;
     }
 
-    // Mount lifetime and the rider's model are reconciled on dirty frames only.
-    if started || departures.by_rider.len() != before {
+    // Mount lifetime, the rider's model and its anchor height are reconciled on dirty frames only.
+    if started || departures.by_rider.len() != before || departures.raised_riders() != raised_before
+    {
         state.dirty = true;
     }
 }
@@ -321,10 +355,12 @@ fn start_departure_routines(
             .routines()
             .get(&ffxi_dat::datid::DatId::from_name(&DEPARTURE_ROUTINE))
             .map_or((None, None), mount_schedule);
-        let end = rider_routine.end_frame().max(mount_routine.end_frame()) as f32;
+        let rider_end = rider_routine.end_frame();
+        let end = rider_end.max(mount_routine.end_frame()) as f32;
         departure.phase = Phase::Running {
             frame: 0.0,
             end: if end > 0.0 { end } else { FALLBACK_END_FRAMES },
+            rider_end: rider_end as f32,
             travel,
             fade,
         };
@@ -528,6 +564,7 @@ mod tests {
             .phase = Phase::Running {
             frame: 0.0,
             end: 180.0,
+            rider_end: 180.0,
             travel: None,
             fade: None,
         };
@@ -568,7 +605,7 @@ mod tests {
         frames: 12,
     };
 
-    fn run(app: &mut App, end: f32) {
+    fn run(app: &mut App, end: f32, rider_end: f32) {
         app.world_mut()
             .resource_mut::<MountDepartures>()
             .by_rider
@@ -577,6 +614,7 @@ mod tests {
             .phase = Phase::Running {
             frame: 0.0,
             end,
+            rider_end,
             travel: None,
             fade: Some(MOUNT_FADE),
         };
@@ -589,19 +627,47 @@ mod tests {
         app
     }
 
+    fn raised(app: &App) -> bool {
+        app.world()
+            .resource::<MountDepartures>()
+            .rider_raised(RIDER)
+    }
+
+    fn quiet_step(app: &mut App, frames: f32) {
+        app.world_mut().resource_mut::<SceneState>().dirty = false;
+        step(app, frames);
+    }
+
+    #[test]
+    fn the_rider_stays_raised_until_its_own_routine_ends() {
+        let mut app = dismounted();
+        assert!(raised(&app), "the routines have not started yet");
+        run(&mut app, 200.0, 180.0);
+        quiet_step(&mut app, 179.0);
+        assert!(raised(&app));
+        assert!(!app.world().resource::<SceneState>().dirty);
+        quiet_step(&mut app, 2.0);
+        assert!(!raised(&app));
+        assert!(app.world().resource::<MountDepartures>().departing(RIDER));
+        assert!(
+            app.world().resource::<SceneState>().dirty,
+            "the anchor height is reconciled on a dirty frame"
+        );
+    }
+
     #[test]
     fn a_remount_a_despawn_and_a_zone_change_drop_the_departure() {
         let mut app = dismounted();
-        run(&mut app, 180.0);
+        run(&mut app, 180.0, 180.0);
         publish(&mut app, Some(CHOCOBO), 1.0);
-        assert!(!departing(&app));
+        assert!(!raised(&app));
 
         let mut app = dismounted();
         let mut state = app.world_mut().resource_mut::<SceneState>();
         state.snapshot.entities.clear();
         state.dirty = true;
         step(&mut app, 1.0);
-        assert!(!departing(&app));
+        assert!(!raised(&app));
 
         let mut app = app_in_zone(235);
         publish(&mut app, Some(CHOCOBO), 1.0);
@@ -611,12 +677,8 @@ mod tests {
             .snapshot
             .zone_id = Some(230);
         publish(&mut app, None, 1.0);
-        assert!(!departing(&app));
+        assert!(!raised(&app));
         assert_eq!(presented(&app), None);
-    }
-
-    fn departing(app: &App) -> bool {
-        app.world().resource::<MountDepartures>().departing(RIDER)
     }
 
     fn app_in_zone(zone_id: u16) -> App {
@@ -638,13 +700,13 @@ mod tests {
             .zone_id = Some(230);
         publish(&mut app, None, 1.0);
         assert_eq!(presented(&app), None);
-        assert!(!departing(&app));
+        assert!(!raised(&app));
     }
 
     #[test]
     fn a_death_does_not_outlast_the_routine() {
         let mut app = dismounted();
-        run(&mut app, 180.0);
+        run(&mut app, 180.0, 180.0);
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -652,7 +714,7 @@ mod tests {
             .hp_pct = Some(0);
         app.world_mut().resource_mut::<SceneState>().dirty = true;
         step(&mut app, 181.0);
-        assert!(!departing(&app));
+        assert!(!raised(&app));
         assert_eq!(presented(&app), None);
     }
 
@@ -692,7 +754,7 @@ mod tests {
             .insert(mount_actor_id(RIDER), mount);
         publish(&mut app, Some(CHOCOBO), 1.0);
         publish(&mut app, None, 1.0);
-        run(&mut app, 180.0);
+        run(&mut app, 180.0, 180.0);
         (app, mount, root)
     }
 

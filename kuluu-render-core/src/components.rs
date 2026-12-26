@@ -34,8 +34,8 @@ pub struct IsSelf;
 #[derive(Component, Debug, Clone, Copy)]
 pub struct InGameEntity;
 
-/// On an entity currently riding a mount, whose body its animation lifts clear
-/// of the ground the entity Transform still sits on. Anything anchored off that
+/// On an entity currently riding a mount, or still playing its dismount routine, whose body its
+/// animation lifts clear of the ground the entity Transform still sits on. Anything anchored off that
 /// Transform has to answer for the difference — see [`kuluu_render_world::camera::nameplate_anchor`].
 #[derive(Component, Debug, Clone, Copy)]
 pub struct MountedRider;
