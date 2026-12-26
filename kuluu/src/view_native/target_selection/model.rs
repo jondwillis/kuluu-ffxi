@@ -422,11 +422,12 @@ mod tests {
     }
 
     /// Port Bastok, player at (52, -223.5) with heading 192, a second PC on
-    /// that spot and the Ancestry Moogle 2.5 yalms straight beyond. The chase
-    /// camera stands exactly behind, so both key zero, and a strict step from
-    /// either side reaches only the earlier roster entry.
+    /// that spot and the Ancestry Moogle 2.5 yalms straight beyond. The camera
+    /// behind a server-set heading is turned a little off that line, so the
+    /// moogle keys left of the PC and a step reaches both, as in the reference
+    /// (`docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json`).
     #[test]
-    fn an_actor_straight_behind_a_pc_on_the_player_spot_shares_its_key() {
+    fn an_actor_straight_behind_a_pc_on_the_player_spot_keys_left_of_it() {
         const SELF: u32 = 13;
         const SECOND_PC: u32 = 20;
         const MOOGLE: u32 = 17_744_239;
@@ -447,7 +448,7 @@ mod tests {
             at(MOCORHO, EntityKind::Npc, 73.079, -183.717),
         ];
         let anchor = kuluu_render::ffxi_to_bevy(entities[0].pos) + Vec3::Y;
-        let yaw = kuluu_render::yaw_for_heading(192);
+        let yaw = kuluu_render::yaw_for_server_heading(192);
         let eye = anchor
             + Vec3::new(yaw.sin(), 0.0, yaw.cos()) * (DIST * PITCH.cos())
             + Vec3::Y * (DIST * PITCH.sin());
@@ -455,8 +456,7 @@ mod tests {
         let pose = Transform::from_translation(eye).looking_at(anchor, Vec3::Y);
         let cam = CycleCamera::new(&pose, FOCAL, &everywhere);
         let key = |i: usize| cam.key(kuluu_render::ffxi_to_bevy(entities[i].pos));
-        assert_eq!(key(1), key(2));
-        assert!(tab_cycle_order(&entities, Some(SELF), &cam).contains(&MOOGLE));
+        assert!(key(2) < key(1), "moogle {} PC {}", key(2), key(1));
         let forward = |from| {
             tab_cycle_step(
                 &entities,
@@ -467,7 +467,8 @@ mod tests {
                 || None,
             )
         };
-        assert_eq!(forward(OPOSSUM), Some(SECOND_PC));
+        assert_eq!(forward(OPOSSUM), Some(MOOGLE));
+        assert_eq!(forward(MOOGLE), Some(SECOND_PC));
         assert_eq!(forward(SECOND_PC), Some(MOCORHO));
     }
 

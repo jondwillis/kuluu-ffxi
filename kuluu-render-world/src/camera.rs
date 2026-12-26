@@ -3,7 +3,7 @@ use bevy::prelude::*;
 pub use kuluu_render_actors::scene::third_person_anchor_y;
 use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 use kuluu_render_core::components::IsSelf;
-pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading};
+pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading, yaw_for_server_heading};
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 pub use kuluu_render_core::nameplate_locator::{
     anchor_bias_y, nameplate_anchor, plate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE,
@@ -846,7 +846,7 @@ pub fn snapshot_chase_camera_system(
     };
 
     if !chase.synced_initial {
-        chase.yaw = yaw_for_heading(state.snapshot.self_pos.heading);
+        chase.yaw = yaw_for_server_heading(state.snapshot.self_pos.heading);
         chase.synced_initial = true;
     }
 
