@@ -6203,6 +6203,7 @@ mod cull_tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
         }
     }

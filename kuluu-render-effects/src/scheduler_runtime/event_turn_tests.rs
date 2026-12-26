@@ -241,6 +241,7 @@ fn femitte() -> kuluu_snapshot::Entity {
         status: kuluu_snapshot::status_type::NORMAL,
         char_flags: Default::default(),
         monstrosity: false,
+        monster_name: None,
         costume: None,
         name_vis: None,
     }

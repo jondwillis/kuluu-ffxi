@@ -1,0 +1,19 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-25",
+ "actor": "implement-084c-w576",
+ "beads": ["kuluu-next-fk50.200"],
+ "method": "Re-read of the w498 element censuses and static reading of the pinned reference's host and translated code (evidence only). No client launch.",
+ "identities": {
+  "reference": "pin 4cb22de1",
+  "game_version": "30261102_0",
+  "censuses": "artifacts/implement-084c-w498/*.json, 30 FPS"
+ },
+ "observed": {
+  "reference": "582 hos2 and 831 pik3 element readings: ages are even, the smallest is 2, none is 0; the smallest remaining life is 1.",
+  "kuluu": "the smallest age is 0 for both generators; the smallest remaining life is 1."
+ },
+ "read_point": "The control port that answers the census runs in the addon host frame, which the Present hook calls after the game's update and draw. A census therefore reads the state of the frame being presented.",
+ "conclusion": "The census read point does not explain the difference. A new reference element with a finite life is aged once before its first presented frame. A Kuluu element is first presented at age 0, so it is presented for one update more.",
+ "not_established": "The order of emission and element update inside the reference frame, read from code; the drawn state on the first and last presented frame in a paired capture; whether child generators' first elements behave the same."
+}

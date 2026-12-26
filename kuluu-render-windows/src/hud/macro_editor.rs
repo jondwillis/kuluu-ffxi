@@ -474,7 +474,7 @@ fn sync_macro_editor(
     }
 }
 
-fn spawn_macro_grid(mut commands: Commands) {
+pub(crate) fn spawn_macro_grid(mut commands: Commands) {
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -488,7 +488,7 @@ fn spawn_macro_grid(mut commands: Commands) {
                 display: Display::None,
                 ..default()
             },
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
@@ -684,7 +684,7 @@ fn spawn_edit_window(mut commands: Commands) {
             node,
             fill,
             border,
-            ZIndex(crate::hud::item_ui::WINDOW_Z),
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
         .with_children(|w| {
             spawn_title_row_at(w, TitlePlace::RightOfCentre, |row| {

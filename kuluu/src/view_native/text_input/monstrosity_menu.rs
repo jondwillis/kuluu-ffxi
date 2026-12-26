@@ -36,7 +36,7 @@ use kuluu_render::hud::monster_list::{
 };
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::yes_no_prompt::{YesNoPrompt, YesNoPromptInListColumn};
-use kuluu_render::nameplate_marker::OwnNameplateText;
+use kuluu_render::nameplate_marker::{MonsterNameplateText, OwnNameplateText};
 use kuluu_render::{InputMode, MenuKind, SceneState};
 use kuluu_snapshot::{MonsterRoster, SceneSnapshot, Stage};
 
@@ -106,6 +106,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .init_resource::<PageOpen>()
             .init_resource::<MonsterList>()
             .init_resource::<OwnNameplateText>()
+            .init_resource::<MonsterNameplateText>()
             .init_resource::<YesNoPrompt>()
             .init_resource::<YesNoPromptInListColumn>()
             .add_systems(
@@ -127,6 +128,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
                             .after(sync_word_cursor)
                             .after(sync_page_open),
                         project_nameplate,
+                        project_monster_nameplates,
                         publish_question.after(sync_page_open),
                     )
                         .after(super::provider_menu::NativeProviderMenuSet::Effects),
@@ -671,10 +673,47 @@ fn project_nameplate(
     }
 }
 
+/// Other players' monipulators read their words and species too
+/// (docs/monstrosity-remote-plate-name-source-implement-084c-w576-20261225.json).
+fn project_monster_nameplates(
+    scene: Option<Res<SceneState>>,
+    data: Res<SpeciesData>,
+    mut plates: ResMut<MonsterNameplateText>,
+) {
+    let texts = scene
+        .map(|scene| {
+            other_monster_names(&scene.snapshot, &data.words, |species| {
+                Some(data.table.species(species)?.name)
+            })
+        })
+        .unwrap_or_default();
+    if plates.0 != texts {
+        plates.0 = texts;
+    }
+}
+
+fn other_monster_names(
+    snapshot: &SceneSnapshot,
+    words: &[String],
+    species_name: impl Fn(u16) -> Option<String>,
+) -> std::collections::HashMap<u32, String> {
+    snapshot
+        .entities
+        .iter()
+        .filter(|entity| Some(entity.id) != snapshot.self_char_id)
+        .filter_map(|entity| {
+            let monster = entity.monster_name?;
+            let species = species_name(monster.species)?;
+            Some((entity.id, monster_name(words, monster.words, &species)))
+        })
+        .collect()
+}
+
 fn reset(
     mut providers: ResMut<MenuProviders>,
     mut grid: ResMut<MonsterGrid>,
     mut plate: ResMut<OwnNameplateText>,
+    mut monster_plates: ResMut<MonsterNameplateText>,
     mut words: ResMut<WordCursor>,
     mut open: ResMut<PageOpen>,
     mut list: ResMut<MonsterList>,
@@ -684,6 +723,7 @@ fn reset(
     list.0 = None;
     grid.0 = None;
     plate.0 = None;
+    monster_plates.0.clear();
     *words = WordCursor::default();
     *open = PageOpen::default();
     if let Some(mut dynamic) = dynamic {
@@ -1236,6 +1276,7 @@ fn customization_on_stack(mode: &InputMode) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_snapshot::Entity;
 
     fn roster() -> MonsterRoster {
         let mut levels = vec![0; 256];
@@ -1289,6 +1330,63 @@ mod tests {
                     .map(|label| (label, dynamic.root_entry_disabled_at(row)))
             })
             .collect()
+    }
+
+    fn player(id: u32, monster_name: Option<kuluu_snapshot::MonsterPartyName>) -> Entity {
+        Entity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: Some("Tester".into()),
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: monster_name.is_some(),
+            monster_name,
+            costume: None,
+        }
+    }
+
+    #[test]
+    fn another_monipulator_reads_its_words_and_species() {
+        const SELF_ID: u32 = 7;
+        let rabbit = kuluu_snapshot::MonsterPartyName {
+            species: 1,
+            words: [0; 2],
+        };
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(SELF_ID),
+            entities: vec![
+                player(SELF_ID, Some(rabbit)),
+                player(8, Some(rabbit)),
+                player(9, None),
+            ],
+            ..Default::default()
+        };
+        let names = other_monster_names(&snapshot, &[], |species| {
+            (species == 1).then(|| "Rabbit".into())
+        });
+        assert_eq!(
+            names,
+            std::collections::HashMap::from([(8, "Rabbit".to_string())])
+        );
     }
 
     #[test]

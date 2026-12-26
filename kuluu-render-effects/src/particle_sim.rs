@@ -16269,6 +16269,7 @@ mod tests {
             status: kuluu_snapshot::status_type::CUTSCENE_ONLY,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -16382,6 +16383,7 @@ mod tests {
                 ..Default::default()
             },
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
@@ -16650,6 +16652,7 @@ mod tests {
             status,
             char_flags: Default::default(),
             monstrosity: false,
+            monster_name: None,
             costume: None,
             name_vis: None,
         };
