@@ -52,11 +52,8 @@ pub(super) fn spawn_title_menu(
     opened: Res<OpenedLobby>,
 ) {
     let help = lobby_entry(dat.as_deref(), cursor.row().help());
-    let stamp = active_install(
-        &crate::launcher_store::load().settings,
-        dat.as_ref().and_then(|r| r.0.as_deref()),
-    )
-    .and_then(|install| install.patch_version);
+    let stamp = active_install(dat.as_ref().and_then(|r| r.0.as_deref()))
+        .and_then(|install| install.patch_version);
     commands
         .spawn((TitleMenuRoot, super::super::screen_root()))
         .with_children(|root| {

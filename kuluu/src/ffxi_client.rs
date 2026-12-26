@@ -11,7 +11,7 @@ use ffxi_dat::client_profile::ClientProfile;
 use ffxi_dat::install;
 use ffxi_dat::install_detect;
 
-use crate::launcher_store::{self, EnvOverride, Settings};
+use crate::launcher_store::{self, EnvOverride, ServerProfile, Settings};
 
 pub const DEFAULT_DOWNLOAD_NAME: &str = "retail";
 pub const DEFAULT_REGION: &str = "us";
@@ -205,6 +205,44 @@ pub fn export(settings: &Settings) -> Result<Located, Unresolved> {
         Err(_) => std::env::remove_var(DAT_PATH_ENV),
     }
     located
+}
+
+/// The install a server entry plays from: the user's choice for the entry,
+/// else its preference. `None` leaves [`resolve`] in charge, which is also the
+/// answer when neither is installed, or when the shell's `FFXI_DAT_PATH` or
+/// the saved path's override tick pins every entry to one install.
+fn entry_install<'a>(
+    installs: &'a [Install],
+    settings: &Settings,
+    shell_path: Option<&str>,
+    profile: &ServerProfile,
+) -> Option<&'a Install> {
+    let saved_path_pins = settings.dat_path.override_env
+        && install_detect::is_ffxi_root(Path::new(settings.dat_path.value.trim()));
+    if shell_path.is_some() || saved_path_pins {
+        return None;
+    }
+    [&profile.chosen_install, &profile.preferred_client]
+        .into_iter()
+        .flatten()
+        .find_map(|name| installs.iter().find(|i| &i.name == name))
+}
+
+/// [`export`], then pointed at the install `profile` plays from. Returns the
+/// DAT root the process now resolves.
+pub fn export_for(
+    settings: &Settings,
+    profile: Option<&ServerProfile>,
+) -> Result<PathBuf, Unresolved> {
+    let fallback = export(settings).map(|l| l.path);
+    let installs = installs();
+    match profile.and_then(|p| entry_install(&installs, settings, shell_dat_path(), p)) {
+        Some(install) => {
+            std::env::set_var(DAT_PATH_ENV, &install.path);
+            Ok(install.path.clone())
+        }
+        None => fallback,
+    }
 }
 
 /// Make `root` the `default` install, registering it by link first when it
@@ -922,6 +960,90 @@ mod tests {
 }
 
 #[cfg(test)]
+mod entry_install_tests {
+    use super::*;
+    use crate::launcher_store::LOCALHOST;
+
+    fn installed(names: &[&str]) -> Vec<Install> {
+        names
+            .iter()
+            .map(|name| Install {
+                name: name.to_string(),
+                origin: Origin::Registered,
+                path: PathBuf::from(name),
+            })
+            .collect()
+    }
+
+    fn entry(preferred: Option<&str>, chosen: Option<&str>) -> ServerProfile {
+        ServerProfile {
+            preferred_client: preferred.map(str::to_string),
+            chosen_install: chosen.map(str::to_string),
+            ..ServerProfile::lsb_defaults("local", LOCALHOST)
+        }
+    }
+
+    fn picked(
+        installs: &[Install],
+        shell_path: Option<&str>,
+        profile: &ServerProfile,
+    ) -> Option<String> {
+        entry_install(installs, &Settings::default(), shell_path, profile).map(|i| i.name.clone())
+    }
+
+    #[test]
+    fn an_installed_preference_is_selected() {
+        let installs = installed(&["Game", "HorizonXI"]);
+        let got = picked(&installs, None, &entry(Some("HorizonXI"), None));
+        assert_eq!(got.as_deref(), Some("HorizonXI"));
+    }
+
+    #[test]
+    fn an_absent_preference_leaves_the_default_in_charge() {
+        let installs = installed(&["Game"]);
+        assert_eq!(
+            picked(&installs, None, &entry(Some("HorizonXI"), None)),
+            None
+        );
+        assert_eq!(picked(&installs, None, &entry(None, None)), None);
+    }
+
+    #[test]
+    fn the_users_choice_for_the_entry_beats_its_preference_while_installed() {
+        let installs = installed(&["Game", "HorizonXI"]);
+        let got = picked(&installs, None, &entry(Some("HorizonXI"), Some("Game")));
+        assert_eq!(got.as_deref(), Some("Game"));
+        let got = picked(&installs, None, &entry(Some("HorizonXI"), Some("gone")));
+        assert_eq!(got.as_deref(), Some("HorizonXI"));
+    }
+
+    #[test]
+    fn each_entry_selects_its_own_install() {
+        let installs = installed(&["Game", "HorizonXI"]);
+        let horizon = entry(Some("HorizonXI"), None);
+        let game = entry(Some("Game"), None);
+        for (profile, expected) in [
+            (&horizon, "HorizonXI"),
+            (&game, "Game"),
+            (&horizon, "HorizonXI"),
+        ] {
+            assert_eq!(picked(&installs, None, profile).as_deref(), Some(expected));
+        }
+    }
+
+    #[test]
+    fn a_shell_dat_path_pins_every_entry() {
+        let installs = installed(&["HorizonXI"]);
+        let got = picked(
+            &installs,
+            Some("elsewhere"),
+            &entry(Some("HorizonXI"), None),
+        );
+        assert_eq!(got, None);
+    }
+}
+
+#[cfg(test)]
 mod era_tests {
     use super::*;
     use crate::launcher_store::{AuthFlavorKind, ServerProfile};
@@ -940,6 +1062,7 @@ mod era_tests {
             client_ver: client_ver.map(str::to_string),
             ver_lock,
             preferred_client: None,
+            chosen_install: None,
             terms_acknowledged: false,
             cert_sha256: None,
             search_port: None,
