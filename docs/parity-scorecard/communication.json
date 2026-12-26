@@ -1804,11 +1804,10 @@
   {
    "family": "communication",
    "scenario": "Commands menu Linkshell row after a job change with a shell equipped",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference enabled, Kuluu dim. Seen once.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: Row stays enabled after two zone changes and a job change; its list opens and /l reaches the shell.",
    "bead": "kuluu-next-ovjwu",
-   "evidence": "artifacts/implement-084c-w669/blu/n1.png",
+   "evidence": "artifacts/implement-084c-w694/ovjwu_zone.png; artifacts/implement-084c-w694/ovjwu_jobchange.png; artifacts/implement-084c-w669/blu/n1.png",
    "identity": "w669-1aa804447"
   }
  ]
