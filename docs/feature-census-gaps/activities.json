@@ -983,6 +983,14 @@
    "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
    "evidence": "Square Enix Jun. 10, 2008 update (retail feature lead). Synthetic Michaela settlement (survey-131d-w328, w333, w336) paired both clients through the client's own texts and the 0x05B option; the item the retail service grants, its storage and persistence are not in the client.",
    "reason": "Unknown input: the retail server's reward item id, its storage location and eligibility rules after the engraving completes. The client sends only EndPara 0 or 1; the grant arrives from the server. Needs a retail capture of one completed engraving (inventory packets before and after)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.5",
+   "basis": "implement-084c-w696 5434f66d7: Kuluu frames draw mirrored-looking letters; no stored reference frame."
   }
  ]
 }

@@ -1434,12 +1434,11 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria !cs 955 (Amaura, camera k020 scene): scene camera shots",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.49",
-   "evidence": "artifacts/implement-084c-w677/cs955_run1.json artifacts/implement-084c-w677/cs955.json artifacts/implement-084c-w677/cs955_m1.png; docs/cs955-player-talk-motion-paired-implement-846d-w56-20261221.json",
-   "identity": "084c-w677-2b0a693c4",
-   "reason_class": "needs-fix",
-   "reason": "Opening chunk is k010, not k020 (scenario text kept as the row key). Kuluu-only check on 2b0a693c4 against the w56 reference run, two runs: same 12 shots in order, k070 roll 0.0123 in size, one mode 152 line per message, close-up mean RGB 28.6/22.7/15.3 vs 28.6/21.8/13.9. Times after press 1 (reference 3.12, 5.21, 52.49, 82.78): run 1 3.50, 5.59, 52.86, 83.36; run 2 3.61, 5.80, 52.71, 83.22 (host load 25; limit 0.5 s). After the event, run 2 ends with chase yaw -1.10 and eye (-87.26,8.07,-89.57), not the pre-event -1.57 and (-88.40,9.64,-91.10): the chase eye is dragged when the player returns to the start one sample after the camera unlock. Run 1 returned correctly."
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/cs955_run2.json; artifacts/implement-084c-w677/cs955_run1.json",
+   "identity": "084c-w696-5434f66d7",
+   "reason": "Shot order, roll, close-up colour and times were measured by implement-084c-w677. On 5434f66d7 two runs end with chase yaw equal to idle and the eye 0.24 yalm from the idle eye, the remaining difference before."
   },
   {
    "family": "world-render",

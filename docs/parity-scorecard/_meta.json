@@ -1502,6 +1502,17 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "084c-w696-5434f66d7": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline; stored frames plus one --sound run with a DAT file trace",
+   "kuluu_commit": "5434f66d7",
+   "kuluu_profile": "run-client.py baseline; stage27 build",
+   "server": "local synthetic provider slot 0 (--why overlay)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w682-102dc2e83": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

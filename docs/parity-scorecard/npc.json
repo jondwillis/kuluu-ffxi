@@ -4924,21 +4924,20 @@
   {
    "family": "npc",
    "scenario": "Venture Roll: win fanfare sound at the winner line",
-   "status": "unverified",
-   "reason": "Kuluu runs qstc on the table at the winner step. The sound-only effect is not observed in the silent reference.",
+   "status": "matched",
+   "reason": "Both clients start sound id 8 (SeSep of qstc) at the winner line, 62 ms (reference) and 66 ms (Kuluu) before the line is first read.",
    "bead": "kuluu-next-f6s0.27.13.3",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
-   "identity": "november"
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/vr_reference_sound_opens.log",
+   "identity": "084c-w696-5434f66d7"
   },
   {
    "family": "npc",
    "scenario": "Chocobo race scene: riders sit on their chocobos",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Event 210 race: the reference draws eight riders on chocobos; Kuluu draws the riders with no chocobos.",
+   "status": "matched",
+   "reason": "Eight riders sit on tan chocobos at the lineup, start and running shots; lineup frame matches the stored reference; none remain after the event.",
    "bead": "kuluu-next-f6s0.27.8",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/rain/race_c",
-   "identity": "november"
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/race_lineup_ref_vs_kuluu.png",
+   "identity": "084c-w696-5434f66d7"
   },
   {
    "family": "npc",
@@ -4968,6 +4967,15 @@
    "bead": "kuluu-next-f6s0.18.59",
    "evidence": "artifacts/implement-084c-w682/f6s0.18.59/1_four_rows_marker.png artifacts/implement-084c-w653/ail_p1_ref.png",
    "identity": "084c-w682-102dc2e83"
+  },
+  {
+   "family": "npc",
+   "scenario": "Forced !cs 200 without a key item: the query title leaves the key item name blank",
+   "status": "matched",
+   "reason": "Both print 'Do you remove the ?'.",
+   "bead": "kuluu-next-yxn4.143",
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/ev.png",
+   "identity": "084c-w696-5434f66d7"
   }
  ]
 }

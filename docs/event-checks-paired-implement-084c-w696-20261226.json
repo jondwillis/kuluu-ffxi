@@ -1,0 +1,125 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w696",
+ "beads": [
+  "kuluu-next-yxn4.144",
+  "kuluu-next-f6s0.27.13.3",
+  "kuluu-next-f6s0.27.5.5",
+  "kuluu-next-dwfc.5.49",
+  "kuluu-next-yxn4.143",
+  "kuluu-next-dwfc.3.11"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "executable_sha256": "6eecc747a157f90281e099ac8e650f0cdb23ea940a0df792c68cd28deb78ec71",
+  "profile": "baseline, --timing, --sound on a muted host output, FFXI_DATS_TRACE=1 with a sound-folder --dats overlay"
+ },
+ "kuluu": {
+  "source": "5434f66d7",
+  "executable": "build/implement-084c-stage27/bin/kuluu-5434f66d7",
+  "sha256": "0f019f6a08b308661563e533f1eee2dffb43abd8525f88c67220ee76cad3514e",
+  "profile": "run-client.py baseline, --timing, --sound --master-volume 0.001"
+ },
+ "server": "local lazy stack slot 0 (--why overlay)",
+ "characters": {
+  "reference": "Shadecheck",
+  "kuluu": "Shadenative"
+ },
+ "artifacts": "artifacts/implement-084c-w696/",
+ "venture_roll": {
+  "scenario": "Lower Jeuno Game Table overlay, vrScen 5, vrTime 3600: Join, Double up once, No, results, own win",
+  "kuluu": "No 'opcode budget' line in the client log. Countdown shows 0:57 after the primary rolls and 0:28 about 29 s later, then closes. Game reaches results and pays 1200 gil.",
+  "reference": "Countdown 0:53 at the Double up query; same menu and lines.",
+  "fanfare": "Cue is sound id 8 (sound/win/se/se000/se000008.spw), the SeSep chunk '0008' in ROM/62/111.DAT that qstc plays. Reference opens the file 62 ms before the winner line is first read from the chat log. Kuluu logs 'sfx requested se_id=8' 66 ms before the winner line is first read. Both at the winner step, within 2 frames at 30 FPS. Each client opened or requested id 8 only there.",
+  "evidence": [
+   "vr_reference_sound_opens.log",
+   "vr_reference_winner_chat.log",
+   "vr_kuluu_sfx.log",
+   "vr_kuluu_winner_chat.log",
+   "runref.py"
+  ],
+  "verdict": "pass"
+ },
+ "cs955": {
+  "scenario": "zone 230, !pos -84.4 -6.9 91.1, !cs 955 649992904 0 0 0 156286100 19935 0 4, Enter every 4 s",
+  "idle": {
+   "yaw": -1.5708,
+   "eye": [
+    -88.4,
+    9.64,
+    -91.1
+   ]
+  },
+  "run_1": {
+   "end_yaw": -1.5708,
+   "end_eye": [
+    -88.563,
+    9.59,
+    -90.937
+   ],
+   "eye_delta_yalm": 0.236,
+   "note": "driver stopped early; presses finished by hand"
+  },
+  "run_2": {
+   "presses": 21,
+   "end_yaw": -1.5708,
+   "end_eye": [
+    -88.563,
+    9.59,
+    -90.937
+   ],
+   "eye_delta_yalm": 0.236,
+   "note": "end view read 8 s after the driver stopped"
+  },
+  "note": "The player ends at (-84.563, 90.937), 0.23 yalm from the start pose, in both runs. The camera keeps the same offset from the player.",
+  "not_measured": "Shot timing; see the implement-084c-w677 runs.",
+  "verdict": "pass"
+ },
+ "chocobo_race": {
+  "scenario": "zone 70, Cadwyn event 210 overlay (synRace 1) with the six cr069 packets; reference half is artifacts/implement-084c-w673/rain/race_b to race_d",
+  "kuluu": "Eight tan chocobos under the eight riders at the lineup, start and running shots; two groups of four while they walk in, as in the reference frame. None remain after the event. Announcer rows are empty (the fixture sends no 0x05D strings).",
+  "evidence": [
+   "race_lineup_ref_vs_kuluu.png",
+   "race_lineup_kuluu.png",
+   "race_lineup_sheet_kuluu.png",
+   "race_sheet_kuluu.png",
+   "race_after_kuluu.png",
+   "race_kuluu.log"
+  ],
+  "unverified": "'Chocobo Races!' and 'START!!' banners draw with mirrored-looking letters; no stored reference frame. Sakura's kana line draws as boxes (already on the grandstand row, kuluu-next-f6s0.27.5.1).",
+  "verdict": "pass"
+ },
+ "key_item": {
+  "scenario": "zone 102, !cs 200 with no parameters, Enter once",
+  "kuluu": "Query title 'Do you remove the ?'",
+  "reference": "Same text: artifacts/implement-084c-w676/f6s0.67.121/ev.png",
+  "evidence": [
+   "yxn4143_cs200_query_kuluu.png"
+  ],
+  "verdict": "pass"
+ },
+ "turn_hold": {
+  "scenario": "zone 1, event 5 on Riche (16781343). A temporary Riche.lua in the local map container starts event 5 on Talk. Player at z 11.1 (behind) or z 16.1 (front).",
+  "first_line_s": {
+   "behind": [
+    0.87,
+    0.81,
+    0.85,
+    0.77,
+    0.8,
+    0.86
+   ],
+   "front": [
+    0.47,
+    0.59
+   ],
+   "excluded": "first sample after a zone change (1.83 behind, 0.84 front)"
+  },
+  "frames": "turn_riche_behind_kuluu.png at 10 FPS: the body turn ends about 0.4 s after Talk and the line opens after it.",
+  "ordinary_talks": "Mendi and Navisse and Bogharg (zone 245), Amaura and Nenne (zone 230): each opened, answered and closed.",
+  "observation": "Every other Talk to Riche answered 'Riche : ...' with no event session; not investigated.",
+  "reference": "not observed",
+  "verdict": "pass (Kuluu check)"
+ }
+}

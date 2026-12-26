@@ -147,6 +147,9 @@
   "event/csid758-high-angle": [
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"}
   ],
+  "event/venture-roll-turn": [
+   {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
+  ],
   "help-bar/friend-list": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Friend list handle box with two lines"}
   ],
@@ -466,11 +469,11 @@
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
   ],
-  "roe/trust-ascension": [
-   {"path": "artifacts/implement-084c-w667/q4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.2.5.5: two subcategories with objectives 1 and 4044 completed"}
-  ],
   "region-info/campaign": [
    {"path": "artifacts/implement-084c-w671/zdd2324/ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "0x071 z00+z13 injected: swords on two area markers, Controlled Areas and Allied Notes panels"}
+  ],
+  "roe/trust-ascension": [
+   {"path": "artifacts/implement-084c-w667/q4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.2.5.5: two subcategories with objectives 1 and 4044 completed"}
   ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}

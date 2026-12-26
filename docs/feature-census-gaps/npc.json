@@ -1567,6 +1567,14 @@
     "npc: Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300"
    ],
    "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Talk from behind an NPC: the first event line waits until the actor's turn ends",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.11",
+   "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed."
   }
  ]
 }
