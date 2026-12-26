@@ -90,3 +90,60 @@ The PlayOnline checksum hashes the install's FFXiMain.dll file sum (`kuluu-next-
 LandSandBoat ignores the stale ranges, the passwd and the checksum, so a successful trial login proves nothing about them.
 A retail server might check them. Retail login is a goal, not a verified capability.
 If retail checks the stale bytes, decide a plausible fixed value in a new Bead; do not copy guest addresses.
+
+## 0x22 name check, 0x21 create and 0x14 delete (observed 2026-12-26)
+
+Evidence: pin `4cb22de`, root `build/reference-november`, game `30261102_0`, baseline profile, `FFXI_NET_TRACE=2`.
+Local LandSandBoat server slot 2 on the laptop, private account `xssvref1111`.
+Created `Zzthrowr` (Galka, face 6, hair B, size L, Black Mage, Windurst), logged in once, then deleted it.
+A second name check, `Zzthrows`, carried a typed Gold World Pass and was refused with FFXI-3339.
+The trace held sign-in hashes. It was deleted after decoding.
+Frames: `artifacts/implement-084c-w651/` (`cr01.png` to `cr13.png`, `d01.png` to `d08.png`, `p04.png`).
+The host rewrites 0x0C..0x1C with the session hash, so the trace says nothing about the client's own seal there.
+
+### 0x22 (0x60 bytes)
+
+| Range | Field | Observed |
+| --- | --- | --- |
+| 0x1C..0x20 | content id | content id of the empty roster slot being filled: 0 for a never-used slot, 37 for the slot freed by the delete |
+| 0x20..0x30 | name | zero padded |
+| 0x30..0x40 | passwd | nonzero, session value |
+| 0x40..0x50 | world name | `Nameless`, zero padded |
+| 0x50..0x60 | Gold World Pass | text, NUL, then 0xFF fill; 0x5F is 0. With no pass: byte 0x50 is 0, 0x51..0x5F is 0xFF and 0x5F is 0 |
+
+The pass field accepts digits only and keeps 10.
+
+### 0x21 (0x90 bytes)
+
+0x1C..0x20 is the content id of the empty slot (0 here). 0x20..0x30 is passwd. 0x30..0x90 is a 0x60-byte creation block:
+
+| Offset | Width | Field | Sent |
+| --- | --- | --- | --- |
+| 0x30 | u16 | race | 8 (Galka) |
+| 0x32 | u8 | main job | 4 (Black Mage) |
+| 0x33 | u8 | sub job | 0 |
+| 0x34 | u16 | face type, zero based | 5 (face 6) |
+| 0x36 | u8 | nation | 2 (Windurst) |
+| 0x37 | u8 | unused here | 0 |
+| 0x38 | u8 | hair | 1 (B) |
+| 0x39 | u8 | size | 2 (L) |
+| 0x3A | u16 | world number | 0 |
+| 0x3C | u16 x 8 | look: face and race, head, body, hands, legs, feet, main, sub | `080b 1000 2008 3008 4008 5008 6000 7000` |
+| 0x4C | u8 | zone | 0 |
+| 0x4D | u8 | main job level | 1 |
+| 0x4E..0x90 | | | zero |
+
+The first look word is `race << 8 | face * 2 + hair`.
+The field names follow the LandSandBoat `TC_OPERATION_MAKE` struct; the values match the choices made.
+The server reads 0x30 (race), 0x32, 0x36, 0x39 and 0x3C (face byte).
+Kuluu's `skip_intro_cs` byte at 0x3A is the low byte of the world number, not a spare byte.
+
+### 0x14 (0x34 bytes)
+
+| Range | Field | Observed |
+| --- | --- | --- |
+| 0x1C..0x20 | content id | 37, the deleted character |
+| 0x20..0x24 | world character id | 37, the roster entry's `ffxi_id_world`, zero extended |
+| 0x24..0x34 | passwd | nonzero, session value |
+
+The delete needed the confirm dialog, the D key held on `Delete`, and a countdown.

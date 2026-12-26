@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-0v2r.8",
+  "kuluu-next-e2rd",
+  "kuluu-next-8dq",
+  "kuluu-next-7m8.13.6",
+  "kuluu-next-zdd.30"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing, 1280x720"
+ },
+ "kuluu": {
+  "commit": "e7d827663",
+  "profile": "run-client.py baseline, minimal-ui, --timing"
+ },
+ "server": "shared xi-trial",
+ "host": "MacBook",
+ "characters": {
+  "reference": "Surveyref (9)",
+  "kuluu": "Surveynat (10)"
+ },
+ "evidence_root": "artifacts/implement-084c-w647",
+ "cases": {
+  "kuluu-next-0v2r.8": {
+   "status": "matched",
+   "inputs": "F then Enter; pointer click on each of the ten tabs (Say..Shout with Window 1 selected; Window 1 with Tell selected); numpad+ moves the selection. Reference points are SDL events with x*(1272/1280), y*(689/720); Kuluu real OS pointer under the focus lease.",
+   "observed": "The selected tab changed in neither client on any of the ten clicks; numpad+ moved it in both. Controls: a click with the same reference route on the main-menu Magic row opened the magic menu; Kuluu hover on main-menu rows moved its cursor.",
+   "frames": "0v2r8/strip_clean.png, 0v2r8/strip_seq.png, 0v2r8/clean/",
+   "not_recorded": "Key-drive does not publish the selected tab, so no golden holds it."
+  },
+  "kuluu-next-e2rd": {
+   "status": "different",
+   "inputs": "Zone 231, default log settings, five echo lines of which one wraps; F and 22 s idle; Escape and 65 s idle; then a wrapping line, 24 s until hidden, and a short line (ScreenCaptureKit, 35 fps, both windows).",
+   "matched": "Focused top edge holds at y 538 (reference) and 539 (Kuluu), bottom about 704, for 22 s. Unfocused both step 16 px per line about every 5 s from 538/539 to 682/683 and hide at about 51 s, with no reversal.",
+   "kuluu_fault": "A short line appended to the hidden log after a wrapped row: Kuluu draws two rows (new line plus the second line of the old wrapped row, top y 668) for 4 frames, then eases to one row (y 682) over about 6 frames. Seen again on a 15 fps key-drive burst. The reference goes hidden to one row (slides in, y 693 to 683) with no second row.",
+   "also": "The reference slides a new row in from the hidden state in about 0.17 s; Kuluu draws it at full height at once.",
+   "likely_owner": "kuluu-render-windows/src/hud/chat_panel.rs: ChatPanelDecay::tick takes lines_of from the previous frame's measured row, so the reused newest slot still reports two lines on the first frame (code reading, not proved).",
+   "frames": "e2rd/strip_sck_kuluu.png, e2rd/strip_sck_ref.png, e2rd/sck/, e2rd/burst1/, e2rd/focus_*.png, e2rd/unfoc_*.png",
+   "not_recorded": "No state path publishes the chat box height, so no golden holds it."
+  },
+  "kuluu-next-8dq": {
+   "status": "matched",
+   "inputs": "Northern San d'Oria near Home Point #2; both zone to 230 and back to 231; untargeted capture, then F8.",
+   "observed": "No overhead name on Home Point #2 in either client, untargeted and targeted, after the zone change. NPC names stay; both target panels read Home Point #2.",
+   "frames": "8dq/back-untargeted_{ref,kuluu}.png, 8dq/back-targeted_{ref,kuluu}.png",
+   "not_recorded": "No state path publishes nameplate visibility, so no golden holds it."
+  },
+  "kuluu-next-7m8.13.6": {
+   "status": "matched",
+   "inputs": "West Ronfaure !pos -432 -50.244 368, heading 0, equal camera framing, Escape before each pass, F8 on both; three passes over about 50 s with moving mobs.",
+   "observed": "Pass 1 Forest Hare 17186879 (17.47 yalms) in both; passes 2 and 3 Forest Hare 17186881 (26.5 and 28.82 reference, 30.46 Kuluu) in both. Each was the nearest qualifying monster ahead.",
+   "frames": "7m8136/pass{1,2,3}_{ref,kuluu}.png, 7m8136/pass{1,2,3}.json"
+  },
+  "kuluu-next-zdd.30": {
+   "status": "not reproduced",
+   "inputs": "Kuluu only. Main menu with the OS pointer resting on a row; four Up then Enter, menu_stack read after each key. Four cases: a pointer moved onto the Search cursor row; b moved onto Items while the cursor was on Search; c resting on Items when the menu opens, then Down to Search; d the same on Search.",
+   "observed": "a, c, d: Search, Trade, Party, Abilities, Synthesis, and Enter opens the Synthesis submenu. b: the hover moved the cursor to Items, then Magic, Equipment, Status, Map (wrap), and Enter opens Map. No key was lost or overridden by the resting pointer. c also shows that a menu that opens under a resting pointer takes that row as its cursor (Items).",
+   "frames": "zdd30/strip.png, zdd30/states.json and one PNG per step"
+  }
+ }
+}
