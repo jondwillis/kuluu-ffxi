@@ -16881,6 +16881,35 @@ mod pose_resolution_tests {
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 
+    // A job ability routine holds its last Motion stage with no loop limit and ends it only with
+    // stage 0x28: DAT 4692 `mot1` loops `cm1?`, then carries a transition time of 30.
+    #[test]
+    fn a_transition_to_idle_stage_ends_an_ability_pose_with_no_loop_limit() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.begin_completion_motion(
+            DatId::from_str("mi3?"),
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 120.0,
+                max_loops: 0,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        for _ in 0..600 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert!(actor.has_action(), "the pose holds without the stage");
+        actor.transition_to_idle(30.0);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action());
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
     #[test]
     fn an_item_use_holds_its_settled_stage_past_the_wind_up() {
         let Some(loaded) = load_hume_m() else {
