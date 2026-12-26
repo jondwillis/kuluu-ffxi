@@ -60,4 +60,23 @@ mod tests {
             Err(DecodeError::Truncated(MapGroup::SIZE, 19))
         ));
     }
+
+    #[test]
+    fn a_captured_member_position_decodes() {
+        // One s2c 0x0A0 subpacket off the wire, its 4-byte header included.
+        const SUBPACKET: [u8; 24] = [
+            0xa0, 0x0c, 0x67, 0x00, 0x1c, 0x00, 0x00, 0x00, 0xe6, 0x00, 0x00, 0x00, 0xcd, 0xcc,
+            0x2c, 0xc0, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0xa0, 0xc1,
+        ];
+        assert_eq!(
+            MapGroup::decode(&SUBPACKET[4..]).unwrap(),
+            MapGroup {
+                unique_no: 28,
+                zone: 230,
+                x: -2.7,
+                y: -20.0,
+                z: 2.0,
+            }
+        );
+    }
 }

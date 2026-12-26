@@ -2957,6 +2957,11 @@ mod tests {
             build_subpacket_map_group(0x00f2, 230),
             [0xd2, 0x04, 0xf2, 0x00, 230, 0, 0, 0]
         );
+        // The reference's own request off the wire.
+        assert_eq!(
+            build_subpacket_map_group(0x00f6, 230),
+            [0xd2, 0x04, 0xf6, 0x00, 0xe6, 0x00, 0x00, 0x00]
+        );
     }
 
     #[test]
