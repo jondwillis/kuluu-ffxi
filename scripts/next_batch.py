@@ -47,6 +47,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bead_coverage  # noqa: E402
 import census_audit_gates  # noqa: E402
 import census_gaps_store  # noqa: E402
 import census_wait  # noqa: E402
@@ -452,6 +453,7 @@ def survey_triggers(rows, gaps, records, audit, pin, actor='', live=None):
 
     Re-trials, landed Kuluu checks, and survey requests are absent: implement mode owns them.
     A gap that waits for a Kuluu change is absent for the same reason.
+    A behaviour Bead with no open row or gap counts until it gets one, closes, or carries the `no-parity-row` label.
     """
     states = {name: record.get('status') for name, record in records.items()}
     reachable, blocked, _ = split_gaps(gaps, '', records, actor, live)
@@ -473,6 +475,8 @@ def survey_triggers(rows, gaps, records, audit, pin, actor='', live=None):
          'audit candidates to read again', 'python3 scripts/census_audit_gates.py --gate 6'),
         (int(bool(pin and recorded and pin != recorded)), 'reference pin newer than the discovery audit',
          'docs/feature-census.md, discovery audit'),
+        (len(bead_coverage.untracked(list(records.values()), rows, gaps, actor, live)),
+         'behaviour Beads with no open row or gap', 'python3 scripts/bead_coverage.py --list behaviour'),
     ]
 
 

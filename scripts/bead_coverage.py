@@ -5,8 +5,9 @@ usage: bead_coverage.py [--list KIND]
 
 Each open Bead gets a link and a kind.
 
-Link, from the row's `bead` and the gap's `owner_bead`:
-  open      owns an unsettled scorecard row or an open census gap, so the parity totals count its work
+Link, from the row's `bead`, the gap's `owner_bead`, and the `needs` of both:
+  open      owns, or is needed by, an unsettled scorecard row or an open census gap, so the parity totals count its work;
+            or owns a retail-only gap, which the totals count apart
   settled   owns only settled rows or resolved gaps: what remains on the Bead is not on the scorecard
   cited     owns nothing, but the text of a row or a gap names it
   none      no row and no gap names it
@@ -20,10 +21,15 @@ Kind, from the Bead's type, labels and title. It is a guess; a label corrects it
 
 A `change` or `question` Bead that is not `open` is behaviour that the parity totals do not show.
 It can be covered already by a matched row of another Bead, so check for one before you add a row or a gap.
+The label `no-parity-row` marks a Bead that needs none. Record the reason, or the covering row, in its notes.
+
+`--list behaviour` lists the Beads that the survey trigger in next_batch.py counts.
+It leaves out a Bead that another actor holds with a live claim: its owner files the row.
 """
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -39,9 +45,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LINKS = ('open', 'settled', 'cited', 'none')
 KINDS = ('change', 'question', 'support', 'epic', 'other')
 BEHAVIOUR = ('change', 'question')
+NO_ROW_LABEL = 'no-parity-row'
 BEAD_ID = re.compile(r'\bkuluu-next-[a-z0-9]+(?:\.\d+)*')
 SUPPORT_LABELS = census_wait.RESOURCE_LABELS | {
-    'lock-overlay', 'survey-tool', 'tooling', 'workflow', 'storage', 'packaging', 'hygiene', 'build-time', 'goldens',
+    NO_ROW_LABEL, 'lock-overlay', 'survey-tool', 'tooling', 'workflow', 'storage', 'packaging', 'hygiene', 'build-time', 'goldens',
     'reference-host', 'reference-candidate', 'provenance', 'plugin-extraction', 'trial-economy', 'census-method', 'post-1.0'}
 SUPPORT_TITLE = re.compile(
     r'^(\[tool\]|(lock )?overlay:|trial (staging|fixture)|reel|sizzle|extract|compose|split|audit|route|expose|re-trial runsheet'
@@ -64,6 +71,8 @@ def kind_of(bead):
     title = bead.get('title') or ''
     if bead.get('issue_type') == 'epic':
         return 'epic'
+    if NO_ROW_LABEL in labels:
+        return 'support'
     if TRIAL_TITLE.search(title):
         return 'question'
     if (bead.get('issue_type') == 'chore' or labels & SUPPORT_LABELS or SUPPORT_TITLE.search(title)
@@ -78,9 +87,11 @@ def kind_of(bead):
 
 def coverage(beads, rows, gaps):
     """Return {bead id: {link, kind}} for each Bead that is not closed."""
-    unresolved = {id(gap) for gap in parity_scorecard.open_gaps(gaps)}
-    counted = {row.get('bead') for row in rows if not parity_scorecard.settled(row)}
-    counted |= {gap.get('owner_bead') for gap in gaps if id(gap) in unresolved}
+    unsettled = [row for row in rows if row.get('status') != 'excluded' and not parity_scorecard.settled(row)]
+    unresolved = parity_scorecard.open_gaps(gaps)
+    counted = {row.get('bead') for row in unsettled} | {name for row in unsettled for name in row.get('needs') or []}
+    counted |= {gap.get('owner_bead') for gap in unresolved + parity_scorecard.retail_only_gaps(gaps)}
+    counted |= {census_wait.blocker_of(gap) for gap in unresolved}
     owners = {row.get('bead') for row in rows} | {gap.get('owner_bead') for gap in gaps}
     cited = set(BEAD_ID.findall(json.dumps([rows, gaps])))
 
@@ -95,15 +106,30 @@ def uncounted(found):
     return [name for name, entry in found.items() if entry['kind'] in BEHAVIOUR and entry['link'] != 'open']
 
 
+def untracked(beads, rows, gaps, actor='', live=None):
+    """Return the uncounted Beads that no other actor holds with a live claim, best priority first."""
+    names = set(uncounted(coverage(beads, rows, gaps)))
+    free = [bead for bead in beads
+            if bead['id'] in names and census_wait.claim_state(bead, actor, live) != 'held']
+    return sorted(free, key=lambda bead: (bead.get('priority', 9), bead['id']))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--list', choices=KINDS, metavar='KIND', help='list the Beads of this kind that are not `open`')
+    parser.add_argument('--list', choices=('behaviour', *KINDS), metavar='KIND',
+                        help='list the Beads of this kind that are not `open`; `behaviour` is the survey trigger')
     args = parser.parse_args()
     result = subprocess.run(['bd', 'list', '--limit', '0', '--json'], capture_output=True, text=True, cwd=ROOT)
     if result.returncode:
         sys.exit(f'bd list failed: {result.stderr.strip()}')
     beads = json.loads(result.stdout)
-    found = coverage(beads, scorecard_store.load(root=ROOT)['rows'], census_gaps_store.load_gaps(root=ROOT))
+    rows, gaps = scorecard_store.load(root=ROOT)['rows'], census_gaps_store.load_gaps(root=ROOT)
+    found = coverage(beads, rows, gaps)
+    if args.list == 'behaviour':
+        for bead in untracked(beads, rows, gaps, os.environ.get('BEADS_ACTOR', ''), census_wait.live_lease_owners()):
+            entry = found[bead['id']]
+            print(f"P{bead['priority']} {bead['id']:32} {entry['kind']:8} {entry['link']:8} {bead['title']}")
+        return
     if args.list:
         for bead in sorted(beads, key=lambda bead: (bead['priority'], bead['id'])):
             entry = found.get(bead['id'])

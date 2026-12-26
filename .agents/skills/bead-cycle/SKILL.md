@@ -28,6 +28,7 @@ Read its matching section before you lease, launch, or dispatch. Update that fil
 5. Claim the Bead with `bd update <id> --claim`. Work related Beads in parallel or back to back to keep context.
 6. Apply the [reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior). Read the skill sections needed for the next step.
 7. Finish the Bead before you open follow-ups. Record a new finding as a lower-priority Bead and continue.
+   When the finding is client behaviour, file its [row or gap](#a-row-or-gap-for-each-behaviour-bead) in the same step.
 
 When evidence is missing, collect it. That is usually the next step, not a blocker.
 Mark a Bead blocked only for a temporary infrastructure failure or a contradiction that needs a human preference.
@@ -200,6 +201,24 @@ Use one build, fixture, and launch for compatible scenarios. Take rows of anothe
 4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
 
 Either mode can run this pass. Batch queued rows by family and release each Bead lease when done.
+
+## A row or gap for each behaviour Bead
+
+The parity totals count a Bead's work only while it owns an unsettled row or an open census gap.
+A behaviour Bead without one hides known work. The session that creates the Bead files it, in either mode. A worker does this too.
+Search the scorecard first (`rg -i '<words>' docs/parity-scorecard/`), so one behaviour does not get two rows.
+
+- Both clients were compared and Kuluu differs: add a row.
+  `python3 scripts/scorecard_store.py set "<scenario>" --add --family F --status different --reason-class needs-fix --reason "..." --bead ID --evidence PATH --identity KEY`
+  `KEY` is an entry of `identities` in `docs/parity-scorecard/_meta.json`, such as `november`, that names the build you compared.
+- The reference behaviour is not observed yet: add a gap.
+  `python3 scripts/census_gaps_store.py add "<family>: <scenario>" owner_bead=ID basis="<what was seen>"`
+- An existing unsettled row covers it: use that row's Bead, and create no new one.
+- The Bead needs no row: `bd label add ID no-parity-row`, with the reason or the covering row in its notes.
+  This fits tools, fixtures, structure, Kuluu-only enhancements, and behaviour that a matched row already covers.
+
+When a Bead's last open row settles, close the Bead, or file a row or gap for the work that remains.
+`python3 scripts/bead_coverage.py --list behaviour` lists the Beads that lack one. A survey run clears that list.
 
 ## Handoff contract
 
