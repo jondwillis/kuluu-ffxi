@@ -1,0 +1,19 @@
+{
+  "bead": ["kuluu-next-fk50.203", "kuluu-next-f6s0.28.27"],
+  "author": "implement-084c-w628",
+  "date": "2026-12-26",
+  "identity": {"reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu": "3b8fe867c", "server": "local synthetic provider slot 2, from xi-trial"},
+  "dawn_ground": {
+    "method": "Port Bastok, both characters at !exec player:setPos(52.0, 8.5, -223.5, 64, 236), !addtime, !setweather 0; paired frames, Kuluu scaled to 1280x720; mean luma of ground_left (60,250,440,500).",
+    "luma_reference_kuluu": {"5:27": [39.7, 40.1], "5:47": [36.5, 36.8], "5:59": [35.8, 36.0], "6:15": [43.9, 43.9], "6:51": [61.3, 62.0]},
+    "frames": "artifacts/implement-084c-w628/pj*_{ref,kuluu}.png",
+    "result": "Not darker. Right ground patch and wall patch agree within 0.7 at every sample.",
+    "not_observed": "5:20 at this pose. The first pose (setPos 116.08, 7.372, -31.82) gave near-left patch 39.6/42.5 at 5:25."
+  },
+  "guild_sell": {
+    "pose": "Southern San d'Oria, Kueh Igunahmori, one wolf hide held",
+    "kuluu": "Title 'Guild Shop'; rows 'Select from your inventory.', Dhalmel Hide 300 G, Wolf Hide 187 G, Ram Skin 362 G and on; Wolf Hide bright, unheld wares dim.",
+    "reference": "Stored frame artifacts/guild-branches-survey-portal/sell-list.png: same title, rows and prices, wares dim with none held.",
+    "frame": "artifacts/implement-084c-w628/guild_sell_kueh_kuluu.png"
+  }
+}

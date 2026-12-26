@@ -1,0 +1,89 @@
+{
+ "beads": [
+  "kuluu-next-f6s0.67.119"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-084c-w630",
+ "label": "Static research. No client was launched and no code was compiled.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, build/reference-november/generated read as evidence only",
+  "event": "Ceizak event 36, task 17846829; sites from artifacts/implement-084c-w349/reference-wait-lengths.txt (run of 2026-12, w306) and docs/ship-actor-wait-live-implement-084c-w622-20261226.json"
+ },
+ "question": "What runs the 0x1C wait handler a second time in its arming frame?",
+ "answer": "The whole event pass runs twice in that frame. It is one task of the frame's task list. A routine that the script starts is placed in front of it and updated at once; a task that this first update creates becomes the list's next task, so the list goes on from there and reaches the event pass again.",
+ "rule": "The wait loses a second delta when the last routine start of the run (a) updates at once and (b) creates a frame task in that first update. (a) fails for a file whose textures are still loading, which is the first start from any file with a texture chunk. (b) holds for a stage due before 2 routine frames that is a camera route (0x04), fade or colour (0x0E, 0x0F, 0x10, 0x51, 0x72), particle (0x02) or sub-routine (0x03, 0x09) stage. It fails for sound (0x60) and for particle-stop (0x1E) with nothing alive. Any later routine or motion start (0x2C, 0x5B, 0x5F, a twin) moves the list on and decides instead.",
+ "read_reference": [
+  "The VM step 0x100bccd0 has two callers: the per-frame entity update (0x100bcd10, from 0x1008e9a0 in the entity loop 0x10096640) and the event start (0x100bcdd0). Neither runs twice for one entity in a pass.",
+  "The entity loop is the update of one frame task (0x100106c0, vtable 0x1032acfc), created at 0x100142b0 with priority 13.",
+  "The task walk 0x10074c30 stores the current task's successor at +0xd5c before the update and continues from +0xd5c after it.",
+  "Every new task is linked behind the current task (0x10074740 to 0x100750b0), and +0xd5c is set to it.",
+  "The routine object (0x10057270) then moves in front of the current task (0x10074a00 to 0x10075120). Unlinking restores +0xd5c to its successor, so the routine itself repeats nothing.",
+  "0x10056c70 updates the routine at once through 0x100748c0, which makes the routine the current task for that call. A task created in it is linked behind the routine, that is in front of the event pass, and +0xd5c then names it or its successor. Both lead back to the event pass.",
+  "0x52 (0x100b49d0) stops a routine and steps on. It is not a wait. The sample at 0x2500 shows the program counter that the 0x1C at 0x24FD left when it ended.",
+  "The routine update 0x10057e10 returns before its stages while the file's busy count is not 0 (0x10071060). Creating a texture (0x1001d800, 0x1001df60) raises the count and 0x10039a30 lowers it.",
+  "The 0x6F handler 0x100b07f0 also takes one frame step for each run, so a second pass should charge it too. No site measures it."
+ ],
+ "live_sites": [
+  {
+   "exec": "0x2520",
+   "start": "0x45 s047 (file 71157, no textures): camera stage at 0",
+   "predicted_runs": 2,
+   "observed_runs": 2
+  },
+  {
+   "exec": "0x2545",
+   "start": "0xCD s001 (file 70579, textures, first start), then 0x45 1108 (file 71157): sound stage only",
+   "predicted_runs": 1,
+   "observed_runs": 1
+  }
+ ],
+ "tabulated_sites": {
+  "method": "For each of the 154 waits: predicted loss from the starts in the run and the DAT stages, against floor(operand / 2) minus the frames held.",
+  "exact": 138,
+  "exact_with_a_start_in_the_run": 49,
+  "held_one_frame_longer": {
+   "count": 13,
+   "reading": "The wait arms one frame after the sample first shows it, mostly after a 0x5B, which yields. The wait then arms in another run than the start. 0x0EBA (s018, then 0xB0 0xB4 0xB5) is the only one of these with a camera start."
+  },
+  "not_explained": [
+   {
+    "exec": "0x0269",
+    "short": 8,
+    "starts": "none, 0xB0 only"
+   },
+   {
+    "exec": "0x1A2A",
+    "short": 23,
+    "starts": "s041"
+   },
+   {
+    "exec": "0x1A4D",
+    "short": 19,
+    "starts": "sa41"
+   }
+  ],
+  "not_explained_note": "These three are cut short by many updates. A second pass can take one. w605 had set the last two aside for that reason.",
+  "sites_that_decide": [
+   "0x248E fdi2, fade stage 0x0F: short by 1",
+   "0x0A14 star, first start from file 70609 (textures): 0. 0x0AE4 stop, second start from it: short by 1",
+   "0x1C40 tim0, no stage before frame 8: 0. 0x1C84 tim1 and 0x2029 tim3, later starts from file 70753: short by 1. 0x1D02 tim2, first stage at 34: 0",
+   "0x0ECE s002, 0x0FB2 hit0, 0x10F2 main: first starts from files with textures: 0",
+   "0x1D30 0005, 0x2545 1108, 0x2782 2005, sound only: 0. 0x257D kil0, particle stop only: 0",
+   "0x1330, 0x1417, 0x1B7A: a camera start with a later 0x5F or 0x2C: 0"
+  ]
+ },
+ "inferred": [
+  "That the second pass is the second handler run. The walk was read, not hooked.",
+  "That 0x20 chunks are what keeps a file busy on its first start. The counter was not sampled.",
+  "How long a file stays loaded after its routines end."
+ ],
+ "kuluu": {
+  "change": "ffxi-event/src/vm/routine_start.rs, uncompiled. The VM reads the routine file, applies the rule at each 0x45 and twin, and clears it at 0x2C and 0x5F motion starts. Without the file it keeps two deltas.",
+  "event_36": "Two waits between the tab2 cue and the placement change from two deltas to one (0x2545, 0x257D), so the count goes from 1606.7 to about 1608.7 against 1607. That is inside 2, but farther from 1607 than before.",
+  "not_modelled": [
+   "The other effects of a second pass: every event task of the zone steps again, and an opcode that yields once goes on in the same frame.",
+   "0x6F, 0x2D and 0x73."
+  ]
+ },
+ "deciding_reading_if_doubted": "Hook 0x100106c0 and count its calls per frame at 0x2520 (expect 2) and 0x2545 (expect 1)."
+}

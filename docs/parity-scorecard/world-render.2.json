@@ -11659,6 +11659,14 @@
    "bead": "kuluu-next-4g4t0",
    "evidence": "docs/stage19-mesh-blend-word-paired-implement-084c-w616-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok ground light across dawn (Vana'diel 5:25 to 6:50, weather none, same pose and minute)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.203",
+   "evidence": "artifacts/implement-084c-w628/pj0_ref.png, artifacts/implement-084c-w628/pj0_kuluu.png, artifacts/implement-084c-w628/pj04_ref.png, artifacts/implement-084c-w628/pj04_kuluu.png, artifacts/implement-084c-w628/pj.py",
+   "identity": "084c-w628-3b8fe867c-local"
   }
  ]
 }
