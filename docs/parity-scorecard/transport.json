@@ -1562,8 +1562,8 @@
    "family": "transport",
    "scenario": "Ship cabin after departure: chase camera distance at the mast pillar",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu pulls the camera in to the pillar; the reference keeps its distance.",
+   "reason_class": "undecided",
+   "reason": "Not controlled: the two characters likely stood at different x. A ray test at the pillar gives the 1.5 yalm eye distance seen in Kuluu, and one yalm away the ray is clear. Needs both clients on one spot and heading.",
    "bead": "kuluu-next-yxn4.139",
    "evidence": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json",
    "identity": "november"
