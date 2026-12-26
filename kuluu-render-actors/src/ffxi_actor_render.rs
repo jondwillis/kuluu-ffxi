@@ -8551,6 +8551,20 @@ fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
     }
 }
 
+/// The animation byte the model-ready step reads. The own character's is its server status,
+/// since its scene entity reads 0 while it sits. `entity` is the byte of any other actor.
+fn model_ready_animation(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    world_id: u32,
+    entity: Option<u8>,
+) -> u8 {
+    if snapshot.self_char_id == Some(world_id) {
+        snapshot.self_server_status
+    } else {
+        entity.unwrap_or(ffxi_proto::decode::animation::NONE)
+    }
+}
+
 /// Replaces each `init` that is the first on its actor root, the model-ready step, with the
 /// routines of that actor's [`InitialMotion`], records the root and passes it to `on_ready`. A
 /// later `init` on the same root is a special-pose change and stays as it is.
@@ -9046,11 +9060,11 @@ pub fn tick_live_ffxi_actors(
                 .entities
                 .iter()
                 .any(|e| e.id == world_id && is_fixture_look(e.drawn_look().as_ref()));
-            let animation = index
-                .by_id
-                .get(&world_id)
-                .map_or(ffxi_proto::decode::animation::NONE, |s| s.animation);
-            initial_motion(fixture, animation)
+            let entity = index.by_id.get(&world_id).map(|s| s.animation);
+            initial_motion(
+                fixture,
+                model_ready_animation(&state.snapshot, world_id, entity),
+            )
         },
         |root| {
             commands.entity(root).try_insert(ModelReadyStep);

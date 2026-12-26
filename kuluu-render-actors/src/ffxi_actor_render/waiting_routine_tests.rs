@@ -102,6 +102,19 @@ fn the_model_ready_step_picks_the_initial_motion_by_animation_byte() {
 }
 
 #[test]
+fn a_seated_own_character_is_seated_at_its_model_ready_step() {
+    let snapshot = kuluu_snapshot::SceneSnapshot {
+        self_char_id: Some(7),
+        self_server_status: 0x3F,
+        ..Default::default()
+    };
+    let own = model_ready_animation(&snapshot, 7, Some(0));
+    assert_eq!(initial_motion(false, own), InitialMotion::Seated);
+    let other = model_ready_animation(&snapshot, 8, Some(0));
+    assert_eq!(initial_motion(false, other), InitialMotion::Load);
+}
+
+#[test]
 fn a_model_rebuild_repeats_the_model_ready_step() {
     let first = Entity::from_raw_u32(10).unwrap();
     let rebuilt = Entity::from_raw_u32(11).unwrap();
