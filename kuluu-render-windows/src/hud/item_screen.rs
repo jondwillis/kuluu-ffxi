@@ -1234,7 +1234,16 @@ fn augment_description_lines(
                 formats.format(id)
             })
         })
+        .map(drawable_lines)
         .unwrap_or_default()
+}
+
+/// Instance lines as the card draws them, each element icon as its cell.
+fn drawable_lines(lines: Vec<String>) -> Vec<String> {
+    lines
+        .iter()
+        .map(|line| kuluu_render_ui::ui_font::drawable_text(line).into_owned())
+        .collect()
 }
 
 /// What the focused instance adds to its card: the summary field and the
@@ -1261,12 +1270,7 @@ fn instance_detail_lines(
         );
     }
     if let Some(detail) = extdata_detail(snap, instance, dat_root, icon_cache) {
-        let page = detail
-            .page
-            .iter()
-            .map(|line| kuluu_render_ui::ui_font::drawable_text(line).into_owned())
-            .collect();
-        return (detail.summary, page);
+        return (detail.summary, drawable_lines(detail.page));
     }
     let augments = instance.and_then(|(container, index, item_no)| {
         crate::hud::item_meta::find_augments(snap, container, index, item_no)
@@ -2792,6 +2796,18 @@ mod pointer_tests;
 #[cfg(test)]
 mod cover_tests {
     use super::*;
+
+    #[test]
+    fn an_element_icon_in_an_instance_line_draws_as_its_cell() {
+        let earth = char::from_u32(u32::from(ffxi_dat::dmsg::ELEMENT_ICON_BASE) + 3).unwrap();
+        assert_eq!(
+            drawable_lines(vec![format!("{earth}+2 ")]),
+            [format!(
+                "{}+2 ",
+                kuluu_render_ui::ui_font::ElementIcon::Earth.cell()
+            )]
+        );
+    }
 
     #[test]
     fn the_summary_field_wraps_a_builder_summary_in_angle_brackets() {
