@@ -1419,6 +1419,10 @@ pub struct PlayerCommentView {
     pub lines: [String; 3],
 }
 
+/// A [`PartyMember::zone_no`] that is no zone: the row is another zone's and names none. s2c
+/// 0x0E2 with ZoneNo 0 makes one (synthetic provider), where ZoneNo 0 elsewhere means "here".
+pub const PARTY_ZONE_NOWHERE: u16 = u16::MAX;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartyMember {
     pub id: u32,

@@ -1242,6 +1242,18 @@ impl SessionState {
                 }
                 self.upsert_party_member(member) || !listed
             }
+            AgentEvent::PartyMemberAdded { member } => {
+                if member.name.is_none() {
+                    return false;
+                }
+                let listed = self.party.iter().any(|m| m.id == member.id);
+                if !listed && self.char_id == Some(member.id) {
+                    self.party.insert(0, member.clone());
+                    self.upsert_party_member(member);
+                    return true;
+                }
+                self.upsert_party_member(member)
+            }
             AgentEvent::PartyStatusEffectsUpdated { members } => {
                 let changed = self.party_status_effects != *members;
                 self.party_status_effects = members.clone();
