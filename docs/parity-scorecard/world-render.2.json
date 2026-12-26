@@ -11116,9 +11116,9 @@
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): copy widths and copy centre spread",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference copy widths are 482 to 624 px and Kuluu 433 to 827 px; reference copy centres spread about 7% wider than its fan centres (2026-12-20).",
+   "reason": "Kuluu 102dc2e83 2026-12-26, --timing: steady copy widths 425-561 px and heights 403-532 px against reference 482-624 and 454-590; centre spread 1.000 against 1.105. Kuluu scene projection P5 is 1.8229 (view focal 350) during the event, so it equals the element projection.",
    "bead": "kuluu-next-f6s0.18.98",
-   "evidence": "docs/camera-space-distortion-observations-20261220.json",
+   "evidence": "artifacts/implement-084c-w681/haze",
    "identity": "november"
   },
   {
@@ -11788,10 +11788,10 @@
    "scenario": "Particle newborn elements: first presented age and position",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference first presents an element at age 2; Kuluu presents age 0, one extra frame and one update behind.",
+   "reason": "Kuluu 102dc2e83 2026-12-26: first presented age matches (24 of 24 hos2 elements age 2 in two gap-free casts, no age 0; Shell yur0 births at yur1 ages 0, 4, 8). First presented position was not compared with the stored reference frames.",
    "bead": "kuluu-next-fk50.200",
-   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
-   "identity": "084c-w655-e7d827663"
+   "evidence": "artifacts/implement-084c-w681/newborn",
+   "identity": "november"
   },
   {
    "family": "world-render",
