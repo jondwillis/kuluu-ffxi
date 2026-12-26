@@ -112,14 +112,14 @@
    "family": "communication",
    "scenario": "Targeted emotes (/wave <t>): target-specific chat text and facing readback",
    "basis": "knowledge of the retail client; docs/feature-census-emotes.json",
-   "existing_row": "communication: Targeted emotes (/wave <t>): text names the target and the character turns",
+   "existing_row": "communication: Targeted emotes (/wave <t>): text names the target and the performer keeps its heading",
    "reachability": "LSB trial/private, two or more characters",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
    "state": "scored 2026-11-15",
    "scorecard_rows": [
-    "communication: Targeted emotes (/wave <t>): text names the target and the character turns"
+    "communication: Targeted emotes (/wave <t>): text names the target and the performer keeps its heading"
    ],
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-21); ref2 chat_log mode 15; nat2/we1nc.png. Both clients printed the target-specific line; heading readbacks were unchanged."
   },

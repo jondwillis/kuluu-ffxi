@@ -9,11 +9,11 @@
   "Reference chat text in the sweep lost a leading letter and a space to control-byte stripping; emote rows compare text with spaces removed.",
   "The /cry row is counted as matched: the reference adapter text lacks the apostrophe, which is treated as the same stripping artefact.",
   "Root-menu rows compare the first-level window only (rows, order, help text, placement); deeper branches are separate rows or unsurveyed.",
-  "The row set is not a complete feature list. Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
+  "Completeness is tracked against the feature census (docs/feature-census.md, kuluu-next-f6s0); a census workflow with no row is unsurveyed, not matched, and counts against the goal.",
   "Rows scored on 2026-11-14 and 2026-11-15 by session survey-61fc (evidence under artifacts/parity-survey-61fc/) used reference pin 4cb22de with game 30261102_0 and four Kuluu binaries: 2b6df695 (commit f14efa8a, mostly on install 30261006_0), 61ce26fc, 27a2f450 and 27305347 (clones of implement-session builds that include uncommitted work). Each row's notes name its binary; a match is for that binary.",
   "Muted reference trials before 2026-11-15 ran with no audio device (kuluu-next-zm81.2); audio rows rest on the instrumented reference root described in bd memory reference-audio-instrumented-root.",
   "Some rows were observed on a private survey server with gated events enabled (bd memory survey-private-server); their evidence notes say so.",
-  "docs/feature-census-gaps.json tracks behaviours without a row and cases where an existing row covers only part of the scenario (kuluu-next-f6s0.44)."
+  "docs/feature-census-gaps/ records behaviours that had no row, or a row for only part of the scenario (kuluu-next-f6s0.44). On 2026-12-26 it has no open entry: each entry is scored, an alias, excluded or retail-only. It does not prove that the feature census is complete."
  ],
  "identity": {
   "reference_commit": "feca21f0",
