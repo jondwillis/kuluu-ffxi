@@ -833,9 +833,13 @@ impl<'a> Keepalive<'a> {
             match step {
                 EventLoadStep::Request(index) => {
                     tracing::debug!(index, zone_in = ?load.zone_in, "event participant request");
-                    let payload = build_subpacket_actor_request(self.sub_seq, index);
-                    self.sub_seq = self.sub_seq.wrapping_add(1);
                     self.event_actor_load = Some(load);
+                    // This datagram takes the place of the periodic one, so it carries the
+                    // position as the periodic one does.
+                    let mut payload = Vec::new();
+                    self.write_position(&mut payload);
+                    payload.extend(build_subpacket_actor_request(self.sub_seq, index));
+                    self.sub_seq = self.sub_seq.wrapping_add(1);
                     match self
                         .map
                         .send_encrypted(
@@ -1484,6 +1488,36 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Adds the c2s 0x015 for where the player stands, unless the zone is not in yet or an
+    /// event holds the position.
+    fn write_position(&mut self, payload: &mut Vec<u8>) {
+        if !self.enterzone_seen || !self.ctx.self_pos_seeded || self.position_held() {
+            return;
+        }
+        let Some(pos) = build_subpacket_pos(
+            self.sub_seq,
+            self.ctx.self_pos.pos.x,
+            self.ctx.self_pos.pos.y,
+            self.ctx.self_pos.pos.z,
+            position_heading(
+                self.published_facing,
+                self.ctx.current_zone_id,
+                self.ctx.self_pos.heading,
+            ),
+            self.cursor_target_index,
+            move_flame(
+                self.last_move_emission.map(|_| self.last_keepalive_pos),
+                self.ctx.self_pos.pos,
+            ),
+        ) else {
+            return;
+        };
+        payload.extend(pos);
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        self.last_keepalive_pos = self.ctx.self_pos.pos;
+        self.last_move_emission = Some(std::time::Instant::now());
+    }
+
     /// Steps the rubber band, ends healing on movement, and adds the position
     /// update and key-item mark-seen requests. Returns the mark-seen updates,
     /// which commit only once the datagram has been sent.
@@ -1535,32 +1569,8 @@ impl<'a> Keepalive<'a> {
         // requests take the place of the periodic datagram.
         let keepalive_due =
             !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
-        let include_pos = self.enterzone_seen
-            && self.ctx.self_pos_seeded
-            && !self.position_held()
-            && (self.last_move_emission.is_none() || keepalive_due);
-        if include_pos {
-            if let Some(pos) = build_subpacket_pos(
-                self.sub_seq,
-                self.ctx.self_pos.pos.x,
-                self.ctx.self_pos.pos.y,
-                self.ctx.self_pos.pos.z,
-                position_heading(
-                    self.published_facing,
-                    self.ctx.current_zone_id,
-                    self.ctx.self_pos.heading,
-                ),
-                self.cursor_target_index,
-                move_flame(
-                    self.last_move_emission.map(|_| self.last_keepalive_pos),
-                    self.ctx.self_pos.pos,
-                ),
-            ) {
-                payload.extend(pos);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                self.last_keepalive_pos = self.ctx.self_pos.pos;
-                self.last_move_emission = Some(std::time::Instant::now());
-            }
+        if self.last_move_emission.is_none() || keepalive_due {
+            self.write_position(payload);
         }
 
         // LSB drops the request during an event, as at zone-in.
