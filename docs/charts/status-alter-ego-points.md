@@ -35,7 +35,8 @@ What does Enter on a category do while the client holds no alter ego point data?
 ### Unknowns
 
 - Whether the shared menu framework plays a sound on Enter before the window handler runs.
-- How the zero upgrade values and the dim colour look on screen.
+- The text the level, maximum and cost cells print for zero data. The window passes a cost of 0 to the cost cell.
+- How the dim colour looks on screen.
 - How long the client keeps the data: which events other than initialisation clear the flag.
 
 ## Monipulator outside the Mog House
