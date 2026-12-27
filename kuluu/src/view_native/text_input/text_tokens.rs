@@ -26,7 +26,7 @@
 //! must stay a token for the slash parser, which resolves it to an entity id
 //! rather than to a name that several monsters can share.
 //!
-//! `<st>` as the target of a check, `/target` or an emote holds the line for
+//! `<st>` as the target of a check, `/attack`, `/target` or an emote holds the line for
 //! the sub-target cursor. Tab moves the cursor, Enter sends the line again
 //! with the token resolved to the pick, and Escape drops the line. With no
 //! current target the pick becomes the target. In chat text `<st>` stays literal, as the reference
@@ -44,6 +44,7 @@ use super::{
     KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
+use crate::view_native::target_selection::sub_target::sync_sub_target_open;
 use kuluu_session::state::AgentCommand;
 
 /// Selects send-time token expansion and the sub-target hold. Without it,
@@ -246,6 +247,8 @@ fn held_line_pick_system(
                     _ => None,
                 };
                 *mode = InputMode::Chat(ChatBuffer::with_prefix(&line));
+                // The cursor is gone before the line runs, so `/attack` does not refuse it.
+                sync_sub_target_open(&mode, &mut scene_state);
                 let entities = scene_state.snapshot.entities.clone();
                 let self_pos = scene_state.snapshot.self_pos.pos;
                 let current_target = target.id;
@@ -1409,6 +1412,34 @@ pub(crate) mod tests {
             app.update();
             press(&mut app, KeyCode::Enter, Key::Enter);
             assert_eq!(checks(&mut rx), [1]);
+        }
+
+        #[test]
+        fn attack_st_opens_on_self_or_the_target_and_attacks_the_pick() {
+            let engaged = |rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>| -> Vec<u32> {
+                std::iter::from_fn(|| rx.try_recv().ok())
+                    .filter_map(|c| match c {
+                        AgentCommand::Engage { target_id } => Some(target_id),
+                        _ => None,
+                    })
+                    .collect()
+            };
+            let (mut app, mut rx) = pick_app(true);
+            submit(&mut app, "/attack <st>");
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            app.update();
+            press(&mut app, KeyCode::Escape, Key::Escape);
+            assert!(engaged(&mut rx).is_empty());
+
+            app.world_mut().resource_mut::<Target>().id = Some(40);
+            submit(&mut app, "/attack <st>");
+            assert_eq!(held_candidate(&app), Some(Some(40)));
+            app.update();
+            // The cursor still counts as open until the confirm closes it, and
+            // `/attack` refuses under an open cursor.
+            app.world_mut().resource_mut::<SceneState>().sub_target_open = true;
+            press(&mut app, KeyCode::Enter, Key::Enter);
+            assert_eq!(engaged(&mut rx), [40]);
         }
 
         #[test]
