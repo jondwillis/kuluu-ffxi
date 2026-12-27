@@ -736,6 +736,42 @@ mod tests {
         );
     }
 
+    /// The punctuation and symbols outside ASCII that the English key item,
+    /// item, menu, system and event tables hold. Accented letters, kana, kanji
+    /// and the element icons are not in the list.
+    const GAME_TEXT_SYMBOLS: &str = "\u{A9}\u{D7}\u{F7}\u{153}\u{3A9}\u{3B1}\u{3B2}\u{3B3}\u{3B4}\u{3B5}\u{434}\u{2014}\u{2019}\
+        \u{201C}\u{201D}\u{201E}\u{2020}\u{2026}\u{203B}\u{2190}\u{2191}\u{2192}\u{2193}\u{21D2}\
+        \u{21D4}\u{221E}\u{222E}\u{226A}\u{226B}\u{2460}\u{25A0}\u{25A1}\u{25B2}\u{25B3}\u{25BC}\
+        \u{25BD}\u{25C6}\u{25C7}\u{25CB}\u{25CE}\u{25CF}\u{2605}\u{2606}\u{2640}\u{2642}\u{266A}\
+        \u{3000}\u{3001}\u{3002}\u{3005}\u{3007}\u{300C}\u{300D}\u{300E}\u{300F}\u{3010}\u{3011}\
+        \u{3014}\u{3015}\u{FF01}\u{FF03}\u{FF05}\u{FF06}\u{FF08}\u{FF09}\u{FF0B}\u{FF0D}\u{FF0F}\
+        \u{FF1A}\u{FF1B}\u{FF1C}\u{FF1D}\u{FF1E}\u{FF1F}\u{FF20}\u{FF25}\u{FF3B}\u{FF3D}\u{FF3F}\
+        \u{FF40}\u{FF53}\u{FF5E}";
+
+    fn symbols_without_a_glyph(face: &[u8]) -> String {
+        let font = FontArc::try_from_slice(face).expect("valid ttf");
+        GAME_TEXT_SYMBOLS
+            .chars()
+            .filter(|ch| {
+                drawable_text(&ch.to_string())
+                    .chars()
+                    .any(|drawn| font.glyph_id(drawn).0 == 0)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn game_text_symbols_without_a_glyph_are_listed_per_face() {
+        // Chat, list and help lines draw with these two.
+        assert_eq!(symbols_without_a_glyph(LIST_FONT), "");
+        assert_eq!(symbols_without_a_glyph(MENU_FONT), "");
+        assert_eq!(
+            symbols_without_a_glyph(DEJAVU_SANS_MONO),
+            "\u{222E}\u{2460}"
+        );
+        assert_eq!(symbols_without_a_glyph(BOLD_FONT), "\u{222E}\u{2460}");
+    }
+
     #[test]
     fn every_row_one_punctuation_character_draws_in_every_face() {
         // The oblique face draws no game text and lacks the stars.

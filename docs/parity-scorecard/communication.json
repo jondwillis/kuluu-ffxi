@@ -1838,6 +1838,16 @@
    "bead": "kuluu-next-zdd.7.15",
    "evidence": "docs/search-results-open-verify-implement-084c-w716-20261226.json",
    "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu d6955c7a0 drew a wrong glyph for the note: the d_msg reader took the Shift-JIS bytes 81 F4 one per character. The decoding fix is committed uncompiled; no fresh Kuluu frame yet.",
+   "bead": "kuluu-next-07gbp",
+   "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt",
+   "identity": "084c-w724-d6955c7a0"
   }
  ]
 }

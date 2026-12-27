@@ -107,11 +107,8 @@ pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
 /// (`docs/november-game-data-diff.json`). Other builds retain safe rejection.
 pub const MENU_TEXT_CLIENTS: &[&str] = &[MENU_TEXT_CLIENT, "retail-2026-10", "retail-2026-11"];
 
-/// Shift-JIS full-width colon, used before quoted NPC names in some help.
-const SJIS_COLON: &str = "\u{81}F";
-
-/// Shift-JIS black star, the job mastery mark in the notices table.
-const SJIS_BLACK_STAR: &str = "\u{81}\u{9a}";
+/// The full-width colon that some help puts before quoted NPC names.
+const FULL_WIDTH_COLON: char = '\u{FF1A}';
 
 /// Entry text by index; an empty string where an entry has no string field.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -127,8 +124,7 @@ pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextErr
         .map(|entry| {
             text(entry, 0)
                 .unwrap_or_default()
-                .replace(SJIS_COLON, ":")
-                .replace(SJIS_BLACK_STAR, "\u{2605}")
+                .replace(FULL_WIDTH_COLON, ":")
         })
         .collect();
     let numbers = raw
