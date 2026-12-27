@@ -678,11 +678,12 @@
    "family": "hud",
    "scenario": "Region Info Conquest map: arrow keys and the map cursor",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): held arrows do not move the reference cursor; Kuluu moves it with them by design (conquest_presenter.rs held_direction). Question for the user: keep arrows as a Kuluu addition, or match the reference?",
+   "reason_class": "intentional",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): held arrows do not move the reference cursor; Kuluu moves it with them. Kept: Kuluu uses the arrows as menu direction keys everywhere, and a keyboard without a numeric pad has no other key for this map. The numeric pad works as in the reference. Decided by survey-b64a; the user can reverse it.",
    "bead": "kuluu-next-zdd.23.10",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "port-addition"
   },
   {
    "family": "hud",
