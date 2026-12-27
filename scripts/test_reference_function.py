@@ -43,6 +43,12 @@ class ReferenceFunction(unittest.TestCase):
         (_, body), = rf.functions(self.tree('build/ref', '2026-11-02'))
         self.assertEqual(rf.listing(body), ['1000abcd: push ebp', 'L_1000abce:', '1000abce: call 0x1000b000'])
 
+    def test_references_match_whole_constants_in_operands_only(self):
+        (_, body), = rf.functions(self.tree('build/ref', '2026-11-02'))
+        self.assertEqual(rf.references(body, 0x1000b000), ['1000abce: call 0x1000b000'])
+        self.assertEqual(rf.references(body, 0x1000), [])
+        self.assertEqual(rf.references(body, 0x1000b000, 1), ['L_1000abce:', '1000abce: call 0x1000b000'])
+
 
 if __name__ == '__main__':
     unittest.main()
