@@ -1,0 +1,18 @@
+{
+ "name": "escha-dremi-9702-9704-pick-line-b64a-w32",
+ "specs": [
+  {
+   "name": "line",
+   "path": "chat",
+   "contains": "Here you go. One reaper for you good sir."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "line 7694 after a pick on events 9702-9704 (synthetic provider, not LSB-produced behaviour); option words are in the record",
+ "recorded_at": 1798381419,
+ "ref": {
+  "line": true
+ },
+ "ref_missing": []
+}
