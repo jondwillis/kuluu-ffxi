@@ -5179,12 +5179,10 @@
   {
    "family": "npc",
    "scenario": "Zone 233 event 61: the player's walk in uses the walk clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the run clip for 2 s of the event walk; the reference draws the walk clip throughout.",
+   "status": "matched",
    "bead": "kuluu-next-rk6au",
-   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
-   "identity": "d433-w197-67d49150a"
+   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
+   "identity": "d433-w219-61316ac48"
   },
   {
    "family": "npc",
@@ -5247,6 +5245,27 @@
    "bead": "kuluu-next-8d5kj",
    "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
    "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event walk end: a 1 yalm one-step move on flat ground keeps the idle clip (zone 14 event 155)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference moves the player 1.0 yalm and stays idle; Kuluu draws the run clip for 0.38 s.",
+   "bead": "kuluu-next-rk6au",
+   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
+   "identity": "d433-w219-61316ac48"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opening: actor load wait before the event script starts (zone 243 event 10188)",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Reference holds the script at offset 0 while event actors load one at a time (0.16 to 13.34 s). Kuluu does not copy that load time. Later opcodes keep their durations.",
+   "bead": "kuluu-next-5s0fi",
+   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
+   "identity": "d433-w219-61316ac48",
+   "intent": "port-addition"
   }
  ]
 }

@@ -1,0 +1,178 @@
+{
+ "schema_version": 1,
+ "id": "event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227",
+ "beads": [
+  "kuluu-next-rk6au",
+  "kuluu-next-5s0fi",
+  "kuluu-next-f6s0.20.35",
+  "kuluu-next-f6s0.20.36"
+ ],
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w219",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_commit": "61316ac48",
+  "kuluu_sha256_prefix": "e5534d28773c"
+ },
+ "conditions": "Shared server xi-trial, Surveyref (reference) and Surveynat (Kuluu), Hume male, both --timing, Mac mini, quiet hold, no rustc during the kept runs. Kuluu relaunched with packet trace ids before the departure runs.",
+ "zone233_cs61": {
+  "fps": {
+   "reference": 29.1,
+   "kuluu": 26.6
+  },
+  "keys": "Enter at 4.5, 9.7, 14.8, 19.9 s after !cs",
+  "reference_wlk_s": [
+   4.86,
+   17.68
+  ],
+  "kuluu_wlk_s": [
+   5.0,
+   17.58
+  ],
+  "run_clip": {
+   "reference": "none",
+   "kuluu": "none"
+  },
+  "result": "matched",
+  "evidence": "artifacts/implement-d433-w219/e233_61/"
+ },
+ "zone14_cs155": {
+  "fps": {
+   "reference": 29.1,
+   "kuluu": 28.4
+  },
+  "reference": "wlk 74.25 to 75.00 s. At 77.54 s the drawn position moves 1.0 yalm on flat ground (280 to 281) and the clip stays idl.",
+  "kuluu": "wlk 74.58 to 75.32 s, then run0/run1 from 77.84 to 78.22 s (0.38 s).",
+  "result": "different",
+  "evidence": "artifacts/implement-d433-w219/e14_155/"
+ },
+ "zone243_cs10188": {
+  "method": "reference_event_trace --max 16000 on both clients, Enter on one fixed schedule, seconds from the !cs send. Actor 17772839 runs the script.",
+  "fps": {
+   "reference_trace": 29.1,
+   "kuluu_perf_range": [
+    27.5,
+    28.8
+   ]
+  },
+  "load": {
+   "reference_actor_tasks_first_to_last_s": [
+    0.45,
+    3.94
+   ],
+   "kuluu_all_actor_tasks_s": 4.07
+  },
+  "timed_waits_sum_s": {
+   "0x1C (15)": {
+    "reference": 20.14,
+    "kuluu": 20.68,
+    "max_row_difference": 0.18
+   },
+   "0x29 (5)": {
+    "reference": 15.69,
+    "kuluu": 15.29,
+    "max_row_difference": 0.14
+   },
+   "0x55 (2)": {
+    "reference": 2.13,
+    "kuluu": 2.1
+   },
+   "0x6F (1)": {
+    "reference": 0.27,
+    "kuluu": 0.31
+   }
+  },
+  "message_waits": "The reference waits at 0x23. Kuluu waits inside the preceding message opcode and passes 0x23 at once, so reference_event_trace compare pairs these rows wrongly. The waits end together.",
+  "common_non_message_opcodes": {
+   "count": 47,
+   "kuluu_minus_reference_arrival_s": {
+    "median": 0.3,
+    "min": 0.07,
+    "max": 0.8
+   }
+  },
+  "result": "No later opcode keeps a different duration. Only the load wait before the script differs in kind: the reference holds offset 0 while actors load one at a time (0.16 to 13.34 s in stored runs).",
+  "evidence": "artifacts/implement-d433-w219/e10188/"
+ },
+ "menu_answer": {
+  "scenario": "Zone 234 Survival Guide fare menu to Zeruhn Mines, Enter sent to each client directly (reference control keys, Kuluu key-drive).",
+  "enter_to_vm_leaves_menu_wait_s": {
+   "reference": [
+    0.097,
+    0.08,
+    0.106
+   ],
+   "kuluu": [
+    0.176,
+    0.17,
+    0.126
+   ]
+  },
+  "enter_to_c2s_0x05B_s": {
+   "reference": [
+    0.5,
+    0.189,
+    0.386
+   ],
+   "kuluu": [
+    0.315,
+    0.342,
+    0.494
+   ]
+  },
+  "medians": "0x05B: reference 0.386, Kuluu 0.342 (1.3 frames of 1/30 s). VM leave: 0.097 and 0.170 (2.2 frames); the two key paths differ and the reference stamp is at frame end.",
+  "evidence": "artifacts/implement-d433-w219/dep1/ dep2/ dep3/"
+ },
+ "zone_out": {
+  "seconds_from_s2c_0x00B": true,
+  "reference": {
+   "state12_teardown": [
+    0.42,
+    0.384,
+    0.487
+   ],
+   "state7_reconnect": [
+    0.536,
+    0.503,
+    0.608
+   ],
+   "text_counter_1": [
+    0.914,
+    0.88,
+    0.985
+   ],
+   "frames_in_state7_with_counter_0": [
+    12,
+    12,
+    12
+   ],
+   "fps": [
+    28.4,
+    28.5,
+    28.5
+   ],
+   "video_run1": {
+    "last_chat": 0.393,
+    "chat_closing": 0.449,
+    "first_text": 1.004
+   }
+  },
+  "kuluu": {
+   "clear_and_text_same_frame": [
+    0.572,
+    0.595,
+    0.605
+   ],
+   "login_0x00A": [
+    2.033,
+    2.029,
+    2.029
+   ]
+  },
+  "answer": "The loading text waits 12 frames after the teardown while frames keep running at normal length. It is a wait, not a blocked load.",
+  "result": "Clear within 0.3 s. Text differs: Kuluu draws it with the black, 0.32 s before the reference draw counter starts (0.41 s before the first visible text in run 1).",
+  "note": "Reference window frames of runs 2 and 3 showed another session's client and were discarded; the per-frame probe is this reference for all three runs.",
+  "evidence": "artifacts/implement-d433-w219/dep1/ dep2/ dep3/"
+ }
+}
