@@ -1,0 +1,44 @@
+{
+  "actor": "implement-084c-w742",
+  "date": "2026-12-26",
+  "kuluu_commit": "bbd6f612c",
+  "reference_commit": "4cb22de",
+  "scope": "Kuluu-only live checks against stored reference halves; no reference launch",
+  "evidence_root": "artifacts/implement-084c-w742/",
+  "creation_movie": {
+    "beads": ["kuluu-next-7m8.27.1.2", "kuluu-next-7m8.27.1.8", "kuluu-next-7m8.27.1.9"],
+    "hume_male_vs_stored_race_00_03_05": "camera, pose, model parts, field scene and timing match",
+    "all_races_and_genders": "all 8 render at 3 movie times each; no missing or broken mesh; no mesh, load or pose error in the log",
+    "face_hair_size": "changes apply without a movie restart",
+    "against_bc9a25b94_for_choosing": "not worse: higher-detail head, head never cut off; bc9a25b94 cuts the head off the frame for about 10 s; both movie builds are worse for choosing than a static front view",
+    "differences": "actor lit much brighter than the reference (pale skin, grey-blue tunic for navy, tan for dark gloves and belt); scene slightly dimmer; music and cues not implemented",
+    "not_done": "live joint reading in the reference",
+    "evidence": ["s35/", "s34/", "closeups-34-vs-35.jpg"]
+  },
+  "exit": {
+    "bead": "kuluu-next-pyda9",
+    "title_menu_back_quits": {"runs": 20, "clean": 17, "clean_seconds": [0.14, 0.74], "hung_until_watchdog": 3, "hung_seconds": [11.61, 10.78, 9.11], "result": "fail"},
+    "window_closes": {"runs": "30 or more", "hangs": 0, "seconds_after_request": [0.2, 0.6], "with_unsaved_macro_edit": 10, "edit_saved": 10, "real_close_button_runs": 15, "result": "pass"},
+    "process_left_alive": 0,
+    "cause_from_crash_reports": "Main thread: World::clear_all drops the render app channels and waits for the render thread. Render thread: extract commands remove the extracted window, drop the last window handle and dispatch synchronously to the main thread.",
+    "fix": "commit 27578f34a, not compiled",
+    "evidence": ["exit/"]
+  },
+  "pet_commands_list": {
+    "bead": "kuluu-next-44xxs",
+    "pet": "Magic, Abilities, Trust, Items; no Chat",
+    "self_with_and_without_pet": "Chat, Magic, Abilities, Trust, Items, Trade, Check",
+    "result": "pass",
+    "evidence": ["save/p32_kuluu.png", "save/p33_kuluu.png", "save/p34_kuluu.png"]
+  },
+  "review_follow_ups": {
+    "bead": "kuluu-next-kv6qg",
+    "survive_restart": {"macro_edit": "pass", "item_order": "pass", "map_marker": "pass", "auction_sort": "pass"},
+    "full_item_card_summary_line": "pass: augment summary line inside the card in the Items window",
+    "logout_kept_sign_in": "pass: one 0x1F request, roster about 1 s after the session end, next entry zoned in about 7 s after select",
+    "logout_after_connect_server_restart": "pass: one refusal of the kept sign-in, one new sign-in, roster about 1 s after the session end, no error box",
+    "all_game_services_stopped_in_world": "pass: FFXI-4001 notice after 90 s; OK with the services back signs in once and shows the title menu in under 1 s",
+    "ok_before_the_connect_server_listens": "FFXI-3101 box, then the sign-in form; no hang",
+    "evidence": ["save/p1_kuluu.png to save/p44_kuluu.png"]
+  }
+}

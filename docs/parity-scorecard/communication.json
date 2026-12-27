@@ -1822,12 +1822,12 @@
   {
    "family": "communication",
    "scenario": "Commands list on the player's own pet: no Chat row",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference 4cb22de1, 2026-12-26, local server: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items. Kuluu d6955c7a0 also listed Chat. Fix in the implement-084c-w728 branch is not compiled.",
+   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
    "bead": "kuluu-next-44xxs",
-   "evidence": "artifacts/implement-084c-w728/44xxs/pet_menus.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
+   "identity": "084c-w742-bbd6f612c"
   },
   {
    "family": "communication",
