@@ -1,0 +1,16 @@
+{
+ "name": "npcev-D5-gift-p2",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367241,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Abyssea Campaign : Gift 4:\nThe ability to store 100 more traverser stones!\n*You may check your stock of stones by speaking with Joachim or other applicable Abyssean personages."
+ },
+ "ref_missing": []
+}

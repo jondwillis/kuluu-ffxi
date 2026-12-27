@@ -720,6 +720,15 @@
    "bead": "kuluu-next-avite",
    "evidence": "docs/roe-list-refresh-paired-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/cursor-down-replay-kuluu.jpg",
    "identity": "084c-w765-ec451ea9d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Namonutice fame level 2 dialogue: greeting and the low-fame line",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same two lines in both clients at fame level 2.",
+   "bead": "kuluu-next-f6s0.52",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

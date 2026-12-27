@@ -1,0 +1,16 @@
+{
+ "name": "npcev-E3-end",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798364710,
+ "ref": {
+  "menu_stack.open": false,
+  "chat[-1].text": "Select a phantom gem to receive."
+ },
+ "ref_missing": []
+}

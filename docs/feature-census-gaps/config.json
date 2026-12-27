@@ -2556,12 +2556,15 @@
    "owner_bead": "kuluu-next-3fzl",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/atomos-rim-cause-implement-084c-w49-20261224.json"
+   "evidence": "docs/atomos-rim-cause-implement-084c-w49-20261224.json",
+   "scorecard_rows": [
+    "config: /localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)"
+   ]
   },
   {
    "family": "config",

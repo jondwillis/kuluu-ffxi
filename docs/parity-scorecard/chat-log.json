@@ -15,6 +15,16 @@
    "bead": "kuluu-next-0x8c.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d ; Kuluu re-trial 2026-11-24 artifacts/0x8c.1-c7a1/r2 (ki-2544, azette) at ec09180f",
    "identity": "november"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Log window reopened by a message during a long NPC menu event shows the same lines (zone 236 fellow menu) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference showed only the new message; Kuluu showed all earlier event lines. Zone 238 agreed. Trigger open.",
+   "bead": "kuluu-next-f6s0.27.102",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,36 @@
+{
+ "name": "fellow-battle-submenu",
+ "specs": [
+  {
+   "name": "low-health",
+   "path": "chat",
+   "contains": "low on health"
+  },
+  {
+   "name": "talkative",
+   "path": "chat",
+   "contains": "talkative"
+  },
+  {
+   "name": "area-ws",
+   "path": "chat",
+   "contains": "weapon skills with area effect"
+  },
+  {
+   "name": "ack",
+   "path": "chat",
+   "contains": "No problem."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798370306,
+ "ref": {
+  "low-health": true,
+  "talkative": true,
+  "area-ws": true,
+  "ack": true
+ },
+ "ref_missing": []
+}

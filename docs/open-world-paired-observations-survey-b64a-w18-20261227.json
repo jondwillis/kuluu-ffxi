@@ -1,0 +1,75 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w18",
+ "beads": [
+  "kuluu-next-wws.1",
+  "kuluu-next-f6s0.111",
+  "kuluu-next-f6s0.49"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "launch": "run-reference.py --timing, baseline profile, no-device audio"
+ },
+ "kuluu": {
+  "commit": "176b6a6db",
+  "launch": "run-client.py --timing, baseline menu profile, --sound --master-volume 0.001"
+ },
+ "host": "MacBook, load 25 to 37; shared xi-trial; Surveythrr (reference) and Surveythrn (Kuluu)",
+ "footsteps": {
+  "reference": "not re-run (host has no sound log). Stored reference half: docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json (se115006, 3 Orc steps, volume law)",
+  "kuluu": "West Ronfaure, Orcish Fodder 17186886 and Orcish Grappler 17186887: every step se115006; 109 of 111 logged volume indices within 1 of the recorded law at distances 6.8 to 29.5 yalm (the other 2 are log pairing errors)",
+  "own_step": "Kuluu own steps (se101006) request index 127 at chase distance 3 and 6; the reference value was not read",
+  "open": [
+   "Large movement-type model",
+   "Orc step cadence",
+   "own-step index on the reference"
+  ],
+  "evidence": [
+   "artifacts/survey-b64a-w18/b1.log",
+   "artifacts/survey-b64a-w18/b1.py",
+   "artifacts/survey-b64a-w18/kuluu.log"
+  ]
+ },
+ "camera_transitions": {
+  "method": "per-sample eye from the reference view matrix (about 12 Hz) and Kuluu world_input (about 27 Hz) while a key schedule runs; eye relative to the player, west Ronfaure, !pos 147 -49.7 116, running east; numpad5 toggles first person on both",
+  "toggle_twice": "both reverse from the current position at the second press; settled third person while running: reference (-7.8,-1.6) pitch 4.2, Kuluu (-7.5,-1.7) pitch 4.5",
+  "zoom_held_during_entry": "the zoom-in key held 0.3 s during the entry does not interrupt or move the eye on either client; Kuluu focal reads 280 in first person throughout. Reference focal not sampled per frame",
+  "first_person_running": "reference eye 1.8 yalm behind the player, Kuluu 0.9 to 1.0; height and pitch agree",
+  "evidence": [
+   "artifacts/survey-b64a-w18/camA_run2.json",
+   "artifacts/survey-b64a-w18/camB_run2.json",
+   "artifacts/survey-b64a-w18/cam.py",
+   "artifacts/survey-b64a-w18/an.py"
+  ]
+ },
+ "camera_target_loss": {
+  "setup": "Carrion Worm 17186882 held at (-207.2,198), player (-202,195) facing north, both locked, !exec DespawnMob sent from the reference",
+  "reference": "release starts 3.62 s after the command, yaw 132.1 to 121.3 deg in 0.35 s, eye unmoved",
+  "kuluu": "release starts 3.52 s after, yaw 132.5 to 122.1 deg in 0.35 s, eye unmoved",
+  "caveat": "one run; Kuluu 14.9 fps; zoom focal 566 on both",
+  "evidence": [
+   "artifacts/survey-b64a-w18/loss1.json",
+   "artifacts/survey-b64a-w18/lk.py"
+  ]
+ },
+ "camera_target_switch": {
+  "status": "not run: the Carrion Worm was not targetable for the engage setup within the time limit"
+ },
+ "status_icon_labels": {
+  "effect": "Protect, duration 80 s, one !exec adds it to both characters so the expiry is the same; the 0x063 packet was not tapped",
+  "60s": "first 59: reference 22.80 s, Kuluu 22.93 s after the send; 58: 23.81 / 23.93; 57: 24.82 / 24.93",
+  "minute": "2m to 1m (duration 140, separate sends): reference 21.93 s, Kuluu 23.66 s; the 60 s change in the same method showed 22.54 / 24.00, so the offset is the send gap",
+  "evidence": [
+   "artifacts/survey-b64a-w18/status60s_common_expiry_ref.png",
+   "artifacts/survey-b64a-w18/status60s_common_expiry_kuluu.png",
+   "artifacts/survey-b64a-w18/rm.png",
+   "artifacts/survey-b64a-w18/kkm.png"
+  ]
+ },
+ "other_differences_seen": [
+  "The nameplate icon beside Surveythrn is a red question mark on the reference and a green mark on Kuluu's own plate; not the same viewer role, not investigated",
+  "Held Carrion Worm height: reference -49.6, Kuluu -50.3; not investigated"
+ ]
+}

@@ -470,11 +470,19 @@
    "owner_bead": "kuluu-next-wws.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27: target switch split to a residual gap",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "camera: Lock-on camera swing with H: settled eye, yaw, pitch and settle time",
+    "camera: Engage with /attack: camera swing onto the engaged mob",
+    "camera: Disengage with /attack off while locked: camera looks back at the player, eye stays",
+    "camera: Unlock with H: camera looks back at the player, eye stays",
+    "camera: Loss of the locked target (despawn): camera release delay and return"
+   ],
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json"
   },
   {
    "family": "movement",
@@ -484,11 +492,17 @@
    "owner_bead": "kuluu-next-wws.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "camera: First/third person toggle pressed again during an unfinished transition while running",
+    "camera: Zoom-in key held during an unfinished first-person entry while running",
+    "camera: First-person eye position while running"
+   ],
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json"
   },
   {
    "family": "movement",
@@ -518,6 +532,20 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Camera settle when the lock moves from one locked mob to a second, from matched start poses",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-wws.1",
+   "confidence": "exists",
+   "basis": "2026-12-27: not run; the 2026-12-26 runs had unmatched start poses (yaw within 1.0 deg, eye 0.12 to 0.16 yalm).",
+   "reachability": "West Ronfaure, two held mobs that stay targetable; engage one, Switch Target to the second, sample both cameras.",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
    }
   }
  ]

@@ -1286,6 +1286,24 @@
    "bead": "kuluu-next-y8lyn",
    "evidence": "artifacts/survey-b64a-w11/craft/rec_ref.png vs rec_kuluu.png; reference pin 4cb22de1 baseline",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Guild recipe advice at Recruit (Woodworking 12): rank rows, recipe list and the ash staff requirement lines",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows and lines in both clients.",
+   "bead": "kuluu-next-f6s0.29.9",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "craft",
+   "scenario": "Advanced synthesis image support at Recruit: 60 gil quote, accept, gil debit and support icon",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same quote, default row, accept line, 5000 -> 4940 gil and icon.",
+   "bead": "kuluu-next-f6s0.29.9",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

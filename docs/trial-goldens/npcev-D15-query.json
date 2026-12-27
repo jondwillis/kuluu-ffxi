@@ -1,0 +1,20 @@
+{
+ "name": "npcev-D15-query",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.row",
+  "menu_stack.top.length",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367293,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.row": 0,
+  "menu_stack.top.length": 3,
+  "chat[-1].text": "Abyssea Campaign : Anyway, do you want your Abyssea and Atma Axtravaganza gifts or not?"
+ },
+ "ref_missing": []
+}

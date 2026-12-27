@@ -570,6 +570,32 @@
    "bead": "kuluu-next-f6s0.116",
    "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "A nearer player's name over a farther NPC's name draws on top",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.87",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a2/c5_ref.png and a2/k2_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name cap height at 3 and 10 yalms, untargeted and targeted",
+   "status": "matched",
+   "bead": "kuluu-next-r023",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, t3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name width and letter spacing at 3 and 10 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same cap height, but Kuluu's name is 0.80 to 0.88 of the reference width; the reference leaves a clear gap between letters.",
+   "bead": "kuluu-next-fk50.213",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
   }
  ]
 }

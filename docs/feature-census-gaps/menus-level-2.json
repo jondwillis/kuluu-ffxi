@@ -203,11 +203,16 @@
    "owner_bead": "kuluu-next-zdd.32.44",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "menus-level-2: Quick Commands > Magic category submenu on a Blue Mage with Trust learned: seven rows from White Magic to Geomancy",
+    "menus-level-2: Quick Commands > Magic category submenu rows: capsule row background"
+   ],
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json"
   },
   {
    "family": "menus-level-2",
