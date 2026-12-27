@@ -361,7 +361,7 @@
    "family": "instances",
    "scenario": "Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
    "basis": "LSB Afdeen offers travel only; instruction pages not reached in either client.",
-   "reachability": "Start event 179 with a synthetic overlay that answers the event updates; page each subject in both clients.",
+   "reachability": "The subjects are in Afdeen event 178, not 179. Overlay afdeen-talk-178-179 with synBrenner 1. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section E.",
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
@@ -369,8 +369,7 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
-   },
-   "needs": "kuluu-next-f6s0.27.12.2"
+   }
   }
  ]
 }
