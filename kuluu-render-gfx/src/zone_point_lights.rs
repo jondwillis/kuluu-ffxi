@@ -562,7 +562,7 @@ fn animate_faithful_zone_lights(
     let enhanced = settings.point_shadows();
     for (source, mut pl, mut vis) in &mut q {
         let Some(light) = active.lights.get(source.index) else {
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         };
         let peak = light.color.max_element();
@@ -576,14 +576,19 @@ fn animate_faithful_zone_lights(
         } else {
             1.0
         };
-        pl.color = Color::linear_rgb(hue.x, hue.y, hue.z);
-        pl.intensity = FAITHFUL_LIGHT_INTENSITY * peak * flicker;
-        pl.range = light.range;
-        *vis = if enhanced && peak > 0.0 {
+        let color = Color::linear_rgb(hue.x, hue.y, hue.z);
+        let intensity = FAITHFUL_LIGHT_INTENSITY * peak * flicker;
+        // A changed PointLight makes Bevy rebuild that light's shadow frusta.
+        if pl.color != color || pl.intensity != intensity || pl.range != light.range {
+            pl.color = color;
+            pl.intensity = intensity;
+            pl.range = light.range;
+        }
+        vis.set_if_neq(if enhanced && peak > 0.0 {
             Visibility::Inherited
         } else {
             Visibility::Hidden
-        };
+        });
     }
 }
 
@@ -678,6 +683,38 @@ impl Plugin for ZonePointLightsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_steady_faithful_light_is_not_rewritten() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+            .insert_resource(ActiveSceneLights {
+                lights: vec![light(Vec3::X, 10.0)],
+            })
+            .add_systems(Update, animate_faithful_zone_lights);
+        let entity = app
+            .world_mut()
+            .spawn((
+                FaithfulZoneLight { index: 0 },
+                PointLight::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        let ticks = |app: &App| {
+            let entity = app.world().entity(entity);
+            (
+                entity.get_ref::<PointLight>().unwrap().last_changed(),
+                entity.get_ref::<Visibility>().unwrap().last_changed(),
+            )
+        };
+
+        app.update();
+        assert_eq!(app.world().get::<PointLight>(entity).unwrap().range, 10.0);
+        let first = ticks(&app);
+        app.update();
+        assert_eq!(ticks(&app), first);
+    }
 
     #[test]
     fn optional_flicker_preserves_light_feeds_shadows_and_cleanup() {
