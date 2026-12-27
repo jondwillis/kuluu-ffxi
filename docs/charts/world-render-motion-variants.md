@@ -14,7 +14,7 @@ Scale branch, files 49442, 49449, 50189:
 
 - Each joint scale value equal to 10.5 is replaced with -5.5.
 - In these three files the only hits are joint 1, all three axes, constant, in `idl0` and `iwa0`.
-- Keyed channels are rewritten except for their last key. No file has a keyed 10.5.
+- Keyed channels are rewritten except for their last key. These three files have no keyed 10.5.
 
 Marker branch, NPC models 8-15 and 436-443 (files 1308-1315, 1736-1743) and models 8-15 of the second bank (39283-39290):
 
@@ -101,8 +101,8 @@ The actor starts with `idl`, `wlk`, `run` and `tbl` (0x100C5D60).
 The idle then alternates (0x1008DA00): every 600 to 1199 ticks a coin flip picks `dft` or `df1`.
 The trailing digit of a clip name is its layer, so `dft0`, `dft1` and so on play together.
 
-A scan of every installed file found no motion chunk named `shr`.
-So the run name resolves to no clip. Only `dft` (66 NPC model files) and `ark` (35) occur in the two model banks scanned.
+A scan of every file id in the file table found no motion chunk named `shr`, so the run name resolves to no clip.
+In NPC model files 1300-4799 and 39275-41999, `dft` occurs in 66 files and `ark` in 35.
 
 ### Unknowns
 
