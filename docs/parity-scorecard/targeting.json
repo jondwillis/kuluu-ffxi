@@ -944,11 +944,12 @@
    "family": "targeting",
    "scenario": "No-target Tab or Enter on a player who moved onto an NPC from beyond it",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Reference takes the NPC (the moved player is drawn 0.00005 yalm farther), Kuluu takes the player (server position, exact tie). From the near side both take the player.",
+   "reason_class": "intentional",
+   "reason": "Reference takes the NPC because it draws the moved player 0.00005 yalm short of the server position; Kuluu uses the server position, sees an exact tie and takes the player. From the near side both take the player. The deciding offset is interpolation rounding that no player can see or cause on purpose, so Kuluu does not copy it (decided by survey-b64a 2026-12-26 on the implement-d433 recommendation).",
    "bead": "kuluu-next-njbc7",
    "evidence": "docs/first-pick-overlap-retrial-implement-d433-w47-20261225.json; artifacts/implement-d433-w47/overlap.jsonl",
-   "identity": "implement-d433-w47-9466a341e"
+   "identity": "implement-d433-w47-9466a341e",
+   "intent": "reference-defect"
   },
   {
    "family": "targeting",
