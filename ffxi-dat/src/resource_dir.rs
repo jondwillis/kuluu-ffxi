@@ -373,11 +373,13 @@ mod tests {
         Some(ResourceDir::from_bytes(bytes))
     }
 
-    /// Every Info chunk of a model alone, in file order.
+    /// Every Info chunk of a model alone, in file order, without a mount's seats.
     fn info_chunks(dir: &ResourceDir) -> Vec<Cib> {
         crate::chunk::walk(dir.bytes())
             .flatten()
-            .filter(|chunk| chunk.kind == ChunkKind::Cib as u8)
+            .filter(|chunk| {
+                chunk.kind == ChunkKind::Cib as u8 && chunk.name != crate::cib::MOUNT_SEATS_NAME
+            })
             .filter_map(|chunk| Cib::parse(chunk.name, chunk.data).ok())
             .collect()
     }
@@ -436,7 +438,7 @@ mod tests {
                 later_scale += 1;
             }
         }
-        assert_eq!((models, one_chunk, later_scale), (2733, 2390, 261));
+        assert_eq!((models, one_chunk, later_scale), (2733, 2429, 261));
     }
 
     /// A scheduler chunk whose parse fails must not vanish silently: the clean set keeps only
