@@ -1347,6 +1347,9 @@ pub struct LinkshellRosterRow {
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     #[serde(default)]
     pub linkshell_rank: Option<u8>,
+    /// The member wears the listed shell in linkshell slot No.2.
+    #[serde(default)]
+    pub worn_second: bool,
 }
 
 /// One character who asked to join the party, newest last.
