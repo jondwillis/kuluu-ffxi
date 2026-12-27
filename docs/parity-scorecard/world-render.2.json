@@ -12010,6 +12010,15 @@
    "bead": "kuluu-next-cvscq",
    "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
    "identity": "d433-w179-5c889a81d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes beach pose (-752,-6,216): shallow water colour and caustic net in both surf phases",
+   "status": "matched",
+   "reason": "Kuluu fc2c0a82d: caustic net present; shallow box over reference 1.01/1.00/1.01, sea box 1.10/0.98/1.02 across more than one surf period.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
+   "identity": "d433-w186-fc2c0a82d"
   }
  ]
 }

@@ -1,0 +1,33 @@
+{
+ "title": "Valkurm Dunes beach: the grey phase is in both clients; the caustic net is missing in Kuluu",
+ "bead": "kuluu-next-cvscq",
+ "identity": {
+  "kuluu": "kuluu-stage30 (sha256 58d55cd1968c, code 5c889a81d), --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing; draw log from /Volumes/Kuluu/src/xi-ref-fog at 7dc1469",
+  "server": "local slot 0, --why time --from trial",
+  "host": "Mac mini, shared with another pair and builds",
+  "actor": "implement-d433-w182",
+  "date": "2026-12-26"
+ },
+ "pose": "zone 103 !exec player:setPos(-752,-6,216,138,103), Kuluu chase_pitch 0.359 (as zoned in), reference view-matrix pitch 0.37 to 0.40 (camera_view --pitch 0.28), focal 350, weather 1, Vana 10:30 to 12:00",
+ "boxes": {"shallow": [0, 240, 300, 320], "dry": [0, 440, 120, 520]},
+ "grey_beach": {
+  "finding": "The whole beach alternates between white and grey in BOTH clients. The w179 frames compared a grey Kuluu phase with a white reference phase.",
+  "dry_box_red": {"white_reference": "230 to 246", "white_kuluu": "229 to 237", "grey_reference": "135 to 184", "grey_kuluu": "132 to 172"},
+  "limit": "Kuluu and reference surf cycles are not phase locked, and a pair takes about 4 s on this host. Cycle minimum and phase were not measured."
+ },
+ "difference": {
+  "statement": "The reference draws a moving net of caustic lines over the shallows and the wet or grey sand. Kuluu draws flat sheets with no net, in all frames viewed. This is the shallow-water difference.",
+  "reference_layers": [
+   "umf1/umf2 (mesh umif, texture umi0 128x128), tfactor 80568756: faint net appears after these draws",
+   "uma1 (mesh umi0, texture umi0), tfactor 3c568756",
+   "umc1 (mesh nmic, texture umi1), teal tint",
+   "ums2 (mesh nmsa, texture nam1 128x128), tfactor 5b808080 and 47808080: large bright net over the sand appears after these two draws"
+  ],
+  "stage": "MODULATE(texture, tfactor), then MODULATE4X(current, diffuse); alpha MODULATE2X(texture, tfactor) then 4X diffuse; SRCALPHA/INVSRCALPHA; DXT3",
+  "equal_in_kuluu": "Element census: umf, uma1, uma4, uma5, umc1 live with equal tfactor; drawn true; ignore_texture_alpha false for all these DAT generators, so ffxi_particle.wesl takes the same stage table.",
+  "differs": "ums2 tfactor alpha at one unsynchronised sample: reference 91 / 71 / 53, Kuluu 21 / 0 (not drawn) / 5. It may be cycle phase.",
+  "not_established": "Why the net of umi0 does not appear in Kuluu. Candidates not tested: the bound texture, its mip level or filtering, and a later Kuluu draw that covers the sheets."
+ },
+ "evidence": "artifacts/implement-d433-w182/ (frames/, frames/m.png reference|Kuluu montage, d1/draw.log with target dumps, caustic-targets/targets.png, zone103-meshes.txt, rcensus.json, kcensus.json)"
+}
