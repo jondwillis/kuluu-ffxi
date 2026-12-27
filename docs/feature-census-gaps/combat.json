@@ -1157,7 +1157,10 @@
    "owner_bead": "kuluu-next-jyaae",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "scorecard_rows": [
+    "combat: Recovery number echo over a very dark background (below 40 per channel)"
+   ],
+   "state": "scored 2026-12-27 (survey-b64a-w68, docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json): paired recovery echo over a near-black ceiling, different, needs-fix kuluu-next-2j8rv",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
