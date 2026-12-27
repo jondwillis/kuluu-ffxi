@@ -5603,7 +5603,9 @@
       "id": "grimslight-talk-900",
       "kind": "event-overlay",
       "census_gaps": [
-        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards"
+        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+        "Escha Grimslight event 900 with key item held: break, success, nothing and inventory-full lines (7333-7339)",
+        "Escha chests: combination lock and high/low prompts and result lines (7620-7633, 7727-7746)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.18",
       "zone": {
@@ -5621,8 +5623,8 @@
         "mount": "/server/scripts/zones/Escha_ZiTah/npcs/Grimslight.lua"
       },
       "events": {
-        "trigger": "900 on Talk",
-        "params": "all zero"
+        "trigger": "900 on Talk; synEv 9250, 9251 or 9252 starts that player-block chest event instead",
+        "params": "synP0..synP7, all zero by default. 900: p0 item id, p1 key item id (breaks), p2 inventory full. Chests: p1 and p2 two 16-bit item ids each, p5 locked, p6 tries, p7 previous number; synNext and synUnlock steer a dial twist"
       },
       "layout_source": "Grimslight 17957420 event 900; dialog ROM/332/106.DAT 7708-7714. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
       "staging": {
@@ -5635,9 +5637,9 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "Admission only. No key-item cost, encounter or bead reward.",
+      "limits": "Lines, menus and c2s option words only. No key-item cost, item, encounter or bead reward.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "probe_variant": "Parameter meanings come from a static walk of events 900 and 9250-9252 (docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md). Zero parameters are the base case of event 900.",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
@@ -22705,7 +22707,8 @@
       "id": "einherjar-entry-hazhalm",
       "kind": "event-overlay",
       "census_gaps": [
-        "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry"
+        "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry",
+        "Einherjar reservation chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11"
       ],
       "owner_bead": "kuluu-next-f6s0.27.69.5",
       "zone": {
@@ -22723,8 +22726,8 @@
         "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua"
       },
       "events": {
-        "trigger": "Glowing Lamp trade starts event 3; the client update then gets a reply only while the local var synEin3 is 1 to 3",
-        "params": "Reply p0 39 and p7 1 for synEin3 1 (key item line 8059); p7 2 for synEin3 2 (line 8069); p7 3 for synEin3 3 (line 8081)"
+        "trigger": "Glowing Lamp trade starts event 3; the client update then gets a reply only while the local var synEin3 is 1 to 3. With synMask or synReg set, the Smoldering Lamp trade starts event 2 without the stock checks",
+        "params": "Reply p0 39 and p7 1 for synEin3 1 (key item line 8059); p7 2 for synEin3 2 (line 8069); p7 3 for synEin3 3 (line 8081). Event 2: p5 is synMask when set; synReg 4 or 3 is the registration result for chambers 1 to 11"
       },
       "layout_source": "LSB 73e01519 scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua (stock script, one added onEventUpdate branch for event 3). Reply meaning from docs/einherjar-events-overlay-research-20261202.md (event 3 outcomes by p7: 0 line 8073, 1 proceed or 8059 for p0 39, 2 line 8069, 3 line 8081) and docs/einherjar-expiry-survey-67d9-p100-20261205.json.",
       "staging": {
@@ -22736,7 +22739,7 @@
         ],
         "note": "Same gate position as einherjar-runtime-enable; run its commands first (EINHERJAR_ENABLED, level, ToAU mission, Smoldering Lamp)."
       },
-      "limits": "Stock behaviour with synEin3 at 0. The reply values are probes from the client event decode; retail server logic that chooses them is unknown. Local vars reset on zoning, so set synEin3 after !zone 78.",
+      "limits": "Stock behaviour with synEin3, synMask and synReg at 0. The reply values are probes from the client event decode; retail server logic that chooses them is unknown. Local vars reset on zoning, so set synEin3 after !zone 78.",
       "probe_variant": "synEin3 1 is the 8059 path. synEin3 2 and 3 probe the other p7 branches. The 8075 warning is sent with one GM command without the overlay.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c",
