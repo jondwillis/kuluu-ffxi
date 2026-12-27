@@ -22,6 +22,7 @@ use specular::is_specular_element;
 use specular::specular_layer;
 
 use bevy::platform::time::Instant;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
 
 use bevy::asset::RenderAssetUsages;
@@ -29,8 +30,8 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    DrawBasis, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, PointPick,
-    TransformSlot,
+    DrawBasis, DrawPriority, KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef,
+    ParticleMeshKind, PointPick, TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 use ffxi_dat::ChunkKind;
@@ -200,6 +201,15 @@ impl ParticleSimulator {
                 self.generators[i].alpha_scale = weight;
             }
         }
+    }
+
+    /// The birth number of the newest live element of each zone or weather generator, by the
+    /// generator's draw entity. Effect and child generators are absent.
+    pub(crate) fn constant_order_births(&self) -> impl Iterator<Item = (Entity, u64)> + '_ {
+        self.generators
+            .iter()
+            .filter(|g| g.birth_ordered)
+            .filter_map(|g| Some((g.entity, g.particles.last()?.birth_order)))
     }
 
     /// The indices of the generator spawned as `entity` and of every generator it spawned.
@@ -942,6 +952,8 @@ struct LiveGenerator {
     // ends when its mesh entity, a child of the actor root, despawns; a routine-started one
     // ends with its owner (`stop_generators_of_dead_owners`).
     auto_run: bool,
+    // A zone or weather generator: its elements rank equal constant keys by birth number.
+    birth_ordered: bool,
     // Fixed particle orientation (init_rotation); None = camera billboard.
     orientation: Option<Quat>,
     // The mesh entity is a child of the actor root, so vertex positions are
@@ -1379,6 +1391,7 @@ impl LiveGenerator {
             part_meshes: Vec::new(),
             entity,
             auto_run: false,
+            birth_ordered: false,
             orientation: None,
             actor_local: false,
             // World-space origin, so DAT velocities integrate through the mzb->bevy basis:
@@ -1479,8 +1492,8 @@ impl LiveGenerator {
 
 // Spawn-time knobs a zone/weather caller sets that the generator body cannot carry: retail derives
 // each of them from where the chunk sits in the DAT tree, not from its own fields.
-// element_sort.rs orders equal sort keys by DAT chunk offset; an effect DAT's routines carry no
-// such order, so their elements pass this and tie on the key alone.
+// element_sort.rs orders equal depth-sort keys by DAT chunk offset; an effect DAT's routines carry
+// no such order, so their elements pass this and tie on the key alone.
 pub const NO_DAT_ORDER: usize = 0;
 
 #[derive(Clone, Copy)]
@@ -1511,8 +1524,18 @@ impl Default for ZoneGeneratorOptions {
     }
 }
 
+// Every element takes the next number at creation and keeps it through a relife. Generators tick
+// in start order, which is chunk order for zone generators, so elements born in one tick number
+// in that order.
+fn next_birth_order() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
 #[derive(Clone)]
 struct Particle {
+    // `next_birth_order`: the higher number is the newer element.
+    birth_order: u64,
     pos: Vec3,
     // The spawn-time offset from the generator origin, captured once at emission: the sec2
     // 0x21..0x23 position tracks add their sample to it.
@@ -3644,6 +3667,7 @@ fn spawn_zone_generator(
     };
     sim.generators.push(LiveGenerator {
         auto_run: true,
+        birth_ordered: true,
         bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
@@ -5801,6 +5825,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         .filter(|i| !g.child_factories[*i].on_expiry)
         .collect();
     let mut particle = Particle {
+        birth_order: next_birth_order(),
         pos,
         spawn_pos: pos,
         spawn_origin: g.origin,
@@ -7090,7 +7115,16 @@ fn rebuild_mesh_shifted(
     };
     let draw_basis = draw_basis_matrix(g, cam.rot);
 
-    for p in g.drawn_elements() {
+    // The reference draws a pinned generator's newest element first, so the older ones blend
+    // over it (docs/particle-equal-key-draw-order-static-read-implement-d433-w171-20261226.json).
+    let drawn = g.drawn_elements();
+    let newest_first = g.def.draw_priority == DrawPriority::Pinned;
+    for index in 0..drawn.len() {
+        let p = &drawn[if newest_first {
+            drawn.len() - 1 - index
+        } else {
+            index
+        }];
         let draw = particle_draw(g, p, clock);
         // sec3 0x2E DrawDistanceUpdater: fade the element's alpha by camera distance and cull
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
@@ -7958,6 +7992,105 @@ mod tests {
         }
     }
 
+    // A pinned generator past the key ceiling, under its own draw entity. It emits on the first
+    // tick and then once a `period`.
+    fn pinned(world: &mut World, life: f32, period: f32) -> LiveGenerator {
+        let mut d = def(life, period, 0);
+        d.draw_priority = DrawPriority::Pinned;
+        d.sort_offset = 3000.0;
+        let mut g = live(d, f32::MAX);
+        g.entity = world.spawn_empty().id();
+        g.birth_ordered = true;
+        g.emit_accum = period;
+        g
+    }
+
+    fn draw_order(sim: &ParticleSimulator, names: &[&'static str]) -> Vec<&'static str> {
+        let keyed: Vec<_> = sim
+            .constant_order_births()
+            .map(|(entity, birth)| {
+                let index = sim.generators.iter().position(|g| g.entity == entity);
+                (names[index.unwrap()], 512.0, birth)
+            })
+            .collect();
+        let mut drawn: Vec<_> = crate::ffxi_particle_material::constant_distances(&keyed).collect();
+        drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
+        drawn.into_iter().map(|(name, _)| name).collect()
+    }
+
+    const ONCE: f32 = 1.0e9;
+
+    #[test]
+    fn elements_born_in_one_tick_draw_in_reverse_start_order() {
+        let mut world = World::new();
+        let mut sim = ParticleSimulator::default();
+        for _ in 0..3 {
+            sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        }
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(
+            draw_order(&sim, &["sea1", "sea2", "scol"]),
+            ["scol", "sea2", "sea1"]
+        );
+    }
+
+    // Reisenjima's `ridw` water: `rdb1` replaces its element while `rd01` and `rd21` keep theirs.
+    #[test]
+    fn a_replacement_element_draws_before_the_older_ones() {
+        let mut world = World::new();
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(pinned(&mut world, 1000.0, 500.0));
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        let names = ["rdb1", "rd01", "rd21"];
+        advance_simulator(&mut sim, 1.0);
+        assert_eq!(draw_order(&sim, &names), ["rd21", "rd01", "rdb1"]);
+        for _ in 0..500 {
+            advance_simulator(&mut sim, 1.0);
+        }
+        assert_eq!(sim.generators[0].particles.len(), 2);
+        assert_eq!(draw_order(&sim, &names), ["rdb1", "rd21", "rd01"]);
+    }
+
+    #[test]
+    fn a_relife_keeps_the_place_of_its_element() {
+        let mut world = World::new();
+        let mut sim = ParticleSimulator::default();
+        let mut relifed = pinned(&mut world, 10.0, ONCE);
+        relifed.def.relife_on_expiry = true;
+        sim.generators.push(relifed);
+        sim.generators.push(pinned(&mut world, ONCE, ONCE));
+        for _ in 0..25 {
+            advance_simulator(&mut sim, 1.0);
+        }
+        assert!(sim.generators[0].particles[0].age_frames < 10.0);
+        assert_eq!(draw_order(&sim, &["first", "second"]), ["second", "first"]);
+    }
+
+    #[test]
+    fn a_pinned_mesh_holds_its_newest_element_first() {
+        for (priority, first) in [(DrawPriority::Pinned, 2.0), (DrawPriority::Depth, 1.0)] {
+            let mut d = def(1000.0, 1.0, 1);
+            d.draw_priority = priority;
+            let mut g = live(d, f32::MAX);
+            for x in [1.0, 2.0] {
+                emit(&mut g, 1000.0);
+                g.particles.last_mut().unwrap().pos = Vec3::new(x, 0.0, 0.0);
+            }
+            let view = CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::ZERO,
+            };
+            let mut mesh = empty_mesh();
+            rebuild_mesh(&g, view, &ParticleSimulator::default().clock, &mut mesh);
+            let positions = mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap();
+            assert_eq!(positions[0][0], first, "{priority:?}");
+        }
+    }
+
     fn live(def: ParticleGeneratorDef, window: f32) -> LiveGenerator {
         LiveGenerator {
             immediate_parent: None,
@@ -7984,6 +8117,7 @@ mod tests {
             part_meshes: Vec::new(),
             entity: Entity::PLACEHOLDER,
             auto_run: false,
+            birth_ordered: false,
             orientation: None,
             actor_local: false,
             vel_basis: Vec3::ONE,
@@ -9936,6 +10070,7 @@ mod tests {
             let mut g = live(d, 100.0);
             set_template_color(&mut g, Vec3::ONE.extend(0.5));
             g.particles.push(Particle {
+                birth_order: 0,
                 pos: Vec3::ZERO,
                 spawn_pos: Vec3::ZERO,
                 spawn_origin: Vec3::ZERO,
@@ -11205,6 +11340,7 @@ mod tests {
         g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
         g.stopped = true;
         g.particles.push(Particle {
+            birth_order: 0,
             pos: Vec3::ZERO,
             spawn_pos: Vec3::ZERO,
             spawn_origin: Vec3::ZERO,
@@ -11368,6 +11504,7 @@ mod tests {
         fn one_particle_gen() -> LiveGenerator {
             let mut g = live(def(100.0, 1.0, 1), 100.0);
             g.particles.push(Particle {
+                birth_order: 0,
                 pos: Vec3::new(1.0, 2.0, 3.0),
                 spawn_pos: Vec3::new(1.0, 2.0, 3.0),
                 spawn_origin: Vec3::ZERO,
@@ -12639,6 +12776,7 @@ mod tests {
         let mut g = live(def, 1.0);
         g.auto_run = true;
         g.particles.push(Particle {
+            birth_order: 0,
             pos: Vec3::ZERO,
             spawn_pos: Vec3::ZERO,
             spawn_origin: Vec3::ZERO,
@@ -14799,6 +14937,7 @@ mod tests {
         set_template_color(&mut spray, Vec3::ONE.extend(VERT_ALPHA));
 
         let particle = |age: f32| Particle {
+            birth_order: 0,
             pos: Vec3::ZERO,
             spawn_pos: Vec3::ZERO,
             spawn_origin: Vec3::ZERO,
