@@ -1546,6 +1546,16 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "d433-w165-bf99124562e9": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "6886df0da",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c sha256 bf99124562e9",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-27"
+  },
   "d433-w164-d32e25ebe": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
