@@ -37,11 +37,14 @@
    "owner_bead": "kuluu-next-b3hg",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "effects: Ethereal Junction (Batallia Downs, model 2447): swirl and ground ring from the front and side, with no dark straight-edged face"
+   ]
   },
   {
    "family": "effects",
@@ -81,11 +84,14 @@
    "owner_bead": "kuluu-next-dwfc.15",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "closed 2026-12-27 (survey-b64a-w22): the player caster in dim ambient is paired; the monster under strong ambient is split to its own gap",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "GM action-packet injection"
-   }
+   },
+   "scorecard_rows": [
+    "effects: Routine colour stage clor (RGB 3,2,7, mob skill 1456) on a player caster in dim cave ambient: no visible body tint during or after"
+   ]
   },
   {
    "family": "effects",
@@ -124,15 +130,38 @@
    "owner_bead": "kuluu-next-oloio",
    "priority": 4,
    "confidence": "exists",
-   "state": "open (survey-b64a-w14 2026-12-27): a mob attacker on a player is paired (hit1 g010 to g013 in both). Open: a player attacker on a mob, where two reference readings saw damv and no hit1",
+   "state": "closed 2026-12-27 (survey-b64a-w22): player hit and miss are paired; a non-critical damaging hit is split to its own gap",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
    },
    "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json",
    "scorecard_rows": [
-    "world-render: Melee hit effect on the struck character (routine hit1, generators g010 to g013): flash, rays and the straight-edged glow quad"
+    "combat: Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
+    "combat: Server melee miss by a player on a mob runs misv (damv mis0, mis1)"
    ]
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage",
+   "state": "open",
+   "priority": 4,
+   "basis": "Player caster in dim cave ambient shows no tint in either client (2026-12-27). The reference writes RGB/128 into material ambient, so strong ambient is the case that could show.",
+   "reachability": "Outdoor zone at noon; a monster model that carries routine set mjn_; inject mob skill 1456 from it; sample body colour during clor in both clients.",
+   "owner_bead": "kuluu-next-dwfc.15",
+   "confidence": "exists",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle generators of a non-critical damaging melee hit by a player with a sword or other blade",
+   "state": "open",
+   "priority": 4,
+   "basis": "The 2026-12-27 pair saw criticals, 0-damage hits and misses only.",
+   "reachability": "Local server synmob at a level that gives plain damaging hits; poll damv and hit1 generators on both clients.",
+   "owner_bead": "kuluu-next-oloio",
+   "confidence": "exists",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
   }
  ]
 }

@@ -44,6 +44,24 @@
    "bead": "kuluu-next-f6s0.67.121",
    "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour stage clor (RGB 3,2,7, mob skill 1456) on a player caster in dim cave ambient: no visible body tint during or after",
+   "status": "matched",
+   "reason": "Both run clor on the caster 1.95 s after the cast start for 0.8 s. Lit skin does not darken in either client and matches its start value after. Kuluu draws only alpha. Injected action packet. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-dwfc.15",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Ethereal Junction (Batallia Downs, model 2447): swirl and ground ring from the front and side, with no dark straight-edged face",
+   "status": "matched",
+   "reason": "Front and side views of npc 17207878 show the same swirl and ground ring. Neither client draws a dark face. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-b3hg",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/b-junction-side-pair.jpg",
+   "identity": "november"
   }
  ]
 }

@@ -4554,12 +4554,15 @@
    "owner_bead": "kuluu-next-ctw2.3.1.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json"
+   "evidence": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json",
+   "scorecard_rows": [
+    "world-render: Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid"
+   ]
   },
   {
    "family": "world-render",
