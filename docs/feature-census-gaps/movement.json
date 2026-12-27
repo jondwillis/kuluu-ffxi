@@ -445,14 +445,22 @@
    "scenario": "Another player's run or walk clip rate seen by a watcher at base speed and under !speed 75 and 25",
    "basis": "kuluu-next-fk50.11 (ff8e5cac) verified self stride only; no reference capture of another player's stride",
    "reachability": "Two clients side by side; set the runner's speed with !speed 75 then 25 and measure the watcher's stride frequency on both clients",
-   "owner_bead": "kuluu-next-fk50.21",
+   "owner_bead": "kuluu-next-fk50.226",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/movement-player-gait-speed.md#another-players-run-or-walk-clip-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether a watcher at current speed 25 flips between walk and run at value 0.5",
+    "that the sender pace equals current speed (step read, product with input not followed)",
+    "how evenly movement times keep the drawn pace between packets"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",
