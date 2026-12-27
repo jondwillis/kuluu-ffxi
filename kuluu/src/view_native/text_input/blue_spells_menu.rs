@@ -136,6 +136,7 @@ fn editor_data(
                     .as_ref()
                     .map(|record| record.opaque_metadata[1])
                     .filter(|&family| (1..=editor::FAMILIES.len()).contains(&usize::from(family))),
+                above_level: spell_above_level(catalog, id, level),
             })
         })
         .collect();
@@ -173,7 +174,7 @@ fn edit_command(
     edit: Edit,
 ) -> Option<AgentCommand> {
     let (slot, command) = match edit {
-        Edit::Assign { slot, index } => (Some(slot), index),
+        Edit::Assign { slot, index } | Edit::Duplicate { slot, index } => (Some(slot), index),
         Edit::Remove { slot } => (Some(slot), 0),
         Edit::RemoveAll => (None, 0),
     };
@@ -282,10 +283,12 @@ fn editor_key(
             }
             (None, Some(Row::Type)) => cursor.open_families(),
             (None, Some(Row::Spell(id))) => {
-                return KeyResult {
-                    used: true,
-                    edit: data.confirm(cursor.slot, id),
-                };
+                let edit = data.confirm(cursor.slot, id);
+                // No changed selection will arrive to close the list.
+                if matches!(edit, Some(Edit::Duplicate { .. })) {
+                    cursor.close_choices();
+                }
+                return KeyResult { used: true, edit };
             }
             (None, _) => {}
         },
@@ -488,13 +491,15 @@ pub(super) fn editor_system(
         if let Some(edit) = result.edit {
             if let Some(command) = edit_command(&data, source_id, table, prefix, edit) {
                 let _ = cmd_tx.0.try_send(command.clone());
-                state.pending = Some(Pending {
-                    before: data.selected,
-                    command,
-                    edit,
-                    sent_at: now,
-                    sends: 1,
-                });
+                if !matches!(edit, Edit::Duplicate { .. }) {
+                    state.pending = Some(Pending {
+                        before: data.selected,
+                        command,
+                        edit,
+                        sent_at: now,
+                        sends: 1,
+                    });
+                }
             }
         }
         if result.used {
@@ -518,6 +523,17 @@ pub(super) fn editor_system(
     if view.0.as_ref() != Some(&published) {
         view.0 = Some(published);
     }
+}
+
+fn spell_above_level(catalog: &OriginalSpellCatalog, id: u16, level: u8) -> bool {
+    above_level(
+        catalog
+            .catalog()
+            .ok()
+            .and_then(|catalog| catalog.metadata(SpellId(id)).ok())
+            .and_then(|metadata| metadata.required_level_for_job(BLUE_JOB)),
+        level,
+    )
 }
 
 /// Whether a spell's Blue Mage level is above the bound job's level. A spell without a
@@ -588,14 +604,7 @@ fn view_of(
                 label: name(id),
                 set: data.slot_of(id).is_some(),
                 enabled: data.selectable(cursor.slot, id),
-                above_level: above_level(
-                    catalog
-                        .catalog()
-                        .ok()
-                        .and_then(|catalog| catalog.metadata(SpellId(id)).ok())
-                        .and_then(|metadata| metadata.required_level_for_job(BLUE_JOB)),
-                    level,
-                ),
+                above_level: spell_above_level(catalog, id, level),
                 icon: icon_of(id),
             },
         })
@@ -694,6 +703,7 @@ mod tests {
                     id: 512 + index,
                     cost: Some(if index == 1 { 3 } else { 1 }),
                     family: Some(if index <= 4 { 1 } else { 2 }),
+                    above_level: false,
                 })
                 .collect(),
             filter: None,
@@ -750,6 +760,20 @@ mod tests {
         assert_eq!(cursor.row, 2);
         let result = press(&mut cursor, &data, Key::Enter, false);
         assert_eq!(result.edit, Some(Edit::Remove { slot: 0 }));
+    }
+
+    #[test]
+    fn enter_on_a_spell_set_in_another_slot_requests_it_and_closes_the_list() {
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        assert_eq!(data.rows().get(cursor.row), Some(&Row::Spell(513)));
+        let result = press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(result.edit, Some(Edit::Duplicate { slot: 1, index: 1 }));
+        assert_eq!((cursor.focus, cursor.slot), (Focus::Slots, 1));
     }
 
     #[test]
@@ -852,6 +876,7 @@ mod tests {
             id,
             cost: Some(cost),
             family: None,
+            above_level: false,
         };
         let learned = vec![
             choice(513, 3),
