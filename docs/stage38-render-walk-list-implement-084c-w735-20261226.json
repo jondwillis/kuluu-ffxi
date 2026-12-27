@@ -1,0 +1,151 @@
+{
+ "schema": "render-regression-walk-list",
+ "beads": [
+  "kuluu-next-fk50.198",
+  "kuluu-next-hzulm",
+  "kuluu-next-fk50.151",
+  "kuluu-next-fk50.209"
+ ],
+ "actor": "implement-084c-w735",
+ "date": "2026-12-26",
+ "state": "list only; no client was launched for it",
+ "setup": "Local server with --why weather, baseline, 15 FPS cap; --timing on the reference. Send the forced weather after arrival. Surf sheets move: use samples over one full cycle, never one frame.",
+ "poses": [
+  {
+   "n": 1,
+   "covers": "routine sheet order (fk50.198)",
+   "zone": 103,
+   "position": "setPos(-752,-11.646,216,138,103)",
+   "camera": "look rotation 94.78, pitch -0.31 (up)",
+   "time": "Vana 18.8 to 20.2, 24 frames over 41 s; then 23.5 to 23.8, pitch -0.45",
+   "weather": 1,
+   "reference": [
+    "artifacts/implement-084c-w735/walk/s37/surf/ eR*.png and fR*.png (evening)",
+    "artifacts/implement-084c-w503/n0_ref.png to n9_ref.png (night)"
+   ],
+   "pass": "Mid water green minus red: median 26 or more (reference 30 to 32, stage 37 19). Level swing over the cycle 17 or less (reference 9.5 to 14, stage 37 26.6). Night far, near and mid water box ratios 0.90 to 1.10.",
+   "at_risk": [
+    "Valkurm Dunes: surf and beach edge move during a stationary view (matched)",
+    "Valkurm Dunes night far water brightness (different; can move to matched)"
+   ]
+  },
+  {
+   "n": 2,
+   "covers": "auto-run crest above the routine sheets, and both under the sky (fk50.198 narrowing)",
+   "zone": 260,
+   "position": "setPos(361,4,-211,0,260)",
+   "camera": "zone-in camera (looks down, sea horizon at row 122); then pitch 0.238 up, distance 3",
+   "time": "Vana 9.5 to 13, 24 frames over 60 s; second camera 13.3 to 13.6",
+   "weather": 0,
+   "reference": [
+    "artifacts/implement-084c-w532/day_shot.png (first camera)",
+    "artifacts/implement-084c-w735/yahse/a/r.png (second camera)"
+   ],
+   "pass": "First camera: no crest over the haze or the clouds; near sea box ratio 0.90 to 1.10. Second camera: the 1enq change in rows 507 to 518 between 0 and -4 green (reference -1.7), at crest age 150 to 260.",
+   "at_risk": [],
+   "note": "The stored first-camera frame is one phase. A live reference series gives a stronger check."
+  },
+  {
+   "n": 3,
+   "covers": "routine sheet order in a zone with no reference reading",
+   "zone": 118,
+   "position": "near the surf sheets at x -74 to -234, z -383 to -465, water height 19.9; choose the beach point on arrival",
+   "camera": "toward the surf, pitch about -0.3, the same in both clients",
+   "time": "Vana 11 to 12, 24 frames over 41 s",
+   "weather": 1,
+   "reference": [
+    "none stored: needs a live reference"
+   ],
+   "pass": "Water box medians 0.90 to 1.10 per channel, and level swing within 1.5 times the reference.",
+   "at_risk": [],
+   "note": "The auto-run sheets are the newest in only 56% of samples here, so this zone tests the narrowed rule hardest."
+  },
+  {
+   "n": 4,
+   "covers": "view-depth fog",
+   "zone": 102,
+   "position": "setPos(57.3,18.3,170.7,205,102)",
+   "camera": "pitch -0.359 (down), rotations 205, 196, 173, 219, 228",
+   "time": "Vana 14.3",
+   "weather": 3,
+   "reference": [
+    "artifacts/implement-084c-w735/fog/r0.png to r4.png"
+   ],
+   "pass": "View-depth weight 0.9 to 1.1 (reference 0.99, stage 37 1.04). Edge fog fraction at view depth 94 between 0.55 and 0.67 (reference 0.609, stage 37 0.672, at the limit).",
+   "at_risk": [
+    "La Theine (zone 102) in fog weather: distance fog on the same surface at the screen centre and at the screen edge (matched)"
+   ]
+  },
+  {
+   "n": 5,
+   "covers": "view-depth fog over water",
+   "zone": 248,
+   "position": "setPos(17.981,-14.5586,60,64,248) (pier)",
+   "camera": "pitch 0.3507 (down)",
+   "time": "Vana 3.95 and 11.95",
+   "weather": 1,
+   "reference": [
+    "stage 37 pair in docs/stage37-render-walk-implement-084c-w735-20261226.json; Kuluu frames artifacts/implement-084c-w735/walk/s37/pier_3.95.png and pier_11.95.png"
+   ],
+   "pass": "Water strip against the recorded reference levels: 78.5, 76.4, 68.1 at 3.95 and 130.8, 157.5, 184.6 at 11.95, each within 12%, after the 4-row horizon shift.",
+   "at_risk": [
+    "Selbina pier: far sea colour at Vana 3:57, 9:35 and 11:57 (matched)",
+    "Selbina pier: sky just above the sea horizon (matched)",
+    "Selbina far water tiles: extent past the zone far clip (matched)"
+   ],
+   "note": "The coordinator checks the shadow seam here."
+  },
+  {
+   "n": 6,
+   "covers": "batched 0x4001 sheets (345271dfa)",
+   "zone": 151,
+   "position": "!pos -97.134 24.25 -105.979 151, Torch Stand _m70 (17396183)",
+   "camera": "level, then pitch about 0.31",
+   "time": "any; start routine evst on the stand",
+   "weather": "default",
+   "reference": [
+    "none stored: needs a draw log or a live frame"
+   ],
+   "pass": "Kuluu census of hi and hi2: X (0.129,0,0) and Y (0,-0.109,0) on the screen plane at both pitches, within 0.01. In the frame the glow keeps its height at both pitches.",
+   "at_risk": [
+    "Particle sheet orientation row (unverified, not matched)"
+   ]
+  },
+  {
+   "n": 7,
+   "covers": "0x4000 alone, the control for 345271dfa",
+   "zone": 125,
+   "position": "!pos -30.3 12.0 -38.5 125, in10 at -29.99 12.01 -45.09",
+   "camera": "level, then pitch 17.9 degrees",
+   "time": "any",
+   "weather": "default",
+   "reference": [
+    "artifacts/build-implement-e757-w42/dl/in10_up.log draw 372 (pitch 17.9 degrees)"
+   ],
+   "pass": "Kuluu axes at 17.9 degrees: X (s,0,0); Y (0,-1.142,0.369) and Z (0,0,0.4), each within 0.02. X length varies with the element scale (0.924 in the log).",
+   "at_risk": []
+  },
+  {
+   "n": 8,
+   "covers": "batched sheets with word 0x0004 or 0x0000 (fk50.209, in work by implement-084c-w766)",
+   "zone": 205,
+   "position": "arrival point near x 100, z -320, in the open",
+   "camera": "two yaws 90 degrees apart, level",
+   "time": "any",
+   "weather": 6,
+   "reference": [
+    "none stored: needs a draw log"
+   ],
+   "pass": "Generator d_yu/weat/rain/rain: the sheet axes stay fixed in world space, equal at both yaws within 0.02.",
+   "at_risk": [
+    "none found among the matched rows"
+   ],
+   "note": "Run it only if the fk50.209 change is in the stage 38 build. No commit for it existed when this list was written."
+  }
+ ],
+ "not_covered": [
+  "Al'Taieu, Ru'Aun, Riverne and Reisenjima passed on stage 37, which already had the fog change. Stage 38 adds no fog commit.",
+  "Zones 3, 126, 261, 262 and 280 change order too and have no stored frame."
+ ],
+ "order": "1 and 4 first: they hold the matched rows. Poses 3, 6 and 8 need the reference."
+}

@@ -22,7 +22,7 @@ use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
 use kuluu_render_core::element_sort::{
-    chunk_order_key, constant_key_distance, transparent_sort_bias,
+    chunk_order_key, constant_key_distance, transparent_sort_bias, UNDER_SKY_KEY,
 };
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 
@@ -365,7 +365,14 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
         } else {
-            material.constant_key = chunk_order_key(def, dat_offset).map(|key| (key, dat_offset));
+            material.constant_key = chunk_order_key(def, dat_offset).map(|key| {
+                let order = if key == UNDER_SKY_KEY {
+                    AUTO_RUN_CREST_ORDER.saturating_add(dat_offset)
+                } else {
+                    dat_offset
+                };
+                (key, order)
+            });
         }
         material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -443,10 +450,11 @@ impl FfxiParticleMaterial {
 
     /// Orders the element of a zone routine among equal constant keys by its start: `start`
     /// grows with each generator that a routine starts, and the newest draws first. The zone's
-    /// own generators all start at load, before any routine element, so their chunk offsets rank
-    /// below every start. An element without a constant key keeps its order.
-    /// Reference observation:
-    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`.
+    /// lasting elements start at load, so their chunk offsets rank below every start. An element
+    /// without a constant key keeps its order.
+    /// Reference observations:
+    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json` and
+    /// `docs/routine-sheet-order-reach-implement-084c-w735-20261226.json`.
     pub(crate) fn with_start_order(mut self, def: &ParticleGeneratorDef, start: usize) -> Self {
         let order = ROUTINE_START_ORDER.saturating_add(start);
         if self.constant_key.is_some() {
@@ -704,7 +712,13 @@ fn update_lamp_glow_blending(
 }
 
 /// Above the byte offset of every chunk in a DAT.
-const ROUTINE_START_ORDER: usize = 1 << 31;
+const ROUTINE_START_ORDER: usize = 1 << 28;
+
+/// Above every routine start. An auto-run crest emits again every few hundred frames, so its
+/// newest element is usually younger than a routine's sheet and draws first. The reference orders
+/// each element by its own birth; a generator here draws all its elements at one place.
+/// Reference observation: `docs/routine-sheet-order-reach-implement-084c-w735-20261226.json`.
+const AUTO_RUN_CREST_ORDER: usize = 1 << 31;
 
 /// The sort distance of each element from its constant key and its order among equal keys.
 pub(crate) fn constant_sort_distances<T>(keyed: Vec<(T, (f32, usize))>) -> Vec<(T, f32)> {
