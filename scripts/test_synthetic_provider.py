@@ -1126,10 +1126,11 @@ class FellowAndGardenFixtures(unittest.TestCase):
         for gap in census['gaps']:
             if (gap.get('triage') or {}).get('fixture_group') not in groups or not gap['state'].startswith(open_states):
                 continue
-            # `needs` is a real blocker Bead, or absent while the gap waits on a bundle hold or its own next step.
+            # `needs` is a real blocker Bead. A gap without one is reachable and names its trial in `reachability`.
             needs = gap.get('needs')
             self.assertTrue(needs is None or needs.startswith('kuluu-next-'), gap['scenario'])
-            self.assertTrue(needs or gap.get('bundle') or gap.get('blocker_note'), gap['scenario'])
+            self.assertTrue(needs or gap.get('bundle') or gap.get('blocker_note') or gap.get('reachability'),
+                            gap['scenario'])
             entry = routed.get(gap['scenario'])
             if entry:
                 self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])

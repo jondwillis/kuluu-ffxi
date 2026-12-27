@@ -464,8 +464,8 @@
         "mount": "/server/scripts/zones/Port_Jeuno/npcs/Abyssea_Campaign.lua"
       },
       "events": {
-        "trigger": "362, 363, 364 on successive Talks by the same player",
-        "params": "none"
+        "trigger": "362, 363, 364 on successive Talks by the same player; with synE set, that id on every Talk",
+        "params": "none when cycling. With synE: p0 = synP0; event 362 skips gift N+1 when bit N is set (bit-test ops on a copy of p0, survey-b64a-w3 2026-12-26)"
       },
       "layout_source": "Events 362, 363 and 364 for actor key 17784983 (block 95) in pinned ROM/21/55.DAT, SHA256 3d63c9ce05920ad6c532c87543236fb66110429eae7d1f217d9c01fd21ae2a5e, game 30261102_0 (kuluu-next-f6s0.27.26). The image ships no Abyssea_Campaign.lua.",
       "staging": {
@@ -478,7 +478,7 @@
         ],
         "note": "2 yalms south of the actor (-55.55, 0, -10.5). Complete quest Quest[8][160] first or the automatic introduction fires on zone entry."
       },
-      "limits": "Which of 362-364 is first claim, repeat refusal or prompt is not known; the overlay only cycles them. No reward, key item or claimed flag.",
+      "limits": "No reward, key item or claimed flag. The repeat-refusal state is server state: 363 is the all-claimed pair of lines and 362 with p0 bits set is the reduced list. Which the retail server sends is not known.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -2636,7 +2636,7 @@
         ],
         "note": "2 yalms north of the box in the server data (27.70, -0.199, 86.35). Target index 428."
       },
-      "limits": "No eligibility, gem selection, key item or claim.",
+      "limits": "Block 275 (actor key 17723821) is Excenmille's Trust scene, not a gem claim (its lines are zone text 18371 onward); survey-b64a-w3 2026-12-26. It does not serve the gem claim.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -4308,7 +4308,7 @@
       },
       "events": {
         "trigger": "3002 on every Talk",
-        "params": "all zero"
+        "params": "p0 = synP0 (bit N set offers gem row N), p1 = synP1 (count shown as N left); both default 0"
       },
       "layout_source": "Event 3002 for actor key 17723820 (block 274) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Server actor 17723821 (block 275, events 893 and 897) did not appear in the reference entity list on 2026-11-28; this fixture covers the actor id the clients do list.",
       "staging": {
@@ -4321,7 +4321,7 @@
         ],
         "note": "Same stage as phantom-gems-box-talk-893-897. Run both fixtures; keep the one whose Talk starts an event."
       },
-      "limits": "No eligibility, gem selection, key item or claim.",
+      "limits": "No eligibility, key item or daily state. Yes on event 3002 ends the event with option 65536 + row; the event prints no award line.",
       "trials": []
     },
     {
@@ -31815,6 +31815,86 @@
       "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x032_event.h (LSB, GPL). Event and actor: docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json.",
       "values_note": "Actor 17719836 as the event NPC is inferred from the event DAT: only its block holds event 3628's code. Mode 0 is a trial choice.",
       "limits": "Starts the client event only. The server holds no event, so it ignores the end. No minigame state or event parameters."
+    },
+    {
+      "id": "campaign-arbiter-talk-457",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Campaign Arbiter (Bastok Markets [S]) main menu and information submenu rows and lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.5",
+      "zone": {
+        "id": 87,
+        "name": "Bastok_Markets_[S]"
+      },
+      "actor": {
+        "id": 17133993,
+        "name": "Cordell, C.A.",
+        "script": "Cordell_CA",
+        "source": "image /server/data/zones/bastok_markets_s/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-arbiter-talk-457/Cordell_CA.lua",
+        "mount": "/server/scripts/zones/Bastok_Markets_[S]/npcs/Cordell_CA.lua"
+      },
+      "events": {
+        "trigger": "457 on every Talk",
+        "params": "p0 = synP0 (union member bit 0, claim bit 6), p1 = synP1 (default 29, row mask), p2 = synP2, p5 = synP5 (default 65536)"
+      },
+      "layout_source": "Event 457 for actor key 17133993 in pinned ROM/20/24.DAT (block 6), SHA256 0c9b2876465365549f3056162344010edb8926c7de367ca3edf413f808a7c3d5, game 30261102_0; parameter use read from its bit-test and bit-field ops (survey-b64a-w3 2026-12-26). The image ships no Cordell_CA.lua.",
+      "staging": {
+        "zone": 87,
+        "pos": [
+          -230.505,
+          -6.0,
+          -62.199,
+          64
+        ],
+        "note": "2 yalms from the actor at (-230.505, -6.0, -64.199). Heading unchecked; face the actor."
+      },
+      "limits": "No assessment, tags, items, union record or teleport. Row masks come from a static read and are unpaired.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "campaign-union-talk-460",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Campaign union registration and transfer menus: rows, confirmations and lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.5",
+      "zone": {
+        "id": 82,
+        "name": "Jugner_Forest_[S]"
+      },
+      "actor": {
+        "id": 17113845,
+        "name": "(blank)",
+        "script": "blank",
+        "source": "image /server/data/zones/jugner_forest_s/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-union-talk-460/blank.lua",
+        "mount": "/server/scripts/zones/Jugner_Forest_[S]/npcs/blank.lua"
+      },
+      "events": {
+        "trigger": "460 on every Talk to actor 17113845",
+        "params": "p0 = synP0 (bit 0 member, bit 6 claim held), p1 = synP1 (five six-bit union counts)"
+      },
+      "layout_source": "Event 460 for actor key 17113845 in pinned ROM/20/19.DAT (block 6), SHA256 5b5013cae44791abd417bba0689baca2d50b915915228064385780ed84fdbeb5, game 30261102_0; parameter use read from its bit-field ops (survey-b64a-w3 2026-12-26). The image ships no blank.lua for the zone.",
+      "staging": {
+        "zone": 82,
+        "pos": [
+          71.493,
+          0.398,
+          -7.185,
+          64
+        ],
+        "note": "2 yalms from the actor at (71.493, 0.398, -9.185). Four union officer NPCs stand 1 yalm away; target by id."
+      },
+      "limits": "No union record changes. Whether the actor is drawn or targetable is unchecked.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [
@@ -33403,6 +33483,14 @@
       "route": "Local lock slot with the staged Mog House row. Section 5 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
       "fixture": "event-vm-moghouse-menu-z230-1",
       "limits": "The menu rows were already paired (row mog-house: Mog House menu: rows and help text, matched). This trial adds the event-owned path and looks for the second state that opens the layout menu; that state is not yet identified."
+    },
+    {
+      "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.48",
+      "fixture_group": "chocobo-raising",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The unnamed case is paired. The client field that holds the chocobo name, and the packet that fills it, are not identified; find them by static reading before a fixture is written."
     }
   ]
 }
