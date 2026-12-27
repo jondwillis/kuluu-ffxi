@@ -11113,12 +11113,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): copy widths and copy centre spread",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 2026-12-26, --timing: steady copy widths 425-561 px and heights 403-532 px against reference 482-624 and 454-590; centre spread 1.000 against 1.105. Kuluu scene projection P5 is 1.8229 (view focal 350) during the event, so it equals the element projection.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: the shot focal holds at 386.74; widths 469-620, heights 444-588 and spread 1.105 are within 3 percent. Presence is a separate row.",
    "bead": "kuluu-next-f6s0.18.98",
-   "evidence": "artifacts/implement-084c-w681/haze",
-   "identity": "november"
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "world-render",
@@ -11947,6 +11946,26 @@
    "bead": "kuluu-next-fk50.206",
    "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
    "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists no gds0 copy in plays without a screenshot; it appears at the first key-drive screenshot. The reference draws it without one.",
+   "bead": "kuluu-next-f6s0.18.115",
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event haze generator after the event is released or the zone changes (zone 31 !cs 15 gds0)",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Kuluu keeps drawing the copies after !release and zone changes; the reference is not observed for a release.",
+   "bead": "kuluu-next-f6s0.18.116",
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   }
  ]
 }
