@@ -98,9 +98,13 @@ pub enum WorldCommandsHelp {
     Dismount,
     /// The row shown while the party's treasure pool holds items.
     Treasure,
+    /// The Conflict rows of the self list.
+    Quarry,
+    Scout,
+    Sprint,
 }
 impl WorldCommandsHelp {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 21] = [
         Self::Chat,
         Self::ChatTell,
         Self::Magic,
@@ -119,6 +123,9 @@ impl WorldCommandsHelp {
         Self::Dig,
         Self::Dismount,
         Self::Treasure,
+        Self::Quarry,
+        Self::Scout,
+        Self::Sprint,
     ];
     fn index(self) -> u16 {
         match self {
@@ -142,6 +149,9 @@ impl WorldCommandsHelp {
             Self::Dig => 35,
             Self::Dismount => 36,
             Self::Treasure => 27,
+            Self::Quarry => 596,
+            Self::Scout => 597,
+            Self::Sprint => 598,
         }
     }
 }

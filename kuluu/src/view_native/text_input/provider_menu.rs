@@ -63,6 +63,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::maze_monger::MazeMongerPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
+            .add(super::world_commands::conflict_rows::ConflictSelfCommandsPlugin)
             .add(super::chat_availability::ChatAvailabilityPlugin)
             .add(super::combat_vitals::CombatVitalsProjectionPlugin)
             .add(kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin)

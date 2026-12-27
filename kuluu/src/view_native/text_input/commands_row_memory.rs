@@ -541,6 +541,7 @@ mod tests {
             dig_refused: false,
             monipulator: false,
             call_for_help: false,
+            conflict: None,
             engaged_menu: None,
         }
     }
