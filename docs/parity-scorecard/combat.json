@@ -2602,7 +2602,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Paired 2026-12-26, 3 of 3 runs: Kuluu collapses at the death status, returns to idle and collapses again; the reference collapses once, about 4 s later.",
-   "bead": "kuluu-next-gyh8.4",
+   "bead": "kuluu-next-gyh8.4.1",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
    "identity": "november"
   },

@@ -1246,7 +1246,7 @@
    "family": "combat",
    "scenario": "Death collapse start for a kill by weapon skill",
    "state": "open",
-   "priority": "2",
+   "priority": 2,
    "owner_bead": "kuluu-next-gyh8.4",
    "confidence": "exists",
    "basis": "survey-b64a-w10: not paired; auto-attacks killed the 46 HP hare before the weapon skill, and /ws was refused without a learned skill",
