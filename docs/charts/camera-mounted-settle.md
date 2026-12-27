@@ -77,7 +77,11 @@ Settled result, with no input, level ground and no obstruction:
 
 ### Unknowns
 
-- The values of box 1 for each race and of the height byte for each mount. No DAT was parsed.
+- The values of box 1 for each race and of the height byte for each mount. This chart parsed no DAT.
+  `docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json` lists them.
+- The recorded pitch of -22.53 after a mounted `setPos` differs from the 20.6 here. It was read on uncontrolled spots.
+  A controlled reading (`docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json`)
+  matches: Hume male, eye 2.76 above the feet at pitch 0.359 and distance 4.
 - Input, or a camera move within the last 10 frame units, can pause the vertical correction. The kept offset then shrinks.
 - A flag on some actors adds the actor's height change to the eye each frame. It is set by a surface test in `f_100a4ed0`.
   Which surfaces set it, and whether a teleport onto one shifts the eye once more, is not followed.
