@@ -2562,12 +2562,16 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: Ru'Aun ??? Proffer list of 32 rows on two pages, Commence battle? default No and accept lines 7828, 7821, 7830 (synthetic provider, not LSB-produced behaviour)",
+    "content: Geas Fete: Reisenjima ??? Proffer list of 28 rows on two pages, Commence battle? default No and accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",

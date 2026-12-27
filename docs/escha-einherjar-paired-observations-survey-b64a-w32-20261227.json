@@ -59,6 +59,34 @@
    "goldens": [
     "geas-fete-refusal-lines-7689-7718-b64a-w32"
    ]
+  },
+  {
+   "id": "F",
+   "what": "zone 289 ??? 17961699, gfMask 0: both pages of the Proffer list, then first item, Commence battle? Yes",
+   "result": "same 32 rows in order on both (page 1: None of these, 16 items read every third row, Next page; page 2: 16 items, Previous page), Commence defaults No, same lines 7828, 7821 (30 minutes), 7830 with speaker ???. The two monster lines are one from each client's own start",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/F-p1-00.png",
+    "artifacts/survey-b64a-w32/frames/F-p2-end.png",
+    "artifacts/survey-b64a-w32/frames/F-confirm.png",
+    "artifacts/survey-b64a-w32/frames/F-lines.png"
+   ],
+   "goldens": [
+    "geas-fete-ruaun-accept-lines-b64a-w32"
+   ]
+  },
+  {
+   "id": "H",
+   "what": "zone 291 ??? 17969965, gfMask 0: both pages of the Proffer list, then first item, Commence battle? Yes",
+   "result": "same 28 rows in order on both (16 then 12, Next page and Previous page), Commence defaults No, same lines 7855, 7848 (30 minutes), 7857 with speaker ???",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/H-p1-0.png",
+    "artifacts/survey-b64a-w32/frames/H-p2-end.png",
+    "artifacts/survey-b64a-w32/frames/H-confirm.png",
+    "artifacts/survey-b64a-w32/frames/H-lines.png"
+   ],
+   "goldens": [
+    "geas-fete-reisenjima-accept-lines-b64a-w32"
+   ]
   }
  ],
  "not_run": []
