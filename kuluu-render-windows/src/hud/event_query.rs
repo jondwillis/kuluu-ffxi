@@ -62,7 +62,8 @@ pub fn visible_rows(dialog: &DialogState) -> usize {
 
 // The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
-// log's top rule. A two-row selection keeps this height.
+// log's top rule. A two-row selection keeps this height. The width is the least one: a title wider
+// than it widens the window, as the reference draws the whole title on one line.
 pub(crate) const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box.
 pub(crate) const CHAT_GAP_PX: f32 = 2.0;
@@ -366,6 +367,24 @@ fn at(offset: Vec2) -> Node {
     }
 }
 
+/// The title is the window's one child in flow besides the scrollbar, so its measured width sizes
+/// the window and leaves the scrollbar its own column.
+fn title_node() -> Node {
+    let inset = TITLE_AT - BORDER_PX;
+    Node {
+        margin: UiRect {
+            left: pt(inset.x),
+            right: pt(inset.x),
+            top: pt(inset.y),
+            bottom: Val::ZERO,
+        },
+        align_self: AlignSelf::FlexStart,
+        flex_grow: 1.0,
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
 fn line_text(text_px: f32) -> impl Bundle {
     (
         Text::new(String::new()),
@@ -379,7 +398,8 @@ fn line_text(text_px: f32) -> impl Bundle {
 pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
     let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
-    node.width = pt(WINDOW_SIZE.x);
+    node.width = Val::Auto;
+    node.min_width = pt(WINDOW_SIZE.x);
     node.height = pt(WINDOW_SIZE.y);
     node.margin = UiRect::bottom(pt(CHAT_GAP_PX));
     node.padding = UiRect::ZERO;
@@ -399,12 +419,7 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
         ))
         .with_children(|window| {
             window
-                .spawn((
-                    EventQueryTitle,
-                    line_text(TEXT_PX),
-                    at(TITLE_AT - BORDER_PX),
-                    ZIndex(1),
-                ))
+                .spawn((EventQueryTitle, line_text(TEXT_PX), title_node(), ZIndex(1)))
                 .with_children(|title| {
                     title.spawn((
                         EventQueryTitleSpan::Item,
@@ -1256,6 +1271,35 @@ mod tests {
             .map(|layout| layout.linebreak)
             .collect();
         assert_eq!(labels, vec![bevy::text::LineBreak::NoWrap; QUERY_SLOTS]);
+    }
+
+    /// A title wider than the rows widens the window: the title stands in the window's flow, so
+    /// its text is measured into the window's width, and the fixed width is only the least one.
+    #[test]
+    fn a_long_title_sizes_the_window() {
+        let mut app = app(true);
+        show(
+            &mut app,
+            Some(selection(
+                "Which synthesis recipe do you ask about, of all the recipes there are?",
+                &["None.", "Ash staves."],
+            )),
+            0,
+        );
+        let world = app.world_mut();
+        let window = world
+            .query_filtered::<&Node, With<EventQueryWindow>>()
+            .single(world)
+            .expect("one window");
+        assert_eq!(window.width, Val::Auto);
+        assert_eq!(window.min_width, pt(WINDOW_SIZE.x));
+        let title = world
+            .query_filtered::<(&Node, &TextLayout), With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title");
+        assert_eq!(title.0.position_type, PositionType::Relative);
+        assert_eq!(title.0.flex_shrink, 0.0);
+        assert_eq!(title.1.linebreak, bevy::text::LineBreak::NoWrap);
     }
 
     /// A Magian trial row names its item through a label tag: the name draws
