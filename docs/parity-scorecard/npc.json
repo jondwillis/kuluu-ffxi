@@ -5158,11 +5158,11 @@
   {
    "family": "npc",
    "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu runs up to 60 s ahead of the reference near 20 FPS; at 30 FPS the same build matches.",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The earlier 60 s lead came from the trial method: keys at fixed times from the send, event start delayed 4.7 to 47 s by participant load. Kuluu timing does not change with frame rate. No 20 FPS pair at an equal start delay yet.",
    "bead": "kuluu-next-f6s0.67.86.8",
-   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "evidence": "docs/event36-pacing-against-frame-rate-implement-084c-w752-20261226.json",
    "identity": "084c-w752-bbd6f612c"
   }
  ]
