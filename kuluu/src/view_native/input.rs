@@ -5331,7 +5331,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
             .active = true;
-        let mut step = |app: &mut App| {
+        let step = |app: &mut App| {
             app.world_mut()
                 .resource_mut::<Time<Fixed>>()
                 .advance_by(kuluu_session::session::SESSION_TICK_PERIOD);
