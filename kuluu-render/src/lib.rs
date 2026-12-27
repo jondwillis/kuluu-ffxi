@@ -60,6 +60,7 @@ pub use kuluu_render_actors::cutscene_actor_state;
 pub use kuluu_render_actors::dat_vos2;
 pub use kuluu_render_actors::defeat_latch;
 pub use kuluu_render_actors::despawn_sequence;
+pub use kuluu_render_actors::drawn_targets;
 pub use kuluu_render_actors::event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::ffxi_actor_render;

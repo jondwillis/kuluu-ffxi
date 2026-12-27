@@ -4,8 +4,8 @@ use kuluu_render::hud::commands_context::CommandsContext;
 /// Why target-action admission refused a direct action before submission.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum ActionRefusal {
-    /// The target lies beyond the action's 3D reach, or it is a door or a
-    /// lever outside the drawn view. The reference prints
+    /// The target lies beyond the action's 3D reach, or the last frame did not
+    /// show it. The reference prints
     /// "Target out of range." for both and opens nothing.
     OutOfRange,
     /// The player is mounted. The reference prints
@@ -39,8 +39,7 @@ pub(super) struct WorldKeyEffects {
 
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
 /// in reach, whatever kind the door arrives as, and opens the quick Commands
-/// list on anything else. `view` is the last drawn frame; without one a door
-/// counts as drawn.
+/// list on anything else. `drawn` tells whether the last frame showed an entity.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_world_key(
     key: &Key,
@@ -51,7 +50,7 @@ pub(super) fn handle_world_key(
     target_changed: bool,
     engaged: bool,
     can_fish: bool,
-    view: Option<&DrawnView>,
+    drawn: &dyn Fn(&kuluu_snapshot::Entity) -> bool,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &SceneState,
     effects: &mut WorldKeyEffects,
@@ -70,7 +69,7 @@ pub(super) fn handle_world_key(
     }
     let context =
         CommandsContext::observe(&scene_state.snapshot, current_target, engaged, can_fish)?
-            .seen_from(&scene_state.snapshot, view);
+            .seen_from(&scene_state.snapshot, drawn);
     let npc = context
         .target
         .and_then(|id| scene_state.snapshot.entities.iter().find(|e| e.id == id))
@@ -176,7 +175,7 @@ mod tests {
             target_changed,
             false,
             false,
-            None,
+            &|_| true,
             &tx,
             scene,
             &mut WorldKeyEffects::default(),
@@ -251,7 +250,7 @@ mod tests {
                 false,
                 false,
                 false,
-                None,
+                &|_| true,
                 &tx,
                 &scene,
                 &mut effects,
@@ -297,7 +296,7 @@ mod tests {
                 false,
                 false,
                 false,
-                None,
+                &|_| true,
                 &tx,
                 &scene,
                 &mut effects,
@@ -344,20 +343,20 @@ mod tests {
     }
 
     #[test]
-    fn a_near_door_behind_the_camera_is_reported_out_of_range() {
-        use bevy::camera::CameraProjection;
-        let mut door = entity(8, kuluu_snapshot::EntityKind::Npc, 5.0);
+    fn a_near_target_outside_the_view_is_reported_out_of_range() {
+        let mut door = entity(8, kuluu_snapshot::EntityKind::Other, 5.0);
         door.look = Some(kuluu_snapshot::EntityLook::Door {
             size: 0,
             door_id: None,
         });
-        let scene = scene(vec![door]);
-        let clip = PerspectiveProjection::default().get_clip_from_view();
-        for (looking, talked_to, refusal) in [
-            (Vec3::X, Some(8), None),
-            (Vec3::NEG_X, None, Some(ActionRefusal::OutOfRange)),
+        let npc = entity(9, kuluu_snapshot::EntityKind::Npc, 5.0);
+        let scene = scene(vec![door, npc]);
+        for (target, drawn, talked_to, refusal) in [
+            (8, true, Some(8), None),
+            (8, false, None, Some(ActionRefusal::OutOfRange)),
+            (9, true, Some(9), None),
+            (9, false, None, Some(ActionRefusal::OutOfRange)),
         ] {
-            let eye = GlobalTransform::from(Transform::IDENTITY.looking_to(looking, Vec3::Y));
             let (tx, mut rx) = tokio::sync::mpsc::channel(1);
             let mut effects = WorldKeyEffects::default();
             handle_world_key(
@@ -365,11 +364,11 @@ mod tests {
                 KeyCode::Enter,
                 None,
                 &Bindings::default(),
-                Some(8),
+                Some(target),
                 false,
                 false,
                 false,
-                DrawnView::new(&eye, clip).as_ref(),
+                &|_| drawn,
                 &tx,
                 &scene,
                 &mut effects,
