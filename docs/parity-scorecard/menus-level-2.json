@@ -953,6 +953,52 @@
    "bead": "kuluu-next-zdd.147",
    "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
    "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu: F1 and Tab change no target while it is open, and Escape closes it",
+   "status": "matched",
+   "reason": "The menu and its rows stay; no target in either client.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu after repeated target switching: self and enemy rows",
+   "status": "matched",
+   "reason": "Self lists seven rows and an enemy six, the same in both across four switches.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu pointer activation: one click opens one list, one Escape returns to the row",
+   "status": "matched",
+   "reason": "Magic and Items by click in both.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu sits above a visible chat log line",
+   "status": "matched",
+   "reason": "The panel sits above the newest line in both.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "A menu list opened under a stationary pointer keeps its first row focused",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu focuses the row under the resting pointer; the reference keeps Cure.",
+   "bead": "kuluu-next-zdd.150",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
   }
  ]
 }
