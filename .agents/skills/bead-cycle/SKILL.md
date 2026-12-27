@@ -247,6 +247,7 @@ Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repo
 Concurrent code edits need separate files or a private worktree.
 Claude Code: spawn `kuluu-worker` without `isolation`; a hook denies `isolation: worktree`.
 The worker makes its worktree with `python3 scripts/worker_worktree.py --actor <actor>`, on branch `<actor>`. Merge that branch.
+When the work builds on unpublished commits, name the branch in the brief: the worker adds `--base <branch>`.
 Codex and pi: give the worker a worktree, or tell it to run the same script.
 Wait for running subagents to report before you close a Bead.
 Keep a worker's worktree until its Beads close. A resumed worker continues there, and its ignored files hold scratch.

@@ -1,0 +1,13 @@
+{
+ "bead": "kuluu-next-sa5jc",
+ "actor": "implement-084c-w716",
+ "date": "2026-12-26",
+ "identity": "084c-w716-f901c428c",
+ "reference": "stored ring of docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json",
+ "pose": "Port Bastok, local slot, !exec player:setPos(52, 8.5, -223.5, 192); second PC headless on the same pose.",
+ "with_pc": "Two runs, identical to the reference: moogle on the first press, then second PC, Fo Mocorho, Pursuivant, Valah Molkot, A.M.A.N. Liaison, Raving Opossum, moogle.",
+ "without_pc": "One run: same ring of 6 as the reference.",
+ "camera_after_reposition": "setPos headings 0, 64, 128, 192: the chase camera is 4.0 m straight behind the player at all four (lateral offset at most 0.0007 m, the 0.000186 rad residue at 128 and 192).",
+ "verdict": "matched",
+ "evidence": "artifacts/implement-084c-w716/sa5jc/"
+}

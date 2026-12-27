@@ -1344,12 +1344,11 @@
   {
    "family": "mog-house",
    "scenario": "Job change that removes weapons: hide and fade times",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5114af0e3 hides the player 0.5 to 1.1 s after Enter on the look change and fades in about 0.4 s early; the reference keeps the old weapons until the routine fade-out and also hides the own name.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: hide, name and fade-in times are within 0.15 s of the stored reference, with one fade-in. A same-look change is unchanged.",
    "bead": "kuluu-next-smjg.14",
-   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/smjg.14/",
-   "identity": "november"
+   "evidence": "docs/job-change-fade-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "mog-house",

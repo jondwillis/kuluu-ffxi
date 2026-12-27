@@ -266,6 +266,8 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(crate::view_zoom_store::ViewZoomStorePlugin)
             .add(crate::macro_store::MacroStorePlugin)
             .add(crate::equip_set_store::EquipmentSetStorePlugin)
+            .add(crate::auction_sort_store::AuctionSortStorePlugin)
+            .add(crate::recent_tell_store::RecentTellStorePlugin)
     }
 }
 

@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "recorded": "2026-12-26",
+ "actor": "implement-084c-w690",
+ "beads": [
+  "kuluu-next-f6s0.27.36.1"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0",
+  "method": "static reading of the recomp, described not copied; two live frames"
+ },
+ "rule": {
+  "receive": "The 0x00E handler takes the low three bits of the look kind. For kind 0 it stores the model id as it came, with no test for 0.",
+  "build": "The model builder adds the stored id to the file base of its range, with no test for 0. Model 0 loads file 1300 (ROM/3/2.DAT).",
+  "appearance_kinds": "Kinds 5 and 6 keep the model in another slot. The builder tests that slot and builds nothing when its low 12 bits are 0.",
+  "label": "Model 0 is in none of the model id ranges that withhold the overhead name, so the name flags alone decide.",
+  "hidden_by": "No gate looks at model 0. Status, the visibility bit and the wait of an unspawned dynamic record act before the model is built or drawn, the same for each model."
+ },
+ "observed": [
+  {
+   "scene": "zone 100, Mog Tablet packet with model 0, status 0",
+   "evidence": "artifacts/implement-084c-w684/mog_model0_pair.png",
+   "reference": "body of file 1300 and the label Mog-Tablet"
+  },
+  {
+   "scene": "fixture temenos-qqq-0x00e, kind 0, model 0",
+   "evidence": "docs/fellow-marker-lock-paired-observations-zz73-20261202.json",
+   "reference": "a mob model"
+  }
+ ],
+ "server_rows": "The pinned server has no NPC row with a zero look. 293 mob pools have one; a mob spawned from such a pool, or a dynamic entity made without a look, sends kind 0 with model 0.",
+ "not_observed": "A model 0 entity at status 2 or 6, or with the visibility bit, in the reference."
+}

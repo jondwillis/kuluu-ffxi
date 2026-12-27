@@ -203,6 +203,10 @@ pub struct ChargeInfo {
 mod extdata {
     use core::ops::Range;
     pub(crate) const HEADER_CHARGED: u8 = 0x01;
+    /// Only equipment carries the charged header (vendor/server/src/map/packets/s2c/0x020_item_attr.cpp
+    /// writes it for charged equipment). Other items' extdata can begin with
+    /// the same byte, such as a linkshell id or an Evolith effect.
+    pub(crate) const CHARGED_ITEMS: Range<u16> = 0x2800..0x7000;
     pub(crate) const OFF_HEADER: usize = 0;
     pub(crate) const OFF_CHARGES: usize = 1;
     pub(crate) const OFF_FLAGS_HI: usize = 3;
@@ -614,10 +618,12 @@ impl ItemAttr {
         })
     }
 
-    /// Charge/recast info for a charged (usable/enchanted) item, or `None` when
-    /// the extdata header marks it as non-charged.
+    /// Charge/recast info for charged equipment, or `None` for any other item
+    /// and when the extdata header marks it as non-charged.
     pub fn charge_info(&self) -> Option<ChargeInfo> {
-        if self.extdata[extdata::OFF_HEADER] != extdata::HEADER_CHARGED {
+        if !extdata::CHARGED_ITEMS.contains(&self.item_no)
+            || self.extdata[extdata::OFF_HEADER] != extdata::HEADER_CHARGED
+        {
             return None;
         }
         Some(ChargeInfo {
@@ -1151,8 +1157,16 @@ mod item_tests {
         ));
     }
 
+    /// Kupofried's Ring, a charged piece of equipment.
+    const CHARGED_RING: u16 = 15840;
+
     fn item_attr_with_extdata(ext: [u8; 24]) -> ItemAttr {
+        item_attr(CHARGED_RING, ext)
+    }
+
+    fn item_attr(item_no: u16, ext: [u8; 24]) -> ItemAttr {
         let mut buf = vec![0u8; ItemAttr::SIZE];
+        buf[8..10].copy_from_slice(&item_no.to_le_bytes());
         buf[13..37].copy_from_slice(&ext);
         ItemAttr::decode(&buf).unwrap()
     }
@@ -1162,6 +1176,16 @@ mod item_tests {
         let mut ext = [0u8; 24];
         ext[0] = 0x00;
         assert_eq!(item_attr_with_extdata(ext).charge_info(), None);
+    }
+
+    #[test]
+    fn charge_info_none_for_a_non_equipment_item_that_starts_with_the_header_byte() {
+        // An Evolith effect record and the id of linkshell 1.
+        for (item_no, bytes) in [(2783, [0x01, 0x0C, 0x04, 0x00]), (515, [0x01, 0, 0, 0])] {
+            let mut ext = [0u8; 24];
+            ext[..4].copy_from_slice(&bytes);
+            assert_eq!(item_attr(item_no, ext).charge_info(), None, "{item_no}");
+        }
     }
 
     #[test]

@@ -105,11 +105,12 @@ pub fn indent_continuation_lines(
                 run.bounds.max.x += offset;
             }
         }
-        // An inline box sits on its line's baseline and is no taller than the
-        // ascent, so one on a later line starts below the first line's bottom.
+        // An inline box sits on its line's baseline, so one on a later line ends
+        // below the first line's bottom. Its top can overlap the first line
+        // when the line height is under the font's ascent and descent.
         let first_line_bottom = first_line.map_or(f32::INFINITY, |line| line.max.y);
         for (_, _, rect) in &mut info.inline_boxes {
-            if rect.min.y >= first_line_bottom - 0.5 {
+            if rect.max.y > first_line_bottom + 0.5 {
                 rect.min.x += offset;
                 rect.max.x += offset;
             }
@@ -124,7 +125,17 @@ mod tests {
 
     #[test]
     fn continuation_indent_tracks_layout_scale_without_accumulating() {
-        use bevy::text::{GlyphAtlasInfo, PositionedGlyph, RunGeometry};
+        use bevy::text::{GlyphAtlasInfo, InlineBoxKind, PositionedGlyph, RunGeometry};
+
+        // One box on each of the first two lines. The second starts above the
+        // first line's bottom, as an icon does in a tight line height.
+        let inline_box = |top: f32, bottom: f32| {
+            (
+                Entity::PLACEHOLDER,
+                InlineBoxKind::InFlow,
+                Rect::new(10.0, top, 20.0, bottom),
+            )
+        };
 
         let original = TextLayoutInfo {
             scale_factor: 2.0,
@@ -152,6 +163,7 @@ mod tests {
                     ..default()
                 })
                 .collect(),
+            inline_boxes: vec![inline_box(6.0, 20.0), inline_box(24.0, 44.0)],
             ..default()
         };
         let mut app = App::new();
@@ -169,6 +181,8 @@ mod tests {
             assert_eq!(layout.glyphs[2].position.x, 13.0);
             assert_eq!(layout.run_geometry[0].bounds.min.x, 0.0);
             assert_eq!(layout.run_geometry[1].bounds.min.x, 8.0);
+            assert_eq!(layout.inline_boxes[0].2.min.x, 10.0);
+            assert_eq!(layout.inline_boxes[1].2.min.x, 18.0);
             assert_eq!(
                 app.world().get::<TextLayoutInfo>(ordinary).unwrap().glyphs[1]
                     .position

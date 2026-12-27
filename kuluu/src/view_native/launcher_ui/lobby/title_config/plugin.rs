@@ -9,13 +9,10 @@ use crate::view_native::launcher_ui::{common, LauncherState};
 use kuluu_render::audio::AudioSet;
 
 /// The title Config window over the title menu: title music, volume, Logout
-/// Destination, background aspect ratio, and the Gamepad and Display
-/// buttons. The Display button shows the launcher's graphics screen. It owns
-/// [`TitleSettings`] and its store entry. The aspect ratio is the shared
-/// Config > Misc. 2 value in
-/// [`ConfigStoreRes`](crate::view_native::config_pages::ConfigStoreRes). The music
-/// plugin plays the chosen song at the chosen volume in the lobby, and the Logout
-/// Destination picks the screen after `/logout`.
+/// Destination, and the Gamepad and Display buttons. The Display button shows
+/// the launcher's graphics screen. It owns [`TitleSettings`] and its store
+/// entry. The music plugin plays the chosen song at the chosen volume in the
+/// lobby, and the Logout Destination picks the screen after `/logout`.
 pub(crate) struct TitleConfigPlugin;
 
 impl Plugin for TitleConfigPlugin {

@@ -27,7 +27,7 @@ pub fn settle_dead_from_action(
         let Some(snap) = state.snapshot.entities.iter().find(|e| e.id == world.id) else {
             continue;
         };
-        match (snap.hp_pct == Some(0), latch.snapshot_confirmed) {
+        match (snap.is_dead(), latch.snapshot_confirmed) {
             (true, false) => latch.snapshot_confirmed = true,
             (false, true) => {
                 commands.entity(child).remove::<DeadFromAction>();

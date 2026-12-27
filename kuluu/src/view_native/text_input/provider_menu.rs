@@ -893,11 +893,14 @@ impl ProviderMenuBridge<'_> {
         }
         if bindings.matches_logical(Action::NavRight, key)
             && stack.current().is_some_and(|level| {
-                level.kind
-                    == MenuKind::Provided {
+                matches!(
+                    level.kind,
+                    MenuKind::Provided {
                         route: MenuRoute::WorldCommands,
-                        page: MenuPageId::ROOT,
-                    }
+                        page,
+                    } if page == MenuPageId::ROOT
+                        || page == kuluu_render::hud::world_commands::CHAT_MODES
+                )
             })
         {
             if let (Some(events), Some(providers), Some(_)) = (

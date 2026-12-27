@@ -58,7 +58,12 @@ pub(super) fn search_menu_input_system(
     };
     // The area list, a criterion window, a pick list, the refine menu, the
     // edit-comment flow and a Mute List row own the keys while open.
-    if stack.search_results.is_some_and(player_row_owns_confirm)
+    // A window that waits for its answer has no refine menu; whether the
+    // reference opens one then is unobserved.
+    if stack
+        .search_results
+        .is_some_and(|focus| focus.awaiting.is_some())
+        || stack.search_results.is_some_and(player_row_owns_confirm)
         || stack.search_area.is_some()
         || stack.search_comment.is_some()
         || stack.search_criteria.is_some()

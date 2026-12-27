@@ -386,6 +386,20 @@ fn spawned_cutscene_only(op: u16, body: &[u8]) -> bool {
             == Some(kuluu_snapshot::status_type::CUTSCENE_ONLY)
 }
 
+/// LSB byte 0x20: STATUS_TYPE enum, read by the client as Flags1.MonsterFlag (bit 0). Always
+/// written, so it is present even on position-only ticks.
+const MONSTER_FLAG_OFFSET: usize = 0x1C;
+
+/// The entity's monster bit after a CHAR_NPC update. The reference writes the bit from position
+/// updates only, so another update keeps the one the entity had
+/// (docs/nameplate-rules-paired-implement-084c-w700-20261226.json).
+fn monster_bit(data: &[u8], head: &decode::PosHead, cached: Option<&CachedEntityKind>) -> bool {
+    match cached {
+        Some(cached) if head.send_flag & UPDATE_POS == 0 => cached.monster,
+        _ => data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0,
+    }
+}
+
 /// Classifies the entity a CHAR_PC or CHAR_NPC update describes.
 fn update_entity_kind(
     op: u16,
@@ -397,23 +411,19 @@ fn update_entity_kind(
         EntityKind::Pc
     } else {
         const LOOK_SIZE_OFFSET: usize = 0x2C;
-        // LSB byte 0x20: STATUS_TYPE enum, read by the client as
-        // Flags1.MonsterFlag (bit 0). Always written, so it is
-        // present even on position-only ticks.
-        const MONSTER_FLAG_OFFSET: usize = 0x1C;
         let look_size = data
             .get(LOOK_SIZE_OFFSET..LOOK_SIZE_OFFSET + 2)
             .map(|s| u16::from_le_bytes([s[0], s[1]]));
         let owned_by_pc = head.send_flag & UPDATE_HP != 0
             && (data.get(PET_OWNER_FLAGS_OFFSET).copied().unwrap_or(0) & PET_OWNED_BY_PC) != 0;
-        let monster_flag = data.get(MONSTER_FLAG_OFFSET).copied().unwrap_or(0) & MONSTER_FLAG != 0;
+        let monster_flag = monster_bit(data, head, kind_cache.get(&head.unique_no));
         // Position-only packets omit the ownership flag; only a General update can revoke it.
         let owned_by_pc = owned_by_pc
             || (head.send_flag & UPDATE_HP == 0
                 && kind_cache
                     .get(&head.unique_no)
                     .is_some_and(|cached| cached.kind == EntityKind::Pet));
-        let kind = classify_char_npc(look_size, head.act_index, owned_by_pc, monster_flag);
+        let kind = classify_char_npc(look_size, owned_by_pc, monster_flag);
         if matches!(look_size, Some(0) | Some(5) | Some(6)) {
             tracing::debug!(
                 target: "entity_classify",
@@ -440,12 +450,14 @@ fn cache_entity_kind(
 ) {
     let proper_name = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
         .then_some(head.flags2 & decode::PosHead::PROPER_NAME != 0);
+    let monster = op == s2c::CHAR_NPC && monster_bit(data, head, kind_cache.get(&head.unique_no));
     kind_cache
         .entry(head.unique_no)
         .and_modify(|existing| {
             if !matches!(kind, EntityKind::Other) {
                 existing.kind = kind;
             }
+            existing.monster = monster;
             if op == s2c::CHAR_PC {
                 existing.trust = false;
             } else if let Some(trust) = trust {
@@ -461,6 +473,7 @@ fn cache_entity_kind(
         })
         .or_insert(CachedEntityKind {
             kind,
+            monster,
             proper_name: proper_name.unwrap_or(false),
             trust: trust.unwrap_or(false),
             act_index: head.act_index,

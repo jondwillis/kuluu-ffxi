@@ -1342,11 +1342,16 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x3A: the radii, colours and segment count of a ring mesh (link kind 0x24).
     pub ring: Option<RingSetup>,
 
-    /// sec2 0x90, no payload, or sec2 0x91 with the word 0: when the element is created its
-    /// colour is multiplied by the zone weather's entity light
-    /// (`ffxi_dat::weather::EnvironmentLight::term`)
+    /// sec2 0x90, no payload: when the element is created its colour is multiplied by the zone
+    /// weather's entity light (`ffxi_dat::weather::EnvironmentLight::term`)
     /// (docs/particle-environment-light-op90-observations-20261129.json).
     pub environment_lit: bool,
+
+    /// sec3 0x69 on the slot where sec2 0x91 saved the element's colour: each update sets the
+    /// element's red, green and blue to the saved colour times the entity light of that moment,
+    /// and leaves alpha alone. All 8421 shipped generators with either block have both
+    /// (docs/particle-relight-op69-static-read-implement-084c-w678-20261226.json).
+    pub environment_relit: bool,
 
     // sec2 0x47 ParentRotateConfig: a no-payload marker — the child particle copies its
     // parent's rotation (research/xim ParticleInitializers.kt ParentRotateConfig; apply is
@@ -1726,13 +1731,14 @@ const SEC2_OPCODE_COLOR_B_TRACK: u8 = 0x2C;
 const SEC2_OPCODE_HAZE_OFFSET: u8 = 0x32;
 const SEC2_OPCODE_RING_SETUP: u8 = 0x3A;
 const SEC2_OPCODE_ENVIRONMENT_LIGHT: u8 = 0x90;
-// sec2 0x91 carries one word. With the word 0 it lights the element as 0x90 does: the Attohwa
-// Chasm dark smoke `effe/dark/bm*` authors colour 0x46464600 and 0x91 0, and the reference drew
-// it with TEXTUREFACTOR 0x615f57 at Vana 11:53. That is 0x46 times the 0x90 term of the zone's
-// fine record at 11:53, (1.393, 1.369, 1.248), truncated per channel
+// sec2 0x91 saves the element's colour as it stands for sec3 0x69 and does not light it. Every
+// shipped record carries one word, 0, which the reference does not read. The Attohwa Chasm dark
+// smoke `effe/dark/bm*` authors colour 0x46464600 with this pair, and the reference drew it with
+// TEXTUREFACTOR 0x615f57 at Vana 11:53: 0x46 times the zone's fine term (1.393, 1.369, 1.248),
+// truncated per channel
 // (docs/world-render-attohwa-pit-revsubtract-layer-implement-e757-w14-20261219.json,
-// darkening_layer). Other words have not been observed.
-const SEC2_OPCODE_ENVIRONMENT_LIGHT_WORD: u8 = 0x91;
+// darkening_layer).
+const SEC2_OPCODE_SAVE_COLOR: u8 = 0x91;
 // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4] KeyFrameValueSetup,
 // read back by the section-3 ProgressValueUpdater 0x1E..0x22.
 const SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST: u8 = 0x33;
@@ -1779,6 +1785,7 @@ const SEC3_OPCODE_ROTATION_UPDATER: u8 = 0x05;
 const SEC3_OPCODE_SCALE_UPDATER: u8 = 0x08;
 const SEC3_OPCODE_COLOR_TRANSFORM_APPLIER: u8 = 0x0B;
 const SEC3_OPCODE_COLOR_TRANSFORM_MODIFIER: u8 = 0x0C;
+const SEC3_OPCODE_RELIGHT_COLOR: u8 = 0x69;
 const SEC3_OPCODE_SPRITE_SHEET_FRAME: u8 = 0x0D;
 const SEC3_OPCODE_NO_OP: u8 = 0x0E;
 const SEC3_OPCODE_VELOCITY_ACCELERATOR_UNGATED_FIRST: u8 = 0x06;
@@ -2002,6 +2009,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) haze_offset: Option<f32>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
+    pub(crate) environment_relit: bool,
     pub(crate) parent_rotate: bool,
     pub(crate) parent_color: bool,
     pub(crate) parent_scale: bool,
@@ -2268,6 +2276,7 @@ impl ParticleGeneratorDef {
             haze_offset: s.haze_offset,
             ring: s.ring,
             environment_lit: s.environment_lit,
+            environment_relit: s.environment_relit,
             parent_rotate: s.parent_rotate,
             parent_color: s.parent_color,
             parent_scale: s.parent_scale,
@@ -2465,6 +2474,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut haze_offset = None;
     let mut ring = None;
     let mut environment_lit = false;
+    let mut saved_color_slot = None;
     let mut parent_rotate = false;
     let mut parent_rotate_add = false;
     let mut parent_scale_add = false;
@@ -2770,10 +2780,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 ));
             }
             SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
-            SEC2_OPCODE_ENVIRONMENT_LIGHT_WORD
-                if payload + 4 <= body.len() && u32_le(body, payload) == 0 =>
-            {
-                environment_lit = true;
+            SEC2_OPCODE_SAVE_COLOR => {
+                saved_color_slot = Some((cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK);
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4].
             SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_LAST
@@ -3193,6 +3201,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut velocity_rotation_updater = false;
     let mut weather_weighted = false;
     let mut color_transform_applier = false;
+    let mut relight_slot = None;
     let mut child_emit_basic = false;
     let mut child_emit_full = false;
     let mut child_emit_billboard = false;
@@ -3354,6 +3363,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // color += (transform shr 7) * (0.5 * dt) per frame (particle_sim.rs).
                 SEC3_OPCODE_COLOR_TRANSFORM_APPLIER => {
                     color_transform_applier = true;
+                }
+                SEC3_OPCODE_RELIGHT_COLOR => {
+                    relight_slot = Some((cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK);
                 }
                 // research/xim ParticleUpdaters.kt ChildGeneratorBasicUpdater: no payload —
                 // per frame the sec2 child generator emits with the parent particle's
@@ -3786,6 +3798,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             haze_offset,
             ring,
             environment_lit,
+            environment_relit: saved_color_slot.is_some() && relight_slot == saved_color_slot,
             parent_rotate,
             parent_color,
             parent_scale,
@@ -6140,20 +6153,36 @@ mod tests {
         assert!(!plain.environment_lit);
     }
 
+    // sec2 0x91 saves the element colour in the slot of its op word, and sec3 0x69 lights the
+    // colour of its own slot each update. Neither lights the element at birth.
     #[test]
-    fn op_0x91_with_word_zero_marks_the_generator_environment_lit() {
-        let lit = |word: u32| {
+    fn op_0x69_relights_only_the_colour_op_0x91_saved_in_its_slot() {
+        let on_slot = |opcode: u8, slot: u32| {
+            let mut block = op(opcode, 2, &0u32.to_le_bytes());
+            let cfg = u32_le(&block, 0) | (slot << ALLOCATION_SHIFT);
+            block[..4].copy_from_slice(&cfg.to_le_bytes());
+            block
+        };
+        let parse = |saved: Option<u32>, relit: Option<u32>| {
             let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
             sec2.extend(op(0x16, 2, &[0x46, 0x46, 0x46, 0x00]));
-            sec2.extend(op(0x91, 2, &word.to_le_bytes()));
+            sec2.extend(saved.map(|slot| on_slot(0x91, slot)).unwrap_or_default());
             sec2.extend(op(OPCODE_END, 0, &[]));
-            ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
-                .unwrap()
-                .unwrap()
-                .environment_lit
+            let mut body = build(&sec2, 1, 1);
+            let sec3_header_index = (body.len() + CHUNK_HEADER_LEN) as u32;
+            body[0x78..0x7C].copy_from_slice(&sec3_header_index.to_le_bytes());
+            body.extend(relit.map(|slot| on_slot(0x69, slot)).unwrap_or_default());
+            body.extend(op(OPCODE_END, 0, &[]));
+            let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+            assert!(!def.environment_lit);
+            def.environment_relit
         };
-        assert!(lit(0));
-        assert!(!lit(1));
+        assert!(parse(Some(3), Some(3)));
+        assert!(parse(Some(0), Some(0)));
+        assert!(!parse(Some(3), Some(4)));
+        assert!(!parse(Some(3), None));
+        assert!(!parse(None, Some(3)));
+        assert!(!parse(None, None));
     }
 
     #[test]

@@ -21,4 +21,4 @@ pub mod rng;
 pub mod rsa;
 pub mod transport;
 
-pub use error::{Error, Result};
+pub use error::{Error, Result, REQUEST_TIMEOUT_CODE};

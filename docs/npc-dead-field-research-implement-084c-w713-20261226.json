@@ -1,0 +1,31 @@
+{
+ "schema": "static-read",
+ "id": "npc-dead-field-research-implement-084c-w713-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w713",
+ "bead": "kuluu-next-3vkl0",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0",
+  "method": "static read of the pinned translation plus a stored paired observation; no client was launched, nothing was compiled"
+ },
+ "observation": {
+  "packet": "injected 0x00E for the Mog-Tablet, zone 100: HP percent byte 0, animation byte 0, status byte 0 (artifacts/implement-084c-w684/mog-model0.bin)",
+  "reference": "standing model, normal name colour (artifacts/implement-084c-w684)",
+  "kuluu_3e710153b": "corpse motion and a grey name (artifacts/implement-084c-w704/mog-model0.png)"
+ },
+ "proven_by_reading": {
+  "dead_predicate": "It returns true when the actor's status field is 2 or 3. It reads no HP field and tests no actor kind.",
+  "name_colour": "The name colour selector calls the predicate and takes the grey row when it is true (docs/own-nameplate-colour-observations-20261220.json).",
+  "other_callers": "The predicate has further callers. Their roles, the corpse pose among them, were not traced."
+ },
+ "not_traced": [
+  "Which 0x00E byte writes the status field. Kuluu's mapping to the packet's animation byte comes from earlier work.",
+  "Whether the reference draws a monster, pet or player at HP 0 with an idle byte standing too."
+ ],
+ "server": "LandSandBoat sends HP percent 100 for every NPC. A monster, pet or trust sends its HP percent and animation byte in one block, and its death state sets animation 3.",
+ "kuluu_rule": "Entity::is_dead: HP 0, and for EntityKind::Npc or EntityKind::Other also animation 2 or 3. Monsters, pets and players keep the HP rule.",
+ "provenance": {
+  "dead_predicate": "0x10097A60",
+  "name_colour_selector": "0x1008DB40"
+ }
+}

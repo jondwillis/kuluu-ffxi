@@ -786,7 +786,8 @@ pub struct SessionState {
     pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
     #[serde(default)]
     pub conquest_receipt: u64,
-    /// The Campaign block; it lasts until logout, across map changes.
+    /// The Campaign block; it lasts until logout. A map change drops its area records
+    /// (docs/w653-observations-implement-084c-w653-20261226.json).
     pub campaign: Option<kuluu_snapshot::CampaignInfluence>,
     /// The Colonization block, cleared with the other Region Info data.
     #[serde(default)]
@@ -1036,6 +1037,12 @@ pub struct SessionState {
     /// server's look until the event ends or the zone changes.
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
+
+    /// Mounts a running event put its actors on (opcode 0x7E), by server id.
+    /// `None` holds the actor off its server mount. Same lifetime as
+    /// [`Self::event_looks`].
+    #[serde(default)]
+    pub event_mounts: BTreeMap<u32, Option<kuluu_snapshot::Mount>>,
 
     /// The server looks that 0xB6 case 0 overwrote in [`Self::entities`], by
     /// server id. The overwrite outlasts the event, so an entry holds until the
@@ -2824,12 +2831,27 @@ impl SessionState {
         changed
     }
 
-    /// Drops the looks and scales a running event gave its actors.
+    /// Drops the looks, mounts and scales a running event gave its actors.
     fn clear_event_actor_overrides(&mut self) -> bool {
-        let changed = !self.event_looks.is_empty() || !self.event_scales.is_empty();
+        let changed = !self.event_looks.is_empty()
+            || !self.event_mounts.is_empty()
+            || !self.event_scales.is_empty();
         self.event_looks.clear();
+        self.event_mounts.clear();
         self.event_scales.clear();
         changed
+    }
+
+    /// Whether the server's own status puts the entity on a mount.
+    fn server_mounted(&self, id: u32) -> bool {
+        self.entity_index
+            .get(&id)
+            .and_then(|&index| self.entities.get(index))
+            .is_some_and(|entity| {
+                crate::wire_translate::entity_to_wire(entity)
+                    .mount
+                    .is_some()
+            })
     }
 
     /// The server id an event actor names, or `None` before the local
@@ -3163,6 +3185,7 @@ impl SessionState {
             | AgentEvent::ControlReleased
             | AgentEvent::CutsceneCue { .. }
             | AgentEvent::EventActorLook { .. }
+            | AgentEvent::EventActorMount { .. }
             | AgentEvent::EventActorScale { .. }
             | AgentEvent::CutsceneEnded
             | AgentEvent::EventDialog { .. }
@@ -3545,6 +3568,10 @@ pub enum AgentEvent {
         /// crown above the player's own nameplate.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         job_master_display: Option<bool>,
+        /// Self linkshell flag and pearl colour out of 0x037, the self counterpart of
+        /// 0x0D's flag and `Flags2.r/g/b`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        linkshell: Option<(bool, [u8; 3])>,
     },
     ChatLine {
         line: ChatLine,
@@ -3628,6 +3655,13 @@ pub enum AgentEvent {
     EventActorLook {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
+    },
+
+    /// An event script put an NPC on a mount or took it off (0x7E), with the
+    /// lifetime of [`AgentEvent::EventActorLook`].
+    EventActorMount {
+        id: u32,
+        mount: Option<kuluu_snapshot::Mount>,
     },
 
     /// An event script set an actor's model scale percent (0xB6 cases 0x0F

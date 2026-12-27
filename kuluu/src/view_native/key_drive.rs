@@ -63,6 +63,7 @@
 //!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"query":"routine_clock"} read the routine frames and host seconds of every update so far
+//!   {"query":"body_overlay"} read each actor's routine overlay colour, texture offset and frames left
 //!   {"query":"routine_census","id":"d1s1"} read routine start and end times; `id` (routine name) is optional
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
@@ -72,6 +73,7 @@
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
 mod actor_joints;
+mod body_overlay;
 mod camera_pose;
 mod camera_set;
 mod chat_log;
@@ -389,6 +391,7 @@ impl KeyMsg {
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
                 "event_actors" => Some(Self::Query(StateQuery::EventActors)),
                 "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
+                "body_overlay" => Some(Self::Query(StateQuery::BodyOverlay)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "fog_range" => Some(Self::Query(StateQuery::FogRange)),
@@ -640,6 +643,7 @@ async fn queued_state_query_response(
             StateQuery::RoutineCensus(filter) => {
                 KeyMsg::ReadScene(scene_reads::Read::RoutineCensus(filter), reply)
             }
+            StateQuery::BodyOverlay => KeyMsg::ReadScene(scene_reads::Read::BodyOverlay, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -682,6 +686,7 @@ pub struct HostControlRequests<'w, 's> {
     time: Option<Res<'w, Time>>,
     models: model_draws::Scene<'w, 's>,
     joints: actor_joints::Scene<'w, 's>,
+    overlays: body_overlay::Scene<'w, 's>,
     event_fields: Query<
         'w,
         's,

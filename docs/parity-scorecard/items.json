@@ -944,6 +944,96 @@
    "bead": "kuluu-next-f9jx",
    "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-warp-empty_ref.png artifacts/implement-d433-w159/eq-warp-empty_kuluu.png artifacts/implement-d433-w159/items-warp_ref.png artifacts/implement-d433-w159/s15-warp_kuluu.png",
    "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: Evolith equipment slot lines, dash row and element summary (Bronze Cap E2)",
+   "status": "matched",
+   "reason": "Both show [1]HP+9, the dash row and <[1]earth diamond 5 [2]light square 2> on the Items card.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: Evolith item page and element summary (item 2783)",
+   "status": "matched",
+   "reason": "Both show <fire star 3> on page 1 and 'Vs. beasts: Attack+6' on page 2.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/E1",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: world serial summary with no page text",
+   "status": "matched",
+   "reason": "Both show <Bahamut No. 00042> right-aligned under the job lines, no second page.",
+   "bead": "kuluu-next-zdd.120",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: cap-15 rank augment lines and Type/Rank/RP summary",
+   "status": "matched",
+   "reason": "Both show the three slot lines of R1 with the same wrap, Pet prefix and <Type:B/Rank:5/RP:120>.",
+   "bead": "kuluu-next-zdd.121",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m1.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: variable-cap rank augment lines, Main hand line and values (file 81)",
+   "status": "matched",
+   "reason": "K1, K2 and K3 page lines and values are equal, including 'Main hand:'.",
+   "bead": "kuluu-next-zdd.122",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/extdata/m2.png",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: a long Type/Rank/NextRP summary stays on one line",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: K1 and K3 summaries stay on one line inside the card, arrow clear.",
+   "bead": "kuluu-next-zdd.122",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/K1",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: the summary of an item at its rank cap is tinted",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: R2 and K2 draw only the summary cyan; R1, K1 and K3 stay white.",
+   "bead": "kuluu-next-zdd.121",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/R2,K2",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail: element tags in Evolith effect text draw as element icons",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: E3 and E4 page lines draw the earth and dark element icons, as the stored reference frames do.",
+   "bead": "kuluu-next-zdd.119",
+   "evidence": "artifacts/implement-084c-w694/cards_evolith_rank.png; reference artifacts/implement-084c-w673/extdata/E3p2,E4p2",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Equipment window item card: augment summary and augment page",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: Equipment > Head candidate cards show the summary, arrow and numpad-minus page lines for E2, S1, R1, R2, K1, K2, K3, equal to the stored Items and Equipment reference frames.",
+   "bead": "kuluu-next-zdd.118",
+   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Items list: Evolith name colour",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: Evolith names with three extdata values are white, on and off the cursor.",
+   "bead": "kuluu-next-zdd.140",
+   "evidence": "docs/evolith-name-colour-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   }
  ]
 }

@@ -11113,12 +11113,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): copy widths and copy centre spread",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference copy widths are 482 to 624 px and Kuluu 433 to 827 px; reference copy centres spread about 7% wider than its fan centres (2026-12-20).",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: the shot focal holds at 386.74; widths 469-620, heights 444-588 and spread 1.105 are within 3 percent. Presence is a separate row.",
    "bead": "kuluu-next-f6s0.18.98",
-   "evidence": "docs/camera-space-distortion-observations-20261220.json",
-   "identity": "november"
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "world-render",
@@ -11527,11 +11526,11 @@
    "needs": [
     "kuluu-next-ptu4.40"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Matches when the melee comes 1.64 and 2.46 s after a Violent Flourish (no swing, number at the packet). At 2.87 s the reference swings and Kuluu 5114af0e3 does not; its numbers come 0.4 and 1.2 s early.",
+   "reason": "No swing in either client 1.95 to 2.46 s after a Violent Flourish finish; both swing at 2.70 s and later; first number within 0.2 s. Kuluu 102dc2e83.",
    "bead": "kuluu-next-ptu4.40",
-   "evidence": "docs/melee-autorun-jobchange-paired-implement-084c-w662-20261226.json; artifacts/implement-084c-w662/ptu4.40/",
+   "evidence": "docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json; artifacts/implement-084c-w683/ptu4.40/",
    "identity": "november"
   },
   {
@@ -11591,12 +11590,11 @@
   {
    "family": "world-render",
    "scenario": "North Gustaberg iced waterfall: iccl/tps1 and tsb0 streak emission and iccl/gr00 at !pos 254.3 21.2 472.5 zone 273",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 273. At this pose the reference (4cb22de1) emits no tps1 or tsb0 for 60 s and draws gr00 1; Kuluu e7d827663 emits tps1 4-5, tsb0 27-32 and no gr00. Not a phase or distance limit: the reference emits both at 15 yalm either side and when the camera alone is turned at this pose, so it gates them on camera pose by an unidentified rule. gr00 differs at all three poses.",
+   "status": "matched",
+   "reason": "Kuluu draws no tps1 or tsb0 and draws gr00 at this pose, as the reference does.",
    "bead": "kuluu-next-dwfc.4.33",
-   "evidence": "artifacts/implement-084c-w656/census/base.json",
-   "identity": "november"
+   "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json dwfc_4_33_offscreen_particle_boxes",
+   "identity": "084c-w674-01b8d8a1f"
   },
   {
    "family": "world-render",
@@ -11705,12 +11703,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): death collapse, right wing (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Settled corpse root height is 15.05 (height up) in both clients, ground at the spot 15.28 reference / 15.30 Kuluu, so the floor rule agrees. The settled pose still differs: the reference lays one wing out to the right, Kuluu holds it raised to the upper left. Head, body and timing agree. Cause not isolated.",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b leg-pair floor fit: the settled body leans 2.54 degrees and all 116 joint world positions are within 0.0031 yalm of the reference pose.",
    "bead": "kuluu-next-w7r7.168",
-   "evidence": "artifacts/implement-084c-w671/w7r7167/dead_pair.png (reference left, Kuluu right); alive_pair.png",
-   "identity": "084c-w671-2b0a693c4-local"
+   "evidence": "docs/yilbegan-leg-fit-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/yilbegan-dead-joints.json; artifacts/implement-084c-w684/yilbegan_dead_pose.json",
+   "identity": "084c-w704-local-3e710153b"
   },
   {
    "family": "world-render",
@@ -11771,52 +11768,50 @@
   {
    "family": "world-render",
    "scenario": "Own nameplate while mounted: height on screen at a matched camera",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference raises the camera pivot by 0.12 yalms while mounted; Kuluu does not, so the plate is clipped. The anchor height agrees.",
+   "status": "matched",
+   "reason": "a32ee3516: mounted eye 2.7597; glyph bottom 0.0382 against 0.032 at pitch 0.359 and 0.0465 against 0.042 at 0.406, within 0.01 of the stored w655 reference.",
    "bead": "kuluu-next-fk50.205",
-   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
-   "identity": "084c-w655-e7d827663"
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516"
   },
   {
    "family": "world-render",
    "scenario": "Particle newborn elements: first presented age and position",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference first presents an element at age 2; Kuluu presents age 0, one extra frame and one update behind.",
+   "reason": "Kuluu 102dc2e83 2026-12-26: first presented age matches (24 of 24 hos2 elements age 2 in two gap-free casts, no age 0; Shell yur0 births at yur1 ages 0, 4, 8). First presented position was not compared with the stored reference frames.",
    "bead": "kuluu-next-fk50.200",
-   "evidence": "docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json",
-   "identity": "084c-w655-e7d827663"
+   "evidence": "artifacts/implement-084c-w681/newborn",
+   "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server no longer has: it stays gone and Tab skips it",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference deletes the record: not drawn, Tab skips it. Kuluu creates it again: Tab targets an invisible actor, and a partial that carries model bytes draws it.",
+   "reason": "Injected 0x30 then partial 0x01 in zone 234 matches the stored reference behaviour.",
    "bead": "kuluu-next-w7r7.68",
-   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/kz-strip.png, k-strip.png)",
-   "identity": "084c-w651-e7d827663"
+   "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json w7r7_68_entity_partial_updates; docs/despawn-partial-update-paired-observations-20261226.md",
+   "identity": "084c-w674-01b8d8a1f"
   },
   {
    "family": "world-render",
    "scenario": "Entity despawn (0x00E bit 0x20) then a partial 0x00E for an actor the server still has: the client requests it and draws it again",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sends c2s 0x016 and the full reply redraws the actor. Kuluu sends none and keeps a model-less record.",
+   "reason": "Injected 0x30 then partial 0x01 in zone 234 matches the stored reference behaviour.",
    "bead": "kuluu-next-w7r7.68",
-   "evidence": "docs/despawn-partial-update-paired-observations-20261226.md (artifacts/implement-084c-w651/j-strip.png, km-strip.png)",
-   "identity": "084c-w651-e7d827663"
+   "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json w7r7_68_entity_partial_updates; docs/despawn-partial-update-paired-observations-20261226.md",
+   "identity": "084c-w674-01b8d8a1f"
   },
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift descent: the rider stands on the drawn deck during the ride",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 5114af0e3: the drawn deck lags the rider on the descent, so the rider is drawn sinking into it. The reference rider stands on the deck.",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: rider and second player stand on the drawn deck through a 7.2 s descent and the ascent; the two drawn heights agree within 0.11 yalm.",
    "bead": "kuluu-next-f6s0.31.3",
-   "evidence": "artifacts/implement-084c-w659/ghelsba/; docs/mounted-lift-gate-zone-in-paired-observations-implement-084c-w609-20261226.json",
-   "identity": "084c-w659-5114af0e3"
+   "evidence": "docs/lift-ride-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/ghelsba-down.json, ghelsba-down-sheet.png",
+   "identity": "084c-w704-3e710153b"
   },
   {
    "family": "world-render",
@@ -11889,6 +11884,97 @@
    "bead": "kuluu-next-f6s0.67.96",
    "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/draws1.txt artifacts/implement-d433-w159/draws2.txt artifacts/implement-d433-w159/draws3.txt artifacts/implement-d433-w159/kuluu-lod1.json artifacts/implement-d433-w159/zin2_ref.png artifacts/implement-d433-w159/zin2_kuluu.png",
    "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outdoor record with byte 94 <= 2: flat clear colour (zone 190 clouds, Vana 17:00)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.11",
+   "evidence": "artifacts/implement-084c-w667/s190cl17_kuluu.png (180,177,160 at 17:00) vs r190b_ref.png (188,178,154 at 17:23, on the 17:00-17:44 ramp) (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 at equal hours: sky band reference/Kuluu 57.6/55.6 at 3:17 and 107.2/108.3 at 15:17; mid sky 66.3/60.7 and 125.8/126.9. The earlier 2x difference compared a 3:00 sky with a 15:00 sky.",
+   "bead": "kuluu-next-yjb4j",
+   "evidence": "docs/zone70-rain-sky-equal-hour-implement-084c-w701-20261226.json",
+   "identity": "084c-w701-5434f66d7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 261 fis1 d000: particle path speed and movement billboard direction",
+   "status": "matched",
+   "reason": "Kuluu 3e710153b: d000 moves 0.046 yalm a frame against the reference 0.044, with local +X along the motion in both.",
+   "bead": "kuluu-next-dwfc.4.30",
+   "evidence": "docs/particle-turn-order-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w645/z261.json",
+   "identity": "084c-w704-3e710153b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge",
+   "status": "matched",
+   "reason": "Unbroken silhouette and the same edge crossing on both. Kuluu length runs 6-8 percent longer; the Bastok shadow row scores length.",
+   "bead": "kuluu-next-lxgn",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/w.png, q.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same shape and direction. At (-340,-154), Vana 4:10, feet to head end is 172 px in the reference and 194 px in Kuluu (13 percent); 17:52 about 10 percent. A second pose at 5:36 is equal.",
+   "bead": "kuluu-next-2abi",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/zz.png, n1.png, d17.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Bastok Markets gate lamps at night from two distances: glow outline and quad edges",
+   "status": "matched",
+   "reason": "Same glow size and outline at both distances, no quad edge.",
+   "bead": "kuluu-next-lwfe",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/l.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
+   "status": "matched",
+   "reason": "Both clients draw the sky dome in the indoor zone 60 instance; no background outside the dome is visible, so the +76 replacement cannot show. Sky patches at matched maximum pitch (Vana 13:54) differ by 7 to 12 of 255, within 26; dark geometry differs by the same amount. The record's +76 differs from sky ring 0 by 1 of 255, so the sample position stays unobserved.",
+   "bead": "kuluu-next-dwfc.8.11",
+   "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
+   "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.206",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists no gds0 copy in plays without a screenshot; it appears at the first key-drive screenshot. The reference draws it without one.",
+   "bead": "kuluu-next-f6s0.18.115",
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event haze generator after the event is released or the zone changes (zone 31 !cs 15 gds0)",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Kuluu keeps drawing the copies after !release and zone changes; the reference is not observed for a release.",
+   "bead": "kuluu-next-f6s0.18.116",
+   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   }
  ]
 }

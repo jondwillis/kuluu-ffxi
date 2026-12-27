@@ -11,13 +11,12 @@ use bevy::prelude::*;
 use kuluu_snapshot::{EntityKind, SceneSnapshot};
 
 use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
+use crate::nameplate_icons::REFERENCE_LETTER;
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{InGameEntity, Nameplate, WorldEntity};
-pub use kuluu_render_ui::entity_typography::BillboardFont;
-// Retail advances the targeted-nameplate pulse once per rendered frame.
-use crate::nameplate_icons::REFERENCE_LETTER;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_effects::scheduler_runtime::RETAIL_FPS;
+pub use kuluu_render_ui::entity_typography::BillboardFont;
 
 // Raster resolution of the plate texture, not its on-screen size: the world
 // quad is derived from the texture's height *relative to* one line, so raising
@@ -35,38 +34,49 @@ const NAMEPLATE_LEGIBILITY_SCALE: f32 = 1.3;
 // plate keeps at least this fraction of full size. Reached near ~13 yalms.
 const NAMEPLATE_MIN_DEPTH_SCALE: f32 = 0.45;
 
-// research/XIClient/src/XIClient/source/Game/GameManager.cpp GameManager::InitializeProjection — retail's clip planes
-// are fixed, so the nameplate ramp below must not read our camera's user-tunable projection.
+// The reference's view projection has a 0.1-yalm near plane and no far plane
+// (docs/combat-popup-observations.md "Matched camera"). The nameplate ramp reads
+// these fixed values, not our camera's user-tunable projection; the far value
+// stands in for no far plane.
 const RETAIL_NEAR_CLIP_YALMS: f32 = 0.1;
 const RETAIL_FAR_CLIP_YALMS: f32 = 65535.0;
 
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp PrepareActorNamePosition FixedPointScale
+// Depth steps of the ramp: floor(4096 * (1 - 0.1 / view depth))
+// (docs/nameplate-distance-scale-observations-20261221.json).
 const NDC_DEPTH_FIXED_POINT_SCALE: u32 = 4096;
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp DrawActorNameText rejects
-// z >= 1.0, so the deepest drawable fixed-point depth is one step short of the scale.
+// A name at z >= 1 is not drawn, so the deepest drawable step is one short of
+// the scale. Unverified against the reference, and out of reach while it has no
+// far plane.
 const MAX_DRAWABLE_DEPTH_FIXED: u32 = NDC_DEPTH_FIXED_POINT_SCALE - 1;
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp PrepareActorNameDrawData FadeStartDistance
+// Full scale below the first step, then a linear fall that reaches zero at the
+// second (docs/nameplate-distance-scale-observations-20261221.json, measured from
+// 4 to 100 yalms).
 const FADE_START_DEPTH_FIXED: u32 = 0xFB4;
 const FADE_END_DEPTH_FIXED: u32 = 0x1004;
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp PrepareActorNamePosition — the
-// reciprocal-w gate (1/depth < 1) drops names inside one yalm of the view plane.
+// Names under one yalm of view depth are not drawn. Unverified: the reference's
+// near-camera cutoff. Check: hold an actor under one yalm of view depth in both
+// clients and compare its name.
 const MIN_VIEW_DEPTH_YALMS: f32 = 1.0;
 
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp ActorNameScreenScale — glyph units
-// to viewport fraction, applied to a pre-transformed (RHW=1) screen-space quad.
+// One glyph unit as a fraction of the window: of its width across and of its
+// height down (docs/nameplate-size-observations.json). The plate is a
+// screen-space quad, so the camera does not enter.
 const NAME_SCREEN_SCALE: f32 = 0.002_343_75;
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp ActorNameLineHeight — one name
-// line is one glyph cell tall.
+// Glyph units that one name line is scaled by. It equals the reference's letter
+// advance; its letter box is 10 units tall (docs/nameplate-size-observations.json).
+// Name rows match at four depths (docs/combat-popup-observations.md).
 pub const NAME_LINE_HEIGHT_UNITS: f32 = 8.0;
 const NAME_LINE_SCREEN_FRACTION: f32 = NAME_SCREEN_SCALE * NAME_LINE_HEIGHT_UNITS;
 
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp PrepareActorNameDrawData angle
+// Alpha pulse of the selected target's name, one step per 30 FPS frame. The
+// reference target name does pulse
+// (docs/config-targeting-paired-observations-20261202.json). Unverified: the
+// period, curve, amplitude and quantisation here, and which roles pulse. Check:
+// a per-frame luminance series of a targeted name on the reference.
 const TARGET_PULSE_DEGREES_PER_FRAME: u32 = 16;
 const FULL_TURN_DEGREES: u32 = 360;
 const TARGET_PULSE_AMPLITUDE: f32 = 32.0;
 const TARGET_PULSE_BIAS: f32 = 96.0;
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp PrepareActorNameDrawData repacks
-// the product as `(scaledAlpha & 0xFFFFFF80) << 17`, i.e. a shift right by 7.
 const TARGET_PULSE_DIVISOR: f32 = 128.0;
 
 // Heavier than a hairline on purpose: the plate is unlit and draws over
@@ -80,9 +90,10 @@ const OUTLINE_COLOR: [u8; 4] = [0, 0, 0, 255];
 // glyphs; a second coverage pass offset horizontally fakes the weight.
 const BOLD_DILATE_PX: i32 = 2;
 
-// Retail draws names in a screen-space pass after the world and its effects
-// (research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp,
-// pre-transformed RHW quads). Bevy's Transparent3d instead sorts every blend
+// The reference hides a name behind scenery and draws a damage number behind
+// the name (docs/combat-popup-observations.md), so names are depth-tested and
+// draw late. Unverified: that fog and other scene effects leave them untouched.
+// Bevy's Transparent3d instead sorts every blend
 // draw by view-space AABB-centre Z, where camera-anchored quads (lens flare,
 // weather) rank nearest and blend over the plates (same failure the sky layers
 // hit, kuluu-w4jf). A uniform positive sort bias past the sky dome makes every
@@ -1199,13 +1210,18 @@ fn text_line_height_px(font: &FontArc, px: f32) -> u32 {
     (scaled.ascent() - scaled.descent()).ceil().max(1.0) as u32
 }
 
-// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp ActorNameSpecialCharacterScale — an icon that is not the
-// leftmost glyph draws at 0.8 and advances the pen by 0.625; the job-master
-// tail draws at half scale and does not advance at all.
-const ICON_TRAILING_SCALE: f32 = 0.8;
+// An icon that is not the leftmost glyph draws at 0.64 of its box, its left at
+// 0.60 of the leftmost box's width and its top at 0.42 of its height, measured
+// on plates with a nation flag and the seeking icon
+// (docs/nameplate-rules-paired-implement-084c-w700-20261226.json). It advances
+// the pen by 0.625. The job-master tail draws at half scale, nudged back over
+// the star, and does not advance. Unverified: the advance and the tail values.
+// Check: compare the name's left edge on a reference plate with two icons.
+const ICON_TRAILING_SCALE: f32 = 0.64;
+const ICON_TRAILING_BACKSTEP: f32 = 0.4;
+const ICON_TRAILING_DROP: f32 = 0.42;
 const ICON_TRAILING_ADVANCE: f32 = 0.625;
 const ICON_TAIL_SCALE: f32 = 0.5;
-// CXiActorNameDraw.cpp DrawActorNameText — the tail glyph is nudged back over the star.
 const ICON_TAIL_OFFSET_UNITS: f32 = -2.0;
 // Retail boxes the status icons at 15 units against the 8-unit line
 // (NAME_LINE_HEIGHT_UNITS), which lands near 1.5x the cap height on the bundled
@@ -1213,8 +1229,7 @@ const ICON_TAIL_OFFSET_UNITS: f32 = -2.0;
 // NAMEPLATE_LEGIBILITY_SCALE — shrinking the whole icon run uniformly, so
 // icon-to-icon proportions and advances stay retail's.
 const ICON_DRAW_SCALE: f32 = 0.75;
-// CXiActorNameDraw.cpp CXiActorNameDraw::OnMove — the icons' alpha runs through D3DTOP_MODULATE4X
-// against a 0x80 diffuse, i.e. doubled.
+// The icons' alpha is doubled. Unverified against the reference.
 const ICON_ALPHA_MODULATE: u16 = 2;
 
 // The job-master star run, measured on the reference baseline plate of a
@@ -1284,6 +1299,40 @@ struct IconUnits {
     height_units: f32,
 }
 
+/// How one icon of the run draws against its own box: its scale, the share of its
+/// width the pen moves by, and the offset from the pen and the box's top.
+struct IconStep {
+    scale: f32,
+    advance_scale: f32,
+    x_nudge: f32,
+    y_nudge: f32,
+}
+
+fn icon_step(index: usize, is_tail: bool, width_units: f32, height_units: f32) -> IconStep {
+    if is_tail {
+        IconStep {
+            scale: ICON_TAIL_SCALE,
+            advance_scale: 0.0,
+            x_nudge: ICON_TAIL_OFFSET_UNITS - width_units,
+            y_nudge: ICON_TAIL_OFFSET_UNITS,
+        }
+    } else if index == 0 {
+        IconStep {
+            scale: 1.0,
+            advance_scale: 1.0,
+            x_nudge: 0.0,
+            y_nudge: 0.0,
+        }
+    } else {
+        IconStep {
+            scale: ICON_TRAILING_SCALE,
+            advance_scale: ICON_TRAILING_ADVANCE,
+            x_nudge: -width_units * ICON_TRAILING_BACKSTEP,
+            y_nudge: height_units * ICON_TRAILING_DROP,
+        }
+    }
+}
+
 /// Retail's marker layout pass (CXiActorNameDraw.cpp DrawActorNameText), reduced to the
 /// icon run that prefixes the name. Returns the icons and the pen advance the
 /// name text starts after, in glyph units.
@@ -1302,31 +1351,15 @@ fn icon_run_units(
             continue;
         };
         let is_tail = code == kuluu_render_ui::nameplate_marker::glyph::JOB_MASTER_TAIL;
-        let (scale, advance_scale, x_nudge, y_nudge) = if is_tail {
-            (
-                ICON_TAIL_SCALE,
-                0.0,
-                ICON_TAIL_OFFSET_UNITS - glyph.width_units,
-                ICON_TAIL_OFFSET_UNITS,
-            )
-        } else if i == 0 {
-            (1.0, 1.0, 0.0, 0.0)
-        } else {
-            (
-                ICON_TRAILING_SCALE,
-                ICON_TRAILING_ADVANCE,
-                -glyph.width_units / 2.0,
-                glyph.height_units / 2.0,
-            )
-        };
+        let step = icon_step(i, is_tail, glyph.width_units, glyph.height_units);
         run.push(IconUnits {
             code,
-            x_units: pen + glyph.x_offset_units + x_nudge,
-            y_units: glyph.y_offset_units + y_nudge,
-            width_units: glyph.width_units * scale,
-            height_units: glyph.height_units * scale,
+            x_units: pen + glyph.x_offset_units + step.x_nudge,
+            y_units: glyph.y_offset_units + step.y_nudge,
+            width_units: glyph.width_units * step.scale,
+            height_units: glyph.height_units * step.scale,
         });
-        pen += glyph.width_units * advance_scale;
+        pen += glyph.width_units * step.advance_scale;
     }
     (run, pen)
 }
@@ -1511,8 +1544,8 @@ fn rasterize_plate(
 
     let letter_advance_px = scaled.h_advance(scaled.glyph_id(char::from(REFERENCE_LETTER)));
     let (placements, icon_strip) = layout_icons(markers, icons, letter_advance_px, line_h as f32);
-    // research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp ActorTelemetry::BuildTelemetryActorName — retail separates the
-    // marker run from the name with a space, so the icon never crowds the text.
+    // A space separates the marker run from the name
+    // (docs/nameplate-size-observations.json).
     let separator_px = if placements.is_empty() {
         0.0
     } else {
@@ -2006,6 +2039,18 @@ mod icon_raster_tests {
             ),
             0.0
         );
+    }
+
+    #[test]
+    fn the_second_icon_sits_low_over_the_first() {
+        const BOX_UNITS: f32 = 15.0;
+        let first = icon_step(0, false, BOX_UNITS, BOX_UNITS);
+        let second = icon_step(1, false, BOX_UNITS, BOX_UNITS);
+        let pen = BOX_UNITS * first.advance_scale;
+
+        assert_eq!(BOX_UNITS * second.scale, BOX_UNITS * 0.64);
+        assert!((pen + second.x_nudge - BOX_UNITS * 0.60).abs() < 1e-4);
+        assert!((second.y_nudge - BOX_UNITS * 0.42).abs() < 1e-4);
     }
 
     #[test]

@@ -177,21 +177,25 @@ fn follow_cursor(top: usize, cursor: usize, total: usize) -> usize {
         .min(total.saturating_sub(LIST_VISIBLE))
 }
 
-/// True while the Unity submenu of Status is the current menu level.
+/// True while the menu stack holds the Unity route of Status: its pages, and
+/// the search results that take the Unity Lists page's place
+/// (docs/unity-lists-observations-20261221.json `unity_points_box`).
 fn unity_menu_open(mode: Option<&InputMode>) -> bool {
-    let Some(InputMode::Menu(stack)) = mode else {
+    let Some(InputMode::Menu(stack)) = mode.map(InputMode::menu_presentation) else {
         return false;
     };
-    matches!(
-        stack.current().map(|level| level.kind),
-        Some(MenuKind::Provided {
-            route: MenuRoute::Unity,
-            ..
-        })
-    )
+    stack.levels.iter().any(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Provided {
+                route: MenuRoute::Unity,
+                ..
+            }
+        )
+    })
 }
 
-/// The Unity Points box, shown at the lower right while the Unity submenu is
+/// The Unity Points box, shown at the lower right while the Unity route is
 /// open and removed when it closes. The value is `—/99999` until the server
 /// reports the points.
 fn update_unity_points_box(
@@ -791,6 +795,19 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
         app.update();
         assert!(texts(&mut app).is_empty(), "Unity submenu closed");
+    }
+
+    #[test]
+    fn the_points_box_stays_under_the_unity_search_results() {
+        let mut app = points_app();
+        app.update();
+        let mut mode = app.world_mut().resource_mut::<InputMode>();
+        let InputMode::Menu(stack) = &mut *mode else {
+            panic!("the Unity menu is open");
+        };
+        stack.push(MenuKind::Search);
+        app.update();
+        assert!(!texts(&mut app).is_empty());
     }
 
     #[test]

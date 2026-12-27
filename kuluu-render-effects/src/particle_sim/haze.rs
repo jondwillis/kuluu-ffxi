@@ -411,7 +411,7 @@ impl ParticleSimulator {
             .iter()
             .filter_map(|g| g.haze_offset.map(|offset| (g, offset)))
             .flat_map(|(g, offset)| {
-                g.particles
+                g.drawn_elements()
                     .iter()
                     .filter_map(move |p| element_field(g, p, &clock, offset, now))
             })

@@ -9,6 +9,7 @@ Your brief names your actor, your Beads, and any reservation or slot. Everything
 
 Start:
 - Claude Code: first run `python3 scripts/worker_worktree.py --actor <your actor>`. Its last line is your worktree path.
+  If your brief names a base branch, add `--base <branch>`. Do not merge or check out that branch yourself.
   Your shell returns to the main checkout after each call. Start every command with `cd <path> && `. Heredocs work.
   Write and Edit only paths below it. A hook denies Git changes and edits in the main checkout.
 - Codex and pi: in your worktree, if HEAD is not a recent main merge, run `git merge --ff-only main`. Never `git reset --hard`.
@@ -50,6 +51,7 @@ Waits:
   Run a build or test that can pass 170 s as `(... > build/<actor>/x.log 2>&1; echo FIN >> build/<actor>/x.log) &`, then wait on the log.
 - If your brief says `no-build`, run no `cargo.py` build, check, test, or Clippy command and no script that compiles.
   When the work needs a build, record that on the Bead and hand back.
+  Clippy rejects an `f32` literal with digits it cannot hold, trailing zeros included: write `522.963`, not `522.9630`.
 - A build or test can queue for a slot. Its first `build slots:` line gives the usual wait on this host.
   Start the build or test in the background first. Then do the steps that need no build before you wait on the log:
   Clippy and `check-source-shape.py` (Clippy uses a separate lane), the comment review, Bead notes, the account lease,

@@ -4468,17 +4468,34 @@
   },
   {
    "family": "world-render",
+   "scenario": "Weather Effects OFF: whether persistent sky elements such as clouds are drawn",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.207",
+   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
+   "state": "scored 2026-12-26 (implement-084c-w709): paired zone 60 instance, matched",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.11",
+   "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client"
+  },
+  {
+   "family": "world-render",
    "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
    "basis": "Kuluu only, 2026-11-10 (minimal-ui graphics): long blocky shadow at 3:55. Reference seen only at 17:12, elsewhere.",
    "reachability": "Both clients at the same Bastok Markets spot; set Vana time with !addtime on a local server, capture both hours, restore time.",
    "owner_bead": "kuluu-next-2abi",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": "[\"world-render: Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12\"]"
   },
   {
    "family": "world-render",
@@ -4827,11 +4844,12 @@
    "owner_bead": "kuluu-next-lxgn",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": "[\"world-render: Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge\"]"
   },
   {
    "family": "world-render",
@@ -4921,8 +4939,19 @@
   },
   {
    "family": "world-render",
+   "scenario": "Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients",
+   "state": "scored",
+   "priority": 3,
+   "owner_bead": "kuluu-next-yjb4j",
+   "basis": "Kuluu sky band 108 against 54 in the reference, but the reference scene hour read 3.0 beside a HUD of 15:00 to 16:00, so the hours may differ",
+   "scorecard_rows": [
+    "world-render: Zone 70 rain sky brightness with Weather Effects ON at one Vana hour in both clients"
+   ]
+  },
+  {
+   "family": "world-render",
    "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.206",
    "confidence": "exists",
@@ -4932,7 +4961,18 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina at night, ground light under the house beyond the stair (17.752 -14.5586 59.993)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.208",
+   "basis": "w711 2026-12-26: Kuluu d601a0203 draws an orange pool about Vana 20:20, the reference none"
   }
  ]
 }

@@ -1,0 +1,59 @@
+{
+ "actor": "implement-084c-w711",
+ "date": "2026-12-26",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing (30 FPS)",
+  "kuluu": "d601a0203 (build/implement-084c-stage30), baseline, run-client.py --timing",
+  "server": "local synthetic provider slot 3, --why time",
+  "characters": "Surveyref and Surveynat: same look (race 1, face 0, size 1), both GM hidden"
+ },
+ "limits": [
+  "report.mov and the 2026-11-07/08 screenshots are on the unmounted Kuluu volume and were not viewed",
+  "the host was loaded; the Kuluu label burst ran at 13 fps, so frame rate is not evidence"
+ ],
+ "checks": {
+  "home_point_base": {
+   "bead": "kuluu-next-g625",
+   "pose": "Bastok Markets Home Point #1, three yaws by setPos (-340,-10,-154), (-344,-10,-151), (-343,-10,-159), Vana 9:10-9:25",
+   "reading": "same crystal transparency, base effect, wall and floor occlusion on both",
+   "evidence": "artifacts/implement-084c-w711/h.png, g.png",
+   "result": "matched"
+  },
+  "selbina_shadow": {
+   "bead": "kuluu-next-lxgn",
+   "pose": "zone 248 (17.752,-14.5586,59.993) rot 71, Vana about 20:18; then slow steps down the lip and an equal pose (16.65,-14.284,54.0)",
+   "reading": "one unbroken silhouette on both, no light/dark split, the same climb onto the rock face; Kuluu reaches 6-8 percent farther",
+   "evidence": "artifacts/implement-084c-w711/s19.png, w.png, q.png",
+   "result": "matched (length is scored by the Bastok row)"
+  },
+  "bastok_shadow": {
+   "bead": "kuluu-next-2abi",
+   "pose": "Bastok Markets (-340,-10,-154) facing (-344,-157), Vana 17:52 and 4:10",
+   "reading": "short silhouette under the feet on both, same direction; no long blocky shadow. From feet to head end at 4:10: reference 172 px, Kuluu 194 px (13 percent longer); leg and arm points 8-10 percent; 17:52 about 10 percent. At a second pose (-326,-10,-144), 5:36, the two ends are equal.",
+   "evidence": "artifacts/implement-084c-w711/d17.png, n1.png, zz.png, l.png",
+   "result": "different needs-fix"
+  },
+  "distant_lamps": {
+   "bead": "kuluu-next-lwfe",
+   "pose": "Bastok Markets gate tunnel lamps from (-336,-10,-151) and (-326,-10,-144), Vana 5:29-5:36",
+   "reading": "same glow outline and size at both distances, no quad edge on either; not the movie vista",
+   "evidence": "artifacts/implement-084c-w711/l.png",
+   "result": "matched at this vista; movie vista not run"
+  },
+  "labels_walking": {
+   "bead": "kuluu-next-s03a",
+   "pose": "Bastok Markets, walk 5 s from (-322,-10,-141) toward the Home Point, then stand",
+   "reading": "Kuluu 359-frame burst: no frame dips below 60 percent of both neighbours at 2 frames; over the last 120 frames three label regions hold 94-97, 62-64 and 45-48 pixels. The end pose pair shows the same labels. No per-frame reference sequence.",
+   "evidence": "artifacts/implement-084c-w711/e1.png, lab.py",
+   "result": "partial"
+  }
+ },
+ "not_run": {
+  "kuluu-next-b3hg": "instance still unidentified (screenshot unavailable); npc_list gives Ethereal Junction look model 50, marked Missing capture",
+  "kuluu-next-zf1e": "no title or Ru'Aun Gardens capture"
+ },
+ "other_differences": [
+  "Selbina (17.752,-14.5586,59.993): map cell reads H-8 in the reference and H-7 in Kuluu",
+  "Selbina about 20:20, same pose: Kuluu draws an orange lamp pool under the house below the far pier lamps; the reference draws none"
+ ]
+}

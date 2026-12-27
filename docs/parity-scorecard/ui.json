@@ -980,12 +980,12 @@
   {
    "family": "ui",
    "scenario": "Unfocused menu window body: synthesis grid and ingredient list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference grays the synthesis pane without input: list (366,130) 95,90,92 unfocused and 22,20,60 focused; grid (140,58) 134,127,102 and 51,47,62. Kuluu 1aa804447 keeps the focused body: 24,20,61 and about 27,25,52 in both states.",
+   "reason": "Kuluu 102dc2e83: the pane without input is translucent in both states and the detail strip is neutral. Compared over a darker background than the w664 reference pose.",
    "bead": "kuluu-next-tyq",
-   "evidence": "artifacts/implement-084c-w664/tyq",
-   "identity": "084c-w664-1aa804447"
+   "evidence": "artifacts/implement-084c-w682/tyq docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w664/tyq",
+   "identity": "november"
   }
  ]
 }

@@ -1,20 +1,20 @@
-use bevy::camera::primitives::Frustum;
-use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 
 pub use kuluu_render_actors::scene::third_person_anchor_y;
 use kuluu_render_actors::scene::{BakedActor, StandingCameraLocator};
 use kuluu_render_core::components::IsSelf;
-pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading};
+pub use kuluu_render_core::coords::{heading_for_yaw, yaw_for_heading, yaw_for_server_heading};
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 pub use kuluu_render_core::nameplate_locator::{
     anchor_bias_y, nameplate_anchor, plate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE,
     FALLBACK_ACTOR_HEIGHT, MOUNTED_ANCHOR_RISE,
 };
 pub use kuluu_render_core::view_camera::{
-    in_game, reference_projection_aspect, self_body_fade_system, BackgroundAspectRatio, CameraMode,
-    OperatorCamera, SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
+    in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
+    SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 pub use kuluu_render_gfx::graphics::operator_camera::build_operator_camera;
 
 /// Vertical offset that the camera systems and the client's collision clamp subtract from the
@@ -641,11 +641,16 @@ impl WheelZoom {
 /// in first person; the third-person zoom stays stored for the return. Skipped while a running
 /// event holds the camera: `cutscene_camera::apply_frame` owns that fov per frame (focal-driven)
 /// and restores `settings.fov_deg` on release, so a zoom write would fight it mid-cutscene.
+///
+/// An event without that lock keeps the focal of its last route shot
+/// ([`CutsceneCameraTasks::route_focal`]); the zoom stays stored for the event's end. The web
+/// viewer plays no camera routes.
 pub fn apply_view_fov_system(
     mut view_fov: ResMut<ViewFov>,
     settings: Res<GraphicsSettings>,
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
+    #[cfg(not(target_arch = "wasm32"))] routes: Option<Res<CutsceneCameraTasks>>,
     mut last_base: Local<Option<f32>>,
     mut cam_q: Query<&mut Projection, With<OperatorCamera>>,
 ) {
@@ -660,10 +665,16 @@ pub fn apply_view_fov_system(
     let Ok(mut proj) = cam_q.single_mut() else {
         return;
     };
-    let focal = match *mode {
+    #[cfg(not(target_arch = "wasm32"))]
+    let event_focal = routes
+        .and_then(|routes| routes.route_focal())
+        .filter(|_| cutscene.active);
+    #[cfg(target_arch = "wasm32")]
+    let event_focal = None;
+    let focal = event_focal.unwrap_or(match *mode {
         CameraMode::FirstPerson => ViewFov::FIRST_PERSON_FOCAL,
         CameraMode::Chase => view_fov.focal_length,
-    };
+    });
     if let Projection::Perspective(p) = &mut *proj {
         p.fov = ViewFov::deg_for_focal(focal).to_radians();
     }
@@ -777,14 +788,9 @@ pub struct ReferenceProjectionAspectPlugin;
 
 impl Plugin for ReferenceProjectionAspectPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<BackgroundAspectRatio>().add_systems(
+        app.add_systems(
             PostUpdate,
-            (
-                reference_projection_aspect_system.after(bevy::camera::CameraUpdateSystems),
-                widen_frustum_system
-                    .after(VisibilitySystems::UpdateFrusta)
-                    .before(VisibilitySystems::CheckVisibility),
-            ),
+            reference_projection_aspect_system.after(bevy::camera::CameraUpdateSystems),
         );
     }
 }
@@ -793,13 +799,11 @@ impl Plugin for ReferenceProjectionAspectPlugin {
 /// target.
 pub fn reference_clip_from_view(
     perspective: &PerspectiveProjection,
-    background: BackgroundAspectRatio,
     sub_view: Option<&bevy::camera::SubCameraView>,
 ) -> Mat4 {
     use bevy::camera::CameraProjection;
     let mut drawn = perspective.clone();
-    drawn.aspect_ratio =
-        reference_projection_aspect(background.scene_aspect(perspective.aspect_ratio));
+    drawn.aspect_ratio = reference_projection_aspect(perspective.aspect_ratio);
     match sub_view {
         Some(sub_view) => drawn.get_clip_from_view_for_sub(sub_view),
         None => drawn.get_clip_from_view(),
@@ -809,38 +813,15 @@ pub fn reference_clip_from_view(
 /// Writes the reference clip matrix only when it differs, so `Camera` change ticks stay quiet on
 /// frames where Bevy left the matrix alone.
 pub fn reference_projection_aspect_system(
-    background: Res<BackgroundAspectRatio>,
     mut cameras: Query<(&mut Camera, &Projection), With<OperatorCamera>>,
 ) {
     for (mut camera, projection) in &mut cameras {
         let Projection::Perspective(perspective) = projection else {
             continue;
         };
-        let clip =
-            reference_clip_from_view(perspective, *background, camera.sub_camera_view.as_ref());
+        let clip = reference_clip_from_view(perspective, camera.sub_camera_view.as_ref());
         if camera.computed.clip_from_view != clip {
             camera.computed.clip_from_view = clip;
-        }
-    }
-}
-
-/// Keeps culling a superset of the drawn view when the chosen scene aspect is wider than the
-/// window the [`Projection`] component is sized to.
-fn widen_frustum_system(
-    background: Res<BackgroundAspectRatio>,
-    mut cameras: Query<(&Projection, &GlobalTransform, &mut Frustum), With<OperatorCamera>>,
-) {
-    use bevy::camera::CameraProjection;
-    for (projection, transform, mut frustum) in &mut cameras {
-        let Projection::Perspective(perspective) = projection else {
-            continue;
-        };
-        let drawn_aspect =
-            reference_projection_aspect(background.scene_aspect(perspective.aspect_ratio));
-        if drawn_aspect > perspective.aspect_ratio {
-            let mut drawn = perspective.clone();
-            drawn.aspect_ratio = drawn_aspect;
-            *frustum = drawn.compute_frustum(transform);
         }
     }
 }
@@ -870,7 +851,7 @@ pub fn snapshot_chase_camera_system(
     };
 
     if !chase.synced_initial {
-        chase.yaw = yaw_for_heading(state.snapshot.self_pos.heading);
+        chase.yaw = yaw_for_server_heading(state.snapshot.self_pos.heading);
         chase.synced_initial = true;
     }
 
@@ -1818,8 +1799,7 @@ mod tests {
     #[test]
     fn operator_camera_draws_with_the_reference_aspect() {
         let mut app = App::new();
-        app.init_resource::<BackgroundAspectRatio>()
-            .add_systems(Update, reference_projection_aspect_system);
+        app.add_systems(Update, reference_projection_aspect_system);
         let window_aspect = 1280.0 / 720.0;
         let cam = app
             .world_mut()
@@ -1854,6 +1834,39 @@ mod tests {
             panic!("perspective projection expected")
         };
         assert_eq!(p.aspect_ratio, window_aspect);
+    }
+
+    #[test]
+    fn the_scene_projection_follows_the_window_shape() {
+        let mut app = App::new();
+        app.add_systems(Update, reference_projection_aspect_system);
+        let fov = ViewFov::deg_for_focal(350.0).to_radians();
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Camera::default(),
+                Projection::from(PerspectiveProjection { fov, ..default() }),
+            ))
+            .id();
+        for (width, height) in [(960.0, 720.0), (1280.0, 720.0), (1680.0, 720.0)] {
+            let window_aspect: f32 = width / height;
+            let mut projection = app.world_mut().get_mut::<Projection>(cam).unwrap();
+            let Projection::Perspective(p) = &mut *projection else {
+                panic!("perspective projection expected")
+            };
+            p.aspect_ratio = window_aspect;
+            app.update();
+            let clip = app
+                .world()
+                .get::<Camera>(cam)
+                .unwrap()
+                .computed
+                .clip_from_view;
+            let drawn = clip.y_axis.y / clip.x_axis.x;
+            let want = reference_projection_aspect(window_aspect);
+            assert!((drawn - want).abs() < 1e-4, "{drawn} != {want}");
+        }
     }
 
     #[test]
@@ -1928,6 +1941,46 @@ mod tests {
         toggle(&mut app);
         assert_eq!(*app.world().resource::<CameraMode>(), CameraMode::Chase);
         assert!((fov_now(&app) - ViewFov::deg_for_focal(422.0)).abs() < 1e-4);
+    }
+
+    #[test]
+    fn an_event_keeps_its_route_focal_over_the_view_zoom() {
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<ViewFov>()
+            .init_resource::<CameraMode>()
+            .init_resource::<CutsceneCameraTasks>()
+            .insert_resource(crate::cutscene::CutsceneMode {
+                active: true,
+                ..Default::default()
+            })
+            .add_systems(Update, apply_view_fov_system);
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Projection::from(PerspectiveProjection::default()),
+            ))
+            .id();
+        let fov_now = |app: &App| {
+            let Projection::Perspective(p) = app.world().get::<Projection>(cam).unwrap() else {
+                panic!("perspective projection expected")
+            };
+            p.fov.to_degrees()
+        };
+        app.update();
+        let zoom = app.world().resource::<ViewFov>().focal_length;
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .set_route_focal(386.74);
+        app.update();
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(386.74)).abs() < 1e-4);
+
+        app.world_mut()
+            .resource_mut::<crate::cutscene::CutsceneMode>()
+            .active = false;
+        app.update();
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(zoom)).abs() < 1e-4);
     }
 
     /// An unrelated `GraphicsSettings` change must not stomp a live view zoom

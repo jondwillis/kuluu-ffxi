@@ -1,5 +1,5 @@
 //! Title Config view: a window at the upper left of the title menu with the
-//! six rows, and the help line of the cursor row.
+//! five rows, and the help line of the cursor row.
 
 use bevy::prelude::*;
 use kuluu_render::hud::style::{self, space, text_size, theme, Length};
@@ -11,10 +11,7 @@ use super::super::help_bar::{self, LobbyHelpText};
 use super::super::text::{entry, label, lobby_entry};
 use super::model::{ConfigCursor, ConfigRow, TitleSettings, MUSIC_CHOICES};
 use super::TitleConfigOpen;
-use crate::config_store::BACKGROUND_ASPECT_RATIO;
 use crate::launcher_store::TitleConfig;
-use crate::view_native::config_pages::background_aspect::{fill_percent, level_label, shown_level};
-use crate::view_native::config_pages::ConfigStoreRes;
 use crate::view_native::launcher_ui::{GraphicsReturn, LauncherState};
 use crate::view_native::DatRootRes;
 
@@ -54,7 +51,6 @@ pub(super) fn sync_title_config_view(
     open: Option<Res<TitleConfigOpen>>,
     cursor: Res<ConfigCursor>,
     settings: Res<TitleSettings>,
-    config: Option<Res<ConfigStoreRes>>,
     dat: Option<Res<DatRootRes>>,
     roots: Query<Entity, With<TitleConfigRoot>>,
     mut help: Query<&mut Text, With<LobbyHelpText>>,
@@ -64,8 +60,7 @@ pub(super) fn sync_title_config_view(
     let is_open = open.is_some();
     let changed = open.as_ref().is_some_and(|open| open.is_changed())
         || cursor.is_changed()
-        || settings.is_changed()
-        || config.as_ref().is_some_and(|config| config.is_changed());
+        || settings.is_changed();
     // A trip to the graphics screen despawns an open window.
     let missing = is_open && roots.is_empty();
     if is_open == *was_open && !(is_open && changed) && !missing {
@@ -81,11 +76,6 @@ pub(super) fn sync_title_config_view(
     }
     let line = lobby_entry(dat.as_deref(), cursor.row().help(&settings.0, cursor.music));
     help_bar::show(&mut help, &line);
-    let aspect = shown_level(
-        config
-            .as_deref()
-            .and_then(|config| config.shared(BACKGROUND_ASPECT_RATIO)),
-    );
     commands
         .spawn((
             TitleConfigRoot,
@@ -108,14 +98,7 @@ pub(super) fn sync_title_config_view(
         .with_children(|window| {
             window.spawn(label("Config"));
             for (index, row) in ConfigRow::ALL.into_iter().enumerate() {
-                spawn_row(
-                    window,
-                    row,
-                    index == cursor.row,
-                    *cursor,
-                    &settings.0,
-                    aspect,
-                );
+                spawn_row(window, row, index == cursor.row, *cursor, &settings.0);
             }
         });
 }
@@ -126,7 +109,6 @@ fn spawn_row(
     on_cursor: bool,
     cursor: ConfigCursor,
     settings: &TitleConfig,
-    aspect: u16,
 ) {
     window
         .spawn(Node {
@@ -173,7 +155,7 @@ fn spawn_row(
                             Pickable::IGNORE,
                         ));
                     }
-                    spawn_controls(controls, row, on_cursor, cursor, settings, aspect);
+                    spawn_controls(controls, row, on_cursor, cursor, settings);
                 });
         });
 }
@@ -184,7 +166,6 @@ fn spawn_controls(
     on_cursor: bool,
     cursor: ConfigCursor,
     settings: &TitleConfig,
-    aspect: u16,
 ) {
     match row {
         ConfigRow::TitleMusic => {
@@ -203,10 +184,7 @@ fn spawn_controls(
                 );
             }
         }
-        ConfigRow::Volume => spawn_slider(controls, settings.volume, None),
-        ConfigRow::AspectRatio => {
-            spawn_slider(controls, fill_percent(aspect), Some(level_label(aspect)))
-        }
+        ConfigRow::Volume => spawn_slider(controls, settings.volume),
         ConfigRow::LogoutDestination => {
             spawn_pill(controls, "Title Screen", !settings.logout_to_roster);
             spawn_pill(controls, "Select Character", settings.logout_to_roster);
@@ -275,57 +253,37 @@ fn spawn_pill(controls: &mut ChildSpawnerCommands, text: &str, chosen: bool) {
         });
 }
 
-/// A Min to Max track filled to `percent`, with an optional note under it.
-/// The note hangs beside the next row's label, as in the reference, and takes
-/// no height.
-fn spawn_slider(controls: &mut ChildSpawnerCommands, percent: u8, note: Option<&str>) {
+/// A Min to Max track filled to `percent`.
+fn spawn_slider(controls: &mut ChildSpawnerCommands, percent: u8) {
     controls
         .spawn(Node {
-            flex_direction: FlexDirection::Column,
+            flex_direction: FlexDirection::Row,
             flex_grow: 1.0,
+            align_items: AlignItems::Center,
+            column_gap: space::GUTTER.times(2.0).val(),
             ..default()
         })
-        .with_children(|column| {
-            column
-                .spawn(Node {
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    column_gap: space::GUTTER.times(2.0).val(),
+        .with_children(|bar| {
+            bar.spawn(label("Min"));
+            bar.spawn((
+                Node {
+                    flex_grow: 1.0,
+                    height: text_size::BODY.val(),
                     ..default()
-                })
-                .with_children(|bar| {
-                    bar.spawn(label("Min"));
-                    bar.spawn((
-                        Node {
-                            flex_grow: 1.0,
-                            height: text_size::BODY.val(),
-                            ..default()
-                        },
-                        BackgroundColor(TRACK_BACK),
-                    ))
-                    .with_children(|track| {
-                        track.spawn((
-                            Node {
-                                width: Val::Percent(f32::from(percent)),
-                                height: Val::Percent(100.0),
-                                ..default()
-                            },
-                            BackgroundColor(TRACK_FILL),
-                        ));
-                    });
-                    bar.spawn(label("Max"));
-                });
-            if let Some(note) = note {
-                column.spawn((
-                    label(note),
+                },
+                BackgroundColor(TRACK_BACK),
+            ))
+            .with_children(|track| {
+                track.spawn((
                     Node {
-                        position_type: PositionType::Absolute,
-                        top: Val::Percent(100.0),
-                        right: Val::ZERO,
+                        width: Val::Percent(f32::from(percent)),
+                        height: Val::Percent(100.0),
                         ..default()
                     },
+                    BackgroundColor(TRACK_FILL),
                 ));
-            }
+            });
+            bar.spawn(label("Max"));
         });
 }
 
@@ -363,7 +321,6 @@ mod tests {
                     false,
                     ConfigCursor::default(),
                     &TitleConfig::default(),
-                    shown_level(None),
                 );
             });
         });
@@ -432,7 +389,9 @@ mod tests {
 
     /// The reference window is 284 of its 720 rows tall and ends above the
     /// title pills, which start near row 407
-    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json).
+    /// (docs/lobby-reference-frames-implement-084c-w414-20261225.json). Kuluu
+    /// omits the reference's Background Aspect Ratio row, which is 38 rows tall
+    /// in the same frame.
     #[test]
     fn the_window_is_reference_tall_and_ends_above_the_title_pills() {
         use bevy::ecs::system::RunSystemOnce;
@@ -448,7 +407,7 @@ mod tests {
             .single(&world)
             .expect("one window");
         let height = laid_out_height(&world, window);
-        assert!((0.9..=1.1).contains(&(height / 284.0)), "{height}");
+        assert!((0.9..=1.1).contains(&(height / (284.0 - 38.0))), "{height}");
         let Val::Percent(top) = world.get::<Node>(window).unwrap().top else {
             panic!("a proportional top");
         };
@@ -470,7 +429,6 @@ mod tests {
                         false,
                         ConfigCursor::default(),
                         &TitleConfig::default(),
-                        shown_level(None),
                     );
                 });
             })
@@ -519,7 +477,6 @@ mod tests {
                             false,
                             ConfigCursor::default(),
                             &TitleConfig::default(),
-                            shown_level(None),
                         );
                     }
                 });

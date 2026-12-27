@@ -1,0 +1,17 @@
+{
+ "bead": "kuluu-next-sa5jc",
+ "actor": "implement-084c-w701",
+ "date": "2026-12-26",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, 15 FPS"},
+ "kuluu": {"source": "5434f66d7", "profile": "baseline, 15 FPS"},
+ "server": "local slot 6, --why weather (full)",
+ "pose": "Port Bastok, both characters at !exec player:setPos(52, 8.5, -223.5, 192); each client sees the other as the second PC; Ancestry Moogle 17744239 at (52, 8.5, -221.0). Focal 350 on both.",
+ "method": "Escape until no target, Tab, read the target, then 12 more Tabs at 1 s. Reference read from xi.game.target_window, Kuluu from key-drive state.",
+ "reference_with_pc": "Two runs, identical. First press: Ancestry Moogle. Ring: moogle, second PC, Fo Mocorho, Pursuivant, Valah Molkot, A.M.A.N. Liaison, Raving Opossum, moogle. The repeated Tab reaches the moogle (press 8), and the moogle precedes the second PC.",
+ "reference_without_pc": "One run. First press: moogle. Ring of 6 in the same order, without the PC.",
+ "kuluu_with_pc": "Three runs. First press: the second PC (3 of 3). Each lap holds only one of the moogle and the PC, and which one changes: run 1 took the moogle at presses 7 and 13; run 2 at presses 2 and 8; run 3 at press 7, with the PC at press 8. The 102dc2e83 report of no moogle in 14 presses was not reproduced.",
+ "kuluu_without_pc": "Two runs. First press: moogle. Same ring as the reference without the PC.",
+ "reference_heading_readback": "Reference player heading after setPos, radians: byte 0: 0, 1: 0.0245437, 64: 1.5708, 128: -3.14141, 192: -1.57061, 255: -0.0243587. Bytes 128 to 255 read byte*2*pi/256 - 6.283, not - 2*pi: 0.000185 rad more.",
+ "explanation_computed_not_confirmed": "With that heading the camera line at byte 192 is turned 0.000185 rad from the x=52 line. The second PC keeps screen key 0 and the moogle gets about -0.025 (screen left), so the reference steps moogle then PC. Kuluu uses exact TAU, so both keys are 0 up to float noise. The same heading value rejects the on-spot PC from the first pick at (52, -223.5). It does not reproduce the d433 on-spot accepts at bytes 128 and 192 (kuluu-next-p8spi record), so the first-pick rounding model needs a re-check when the heading changes.",
+ "artifacts": "artifacts/implement-084c-w701/tab_ring_*.txt, tab_pose_pair.jpg"
+}

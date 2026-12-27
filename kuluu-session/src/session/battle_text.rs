@@ -1917,6 +1917,9 @@ pub(super) fn name_for_id(id: u32, name_cache: &std::collections::HashMap<u32, S
 #[derive(Clone, Copy)]
 pub(super) struct CachedEntityKind {
     pub(super) kind: crate::state::EntityKind,
+    /// The monster bit of the last CHAR_NPC update that carried a position. A monster that a
+    /// player owns keeps it while `kind` is a pet.
+    pub(super) monster: bool,
     pub(super) trust: bool,
     /// Entity index of the last update that named this entity.
     pub(super) act_index: u16,
@@ -1938,6 +1941,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
     fn from(kind: crate::state::EntityKind) -> Self {
         Self {
             kind,
+            monster: kind == crate::state::EntityKind::Mob,
             trust: false,
             act_index: 0,
             spawn_bits: 0,

@@ -639,6 +639,15 @@
    "evidence": "artifacts/implement-d433-w145/quests_root.png; artifacts/implement-d433-w145/quests_before.png; docs/roe-quests-stage2-kuluu-check-implement-084c-w427-20261225.json",
    "identity": "november",
    "bead": "kuluu-next-zqlo.31.137"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence header Number Completed counts only the first 371 bytes of the completed set",
+   "status": "matched",
+   "reason": "With objectives 1 and 4044 completed, Number Completed reads 1, as the reference does.",
+   "bead": "kuluu-next-npuq8",
+   "evidence": "artifacts/implement-084c-w709/npuq8/quests/f000000.png, artifacts/implement-084c-w667/q7_ref.png",
+   "identity": "084c-w709-d601a0203"
   }
  ]
 }

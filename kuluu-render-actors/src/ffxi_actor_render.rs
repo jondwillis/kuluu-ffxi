@@ -257,14 +257,14 @@ fn actor_death_deferred(wire_dead: bool, is_self: bool, action_in_progress: bool
     wire_dead && !is_self && action_in_progress
 }
 
-/// Whether the wire marks an entity dead: its `hp_pct` is 0, or a player character still
-/// carries the defeated status byte after a Raise gave it HP. A monster keeps the drawn stance
+/// Whether the wire marks an entity dead: [`kuluu_snapshot::Entity::is_dead`], or a player
+/// character still carries the defeated status byte after a Raise gave it HP. A monster keeps the drawn stance
 /// through that byte until its HP reads 0 ([`engaged_through_death_byte`]). The self entity
 /// never receives its own 0x00D, so its death comes from
 /// [`kuluu_render_core::snapshot::self_knocked_out`] instead.
 fn entity_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool) -> bool {
     !is_self
-        && (entity.hp_pct == Some(0)
+        && (entity.is_dead()
             || (entity.kind == kuluu_snapshot::EntityKind::Pc
                 && kuluu_render_core::snapshot::defeated_status(entity.animation)))
 }
@@ -1348,7 +1348,9 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         chocobo_race: Some(race),
         // The mount's own Info chunk uses the `mount` layout (rotation/poseType at +0x02/+0x0A,
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
-        // layout would misread poseType as a scale byte, so mounts carry no CIB.
+        // layout would misread poseType as a scale byte, so none is read. Its rider camera
+        // lift is unset in every chocobo file
+        // (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
         cib: None,
         body_waist: None,
         fixed_light: None,
@@ -2623,9 +2625,12 @@ impl FfxiRenderActor {
     }
 
     /// The normal of the floor triangle under the root, in Bevy axes; None stands the actor
-    /// upright (a held actor, or no floor found yet).
+    /// upright (a held actor, or no floor found yet). A normal that
+    /// [`ground_tilt::accepts_floor_normal`] refuses changes nothing.
     pub fn set_floor_normal(&mut self, normal: Option<Vec3>) {
-        self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
+        if normal.is_none_or(ground_tilt::accepts_floor_normal) {
+            self.ground.floor_normal = normal.map(|normal| ffxi_to_bevy_basis().inverse() * normal);
+        }
     }
 
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
@@ -2837,7 +2842,8 @@ impl FfxiRenderActor {
         self.primary_footstep
     }
 
-    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), which carries no Info.
+    /// Whether this is a chocobo of a mount race config ([`load_mount_race`]), for which no Info
+    /// is read.
     pub fn is_chocobo(&self) -> bool {
         self.chocobo_race.is_some()
     }
@@ -7684,6 +7690,7 @@ impl Plugin for ActorLoadPlugin {
             .add_plugins((
                 crate::actor_cloth::ActorClothPlugin,
                 crate::actor_highlight::ActorHighlightPlugin,
+                crate::held_look_change::HeldLookChangePlugin,
             ))
             .configure_sets(
                 Update,
@@ -7893,7 +7900,10 @@ pub fn poll_load_actor_tasks(
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
     q_published_key: Query<&PublishedLookKey>,
-    q_travel: Query<&crate::unbuilt_travel::UnbuiltTravel>,
+    (q_travel, builds_held): (
+        Query<&crate::unbuilt_travel::UnbuiltTravel>,
+        Query<(), With<crate::held_look_change::HeldLookBuild>>,
+    ),
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     gpu_assets: Option<Res<kuluu_render_gfx::gpu_assets::GpuAssetResidency>>,
     withheld: crate::actor_visibility::WithheldActors,
@@ -7936,9 +7946,11 @@ pub fn poll_load_actor_tasks(
             Err(e) => {
                 warn!("ffxi actor load failed (entity {entity_id}): {e}");
                 if let Some(&wire) = tracked.by_id.get(&entity_id) {
-                    commands
-                        .entity(wire)
-                        .try_remove::<(LookChangeGap, LookChangeAbsent)>();
+                    commands.entity(wire).try_remove::<(
+                        LookChangeGap,
+                        LookChangeAbsent,
+                        crate::held_look_change::HeldLookAbsent,
+                    )>();
                 }
             }
         }
@@ -7995,9 +8007,15 @@ pub fn poll_load_actor_tasks(
         });
         // Publish the complete look only after every part and image is resident.
         // Until then, an existing render root continues to own the visible look.
-        if gpu_assets.as_ref().is_some_and(|gpu| {
-            !gpu.images_ready(&pending.images) || !gpu.meshes_ready(mesh_handles)
-        }) {
+        let build_held = tracked
+            .by_id
+            .get(&pending.entity_id)
+            .is_some_and(|&wire| builds_held.contains(wire));
+        if build_held
+            || gpu_assets.as_ref().is_some_and(|gpu| {
+                !gpu.images_ready(&pending.images) || !gpu.meshes_ready(mesh_handles)
+            })
+        {
             in_flight.ready.push_back(pending);
             continue;
         }
@@ -11640,6 +11658,21 @@ mod mesh_dedup_tests {
     fn a_model_that_loads_for_a_hidden_player_spawns_hidden() {
         assert!(loads_hidden(true));
         assert!(!loads_hidden(false));
+    }
+
+    #[test]
+    fn a_held_look_build_delays_the_publication() {
+        let (mut app, wire) = arrival_app(false);
+        app.world_mut()
+            .entity_mut(wire)
+            .insert(crate::held_look_change::HeldLookBuild::default());
+        app.update();
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_none());
+        app.world_mut()
+            .entity_mut(wire)
+            .remove::<crate::held_look_change::HeldLookBuild>();
+        app.update();
+        assert!(app.world().get::<FfxiRenderRoot>(wire).is_some());
     }
 
     #[test]
@@ -21866,6 +21899,33 @@ mod entity_death_tests {
     fn a_monster_is_dead_only_at_zero_hp() {
         let dying = entity(EntityKind::Mob, Some(5), animation::DEATH);
         assert!(!entity_reads_dead(&dying, false));
+    }
+
+    #[test]
+    fn an_idle_npc_at_zero_hp_stands() {
+        let standing = entity(EntityKind::Npc, Some(0), animation::NONE);
+        assert!(!entity_reads_dead(&standing, false));
+        assert!(!standing.is_dead());
+        let fallen = entity(EntityKind::Npc, Some(0), animation::DEATH);
+        assert!(entity_reads_dead(&fallen, false));
+    }
+
+    #[test]
+    fn a_monster_or_pet_that_dies_reads_dead_once_its_hp_is_zero() {
+        for kind in [EntityKind::Mob, EntityKind::Pet] {
+            let alive = entity(kind, Some(40), animation::ATTACK);
+            assert!(!entity_reads_dead(&alive, false));
+            let dead = entity(kind, Some(0), animation::DEATH);
+            assert!(entity_reads_dead(&dead, false));
+        }
+    }
+
+    #[test]
+    fn a_monster_first_seen_dead_reads_dead() {
+        for byte in [animation::NONE, animation::DEFEATED, animation::DEATH] {
+            let corpse = entity(EntityKind::Mob, Some(0), byte);
+            assert!(entity_reads_dead(&corpse, false), "{byte}");
+        }
     }
 
     #[test]

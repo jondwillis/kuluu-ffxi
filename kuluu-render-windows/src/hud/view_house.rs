@@ -653,20 +653,6 @@ fn owned_projection<'a>(
         .then_some((projection, level.cursor))
 }
 
-/// Where the read-only window's detail strip rests: on the chat log while
-/// the log shows, else over the log's place at the lower margin. The reference
-/// draws it in both places (docs/storage-command-observations.json).
-fn read_only_detail_region(anchor: &CatalogueChatAnchor) -> HudRegion {
-    if anchor
-        .geometry
-        .is_some_and(|chat| chat.exposed_top.is_some())
-    {
-        HudRegion::AboveChat
-    } else {
-        HudRegion::OnChat
-    }
-}
-
 /// The Options box or the Switch list beside a bank window. The reference
 /// draws both as pill buttons and marks no Options row until Numpad+ focuses
 /// the box.
@@ -752,7 +738,7 @@ fn update_surface(
             if in_column {
                 commands.entity(strip).remove::<ChildOf>();
             }
-            let region = read_only_detail_region(&chat);
+            let region = chat.foot_region();
             if in_column || place.region != region {
                 commands.entity(strip).insert(HudPlace::at(region));
             }
@@ -1831,21 +1817,6 @@ mod tests {
         }
         app.update();
         assert!(!containers_shown(&mut app));
-    }
-
-    #[test]
-    fn the_read_only_detail_strip_rests_on_an_exposed_chat_log() {
-        use super::super::catalogue_layout::CatalogueChatGeometry;
-        let mut anchor = CatalogueChatAnchor::default();
-        assert_eq!(read_only_detail_region(&anchor), HudRegion::OnChat);
-        anchor.geometry = Some(CatalogueChatGeometry {
-            viewport: Vec2::new(1280.0, 720.0),
-            exposed_top: None,
-            collapsed_bottom: 704.0,
-        });
-        assert_eq!(read_only_detail_region(&anchor), HudRegion::OnChat);
-        anchor.geometry.as_mut().unwrap().exposed_top = Some(540.0);
-        assert_eq!(read_only_detail_region(&anchor), HudRegion::AboveChat);
     }
 
     /// The detail strip ends the storage column beside a bank and leaves it

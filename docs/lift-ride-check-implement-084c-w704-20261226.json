@@ -1,0 +1,63 @@
+{
+ "schema": "kuluu-live-check",
+ "id": "lift-ride-check-implement-084c-w704-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w704",
+ "bead": "kuluu-next-f6s0.31.3",
+ "kuluu_commit": "3e710153b",
+ "reference": "stored values: docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json (no reference client launched)",
+ "setup": "shared xi-trial, two Kuluu clients (Surveynat at 30 FPS, Surveyref account at 15 FPS)",
+ "fort_ghelsba": {
+  "ride_seconds": {
+   "up_approx": 7,
+   "down": 7.2
+  },
+  "other_minus_self_drawn_height_yalm": {
+   "up": [
+    0.0,
+    0.112
+   ],
+   "down": [
+    -0.097,
+    0.0
+   ]
+  },
+  "eye_above_feet": {
+   "up": [
+    2.645,
+    2.754
+   ],
+   "down": [
+    2.274,
+    2.344
+   ]
+  },
+  "eye_behind": {
+   "up": 4.0,
+   "down": 3.212
+  },
+  "frames": "rider and second player stand on the drawn deck in every frame both ways",
+  "limit_note": "no query gives the drawn deck height; the 0.14 yalm check uses the two riders' drawn heights from one query and the frames"
+ },
+ "metalworks_west": {
+  "descent_eye_above_feet": [
+   1.53,
+   1.56
+  ],
+  "eye_behind": 3.0,
+  "top_stop_eye_above_feet": 1.05,
+  "top_stop_eye_height": 11.04,
+  "reference_top_stop_eye_above_feet": -0.54,
+  "reference_top_stop_eye_height": 9.44,
+  "next_descent_eye_above_feet": [
+   0.97,
+   1.04
+  ],
+  "verdict": "top stop FAILS"
+ },
+ "zone_from_moving_deck": {
+  "trials": 3,
+  "result": "first placement is the requested point 3 of 3 and holds for 25 s"
+ },
+ "evidence": "artifacts/implement-084c-w704/ (ghelsba-up.json, ghelsba-down.json, mw1.json, zone-from-moving-deck.json, *-sheet.png)"
+}

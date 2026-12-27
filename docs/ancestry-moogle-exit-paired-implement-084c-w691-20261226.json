@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w691",
+ "bead": "kuluu-next-f6s0.32.7.8",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing"},
+ "kuluu": {"source": "102dc2e83", "profile": "baseline, --timing"},
+ "server": "local lazy stack slot 1, overlay ancestry-moogle-talk-479-480, synS 4",
+ "pose": "both characters at setPos(53.2, 8.5, -222.8, 128) beside the moogle; Exit from the service menu",
+ "seconds_after_capture_base": {
+  "reference": {"fade_out": [0.73, 1.65], "black_until": 11.06, "fade_in_end": 13.0},
+  "kuluu": {"fade_out": [0.48, 1.48], "black_until": 10.32, "fade_in_end": 12.15}
+ },
+ "reading": "Both fade straight from the preview scene to black (about 1 s), stay black about 9 s, and fade in on the chase camera behind the player. Neither shows a view from behind the moogle at any point.",
+ "residual": "Reference only: after the fade in, the player's own model is still the previewed appearance (small Tarutaru) until about 16.4 s (about 5 s), then the worn appearance. Kuluu draws the worn appearance from the first fade-in frame. One run.",
+ "artifacts": "artifacts/implement-084c-w691/anc_exit_ref.jpg, anc_exit_kuluu.jpg, anc_exit_ref_preview_model.jpg"
+}

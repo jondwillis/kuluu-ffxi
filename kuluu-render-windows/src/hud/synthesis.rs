@@ -10,7 +10,8 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
-use super::chrome::menu_frame;
+use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
+use super::chrome::{menu_frame, unfocused_menu_frame, PanelChrome};
 use super::exchange_panes;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_ui::{self, set_icon, transparent_placeholder};
@@ -524,6 +525,9 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
+        if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
+            app.add_plugins(CatalogueLayoutPlugin);
+        }
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
             .init_resource::<CrystalViewport>()
@@ -531,7 +535,14 @@ impl Plugin for SynthesisPresentationPlugin {
                 Update,
                 (
                     spawn_surfaces,
-                    (update_crystal_list, update_window, update_scrollbar).chain(),
+                    place_crystal_card,
+                    (
+                        update_crystal_list,
+                        update_window,
+                        update_pane_input,
+                        update_scrollbar,
+                    )
+                        .chain(),
                     dim_history_options,
                 )
                     .chain()
@@ -547,6 +558,10 @@ struct CrystalViewport(ListViewport);
 
 #[derive(Component)]
 struct CrystalSurface;
+
+/// The crystal list's description card, at the foot of the screen.
+#[derive(Component)]
+struct CrystalCard;
 
 #[derive(Component)]
 struct SynthScrollTrack;
@@ -633,6 +648,15 @@ fn spawn_surfaces(
     }
 }
 
+fn place_crystal_card(
+    chat: Res<CatalogueChatAnchor>,
+    mut cards: Query<&mut HudPlace, With<CrystalCard>>,
+) {
+    for mut place in &mut cards {
+        place.set_if_neq(HudPlace::at(chat.foot_region()));
+    }
+}
+
 fn text(role: SynthText, size: style::Length, color: Color) -> impl Bundle {
     (
         role,
@@ -657,8 +681,20 @@ fn spawn_rows(list: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
     }
 }
 
-fn spawn_detail(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>, width: Length) {
-    let (mut card, fill, border) = menu_frame();
+/// The window's two panes; the one without input draws the translucent body.
+#[derive(Component)]
+struct GridPane;
+
+#[derive(Component)]
+struct ListPane;
+
+fn spawn_detail(
+    parent: &mut ChildSpawnerCommands,
+    placeholder: &Handle<Image>,
+    width: Length,
+    frame: (Node, BackgroundColor, (BorderColor, PanelChrome)),
+) {
+    let (mut card, fill, border) = frame;
     card.width = width.val();
     card.min_height = space::TOP_ROW.times(1.6).val();
     card.flex_direction = FlexDirection::Row;
@@ -713,16 +749,17 @@ fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 spawn_list_scrollbar(rows);
             });
         });
-    // The card covers the chat log's lower left corner, apart from the list.
+    // The card stands apart from the list; `place_crystal_card` moves it.
     commands
         .spawn((
             CrystalSurface,
+            CrystalCard,
             super::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::OnChat),
             Node::default(),
             GlobalZIndex(style::WINDOW_Z),
         ))
-        .with_children(|root| spawn_detail(root, placeholder, DETAIL_WIDTH));
+        .with_children(|root| spawn_detail(root, placeholder, DETAIL_WIDTH, menu_frame()));
 }
 
 fn spawn_list_scrollbar(list: &mut ChildSpawnerCommands) {
@@ -822,7 +859,7 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             })
             .with_children(|upper| {
                 upper
-                    .spawn(exchange_panes::pane(menu_frame()))
+                    .spawn((GridPane, exchange_panes::pane(menu_frame())))
                     .with_children(|grid| {
                         grid.spawn(Node {
                             flex_direction: FlexDirection::Row,
@@ -883,10 +920,12 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                 list.width = LIST_WIDTH.val();
                 list.flex_direction = FlexDirection::Column;
                 list.padding = list_padding();
-                upper.spawn((list, fill, border)).with_children(|rows| {
-                    spawn_rows(rows, placeholder);
-                    spawn_list_scrollbar(rows);
-                });
+                upper
+                    .spawn((ListPane, list, fill, border))
+                    .with_children(|rows| {
+                        spawn_rows(rows, placeholder);
+                        spawn_list_scrollbar(rows);
+                    });
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Row,
@@ -896,7 +935,9 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
             })
             .with_children(|lower| {
                 spawn_quantity_box(lower);
-                spawn_detail(lower, placeholder, DETAIL_WIDTH);
+                // The reference strip under this window is the translucent body in both
+                // pane states.
+                spawn_detail(lower, placeholder, DETAIL_WIDTH, unfocused_menu_frame());
             });
         });
     spawn_options_box(commands);
@@ -1307,6 +1348,24 @@ struct WindowView {
     /// The slot the material list fills: lit, without the pointer.
     marked: Option<GridFocus>,
     ok_lit: bool,
+}
+
+/// While the material list is open it has input and the grid does not; on the grid the list
+/// does not. History's focus is unobserved, so both its panes keep the body with input
+/// (parity scorecard row "Unfocused menu window body: synthesis grid and ingredient list").
+fn update_pane_input(
+    mode: Option<Res<InputMode>>,
+    screen: Res<SynthesisScreen>,
+    mut panes: Query<(&mut PanelChrome, Has<ListPane>), Or<(With<GridPane>, With<ListPane>)>>,
+) {
+    let picking = match SynthesisPage::current(mode.as_deref()) {
+        Some((SynthesisPage::Grid, _)) => screen.grid.as_ref().map(|grid| grid.picker.is_some()),
+        _ => None,
+    };
+    for (mut chrome, is_list) in &mut panes {
+        let has_input = picking.is_none_or(|picking| is_list == picking);
+        crate::hud::chrome::set_menu_input(&mut chrome, has_input);
+    }
 }
 
 fn update_window(
@@ -1817,7 +1876,7 @@ mod tests {
             |mut commands: Commands, mut images: ResMut<Assets<Image>>| {
                 let placeholder = images.add(Image::default());
                 commands.spawn(Node::default()).with_children(|root| {
-                    spawn_detail(root, &placeholder, DETAIL_WIDTH);
+                    spawn_detail(root, &placeholder, DETAIL_WIDTH, menu_frame());
                 });
             },
         );
@@ -1834,6 +1893,66 @@ mod tests {
             world.get::<Node>(plates[0]).map(|node| node.display),
             Some(Display::Flex)
         );
+    }
+
+    /// The card never covers a chat line: it stands on the log while it shows.
+    #[test]
+    fn the_crystal_card_follows_the_chat_log() {
+        use super::super::catalogue_layout::CatalogueChatGeometry;
+        fn region(app: &mut App) -> HudRegion {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&HudPlace, With<CrystalCard>>()
+                .single(world)
+                .expect("one card")
+                .region
+        }
+        let mut app = app_on(SynthesisPage::Crystals);
+        app.update();
+        assert_eq!(region(&mut app), HudRegion::OnChat);
+        app.world_mut()
+            .resource_mut::<CatalogueChatAnchor>()
+            .geometry = Some(CatalogueChatGeometry {
+            viewport: Vec2::new(1280.0, 720.0),
+            exposed_top: Some(682.0),
+            collapsed_bottom: 704.0,
+        });
+        app.update();
+        assert_eq!(region(&mut app), HudRegion::AboveChat);
+    }
+
+    #[test]
+    fn input_moves_the_translucent_body_between_the_grid_and_the_list() {
+        // (grid lacks input, list lacks input)
+        fn bodies(app: &mut App) -> (bool, bool) {
+            app.update();
+            app.update();
+            let world = app.world_mut();
+            let grid = world
+                .query_filtered::<&PanelChrome, With<GridPane>>()
+                .single(world)
+                .unwrap()
+                .lacks_input();
+            let list = world
+                .query_filtered::<&PanelChrome, With<ListPane>>()
+                .single(world)
+                .unwrap()
+                .lacks_input();
+            (grid, list)
+        }
+        let mut app = app_on(SynthesisPage::Grid);
+        let rows = o9_rows();
+        let mut grid = SynthesisGrid::open(rows[1]);
+        {
+            let mut screen = app.world_mut().resource_mut::<SynthesisScreen>();
+            screen.rows = rows;
+            screen.grid = Some(grid.clone());
+        }
+        assert_eq!(bodies(&mut app), (false, true));
+
+        grid.open_picker();
+        app.world_mut().resource_mut::<SynthesisScreen>().grid = Some(grid);
+        assert_eq!(bodies(&mut app), (true, false));
     }
 
     #[test]

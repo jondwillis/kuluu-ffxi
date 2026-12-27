@@ -88,6 +88,15 @@
    "reason": "Re-trial 2026-12-13 (w-impl-o, Kuluu main 4e26ba644, 1280x720 minimal-ui) against stored reference m7c.png: left information window at x16-381, help-bar title 'Information', centred 'Unity Information' heading, same row order, lit orb on the current setting and dim orb on the other, pink cursor text on Inactive. Row pitch is about 27 px against 25 in the reference, inside the 0.9 tolerance. The ranking and evaluation values column is tracked by kuluu-next-zdd.32.35. Earlier packet, cursor and dimming matches stand (see prior evidence).",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.37"
+  },
+  {
+   "family": "social",
+   "scenario": "Unity Concord > Unity Lists: submenu, unity list, search request and results window",
+   "status": "matched",
+   "reason": "Own-zone member rows read SSandOria and the Unity Points box stays with the results, the Options window and the inline /tell; member-row help is blank as recorded. The other checks passed in w667. The plural result line was not reproduced (one player online).",
+   "bead": "kuluu-next-f6s0.21.15",
+   "evidence": "artifacts/implement-084c-w709/unity/results/f000000.png, artifacts/implement-084c-w709/unity/opt/f000000.png, artifacts/implement-084c-w709/unity/tell/f000000.png, docs/unity-lists-observations-20261221.json",
+   "identity": "084c-w709-d601a0203"
   }
  ]
 }

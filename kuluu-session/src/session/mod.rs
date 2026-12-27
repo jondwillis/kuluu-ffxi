@@ -1344,25 +1344,17 @@ fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
     }
 }
 
-fn classify_char_npc(
-    look_size: Option<u16>,
-    act_index: u16,
-    owned_by_pc: bool,
-    monster_flag: bool,
-) -> EntityKind {
-    let dynamic_targid = (0x700..=0x8FF).contains(&act_index);
+fn classify_char_npc(look_size: Option<u16>, owned_by_pc: bool, monster_flag: bool) -> EntityKind {
     match look_size {
-        // Standard monster meshes split mob/NPC the same way the retail client
-        // does: Flags1.MonsterFlag (see research/XiPackets/world/server/0x000E). LSB has
-        // no literal flag — vendor/server/src/map/packets/entity_update.cpp writes
-        // the STATUS_TYPE enum into that byte, so the bit reads set for mobs
-        // (allegiance MOB spawn as STATUS_TYPE::UPDATE) and clear for NPCs
-        // (npc_list status NORMAL) and other players (forced NORMAL).
-        // The retail split is unverified (research/XiPackets).
+        // The reference takes its monster bit from Flags1.MonsterFlag alone, not from the
+        // targid: a spawned dynamic NPC draws as an NPC
+        // (docs/nameplate-rules-paired-implement-084c-w700-20261226.json). LSB writes the
+        // STATUS_TYPE enum into that byte, so the bit reads set for mobs (allegiance MOB spawns
+        // as STATUS_TYPE::UPDATE) and clear for NPCs (status NORMAL).
         Some(0) | Some(5) | Some(6) => {
             if owned_by_pc {
                 EntityKind::Pet
-            } else if monster_flag || dynamic_targid {
+            } else if monster_flag {
                 EntityKind::Mob
             } else {
                 EntityKind::Npc

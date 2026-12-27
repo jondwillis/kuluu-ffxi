@@ -24,6 +24,7 @@ pub struct EquipmentListSet;
 use crate::hud::chrome::{grid_cell_colors, menu_frame};
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_detail::{CardPage, EquipmentDetailPage, ItemDetailPage};
 use crate::hud::item_screen::{
     detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
@@ -198,7 +199,8 @@ impl Plugin for EquipmentUiPlugin {
         if !app.is_plugin_added::<super::menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(super::menu_cell_art::MenuCellArtPlugin);
         }
-        app.add_message::<super::menu::MenuRowActivated>()
+        app.init_resource::<EquipmentDetailPage>()
+            .add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
                 Update,
@@ -903,6 +905,7 @@ fn update_equipment_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut detail_page: ResMut<EquipmentDetailPage>,
     mut badges_q: Query<&mut DetailBadges, With<EquipDetailBadges>>,
     mut root_q: Query<
         &mut Node,
@@ -929,6 +932,7 @@ fn update_equipment_screen(
             Option<&mut TintedText>,
             &mut TextColor,
             &mut Node,
+            &mut TextLayout,
         ),
         (
             Without<EquipScreenRoot>,
@@ -960,6 +964,7 @@ fn update_equipment_screen(
     let st = screen_state(&mode);
     let (selected_slot, storage_active, storage_cursor) = match st {
         ScreenState::Closed => {
+            detail_page.0.reset();
             if let Ok(mut node) = root_q.single_mut() {
                 if node.display != Display::None {
                     node.display = Display::None;
@@ -1018,17 +1023,15 @@ fn update_equipment_screen(
             .map(|r| (r.container, r.container_index))
     };
 
-    let (mut detail_name, card, _) =
-        item_ui::focus_card(focused_item, None, snap, &dat_root, &mut icon_cache);
-    // This window does not turn the card's page; it shows the first page and
-    // its arrow.
-    let card_page = card.page(0, style::DETAIL_ROWS, Vec::new());
+    let (detail_name, card_page) = equipment_detail_card(
+        focused_item,
+        focused_slot,
+        snap,
+        &dat_root,
+        &mut icon_cache,
+        &mut detail_page.0,
+    );
     let detail_rows = card_page.rows_with_arrow();
-    let right_row = card_page.right_aligned_with_arrow();
-    let charge_row = card_page.charge;
-    if focused_item.is_none() {
-        detail_name.clear();
-    }
     let badge_input = item_ui::with_slot(
         item_ui::badge_input(focused_item, &dat_root, &mut icon_cache),
         focused_slot,
@@ -1084,7 +1087,7 @@ fn update_equipment_screen(
         snap,
         status_text.as_deref().unwrap_or(&fallback),
     );
-    for (tag, mut text, mut ti, mut color, mut node) in text_q.iter_mut() {
+    for (tag, mut text, mut ti, mut color, mut node, mut layout) in text_q.iter_mut() {
         let (mut want, mut want_color, visible) = role_value(
             tag.0,
             &summary,
@@ -1108,9 +1111,6 @@ fn update_equipment_screen(
                 }
             }
         }
-        if is_charge_row(tag.0, charge_row) {
-            want_color = card_page.charge_color;
-        }
         if tag.0 == EquipRole::StorageBadge {
             want = super::menu::EQUIPMENT_STORAGE_IDS
                 .iter()
@@ -1128,14 +1128,7 @@ fn update_equipment_screen(
             node.display = display;
         }
         if let EquipRole::DetailRow(i) = tag.0 {
-            let align = if right_row == Some(i) || charge_row == Some(i) {
-                AlignSelf::FlexEnd
-            } else {
-                AlignSelf::Auto
-            };
-            if node.align_self != align {
-                node.align_self = align;
-            }
+            want_color = lay_detail_row(&card_page, i, &mut node, &mut layout, want_color);
         }
         if visible {
             write_game_text(&mut text, ti.as_mut(), want);
@@ -1194,8 +1187,48 @@ fn cell_look(focused: bool, art_ready: bool) -> (Color, Color) {
     (fill.0, edge.left)
 }
 
-fn is_charge_row(role: EquipRole, charge_row: Option<usize>) -> bool {
-    matches!(role, EquipRole::DetailRow(row) if charge_row == Some(row))
+/// The focused item's name and the card page shown, with the instance's
+/// summary and page lines as the Items card shows them.
+fn equipment_detail_card(
+    focused_item: Option<u16>,
+    focused_slot: Option<(u8, u8)>,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+    turn: &mut ItemDetailPage,
+) -> (String, CardPage) {
+    let (mut name, card, _) = item_ui::focus_card(focused_item, None, snap, dat_root, icon_cache);
+    if focused_item.is_none() {
+        name.clear();
+    }
+    let instance = focused_slot
+        .zip(focused_item)
+        .map(|((container, index), item_no)| (container, index, item_no));
+    let detail = item_ui::instance_detail(snap, instance, dat_root, icon_cache);
+    let page = card.instance_page(turn, instance, style::DETAIL_ROWS, detail);
+    (name, page)
+}
+
+/// Aligns one card row and returns its colour; `plain` is the colour of a row
+/// the card does not mark.
+fn lay_detail_row(
+    page: &CardPage,
+    row: usize,
+    node: &mut Mut<Node>,
+    layout: &mut Mut<TextLayout>,
+    plain: Color,
+) -> Color {
+    let (linebreak, mut align) = page.row_layout(row);
+    if page.right_aligns(row) || page.right_aligned_with_arrow() == Some(row) {
+        align = AlignSelf::FlexEnd;
+    }
+    if node.align_self != align {
+        node.align_self = align;
+    }
+    if layout.linebreak != linebreak {
+        layout.linebreak = linebreak;
+    }
+    page.row_color(row).unwrap_or(plain)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2100,12 +2133,132 @@ mod tests {
         );
     }
 
+    /// The candidate card of a Bronze Cap whose extdata is `extdata`: its rows
+    /// on the first page and after one turn. `None` without the retail install
+    /// whose tables the builders read.
+    fn candidate_card_rows(extdata: [u8; 12]) -> Option<[Vec<String>; 2]> {
+        const BRONZE_CAP: u16 = 12448;
+        let root = ffxi_dat::archive::open_retail_test_install()?;
+        if root.profile().name() != "retail-2026-11" {
+            return None;
+        }
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.current_mut().unwrap().cursor = EquipmentIndex::Head as usize;
+        let mut state = SceneState::default();
+        state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+        state.snapshot.equipped[EquipmentIndex::Head as usize] = Some(BRONZE_CAP);
+        state.snapshot.equipped_refs[EquipmentIndex::Head as usize] =
+            Some(kuluu_snapshot::EquippedRef {
+                container: 0,
+                container_index: 1,
+            });
+        state.snapshot.item_augment_headers = vec![kuluu_snapshot::ItemAugmentHeader {
+            container: 0,
+            slot: 1,
+            item: BRONZE_CAP,
+            kind: extdata[0],
+            sub_kind: extdata[1],
+            extdata,
+        }];
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .insert_resource(state)
+            .insert_resource(InputMode::Menu(stack))
+            .add_plugins(EquipmentUiPlugin::new(Startup));
+        let rows = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut rows: Vec<(usize, String)> = world
+                .query::<(&EquipText, &TintedText, &Node)>()
+                .iter(world)
+                .filter_map(|(tag, text, node)| match tag.0 {
+                    EquipRole::DetailRow(i) if node.display != Display::None => {
+                        Some((i, text.0.clone()))
+                    }
+                    _ => None,
+                })
+                .collect();
+            rows.sort();
+            rows.into_iter().map(|(_, row)| row).collect::<Vec<_>>()
+        };
+        let first = rows(&mut app);
+        app.world_mut()
+            .resource_mut::<EquipmentDetailPage>()
+            .0
+            .request_turn();
+        let turned = rows(&mut app);
+        Some([first, turned])
+    }
+
     #[test]
-    fn only_the_charge_line_takes_the_charge_colour() {
-        assert!(is_charge_row(EquipRole::DetailRow(2), Some(2)));
-        assert!(!is_charge_row(EquipRole::DetailRow(1), Some(2)));
-        assert!(!is_charge_row(EquipRole::DetailRow(2), None));
-        assert!(!is_charge_row(EquipRole::DetailName, Some(2)));
+    fn the_candidate_card_shows_the_instance_summary_and_page() {
+        let serial = [0x02, 0x10, 0, 0, 0x64, 0, 0x2A, 0, 0, 0, 0, 0];
+        if let Some([first, turned]) = candidate_card_rows(serial) {
+            assert_eq!(first.last().unwrap(), "<Bahamut No. 00042>");
+            assert_eq!(first, turned, "no page lines, so nothing turns");
+        }
+        let ranked = [0x03, 0x80, 0, 0, 0xA0, 0x0F, 0xA8, 0x05, 1, 0, 0, 0];
+        if let Some([first, turned]) = candidate_card_rows(ranked) {
+            let arrow = crate::hud::chat_panel::PROMPT_MARKER;
+            assert_eq!(
+                first.last().unwrap(),
+                &format!("<Type:A/Rank:10[30]/NextRP:10300> {arrow}")
+            );
+            assert!(turned.contains(&"[1]Chance of double damage +20% ".to_string()));
+            assert!(turned.contains(&"[2]\"Store TP\"+10 ".to_string()));
+        }
+    }
+
+    #[test]
+    fn a_card_row_takes_its_alignment_and_colour_from_the_page() {
+        fn lay(mut rows: Query<(&EquipText, &mut Node, &mut TextLayout, &mut TextColor)>) {
+            let page = CardPage {
+                rows: vec![String::new(); 3],
+                charge: Some(1),
+                charge_color: theme::TIMER,
+                summary: Some(2),
+                summary_capped: true,
+                ..Default::default()
+            };
+            for (tag, mut node, mut layout, mut color) in &mut rows {
+                if let EquipRole::DetailRow(i) = tag.0 {
+                    color.0 = lay_detail_row(&page, i, &mut node, &mut layout, theme::TEXT);
+                }
+            }
+        }
+        let mut app = App::new();
+        app.add_systems(Update, lay);
+        let rows: Vec<Entity> = (0..3)
+            .map(|i| {
+                app.world_mut()
+                    .spawn((
+                        EquipText(EquipRole::DetailRow(i)),
+                        Node::default(),
+                        TextLayout::default(),
+                        TextColor(theme::TEXT),
+                    ))
+                    .id()
+            })
+            .collect();
+        app.update();
+        let row = |i: usize| {
+            let row = app.world().entity(rows[i]);
+            (
+                row.get::<Node>().unwrap().align_self,
+                row.get::<TextLayout>().unwrap().linebreak,
+                row.get::<TextColor>().unwrap().0,
+            )
+        };
+        let wrap = bevy::text::LineBreak::WordBoundary;
+        let one_line = bevy::text::LineBreak::NoWrap;
+        assert_eq!(row(0), (AlignSelf::Auto, wrap, theme::TEXT));
+        assert_eq!(row(1), (AlignSelf::FlexEnd, wrap, theme::TIMER));
+        assert_eq!(row(2), (AlignSelf::FlexEnd, one_line, theme::RANK_CAP));
     }
 
     #[test]

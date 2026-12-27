@@ -68,6 +68,27 @@ class WorkerWorktree(unittest.TestCase):
         worker_worktree.ensure('impl-w3', self.main)
         self.assertEqual(git(self.path, 'rev-parse', 'HEAD').strip(), head)
 
+    def test_a_base_branch_that_diverged_from_main_is_the_start(self):
+        git(self.main, 'checkout', '-q', '-b', 'stage')
+        git(self.main, 'commit', '-q', '--allow-empty', '-m', 'staged')
+        stage = git(self.main, 'rev-parse', 'HEAD').strip()
+        git(self.main, 'checkout', '-q', 'main')
+        worker_worktree.ensure('impl-w3', self.main)
+        self.commit_on_main('two')
+        worker_worktree.ensure('impl-w3', self.main, 'stage')
+        self.assertEqual(git(self.path, 'rev-parse', 'HEAD').strip(), stage)
+        self.assertEqual(git(self.path, 'branch', '--show-current').strip(), 'impl-w3')
+        git(self.path, 'commit', '-q', '--allow-empty', '-m', 'mine')
+        mine = git(self.path, 'rev-parse', 'HEAD').strip()
+        worker_worktree.ensure('impl-w3', self.main, 'stage')
+        self.assertEqual(git(self.path, 'rev-parse', 'HEAD').strip(), mine)
+        path = worker_worktree.ensure('impl-w4', self.main, 'stage')
+        self.assertEqual(git(path, 'rev-parse', 'HEAD').strip(), stage)
+
+    def test_an_unknown_base_is_refused(self):
+        with self.assertRaisesRegex(RuntimeError, 'no such base'):
+            worker_worktree.ensure('impl-w3', self.main, 'missing')
+
     def test_a_deleted_directory_is_recreated(self):
         worker_worktree.ensure('impl-w3', self.main)
         subprocess.run(['rm', '-rf', str(self.path)], check=True)

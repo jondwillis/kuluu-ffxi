@@ -11,6 +11,7 @@ use tokio::sync::oneshot;
 
 use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
 
+use super::lobby_reopen::{self, LobbyReopenWanted};
 use super::refusal::{RefusalNotice, RefusalPath};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
@@ -106,6 +107,7 @@ pub(super) fn spawn_auth_task(
     creds.pass = form.pass.clone();
     creds.pol_id = form.pol_id.clone();
     creds.pol_pass = form.pol_pass.clone();
+    lobby_reopen::cancel(&mut commands);
 
     let (tx, rx) = oneshot::channel();
     let auth: Arc<AuthClient> = clients.auth.clone();
@@ -354,6 +356,8 @@ pub(super) fn spawn_connect_task(
     sel: Res<SelectedChar>,
     opened: Res<OpenedLobby>,
 ) {
+    // This select signs in itself when the slot is empty.
+    lobby_reopen::cancel(&mut commands);
     let Some(slot) = sel.0.clone() else {
         let (tx, rx) = oneshot::channel();
         let _ = tx.send(Err(ConnectErr {
@@ -420,7 +424,7 @@ async fn select_with_existing_handle(
 
 /// A PlayOnline profile authenticates two identities, so its sign-in takes a
 /// path `login` has no room for.
-async fn authenticate(
+pub(super) async fn authenticate(
     auth: &AuthClient,
     user: &str,
     pass: &str,
@@ -532,6 +536,11 @@ pub(super) fn poll_connect_system(
                 }
                 None => *err_return = e.return_to,
             }
+            // The select consumed the lobby session, and only the login
+            // form opens another by itself.
+            if *err_return != LoginErrorReturn::Login {
+                commands.insert_resource(LobbyReopenWanted);
+            }
             commands.remove_resource::<ConnectInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -539,6 +548,7 @@ pub(super) fn poll_connect_system(
         Err(oneshot::error::TryRecvError::Closed) => {
             err.0 = "connect task dropped its sender unexpectedly".into();
             *err_return = LoginErrorReturn::CharList;
+            commands.insert_resource(LobbyReopenWanted);
             commands.remove_resource::<ConnectInFlightChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -1451,5 +1461,58 @@ mod char_create_hold_tests {
             .single(world)
             .expect("one bar fill");
         assert_eq!(fill.width, Val::Percent(CHECK_BAR_FILL * 100.0));
+    }
+}
+
+#[cfg(test)]
+mod select_refusal_tests {
+    use super::*;
+
+    fn after_a_refused_select(code: u16) -> App {
+        let (tx, rx) = oneshot::channel();
+        let notice = RefusalNotice {
+            path: RefusalPath::Select,
+            code: Some(code),
+        };
+        assert!(tx
+            .send(Err(ConnectErr {
+                msg: "lobby select".into(),
+                return_to: LoginErrorReturn::CharList,
+                refusal: Some(notice),
+            }))
+            .is_ok());
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<LauncherState>()
+            .init_resource::<LoginErrorMsg>()
+            .init_resource::<LoginErrorReturn>()
+            .init_resource::<LoginErrorHeading>()
+            .init_resource::<SelectedChar>()
+            .init_resource::<Credentials>()
+            .init_resource::<PendingConnect>()
+            .insert_resource(ConnectInFlightChan { rx })
+            .add_systems(Update, poll_connect_system);
+        app.update();
+        app
+    }
+
+    #[test]
+    fn a_select_refusal_to_the_title_menu_opens_the_lobby_again() {
+        let app = after_a_refused_select(208);
+        assert_eq!(
+            *app.world().resource::<LoginErrorReturn>(),
+            LoginErrorReturn::TitleMenu
+        );
+        assert!(app.world().contains_resource::<LobbyReopenWanted>());
+    }
+
+    #[test]
+    fn a_select_refusal_to_the_login_form_opens_nothing() {
+        let app = after_a_refused_select(331);
+        assert_eq!(
+            *app.world().resource::<LoginErrorReturn>(),
+            LoginErrorReturn::Login
+        );
+        assert!(!app.world().contains_resource::<LobbyReopenWanted>());
     }
 }

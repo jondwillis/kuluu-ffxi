@@ -87,7 +87,7 @@ pub(crate) fn gather_sub_target_entities(
                 is_own_pet: self_pet.is_some_and(|t| e.act_index == t),
                 // A mob killed by the server keeps its last hp percent; its
                 // status byte (2 or 3) marks it dead.
-                is_dead: e.hp_pct == Some(0) || matches!(e.status, 2 | 3),
+                is_dead: e.is_dead() || matches!(e.status, 2 | 3),
                 dist_sq,
                 bearing: (bx * cam_rx + by * cam_ry)
                     .atan2(bx * cam_fx + by * cam_fy)

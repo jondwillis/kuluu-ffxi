@@ -1625,12 +1625,11 @@
   {
    "family": "npc",
    "scenario": "Mog Tablet field entity model and name label in West Ronfaure",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.36.1",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Mog Tablet NPC model with a name label; Kuluu draws a yellow placeholder disc with no label. Not an intended difference."
+   "evidence": "docs/mog-tablet-model0-check-implement-084c-w704-20261226.json; artifacts/implement-084c-w704/mog-pair-hp.png",
+   "identity": "084c-w704-local-3e710153b",
+   "reason": "Kuluu 3e710153b draws model 0 (orc with banner) and the Mog-Tablet label as the reference does, with HP percent 100. The HP 0 case is a separate row."
   },
   {
    "family": "npc",
@@ -4986,6 +4985,128 @@
    "bead": "kuluu-next-f6s0.18.11.8.13",
    "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
    "identity": "d433-w164-d32e25ebe"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: own die animation on the primary roll, double up and bust",
+   "status": "matched",
+   "reason": "Both play cm00/cm01 then cm10/cm11 on the player at the same message steps. Kuluu lacks motion layer 2 for this actor in idle and in the roll.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json; artifacts/implement-084c-w673/venture/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Venture Roll: win fanfare sound at the winner line",
+   "status": "matched",
+   "reason": "Both clients start sound id 8 (SeSep of qstc) at the winner line, 62 ms (reference) and 66 ms (Kuluu) before the line is first read.",
+   "bead": "kuluu-next-f6s0.27.13.3",
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/vr_reference_sound_opens.log",
+   "identity": "084c-w696-5434f66d7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo race scene: riders sit on their chocobos",
+   "status": "matched",
+   "reason": "Eight riders sit on tan chocobos at the lineup, start and running shots; lineup frame matches the stored reference; none remain after the event.",
+   "bead": "kuluu-next-f6s0.27.8",
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/race_lineup_ref_vs_kuluu.png",
+   "identity": "084c-w696-5434f66d7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message over four wrapped lines: four rows and the marker, one confirm shows the rest",
+   "status": "matched",
+   "reason": "Kuluu 102dc2e83 with the w653 patched message 8168.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w682/f6s0.18.59 artifacts/implement-084c-w653/c_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message wrapped continuation lines stay inside the log window",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Wrapped lines 2 to 5 of message 8168 stay inside the window and break at the reference's words.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w703/d1.png, d2.png vs artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message window: wrapped lines of long dialogue and the page marker stay inside the log window",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "At 1280x720 the four rows break at the same words as the reference frame; no glyph is clipped; the marker follows the last word of row 4; one confirm shows the rest and Q01/Q02.",
+   "bead": "kuluu-next-f6s0.18.59",
+   "evidence": "artifacts/implement-084c-w703/d1.png, d2.png vs artifacts/implement-084c-w653/ail_p1_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Forced !cs 200 without a key item: the query title leaves the key item name blank",
+   "status": "matched",
+   "reason": "Both print 'Do you remove the ?'.",
+   "bead": "kuluu-next-yxn4.143",
+   "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/ev.png",
+   "identity": "084c-w696-5434f66d7"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC sent with HP percent 0 and idle animation: standing or corpse",
+   "status": "matched",
+   "reason": "a32ee3516: the injected Mog-Tablet stands with the NPC name colour, targets and blocks, as m0_ref.png. A killed mob still collapses and greys.",
+   "bead": "kuluu-next-3vkl0",
+   "evidence": "docs/stage32-kuluu-checks-implement-084c-w720-20261226.json",
+   "identity": "084c-w720-a32ee3516"
+  },
+  {
+   "family": "npc",
+   "scenario": "Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws",
+   "status": "matched",
+   "reason": "Three yaws at Bastok Markets Home Point #1: same transparency, base effect and occlusion.",
+   "bead": "kuluu-next-g625",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/h.png",
+   "identity": "084c-w711-d601a0203"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, shots from 12 s to 16 s",
+   "status": "matched",
+   "reason": "Both clients draw the same flat fill (51,51,163) over the lower screen in this shot; same outline.",
+   "bead": "kuluu-next-f6s0.67.124",
+   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: own character drawn",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the own character in the first ground shot and a dialogue shot; Kuluu in neither.",
+   "bead": "kuluu-next-f6s0.67.125",
+   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: duration of the first ground shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4.5 to 18.1 s after the zone line, Kuluu 7.5 to 10.5 s. One run.",
+   "bead": "kuluu-next-f6s0.67.126",
+   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: walking actor in the flat-fill shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a small actor with a staff; Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.67.127",
+   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w708-3e710153b"
   }
  ]
 }

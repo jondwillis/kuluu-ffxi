@@ -214,6 +214,15 @@
     "fixture_group": "network-private-proxy",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "session",
+   "scenario": "Logout to the character list 7 to 10 minutes after sign-in",
+   "state": "scored",
+   "priority": 3,
+   "owner_bead": "kuluu-next-7m8.27.28",
+   "basis": "w674 2026-12-26: Kuluu 01b8d8a1f ended in FFXI-3101 about 7 minutes after sign-in; the reference span is not read",
+   "evidence": "docs/logout-session-hash-paired-implement-084c-w708-20261226.json"
   }
  ]
 }

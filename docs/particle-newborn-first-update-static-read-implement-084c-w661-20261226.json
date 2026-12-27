@@ -1,0 +1,53 @@
+{
+ "bead": "kuluu-next-fk50.200",
+ "actor": "implement-084c-w661",
+ "date": "2026-12-26",
+ "reference": {
+  "pin": "4cb22de1",
+  "image": "November (build/reference-november)",
+  "method": "static read, plus stored hos2 per-frame readings of w655 and a stored zone 273 census"
+ },
+ "question": "Does an element get one full update before its first draw, for every generator kind, and which operation makes the hos2 alpha difference?",
+ "rules": [
+  {
+   "rule": "No element of any kind is drawn before its first full update.",
+   "certainty": "proven by reading",
+   "evidence": "Only the element's own tick queues it for draw (0x10045a40, 0x10045ae0 to 0x100458f0 to 0x100555b0). Its draw factor +0x138 is 0 until the update list 0x1004a980 sets it to 1."
+  },
+  {
+   "rule": "An element of a routine generator gets that update in its birth frame.",
+   "certainty": "proven by reading; attached kinds also by the live hos2 readings, whose first presented age is 2",
+   "evidence": "16 priority lists run in ascending order and a new task goes to the head of its list (0x10074f80). Elements use list 11 (0x10354710). A generator driver of kinds 1 to 13 and 16 up, except 20, uses list 9 (0x100531d0). Kinds 0, 14, 15 and 20 go before the current task; a routine's task uses list 0 (0x10072c30). Lists 0 and 9 run before list 11."
+  },
+  {
+   "rule": "A child generator runs one update inside the birth of its parent element, then one more after each parent update. So it runs twice in the birth frame of a routine element. Elements of the second run wait for the next frame.",
+   "certainty": "proven by reading; the birth pattern agrees with the stored yur0 births at yur1 ages 0, 4, 8",
+   "evidence": "docs/particle-child-parent-copy-track-seed-contracts-20261220.md, Child generator lifecycle. The second run is inside list 11, so its new elements enter list 11 behind the running task."
+  },
+  {
+   "rule": "A zone element gets its first update one frame after its birth and is not queued for draw at age 0.",
+   "certainty": "age 0 at the Present hook is a stored live value for tsb0, tps0 and tps1; not queued is proven by reading",
+   "evidence": "zone 273 census"
+  },
+  {
+   "rule": "An element whose remaining life falls below 1.0 in its first update ends undrawn.",
+   "certainty": "proven by reading",
+   "evidence": "0x10044ae0"
+  },
+  {
+   "rule": "The alpha byte is trunc(255 x track(age / life)); the element's initial alpha replaces the first key of the track.",
+   "certainty": "proven by reading (0x1004bd50, 0x1004e4e0, 0x100544d0) and by the last six stored readings of 9 hos2 lives",
+   "evidence": "stored w655 readings"
+  }
+ ],
+ "alpha_result": "No alpha difference was found. w655 divided the reference byte by 127 and the Kuluu raw factor by 1.0. In equal units the Kuluu 0.37 to 0.39 is 0.73 to 0.78 of full, and Kuluu's factor follows the same formula in the 3 lives read. No alpha change was made.",
+ "kuluu": {
+  "change": "Routine elements take one update of at most 2 frames in their birth tick, and their new child generators run a second time. Other newborns stay undrawn until the next tick.",
+  "limits": [
+   "A continuous zone, weather or child generator still draws its replacement element from birth: the frame of its first draw in the reference was not established.",
+   "The list of the weather generators' creator was not read. Kuluu treats them as zone generators.",
+   "An element of life 2 or less can show for one tick where the reference shows none."
+  ],
+  "status": "not compiled and not compared live by this worker"
+ }
+}

@@ -694,6 +694,17 @@ impl RemoteGroundWindow {
         down: 50.0,
     };
 
+    /// The span of the cast under a leg-pair midpoint, for
+    /// [`MzbCollisionGeometry::ground_remote_down`]
+    /// (docs/leg-pair-floor-normal-reference-implement-084c-w690-20261226.json).
+    pub fn for_leg_pair(zone: Option<u16>) -> Self {
+        let short_start = zone == Some(REMOTE_GROUND_SHORT_START_ZONE);
+        Self {
+            start_above: if short_start { 1.5 } else { 2.0 },
+            down: 40.0,
+        }
+    }
+
     pub fn for_zone(zone: Option<u16>) -> Self {
         let Some(zone) = zone else {
             return Self::DEFAULT;

@@ -1,9 +1,6 @@
-//! Retail nameplate name colours: the `menu    ncol    ` table out of the
-//! retail menu DAT, plus the per-actor index selection retail runs every idle
-//! tick.
-//!
-//! research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp — `InitializeNameColors` (table
-//! load) and `NameColorSet` (selection).
+//! Nameplate name colours: the `menu    ncol    ` table of the game's menu DAT,
+//! and the per-actor row selection, which the reference runs on each actor update
+//! (docs/conflict-nameplate-colour-research-20261202.md F1, F2 and F5).
 
 use bevy::prelude::*;
 use ffxi_dat::ui_element::find_ui_element_group;
@@ -17,9 +14,12 @@ pub use kuluu_render_core::name_claim::{is_party_claimed, ncol, NameColorChoice,
 
 const NCOL_GROUP: &str = "menu    ncol    ";
 
-// research/XIClient/src/XIClient/include/World/Actor/ActorTelemetry.h `NAME_COLOR_COUNT` — retail
-// reads only the first 23 quads of the group even though the DAT ships more.
+// The reference loads 23 rows of the group, though the DAT ships more
+// (docs/conflict-nameplate-colour-research-20261202.md F1).
 pub const NAME_COLOR_COUNT: usize = 23;
+
+/// ALLEGIANCE_TYPE::PLAYER (vendor/server/data/enums/allegiance.yaml).
+const PLAYER_ALLEGIANCE: u8 = 1;
 
 /// The belligerence bit LSB ORs into the allegiance byte while a monstrosity is
 /// outside the Ferretory (`Flags3.BallistaTeam |= 0x08`, char_update.cpp;
@@ -34,9 +34,8 @@ const BELLIGERENT_MOB_ALLEGIANCE: u8 = 0b1_000;
 #[allow(dead_code)]
 const BELLIGERENT_PLAYER_ALLEGIANCE: u8 = 0b1_001;
 
-/// The nameplate's diffuse colour is drawn through `D3DTOP_MODULATE2X`
-/// (`CXiActorNameDraw::OnMove`), so the 0x7F-based table
-/// values reach the screen doubled.
+/// The table's 0x7F-based values reach the screen doubled
+/// (docs/own-nameplate-colour-observations-20261220.json).
 const MODULATE_2X: f32 = 2.0;
 
 #[derive(Resource, Default)]
@@ -119,9 +118,10 @@ impl NameColorTable {
 }
 
 /// One menu-shape quad vertex colour → the drawn nameplate colour.
-/// research/XIClient/src/XIClient/source/UI/UIShapeQuad.cpp `ParseFromResource` nudges every
-/// non-saturated RGB channel up by one and rescales partial alpha by 1.5 on
-/// load; `InitializeNameColors` then reads those adjusted values.
+/// Each RGB byte below 255 goes up by one and then doubles; reference plates show
+/// the resulting rows (docs/own-nameplate-colour-observations-20261220.json).
+/// Partial alpha is rescaled by 1.5. Unverified: that rescale. Every `ncol` quad
+/// has alpha 0x7F, so name colours cannot show the general rule.
 pub fn quad_color(raw: [u8; 4]) -> Color {
     let channel = |v: u8| if v == u8::MAX { v } else { v + 1 };
     let alpha = match raw[3] {
@@ -136,7 +136,7 @@ pub fn quad_color(raw: [u8; 4]) -> Color {
     )
 }
 
-// research/XIClient/src/XIClient/source/UI/UIShapeQuad.cpp `ParseFromResource`
+// The partial-alpha rescale of [`quad_color`].
 const ALPHA_LEGACY_SCALE: f32 = 1.5;
 
 /// Turns a [`NameColorChoice`] into a drawn colour. It is a trait because the choice
@@ -230,16 +230,15 @@ pub fn name_color_choice_for(
     choice
 }
 
-/// Port of `ActorTelemetry::NameColorSet`
-/// (research/XIClient/src/XIClient/source/World/Actor/ActorTelemetry.cpp `NameColorSet`),
-/// keeping retail's precedence. The branches with no live LSB wire source are
-/// skipped, not guessed:
-/// - the forced `AUDIT_1D8` colour index: no s2c field carries it. An event
-///   writes it, and the plate applies it through [`event_name_colour_choice`];
-/// - the linked-actor inheritance (`AUDIT_1D0 & 0x100`) — the bit is derived
-///   client-side from CharmFlag; our `charm && !pet → PARTY` below is the
-///   documented adaptation, and copying a partner's computed colour needs retail
-///   internals that are not verifiable against LSB;
+/// The name colour row of an actor, in the reference's order
+/// (docs/conflict-nameplate-colour-research-20261202.md F5; the local player's own
+/// rows are confirmed live in docs/own-nameplate-colour-observations-20261220.json).
+/// Two reference inputs are handled elsewhere or approximated:
+/// - a forced colour row: no s2c field carries it. An event writes it, and the
+///   plate applies it through [`event_name_colour_choice`];
+/// - a pet or charmed actor takes its master's colour. `charm && !pet → PARTY`
+///   below stands in for that. Unverified: that the two agree. Check: compare the
+///   name of a pet whose master is outside the party.
 ///
 /// The team block is [`team_color`]
 /// (docs/conflict-nameplate-colour-research-20261202.md F5): it beats the GM, claim, yell,
@@ -300,9 +299,16 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
 
     // A mob whose master is a PC — LSB sets CharmFlag for both a summoned pet
     // and a charmed monster (entity_update.cpp `CEntityUpdatePacket::updateWith`)
-    // — draws in the party colour. `NameColorSet`.
+    // — draws in the party colour.
     if flags.charm && !flags.pet {
         return Row(ncol::PARTY);
+    }
+
+    // The reference gives a non-player of the player allegiance the PC row, after its
+    // claim, party and pet rows
+    // (docs/nameplate-rules-paired-implement-084c-w700-20261226.json).
+    if flags.allegiance == PLAYER_ALLEGIANCE && !flags.charm && entity.kind != EntityKind::Pet {
+        return Row(ncol::PC);
     }
 
     // The session classifies Flags1.MonsterFlag (bit 0 of the status byte)
@@ -315,13 +321,13 @@ pub fn name_color_choice(entity: &Entity, ctx: SelfContext<'_>) -> NameColorChoi
 }
 
 /// The icon glyphs draw with a neutral diffuse so the sprite's own colours come
-/// through MODULATE2X unchanged; only the linkshell pearl is tinted.
-/// research/XIClient/src/XIClient/source/Rendering/Active/CXiActorNameDraw.cpp `DrawActorNameText`.
+/// through unchanged; only the linkshell pearl is tinted.
 pub const ICON_NEUTRAL_DIFFUSE: u8 = 0x80;
 
-/// The pearl tint for an actor's linkshell icon.
-/// `BuildTelemetryActorName` stores the packet's r/g/b as the alternate
-/// colour; `DrawActorNameText` draws glyph 0x92 with it.
+/// The pearl tint for an actor's linkshell icon, from the packet's linkshell
+/// colour. Unverified: the tint on a reference plate (only a grey pearl is
+/// recorded, docs/nameplate-bazaar-star-observations.json). Check: give a remote
+/// character a saturated linkshell colour and compare the pearl pixels.
 pub fn linkshell_tint(flags: &CharFlags) -> Color {
     let [r, g, b] = flags.linkshell_color;
     Color::srgb(
@@ -461,6 +467,23 @@ mod tests {
         other.animation = ffxi_proto::decode::animation::NONE;
         assert_ne!(
             name_color_choice(&other, solo(&[])),
+            NameColorChoice::Row(ncol::DEAD)
+        );
+    }
+
+    #[test]
+    fn an_idle_npc_at_zero_hp_keeps_the_npc_row() {
+        let mut npc = entity(EntityKind::Npc, 0x0100_0100);
+        npc.hp_pct = Some(0);
+        npc.animation = ffxi_proto::decode::animation::NONE;
+        assert_eq!(
+            name_color_choice(&npc, solo(&[])),
+            NameColorChoice::Row(ncol::NPC)
+        );
+        let mut corpse = mob(0);
+        corpse.hp_pct = Some(0);
+        assert_eq!(
+            name_color_choice(&corpse, solo(&[])),
             NameColorChoice::Row(ncol::DEAD)
         );
     }
@@ -800,6 +823,41 @@ mod tests {
         assert_eq!(
             name_color_choice(&charmed, solo(&[])),
             NameColorChoice::Row(ncol::MOB)
+        );
+    }
+
+    #[test]
+    fn a_non_player_of_the_player_allegiance_takes_the_pc_row() {
+        let mut npc = entity(EntityKind::Npc, 0x0100_0100);
+        npc.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        // LSB writes its triggerable bit where a mob carries the pet bit.
+        npc.char_flags.pet = true;
+        assert_eq!(
+            name_color_choice(&npc, solo(&[])),
+            NameColorChoice::Row(ncol::PC)
+        );
+
+        let mut claimed = mob(STRANGER_ID);
+        claimed.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        assert_eq!(
+            name_color_choice(&claimed, solo(&[])),
+            NameColorChoice::Row(ncol::CLAIMED_BY_OTHER)
+        );
+
+        let mut charmed = mob(0);
+        charmed.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        charmed.char_flags.charm = true;
+        charmed.char_flags.pet = true;
+        assert_eq!(
+            name_color_choice(&charmed, solo(&[])),
+            NameColorChoice::Row(ncol::MOB)
+        );
+
+        let mut pet = entity(EntityKind::Pet, 0x0200_0009);
+        pet.char_flags.allegiance = PLAYER_ALLEGIANCE;
+        assert_eq!(
+            name_color_choice(&pet, solo(&[])),
+            NameColorChoice::Row(ncol::NPC)
         );
     }
 

@@ -1,0 +1,14 @@
+{
+ "actor": "implement-084c-w685",
+ "recorded": "2026-12-26",
+ "bead": "kuluu-next-f6s0.18.98",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "viewport": "1280x720", "server": "shared xi-trial", "character": "Shadecheck (charid 7)"},
+ "method": "View focal = projection P5 x 192, read with scripts/pair_drive.py ref_preflight (reference_readback moon template), once a second.",
+ "measured": {
+  "focal_outside_event_zone_31": 350.0,
+  "focal_during_cs15_haze_shots": 386.74,
+  "other_shot_values_during_cs15": [350.0, 386.74, 435.58, 487.96, 496.92, 498.96, 505.09, 549.56, 571.76, 590.23, 616.57, 653.06, 865.04]
+ },
+ "conclusion": "The event sets the view focal for each shot. 386.74 (P5 2.0142) is the event's value, not the character's saved zoom. Kuluu read 350 in the same shots (implement-084c-w681), so the Kuluu event camera focal is the defect.",
+ "evidence": ["artifacts/implement-084c-w685/haze/focal-cs15b.log", "artifacts/implement-084c-w685/haze/sheet.png"]
+}

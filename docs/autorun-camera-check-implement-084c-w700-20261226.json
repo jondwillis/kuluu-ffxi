@@ -1,0 +1,15 @@
+{
+ "bead": "kuluu-next-xc79",
+ "date": "2026-12-26",
+ "kuluu": "5434f66d7 (--keyboard Compact2 --timing, shared server)",
+ "reference": "stored runs, artifacts/implement-084c-w662/xc79/runs.json; camera heading eye to look point, see docs/autorun-chase-camera-heading-implement-084c-w698-20261226.md",
+ "method": "East Saru !pos -85 -4.07 -523 116, W and R auto-run, A held 1.05 s; artifacts/implement-084c-w700/xc79/run.py and an.py. Camera heading is the drawn view direction; standing still it equals the direction from camera to player.",
+ "reference_values": {"span_s": 1.026, "off_0.55_0.7_1.0": [75, 68, 56], "camera_0.1_0.3_0.6_0.9_1.2_1.6": [0, 2, 10, 21, 34, 53]},
+ "kuluu_runs": [
+  {"run": 2, "span_s": 1.051, "off": [76, 69, 57], "camera": [0, 2, 10, 22, 35, 54]},
+  {"run": 4, "span_s": 1.066, "off": [74, 66, 55], "camera": [0, 2, 10, 21, 34, 54]},
+  {"run": 1, "span_s": 1.074, "off": [73, 65, 54], "camera": [0, 2, 10, 20, 34, 52], "note": "4 ms over the 1.00 to 1.07 s window"}
+ ],
+ "excluded": "runs 0 and 3 turned for 0.92 and 0.99 s (input timing)",
+ "verdict": "matched: every offset and camera heading in the window is within 3 degrees"
+}

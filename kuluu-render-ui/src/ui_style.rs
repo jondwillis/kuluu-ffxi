@@ -24,6 +24,7 @@ pub const WINDOW_Z: i32 = 20;
 // | (19, 0)  | [`HUD_PANEL_Z`]        | chat line, map boxes, pointer into a command menu |
 // | (19, 1)  | [`hud_pointer_layer`]  | menu pointer into a map box                       |
 // | (19, 2)  | [`party_box_layer`]    | solo, party and alliance boxes                    |
+// | (19, 4)  | [`macro_list_layer`]   | Macro Palette book and set lists                  |
 // | (20, 0)  | [`window_layer`]       | dialog panel, pop-up windows                      |
 // | 21 up    | `WINDOW_Z + n`         | boxes over a window, window pointer, notices      |
 //
@@ -31,8 +32,11 @@ pub const WINDOW_Z: i32 = 20;
 // chat log and the help bar, are reference observations:
 // docs/hud-draw-order-reference-implement-d433-w74-20261225.json. The party box
 // over the menu pointer is one too:
-// docs/menu-weather-reference-check-implement-d433-w86-20261225.json. The other
-// places in the table have no reference observation.
+// docs/menu-weather-reference-check-implement-d433-w86-20261225.json. So is the
+// macro book list over the party box and the target panel:
+// docs/w653-observations-implement-084c-w653-20261226.json. The set list shares
+// that place by its identical shape. The other places in the table have no
+// reference observation.
 
 /// The chat log's layer: one under the HUD panels.
 pub const CHAT_LOG_Z: i32 = WINDOW_Z - 2;
@@ -60,6 +64,12 @@ pub const fn command_menu_layer() -> (GlobalZIndex, ZIndex) {
 /// The layer of the party and alliance boxes.
 pub const fn party_box_layer() -> (GlobalZIndex, ZIndex) {
     (GlobalZIndex(HUD_PANEL_Z), ZIndex(2))
+}
+
+/// The layer of a Macro Palette book or set list: over the party and alliance
+/// boxes and the pointer into them.
+pub const fn macro_list_layer() -> (GlobalZIndex, ZIndex) {
+    (GlobalZIndex(HUD_PANEL_Z), ZIndex(4))
 }
 
 /// The layer of the menu pointer that points into a [`HUD_PANEL_Z`] panel with
@@ -926,6 +936,9 @@ pub mod theme {
     /// The item usage line with no charge left:
     /// docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json.
     pub const TIMER_EMPTY: Color = Color::srgb_u8(255, 166, 143);
+    /// The extdata summary of an item whose rank is at its cap
+    /// (docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json).
+    pub const RANK_CAP: Color = Color::srgb_u8(175, 255, 255);
     /// The Wide Scan tracking arrow on the compass rim.
     pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
     /// The in-range sub-target arrow: the reference's blue-violet, hue about 247 degrees

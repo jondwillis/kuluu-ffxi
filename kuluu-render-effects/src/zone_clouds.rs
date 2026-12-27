@@ -814,6 +814,8 @@ fn tint_from_tracks(
     tint
 }
 
+/// Hides every layer while the weather factor is zero. All of them come from a
+/// `weat/<type>` directory; the sets stay built, so the option acts on the next frame.
 #[allow(clippy::type_complexity)]
 fn drive_zone_clouds(
     time: Res<Time>,
@@ -836,7 +838,13 @@ fn drive_zone_clouds(
         &MeshMaterial3d<FfxiZoneMaterial>,
     )>,
     sky_fx: Option<Res<kuluu_render_gfx::sun_moon::SkyFxOverride>>,
+    (values, cutscene): (
+        Option<Res<kuluu_render_core::config_values::ConfigFieldValues>>,
+        Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
+    ),
 ) {
+    let effects_off =
+        crate::weather_particles::weather_factor_zero(values.as_deref(), cutscene.as_deref());
     let stars_off = sky_fx.is_some_and(|ov| ov.stars);
     let cam_pos = cam_q.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);
     let basis = ffxi_to_bevy_basis();
@@ -848,7 +856,8 @@ fn drive_zone_clouds(
 
     for (mut xf, mut visibility, layer, mat) in &mut clouds {
         let shown = crate::particle_sim::draw_filter::filter_allows(layer.name, layer.name)
-            && !(layer.star && stars_off);
+            && !(layer.star && stars_off)
+            && !effects_off;
         visibility.set_if_neq(if shown {
             Visibility::Inherited
         } else {
@@ -1566,6 +1575,76 @@ mod tests {
         let shares = state.set_shares(&sky);
         assert_eq!(shares.len(), 1);
         assert!((shares[&suny].weight - 0.25).abs() < 1e-6);
+    }
+
+    #[test]
+    fn weather_effects_off_hides_the_weather_sheets_until_it_is_on_or_held() {
+        use crate::weather_particles::WEATHER_EFFECTS;
+        use kuluu_render_core::config_values::ConfigFieldValues;
+        use kuluu_render_core::cutscene_mode::CutsceneMode;
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render_core::vana_time::VanaClock>()
+            .init_resource::<WeatherTransition>()
+            .init_resource::<ZoneCloudState>()
+            .init_resource::<Assets<FfxiZoneMaterial>>()
+            .init_resource::<kuluu_render_gfx::ffxi_zone_material::ZoneMaterialTouched>()
+            .init_resource::<ConfigFieldValues>()
+            .init_resource::<CutsceneMode>()
+            .add_systems(Update, drive_zone_clouds);
+        let layer = |star: bool| CloudLayer {
+            set: *b"fine",
+            placement: CloudPlacement {
+                scale: Vec3::ONE,
+                base_position: Vec3::ZERO,
+                half_xz: 1.0,
+                scale_tracks: [None, None, None],
+            },
+            tfactor_alpha: 1.0,
+            uv_scroll: Vec2::ZERO,
+            yaw: CanopyYaw::default(),
+            spawned_at: 0.0,
+            tracks: CloudColorTracks::default(),
+            name: *b"cld2",
+            star,
+        };
+        let mut spawn = |star: bool| {
+            app.world_mut()
+                .spawn((
+                    layer(star),
+                    Transform::default(),
+                    Visibility::Inherited,
+                    MeshMaterial3d(Handle::<FfxiZoneMaterial>::default()),
+                ))
+                .id()
+        };
+        let weather_sheets = [spawn(false), spawn(true)];
+        // A sheet that no weather set owns carries no `CloudLayer`.
+        let other_sheet = app
+            .world_mut()
+            .spawn((Transform::default(), Visibility::Inherited))
+            .id();
+
+        let mut check = |value: u16, held: bool, want: Visibility| {
+            app.world_mut()
+                .resource_mut::<ConfigFieldValues>()
+                .set(WEATHER_EFFECTS, value);
+            app.world_mut()
+                .resource_mut::<CutsceneMode>()
+                .weather_factor_held = held;
+            app.update();
+            let visibility = |e: Entity| *app.world().get::<Visibility>(e).expect("sheet");
+            for sheet in weather_sheets {
+                assert_eq!(visibility(sheet), want, "option {value}, held {held}");
+            }
+            assert_eq!(visibility(other_sheet), Visibility::Inherited);
+        };
+        check(1, false, Visibility::Inherited);
+        check(0, false, Visibility::Hidden);
+        check(0, true, Visibility::Inherited);
+        check(0, false, Visibility::Hidden);
+        check(1, false, Visibility::Inherited);
     }
 
     // Selbina (248) `fine`: cld1 spins 0.00017453 rad per 60 Hz frame from yaw 0, and

@@ -392,11 +392,22 @@
    "owner_bead": "kuluu-next-s03a",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "linkshell pearl icon on the observer's own plate",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-h2jju",
+   "basis": "reference draws the pearl on its own plate after equipping; Kuluu 5434f66d7 drew none. Cause read in code: the 0x037 linkshell flag and colour were not decoded"
   }
  ]
 }

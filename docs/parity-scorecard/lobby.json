@@ -312,13 +312,12 @@
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1.5",
-   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json",
+   "evidence": "docs/title-config-music-reference-observations-20261224.md (2026-12-26 aspect section); docs/lobby-stage6-kuluu-check-implement-084c-w474-20261225.json; artifacts/implement-084c-w709/title/audio.log",
    "reason_class": "needs-fix",
-   "reason": "Window is 0.95 of the reference height; the four entries are pills and the chosen destination is underlined. Differ: aspect ratio has no consumer (reference: six steps 4:3, 15:9, 15:10, 16:9, 16:10, 5:4, applied at once, shared with Config > Misc. 2); Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
+   "reason": "Window is 0.95 of the reference height, measured with the aspect row still present; the four entries are pills and the chosen destination is underlined. Kuluu intentionally omits the reference's Background Aspect Ratio row (kuluu-next-vxne.91; scored in the config family). Differ: Gamepad and Display do nothing (kuluu-next-f6s0.32.1.5).",
    "identity": "084c-w474-f037a74a7",
    "needs": [
     "kuluu-next-f6s0.32.1.5",
-    "kuluu-next-f6s0.32.1.8",
     "kuluu-next-f6s0.32.1.9",
     "kuluu-next-zqlo.31.128"
    ]
@@ -563,10 +562,10 @@
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
    "status": "different",
    "bead": "kuluu-next-7m8.27.19",
-   "evidence": "Reference half: 2026-12-01 survey-e1c4-xl Slot A round trip (pin 4cb22de, game 30261102_0, baseline; recorded in Bead kuluu-next-7m8.27.13). Kuluu commit 3b8debb8e: artifacts/implement-b978-w50/settings-before.sha, settings-after.sha, settings-load-read.jpg (2026-12-23 implement-b978-w50, local server slot 0).",
+   "evidence": "artifacts/implement-084c-w709/shots/ld2.png, artifacts/implement-084c-w709/shots/r2.png, artifacts/implement-b978-w50/settings-after.sha",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and es*.dat byte for byte and leaves tell history, as the reference does. AUCSORT.DAT and acq.dat are still missing because Kuluu has no store for them (kuluu-next-7m8.27.19).",
-   "identity": "november"
+   "reason": "Kuluu restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl, es*.dat and, on d601a0203, AUCSORT.DAT: after Save, change and Load the 1396-byte file has the saved hash and Body opens in resistance order. acq.dat has a SettingsFile kind (b4a1ec1ea); its live round trip is not checked (recent Tell names).",
+   "identity": "084c-w709-d601a0203"
   },
   {
    "family": "lobby",
@@ -1211,12 +1210,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle exit: view from behind the moogle before the fade to black",
-   "status": "different",
-   "reason": "On 2b0a693c4 the view no longer stays behind the moogle after Exit: chase yaw, pitch, distance, position and heading equal the pre-event values at 4 s and 40 s, facing toward and away from the moogle. Not compared: the reference view behind the moogle for about 1.2 s and then black; needs a paired burst of the exit.",
+   "status": "matched",
+   "reason": "Paired exit: neither client shows a view from behind the moogle. Both fade to black in about 1 s, stay black about 9 s and fade in on the chase camera behind the player, within 10% (reference 9.4 s black, Kuluu 8.8 s).",
    "bead": "kuluu-next-f6s0.32.7.8",
-   "evidence": "artifacts/implement-084c-w677/anc_exit_sheet.png artifacts/implement-084c-w677/anc_after40_kuluu.png; artifacts/implement-084c-w591/anc/",
-   "identity": "084c-w677-2b0a693c4",
-   "reason_class": "needs-fix"
+   "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref.jpg; artifacts/implement-084c-w691/anc_exit_kuluu.jpg",
+   "identity": "084c-w691-102dc2e83"
   },
   {
    "family": "lobby",
@@ -1264,6 +1262,16 @@
    "bead": "kuluu-next-f6s0.32.7.9",
    "evidence": "artifacts/implement-084c-w591/anc/anc8_pair.png",
    "identity": "084c-w591-91c4d761c"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "One paired run: the reference draws the previewed model for about 5 s after the fade in; Kuluu draws the worn model at once.",
+   "bead": "kuluu-next-w97nj",
+   "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref_preview_model.jpg",
+   "identity": "084c-w691-102dc2e83"
   }
  ]
 }

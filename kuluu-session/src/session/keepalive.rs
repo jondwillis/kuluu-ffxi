@@ -259,6 +259,7 @@ struct Keepalive<'a> {
     rubber_band_target: Option<Vec3>,
     last_rubber_band_step: std::time::Instant,
     zone_in_settle_until: std::time::Instant,
+    zone_entry: ZoneEntry,
     cast_in_flight: Option<CastInFlight>,
     server_message: crate::server_message::ServerMessageFetch,
     server_message_request_pending: bool,
@@ -465,6 +466,10 @@ impl<'a> Keepalive<'a> {
         let last_rubber_band_step: std::time::Instant = std::time::Instant::now();
 
         let zone_in_settle_until = std::time::Instant::now() + ZONE_IN_SETTLE;
+        let mut zone_entry = ZoneEntry::default();
+        if ctx.self_pos_seeded {
+            zone_entry.place(ctx.self_pos.pos, std::time::Instant::now());
+        }
 
         // In-flight self action: gates re-issuing another action until `lock_until`,
         // and (for spells) drives the cast bar via Self Cast* events. Optimistic on
@@ -562,6 +567,7 @@ impl<'a> Keepalive<'a> {
             rubber_band_target,
             last_rubber_band_step,
             zone_in_settle_until,
+            zone_entry,
             cast_in_flight,
             server_message,
             server_message_request_pending,
@@ -2110,6 +2116,10 @@ impl<'a> Keepalive<'a> {
             &self.autotranslate_names,
             self.chat_receipts,
         );
+        if sub.opcode == ffxi_proto::map::s2c::LOGIN && self.ctx.self_pos_seeded {
+            self.zone_entry
+                .place(self.ctx.self_pos.pos, std::time::Instant::now());
+        }
 
         // The server sends 0x0E1 only in answer to c2s 0x078,
         // so each nonzero party id answers a Member List request.
@@ -2400,6 +2410,35 @@ fn report_zone_out(event_tx: &EventSender) {
     });
 }
 
+/// How long after a zone-in a move can still come from the zone the player left.
+const ZONE_ENTRY_STALE_MOVES: std::time::Duration = std::time::Duration::from_secs(1);
+/// A move further than this from the zone-in placement, horizontally, came from the zone left.
+/// The viewer takes a server position over its own at the same distance.
+const ZONE_ENTRY_REACH_YALMS: f32 = 5.0;
+
+/// The zone-in placement, until the viewer moves from it. A viewer on a moving lift deck sends its
+/// position on every tick, also while a zone change is under way. Those moves wait in the command
+/// queue and would put the old zone's coordinates over the new placement.
+#[derive(Debug, Default)]
+struct ZoneEntry(Option<(Vec3, std::time::Instant)>);
+
+impl ZoneEntry {
+    fn place(&mut self, at: Vec3, now: std::time::Instant) {
+        self.0 = Some((at, now + ZONE_ENTRY_STALE_MOVES));
+    }
+
+    /// Whether a move to (`x`, `y`) belongs to this zone. The first one that does ends the wait.
+    fn admits(&mut self, x: f32, y: f32, now: std::time::Instant) -> bool {
+        if self.0.as_ref().is_some_and(|(at, until)| {
+            now < *until && (x - at.x).hypot(y - at.y) > ZONE_ENTRY_REACH_YALMS
+        }) {
+            return false;
+        }
+        self.0 = None;
+        true
+    }
+}
+
 #[cfg(test)]
 mod zone_report_tests {
     use std::time::Duration;
@@ -2453,6 +2492,33 @@ mod zone_report_tests {
         let past = now + EXIT_LOGIN_AFTER_LOGOUT;
         assert_eq!(login_pause(Some(now), past), std::time::Duration::ZERO);
         assert_eq!(login_pause(None, now), RECONNECT_LOGIN_PAUSE);
+    }
+}
+
+#[cfg(test)]
+mod zone_entry_tests {
+    use super::*;
+
+    #[test]
+    fn moves_queued_on_the_old_zone_deck_do_not_follow_the_player() {
+        let now = std::time::Instant::now();
+        let placed = Vec3 {
+            x: 120.0,
+            y: -30.0,
+            z: 4.0,
+        };
+        let mut entry = ZoneEntry::default();
+        entry.place(placed, now);
+        assert!(!entry.admits(-56.0, 12.0, now), "the Metalworks deck");
+        assert!(!entry.admits(-56.0, 12.0, now + ZONE_ENTRY_STALE_MOVES / 2));
+        assert!(entry.admits(120.2, -30.0, now));
+        assert!(
+            entry.admits(-56.0, 12.0, now),
+            "the first move here ends it"
+        );
+        entry.place(placed, now);
+        assert!(entry.admits(-56.0, 12.0, now + ZONE_ENTRY_STALE_MOVES));
+        assert!(ZoneEntry::default().admits(-56.0, 12.0, now));
     }
 }
 

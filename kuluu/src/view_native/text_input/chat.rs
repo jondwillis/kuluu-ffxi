@@ -140,6 +140,8 @@ pub(super) fn compose_kind(
         Channel::Party => Ok(4),
         Channel::Shout => Ok(1),
         Channel::Unity => Ok(33),
+        // A Tell is its own command with a recipient, not a chat kind.
+        Channel::Tell => Err(ChatSendUnavailable::Source),
         Channel::Linkshell1 | Channel::Linkshell2 => {
             let source = source.ok_or(ChatSendUnavailable::Source)?;
             let current = snapshot

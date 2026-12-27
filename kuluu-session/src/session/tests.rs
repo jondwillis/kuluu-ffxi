@@ -1437,27 +1437,18 @@ fn baked_zoneline_resolves_bastok_mines_destination() {
     );
 }
 
-const STATIC_TARGID: u16 = 0x123;
 const DYNAMIC_TARGID: u16 = 0x712;
 
 #[test]
 fn equipped_look_is_a_mob_only_with_the_monster_flag() {
+    assert_eq!(classify_char_npc(Some(1), false, true), EntityKind::Mob);
     assert_eq!(
-        classify_char_npc(Some(1), STATIC_TARGID, false, true),
-        EntityKind::Mob
-    );
-    assert_eq!(
-        classify_char_npc(Some(1), STATIC_TARGID, false, false),
+        classify_char_npc(Some(1), false, false),
         EntityKind::Npc,
         "trusts, fellows and plain NPCs have status NORMAL"
     );
     assert_eq!(
-        classify_char_npc(Some(1), DYNAMIC_TARGID, false, false),
-        EntityKind::Npc,
-        "no dynamic-targid shortcut for equipped looks"
-    );
-    assert_eq!(
-        classify_char_npc(Some(1), DYNAMIC_TARGID, true, true),
+        classify_char_npc(Some(1), true, true),
         EntityKind::Npc,
         "an equipped pet of a player was not observed"
     );
@@ -1466,63 +1457,66 @@ fn equipped_look_is_a_mob_only_with_the_monster_flag() {
 #[test]
 fn standard_model_with_monster_flag_is_a_mob() {
     for look in [0u16, 5, 6] {
-        assert_eq!(
-            classify_char_npc(Some(look), STATIC_TARGID, false, true),
-            EntityKind::Mob
-        );
+        assert_eq!(classify_char_npc(Some(look), false, true), EntityKind::Mob);
     }
 }
 
 #[test]
 fn standard_model_without_monster_flag_is_an_npc() {
     for look in [0u16, 5, 6] {
-        assert_eq!(
-            classify_char_npc(Some(look), STATIC_TARGID, false, false),
-            EntityKind::Npc
-        );
+        assert_eq!(classify_char_npc(Some(look), false, false), EntityKind::Npc);
     }
 }
 
+/// A spawned dynamic NPC sends status NORMAL, a dynamic mob UPDATE. A diving mob sends status
+/// NORMAL on an update without a position.
 #[test]
-fn dynamic_targid_mob_is_a_mob_without_monster_flag() {
+fn a_dynamic_entity_takes_its_kind_from_the_monster_flag() {
+    const SPAWN: u8 = 0x0F;
+    const GENERAL_ONLY: u8 = 0x04;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let kind_after = |kinds: &mut _, body: Vec<u8>| {
+        sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, kinds)
+            .into_iter()
+            .find_map(|event| match event {
+                AgentEvent::EntityUpserted { entity, .. } => Some(entity.kind),
+                _ => None,
+            })
+    };
+
+    let mut npc = std::collections::HashMap::new();
     assert_eq!(
-        classify_char_npc(Some(0), DYNAMIC_TARGID, false, false),
-        EntityKind::Mob
+        kind_after(&mut npc, worm_body(SPAWN, 0, 0, 0)),
+        Some(EntityKind::Npc)
+    );
+
+    let mut mob = std::collections::HashMap::new();
+    assert_eq!(
+        kind_after(&mut mob, worm_body(SPAWN, 1, 0, 0)),
+        Some(EntityKind::Mob)
     );
     assert_eq!(
-        classify_char_npc(Some(0), DYNAMIC_TARGID, false, true),
-        EntityKind::Mob
+        kind_after(&mut mob, worm_body(GENERAL_ONLY, 0, 0, 0)),
+        Some(EntityKind::Mob)
     );
 }
 
 #[test]
 fn pc_owned_standard_model_is_a_pet() {
-    assert_eq!(
-        classify_char_npc(Some(0), DYNAMIC_TARGID, true, true),
-        EntityKind::Pet
-    );
+    assert_eq!(classify_char_npc(Some(0), true, true), EntityKind::Pet);
 }
 
 #[test]
 fn chocobo_models_are_npcs_and_furniture_is_other() {
-    assert_eq!(
-        classify_char_npc(Some(7), STATIC_TARGID, false, true),
-        EntityKind::Npc
-    );
-    assert_eq!(
-        classify_char_npc(Some(7), STATIC_TARGID, false, false),
-        EntityKind::Npc
-    );
+    assert_eq!(classify_char_npc(Some(7), false, true), EntityKind::Npc);
+    assert_eq!(classify_char_npc(Some(7), false, false), EntityKind::Npc);
     for door_size in [2u16, 3, 4] {
         assert_eq!(
-            classify_char_npc(Some(door_size), STATIC_TARGID, false, true),
+            classify_char_npc(Some(door_size), false, true),
             EntityKind::Other
         );
     }
-    assert_eq!(
-        classify_char_npc(None, STATIC_TARGID, false, true),
-        EntityKind::Other
-    );
+    assert_eq!(classify_char_npc(None, false, true), EntityKind::Other);
 }
 
 /// A 0x0E CHAR_NPC body crafted exactly as LSB writes it —
@@ -12078,11 +12072,19 @@ fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     };
     assert_eq!(feed(&owned), Some(EntityKind::Pet));
     assert_eq!(feed(&motion), Some(EntityKind::Pet));
+    const GENERAL_ONLY: u8 = 0x04;
     let mut released = owned.clone();
-    released[6] = 4;
+    released[6] = GENERAL_ONLY;
     released[PET_OWNER_FLAGS_OFFSET] &= !PET_OWNED_BY_PC;
-    released[28] |= 1;
-    assert_eq!(feed(&released), Some(EntityKind::Mob));
+    assert_eq!(feed(&released), Some(EntityKind::Npc));
+    let mut charmed = owned.clone();
+    charmed[28] |= 1;
+    assert_eq!(feed(&charmed), Some(EntityKind::Pet));
+    assert_eq!(
+        feed(&released),
+        Some(EntityKind::Mob),
+        "a charmed monster is a monster again when its owner releases it"
+    );
     assert_eq!(feed(&owned), Some(EntityKind::Pet));
     let mut despawn = owned;
     despawn[6] = 0x20;

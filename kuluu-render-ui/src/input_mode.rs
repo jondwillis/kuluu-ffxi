@@ -362,6 +362,8 @@ pub enum ChatComposeChannel {
     Linkshell2,
     Unity,
     Shout,
+    /// Plain lines go to the Tell mode's name, which the client host holds.
+    Tell,
 }
 
 impl ChatComposeChannel {
@@ -373,6 +375,7 @@ impl ChatComposeChannel {
             Self::Linkshell2 => "Linkshell 2",
             Self::Unity => "Unity",
             Self::Shout => "Shout",
+            Self::Tell => "Tell",
         }
     }
     pub const fn command_prefix(self) -> &'static str {
@@ -383,6 +386,7 @@ impl ChatComposeChannel {
             Self::Linkshell2 => "/linkshell2 ",
             Self::Unity => "/unity ",
             Self::Shout => "/shout ",
+            Self::Tell => "/tell ",
         }
     }
 }

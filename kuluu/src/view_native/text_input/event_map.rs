@@ -655,12 +655,13 @@ mod tests {
 
     /// A back-to-back open + marker + close burst (an auto-advancing client produces
     /// exactly this): the sync still ends in World mode, and the placed marker survives
-    /// for the player's later /map ("used by NPCs that help new players and mark your
-    /// maps", research/XiEvents/OpCodes/0x008B.md). Event 503 itself does not pace this
-    /// way — its MESWAIT (0x23) parks between MAP_MARKER and CLOSE_MAP, so retail holds
-    /// the map open over the coupon line until dismissal; pinned by ffxi-event's
-    /// close_map_holds_until_the_player_answers_the_line.
-    /// That retail holds the map open this way is unverified.
+    /// for the player's later /map (the marker operands are in
+    /// docs/bastok-opening-map-observations.md). A VM that parks at MESWAIT (0x23)
+    /// between MAP_MARKER and CLOSE_MAP does not pace this way; ffxi-event's
+    /// close_map_holds_until_the_player_answers_the_line pins that.
+    /// Unverified: that the reference keeps an event-placed marker after the event,
+    /// and holds the map open over such a line. Check: after the Bastok Mines opening
+    /// event on the reference, watch the close, then open /map and look for the marker.
     #[test]
     fn event503_same_tick_open_marker_close_leaves_the_marker_not_the_map() {
         let mut world = world_with_zone(Some(230));

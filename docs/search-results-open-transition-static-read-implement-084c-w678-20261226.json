@@ -1,0 +1,65 @@
+{
+ "actor": "implement-084c-w678",
+ "recorded": "2026-12-26",
+ "bead": "kuluu-next-zdd.7.9",
+ "label": "Search Results open transition: static reading, the stored measurements, and the paired burst that settles it. No client was launched and no code changed.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0"
+ },
+ "certainty_labels": "read = seen in the reference instructions, Kuluu source or a stored record; calculated = derived from read values; inferred = not directly established",
+ "findings": [
+  {
+   "text": "The reference opens the Search Results window with the common menu open call (handler 0x1020bf90, call 0x1015e350) and the same two flags, 0 and 1, as 346 of the other call sites. No special open was seen for this window.",
+   "basis": "read"
+  },
+  {
+   "text": "The common transition is already measured on the main menu, the Target frame and a choice window: 12 game frames, about 400 ms. Frames 0 to 8 are a growing empty panel with an echo, 9 to 11 an oversized empty panel, and the final window appears complete in one frame. Title and rows do not draw before that frame.",
+   "basis": "read (kuluu-next-zqlo.17 record; config scorecard row Window Effect opening presentation, tolerance 400 +/- 70 ms)"
+  },
+  {
+   "text": "That Search Results follows this transition in the reference is inferred from the common open call. The instructions that run the transition were not found; an earlier search for readers of its option also found none.",
+   "basis": "inferred"
+  },
+  {
+   "text": "Kuluu plays the same rule for every menu window in one shared component: 12 steps of 1/30 s, an empty frame, then the window with its content.",
+   "basis": "read (kuluu-render-windows/src/hud/window_effect.rs)"
+  },
+  {
+   "text": "The Kuluu frame that raised this Bead is step 10 of 12: the panel is about 288 high against 245 at rest, a ratio of 1.18, and step 10 draws 1.17. The rest height is the reference one. That step is 0.33 to 0.37 s after the transition starts.",
+   "basis": "calculated"
+  },
+  {
+   "text": "The stored frames do not show a difference. The reference frame was taken 0.30 to 0.56 s after its line was read and the Kuluu frame 0.30 to 0.83 s after its line. A 0.40 s transition ends inside both intervals.",
+   "basis": "calculated from artifacts/implement-084c-w16/sea2.jsonl"
+  }
+ ],
+ "open_question": "Does the time from the result line to the first transition frame, or the transition length for this window, differ between the clients?",
+ "paired_burst": {
+  "setup": "Both clients with --timing (30 FPS), baseline profile, 1280x720, Window Effect ON, same zone, no other window open. Same server, so the same result list.",
+  "steps": [
+   "Start one 30 FPS capture of 4 s: scripts/capture_windows.py on the reference window, scripts/capture_keydrive.py --burst on Kuluu.",
+   "At 0.5 s send /sea all sur (pair_drive.py slash).",
+   "Close with Escape. Take five runs per client.",
+   "Repeat one run per client with Window Effect OFF."
+  ],
+  "read_per_frame": {
+   "T0": "first frame with the text 'Search result:' in the log",
+   "T1": "first frame with any part of the results panel",
+   "T2": "first frame with the title 'Search Results' at full strength",
+   "T3": "first frame with a player row",
+   "size": "panel width and height in each frame from T1 to T3"
+  },
+  "pass_limits": {
+   "T3-T1": "330 to 470 ms in each client",
+   "T2 and T3": "the same frame in each client",
+   "T1-T0": "client medians within 67 ms (two frames)",
+   "effect_off": "T1 = T2 = T3"
+  },
+  "decision": [
+   "All pass: score the row matched; the Kuluu frame was an ordinary transition frame.",
+   "The reference T3-T1 is outside the limit: this window has its own rule. Compare with a main menu burst in the same session before a change to the shared component.",
+   "Only T1-T0 fails: the owner is the time at which the search result opens the window (hud/player_search.rs and the search session events), not the transition."
+  ]
+ }
+}

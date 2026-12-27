@@ -1089,6 +1089,14 @@
     "provider": "lsb"
    },
    "evidence": "docs/quick-commands-observations.json"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.5",
+   "basis": "implement-084c-w696 5434f66d7: Kuluu frames draw mirrored-looking letters; no stored reference frame."
   }
  ]
 }
