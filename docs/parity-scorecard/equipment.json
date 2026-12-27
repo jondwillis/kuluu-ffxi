@@ -247,12 +247,11 @@
   {
    "family": "equipment",
    "scenario": "Equipment window position while an item casts",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu moves the window 130 px right for the Casting Time bar; the reference keeps it in place.",
+   "status": "matched",
+   "reason": "Kuluu 218f6561a 2026-12-26: the window stays in place and the Casting Time bar lies over the Status pane, as in the stored reference frame.",
    "bead": "kuluu-next-k8n6j",
-   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
-   "identity": "d433-w174-shared"
+   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p1",
+   "identity": "d433-w183-stored"
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-d433-w183",
+ "beads": ["kuluu-next-k8n6j", "kuluu-next-ze5qx", "kuluu-next-xoyp0", "kuluu-next-k4y2m"],
+ "identity": {
+  "kuluu": "code 218f6561a, stage30 binary sha256 29300d17e454, baseline, --timing, 1280x720",
+  "reference": "not launched; stored reference halves for pin 4cb22de1 (w174, w172, w170, w177 records)",
+  "server": "shared xi-trial; local slot 0 (--why weather --zones 111 --from trial) for the banner; Surveythrn (charid 14); Mac mini with another pair and builds"
+ },
+ "evidence_dir": "artifacts/implement-d433-w183",
+ "casting_time_pane": {
+  "bead": "kuluu-next-k8n6j",
+  "equipment_open_item_cast": "East Sarutabaruta, /item \"Warp Ring\" <me>: Status pane stays at x 16 at 18% and 40%; the Casting Time bar lies over its top edge, as in artifacts/implement-d433-w174/u1_ref.png. Frames p1/cast1_kuluu.png, cast2_kuluu.png",
+  "no_window": "pane box about 16,47 to 144,73 (p1/nowin_kuluu.png)",
+  "items_open": "Items window does not shift; bar lies over the list top (p1/items_pre_kuluu.png, items_cast_kuluu.png)",
+  "deviations": "The no-window and Items casts are spells (Reraise III, Protectra V), not items: the inventory was full. The Warp Ring cast was not interrupted by the move and warped the character home.",
+  "result": "matched"
+ },
+ "arrival_floor_reach": {
+  "bead": "kuluu-next-ze5qx",
+  "method": "stand at x+8 height -10, then !pos with zone argument 50; read published_self_pose after arrival and 5 s later",
+  "heights_sent_to_shown": [["20 2 152", 1.289], ["20 2.075 152", 1.289], ["20 2.12 152", 3.363], ["22 2.77 -106", 2.0], ["22 2.88 -106", 3.363]],
+  "reference_rule": "docs/silver-sea-floor-choice-paired-implement-d433-w172-20261226.json",
+  "observations": "The first read of 20 2 152 showed 2.0 before the placement settled to 1.289. A !pos without the zone argument inside zone 50 kept the sent height exactly and was not used.",
+  "regression": "Player stands on the visible floor after !zone 246, 248 and 231, and after the Mog House exit to Southern San d'Oria (p2/z246, z248, z231, mh_out)",
+  "bonus_spot": "not run",
+  "result": "matched"
+ },
+ "vertical_face_footprint": {
+  "bead": "kuluu-next-xoyp0",
+  "method": "Raise 12 by !exec injectActionPacket on the Kuluu character, camera yaw -4.712 pitch 0.359 distance 4 focal 350, key-drive frames; compared by eye with artifacts/implement-d433-w170/drape/step3 and flat",
+  "step": "Northern San d'Oria -11.8 0 42.2: the 0.5 yalm riser is dark before the cast and lit during it, as in the reference (p3/step)",
+  "gate_door": "West Ronfaure -133.44 -62 272.85: a tall lit column runs from the floor up the gate door beside the actor, about x 700 to 900 of 1280, as in reference frame flat/ref/f000177.jpg (p3/flat)",
+  "other": "No light seen on the underside of the door beam. No z-fighting in two frames 0.5 s apart. The ground disc is unchanged in outline. Lit pixel counts not measured.",
+  "frame_cost": "not measured: a build ran on the host (6 rustc processes, 0 idle cores) during the perf casts",
+  "result": "matched"
+ },
+ "cloth_bind_pose": {
+  "bead": "kuluu-next-k4y2m",
+  "method": "KULUU_CLOTH_DUMP, Beaucedine banner 17232231 at -247.9 -79.7 260.2, setStatus 2 then 0",
+  "spawns": 3,
+  "first_line": "strength 0, wind (0, 0, 0), zero normals in all 3",
+  "next_line_wind": [0.4275549, 0.0000001, 0.9039894],
+  "next_line_delay_s": [0.055, 0.046, 0.058],
+  "at_rest": "The banner hangs from its bar and moves between two frames (p4/rest1_kuluu.png, rest2_kuluu.png)",
+  "dump": "p4/cloth.txt",
+  "result": "passed; no scorecard row"
+ },
+ "state_left": "Surveythrn restored to zone 100 (-440, -50.064, 405), not in the Mog House, ring unequipped, Warp Ring extdata restored; Reraise and Protect removed; local server released"
+}
