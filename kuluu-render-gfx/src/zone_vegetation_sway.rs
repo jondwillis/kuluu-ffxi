@@ -53,6 +53,9 @@ pub struct VegetationSway {
     phase: f32,
     curve: Option<usize>,
     rng: u32,
+    /// The material and blend factor last written, so an unchanged factor costs no
+    /// asset lookup. Each swaying placement owns its material.
+    written: Option<(AssetId<FfxiZoneMaterial>, f32)>,
 }
 
 impl VegetationSway {
@@ -62,6 +65,7 @@ impl VegetationSway {
             phase: 0.0,
             curve: None,
             rng: seed | 1,
+            written: None,
         };
         s.phase = (s.next_rand() % PHASE_PERIOD as u32) as f32;
         s
@@ -197,12 +201,17 @@ fn drive_vegetation_sway(
             .and_then(|i| curves.tracks.get(i))
             .map(|track| track.sample(sway.phase / PHASE_PERIOD));
         let factor = blend_factor(sample);
+        let id = mat.0.id();
+        if sway.written == Some((id, factor)) {
+            continue;
+        }
         // get_mut_untracked: the factor reaches the GPU through the persistent uv buffer.
-        if let Some(material) = materials.get_mut_untracked(&mat.0) {
+        if let Some(material) = materials.get_mut_untracked(id) {
             if material.uv_offset.z != factor {
                 material.uv_offset.z = factor;
-                touched.mark(mat.0.id());
+                touched.mark(id);
             }
+            sway.written = Some((id, factor));
         }
     }
 }
@@ -225,6 +234,51 @@ impl Plugin for ZoneVegetationSwayPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unchanged_blend_factor_leaves_the_materials_untouched() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SwayCurves>()
+            .init_resource::<ZoneMaterialTouched>()
+            .init_resource::<Assets<FfxiZoneMaterial>>()
+            .add_systems(Update, drive_vegetation_sway);
+        let material = app
+            .world_mut()
+            .resource_mut::<Assets<FfxiZoneMaterial>>()
+            .add(FfxiZoneMaterial::new(
+                None,
+                crate::skinned_ffxi_material::FfxiMaterialFlags { flags: Vec4::ZERO },
+                Vec4::ONE,
+                Vec4::new(0.0, 0.0, 0.5, 0.0),
+                AlphaMode::Opaque,
+                crate::ffxi_zone_material::FfxiZoneMaterialKey::default(),
+            ));
+        app.world_mut()
+            .spawn((VegetationSway::new(1), MeshMaterial3d(material.clone())));
+
+        app.update();
+        let written = app
+            .world()
+            .resource::<Assets<FfxiZoneMaterial>>()
+            .get(&material)
+            .unwrap()
+            .uv_offset
+            .z;
+        assert_eq!(written, 0.0);
+
+        let tick = app
+            .world()
+            .resource_ref::<Assets<FfxiZoneMaterial>>()
+            .last_changed();
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource_ref::<Assets<FfxiZoneMaterial>>()
+                .last_changed(),
+            tick
+        );
+    }
 
     #[test]
     fn rest_pose_is_the_full_stream_and_no_curve_is_base() {
