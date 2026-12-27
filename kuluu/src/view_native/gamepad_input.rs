@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use bevy::ecs::system::SystemParam;
 use bevy::input::gamepad::{Gamepad, GamepadConnectionEvent};
-use bevy::input::keyboard::KeyboardInput;
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -576,9 +576,9 @@ pub(super) fn emit_pad_key(
     let Some(key_code) = bound_key(bindings, action) else {
         return;
     };
-    let Some(logical_key) = kuluu_render::keybinds::logical_key_for(key_code) else {
-        return;
-    };
+    // A key outside the navigable set, such as the menu key, still routes by its code.
+    let logical_key = kuluu_render::keybinds::logical_key_for(key_code)
+        .unwrap_or(Key::Unidentified(NativeKey::Unidentified));
     writer.write(PadKeyEvent(KeyboardInput {
         key_code,
         logical_key,
@@ -1048,6 +1048,23 @@ mod tests {
             pad_action_effect(PadAction::MainMenu, false),
             PadEffect::default()
         );
+    }
+
+    #[test]
+    fn the_main_menu_button_sends_the_menu_key_to_an_open_root_menu() {
+        let (mut app, pad) = ko_app(100);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render::MenuStack::root());
+        let menu_key = bound_key(app.world().resource::<Bindings>(), Action::OpenMenu)
+            .expect("the menu opens on a plain key");
+        let button = app
+            .world()
+            .resource::<PadBindings>()
+            .iter()
+            .find(|(bound, _)| *bound == PadAction::MainMenu)
+            .unwrap()
+            .1;
+        assert_eq!(tap(&mut app, pad, button), [menu_key]);
     }
 
     #[test]
