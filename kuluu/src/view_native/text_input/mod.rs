@@ -1138,7 +1138,7 @@ fn nearest_of(
     let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
     let no_order = Default::default();
     crate::view_native::target_selection::nearest::nearest_in_view(
-        &scene_state.snapshot,
+        scene_state,
         slash_writers.actor_order.as_deref().unwrap_or(&no_order),
         candidates,
         camera,

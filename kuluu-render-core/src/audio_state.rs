@@ -167,6 +167,11 @@ impl SystemSfxTable {
     }
 }
 
+/// `/battlebgm`: battle music starts only from the player's own engagement. While it
+/// is off, a party-claimed monster in reach starts it too.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct BattleMusicSelfOnly(pub bool);
+
 #[derive(Resource, Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
 pub struct AudioMuteState {
     pub bgm: bool,

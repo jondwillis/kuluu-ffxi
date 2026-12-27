@@ -2651,6 +2651,15 @@
     "provider": "client-local"
    },
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+  },
+  {
+   "family": "config",
+   "scenario": "/emotetrust effect",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.20",
+   "basis": "No reference reader of the flag besides the command handler; no local effect to observe",
+   "reachability": "Unreachable locally: needs server-side alter ego emote behaviour, which LSB does not provide as far as read"
   }
  ]
 }

@@ -135,6 +135,16 @@
    "evidence": "docs/trust-mog-house-paired-observations-survey-a0a0-w50-20261204.json; artifacts/survey-a0a0-w50/ (git-ignored)",
    "identity": "november",
    "reason": "Same silent removal, '=== Area: Mog House 2F ===' line, Solo party row and no model in both; Kuluu does not gate the call. Label: lock server GM command."
+  },
+  {
+   "family": "trust",
+   "scenario": "/hidetrust on: another player's alter ego, West Ronfaure",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference stops drawing the other player's alter ego and keeps its own. Kuluu 2f425ea6d still draws it. Consumer ef38e2c13 is committed uncompiled.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/implement-084c-w762/c2 (before), artifacts/implement-084c-w762/hidetrust-on/pair_ref.png, artifacts/implement-084c-w762/hidetrust-on2/pair_kuluu.png",
+   "identity": "november"
   }
  ]
 }

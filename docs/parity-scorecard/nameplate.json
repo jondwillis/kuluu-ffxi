@@ -494,6 +494,15 @@
    "bead": "kuluu-next-mthoy",
    "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Player nameplate behind a tree trunk is covered by it, West Ronfaure",
+   "status": "matched",
+   "reason": "Both depth-test the nameplate against the trunk. Reference: a player fully behind the trunk shows no plate. Kuluu: a trunk covers part of an alter ego plate.",
+   "bead": "kuluu-next-ptu4.22",
+   "evidence": "artifacts/implement-084c-w762/tree1/pair_ref.png, artifacts/implement-084c-w762/hidetrust-on2/pair_kuluu.png",
+   "identity": "november"
   }
  ]
 }

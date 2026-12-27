@@ -124,14 +124,14 @@ pub(crate) fn apply_target_request_system(
                     let snapshot = &state.snapshot;
                     let drawn = nearest::drawn_from(camera, cam_t);
                     let next = tab_cycle_step(
-                        &snapshot.entities,
+                        &state.cursor_ignores.filter(snapshot),
                         snapshot.self_char_id,
                         target.id,
                         &CycleCamera::new(cam_t, focal, &drawn),
                         *direction,
                         || {
                             nearest::nearest_in_view(
-                                snapshot,
+                                &state,
                                 &actor_order,
                                 nearest::Candidates::Everyone,
                                 camera,
@@ -147,14 +147,7 @@ pub(crate) fn apply_target_request_system(
             TargetRequest::Nearest(pick) => {
                 let camera = cam_q.single().ok();
                 let order = order.as_deref().cloned().unwrap_or_default();
-                apply_nearest(
-                    *pick,
-                    &state.snapshot,
-                    &actor_order,
-                    &order,
-                    &mut target,
-                    camera,
-                );
+                apply_nearest(*pick, &state, &actor_order, &order, &mut target, camera);
             }
             TargetRequest::DpadStep(step) => {
                 if let (Ok((camera, cam_t)), Some(self_id)) =
@@ -165,7 +158,7 @@ pub(crate) fn apply_target_request_system(
                     let unfiltered = |_: Vec3| true;
                     let key_camera = CycleCamera::new(cam_t, focal, &unfiltered);
                     let line = super::super::dpad_target::on_screen_targets(
-                        &state.snapshot.entities,
+                        &state.cursor_ignores.filter(&state.snapshot),
                         Some(self_id),
                         |p| camera.world_to_ndc(&cam_global, p),
                         |p| key_camera.key(p),
@@ -250,23 +243,18 @@ pub(crate) fn apply_sub_target_start_system(
 /// with no match leaves the current target unchanged.
 fn apply_nearest(
     pick: NearestPick,
-    snapshot: &kuluu_snapshot::SceneSnapshot,
+    state: &SceneState,
     actor_order: &ActorOrder,
     order: &PartyRowOrder,
     target: &mut Target,
     camera: Option<(&Camera, &Transform)>,
 ) {
+    let snapshot = &state.snapshot;
     let picked = match pick {
         NearestPick::PartyRow(row) => drawn_party_rows(snapshot, order).get(row).copied(),
         NearestPick::SelfActor => snapshot.self_char_id,
         NearestPick::NearestNpc => camera.and_then(|(camera, cam_t)| {
-            nearest::nearest_in_view(
-                snapshot,
-                actor_order,
-                nearest::Candidates::F8,
-                camera,
-                cam_t,
-            )
+            nearest::nearest_in_view(state, actor_order, nearest::Candidates::F8, camera, cam_t)
         }),
         NearestPick::NearestPartyMember => camera.and_then(|(camera, cam_t)| {
             let self_id = snapshot.self_char_id?;
@@ -282,7 +270,7 @@ fn apply_nearest(
         }
         NearestPick::Enter => camera.and_then(|(camera, cam_t)| {
             nearest::nearest_in_view(
-                snapshot,
+                state,
                 actor_order,
                 nearest::Candidates::Everyone,
                 camera,
