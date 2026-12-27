@@ -4678,12 +4678,15 @@
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w52)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable"
    },
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json"
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json",
+   "scorecard_rows": [
+    "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player"
+   ]
   },
   {
    "family": "world-render",
@@ -5102,6 +5105,17 @@
    "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
    "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle: idle loop of mount ids other than tiger, morbol and fenrir",
+   "basis": "2026-12-27 survey-b64a-w52 paired ids 3, 8 and 10 only",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "residual_of": "world-render: Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
+   "reachability": "Two --timing clients, !addallmounts, /mount <name> (restore chars.keyitems), burst_capture.py 15 s, fold frame differences for the period",
+   "confidence": "exists"
   }
  ]
 }

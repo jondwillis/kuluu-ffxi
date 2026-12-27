@@ -12097,6 +12097,15 @@
    "bead": "kuluu-next-fk50.218",
    "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
+   "status": "matched",
+   "reason": "2026-12-27 paired, --timing: tiger, morbol and fenrir idle loops play on own and remote mounts in both; periods within 7% (2.02/2.02, 1.95/2.08, 1.50/1.56 s).",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/mount/",
+   "identity": "november"
   }
  ]
 }

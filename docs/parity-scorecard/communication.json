@@ -2072,6 +2072,16 @@
    "bead": "kuluu-next-1yjl.134",
    "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
    "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member name colour by party state (none, in a party, party leader)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27 paired: reference white for no party, cyan in a party, yellow party leader; Kuluu fec83f0f7 white for all, cursor row yellow.",
+   "bead": "kuluu-next-mwmc.9",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/ls/",
+   "identity": "november"
   }
  ]
 }
