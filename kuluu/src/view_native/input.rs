@@ -2156,9 +2156,12 @@ pub fn dispatch_movement_system(
         &[]
     };
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
-    let pitch_up = camera_keys
-        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
-    let pitch_down = camera_keys
+    // The party-row cursor takes the up and down keys.
+    let pitch_keys =
+        camera_keys && !crate::view_native::target_selection::party_cursor::is_up(&mode);
+    let pitch_up =
+        pitch_keys && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
+    let pitch_down = pitch_keys
         && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchDown, keys, reel_only);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     // The right stick shares the camera keys' axis choices: stick right acts as the right key and

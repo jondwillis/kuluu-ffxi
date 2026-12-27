@@ -192,6 +192,7 @@ fn sub_target_json(
         "candidate": st.candidate,
         "candidate_name": entity.and_then(|e| e.name.clone()),
         "typed_spell": st.typed_spell,
+        "party_row_member": st.party.as_ref().and_then(|cursor| cursor.member()),
     }))
 }
 

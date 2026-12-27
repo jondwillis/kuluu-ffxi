@@ -8,7 +8,7 @@ use crate::view_native::AppPhase;
 
 use super::actor_order::{self, ActorOrder};
 use super::model::TargetRequest;
-use super::{ground_target, input as selection_input, sub_target};
+use super::{ground_target, input as selection_input, party_cursor, sub_target};
 
 /// The target selection stages, ordered after world input mapping and before
 /// text input, command dispatch, and the target HUD. Text input reads the
@@ -32,6 +32,14 @@ pub struct TargetSelectionPlugin;
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActorOrder>()
+            .init_resource::<party_cursor::PartyCursorConfirms>()
+            .add_systems(
+                Update,
+                party_cursor::party_cursor_rows_system
+                    .after(input::handle_input_system)
+                    .before(text_input::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
             .add_message::<TargetRequest>()
             .add_message::<kuluu_render::hud::chat_panel::DismissLogRow>()
             .configure_sets(

@@ -85,6 +85,12 @@ fn refuse_under_costume(c: &SlashCtx) -> Option<SlashOutcome> {
 const CURRENT_TARGET_TOKEN: &str = "<t>";
 const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
+/// The `<stpt>` and `<stal>` masks. These two move a cursor on the party rows.
+pub(crate) const STPT_FLAGS: TargetFlags =
+    TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY);
+pub(crate) const STAL_FLAGS: TargetFlags =
+    TargetFlags(TargetFlags::SELF | TargetFlags::PLAYER_PARTY | TargetFlags::PLAYER_ALLIANCE);
+
 /// The reference's sub-target tokens: the bare form opens the cursor on the action's
 /// own TARGETTYPE mask, the suffixed forms narrow the candidate set.
 const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
@@ -99,21 +105,8 @@ const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
         ),
     ),
     ("<stnpc>", Some(STNPC_FLAGS.0)),
-    (
-        "<stpt>",
-        Some(
-            ffxi_vocab::valid_target::TargetFlags::SELF
-                | ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY,
-        ),
-    ),
-    (
-        "<stal>",
-        Some(
-            ffxi_vocab::valid_target::TargetFlags::SELF
-                | ffxi_vocab::valid_target::TargetFlags::PLAYER_PARTY
-                | ffxi_vocab::valid_target::TargetFlags::PLAYER_ALLIANCE,
-        ),
-    ),
+    ("<stpt>", Some(STPT_FLAGS.0)),
+    ("<stal>", Some(STAL_FLAGS.0)),
 ];
 /// The candidate filter of a sub-target token in any case, such as `<stnpc>`.
 /// `None` for any other word.

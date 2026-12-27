@@ -1,5 +1,6 @@
 use super::phrase_picker::PhrasePicker;
 use super::*;
+use crate::view_native::target_selection::party_cursor;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 use std::collections::VecDeque;
@@ -39,6 +40,7 @@ impl Plugin for MacroExecutionPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MacroRun>()
+            .init_resource::<party_cursor::PartyCursorConfirms>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroLibrary>()
             .add_systems(
@@ -357,6 +359,9 @@ fn confirm_macro_list(
 pub struct MacroRun {
     lines: VecDeque<String>,
     resume_at: Option<Instant>,
+    /// The party-row confirm count when a line opened that cursor. The later
+    /// lines wait for the cursor to close and run only if the count moved.
+    held_at: Option<u32>,
 }
 
 impl MacroRun {
@@ -367,6 +372,7 @@ impl MacroRun {
             .cloned()
             .collect();
         self.resume_at = None;
+        self.held_at = None;
     }
 
     /// The next line to run now, or `None` while waiting or done. A `/wait N`
@@ -541,6 +547,15 @@ pub(super) fn macro_run_system(
     mut outcomes: FeatureOutcomes,
     mut run: ResMut<MacroRun>,
 ) {
+    if let Some(at) = run.held_at {
+        if party_cursor::is_up(&mode) {
+            return;
+        }
+        run.held_at = None;
+        if party_cursor::confirms(&slash_writers) == at {
+            run.lines.clear();
+        }
+    }
     if run.lines.is_empty() || matches!(*mode, InputMode::Chat(_)) {
         return;
     }
@@ -576,6 +591,10 @@ pub(super) fn macro_run_system(
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
+            if party_cursor::is_up(&mode) {
+                run.held_at = Some(party_cursor::confirms(&slash_writers));
+                return;
+            }
             if !macro_runs_over(&mode) {
                 run.lines.clear();
                 return;

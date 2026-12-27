@@ -44,6 +44,7 @@ use super::{
     KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
+use crate::view_native::target_selection::party_cursor;
 use kuluu_session::state::AgentCommand;
 
 /// Selects send-time token expansion and the sub-target hold. Without it,
@@ -131,7 +132,12 @@ fn held_line_key(
             state.candidate = sub_target::initial_candidate(flags, None, ents);
         }
     }
-    if bindings.matches_logical(Action::CycleTarget, key) {
+    if let Some(cursor) = state.party.as_mut() {
+        if party_cursor::row_key(key, shift, bindings, cursor) {
+            return HeldKey::Stay;
+        }
+    }
+    if state.party.is_none() && bindings.matches_logical(Action::CycleTarget, key) {
         let others: Vec<_> = ents.iter().filter(|e| !e.is_self).copied().collect();
         let pool = if others.iter().any(|e| sub_target::entity_valid(flags, e)) {
             &others[..]
@@ -147,7 +153,11 @@ fn held_line_key(
     if bindings.matches_logical(Action::NavConfirm, key)
         || bindings.matches_logical(Action::ConfirmAction, key)
     {
-        return state.candidate.map_or(HeldKey::Stay, HeldKey::Confirm);
+        let picked = match &state.party {
+            Some(cursor) => cursor.member(),
+            None => state.candidate,
+        };
+        return picked.map_or(HeldKey::Stay, HeldKey::Confirm);
     }
     HeldKey::Stay
 }
@@ -229,6 +239,13 @@ fn held_line_pick_system(
                 return;
             }
             HeldKey::Confirm(id) => {
+                if let Some(count) = slash_writers
+                    .party_confirms
+                    .as_deref_mut()
+                    .filter(|_| state.party.is_some())
+                {
+                    count.0 += 1;
+                }
                 let Some(line) = slash_writers.text_tokens.as_deref_mut().and_then(|tokens| {
                     tokens.pick = Some(id);
                     tokens.last_sub_target = Some((scene_state.snapshot.zone_id, id));

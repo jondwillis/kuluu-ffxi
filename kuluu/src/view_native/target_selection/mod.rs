@@ -6,6 +6,7 @@ pub mod ground_target;
 pub mod input;
 pub mod model;
 pub mod nearest;
+pub mod party_cursor;
 pub mod plugin;
 pub mod sub_target;
 
