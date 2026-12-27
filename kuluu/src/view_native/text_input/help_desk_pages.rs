@@ -13,9 +13,13 @@
 //! reference result was not observed. Cancel in the support tree moves the cursor to Return, and
 //! Return leaves the tree in one step (docs/help-desk-paired-observations-20261201.json).
 //!
-//! The Config rows follow the config word the page showed when it opened: the
-//! rows stay as they were until the menu is entered again
-//! (docs/help-desk-mentor-primer-observations-20261221.json). Enable and
+//! The mentor rows follow the config word the page showed when it opened: they
+//! stay as they were until the menu is entered again
+//! (docs/help-desk-mentor-primer-observations-20261221.json). The Cancel row
+//! follows the live word, so it greys on the open page when the server's answer
+//! arrives
+//! (docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json).
+//! Enable and
 //! Disable send c2s 0x0DC for the mentor flag; Cancel asks its question in the
 //! shared Yes | No window and sends 0x0DC only on Yes. Mentor Search pushes
 //! the shared Search window and sends a World player search.
@@ -153,8 +157,9 @@ impl HelpDeskData {
 }
 
 /// The Config menu's view of the config word and its Cancel question cursor
-/// (0 Yes, 1 No). The word is read when the page opens and stays until the
-/// menu is entered again; the shared Yes | No window draws the open question.
+/// (0 Yes, 1 No). The word is read when the page opens; only its New
+/// Adventurer bit follows the server afterwards. The shared Yes | No window
+/// draws the open question.
 #[derive(Resource, Default)]
 pub struct HelpDeskConfig {
     word: Option<u32>,
@@ -695,6 +700,15 @@ fn publish_pages(
     } else if !on_config && config.on_page {
         *config = HelpDeskConfig::default();
     }
+    let live = scene
+        .as_deref()
+        .and_then(|scene| scene.snapshot.config_word);
+    if let (Some(word), Some(live)) = (config.word, live) {
+        let followed = (word & !NEW_ADVENTURER_CANCELED) | (live & NEW_ADVENTURER_CANCELED);
+        if followed != word {
+            config.word = Some(followed);
+        }
+    }
     let mut pages = data.primer.as_ref().map(primer_pages).unwrap_or_default();
     if let (Some(tree), Some(go_back), Some(return_)) =
         (&data.support, &data.go_back, &data.return_)
@@ -1125,6 +1139,51 @@ mod tests {
         press(&mut app, 2);
         assert!(rx.try_recv().is_err());
         assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+    }
+
+    #[test]
+    fn the_cancel_row_greys_on_the_open_page_when_the_server_word_arrives() {
+        let (mut app, mut rx) = config_app(0x0900_8004);
+        app.init_resource::<HelpDeskListPages>()
+            .init_resource::<SceneState>()
+            .add_systems(
+                Update,
+                publish_pages
+                    .before(apply_config_action)
+                    .before(send_cancel_request),
+            );
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish_presented(
+                MenuRoute::HelpDesk,
+                OWNER,
+                MenuPageId::ROOT,
+                content(vec![row(0, "Q&A", MenuRowAction::ReadOnly)]),
+            )
+            .unwrap();
+        let enabled = |app: &App| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::HelpDesk, CONFIG_PAGE)
+                .unwrap()
+                .rows
+                .iter()
+                .map(|row| row.enabled)
+                .collect::<Vec<_>>()
+        };
+        app.update();
+        assert_eq!(enabled(&app), [true, false, true]);
+        // The server's word after Yes: canceled, with an active mentor bit that
+        // the open page does not take.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .config_word = Some(0x0F00_8004);
+        app.update();
+        assert_eq!(enabled(&app), [true, false, false]);
+        press(&mut app, 2);
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]
