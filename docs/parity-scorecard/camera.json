@@ -516,10 +516,10 @@
    "scenario": "Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference pitch 0.138 (after zone-in -0.331); Kuluu 0.359.",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Focal 350 both. Reference eye settles (-270,-5.94,-380), Kuluu (-271,-8.41,-380); same look point height -6.91.",
    "bead": "kuluu-next-fk50.221",
-   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_258_camera",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/rala/",
+   "identity": "d433-w259-e5344e35b"
   }
  ]
 }

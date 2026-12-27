@@ -759,6 +759,15 @@
    "bead": "kuluu-next-f6s0.111",
    "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
    "identity": "survey-b64a-w18-176b6a6db"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone music on arrival across a stratified zone sample",
+   "status": "matched",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1 with the silent sound log: every visited runsheet zone opens the same track in both, and none in both.",
+   "bead": "kuluu-next-f6s0.123",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/music/",
+   "identity": "d433-w259-e5344e35b"
   }
  ]
 }
