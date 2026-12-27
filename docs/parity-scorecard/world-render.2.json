@@ -10982,12 +10982,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bc9a25b94, 2026-12-26: the 1enq crest darkens green equally at its own draw (reference -6.2, Kuluu -6.6 with the canopy hidden). The reference then draws the cloud canopy over it and Kuluu draws it over the canopy, so the final frame differs (w733: reference -1.67, Kuluu -7.38). Fix 91ff8da48 is uncompiled and not checked live.",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: the canopy draws over the 1enq crest. The crest changes the final frame by 0 to 1 green level (25 to 39 with the canopy hidden); the stored reference gives about 1.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/yahse/; docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/water/",
+   "identity": "d433-w192-67d49150a"
   },
   {
    "family": "world-render",
@@ -11820,12 +11819,11 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes cliff view: shallow water colour and caustic lines in sunshine",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Shallow box Kuluu/reference 0.84 (5c889a81d) and 0.76 (the build before it): Kuluu water is grey-green, the reference bright turquoise.",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: caustic net present; shallow box over the stored reference 1.00/1.00/1.02, sea 0.99/0.98/1.01.",
    "bead": "kuluu-next-cvscq",
-   "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
-   "identity": "d433-w179-5c889a81d"
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/water/",
+   "identity": "d433-w192-67d49150a"
   },
   {
    "family": "world-render",

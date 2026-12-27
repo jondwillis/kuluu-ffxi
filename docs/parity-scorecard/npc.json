@@ -4953,12 +4953,11 @@
   {
    "family": "npc",
    "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Status 0x22 musicians: reference plays sf1/sh1 on slots 0-1 only; Kuluu shows idl0-2 for 40-67 ms first and keeps idl2 on slot 2. Visible pose agrees by eye.",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: sf1/sh1 on slots 0-1 only from the first layer, no idle, on two zone-ins, as the recorded reference.",
    "bead": "kuluu-next-uwpkc",
-   "evidence": "docs/seated-status-npc-first-motion-paired-implement-d433-w178-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/seated/",
+   "identity": "d433-w192-67d49150a"
   },
   {
    "family": "npc",
