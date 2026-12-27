@@ -103,6 +103,23 @@ class EntityTest(unittest.TestCase):
                 e = self.read({"type": actor_type, "npc_model": 0x9123})
                 self.assertEqual(e["model"], {"race": None, "look": [0x123]})
 
+    def test_pc_slot_words_lose_their_slot_tags(self):
+        e = self.read({"type": 0, "race": 1, "look": [0, 8200, 12288, 16384, 20480, 24576, 28734, 32778]})
+        self.assertEqual(e["model"], {"race": 1, "look": [0, 8, 0, 0, 0, 0, 62, 10]})
+        e = self.read({"type": 0, "race": 1, "look": [4150, 0x3001]})
+        self.assertEqual(e["model"]["look"], [54, 0x3001])
+
+    def test_kuluu_entity_height_is_the_drawn_height_in_game_coordinates(self):
+        entities = {"status": "ok", "entities": [{"id": 1, "pos": {"x": 1.0, "y": 2.0, "z": 0.0}},
+                                                 {"id": 2, "pos": {"x": 3.0, "y": 4.0, "z": 0.0}}]}
+        draws = {"status": "ok", "actors": [{"id": 1, "pos": {"x": 1.0, "y": -22.68, "z": -2.0}}]}
+        rows = ps.kuluu_entities(lambda name, **kw: {"entities": entities, "model_draws": draws}[name])
+        self.assertEqual([r["pos"] for r in rows], [{"x": 1.0, "y": 2.0, "z": 22.68},
+                                                    {"x": 3.0, "y": 4.0, "z": None}])
+        old = {"status": "unknown"}
+        rows = ps.kuluu_entities(lambda name, **kw: {"entities": entities, "model_draws": old}[name])
+        self.assertEqual(rows[0]["pos"]["z"], "not_modelled")
+
     def test_missing_or_uninitialised_model_stays_unknown(self):
         for extra in ({"type": 2}, {"type": 7}, {"type": 6, "npc_model": 0}):
             with self.subTest(extra=extra):

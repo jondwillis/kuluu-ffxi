@@ -38,6 +38,11 @@ reads every focusable window with its cursor row (from 0), row text and row coun
 unchecked live. A reference build with no menu layout falls back to the control port `state` menu
 name: one level with row, label and length None.
 
+`model.look` holds bare model ids; the reference adapter removes each PC slot word's tag. `pos.x` and `pos.y`
+are the horizontal position. `pos.z` is the height of the drawn actor in game coordinates, positive down: the
+reference reads the actor's local position, and Kuluu its rendered Transform (model_draws query). Kuluu's z is
+null for an entity with no drawn actor, and "not_modelled" from a client without that query.
+
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
 `entities`, `chat_log` and `config` (impl Bead kuluu-next-j48h). `anim` is the base idle motion tag (Animations[0]), not the
@@ -146,6 +151,16 @@ def _pos(raw):
 
 # --- reference adapter ----------------------------------------------------------------------------
 
+def bare_look(words):
+    """PC slot model ids from the reference's look words, which tag slot n (from 0) with (n + 1) * 0x1000.
+
+    A word without its slot's tag passes through, so an unexpected word shows as a difference.
+    """
+    if not isinstance(words, list):
+        return words
+    return [w - (n + 1) * 0x1000 if type(w) is int and w >> 12 == n + 1 else w for n, w in enumerate(words)]
+
+
 def ref_entities(call):
     """`call(cmd, args)` is the reference control port call."""
     rows = call("entities", {"radius": ENTITY_RADIUS, "limit": ENTITY_LIMIT}) or []
@@ -162,7 +177,7 @@ def ref_entities(call):
         elif actor_type in TAGGED_MODEL_TYPES:
             model = {"race": None, "look": [npc_model(extra.get("npc_model"))]}
         else:
-            model = {"race": extra.get("race"), "look": extra.get("look")}
+            model = {"race": extra.get("race"), "look": bare_look(extra.get("look"))}
         out.append({"id": r.get("id"), "name": r.get("name"), "model": model, "costume": extra.get("costume"),
                     "pos": _pos(r.get("position")), "anim": tags[0] if tags else None,
                     "anim_set": tags or None})
@@ -554,14 +569,35 @@ def _kuluu_model(raw):
     return {"race": None, "look": [raw] if raw is not None else None}
 
 
-def kuluu_entities(query):
-    """`query(name, **fields)` returns the key-drive reply dict for one query."""
+def _kuluu_entity_rows(query):
     reply = query("entities")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu entities query status {reply.get('status')!r}")
-    # Kuluu reports no costume as null; the reference's CostumeId word reads 0.
-    return [{"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")), "costume": e.get("costume") or 0,
-             "pos": _pos(e.get("pos")), "anim": e.get("anim"), "anim_set": e.get("anim_set")} for e in reply.get("entities", [])]
+    return reply.get("entities", [])
+
+
+def _drawn_z(query):
+    """{id: drawn height in game coordinates} from model_draws, or None when the client cannot report it."""
+    reply = query("model_draws")
+    if reply.get("status", "ok") != "ok":
+        return None
+    return {a.get("id"): round(-a["pos"]["y"], 3) + 0.0
+            for a in reply.get("actors") or [] if isinstance(a.get("pos"), dict)}
+
+
+def kuluu_entities(query):
+    """`query(name, **fields)` returns the key-drive reply dict for one query."""
+    entities = _kuluu_entity_rows(query)
+    drawn = _drawn_z(query)
+    out = []
+    for e in entities:
+        pos = _pos(e.get("pos"))
+        if pos:
+            pos["z"] = NOT_MODELLED if drawn is None else drawn.get(e.get("id"))
+        # Kuluu reports no costume as null; the reference's CostumeId word reads 0.
+        out.append({"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")),
+                    "costume": e.get("costume") or 0, "pos": pos, "anim": e.get("anim"), "anim_set": e.get("anim_set")})
+    return out
 
 
 def kuluu_chat(query, limit=CHAT_LINES):
@@ -753,7 +789,7 @@ def kuluu_actors(query):
     flags = {a["id"]: a for a in state.get("actors", [])}
     rest = state.get("rest_words") or {}
     rows = []
-    for e in kuluu_entities(query):
+    for e in _kuluu_entity_rows(query):
         eid = e.get("id")
         known = isinstance(eid, int) and not isinstance(eid, bool)
         f = flags.get(eid, {})
@@ -806,7 +842,7 @@ def kuluu_event_actors(query):
     reply = query("event_actors")
     if reply.get("status") != "ok":
         rows = []
-        for e in kuluu_entities(query):
+        for e in _kuluu_entity_rows(query):
             eid = e.get("id")
             known = isinstance(eid, int) and not isinstance(eid, bool)
             row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
