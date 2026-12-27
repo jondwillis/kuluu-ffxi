@@ -89,6 +89,24 @@ fn answer_session_exit(
     stack.pop();
 }
 
+/// The arrow keys on a Currencies list, which pages by its drawn window.
+/// Returns whether `key` was one of them.
+fn currency_list_key(stack: &mut MenuStack, bindings: &Bindings, key: &Key, total: usize) -> bool {
+    let rows = kuluu_render::hud::currencies::CURRENCY_VISIBLE_ROWS;
+    if bindings.matches_logical(Action::NavLeft, key) {
+        stack.page_currency_list(total, rows, false);
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        stack.page_currency_list(total, rows, true);
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        stack.step_currency_list(total, rows, false);
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        stack.step_currency_list(total, rows, true);
+    } else {
+        return false;
+    }
+    true
+}
+
 /// The prompt lays Yes and No side by side, so Left and Right also move.
 fn flip_exit_prompt(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
     let Some(level) = stack.current_mut() else {
@@ -803,6 +821,12 @@ pub(super) fn handle_menu_key(
             stack.step_equipment_items(total, true);
             return None;
         }
+    }
+
+    if matches!(kind, MenuKind::Currencies { .. })
+        && currency_list_key(stack, bindings, key, entry_count)
+    {
+        return None;
     }
 
     // Other dynamic menus retain their existing page-sized cursor jumps.

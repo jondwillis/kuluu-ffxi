@@ -1,0 +1,21 @@
+{
+ "name": "currencies2-page-right-down-left",
+ "specs": [
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Status > Currencies 2 just opened: Right six times, Down four times, Left once",
+ "recorded_at": 1798329600,
+ "ref": {
+  "menu_stack.top.row": 44
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/currencies-list-paging-implement-d433-w199-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}
