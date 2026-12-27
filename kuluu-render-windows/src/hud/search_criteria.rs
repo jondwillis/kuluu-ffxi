@@ -79,8 +79,6 @@ pub const REFINE_HELP_INDICES: [u16; 15] = [
     429, 430, 431, 432, 433, 434, 1055, 435, 968, 890, 436, 437, 913, 603, 438,
 ];
 
-/// The Monstrosity list's lines for its second and third rows
-/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
 /// The Comment list's help-bar title once a search was sent.
 const COMMENT_PICK_TITLE: &str = "Comment Type";
 

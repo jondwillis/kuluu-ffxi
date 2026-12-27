@@ -1,7 +1,8 @@
 //! Zone names and short names ("NSandOria", "RuLudeGard"). File id 66
 //! (ROM/97/54.DAT) holds short names as an [`XiStringTable`] whose entry
-//! number is the zone id; entry 0 is the table's "unknown". The HUD's player
-//! rows read the short area-name table ([`AREA_SHORT_NAMES_SUB_PATH`]).
+//! number is the zone id; entry 0 is the table's "unknown". The zones it
+//! leaves blank have a name in the short area-name table
+//! ([`AREA_SHORT_NAMES_SUB_PATH`]).
 
 use crate::archive::DatRoot;
 use crate::ftable::SubPath;
