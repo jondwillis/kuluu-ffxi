@@ -78,7 +78,8 @@
     "artifacts/survey-b64a-w57/curator-1449-list_kuluu.jpg",
     "artifacts/survey-b64a-w57/curator-4096-list_ref.jpg",
     "artifacts/survey-b64a-w57/curator-4096-list_kuluu.jpg"
-   ]
+   ],
+   "limit": "The reference's second trade ran scripts/reference_trade.py with a remembered list cursor, so the unrelated item it offered was not frame-verified. The reference bag was unchanged. Kuluu's frame shows Fire Crystal."
   },
   {
    "id": "S1",
@@ -107,11 +108,37 @@
     "artifacts/survey-b64a-w57/shami-h12-full_kuluu.jpg"
    ],
    "note": "The first zone-in at Port Jeuno on each character ran the Abyssea storyline prompt 'Start Abyssea?' before Shami could be talked to. The reference frame was not captured at that moment, so it is not compared."
+  },
+  {
+   "id": "H1",
+   "bead": "kuluu-next-f6s0.27.35",
+   "what": "Harvest Festival, Southern San d'Oria, settings harvest-festival-2005-settings on a local server",
+   "inputs": "Actor 17719306 Apairemant (index 10): both clients at (69.6, 2, -2.2), first-person key numpad5; read entity looks; trade one Acorn Cookie with a 30/30 bag (Kuluu agent npc_trade, reference Trade window).",
+   "result": "matched: Apairemant, Phamelise and Pourette carry the same equipped look on both, and Apairemant is drawn the same. With a full bag both print 'Thank you... / And now for your treat...'. The LSB handler has no full-bag refusal line; with no free slot it skips the reward.",
+   "frames": [
+    "artifacts/survey-b64a-w57/harvest-apairemant_ref.jpg",
+    "artifacts/survey-b64a-w57/harvest-apairemant_kuluu.jpg"
+   ],
+   "lines": [
+    "artifacts/survey-b64a-w57/harvest-fullbag-lines.json"
+   ],
+   "limit": "No costume model is drawn on either client: server getModelId is 46 but the look sent is the normal equipped one. Machielle and Corua were not sampled."
+  },
+  {
+   "id": "H2",
+   "bead": "kuluu-next-f6s0.27.35",
+   "what": "Treat Staff upgrade",
+   "result": "not compared: Trick Staff equipped on both; three Kuluu trades printed 'Thank you...'; the reference trades were not sent.",
+   "lines": [
+    "artifacts/survey-b64a-w57/harvest-staff-loop.log"
+   ]
   }
  ],
  "not_reached": [
   "The Erudite reply with num[7] != 0 (synEEnd 1, event ends after Yes)",
   "Yes on the stack confirm 16778 (rows 2-4)",
-  "Curator Moogle eligibility, reward and full-inventory refusal (no provider)"
+  "Curator Moogle eligibility, reward and full-inventory refusal (no provider)",
+  "Harvest Festival Treat Staff upgrade and hint 7401",
+  "Harvest Festival costume models 46-50 (provider)"
  ]
 }

@@ -927,6 +927,14 @@
    "bead": "kuluu-next-f6s0.27.8.9",
    "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/R4",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: town NPC looks as published and a treat trade with a full bag (costume path, no refusal line)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.35",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case H1; artifacts/survey-b64a-w57/harvest-apairemant_ref.jpg; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
   }
  ]
 }

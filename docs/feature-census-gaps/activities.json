@@ -1071,12 +1071,15 @@
    "owner_bead": "kuluu-next-f6s0.27.35",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case H1",
+   "scorecard_rows": [
+    "activities: Harvest Festival: town NPC looks as published and a treat trade with a full bag (costume path, no refusal line)"
+   ]
   },
   {
    "family": "activities",
@@ -1127,6 +1130,36 @@
    "basis": "Residual of the event 427 race run gap; runsheet steps A12 to A18 not run.",
    "reachability": "Zone 70 Alangriche with synE 427; docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md steps A12 to A18.",
    "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival Treat Staff upgrade and pitchfork-costume hint lines",
+   "basis": "survey-b64a-w57 2026-12-27: the reference trades were not sent; the reward roll gave none in three Kuluu trades.",
+   "reachability": "harvest-festival-2005-settings; !additem 17565, /equip, free slot, trade treats to 17719306 until 'Here, take this...'; new treats without the staff until message 7401.",
+   "owner_bead": "kuluu-next-f6s0.27.104",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival costumed town NPC models 46-50",
+   "basis": "survey-b64a-w57 2026-12-27: setModelId leaves the equipped look unchanged on the wire.",
+   "reachability": "Needs a provider that sends a standard-model look for actors 17719303-17719306 and 17719493.",
+   "owner_bead": "kuluu-next-f6s0.27.105",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "open",
+   "triage": {
+    "fixture_group": "seasonal-event-provider",
+    "provider": "no-provider"
+   },
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
   }
  ]
 }
