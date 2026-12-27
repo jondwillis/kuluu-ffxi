@@ -5265,6 +5265,15 @@
    "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
    "identity": "d433-w219-61316ac48",
    "intent": "port-addition"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangueubert without the Pioneer's Badge: menu rows and stowaway refusal",
+   "status": "matched",
+   "reason": "Reference 4cb22de1, Kuluu fec83f0f7, local server, stock LSB script. Same watercraft line, six rows, default on Send me to my Mog Garden!, refusal line and c2s 0x40000000.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
+   "identity": "november"
   }
  ]
 }
