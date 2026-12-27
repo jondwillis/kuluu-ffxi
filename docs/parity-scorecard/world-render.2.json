@@ -11170,9 +11170,9 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26, Kuluu bc9a25b94, matched eye, weather 0, day, 35 samples with the sheet skipped in both clients. Crest rows 564-572 above the sea horizon: the reference's three enq sheets together darken green by 1.67 (se 0.29); Kuluu's 1enq alone darkens it by 7.38 (se 0.80) and 2enq+3enq by 0.20 (se 0.75). Pixels darkened by 4 or more: reference 22 percent, Kuluu 1enq 55 percent. Cause of the darker 1enq crest not established.",
+   "reason": "Kuluu bc9a25b94, 2026-12-26: the 1enq crest darkens green equally at its own draw (reference -6.2, Kuluu -6.6 with the canopy hidden). The reference then draws the cloud canopy over it and Kuluu draws it over the canopy, so the final frame differs (w733: reference -1.67, Kuluu -7.38). Fix 91ff8da48 is uncompiled and not checked live.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json; artifacts/implement-084c-w733/yahse/",
+   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/yahse/; docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json",
    "identity": "november"
   },
   {
@@ -11777,11 +11777,10 @@
   {
    "family": "world-render",
    "scenario": "Particle newborn elements: first presented age and position",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 2026-12-26: first presented age matches (24 of 24 hos2 elements age 2 in two gap-free casts, no age 0; Shell yur0 births at yur1 ages 0, 4, 8). First presented position was not compared with the stored reference frames.",
+   "status": "matched",
+   "reason": "hos2, 2026-12-26: first presented age 2 in both. First radius mean 0.707 yalm (reference, 7 casts, 84 elements) and 0.692 (Kuluu bc9a25b94, 6 casts, 72 elements), difference -0.015, se 0.021; same 12-slot ring and radial motion. The spawn is random, so the comparison is of distributions.",
    "bead": "kuluu-next-fk50.200",
-   "evidence": "artifacts/implement-084c-w681/newborn",
+   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/hos2/; artifacts/implement-084c-w681/newborn",
    "identity": "november"
   },
   {
