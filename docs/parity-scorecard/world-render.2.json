@@ -10333,12 +10333,11 @@
   {
    "family": "world-render",
    "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.155",
-   "evidence": "docs/brazier-glow-paired-remeasure-implement-084c-w32-20261224.json; frames artifacts/implement-084c-w32/",
+   "evidence": "docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json; artifacts/implement-084c-w733/brazier/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 600 frames per client (implement-084c-w32, 2026-12-24). Frames before Vana 4:00 (360 per client, post hoc cut): near brazier p95 luma ratio 0.895 (se 0.012), area above luma 100 0.854 (se 0.014), mean 0.967. The registered full-sample figures (p95 0.914 se 0.070, area 0.938 se 0.40) are not used: the capture ran to Vana 5:47 and dawn light on the wall filled the area count. The far pole torch matched on 2026-12-24 (implement-8d80-w21)."
+   "reason": "Within tolerance 2026-12-26 (Kuluu bc9a25b94). Paired live, 120 frames per client, both zoned in together, Vana 0.15-0.52: near brazier p95 luma ratio 0.973 (se 0.017), area above luma 100 0.963 (se 0.027); first 8 pairs 0.952 and 0.949. The halo lights the grate's left post in both clients. The far pole torch matched on 2026-12-24 (implement-8d80-w21)."
   },
   {
    "family": "world-render",
@@ -11171,9 +11170,9 @@
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, camera eye identical (358.00,3.83,-211.00) and pitch 0.313, weather 0, 36 frames by day (Vana 11-16) and by night (22h). Both clients show the same animated wavy crest band above the sea horizon (row 573), top rows about 560-564; the reference does not show plain sea. By day Kuluu's band is darker: band minus sky in green median -5 (p10 -12) against 0 (p10 -4). Night band contrast is close. Cause of the day difference not established.",
+   "reason": "Paired 2026-12-26, Kuluu bc9a25b94, matched eye, weather 0, day, 35 samples with the sheet skipped in both clients. Crest rows 564-572 above the sea horizon: the reference's three enq sheets together darken green by 1.67 (se 0.29); Kuluu's 1enq alone darkens it by 7.38 (se 0.80) and 2enq+3enq by 0.20 (se 0.75). Pixels darkened by 4 or more: reference 22 percent, Kuluu 1enq 55 percent. Cause of the darker 1enq crest not established.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "artifacts/implement-084c-w561/yah/ and yahn/ (series.json, paired frames)",
+   "evidence": "docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json; artifacts/implement-084c-w733/yahse/",
    "identity": "november"
   },
   {
