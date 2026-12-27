@@ -77,6 +77,7 @@ fn spawn_blacklist_panels(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             BlacklistPanel,
+            crate::hud::item_screen::CoversCompassClock,
             node,
             bg,
             chrome,
@@ -266,6 +267,13 @@ mod tests {
             .world_mut()
             .query_filtered::<&PanelChrome, With<BlacklistPanel>>();
         format!("{:?}", panels.single(app.world()).unwrap())
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::BlacklistPanel, _>(
+            super::spawn_blacklist_panels,
+        );
     }
 
     #[test]

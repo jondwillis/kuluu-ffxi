@@ -1197,6 +1197,12 @@ pub(super) fn canonical_mount_and_pet_command_lists_use_the_install_text() {
         ["Spur", "Fight", "Stay"]
     );
     assert_eq!(pet[0].1, "Grants \"Store TP\" effect to pets.");
+    // Spur, Stay and Fight are pet commands, so Job Abil. leaves them out.
+    let job = rows(&app, AbilityCategory::Job);
+    assert_eq!(
+        job.iter().map(|r| r.0.as_str()).collect::<Vec<_>>(),
+        ["Mighty Strikes"]
+    );
     app.world_mut()
         .resource_mut::<SceneState>()
         .snapshot

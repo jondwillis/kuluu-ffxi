@@ -1966,6 +1966,47 @@ fn actor_retention_release_requests_the_current_table_index() {
     assert_eq!(seq, 8);
 }
 
+/// The viewer keeps the idle clip through a script placement, so the placement is named before the
+/// position that carries it. A walk step and a turn on the spot name none.
+#[test]
+fn only_a_snap_that_moves_the_player_is_published_as_a_placement() {
+    let (events, mut published) = crate::event_bus::EventSender::channel(16);
+    let mut dialog = DialogSession::new(None, String::new());
+    let placed = event_position(ACCEPTED);
+    let turned = EventPosition {
+        heading: placed.heading + 1024,
+        ..placed
+    };
+    let walked = EventPosition {
+        x: placed.x + 100,
+        ..turned
+    };
+    encode_scene_actions(
+        vec![
+            SceneAction::PlayerSnap(placed),
+            SceneAction::PlayerSnap(turned),
+            SceneAction::PlayerPosition(walked),
+        ],
+        (NPC, INDEX, EVENT),
+        ZONE,
+        &mut 0,
+        &INITIAL,
+        &events,
+        &mut dialog,
+    );
+    let mut order = Vec::new();
+    while let Ok(event) = published.try_recv() {
+        order.push(match event {
+            AgentEvent::CutsceneCue {
+                cue: CutsceneCue::SelfPlaced { x, z },
+            } => Some((x, z)),
+            AgentEvent::SelfDrawnPositionChanged { .. } => None,
+            other => panic!("unexpected {other:?}"),
+        });
+    }
+    assert_eq!(order, [Some((placed.x, placed.z)), None, None, None]);
+}
+
 #[test]
 fn pending_outbox_keeps_commands_in_order_and_draws_the_scripted_position() {
     use ffxi_event::PendingTag;

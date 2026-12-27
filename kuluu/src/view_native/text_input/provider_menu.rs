@@ -651,6 +651,8 @@ impl ProviderMenuBridge<'_> {
                         route: MenuRoute::Abilities,
                         page,
                     } => super::catalogue_menu::sort_focus_page(MenuRoute::Abilities, page)
+                        // A group list opens on its first row each time.
+                        .filter(|focus| super::ability_groups::group_of_page(*focus).is_none())
                         .map(|focus| (page, focus, level.cursor)),
                     _ => None,
                 })
@@ -872,7 +874,12 @@ impl ProviderMenuBridge<'_> {
                 let is_sort = super::catalogue_menu::is_sort_page(route, page);
                 let cancel = bindings.matches_logical(Action::NavCancel, key) && is_sort;
                 let opens = bindings.matches_logical(Action::SelectActiveWindow, key)
-                    && super::catalogue_menu::sort_available(route, page);
+                    && super::catalogue_menu::sort_available(route, page)
+                    && super::catalogue_menu::group_sort_published(
+                        self.providers.as_deref(),
+                        route,
+                        page,
+                    );
                 if cancel || opens {
                     if let (Some(events), Some(projection), Some(_)) = (
                         self.sort_requests.as_deref_mut(),

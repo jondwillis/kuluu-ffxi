@@ -6,6 +6,7 @@
 pub mod ability_names;
 pub mod action_anim;
 pub mod augments;
+pub mod battle_message_class;
 pub mod cast_time;
 pub mod casting_time_readout;
 pub mod chocobo_race_data;

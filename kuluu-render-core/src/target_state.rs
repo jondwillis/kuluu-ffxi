@@ -70,6 +70,13 @@ pub struct Target {
     pub id: Option<u32>,
 }
 
+/// Whether an open window hides the Target window and the main-target cursor while the target is
+/// held. The window's own plugin writes it; the reference hides both in an NPC shop's lists and
+/// shows them again after the shop closes
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TargetMarksHidden(pub bool);
+
 /// The NPC whose talk released the target. The reference drops the target
 /// when a talk starts, and the next confirm with no target selects that NPC
 /// again without talking; a later confirm talks.

@@ -257,6 +257,7 @@ fn spawn_windows(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let grid = commands
         .spawn((
             GridWindow,
+            crate::hud::item_screen::CoversCompassClock,
             node,
             fill,
             border,
@@ -913,6 +914,13 @@ mod tests {
     use crate::hud::menu::{MainMenuPane, MainMenuRow};
     use crate::hud::typography::MenuLabelFace;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::GridWindow, _>(
+            super::spawn_windows,
+        );
+    }
 
     #[test]
     fn options_hang_from_the_set_row() {

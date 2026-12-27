@@ -1,4 +1,4 @@
-//! Target release around interactions: an event start or end, a shop or delivery window, and the
+//! Target release around interactions: an event start or end, the delivery window, and the
 //! remembered talk NPC.
 
 use bevy::prelude::*;
@@ -7,7 +7,7 @@ use kuluu_render_actors::scene::{auto_clear_target_system, sync_entities_system}
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::{LastTalkTarget, Target};
 
-/// Interaction target release: an event or a shop window drops the target,
+/// Interaction target release: an event or the delivery window drops the target,
 /// and a talk's NPC is remembered for the next confirm. Runs after the
 /// server retarget and the stale-target clear, before entities sync.
 pub struct EventTargetPlugin;
@@ -26,15 +26,14 @@ impl Plugin for EventTargetPlugin {
 
 /// Whether the reference holds no target in this input mode.
 ///
-/// It draws no Target panel and no target cursor from the Buy/Sell menu on,
-/// or in the Deliveries window, and reports no target after they close.
+/// It draws no Target panel and no target cursor in the Deliveries window, and
+/// reports no target after it closes. An NPC shop keeps the held target; the
+/// talk that opens one has already released the merchant
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json).
 fn mode_holds_no_target(mode: Option<&kuluu_render_ui::input_mode::InputMode>) -> bool {
     matches!(
         mode,
-        Some(
-            kuluu_render_ui::input_mode::InputMode::Shop
-                | kuluu_render_ui::input_mode::InputMode::DeliveryBox
-        )
+        Some(kuluu_render_ui::input_mode::InputMode::DeliveryBox)
     )
 }
 
@@ -144,37 +143,32 @@ mod tests {
     }
 
     #[test]
-    fn shop_and_delivery_windows_hold_no_target_and_other_modes_keep_theirs() {
+    fn the_delivery_window_holds_no_target_and_other_modes_keep_theirs() {
         let mut app = App::new();
         app.insert_resource(Target { id: Some(7) })
             .insert_resource(kuluu_render_core::lock_on::LockOn {
                 target_id: Some(7),
                 ..Default::default()
             })
-            .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
             .add_systems(Update, clear_modal_target_system);
-        app.update();
-        assert_eq!(app.world().resource::<Target>().id, Some(7));
-
         for mode in [
+            kuluu_render_ui::input_mode::InputMode::World,
             kuluu_render_ui::input_mode::InputMode::Shop,
-            kuluu_render_ui::input_mode::InputMode::DeliveryBox,
         ] {
-            app.insert_resource(Target { id: Some(7) })
-                .insert_resource(kuluu_render_core::lock_on::LockOn {
-                    target_id: Some(7),
-                    ..Default::default()
-                })
-                .insert_resource(mode);
+            app.insert_resource(mode);
             app.update();
-            assert_eq!(app.world().resource::<Target>().id, None);
-            assert_eq!(
-                app.world()
-                    .resource::<kuluu_render_core::lock_on::LockOn>()
-                    .target_id,
-                None
-            );
+            assert_eq!(app.world().resource::<Target>().id, Some(7));
         }
+
+        app.insert_resource(kuluu_render_ui::input_mode::InputMode::DeliveryBox);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(
+            app.world()
+                .resource::<kuluu_render_core::lock_on::LockOn>()
+                .target_id,
+            None
+        );
     }
 
     fn event_target_app() -> App {

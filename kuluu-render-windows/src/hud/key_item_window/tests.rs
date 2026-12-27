@@ -108,6 +108,13 @@ fn window_display(app: &mut App) -> Display {
 }
 
 #[test]
+fn the_window_covers_the_compass_and_clock() {
+    crate::hud::item_screen::assert_covers_compass_clock::<super::KeyItemWindow, _>(
+        super::spawn_key_item_window,
+    );
+}
+
+#[test]
 fn categories_open_beside_the_commands_column() {
     let mut app = app(true);
     assert_eq!(window_display(&mut app), Display::None);

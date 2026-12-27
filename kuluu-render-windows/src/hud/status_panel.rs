@@ -409,6 +409,7 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             StatusPagePanel,
+            crate::hud::item_screen::CoversCompassClock,
             // Beside the Status window.
             crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack).order(1),
             node,
@@ -1282,6 +1283,13 @@ pub fn update_status_page_panel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::StatusPagePanel, _>(
+            super::spawn_status_page_panel,
+        );
+    }
 
     #[test]
     fn job_level_entries_list_levelled_jobs_in_job_order() {

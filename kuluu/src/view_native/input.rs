@@ -3392,7 +3392,10 @@ pub fn note_event_walk_system(
                 x,
                 z,
                 ..
-            } => prediction.event_spots.placed = Some(EventSpots::ground(x, z)),
+            }
+            | kuluu_snapshot::CutsceneCue::SelfPlaced { x, z } => {
+                prediction.event_spots.placed = Some(EventSpots::ground(x, z));
+            }
             _ => {}
         }
     }
@@ -6093,6 +6096,30 @@ mod tests {
         let mut unnamed = DialogWalk::new(before);
         let (_, speed) = unnamed.advance(before, after, EventSpots::default(), TICK);
         assert!(speed > 0.0, "a step the event did not place still walks");
+    }
+
+    // Zone 14 event 155 at 77.5 s moves the player 1.0 yalm with 0x37. The reference keeps the
+    // idle clip (docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json).
+    #[test]
+    fn a_script_snap_of_the_local_player_reads_as_no_walk() {
+        const TICK: f32 = 1.0 / 60.0;
+        let before = Vec3::new(280.0, 52.5, -80.63);
+        let after = Vec3::new(281.0, 52.375, -80.63);
+        let mut log = kuluu_render::snapshot::EventLog::default();
+        log.push(kuluu_snapshot::ViewerEvent::Cutscene {
+            cue: kuluu_snapshot::CutsceneCue::SelfPlaced {
+                x: 281_000,
+                z: 52_375,
+            },
+        });
+        let mut app = App::new();
+        app.insert_resource(log)
+            .init_resource::<LocalPlayerPrediction>()
+            .add_systems(Update, note_event_walk_system);
+        app.update();
+        let spots = app.world().resource::<LocalPlayerPrediction>().event_spots;
+        let mut walk = DialogWalk::new(before);
+        assert_eq!(walk.advance(before, after, spots, TICK), (after, 0.0));
     }
 
     // Event 36 in zone 261: the player's own clip restarted between idle, walk and run every
