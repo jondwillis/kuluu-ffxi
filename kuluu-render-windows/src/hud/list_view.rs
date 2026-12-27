@@ -18,6 +18,7 @@ use crate::hud::style::pt;
 use bevy::prelude::*;
 
 use super::art::ClientDatCellArt;
+use crate::hud::chrome::{menu_frame, PanelChrome};
 use crate::hud::item_ui::theme;
 pub use kuluu_render_ui::list_cursor::{
     page_cursor, step_cursor, ListViewport, LIST_ROWS, POINTER_FRAMES, POINTER_FRAME_SECS,
@@ -59,6 +60,20 @@ const HEADER_REST_STOPS: [Color; 3] = [
 ];
 
 const SCROLLBAR_WIDTH: Val = crate::hud::style::space::SCROLL_BAR_WIDTH.val();
+
+/// The space a box of item rows keeps inside its frame.
+pub(crate) fn list_box_padding() -> UiRect {
+    UiRect::axes(pt(2.0), pt(3.0))
+}
+
+/// The frame of a box of item rows. The rows stand one row height apart.
+pub(crate) fn list_box_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (mut node, fill, border) = menu_frame();
+    node.padding = list_box_padding();
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = pt(0.0);
+    (node, fill, border)
+}
 
 /// A list row's plate.
 pub fn row_node() -> Node {
