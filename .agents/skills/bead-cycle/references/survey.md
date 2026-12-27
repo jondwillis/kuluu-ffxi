@@ -40,6 +40,8 @@ A gap that a client binary answers in full can be [charted](#charting-a-gap) ins
 A gap is reachable when no open Bead in its `needs` blocks it and no other session holds its owning Bead.
 
 - Dispatch paired workers only from reachable groups. A worker sent to a blocked gap spends its budget rediscovering the block.
+- `[owner closed]` in the list means that the owner Bead is closed while its gap is open. Look for the score on unmerged branches before you dispatch it.
+  If no branch scored it, give the gap an open owner Bead.
 - Give a paired worker one fixture group on a fixture that has worked before. Setup failures cascade, and a fresh fixture is cheaper than a debugged one.
   The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture, and the group goes back in the queue.
 - When a trial pairs part of a gap, score the paired part and keep the rest in the parent state.

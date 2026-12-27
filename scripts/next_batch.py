@@ -376,8 +376,10 @@ def closure_rank(gap):
     return 0 if gap.get('residual_of') else 1
 
 
-def gap_tag(gap):
-    return '[residual] ' if gap.get('residual_of') else ''
+def gap_tag(gap, records=None):
+    """Tag a residual branch, and a gap whose owner is closed: an unmerged branch may already score it."""
+    owner = (records or {}).get(str(gap.get('owner_bead') or '')) or {}
+    return ('[owner closed] ' if owner.get('status') == 'closed' else '') + ('[residual] ' if gap.get('residual_of') else '')
 
 
 def bundle_tag(gap):
@@ -718,7 +720,7 @@ def main(argv=None):
                   + ', '.join(f'{p} {n}' for p, n in providers.most_common()))
             for gap in members[:args.limit]:
                 label = f"{gap['family']}: {gap['scenario']}"
-                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap)}{bundle_tag(gap)}{label[:80]}")
+                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap, records)}{bundle_tag(gap)}{label[:80]}")
             if len(members) > args.limit:
                 print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
         riders = charted_riders(gaps, args.parent)

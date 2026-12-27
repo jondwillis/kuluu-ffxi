@@ -171,6 +171,8 @@ class NextBatch(unittest.TestCase):
         self.assertEqual([g['scenario'] for g in grouped[0][1]], ['branch', 'built', 'plain'])
         self.assertEqual(next_batch.gap_tag(gaps[2]), '[residual] ')
         self.assertEqual(next_batch.gap_tag(gaps[0]), '')
+        closed = {gaps[0]['owner_bead']: {'status': 'closed'}}
+        self.assertEqual(next_batch.gap_tag(gaps[0], closed), '[owner closed] ')
 
     def test_resources_list_the_open_beads_that_gaps_wait_for(self):
         def gap(name, **extra):
