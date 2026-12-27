@@ -93,7 +93,8 @@
    {"path": "artifacts/implement-d433-w64/b2/ref_first_ship_shot_line.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-25", "record": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json", "note": "Selbina departure first ship shot with the All aboard line still shown"},
    {"path": "artifacts/implement-d433-w64/b2/ref_deck_flyover.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-25", "record": "docs/ferry-departure-selbina-paired-implement-d433-w64-20261225.json", "note": "Selbina departure deck fly-over through masts and sails"},
    {"path": "artifacts/implement-d433-w73/ref_deck_flyover_1600.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-25", "record": "docs/ferry-departure-flyover-paired-implement-d433-w73-20261225.json", "note": "Selbina 16:00 departure fly-over at deck level"},
-   {"path": "artifacts/implement-d433-w166/ref_deck_flyover_2400.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/ferry-departure-flyover-2400-paired-implement-d433-w166-20261226.json", "note": "Selbina 24:00 departure deck fly-over, camera above the cabin, 19.25 s after s2c 0x032"}
+   {"path": "artifacts/implement-d433-w166/ref_deck_flyover_2400.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/ferry-departure-flyover-2400-paired-implement-d433-w166-20261226.json", "note": "Selbina 24:00 departure deck fly-over, camera above the cabin, 19.25 s after s2c 0x032"},
+   {"path": "artifacts/implement-d433-w166/ref_silver_sea_wake.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json", "note": "Silver Sea departure, long wake trail 31 s after s2c 0x032"}
   ],
   "delivery/count-prompt": [
    {"path": "artifacts/implement-084c-w248/delivery-count-prompt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Delivery count prompt"}
@@ -598,6 +599,9 @@
    {"path": "artifacts/implement-b978-w40/trade-ref-tr7.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Trade window with slot cells and OK, Cancel"},
    {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},
    {"path": "artifacts/implement-084c-w443/e09-esc-from-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape from the item list: focus back on the slot"}
+  ],
+  "transport/docked-ship": [
+   {"path": "artifacts/implement-d433-w166/ref_whitegate_docked.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json", "note": "Whitegate boarding area, docked Silver Sea ship overhead"}
   ],
   "windows/shared": [
    {"path": "artifacts/implement-084c-w115/windows_shared_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Shared settings page"}
