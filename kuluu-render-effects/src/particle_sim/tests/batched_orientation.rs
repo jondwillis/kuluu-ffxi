@@ -71,7 +71,7 @@ fn real_dat_batched_rain_offsets_turn_with_the_camera() {
     let cam = Quat::from_rotation_y(0.9);
     let (pos, _) = rebuilt(&g, element_view(&g, cam, Vec3::ZERO));
     let centres = sub_particle_centres(&g, p, cam, element);
-    for (quad, centre) in pos.chunks_exact(CORNERS.len()).zip(centres) {
+    for (quad, centre) in pos.as_chunks::<{ CORNERS.len() }>().0.iter().zip(centres) {
         assert!(quad[0].distance(centre) < 1e-3, "{} {centre}", quad[0]);
     }
 }
