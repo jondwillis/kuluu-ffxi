@@ -18,10 +18,16 @@ use crate::camera::{nameplate_anchor, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{MountedRider, WorldEntity};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
+use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
 use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
-use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
+use kuluu_render_ui::ui_element_atlas::{
+    load_corner_rgba, PreparedUiQuad, UiElementAtlas, UiElementDatRoot,
+};
 use kuluu_render_ui::ui_font::HudCursorArt;
 use kuluu_render_ui::ui_style::{theme, Length};
+
+/// The tint that leaves a quad's vertex bytes as they are.
+const NEUTRAL_TINT: u32 = 0x8080_8080;
 
 const CURSOR_GROUP: &str = "anc     anc_l   ";
 
@@ -45,9 +51,21 @@ const LAYOUT_FRAMES: [[[u8; 4]; 2]; POINTER_FRAMES] = [
 /// The same frames' dark rim.
 const LAYOUT_EDGE: [u8; 4] = [70, 44, 27, 39];
 
-/// The UI pass doubles the sheet's alpha, and it blends stored bytes. Bevy UI
-/// blends linear light, where this exponent gives about the same bright mark
-/// over the dark floor. It is computed, not fitted on a frame pair.
+/// The vertex bytes of a Layout arrow layer for the byte-space pass, which
+/// modulates the white mask by twice them over the stored bytes: the layer's
+/// colour, and its sheet alpha as the reference's shape loader scales an
+/// element's neutral vertex alpha. Over the armor box that alpha gives the
+/// reference frames' mean arrow colours, which show the box through the mark
+/// (docs/mog-house-layout-recheck-implement-d433-w155-20261226.json).
+fn layout_vertex([r, g, b, alpha]: [u8; 4]) -> [u8; 4] {
+    let neutral = load_corner_rgba([0x80; 4])[3];
+    let alpha = (u16::from(alpha) * u16::from(neutral) / 255).min(255) as u8;
+    [r.div_ceil(2), g.div_ceil(2), b.div_ceil(2), alpha]
+}
+
+/// Where the byte-space pass is absent, Bevy UI blends the arrow in linear
+/// light, where this exponent gives about the same bright mark over the dark
+/// floor. It is computed, not fitted on a frame pair.
 const LAYOUT_ALPHA_EXPONENT: f32 = 1.7;
 
 fn layout_colour([r, g, b, alpha]: [u8; 4]) -> Color {
@@ -126,6 +144,11 @@ enum OwnedLayer {
 
 #[derive(Component)]
 struct TargetCursorFrame(usize, CursorRole);
+
+/// One layer of the Layout view's arrow, drawn over stored bytes in the frame
+/// that carries its colours.
+#[derive(Component)]
+struct TargetCursorLayoutPart(CursorRole);
 
 /// How far an owned arrow's frame rises over its resting tip on a target.
 #[derive(Component)]
@@ -216,8 +239,18 @@ fn in_triangle(p: Vec2, tri: [Vec2; 3], grow: f32) -> bool {
     })
 }
 
-/// A white coverage mask of one layer over the arrow's box grown by the outline.
-fn owned_mask(layer: OwnedLayer, images: &mut Assets<Image>) -> Handle<Image> {
+/// Whether `p` lies inside either half of the diamond or the arrowhead.
+fn within_halves(p: Vec2) -> bool {
+    let mirrored = Vec2::new(-p.x, p.y);
+    [DIAMOND_HALF, HEAD_HALF]
+        .into_iter()
+        .any(|tri| in_triangle(p, tri, 0.0) || in_triangle(mirrored, tri, 0.0))
+}
+
+/// A white coverage mask of one layer over the arrow's box grown by the
+/// outline. A `ring` outline leaves the halves' inside empty, for a translucent
+/// arrow whose layers would otherwise stack.
+fn owned_mask(layer: OwnedLayer, ring: bool, images: &mut Assets<Image>) -> Handle<Image> {
     let pad = OWNED_OUTLINE;
     let size = Vec2::new(OWNED_WIDTH + 2.0 * pad, OWNED_HEIGHT + 2.0 * pad);
     let (width, height) = (
@@ -229,7 +262,10 @@ fn owned_mask(layer: OwnedLayer, images: &mut Assets<Image>) -> Handle<Image> {
         [DIAMOND_HALF, HEAD_HALF]
             .into_iter()
             .any(|tri| match layer {
-                OwnedLayer::Outline => in_triangle(p, tri, pad) || in_triangle(mirrored, tri, pad),
+                OwnedLayer::Outline => {
+                    (in_triangle(p, tri, pad) || in_triangle(mirrored, tri, pad))
+                        && !(ring && within_halves(p))
+                }
                 OwnedLayer::Left => in_triangle(p, tri, 0.0),
                 OwnedLayer::Right => in_triangle(mirrored, tri, 0.0),
             })
@@ -261,7 +297,9 @@ fn owned_mask(layer: OwnedLayer, images: &mut Assets<Image>) -> Handle<Image> {
         },
         TextureDimension::D2,
         data,
-        TextureFormat::Rgba8UnormSrgb,
+        // White texels read the same as sRGB, and the byte-space pass takes
+        // them as stored.
+        TextureFormat::Rgba8Unorm,
         RenderAssetUsages::default(),
     ))
 }
@@ -270,6 +308,7 @@ fn spawn_owned_arrow(
     cursor: &mut ChildSpawnerCommands,
     role: CursorRole,
     masks: &[(OwnedLayer, Handle<Image>)],
+    ring: &Handle<Image>,
 ) {
     for (step, bob) in OWNED_BOB.into_iter().enumerate() {
         cursor
@@ -284,6 +323,14 @@ fn spawn_owned_arrow(
                 Visibility::Hidden,
             ))
             .with_children(|frame| {
+                let node = Node {
+                    position_type: PositionType::Absolute,
+                    left: Length::points(-OWNED_WIDTH / 2.0 - OWNED_OUTLINE).val(),
+                    top: Length::points(-OWNED_HEIGHT - OWNED_OUTLINE).val(),
+                    width: Length::points(OWNED_WIDTH + 2.0 * OWNED_OUTLINE).val(),
+                    height: Length::points(OWNED_HEIGHT + 2.0 * OWNED_OUTLINE).val(),
+                    ..default()
+                };
                 for (layer, mask) in masks {
                     let color = match layer {
                         OwnedLayer::Outline => theme::TARGET_ARROW_EDGE,
@@ -295,18 +342,36 @@ fn spawn_owned_arrow(
                             layer: *layer,
                             role,
                         },
-                        Node {
-                            position_type: PositionType::Absolute,
-                            left: Length::points(-OWNED_WIDTH / 2.0 - OWNED_OUTLINE).val(),
-                            top: Length::points(-OWNED_HEIGHT - OWNED_OUTLINE).val(),
-                            width: Length::points(OWNED_WIDTH + 2.0 * OWNED_OUTLINE).val(),
-                            height: Length::points(OWNED_HEIGHT + 2.0 * OWNED_OUTLINE).val(),
-                            ..default()
-                        },
+                        node.clone(),
                         ImageNode {
                             color,
                             ..ImageNode::new(mask.clone())
                         },
+                    ));
+                }
+                let [left, right] = LAYOUT_FRAMES[step];
+                for (layer, mask) in masks {
+                    let (colour, mask) = match layer {
+                        OwnedLayer::Outline => (LAYOUT_EDGE, ring),
+                        OwnedLayer::Left => (left, mask),
+                        OwnedLayer::Right => (right, mask),
+                    };
+                    frame.spawn((
+                        TargetCursorLayoutPart(role),
+                        node.clone(),
+                        ByteSpaceUiQuad {
+                            prepared: PreparedUiQuad {
+                                image: mask.clone(),
+                                rect: Rect::default(),
+                                rotation: Rot2::IDENTITY,
+                                uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+                                loaded_colors: [layout_vertex(colour); 4],
+                                material: None,
+                            },
+                            tint_argb: NEUTRAL_TINT,
+                            blend: ByteSpaceUiBlend::SourceAlphaOver,
+                        },
+                        Visibility::Hidden,
                     ));
                 }
             });
@@ -337,7 +402,8 @@ fn load_target_cursor(
             return;
         };
         let masks = [OwnedLayer::Outline, OwnedLayer::Left, OwnedLayer::Right]
-            .map(|layer| (layer, owned_mask(layer, &mut images)));
+            .map(|layer| (layer, owned_mask(layer, false, &mut images)));
+        let ring = owned_mask(OwnedLayer::Outline, true, &mut images);
         for role in [CursorRole::Beside, CursorRole::Subject] {
             commands
                 .spawn((
@@ -350,7 +416,7 @@ fn load_target_cursor(
                     GlobalZIndex(1),
                     Visibility::Hidden,
                 ))
-                .with_children(|cursor| spawn_owned_arrow(cursor, role, &masks));
+                .with_children(|cursor| spawn_owned_arrow(cursor, role, &masks, &ring));
         }
         return;
     }
@@ -509,6 +575,11 @@ fn place_target_cursor(
     >,
     mut quads: Query<(&TargetCursorQuad, &mut ImageNode), Without<TargetCursorOwnedPart>>,
     mut owned: Query<(&TargetCursorOwnedPart, &mut ImageNode), Without<TargetCursorQuad>>,
+    byte_space: Option<Res<ByteSpaceUiAvailable>>,
+    mut layout_parts: Query<
+        (&TargetCursorLayoutPart, &mut Visibility),
+        (Without<TargetCursor>, Without<TargetCursorFrame>),
+    >,
 ) {
     let position = |id: u32| {
         actors
@@ -602,7 +673,21 @@ fn place_target_cursor(
                 });
             }
         }
-        let [left, right, edge] = owned_layer_colours(layout, step, tint);
+        let stored = layout && byte_space.is_some();
+        for (part, mut vis) in &mut layout_parts {
+            if part.0 == role {
+                vis.set_if_neq(if stored {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+        }
+        let [left, right, edge] = if stored {
+            [Color::NONE; 3]
+        } else {
+            owned_layer_colours(layout, step, tint)
+        };
         for (part, mut image) in &mut owned {
             let want = match part.layer {
                 OwnedLayer::Left => left,
@@ -668,6 +753,38 @@ mod tests {
         assert_ne!(steps[0], steps[3]);
         let [.., edge] = owned_layer_colours(false, 0, LinearRgba::WHITE);
         assert_eq!(edge, theme::TARGET_ARROW_EDGE);
+    }
+
+    /// The reference's arrow showed the armor box through it at about half
+    /// weight; stored bytes give that without a blend correction.
+    #[test]
+    fn the_stored_byte_arrow_keeps_the_sprite_colour_at_about_half_weight() {
+        for colour in LAYOUT_FRAMES.into_iter().flatten() {
+            let vertex = layout_vertex(colour);
+            let drawn = vertex.map(|channel| u16::from(channel) * 2);
+            for (got, want) in drawn[..3].iter().zip(&colour[..3]) {
+                assert!(got.abs_diff(u16::from(*want)) <= 1, "{colour:?}");
+            }
+            let weight = f32::from(drawn[3]) / 255.0;
+            assert!((0.4..0.55).contains(&weight), "{colour:?} {weight}");
+        }
+    }
+
+    /// A ring outline does not stack under the translucent halves.
+    #[test]
+    fn the_ring_outline_is_empty_inside_the_arrow() {
+        let mut images = Assets::<Image>::default();
+        let solid = owned_mask(OwnedLayer::Outline, false, &mut images);
+        let ring = owned_mask(OwnedLayer::Outline, true, &mut images);
+        let inside = Vec2::new(-4.0, 18.0);
+        assert!(within_halves(inside));
+        let alpha = |handle: &Handle<Image>| {
+            let image = images.get(handle).expect("mask");
+            let x = ((inside.x + OWNED_WIDTH / 2.0 + OWNED_OUTLINE) * OWNED_TEXELS) as u32;
+            let y = ((OWNED_HEIGHT + OWNED_OUTLINE - inside.y) * OWNED_TEXELS) as u32;
+            image.data.as_ref().expect("pixels")[((y * image.width() + x) * 4 + 3) as usize]
+        };
+        assert_eq!((alpha(&solid), alpha(&ring)), (255, 0));
     }
 
     #[test]
