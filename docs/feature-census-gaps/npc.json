@@ -1723,12 +1723,22 @@
    "owner_bead": "kuluu-next-f6s0.67.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json"
+   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json",
+   "chart": "docs/charts/npc-event-actor-run-rate.md#run-clip-frames-per-yalm-on-an-event-move",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "run clip speed and actor factor of actor 0x01105202",
+    "server base speeds of the zone 261 event actors",
+    "whether the reference position easing is skipped for event actors",
+    "how Kuluu steps an event move and its clip in a stalled frame",
+    "later tasks requested by the event 36 director"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "npc",
