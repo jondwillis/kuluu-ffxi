@@ -490,9 +490,9 @@
    "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The rider head is 6-8 px lower in Kuluu at 5 yalms and 16 px on the own rider.",
+   "reason": "Fix uncompiled: the rider's own mounted clip now seats him; Kuluu pinned the hip to a calibrated height above the chocobo's back. Needs a paired capture of the rebuilt client.",
    "bead": "kuluu-next-mthoy",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "evidence": "docs/chocobo-rider-seat-observations-implement-084c-w761-20261226.json",
    "identity": "november"
   }
  ]
