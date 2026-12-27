@@ -3691,6 +3691,56 @@ fn a_cutscene_chocobo_takes_its_cue_parts() {
     assert_eq!(mount(&state), plain);
 }
 
+/// The personal chocobo's words stay after a dismount, for the departing bird.
+#[test]
+fn a_plain_cutscene_chocobo_does_not_wear_the_last_personal_one() {
+    use ffxi_proto::decode::animation::{CHOCOBO, NONE};
+    let mount = |state: &SessionState| crate::wire_translate::state_to_snapshot(state).self_mount;
+    let armed = AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 0,
+    };
+    let mut plain = SessionState::default();
+    plain.apply_event(&armed);
+
+    let mut state = SessionState::default();
+    for event in [
+        AgentEvent::SelfChocoboIndex { index: 2 },
+        AgentEvent::SelfChocoboPropertiesReceived {
+            properties: [1 << 9 | 1, 0],
+        },
+        AgentEvent::SelfServerStatus {
+            status: CHOCOBO,
+            mount_id: 0,
+        },
+    ] {
+        state.apply_event(&event);
+    }
+    let personal = mount(&state);
+    assert!(matches!(
+        personal,
+        Some(kuluu_snapshot::Mount::PersonalChocobo { .. })
+    ));
+    state.apply_event(&armed);
+    assert_eq!(mount(&state), personal, "still riding it");
+
+    for event in [
+        AgentEvent::SelfChocoboIndex { index: 0 },
+        AgentEvent::SelfServerStatus {
+            status: CHOCOBO,
+            mount_id: 0,
+        },
+        AgentEvent::SelfServerStatus {
+            status: NONE,
+            mount_id: 0,
+        },
+        armed,
+    ] {
+        state.apply_event(&event);
+    }
+    assert_eq!(mount(&state), mount(&plain));
+}
+
 #[test]
 fn cs_mount_cue_holds_against_stale_on_foot_char_status() {
     use ffxi_proto::decode::animation::{CHOCOBO, NONE};
