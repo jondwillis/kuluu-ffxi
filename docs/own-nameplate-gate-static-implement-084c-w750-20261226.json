@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.static-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w750",
+ "beads": ["kuluu-next-f6s0.67.128", "kuluu-next-f6s0.67.129"],
+ "question": "Why does the reference draw no own name in the first shot of events 305, 531 and 367?",
+ "method": "Static reading of the reference's generated code at game 30261102_0 (evidence only, not copied), the event scripts, and stored frames. No client or server ran. Guest addresses locate evidence only.",
+ "observed": {
+  "305": "Own name only during the fade-in (6 s); none from 8 s (artifacts/implement-084c-w741/e305/p305s.jpg).",
+  "531": "Own model from 8 s, no own name (artifacts/implement-084c-w741/e531/p531s.jpg).",
+  "367": "Own name at 6.0 s only; model drawn without it from 7.5 to 15 s, before the script starts (artifacts/implement-084c-w719/e367/sheet-r.png)."
+ },
+ "ruled_out": [
+  "Script opcodes: the programs of 305 and 531 name the player only in 0x4E, and write no 0x92, 0x2F, 0x33 or 0x94. In 367 the name is gone before the first script opcode.",
+  "The /names switch: the same session draws the name in the fade-in."
+ ],
+ "name_draw_gate": {
+  "function": "0x100d0510, per actor from the pass at 0x100819c1",
+  "bypass": "The current target's own entity draws without the tests below.",
+  "tests": [
+   "actor byte +0x8ac bit 0 (setter 0x100a4790; no direct call site found)",
+   "entity word +0x128 bit 3 (s2c 0x00D handler clears it; no writer that sets it found)",
+   "actor word +0xa4 in 1..4 or 0x54",
+   "entity model in the Luopan range",
+   "actor depth +0x8c (tested by the pass) and the position call at vtable +0x278"
+  ]
+ },
+ "decided": false,
+ "value_to_read": "The own actor's name-gate words in the reference at 6 s and at 10 s of one opening event: actor +0x8ac, +0xa4, +0x88, +0x8c and entity +0x128, +0x120. The word that changes is the rule. If none changes, the drop is inside the position call or the name draw, and the next read is the alpha it passes on."
+}

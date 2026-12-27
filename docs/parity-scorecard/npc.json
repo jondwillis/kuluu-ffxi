@@ -5122,8 +5122,8 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws the own nameplate through the shot; the reference draws none, except during the 305 fade-in.",
-   "bead": "kuluu-next-y3pry",
-   "evidence": "docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
+   "bead": "kuluu-next-f6s0.67.128",
+   "evidence": "docs/own-nameplate-gate-static-implement-084c-w750-20261226.json; docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
    "identity": "084c-w741-bbd6f612c"
   },
   {
@@ -5135,6 +5135,16 @@
    "bead": "kuluu-next-f6s0.67.129",
    "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
    "identity": "084c-w739-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message timed segment (7F 36 NN): the chat log prompt marker shows while the line waits",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the log marker on the timed first segment. Kuluu names no held line when the frame advances on its own (event_query.rs publish_prompt_line; read in code, not launched). The 7F 34 narration shows no marker in the reference.",
+   "bead": "kuluu-next-zdd.34",
+   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/event-prompt-codes-research-20261202.md",
+   "identity": "november"
   }
  ]
 }
