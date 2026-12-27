@@ -4748,12 +4748,15 @@
    "owner_bead": "kuluu-next-fk50.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w37: matched from behind; a side view and draw log moved to their own gap",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local"
    },
-   "evidence": "docs/graphics-presets.md"
+   "evidence": "docs/graphics-presets.md",
+   "scorecard_rows": [
+    "world-render: Projected shadow of one actor on another actor's model, Shadows High, evening sun"
+   ]
   },
   {
    "family": "world-render",
@@ -5042,14 +5045,17 @@
   {
    "family": "world-render",
    "scenario": "A mounted remote player after the observer re-spawns them, and /mount seen by Kuluu",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w37: matched; /mount seen by Kuluu cites kuluu-next-qefrj",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.214",
    "confidence": "exists",
    "residual_of": "world-render: Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
    "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A5.",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
+   "scorecard_rows": [
+    "world-render: Mounted remote player after the observer zones out and back, each client as observer"
+   ]
   },
   {
    "family": "world-render",
@@ -5058,6 +5064,16 @@
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
    "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.39",
+   "confidence": "exists",
+   "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
+   "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference."
   }
  ]
 }

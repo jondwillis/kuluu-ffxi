@@ -825,11 +825,15 @@
    "owner_bead": "kuluu-next-1yjl.83",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "communication: Linkshell message date line month abbreviation (January to October)",
+    "communication: Linkshell message date line hour for a date on the other side of a daylight-saving change"
+   ]
   },
   {
    "family": "communication",
@@ -911,12 +915,16 @@
    "owner_bead": "kuluu-next-zdd.110",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w40)",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "xi-trial"
    },
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json"
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "scorecard_rows": [
+    "communication: Search > Area list: scrolling down and up past the five visible rows",
+    "communication: Search > Area list: menu pointer stays on the list row after Up and Down"
+   ]
   },
   {
    "family": "communication",
@@ -926,11 +934,18 @@
    "owner_bead": "kuluu-next-zdd.110",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w40)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "scorecard_rows": [
+    "communication: Current Region search from a region with more than 14 zones",
+    "communication: Current Region search leaves out zones 156 and 282",
+    "communication: Search Results zone column for a player in another [S] zone (137, 156)",
+    "communication: Search Results 'E' mark on the anonymous Trialad rows"
+   ]
   },
   {
    "family": "communication",
@@ -946,20 +961,73 @@
   {
    "family": "communication",
    "scenario": "Linkshell No.2 Link List rows for a Pearlsack holder (To Pearl, Kick) and seen by a Pearlsack holder",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "survey-b64a-w29 2026-12-27 observed a Linkpearl member and owner only",
-   "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients"
+   "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "communication: Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row"
+   ]
   },
   {
    "family": "communication",
    "scenario": "Linkshell Link List row of a member with no support job: job, level and race text",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "2026-12-27 (survey-b64a-w29 frames k-no2-member-no2b and member-views-owner): the same member Lobbykone reads [WAR99/ ] with no race in the reference and [RNG3/1]Hum in Kuluu. The member belonged to another session, and its job on the server at that time is not recorded.",
-   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none."
+   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none.",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "communication: Link List job column for a member with no support job, and level padding"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area region and zone lists: mouse selection",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.110",
+   "residual_of": "communication: Search > Area region list: scrolling down and up past the visible rows and mouse selection",
+   "basis": "survey-b64a-w40 2026-12-27: scrolling scored; mouse not run.",
+   "reachability": "Open Search > Area in both clients. Click a visible region row, then a zone row (reference through pointer_window.py with the window-edge correction; Kuluu key-drive button events). Compare the selected row and what opens.",
+   "confidence": "exists",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region from the Ra'Kaznar region (zone 277) and the long Current Region request bytes",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.110",
+   "residual_of": "communication: Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
+   "basis": "survey-b64a-w40 2026-12-27: 156 and 282 omitted by the reference, results only; 277 not tried; bytes not captured.",
+   "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
+   "confidence": "exists",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member name colours by member state (cyan, yellow, white)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.32.22",
+   "residual_of": "communication: Linkshell Link List row of a member with no support job: job, level and race text",
+   "basis": "2026-12-27 ls/list_ref.png: Surveyfoun cyan and Surveyfour yellow on the reference, white on Kuluu; their state was not read",
+   "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/lsmes date line hour while the current date is in daylight time",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.83",
+   "residual_of": "communication: /lsmes date line month abbreviation for January to October",
+   "confidence": "exists",
+   "basis": "Observed only with the host clock in December (standard time).",
+   "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date."
   }
  ]
 }

@@ -713,11 +713,16 @@
   {
    "family": "status",
    "scenario": "Status icon label for effects over one hour: where 2h changes to 1h, and 1h to 59m",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.49",
    "basis": "Only one hour value is paired (Signet 6h, kuluu-next-6iaa). Kuluu's timer_label (status_ribbon.rs) rounds hours to the nearest and minutes down, so 5400 s reads 2h and 5399 s reads 1h; the reference rule between those values is not observed.",
-   "reachability": "Any trial pair: !addeffect 253 1 5410 and !addeffect 253 1 3610 on both characters with the same command time; read the label from frames every second across 5400 s and 3600 s. Send no key during the change."
+   "reachability": "Any trial pair: !addeffect 253 1 5410 and !addeffect 253 1 3610 on both characters with the same command time; read the label from frames every second across 5400 s and 3600 s. Send no key during the change.",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "status: Status icon hour label from 1h30m to 2h left",
+    "status: Status icon label change from 1h to 59m"
+   ]
   }
  ]
 }

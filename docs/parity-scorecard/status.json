@@ -1464,6 +1464,25 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/currencies_ref.png; artifacts/implement-084c-w113/currencies-scrolled_ref.png (reference); artifacts/implement-084c-w179/currencies_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon hour label from 1h30m to 2h left",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference floors hours (1h); Kuluu rounds to the nearest (2h).",
+   "bead": "kuluu-next-f6s0.119",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/status/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon label change from 1h to 59m",
+   "status": "matched",
+   "reason": "Both change at 3600 s left, about 1 s apart under host load.",
+   "bead": "kuluu-next-f6s0.49",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/status/sheet_5400_3600.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
   }
  ]
 }

@@ -1,0 +1,119 @@
+{
+ "actor": "survey-b64a-w43",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "character": "Surveythrr",
+  "fps": 15
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "binary": "build/implement-084c-stage38/bin/kuluu-fec83f0f7",
+  "menu_profile": "baseline",
+  "character": "Surveythrn",
+  "talk": "agent talk action; menus by key drive"
+ },
+ "server": "local slot 0, lazy zones, zone 289",
+ "host_load_1m": "48-64",
+ "cases": [
+  {
+   "id": "G0",
+   "what": "Dremi 17961711 first talk after vsScen 3 (intro)",
+   "result": "same lines and 3-row menu; during the event the reference window shows only the current line while Kuluu keeps earlier lines (already recorded as kuluu-next-f6s0.27.102)",
+   "frames": [
+    "artifacts/survey-b64a-w43/frames/g0b_ref.png",
+    "artifacts/survey-b64a-w43/frames/g0b_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g0c_ref.png",
+    "artifacts/survey-b64a-w43/frames/g0c_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g0-menu_ref.png",
+    "artifacts/survey-b64a-w43/frames/g0-menu_kuluu.png"
+   ]
+  },
+  {
+   "id": "G1",
+   "what": "View grisly trinket notes, vsNotes 1052677: page 1, Next page, page 2, Vir'ava's stalk, required items, item pick",
+   "result": "same rows, order, required-item line, item list and 7588 line with item card. Difference: after the pick the reopened list draws the item help body smaller and fixed-pitch (kuluu-next-zqlo.31.181)",
+   "c2s_0x05B_options": {
+    "reference": [
+     "0x0e",
+     "0x08",
+     "0x09",
+     "0x40000000"
+    ],
+    "kuluu": [
+     "0x0e",
+     "0x08",
+     "0x09",
+     "0x40000000"
+    ]
+   },
+   "frames": [
+    "artifacts/survey-b64a-w43/frames/G1-notes-row_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-notes-row_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-notes_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-notes_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-p1-end_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-p1-end_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-p2_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-p2_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-note21_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-note21_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-items_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-items_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-item_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-item_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/G1-after_ref.png",
+    "artifacts/survey-b64a-w43/frames/G1-after_kuluu.png"
+   ],
+   "golden": "escha-dremi-trinket-notes-b64a-w43"
+  },
+  {
+   "id": "G2",
+   "what": "vsNotes 0: all entries",
+   "result": "same 21 entries, 16 on page 1 with Next page and 5 on page 2 with Previous page",
+   "frames": [
+    "artifacts/survey-b64a-w43/frames/g2-0_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-0_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-1_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-1_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-2_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-2_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-3_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-3_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-4_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-4_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-5_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-5_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-6_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-6_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2a_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2a_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2b_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2b_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2c_ref.png",
+    "artifacts/survey-b64a-w43/frames/g2-p2c_kuluu.png"
+   ]
+  },
+  {
+   "id": "R1-R3",
+   "what": "Register of Deeds 17961712 Victory tallies in Ru'Aun (event 9708, rdP0 458752, rdP2 123, rdP3 1053699, rdP5 2, rdP4 0/1/2), Go back",
+   "result": "same header and rows: 123, 7, Naga Raja 3/5/1 time(s), Mireu 2 times",
+   "frames": [
+    "artifacts/survey-b64a-w43/frames/R1-menu_ref.png",
+    "artifacts/survey-b64a-w43/frames/R1-menu_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/R1-tallies_ref.png",
+    "artifacts/survey-b64a-w43/frames/R1-tallies_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/R1-tallies2_ref.png",
+    "artifacts/survey-b64a-w43/frames/R1-tallies2_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/R2-tallies2_ref.png",
+    "artifacts/survey-b64a-w43/frames/R2-tallies2_kuluu.png",
+    "artifacts/survey-b64a-w43/frames/R3-tallies2_ref.png",
+    "artifacts/survey-b64a-w43/frames/R3-tallies2_kuluu.png"
+   ]
+  }
+ ]
+}
