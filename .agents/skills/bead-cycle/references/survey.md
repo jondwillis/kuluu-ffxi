@@ -64,7 +64,7 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 
 Charting lets implementation start before a trial slot is free. It needs no slot, server, or client.
 The first two live workers charted five gaps in 41 minutes for 366K tokens, so the saving is slots and time, not tokens.
-Give one worker two gaps. It starts a new gap only below 60K tokens used.
+Give one worker one gap, or two when the handlers are known. It starts the second only if the first took under about 25 tool calls.
 It is cheap where the handler is known and dear where the entry point is not; choose gaps of the first kind.
 A blind test on 2026-12-27 got 14 of 16 verdicts right but often missed details. So a chart settles a rule, never a match.
 
@@ -86,9 +86,10 @@ Split a gap that mixes both kinds. Chart the decidable part, and keep the rest o
 
 Work in this order. Code comments in Kuluu repeat earlier conclusions, so reading them first makes the chart confirm them:
 
-1. Read the reference: the generated C, the unpacked binary, and the DAT files. `python3 scripts/reference_function.py ADDRESS` lists a function of the pinned game; add `--callers` to go up.
+1. Read the reference: the generated C, the unpacked binary, and the DAT files. `python3 scripts/reference_function.py ADDRESS` lists a function of the pinned game; add `--callers` to go up, or `--refs` to find the code that holds a constant or address.
    The folder `reference/xi-on-anything/generated` can hold another game version, so do not read it directly.
    Do not open Kuluu source, `docs/*observations*`, the Bead's notes, or the gap's `basis`, `evidence` and `reachability` yet. They repeat earlier conclusions.
+   You may read the LSB server source for what a server sends. It says nothing about the client's reaction.
    Where the path calls Windows, read the host's version in `runtime/` too. The rule states what the original does; a different host result is an unknown.
    With no handler, menu, or opcode entry point after about 30K tokens, stop. Leave the gap open and record what you searched on the Bead.
    At 70K tokens on one gap, chart what you followed and list the rest as unknowns.
