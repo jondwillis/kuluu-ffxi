@@ -420,7 +420,11 @@
     "fixture_group": "packet-handlers",
     "provider": "synthetic"
    },
-   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json"
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json",
+   "scorecard_rows": [
+    "party: Party list member name with an underscore",
+    "map: Wide Scan list name for an entry whose 0x0F4 sName has an underscore"
+   ]
   },
   {
    "family": "party",

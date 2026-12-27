@@ -324,7 +324,10 @@
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "scorecard_rows": [
+    "nameplate: Chocobo rider nameplate height, remote and own, at a matched camera"
+   ]
   },
   {
    "family": "nameplate",

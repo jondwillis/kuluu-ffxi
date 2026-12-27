@@ -4898,7 +4898,10 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Player character lighting on face, hair and body at noon and dusk in sunny weather"
+   ]
   },
   {
    "family": "world-render",

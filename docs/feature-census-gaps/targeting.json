@@ -427,11 +427,14 @@
    "owner_bead": "kuluu-next-5gx.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "targeting: Target cursor position over an NPC whose name is hidden"
+   ]
   },
   {
    "family": "targeting",
@@ -455,12 +458,15 @@
    "owner_bead": "kuluu-next-iyf3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "lsb"
    },
-   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json"
+   "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
+   "scorecard_rows": [
+    "targeting: /targetbnpc with several monsters ahead: first pick and repeated use"
+   ]
   },
   {
    "family": "targeting",
@@ -470,7 +476,10 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Own pet stays selectable in the reference with the option on; the second character's GM-spawned pet despawns within seconds, so exclusion is unobserved",
    "reachability": "Needs a second character on a pet job with a persistent pet",
-   "evidence": "artifacts/implement-084c-w762/p-on.png"
+   "evidence": "artifacts/implement-084c-w762/p-on.png",
+   "scorecard_rows": [
+    "targeting: /ignorepet on: Tab target cycle past another player's pet"
+   ]
   }
  ]
 }

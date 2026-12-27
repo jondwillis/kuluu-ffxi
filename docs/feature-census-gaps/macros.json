@@ -269,7 +269,11 @@
     "fixture_group": "settings-bindings",
     "provider": "xi-trial"
    },
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "scorecard_rows": [
+    "macros: Held macro palette: Enter runs the button under the cursor",
+    "macros: Edit Macros window: Enter on Prev and Next steps to the neighbouring button and stops at Ctrl1 and Alt0"
+   ]
   },
   {
    "family": "macros",
@@ -284,7 +288,11 @@
     "fixture_group": "settings-bindings",
     "provider": "xi-trial"
    },
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "scorecard_rows": [
+    "macros: Macro copy and paste: a six-line button keeps its name and every line after a reopen",
+    "macros: Edit Macros grid: the Options box of a reopened editor starts on Copy"
+   ]
   },
   {
    "family": "macros",
@@ -299,7 +307,10 @@
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "scorecard_rows": [
+    "macros: Macro running when an event dialogue opens: its later lines still run at their waits"
+   ]
   }
  ]
 }
