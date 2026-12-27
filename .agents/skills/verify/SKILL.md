@@ -325,6 +325,7 @@ With `--graphics-profile saved` and no `KULUU_UNFOCUSED_CONTINUOUS=1`, window ca
 `KULUU_COMPUTE_THREADS=<n>` sets the compute pool size. The default is at most 2; change it only for performance comparisons.
 Main schedules run on Bevy's single-threaded executor. `KULUU_SCHEDULE_EXECUTOR=multi` restores the multi-threaded one for comparisons.
 `KULUU_ACTOR_LIMIT=on` adds the optional actor limit of 50; a number sets another count. Neither profile has a limit without it.
+`KULUU_TITLE_SCENE=<name|zone>` plays that title scene, for example `mov1` or `130`, in place of the random choice. A zone with several scenes plays each in turn. Launch without credentials to stay on the title screen; the log names the chosen scene.
 To find per-frame change sources, build with `--features native-window,change-trace`.
 It logs, under target `perf`, the source lines that change image, mesh, and UI layout data, and UI node counts.
 Measure CPU and energy on a `--release` build, and on the reference's optimized build. The dev profile adds about 20% CPU.

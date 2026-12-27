@@ -30,11 +30,55 @@ fn pick_scene(routes: &TitleRoutes, previous: Option<u32>, mask: u32) -> Option<
     choices.into_iter().nth(index).map(|(i, _)| i)
 }
 
+/// A trial's choice of title scene: a scene name such as `mov1`, or a zone number. Unset, the
+/// selection stays random in script order.
+const TITLE_SCENE_ENV: &str = "KULUU_TITLE_SCENE";
+
+/// The next scene after `previous` that `wanted` names, by name or zone number. A zone with
+/// several scenes gives each in turn. `scenes` lists each scene's name and zone.
+fn next_wanted_scene(
+    scenes: impl Iterator<Item = ([u8; 4], u16)>,
+    wanted: &str,
+    previous: Option<usize>,
+) -> Option<usize> {
+    let zone = wanted.parse::<u16>().ok();
+    let matches: Vec<usize> = scenes
+        .enumerate()
+        .filter(|(_, (name, scene_zone))| {
+            name.as_slice() == wanted.as_bytes() || zone == Some(*scene_zone)
+        })
+        .map(|(index, _)| index)
+        .collect();
+    matches
+        .iter()
+        .copied()
+        .find(|&index| previous.is_none_or(|p| index > p))
+        .or_else(|| matches.first().copied())
+}
+
+fn choose_scene(
+    routes: &TitleRoutes,
+    wanted: Option<&str>,
+    previous: Option<usize>,
+    mask: u32,
+) -> usize {
+    let names = routes.scenes.iter().map(|scene| (scene.name, scene.zone));
+    wanted
+        .and_then(|wanted| next_wanted_scene(names, wanted, previous))
+        .or_else(|| {
+            let group = previous.and_then(|p| routes.scenes.get(p).map(|s| s.expansion));
+            pick_scene(routes, group, mask)
+        })
+        .unwrap_or_default()
+}
+
 #[derive(Resource, Default)]
 pub(super) struct TitleFlight {
     routes: Option<TitleRoutes>,
     attempted: bool,
     scene_index: usize,
+    /// [`TITLE_SCENE_ENV`] as read when the routes loaded.
+    wanted: Option<String>,
     tick: f32,
     playback: TitlePlayback,
     /// Title clips run on the original paced update cadence, so a clip lasts as long as the
@@ -82,7 +126,20 @@ pub(super) fn drive_title(
         flight.attempted = true;
         match TitleRoutes::load(install) {
             Ok(routes) => {
-                flight.scene_index = pick_scene(&routes, None, mask()).unwrap_or_default();
+                flight.wanted = std::env::var(TITLE_SCENE_ENV).ok();
+                flight.scene_index = choose_scene(&routes, flight.wanted.as_deref(), None, mask());
+                if let Some(wanted) = flight.wanted.as_deref() {
+                    let chosen = routes.scenes.get(flight.scene_index);
+                    let names = routes.scenes.iter().map(|s| (s.name, s.zone));
+                    match chosen.filter(|_| next_wanted_scene(names, wanted, None).is_some()) {
+                        Some(scene) => info!(
+                            "title scene {} in zone {} chosen by {TITLE_SCENE_ENV}",
+                            String::from_utf8_lossy(&scene.name),
+                            scene.zone
+                        ),
+                        None => warn!("{TITLE_SCENE_ENV}={wanted:?} names no title scene"),
+                    }
+                }
                 flight.routes = Some(routes);
             }
             Err(error) => warn!("Cannot load launcher title routes: {error}"),
@@ -121,8 +178,12 @@ pub(super) fn drive_title(
         }
         flight.tick = next_tick;
         if flight.tick >= scene.end_frame as f32 {
-            flight.scene_index =
-                pick_scene(routes, Some(scene.expansion), mask()).unwrap_or_default();
+            flight.scene_index = choose_scene(
+                routes,
+                flight.wanted.as_deref(),
+                Some(flight.scene_index),
+                mask(),
+            );
             flight.tick = 0.0;
             flight.playback = TitlePlayback::default();
         }
@@ -137,6 +198,18 @@ pub(super) fn drive_title(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_wanted_scene_is_found_by_name_or_zone_and_a_zone_takes_each_in_turn() {
+        let scenes = [(*b"mov1", 102), (*b"ex1a", 130), (*b"ex1b", 130)];
+        let next = |wanted, previous| next_wanted_scene(scenes.into_iter(), wanted, previous);
+        assert_eq!(next("ex1b", None), Some(2));
+        assert_eq!(next("ex1b", Some(2)), Some(2));
+        assert_eq!(next("130", None), Some(1));
+        assert_eq!(next("130", Some(1)), Some(2));
+        assert_eq!(next("130", Some(2)), Some(1));
+        assert_eq!(next("999", None), None);
+    }
 
     #[test]
     fn selection_visits_enabled_groups_in_script_order() {
