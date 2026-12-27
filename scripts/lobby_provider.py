@@ -349,6 +349,17 @@ def reply_value(value, where):
     raise ValueError(f"{where}: reply must be 'forward', 'ok' or an error code, got {value!r}")
 
 
+def rename_reply_value(value, where):
+    """A rename reply is one reply, or {"default": reply, "by_name": {new name: reply}}."""
+    if not isinstance(value, dict):
+        return reply_value(value, where)
+    if set(value) - {"default", "by_name"} or not value.get("by_name"):
+        raise ValueError(f"{where}: a reply table needs 'by_name' and takes only 'default' besides it")
+    return {"default": reply_value(value.get("default", "forward"), f"{where}.default"),
+            "by_name": {name: reply_value(reply, f"{where}.by_name.{name}")
+                        for name, reply in value["by_name"].items()}}
+
+
 def validate(fixture):
     """Check a fixture and fill defaults. Return a normalized copy."""
     fixture = copy.deepcopy(fixture)
@@ -403,7 +414,8 @@ def validate(fixture):
         if set(replies) - REPLY_KEYS:
             raise ValueError(f"{where}.replies: unknown keys {sorted(set(replies) - REPLY_KEYS)}")
         for name in REPLY_KEYS:
-            replies[name] = reply_value(replies.get(name, "forward"), f"{where}.replies.{name}")
+            check = rename_reply_value if name == "rename" else reply_value
+            replies[name] = check(replies.get(name, "forward"), f"{where}.replies.{name}")
         if replies["name_check"] != "forward" and replies["register"] == "forward":
             # LSB's 0x21 needs the name its own 0x22 reserved; without it, it closes the connection.
             raise ValueError(f"{where}.replies: a local name_check needs a local register")
@@ -883,11 +895,15 @@ class Provider:
         if reply_key is None:
             return packet, None
         reply = profile.replies[reply_key]
+        new_name = None
+        if command == C2S_RENAME and len(packet) >= REQ_NAME + 15:
+            new_name = text(packet[REQ_NAME:REQ_NAME + 15])
+        if isinstance(reply, dict):
+            reply = reply["by_name"].get(new_name, reply["default"])
         if reply == "forward":
             return packet, None
         if reply == "ok":
-            if command == C2S_RENAME and len(packet) >= REQ_NAME + 15:
-                new_name = text(packet[REQ_NAME:REQ_NAME + 15])
+            if new_name is not None:
                 profile.overrides.setdefault(content_id, {}).update(name=new_name, rename_required=False)
                 self.log("local", cmd="0x28", reply="ok", content_id=content_id, name=new_name)
             elif command == C2S_DELETE:
@@ -903,7 +919,8 @@ class Provider:
             else:
                 self.log("local", cmd=f"{command:#04x}", reply="ok", content_id=content_id)
             return None, encode_ok()
-        self.log("local", cmd=f"{command:#04x}", reply="error", code=reply, content_id=content_id)
+        named = {} if new_name is None else {"name": new_name}
+        self.log("local", cmd=f"{command:#04x}", reply="error", code=reply, content_id=content_id, **named)
         return None, encode_error(reply)
 
     # data stream -----------------------------------------------------------------------------------

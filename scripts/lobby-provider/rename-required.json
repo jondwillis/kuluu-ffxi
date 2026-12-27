@@ -1,7 +1,8 @@
 {
   "schema": "kuluu-lobby-provider/1",
-  "description": "One synthetic character with flag bit0 (rename required). A 0x28 rename gets a local OK; the provider then clears the flag and shows the new name.",
+  "description": "One synthetic character with flag bit0 (rename required). A 0x28 rename of Takenname gets error 313 and of Worlddown error 305; any other name gets a local OK, and the provider then clears the flag and shows the new name.",
   "serves": [
+    "kuluu-next-f6s0.32.12 (rename failure 305, case G)",
     "kuluu-next-f6s0.32.6 (forced rename)",
     "kuluu-next-7m8.27.7 (rename 0x28)"
   ],
@@ -20,7 +21,13 @@
         ]
       },
       "replies": {
-        "rename": "ok",
+        "rename": {
+          "default": "ok",
+          "by_name": {
+            "Takenname": 313,
+            "Worlddown": 305
+          }
+        },
         "delete": "ok"
       }
     }
