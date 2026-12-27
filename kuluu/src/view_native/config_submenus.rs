@@ -162,7 +162,8 @@ fn sync_chat_log(
     log.set_if_neq(want);
 }
 
-/// Owns every key while a list is open. Held keys repeat at the system rate.
+/// Owns every key while a list is open. Held keys repeat as
+/// [`MenuKeyRepeatPlugin`](super::text_input::MenuKeyRepeatPlugin) sends them.
 fn config_list_input_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,
