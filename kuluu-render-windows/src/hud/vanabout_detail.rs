@@ -183,6 +183,11 @@ pub struct VanaboutDetailPresentationAvailable;
 struct Surface(DrawKey);
 
 /// The down triangle of a description with a second page.
+/// The Yes answer of the question box, which the removal owner reads for a
+/// mouse hold.
+#[derive(Component)]
+pub struct VanaboutYesAnswer;
+
 #[derive(Component)]
 struct NextPageArrow;
 
@@ -515,7 +520,11 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
             WrappedQuestion,
         ))
         .with_children(|window| {
-            menu_list::spawn_slots(window, 2, |_, _| {});
+            menu_list::spawn_slots(window, 2, |row, slot| {
+                if slot == 0 {
+                    row.insert(VanaboutYesAnswer);
+                }
+            });
             if detail.question == DetailQuestion::Hold {
                 window
                     .spawn(Node {
