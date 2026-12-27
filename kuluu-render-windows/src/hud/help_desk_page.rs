@@ -5,6 +5,11 @@
 //! drawn at the reference's scale and offset over the same dark scrim and
 //! half-alpha image treatment as the map window. The page sits under the chat
 //! log and status sidebar; the list and help bar are hidden while it is open.
+//!
+//! The movement keys pan the page inside its bounds; the Help Desk input owner
+//! writes the offset here. At the drawn scale the image is as wide as its
+//! surface, so only the vertical travel is open. The reference draws the page
+//! larger; its scale is not read yet.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -23,6 +28,8 @@ use super::style::{self, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 /// The page image fills the viewport width and overhangs the top edge.
 const PAGE_SIDE: Val = Val::Vw(100.0);
 const PAGE_TOP: Val = Val::Vh(-100.0 * 104.0 / 720.0);
+/// [`PAGE_TOP`] as a share of the surface height.
+const PAGE_TOP_SHARE: f32 = -104.0 / 720.0;
 
 /// The open primer page, shared with the Help Desk input owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +47,8 @@ pub struct OpenPrimerPage {
 #[derive(Resource, Default)]
 pub struct PrimerPageView {
     open: Option<OpenPrimerPage>,
+    /// How far the image has moved from where the page opens.
+    pan: Vec2,
 }
 
 impl PrimerPageView {
@@ -61,6 +70,7 @@ impl PrimerPageView {
             page_count,
             page: 0,
         });
+        self.pan = Vec2::ZERO;
     }
 
     /// Advance to the next page, wrapping to the first after the last.
@@ -69,11 +79,24 @@ impl PrimerPageView {
             return false;
         };
         open.page = (open.page + 1) % open.page_count;
+        self.pan = Vec2::ZERO;
         true
     }
 
     pub fn close(&mut self) {
         self.open = None;
+        self.pan = Vec2::ZERO;
+    }
+
+    pub fn pan(&self) -> Vec2 {
+        self.pan
+    }
+
+    /// Moves the image; the presentation keeps it inside its bounds.
+    pub fn pan_by(&mut self, delta: Vec2) {
+        if self.open.is_some() {
+            self.pan += delta;
+        }
     }
 }
 
@@ -141,6 +164,9 @@ struct PageSurface {
     key: DrawKey,
 }
 
+#[derive(Component)]
+struct PageImage;
+
 pub struct PrimerPagePresentationPlugin;
 
 impl Plugin for PrimerPagePresentationPlugin {
@@ -149,7 +175,8 @@ impl Plugin for PrimerPagePresentationPlugin {
             .init_resource::<PrimerPageImages>()
             .add_systems(
                 Update,
-                update_page
+                (update_page, place_page)
+                    .chain()
                     .after(MenuNavigationSet::Presentation)
                     .before(super::chrome::apply_panel_chrome),
             );
@@ -196,6 +223,43 @@ fn update_page(
     spawn_page(&mut commands, &handle, key);
 }
 
+/// Draws the pan, and cuts it back to the travel the surface leaves: the image
+/// edge never enters the surface.
+fn place_page(
+    mut view: ResMut<PrimerPageView>,
+    surfaces: Query<(&ComputedNode, &Children), With<PageSurface>>,
+    mut images: Query<&mut Node, With<PageImage>>,
+) {
+    for (surface, children) in &surfaces {
+        let size = surface.size() * surface.inverse_scale_factor();
+        if size.x <= 0.0 || size.y <= 0.0 {
+            continue;
+        }
+        let home = Vec2::new(0.0, PAGE_TOP_SHARE * size.y);
+        // The image is a square as wide as the surface.
+        let travel = (size - Vec2::splat(size.x)).min(Vec2::ZERO);
+        let at = (home + view.pan()).clamp(travel, Vec2::ZERO);
+        let pan = at - home;
+        if pan != view.pan() {
+            view.pan = pan;
+        }
+        let (left, top) = if pan == Vec2::ZERO {
+            (Val::ZERO, PAGE_TOP)
+        } else {
+            let share = at / size * 100.0;
+            (Val::Percent(share.x), Val::Percent(share.y))
+        };
+        for &child in children {
+            if let Ok(mut node) = images.get_mut(child) {
+                if node.left != left || node.top != top {
+                    node.left = left;
+                    node.top = top;
+                }
+            }
+        }
+    }
+}
+
 fn upload_page(page: ffxi_dat::primer::PrimerPage, images: &mut Assets<Image>) -> Handle<Image> {
     let mut image = Image::new(
         Extent3d {
@@ -231,6 +295,7 @@ fn spawn_page(commands: &mut Commands, image: &Handle<Image>, key: DrawKey) {
         ))
         .with_children(|root| {
             root.spawn((
+                PageImage,
                 ImageNode {
                     image: image.clone(),
                     color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
@@ -267,6 +332,47 @@ mod tests {
         assert_eq!(view.open().unwrap().page, 0);
         view.close();
         assert!(!view.is_open());
+    }
+
+    #[test]
+    fn a_pan_moves_the_page_and_stops_at_its_edges() {
+        let mut app = App::new();
+        app.init_resource::<PrimerPageView>()
+            .add_systems(Update, place_page);
+        app.world_mut().resource_mut::<PrimerPageView>().show(1, 2);
+        let image = app.world_mut().spawn((PageImage, Node::default())).id();
+        let open = app.world().resource::<PrimerPageView>().open().unwrap();
+        app.world_mut()
+            .spawn((
+                PageSurface {
+                    key: DrawKey { open, epoch: 0 },
+                },
+                ComputedNode {
+                    size: Vec2::new(1280.0, 720.0),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+            ))
+            .add_child(image);
+        // The image's offset in UI units, or `None` where the page opens.
+        let mut pan = |delta: Vec2| {
+            app.world_mut()
+                .resource_mut::<PrimerPageView>()
+                .pan_by(delta);
+            app.update();
+            let node = app.world().get::<Node>(image).unwrap();
+            match (node.left, node.top) {
+                (Val::Percent(x), Val::Percent(y)) => Some(Vec2::new(x * 12.8, y * 7.2).round()),
+                home => {
+                    assert_eq!(home, (Val::ZERO, PAGE_TOP));
+                    None
+                }
+            }
+        };
+        assert_eq!(pan(Vec2::ZERO), None);
+        assert_eq!(pan(Vec2::new(0.0, -100.0)), Some(Vec2::new(0.0, -204.0)));
+        assert_eq!(pan(Vec2::new(50.0, -900.0)), Some(Vec2::new(0.0, -560.0)));
+        assert_eq!(pan(Vec2::new(0.0, 900.0)), Some(Vec2::ZERO));
     }
 
     #[test]

@@ -911,7 +911,7 @@ pub(super) fn handle_trade_key(
             send_placed_slot(trade_state, scene_state, &send, &set_slot);
         } else if bindings.matches_logical(Action::NavCancel, key) {
             // Escape leaves the list; the slot keeps its item (17f frame 74).
-            trade_state.picker = None;
+            trade::close_picker(trade_state);
         }
         return None;
     }

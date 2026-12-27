@@ -9,13 +9,19 @@
 //! topic's entries, the four support requests, the first question and the
 //! Config menu. Enter on an entry with pages opens its illustrated page in the viewer
 //! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the install's `cg_e` page
-//! images (see `ffxi_dat::primer`). A support row with no child node stays read-only, because its
+//! images (see `ffxi_dat::primer`). While a page is open the held movement keys pan it, and
+//! the movement owner holds the character
+//! (docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json). A support row with no child node stays read-only, because its
 //! reference result was not observed. Cancel in the support tree moves the cursor to Return, and
 //! Return leaves the tree in one step (docs/help-desk-paired-observations-20261201.json).
 //!
-//! The Config rows follow the config word the page showed when it opened: the
-//! rows stay as they were until the menu is entered again
-//! (docs/help-desk-mentor-primer-observations-20261221.json). Enable and
+//! The mentor rows follow the config word the page showed when it opened: they
+//! stay as they were until the menu is entered again
+//! (docs/help-desk-mentor-primer-observations-20261221.json). The Cancel row
+//! follows the live word, so it greys on the open page when the server's answer
+//! arrives
+//! (docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json).
+//! Enable and
 //! Disable send c2s 0x0DC for the mentor flag; Cancel asks its question in the
 //! shared Yes | No window and sends 0x0DC only on Yes. Mentor Search pushes
 //! the shared Search window and sends a World player search.
@@ -34,7 +40,7 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::{InputMode, MenuKind};
-use kuluu_render::SceneState;
+use kuluu_render::{Action, Bindings, SceneState};
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 use kuluu_snapshot::PlayerSearchScope;
 
@@ -46,6 +52,10 @@ use crate::view_native::slash_commands::{SlashCommandRegistry, PRIMER_COMMANDS};
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-help-desk");
+
+/// How fast a held movement key pans a primer page, in UI units a second. A
+/// Kuluu choice: the reference pan step is not measured.
+const PRIMER_PAN_SPEED: f32 = 480.0;
 
 /// Notice table entries `Go back.` and `Return.` (ROM/165/72.DAT, game
 /// 30261102_0).
@@ -153,8 +163,9 @@ impl HelpDeskData {
 }
 
 /// The Config menu's view of the config word and its Cancel question cursor
-/// (0 Yes, 1 No). The word is read when the page opens and stays until the
-/// menu is entered again; the shared Yes | No window draws the open question.
+/// (0 Yes, 1 No). The word is read when the page opens; only its New
+/// Adventurer bit follows the server afterwards. The shared Yes | No window
+/// draws the open question.
 #[derive(Resource, Default)]
 pub struct HelpDeskConfig {
     word: Option<u32>,
@@ -227,6 +238,7 @@ impl Plugin for HelpDeskPagesPlugin {
                     .in_set(NativeProviderMenuSet::Effects)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_systems(Update, pan_primer_page.run_if(in_state(AppPhase::InGame)))
             .add_systems(OnExit(AppPhase::InGame), reset);
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
@@ -558,6 +570,32 @@ fn open_mentor_search(
     }
 }
 
+/// Pans the open primer page with the held movement keys. Forward shows more
+/// of the top of the page, as a view that moves with the key does.
+fn pan_primer_page(
+    time: Res<Time>,
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    bindings: Option<Res<Bindings>>,
+    mut page_view: ResMut<PrimerPageView>,
+) {
+    let (Some(keys), Some(bindings)) = (keys, bindings) else {
+        return;
+    };
+    if !page_view.is_open() {
+        return;
+    }
+    let held = |action| f32::from(u8::from(bindings.pressed(action, &keys)));
+    let left = held(Action::TurnLeft).max(held(Action::StrafeLeft));
+    let right = held(Action::TurnRight).max(held(Action::StrafeRight));
+    let delta = Vec2::new(
+        left - right,
+        held(Action::MoveForward) - held(Action::MoveBackward),
+    );
+    if delta != Vec2::ZERO {
+        page_view.pan_by(delta * PRIMER_PAN_SPEED * time.delta_secs());
+    }
+}
+
 fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
     cmd_tx.is_some_and(|tx| tx.0.try_send(command).is_ok())
 }
@@ -694,6 +732,15 @@ fn publish_pages(
         config.cancel_requested = false;
     } else if !on_config && config.on_page {
         *config = HelpDeskConfig::default();
+    }
+    let live = scene
+        .as_deref()
+        .and_then(|scene| scene.snapshot.config_word);
+    if let (Some(word), Some(live)) = (config.word, live) {
+        let followed = (word & !NEW_ADVENTURER_CANCELED) | (live & NEW_ADVENTURER_CANCELED);
+        if followed != word {
+            config.word = Some(followed);
+        }
     }
     let mut pages = data.primer.as_ref().map(primer_pages).unwrap_or_default();
     if let (Some(tree), Some(go_back), Some(return_)) =
@@ -873,6 +920,30 @@ mod tests {
             });
         app.update();
         assert!(!app.world().resource::<PrimerPageView>().is_open());
+    }
+
+    #[test]
+    fn a_held_movement_key_pans_the_open_primer_page() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(100),
+            ))
+            .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings())
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<PrimerPageView>()
+            .add_systems(Update, pan_primer_page);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Numpad2);
+        app.update();
+        app.update();
+        assert_eq!(app.world().resource::<PrimerPageView>().pan(), Vec2::ZERO);
+        app.world_mut().resource_mut::<PrimerPageView>().show(1, 1);
+        app.update();
+        let pan = app.world().resource::<PrimerPageView>().pan();
+        assert_eq!(pan.x, 0.0);
+        assert!(pan.y < 0.0, "back shows more of the page's foot: {pan}");
     }
 
     #[test]
@@ -1125,6 +1196,51 @@ mod tests {
         press(&mut app, 2);
         assert!(rx.try_recv().is_err());
         assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+    }
+
+    #[test]
+    fn the_cancel_row_greys_on_the_open_page_when_the_server_word_arrives() {
+        let (mut app, mut rx) = config_app(0x0900_8004);
+        app.init_resource::<HelpDeskListPages>()
+            .init_resource::<SceneState>()
+            .add_systems(
+                Update,
+                publish_pages
+                    .before(apply_config_action)
+                    .before(send_cancel_request),
+            );
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish_presented(
+                MenuRoute::HelpDesk,
+                OWNER,
+                MenuPageId::ROOT,
+                content(vec![row(0, "Q&A", MenuRowAction::ReadOnly)]),
+            )
+            .unwrap();
+        let enabled = |app: &App| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::HelpDesk, CONFIG_PAGE)
+                .unwrap()
+                .rows
+                .iter()
+                .map(|row| row.enabled)
+                .collect::<Vec<_>>()
+        };
+        app.update();
+        assert_eq!(enabled(&app), [true, false, true]);
+        // The server's word after Yes: canceled, with an active mentor bit that
+        // the open page does not take.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .config_word = Some(0x0F00_8004);
+        app.update();
+        assert_eq!(enabled(&app), [true, false, false]);
+        press(&mut app, 2);
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]
