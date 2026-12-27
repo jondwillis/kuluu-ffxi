@@ -1,0 +1,18 @@
+{
+ "beads": ["kuluu-next-f6s0.30.20"],
+ "actor": "implement-d433-w196",
+ "date": "2026-12-27",
+ "question": "Does the reference camera collapse onto an idle player when the Manaclipper pier door _04s closes?",
+ "identities": {"game": "30261102_0", "reference": "pin 4cb22de1, baseline, --timing, FFXI_MOTIONLOG, character Shadecheck", "server": "shared xi-trial, which runs the Manaclipper"},
+ "script": "!exec player:setPos(489.76,-3,708.85,192,4), then idle from 10:11 to 17:55 Vana'diel. The chat log shows two arrive and depart cycles. Then numpad2 (walk south) three times.",
+ "evidence": "artifacts/implement-d433-w196/ (motion-pier.log, pier1_ref.png, pier2_ref.png, scene.json, pier.py)",
+ "observations": [
+  "The eye stayed at (489.759, -5.703, 704.85), 4.0 behind the look point (489.76, -4.204, 708.85), across both departures, 12:50 and 17:30.",
+  "The segment from the look point to that eye crosses the _04s RID box (centre 489.59,-5.24,707.98, size 10.9x7.6x0.425), and the zone collision triangles have no surface there.",
+  "After 17:30 the walk south stopped at z 708.73 three times. The box north face plus a walker radius near 0.5 gives that value. The floor continues south, so the box blocks the walker while the camera passes it."
+ ],
+ "conclusion": "The reference does not collapse here. The cause is not established. Kuluu collides the camera with this box (CameraDoorBoxes), so the row differs.",
+ "conflict": "docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json matched a camera collision with a closed door box on the cargo ship, so door boxes are not ignored everywhere.",
+ "next_read": "In the reference at this spot after 17:30, read the collision grid record flags of the _04s box (the skip bit that 0x10176dd0 sets) and whether the camera segment test 0x1016b1d0 filters box records by a flag that the walker sweep does not use.",
+ "not_done": "No Kuluu client at this spot, and no Kuluu change."
+}

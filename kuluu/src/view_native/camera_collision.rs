@@ -1860,8 +1860,11 @@ fn placement_rise(
 /// the camera in front of the player, as the reference's does. That eye runs its frames as they are
 /// drawn. So does an eye whose look point has no rise to run, as on a seed above the floor.
 ///
-/// A seed so far under the floor that its low look point is under it too starts from the feet. From
-/// below, the floor cuts the ray to the eye beside the look point and folds the eye onto it.
+/// A low look point under the floor, with the eye over it, meets the floor from below on the first
+/// test, which folds the eye beside it. The reference does that and lets the eye come out again
+/// (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json). A seed so far under
+/// the floor that the eye is under it too starts from the feet. There the floor cuts the ray only
+/// after the look point rises through it, and Kuluu's eye then stayed under the look point.
 fn settle_placement(
     placement: Placement,
     look: Vec3,
@@ -1874,7 +1877,7 @@ fn settle_placement(
     *trail = EyeTrail::default();
     let feet = look.y - rise;
     let mut base = placement.base;
-    if base.y + PLACEMENT_LOOK_RISE < feet {
+    if base.y + PLACEMENT_LOOK_RISE + placement.offset.y < feet {
         base.y = feet;
     }
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;

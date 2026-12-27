@@ -81,6 +81,28 @@ fn a_seed_far_under_the_floor_does_not_fold_the_eye_onto_the_look_point() {
     }
 }
 
+/// Whitegate Silver Sea berth, `!pos 20 2 152 50`: the floor is 1.289 down, the sent point 0.711
+/// under it and a lower surface 3.363 down. The reference's first ray meets the floor from below
+/// and folds the eye beside the look point. The eye then comes out 3.0 back and rests on the
+/// floor's clearance (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json).
+#[test]
+fn a_seed_just_under_the_floor_folds_the_eye_as_the_reference_does() {
+    let floor = |height: f32| {
+        let corner = |x: f32, z: f32| Vec3::new(x, height, z);
+        [
+            [corner(-8.0, -5.0), corner(8.0, -5.0), corner(8.0, 5.0)],
+            [corner(-8.0, -5.0), corner(8.0, 5.0), corner(-8.0, 5.0)],
+        ]
+    };
+    let world = [floor(0.0), floor(-2.074)].concat();
+    let [_, arrival, rest] = eyes_after_placement(-0.711, world);
+    // The arrival solve runs the placement's frames at once, so the eye is still on its way out.
+    for (eye, back) in [(arrival, 2.0..3.01), (rest, 2.95..3.01)] {
+        assert!(back.contains(&Vec2::new(eye.x, eye.z).length()), "{eye}");
+        assert!((eye.y - EYE_CLEARANCE).abs() < 0.02, "{eye}");
+    }
+}
+
 /// The look point heights over the feet, from a placement `seed` over them, on frames of `ticks`.
 fn rise_heights(seed: f32, ticks: &[f32]) -> Vec<f32> {
     let look = Vec3::Y * 1.14;
