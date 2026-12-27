@@ -2068,12 +2068,12 @@
   {
    "family": "communication",
    "scenario": "Link List member name colour by party state (none, in a party, party leader)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27 paired: reference white for no party, cyan in a party, yellow party leader; Kuluu fec83f0f7 white for all, cursor row yellow.",
+   "reason": "Leader yellow (reference 255,255,190; Kuluu 249,249,189), member cyan and solo white in both.",
    "bead": "kuluu-next-mwmc.9",
-   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/ls/",
-   "identity": "november"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "communication",
