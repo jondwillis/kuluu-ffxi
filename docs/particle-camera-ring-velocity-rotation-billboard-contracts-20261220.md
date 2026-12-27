@@ -113,10 +113,10 @@ Static read of the 2026-11-02 build (`30261102_0`), checked against recorded dra
 | 0x0001 without a type, any 0x2000/0x4000/0x0008 | turned to the camera in full | 0x4001: 20 batched sheets, 905 single sheets, 416 static meshes |
 | dword 0x20000 without 0x0004 | the element's axes are the screen's; no generator frame | see "Shipped draw classes" |
 | 0x0008 | the element's axes are the screen's, after the generator frame | 2 static meshes |
-| 0x4000 | X on camera right, Z on camera forward, Y stays world vertical: turned about the vertical only, sheared under pitch | 0x4000: 1 batched sheet, 4623 single sheets, 7092 static meshes |
+| 0x4000 | X on camera right, Z back at the viewer, Y stays world vertical: turned about the vertical only, sheared under pitch | 0x4000: 1 batched sheet, 4623 single sheets, 7092 static meshes |
 | 0x2000 | world X and Z as the camera heading sees them, Y on screen vertical | 36 static meshes, 5 sheets |
 | 0x6000 | the 0x2000 rule for X and Z, world vertical for Y | none in the scan |
-| none of these | fixed in the world, turned by the generator frame | most static meshes |
+| none of these | fixed in the world, turned by the generator frame | most static meshes, 50 batched sheets |
 
 A type of 1, 2 or 3 adds its own basis before the row's basis, and 0x0001 then no longer selects the screen.
 
@@ -124,7 +124,8 @@ Batching (generator flag 0x20000000) does not change the rule. The common draw s
 The batched draw reads that transform back and turns each sub-quad's corners by its 3x3 part. Only the translation comes from the sub-particle.
 It then draws the finished vertices with an identity world transform. `docs/weather-flake-drift-observations-20261129.json` traced the same steps live.
 
-Recorded matrices in view space (x right, y up, z forward; DAT Y points down):
+Recorded matrices in view space (x right, y up, z back at the viewer; DAT Y points down).
+The recorded projection has -1 in its w term, so the view looks along its negative z:
 
 | Generator | Word | Camera pitch | Rows X, Y, Z of the draw matrix |
 | --- | --- | --- | --- |
@@ -140,7 +141,22 @@ Corrections to earlier readings of the same logs:
 - `fir1` to `fir9` in zone 137 are not batched (generator flags 0x00001000).
 - The unrotated matrix once given for `in10` belongs to actor ground shadows: another position, scale, colour and draw path.
 
-No draw log holds a batched 0x4001 element. All 20 are the Torch Stand glows of Castle Oztroja (`hi`, `hi2`), which run only from a door routine.
+Quad edges of batched sheets, Jugner Forest in forced rain, 2026-12-26 (reference build with draw logging, pin 4cb22de1, 30 FPS).
+The finished corners were turned back to DAT world axes. The camera yaw also changed between captures.
+
+| Generator | Word | Camera 60 degrees down | 44 degrees up | Level |
+| --- | --- | --- | --- | --- |
+| rain curtain `~1ra`, 150 quads | 0x0004 | (2.38, 0, 0), (0, 7.87, 0) | (2.38, 0, 0), (0, 7.88, 0) | (2.38, 0, 0), (0, 7.87, 0) |
+| rain splash `~1h0` to `~1h5`, 100 quads | 0x0000 | (0.33, 0, 0), (0, 0, 0.33) | (0.24, 0, 0), (0, 0, 0.24) | (0.24, 0, 0), (0, 0, 0.24) |
+
+Both stay fixed in the world: the curtain upright along world X, the splash flat on the ground. The corners of a quad do not share one view depth.
+Off-axis parts are at most 0.01. A pitch of 18 degrees was not reached.
+The batch is identified by its quad count, scale and rotation; the log holds no generator name. The six splash generators are alike.
+A third batch of 10 quads in the same frames faces the screen at each pitch. Its word was not read.
+
+No draw log holds a batched 0x4001 element. All 20 are the Torch Stand glows of Castle Oztroja (`hi`, `hi2`), which run only from a routine.
+An entity animation packet started routine `eva1` of Torch Stand 17396183. `kem`, `hs` and `fg` then had live elements.
+`hi` ran with no live element in about 24 census samples, and 4 draw logs hold no batched draw. The cause is not known.
 
 ## Creation 0x1F camera ring (handler 0x10052081)
 
@@ -238,9 +254,9 @@ Examples:
 | Draw alpha: colour alpha x min(1, +0x138 x +0x134), no life fade | `particle_draw` alpha, distance fade in `rebuild_mesh` | matches; Kuluu's comment that +0x134 is never written is inaccurate (show/hide switch) |
 | Billboard field: u16 at op 0x01 payload +0 | `ParticleBillboard::from_flags` | matches |
 | Type 3 aim: local +X onto eye - position, applied after own Euler | `axial_camera_rotation` (numerically equal basis) | matches; frame-local eye uses the entity frame, not the attach frame; undecided |
-| Basis 0x4000 (+0xD50), no frame rotation | `xz_billboard_basis` | matches (kuluu-next-fk50.22) |
+| Basis 0x4000 (+0xD50), no frame rotation | `xz_billboard_basis` | X and Y match (kuluu-next-fk50.22); local Z pointed away from the viewer, now corrected in code; no paired check of Z yet |
 | 0x4001 draws as screen, batched or not | `ParticleBillboard::from_flags` tests 0x0001 before 0x4000 | code follows the rule; no paired check of a batched one yet |
-| Batched sheet with neither 0x0001 nor a type nor a basis bit: world-fixed quads | `particle_orientation` gives every batched sheet the screen basis | differs by reading; not observed |
+| Batched sheet with neither 0x0001 nor a type nor a basis bit: world-fixed quads | `particle_orientation` | code follows the rule; no paired check yet |
 | Screen: local matrix x Rx(pi) in view space | `rebuild_mesh` screen branch | matches in the paired hit1 g010 row; sign of x and z angles under the basis flip not pinned; undecided |
 | Euler order bit 0x200 | not read; always XYZ | needs-fix, kuluu-next-dwfc.4.32 |
 | Scale order bit 0x02 | not read; always S then R | needs-fix, kuluu-next-dwfc.4.32 |

@@ -4982,8 +4982,8 @@
    "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
    "state": "open",
    "priority": 3,
-   "basis": "Static reading: a batched sheet uses the same draw matrix as a single one, so these words give world-fixed quads. Kuluu draws every batched sheet without a movement type or a 0x4000 word on the screen basis. Not observed",
-   "reachability": "Zone 205 weat/rain/rain under forced weather 6; reference draw log and Kuluu particle_census view_axes at two camera yaws",
+   "basis": "Reference half recorded in Jugner Forest rain (implement-084c-w766): batched ~1ra (0x0004) and ~1h (0x0000) quads stay fixed in the world at three pitches and several yaws. Kuluu drew them on the screen basis; the fix is written, uncompiled, not compared",
+   "reachability": "Zone 104 at -97 4 385 under forced weather 6; compare Kuluu particle_census view_axes and world_axes with artifacts/implement-084c-w766/jugner-rain-edges.txt",
    "owner_bead": "kuluu-next-fk50.209",
    "confidence": "exists"
   }

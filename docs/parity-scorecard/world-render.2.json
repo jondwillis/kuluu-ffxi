@@ -11894,6 +11894,16 @@
    "bead": "kuluu-next-fk50.151",
    "evidence": "artifacts/build-implement-e757-w42/dl/in10_up.log, fir137_a.log, fir137_b.log; docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Reference half recorded: curtain quads upright along world X, splash quads flat, with the camera level, 60 degrees down and 44 degrees up. Kuluu's fix is uncompiled and not compared.",
+   "bead": "kuluu-next-fk50.209",
+   "evidence": "artifacts/implement-084c-w766/jugner-rain-edges.txt; artifacts/implement-084c-w766/jugner-rain-{r0,A,C,E}.log.gz",
+   "identity": "november"
   }
  ]
 }
