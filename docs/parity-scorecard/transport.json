@@ -1595,6 +1595,17 @@
    "bead": "kuluu-next-dwfc.26",
    "evidence": "artifacts/implement-084c-w671/dwfc26/result.txt",
    "identity": "084c-w671-2b0a693c4-local"
+  },
+  {
+   "family": "transport",
+   "scenario": "Event start (s2c 0x032) received after s2c 0x00A and before c2s 0x00C: whether the event runs",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Reference: no handler is registered yet, so the start is dropped and never replayed; status stays 4 and no 0x05B follows until GM !release (observed over 70 s, and twice on the ferry). Kuluu queues it and runs it after ENTERZONE (unit test zone_in_flood_event_is_queued_for_the_event_vm; LSB cannot deliver it inside Kuluu's window). Kept, because the reference leaves the player held.",
+   "bead": "kuluu-next-yxn4.132",
+   "evidence": "docs/event-window-zone-line-trial-implement-d433-w156-20261227.json",
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }
