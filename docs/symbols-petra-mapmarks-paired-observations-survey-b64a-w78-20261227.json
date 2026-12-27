@@ -39,6 +39,13 @@
     "/sea all: the reference shortens a 10-letter name with an ellipsis, Kuluu does not (row added, bead kuluu-next-5szd9).",
     "/blist: Kuluu fec83f0f7 keeps the compass; the fix 57a2aa5a8 (kuluu-next-f6s0.118) is not in this build."
    ]
+  },
+  "delegator-votes": {
+   "result": "equal",
+   "golden": "docs/trial-goldens/delegator-area-cancel.json",
+   "frames": "artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "detail": "Zone 256, coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295. Area list walked to its last row Cancel; Cancel returns to 'Select assignment type.' on both. Clear the way > Ceizak Battlegrounds: report line, referendum line, vote prompt and the rows Coalition flag / Signboard / Emblem equal. Signboard and Emblem votes: the first reply line is a random pick (both clients showed the same line in one of the Signboard runs and different lines in the others), then the same 'Well, I suppose...' and compensation lines; the event closes on both.",
+   "not_read": "The c2s 0x05B end option of the Signboard and Emblem votes was not captured. w64 read it for the Coalition flag vote. A Lua override of onEventFinish at run time printed nothing."
   }
  }
 }

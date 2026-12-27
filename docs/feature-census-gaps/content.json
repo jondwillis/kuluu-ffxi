@@ -3106,13 +3106,19 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report flow: Signboard and Emblem votes, area-list Cancel and a Clear the way report",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.6",
    "confidence": "exists",
    "basis": "2026-12-27: one Procure report with the Coalition flag vote was walked",
    "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295.",
-   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow"
+   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
+   "scorecard_rows": [
+    "content: Task Delegator report: Signboard and Emblem votes, their reply lines and the compensation line (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Cancel on the area list returns to the assignment type menu (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Clear the way report on Ceizak Battlegrounds, area list, report and referendum lines and vote menu (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/"
   }
  ]
 }
