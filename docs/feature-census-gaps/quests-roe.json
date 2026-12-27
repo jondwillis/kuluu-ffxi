@@ -419,12 +419,18 @@
    "owner_bead": "kuluu-next-f6s0.21.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "LSB GM setEminenceProgress"
    },
-   "evidence": "docs/packet-handlers-paired-observations-survey-67d9-p25-20261205.json"
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: detail and list after Yes to Receive rewards",
+    "quests-roe: Records of Eminence: detail and list after Yes to Remove objective",
+    "quests-roe: Records of Eminence: first Enter on a completable record asks Receive rewards",
+    "quests-roe: Quests root: cursor stops and vertical wrap"
+   ]
   },
   {
    "family": "quests-roe",
@@ -434,11 +440,15 @@
    "owner_bead": "kuluu-next-f6s0.21.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: long objective name against the progress gauge"
+   ]
   },
   {
    "family": "quests-roe",

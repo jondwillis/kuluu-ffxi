@@ -1544,6 +1544,17 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "084c-w737-bc9a25b94": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "bc9a25b94",
+   "kuluu_profile": "run-client.py baseline, 15 FPS; stage34 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w734-bc9a25b94": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
