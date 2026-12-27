@@ -15,7 +15,7 @@ How often does the wall correction run for each step? What happens when it finds
 
 ### Rule
 
-The player stops. The position from before that solve is kept. The player does not pass through.
+The player stops. The position from before that solve is kept. No rule moves the player through the faces.
 The next update tries again from the same place, so a held run stays stopped while the input does not change.
 
 Solves in each update, from the accepted position to the position plus the step:
@@ -23,6 +23,8 @@ Solves in each update, from the accepted position to the position plus the step:
 - One horizontal solve. When the flat step is 4 yalms or more, it is cut into `1 + floor(length / 4)` equal parts.
 - Then one downward solve for gravity.
 - A part that reports floor contact ends the horizontal move there. The later parts are dropped.
+- Each later part starts at the previous part's planned end, not at its corrected point.
+  So a wall or failed result in an earlier part does not carry forward (steps of 4 yalms or more only).
 
 One solve tests a sphere of radius 0.5, centred 0.5 above the feet:
 
