@@ -991,12 +991,12 @@
   {
    "family": "menus-level-2",
    "scenario": "A menu list opened under a stationary pointer keeps its first row focused",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu focuses the row under the resting pointer; the reference keeps Cure.",
+   "reason": "White Magic opened by keyboard keeps Cure under a resting cursor, as the reference does.",
    "bead": "kuluu-next-zdd.150",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }
