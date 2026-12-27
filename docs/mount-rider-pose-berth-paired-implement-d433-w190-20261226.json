@@ -1,0 +1,120 @@
+{
+ "title": "Non-chocobo mounts (ids not covered before) and the Whitegate berth camera",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w190",
+ "beads": [
+  "kuluu-next-f6s0.30.8",
+  "kuluu-next-f6s0.30.19"
+ ],
+ "identities": {
+  "server": "shared xi-trial",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3)",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py baseline --timing 1280x720",
+  "kuluu": "kuluu-stage30b sha256 b6d2fb5dca27, code aec13be26, run-client.py baseline menu, minimal-ui --timing",
+  "characters": "Surveysevr (reference), Surveysevn (Kuluu); Hume male face 0, no body gear"
+ },
+ "fixture": {
+  "mounts": "West Ronfaure (-440,-50.06,405) and (-410,-50.06,405), heading 0; !deleffect 252 then !mount N in both",
+  "camera": "focal 350 both, pitch -0.15, look-rot 64 (side) and 96 (three-quarter). Reference standoff read from the motion log (3.0 or 4.0) and Kuluu chase distance set to it. Frames of 25 use unequal distance (Kuluu farther).",
+  "restore": "Positions of chars 22/23 and chars.keyitems restored by SQL after logout (!addallmounts added all mount key items during the run)."
+ },
+ "mounts": {
+  "model_and_scale_matched": [
+   1,
+   5,
+   8,
+   9,
+   13,
+   14,
+   15,
+   16,
+   18,
+   19,
+   20,
+   22,
+   23,
+   25,
+   26,
+   27,
+   28,
+   29,
+   31,
+   32,
+   33,
+   35,
+   37
+  ],
+  "note_8_29": "8 and 29 were paired 2026-12-01; only their rider clip was read in this run.",
+  "model_missing_in_kuluu": [
+   12,
+   24,
+   36
+  ],
+  "model_different": {
+   "34": "reference noble chocobo, Kuluu yellow chocobo"
+  },
+  "not_scored": {
+   "38": "server did not mount (status 0 both)",
+   "39": "server did not mount (status 0 both)"
+  },
+  "rider_clip_reference": {
+   "8": "2hi",
+   "12": "3hi",
+   "13": "5hi",
+   "14": "6hi",
+   "15": "3hi",
+   "18": "3hi",
+   "22": "2hi",
+   "24": "5hi",
+   "25": "2hi",
+   "26": "6hi",
+   "27": "3hi",
+   "29": "2hi",
+   "32": "3hi",
+   "36": "2hi",
+   "37": "2hi"
+  },
+  "rider_clip_kuluu": "chi on all of the above (own and remote rider)",
+  "moun_chunk_rule": "Mount DAT 0x19131+id-1, chunk kind 0x45 'moun', body byte 8+(race-1) equals the reference N for all 15 traced ids with Hume male (race 1). Other races not observed.",
+  "seat": "Seat height and fore-aft place agree by eye in the paired frames where the pose number is 6; no numeric seat fraction was measured.",
+  "idle": "20 s rider traces on 14, 26, 37. Reference loop extent 30 (6hi) and 15 (2hi); Kuluu 30 (chi). The reference mount actor is not in the trace, so the mount's own idle clip was not compared."
+ },
+ "remote_view": {
+  "mount_command": "After !addallmounts and /mount Craklaw each client draws the other's Craklaw; the reference needed a re-zone of the observer (known lead, kuluu-next-fk50.54).",
+  "gm_mount_artefact": "LSB sets m_mountId only in the /mount action (0x01a_action.cpp), so after !mount or a re-zone a remote rider's 0x00D MountIndex is 0 and Kuluu draws the raptor. Do not use !mount for remote-view trials."
+ },
+ "berth": {
+  "inputs": "Fresh login in West Ronfaure with heading 0, no camera input, !pos 20 2 152 50; 2 runs.",
+  "reference": {
+   "eye_minus_player": [
+    -3.0,
+    0.17,
+    0.0
+   ],
+   "target_minus_player": [
+    0.0,
+    1.14,
+    0.0
+   ],
+   "axes": "x, height up, z",
+   "runs_equal": true
+  },
+  "kuluu": {
+   "eye_minus_player": [
+    -3.399,
+    2.415,
+    0.0
+   ],
+   "chase_pitch": 0.359,
+   "chase_distance": 4.0,
+   "runs_equal": true
+  },
+  "first_difference": "First frames after zone-in. Reference frame 0 is (-4,3.36), frame 1 (-0.09,-0.18), then eases out to (-3,0.17) by frame 20. Kuluu keeps pitch 0.359 from its first in-zone poll.",
+  "control": "Same clients, !pos back to open ground in zone 100: both eye (-4,2.64), target (0,1.14).",
+  "rule": "Inferred camera collision at the berth; the collision rule itself is not established."
+ },
+ "not_judged": [
+  "Ground shadow silhouettes look stronger in the reference for several mounts (14, 16); settings not compared."
+ ],
+ "evidence": "artifacts/implement-d433-w190"
+}

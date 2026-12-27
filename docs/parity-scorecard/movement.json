@@ -1217,6 +1217,16 @@
    "bead": "kuluu-next-ze5qx",
    "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p2",
    "identity": "d433-w183-stored"
+  },
+  {
+   "family": "movement",
+   "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference eye 3.0 back and 0.17 up, looking up; Kuluu eye 3.4 back and 2.4 up, looking down 0.359. Both runs; open ground agrees.",
+   "bead": "kuluu-next-f6s0.30.19",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
   }
  ]
 }
