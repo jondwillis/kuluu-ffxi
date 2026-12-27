@@ -25,8 +25,8 @@ use crate::menu_text::{parse_menu_text, MenuTextTable};
 /// retail-2026-11 install).
 pub const TRUST_MESSAGE_FILE_ID: u32 = 55693;
 
-/// Shift-JIS fullwidth tilde, which the reference draws as "~".
-const SJIS_TILDE: &str = "\u{81}`";
+/// The full-width tilde, which the reference draws as "~".
+const FULL_WIDTH_TILDE: char = '\u{FF5E}';
 
 /// An unused slot holds a single full stop.
 const UNUSED_SLOT: &str = ".";
@@ -54,7 +54,7 @@ impl TrustMessageTable {
     /// entry or an unused slot.
     pub fn line(&self, index: u32) -> Option<String> {
         let text = self.entries.get(u16::try_from(index).ok()?)?;
-        let text = text.replace(SJIS_TILDE, "~");
+        let text = text.replace(FULL_WIDTH_TILDE, "~");
         (!text.is_empty() && text != UNUSED_SLOT).then_some(text)
     }
 }

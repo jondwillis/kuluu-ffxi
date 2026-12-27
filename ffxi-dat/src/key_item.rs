@@ -85,10 +85,8 @@ fn text_shift(encoded: &[u8]) -> u32 {
 
 fn decode_text(encoded: &[u8]) -> String {
     let shift = text_shift(encoded);
-    encoded
-        .iter()
-        .map(|&b| b.rotate_right(shift) as char)
-        .collect()
+    let bytes: Vec<u8> = encoded.iter().map(|&b| b.rotate_right(shift)).collect();
+    ffxi_proto::text::decode(&bytes)
 }
 
 /// A rotated byte is zero only if it was, so the terminator is found before the
