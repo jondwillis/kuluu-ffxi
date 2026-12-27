@@ -1,0 +1,21 @@
+{
+ "name": "conquest-tally-lines",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "Kuluu check after !updateconquest 0 that leaves Bastok and Windurst behind San d'Oria; the reference text carries a trailing prompt byte",
+ "recorded_at": 1798329600,
+ "ref": {
+  "chat[-1].text": "Bastok and Windurst have formed an alliance."
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}

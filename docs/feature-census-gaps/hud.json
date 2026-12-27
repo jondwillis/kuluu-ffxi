@@ -276,12 +276,16 @@
    "owner_bead": "kuluu-next-zdd.23.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/conquest-provider-observations.json"
+   "evidence": "docs/conquest-provider-observations.json",
+   "scorecard_rows": [
+    "hud: Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
+    "hud: Region Info Conquest map: map sheet brightness"
+   ]
   },
   {
    "family": "hud",
@@ -291,6 +295,17 @@
    "owner_bead": "kuluu-next-f6s0.118",
    "basis": "docs/compass-cover-by-window-survey-b64a-w39-20261227.json: no usable stored reference frame",
    "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area."
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map after a GM tally-end that resends unchanged data",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.23.12",
+   "residual_of": "hud: Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
+   "confidence": "unknown",
+   "basis": "Seen once 2026-12-27: after !updateconquest 1 the reference map kept the old markers and Kuluu showed new ones.",
+   "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both."
   }
  ]
 }

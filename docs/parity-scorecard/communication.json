@@ -2048,6 +2048,32 @@
    "bead": "kuluu-next-f6s0.121",
    "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/list_ref.png",
    "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message date line month abbreviation (January to October)",
+   "needs": [
+    "kuluu-next-1yjl.134"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Nine months match; Kuluu prints 'May.' where the reference prints 'May'.",
+   "bead": "kuluu-next-1yjl.134",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message date line hour for a date on the other side of a daylight-saving change",
+   "needs": [
+    "kuluu-next-1yjl.134"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "In December, March to October dates print 4:00 on the reference (current UTC offset) and 5:00 on Kuluu (offset of the date).",
+   "bead": "kuluu-next-1yjl.134",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
   }
  ]
 }

@@ -825,11 +825,15 @@
    "owner_bead": "kuluu-next-1yjl.83",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "communication: Linkshell message date line month abbreviation (January to October)",
+    "communication: Linkshell message date line hour for a date on the other side of a daylight-saving change"
+   ]
   },
   {
    "family": "communication",
@@ -1013,6 +1017,17 @@
    "residual_of": "communication: Linkshell Link List row of a member with no support job: job, level and race text",
    "basis": "2026-12-27 ls/list_ref.png: Surveyfoun cyan and Surveyfour yellow on the reference, white on Kuluu; their state was not read",
    "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists"
+  },
+  {
+   "family": "communication",
+   "scenario": "/lsmes date line hour while the current date is in daylight time",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.83",
+   "residual_of": "communication: /lsmes date line month abbreviation for January to October",
+   "confidence": "exists",
+   "basis": "Observed only with the host clock in December (standard time).",
+   "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date."
   }
  ]
 }
