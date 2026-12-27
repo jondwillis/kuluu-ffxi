@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wws.35",
+ "method": "Static read of the FFXiMain 2026-11-02 translation (reference/xi-on-anything/generated/all, image base 0x10000000), evidence only; live data reused from docs/camera-combat-transition-paired-implement-d433-w181-20261226.json. No client was started.",
+ "reads": {
+  "camera": "0x1001ee60: the second actor is target slot 0 of the target manager [0x10579924] (read through 0x101592c0 at 0x1001f260), else the lock identity 0x10489108. The locked branch (look point midway to that actor) runs while the player's free-run byte (+0xF9, vtable +0x330) is clear.",
+  "slot_0_and_1": "0x1015aa10, the generic sub-target open, copies the slot 0 actor into slot 1 (+0x28) and saves the lock state (manager +0x5C bits 0-1 into bits 2-3). The cursor then moves slot 0 through 0x10159110.",
+  "release": "0x10159110 calls 0x10158c30(0) when the new slot 0 actor differs from the old one. That runs the release callback 0x100c5410 (free-run byte set) and sets lock state 0.",
+  "restore": "0x1015a610, the sub-target close, returns slot 1 to slot 0 and then sets the saved lock state; locked runs 0x100c5440, which clears the free-run byte."
+ },
+ "rule": [
+  "While a sub-target cursor is open, the first cursor actor that differs from the locked target releases the lock: camera, facing and movement behave as unlocked.",
+  "The release holds when the cursor returns to the locked target.",
+  "Closing the cursor, by confirm or by cancel, restores the lock on the old main target.",
+  "A Switch Target confirm then moves the battle target when the server answers; the lock behaviour there is unchanged.",
+  "The rule belongs to the generic sub-target open, so it covers Switch Target, magic, abilities and items.",
+  "The saved lock state is kept, so this is not a player unlock."
+ ],
+ "live_support": "Reference traces of w181 (switch3 to switch5): the look point is on the player before Enter, returns to the old target at confirm, then moves to the new target; the eye does not move on release.",
+ "not_established_live": [
+  "Cursor back on the locked target (static read only)",
+  "Cancel (static read only)",
+  "Magic and item sub-targets (same open and close functions; no live run)",
+  "The player's facing while released (follows the free-run byte; no live run)",
+  "The Locked label on the target panel while released; Kuluu keeps it"
+ ],
+ "frame_time": "The reference applies the cone hold and the push direction once a frame, and its look point runs once per tick, so the end eye depends on the frame time. The baseline is 30 frames a second (2 ticks a frame). Kuluu now commits the locked camera in whole 1/30 s frames."
+}

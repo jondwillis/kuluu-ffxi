@@ -172,6 +172,7 @@ mod tests {
         world.init_resource::<SceneState>();
         world.insert_resource(LockOn {
             target_id: Some(TARGET),
+            ..Default::default()
         });
         let model = world
             .spawn(Transform::from_rotation(ffxi_to_bevy_basis()))

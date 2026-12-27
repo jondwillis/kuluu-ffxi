@@ -153,6 +153,15 @@ pub fn follow_share(dt: f32) -> f32 {
     1.0 - (1.0 - FOLLOW_PER_TICK).powf(dt * RETAIL_MOVE_TICKS_PER_SEC)
 }
 
+/// The frame length the locked camera steps in: the reference's baseline 30 FPS frame, two ticks.
+pub const LOCK_FRAME_SECS: f32 = 1.0 / 30.0;
+
+/// How far short of a whole frame the render clock may fall and still run that frame.
+const LOCK_FRAME_TOLERANCE: f32 = 0.05;
+
+/// A longer stall runs no more frames than this: the camera has settled by then.
+const LOCK_FRAMES_MAX: f32 = 30.0;
+
 /// Where the eye lands when the wall test from `origin` meets geometry `hit` along the way to it.
 pub fn short_of_wall(origin: Vec3, eye: Vec3, hit: f32) -> Vec3 {
     origin + (eye - origin).normalize_or_zero() * (hit - WALL_PULL)
@@ -188,6 +197,24 @@ impl LockedCamera {
             eye: self.eye + Vec3::Y * rise,
             ..self
         }
+    }
+
+    /// `dt` seconds of the lock. Returns the camera to carry on from and the camera to draw. The
+    /// eye's path depends on the frame length, so the carried camera moves in whole
+    /// [`LOCK_FRAME_SECS`] frames. The drawn one also runs the part frame still owed in `carry`.
+    pub fn advance(mut self, world: &LockedWorld, dt: f32, carry: &mut f32) -> (Self, Self) {
+        let owed = (*carry + dt.max(0.0) / LOCK_FRAME_SECS).min(LOCK_FRAMES_MAX);
+        let frames = (owed + LOCK_FRAME_TOLERANCE).floor();
+        *carry = (owed - frames).max(0.0);
+        for _ in 0..frames as u32 {
+            self = self.step(world, LOCK_FRAME_SECS);
+        }
+        let drawn = if *carry > 0.0 {
+            self.step(world, *carry * LOCK_FRAME_SECS)
+        } else {
+            self
+        };
+        (self, drawn)
     }
 
     /// One frame of `dt` seconds: the look point follows the blend of the two camera points, the eye is
@@ -482,5 +509,31 @@ mod tests {
                 < 1e-4
         );
         assert_eq!(cam.lift(0.5).eye, Vec3::new(0.0, 3.5, 5.0));
+    }
+
+    #[test]
+    fn the_eye_ends_in_the_same_place_at_15_30_and_60_steps_a_second() {
+        let world = world(Vec3::ZERO, Vec3::new(-5.2, 0.0, -3.0));
+        let start = LockedCamera {
+            eye: Vec3::new(0.0, 2.64, 4.0),
+            look: Vec3::new(0.0, 1.4, 0.0),
+        };
+        let after_two_seconds = |rate: u32| {
+            let (mut cam, mut carry) = (start, 0.0);
+            let mut drawn = start;
+            for _ in 0..rate * 2 {
+                (cam, drawn) = cam.advance(&world, 1.0 / rate as f32, &mut carry);
+            }
+            drawn
+        };
+        let baseline = after_two_seconds(30);
+        for rate in [15, 60] {
+            let other = after_two_seconds(rate);
+            assert!(other.eye.distance(baseline.eye) < 0.01, "{rate}: {other:?}");
+            assert!(
+                other.look.distance(baseline.look) < 0.01,
+                "{rate}: {other:?}"
+            );
+        }
     }
 }

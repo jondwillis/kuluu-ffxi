@@ -1,8 +1,11 @@
 use bevy::prelude::*;
 
-#[derive(Resource, Debug, Clone, Copy, Default)]
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
 pub struct LockOn {
     pub target_id: Option<u32>,
+    /// A sub-target cursor left the locked target, so the lock is not in force until the cursor
+    /// closes (docs/locked-camera-sub-target-cursor-static-implement-d433-w184-20261226.json).
+    pub released_by_cursor: bool,
 }
 
 impl LockOn {
@@ -10,7 +13,24 @@ impl LockOn {
         self.target_id.is_some()
     }
 
+    /// The target that camera, facing and movement are locked on now. [`Self::target_id`] keeps
+    /// the lock while a sub-target cursor has released it.
+    pub fn held_target(&self) -> Option<u32> {
+        self.target_id.filter(|_| !self.released_by_cursor)
+    }
+
+    /// Follows the sub-target cursor: `open` is whether one is up, `actor` what it is on. The first
+    /// actor other than the locked one releases the lock, and only closing the cursor restores it.
+    pub fn follow_sub_cursor(&mut self, open: bool, actor: Option<u32>) {
+        if !open {
+            self.released_by_cursor = false;
+        } else if self.target_id.is_some() && actor.is_some_and(|id| Some(id) != self.target_id) {
+            self.released_by_cursor = true;
+        }
+    }
+
     pub fn toggle(&mut self, target_id: Option<u32>) -> ToggleResult {
+        self.released_by_cursor = false;
         match (self.target_id, target_id) {
             (Some(_), _) => {
                 self.target_id = None;
@@ -98,6 +118,48 @@ mod tests {
         assert!(!r.take_live(10.1 + ASSIST_LOCK_WINDOW_SECS));
     }
 
+    fn locked_on(id: u32) -> LockOn {
+        let mut lock = LockOn::default();
+        lock.toggle(Some(id));
+        lock
+    }
+
+    #[test]
+    fn sub_cursor_off_the_locked_target_releases_the_lock() {
+        let mut lock = locked_on(7);
+        lock.follow_sub_cursor(true, Some(7));
+        assert_eq!(lock.held_target(), Some(7), "the cursor opens on it");
+        lock.follow_sub_cursor(true, Some(8));
+        assert_eq!((lock.held_target(), lock.target_id), (None, Some(7)));
+    }
+
+    #[test]
+    fn sub_cursor_back_on_the_locked_target_stays_released() {
+        let mut lock = locked_on(7);
+        lock.follow_sub_cursor(true, Some(8));
+        lock.follow_sub_cursor(true, Some(7));
+        assert_eq!(lock.held_target(), None);
+    }
+
+    #[test]
+    fn closing_the_sub_cursor_restores_the_lock() {
+        let mut lock = locked_on(7);
+        lock.follow_sub_cursor(true, Some(8));
+        lock.follow_sub_cursor(false, None);
+        assert_eq!(lock.held_target(), Some(7));
+    }
+
+    #[test]
+    fn sub_cursor_without_an_actor_or_a_lock_releases_nothing() {
+        let mut lock = locked_on(7);
+        lock.follow_sub_cursor(true, None);
+        assert_eq!(lock.held_target(), Some(7));
+        let mut free = LockOn::default();
+        free.follow_sub_cursor(true, Some(8));
+        free.toggle(Some(8));
+        assert_eq!(free.held_target(), Some(8));
+    }
+
     #[test]
     fn toggle_locks_then_clears() {
         let mut lo = LockOn::default();
@@ -116,14 +178,20 @@ mod tests {
 
     #[test]
     fn toggle_with_active_lock_always_clears_even_without_target_arg() {
-        let mut lo = LockOn { target_id: Some(7) };
+        let mut lo = LockOn {
+            target_id: Some(7),
+            ..Default::default()
+        };
         assert_eq!(lo.toggle(None), ToggleResult::Cleared);
         assert!(!lo.is_active());
     }
 
     #[test]
     fn an_active_lock_suppresses_ordinary_retargeting() {
-        let locked = LockOn { target_id: Some(7) };
+        let locked = LockOn {
+            target_id: Some(7),
+            ..Default::default()
+        };
         assert!(suppresses_retarget(false, &locked));
         assert!(!suppresses_retarget(false, &LockOn::default()));
     }

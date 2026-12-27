@@ -1853,6 +1853,7 @@ mod host_control_tests {
         assert!(free["target_id"].is_null());
         let locked = lock_on_json(Some(&LockOn {
             target_id: Some(0x0100_0042),
+            ..Default::default()
         }));
         assert_eq!(locked["locked"], true);
         assert_eq!(locked["target_id"], 0x0100_0042);
