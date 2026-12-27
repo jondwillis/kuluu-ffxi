@@ -3767,6 +3767,14 @@
    "bead": "kuluu-next-f6s0.27.18.2",
    "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss names Quetzalcoatl and Mireu, counts and order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
   }
  ]
 }

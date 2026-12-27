@@ -47,6 +47,17 @@
     "packet_order": "c2s 0x05B: 0x00770002 at the row pick (level 119), then at Yes 0x0b4f0001 (key item 2895), then end 0x00000001; payload bytes equal apart from sequence and UniqueNo on both"
    },
    "verdict": "matched"
+  },
+  {
+   "id": "register-7831",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "actor_npc": "Register of Deeds 17969978, zone 291, event 7831; rdP0 458752, rdP2 123, rdP3 1053699, rdP5 2, rdP4 0",
+   "evidence": "artifacts/survey-b64a-w49/rd/",
+   "observed": {
+    "menu": "What will you verify? Nothing for now./Notorious monsters defeated./Victory tallies., same default",
+    "tallies": "'Escha and Reisenjima Victory Tallies:' Go back./Monsters defeated: 123./Notorious monsters defeated: 7./Defeated Quetzalcoatl 3 times./Defeated Mireu 2 times., same order and 3-row window with scroll bar; the cursor stops at the last row on both"
+   },
+   "verdict": "matched"
   }
  ]
 }

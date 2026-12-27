@@ -3025,11 +3025,14 @@
   {
    "family": "content",
    "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss name and counts",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "residual_of": "content: Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
-   "next_check": "local overlay hold, !pos -502 -19.4 -484 291, Register 17969978, rdP0 458752 rdP2 123 rdP3 1053699 rdP5 2 rdP4 0, Talk, row Victory tallies, compare"
+   "next_check": "local overlay hold, !pos -502 -19.4 -484 291, Register 17969978, rdP0 458752 rdP2 123 rdP3 1053699 rdP5 2 rdP4 0, Talk, row Victory tallies, compare",
+   "scorecard_rows": [
+    "content: Register of Deeds Victory tallies in Reisenjima (7831): boss names Quetzalcoatl and Mireu, counts and order (synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }
