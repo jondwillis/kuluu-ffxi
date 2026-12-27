@@ -1923,6 +1923,16 @@
    "bead": "kuluu-next-mwmc.3.8",
    "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
    "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the compass and clock while the Link List is open, also under the member menu; Kuluu draws both.",
+   "bead": "kuluu-next-mwmc.3.10",
+   "evidence": "artifacts/survey-b64a-w29/b2/k-no1-list_ref.png, k-no1-list_kuluu.png, k-no2-member-no2_ref.png, k-no2-member-no2_kuluu.png",
+   "identity": "november"
   }
  ]
 }

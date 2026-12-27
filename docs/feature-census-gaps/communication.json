@@ -951,6 +951,15 @@
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "survey-b64a-w29 2026-12-27 observed a Linkpearl member and owner only",
    "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List row of a member with no support job: job, level and race text",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-mwmc.3.8",
+   "basis": "2026-12-27 (survey-b64a-w29 frames k-no2-member-no2b and member-views-owner): the same member Lobbykone reads [WAR99/ ] with no race in the reference and [RNG3/1]Hum in Kuluu. The member belonged to another session, and its job on the server at that time is not recorded.",
+   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none."
   }
  ]
 }
