@@ -2462,10 +2462,10 @@
   {
    "family": "combat",
    "scenario": "Target body overlay: Break on a monster",
-   "status": "unverified",
-   "reason": "A side view shows the body between the slabs and both brighten it, but the rise over rest is 0.70-0.82 with 1-2 Kuluu samples and slab haze, so the overlay is not decided.",
+   "status": "matched",
+   "reason": "Three paired casts from a side view: the body between the slabs brightens to a pale tone in both, window colour Kuluu/reference 0.89-1.08 per channel. The quarter-strength stone overlay is not separated from the stone particle light.",
    "bead": "kuluu-next-dwfc.4.45",
-   "evidence": "docs/blizzard4-break-body-overlay-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/break/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "evidence": "docs/break-body-overlay-paired-implement-084c-w747-20261226.json; artifacts/implement-084c-w747/break/; ref 4cb22de1; Kuluu bbd6f612c; 2026-12-26",
    "identity": "november"
   },
   {
