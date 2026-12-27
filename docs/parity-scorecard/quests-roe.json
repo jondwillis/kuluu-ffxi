@@ -762,7 +762,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Reference draws the 'Your progress will be reset' box at the bottom left (y 617 to 703 at 1280x720); Kuluu draws it under the detail pane, where the first question sits. The reference also wraps before 'you cancel' and 'Are you sure?' on three lines.",
-   "bead": "kuluu-next-rdvts",
+   "bead": "kuluu-next-zdd.152",
    "evidence": "artifacts/implement-d433-w238/sec_ref.png",
    "identity": "d433-w238-561262f8c"
   }

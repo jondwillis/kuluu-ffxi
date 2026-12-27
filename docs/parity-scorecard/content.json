@@ -3803,8 +3803,8 @@
    "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference opens the 5-row mp_pmode (Switch Target ... Check) by itself. Kuluu, typed /attack in monster form, engages (status 1, hits) but opens no menu, and Enter then lists the 4 not-engaged rows (Attack, Magic, Abilities, Check). Attack chosen from the menu does give the 5 rows.",
-   "bead": "kuluu-next-f6s0.27.23.13",
+   "reason": "The reference opens the 5-row menu by itself. Kuluu engages but opens no menu when the server's accept comes late: the pending fight had been dropped (client log: status 1, reactor goal idle). Third attempt kept the goal.",
+   "bead": "kuluu-next-f6s0.27.103",
    "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
    "identity": "d433-w238-561262f8c"
   },
