@@ -476,9 +476,9 @@ pub fn door_dirs(bytes: &[u8]) -> HashMap<u32, DoorDir> {
 /// (docs/paired-door-dwfc417-impl-door2-w98-20261206.json, "mar1" and "mawa").
 /// A resource the door directory holds keeps its own copy.
 ///
-/// A D3m or sprite sheet brings its texture link, which the reference resolves in the folder of
-/// the mesh, not of the generator. The Castle Oztroja torch sheets `h_c ` and `kem1` lie in
-/// `d_oz/effe` beside their textures
+/// A D3m, sprite sheet or weighted mesh brings its texture link, which the reference resolves in
+/// the folder of the mesh, not of the generator. The Castle Oztroja torch sheets `h_c ` and
+/// `kem1` lie in `d_oz/effe` beside their textures
 /// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
 fn inherit_zone_resources(door: &mut ActionAssets, zone: &ActionAssets) {
     /// Returns the keys that `door` took from `zone`.
@@ -500,6 +500,13 @@ fn inherit_zone_resources(door: &mut ActionAssets, zone: &ActionAssets) {
         (
             ChunkKind::SpriteSheet,
             fill(&mut door.sprite_sheets, &zone.sprite_sheets),
+        ),
+        (
+            ChunkKind::WeightedMesh,
+            fill(
+                &mut door.weighted_meshes_by_name,
+                &zone.weighted_meshes_by_name,
+            ),
         ),
     ];
     for (kind, names) in linked {
@@ -2745,6 +2752,47 @@ mod tests {
                 routine_mesh_summary(&torch.assets, dir, def).expect("the sheet resolves");
             assert_eq!(path, D3mDrawPath::D3m, "{name}");
             assert!(textured, "{name} binds its sheet's texture");
+        }
+    }
+
+    /// 29 door generators of the two Riverne sites and Stellar Fulcrum link a weighted mesh that
+    /// only the zone effect directory holds.
+    #[test]
+    fn real_dat_door_generators_take_the_zone_weighted_mesh_they_link() {
+        use ffxi_dat::particle_gen::ParticleMeshKind;
+        use kuluu_render_effects::particle_sim::{routine_mesh_summary, D3mDrawPath};
+        for (file, expected) in [(129, 6), (130, 9), (279, 14)] {
+            let Some(bytes) = kuluu_render_core::test_support::zone_dat(file) else {
+                return;
+            };
+            let mut inherited = 0;
+            for dir in door_dirs(&bytes).into_values() {
+                let assets = &dir.assets;
+                for (&(local, name), def) in &assets.particle_defs_by_dir {
+                    if def.mesh_kind != ParticleMeshKind::WeightedMesh
+                        || assets.weighted_meshes.contains_key(&(local, def.mesh_id))
+                    {
+                        continue;
+                    }
+                    let label = format!(
+                        "file {file} {}/{}",
+                        String::from_utf8_lossy(&local),
+                        String::from_utf8_lossy(&name)
+                    );
+                    let corners = assets
+                        .weighted_mesh(local, &def.mesh_id)
+                        .unwrap_or_else(|| panic!("{label} finds its mesh"))
+                        .corners
+                        .len();
+                    assert_eq!(
+                        routine_mesh_summary(assets, local, def),
+                        Some((D3mDrawPath::D3m, true, corners)),
+                        "{label}"
+                    );
+                    inherited += 1;
+                }
+            }
+            assert_eq!(inherited, expected, "file {file}");
         }
     }
 
