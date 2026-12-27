@@ -1172,6 +1172,15 @@
    "basis": "Residual of the veteran desk gap; not run in survey-b64a-w60.",
    "reachability": "Zone 70 Chualulu 17063946 at !pos -138.5 -0.99 -537.48 70 with overlay chocobo-veteran-desks-473-499; synE 497 for the service menu; topic row 7 is opponents.",
    "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet ticket traded while its race is undecided (event 221 status 4, message 9488)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.6.1",
+   "basis": "docs/chocobet-research-20261202.md open question 5: the LSB server never reaches status 4; no paired frame.",
+   "reachability": "Local server overlay that returns status 4 in the event 221 reply, runsheet section C fixture; compare the line, the query if any, and whether ticket 2479 stays."
   }
  ]
 }
