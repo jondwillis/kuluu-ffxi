@@ -1206,12 +1206,17 @@
    "owner_bead": "kuluu-next-f6s0.27.104",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json cases H1, H2",
+   "scorecard_rows": [
+    "activities: Harvest Festival: trade a treat wearing the Trick Staff for the Treat Staff: 'Here, take this...' and obtain line",
+    "activities: Harvest Festival: pitchfork-costume hint line 7401 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "resolution_reason": "Both lines paired. LSB never sends 7401 (zone name compared with zone ids), so the hint used !exec messageSpecial."
   },
   {
    "family": "activities",
