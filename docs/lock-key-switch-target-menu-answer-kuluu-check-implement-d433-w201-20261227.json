@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "beads": [
+  "kuluu-next-d315r",
+  "kuluu-next-28kl7",
+  "kuluu-next-f6s0.20.35"
+ ],
+ "actor": "implement-d433-w201",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "note": "No reference client was launched. Reference halves are stored records: event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json, sub-target-cursor-camera-paired-implement-d433-w193-20261227.json, engaged-attack-subtarget-observations-20261202.json."
+ },
+ "identity": {
+  "kuluu_commit": "3bbed8891",
+  "kuluu_sha256_prefix": "b28f7b7989eb",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0"
+ },
+ "conditions": "Kuluu only, shared xi-trial, baseline profile, --timing, Standard keyboard preset, Surveyfoun, Mac mini. Load 15 to 22 (unit tests on the host); frame rate 2 to 28 fps.",
+ "lock_key": {
+  "scenario": "Zone 101, Wild Rabbit 17190947 pinned and unkillable. H pressed twice per surface; lock from world_input lock_on.locked, rest from player.status.",
+  "mob_target_not_engaged": {
+   "toggles": [
+    "command menu",
+    "main menu",
+    "Items",
+    "Magic",
+    "Abilities",
+    "Key Items",
+    "Status",
+    "Party"
+   ],
+   "no_change": [
+    "Equipment"
+   ]
+  },
+  "mob_target_engaged": {
+   "toggles": [
+    "command menu",
+    "main menu",
+    "Items",
+    "Party",
+    "Magic",
+    "Abilities",
+    "Key Items",
+    "Status"
+   ],
+   "no_change": [
+    "Equipment",
+    "sub-target selector"
+   ]
+  },
+  "no_target": {
+   "toggles_rest_status_33": [
+    "world",
+    "main menu",
+    "Party",
+    "Items"
+   ],
+   "note": "Status follows the server reply, 0.1 to 4 s here. Runs that waited only 4 s read a stale status."
+  },
+  "search_name_field": "With the cursor on the field, before Enter: h types nothing and the lock does not change. After Enter: h appears in the field and the lock does not change.",
+  "not_scored": "Magic, Abilities, Key Items, Equipment, Status and the sub-target selector are not observed in the reference.",
+  "golden": "docs/trial-goldens/lock-key-command-menu-open-d315r.json"
+ },
+ "switch_target": {
+  "scenario": "Engaged and locked on the pinned rabbit, command menu > Switch Target.",
+  "open": "The arrow starts on the current target (sub_target candidate 17190947); the lock stays.",
+  "enter_at_once": "One 0x01A category 15 subpacket to 17190947 per confirm (3 of 3); status stays 1; the lock stays. The command menu closes (input_mode world) and stays closed at 1, 6 and 8 s. The reference keeps it: kuluu-next-t50db.",
+  "tab_enter": "Tab to Scarab Beetle 17191006, Enter: lock and target move to 17191006, status 1. Two category 15 sequences (0x214, 0x217): kuluu-next-j5ca5. Retransmits of one sequence are not counted."
+ },
+ "menu_answer_timing": {
+  "scenario": "Zone 230 !cs 663. Enter by one key-drive connection; event_trace transitions of the event actor, seconds from the Enter key-down send.",
+  "kuluu_pcs": "19061 (op 37) is the query wait; 19062 and 19070 (op 43, the next line, which waits for Enter) are reached in the same tick.",
+  "runs": [
+   [
+    "tap1",
+    0.316,
+    6.8
+   ],
+   [
+    "tap2",
+    0.179,
+    5.4
+   ],
+   [
+    "tap3",
+    0.268,
+    9.5
+   ],
+   [
+    "tap4",
+    0.238,
+    12.1
+   ],
+   [
+    "hold1",
+    0.172,
+    20.2
+   ],
+   [
+    "tap5",
+    0.146,
+    28.1
+   ],
+   [
+    "tapB1",
+    0.132,
+    27.4
+   ],
+   [
+    "tapB2",
+    0.154,
+    15.7
+   ],
+   [
+    "tapB3",
+    0.193,
+    16.2
+   ],
+   [
+    "holdB1",
+    0.162,
+    18.3
+   ],
+   [
+    "tapB4",
+    0.152,
+    20.9
+   ],
+   [
+    "tapB5",
+    0.149,
+    28.3
+   ]
+  ],
+  "run_fields": [
+   "name",
+   "seconds_to_19062_and_19070",
+   "fps_last_5s_summary"
+  ],
+  "held_enter": "Holds of 0.5 s answered at 0.172 and 0.162 s: Kuluu does not wait for the key-up, as the reference.",
+  "verdict": "Not decided. The three runs at 25 fps or more give 0.132, 0.146 and 0.149 s, 4.0 to 4.5 frames of 1/30 s, against 2 (leave the query) and 3 (next wait) in the reference. That is at the edge of the 2-frame tolerance, and the send includes key-drive latency that the reference frame hook does not have.",
+  "not_measured": "Menu text removal and next-line draw frames; the Survival Guide fare menu."
+ },
+ "evidence": "artifacts/implement-d433-w201/"
+}
