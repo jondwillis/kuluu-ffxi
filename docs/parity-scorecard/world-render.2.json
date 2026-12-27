@@ -11995,12 +11995,11 @@
   {
    "family": "world-render",
    "scenario": "Zone-projected effect footprint on vertical faces (step riser and wall beside the actor)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 Raise 12: the reference smears the footprint down vertical collision faces (step riser 1.7 percent of the view, gate door column 5.2 percent); Kuluu leaves them dark.",
+   "status": "matched",
+   "reason": "Kuluu 218f6561a 2026-12-26 Raise 12: the step riser and the gate door column are lit as in the stored reference frames, compared by eye. Frame cost not measured.",
    "bead": "kuluu-next-xoyp0",
-   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/step3 and flat; Kuluu eef1af17b",
-   "identity": "november"
+   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p3",
+   "identity": "d433-w183-stored"
   }
  ]
 }
