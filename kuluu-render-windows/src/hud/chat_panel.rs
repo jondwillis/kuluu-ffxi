@@ -745,9 +745,8 @@ const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
 /// The event message segment the log waits on, for input or its own timer. Its
 /// newest matching log line ends with [`PROMPT_MARKER`]; the chat log is the
-/// marker's only owner. The event
-/// presentation owner writes this resource and clears it when the hold ends.
-/// Without the resource no line is marked.
+/// marker's only owner. The event presentation owner writes this resource and
+/// clears it when the hold ends. Without the resource no line is marked.
 #[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChatPromptLine(pub Option<HeldChatLine>);
 
@@ -761,17 +760,25 @@ pub struct HeldChatLine {
 }
 
 impl HeldChatLine {
+    /// Whether the log line holds the message, or the segment last added to it.
+    /// The session logs an added segment alone, while [`Self::text`] keeps the
+    /// rows before it.
     fn matches(&self, line: &ChatLine) -> bool {
+        let is_segment = |text: &str| {
+            self.text.strip_suffix(text).is_some_and(|before| {
+                before.is_empty() || (!text.is_empty() && before.ends_with('\n'))
+            })
+        };
         matches!(
             line.channel,
             ChatChannel::Say | ChatChannel::GameMessage { .. }
         ) && line.sender == self.sender
-            && (line.text == self.text
+            && (is_segment(&line.text)
                 || line
                     .text
                     .strip_prefix(&self.sender)
                     .and_then(|rest| rest.strip_prefix(" : "))
-                    == Some(self.text.as_str()))
+                    .is_some_and(is_segment))
     }
 }
 

@@ -479,13 +479,9 @@ fn publish_prompt_line(
     let held = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
         .filter(|dialog| dialog.choices.is_empty())
         .and_then(|dialog| {
-            let prompt = dialog.prompt.as_deref()?;
             Some(HeldChatLine {
                 sender: dialog.npc_name.clone().unwrap_or_default(),
-                text: prompt
-                    .get(dialog.appended_from as usize..)
-                    .unwrap_or(prompt)
-                    .to_string(),
+                text: dialog.prompt.clone()?,
                 timed: dialog.auto_advance.is_some(),
             })
         });
@@ -1735,11 +1731,7 @@ mod tests {
             .count();
         assert_eq!(cut, 0, "a timed row is not paged");
         log(&mut app, SECOND);
-        let appended = DialogState {
-            appended_from: FIRST.len() as u32 + 1,
-            ..message(&format!("{FIRST}\n{SECOND}"))
-        };
-        show(&mut app, Some(appended), 0);
+        show(&mut app, Some(message(&format!("{FIRST}\n{SECOND}"))), 0);
         assert_eq!(marked_lines(&mut app), [SECOND]);
     }
 
