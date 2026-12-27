@@ -383,17 +383,14 @@ fn update_key_item_window(
     } else {
         Val::ZERO
     };
-    // The examine answers read as list text, the selected one pink with no bar.
-    let (role, mark) = if examining {
-        (
-            RowText::List,
-            CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT),
-        )
+    // The examine answers read as list text. In every state the selected row is pink with no bar.
+    let role = if examining {
+        RowText::List
     } else {
-        (RowText::Menu, CursorRow::Bar)
+        RowText::Menu
     };
     text_role.set_if_neq(role);
-    cursor_mark.set_if_neq(mark);
+    cursor_mark.set_if_neq(CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT));
     if list_node.padding.top != top {
         list_node.padding.top = top;
     }
