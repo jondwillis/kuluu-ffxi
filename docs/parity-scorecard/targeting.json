@@ -1060,6 +1060,15 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "artifacts/implement-084c-w762/tab-base.png, artifacts/implement-084c-w762/tab-notrust.png, Kuluu target readbacks on the Bead",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target cursor position over an NPC whose name is hidden",
+   "status": "matched",
+   "reason": "The reference tip does not move when the name is hidden; Kuluu tip is 5 px from it at 1280x720 and comes from the actor anchor.",
+   "bead": "kuluu-next-5gx.2",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_ref.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

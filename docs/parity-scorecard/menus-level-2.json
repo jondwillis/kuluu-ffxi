@@ -851,6 +851,24 @@
    "evidence": "artifacts/implement-084c-w578/equipset_ref_tap.json; artifacts/implement-084c-w578/equipset_kuluu_c2s.txt",
    "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Enter on another player: seven-row quick Commands menu",
+   "status": "matched",
+   "reason": "Same seven rows and help.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/pl_kul.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "NPC targeted: numpad minus Commands rows, and Enter in and out of range",
+   "status": "matched",
+   "reason": "Same twelve rows; out of range both print Target out of range; in range both talk with no menu.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/npc_kul.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }
