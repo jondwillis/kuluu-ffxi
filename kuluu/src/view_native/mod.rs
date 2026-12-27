@@ -43,6 +43,7 @@ pub mod frame_capture;
 mod gamepad_input;
 mod gfx_backend;
 mod grounding;
+mod held_repeat;
 pub mod idle_disconnect;
 pub mod input;
 pub mod key_drive;

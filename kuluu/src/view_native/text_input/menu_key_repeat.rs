@@ -1,24 +1,30 @@
-//! A held confirm or cancel key answers once; held direction keys keep
-//! repeating at the rate the operating system sends.
+//! A held confirm or cancel key answers once. In a menu a held direction key repeats on the
+//! clock the pad uses, in place of the operating system's rate; text entry keeps that rate.
 
 use bevy::ecs::message::MessageMutator;
-use bevy::input::keyboard::KeyboardInput;
+use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
+use kuluu_render::hud::death_prompt::is_dead;
+use kuluu_render::hud::macro_editor::MacroEditDraft;
+use kuluu_render::hud::trade::TradeState;
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 
+use crate::view_native::gamepad_input::PadKeyEvent;
+use crate::view_native::held_repeat::{FrameClock, Repeat};
+use crate::view_native::input::MenuTextFocus;
 use crate::view_native::AppPhase;
 
-/// Owns the key-repeat rule for confirm and cancel across every in-game key
-/// owner, so no window has to test the repeat flag itself. The reference moves
-/// a menu one level for an Enter held 1.5 s.
+/// Owns the key-repeat rule across every in-game key owner, so no window has to
+/// test the repeat flag itself. The reference moves a menu one level for an Enter
+/// held 1.5 s, and repeats a held direction on its own frame clock.
 pub struct MenuKeyRepeatPlugin;
 
 impl Plugin for MenuKeyRepeatPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.add_message::<PadKeyEvent>().add_systems(
             PreUpdate,
-            drop_repeated_confirm_cancel
+            (drop_repeated_confirm_cancel, repeat_menu_directions)
                 .after(bevy::input::InputSystems)
                 .run_if(in_state(AppPhase::InGame)),
         );
@@ -35,12 +41,7 @@ pub(super) fn drop_repeated_confirm_cancel(
     bindings: Res<Bindings>,
     scene_state: Res<SceneState>,
 ) {
-    let text_entry = matches!(*mode, InputMode::Chat(_))
-        || scene_state
-            .snapshot
-            .dialog
-            .as_ref()
-            .is_some_and(|dialog| dialog.text_entry);
+    let text_entry = typing_a_line(&mode, &scene_state);
     for event in events.read() {
         if !text_entry
             && event.repeat
@@ -52,9 +53,100 @@ pub(super) fn drop_repeated_confirm_cancel(
     }
 }
 
+/// The chat line or an event's text entry has the keys.
+fn typing_a_line(mode: &InputMode, scene_state: &SceneState) -> bool {
+    matches!(mode, InputMode::Chat(_))
+        || scene_state
+            .snapshot
+            .dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.text_entry)
+}
+
+fn is_direction(bindings: &Bindings, key: &Key) -> bool {
+    [
+        Action::NavUp,
+        Action::NavDown,
+        Action::NavLeft,
+        Action::NavRight,
+    ]
+    .into_iter()
+    .any(|action| bindings.matches_logical(action, key))
+}
+
+/// A held direction key and its own repeat clock.
+struct HeldDirection {
+    key_code: KeyCode,
+    logical_key: Key,
+    window: Entity,
+    clock: Repeat,
+    /// The press frame: the real press event moves the cursor then.
+    fresh: bool,
+}
+
+/// While a menu has the keys, drops the operating system's direction repeats and sends
+/// its own on [`Repeat`]. They travel as [`PadKeyEvent`], which `ButtonInput` never reads.
+fn repeat_menu_directions(
+    mut events: MessageMutator<KeyboardInput>,
+    mut repeats: MessageWriter<PadKeyEvent>,
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    mode: Res<InputMode>,
+    bindings: Res<Bindings>,
+    scene_state: Res<SceneState>,
+    trade: Option<Res<TradeState>>,
+    macro_draft: Option<Res<MacroEditDraft>>,
+    text_focus: Option<Res<MenuTextFocus>>,
+    clock: FrameClock,
+    mut held: Local<Vec<HeldDirection>>,
+    mut carry: Local<f32>,
+) {
+    let text_entry = typing_a_line(&mode, &scene_state)
+        || macro_draft.is_some_and(|draft| draft.editing.is_some())
+        || text_focus.is_some_and(|focus| focus.0);
+    // The trade pane and the K.O. prompts take the keys in World mode.
+    let in_menu = !text_entry
+        && (!matches!(*mode, InputMode::World)
+            || trade.is_some_and(|trade| trade.open)
+            || is_dead(&scene_state));
+    for event in events.read() {
+        if event.state != ButtonState::Pressed || !is_direction(&bindings, &event.logical_key) {
+            continue;
+        }
+        if !event.repeat {
+            held.retain(|h| h.key_code != event.key_code);
+            held.push(HeldDirection {
+                key_code: event.key_code,
+                logical_key: event.logical_key.clone(),
+                window: event.window,
+                clock: Repeat::default(),
+                fresh: true,
+            });
+        } else if in_menu {
+            event.state = ButtonState::Released;
+        }
+    }
+    let ticks = clock.ticks(&mut carry);
+    held.retain(|h| keys.as_ref().is_some_and(|keys| keys.pressed(h.key_code)));
+    for direction in held.iter_mut() {
+        let fire = direction.clock.step(true, ticks);
+        if std::mem::take(&mut direction.fresh) || !fire || !in_menu {
+            continue;
+        }
+        repeats.write(PadKeyEvent(KeyboardInput {
+            key_code: direction.key_code,
+            logical_key: direction.logical_key.clone(),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: true,
+            window: direction.window,
+        }));
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use bevy::input::keyboard::Key;
+    use std::time::Duration;
+
     use kuluu_render::hud::menu::{entry_label, DynamicMenu, CONFIG_ADVANCED};
     use kuluu_render::{MenuKind, MenuStack};
 
@@ -131,5 +223,68 @@ mod tests {
         let before = top(&app);
         send(&mut app, KeyCode::ArrowUp, Key::ArrowUp, true);
         assert_ne!(top(&app).2, before.2);
+    }
+
+    fn repeat_app(mode: InputMode) -> App {
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .add_message::<PadKeyEvent>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Time<Real>>()
+            .init_resource::<SceneState>()
+            .insert_resource(Bindings::default())
+            .insert_resource(mode)
+            .add_systems(Update, repeat_menu_directions);
+        app
+    }
+
+    /// Holds Down for `frames` frames of 1/30 s and returns the frames that repeated.
+    fn repeated_frames(app: &mut App, frames: usize) -> Vec<usize> {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ArrowDown);
+        let mut cursor = app
+            .world()
+            .resource::<Messages<PadKeyEvent>>()
+            .get_cursor_current();
+        let mut repeated = Vec::new();
+        for frame in 0..frames {
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(Duration::from_secs_f32(1.0 / 30.0));
+            if frame == 0 {
+                send(app, KeyCode::ArrowDown, Key::ArrowDown, false);
+            } else {
+                app.update();
+            }
+            let messages = app.world().resource::<Messages<PadKeyEvent>>();
+            if cursor.read(messages).count() > 0 {
+                repeated.push(frame);
+            }
+        }
+        repeated
+    }
+
+    #[test]
+    fn a_held_arrow_in_a_menu_repeats_on_the_pad_clock_until_release() {
+        let mut app = repeat_app(InputMode::Menu(MenuStack::root()));
+        assert_eq!(repeated_frames(&mut app, 14), [9, 11, 13]);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::ArrowDown);
+        let cursor = app
+            .world()
+            .resource::<Messages<PadKeyEvent>>()
+            .get_cursor_current();
+        app.update();
+        app.update();
+        let messages = app.world().resource::<Messages<PadKeyEvent>>();
+        assert_eq!(cursor.clone().read(messages).count(), 0);
+    }
+
+    #[test]
+    fn a_held_arrow_outside_a_menu_is_left_to_the_system_rate() {
+        let mut app = repeat_app(InputMode::World);
+        assert_eq!(repeated_frames(&mut app, 14), Vec::<usize>::new());
     }
 }

@@ -14,14 +14,10 @@ use kuluu_render::{InputMode, SceneState};
 use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::view_native::client_options::ClientOptions;
+use crate::view_native::held_repeat::{frame_ticks, Repeat};
 
 /// Yalms per 1/60 s tick for each unit of the increment.
 const YALMS_PER_TICK: f32 = 0.01;
-
-/// A held move fires again after more than this many ticks...
-const REPEAT_DELAY_TICKS: u32 = 16;
-/// ...and the count restarts here, so later moves come every second frame at 30 FPS.
-const REPEAT_RESTART_TICKS: u32 = 14;
 
 /// The move keys, each with its step in the camera frame: x right, y forward.
 const MOVE_KEYS: [(KeyCode, Vec2); 4] = [
@@ -72,38 +68,6 @@ pub(crate) fn consumes(
             Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight
         )
         && held.is_some_and(modifier_held)
-}
-
-/// One press and hold of a move key.
-#[derive(Debug, Default, Clone, Copy)]
-pub(crate) struct Repeat(Option<u32>);
-
-impl Repeat {
-    /// Whether this frame moves. `ticks` is the frame length in 1/60 s.
-    fn step(&mut self, pressed: bool, ticks: u32) -> bool {
-        if !pressed {
-            self.0 = None;
-            return false;
-        }
-        let Some(count) = self.0 else {
-            self.0 = Some(0);
-            return true;
-        };
-        let count = count + ticks;
-        let fire = count > REPEAT_DELAY_TICKS;
-        self.0 = Some(if fire { REPEAT_RESTART_TICKS } else { count });
-        fire
-    }
-}
-
-/// The 1/60 s ticks the frame stands for. Under a frame cap it is a whole number of
-/// capped frames, as the reference counts them, so pacing jitter does not change the step.
-fn frame_ticks(seconds: f32, fps_cap: u32) -> u32 {
-    let seconds = match fps_cap {
-        0 => seconds,
-        cap => (seconds * cap as f32).round().max(1.0) / cap as f32,
-    };
-    (seconds * 60.0).round().max(1.0) as u32
 }
 
 /// The wire displacement of one move. `direction` is x right, y forward, and
@@ -247,15 +211,6 @@ mod tests {
         assert!((moved - Vec2::new(2.0, 0.0)).length() < 1e-5);
         let turned = displacement(100, 2, Vec2::Y, Vec2::X);
         assert!((turned - Vec2::new(2.0, 0.0)).length() < 1e-5);
-    }
-
-    #[test]
-    fn one_second_of_holding_at_thirty_frames_moves_twelve_times() {
-        let mut repeat = Repeat::default();
-        let fired: Vec<usize> = (0..30).filter(|_| repeat.step(true, 2)).collect();
-        assert_eq!(fired, [0, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29]);
-        assert!(!repeat.step(false, 2));
-        assert!(repeat.step(true, 2));
     }
 
     #[test]
