@@ -478,6 +478,35 @@
     "kuluu-render-windows/src/minimap/mod.rs": 1
    }
   },
+  "hand_built_rows_outside_shared": {
+   "description": "Calls that mark a row's selection (row_bar, focus_cell, pointer anchor) outside the shared row components",
+   "crates": {
+    "kuluu-render-windows": 12
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/blacklist.rs": 1,
+    "kuluu-render-windows/src/hud/friend_list.rs": 2,
+    "kuluu-render-windows/src/hud/linkshell_concierge.rs": 1,
+    "kuluu-render-windows/src/hud/maze_monger.rs": 3,
+    "kuluu-render-windows/src/hud/party_member_list.rs": 2,
+    "kuluu-render-windows/src/hud/player_search.rs": 3
+   }
+  },
+  "item_cards_outside_shared": {
+   "description": "Window files that describe an item without the shared item card lettering",
+   "crates": {
+    "kuluu-render-windows": 7
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/check_view.rs": 1,
+    "kuluu-render-windows/src/hud/delivery.rs": 1,
+    "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
+    "kuluu-render-windows/src/hud/event_item_help.rs": 1,
+    "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
+    "kuluu-render-windows/src/hud/own_bazaar.rs": 1,
+    "kuluu-render-windows/src/hud/synthesis.rs": 1
+   }
+  },
   "comment_ignored_path_citations": {
    "description": "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
    "crates": {},

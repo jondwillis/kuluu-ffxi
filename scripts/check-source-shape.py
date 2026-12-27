@@ -2,8 +2,8 @@
 """Ratchet structural debt counts so they can only fall.
 
 The check counts source structure (function length, file length, lint allows,
-literal UI values, registration calls, window chrome built outside the shared
-components). It does not judge comment prose. Two ratchets count comment lines
+literal UI values, registration calls, and window chrome, rows and item cards
+built outside the shared components). It does not judge comment prose. Two ratchets count comment lines
 that cite an ignored path (artifacts/, build/) or a task id; see
 docs/comment-policy.md.
 
@@ -136,6 +136,16 @@ CHROME_COLORS = r"(?:FRAME_BG|OPAQUE_FRAME_BG|MAP_BACKING|FRAME_EDGE|CELL_BG|CEL
 CHROME_CALL_RE = re.compile(r"\b(?:window_frame|framed_box)\s*\(")
 CHROME_COLOR_RE = re.compile(r"\btheme::" + CHROME_COLORS)
 CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
+# A window calls these only to put a selection mark on a row it built itself.
+HAND_ROW_RE = re.compile(r"(?<!fn )\b(?:row_bar|name_row_bar|focus_cell|spawn_list_pointer_anchor)\s*\(")
+ITEM_DESCRIPTION_RE = re.compile(
+    r"\b(?:focus_detail|focus_detail_with_footer|focus_card|focus_event_card|compose_item_detail)\s*\("
+)
+SHARED_CARD_RE = re.compile(r"\b(?:detail_card_text|detail_text_style|spawn_item_detail_card_as_child)\s*\(")
+# The modules that compose an item description or own the shared card.
+ITEM_CARD_OWNERS = tuple(
+    f"kuluu-render-windows/src/hud/{name}" for name in ("item_ui", "item_meta", "item_detail", "item_screen")
+)
 ABSOLUTE_RE = re.compile(r"\bPositionType::Absolute\b")
 # A path under an ignored directory. "build/" needs a "-", "_" or "/" in what follows, so
 # prose such as "this build/machine" does not count.
@@ -316,14 +326,28 @@ def metric_hud_absolute(path, crate, text, masked):
     return len(ABSOLUTE_RE.findall(without_test_modules(masked)))
 
 
-def metric_window_chrome(path, crate, text, masked):
+def window_code(path, masked, owners):
+    """The non-test code of a game window that owns none of the counted parts."""
     if (
         not path.startswith(CHROME_ROOTS)
-        or any(is_module(path, p) for p in CHROME_OWNERS + CHROME_EXEMPT)
+        or any(is_module(path, p) for p in owners + CHROME_EXEMPT)
         or is_test_file(path)
     ):
-        return 0
-    code = without_test_modules(masked)
+        return ""
+    return without_test_modules(masked)
+
+
+def metric_hand_rows(path, crate, text, masked):
+    return len(HAND_ROW_RE.findall(window_code(path, masked, CHROME_OWNERS)))
+
+
+def metric_item_cards(path, crate, text, masked):
+    code = window_code(path, masked, ITEM_CARD_OWNERS)
+    return int(bool(ITEM_DESCRIPTION_RE.search(code)) and not SHARED_CARD_RE.search(code))
+
+
+def metric_window_chrome(path, crate, text, masked):
+    code = window_code(path, masked, CHROME_OWNERS)
     imported = sum(len(re.findall(r"\b" + CHROME_COLORS, m.group(1))) for m in CHROME_IMPORT_RE.finditer(code))
     return len(CHROME_CALL_RE.findall(code)) + len(CHROME_COLOR_RE.findall(code)) + imported
 
@@ -344,6 +368,14 @@ METRICS = {
         "window_frame/framed_box calls and theme chrome colour uses outside the shared chrome and row components",
         metric_window_chrome,
     ),
+    "hand_built_rows_outside_shared": (
+        "Calls that mark a row's selection (row_bar, focus_cell, pointer anchor) outside the shared row components",
+        metric_hand_rows,
+    ),
+    "item_cards_outside_shared": (
+        "Window files that describe an item without the shared item card lettering",
+        metric_item_cards,
+    ),
     "comment_ignored_path_citations": (
         "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
         metric_ignored_path_citations,
@@ -353,6 +385,8 @@ METRICS = {
 PER_FILE_METRICS = (
     "hud_absolute_nodes",
     "window_chrome_outside_shared",
+    "hand_built_rows_outside_shared",
+    "item_cards_outside_shared",
     "comment_ignored_path_citations",
     "comment_task_id_lines",
 )
