@@ -250,7 +250,6 @@ impl SilhouetteDraw {
         let material = materials.add(CharacterShadowMaterial {
             texture: target.clone(),
             params: Vec4::new(1.0, SILHOUETTE_DARKENING_GAIN, 0.0, 0.0),
-            coplanar: true,
         });
         let (mesh, entity) = spawn_ground_mesh(commands, meshes, material.clone());
         // Renders only its own layer; cleared to transparent so alpha is coverage.
