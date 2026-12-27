@@ -21,7 +21,9 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
-use crate::hud::event_map_preview::{BEGINNER_CATEGORY, TICK_YELLOW_GREEN};
+use crate::hud::event_map_preview::{
+    BEGINNER_CATEGORY, DOWN_CATEGORY, TICK_TEAL, TICK_YELLOW_GREEN, UP_CATEGORY,
+};
 use crate::hud::map_screen::{map_open, MapScreenOverlayLayer, MapScreenState, MapView};
 use crate::hud::style::pt;
 use crate::minimap::retail::{CurrentMapCell, MapCalibration, MapOwnership, MinimapDatRoot};
@@ -51,6 +53,7 @@ const HOME_POINT: u16 = 0;
 const TELEPOINT: u16 = 1;
 const SURVIVAL_GUIDE: u16 = 2;
 const WAYPOINT: u16 = 3;
+const ZONE_CHANGE: u16 = 5;
 const ATMOS: u16 = 6;
 const ATMOS_S: u16 = 9;
 pub(crate) const ESCHAN_PORTAL: u16 = 10;
@@ -149,6 +152,29 @@ const BEGINNER_ICON: [Part; 4] = [
     part(5.5, 9.5, 1.0, 2.5, TICK_YELLOW_GREEN),
 ];
 
+/// A ring broken into four arcs round a dot.
+const ZONE_CHANGE_ICON: [Part; 5] = [
+    part(3.0, 0.5, 6.0, 2.0, BLUE).round(50.0),
+    part(3.0, 9.5, 6.0, 2.0, BLUE).round(50.0),
+    part(0.5, 3.0, 2.0, 6.0, BLUE).round(50.0),
+    part(9.5, 3.0, 2.0, 6.0, BLUE).round(50.0),
+    part(4.5, 4.5, 3.0, 3.0, BLUE).round(50.0),
+];
+/// An arrow with a stepped head over its shaft, pointing up.
+const UP_ICON: [Part; 4] = [
+    part(5.5, 0.5, 1.0, 1.5, TICK_TEAL),
+    part(4.5, 2.0, 3.0, 1.5, TICK_TEAL),
+    part(3.5, 3.5, 5.0, 1.5, TICK_TEAL),
+    part(5.0, 5.0, 2.0, 6.5, TICK_TEAL),
+];
+/// [`UP_ICON`] turned over.
+const DOWN_ICON: [Part; 4] = [
+    part(5.5, 10.0, 1.0, 1.5, TICK_TEAL),
+    part(4.5, 8.5, 3.0, 1.5, TICK_TEAL),
+    part(3.5, 7.0, 5.0, 1.5, TICK_TEAL),
+    part(5.0, 0.5, 2.0, 6.5, TICK_TEAL),
+];
+
 /// The icon of a category; `None` for a category the reference was not seen to
 /// draw on the Full Map.
 fn icon(category: u16) -> Option<&'static [Part]> {
@@ -158,6 +184,9 @@ fn icon(category: u16) -> Option<&'static [Part]> {
         SURVIVAL_GUIDE => Some(&SURVIVAL_GUIDE_ICON),
         WAYPOINT => Some(&WAYPOINT_ICON),
         BEGINNER_CATEGORY => Some(&BEGINNER_ICON),
+        ZONE_CHANGE => Some(&ZONE_CHANGE_ICON),
+        UP_CATEGORY => Some(&UP_ICON),
+        DOWN_CATEGORY => Some(&DOWN_ICON),
         ATMOS | ATMOS_S => Some(&ATMOS_ICON),
         ESCHAN_PORTAL => Some(&ESCHAN_ICON),
         ETHEREAL_INGRESS => Some(&ETHEREAL_ICON),
@@ -471,6 +500,7 @@ fn draw_teleport_markers(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::minimap::MinimapAabb;
 
     fn marker(category: u16, registration_bit: u8) -> MapMarker {
         MapMarker {
@@ -533,11 +563,55 @@ mod tests {
 
     #[test]
     fn observed_categories_have_icons_and_the_rest_do_not() {
-        for category in [0, 1, 2, 3, 4, 6, 9, 10, 11] {
+        for category in 0..=11 {
             assert!(icon(category).is_some(), "{category}");
         }
-        for category in [5, 7, 8] {
-            assert!(icon(category).is_none(), "{category}");
+        assert!(icon(12).is_none());
+    }
+
+    /// The drawing system gives each listed zone-change, up and down marker an
+    /// icon that holds with no registration reply.
+    #[test]
+    fn zone_change_up_and_down_markers_draw_and_hold() {
+        let shown: Vec<MapMarker> = [ZONE_CHANGE, UP_CATEGORY, DOWN_CATEGORY]
+            .map(|category| marker(category, 0))
+            .to_vec();
+        let mut app = App::new();
+        app.insert_resource(MapView {
+            visible_aabb: Some(MinimapAabb {
+                min: Vec2::splat(-100.0),
+                max: Vec2::splat(100.0),
+            }),
+            ..default()
+        })
+        .insert_resource(TeleportMarkers {
+            map: Some((256, 0)),
+            shown,
+            ..default()
+        })
+        .init_resource::<Time>()
+        .add_systems(Update, draw_teleport_markers);
+        app.world_mut().spawn(MapScreenOverlayLayer);
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(APPEAR_SECS + PULSE_SECS));
+        app.update();
+        app.update();
+
+        let world = app.world_mut();
+        let mut parts = world.query::<(&TeleportPart, &BackgroundColor)>();
+        let drawn: Vec<(usize, Color)> = parts
+            .iter(world)
+            .map(|(part, fill)| (part.index, fill.0))
+            .collect();
+        for (index, color, count) in [
+            (0, BLUE, ZONE_CHANGE_ICON.len()),
+            (1, TICK_TEAL, UP_ICON.len()),
+            (2, TICK_TEAL, DOWN_ICON.len()),
+        ] {
+            let of: Vec<_> = drawn.iter().filter(|(at, _)| *at == index).collect();
+            assert_eq!(of.len(), count, "{index}");
+            assert!(of.iter().all(|(_, fill)| *fill == color), "{of:?}");
         }
     }
 
