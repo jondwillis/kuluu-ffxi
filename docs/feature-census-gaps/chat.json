@@ -1031,7 +1031,7 @@
    "owner_bead": "kuluu-next-1yjl.81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-27 (survey-b64a): no code in FFXiMain.dll 30261102_0 prints these four texts. Mute and Mute List removal send c2s 0x0B7 with no result callback. The search finds the known printers of notices 339 to 344. Only a crafted Linkshell Concierge event could show them, as a window title, and no server sends it.",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "synthetic-provider"
