@@ -3663,6 +3663,34 @@ fn cutscene_mount_latch_releases_on_terminal_lifecycle() {
     }
 }
 
+/// The parts of a 0x7E case 3 or 6 cue dress the local player's chocobo until
+/// the next mount write.
+#[test]
+fn a_cutscene_chocobo_takes_its_cue_parts() {
+    use ffxi_proto::decode::animation::CHOCOBO;
+    let armed = AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 0,
+    };
+    let mount = |state: &SessionState| crate::wire_translate::state_to_snapshot(state).self_mount;
+    let mut state = SessionState::default();
+    state.apply_event(&armed);
+    let plain = mount(&state);
+    state.apply_event(&AgentEvent::CsChocoboParts {
+        race: 36,
+        models: [1, 2, 3, 4, 5],
+    });
+    assert_eq!(
+        mount(&state),
+        Some(kuluu_snapshot::Mount::EventChocobo {
+            race: 36,
+            models: [1, 2, 3, 4, 5]
+        })
+    );
+    state.apply_event(&armed);
+    assert_eq!(mount(&state), plain);
+}
+
 #[test]
 fn cs_mount_cue_holds_against_stale_on_foot_char_status() {
     use ffxi_proto::decode::animation::{CHOCOBO, NONE};
@@ -4378,6 +4406,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfAbilityRecastsReceived { .. } => (),
         AgentEvent::SelfJobSupplementReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
+        AgentEvent::CsChocoboParts { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
         AgentEvent::FishingEnded { .. } => (),

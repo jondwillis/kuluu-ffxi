@@ -2660,7 +2660,8 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
-    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`].
+    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`], or
+    /// [`AgentEvent::CsChocoboParts`] for the local player.
     ChocoboMount {
         target: CutsceneActor,
         race: u8,
@@ -3388,8 +3389,13 @@ impl CutsceneScope {
                     mount: Some(kuluu_snapshot::Mount::EventChocobo { race, models }),
                 });
             }
-            // The local player's mount state carries no colour or part words.
-            ResolvedCue::ChocoboMount { .. } => {}
+            ResolvedCue::ChocoboMount {
+                target: CutsceneActor::LocalPlayer,
+                race,
+                models,
+            } => {
+                let _ = event_tx.send(AgentEvent::CsChocoboParts { race, models });
+            }
             ResolvedCue::ActorScale { actor, percent } => {
                 let _ = event_tx.send(AgentEvent::EventActorScale { actor, percent });
             }

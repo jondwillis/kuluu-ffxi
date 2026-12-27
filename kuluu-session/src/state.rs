@@ -988,6 +988,10 @@ pub struct SessionState {
     /// server confirms the mount (vendor/server/scripts/effects/mounted.lua).
     #[serde(default)]
     pub cs_mount_armed: bool,
+    /// Set by [`AgentEvent::CsChocoboParts`]; read only while
+    /// `cs_mount_armed` holds.
+    #[serde(default)]
+    pub cs_chocobo_parts: Option<kuluu_snapshot::Mount>,
 
     /// Latched when s2c 0x052 mode 1 (EventRecvPending) arrives during an active event
     /// (`AgentEvent::EventStatusReleased`). The reference then reads player status 0
@@ -3241,6 +3245,7 @@ impl SessionState {
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
+            | AgentEvent::CsChocoboParts { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
             | AgentEvent::SelfCastEnded { .. } => self.apply_self_status_event(event),
@@ -4529,6 +4534,14 @@ pub enum AgentEvent {
     CsMountArmed {
         status: u8,
         mount_id: u8,
+    },
+
+    /// The colour and parts a 0x7E case 3 or 6 cue gave the local player's
+    /// chocobo. It follows that cue's [`Self::CsMountArmed`] and lasts as long
+    /// as the arm does.
+    CsChocoboParts {
+        race: u8,
+        models: [u16; 5],
     },
 
     /// The reactor fishing machine's view phase (0..=6, see `ffxi_actor`'s `fishing_clip`),
