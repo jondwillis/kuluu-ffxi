@@ -53,6 +53,15 @@
    "bead": "kuluu-next-dwfc.15",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Ethereal Junction (Batallia Downs, model 2447): swirl and ground ring from the front and side, with no dark straight-edged face",
+   "status": "matched",
+   "reason": "Front and side views of npc 17207878 show the same swirl and ground ring. Neither client draws a dark face. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-b3hg",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/b-junction-side-pair.jpg",
+   "identity": "november"
   }
  ]
 }

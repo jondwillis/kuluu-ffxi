@@ -37,11 +37,14 @@
    "owner_bead": "kuluu-next-b3hg",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "effects: Ethereal Junction (Batallia Downs, model 2447): swirl and ground ring from the front and side, with no dark straight-edged face"
+   ]
   },
   {
    "family": "effects",

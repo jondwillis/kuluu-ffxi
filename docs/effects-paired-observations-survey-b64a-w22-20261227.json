@@ -145,6 +145,27 @@
    "evidence": "artifacts/survey-b64a-w22/a4-*",
    "verdict": "different, needs-fix",
    "unpaired": "a non-critical landed hit with damage: the level-gap fixture gave criticals, 0-damage hits and misses; a weapon other than the hand weapon"
+  },
+  "B_ethereal_junction": {
+   "bead": "kuluu-next-b3hg",
+   "fixture": "shared xi-trial, Batallia Downs 105, npc 17207878 Ethereal Junction (model 2447) at -636.72 -24.13 404.17 in both entity lists; players placed with setPos(-636.7,-26,394,192) and walked",
+   "views": [
+    "front, camera pitched down, four captures a few seconds apart",
+    "side, camera turned about 90 degrees"
+   ],
+   "reference": "white-gold swirl above a ground ring with a dark centre; no dark straight-edged face",
+   "kuluu": "the same swirl and ring; no dark straight-edged face",
+   "frames": "artifacts/survey-b64a-w22/b-junction-{front-cycle,side-pair}.jpg",
+   "verdict": "matched",
+   "unpaired": "a straight top-down view; a timed full cycle; that the 2026-11-08 screenshot shows this actor (the image was not compared)"
+  },
+  "not_run": {
+   "D_kuluu-next-f6s0.20.39": "not run: reservation time",
+   "E_kuluu-next-f6s0.38.4": "not run: reservation time and host load near 40",
+   "F_kuluu-next-f6s0.22.13": "not run: reservation time; zone:100 lease taken and released unused",
+   "G_kuluu-next-fk50.78": "not run",
+   "H_kuluu-next-uv3r": "not run",
+   "I1_kuluu-next-dwfc.4.2": "not run: needs a new spawn plus routine packet fixture pair"
   }
  }
 }
