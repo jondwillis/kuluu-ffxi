@@ -311,28 +311,53 @@ pub(super) fn sort_page_of(list_page: MenuPageId, kind: MagicSortPage) -> MenuPa
         MagicSortPage::Source => 3,
         MagicSortPage::Destination => 4,
     };
-    MenuPageId((prefix << 8) | list_page.0)
+    let shift = if group_of_page(list_page).is_some() {
+        GROUP_SORT_SHIFT
+    } else {
+        8
+    };
+    MenuPageId((prefix << shift) | list_page.0)
 }
-/// Job Abil. is the only ability list the reference sorts. It offers Manual only.
+/// Places a group list's sort kind above every group page number.
+const GROUP_SORT_SHIFT: u32 = 24;
+/// Job Abil. and the lists its groups open are the ability lists the reference
+/// sorts. They offer Manual only, and share the Job Abil. order.
 pub(super) const ABILITY_SORT_LIST: AbilityCategory = AbilityCategory::Job;
 pub(super) const ABILITY_SORT_KINDS: [MagicSortPage; 3] = [
     MagicSortPage::Options,
     MagicSortPage::Source,
     MagicSortPage::Destination,
 ];
-pub(super) fn ability_sort_page(page: MenuPageId) -> Option<MagicSortPage> {
-    let kind = match page.0 >> 8 {
+/// The list a sort page sorts and the step it is, or None for other pages.
+pub(super) fn ability_sort(page: MenuPageId) -> Option<(MenuPageId, MagicSortPage)> {
+    let group = page.0 >> GROUP_SORT_SHIFT != 0;
+    let (prefix, list) = if group {
+        let list = page.0 & ((1 << GROUP_SORT_SHIFT) - 1);
+        (page.0 >> GROUP_SORT_SHIFT, MenuPageId(list))
+    } else {
+        (page.0 >> 8, MenuPageId(page.0 & 255))
+    };
+    let kind = match prefix {
         1 => MagicSortPage::Options,
         3 => MagicSortPage::Source,
         4 => MagicSortPage::Destination,
         _ => return None,
     };
-    (page.0 & 255 == ABILITY_SORT_LIST.page().0).then_some(kind)
+    let sortable = if group {
+        group_of_page(list).is_some()
+    } else {
+        list == ABILITY_SORT_LIST.page()
+    };
+    sortable.then_some((list, kind))
+}
+pub(super) fn ability_sort_page(page: MenuPageId) -> Option<MagicSortPage> {
+    ability_sort(page).map(|(_, kind)| kind)
 }
 pub(super) fn ability_focus_page(page: MenuPageId) -> Option<MenuPageId> {
-    match ability_sort_page(page) {
-        Some(MagicSortPage::Source | MagicSortPage::Destination) => Some(ABILITY_SORT_LIST.page()),
+    match ability_sort(page) {
+        Some((list, MagicSortPage::Source | MagicSortPage::Destination)) => Some(list),
         Some(_) => None,
+        None if group_of_page(page).is_some() => Some(page),
         None => AbilityCategory::ALL
             .into_iter()
             .find(|category| category.page() == page)
@@ -354,13 +379,30 @@ pub(in super::super) fn is_sort_page(route: MenuRoute, page: MenuPageId) -> bool
         _ => false,
     }
 }
-/// Whether the sort key acts on this page.
+/// Whether the sort key acts on this kind of page. A group list also needs
+/// `group_sort_published`.
 pub(in super::super) fn sort_available(route: MenuRoute, page: MenuPageId) -> bool {
     match route {
         MenuRoute::Magic => true,
-        MenuRoute::Abilities => ability_focus_page(page) == Some(ABILITY_SORT_LIST.page()),
+        MenuRoute::Abilities => ability_focus_page(page)
+            .is_some_and(|list| list == ABILITY_SORT_LIST.page() || group_of_page(list).is_some()),
         _ => false,
     }
+}
+/// False for a group list without an Option box, as under Pet Command, so the
+/// sort key stays free there.
+pub(in super::super) fn group_sort_published(
+    providers: Option<&MenuProviders>,
+    route: MenuRoute,
+    page: MenuPageId,
+) -> bool {
+    route != MenuRoute::Abilities
+        || group_of_page(page).is_none()
+        || providers.is_some_and(|providers| {
+            providers
+                .projection(route, sort_page_of(page, MagicSortPage::Options))
+                .is_some()
+        })
 }
 #[derive(Message, Clone, Copy)]
 pub(in super::super) struct CatalogueSortNavigation {

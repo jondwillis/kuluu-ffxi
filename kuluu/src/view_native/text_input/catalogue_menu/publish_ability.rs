@@ -220,6 +220,8 @@ pub(super) fn publish_abilities(
     let now = kuluu_snapshot::recast_now_unix();
     let consulted = abilities_consulted(mode.as_deref());
     let mut pages = Vec::new();
+    // The lists that take Manual sort: Job Abil. and the lists its groups open.
+    let mut sort_lists = vec![ABILITY_SORT_LIST.page()];
     for category in AbilityCategory::ALL {
         if !categories.contains(&category) {
             providers.clear_page(MenuRoute::Abilities, category.page());
@@ -309,6 +311,9 @@ pub(super) fn publish_abilities(
         };
         for (ability, members) in groups {
             let child = group_page(ability);
+            if category == ABILITY_SORT_LIST {
+                sort_lists.push(child);
+            }
             let cursor = selected_cursor(mode.as_deref(), MenuRoute::Abilities, child);
             match group_child_page(snapshot, text, &art, &members, &model, cursor, now) {
                 Some((member_rows, member_model)) => pages.push((child, member_rows, member_model)),
@@ -320,20 +325,7 @@ pub(super) fn publish_abilities(
         }
         pages.push((category.page(), rows, model));
     }
-    let group_pages: Vec<MenuPageId> = pages
-        .iter()
-        .map(|(page, ..)| *page)
-        .filter(|page| group_of_page(*page).is_some())
-        .collect();
-    for gone in state
-        .group_pages
-        .iter()
-        .filter(|page| !group_pages.contains(page))
-    {
-        providers.clear_page(MenuRoute::Abilities, *gone);
-        models.abilities.remove(gone);
-    }
-    state.group_pages = group_pages;
+    retire_group_pages(&pages, &mut providers, &mut models, &mut state);
     let pages: Vec<_> = pages
         .into_iter()
         .map(|(page, rows, model)| {
@@ -380,10 +372,10 @@ pub(super) fn publish_abilities(
     } else {
         models.abilities.remove(&MenuPageId::ROOT);
     }
-    let mut sort_base = None;
+    let mut sort_bases = std::collections::BTreeMap::new();
     for (page, rows, model, page_art) in pages {
-        if page == ABILITY_SORT_LIST.page() && page_art {
-            sort_base = Some((rows.clone(), model.clone()));
+        if sort_lists.contains(&page) && page_art {
+            sort_bases.insert(page, (rows.clone(), model.clone()));
         }
         publish_page_on(
             &mut providers,
@@ -405,7 +397,10 @@ pub(super) fn publish_abilities(
         &mut models,
         &state,
         mode.as_deref(),
-        sort_base,
+        sort_lists
+            .into_iter()
+            .map(|list| (list, sort_bases.remove(&list)))
+            .collect(),
         title,
         &art,
     );
@@ -418,7 +413,37 @@ pub(super) fn publish_abilities(
     state.suppress_actions = false;
 }
 
-pub(super) fn ability_list_cursor(mode: Option<&InputMode>) -> usize {
+/// Clears the page of each group that left the lists, with its sort pages.
+fn retire_group_pages(
+    pages: &[(MenuPageId, Vec<MenuProviderRow>, CataloguePage)],
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+    state: &mut AbilityState,
+) {
+    let group_pages: Vec<MenuPageId> = pages
+        .iter()
+        .map(|(page, ..)| *page)
+        .filter(|page| group_of_page(*page).is_some())
+        .collect();
+    for gone in state
+        .group_pages
+        .iter()
+        .filter(|page| !group_pages.contains(page))
+    {
+        for page in
+            std::iter::once(*gone).chain(ABILITY_SORT_KINDS.map(|kind| sort_page_of(*gone, kind)))
+        {
+            providers.clear_page(MenuRoute::Abilities, page);
+            models.abilities.remove(&page);
+        }
+    }
+    state.group_pages = group_pages;
+}
+
+/// The rows and model of a published list that takes Manual sort.
+type SortBase = (Vec<MenuProviderRow>, CataloguePage);
+
+pub(super) fn ability_list_cursor(mode: Option<&InputMode>, list: MenuPageId) -> usize {
     let Some(InputMode::Menu(stack)) = mode else {
         return 0;
     };
@@ -428,89 +453,91 @@ pub(super) fn ability_list_cursor(mode: Option<&InputMode>) -> usize {
         .rev()
         .find(|level| {
             matches!(level.kind, MenuKind::Provided { route: MenuRoute::Abilities, page }
-                if ability_focus_page(page) == Some(ABILITY_SORT_LIST.page()))
+                if ability_focus_page(page) == Some(list))
         })
         .map_or(0, |level| level.cursor)
 }
 
-/// Publishes the Manual sort pages over the Job Abil. list: the Option box, then the two row picks.
+/// Publishes the Manual sort pages over each sortable list: the Option box,
+/// then the two row picks. A list without a base loses its sort pages.
 pub(super) fn publish_ability_sort_pages(
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
     state: &AbilityState,
     mode: Option<&InputMode>,
-    base: Option<(Vec<MenuProviderRow>, CataloguePage)>,
+    lists: Vec<(MenuPageId, Option<SortBase>)>,
     list_title: &str,
     art: &CatalogueArtAccess,
 ) {
-    let list = ABILITY_SORT_LIST.page();
-    for kind in ABILITY_SORT_KINDS {
-        let page = sort_page_of(list, kind);
-        let Some((base_rows, base_model)) = &base else {
-            providers.clear_page(MenuRoute::Abilities, page);
-            models.abilities.remove(&page);
-            continue;
-        };
-        let (title, rows) = match kind {
-            MagicSortPage::Options => (
-                "Manual Sort",
-                vec![row(
-                    1,
-                    "Manual",
-                    "Manually rearrange abilities.",
-                    MenuRowAction::Domain(MenuActionId(0)),
-                )],
-            ),
-            _ => {
-                let hint = if kind == MagicSortPage::Source {
-                    "Select an ability to move."
-                } else {
-                    "Select an ability to switch places with."
-                };
-                let mut rows = base_rows.clone();
-                for entry in &mut rows {
-                    entry.help = hint.into();
-                    // Moving a group row picks it; it does not open its list.
-                    if let Some(ability) = row_ability(entry) {
-                        entry.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
+    for (list, base) in lists {
+        for kind in ABILITY_SORT_KINDS {
+            let page = sort_page_of(list, kind);
+            let Some((base_rows, base_model)) = &base else {
+                providers.clear_page(MenuRoute::Abilities, page);
+                models.abilities.remove(&page);
+                continue;
+            };
+            let (title, rows) = match kind {
+                MagicSortPage::Options => (
+                    "Manual Sort",
+                    vec![row(
+                        1,
+                        "Manual",
+                        "Manually rearrange abilities.",
+                        MenuRowAction::Domain(MenuActionId(0)),
+                    )],
+                ),
+                _ => {
+                    let hint = if kind == MagicSortPage::Source {
+                        "Select an ability to move."
+                    } else {
+                        "Select an ability to switch places with."
+                    };
+                    let mut rows = base_rows.clone();
+                    for entry in &mut rows {
+                        entry.help = hint.into();
+                        // Moving a group row picks it; it does not open its list.
+                        if let Some(ability) = row_ability(entry) {
+                            entry.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
+                        }
                     }
+                    (list_title, rows)
                 }
-                (list_title, rows)
+            };
+            let mut model = base_model.clone();
+            model.phase = match kind {
+                MagicSortPage::Options => CataloguePhase::SortOptions,
+                MagicSortPage::Source => CataloguePhase::ManualSource,
+                _ => CataloguePhase::ManualDestination,
+            };
+            model.manual_picked = state
+                .picked
+                .filter(|_| kind == MagicSortPage::Destination)
+                .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
+                .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
+            if kind == MagicSortPage::Options {
+                model.sort = Some(CatalogueSortView {
+                    list_rows: base_rows.clone(),
+                    list_cursor: ability_list_cursor(mode, list),
+                    controls: rows.clone(),
+                    control_cursor: selected_cursor(mode, MenuRoute::Abilities, page),
+                    confirmation: false,
+                });
             }
-        };
-        let mut model = base_model.clone();
-        model.phase = match kind {
-            MagicSortPage::Options => CataloguePhase::SortOptions,
-            MagicSortPage::Source => CataloguePhase::ManualSource,
-            _ => CataloguePhase::ManualDestination,
-        };
-        model.manual_picked = state
-            .picked
-            .filter(|_| kind == MagicSortPage::Destination)
-            .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
-            .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
-        if kind == MagicSortPage::Options {
-            model.sort = Some(CatalogueSortView {
-                list_rows: base_rows.clone(),
-                list_cursor: ability_list_cursor(mode),
-                controls: rows.clone(),
-                control_cursor: selected_cursor(mode, MenuRoute::Abilities, page),
-                confirmation: false,
-            });
+            if !art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows) {
+                providers.clear_page(MenuRoute::Abilities, page);
+                models.abilities.remove(&page);
+                continue;
+            }
+            publish_page(
+                providers,
+                MenuRoute::Abilities,
+                ABILITIES,
+                page,
+                title,
+                rows,
+            );
+            models.abilities.insert(page, model);
         }
-        if !art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows) {
-            providers.clear_page(MenuRoute::Abilities, page);
-            models.abilities.remove(&page);
-            continue;
-        }
-        publish_page(
-            providers,
-            MenuRoute::Abilities,
-            ABILITIES,
-            page,
-            title,
-            rows,
-        );
-        models.abilities.insert(page, model);
     }
 }

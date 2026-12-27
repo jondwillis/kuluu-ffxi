@@ -1,6 +1,8 @@
 use super::*;
 
-/// Manual sort of the Job Abil. list. The Option box offers Manual only.
+/// Manual sort of the Job Abil. list and its group lists. The Option box
+/// offers Manual only. A group list moves its members within the Job Abil.
+/// order; whether the reference keeps that order is unverified.
 pub(super) fn ability_sort_actions(
     mut starts: MessageReader<CatalogueSortRequested>,
     mut actions: MessageReader<ProviderMenuAction>,
@@ -49,9 +51,14 @@ pub(super) fn ability_sort_actions(
     let Some(projection) = providers.projection(MenuRoute::Abilities, page) else {
         return;
     };
-    let list = ABILITY_SORT_LIST.page();
-    let list_cursor = ability_list_cursor(mode.as_deref());
     let sort_kind = ability_sort_page(page);
+    let Some(list) = ability_sort(page)
+        .map(|(list, _)| list)
+        .or_else(|| ability_focus_page(page))
+    else {
+        return;
+    };
+    let list_cursor = ability_list_cursor(mode.as_deref(), list);
     let mut transition = |state: &mut AbilityState,
                           pop: usize,
                           push: Option<MagicSortPage>,
@@ -87,7 +94,7 @@ pub(super) fn ability_sort_actions(
                 Some(_) => transition(&mut state, 1, None, list_cursor, false),
                 None => continue,
             }
-        } else if sort_kind.is_none() && ability_focus_page(page) == Some(list) {
+        } else if sort_kind.is_none() && sort_available(MenuRoute::Abilities, page) {
             transition(&mut state, 0, Some(MagicSortPage::Options), 0, false)
         } else {
             continue;
@@ -134,7 +141,7 @@ pub(super) fn ability_sort_actions(
                     continue;
                 };
                 let ids: Vec<u16> = base.rows.iter().filter_map(row_ability).collect();
-                let Some(order) = state.order.get_mut(&list) else {
+                let Some(order) = state.order.get_mut(&ABILITY_SORT_LIST.page()) else {
                     continue;
                 };
                 if !insert_magic_category(order, &ids, picked, request.action.0 as u16) {

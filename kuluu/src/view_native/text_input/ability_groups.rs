@@ -28,7 +28,7 @@ pub(super) fn group_page(ability: u16) -> MenuPageId {
 
 /// The group ability whose list `page` is, if it is a group page.
 pub(super) fn group_of_page(page: MenuPageId) -> Option<u16> {
-    (page.0 >= GROUP_PAGE_BASE).then_some((page.0 & 0xFFFF) as u16)
+    (page.0 >> 16 == GROUP_PAGE_BASE >> 16).then_some((page.0 & 0xFFFF) as u16)
 }
 
 /// Files `ids` under the groups among them. A group is a record of kind
