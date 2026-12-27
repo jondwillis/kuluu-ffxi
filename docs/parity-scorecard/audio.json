@@ -740,6 +740,25 @@
    "bead": "kuluu-next-yxn4.126",
    "evidence": "docs/message-cue-paired-implement-d433-w123-20261226.json; artifacts/implement-d433-w123/msgcue/ref_summary.txt; artifacts/implement-d433-w123/msgcue/kuluu_audio_lines.log",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orc footstep step sound id and volume index against distance",
+   "status": "matched",
+   "reason": "Both Orcs request se115006, the stored reference id; 109 of 111 Kuluu indices within 1 of the recorded reference law from 6.8 to 29.5 yalm. Cadence not compared.",
+   "bead": "kuluu-next-f6s0.111",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
+  },
+  {
+   "family": "audio",
+   "scenario": "Own-character footstep volume index at two camera distances",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Kuluu requests index 127 at chase distance 3 and 6. The reference value was not read; its static routine has no self test.",
+   "bead": "kuluu-next-f6s0.111",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
   }
  ]
 }

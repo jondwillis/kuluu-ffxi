@@ -1370,6 +1370,15 @@
    "bead": "kuluu-next-zdd.9.8",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon label change instants: 2m to 1m and minutes to seconds at 60 s",
+   "status": "matched",
+   "reason": "Same expiry on both: 59, 58 and 57 appear within 0.13 s. 2m to 1m differs only by the gap between the two add commands.",
+   "bead": "kuluu-next-f6s0.49",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
   }
  ]
 }
