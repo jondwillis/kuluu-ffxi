@@ -3675,12 +3675,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: action menu on a target and while engaged",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d adds Trust and Items rows to the reference mp_pmode rows, engaged and not engaged.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.12",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w222/pm_idle_kuluu.png, artifacts/implement-d433-w222/pm_engaged_auto_kuluu.png",
-   "identity": "d433-w222-136c7ef4d"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w236/mon_engaged_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",
@@ -3737,12 +3735,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: own defeat line names the species",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'Rabbit falls to the ground.'; Kuluu names the character.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.22",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/ko_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-defeat-line; docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/implement-d433-w236/ko2_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",

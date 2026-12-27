@@ -1981,22 +1981,18 @@
   {
    "family": "communication",
    "scenario": "Current Region search from a region with more than 14 zones",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns the region's players; Kuluu closes the list and shows nothing.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.17",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case current-region-267; docs/paired-readings-implement-d433-w229-20261227.json; artifacts/implement-d433-w236/region267_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "communication",
    "scenario": "Current Region search leaves out zones 156 and 282",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference omits players there; Kuluu sends every zone of the region and lists the player in 156.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.7.17",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case current-region-137; docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json; artifacts/implement-d433-w236/region137_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "communication",
