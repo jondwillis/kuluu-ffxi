@@ -282,7 +282,7 @@ fn priority_hover_id(
     world_q: &Query<&WorldEntity>,
     parent_q: &Query<&ChildOf>,
     nameplate_q: &Query<&Nameplate>,
-    scene: &SceneState,
+    scene: &kuluu_render_core::snapshot::SceneState,
 ) -> Option<u32> {
     let snap = &scene.snapshot;
     let hits = [Some(PointerId::Mouse), bridge.0]
