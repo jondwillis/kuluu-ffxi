@@ -65,11 +65,10 @@
   {
    "family": "roe",
    "scenario": "Quests root Number Completed with a completed record above id 2967",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 2, reference 1: Kuluu counts the whole completed set, the reference the first 371 bytes.",
+   "status": "matched",
+   "reason": "Kuluu d601a0203 (holds 9e4626be5): with objectives 1 and 4044 completed, the Quests root reads Number Completed 1, as the reference frame does. Scored again from the stored frames on 2026-12-26.",
    "bead": "kuluu-next-npuq8",
-   "evidence": "artifacts/implement-084c-w667/q7_ref.png, ta0_kuluu.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "evidence": "artifacts/implement-084c-w709/npuq8/quests/f000000.png, artifacts/implement-084c-w667/q7_ref.png",
    "identity": "084c-w667-2b0a693c4"
   }
  ]

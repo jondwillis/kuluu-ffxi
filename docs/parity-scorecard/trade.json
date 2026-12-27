@@ -231,10 +231,10 @@
   {
    "family": "trade",
    "scenario": "NPC trade: target cursor hidden while the trade window is open",
-   "status": "unverified",
-   "reason": "The reference was seen in a player trade only, where it draws no overhead cursor. Kuluu drops its arrow in both trade windows, which share InputMode::Trade (unit test). No paired trial of an NPC trade exists.",
+   "status": "matched",
+   "reason": "Paired NPC trade with Cletae, same pose and camera (Kuluu 540f623d1, which holds 3829377d7; reference pin 4cb22de1, game 30261102_0): neither client draws an overhead cursor or a Target panel while the trade window is open.",
    "bead": "kuluu-next-f6s0.29.24",
-   "evidence": "artifacts/implement-1462-w22/kuluu-trade-nocursor.png",
+   "evidence": "artifacts/implement-084c-w540/v1_ref.png; artifacts/implement-084c-w540/r1_kuluu.png",
    "identity": "november"
   },
   {

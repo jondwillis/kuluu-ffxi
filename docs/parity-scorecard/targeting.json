@@ -288,11 +288,11 @@
   {
    "family": "targeting",
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; reference <lastst> docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst",
+   "evidence": "artifacts/implement-084c-w763/lastst_chat.json; reference <lastst> docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst; <bt> docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json",
    "identity": "november",
-   "reason": "Paired and the same in both clients (2026-12-24): <bt> prints the mob's name while engaged and stays literal otherwise, and <lastst> stays literal before any sub-target pick. After a pick, the reference prints the name in /echo and /check <lastst> examines it. Kuluu has had no paired trial of <lastst> after a pick since its fix (513148e00, 9c3072b8e)."
+   "reason": "Kuluu 2f425ea6d, after NPC and mob sub-target picks: /echo <lastst> prints the pick's name (mode 206) and /check <lastst> prints the check lines (mode 191), as the recorded reference does. <bt> and unset <lastst> were paired on 2026-12-24."
   },
   {
    "family": "targeting",

@@ -619,11 +619,10 @@
   {
    "family": "hud",
    "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26, Kuluu 01b8d8a1f: the reference card shows the bracketed summary, the arrow and the augment page on numpad minus; Kuluu shows none. Fix 773d9ed5d is in build 5434f66d7 and waits for its check.",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: the candidate cards show the bracketed summary under the job lines, the continuation arrow and the augment page on numpad minus; a card with a signature only shows no arrow. The page lines equal the stored reference card.",
    "bead": "kuluu-next-zdd.139",
-   "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json",
+   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
    "identity": "november"
   },
   {
