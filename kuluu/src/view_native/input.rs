@@ -2018,7 +2018,7 @@ pub fn dispatch_movement_system(
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
     let camera_keys = !in_picker
-        && lock_on.target_id.is_none()
+        && lock_on.held_target().is_none()
         && !crate::view_native::target_selection::ground_target::holds_camera_keys(&mode, keys);
     // During the fight a reel-bound key drives only the reel: it turns neither the camera nor
     // the character. The reference Full layout reels on Numpad4/6 with a still eye
@@ -2164,7 +2164,7 @@ pub fn dispatch_movement_system(
         }
     }
 
-    let locked = lock_on.target_id.is_some();
+    let locked = lock_on.held_target().is_some();
     let first_person = matches!(*camera_mode, CameraMode::FirstPerson);
     let rotate_left = bindings.pressed(Action::RotateLeft, keys);
     let rotate_right = bindings.pressed(Action::RotateRight, keys);
@@ -2664,7 +2664,7 @@ pub fn dispatch_movement_system(
     }
     let geometry_ready = geometry_ready && !locals.ground_seed && !locals.floorless_hold;
 
-    let locked_bearing: Option<f32> = lock_on.target_id.and_then(|id| {
+    let locked_bearing: Option<f32> = lock_on.held_target().and_then(|id| {
         state
             .snapshot
             .entities
@@ -2681,7 +2681,7 @@ pub fn dispatch_movement_system(
             })
     });
 
-    let lock_forward_allowance: Option<f32> = lock_on.target_id.and_then(|id| {
+    let lock_forward_allowance: Option<f32> = lock_on.held_target().and_then(|id| {
         state
             .snapshot
             .entities
@@ -7352,7 +7352,10 @@ mod tests {
         use kuluu_render::combat_stance::SelfMoveIntent;
         let mut drive = MoveDrive::new();
         // The latch state the toggle system would leave behind; this harness drives dispatch directly.
-        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn { target_id: Some(1) };
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn {
+            target_id: Some(1),
+            ..Default::default()
+        };
         drive.press(KeyCode::KeyD);
         for _ in 0..SETTLE_TICKS {
             drive.tick();
@@ -7405,7 +7408,10 @@ mod tests {
             drive.tick();
         };
 
-        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn { target_id: Some(1) };
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn {
+            target_id: Some(1),
+            ..Default::default()
+        };
         let locked = aim(&drive);
         for key in ARROWS {
             hold(&mut drive, key);
@@ -8515,6 +8521,7 @@ mod tests {
             .push(ent(TARGET_ID, 0.0, TARGET_DIST));
         *drive.app.world_mut().resource_mut::<LockOn>() = LockOn {
             target_id: Some(TARGET_ID),
+            ..Default::default()
         };
         let (start_heading, _) = drive.tick();
         let yaw_start = drive.camera_yaw();

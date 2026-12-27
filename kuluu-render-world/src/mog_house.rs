@@ -31,8 +31,10 @@ use ffxi_dat::furnishing::{
 use ffxi_dat::vehicle::static_model_file_id;
 use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
 
+use kuluu_render_actors::actor_arrival::ActorArrivalSystems;
 use kuluu_render_actors::ffxi_actor_render::{
-    colour_prop_actors, spawn_prop_actors, tick_prop_actors, PropActorLoad,
+    colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors,
+    ActorLookPublished, PropActorArrives, PropActorLoad,
 };
 use kuluu_render_gfx::action_assets::{
     parse_action_bytes, ActionAssets, ActorAutoRunEffects, EffectFileLoad,
@@ -63,19 +65,22 @@ pub struct PlacedFurnitureSet;
 
 impl Plugin for PlacedFurnitureViewPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<FurnishingTableSource>().add_systems(
-            Update,
-            (
-                sync_placed_furniture,
-                request_furniture_models,
-                spawn_prop_actors,
-                tick_prop_actors,
-                colour_prop_actors,
-            )
-                .chain()
-                .in_set(PlacedFurnitureSet)
-                .after(kuluu_render_actors::scene::sync_entities_system),
-        );
+        app.add_message::<ActorLookPublished>()
+            .init_resource::<FurnishingTableSource>()
+            .add_systems(
+                Update,
+                (
+                    sync_placed_furniture,
+                    request_furniture_models,
+                    spawn_prop_actors,
+                    publish_prop_arrivals.before(ActorArrivalSystems),
+                    tick_prop_actors,
+                    colour_prop_actors,
+                )
+                    .chain()
+                    .in_set(PlacedFurnitureSet)
+                    .after(kuluu_render_actors::scene::sync_entities_system),
+            );
     }
 }
 
@@ -379,7 +384,10 @@ fn sync_placed_furniture(
         }
         if let Some(root) = dat_root.get().cloned() {
             if let Some(look) = placement.mannequin {
-                furniture.insert(PropActorLoad::mannequin(root.clone(), look));
+                furniture.insert((
+                    PropActorLoad::mannequin(root.clone(), look),
+                    PropActorArrives,
+                ));
             } else if is_skeleton_prop(placement.item) {
                 furniture.insert(PropActorLoad::start(root, file_id));
             } else {

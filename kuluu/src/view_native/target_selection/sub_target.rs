@@ -206,6 +206,23 @@ pub(crate) fn open_typed_spell_sub_target(
     Some(InputMode::SubTarget(st))
 }
 
+/// Tells the lock what the sub-target cursor is on. A sent Switch Target has closed the cursor.
+pub fn lock_follows_sub_cursor_system(
+    mode: Res<InputMode>,
+    lock_on: Option<ResMut<kuluu_render::lock_on::LockOn>>,
+) {
+    let Some(mut lock_on) = lock_on else {
+        return;
+    };
+    let (open, actor) = match &*mode {
+        InputMode::SubTarget(st) if st.pending_switch.is_none() => (true, st.candidate),
+        _ => (false, None),
+    };
+    let mut next = *lock_on;
+    next.follow_sub_cursor(open, actor);
+    lock_on.set_if_neq(next);
+}
+
 /// Mirrors the cursor into [`SceneState::sub_target_open`]. A chat line open over
 /// the cursor keeps it set, so `/attack` and `/lockon` typed there refuse.
 pub(crate) fn sub_target_open_system(
@@ -265,4 +282,57 @@ pub(crate) fn open_sub_target_narrowed(
     st.candidate = Some(candidate);
     st.candidate_filter = Some(narrow.0);
     Some(InputMode::SubTarget(st))
+}
+
+#[cfg(test)]
+mod lock_follow_tests {
+    use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
+    use kuluu_render::lock_on::LockOn;
+
+    use super::*;
+
+    const LOCKED: u32 = 7;
+    const OTHER: u32 = 8;
+
+    fn cursor_on(app: &mut App, actor: u32) {
+        let mut st = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+        st.candidate = Some(actor);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::SubTarget(st);
+        app.update();
+    }
+
+    fn held(app: &App) -> Option<u32> {
+        app.world().resource::<LockOn>().held_target()
+    }
+
+    fn released_app() -> App {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .init_resource::<LockOn>()
+            .add_systems(Update, lock_follows_sub_cursor_system);
+        app.world_mut()
+            .resource_mut::<LockOn>()
+            .toggle(Some(LOCKED));
+        cursor_on(&mut app, OTHER);
+        assert_eq!(held(&app), None);
+        app
+    }
+
+    #[test]
+    fn cancel_restores_the_lock() {
+        let mut app = released_app();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(held(&app), Some(LOCKED));
+    }
+
+    #[test]
+    fn confirm_restores_the_lock_while_the_switch_waits_for_the_server() {
+        let mut app = released_app();
+        if let InputMode::SubTarget(st) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            st.pending_switch = Some(OTHER);
+        }
+        app.update();
+        assert_eq!(held(&app), Some(LOCKED));
+    }
 }

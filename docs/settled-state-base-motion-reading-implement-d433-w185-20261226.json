@@ -1,0 +1,34 @@
+{
+  "id": "settled-state-base-motion-reading-implement-d433-w185-20261226",
+  "date": "2026-12-26",
+  "bead": "kuluu-next-uwpkc",
+  "source": {
+    "pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "method": "static read of the generated code comments and the jump tables of FFXiMain.unpacked.dll; read as evidence only",
+    "class": "read, not observed on screen"
+  },
+  "base_motion_choice": {
+    "site": "0x100c83c0 (per-frame base motion of a model), id from 0x100c8bb0",
+    "skip": "0x100c8644 calls 0x100845f0, which calls 0x1008f250. For applied status (+0x170) 0x22 it returns true and no base motion is requested. The test precedes the actor class test, so it holds for every actor kind.",
+    "conditions": "The entity has had its first model build (+0x120 bit 0x200). An attached model (0x10085490) is not skipped.",
+    "id": "0x100c8bb0 itself gives status 0x22 the plain 'idl?' id; only the skip above keeps it from starting."
+  },
+  "after_entering": {
+    "rule": "The transition into 0x22 (0x1008c9c7) stops inte and eton and starts ntoe. The base choice is skipped, so nothing replaces the layers an idle left. A motion request from ntoe adds only the slots its clips cover; a looping idle in an uncovered slot stays.",
+    "request_rule_source": "the reference's motion request, read earlier for the release of uncovered slots (RVA 0xCD540, 0xCDCC5..0xCDD13 of the September build); not re-read in the November build"
+  },
+  "after_leaving": {
+    "rule": "The leave case (0x1008cbc9) stops inte and ntoe, starts eton and writes four spaces to the model's last base id (+0x7D8, 0x1008cc16). The applied status is no longer 0x22, so the base choice requests the idle again on its next frame."
+  },
+  "model_without_arrival_motion": {
+    "rule": "init and inte run once on the ready model (0x1008c551). The base choice stays skipped. If neither routine starts a motion, the base slot stays empty.",
+    "inferred": "The reference draws a body only while its base slot holds a motion (docs/monster-motionless-body-observations-20261220.json), so such a spawn would show no body. Not observed for status 0x22.",
+    "kuluu": "Kuluu keeps the idle for a model that has drawn nothing and whose inte has no Motion stage. This is a chosen difference until the case is observed."
+  },
+  "kuluu_trace": "loops_completed stays 0 on looping nodes: the prepared queue counts down only a finite loop request. A count of wraps needs a new queue counter.",
+  "open": [
+    "No paired run since the change.",
+    "No NPC whose inte has no motion has been identified or observed."
+  ]
+}

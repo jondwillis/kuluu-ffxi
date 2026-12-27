@@ -24,35 +24,38 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
-  "084c-w743-bbd6f612c": {
+  "d433-w181-5c889a81d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "game": "30261102_0",
-   "reference_profile": "baseline, 15 FPS",
-   "kuluu_commit": "bbd6f612c",
-   "kuluu_profile": "run-client.py baseline",
-   "server": "local lazy LSB slot",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w692-tell-names": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, Standard keys",
+   "kuluu_commit": "5c889a81d",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 30 FPS (--timing)",
    "server": "shared xi-trial",
-   "date": "2026-12-26"
+   "host": "Mac mini",
+   "date": "2026-12-26",
+   "reference_profile": "run-reference.py baseline, 30 FPS (--timing)"
   },
-  "084c-w667-2b0a693c4": {
+  "d433-w155-021ad327d": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720",
-   "kuluu_commit": "2b0a693c4",
-   "kuluu_profile": "run-client.py baseline; stage 24 build",
-   "server": "local synthetic provider slot 4 (--why time), from xi-trial",
-   "host": "laptop",
-   "date": "2026-12-26"
+   "kuluu_commit": "021ad327d",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 30 FPS (--timing)",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26",
+   "reference_profile": "run-reference.py baseline, 30 FPS (--timing)"
+  },
+  "d433-w148-232c006cc": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "232c006cc",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 30 FPS (--timing)",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26",
+   "reference_profile": "run-reference.py baseline, 30 FPS (--timing)"
   },
   "d433-w96-bb2e88e0c": {
    "reference_commit": "4cb22de",
@@ -1237,17 +1240,6 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
-  "084c-w720-a32ee3516": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "stored values and frames, not relaunched",
-   "kuluu_commit": "a32ee3516",
-   "kuluu_profile": "run-client.py baseline, minimal-ui, --timing; stage 32, not on main",
-   "server": "shared xi-trial and private local slot (--why inject)",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
   "084c-w571-77c2d1965": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1413,6 +1405,28 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "d433-w144-03aa94b6c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "03aa94b6c",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w152-53862cee0": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "53862cee0",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
   "084c-w659-5114af0e3": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1443,6 +1457,17 @@
    "kuluu_commit": "39d42d10d",
    "kuluu_profile": "run-client.py baseline, --timing; stage 22 build",
    "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w671-2b0a693c4-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "2b0a693c4",
+   "kuluu_profile": "run-client.py baseline, --timing; stage 24 build",
+   "server": "local synthetic provider slot 1 (--why transport), from baseline",
    "host": "laptop",
    "date": "2026-12-26"
   },
@@ -1501,23 +1526,23 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "d433-w138-49b0ccd60": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, --timing",
+   "kuluu_commit": "49b0ccd60",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
   "w669-1aa804447": {
    "reference_commit": "4cb22de1",
    "game": "30261102_0",
    "kuluu_commit": "1aa804447",
    "kuluu_profile": "run-client.py baseline menu profile, minimal-ui",
    "server": "local server",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w671-2b0a693c4-local": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, --timing",
-   "kuluu_commit": "2b0a693c4",
-   "kuluu_profile": "run-client.py baseline, --timing; stage 24 build",
-   "server": "local synthetic provider slot 1 (--why transport), from baseline",
    "host": "laptop",
    "date": "2026-12-26"
   },
@@ -1532,58 +1557,96 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
-  "084c-w712-a32ee3516": {
+  "d433-w165-bf99124562e9": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "game": "30261102_0",
-   "reference_profile": "baseline, --timing, one frame and particle census with draw matrices",
+   "kuluu_commit": "6886df0da",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c sha256 bf99124562e9",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-27"
+  },
+  "d433-w164-d32e25ebe": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "d32e25ebe",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c",
+   "server": "synthetic_provider.py local slot 2, --why other",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w150-48e6a3237": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "48e6a3237",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "synthetic_provider.py local slot 0, --why overlay",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w161-7c76f0c14": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "7c76f0c14",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "synthetic_provider.py local slot 1, --why db",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w153-22fb8b4d0": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference half, baseline",
+   "kuluu_commit": "22fb8b4d0",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing",
+   "server": "shared xi-trial (walker); synthetic_provider.py local slot 0, --why weather (banner)",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w159-021ad327d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, 15 FPS",
+   "kuluu_commit": "021ad327d",
+   "kuluu_profile": "run-client.py baseline, minimal-ui, 15 FPS; kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 turn wait and zone-line hold",
+   "server": "shared xi-trial",
+   "host": "mac mini",
+   "date": "2026-12-26"
+  },
+  "084c-w692-tell-names": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, Standard keys",
+   "server": "shared xi-trial",
+   "date": "2026-12-26"
+  },
+  "084c-w667-2b0a693c4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720",
+   "kuluu_commit": "2b0a693c4",
+   "kuluu_profile": "run-client.py baseline; stage 24 build",
+   "server": "local synthetic provider slot 4 (--why time), from xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w720-a32ee3516": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored values and frames, not relaunched",
    "kuluu_commit": "a32ee3516",
-   "kuluu_profile": "run-client.py baseline, --timing; stage32 build",
-   "server": "shared xi-trial",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w712-f901c428c": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, --timing, frames and particle census with draw matrices",
-   "kuluu_commit": "f901c428c",
-   "kuluu_profile": "run-client.py baseline, --timing; stage31 build",
-   "server": "local synthetic provider slot 5 (--why overlay)",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w755-2f425ea6d": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "stored halves (w732, w737, w743 records)",
-   "kuluu_commit": "2f425ea6d",
-   "kuluu_profile": "run-client.py baseline, --timing; stage36 build",
-   "server": "local synthetic provider slot 4",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w737-bc9a25b94": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 15 FPS",
-   "kuluu_commit": "bc9a25b94",
-   "kuluu_profile": "run-client.py baseline, 15 FPS; stage34 build",
-   "server": "shared xi-trial",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w734-bc9a25b94": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, --timing",
-   "kuluu_commit": "bc9a25b94",
-   "kuluu_profile": "run-client.py baseline, --timing; stage34 build",
-   "server": "shared xi-trial, stock race broadcast",
+   "kuluu_profile": "run-client.py baseline, minimal-ui, --timing; stage 32, not on main",
+   "server": "shared xi-trial and private local slot (--why inject)",
    "host": "laptop",
    "date": "2026-12-26"
   },
@@ -1683,17 +1746,6 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
-  "d433-w138-49b0ccd60": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, --timing",
-   "kuluu_commit": "49b0ccd60",
-   "kuluu_profile": "run-client.py baseline, --timing",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
   "084c-w709-d601a0203": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1713,6 +1765,198 @@
    "kuluu_commit": "3e710153b",
    "kuluu_profile": "run-client.py baseline --timing; stage 29 build",
    "server": "local synthetic provider slot 2 (--why time)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w717-f901c428c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 1280x720, 30 FPS (--timing)",
+   "kuluu_commit": "f901c428c",
+   "kuluu_profile": "run-client.py baseline --timing; stage 31 build",
+   "server": "local synthetic provider (--why time)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w716-f901c428c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, stored reference halves (no new reference launch)",
+   "kuluu_commit": "f901c428c",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "local synthetic provider slot 1 (--why db, lazy)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "d433-w168-70a5f969c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames, no new reference launch",
+   "kuluu_commit": "70a5f969c",
+   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w170-eef1af17b": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "eef1af17b",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "not recorded",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w168-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves of the w155 and w161 records",
+   "kuluu_commit": "70a5f969c",
+   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
+   "server": "local synthetic provider slot 1 (--why db)",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w174-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, and stored reference frames",
+   "kuluu_commit": "5c889a81d",
+   "kuluu_profile": "run-client.py baseline; stage30 binary sha256 58d55cd1968c",
+   "server": "local synthetic provider slot 0 (--why db)",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w174-shared": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, and stored reference frames of the w159 record",
+   "kuluu_commit": "5c889a81d",
+   "kuluu_profile": "run-client.py baseline; stage30 binary sha256 58d55cd1968c",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w179-5c889a81d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "5c889a81d",
+   "kuluu_profile": "run-client.py baseline, --timing; stage30 binary sha256 58d55cd1968c",
+   "server": "local synthetic provider, --why time --from trial (not LSB shared-server behaviour)"
+  },
+  "d433-w183-stored": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves of the w174, w172 and w170 records; no reference launch",
+   "kuluu_commit": "218f6561a",
+   "kuluu_profile": "run-client.py baseline --timing; stage30 binary sha256 29300d17e454",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w187-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline --timing",
+   "kuluu_commit": "aec13be26",
+   "kuluu_profile": "run-client.py baseline --timing; stage30b binary sha256 b6d2fb5dca27",
+   "server": "local slot 0",
+   "host": "Mac mini"
+  },
+  "d433-w187-stored": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves of the w174 record; no reference launch",
+   "kuluu_commit": "aec13be26",
+   "kuluu_profile": "run-client.py baseline --timing; stage30b binary sha256 b6d2fb5dca27",
+   "server": "local slot 0",
+   "host": "Mac mini"
+  },
+  "d433-w186-fc2c0a82d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing; stored reference halves of implement-d433-w182",
+   "kuluu_commit": "fc2c0a82d",
+   "kuluu_profile": "run-client.py baseline, --timing; binary sha256 be640c0c8a4f",
+   "server": "local synthetic provider, --why time --from trial (not LSB shared-server behaviour)"
+  },
+  "084c-w743-bbd6f612c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "bbd6f612c",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "local lazy LSB slot",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w712-a32ee3516": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, one frame and particle census with draw matrices",
+   "kuluu_commit": "a32ee3516",
+   "kuluu_profile": "run-client.py baseline, --timing; stage32 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w712-f901c428c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing, frames and particle census with draw matrices",
+   "kuluu_commit": "f901c428c",
+   "kuluu_profile": "run-client.py baseline, --timing; stage31 build",
+   "server": "local synthetic provider slot 5 (--why overlay)",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w755-2f425ea6d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored halves (w732, w737, w743 records)",
+   "kuluu_commit": "2f425ea6d",
+   "kuluu_profile": "run-client.py baseline, --timing; stage36 build",
+   "server": "local synthetic provider slot 4",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w737-bc9a25b94": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "bc9a25b94",
+   "kuluu_profile": "run-client.py baseline, 15 FPS; stage34 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w734-bc9a25b94": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "bc9a25b94",
+   "kuluu_profile": "run-client.py baseline, --timing; stage34 build",
+   "server": "shared xi-trial, stock race broadcast",
    "host": "laptop",
    "date": "2026-12-26"
   },
@@ -1749,50 +1993,6 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
-  "d433-w148-232c006cc": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "kuluu_commit": "232c006cc",
-   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 30 FPS (--timing)",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26",
-   "reference_profile": "run-reference.py baseline, 30 FPS (--timing)"
-  },
-  "d433-w144-03aa94b6c": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, --timing",
-   "kuluu_commit": "03aa94b6c",
-   "kuluu_profile": "run-client.py baseline, --timing",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "084c-w716-f901c428c": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, stored reference halves (no new reference launch)",
-   "kuluu_commit": "f901c428c",
-   "kuluu_profile": "run-client.py baseline, --timing",
-   "server": "local synthetic provider slot 1 (--why db, lazy)",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "084c-w717-f901c428c": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, 30 FPS (--timing)",
-   "kuluu_commit": "f901c428c",
-   "kuluu_profile": "run-client.py baseline --timing; stage 31 build",
-   "server": "local synthetic provider (--why time)",
-   "host": "laptop",
-   "date": "2026-12-26"
-  },
   "084c-w729-bc9a25b94": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1813,60 +2013,6 @@
    "kuluu_profile": "run-client.py baseline, --timing",
    "server": "local synthetic provider slot 4",
    "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "d433-w155-021ad327d": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "kuluu_commit": "021ad327d",
-   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui, 30 FPS (--timing)",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26",
-   "reference_profile": "run-reference.py baseline, 30 FPS (--timing)"
-  },
-  "d433-w152-53862cee0": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, --timing",
-   "kuluu_commit": "53862cee0",
-   "kuluu_profile": "run-client.py baseline, --timing",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w150-48e6a3237": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "kuluu_commit": "48e6a3237",
-   "kuluu_profile": "run-client.py baseline menu profile, --timing",
-   "server": "synthetic_provider.py local slot 0, --why overlay",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w153-22fb8b4d0": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "stored reference half, baseline",
-   "kuluu_commit": "22fb8b4d0",
-   "kuluu_profile": "run-client.py baseline menu profile, --timing",
-   "server": "shared xi-trial (walker); synthetic_provider.py local slot 0, --why weather (banner)",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w159-021ad327d": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, 1280x720, 15 FPS",
-   "kuluu_commit": "021ad327d",
-   "kuluu_profile": "run-client.py baseline, minimal-ui, 15 FPS; kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 turn wait and zone-line hold",
-   "server": "shared xi-trial",
-   "host": "mac mini",
    "date": "2026-12-26"
   },
   "084c-w750-bbd6f612c": {
@@ -1922,81 +2068,6 @@
    "kuluu_profile": "run-client.py baseline, stage 35 build",
    "server": "local synthetic provider slot 2",
    "host": "laptop",
-   "date": "2026-12-26"
-  },
-  "d433-w165-bf99124562e9": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "kuluu_commit": "6886df0da",
-   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c sha256 bf99124562e9",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-27"
-  },
-  "d433-w164-d32e25ebe": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "kuluu_commit": "d32e25ebe",
-   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c",
-   "server": "synthetic_provider.py local slot 2, --why other",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w161-7c76f0c14": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "run-reference.py baseline, --timing",
-   "kuluu_commit": "7c76f0c14",
-   "kuluu_profile": "run-client.py baseline, --timing",
-   "server": "synthetic_provider.py local slot 1, --why db",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w168-70a5f969c": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "stored reference frames, no new reference launch",
-   "kuluu_commit": "70a5f969c",
-   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w168-local": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "stored reference halves of the w155 and w161 records",
-   "kuluu_commit": "70a5f969c",
-   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
-   "server": "local synthetic provider slot 1 (--why db)",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w174-local": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, --timing, and stored reference frames",
-   "kuluu_commit": "5c889a81d",
-   "kuluu_profile": "run-client.py baseline; stage30 binary sha256 58d55cd1968c",
-   "server": "local synthetic provider slot 0 (--why db)",
-   "host": "Mac mini",
-   "date": "2026-12-26"
-  },
-  "d433-w174-shared": {
-   "reference_commit": "4cb22de",
-   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-   "game": "30261102_0",
-   "reference_profile": "baseline, --timing, and stored reference frames of the w159 record",
-   "kuluu_commit": "5c889a81d",
-   "kuluu_profile": "run-client.py baseline; stage30 binary sha256 58d55cd1968c",
-   "server": "shared xi-trial",
-   "host": "Mac mini",
    "date": "2026-12-26"
   },
   "084c-w758-0e76686ff": {

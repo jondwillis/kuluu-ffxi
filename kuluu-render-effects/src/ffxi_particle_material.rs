@@ -20,7 +20,7 @@ use bevy::shader::ShaderRef;
 
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
-use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
+use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator};
 use kuluu_render_core::element_sort::{
     chunk_order_key, constant_key_distance, transparent_sort_bias,
 };
@@ -239,9 +239,9 @@ pub struct FfxiParticleMaterial {
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
-    // The constant key and the generator chunk offset of an element that sorts at a fixed
-    // distance (element_sort::chunk_order_key); it replaces `sort_bias` in the phase item.
-    constant_key: Option<(f32, usize)>,
+    // The constant key of an element that sorts at a fixed distance
+    // (element_sort::chunk_order_key); it replaces `sort_bias` in the phase item.
+    constant_key: Option<f32>,
     pub depth_write: bool,
     lamp_glow: bool,
     soft_glow: bool,
@@ -364,7 +364,7 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
         } else {
-            material.constant_key = chunk_order_key(def, dat_offset).map(|key| (key, dat_offset));
+            material.constant_key = chunk_order_key(def, dat_offset);
         }
         material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -434,9 +434,8 @@ impl FfxiParticleMaterial {
         }
     }
 
-    /// The constant sort key and chunk offset. A sky-pass layer has none: it sorts in the sky
-    /// band.
-    fn constant_key(&self) -> Option<(f32, usize)> {
+    /// The constant sort key. A sky-pass layer has none: it sorts in the sky band.
+    fn constant_key(&self) -> Option<f32> {
         self.constant_key.filter(|_| !self.sky_sorted)
     }
 
@@ -694,26 +693,47 @@ struct ConstantSortKeys(HashMap<MainEntity, f32>);
 
 fn extract_constant_sort_keys(
     mut distances: ResMut<ConstantSortKeys>,
-    draws: Extract<Query<(Entity, &MeshMaterial3d<FfxiParticleMaterial>)>>,
+    draws: Extract<
+        Query<(
+            Entity,
+            &MeshMaterial3d<FfxiParticleMaterial>,
+            Option<&ChildOf>,
+        )>,
+    >,
     materials: Extract<Res<Assets<FfxiParticleMaterial>>>,
+    sim: Extract<Option<Res<ParticleSimulator>>>,
 ) {
+    let births: HashMap<Entity, u64> = sim
+        .iter()
+        .flat_map(|sim| sim.constant_order_births())
+        .collect();
     let keyed: Vec<_> = draws
         .iter()
-        .filter_map(|(entity, material)| {
-            Some((entity, materials.get(&material.0)?.constant_key()?))
+        .filter_map(|(entity, material, parent)| {
+            let key = materials.get(&material.0)?.constant_key()?;
+            // A later part of an element mesh is a child of its generator's entity.
+            let birth = births
+                .get(&entity)
+                .or_else(|| births.get(&parent?.parent()))
+                .copied()
+                .unwrap_or_default();
+            Some((MainEntity::from(entity), key, birth))
         })
         .collect();
-    let chunks: BTreeSet<usize> = keyed.iter().map(|(_, (_, chunk))| *chunk).collect();
-    let ranks: HashMap<usize, usize> = chunks.into_iter().zip(0..).collect();
     distances.0.clear();
-    distances
-        .0
-        .extend(keyed.into_iter().map(|(entity, (key, chunk))| {
-            (
-                MainEntity::from(entity),
-                constant_key_distance(key, ranks[&chunk]),
-            )
-        }));
+    distances.0.extend(constant_distances(&keyed));
+}
+
+/// The sort distance of each `(draw, constant key, birth number)`. Among equal keys the higher
+/// birth number draws first; draws with the same number tie.
+pub(crate) fn constant_distances<D: Copy>(
+    keyed: &[(D, f32, u64)],
+) -> impl Iterator<Item = (D, f32)> + '_ {
+    let births: BTreeSet<u64> = keyed.iter().map(|&(_, _, birth)| birth).collect();
+    let ranks: HashMap<u64, usize> = births.into_iter().zip(0..).collect();
+    keyed
+        .iter()
+        .map(move |&(draw, key, birth)| (draw, constant_key_distance(key, ranks[&birth])))
 }
 
 /// Places each constant-key element at its distance, whatever the depth of its mesh.
@@ -993,7 +1013,7 @@ mod tests {
                 continuous,
                 ..Default::default()
             };
-            let (key, _) = FfxiParticleMaterial::for_def(&def, None, 4096, D3mDrawPath::Mmb)
+            let key = FfxiParticleMaterial::for_def(&def, None, 4096, D3mDrawPath::Mmb)
                 .constant_key()
                 .unwrap();
             constant_key_distance(key, 0)

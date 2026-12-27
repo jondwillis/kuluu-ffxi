@@ -1182,6 +1182,7 @@ mod tests {
         world.insert_resource(Target { id: Some(1) });
         world.insert_resource(LockOn {
             target_id: locked.then_some(1),
+            ..Default::default()
         });
         world.insert_resource(SceneState {
             snapshot: kuluu_snapshot::SceneSnapshot {
@@ -1514,7 +1515,10 @@ mod tests {
         world.init_resource::<Assets<UiAdditiveMaterial>>();
         world.init_resource::<kuluu_render_ui::input_mode::InputMode>();
         world.insert_resource(Target { id: Some(1) });
-        world.insert_resource(LockOn { target_id: Some(1) });
+        world.insert_resource(LockOn {
+            target_id: Some(1),
+            ..Default::default()
+        });
         world.insert_resource(SceneState {
             snapshot: kuluu_snapshot::SceneSnapshot {
                 stage: kuluu_snapshot::Stage::InZone,
@@ -1622,7 +1626,10 @@ mod tests {
         world.init_resource::<Assets<UiAdditiveMaterial>>();
         world.init_resource::<kuluu_render_ui::input_mode::InputMode>();
         world.insert_resource(Target { id: Some(1) });
-        world.insert_resource(LockOn { target_id: Some(1) });
+        world.insert_resource(LockOn {
+            target_id: Some(1),
+            ..Default::default()
+        });
         world.insert_resource(SceneState {
             snapshot: kuluu_snapshot::SceneSnapshot {
                 stage: kuluu_snapshot::Stage::InZone,

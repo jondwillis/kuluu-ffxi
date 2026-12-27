@@ -7,8 +7,8 @@ use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{
-    colour_prop_actors, spawn_prop_actors, tick_prop_actors, PropActor, PropActorColour,
-    PropActorLoad,
+    colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
+    PropActorArrives, PropActorColour, PropActorLoad,
 };
 
 use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};
@@ -2879,6 +2879,25 @@ impl FfxiRenderActor {
         self.current_clip = None;
     }
 
+    /// Names the routine that started the action in flight, which is the key a stop cue uses.
+    pub fn tag_action_routine(&mut self, routine: [u8; 4]) {
+        if let Some(action) = self.action.as_mut() {
+            action.routine = Some(routine);
+        }
+    }
+
+    /// Releases the pose for a stop cue on `key` (`None` stops every routine). The pose of a
+    /// routine under another key stays: the camera routines that event 10188 stops on the
+    /// player of zone 243 leave the `sha0` kneel.
+    pub fn stop_cutscene_action(&mut self, key: Option<[u8; 4]>) {
+        let other_routine = key
+            .zip(self.action.and_then(|a| a.routine))
+            .is_some_and(|(key, routine)| key != routine);
+        if !other_routine {
+            self.clear_cutscene_action();
+        }
+    }
+
     /// A scheduler Motion stage's action is in flight on this model.
     pub fn has_action(&self) -> bool {
         self.action.is_some()
@@ -3666,6 +3685,7 @@ impl FfxiRenderActor {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
         });
     }
 
@@ -4242,6 +4262,10 @@ struct ActionPlayback {
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
+
+    /// The running routine whose Motion stage started this playback
+    /// ([`FfxiRenderActor::tag_action_routine`]). `None` when no routine did.
+    routine: Option<[u8; 4]>,
 }
 
 /// One later Motion stage of a routine that plays several clips in a row.
@@ -5923,10 +5947,13 @@ fn advance_native_layers(
         action_just_ended,
         special_clip_id,
         holds_gait,
+        holds_base_pick,
         ..
     } = selection;
+    // With nothing to register, the layers only advance.
+    let matches = if holds_base_pick { Vec::new() } else { matches };
 
-    if matches.is_empty() {
+    if matches.is_empty() && !holds_base_pick {
         clip_warn_once(
             actor.world_id,
             name.unwrap_or("-"),
@@ -6076,16 +6103,18 @@ fn advance_native_layers(
         pending_idle_registrations,
     );
 
-    *last_clip = matches
-        .iter()
-        .max_by_key(|a| {
-            ffxi_actor::channel_sampling::admitted_joints(
-                a,
-                a.id.final_digit().unwrap_or(0) as usize,
-            )
-            .count()
-        })
-        .map(|a| a.id);
+    if !holds_base_pick {
+        *last_clip = matches
+            .iter()
+            .max_by_key(|a| {
+                ffxi_actor::channel_sampling::admitted_joints(
+                    a,
+                    a.id.final_digit().unwrap_or(0) as usize,
+                )
+                .count()
+            })
+            .map(|a| a.id);
+    }
 
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
@@ -8940,6 +8969,27 @@ fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
     }
 }
 
+/// Whether the model's arrival in the settled state starts a motion that one of its clips can play.
+fn arrival_plays_a_motion(
+    routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
+) -> bool {
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(routines);
+    crate::routine_timeline::ActiveScheduler::from_routine(&lookup, &SETTLED_STATE_ROUTINE)
+        .is_some_and(|arrival| {
+            arrival
+                .stages
+                .iter()
+                .filter(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+                .any(|t| {
+                    let clip = DatId::from_name(&t.stage.id);
+                    animations
+                        .iter()
+                        .any(|a| a.id.parameterized_match(&clip) && is_usable_clip(a))
+                })
+        })
+}
+
 /// The animation byte the model-ready step reads. The own character's is its server status,
 /// since its scene entity reads 0 while it sits. `entity` is the byte of any other actor.
 fn model_ready_animation(
@@ -10611,6 +10661,7 @@ pub fn dispatch_action_overlay(
                     yields_to_pick: false,
                     holds_through_replay: false,
                     turn: false,
+                    routine: None,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -17589,6 +17640,7 @@ mod pose_resolution_tests {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -17642,6 +17694,7 @@ mod pose_resolution_tests {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
@@ -20085,10 +20138,8 @@ mod pose_resolution_tests {
         );
     }
 
-    // The runtime releases a finished routine queue per ACTOR (scheduler_runtime's
-    // stop path calls clear_cutscene_action on the render child), so held-motion
-    // ownership does not need per-motion tracking: this pins that clearing drops
-    // the held cast and the pose pass falls back to idle.
+    // A stop-all cue and the event end clear the render child's action: this pins that clearing
+    // drops the held cast and the pose pass falls back to idle.
     #[test]
     fn clearing_the_held_scheduler_motion_falls_back_to_idle() {
         let Some(loaded) = load_hume_m() else { return };

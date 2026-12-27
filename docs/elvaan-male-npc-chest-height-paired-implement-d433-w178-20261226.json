@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-d433-w178",
+ "host": "Mac mini",
+ "server": "shared xi-trial",
+ "kuluu": {
+  "commit": "5c889a81d",
+  "executable_sha256_prefix": "58d55cd1968c"
+ },
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline"
+ },
+ "launch": "both --timing (30 FPS target); one launch of each client; characters Trialmk (Kuluu) and Trialmr (reference)",
+ "evidence_dir": "artifacts/implement-d433-w178/",
+ "bead": "kuluu-next-wws.16.3.1",
+ "zone": 231,
+ "method": "First-person lock-on from 4 yalm; camera ray intersected with the NPC's horizontal position; re-locked at random intervals of 1.6-3.2 s. Heights in yalm above the NPC feet. Script: artifacts/implement-d433-w178/lock.py.",
+ "results": {
+  "Guilerme (Elvaan male)": {
+   "reference": {
+    "n": 24,
+    "mean": 1.48425,
+    "min": 1.48131,
+    "max": 1.48845,
+    "max_lateral_miss": 1e-05
+   },
+   "kuluu": {
+    "n": 24,
+    "mean": 1.48496,
+    "min": 1.48099,
+    "max": 1.48841,
+    "max_lateral_miss": 0.0
+   }
+  },
+  "Anieuvansand (Elvaan male)": {
+   "reference": {
+    "n": 20,
+    "mean": 1.48562,
+    "min": 1.48107,
+    "max": 1.48858,
+    "max_lateral_miss": 2e-05
+   },
+   "kuluu": {
+    "n": 20,
+    "mean": 1.48418,
+    "min": 1.481,
+    "max": 1.48821,
+    "max_lateral_miss": 0.00011
+   }
+  },
+  "Anilla (Elvaan female, control)": {
+   "reference": {
+    "n": 20,
+    "mean": 1.4003,
+    "min": 1.39683,
+    "max": 1.40396,
+    "max_lateral_miss": 6e-05
+   },
+   "kuluu": {
+    "n": 20,
+    "mean": 1.4006,
+    "min": 1.39683,
+    "max": 1.40388,
+    "max_lateral_miss": 0.00013
+   }
+  }
+ },
+ "reference_cross_check": "Guilerme chest from the published bone 28 matrix and DAT offset [0.05,-0.13,0], 2048 frames: mean 1.4860, min 1.4822, max 1.4899.",
+ "idle_clips": "Both clients play idl0, idl1, idl2 (extent 14), with eye3 at times, on Guilerme and Anieuvansand. Anilla and Matildie traces match between clients.",
+ "frame_pacing": "Kuluu per-minute mean 4.7-16 FPS during the samples (two other client pairs on the host); pose samples are single lock activations.",
+ "not_run": "Phairupegiont was not sampled.",
+ "verdict": "matched: mean difference 0.0015 yalm or less, lateral miss 0.0002 yalm or less."
+}

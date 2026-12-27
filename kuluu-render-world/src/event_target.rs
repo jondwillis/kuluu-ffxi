@@ -147,7 +147,10 @@ mod tests {
     fn shop_and_delivery_windows_hold_no_target_and_other_modes_keep_theirs() {
         let mut app = App::new();
         app.insert_resource(Target { id: Some(7) })
-            .insert_resource(kuluu_render_core::lock_on::LockOn { target_id: Some(7) })
+            .insert_resource(kuluu_render_core::lock_on::LockOn {
+                target_id: Some(7),
+                ..Default::default()
+            })
             .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
             .add_systems(Update, clear_modal_target_system);
         app.update();
@@ -158,7 +161,10 @@ mod tests {
             kuluu_render_ui::input_mode::InputMode::DeliveryBox,
         ] {
             app.insert_resource(Target { id: Some(7) })
-                .insert_resource(kuluu_render_core::lock_on::LockOn { target_id: Some(7) })
+                .insert_resource(kuluu_render_core::lock_on::LockOn {
+                    target_id: Some(7),
+                    ..Default::default()
+                })
                 .insert_resource(mode);
             app.update();
             assert_eq!(app.world().resource::<Target>().id, None);

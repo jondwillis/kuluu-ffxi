@@ -1,0 +1,396 @@
+{
+ "beads": [
+  "kuluu-next-c739.1"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-d433-w177",
+ "identity": {
+  "kuluu": "kuluu-stage30 sha256 58d55cd1968c, code 5c889a81d, baseline, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing",
+  "server": "local slot 1, --why weather --zones 111 --from trial (removed)",
+  "host": "Mac mini, loaded (load about 35, another pair and builds)"
+ },
+ "method": {
+  "spawn": "!exec GetNPCByID(17232231):setStatus(2), 5 s, setStatus(0), 28 s: a new cloth in both clients at once (new reference instance address, new Kuluu bind line); 13 paired spawns at !pos -247.9 -79.7 260.2, weather 0",
+  "reference": "per-frame Lua listener; instance found by vtable 0x1032b430 in 0x0e800000..0x0ec00000, caught before its first draw (+0x3c = 1) in all 13; joint 1 matrix from a rigid fit of the DAT bind positions to the 44 first-frame particles (residual 1.6e-5 yalm)",
+  "kuluu": "KULUU_CLOTH_DUMP bind and step lines",
+  "fold": "mean of particles 7, 9, 12 over 15..25 s after creation; clustered at 0.1 yalm",
+  "pacing": "reference 26.2..29.6 fps per spawn window; Kuluu perf summaries 15.7..28.4 fps"
+ },
+ "folds": {
+  "A": {
+   "w167": "fold 2 family (2, 10, 11, 15)",
+   "p7_p9_p12": [
+    [
+     -228.356,
+     -83.801,
+     260.849
+    ],
+    [
+     -228.497,
+     -83.835,
+     261.062
+    ],
+    [
+     -228.08,
+     -82.717,
+     261.264
+    ]
+   ]
+  },
+  "B": {
+   "w167": "fold 0",
+   "p7_p9_p12": [
+    [
+     -228.204,
+     -83.762,
+     260.804
+    ],
+    [
+     -228.387,
+     -83.797,
+     260.872
+    ],
+    [
+     -228.147,
+     -82.74,
+     261.404
+    ]
+   ]
+  },
+  "C": {
+   "w167": "fold 12, one Kuluu spawn",
+   "p7_p9_p12": [
+    [
+     -228.46,
+     -83.815,
+     260.968
+    ],
+    [
+     -228.497,
+     -83.829,
+     261.063
+    ],
+    [
+     -228.074,
+     -82.72,
+     261.278
+    ]
+   ]
+  }
+ },
+ "table_columns": [
+  "spawn",
+  "client",
+  "fold",
+  "wind strength at first stepped frame",
+  "phase"
+ ],
+ "table": [
+  [
+   1,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   2,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   3,
+   "ref",
+   "B",
+   0.025,
+   "gust"
+  ],
+  [
+   4,
+   "ref",
+   "B",
+   0.0325,
+   "gust"
+  ],
+  [
+   5,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   6,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   7,
+   "ref",
+   "B",
+   0.02,
+   "gust"
+  ],
+  [
+   8,
+   "ref",
+   "B",
+   0.03,
+   "gust"
+  ],
+  [
+   9,
+   "ref",
+   "B",
+   0.0175,
+   "gust"
+  ],
+  [
+   10,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   11,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   12,
+   "ref",
+   "B",
+   0.0225,
+   "gust"
+  ],
+  [
+   13,
+   "ref",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   1,
+   "kuluu",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   2,
+   "kuluu",
+   "C",
+   0.03,
+   "gust"
+  ],
+  [
+   3,
+   "kuluu",
+   "A",
+   0.0225,
+   "gust"
+  ],
+  [
+   4,
+   "kuluu",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   5,
+   "kuluu",
+   "A",
+   0.03,
+   "gust"
+  ],
+  [
+   6,
+   "kuluu",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   7,
+   "kuluu",
+   "B",
+   0.0,
+   "calm"
+  ],
+  [
+   8,
+   "kuluu",
+   "B",
+   0.03,
+   "gust"
+  ],
+  [
+   9,
+   "kuluu",
+   "B",
+   0.01,
+   "gust"
+  ],
+  [
+   10,
+   "kuluu",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   11,
+   "kuluu",
+   "A",
+   0.02,
+   "gust"
+  ],
+  [
+   12,
+   "kuluu",
+   "A",
+   0.0,
+   "calm"
+  ],
+  [
+   13,
+   "kuluu",
+   "B",
+   0.0125,
+   "gust"
+  ]
+ ],
+ "first_frame": {
+  "same_in_all_spawns_and_both_clients": true,
+  "joint1_rotation_rows_world": [
+   [
+    -0.863275,
+    0.192624,
+    0.466531
+   ],
+   [
+    0.138834,
+    0.97928,
+    -0.147431
+   ],
+   [
+    -0.485264,
+    -0.062503,
+    -0.872131
+   ]
+  ],
+  "joint1_translation_world": [
+   -227.956,
+   -80.453,
+   260.442
+  ],
+  "p7": [
+   -227.807,
+   -83.952,
+   261.268
+  ],
+  "p9": [
+   -228.392,
+   -83.859,
+   260.94
+  ],
+  "p12": [
+   -227.878,
+   -82.779,
+   261.032
+  ],
+  "difference": "at most 1.6e-5 yalm and 0.0000 degrees; Kuluu bind lines are identical to each other. Kuluu writes its bind line with an identity GlobalTransform (actor axes); the actor transform (banner position, yaw) maps it onto the reference pose"
+ },
+ "shares": {
+  "13_paired_spawns": {
+   "ref": {
+    "A": 7,
+    "B": 6,
+    "C": 0
+   },
+   "kuluu": {
+    "A": 8,
+    "B": 4,
+    "C": 1
+   }
+  },
+  "7_further_spawns_while_picking_a_fold_(named_from_last_3_s)": {
+   "ref": {
+    "A": 2,
+    "B": 5
+   },
+   "kuluu": {
+    "A": 3,
+    "B": 4
+   }
+  },
+  "verdict": "agree within what 13 to 20 samples can show"
+ },
+ "gust_at_start": {
+  "ref": "calm at first step: A 7 of 7; gust: B 6 of 6",
+  "kuluu": "calm: A 5, B 1; gust: A 3, B 3, C 1",
+  "note": "post hoc; one-sided p about 0.05 for the gust case; not shown as a difference"
+ },
+ "simulator": {
+  "question": "does the w167 simulator, given the reference first pose, give the reference folds?",
+  "answer": "No. With each spawn's recorded strengths it gives B for all 13. It matches the 6 B spawns within 0.001 yalm and misses the 7 A spawns. It has no collision term. At the start pose particles 16, 17, 25, 27 are 0.323 from a pole sphere of radius 0.33; at the second stepped frame the reference moves 10, 16, 17, 23, 25, 27, 28 and the simulator does not. The start pose is not the cause of a fold difference.",
+  "corrects_w167": "joint-sphere collision does act, at the start of every spawn"
+ },
+ "first_frame_differences_in_kuluu_not_start_pose": {
+  "file": "kuluu-render-actors/src/actor_cloth.rs",
+  "wind": "step_actor_cloth takes 0..4 catch-up steps in the creation frame with GlobalTransform still identity, so actor_wind_direction returns (-1,0,0) in actor axes; the value after propagation is (0.428,0,0.904), about 115 degrees away",
+  "steps": "the reference takes no wind step on its first drawn frame; Kuluu does, with zero normals",
+  "collision_timing": "Kuluu pushes the particles inside the pole sphere at its first step; the reference at its second. Particle 27 moves (-0.0075,0.0067,0.0135) in Kuluu against (-0.0073,0.0101,0.0118) in the reference"
+ },
+ "motion_one_fold": {
+  "image_method_w163": {
+   "fold": "A in both, one 62 s window, camera eye -238,-82.16/-82.15,259.4, focal 350",
+   "red_dot_sd_px": {
+    "reference": {
+     "h": 3.9,
+     "v": 0.91
+    },
+    "kuluu": {
+     "h": 4.06,
+     "v": 0.88
+    }
+   },
+   "ratio": {
+    "h": 1.04,
+    "v": 0.97
+   },
+   "fps": {
+    "reference": 28.2,
+    "kuluu": 19.8
+   }
+  },
+  "particle_projection_13_paired_spawns": {
+   "fold_A": {
+    "dot_h": 0.99,
+    "dot_v": 1.02,
+    "p7_9_12_world_h": 0.98,
+    "p7_9_12_world_v": 1.01
+   },
+   "fold_B": {
+    "dot_h": 1.1,
+    "dot_v": 1.09,
+    "p7_9_12_world_h": 1.11,
+    "p7_9_12_world_v": 1.0
+   },
+   "note": "fold B has 6 reference and 4 Kuluu spawns; its horizontal ratio 95% interval is 1.00..1.22"
+  },
+  "w163_0.81": "not reproduced; one spawn per client, so most likely two different folds"
+ },
+ "row_decision": "matched: same start pose, fold shares agree, motion within fold A in tolerance by both measures",
+ "evidence": "artifacts/implement-d433-w177/: ref.jsonl, cloth.txt, pick.py, pick.jsonl, an*.py, w1/ (ref, kuluu frames), all_near.json, w1pair.png, pose/"
+}
