@@ -1,0 +1,551 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-fk50.217"
+ ],
+ "actor": "implement-d433-w245",
+ "date": "2026-12-27",
+ "question": "On which exact condition does the reference clear or replace the active sub-area?",
+ "answer": "The active sub-area is a stored number. Each frame the reference looks for a hit-checked m trigger that contains the player. If there is none, nothing changes, at any distance. If the trigger has parameter 0, the sub-area clears. If it has another id, that interior replaces the active one. Leaving a trigger, leaving the building and distance are not tested. Outside the triggers only a zone load, server position packet 0x05B/0x065 mode 7 for the own player, or an event changes it.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "generated_source": "reference/xi-on-anything/generated/all on the Mac mini (build 2026-11-02)",
+  "method": "Static reading and a DAT scan. No client was run.",
+  "zone_231_dat": {
+   "file_id": 331,
+   "path": "ROM/1/32.DAT",
+   "sha256": "52c747315633ca1e522fc4f5170f6cc8d04621ab40fb6b1109b5197291dba113"
+  }
+ },
+ "read_from_code": [
+  {
+   "step": "One function builds client packet 0x0F2 (8 bytes: state at +4, sub-area at +6). It has five callers, listed below.",
+   "functions": [
+    "0x100fc7d0"
+   ]
+  },
+  {
+   "step": "The state is a 32-bit field at +0x17c of the zone object. -1 means none.",
+   "functions": [
+    "0x101792d0",
+    "0x1017c7b0"
+   ]
+  },
+  {
+   "step": "The in-game frame step passes the player position to the trigger search. A result of 0 or more goes to the change request; -1 (no trigger) does nothing.",
+   "functions": [
+    "0x10014390 (search call 0x10014537 or 0x1001459f, request 0x10014548 or 0x100145b4)"
+   ]
+  },
+  {
+   "step": "The search accepts source ids that start with m or M and rect class 0, in list order. The box test is yaw only and inclusive at half extents. It returns the parameter of the first hit. It is a level test: it has no memory of the previous frame. It does not test the destination id.",
+   "functions": [
+    "0x101776c0",
+    "0x101751e0 (list build keeps class 0 for m/M)"
+   ]
+  },
+  {
+   "step": "Change request. It ignores a request while a change is loading, and a request for the current id. Parameter 0 with an active id unloads the interior, sets -1 and sends 0x0F2 with sub-area 0. Another id needs a trigger record of that id in the zone, then starts a load.",
+   "functions": [
+    "0x10179ff0",
+    "0x101750b0"
+   ]
+  },
+  {
+   "step": "The load step unloads the old interior, waits for the new file, sets the field, and only then sends 0x0F2 with the new id. If the send buffer was full, a later idle step sends the current value again.",
+   "functions": [
+    "0x10179d90",
+    "0x10179d60"
+   ]
+  },
+  {
+   "step": "Zone teardown and zone load set the field to -1. No packet goes out for it.",
+   "functions": [
+    "0x1017c7b0",
+    "0x1018cbf0 -> 0x1017a540"
+   ]
+  },
+  {
+   "step": "At zone-in, a nonzero server sub-area value that differs from the zone field beside it is set at once, and sent back in 0x0F2.",
+   "functions": [
+    "0x10094190 (0x10094422)",
+    "0x10179ed0"
+   ]
+  },
+  {
+   "step": "Server packets 0x05B and 0x065 share one handler. Mode 7 for the own player requests sub-area 0.",
+   "functions": [
+    "0x1009ee60 (0x1009f18d to 0x1009f1da)"
+   ]
+  },
+  {
+   "step": "Event opcode 0x75 case 0 sets an interior with no packet and ignores 0 or less. Case 2 sends 0x0F2 with state 2 and does not change the field. No event end path writes the field.",
+   "functions": [
+    "0x100b8660",
+    "0x10179ed0"
+   ]
+  }
+ ],
+ "writers_of_the_state": "All writes to +0x17c on the zone object are in 0x101792d0, 0x1017c7b0, 0x10179d90, 0x10179ed0 and 0x10179ff0. Other +0x17c writes in the image belong to objects with other layouts (inferred from their fields). No writer reads a distance, a shell box or the previous trigger.",
+ "measured_in_data": {
+  "tool": "One-off RID reader over the installed zone files, same box test as ffxi_dat ZoneInteraction::contains.",
+  "columns": [
+   "source",
+   "param",
+   "centre x",
+   "centre height",
+   "centre y",
+   "yaw rad",
+   "size x",
+   "size height",
+   "size y"
+  ],
+  "axes": "x and y are the ground plane as in the Bead walk; height is negative up.",
+  "zone_231_hit_checked": [
+   [
+    "m6f9",
+    357,
+    27.243,
+    -2.545,
+    6.761,
+    0.7854,
+    13,
+    5,
+    10
+   ],
+   [
+    "m6fa",
+    358,
+    -27.133,
+    -2.46,
+    6.856,
+    2.3562,
+    13,
+    5,
+    10
+   ],
+   [
+    "m6f8",
+    356,
+    -39.138,
+    -2.517,
+    35.983,
+    3.1416,
+    13,
+    5,
+    10
+   ],
+   [
+    "m6f5",
+    353,
+    -127.113,
+    -2.405,
+    68.879,
+    5.4978,
+    13,
+    5,
+    10
+   ],
+   [
+    "m6fb",
+    359,
+    103.017,
+    -2.429,
+    124.273,
+    3.927,
+    8,
+    5,
+    8
+   ],
+   [
+    "m6fd",
+    361,
+    132.017,
+    -13.145,
+    124.01,
+    5.4978,
+    6,
+    5,
+    6
+   ],
+   [
+    "m6f1",
+    349,
+    -167.253,
+    9.644,
+    269.51,
+    5.4978,
+    8,
+    5,
+    8
+   ],
+   [
+    "m6f2",
+    352,
+    -180.009,
+    9.602,
+    160.035,
+    1.5708,
+    8,
+    5,
+    8
+   ],
+   [
+    "m6f2",
+    350,
+    -167.372,
+    1.671,
+    272.484,
+    0.7854,
+    6,
+    5,
+    8
+   ],
+   [
+    "m6f7",
+    355,
+    -178.628,
+    -0.002,
+    209.424,
+    1.5708,
+    6,
+    5,
+    8
+   ],
+   [
+    "m6fc",
+    360,
+    119.925,
+    3.408,
+    117.404,
+    5.4978,
+    6,
+    5,
+    8
+   ],
+   [
+    "m6f3",
+    351,
+    -181.723,
+    1.877,
+    161.998,
+    3.1416,
+    7,
+    5,
+    8
+   ],
+   [
+    "m6f6",
+    354,
+    -104.595,
+    -2.225,
+    51.02,
+    1.5708,
+    10,
+    5,
+    10
+   ]
+  ],
+  "zone_231_not_hit_checked": [
+   "m6fk class 503",
+   "m6fl class 502 (its box covers the consulate; the search skips it)"
+  ],
+  "zone_231_param_0": "none",
+  "walk_line": {
+   "357_long_axis_offset": "half extent is 6.5; outside when larger",
+   "points": [
+    [
+     23.4,
+     11.1,
+     5.79,
+     "inside"
+    ],
+    [
+     24.5,
+     9.9,
+     4.16,
+     "inside"
+    ],
+    [
+     21,
+     13,
+     8.83,
+     "outside"
+    ],
+    [
+     19.6,
+     14.0,
+     10.52,
+     "outside"
+    ],
+    [
+     18.2,
+     15.9,
+     12.86,
+     "outside"
+    ],
+    [
+     15,
+     19,
+     17.31,
+     "outside"
+    ],
+    [
+     2.8,
+     30,
+     33.72,
+     "outside"
+    ]
+   ],
+   "inbound": "(21,13) to (23.4,11.1) enters the 357 box at (22.84,11.55), if the player height is at or above -0.045",
+   "outbound": "The pieces (21,13), (19.6,14), (18.2,15.9), (15,19), (2.8,30) cross no trigger."
+  },
+  "all_zones": {
+   "zones_with_hit_checked_m_triggers": 30,
+   "triggers": 350,
+   "param_0": 13,
+   "param_0_zones": {
+    "50": 2,
+    "53": 1,
+    "232": 1,
+    "236": 1,
+    "240": 1,
+    "246": 4,
+    "248": 1,
+    "249": 1,
+    "250": 1
+   },
+   "overlap_of_two_ids": "none found (4000 random points per near pair)",
+   "interior_files_with_m_triggers": "none of 324 read"
+  },
+  "destination_id_zero": [
+   [
+    "zone 236",
+    "m6k7",
+    316,
+    "two rects"
+   ],
+   [
+    "zone 236",
+    "m6k1",
+    315,
+    -36.45,
+    5.14,
+    -66.63
+   ],
+   [
+    "zone 236",
+    "m6ku",
+    0,
+    -36.42,
+    5.15,
+    -58.19
+   ]
+  ]
+ },
+ "fit_with_observations": [
+  "Stays 357 at (15,19): follows. No trigger holds the player there, so the frame step does nothing.",
+  "Stays 357 at (2.8,30): follows, for the same reason. Zone 231 has no parameter 0 trigger, so no walk in it can clear the sub-area; only another interior trigger replaces it.",
+  "Entry between (23.4,11.1) and (24.5,9.9): (23.4,11.1) is already inside the box, 0.7 yalm past the face at the box heights. The rule alone puts entry at or before that point. The rest fits a late sample, the load before the send, or a floor below -0.045 outside the door. The walk recorded no height, so this part is not settled. It does not touch the clear rule.",
+  "kuluu-next-f6s0.27.7.17: the event interior 328 stays drawn after the event with no 0x0F2. Follows: event end does not write the field."
+ ],
+ "kuluu": {
+  "sender": "kuluu-render-gfx sub_area_activation.rs drive_sub_area_activation writes SubAreaChanged when the selection changes; kuluu/src/view_native/sub_area_report.rs turns it into AgentCommand::ReportSubArea, which kuluu-session sends as 0x0F2.",
+  "differences": [
+   {
+    "what": "SubAreaLatch::update clears the interior when the player is outside every trigger and more than 8 yalms outside the shell box. The reference has no such rule.",
+    "reason_class": "needs-fix"
+   },
+   {
+    "what": "SubAreaLatch::update acts only on entry to a trigger. The reference tests each frame, so a trigger the player stands in sets the interior again after an event or a server clear.",
+    "reason_class": "needs-fix"
+   },
+   {
+    "what": "is_sub_area_trigger needs a nonzero destination id. The reference search does not. Kuluu drops the four zone 236 rects above, so 315 never opens and its parameter 0 rect never clears.",
+    "reason_class": "needs-fix"
+   },
+   {
+    "what": "An event interior is dropped after the event when the player is outside its shell. The reference keeps it.",
+    "reason_class": "needs-fix"
+   },
+   {
+    "what": "Packet 0x05B/0x065 mode 7 does not clear the interior.",
+    "reason_class": "undecided",
+    "note": "The local server's mode list has no 7."
+   },
+   {
+    "what": "Kuluu reports at selection; the reference reports after the load.",
+    "reason_class": "undecided"
+   }
+  ],
+  "margin_origin": "SUB_AREA_SHELL_CLEAR_MARGIN came with the import commit 2021d91d5. Its comments give two purposes. First, triggers stand 5.0 to 5.6 yalms off their shell, so a containment test would drop the interior in the doorway. Second, it is a fail-safe for an unknown clear condition. The latch solves the first without the margin, because it holds until a trigger says otherwise. The second is now answered."
+ },
+ "design": [
+  "SubAreaLatch::update: find the first trigger in list order that contains the point. None: keep active. Parameter 0: none. Else: that id. Remove the inside list, the margin constant and the geometric clear.",
+  "Keep SubAreaShell and the shell list in the latch. unloaded_interior_at, interior_swap_pending_at and PositionDerivedSubAreaPlugin use them.",
+  "is_sub_area_trigger: drop the destination id test; accept m and M; keep class 0. dat_mzb builds triggers and loadable ids from the same predicate, so both follow.",
+  "The driver must not hand the latch a trigger whose interior is not installed. With a level test, it would select and refuse the id each frame and log a warning each time. Filter nonzero ids against loadable in install_zone, and warn once there.",
+  "Event: write the event interior into the latch when it opens on the zone's own map, without a report. After the event the latch keeps it. from_event and kept_from_event then only serve the report rule: report when a trigger or the server seed changes the value, not when an event does. Keep the scene-map case as it is.",
+  "Keep the order in drive_sub_area_activation: retire, suppress and load in one run. That order prevents the kuluu-0nnl roof snap and does not depend on the margin.",
+  "forget_zone, the server seed and SetSubArea stay. A seed of 357 now holds until a trigger changes it."
+ ],
+ "unit_tests": [
+  {
+   "where": "ffxi-dat sub_area, triggers 357 and 356 from the table, height -1.0",
+   "steps": [
+    [
+     21,
+     13,
+     null
+    ],
+    [
+     24.5,
+     9.9,
+     357
+    ],
+    [
+     21,
+     13,
+     357
+    ],
+    [
+     19.6,
+     14.0,
+     357
+    ],
+    [
+     18.2,
+     15.9,
+     357
+    ],
+    [
+     15,
+     19,
+     357
+    ],
+    [
+     2.8,
+     30,
+     357
+    ],
+    [
+     -30,
+     34.7,
+     357
+    ],
+    [
+     -34,
+     35.3,
+     356
+    ],
+    [
+     -30,
+     34.7,
+     356
+    ]
+   ]
+  },
+  {
+   "where": "ffxi-dat sub_area, zone 232 triggers: 369 centre (12.16,-2.92,43.99) size (10,5,6); 0 centre (-0.44,-2.70,43.92) size (10,5,8); height -2.0",
+   "steps": [
+    [
+     12,
+     44,
+     369
+    ],
+    [
+     6,
+     44,
+     369
+    ],
+    [
+     4,
+     44,
+     null
+    ],
+    [
+     6,
+     44,
+     null
+    ],
+    [
+     8,
+     44,
+     369
+    ]
+   ]
+  },
+  {
+   "where": "ffxi-dat sub_area",
+   "case": "Level test: at (24.5,9.9) set_active(None), then update at the same point gives 357."
+  },
+  {
+   "where": "ffxi-dat sub_area",
+   "case": "set_active(357) far away at (100,-50) stays 357 (server seed or event)."
+  },
+  {
+   "where": "ffxi-dat sub_area",
+   "case": "A trigger with zero destination id and class 0 is a trigger; class 502 at the same place is not."
+  },
+  {
+   "where": "kuluu-render-gfx sub_area_activation",
+   "case": "The street after a doorway keeps the interior, sends no second report and no second load. A parameter 0 rect retires it with one report of none, and the town stands (keep those checks of walking_back_out_...)."
+  },
+  {
+   "where": "kuluu-render-gfx sub_area_activation",
+   "case": "Standing for 3 frames in a trigger of an interior that is not installed: no load, no report, the active interior stays."
+  },
+  {
+   "where": "kuluu-render-gfx sub_area_activation",
+   "case": "An event interior stays after the event with the player in the street, no report. A walk into its own doorway then gives no second load."
+  },
+  {
+   "replace": [
+    "the_latch_clears_only_once_clear_of_the_inflated_shell",
+    "leaving_by_a_different_door_of_the_same_building_still_clears",
+    "an_event_interior_loads_without_a_crossing_or_a_report (its end)",
+    "an_event_that_ends_inside_an_interior_reports_it",
+    "an_event_interior_stays_for_a_player_standing_in_it (its end)",
+    "only_m_rects_with_a_dest_and_a_param_are_sub_areas"
+   ]
+  }
+ ],
+ "paired_walk": {
+  "zone": 232,
+  "why": "It tests both halves of the rule in 9 yalms: hold in a gap between triggers, then clear on a parameter 0 trigger.",
+  "path": "Along y 44, height from the floor: start inside at (10,44), walk to (6,44) and stop, then to (3,44) and stop, then back to (6,44) and (9,44). Check first that the floor allows the line.",
+  "read": "chars.boundary and the drawn interior at each stop, both clients",
+  "expected": [
+   [
+    "10,44",
+    369
+   ],
+   [
+    "6,44",
+    369
+   ],
+   [
+    "3,44",
+    0
+   ],
+   [
+    "6,44",
+    0
+   ],
+   [
+    "9,44",
+    369
+   ]
+  ],
+  "disproved_if": "The reference reads 0 at the first stop at (6,44), or still 369 at (3,44).",
+  "optional_second": "Zone 231: from 357 walk (15,19) to (-22,8.3). Expected 357 until the 358 box face at (-20.07,8.98), then 358, never 0."
+ },
+ "inferred": [
+  "The zone object and player position identities come from use, not from symbol names.",
+  "The entry sample offset has the three possible causes above.",
+  "The Kuluu shell box of 357 was not computed; its clear between (19.6,14.0) and (18.2,15.9) fits the margin rule in source."
+ ],
+ "confidence": "High for the clear and replace rule: every writer of the state was read, the DAT has no parameter 0 trigger in zone 231, and both observations follow. The parameter 0 clear itself is read from code and not yet observed live."
+}
