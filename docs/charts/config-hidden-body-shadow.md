@@ -58,10 +58,10 @@ Conditions that leave the body and remove only the shadow:
 
 Shadow form and distance:
 
-- The own player uses its own form. It gets none when its linked actor has animation 0x54.
+- The own player uses its own form. It gets none when its linked actor has animation 1 to 4 or 0x54.
 - Other actors with animation 0 or 1 to 4 keep a shadow.
 - Without setting 2, an actor nearer than 20 (value at `+0xbc`) gets the near form. Farther actors get the far form.
-  Neither form is refused by distance in this function.
+  An actor with a non-zero byte at `+0x17c` always gets the far form. Neither form is refused by distance in this function.
 
 ### Inputs
 
