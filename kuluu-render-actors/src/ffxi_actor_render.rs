@@ -10994,6 +10994,14 @@ pub fn update_ffxi_actor_point_lights(
             &sel.indices,
         )
         .filter(|best| best.strength >= AREA_LIGHT_STRENGTH)
+        .filter(|best| {
+            sel.ground.is_none_or(|ground| {
+                kuluu_render_gfx::zone_point_lights::floor_lamp_lays_shadow(
+                    &ground.lights,
+                    best.light.light_id,
+                )
+            })
+        })
         .map(|best| best.direction);
         let (point_pos, point_color, point_atten) = if settings.point_shadows() {
             kuluu_render_gfx::zone_point_lights::point_light_arrays_for(

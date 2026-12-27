@@ -20,7 +20,12 @@ Light choice, one light for each actor:
 - A zone lamp is a candidate only if the floor under the actor lists it, and the actor is within the lamp's range.
 - The floor lists up to four lamps. Lamps whose name ends in `lgb` are skipped.
 - A lamp's weight is `strength / distance^2`. Only the strongest lamp is kept.
-- That lamp gives the shadow when its weight is 0.001 or more. Otherwise the sun or moon gives it.
+- That lamp ranks above the sun or moon when its weight is 0.001 or more. Otherwise the sun or moon gives the shadow.
+- The ranked lamp gives the shadow only from the floor's first, second or third position.
+  A lamp in the fourth position is not found again, and the sun or moon gives the shadow. No weaker lamp replaces it.
+  The lamp still lights the body. An empty or skipped position keeps its place.
+- Cause: the client holds five light records, the sun or moon first and the four floor lamps after it.
+  It ranks all five, then looks up the winner among the first four records only, and takes record 0 on a miss.
 
 Direction toward the light:
 
@@ -57,9 +62,10 @@ Own character and other actors:
 - At (-40.6, 244.035), the pose of the paired frames, the collision floor is at y -5.0 (object `0x2ECCD8`, cell 69,161). The next surface is overhead at -12.9.
   A `!pos` to y -7.64 therefore lands at -5.0. The matched camera of the paired frames looks about 1.15 above that floor.
 - That floor lists `LT27`, `LT26`, `LT25` and `LT24`, in this order.
-- From y -5.0, only `LT24` is in range: 4.73 away, weight 0.22. `LT26` is 5.38 away.
-  Toward the lamp is raised to 40.9 degrees, so the shadow points toward (+x, -z), at (0.69, -0.73) on the ground.
-  Kuluu reads the same floor list and picks the same lamp.
+- From y -5.0, only `LT24` is in range: 4.73 away. Its attenuation factor read in the reference at night was 0.333,
+  so its weight is 0.134 against 0.001 for the moon. `LT26` is 5.38 away.
+- `LT24` is in the fourth position, so the moon gives the shadow. The live reading at Vana 2:32 agrees:
+  a directional light, direction (0.634, 0.773, 0), so the shadow points toward +x.
 
 ### Inputs
 
@@ -72,7 +78,8 @@ Own character and other actors:
 
 - Shadow setup and draw: `f_100cbde0` (from `0x100cbf6b`), `f_10033da0`, `f_10186260`, `f_101865b0`.
 - Smoothing and limit: `f_10033ea0`; constants at `0x1032b850`-`0x1032b85c`.
-- Light choice: `f_100cb4e0`; the chosen light goes to `0x1048b4b8`.
+- Light choice: `f_100cb4e0`; the chosen light goes to `0x1048b4b8`. Weight floor `0x1032b1a8` (0.0001),
+  sun or moon weight `0x1032b22c` (0.001). The lookup of the winner is at `0x100cb899`-`0x100cb8c4`.
 - Light slots: setters `f_100aaf50` (sun or moon) and `f_100aaf70` (four lamps), called from `f_100a57f0` and `f_100a4ed0`.
 - Floor lamp indices: `f_1016a510`, `f_10183070`. Lamp table: `f_10179cf0`, `f_10179be0`, `f_10179b00`.
 - Lamp element: `f_100562f0`, `f_10056400`, generator opcode `0x58` at `0x10051519`.
@@ -80,7 +87,6 @@ Own character and other actors:
 
 ### Unknowns
 
-- Which light the reference gives the own character at this pose. Its paired shadow does not look like the `LT24` one.
 - That the shadow falls on the side away from the light. The two draw functions were not followed.
 - The lamps' live strength factor at 22:00, and whether they are on by day.
 - That time of day 0 is 00:00, and which compass direction +x is.
