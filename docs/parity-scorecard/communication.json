@@ -1885,6 +1885,44 @@
    "bead": "kuluu-next-zdd.7.16",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "New Linkshell row with only No.2 occupied, or a Pearlsack or Linkpearl in No.1",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: No.2 only opens Name Link/Drop; Pearlsack or Linkpearl in No.1 dims the row and refuses Enter, in both clients.",
+   "bead": "kuluu-next-qml0",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b1",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list viewed by the shell holder: dim To Sack and Kick rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Tell, dim To Sack, dim Kick (Enter sends nothing). Kuluu lists only Tell.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List To Sack on a No.1 list for a member whose pearl is in No.2",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws To Sack dim and Kick enabled. Kuluu draws both enabled.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list: pearl holder viewing the owner, and self rows",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: Tell only in both clients.",
+   "bead": "kuluu-next-mwmc.3.8",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
   }
  ]
 }

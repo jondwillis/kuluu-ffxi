@@ -1721,6 +1721,15 @@
    "bead": "kuluu-next-f6s0.24.17",
    "evidence": "artifacts/survey-b64a-w28/nm12.jpg",
    "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit attempt on a party host whose Open Mog is off: Fulchia's line and menu",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: host in Mog House with Open Mog off. Both visitors get the same Fulchia line and the rows Nothing in particular / Ask for an explanation of Mog Houses, with no host row.",
+   "bead": "kuluu-next-f6s0.24.20",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c2",
+   "identity": "survey-b64a-w29-176b6a6db"
   }
  ]
 }

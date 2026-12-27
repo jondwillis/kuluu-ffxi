@@ -320,12 +320,15 @@
    "owner_bead": "kuluu-next-f6s0.24.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w29)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "LSB moghouse visit"
    },
-   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json"
+   "evidence": "docs/social-visitor-lsbreak-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "mog-house: Visit attempt on a party host whose Open Mog is off: Fulchia's line and menu"
+   ]
   },
   {
    "family": "mog-house",

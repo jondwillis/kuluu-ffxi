@@ -221,11 +221,14 @@
    "owner_bead": "kuluu-next-ucg3.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w29)",
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "hud: Party box rows: no job icon on solo, leader or member rows"
+   ]
   },
   {
    "family": "hud",

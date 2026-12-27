@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w29",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "launcher baseline, 1280x720",
+  "kuluu": "commit 176b6a6db executable, --menu-profile baseline",
+  "server": "xi-trial (shared)",
+  "host": "MacBook",
+  "pair": "Shadecheck (reference) and Shadenative (Kuluu)"
+ },
+ "evidence_root": "artifacts/survey-b64a-w29/",
+ "cases": {
+  "B1_new_linkshell_row": {
+   "inputs": "Commands > Linkshell, cursor on New Linkshell, Enter; no creation confirmed.",
+   "no2_only": "Shell (reference) and Linkpearl (Kuluu) in No.2 only: both open the side menu Name Link / Drop. b1/case1-enter_*.png",
+   "linkpearl_no1": "Both refuse Enter; row drawn dim. b1/case3-pearl-no1_*.png",
+   "pearlsack_no1": "Both refuse Enter; row drawn dim. b1/case2-sack-no1_*.png",
+   "goldens": [
+    "newls-dim-no2-only",
+    "newls-dim-pearl-no1",
+    "newls-dim-sack-no1"
+   ],
+   "result": "matched"
+  },
+  "B2_link_list_no2": {
+   "owner_views_pearl_holder": [
+    "owner shell No.2, member pearl No.2: reference Tell, To Sack (dim), Kick (dim); Enter on each dim row sends no 0x071/0x077 (packet tap total 0, item unchanged). Kuluu (roles swapped) lists only Tell. b2/member-menu_*, b2/after-tosack_*, b2/kick-enter_*, b2/k-no2-member-no2b_*",
+    "owner shell No.2, member pearl No.1: reference Tell, To Sack (dim), Kick (dim). b2/no2-no1-member1_*",
+    "owner shell No.1, member pearl No.1: reference Tell, To Sack, Kick all enabled. b2/no1-no1-member2_*",
+    "owner shell No.1, member pearl No.2: reference To Sack dim, Kick enabled; Kuluu (roles swapped) To Sack and Kick enabled. b2/ref-no1-member_*, b2/k-no1-member-no2_*"
+   ],
+   "pearl_holder_views_owner_on_no2": "Tell only in both clients. b2/member-views-owner2_*",
+   "owner_views_self_on_no2": "Tell only in both clients. b2/owner-self_*, b2/member-views-owner2_*",
+   "packets": "No 0x071 or 0x077 leaves the reference from a No.2 list, because both rank rows are dim.",
+   "not_run": "Pearlsack holder rows on No.2 (To Pearl, Kick) and a Pearlsack viewer."
+  },
+  "C1_party_box_job_icon": {
+   "inputs": "Party box captured solo, as leader and as member (/pcmd leader); party invite /pcmd add and /join.",
+   "observed": "Neither client draws a job icon on any row. Kuluu removed its placeholder slot in commit adbd6cc4d. The job-column Config option was not looked for, because there is no slot to hide.",
+   "frames": [
+    "c1/solo_*",
+    "c1/leader_*",
+    "c1/member_*"
+   ],
+   "result": "matched"
+  },
+  "C2_visit_open_mog_off": {
+   "inputs": "Host in own Mog House (walk into the Southern San d'Oria entrance), Open Mog off; visitor /target Fulchia and Enter. Both host/visitor roles.",
+   "observed": "Fulchia: \"The San d'Oria residential area is ahead. You'll find your Mog House within.\" then rows Nothing in particular / Ask for an explanation of Mog Houses; no host row. Same in both clients. b64a partyflag 0x200 by SQL on the host did not add a host row without a re-zone of the host; that second branch is not observed.",
+   "frames": [
+    "c2/visit-closed3_*",
+    "c2/ref-visit2_*",
+    "c2/bit-list2_*"
+   ],
+   "result": "matched"
+  }
+ },
+ "notes": [
+  "Other sessions' members (Lobbytone, Lobbykone, Surveyfour, Surveyfoun, Surveyref) shared linkshell 5 and shifted list rows; no action touched them."
+ ],
+ "restore": "Staged linkshell items, equip rows, char 8 inventory size 40 and both positions restored by SQL; dump in fixture/before.sql."
+}
