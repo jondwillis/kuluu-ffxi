@@ -2655,17 +2655,20 @@
   {
    "family": "content",
    "scenario": "Monstrosity: menu windows the client reopens or drops after switching to and from monster form (monipulator-only and normal-only window flags)",
-   "basis": "Static research 2026-12-27 (survey-b64a-w13): playermo is normal-only and mp_pmode is monipulator-only. They open on engage and close on disengage; a form change triggers neither. mp_dead and mp_stat carry an unused flag. Neither client observed.",
-   "reachability": "Leased character: engage and disengage a mob in normal form and record the menu that opens and closes (expect playermo). Then !monstrosity, enter a field zone in monster form, and do the same (expect mp_pmode). Repeat in Kuluu.",
+   "basis": "Static research 2026-12-02 (restore flags 0x04000000 and 0x08000000 at 0x101609b0); reference not observed. Kuluu has no window-restore feature (2026-12-26).",
+   "reachability": "First list the menu layouts whose window flags hold either bit. On a MON-capable reference character open such a window, become MON and back without closing it, and record which windows reopen and when; repeat in Kuluu.",
    "owner_bead": "kuluu-next-f6s0.27.23.12",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/window-form-flags-survey-b64a-w13-20261227.json"
+   "evidence": "docs/monstrosity-research-20261202.md",
+   "scorecard_rows": [
+    "content: Monstrosity: menu windows across zone-in, job change without zoning, and logout"
+   ]
   },
   {
    "family": "content",
