@@ -1070,6 +1070,26 @@
    "bead": "kuluu-next-hzud1",
    "evidence": "artifacts/implement-084c-w770/dwfc/nt2_ref.png, nt2_kuluu.png, j3_ref.png, j3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/ignorepet on: Tab target cycle past another player's pet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference skips the other player's automaton and keeps the own Carbuncle. Kuluu 0e76686ff has no consumer (by code, not framed with the option on). 67fcd7e42 adds it, uncompiled.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/implement-084c-w762/p-off.png, artifacts/implement-084c-w762/p-on.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/hidetrust on with the other alter ego targeted and locked",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference drops the target and the lock and does not restore them on off. Kuluu 0e76686ff has no consumer (by code, not framed). f2f586aa6 releases both, uncompiled.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/implement-084c-w762/held_ht.png",
+   "identity": "november"
   }
  ]
 }

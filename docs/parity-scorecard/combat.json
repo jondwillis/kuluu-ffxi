@@ -2576,6 +2576,15 @@
    "bead": "kuluu-next-f6s0.67.86.7",
    "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
    "identity": "084c-w752-bbd6f612c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage popup behind a tree trunk is covered by it, West Ronfaure",
+   "status": "matched",
+   "reason": "Same observer pose in both clients, mob held behind the trunk and hit: neither draws the number over the trunk. Both draw numbers for the same mob in the open. Kuluu 0e76686ff.",
+   "bead": "kuluu-next-ptu4.22",
+   "evidence": "artifacts/implement-084c-w762/popr_sheet.png, artifacts/implement-084c-w762/popc_sheet.png, artifacts/implement-084c-w762/khid_sheet.png, artifacts/implement-084c-w762/kctl_sheet.png",
+   "identity": "november"
   }
  ]
 }

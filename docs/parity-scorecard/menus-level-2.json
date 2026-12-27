@@ -851,6 +851,16 @@
    "evidence": "artifacts/implement-084c-w578/equipset_ref_tap.json; artifacts/implement-084c-w578/equipset_kuluu_c2s.txt",
    "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Right on Disengage in the engaged Commands list shows Call for Help",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference swaps the row for Call for Help, and Enter sends the request. With /blockhelp on, Right leaves Disengage. Kuluu does nothing on Right (by code, not framed).",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/implement-084c-w762/unblock_menu/pair_ref.png, artifacts/implement-084c-w762/on_menu1/pair_ref.png, artifacts/implement-084c-w762/blockhelp-c2s-tap.json",
+   "identity": "november"
   }
  ]
 }

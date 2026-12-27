@@ -193,6 +193,15 @@
     "party: Party invite to a player who has an alter ego out or a leftover one-member party: 'You cannot invite that person at this time.'",
     "party: Party invite sent by a leader with an alter ego out: reference refuses with 'You are not authorized to perform that action.'"
    ]
+  },
+  {
+   "family": "trust",
+   "scenario": "/hidetrust on: a lasting effect on the hidden alter ego",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.20",
+   "basis": "Cornelia aura shows no visible effect and independentAnimation on an alter ego drew nothing in the reference",
+   "reachability": "Needs an alter ego with a visible lasting effect"
   }
  ]
 }
