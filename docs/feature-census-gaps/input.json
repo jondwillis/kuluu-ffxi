@@ -352,17 +352,26 @@
   {
    "family": "input",
    "scenario": "Controller vibration when a skillchain lands on the fought monster: onset, duration and level",
-   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330).",
+   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330). Static chart docs/charts/input-controller-vibration.md: only 0x5F generators drive battle vibration; the skillchain effect files were not identified.",
    "reachability": "Local server with a virtual pad, two weapon skills that chain on a training mob; log rumble calls in both clients.",
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
    },
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json"
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
+   "chart": "docs/charts/input-controller-vibration.md#skillchain-vibration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Time of the generator stage inside each skillchain file main routine",
+    "When the weapon skill routine runs the add-effect command 0x80",
+    "That vtable slot 0x304 means the local player",
+    "Seconds per life tick and particle count per generator"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "input",
