@@ -85,3 +85,5 @@ Quick disengage, before the battle track has started:
 - What a slot with song 0 or a missing file does.
 - Event opcodes and the seek command (12) that also change slots, volume or position.
 - The five installed files whose header id differs from the file name.
+- The volume setting that moves the start level. Recorded logs show -298 and -538 hundredths of a decibel.
+- Why one zone-change log reads "fades in from -4351", a level near the fade target. It was not a battle return.
