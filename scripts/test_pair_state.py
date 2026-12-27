@@ -365,6 +365,19 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual([r["index"] for r in rows], [18, 0x400])
         self.assertEqual(rows[0]["pos"], {"x": -35.764, "north": -81.999, "height": 0.0})
 
+    def test_kuluu_actor_and_event_actor_rows_keep_a_pc_apart_from_an_npc(self):
+        # Character id 18 masks to 18, the target index of an NPC in the same zone.
+        pc, npc = {"id": 0x0110_8012, "act_index": 0x400}, {"id": 18, "act_index": 18}
+        pc_old = {"id": 0x0110_8012}
+        actors = [{"id": pc["id"], "blink_held": True}]
+        rows = ps.kuluu_actors(self.kuluu_query(entities=[pc, npc], actors=actors))
+        self.assertEqual([(r["index"], r["blink"]) for r in rows], [(18, 1), (0x400, 0)])
+        replies = {"event_actors": {"status": "unknown"}, "entities": {"status": "ok", "entities": [pc, npc]}}
+        rows = ps.kuluu_event_actors(lambda name, **kw: replies[name])
+        self.assertEqual([(r["index"], r["server_id"]) for r in rows], [(18, 18), (0x400, pc["id"])])
+        replies["entities"]["entities"] = [pc_old]
+        self.assertEqual(ps.kuluu_event_actors(lambda name, **kw: replies[name])[0]["index"], 18)
+
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
         actors = [{"id": 644, "floor_snap_hold": True, "words": {"0x120": 0x200000, "0x128": 0, "0x12c": 0}},

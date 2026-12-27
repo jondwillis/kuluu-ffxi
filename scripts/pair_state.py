@@ -22,7 +22,7 @@ Both sides map into one schema, so one path reads the same on each:
             "not_modelled" outside the 0x95 mode, where only the reference knows the actor's own variant
   actor_pos [{"index", "pos": {"x", "north", "height"}}]  drawn actor positions in yalms, height positive
             up: reference, loaded slots; Kuluu, the rendered Transform of each entity with a mesh
-            (model_draws query), indexed by the low 12 bits of its id
+            (model_draws query), indexed by act_index (the low 12 bits of the id from a client that sends none)
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
             "drawn", "link_index"}]  the fields event opcode 0xAE subs 1-8 write: reference, loaded slots;
             Kuluu, every entity (key-drive event_actors), or "not_modelled" from a client without that query
@@ -775,8 +775,18 @@ def kuluu_env(query):
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
+def _slot_index(eid, act_index):
+    """The reported act_index, the reference slot index; the id mask only when the client sends none.
+
+    A PC id is its character id, so its low 12 bits can equal an NPC's index.
+    """
+    if type(act_index) is int:
+        return act_index
+    return eid & TARGET_INDEX_MASK if type(eid) is int else None
+
+
 def kuluu_actors(query):
-    """One row per Kuluu entity, indexed by the target index (low 12 bits of the id).
+    """One row per Kuluu entity, indexed by its act_index.
 
     Kuluu keeps only the bits that the event actor flag opcodes edit, so each row's words hold those
     bits at the reference word offsets and no others. A reference word with other bits set differs
@@ -791,12 +801,11 @@ def kuluu_actors(query):
     rows = []
     for e in _kuluu_entity_rows(query):
         eid = e.get("id")
-        known = isinstance(eid, int) and not isinstance(eid, bool)
         f = flags.get(eid, {})
         words = f.get("words", rest)
         word_120 = words.get("0x120", 0)
         variant = f.get("model_variant")
-        rows.append({"index": eid & TARGET_INDEX_MASK if known else None, "flags": word_120,
+        rows.append({"index": _slot_index(eid, e.get("act_index")), "flags": word_120,
                      "event_bit": bool(word_120),
                      "words": {"0x120": word_120, "0x128": words.get("0x128", 0),
                                "0x12c": words.get("0x12c", 0), "0x148": words.get("0x148", 0)},
@@ -812,8 +821,7 @@ def kuluu_actor_pos(query):
     """One row per Kuluu actor with a mesh: its rendered Transform from the model_draws query.
 
     Bevy y is height up and Bevy -z is north, so the rows share the reference schema.
-    Rows are keyed by the reported act_index, the reference slot index. A PC id is its character
-    id, so its low 12 bits can equal an NPC target index; the id mask is only a fallback.
+    Rows are keyed by act_index as _slot_index gives it.
     """
     reply = query("model_draws")
     if reply.get("status", "ok") != "ok":
@@ -823,9 +831,7 @@ def kuluu_actor_pos(query):
         eid, pos, act_index = actor.get("id"), actor.get("pos"), actor.get("act_index")
         if not isinstance(eid, int) or isinstance(eid, bool) or not isinstance(pos, dict):
             continue
-        if not isinstance(act_index, int) or isinstance(act_index, bool):
-            act_index = eid & TARGET_INDEX_MASK
-        rows.append({"index": act_index,
+        rows.append({"index": _slot_index(eid, act_index),
                      "pos": {"x": round(pos["x"], 3), "north": round(-pos["z"], 3) + 0.0,
                              "height": round(pos["y"], 3) + 0.0}})
     return sorted(rows, key=lambda r: r["index"])
@@ -844,8 +850,8 @@ def kuluu_event_actors(query):
         rows = []
         for e in _kuluu_entity_rows(query):
             eid = e.get("id")
-            known = isinstance(eid, int) and not isinstance(eid, bool)
-            row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
+            known = type(eid) is int
+            row = {"index": _slot_index(eid, e.get("act_index")), "server_id": eid if known else None}
             row.update({field: NOT_MODELLED for field in EVENT_AE_FIELDS})
             rows.append(row)
         return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
