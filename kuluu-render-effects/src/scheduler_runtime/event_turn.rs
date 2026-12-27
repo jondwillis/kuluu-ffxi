@@ -20,7 +20,7 @@
 //! So the turn back of an actor that 0x96 rebuilds at the event end has no step: zone 252 event
 //! 189 (docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json).
 //!
-//! The event script waits at 0x76 for a turn. Each turn cue gets one report, when the drawn
+//! The event script waits at 0x70 or 0x76 for a turn. Each turn cue gets one report, when the drawn
 //! heading is within [`TURN_DONE_ANGLE`] of the event heading or nothing eases it.
 
 use super::*;
@@ -36,7 +36,7 @@ const STEPLESS_TURN: f32 = FRAC_PI_4;
 /// The remaining angle at which a turn is complete, far below a visible change.
 const SETTLED_ANGLE: f32 = 1e-4;
 
-/// The difference from the event heading at or below which 0x76 no longer waits: 16 of 4096.
+/// The difference from the event heading at or below which 0x70 and 0x76 no longer wait: 16 of 4096.
 const TURN_DONE_ANGLE: f32 = 16.0 * TAU / 4096.0;
 
 /// How long an actor has no model after an event asks for a rebuild: 15 updates at the 30 a second

@@ -2849,8 +2849,15 @@ impl EventVm {
             || self.entity_in_pool(actor.0)
     }
 
-    /// Lets a 0x76 of this pass see the turn of `actor` before the host arms its hold from the
-    /// cue.
+    /// Whether a turn check must wait for `actor`, and parks the task on the turn if so.
+    fn wait_for_turn(&mut self, actor: ActorLookup) -> bool {
+        self.parked_on_action_hold =
+            self.actor_resolved(actor) && self.action_running(actor, TURN_HOLD_KEY);
+        self.parked_on_action_hold
+    }
+
+    /// Lets a 0x70 or 0x76 of this pass see the turn of `actor` before the host arms its hold
+    /// from the cue.
     fn start_turn(&mut self, actor: ActorLookup) {
         let actor = self.resolve_hold_actor(actor);
         self.pending_action_starts.push((actor, TURN_HOLD_KEY));
@@ -3721,10 +3728,15 @@ impl EventVm {
                     self.op_bitwork(false);
                     self.exec_pointer += 9;
                 }
-                // Retail yields here only while the event entity is mid-turn,
-                // which is render state we do not model, so only its other path
-                // is reachable (research/XiEvents/OpCodes/0x0070.md).
-                OP_TURNWAIT => self.exec_pointer += 1,
+                // 0x70 yields while the event entity turns, on the flag 0x76
+                // reads for a named one (`FFXiMain.dll` 30261102_0 VA
+                // 0x100B7DD0, 0x100B7D50).
+                OP_TURNWAIT => {
+                    if self.wait_for_turn(ActorLookup::EVENT_ENTITY) {
+                        return StepResult::Waiting;
+                    }
+                    self.exec_pointer += 1;
+                }
                 OP_FRAME_TICK => self.op_frame_tick(),
                 OP_SLEEP => return self.arm_wait(|_| SLEEP_WAIT_UNITS, 1, false),
                 OP_WAIT => return self.arm_wait(|vm| vm.getworkofs(1, 0) as f32, 3, true),
@@ -5103,11 +5115,9 @@ impl EventVm {
                 // (docs/reference-citation-events-vm-contracts.json).
                 OP_TURNCHECK => {
                     let actor = ActorLookup(self.eventgetcode2(TURNCHECK_ACTOR_OFS));
-                    if self.actor_resolved(actor) && self.action_running(actor, TURN_HOLD_KEY) {
-                        self.parked_on_action_hold = true;
+                    if self.wait_for_turn(actor) {
                         return StepResult::Waiting;
                     }
-                    self.parked_on_action_hold = false;
                     self.exec_pointer += LOADWAIT_SIZE;
                 }
                 OP_TRANSPAR => {
@@ -8544,6 +8554,26 @@ mod tests {
         e.release_action_hold(ActorLookup(ACTOR), TURN_HOLD_KEY);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer, LOADWAIT_SIZE);
+    }
+
+    #[test]
+    fn turnwait_holds_while_the_event_entity_turns() {
+        let mut e = vm(vec![OP_TURNWAIT, OP_END], vec![]);
+        e.hold_action_pending(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer, 0, "0x70 holds in place");
+        e.release_action_hold(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer, 1);
+    }
+
+    #[test]
+    fn turnwait_ignores_the_turn_of_another_actor() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(vec![OP_TURNWAIT, OP_END], vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     #[test]
