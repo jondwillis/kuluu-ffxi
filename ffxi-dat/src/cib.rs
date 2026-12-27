@@ -290,6 +290,10 @@ impl Cib {
 pub const MOUNT_SEATS_NAME: [u8; 4] = *b"moun";
 
 const MOUNT_SEATS_LEN: usize = 16;
+
+/// One turn unit in radians: a full circle over 255.5
+/// (docs/mount-rider-turn-static-read-implement-084c-w825-20261227.json).
+const TURN_UNIT_RADIANS: f32 = std::f32::consts::TAU / 255.5;
 const PLAYABLE_RACES: usize = 8;
 
 /// How each playable race sits on a mount: the `moun` Info chunk of the mount model
@@ -321,9 +325,7 @@ impl MountSeats {
 
     /// The rider's turn away from the mount's heading, in radians.
     pub fn turn(&self, race: u8) -> f32 {
-        Self::of_race(&self.turns, race).map_or(0.0, |byte| {
-            f32::from(byte) * std::f32::consts::TAU / f32::from(u8::MAX)
-        })
+        Self::of_race(&self.turns, race).map_or(0.0, |byte| f32::from(byte) * TURN_UNIT_RADIANS)
     }
 
     /// The digit that names the rider's clips, such as `6hi?` for 6. 0 keeps the plain names.
@@ -361,7 +363,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!((seats.turn(1), seats.pose(1)), (0.0, 6));
-        assert!((seats.turn(2) - 1.577).abs() < 1e-3);
+        assert!((seats.turn(2) - 1.5739).abs() < 1e-3);
         assert_eq!((seats.pose(2), seats.pose(8)), (3, 6));
         assert_eq!((seats.turn(9), seats.pose(9)), (0.0, 0));
         assert_eq!(MountSeats::parse(&[0; 8]), None);
