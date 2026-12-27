@@ -170,6 +170,16 @@ impl Default for ArrivalFadeIn {
     }
 }
 
+/// How long the black screen of a zone change stays without its loading text. The reference
+/// draws 12 frames at 30 FPS between the emptied scene and the text
+/// (docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json).
+const LOADING_TEXT_WAIT_SECS: f32 = 0.4;
+
+/// The black time left before the overlay shows its loading text. Zero at login, which leaves
+/// no scene behind.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
+struct LoadingTextWait(f32);
+
 /// The time since a zone-in event last ran under the black overlay.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 struct FollowOnGrace {
@@ -369,6 +379,7 @@ impl Plugin for ZoneTransitionOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneOverlayFade>()
             .init_resource::<ArrivalFadeIn>()
+            .init_resource::<LoadingTextWait>()
             .init_resource::<HudVisibilityStash>()
             .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
@@ -400,9 +411,11 @@ fn spawn_zone_overlay(
     mut behind_hud: ResMut<OverlayBehindHud>,
     mut hud_hidden: ResMut<HudHidden>,
     mut fade_in: ResMut<ArrivalFadeIn>,
+    mut text_wait: ResMut<LoadingTextWait>,
 ) {
     hud_hidden.zone_load = false;
     *fade_in = ArrivalFadeIn::default();
+    *text_wait = LoadingTextWait::default();
     *fade = ZoneOverlayFade::Holding { elapsed: 0.0 };
     *fired = PositionTimeoutFired(false);
     *behind_hud = OverlayBehindHud(false);
@@ -631,6 +644,7 @@ fn drive_zone_overlay_fade(
         mut follow_on,
         mut hud_hidden,
         hud_hide_stash,
+        mut text_wait,
     ): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Option<Res<kuluu_render::zone_dat::ZoneDats>>,
@@ -640,6 +654,7 @@ fn drive_zone_overlay_fade(
         Local<FollowOnGrace>,
         ResMut<HudHidden>,
         Option<Res<HudHideStash>>,
+        ResMut<LoadingTextWait>,
     ),
 ) {
     let stage = scene.snapshot.stage;
@@ -661,6 +676,7 @@ fn drive_zone_overlay_fade(
         )
     {
         *left_black = LeftBlack::on_departure(&recent_dark);
+        *text_wait = LoadingTextWait(LOADING_TEXT_WAIT_SECS);
         // A ramp over an emptied scene shows the clear color through the overlay.
         *fade = if zone_emptied {
             ZoneOverlayFade::Holding { elapsed: 0.0 }
@@ -781,6 +797,8 @@ fn overlay_cover(alpha: f32) -> f32 {
 }
 
 fn apply_zone_overlay_alpha(
+    time: Res<Time>,
+    mut text_wait: ResMut<LoadingTextWait>,
     fade: Res<ZoneOverlayFade>,
     behind_hud: Res<OverlayBehindHud>,
     fade_in: Res<ArrivalFadeIn>,
@@ -814,8 +832,16 @@ fn apply_zone_overlay_alpha(
 
     // Only the overlay's own indicator fades. The streaming bar's indicator is shown after the
     // overlay goes idle at alpha 0.
+    let text_waits = text_wait.0 > 0.0;
+    if text_waits && alpha >= 1.0 {
+        text_wait.0 -= time.delta_secs();
+    }
     // The streaming bar carries the indicator while the held arrival waits.
-    let indicator_alpha = if behind_hud.0 { 0.0 } else { alpha };
+    let indicator_alpha = if behind_hud.0 || text_waits {
+        0.0
+    } else {
+        alpha
+    };
     for (parent, mut indicator) in &mut indicator_q {
         if parent.parent() == root && (indicator.opacity - indicator_alpha).abs() > 0.001 {
             indicator.opacity = indicator_alpha;
@@ -1279,6 +1305,7 @@ mod tests {
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<OverlayBehindHud>()
             .init_resource::<ArrivalFadeIn>()
+            .init_resource::<LoadingTextWait>()
             .add_systems(Startup, (spawn_zone_overlay, spawn_streaming_bar))
             .add_systems(Update, apply_zone_overlay_alpha);
         app.update();
@@ -1471,6 +1498,7 @@ mod tests {
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<HudHideStash>()
             .init_resource::<ArrivalFadeIn>()
+            .init_resource::<LoadingTextWait>()
             .add_plugins(MogHouseExitHoldPlugin)
             .add_systems(Update, drive_zone_overlay_fade)
             .add_systems(PostUpdate, apply_hud_hidden);
@@ -1571,6 +1599,7 @@ mod tests {
             .init_resource::<HudHidden>()
             .init_resource::<PositionTimeoutFired>()
             .init_resource::<ArrivalFadeIn>()
+            .init_resource::<LoadingTextWait>()
             .insert_resource(arrival)
             .insert_resource(scene)
             .insert_resource(LastAutoLoadedZone { file_id })
@@ -1720,6 +1749,43 @@ mod tests {
         }
         app.update();
         assert_eq!(overlay(&app).alpha(FADE_IN_SECS), 1.0);
+    }
+
+    /// The Survival Guide departure shows a plain black screen before its loading text.
+    #[test]
+    fn the_loading_text_follows_the_black_of_a_zone_change() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(100),
+            ))
+            .init_resource::<HudVisibilityStash>()
+            .init_resource::<HudHidden>()
+            .init_resource::<PositionTimeoutFired>()
+            .init_resource::<ZoneOverlayFade>()
+            .init_resource::<OverlayBehindHud>()
+            .init_resource::<ArrivalFadeIn>()
+            .init_resource::<LoadingTextWait>()
+            .add_systems(Startup, spawn_zone_overlay)
+            .add_systems(Update, apply_zone_overlay_alpha);
+        let shown = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut indicators = world.query::<&DownloadingIndicator>();
+            indicators.single(world).unwrap().opacity
+        };
+        assert_eq!(
+            shown(&mut app),
+            1.0,
+            "a login shows the text with the black"
+        );
+
+        app.insert_resource(LoadingTextWait(LOADING_TEXT_WAIT_SECS));
+        for frame in 0..4 {
+            assert_eq!(shown(&mut app), 0.0, "frame {frame}");
+        }
+        shown(&mut app);
+        assert_eq!(shown(&mut app), 1.0);
     }
 
     #[test]

@@ -102,5 +102,12 @@
       "The session walks for log lines, popups and knockbacks still read 15 targets at most."
     ]
   },
+  "corrected_by": {
+    "record": "docs/action-result-loop-implement-d433-w218-20261227.json",
+    "points": [
+      "The finish task of categories 3, 14 and 15 waits for the caster only. It asks each target once, and a target that is not ready drops `main`.",
+      "The additional effect of an area weapon skill belongs to the first target only, in the reference too."
+    ]
+  },
   "row_status": "Not scored. A paired check is required."
 }

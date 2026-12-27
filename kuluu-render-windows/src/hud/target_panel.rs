@@ -718,6 +718,7 @@ pub fn update_target_panel_system(
     name_colors: Res<kuluu_render_ui::nameplate_color::NameColorTable>,
     layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
     cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
+    hidden: Option<Res<kuluu_render_core::target_state::TargetMarksHidden>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -735,6 +736,7 @@ pub fn update_target_panel_system(
         && !cutscene
             .as_ref()
             .is_some_and(|cutscene| cutscene.is_changed())
+        && !hidden.as_ref().is_some_and(|hidden| hidden.is_changed())
     {
         return;
     }
@@ -757,6 +759,7 @@ pub fn update_target_panel_system(
         // The reference Mog House Layout view drew no target window
         // (docs/mog-layout-reference-observations-20261216.json).
         _ if layout.as_deref().is_some_and(|layout| layout.active) => None,
+        _ if hidden.as_deref().is_some_and(|hidden| hidden.0) => None,
         // The reference draws no Target box while an event runs.
         _ if cutscene.as_deref().is_some_and(|cutscene| cutscene.active) => None,
         _ => target.id,
@@ -1199,6 +1202,7 @@ mod tests {
     #[test]
     fn an_event_hides_the_target_window_and_keeps_it_after() {
         use kuluu_render_core::cutscene_mode::CutsceneMode;
+        use kuluu_render_core::target_state::TargetMarksHidden;
         use kuluu_render_ui::input_mode::InputMode;
         use kuluu_snapshot::{SceneSnapshot, Stage};
 
@@ -1209,6 +1213,7 @@ mod tests {
             .init_resource::<LockOn>()
             .init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>()
             .insert_resource(CutsceneMode::default())
+            .init_resource::<TargetMarksHidden>()
             .add_systems(Startup, spawn_target_panel)
             .add_systems(Update, update_target_panel_system);
         app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot {
@@ -1227,6 +1232,11 @@ mod tests {
         };
         app.update();
         assert_eq!(panel_display(&mut app), Display::Flex);
+        for (hidden, display) in [(true, Display::None), (false, Display::Flex)] {
+            app.insert_resource(TargetMarksHidden(hidden));
+            app.update();
+            assert_eq!(panel_display(&mut app), display);
+        }
         *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::active_locked();
         app.update();
         assert_eq!(panel_display(&mut app), Display::None);

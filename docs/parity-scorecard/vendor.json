@@ -803,12 +803,11 @@
   {
    "family": "vendor",
    "scenario": "Held mob target while an NPC shop window is open and after it closes",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the target; Kuluu clears it at shop open",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-p9lu",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/h2.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   }
  ]
 }

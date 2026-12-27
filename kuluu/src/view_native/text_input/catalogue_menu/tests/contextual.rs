@@ -772,7 +772,7 @@ pub(super) fn canonical_stratagems_show_a_charge_row_and_other_abilities_do_not(
         .received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
         main_job: 3,
         main_level: 99,
-        sub_job: 20,
+        sub_job: 4,
         sub_level: 49,
     });
     app.update();

@@ -41,6 +41,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::target_state::TargetMarksHidden;
 
 /// `ShopNo` in c2s 0x083 SHOP_BUY, which the server declares and does not read
 /// (vendor/server/src/map/packets/c2s/0x083_shop_buy.h). Unverified: the value the
@@ -1286,6 +1287,7 @@ impl Plugin for ShopPresentationPlugin {
         app.init_resource::<ShopScreenState>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
+            .init_resource::<TargetMarksHidden>()
             .add_message::<ShopRowActivated>()
             .configure_sets(
                 Update,
@@ -1297,6 +1299,7 @@ impl Plugin for ShopPresentationPlugin {
             .add_systems(
                 Update,
                 (
+                    hide_target_marks_over_lists,
                     update_shop_panel_system,
                     size_shop_list,
                     show_detail_plate,
@@ -1314,6 +1317,16 @@ impl Plugin for ShopPresentationPlugin {
 /// Whether the window is on screen and answering.
 fn shop_open(state: &SceneState, screen: &ShopScreenState) -> bool {
     state.snapshot.shop.is_some() && !screen.dismissed
+}
+
+/// The Target window and target cursor stay up beside the Buy/Sell picker and go in its lists.
+fn hide_target_marks_over_lists(
+    state: Res<SceneState>,
+    screen: Res<ShopScreenState>,
+    mut hidden: ResMut<TargetMarksHidden>,
+) {
+    let over_list = shop_open(&state, &screen) && screen.focus != ShopFocus::Menu;
+    hidden.set_if_neq(TargetMarksHidden(over_list));
 }
 
 /// The ware list's scrollbar, in its own system so its `&mut Node` queries stay
@@ -1566,6 +1579,28 @@ mod tests {
             opened: true,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_lists_hide_the_target_marks_and_the_picker_shows_them() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TargetMarksHidden>()
+            .insert_resource(ShopScreenState::opened())
+            .add_systems(Update, hide_target_marks_over_lists);
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop = Some(shop_with(&[(0, 1, 1)]));
+        for (focus, hidden) in [
+            (ShopFocus::Menu, false),
+            (ShopFocus::List, true),
+            (ShopFocus::Quantity, true),
+        ] {
+            app.world_mut().resource_mut::<ShopScreenState>().focus = focus;
+            app.update();
+            assert_eq!(app.world().resource::<TargetMarksHidden>().0, hidden);
+        }
+        app.world_mut().resource_mut::<ShopScreenState>().dismiss();
+        app.update();
+        assert!(!app.world().resource::<TargetMarksHidden>().0);
     }
 
     fn inv_item(index: u8, item_no: u16, quantity: u32, locked: bool) -> InventoryItem {

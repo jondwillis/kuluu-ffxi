@@ -609,24 +609,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
-   "status": "matched",
-   "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
-   "bead": "kuluu-next-zqlo.31.161",
-   "evidence": "artifacts/implement-084c-w703/s1.png, s4.png, s5.png vs artifacts/implement-084c-w653/t800_books_ref.png",
-   "identity": "084c-w703-3e710153b"
-  },
-  {
-   "family": "hud",
-   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
-   "status": "matched",
-   "reason": "Kuluu 5434f66d7: the candidate cards show the bracketed summary under the job lines, the continuation arrow and the augment page on numpad minus; a card with a signature only shows no arrow. The page lines equal the stored reference card.",
-   "bead": "kuluu-next-zdd.139",
-   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "hud",
    "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
    "status": "matched",
    "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
@@ -642,6 +624,24 @@
    "bead": "kuluu-next-cv60c",
    "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
    "identity": "d433-w174-shared"
+  },
+  {
+   "family": "hud",
+   "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
+   "status": "matched",
+   "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
+   "bead": "kuluu-next-zqlo.31.161",
+   "evidence": "artifacts/implement-084c-w703/s1.png, s4.png, s5.png vs artifacts/implement-084c-w653/t800_books_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Equipment window candidate card: augment summary, continuation arrow and page lines",
+   "status": "matched",
+   "reason": "Kuluu 5434f66d7: the candidate cards show the bracketed summary under the job lines, the continuation arrow and the augment page on numpad minus; a card with a signature only shows no arrow. The page lines equal the stored reference card.",
+   "bead": "kuluu-next-zdd.139",
+   "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
+   "identity": "november"
   },
   {
    "family": "hud",

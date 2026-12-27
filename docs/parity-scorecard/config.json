@@ -3639,15 +3639,6 @@
   },
   {
    "family": "config",
-   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
-   "status": "matched",
-   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
-   "bead": "kuluu-next-3fzl",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
-   "identity": "november"
-  },
-  {
-   "family": "config",
    "scenario": "Config field values survive page reopen, logout and client restart for the same character (Sound Effects Volume, gamma, window type, chat filter, font colour, damage display, clipping plane, weapon effect, macro palette size, camera view)",
    "status": "matched",
    "reason": "All ten sampled values read back the same on both clients after reopen, /logout and login, and a restart on the same settings folder.",
@@ -3667,11 +3658,20 @@
   {
    "family": "config",
    "scenario": "Config > Gameplay: Sound Effects Volume is per character",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The second character shows 100 in the reference and 92 in Kuluu, which keeps the volume in the client-wide audio.json.",
+   "reason": "Kuluu 136c7ef4d: the second character reads 100 after the first sets 92, as in the reference; values survive logout and restart.",
    "bead": "kuluu-next-x74nm",
-   "evidence": "artifacts/implement-d433-w211 (cfg-*.json, Bgp_*.png), docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; reference pin 4cb22de1, Kuluu bbbea5c5b",
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case volume-per-character; docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; artifacts/implement-d433-w222/x_b_state.json, artifacts/implement-d433-w222/x74nm-client-config.json",
+   "identity": "d433-w222-136c7ef4d"
+  },
+  {
+   "family": "config",
+   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
+   "status": "matched",
+   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
+   "bead": "kuluu-next-3fzl",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
    "identity": "november"
   }
  ]

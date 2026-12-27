@@ -2033,6 +2033,11 @@ pub enum CutsceneCue {
     CameraSeat {
         at_end: bool,
     },
+    /// The script put the local player at the event ground position `x`, `z` without a walk.
+    SelfPlaced {
+        x: i32,
+        z: i32,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
@@ -4388,7 +4393,8 @@ pub enum AgentEvent {
         swings: Vec<kuluu_snapshot::FollowUpSwing>,
     },
 
-    /// Every target of one s2c 0x028 with its first result, for an action with more than one.
+    /// Every target of one s2c 0x028 with its first result, or every result of a finish on one
+    /// target. Sent only for more than one entry.
     ActionTargets {
         actor_id: u32,
         targets: Vec<kuluu_snapshot::ActionTargetResult>,

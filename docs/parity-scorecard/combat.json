@@ -2588,6 +2588,15 @@
   },
   {
    "family": "combat",
+   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
+   "status": "matched",
+   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence.",
+   "bead": "kuluu-next-j5ca5",
+   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
    "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
    "status": "different",
    "reason_class": "needs-fix",
@@ -2640,15 +2649,6 @@
   },
   {
    "family": "combat",
-   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
-   "status": "matched",
-   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence.",
-   "bead": "kuluu-next-j5ca5",
-   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
    "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
    "status": "different",
    "reason_class": "needs-fix",
@@ -2665,6 +2665,24 @@
    "reason": "On a miss the reference runs misv with mis0 and mis1. Kuluu runs only the evasion sway and no misv or mis generator. Synthetic mob, real server misses. Kuluu 176b6a6db.",
    "bead": "kuluu-next-oloio",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
+   "status": "unverified",
+   "reason": "Static reading: the reference shows the number, released by routine dcnt; Kuluu shows none. No paired trial yet.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a drain and of recovery on the player: fill, trail colour and rest height",
+   "status": "unverified",
+   "reason": "Static reading: blue fill with a red trail at damage height, darker blue for the player's own drain and recovery; Kuluu draws one blue, a blue trail and a lower rest height. No paired trial yet.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
    "identity": "november"
   },
   {

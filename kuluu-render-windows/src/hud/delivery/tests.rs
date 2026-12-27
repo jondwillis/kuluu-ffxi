@@ -228,6 +228,30 @@ fn the_recipient_label_names_the_state_of_the_parcel_under_the_grid_cursor() {
     );
 }
 
+/// The reference draws a 1 on a single A Egg in the box.
+#[test]
+fn a_box_cell_counts_a_single_item_that_stacks() {
+    const FIRE_CRYSTAL: u16 = 4096;
+    const UNSTACKED: u16 = 7;
+    let cell = |item_no, quantity| {
+        let d = DeliveryBoxState {
+            slots: vec![Some(DeliverySlot {
+                item_no,
+                quantity,
+                ..Default::default()
+            })],
+            ..Default::default()
+        };
+        let screen = DeliveryScreenState::default();
+        let role = Role::CellQty(0);
+        text_value(role, &d, &screen, false, 0, false, &[], 0, 0, "", &[]).0
+    };
+    assert_eq!(cell(FIRE_CRYSTAL, 1), "1");
+    assert_eq!(cell(FIRE_CRYSTAL, 12), "12");
+    assert_eq!(cell(UNSTACKED, 1), "");
+    assert_eq!(cell(GIL_ITEM_NO, 500), "");
+}
+
 #[test]
 fn only_the_gil_amount_carries_the_price_set_help() {
     let d = DeliveryBoxState {

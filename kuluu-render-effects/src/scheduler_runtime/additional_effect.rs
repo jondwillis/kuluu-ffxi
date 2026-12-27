@@ -2,6 +2,11 @@
 //! effect of its first result's add-effect kind, such as a skillchain's Detonation ring and burst
 //! (ffxi-dat [`ffxi_dat::scheduler::arm_additional_effect_routine`],
 //! [`ffxi_vocab::action_anim::additional_effect_file_id`]).
+//!
+//! The pinned reference (FFXiMain.dll 30261102_0, handler VA 0x1005BAA0) reads the kind of the
+//! first target's first result and plays the effect once, on that target. A kind on a further
+//! target plays nothing. The effect's routine runs for a copy of the action, so an area weapon
+//! skill shortens its time too (docs/action-result-loop-implement-d433-w218-20261227.json).
 
 use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
@@ -25,9 +30,11 @@ pub struct PendingAdditionalEffects {
     by_actor: HashMap<u32, PendingAdditionalEffect>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 struct PendingAdditionalEffect {
     target_id: u32,
+    /// The entries of the action that carried the kind.
+    area: AreaRequest,
     kind: u8,
     expires_at: f32,
 }
@@ -72,11 +79,13 @@ fn starts_effect_routine(action_kind: u8) -> bool {
 /// Parks each `ViewerEvent::AdditionalEffect` on its caster. The session sends it right after
 /// the same packet's `ActionStarted`, which clears the caster's previous kind first. A zone
 /// change or a disconnect drops every pending kind.
-pub fn collect_additional_effects(
+fn collect_additional_effects(
     time: Res<Time>,
     events: Res<kuluu_render_core::snapshot::EventLog>,
     mut pending: ResMut<PendingAdditionalEffects>,
     mut last_seen: Local<u64>,
+    mut entries: Local<HashMap<u32, Vec<kuluu_snapshot::ActionTargetResult>>>,
+    mut areas: Local<HashMap<u32, AreaRequest>>,
 ) {
     let now = time.elapsed_secs();
     pending.by_actor.retain(|_, p| p.expires_at > now);
@@ -86,12 +95,28 @@ pub fn collect_additional_effects(
     *last_seen = events.pushed_total;
     for ev in events.recent.iter().rev().take(new_count).rev() {
         match *ev {
+            kuluu_snapshot::ViewerEvent::ActionTargets {
+                actor_id,
+                ref targets,
+            } => {
+                entries.insert(actor_id, targets.clone());
+            }
             kuluu_snapshot::ViewerEvent::ActionStarted {
                 actor_id,
                 action_kind,
                 ..
-            } if starts_effect_routine(action_kind) => {
-                pending.by_actor.remove(&actor_id);
+            } => {
+                match entries.remove(&actor_id) {
+                    Some(targets) => {
+                        areas.insert(actor_id, AreaRequest::new(action_kind, targets));
+                    }
+                    None => {
+                        areas.remove(&actor_id);
+                    }
+                }
+                if starts_effect_routine(action_kind) {
+                    pending.by_actor.remove(&actor_id);
+                }
             }
             kuluu_snapshot::ViewerEvent::AdditionalEffect {
                 actor_id,
@@ -102,6 +127,7 @@ pub fn collect_additional_effects(
                     actor_id,
                     PendingAdditionalEffect {
                         target_id,
+                        area: areas.remove(&actor_id).unwrap_or_default(),
                         kind,
                         expires_at: now + PENDING_TTL_SECS,
                     },
@@ -110,7 +136,11 @@ pub fn collect_additional_effects(
             // The caster's routine does not survive a zone change or a disconnect, so its kind
             // never plays.
             kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => pending.by_actor.clear(),
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                pending.by_actor.clear();
+                entries.clear();
+                areas.clear();
+            }
             _ => {}
         }
     }
@@ -152,7 +182,7 @@ pub fn dispatch_additional_effect_stages(
                 target_id: Some(effect.target_id),
                 executor: CompletionExecutor::Flatten,
                 action_result: ActionResultFields::default(),
-                area: AreaRequest::default(),
+                area: effect.area,
                 blocks_swings: false,
             },
         );
@@ -278,6 +308,45 @@ mod tests {
         }
         world.run_system_once(collect_additional_effects).unwrap();
         assert_eq!(pending_kind(&world, CASTER), None);
+    }
+
+    /// The effect takes the entries of the action that carried it, not of an earlier one.
+    #[test]
+    fn a_kind_keeps_the_entries_of_its_own_action() {
+        use ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        let mut world = world();
+        let targets: Vec<_> = [HARE, HARE + 1]
+            .map(|target_id| kuluu_snapshot::ActionTargetResult {
+                target_id,
+                ..Default::default()
+            })
+            .into();
+        let list = kuluu_snapshot::ViewerEvent::ActionTargets {
+            actor_id: CASTER,
+            targets: targets.clone(),
+        };
+        let effect = kuluu_snapshot::ViewerEvent::AdditionalEffect {
+            actor_id: CASTER,
+            target_id: HARE,
+            kind: DETONATION,
+        };
+        let finish = action(CASTER, CATEGORY_SKILL_FINISH);
+        let area = AreaRequest::new(CATEGORY_SKILL_FINISH, targets);
+        for (events, expected) in [
+            (
+                vec![list.clone(), finish.clone(), effect.clone()],
+                Some(area),
+            ),
+            (vec![list, finish.clone()], None),
+            (vec![finish, effect], Some(AreaRequest::default())),
+        ] {
+            let mut log = world.resource_mut::<kuluu_render_core::snapshot::EventLog>();
+            events.into_iter().for_each(|event| log.push(event));
+            world.run_system_cached(collect_additional_effects).unwrap();
+            let pending = world.resource::<PendingAdditionalEffects>();
+            let area = pending.by_actor.get(&CASTER).map(|p| &p.area);
+            assert_eq!(area, expected.as_ref());
+        }
     }
 
     // ROM/0/0.DAT `proc` as the client arms it: one 0x80 stage, then the end stage.

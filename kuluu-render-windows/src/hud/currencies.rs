@@ -164,6 +164,7 @@ fn spawn_currency_panel(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CurrencyPanel,
+            crate::hud::item_screen::CoversCompassClock,
             node,
             fill,
             border,
@@ -491,6 +492,13 @@ pub const CURRENCIES_2_ROWS: &[CurrencyRow] = &[
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::CurrencyPanel, _>(
+            super::spawn_currency_panel,
+        );
+    }
 
     /// Reference frames c000-c105, d000-d100: 99 and 97 rows.
     #[test]

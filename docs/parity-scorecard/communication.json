@@ -1820,16 +1820,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Commands list on the player's own pet: no Chat row",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
-   "bead": "kuluu-next-44xxs",
-   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
-   "identity": "084c-w742-bbd6f612c"
-  },
-  {
-   "family": "communication",
    "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1840,6 +1830,16 @@
   },
   {
    "family": "communication",
+   "scenario": "Commands list on the player's own pet: no Chat row",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
+   "bead": "kuluu-next-44xxs",
+   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
+   "identity": "084c-w742-bbd6f612c"
+  },
+  {
+   "family": "communication",
    "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1847,6 +1847,14 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1937,30 +1945,20 @@
   {
    "family": "communication",
    "scenario": "Blacklist window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: blacklist.rs BlacklistPanel. Stored frames, Kuluu 68e021d6d.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/blacklist_ref.png; artifacts/implement-084c-w95/01-blist-initial.png (reference); artifacts/implement-084c-w154/blist_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "communication",
    "scenario": "Friend List To List or Messages open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: friend_list.rs FriendPanel only; not FriendChooser. Stored frames, Kuluu 68e021d6d (To List), ff6675e15 (Messages). Both clients keep them on the Friend List root rows and the Online Stat. chooser.",
-   "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_list_ref.png; artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_messages_ref.png (reference); artifacts/implement-084c-w154/friendlist_kuluu.png; artifacts/implement-084c-w228/flist_msg_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
    "status": "matched",
-   "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "communication",
