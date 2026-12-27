@@ -1,0 +1,35 @@
+{
+ "title": "Rendezvous Point event 779: Yes does not move the camera; a stray Up key did",
+ "actor": "implement-084c-w803",
+ "date_utc": "2026-12-27",
+ "bead": "kuluu-next-f6s0.27.15.5",
+ "corrects": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json, sections.A-B-rendezvous-231.differs.event_camera",
+ "method": "Event 779 read from the zone 231 event DAT (block 225, game 30261102_0). The survey frames in artifacts/survey-b64a-w5 were measured again and compared with the survey driver logs. No client was launched.",
+ "measure": "Row of the wall base line at x 740..800 in the 1280x720 frame.",
+ "frames": {
+  "before_any_event": {"t2": {"reference": 342, "kuluu": 340}, "k2": {"reference": 342, "kuluu": 340}},
+  "run_A1": {"call prompt, before Yes": {"reference": 438, "kuluu": 373}, "greeting, after Yes": {"reference": 438, "kuluu": 373}, "top menu": {"reference": 438, "kuluu": 373}},
+  "run_A2": {"call prompt, before Yes": {"reference": 438, "kuluu": 371}, "top menu, after Yes": {"reference": 438, "kuluu": 371}},
+  "run_A3": {"call prompt, before Yes": {"reference": 342, "kuluu": 340}, "top menu, after Yes": {"reference": 342, "kuluu": 340}},
+  "run_I6": {"now1, before the event": {"reference": 438, "kuluu": 340}, "top menu, after Yes": {"reference": 438, "kuluu": 340}, "after the event": {"reference": 342, "kuluu": 340}},
+  "run_I7": {"top menu, after Yes": {"reference": 342, "kuluu": 340}},
+  "run_I1": {"top menu, after Yes": {"reference": 342, "kuluu": 340}, "after the event": {"reference": 342, "kuluu": 340}}
+ },
+ "fellow_name_rows": {"A3-top": {"reference": [192, 204], "kuluu": [192, 204]}, "I7-top": {"reference": [192, 204], "kuluu": [192, 204]}, "I1-top": {"reference": [192, 204], "kuluu": [192, 204]}, "I6-top": {"reference": [255, 266], "kuluu": [192, 204]}},
+ "cause": {
+  "text": "The driver sent the Up key while a client had no menu open. Up then tilts the chase camera.",
+  "before_A1": "A1.log sends up with the menus of both clients at None. Both cameras tilted: the reference by 96 rows and Kuluu by 33.",
+  "before_I6": "B4.log step B7-call-yes sends up with the reference menu at None and a Kuluu query menu open. Only the reference camera tilted.",
+  "level": "Proven from the logs and frames for the timing and for which client moved. The key as the only cause is inferred."
+ },
+ "event_script": {
+  "yes_path": "Fade out (0x45 fdo1), camera lock (0x46 case 1), opcode 0x38, hide the player (0x4E), then a camera route per zone and fellow race, then fade in (0x45 fdi1).",
+  "route_condition": "The script compares Talk parameter 0 with zone ids 243, 231, 236, 238 and 50. Only a match starts a route: routines sj??, ss??, sb?? and sw?? of scheduler DAT 30739, or at?? of the DAT that operand 338 selects.",
+  "fixture": "The scenario presets send parameter 0 = 0, so no route starts. The camera then stays where the lock found it, in both clients.",
+  "san_doria_route_example": "Route cshm: two world points, 120 frames, focal 280, eye (108.01, -0.97, -12.25) to (108.15, -1.79, -12.56)."
+ },
+ "open": [
+  "The per-race camera route after Yes with Talk parameter 0 = 231 (fixture selector rpZone 1) has no paired frames.",
+  "The unequal tilt of one tap (96 against 33 rows). pair_drive holds the reference key for 80 ms and sends the Kuluu key with no hold. The row 'Camera pitch with arrow keys: rate and limits' is matched, so this is most likely a driver difference."
+ ]
+}
