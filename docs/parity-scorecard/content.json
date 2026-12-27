@@ -3558,6 +3558,16 @@
    "bead": "kuluu-next-f6s0.27.18.3",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
   }
  ]
 }
