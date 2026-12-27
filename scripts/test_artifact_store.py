@@ -542,6 +542,37 @@ class SshUpload(SharedCase):
             store.archive('changed', 'first')
         self.assertFalse(changed.is_symlink())
 
+    def test_finder_files_do_not_block_an_archive_but_a_real_change_does(self):
+        real = self.remote
+
+        def while_uploading(write):
+            def run(host, command, stdin=subprocess.DEVNULL):
+                if 'cat >> ' in command:
+                    write()
+                return real(host, command, stdin)
+            return patch.object(store, 'remote', run)
+        directory = self.make()
+        (directory / 'sub' / '.DS_Store').write_bytes(b'opened today')
+        with while_uploading(lambda: (directory / '.DS_Store').write_bytes(b'layout')):
+            store.archive('case', 'first')
+        self.assertTrue(directory.is_symlink())
+        other = self.make('other')
+        with while_uploading(lambda: (other / 'sub' / 'data').write_bytes(b'changed')):
+            with self.assertRaisesRegex(RuntimeError, 'changed while it was uploaded'):
+                store.archive('other', 'first')
+        self.assertFalse(other.is_symlink())
+
+    def test_an_archive_that_already_arrived_is_not_sent_again(self):
+        directory = self.make()
+        with patch.object(store.SshTier, 'share', side_effect=RuntimeError('lost')), \
+                patch.object(store.Path, 'unlink', lambda *a, **k: None):
+            with self.assertRaisesRegex(RuntimeError, 'lost'):
+                store.archive('case', 'first')
+        self.commands.clear()
+        store.archive('case', 'first')
+        self.assertFalse(any('cat >> ' in c for c in self.commands))
+        self.assertTrue(directory.is_symlink())
+
     def test_publish_uploads_and_keeps_the_local_copy(self):
         directory = self.make()
         store.publish('case')

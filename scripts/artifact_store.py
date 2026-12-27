@@ -74,6 +74,7 @@ WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
 WORKER_PREFIX = 'build-'
 WORKER_IDLE_HOURS = 24
 OPEN_HANDLES_WAIT = 120.0
+FINDER_FILE = '.DS_Store'
 # lsof prints this about a share that does not answer. The directories checked here are on the local disk.
 HUNG_SHARE_WARNING = re.compile(r"can't stat\(\) smbfs file system|^\s*Output information may be incomplete\.$"
                                 r'|^\s*assuming "dev=[0-9a-f]+" from mount table$')
@@ -287,12 +288,19 @@ def comparable(manifest):
     return {path: {k: v for k, v in item.items() if k != 'mode'} for path, item in manifest.items()}
 
 
+def content(manifest):
+    """The comparable manifest without the files Finder writes into each directory a person opens."""
+    return {path: value for path, value in comparable(manifest).items() if os.path.basename(path) != FINDER_FILE}
+
+
 def total_bytes(manifest):
     return sum(item.get('size', 0) for item in manifest.values())
 
 
 def newest_change(path, hours):
-    result = subprocess.run(['find', str(path), '-newermt', f'-{hours} hours', '-print', '-quit'],
+    # A Finder file also updates the time of its directory, so only the other entries show activity.
+    result = subprocess.run(['find', str(path), '!', '-type', 'd', '!', '-name', FINDER_FILE,
+                             '-newermt', f'-{hours} hours', '-print', '-quit'],
                             capture_output=True, text=True)
     return result.stdout.strip()
 
@@ -475,6 +483,11 @@ def touched_since(path, started_ns):
     return False
 
 
+def changed_since(path, started_ns, before):
+    """True when the contents of path differ from `before`. Hashes them only when a timestamp moved."""
+    return touched_since(path, started_ns) and content(manifest_of(path)) != content(before)
+
+
 def manifest_from_archive(archive, name):
     """Stream an archive through its hash check and return the manifest of its contents."""
     entries = {}
@@ -528,9 +541,9 @@ def pack_checked(source, archive, before, started):
     """Pack source and prove that the archive holds the `before` manifest. A failure leaves no archive."""
     try:
         pack(source, archive)
-        if comparable(manifest_from_archive(archive, source.name)) != comparable(before):
+        if content(manifest_from_archive(archive, source.name)) != content(before):
             fail(f'{source.name}: the archive does not match its manifest')
-        if touched_since(source, started):
+        if changed_since(source, started, before):
             fail(f'{source.name} changed while it was packed; the local directory is kept')
     except BaseException:
         archive.unlink(missing_ok=True)
@@ -549,7 +562,7 @@ def store_archive(source, destination, before, started):
 def still_holds(archive, name, before):
     """Whether an archive kept from an interrupted upload still matches the directory."""
     try:
-        return comparable(manifest_from_archive(archive, name)) == comparable(before)
+        return content(manifest_from_archive(archive, name)) == content(before)
     except (RuntimeError, OSError, tarfile.TarError):
         return False
 
@@ -643,7 +656,7 @@ class SshTier:
             os.replace(partial, staged)
         size, sha256 = staged.stat().st_size, hash_file(staged)
         self.upload(staged, destination, sha256)
-        if touched_since(source, started):
+        if changed_since(source, started, before):
             fail(f'{source.name} changed while it was uploaded; the local directory is kept')
         staged.unlink()
         return size, sha256
@@ -655,6 +668,10 @@ class SshTier:
         """
         size = archive.stat().st_size
         partial = shlex.quote(str(destination.with_name(f'{destination.name}.{sha256[:12]}{PARTIAL}')))
+        final = shlex.quote(str(destination))
+        stored = self.check(f'if [ -f {final} ] && [ "$(wc -c < {final})" -eq {size} ]; then shasum -a 256 < {final}; fi')
+        if stored.split()[:1] == [sha256.encode()]:
+            return  # an earlier run uploaded it and stopped before the index entry
         best, stalled, reason = -1, 0, ''
         while stalled < UPLOAD_STALLS:
             if stalled:
@@ -678,7 +695,7 @@ class SshTier:
             fail(f'{archive.name}: the upload to {self.host} stalled at {max(best, 0)} of {size} bytes; '
                  f'the next run resumes it: {reason}')
         self.check(f'sum=$(shasum -a 256 < {partial}) || exit 1; '
-                   f'if [ "${{sum%% *}}" = {sha256} ]; then mv -f {partial} {shlex.quote(str(destination))}; '
+                   f'if [ "${{sum%% *}}" = {sha256} ]; then mv -f {partial} {final}; '
                    f'else rm -f {partial}; echo "{archive.name}: hash mismatch after the upload" >&2; exit 4; fi')
 
 
@@ -749,7 +766,7 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
         shared = writer.shared_entry(name) if writer else shared_entry(name, root)
     if shared and (writer or destination.is_file()):
         # A published directory keeps its local copy. When that copy still matches the shared archive, retire it.
-        if comparable(writer.shared_manifest(name) if writer else shared_manifest(name, root)) != comparable(before):
+        if content(writer.shared_manifest(name) if writer else shared_manifest(name, root)) != content(before):
             fail(f'{name}: the local directory differs from its published archive; publish it with --replace')
         save_entry(shared, before)
         retire_local(source, destination, through_mount=not writer)
