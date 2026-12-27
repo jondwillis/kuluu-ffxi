@@ -3355,13 +3355,15 @@ fn emit_event_speech_to_chat(
         0
     };
     let text = &shown[from..];
+    // Shift by the offset in use, which is 0 when `appended_from` did not fit the text.
+    let shift = from as u32;
     let colors: Vec<_> = dialog
         .prompt_colors
         .iter()
-        .filter(|run| run.start as usize >= from)
+        .filter(|run| run.end > shift)
         .map(|run| kuluu_snapshot::ChoiceColorRun {
-            start: run.start - dialog.appended_from,
-            end: run.end - dialog.appended_from,
+            start: run.start.saturating_sub(shift),
+            end: run.end - shift,
             code: run.code,
         })
         .collect();

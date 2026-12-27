@@ -37895,8 +37895,13 @@
      "label": "event opcode 0x91",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event VM 0x91 actor animation speed paces the walk clip: Ceizak event 36",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor animation speed (event opcode 0x91) paces the named actor's walk animation as in the reference",

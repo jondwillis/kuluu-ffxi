@@ -184,16 +184,19 @@
    "family": "slash-commands",
    "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation",
    "basis": "Reference not observed. Only the non-monster refusal is paired (docs/action-shorthand-observations.json). Kuluu has no Monstrosity form.",
-   "reachability": "Local server; enter Monstrosity with !monstrosity or the Feretory, then type /monsterskill \"<skill>\" <t> in both clients and record the request, log line and motion.",
+   "reachability": "Local server with --why inject; Monstrosity character in zone 100 with TP 3000; inject a s2c 0x028 monster skill result for the own actor to both clients and compare the motion and result line.",
    "owner_bead": "kuluu-next-1yjl.11.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: request (c2s 0x01A action 0x19, parameter 257) and the absence of a chat line are paired and matched (implement-084c-w437, w454). Open branch: the skill animation, because the server sent no result for either client",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "xi-trial"
    },
-   "evidence": "docs/action-shorthand-observations.json"
+   "evidence": "docs/action-shorthand-observations.json",
+   "scorecard_rows": [
+    "content: Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)"
+   ]
   },
   {
    "family": "slash-commands",
@@ -257,10 +260,14 @@
   {
    "family": "slash-commands",
    "scenario": "/autogroup on and off switch the automatic party flag",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w729)",
    "priority": 3,
    "owner_bead": "kuluu-next-d2lh7",
-   "basis": "command help in ROM/119/65.DAT lists on and off; Kuluu code prints not supported for any argument"
+   "basis": "command help in ROM/119/65.DAT lists on and off; Kuluu code prints not supported for any argument",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "scorecard_rows": [
+    "slash-commands: /autogroup with no argument, outdoors"
+   ]
   }
  ]
 }

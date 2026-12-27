@@ -11574,11 +11574,12 @@
    "family": "world-render",
    "scenario": "Server setPos inside terrain: drawn height, position packet and movement",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference keeps the placed height and does not move; Kuluu lifts to the surface and walks.",
+   "reason_class": "intentional",
+   "reason": "After a server placement inside terrain the reference keeps the placed height and cannot move; Kuluu lifts the player to the surface and walks. Only a GM or script placement reaches this pose, and the reference result is a stuck character, so Kuluu keeps the lift (decided by survey-b64a 2026-12-26).",
    "bead": "kuluu-next-0cy.47",
    "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",

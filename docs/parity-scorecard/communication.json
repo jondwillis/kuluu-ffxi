@@ -1776,8 +1776,7 @@
    "family": "communication",
    "scenario": "Search: Level window numeric mode, size of one Up or Down step",
    "status": "matched",
-   "reason_class": "undecided",
-   "reason": "Kuluu steps by 1. The w484 record says the reference steps by 5 on Down; the w46 reading (97/98) implies 1. Re-read the reference.",
+   "reason": "One press changes the value by 1 in both clients; the earlier record of 5 was a held key (implement-084c-w540).",
    "bead": "kuluu-next-zdd.137",
    "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json",
    "identity": "084c-w527-b6f58ce1c"

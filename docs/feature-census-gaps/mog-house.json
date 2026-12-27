@@ -288,7 +288,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: camera ease into the mannequin Equip view and the gardening view"
+   ]
   },
   {
    "family": "mog-house",
@@ -389,7 +392,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: start cell and selection when a furnishing is placed from storage"
+   ]
   },
   {
    "family": "mog-house",
@@ -403,7 +409,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: arrow over a carried furnishing"
+   ]
   },
   {
    "family": "mog-house",
@@ -417,7 +426,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: cells of the Layout placement grid"
+   ]
   },
   {
    "family": "mog-house",
@@ -431,7 +443,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: a selected or carried mannequin pulses in brightness"
+   ]
   },
   {
    "family": "mog-house",
@@ -445,7 +460,10 @@
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "mog-house: Mog House: the Moogle has a ground shadow"
+   ]
   }
  ]
 }

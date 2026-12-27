@@ -61,7 +61,7 @@
    "bead": "kuluu-next-fk50.90",
    "evidence": "docs/camera-focal-zone291-paired-implement-08ef-w6-20261218.json G_zone291_sun_1280x720, H_zone291_960x720, I_zone291_1680x720; goldens docs/trial-goldens/camera-focal350-zone291*-sun-screen-fk50-90.json; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/idx-pool-1/debug/kuluu sha256 68973b43 (main e15e09714) baseline menu profile; shared xi-trial, chars 13/14; implement-08ef-w6 2026-12-18",
    "reason_class": null,
-   "reason": "Reference vfov 57.50 deg (focal 350) and effective aspect 1.2642, 1.6856, 2.2124 (0.948 x window) at 960x720, 1280x720, 1680x720. Kuluu projects the same sun direction within 0.5 px at each size; frames match. Background Aspect Ratio levels stay with kuluu-next-vxne.6.1.",
+   "reason": "Reference vfov 57.50 deg (focal 350) and effective aspect 1.2642, 1.6856, 2.2124 (0.948 x window) at 960x720, 1280x720, 1680x720. Kuluu projects the same sun direction within 0.5 px at each size; frames match. Kuluu omits the Background Aspect Ratio setting (kuluu-next-vxne.91; scored in the config family).",
    "identity": "november"
   },
   {

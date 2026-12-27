@@ -138,12 +138,15 @@
    "owner_bead": "kuluu-next-yxn4.132",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (implement-d433-w156): the reference half is observed; the server cannot deliver the packet inside Kuluu's window, so a unit test covers Kuluu",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/event-255-ship-docking-end-timing-20261221.json"
+   "evidence": "docs/event-window-zone-line-trial-implement-d433-w156-20261227.json",
+   "scorecard_rows": [
+    "transport: Event start (s2c 0x032) received after s2c 0x00A and before c2s 0x00C: whether the event runs"
+   ]
   },
   {
    "family": "zone",

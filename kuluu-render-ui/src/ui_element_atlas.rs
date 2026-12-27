@@ -659,9 +659,10 @@ pub struct UiBlendMaterial {
     pub texture: Handle<Image>,
     #[uniform(3)]
     pub body: Vec4,
-    /// Nonzero selects the replace equation.
+    /// A nonzero `x` selects the replace equation. A full vector, because WebGL2 refuses a
+    /// uniform binding whose size is not a multiple of 16 bytes.
     #[uniform(4)]
-    pub replace: u32,
+    pub replace: UVec4,
 }
 
 #[repr(C)]
@@ -673,7 +674,7 @@ pub struct UiBlendKey {
 impl From<&UiBlendMaterial> for UiBlendKey {
     fn from(material: &UiBlendMaterial) -> Self {
         Self {
-            replace: material.replace != 0,
+            replace: material.replace.x != 0,
         }
     }
 }
@@ -722,7 +723,12 @@ fn draw_blended_quads(
             color: image.color.into(),
             texture: image.image.clone(),
             body: ADDITIVE_BODY,
-            replace: u32::from(blend.0 == UiQuadBlend::SourceAlphaReplace),
+            replace: UVec4::new(
+                u32::from(blend.0 == UiQuadBlend::SourceAlphaReplace),
+                0,
+                0,
+                0,
+            ),
         });
         commands
             .entity(entity)

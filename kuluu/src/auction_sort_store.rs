@@ -27,6 +27,8 @@ const KEYS_PER_CATEGORY: usize = 20;
 const KEYS: Range<usize> = 8..8 + CATEGORIES * KEYS_PER_CATEGORY;
 const COUNTS: Range<usize> = KEYS.end..KEYS.end + CATEGORIES;
 const FILE_LEN: usize = COUNTS.end + 2;
+/// The sort key is the low half of a key byte; the high half holds a parameter.
+const KEY_MASK: u8 = 0x0F;
 
 /// The common CRC-32 (polynomial 0x04C11DB7, reflected).
 fn crc32(bytes: &[u8]) -> u32 {
@@ -49,7 +51,7 @@ fn decode(bytes: &[u8]) -> Result<BTreeMap<u8, Vec<SortKey>>> {
         .zip(keys.as_chunks::<KEYS_PER_CATEGORY>().0.iter().zip(counts))
         .map(|(category, (keys, count))| {
             let keys = keys.iter().take(usize::from(*count));
-            let keys = keys.filter_map(|key| SortKey::from_id(key & 0x0F));
+            let keys = keys.filter_map(|key| SortKey::from_id(key & KEY_MASK));
             (category, keys.collect::<Vec<_>>())
         })
         .filter(|(_, keys)| !keys.is_empty())
