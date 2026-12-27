@@ -1226,11 +1226,9 @@
   {
    "family": "world-render",
    "scenario": "Zone '_' cutout foliage: canopy density and hard cutout edges (West Ronfaure young tree)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.8.2",
-   "evidence": "docs/solo-field-render-paired-observations-20261202.json case B_hash_underscore_textures_and_mirrored_winding (survey-485f-w51, 2026-12-02)",
-   "reason_class": "needs-fix",
-   "reason": "Reference canopy is dense yellow-green with hard per-pixel cutout and hides the rock behind it; Kuluu canopy is darker, sparser and smooth, the lower canopy is missing and the rock shows. Distant canopies at 48-62 yalms also show bare branches in Kuluu.",
+   "evidence": "docs/zone-cutout-foliage-paired-implement-084c-w744-20261226.json",
    "identity": "november"
   },
   {
