@@ -1621,12 +1621,13 @@
    "owner_bead": "kuluu-next-f6s0.18.11.17",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-27 (survey-b64a)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "none: no event of the pinned build executes the opcode"
    },
-   "evidence": "docs/event-delivery-clock-readiness-providers-20261220.md"
+   "evidence": "scripts/event_dat_opcode_scan.py; kuluu-next-f6s0.18.11.17 notes 2026-12-27",
+   "reason": "No event file of game 30261102_0 executes opcode 0xB2 with mode 0 or 1. The scan walked 217,392 entries in 334 files with no hit. 51 walks were cut short; in their blocks each unreached b2 00 or b2 01 byte pair is the jump target of a decoded IF instruction. The zone 9 lead is also an IF target (0x01b2)."
   },
   {
    "family": "npc",
