@@ -1,5 +1,5 @@
-//! Auto-target: select an attacking monster when the player has no target, and
-//! re-engage after the main target dies.
+//! Auto-target: select an attacking monster or the own character when the player
+//! has no target, and re-engage after the main target dies.
 
 use bevy::prelude::{Local, Res, ResMut, Resource};
 use kuluu_render::{EventLog, InputMode, SceneState, Target};
@@ -155,6 +155,60 @@ pub fn auto_target_attacker_system(
         }
         target.id = Some(actor_id);
         return;
+    }
+}
+
+/// The one owner of the self target of a use: an accepted self-directed item,
+/// spell or ability makes the own character the main target when none is set.
+/// The write waits for the server's start receipt, so a refused use sets none.
+/// An item and a spell start before they finish; most job abilities only finish
+/// (docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json,
+/// docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json).
+pub fn self_use_target_system(
+    events: Res<EventLog>,
+    state: Res<SceneState>,
+    mut target: ResMut<Target>,
+    mut cursor: Local<u64>,
+) {
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    let start = (*cursor).max(first);
+    *cursor = total;
+
+    if target.id.is_some() {
+        return;
+    }
+    let Some(self_id) = state.snapshot.self_char_id else {
+        return;
+    };
+    let used_on_self = (start..total).any(|g| {
+        matches!(
+            &events.recent[(g - first) as usize],
+            ViewerEvent::ActionStarted {
+                actor_id,
+                target_id: Some(victim),
+                action_kind,
+                action_id,
+                ..
+            } if *actor_id == self_id && *victim == self_id && starts_use(*action_kind, *action_id)
+        )
+    });
+    if used_on_self {
+        target.id = Some(self_id);
+    }
+}
+
+/// Whether a 0x028 category is where an item, spell or ability use begins. An
+/// interrupt reuses the start category with its own FourCC.
+fn starts_use(action_kind: u8, action_id: u32) -> bool {
+    use ffxi_proto::melee::*;
+    match action_kind {
+        ffxi_vocab::magic::CATEGORY_MAGIC_START | CATEGORY_ITEM_START | CATEGORY_ABILITY_START => {
+            !ffxi_vocab::magic::magic_start_routine(action_id)
+                .is_some_and(|routine| routine.interrupt)
+        }
+        CATEGORY_ABILITY_FINISH | CATEGORY_DANCE_FINISH | CATEGORY_RUN_FINISH => true,
+        _ => false,
     }
 }
 
@@ -532,5 +586,66 @@ mod tests {
         app.world_mut().resource_mut::<Target>().id = None;
         app.update();
         assert!(app.world().resource::<Target>().id.is_none());
+    }
+
+    fn use_app() -> bevy::prelude::App {
+        let mut app = attacker_app();
+        app.add_systems(bevy::prelude::Update, self_use_target_system);
+        app
+    }
+
+    fn use_action(app: &mut bevy::prelude::App, actor: u32, victim: u32, kind: u8, id: u32) {
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ActionStarted {
+                actor_id: actor,
+                action_id: id,
+                action_kind: kind,
+                target_id: Some(victim),
+                result: None,
+                animation: None,
+                outcome: None,
+                first_value: None,
+                first_resolution: None,
+            });
+        app.update();
+    }
+
+    #[test]
+    fn an_accepted_self_use_sets_the_own_character() {
+        use ffxi_proto::melee::*;
+        for (kind, id) in [
+            (ffxi_vocab::magic::CATEGORY_MAGIC_START, four_cc(b"cawh")),
+            (CATEGORY_ITEM_START, four_cc(b"cait")),
+            (CATEGORY_ABILITY_FINISH, 0),
+        ] {
+            let mut app = use_app();
+            use_action(&mut app, SELF, SELF, kind, id);
+            assert_eq!(
+                app.world().resource::<Target>().id,
+                Some(SELF),
+                "category {kind}"
+            );
+        }
+    }
+
+    #[test]
+    fn other_actions_and_an_earlier_target_leave_the_slot_alone() {
+        use ffxi_proto::melee::*;
+        let magic = ffxi_vocab::magic::CATEGORY_MAGIC_START;
+        let mut app = use_app();
+        use_action(&mut app, SELF, SELF, magic, four_cc(b"spwh"));
+        use_action(&mut app, SELF, SELF, CATEGORY_MAGIC_FINISH, 0);
+        use_action(&mut app, SELF, MOB_A, CATEGORY_ABILITY_FINISH, 0);
+        use_action(&mut app, MOB_A, MOB_A, CATEGORY_ABILITY_FINISH, 0);
+        assert!(app.world().resource::<Target>().id.is_none());
+
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_B);
+        use_action(&mut app, SELF, SELF, CATEGORY_ABILITY_FINISH, 0);
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_B));
+    }
+
+    fn four_cc(tag: &[u8; 4]) -> u32 {
+        u32::from_le_bytes(*tag)
     }
 }
