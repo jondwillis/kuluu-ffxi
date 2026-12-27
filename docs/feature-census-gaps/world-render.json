@@ -5104,7 +5104,7 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
-   "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
+   "reachability": "Zone 236 !pos -40 9 -77.3 while the airship is docked at night (w48: Vana 1:10); five frames on both clients."
   },
   {
    "family": "world-render",
@@ -5116,6 +5116,15 @@
    "residual_of": "world-render: Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
    "reachability": "Two --timing clients, !addallmounts, /mount <name> (restore chars.keyitems), burst_capture.py 15 s, fold frame differences for the period",
    "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.222",
+   "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
+   "reachability": "Zone 238 !pos -39.996 -7.64 244.035, night, three paired frames"
   }
  ]
 }

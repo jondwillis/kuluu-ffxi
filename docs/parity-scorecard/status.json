@@ -1484,6 +1484,14 @@
   },
   {
    "family": "status",
+   "scenario": "Ionis guard Fleuricette events 1200 and 1201: guidance, menu, fee, refusal, coalition lines, Bayld debit, effect icon and end options (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
    "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
    "status": "matched",
    "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Petro Eyes petrification. Both clients keep the idle pose moving with no tint, own and remote view.",

@@ -1902,7 +1902,8 @@
    "status": "matched",
    "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444 (pair-f444-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; Zi'Tah ???, gfMask 33554431 plus key item 2895: 'Proffer which item?' bottom-left untitled 3-row window with scroll bar, None of these./Wepwawet's tooth./Lydia's vine. (g7.png). Commence battle? prompt and refusal reopen were not re-run on this build; the row's earlier text match stands. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Re-run 2026-12-27 (survey-b64a-w49): 'refusal' is No at Commence battle?, which reopens the list on both; a server refusal reply ends the event (separate row)."
   },
   {
    "family": "content",
@@ -3803,6 +3804,30 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json sections adoulin-forri-pages, adoulin-dhole-augmentation; artifacts/survey-b64a-w55/",
    "identity": "survey-b64a-w55-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? accepted offer packet order (c2s 0x05B level at the row pick, key item at Yes, end option 1) and No at Commence battle? sends nothing (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss names Quetzalcoatl and Mireu, counts and order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Smoldering Lamp chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
   }
  ]
 }

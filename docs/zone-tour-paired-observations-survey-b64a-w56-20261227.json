@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w56",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "app": "build/reference-november, baseline profile, --timing"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "profile": "--menu-profile baseline --timing"
+ },
+ "setup": "Shared server, Shadecheck (reference) and Shadenative (Kuluu), both GM hidden and in god mode, both toggled off at the end. Per zone: !pos, 15 s, same-place setPos with heading 0, 10 s, paired capture. Script build from docs/runsheet-scripts/zone-sample-survey-b64a-w51.jsonl (artifacts/survey-b64a-w56/gen.py).",
+ "cases": {
+  "zone_sample": {
+   "bead": "kuluu-next-f6s0.73",
+   "matched_zones": [
+    193,
+    174,
+    115,
+    27,
+    243,
+    61,
+    125,
+    90,
+    123,
+    171,
+    130,
+    268,
+    177,
+    16,
+    24,
+    26,
+    50,
+    51,
+    68,
+    80,
+    81,
+    15,
+    256,
+    45,
+    261,
+    260,
+    288
+   ],
+   "visited": 30,
+   "compared": [
+    "area line",
+    "server weather",
+    "sky and weather in the frame",
+    "arrival frame"
+   ],
+   "not_compared": [
+    "music: no sound log on the reference app"
+   ],
+   "notes": [
+    "177: server weather 3 on both; the drawn weather number read 1 on the reference and 3 on Kuluu; frames identical.",
+    "260: surf is animated; five paired frames show the same wave cycle at different phases.",
+    "061, 080, 081, 125 and others: Kuluu content sits 4 to 12 px lower at 720p; within tolerance."
+   ],
+   "zone_236_lamps": {
+    "result": "different",
+    "bead": "kuluu-next-fk50.220",
+    "pose": "!pos 142.002 4.969 -2.008 236",
+    "vana": "0:08-1:03",
+    "floor_crop": [
+     100,
+     450,
+     300,
+     600
+    ],
+    "reference_rgb": [
+     124,
+     89,
+     34
+    ],
+    "kuluu_rgb": [
+     77,
+     64,
+     45
+    ],
+    "frames": "artifacts/survey-b64a-w56/zones/t1..t4, u1, u2"
+   },
+   "zone_258_camera": {
+    "result": "different",
+    "bead": "kuluu-next-fk50.221",
+    "pose": "!pos -267 -5 -380 258",
+    "reference_pitch_after_zone": -0.331,
+    "reference_pitch_after_setpos": 0.138,
+    "kuluu_pitch": 0.359,
+    "player_height_both": 5.768,
+    "frames": "artifacts/survey-b64a-w56/zones/s2580..s2582"
+   },
+   "zone_238_shadow": {
+    "result": "not scored, one frame pair",
+    "bead": "kuluu-next-fk50.222"
+   }
+  },
+  "port_bastok_door_lamps": {
+   "bead": "kuluu-next-fk50.219",
+   "result": "not scored",
+   "pose": "!pos -40 9 -77.3 236",
+   "finding": "The hall and door of the survey-b64a-w48 frames belong to a docked airship. At Vana 0:36 and 1:06 it was leaving; at 1:25, 1:45 and 1:52 both clients show the character in the water with no hall. The five frames per client therefore do not show the lamps.",
+   "next_check": "Run with the airship docked, at night: w48 saw it docked at Vana 1:10. Read the dock window first (python3 scripts/vana_time.py airship bastok on a local server, or watch for the arrival).",
+   "frames": "artifacts/survey-b64a-w56/zones/door0..door4"
+  }
+ }
+}
