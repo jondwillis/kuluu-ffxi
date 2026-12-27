@@ -4587,12 +4587,15 @@
    "owner_bead": "kuluu-next-dr9d",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json"
+   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json",
+   "scorecard_rows": [
+    "world-render: Textures with IMGINFO flag 0x81: costume models 1 and 417 draw with the same colour and transparency"
+   ]
   },
   {
    "family": "world-render",

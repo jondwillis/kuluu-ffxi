@@ -12033,6 +12033,14 @@
    "bead": "kuluu-next-ctw2.3.1.5",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Textures with IMGINFO flag 0x81: costume models 1 and 417 draw with the same colour and transparency",
+   "status": "matched",
+   "reason": "Both clients draw costume models 1 and 417 with the same colour and alpha edges from the default rear camera. No installed Img chunk carries flag 0x80.",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/cosz.png, artifacts/survey-b64a-w27/m417.png",
+   "identity": "survey-b64a-w27-176b6a6db"
   }
  ]
 }

@@ -175,11 +175,14 @@
    "owner_bead": "kuluu-next-zdd.29.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "menus-level-2: Magic Auto-sort: White Magic order from Aquaveil and Phalanx through the Bar and En spells, and focus on the first row after Yes"
+   ]
   },
   {
    "family": "menus-level-2",
