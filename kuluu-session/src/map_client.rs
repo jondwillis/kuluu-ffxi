@@ -52,6 +52,8 @@ pub struct MapClient {
     /// login resend task.
     heard: std::sync::Arc<std::sync::atomic::AtomicBool>,
     login_retry: Option<tokio::task::JoinHandle<()>>,
+    /// When the current connection started to wait for its login answer.
+    login_wait_from: Option<std::time::Instant>,
 }
 
 impl Drop for MapClient {
@@ -115,6 +117,7 @@ impl MapClient {
             socket: std::sync::Arc::new(socket),
             heard: Default::default(),
             login_retry: None,
+            login_wait_from: None,
             server,
             blowfish,
             decompress_table,
@@ -240,6 +243,12 @@ impl MapClient {
         self.heard.load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// Time since the current connection sent its login; zero before one.
+    pub fn login_wait(&self) -> std::time::Duration {
+        self.login_wait_from
+            .map_or(std::time::Duration::ZERO, |from| from.elapsed())
+    }
+
     /// Resend the login datagram with the retry word at 1 every `period`, at
     /// most `resends` times, and stop at the first datagram that decodes.
     ///
@@ -261,6 +270,7 @@ impl MapClient {
         let socket = self.socket.clone();
         let heard = self.heard.clone();
         let server = self.server;
+        self.login_wait_from = Some(std::time::Instant::now());
         if let Some(old) = self.login_retry.take() {
             old.abort();
         }
@@ -1182,6 +1192,10 @@ mod tests {
             .unwrap();
         peer.send_encrypted(&[], 1, 0).await.unwrap();
         assert!(!client.login_answered());
+        assert!(
+            client.login_wait() >= period * 2,
+            "the wait runs from the send"
+        );
         client.recv_decrypted().await.unwrap();
         assert!(client.login_answered());
         // Drain anything already in flight, then expect silence.
