@@ -4440,8 +4440,8 @@ pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> S
 }
 
 /// "2026, Dec. 2 12:42:31": year, abbreviated month, day, then the time with
-/// an unpadded hour. Only "Nov." and "Dec." are observed; the other
-/// abbreviations follow their pattern.
+/// an unpadded hour. A paired trial of the linkshell message date showed these
+/// month abbreviations; "May" takes no period.
 pub(crate) fn earth_time_string(t: &chrono::NaiveDateTime) -> String {
     use chrono::{Datelike, Timelike};
     const MONTHS: [&str; 12] = [

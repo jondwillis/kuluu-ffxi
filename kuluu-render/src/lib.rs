@@ -779,6 +779,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             scheduler_runtime::ServerActorRoutinePlugin,
             scheduler_runtime::SynthesisEffectPlugin,
             scheduler_runtime::NpcTurnRoutinePlugin,
+            scheduler_runtime::WorkRoutinePlugin,
             scheduler_runtime::ZoneAmbientRoutinePlugin,
             scheduler_runtime::GeoIndiAuraPlugin,
         ));

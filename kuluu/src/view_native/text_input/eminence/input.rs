@@ -15,6 +15,10 @@
 //! (docs/roe-claim-remove-paired-implement-084c-w737-20261226.json). Escape on
 //! the prompt closes only the prompt, and a second Escape closes the detail and
 //! leaves the list open.
+//! Yes to `Remove objective?` on an objective with progress sends nothing yet:
+//! the prompt asks again that the progress will be reset, with the cursor on
+//! No, and only its Yes removes. No and Escape on that second question close
+//! the prompt as on the first; the reference was not observed there.
 //! The Vana'Bout detail follows the same levels (`vanabout_removal`).
 //!
 //! Numpad minus turns a detail with a second description page, with the prompt
@@ -182,6 +186,25 @@ pub(super) fn apply_actions(
         let Some(question) = target.prompt else {
             continue;
         };
+        let resets_progress = question == DetailQuestion::Remove
+            && MenuRowId(action.action.0) == YES
+            && objectives
+                .0
+                .get(target.id)
+                .zip(scene.as_deref())
+                .is_some_and(|(objective, scene)| {
+                    matches!(
+                        ObjectiveStatus::of(&scene.snapshot, objective),
+                        ObjectiveStatus::Current { count, .. } if count > 0
+                    )
+                });
+        if resets_progress {
+            target.prompt = Some(DetailQuestion::Reset);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = default_cursor(DetailQuestion::Reset);
+            }
+            continue;
+        }
         let sent = match MenuRowId(action.action.0) {
             YES => match request(question, target.id) {
                 Some(request) => {
@@ -196,7 +219,10 @@ pub(super) fn apply_actions(
         target.prompt = None;
         stack.pop();
         if sent {
-            if matches!(question, DetailQuestion::Remove | DetailQuestion::Claim) {
+            if matches!(
+                question,
+                DetailQuestion::Remove | DetailQuestion::Reset | DetailQuestion::Claim
+            ) {
                 open.target = None;
             }
             open.locked_at = Some(arrivals);

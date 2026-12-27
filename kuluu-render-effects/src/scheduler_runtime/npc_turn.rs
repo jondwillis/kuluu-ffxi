@@ -240,7 +240,7 @@ pub fn dispatch_self_turn_routines(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     #[test]
@@ -273,7 +273,7 @@ mod tests {
         assert_eq!(turn(64, true), None);
     }
 
-    fn npc() -> kuluu_snapshot::Entity {
+    pub(in crate::scheduler_runtime) fn npc() -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
             id: 7,
             act_index: 7,

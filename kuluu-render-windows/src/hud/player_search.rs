@@ -42,8 +42,10 @@ pub use kuluu_render_ui::menu_nav::{
     ListFocus, MuteRemoval, SearchResultsFocus, ZoneListFocus, AREA_VISIBLE_ROWS,
 };
 
-/// The help line while the area list is open.
+/// The help line of the area list's Current Area row, its region rows and a zone list.
 pub const AREA_HELP: &str = "Select area to search.";
+const CURRENT_REGION_HELP: &str = "Search current region.";
+const ALL_AREAS_HELP: &str = "Search all areas.";
 /// Help-bar title over an area choice: the map's area picker, and the
 /// Monstrosity list after a search.
 pub const SEARCH_BY_AREA_TITLE: &str = "Search by Area";
@@ -249,6 +251,35 @@ pub fn holds_results_level(stack: &kuluu_render_ui::input_mode::MenuStack) -> bo
 /// True while the Search level is on top with its area list open.
 pub fn area_list_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_area.is_some())
+}
+
+/// The help line of row `cursor` in a list that opens with the scope rows
+/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
+/// `monstrosity_rows`).
+pub fn scope_help(cursor: usize) -> &'static str {
+    match SearchArea::ROWS.get(cursor) {
+        Some(SearchArea::CurrentRegion) => CURRENT_REGION_HELP,
+        Some(SearchArea::AllAreas) => ALL_AREAS_HELP,
+        Some(SearchArea::CurrentArea) | None => AREA_HELP,
+    }
+}
+
+/// The help line while the area list is open: the cursor row's, and a zone list's own.
+pub fn area_help(mode: &InputMode) -> &'static str {
+    search_stack(mode)
+        .filter(|stack| stack.search_zones.is_none())
+        .and_then(|stack| stack.search_area)
+        .map_or(AREA_HELP, |focus| scope_help(focus.cursor))
+}
+
+/// True while a list opened from the Search rows takes the keys beside them. Those rows then
+/// keep their cursor and give up the pointer.
+pub fn child_list_open(stack: &kuluu_render_ui::input_mode::MenuStack) -> bool {
+    stack.search_area.is_some()
+        || stack.search_pick.is_some()
+        || stack
+            .search_results
+            .is_some_and(|focus| focus.removal.is_some())
 }
 
 /// True while the Search level is on top with its results window open.
@@ -648,9 +679,9 @@ fn update_remove_question(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPromp
 }
 
 #[derive(Component)]
-struct AreaList;
+pub(super) struct AreaList;
 
-fn spawn_area_list(mut commands: Commands) {
+pub(super) fn spawn_area_list(mut commands: Commands) {
     let (list, node, fill, border) = menu_list::frame();
     commands
         .spawn((
@@ -724,7 +755,7 @@ fn area_list(
     })
 }
 
-fn update_area_list(
+pub(super) fn update_area_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
@@ -1416,6 +1447,28 @@ mod tests {
         assert_eq!(read(&row), (RowMark::Seeking, 0b0110));
         row.anonymous = true;
         assert_eq!(read(&row), (RowMark::Hidden, 0b0110));
+    }
+
+    #[test]
+    fn the_area_list_help_follows_its_cursor_row() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        let help = |stack: &MenuStack| area_help(&InputMode::Menu(stack.clone()));
+        for (cursor, want) in [
+            (0, AREA_HELP),
+            (1, "Search current region."),
+            (2, "Search all areas."),
+            (3, AREA_HELP),
+        ] {
+            stack.search_area = Some(ListFocus { cursor, top: 0 });
+            assert_eq!(help(&stack), want, "row {cursor}");
+        }
+        stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
+        stack.search_zones = Some(ZoneListFocus {
+            region: 0,
+            list: ListFocus { cursor: 2, top: 0 },
+        });
+        assert_eq!(help(&stack), AREA_HELP);
     }
 
     #[test]

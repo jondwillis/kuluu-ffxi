@@ -499,7 +499,6 @@
     "kuluu-render-windows/src/hud/check_view.rs": 1,
     "kuluu-render-windows/src/hud/delivery.rs": 1,
     "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
-    "kuluu-render-windows/src/hud/event_item_help.rs": 1,
     "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
     "kuluu-render-windows/src/hud/synthesis.rs": 1
    }

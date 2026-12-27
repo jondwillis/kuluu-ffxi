@@ -2386,8 +2386,10 @@ pub(super) fn update_main_menu(
     title_rules.show(view.kind, want_title.is_empty());
 
     // A retained parent list keeps its cursor colour and gives the pointer
-    // to the page drawn over it.
-    let focused = takes_input && stack.current().is_some_and(|level| level.kind == view.kind);
+    // to the page or list drawn over it.
+    let focused = takes_input
+        && stack.current().is_some_and(|level| level.kind == view.kind)
+        && !(view.kind == MenuKind::Search && super::player_search::child_list_open(stack));
     let mut want = MenuList {
         focused,
         ..default()
@@ -3227,6 +3229,44 @@ mod tests {
         menu_list::probe::add_draw(&mut app);
         app.update();
         app
+    }
+
+    #[test]
+    fn one_list_owns_the_pointer_while_a_search_child_list_is_open() {
+        use crate::hud::player_search::{spawn_area_list, update_area_list};
+        use kuluu_render_ui::menu_nav::ListFocus;
+
+        let mut app = root_menu_app(0);
+        app.add_systems(PostStartup, spawn_area_list);
+        app.add_systems(Update, update_area_list.before(menu_list::MenuListSet));
+        app.world_mut().run_schedule(PostStartup);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        let focused = |app: &mut App| {
+            let world = app.world_mut();
+            world
+                .query::<(&MenuList, Has<MainMenuPane>)>()
+                .iter(world)
+                .filter(|(list, _)| list.focused)
+                .map(|(_, main)| main)
+                .collect::<Vec<_>>()
+        };
+
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        assert_eq!(focused(&mut app), [true], "the Search rows alone");
+
+        for cursor in [0, 2, 1] {
+            stack.search_area = Some(ListFocus { cursor, top: 0 });
+            app.insert_resource(InputMode::Menu(stack.clone()));
+            app.update();
+            assert_eq!(focused(&mut app), [false], "only the area list");
+        }
+
+        stack.search_area = None;
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(focused(&mut app), [true]);
     }
 
     /// The menu and the log windows build and update in a composition that
