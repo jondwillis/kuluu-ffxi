@@ -13048,6 +13048,43 @@ fn event_speech_colours_a_plural_item_name() {
     assert_eq!(joined, text);
 }
 
+/// The prize menu's parameters list the plain powder before its II and III, and
+/// the confirm line keeps the suffix of the chosen one in the name's span.
+#[test]
+fn event_speech_chat_line_colours_a_suffixed_item_name_whole() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    for (chosen, name) in [
+        (5724, "pinches of pungent powder"),
+        (6535, "pinches of pungent powder II"),
+        (6537, "pinches of pungent powder III"),
+    ] {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let dialog = crate::state::DialogState {
+            prompt: Some(format!("Purchase 12 {name} for 10 points?")),
+            npc_name: Some("Erudite Moogle".into()),
+            nums: vec![5724, 10, 6535, 10, 6537, 10, chosen, 10, 12],
+            ..Default::default()
+        };
+        emit_event_speech_to_chat(&tx, &dialog, &items);
+        let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+            panic!("the speech logs a chat line");
+        };
+        let green: Vec<&str> = line
+            .spans
+            .iter()
+            .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(green, [name]);
+        let joined: String = line.spans.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(joined, line.text);
+    }
+}
+
 /// Azette's license line: the key item is the one coloured span, and the
 /// zero parameters around it colour nothing.
 #[test]

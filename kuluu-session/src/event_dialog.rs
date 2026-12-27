@@ -4867,9 +4867,15 @@ fn resolve_item_number(text: String, params: &[i32]) -> String {
     out
 }
 
-/// True when `before` ends at a line start or after sentence punctuation.
+/// True when `before` ends at a line start or after sentence punctuation. An
+/// ellipsis that opens a line continues a sentence: the reference prints
+/// "...a serving of icecap rolanberry".
 fn at_sentence_start(before: &str) -> bool {
     let trimmed = before.trim_end_matches([' ', '\t']);
+    let line = trimmed.rsplit('\n').next().unwrap_or_default();
+    if line.starts_with("...") && line.chars().all(|c| c == '.') {
+        return false;
+    }
     trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
 }
 
@@ -10051,6 +10057,30 @@ pub(crate) mod tests {
         assert_eq!(
             line("It's {ItemArticle:0} {Item:0}."),
             "It's an adventurer coupon."
+        );
+    }
+
+    /// Fellow quest topic 2 opens its line with an ellipsis, then an article
+    /// slot: zone 231 entry 14089.
+    #[test]
+    fn item_article_after_a_leading_ellipsis_stays_lower_case() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let strings = load_strings(Some(&root), 231).expect("zone 231 dialog");
+        let items = ItemWording::new(Some(root));
+        let icecap_rolanberry = 4556;
+        let text = strings.text(14089).expect("entry");
+        let line = substitute_entity_names(text, &[icecap_rolanberry; 16], &items);
+        assert!(
+            line.starts_with("...a serving of icecap rolanberry, "),
+            "{line:?}"
         );
     }
 
