@@ -120,6 +120,17 @@
   "Kuluu 0.9 to 1.0": "low, trace not on this host",
   "mount, ride flags, teleport": "medium to low, static only"
  },
+ "implemented": {
+  "by": "implement-d433-w207, 2026-12-27",
+  "owner": "FirstPersonEyeFollow in kuluu-render-world/src/camera.rs; unit tests only, no paired run",
+  "assumptions": [
+   "Ride flag: stage 1 is off while the player is in a lift shaft (ZoneElevators::in_shaft). Ships and other ride states are not covered.",
+   "Mounted riders use the same two stages. Not observed.",
+   "A frame longer than 1.1 reference frames is split into reference-frame steps with the player position interpolated, so 15 FPS follows the 30 FPS path. The reference at 15 FPS was not observed.",
+   "Stage 1 runs in third person too, so an entry on the run starts from a trailing body. Kuluu still draws the third-person body at the player position.",
+   "snap_to_anchor lands the view once, on its rise: first person does not clear the flag."
+  ]
+ },
  "reason_class": "needs-fix",
  "script": "docs/first-person-eye-trail-rule-implement-d433-w206-20261227.py"
 }
