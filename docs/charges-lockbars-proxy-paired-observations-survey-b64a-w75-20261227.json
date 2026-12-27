@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w75",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "app": "build/reference-november, baseline profile, --timing"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "profile": "--menu-profile baseline --timing"
+ },
+ "setup": "Shared xi-trial, zone 234. Surveyfour (reference, charid 15) and Surveyfoun (Kuluu, charid 16). Jobs by !changejob. Recast time injected on both in one GM line: !exec player:addRecast(2,id,s) GetPlayerByName('Surveyfoun'):addRecast(2,id,s); xi.recast.ABILITY is 2. SCH job point gift staged as char_job_points jobid 20 spent 550, COR and BST merits as char_merit 1410 and 902 upgrades 5, while logged out.",
+ "cases": {
+  "charge_times": {
+   "bead": "kuluu-next-zdd.29.65.1",
+   "S1_sch99_plain": "Three samples after addRecast 196: Charge 1 both, Next reference/Kuluu 0:48/0:47, 0:39/0:38, 0:28/0:28. Matched.",
+   "S2_sch99_job_points": "550-point gift, one Penury (server remaining 32 s, per 33). addRecast 116: reference Charge 1 Next 0:09, Kuluu Charge 2 Next 0:11. Different.",
+   "C1_cor99_plain": "addRecast 100: reference Charge 0 Next 0:33, shots enabled; Kuluu Next 1:32, no Charge row, other shots grey. fec83f0f7 predates the zdd.143 fix.",
+   "C2_cor75_merits": "addRecast 70: reference Charge 0 Next 0:13 (per 50), Kuluu Next 1:02. Different (Calc2 -20).",
+   "B1_bst75_merits": "HareFamiliar, addRecast 40: reference Charge 1 Next 0:13 (per 20), Wild Carrot grey; Kuluu Next 0:32, all moves grey. Different (Calc2 -30).",
+   "B2_bst_sub": "WAR99/BST49: the reference draws Charge 2 Next 0:25 (per 30). The static reading predicted no Charge row; that is wrong. Kuluu fec83f0f7 has no Charge row and predates zdd.143.",
+   "C3_cor_job_points": "not run: the server takes the COR gift off the timer and sends Calc2 0, so the client path is C1.",
+   "golden": "none: neither side exposes the recast box text; recasts.abilities only reads remaining seconds.",
+   "evidence": "artifacts/survey-b64a-w75/charge/ (s1f s1g s1h s2c c1b c2 b1b b2)",
+   "bugs": [
+    "kuluu-next-zdd.153",
+    "kuluu-next-zdd.143"
+   ]
+  }
+ }
+}
