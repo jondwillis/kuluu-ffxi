@@ -27,6 +27,16 @@
    "not_covered": "Sound of the flash; flash duration (host loaded); fishing rod (needs a local fishing server).",
    "golden": "docs/trial-goldens/weapon-effect-observer.json (config value only)",
    "evidence": "artifacts/survey-b64a-w61/weapon-effect/"
+  },
+  "festive_moogle": {
+   "bead": "kuluu-next-f6s0.27.28",
+   "fixture": "Port San d'Oria (232). !additem 8714 and [GUILD]currentGuild=2 on both; both target Festive Moogle 17727622 and trade one red Pell (reference: reference_trade.py; Kuluu: Commands > Trade).",
+   "steps": "Enter to the category query; Items; all rows of page 1; Next page; all rows of page 2; pick Duskslit stone +1; No; None; Nothing.",
+   "reference": "Category query Nothing/Equipment/Items. Page 1: None, five seal and crest rows (40), five IV rows Rala visage to Yorcia visage (1), Next page. Page 2: None, Ra'Kaznar visage IV, five Eudaemon rows, four slit stone +1 rows (12), Previous page. Item card, confirm line, Well, are you? with No as default; No returns to the same page and row; None returns to the category; Nothing prints the Pell-returned line.",
+   "kuluu": "Same rows, counts, order, lines, default and return. The item card wraps the description onto one more line (owned font); within tolerance.",
+   "verdict": "same",
+   "inventory_after": "one red Pell each",
+   "not_covered": "No current guild and a second guild value; a granted item (would consume the Pell)."
   }
  }
 }
