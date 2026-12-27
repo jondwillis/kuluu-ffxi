@@ -2666,6 +2666,24 @@
    "bead": "kuluu-next-oloio",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
+   "status": "unverified",
+   "reason": "Static reading: the reference shows the number, released by routine dcnt; Kuluu shows none. No paired trial yet.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a drain and of recovery on the player: fill, trail colour and rest height",
+   "status": "unverified",
+   "reason": "Static reading: blue fill with a red trail at damage height, darker blue for the player's own drain and recovery; Kuluu draws one blue, a blue trail and a lower rest height. No paired trial yet.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
+   "identity": "november"
   }
  ]
 }
