@@ -405,11 +405,15 @@
    "owner_bead": "kuluu-next-f6s0.30.19",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
-   }
+   },
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json",
+   "scorecard_rows": [
+    "movement: Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50"
+   ]
   },
   {
    "family": "movement",
