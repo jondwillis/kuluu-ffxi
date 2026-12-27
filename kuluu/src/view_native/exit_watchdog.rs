@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn a_despawned_primary_window_keeps_its_handle() {
         #[derive(Component, Clone)]
-        struct Handle(Arc<()>);
+        struct Handle(#[expect(dead_code, reason = "only its share count is read")] Arc<()>);
 
         let share = Arc::new(());
         let mut app = App::new();
