@@ -10,6 +10,11 @@ pub const SCALE_COUNT: usize = 4;
 /// nullIf0xFF).
 pub const CIB_UNSET: u8 = 0xFF;
 
+/// The name of the Info-kind chunk that a mount DAT carries for its rider. It is not an Info: the
+/// reference copies it to the mount's rider fields and never merges it into the Info fields
+/// (FFXiMain.dll 30261102_0, VA 0x100CF311).
+pub const MOUNT_CHUNK_NAME: [u8; 4] = *b"moun";
+
 /// The movement byte of the Cib Info chunk (vekien/xi-model-viewer ui/js/dat/inspect.js
 /// MOVEMENT_TYPE). A byte outside the table is kept as `Unknown` so it stays distinguishable
 /// from a shipped `CIB_UNSET`.
@@ -207,10 +212,11 @@ impl Cib {
     /// takes the value of the first chunk that sets it
     /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
     /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
-    /// is skipped. `None` without any Info chunk.
+    /// is skipped, and so is a [`MOUNT_CHUNK_NAME`] chunk. `None` without any Info chunk.
     pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
         let mut chunks = chunks
             .into_iter()
+            .filter(|&(name, _)| name != MOUNT_CHUNK_NAME)
             .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
         let (name, first) = chunks.next()?;
         let mut merged = *first;
@@ -283,6 +289,31 @@ impl Cib {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Mounts 12, 24 and 36 keep `moun` before `info`. Read as an Info, its bytes give the
+    /// model a scale of 2 to 5 percent, and the mount cannot be seen.
+    #[test]
+    fn shipped_mount_dats_read_their_info_past_the_moun_chunk() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        const FIRST_MOUNT_DAT: u32 = 0x1_9131;
+        let dir = |mount_id: u32| {
+            let loc = root.resolve(FIRST_MOUNT_DAT + mount_id - 1).unwrap();
+            crate::resource_dir::ResourceDir::from_bytes(
+                std::fs::read(loc.path_under(&root)).unwrap(),
+            )
+        };
+        for (mount_id, percent) in [(12, 100), (13, 50), (24, 115), (32, 85), (36, 65), (37, 85)] {
+            let dir = dir(mount_id);
+            let cib = dir.merged_cib().unwrap();
+            assert_eq!(
+                cib.scale_factor(0),
+                percent as f32 / 100.0,
+                "mount {mount_id}"
+            );
+        }
+    }
 
     #[test]
     fn parses_all_fields() {
