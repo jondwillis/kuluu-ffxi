@@ -5110,12 +5110,11 @@
   {
    "family": "npc",
    "scenario": "Zone 243 event 10188: the player character kneels at Kam'lanaut's prompts",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu player stood: the stop of camera routine j106 cleared the sha0 kneel. Fixed in code, paired frame pending.",
+   "status": "matched",
+   "reason": "Fresh pair: both kneel (sm0, sm1) and stand (sm2) on the same key; frames match.",
    "bead": "kuluu-next-kpagi",
-   "evidence": "artifacts/implement-d433-w170/wxysh/adv11_ref.png, adv11_kuluu.png",
-   "identity": "d433-w170-eef1af17b"
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
   },
   {
    "family": "npc",
@@ -5179,6 +5178,16 @@
    "bead": "kuluu-next-zdd.34",
    "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/hp/s.jpg",
    "identity": "084c-w750-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 233 event 61: the player's walk in uses the walk clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the run clip for 2 s of the event walk; the reference draws the walk clip throughout.",
+   "bead": "kuluu-next-rk6au",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
   }
  ]
 }

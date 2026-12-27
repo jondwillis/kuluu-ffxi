@@ -414,6 +414,26 @@
    "bead": "kuluu-next-wws.1",
    "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
    "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "H with a command menu, main menu or list open and a mob targeted toggles lock-on",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference toggles the lock in every case, engaged or not; Kuluu does nothing while a menu is open.",
+   "bead": "kuluu-next-d315r",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
+  },
+  {
+   "family": "camera",
+   "scenario": "H with the main menu open and no target starts resting",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference rests (status 33) with the menu open; Kuluu does nothing.",
+   "bead": "kuluu-next-d315r",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
   }
  ]
 }
