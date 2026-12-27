@@ -334,7 +334,7 @@ fn map_mode() -> kuluu_render_ui::input_mode::InputMode {
 }
 
 #[test]
-fn ninja_widens_the_monster_range_and_fades_from_half_range() {
+fn ninja_widens_the_monster_range_and_fades_out_at_its_edge() {
     let (mut world, _) = fixture();
     add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X * 30.0);
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X * 30.0);
@@ -356,10 +356,42 @@ fn ninja_widens_the_monster_range_and_fades_from_half_range() {
         sub_level: 0,
     });
     assert_eq!((gate.range, gate.scale, gate.enabled), (36.0, 1.0, false));
-    assert_eq!(radar_opacity_within(18.0, 36.0), Some(1.0));
-    assert!(radar_opacity_within(27.0, 36.0).unwrap() < 1.0);
-    assert!((radar_opacity_within(36.0, 36.0).unwrap() - RADAR_EDGE_OPACITY).abs() < EPSILON);
+    assert_eq!(radar_opacity_within(22.0, 36.0), Some(1.0));
+    assert!(radar_opacity_within(36.0, 36.0).unwrap().abs() < EPSILON);
     assert_eq!(radar_opacity_within(36.5, 36.0), None);
+}
+
+/// The reference's monster dot as NIN, from its peak colour at each distance in yalms:
+/// about 0.7 at 26, 0.45 at 30 and 0.15 at 34.
+#[test]
+fn ninja_monster_dot_opacity_follows_the_reference_readings() {
+    const TOLERANCE: f32 = 0.1;
+    let (mut world, _) = fixture();
+    let mob = add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs(&mut world, "NIN", false);
+    for (distance, expected) in [
+        (20.0, 1.0),
+        (26.0, 0.7),
+        (30.0, 0.45),
+        (34.0, 0.15),
+        (35.5, 0.0),
+    ] {
+        world.get_mut::<Transform>(mob).unwrap().translation = Vec3::X * distance;
+        world.run_system_once(update_compass_dots).unwrap();
+        let alpha = dot(&mut world, MOB_ID).expect("a dot in range").2.alpha();
+        assert!(
+            (alpha - expected * MOB_DOT_COLOR.alpha()).abs() <= TOLERANCE,
+            "{distance} yalm: {alpha}"
+        );
+    }
+}
+
+/// The THF range keeps the half-range fade until its reference curve is measured.
+#[test]
+fn unmeasured_monster_range_fades_to_half() {
+    assert_eq!(radar_opacity_within(14.4, MOB_RANGE_YALMS), Some(1.0));
+    let edge = radar_opacity_within(MOB_RANGE_YALMS, MOB_RANGE_YALMS).unwrap();
+    assert!((edge - RADAR_EDGE_OPACITY).abs() < EPSILON);
 }
 
 #[test]
