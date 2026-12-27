@@ -1,0 +1,6 @@
+# Survey survey-b64a-w6, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Trust Ascension staged (section A). Window navigation is by hand between the steps. See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.
+{"do": "chat", "line": "!inject synthetic/trust-ascension-points-0x08e.bin"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "A-injected", "out": "OUT", "expect_change": false}

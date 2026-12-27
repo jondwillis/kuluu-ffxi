@@ -4670,11 +4670,12 @@
    "family": "npc",
    "scenario": "Mog Garden event 2044 end: which NPC models remain drawn (Green Thumb Moogle, furrows)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Still differs on Kuluu d7bf330db, which contains 12eac7e02: after the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither.",
+   "reason_class": "intentional",
+   "reason": "After the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither, because doors and ships fill its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25).",
    "bead": "kuluu-next-f6s0.18.11.8.12",
    "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json other_differences; artifacts/implement-084c-w343/garden/; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
-   "identity": "084c-w343-d7bf330db"
+   "identity": "084c-w343-d7bf330db",
+   "intent": "reference-defect"
   },
   {
    "family": "npc",

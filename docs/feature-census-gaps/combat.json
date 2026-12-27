@@ -1204,7 +1204,25 @@
    "owner_bead": "kuluu-next-zm81.22",
    "priority": 3,
    "confidence": "exists",
+   "state": "scored 2026-12-26 (survey-b64a-w4)",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [
+    "combat: Own K.O. and Raise III: no second translucent standing figure during the fall, the corpse idle, the raise prompt or the get-up"
+   ],
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
    "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-w7r7.170",
+   "confidence": "likely",
+   "basis": "Kuluu 176b6a6db draws the columns; the reference frames of the same run show none, but its ground is flat and pale there and the cameras differ (artifacts/survey-b64a-w4/ko/).",
+   "reachability": "scripts/ko_revive_fixture.py with sendRaise(3), one camera, dark background, both clients.",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"

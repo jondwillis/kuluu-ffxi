@@ -1342,6 +1342,15 @@
    "bead": "kuluu-next-f6s0.27.17.1",
    "evidence": "artifacts/implement-084c-w667/st602b_kuluu.png, vorseal_kuluu.png vs rst1_ref.png, rst2_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "status",
+   "scenario": "Petrification status added without a mobskill action: idle motion continues and no tint, on the own character and as seen by another client",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): effect 7 active on both; the pose keeps moving on both. Mobskill petrification is not covered.",
+   "bead": "kuluu-next-f6s0.35.13",
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "identity": "november"
   }
  ]
 }

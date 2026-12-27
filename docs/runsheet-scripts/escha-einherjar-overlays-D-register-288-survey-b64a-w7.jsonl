@@ -1,0 +1,79 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 288, Register of Deeds 17957450 targeted by both. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "chat", "line": "!exec player:setLocalVar('rdS',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP0',458752)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP2',123)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP3',1053699)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP5',2)"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "D1: p4=0, expect 123 monsters, 7 notorious, boss count 3, Mireu 2"}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP4',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D1-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "D1-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D1-tallies", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D1-back", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D1-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "D2: p4=1, expect 123 monsters, 7 notorious, boss count 5, Mireu 2"}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP4',1)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D2-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "D2-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D2-tallies", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D2-back", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D2-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "D3: p4=2, expect 123 monsters, 7 notorious, boss count 1, Mireu 2"}
+{"do": "chat", "line": "!exec player:setLocalVar('rdP4',2)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D3-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "D3-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D3-tallies", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D3-back", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D3-end", "out": "OUT", "expect_change": false}

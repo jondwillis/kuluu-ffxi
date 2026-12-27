@@ -1,0 +1,383 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 289, Dremi 17961711 targeted by both. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "note", "text": "G0: set up. Dremi must already have been met (see runsheet), so each Talk is 9701"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsScen',3)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsNotes',1052677)"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "G1: trinket notes, rows 1, 3, 13 on page 1 and row 21 on page 2"}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-main-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-main", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-notes-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-notes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-note1-intro", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-note1-items", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-note1-item-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-note1-item", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-back-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-row13", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-note13", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-note13-items", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-note13-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-note13-item", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-next-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-page2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G1-row21", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-note21", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G1-note21-items", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G1-end", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:setLocalVar('vsNotes',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G2-main-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G2-main", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G2-all-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G2-all", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G2-next", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G2-page2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G2-page2-end", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "G3-9702: event 9702, hide 0, expect finish option 768"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',9702)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G3-9702-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G3-9702-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G3-9702-picked", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G3-9702-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G4-9702-hide: event 9702, hide 5, expect finish option 512"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',9702)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',5)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G4-9702-hide-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G4-9702-hide-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G4-9702-hide-picked", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G4-9702-hide-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G5-9703: event 9703, hide 4294967280, expect finish option 512"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',9703)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',4294967280)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G5-9703-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G5-9703-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G5-9703-picked", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G5-9703-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G6-9703-hide: event 9703, hide 4294967284, expect finish option 768"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',9703)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',4294967284)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G6-9703-hide-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G6-9703-hide-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G6-9703-hide-picked", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G6-9703-hide-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G7-9704: event 9704, hide 4294967280, expect finish option 768"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',9704)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',4294967280)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G7-9704-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G7-9704-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G7-9704-picked", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G7-9704-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G8: 9704 cancel, expect 0x40000000"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',4294967280)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G8-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G8-end", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:setLocalVar('vsE',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('vsHide',0)"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "G9-count3: tribulens price 1400"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsXTrib',4)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G9-count3-main-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G9-count3-main", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G9-count3-list-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G9-count3-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G9-count3-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G9-count3-line", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G9-count3-prompt", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G9-count3-declined", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G9-count3-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G10-count4: tribulens price 1800"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsXTrib',5)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G10-count4-main-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G10-count4-main", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G10-count4-list-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G10-count4-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G10-count4-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G10-count4-line", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G10-count4-prompt", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G10-count4-declined", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G10-count4-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G11-count5: tribulens price 2600"}
+{"do": "chat", "line": "!exec player:setLocalVar('vsXTrib',6)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G11-count5-main-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G11-count5-main", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G11-count5-list-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G11-count5-list", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "G11-count5-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G11-count5-line", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G11-count5-prompt", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "G11-count5-declined", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "G11-count5-end", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "G12: new area blessing zone line 7740"}
+{"do": "chat", "line": "!exec player:messageSpecial(7740)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "G12-7740", "out": "OUT", "expect_change": false}

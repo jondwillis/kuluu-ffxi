@@ -610,16 +610,19 @@
    "family": "status",
    "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
    "basis": "Reference froze the pose under Petro Eyes once (survey-8409-l 2026-11-28). Kuluu pose not observed; source has no status-driven freeze (2026-11-29). Remote viewer unobserved.",
-   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; repeat with a second client watching.",
+   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; a second client watching.",
    "owner_bead": "kuluu-next-f6s0.35.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (survey-b64a-w4 2026-12-26 scored the GM-added status branch, own and remote: the pose keeps moving on both clients). Remaining: petrification applied by a mobskill action (Petro Eyes 648), where the reference froze once (survey-8409-l)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "reachable"
    },
-   "evidence": "docs/combat-gm-paired-observations-20261201.json"
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "scorecard_rows": [
+    "status: Petrification status added without a mobskill action: idle motion continues and no tint, on the own character and as seen by another client"
+   ]
   },
   {
    "family": "status",
