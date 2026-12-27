@@ -1031,6 +1031,16 @@
    "bead": "kuluu-next-f9jx",
    "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
    "identity": "d433-w168-70a5f969c"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card of a signed item: signature line below the job list, right-aligned in brackets",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a right-aligned [signature] line at the card bottom in Items and Equipment; Kuluu draws none",
+   "bead": "kuluu-next-zy7y",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/a5.jpg, a9.jpg",
+   "identity": "november"
   }
  ]
 }
