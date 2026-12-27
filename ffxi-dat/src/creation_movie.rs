@@ -62,7 +62,7 @@ pub(crate) fn read_f32(bytes: &[u8], at: usize, part: &'static str) -> Result<f3
 #[derive(Debug, Clone, PartialEq)]
 pub struct MotionChannels {
     duration: f32,
-    /// One value list per channel, all of one length.
+    /// One value list per channel: one value for a constant channel, otherwise one per frame.
     channels: Vec<Vec<f32>>,
 }
 

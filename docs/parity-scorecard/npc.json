@@ -4596,7 +4596,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "20 FPS pair: 17846783 gets a turn step at script 0x14B1 (opcode 0x4A) and idles 9.5 s where the reference keeps dft0. Small residue: 785 idles 0.25 s inside a run, 786 runs 0.2 s before its walk, one 0.1 s aa70 absent on 781, 780 abf0 while hidden; 781 abw0 is a reference 20 FPS walk floor effect.",
-   "bead": "kuluu-next-f6s0.67.86.9",
+   "bead": "kuluu-next-99h4j",
    "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
    "identity": "084c-w759-2f425ea6d"
   },
