@@ -1608,9 +1608,9 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry docked at Whitegate: ship drawn from the boarding area",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "w166 paired: the reference draws the docked ship overhead for the whole docked time; Kuluu draws foam only, with the same transport pose.",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Not decided: Kuluu's camera looked 20.6 degrees down, so the hull was above its frame. Repeat with equal camera pitch.",
    "bead": "kuluu-next-yxn4.11.9",
    "evidence": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json",
    "identity": "november"

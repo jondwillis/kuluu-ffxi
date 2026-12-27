@@ -2,29 +2,115 @@
  "id": "event36-btl0-step-split-implement-d433-w165-20261227",
  "date": "2026-12-27",
  "actor": "implement-d433-w165",
- "beads": ["kuluu-next-f6s0.67.93"],
+ "beads": [
+  "kuluu-next-f6s0.67.93"
+ ],
  "identity": {
   "kuluu": "kuluu-stage27c, sha256 bf99124562e9 (code on kuluu-main 6886df0da), --timing, baseline menu profile",
   "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
   "server": "shared xi-trial; sv3ref1114 (Surveythrr) / sv3nat1114 (Surveythrn)"
  },
  "method": "Zone 261, keys of docs/trial-goldens/event-36-ceizak-keys.json up to 171 s, side both; !cs 36, then !release and a second !cs 36 without zoning. reference_event_trace.py (reference port and Kuluu socket) and motion_trace.py on actor 17846786 and each player, from 128 s to 173 s. Step times are from the two event traces; idl0 is the blend-in start on 17846786.",
- "frame_pacing": {"host_load_1m": "17 to 23 (another pair and builds on the host)", "reference_mean_frame_ms": [35.3, 34.8], "kuluu_mean_frame_ms": [60.3, 47.5], "kuluu_p90_frame_ms": [94.1, 68.2]},
- "btl0_length_s": {"columns": "btl0 start to idl0 blend-in: reference, kuluu, difference", "run1": [20.703, 20.645, -0.058], "run2": [19.072, 19.011, -0.061]},
- "btl0_start_to_0x6E_s": {"run1": [17.154, 17.151], "run2": [17.077, 17.073]},
+ "frame_pacing": {
+  "host_load_1m": "17 to 23 (another pair and builds on the host)",
+  "reference_mean_frame_ms": [
+   35.3,
+   34.8
+  ],
+  "kuluu_mean_frame_ms": [
+   60.3,
+   47.5
+  ],
+  "kuluu_p90_frame_ms": [
+   94.1,
+   68.2
+  ]
+ },
+ "btl0_length_s": {
+  "columns": "btl0 start to idl0 blend-in: reference, kuluu, difference",
+  "run1": [
+   20.703,
+   20.645,
+   -0.058
+  ],
+  "run2": [
+   19.072,
+   19.011,
+   -0.061
+  ]
+ },
+ "btl0_start_to_0x6E_s": {
+  "run1": [
+   17.154,
+   17.151
+  ],
+  "run2": [
+   17.077,
+   17.073
+  ]
+ },
  "steps_s": {
   "columns": "reference run1, kuluu run1, reference run2, kuluu run2",
-  "0x0D81 0x6E to 0x0D88": [0.036, 0.000, 0.033, 0.000],
-  "0x0D88 0x99 to 0x0D8D": [0.211, 0.375, 0.102, 0.135],
-  "0x0D8D 0x1C to 0x0D90": [1.639, 1.564, 1.558, 1.565],
-  "0x0D90 0x5C to 0x0D98": [0.016, 0.000, 0.042, 0.000],
-  "0x0D98 0x9A to 0x0D99": [1.312, 1.326, 0.032, 0.035],
-  "0x0D99 0x5D to 0x0DAB": [0.044, 0.000, 0.032, 0.000],
-  "0x0DAB 0x1C to 0x0DAE": [0.198, 0.104, 0.068, 0.103],
-  "0x0DAE to idl0": [0.093, 0.125, 0.128, 0.100],
-  "0x6E to idl0": [3.549, 3.494, 1.995, 1.938]
+  "0x0D81 0x6E to 0x0D88": [
+   0.036,
+   0.0,
+   0.033,
+   0.0
+  ],
+  "0x0D88 0x99 to 0x0D8D": [
+   0.211,
+   0.375,
+   0.102,
+   0.135
+  ],
+  "0x0D8D 0x1C to 0x0D90": [
+   1.639,
+   1.564,
+   1.558,
+   1.565
+  ],
+  "0x0D90 0x5C to 0x0D98": [
+   0.016,
+   0.0,
+   0.042,
+   0.0
+  ],
+  "0x0D98 0x9A to 0x0D99": [
+   1.312,
+   1.326,
+   0.032,
+   0.035
+  ],
+  "0x0D99 0x5D to 0x0DAB": [
+   0.044,
+   0.0,
+   0.032,
+   0.0
+  ],
+  "0x0DAB 0x1C to 0x0DAE": [
+   0.198,
+   0.104,
+   0.068,
+   0.103
+  ],
+  "0x0DAE to idl0": [
+   0.093,
+   0.125,
+   0.128,
+   0.1
+  ],
+  "0x6E to idl0": [
+   3.549,
+   3.494,
+   1.995,
+   1.938
+  ]
  },
  "answer": "The gap is still more than one frame: Kuluu's btl0 is 0.058 and 0.061 s short (1.7 and 1.8 frames at 30 FPS). Up to 0x6E at 0x0D81 the two clients agree within 0.004 s, so the whole gap is between 0x0D81 and the idl0 blend. The 0x99 hold is not short. The only steps that are short in both runs are three places where the reference spends one frame and Kuluu runs on in the same tick: after 0x0D81 (0x6E), 0x0D90 (0x5C) and 0x0D99 (0x5D). Together they are 0.096 and 0.107 s; the other steps vary with frame time and net +0.04 s in Kuluu's favour.",
  "not_established": "Which handler yields the frame in the reference (the trace shows only the offset at each frame end); whether the same three yields hold at a steady 30 FPS in Kuluu.",
- "evidence": "artifacts/implement-d433-w165/ev36/ (ref-e, k-e, ref-m, k-m for runs 1 and 2, load files, steps.py, run93.sh)"
+ "evidence": "artifacts/implement-d433-w165/ev36/ (ref-e, k-e, ref-m, k-m for runs 1 and 2, load files, steps.py, run93.sh)",
+ "correction": {
+  "by": "implement-d433 coordinator, 2026-12-26",
+  "text": "The three one-frame steps are a difference between the recorders, not between the clients. The reference trace logs pc at the end of a frame; Kuluu logs each opcode as it runs. 0x6E (f_100b7c40), 0x5C (f_100b6e30) and 0x5D (f_100b7040) do not yield when they run; 0x6E yields only while byte +0x1BC of the actor is set. 0x1C (f_100b0870) and 0x9A (f_100b6df0) always yield, the finishing pass included, and Kuluu does the same. The total of 0.058 and 0.061 s stays, with no single step responsible, and the reference ran at 35 ms a frame. Measure again on a quiet host."
+ }
 }
