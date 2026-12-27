@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-f6s0.18.98",
+ "actor": "implement-084c-w716",
+ "date": "2026-12-26",
+ "identity": "084c-w716-f901c428c",
+ "reference": "stored focal of docs/camera-space-haze-event-focal-reference-implement-084c-w685-20261226.json and copy sizes of docs/camera-space-distortion-observations-20261220.json; one reference launch (pin 4cb22de1, game 30261102_0, --timing) for the csid 758 focal",
+ "setup": "Local slot (lazy), --timing, 2560x1440 window; values are scaled to 1280x720.",
+ "cs15_focal": "Kuluu view focal holds 487.96 before the first Enter and 386.74 through the haze pages; later shots read 435.58, 590.23, 653.06, 505.09, 616.57, 571.76, 549.56, the reference values. 350 after !release.",
+ "cs15_haze": "Steady copies on the 386.74 pages: widths 469 to 620 px (reference 482 to 624), heights 444 to 588 px (454 to 590), copy centres 1.105 times the fan centres on both axes (screen y up).",
+ "csid_758": {
+  "focal": "Reference and Kuluu hold each shot's focal until the next shot; neither returns to 350 during the event (for example 560.87, 630.16, 522.22, 621.53, 676, 684.89). At the end both ramp 684.89 to about 535 and then read 350.",
+  "framing": "High-angle shot: same size and pose by eye; Kuluu draws the player about 20 px of 720 higher (3 percent), as the stored d433-w62 check did."
+ },
+ "not_covered": "gds0 appeared in Kuluu only after a key-drive screenshot (kuluu-next-f6s0.18.115); it stays after a release (kuluu-next-f6s0.18.116). The Kuluu cs15 natural end holds black with the event active.",
+ "evidence": "artifacts/implement-084c-w716/f6s0.18.98/"
+}
