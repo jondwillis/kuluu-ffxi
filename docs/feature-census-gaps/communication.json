@@ -911,12 +911,12 @@
    "owner_bead": "kuluu-next-zdd.110",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w40)",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "xi-trial"
    },
-   "evidence": "docs/focustarget-search-paired-observations-20261201.json"
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
   },
   {
    "family": "communication",
@@ -926,11 +926,12 @@
    "owner_bead": "kuluu-next-zdd.110",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w40)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
   },
   {
    "family": "communication",
@@ -960,6 +961,30 @@
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "2026-12-27 (survey-b64a-w29 frames k-no2-member-no2b and member-views-owner): the same member Lobbykone reads [WAR99/ ] with no race in the reference and [RNG3/1]Hum in Kuluu. The member belonged to another session, and its job on the server at that time is not recorded.",
    "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none."
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area region and zone lists: mouse selection",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.110",
+   "residual_of": "communication: Search > Area region list: scrolling down and up past the visible rows and mouse selection",
+   "basis": "survey-b64a-w40 2026-12-27: scrolling scored; mouse not run.",
+   "reachability": "Open Search > Area in both clients. Click a visible region row, then a zone row (reference through pointer_window.py with the window-edge correction; Kuluu key-drive button events). Compare the selected row and what opens.",
+   "confidence": "exists",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region from the Ra'Kaznar region (zone 277) and the long Current Region request bytes",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.110",
+   "residual_of": "communication: Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
+   "basis": "survey-b64a-w40 2026-12-27: 156 and 282 omitted by the reference, results only; 277 not tried; bytes not captured.",
+   "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
+   "confidence": "exists",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
   }
  ]
 }

@@ -1,0 +1,156 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w40",
+ "reference": "4cb22de1 baseline, game 30261102_0, --timing",
+ "kuluu": "fec83f0f7, --menu-profile baseline --timing, 1280x720",
+ "server": "xi-trial (shared)",
+ "characters": "Trialadr (reference, 102), Trialadk (Kuluu, 103)",
+ "observations": {
+  "d1_packets": {
+   "inputs": "Mog House, Moogle > Delivery Box > Receive with two waiting parcels; Take both; reopen; Take with a full bag (35/35); free a slot and Take again. c2s 0x04D tap on the reference, KULUU_TRACE_OUT_IDS=0x04d in Kuluu.",
+   "reference": "Open 1: 0x0E at 0 s; 0x01 and 0x05 in one datagram at +0.41; Recv slot 0 at +0.82; Recv slot 1 at +1.63; no Check after either. Take: 0x08 then 0x0A 0.34 to 0.41 s later, nothing after a success. Failed Get: 0x0A then 0x01 only. Open 2 under load repeated the order with retransmits.",
+   "kuluu": "0x0E; 0x01 on its reply; 0x05 after the 8 Work replies; Recv, 0x05, Recv, 0x05. Take: 0x08 then 0x0A about 0.07 s later, nothing after a success. Failed Get: 0x0A, 0x01, 0x05.",
+   "evidence": [
+    "artifacts/survey-b64a-w40/d1/tap-open.json",
+    "artifacts/survey-b64a-w40/d1/tap-take1.json",
+    "artifacts/survey-b64a-w40/d1/tap-take3.json",
+    "artifacts/survey-b64a-w40/d1/tap-fail.json",
+    "artifacts/survey-b64a-w40/d1/tap-ok.json",
+    "artifacts/survey-b64a-w40/d1/tap-open2.json",
+    "artifacts/survey-b64a-w40/d1/tap-open2b.json",
+    "artifacts/survey-b64a-w40/d1/kuluu-pbx.log"
+   ],
+   "limit": "Host load was 15 to 25. The 0.4 s ticks of open 1 are frame-exact (12 frames at 30 FPS); later runs had 3 s server replies."
+  },
+  "d1_window": {
+   "observed": "Both: Mog Menu rows, Receive/Send, grid, gil total, sender, item card for gil and Cesti, 'Slot n:' line with sender, 'You take the ... out of delivery slot n.', 'Your inventory is full.'. Reference chat lines carry a leading control letter that the state read keeps.",
+   "evidence": [
+    "artifacts/survey-b64a-w40/d1/cap1_ref.png",
+    "artifacts/survey-b64a-w40/d1/cap1_kuluu.png",
+    "artifacts/survey-b64a-w40/d1/cap3_ref.png",
+    "artifacts/survey-b64a-w40/d1/cap3_kuluu.png",
+    "artifacts/survey-b64a-w40/d1/cap9_ref.png",
+    "artifacts/survey-b64a-w40/d1/cap9_kuluu.png"
+   ],
+   "golden": "docs/trial-goldens/delivery-receive-order.json"
+  },
+  "d1_count": {
+   "evidence": [
+    "artifacts/survey-b64a-w40/d1/cap8_ref.png",
+    "artifacts/survey-b64a-w40/d1/cap8_kuluu.png"
+   ]
+  },
+  "d1_highlight": {
+   "evidence": [
+    "artifacts/survey-b64a-w40/d1/cap5_ref.png",
+    "artifacts/survey-b64a-w40/d1/cap5_kuluu.png"
+   ]
+  },
+  "f3_scroll": {
+   "inputs": "Search > Area; Down seven times; Up five times.",
+   "observed": "Both show five rows and scroll one row at a time at the edges; same rows and counts.",
+   "evidence": [
+    "artifacts/survey-b64a-w40/f3/s4_ref.png",
+    "artifacts/survey-b64a-w40/f3/s4_kuluu.png",
+    "artifacts/survey-b64a-w40/f3/s5_ref.png",
+    "artifacts/survey-b64a-w40/f3/s5_kuluu.png"
+   ]
+  },
+  "f3_pointer": {
+   "observed": "Reference pointer on the list row. Kuluu pointer on the list at open and on the Area row after later moves.",
+   "evidence": [
+    "artifacts/survey-b64a-w40/f3/s7_ref.png",
+    "artifacts/survey-b64a-w40/f3/s7_kuluu.png"
+   ]
+  },
+  "f3_region": {
+   "inputs": "Shared server; Search > Area > Current Region.",
+   "reference": "Searcher in 267: partner in 268 listed (2 rows); partner in 282 not listed (1 row) although /sea all lists it as MtKamihr. Searcher in 137: partner in 156 not listed.",
+   "kuluu": "Searcher in 268 (16-zone region): list closes, no results window. Searcher in 137: partner in 156 listed (2 rows).",
+   "evidence": [
+    "artifacts/survey-b64a-w40/f3/eulbuka-k268_ref.png",
+    "artifacts/survey-b64a-w40/f3/eulbuka-k282_ref.png",
+    "artifacts/survey-b64a-w40/f3/allareas-k282_ref.png",
+    "artifacts/survey-b64a-w40/f3/eulbuka-currentregion_kuluu.png",
+    "artifacts/survey-b64a-w40/f3/valdeaunia-k156_ref.png",
+    "artifacts/survey-b64a-w40/f3/valdeaunia-r156_kuluu.png"
+   ],
+   "limit": "277 not tried. Search request bytes not captured. No state path reads the result rows, so no golden."
+  },
+  "f3_zone": {
+   "evidence": [
+    "artifacts/survey-b64a-w40/f3/allareas-k156-r137_ref.png",
+    "artifacts/survey-b64a-w40/f3/allareas-k156-r137_kuluu.png",
+    "artifacts/survey-b64a-w40/f3/valdeaunia-r156_kuluu.png"
+   ]
+  },
+  "f3_emark": {
+   "evidence": [
+    "artifacts/survey-b64a-w40/f3/allareas-k156-r137_ref.png",
+    "artifacts/survey-b64a-w40/f3/allareas-k156-r137_kuluu.png"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "family": "delivery",
+   "scenario": "Delivery box request order on open, re-list after a failed Get, receiving two parcels, and 0.4 s request pacing",
+   "status": "different",
+   "observation": "d1_packets"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box receive and Take: grid, sender, item card, current gil, take and full-inventory chat lines",
+   "status": "matched",
+   "observation": "d1_window"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box grid icon: stack count on a stackable item of quantity 1",
+   "status": "different",
+   "observation": "d1_count"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box selected slot highlight while Take, Drop and Return are open",
+   "status": "different",
+   "observation": "d1_highlight"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area list: scrolling down and up past the five visible rows",
+   "status": "matched",
+   "observation": "f3_scroll"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area list: menu pointer stays on the list row after Up and Down",
+   "status": "different",
+   "observation": "f3_pointer"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from a region with more than 14 zones",
+   "status": "different",
+   "observation": "f3_region"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search leaves out zones 156 and 282",
+   "status": "different",
+   "observation": "f3_region"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results zone column for a player in another [S] zone (137, 156)",
+   "status": "different",
+   "observation": "f3_zone"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results 'E' mark on the anonymous Trialad rows",
+   "status": "different",
+   "observation": "f3_emark"
+  }
+ ]
+}

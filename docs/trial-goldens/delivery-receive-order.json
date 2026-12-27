@@ -1,0 +1,14 @@
+{
+ "name": "delivery-receive-order",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798383369,
+ "ref": {
+  "chat[-1].text": "Your inventory is full."
+ },
+ "ref_missing": []
+}
