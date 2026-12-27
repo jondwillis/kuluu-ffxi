@@ -5149,12 +5149,22 @@
   {
    "family": "world-render",
    "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.39",
    "confidence": "exists",
    "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
-   "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference."
+   "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference.",
+   "chart": "docs/charts/world-render-actor-light-and-shadow.md#actor-shadow-on-another-actor",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the depth bias lets a shadow triangle show over an earlier actor",
+    "Whether the flat quad can cover part of an actor that crosses its plane",
+    "The meaning of the mesh flag word and the skipped transform key, and whether Kuluu block suppression matches the key skip",
+    "Which actors and settings select each shadow mode",
+    "No reference draw log was captured"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
