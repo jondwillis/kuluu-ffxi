@@ -37,6 +37,76 @@
    "verdict": "same",
    "inventory_after": "one red Pell each",
    "not_covered": "No current guild and a second guild value; a granted item (would consume the Pell)."
+  },
+  "slash_arguments": {
+   "bead": "kuluu-next-1yjl.15",
+   "fixture": "Southern San d'Oria (230), no party, characters 6 yalms apart, NIN99/BLM37. One command per send on each client (pair_drive.py slash).",
+   "same": {
+    "emotes": [
+     "/bow motion",
+     "/bow abc",
+     "/cheer <t>",
+     "/clap <me>",
+     "/joy Nobody"
+    ],
+    "windows": [
+     "/map abc",
+     "/keyitem abc",
+     "/quest abc",
+     "/mission abc (same window, rows and cursor)",
+     "/inventory abc (no window)"
+    ],
+    "command_errors": [
+     "/equip abc",
+     "/magic abc",
+     "/jobability abc",
+     "/ja \"abc\" <me>",
+     "/ma \"abc\" <me>",
+     "/item \"abc\" <me>",
+     "/pet \"abc\" <me>",
+     "/nin \"abc\" <me>",
+     "/range abc",
+     "/ws \"abc\" <t> (battle-only line)",
+     "/ja \"Yonin\" <me> (no line)"
+    ],
+    "target": [
+     "/target <partner>",
+     "/targetnpc abc (selects a nearby NPC)",
+     "/target Nobody (keeps the target)",
+     "/target <me>"
+    ],
+    "target_method": "/echo <t> after each target command; positions differ, so the NPC picked differs."
+   },
+   "different": [
+    {
+     "command": "/checkparam abc",
+     "reference": "own parameter lines",
+     "kuluu": ">> /checkparam abc and command error",
+     "bead": "kuluu-next-1yjl.138"
+    }
+   ],
+   "lead_not_scored": "The reference map drew small yellow marks near the player that the Kuluu map did not.",
+   "not_covered": "Three-member party commands; valid action commands in battle.",
+   "note": "The first /cheer <t> and /checkparam <me> sends printed nothing within 4 s; /cheer <t> matched with a 12 s wait.",
+   "evidence": "artifacts/survey-b64a-w61/commands/sweep.jsonl, windows-pair.png"
+  }
+ },
+ "not_run": {
+  "mog_house_layout_words": {
+   "bead": "kuluu-next-1yjl.15",
+   "next_check": "Set chars.moghouse offline for both, open the Layout view, type the emote and toggle words after /kneel of docs/command-sweep-20261111.json by the chat route."
+  },
+  "water_spirit_pose": {
+   "bead": "kuluu-next-16kj",
+   "next_check": "Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame at idle against Earth Spirit (model 11)."
+  },
+  "zone_243_event_10188": {
+   "bead": "kuluu-next-16kj",
+   "next_check": "Idle is already matched (implement-d433-w170). Second idle, walk and run need an actor of model variant 2 that moves."
+  },
+  "fishing_rod_weapon_effect": {
+   "bead": "kuluu-next-vxne.6.12",
+   "next_check": "Local server with fishing; !f01 cast with Weapon Effect ON and OFF."
   }
  }
 }
