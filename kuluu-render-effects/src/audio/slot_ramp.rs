@@ -36,8 +36,9 @@ pub(super) fn slot_gain(slots: &BgmSlots, slot: u8) -> f32 {
         .unwrap_or(UNITY_SLOT_GAIN)
 }
 
-/// Moves a running volume ramp and applies the playing stream's level. A switch fade owns its
-/// stream's volume while it runs, so a faded entity is left alone.
+/// Moves a running volume ramp and applies the playing stream's level. A change of a music
+/// volume setting ends the event or server level: the stream returns to the player's volume.
+/// A switch fade owns its stream's volume while it runs, so a faded entity is left alone.
 pub fn drive_slot_gain_system(
     time: Res<Time>,
     mute: Res<AudioMuteState>,
@@ -45,7 +46,14 @@ pub fn drive_slot_gain_system(
     fades: Query<(), With<AudioFade>>,
     mut sinks: Query<&mut bevy::audio::AudioSink>,
     mut applied: Local<Option<(Entity, f32)>>,
+    mut settings: Local<Option<(bool, f32, f32)>>,
 ) {
+    let now = (mute.bgm, mute.master, mute.music);
+    if settings.replace(now).is_some_and(|before| before != now) {
+        slots.live_gain = UNITY_SLOT_GAIN;
+        slots.live_ramp = None;
+        *applied = None;
+    }
     if let Some(mut ramp) = slots.live_ramp {
         let (gain, done) = ramp.step(time.delta_secs());
         slots.live_gain = gain;

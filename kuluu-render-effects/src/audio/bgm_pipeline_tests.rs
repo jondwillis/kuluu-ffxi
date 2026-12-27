@@ -276,6 +276,54 @@ fn an_event_restart_ignores_the_slot_volume_and_the_ramp() {
 }
 
 #[test]
+fn a_volume_for_a_requested_song_does_not_reach_its_stream() {
+    const EVENT_TRACK: u16 = 102;
+    const VOLUME: u8 = 64;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-request-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    write_pcm_track(&install, EVENT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    await_bgm_entity(&mut app);
+
+    change_music(&mut app, EVENT_TRACK);
+    set_music_volume(&mut app, 0, VOLUME);
+    app.update();
+    change_music(&mut app, EVENT_TRACK);
+    set_music_volume(&mut app, 0, 32);
+    app.update();
+    await_bgm_entity(&mut app);
+    assert_eq!(
+        app.world().resource::<BgmSlots>().live_gain,
+        f32::from(VOLUME) / 127.0
+    );
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_music_volume_setting_change_ends_an_event_level() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-setting-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let stream = await_bgm_entity(&mut app);
+    set_music_volume(&mut app, kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT, 0);
+    app.update();
+    assert_eq!(app.world().resource::<BgmSlots>().live_gain, 0.0);
+
+    app.world_mut().resource_mut::<AudioMuteState>().sfx = true;
+    app.update();
+    assert_eq!(app.world().resource::<BgmSlots>().live_gain, 0.0);
+
+    app.world_mut().resource_mut::<AudioMuteState>().music = 0.5;
+    app.update();
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+    assert_eq!(slots.active_entity, Some(stream));
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
 fn bgm_pipeline_end_to_end_with_real_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;

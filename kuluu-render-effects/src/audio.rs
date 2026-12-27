@@ -656,12 +656,13 @@ pub fn apply_bgm_system(
         slots.active = resolved;
         slots.bgm_loop_counter = None;
         slots.bgm_loops_reported = 0;
+        // A later volume for the requested song does not reach this stream.
         *pending = resolved.map(|(slot, track_id)| PendingBgm {
             start_at: bgm_start_time(now, *fade_clear_at),
             slot,
             track_id,
             ramp_in,
-            full_level: false,
+            level: slot_gain(&slots, slot),
             decode: None,
             held: false,
         });
@@ -697,7 +698,7 @@ pub fn apply_bgm_system(
     };
     let late_secs = if due.held { now - due.start_at } else { 0.0 };
     let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
-    let (slot, track_id, full_level) = (due.slot, due.track_id, due.full_level);
+    let (slot, track_id, level) = (due.slot, due.track_id, due.level);
     *pending = None;
     let Some(DecodedBgm { mut pcm, frames }) = decoded else {
         slots.stream.failed = slots.active;
@@ -715,11 +716,7 @@ pub fn apply_bgm_system(
         .starting_after(late_secs);
     slots.bgm_loop_counter = Some(loop_counter);
     let handle = pcm_assets.add(pcm);
-    slots.live_gain = if full_level {
-        UNITY_SLOT_GAIN
-    } else {
-        slot_gain(&slots, slot)
-    };
+    slots.live_gain = level;
     slots.live_ramp = None;
 
     let entity = commands

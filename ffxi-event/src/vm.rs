@@ -834,6 +834,13 @@ const MUSIC_SONG_VOLUME_OFS: usize = 4;
 const MUSIC_SONG_SLOT_MASK: u8 = 0x07;
 const MUSIC_SUB_QUERY_PLAYING: u8 = 0xB0;
 const MUSIC_SUB_RESTART: u8 = 0xB1;
+/// The 0xB0 answer with no music player.
+const MUSIC_QUERY_NO_PLAYER: i32 = -1;
+
+/// The volume level of a 0x5D or 0x5C 0xA0 operand: its value modulo 128.
+fn music_level(operand: i32) -> u8 {
+    (operand as u32 & u32::from(MUSIC_VOLUME_MAX)) as u8
+}
 const MUSIC_QUERY_RESULT_OFS: usize = 2;
 
 /// 0x77's hour and weather work operands (research/XiEvents/OpCodes/0x0077.md).
@@ -4957,26 +4964,23 @@ impl EventVm {
                         }
                         0xA0 | 0xA1 => {
                             self.cues.push(EventCue::MusicVolume {
-                                volume: self
-                                    .getworkofs(MUSIC_SONG_TRACK_OFS, 0)
-                                    .clamp(0, MUSIC_VOLUME_MAX as i32)
-                                    as u8,
+                                volume: music_level(self.getworkofs(MUSIC_SONG_TRACK_OFS, 0)),
                                 fade_frames: self.getworkofs(MUSIC_SONG_VOLUME_OFS, 0) as u16,
                             });
                             self.exec_pointer += 6;
                         }
-                        // 0xB0 and 0xB1 read and restart the player's stream
-                        // without a yield (docs/event-music-research-20261202.md F5).
+                        // 0xB0 and 0xB1 read and restart the player's stream without
+                        // a yield (docs/charts/audio-event-and-zone-in-music.md).
                         MUSIC_SUB_QUERY_PLAYING => {
-                            let playing = self
+                            let answer = self
                                 .event_signals
                                 .lock()
                                 .unwrap()
                                 .music
                                 .as_ref()
                                 .and_then(crate::MusicReadout::state)
-                                .is_some_and(|state| state.playing);
-                            self.setworkofs(MUSIC_QUERY_RESULT_OFS, i32::from(playing), 0);
+                                .map_or(MUSIC_QUERY_NO_PLAYER, |state| i32::from(state.playing));
+                            self.setworkofs(MUSIC_QUERY_RESULT_OFS, answer, 0);
                             self.exec_pointer += 4;
                         }
                         MUSIC_SUB_RESTART => {
@@ -4988,10 +4992,7 @@ impl EventVm {
                 }
                 OP_MUSICVOLUME => {
                     self.cues.push(EventCue::MusicVolume {
-                        volume: self
-                            .getworkofs(MUSICVOLUME_LEVEL_OFS, 0)
-                            .clamp(0, MUSIC_VOLUME_MAX as i32)
-                            as u8,
+                        volume: music_level(self.getworkofs(MUSICVOLUME_LEVEL_OFS, 0)),
                         fade_frames: self.getworkofs(MUSICVOLUME_FADE_OFS, 0) as u16,
                     });
                     self.advance(op);
@@ -7213,7 +7214,7 @@ mod tests {
             StepResult::Done,
             "no player does not stop the event"
         );
-        assert_eq!(e.actor_state.lock().unwrap().work_local[2], 0);
+        assert_eq!(e.actor_state.lock().unwrap().work_local[2] as i32, -1);
     }
 
     #[test]
@@ -12699,14 +12700,13 @@ mod tests {
                 fade_frames: FADE_FRAMES as u16,
             }]
         );
-        // The table tops out at MUSIC_VOLUME_MAX, so an out-of-range work value
-        // saturates rather than wrapping into a quiet volume.
         assert_eq!(
-            cues_of(OP_MUSICVOLUME, &operands, vec![9999, 0]),
+            cues_of(OP_MUSICVOLUME, &operands, vec![128 + DUCKED, 0]),
             [EventCue::MusicVolume {
-                volume: MUSIC_VOLUME_MAX,
+                volume: DUCKED as u8,
                 fade_frames: 0,
-            }]
+            }],
+            "the level is taken modulo 128"
         );
     }
 
