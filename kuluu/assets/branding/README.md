@@ -33,8 +33,7 @@ rewrites the PNG sizes, the Windows ICO, the macOS ICNS and the browser viewer
 copies from the master.
 
 `python3 scripts/export_steam_art.py` (requires Pillow) cuts `steam/` from the social
-artwork. Steam reads it from `userdata/<user>/config/grid/` as `<appid>_hero.png`,
-`<appid>p.png`, `<appid>.png` and `<appid>_logo.png`.
+artwork.
 
 ## Where the mark ships
 
@@ -42,6 +41,6 @@ Linux release archives carry `install-local.sh`, which installs the desktop
 icon with the binary. macOS archives carry `Kuluu.app`. Windows executables
 embed the icon through `kuluu.rc`. The browser viewer uses it for its favicon
 and web manifest. `kuluu steam-shortcut install` sets it as the default Steam
-shortcut icon while preserving a custom one. Android and iOS packages do not
+shortcut icon and adds the `steam/` library pictures, while preserving custom ones. Android and iOS packages do not
 exist yet; their adaptive icons should derive from the master with
 platform-specific backgrounds and safe-area padding.
