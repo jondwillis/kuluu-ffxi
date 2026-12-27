@@ -916,7 +916,11 @@
     "fixture_group": "mouse-pointer",
     "provider": "xi-trial"
    },
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "scorecard_rows": [
+    "communication: Search > Area list: scrolling down and up past the five visible rows",
+    "communication: Search > Area list: menu pointer stays on the list row after Up and Down"
+   ]
   },
   {
    "family": "communication",
@@ -931,7 +935,13 @@
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "scorecard_rows": [
+    "communication: Current Region search from a region with more than 14 zones",
+    "communication: Current Region search leaves out zones 156 and 282",
+    "communication: Search Results zone column for a player in another [S] zone (137, 156)",
+    "communication: Search Results 'E' mark on the anonymous Trialad rows"
+   ]
   },
   {
    "family": "communication",

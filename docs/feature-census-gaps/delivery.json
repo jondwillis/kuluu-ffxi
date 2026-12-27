@@ -296,7 +296,13 @@
     "fixture_group": "delivery-fixture",
     "provider": "xi-trial"
    },
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "scorecard_rows": [
+    "delivery: Delivery box request order on open, re-list after a failed Get, receiving two parcels, and 0.4 s request pacing",
+    "delivery: Delivery box receive and Take: grid, sender, item card, current gil, take and full-inventory chat lines",
+    "delivery: Delivery box grid icon: stack count on a stackable item of quantity 1",
+    "delivery: Delivery box selected slot highlight while Take, Drop and Return are open"
+   ]
   },
   {
    "family": "delivery",
