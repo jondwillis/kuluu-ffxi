@@ -1,0 +1,28 @@
+{
+  "id": "event36-pacing-against-frame-rate-implement-084c-w752-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w752",
+  "beads": ["kuluu-next-f6s0.67.86.8"],
+  "corrects": "animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226 event_36.start_time_against_reference",
+  "identity": {
+    "kuluu": "commit 2f425ea6d (build/implement-084c-stage36) and bbd6f612c (stage35) for the 20 FPS repeat",
+    "server": "shared xi-trial; laptop host, load about 20"
+  },
+  "result": "The frame rate is not the cause. The gain comes from the trial method. replay-keys sends Enter at fixed wall times from the !cs send. The event starts after a participant load that took 4.7 to 47 s. Enter cuts a message that is up, so the start delay decides which messages the keys cut.",
+  "runs": {
+    "stage36_20fps_and_30fps": "Start delay 46.8 s in both (two clients loading together). 1181 VM steps each, all paired, no step apart by more than 0.6 s; end 540.8 and 540.3 s after the send. 52 of 56 message frames last the same within 0.2 s.",
+    "stage36_cap_60": "35.4 FPS achieved. Start delay 4.7 s. Ends early: clip marks aa00 6.6, dft0 8.2, aa00 298.8, aa00 337.5, aag0 415.2 s after the send.",
+    "bbd6f612c_20fps_repeat": "19.7 FPS, start delay about 5 s: aa00 6.7, dft0 8.3, aa00 299.0, aa00 337.8, aag0 415.4. These equal the 35 FPS run within 0.3 s.",
+    "first_run_20fps": "aa00 17.8, aa00 337.8, aag0 415.4; the reference in the same run 23.8, 388.4, 468.2.",
+    "first_run_30fps": "aa00 32.0, aa00 388.1, aag0 468.2; equals the reference from the key-gated part on."
+  },
+  "steps": {
+    "first_gain": "At the event start: the Kuluu event began about 6 s before the reference one.",
+    "largest": "Speech line at script 0x73E (opcode 0x2B), held with the task at the 0x1C at 0x745 of actor 17846829: 23.5 s when no key cuts it, 5.4 s when one does. Also 0x23 waits near 0xC74 and 0xFDD."
+  },
+  "clocks_read": "Event waits run on the session's 34 ms tokio tick with a fixed step, not on render frames. Motion holds are released by the renderer's routine clock, which publishes whole 34 ms updates with a carry (test routine_rate_does_not_depend_on_the_host_frame_rate covers 15 to 144 FPS). No trace samples dropped. KULUU_PACING_GUARD=0 only lifts the launch refusal.",
+  "not_shown": "No 20 FPS Kuluu run has been paired with the reference at an equal start delay. No run reached 60 FPS on this host.",
+  "code_change": "None.",
+  "next_check": "Pair !cs 36 near 20 FPS with keys timed from the event's first actor motion on each side, or with both starts within 1 s.",
+  "artifacts": "artifacts/implement-084c-w752/ (ev-*.json, mo-*.json, replay-*.log, *-start-lines.txt, steps.py, anchor.py)"
+}
