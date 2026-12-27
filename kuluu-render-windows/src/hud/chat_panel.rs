@@ -743,7 +743,7 @@ const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 /// from (25,23,31) to (46,43,75). The same measurement reads about 6 above the level Kuluu adds.
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
-/// The event message that holds for input. Its newest matching log line ends
+/// The event message segment the log waits on, for input or its own timer. Its newest matching log line ends
 /// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
 /// presentation owner writes this resource and clears it when the hold ends.
 /// Without the resource no line is marked.
@@ -755,6 +755,8 @@ pub struct ChatPromptLine(pub Option<HeldChatLine>);
 pub struct HeldChatLine {
     pub sender: String,
     pub text: String,
+    /// The segment advances on its own clock, so its row is never cut to a page.
+    pub timed: bool,
 }
 
 impl HeldChatLine {
@@ -1397,7 +1399,10 @@ pub fn update_chat_panel(
                 row_bg.0 = want_bg;
             }
             let held_row = line.zip(marked).is_some_and(|(l, m)| std::ptr::eq(l, m));
-            page_row(&mut row_node, held_row);
+            page_row(
+                &mut row_node,
+                held_row && !held.is_some_and(|held| held.timed),
+            );
             let want_indent = line.map_or(0.0, continuation_indent_px);
             let want_reserve = pt(line.map_or(0.0, row_reserve_px));
             if row_node.padding.right != want_reserve {

@@ -1,0 +1,32 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w750",
+ "bead": "kuluu-next-zdd.34",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyfivr",
+  "kuluu": "bbd6f612c (stage 35), baseline, --timing, Surveyfivn",
+  "server": "local lazy slot 3"
+ },
+ "marker": {
+  "event": "zone 234 !cs 6013 (Bountibox, part A, 7F 36 02, part B, 7F 31)",
+  "lines": [
+   {"line": "Bountibox : What's be dis?  ?", "reference_log_mode": 152, "kuluu_log_mode": 152, "timed": true, "reference_marker": true, "kuluu_marker": false},
+   {"line": "What'm I 'pposed ta do wit it? ...", "reference_log_mode": 152, "kuluu_log_mode": 152, "timed": false, "reference_marker": true, "kuluu_marker": false}
+  ],
+  "after_append": "The reference marks only the appended line; the first line loses the marker.",
+  "narration": {
+   "event": "zone 234 first-visit narration (7F 34 NN)",
+   "reference_log_modes": [151, 190],
+   "kuluu_log_mode": 190,
+   "timed": true,
+   "observed": "Both clients hide the log and draw unboxed subtitles with no marker."
+  },
+  "cause": "Kuluu named no held line for a timed segment, and named the whole prompt for an appended one, which no log line equals."
+ },
+ "scrollbar": {
+  "event": "zone 234 !cs 8700, four rows in three slots, cursor moved down three times",
+  "observed": "Both draw a bar over the window's right edge for its whole height, a pink thumb of three quarters on a blue track, at the top until the list scrolls and at the bottom after it. The reference adds a small round cap at each end; Kuluu ends flat."
+ },
+ "evidence": "artifacts/implement-084c-w750/{seg6013,seg6013d,zdd6013,narr,hp}/"
+}
