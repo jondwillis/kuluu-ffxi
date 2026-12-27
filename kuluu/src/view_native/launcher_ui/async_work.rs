@@ -938,10 +938,12 @@ const PROGRESS_BAR_HEIGHT_PX: f32 = 15.0;
 const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
 const PROGRESS_TRACK_ALPHA: f32 = 0.25;
 
-/// Fill of the bar in the one name-check frame the reference gave (a07b1,
-/// about 85%). How it advances is unobserved; the "Acquiring character
-/// list." frame (h77) shows it full.
-const CHECK_BAR_FILL: f32 = 0.85;
+/// Fill of the bar while the name check waits for the server: 24 of the
+/// reference's 31 steps. The fill follows protocol steps, not time, so it
+/// stays put for as long as the reply takes
+/// (docs/lobby-progress-bar-fill-20261226.json). The reference's brief later
+/// steps after the reply are not drawn.
+const CHECK_BAR_FILL: f32 = 24.0 / 31.0;
 
 /// Width of the framed progress box, the same as the lobby notice box
 /// (the reference's box spans about 40% of a 1280 px frame).
@@ -1481,7 +1483,13 @@ mod char_create_hold_tests {
             .query_filtered::<&Node, With<CharCreateProgressFill>>()
             .single(world)
             .expect("one bar fill");
-        assert_eq!(fill.width, Val::Percent(CHECK_BAR_FILL * 100.0));
+        let Val::Percent(percent) = fill.width else {
+            panic!("the fill width is a share of the track");
+        };
+        assert!(
+            (percent - 77.42).abs() < 0.01,
+            "the reference waits at 24 of 31 steps, not {percent}%"
+        );
     }
 }
 
