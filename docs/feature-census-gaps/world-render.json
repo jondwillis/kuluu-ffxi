@@ -4510,11 +4510,15 @@
    "owner_bead": "kuluu-next-7r2t",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Sub-area interior after walking out of the Bastokan Consulate (231): position of the swap back to the shell"
+   ],
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json"
   },
   {
    "family": "world-render",
@@ -4524,12 +4528,15 @@
    "owner_bead": "kuluu-next-7r2t",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/undeclared-shell-links-survey-b64a-w13-20261227.json"
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json",
+   "scorecard_rows": [
+    "world-render: Undeclared placeholder shell link (Port Bastok 236, link 315): drawn geometry and walk-through contact"
+   ]
   },
   {
    "family": "world-render",
@@ -5074,6 +5081,24 @@
    "confidence": "exists",
    "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
    "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.217",
+   "basis": "survey-b64a-w48 saw no clear on the reference along the walk to (2.8,30) from the Bastokan Consulate.",
+   "reachability": "Zone 231, enter 357, walk farther or through another trigger, read chars.boundary."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.219",
+   "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
+   "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
   }
  ]
 }

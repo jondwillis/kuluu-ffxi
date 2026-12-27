@@ -273,7 +273,9 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.29.65.1",
-   "confidence": "exists"
+   "confidence": "exists",
+   "basis": "Static read: the reference hardcodes charges and full times and adds the signed 0x119 Calc2 to the full time; LSB sends Calc2 as -(reduction x charges); neither client observed with a reduction",
+   "reachability": "Trial server: cases S1-B2 of docs/runsheets/charge-time-reductions-survey-b64a-w51.md (masterJob for the SCH gift, Merit Points for Quick Draw and Sic recast)"
   }
  ]
 }

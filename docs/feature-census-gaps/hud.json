@@ -160,11 +160,15 @@
    "owner_bead": "kuluu-next-rvly.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w47)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "hud: Compass dot of an NPC 3 yalm above or below the player",
+    "hud: Compass draws no NPC dot for an Auction Counter"
+   ]
   },
   {
    "family": "hud",
@@ -174,11 +178,14 @@
    "owner_bead": "kuluu-next-rvly.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w47)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "hud: Compass dot of the targeted NPC keeps the NPC tint"
+   ]
   },
   {
    "family": "hud",
@@ -306,6 +313,17 @@
    "confidence": "unknown",
    "basis": "Seen once 2026-12-27: after !updateconquest 1 the reference map kept the old markers and Kuluu showed new ones.",
    "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both."
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.37",
+   "residual_of": "hud: Compass dots for the current target and pet, and mob dot range as NIN",
+   "basis": "survey-b64a-w47 recorded a targeted NPC only",
+   "reachability": "Runsheet A5 (gap-solo-combat-survey-b64a-w33): zone lease if a mob is spawned; !changejob to a NIN and a pet job and restore",
+   "confidence": "exists"
   }
  ]
 }
