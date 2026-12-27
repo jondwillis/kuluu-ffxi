@@ -822,16 +822,30 @@ impl ActiveScheduler {
 
     /// [`Self::task_graph`] for an action on `targets`.
     pub fn area_task_graph(lookup: &RoutineLookup, targets: ActionTargets) -> Option<Self> {
-        let Some(tasks) = routine_tasks::RoutineTasks::from_main(lookup) else {
+        Self::named_task_graph(lookup, b"main", targets)
+    }
+
+    /// A model routine that runs its links as separate tasks, as [`Self::task_graph`] does for a
+    /// completion. Each call picks the random members again.
+    pub fn model_task_graph(lookup: &RoutineLookup, name: &[u8; 4]) -> Option<Self> {
+        Self::named_task_graph(lookup, name, ActionTargets::default())
+    }
+
+    fn named_task_graph(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        targets: ActionTargets,
+    ) -> Option<Self> {
+        let Some(tasks) = routine_tasks::RoutineTasks::from_root(lookup, *name) else {
             return Self::from_area_action_routine(
                 lookup,
-                b"main",
+                name,
                 ActionResultFields::default(),
                 targets,
             );
         };
         let mut active = Self::from_scheduler(&Scheduler {
-            name: *b"main",
+            name: *name,
             stages: Vec::new(),
         });
         active.tasks = Some(tasks.on_targets(targets.cursor()));
