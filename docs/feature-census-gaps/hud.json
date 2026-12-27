@@ -356,6 +356,15 @@
    "basis": "survey-b64a-w59 recorded a targeted player and mob only",
    "reachability": "Runsheet A5: !changejob to SMN 75, !addspell 296, summon Carbuncle, capture. For range, hold one mob (hold-mob) on open ground near !pos 586 -1 352 106 and capture at 30, 34, 38 and 42 yalm; restore jobs and the mob.",
    "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.37",
+   "basis": "survey-b64a-w68 2026-12-27 paired own and other players' pet dots at one height, and the NIN monster dot. The reference once drew no dot for another player's pet far below; not isolated in Kuluu.",
+   "reachability": "Shared server: two characters, one with a pet in a party, on a slope with more than 4 yalms of height; then change the job."
   }
  ]
 }
