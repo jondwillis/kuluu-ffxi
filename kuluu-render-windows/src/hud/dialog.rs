@@ -996,6 +996,38 @@ mod tests {
             assert_eq!(panel_display(app.world_mut()), Display::None);
         }
 
+        /// The header compares its raw name with the folded text, so it writes
+        /// the name on every run. That write must not lay the header out again.
+        #[test]
+        fn an_unchanged_folded_speaker_name_is_one_header_change() {
+            #[derive(Resource, Default)]
+            struct Changes(usize);
+            fn count(
+                mut changes: ResMut<Changes>,
+                headers: Query<(), (Changed<Text>, With<DialogHeader>)>,
+            ) {
+                changes.0 += headers.iter().count();
+            }
+            let mut app = app_with_panel();
+            app.add_plugins(kuluu_render_ui::ui_font::GameTextFoldPlugin)
+                .init_resource::<Changes>()
+                .add_systems(Update, update_dialog_panel_system)
+                .add_systems(Last, count);
+            app.insert_resource(InputMode::Dialog(DialogCursor::default()));
+            let mut frame = narration_frame();
+            frame.npc_name = Some("Kupo\u{FF01}".into());
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(frame);
+            app.update();
+            assert_eq!(header_text(app.world_mut()), "Kupo!");
+            app.world_mut().resource_mut::<Changes>().0 = 0;
+            for _ in 0..2 {
+                app.world_mut().resource_mut::<SceneState>().set_changed();
+                app.update();
+            }
+            assert_eq!(app.world().resource::<Changes>().0, 0);
+            assert_eq!(header_text(app.world_mut()), "Kupo!");
+        }
+
         #[test]
         fn panel_spawns_hidden_and_stays_there_without_a_frame() {
             let mut app = app_with_panel();
