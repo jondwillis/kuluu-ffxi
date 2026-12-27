@@ -385,7 +385,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.15",
    "residual_of": "instances: Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
    "basis": "HUD scoreboard 'x 3'/'x 0' matches and may be the widget; party and target windows show no column; /sea all and /blist not opened",
-   "reachability": "Zone 104 local hold: petra3 inject, then /sea all and /blist in both clients; or identify widget 0x101ffc27 statically"
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section D2."
   },
   {
    "family": "instances",

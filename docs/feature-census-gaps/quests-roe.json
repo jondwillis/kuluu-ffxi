@@ -386,7 +386,7 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence Current row and detail with nonzero objective progress after a kill, then after relog",
    "basis": "Both clients paired only at 0 progress (2026-11 to 2026-12); 0x111 post-login updates not correlated on the reference.",
-   "reachability": "Accept a counted objective such as Vanquish Lizards, kill one target, open Quests > Records of Eminence > Current in both clients, relog and reopen.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A3.",
    "owner_bead": "kuluu-next-5syp",
    "priority": 1,
    "confidence": "exists",

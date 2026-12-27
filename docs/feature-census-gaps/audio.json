@@ -511,7 +511,7 @@
    "family": "audio",
    "scenario": "Server-triggered s2c 0x038 lc01 and lc02 on a player character: sound effect ids played or silence",
    "basis": "Static finding only: the face DAT generators name global-directory sounds and Kuluu stays silent. Reference not observed.",
-   "reachability": "Inject s2c 0x038 lc01 then lc02 on the own PC and another PC in both clients; record se ids from the reference client log and Kuluu audio log.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section M1. That section points at section S of docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.",
    "owner_bead": "kuluu-next-f6s0.66.27",
    "priority": 3,
    "confidence": "exists",

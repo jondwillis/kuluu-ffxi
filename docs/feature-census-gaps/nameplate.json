@@ -333,7 +333,7 @@
    "family": "nameplate",
    "scenario": "Target name label pulse: period, amplitude, curve and which of main target and sub-target candidate pulse",
    "basis": "Reference label luminance alternates 218-248 (2026-12-02); period and roles unmeasured. Kuluu formula in nameplate_billboard.rs rests on a legacy source; series not captured.",
-   "reachability": "1280x720, fps divisor 2, fixed camera, one NPC on a dark flat background: 3 s of consecutive frames as hard target, as <stnpc> candidate and untargeted, both clients; measure glyph luminance per frame.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B2.",
    "owner_bead": "kuluu-next-f6s0.37.9",
    "priority": 3,
    "confidence": "exists",
