@@ -1,0 +1,29 @@
+{
+  "beads": ["kuluu-next-c739.1"],
+  "date": "2026-12-26",
+  "actor": "implement-d433-w163",
+  "identity": {
+    "kuluu": "kuluu-stage27c (sha256 bf99124562e9), baseline, --timing, Surveynat",
+    "reference": "pin 4cb22de1, game 30261102_0, --timing, Surveyref",
+    "server": "local slot 0, --why weather --zones 111 --from trial; released",
+    "host": "Mac mini, 1-minute load about 20 during the captures"
+  },
+  "pose": "!exec player:setPos(-234,-79.7,259.4,0) in zone 111; view east, third person. Reference eye (-238, -82.16, 259.4), Kuluu eye (-238, -82.18, 259.4); focal 350 both; clipping 25 both. The banner needed !exec GetNPCByID(17232231):setStatus(0) because the region was neutral. Emblem about 2.7 times the stored linear size (horizontal red-dot SD 3.9 px against 1.4 px).",
+  "capture": "capture_windows.py, both clients together, three windows of 62 s, weather 0, Vana about 12:00 to 14:00. Reference 27.6 to 28.5 fps (max gap 169 ms); Kuluu 15.7, 15.9, 24.7 fps (max gap 339 ms). Wind a=4 b=10 in both state readbacks.",
+  "analysis": "artifacts/implement-d433-w163/banner/all_near.py, all_near.json: w158 ECC affine (M1) at window scales 0.7, 1.0, 1.3, and a sub-pixel red-dot track, resampled to 20 Hz.",
+  "red_dot_sd_px": {
+    "vertical": {"reference": [1.20, 1.24, 1.30], "kuluu": [1.01, 0.96, 1.05], "ratio_by_window": [0.84, 0.78, 0.81], "ratio": 0.81, "p2p_ratio": 0.85, "stable_on_reference": "yes, 8 percent over three windows"},
+    "horizontal": {"reference": [3.91, 3.96, 3.93], "kuluu": [4.18, 3.87, 4.34], "ratio": 1.05, "stable_on_reference": "yes, 1 percent"}
+  },
+  "twist": "Unstable, not reported as a ratio. Reference ln(sx/sy) SD: base window 0.050, 0.048, 0.063 over the three windows; 1.3x window 0.069, 0.081, 0.070; the 0.7x window loses frames.",
+  "period": "Unstable: the Welch main period with 10 s segments jumps between 2.0 and 6.7 s on each client.",
+  "row_decision": "different (needs-fix): vertical flag motion is 0.81 of the reference (0.78 to 0.84), outside 0.9. Horizontal is within 0.9.",
+  "tint": {
+    "weather_id": {"reference": 0, "kuluu": 0},
+    "noon": {"hour": "12:17 reference, 12:18 Kuluu", "mean_rgb_far_cliff": {"reference": [107, 90, 95], "kuluu": [108, 91, 97]}, "result": "no tint difference"},
+    "night": {"hour": "23:05 both, also 01:06", "mean_rgb_far_cliff": {"reference": [102, 90, 88], "kuluu": [45, 41, 47]}, "result": "not comparable. The reference drew day brightness and its state readback held no weather object (env.weather.objects empty, server record weather 0) after !addtime and zone-in, also after !setweather 1 and 0. Kuluu drew night."},
+    "reference_fog_render_state": "xi-ref-fog build (7dc1469) draw log at 01:06 and 02:23: color 00808080, start 80, end 100 on every captured draw. It is the value of the same no-weather-object state.",
+    "kuluu_fog_color": "Not read: no Kuluu query reports the fog colour."
+  },
+  "evidence": "artifacts/implement-d433-w163/banner/: w1 w2 w3 (ref, kuluu), w1_first_pair.jpg, tint22, tint01, tintw, tintsun, *_draws.txt, all_near.py, all_near.json, pose.sh"
+}
