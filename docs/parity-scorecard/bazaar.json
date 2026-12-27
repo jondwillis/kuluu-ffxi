@@ -273,6 +273,56 @@
    "bead": "kuluu-next-zqlo.31.163",
    "evidence": "artifacts/implement-084c-w749/w-bazaar.png vs artifacts/implement-084c-w749/rbazaar_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar Set Prices and View Wares detail cards: Alt badge on a flag 0x0010 item",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27, Kuluu 176b6a6db: reference draws the Alt badge on the A Egg card on both surfaces; Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.28.28",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
+   "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar View Wares detail card: equipment type, race, level and job lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27, Kuluu 176b6a6db: for Cesti the reference shows '(Hand-to-Hand)All Races', the DMG line and 'Lv.1 WAR/MNK/...'; Kuluu shows only the name and the DMG line.",
+   "bead": "kuluu-next-f6s0.28.28",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
+   "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar Set Prices list: Right and Left page the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27, Kuluu 176b6a6db: reference pages the list with Right; Kuluu ignores Right.",
+   "bead": "kuluu-next-f6s0.28.29",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
+   "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar Set Prices list: order of items gained in the session",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27, Kuluu 176b6a6db: reference lists the newly added items last; Kuluu lists them by slot.",
+   "bead": "kuluu-next-f6s0.28.30",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
+   "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Another player's bazaar open (Purchase merchandise): compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the compass and clock while the wares list is open; Kuluu draws both.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/survey-b64a-w30/d3/wares_aegg_ref.png, wares_aegg_kuluu.png",
+   "identity": "november"
   }
  ]
 }

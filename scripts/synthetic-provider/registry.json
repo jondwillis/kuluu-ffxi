@@ -4454,9 +4454,9 @@
       },
       "events": {
         "trigger": "by npc id: 17825848->2007, 17825849->2009, 17825850->2011, 17825851->2012",
-        "params": "all zero"
+        "params": "p0 = synTdP0 (bits 0-2 state, 3 seen, 4-8 imprimaturs, 9-12 rank, 25-26 maximum, 27-28 interval), p1 = synTdP1 (held assignments); all zero by default"
       },
-      "layout_source": "ROM9/5/53.DAT actor blocks 17825848-17825851 (events 2007, 2009, 2011, 2012); each refers to dialog 7334-7349. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "layout_source": "ROM9/5/53.DAT actor blocks 17825848-17825851 (events 2007, 2009, 2011, 2012); each refers to dialog 7334-7349. Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1). Parameter use read from a static walk of event 2007, block 81 (survey-b64a-w26 2026-12-27).",
       "staging": {
         "zone": 256,
         "pos": [
@@ -4467,7 +4467,7 @@
         ],
         "note": "Stand at the first Task Delegator (-86.6, 3.324, 16.45). The other three are at (-27.4, -0.676, 37.95), (99.1, -0.651, -85.6) and (-42.2, -0.65, -104.8)."
       },
-      "limits": "No imprimatur, assignment or referendum state.",
+      "limits": "No imprimatur, assignment or referendum state. The distribution-time update is answered only when synTdTime is set.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
     },
@@ -4493,10 +4493,10 @@
         "mount": "/server/scripts/zones/Western_Adoulin/npcs/Forri-Porri.lua"
       },
       "events": {
-        "trigger": "7600 on Talk; alternate 7548",
-        "params": "all zero"
+        "trigger": "alternates 7600 and 7548 per Talk; synForriEvent holds one",
+        "params": "7548: p1 = synForriP1 (row unlock bits 8-31), p2 = synForriP2 (bit 2 list price), p3 = synForriP3 (shown balance); all zero by default"
       },
-      "layout_source": "ROM9/5/53.DAT block 252 (events 7600, 7548, 5118). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "layout_source": "ROM9/5/53.DAT block 252 (events 7600, 7548, 5118). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1). Event 7600 is the no-key-item refusal and 7548 the exchange; parameter use read from a static walk (survey-b64a-w26 2026-12-27).",
       "staging": {
         "zone": 256,
         "pos": [
@@ -4506,7 +4506,7 @@
           0
         ]
       },
-      "limits": "Menu only.",
+      "limits": "No debit, item or persistence.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
     },
@@ -4532,10 +4532,10 @@
         "mount": "/server/scripts/zones/Western_Adoulin/npcs/Ornery_Dhole.lua"
       },
       "events": {
-        "trigger": "7599 on Talk; alternate 7547, 7613",
-        "params": "all zero"
+        "trigger": "cycles 7599, 7547 and 7613 per Talk; synDholeEvent holds one",
+        "params": "7547: p2 = synDholeP2 (row unlock bits), p3 = synDholeP3 (shown balance), p4 = synDholeP4 (menu variant); all zero by default"
       },
-      "layout_source": "ROM9/5/53.DAT block 251 (events 7599, 7547, 7613). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1).",
+      "layout_source": "ROM9/5/53.DAT block 251 (events 7599, 7547, 7613). Recipe: docs/survey-485f-r1-content-mechanisms-20261201.json (survey-485f-r1). Event 7599 is the no-key-item refusal and 7547 the exchange; parameter use read from a static walk (survey-b64a-w26 2026-12-27).",
       "staging": {
         "zone": 256,
         "pos": [
@@ -4545,7 +4545,7 @@
           218
         ]
       },
-      "limits": "Menu only.",
+      "limits": "No debit, item or persistence.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c"
     },

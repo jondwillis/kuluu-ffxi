@@ -2406,7 +2406,7 @@
    "family": "content",
    "scenario": "First Burning Circle item trade after a Charming Trio win or loss exit without re-zoning: event release, status and first trade response",
    "basis": "artifacts/parity-survey-e366p/b18 (November): Kuluu trades rejected as InEvent after the win warp; reference not observed.",
-   "reachability": "Run Charming Trio, exit by win and by loss, then trade the entry item to the circle without re-zoning in both clients.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section C1",
    "owner_bead": "kuluu-next-f6s0.27.11",
    "priority": 3,
    "confidence": "exists",
@@ -2532,12 +2532,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2547,12 +2550,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay + packet-injection)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2562,12 +2568,16 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: Ru'Aun ??? Proffer list of 32 rows on two pages, Commence battle? default No and accept lines 7828, 7821, 7830 (synthetic provider, not LSB-produced behaviour)",
+    "content: Geas Fete: Reisenjima ??? Proffer list of 28 rows on two pages, Commence battle? default No and accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2577,12 +2587,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2630,18 +2643,21 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/domain-invasion-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Register of Deeds Victory tallies (Zi'Tah event 9708): monster, notorious, Azi Dahaka and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
    "scenario": "Monstrosity defeat prompt: K.O. window text, Time Limit, Retry and Cancel rows and the packet each sends",
    "basis": "Reference 2026-12-02: K.O. window, \"Retry in the same area?\", Time Limit 59:53, Retry/Cancel, Retry sends c2s 0x01A category 0x0B param 2. Kuluu not observed; Cancel unexercised.",
-   "reachability": "Shared xi-trial, leased pair with before-dumps; !monstrosity on own characters, enter a field zone in monster form, die, capture the window and choose Retry, then Cancel.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section B2",
    "owner_bead": "kuluu-next-f6s0.27.23.11",
    "priority": 4,
    "confidence": "exists",
@@ -2704,8 +2720,7 @@
    },
    "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json",
    "scorecard_rows": [
-    "content: Monstrosity: model drawn for another player in monster form",
-    "content: Monstrosity: walking motion of another player's monipulator"
+    "content: Monstrosity: model drawn for another player in monster form"
    ]
   },
   {
@@ -2765,8 +2780,8 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
-   "basis": "2026-12: only greetings and the unregistered refusal were paired (w53); menu untrialled.",
-   "reachability": "Overlay coalition-task-delegator-2007 with registered event parameters, which are not known. 2026-12-27: Pioneer's Badge alone does not change the unregistered refusal. Western Adoulin (-86.6, 3.324, 18.0).",
+   "basis": "2026-12: only greetings and the unregistered refusal were paired (w53). 2026-12-27 static walk (w26): start parameter p0 holds registration, not the key item. The event sets the star parameters to 0 before both menus, so no start value draws a star there.",
+   "reachability": "Overlay coalition-task-delegator-2007 with synTdP0 121 (registered, 7 imprimaturs) or 3705 (rank 7); steps T1-T10 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b. Western Adoulin (-86.6, 3.324, 18.0).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
@@ -2911,8 +2926,8 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
-   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added; Ornery Dhole not run.",
-   "reachability": "!addkeyitem PIONEERS_BADGE, overlays delve-forri-porri-7600 (alternates 7600 and 7548 per Talk) and skirmish-ornery-dhole-7599; find the event parameters that fill the item rows."
+   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added. Static walk (w26): 7600 and 7599 are the no-key-item refusals; the exchanges are 7548 and 7547, and start parameter p3 holds the balance.",
+   "reachability": "Overlays delve-forri-porri-7600 with synForriEvent 7548 and skirmish-ornery-dhole-7599 with synDholeEvent 7547; steps X1-X8 and D1-D7 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b."
   },
   {
    "family": "content",
@@ -2929,13 +2944,37 @@
   {
    "family": "content",
    "scenario": "Escha chest lines 7620, 7621 and 7625",
-   "state": "open",
+   "state": "scored",
    "priority": 4,
    "basis": "Not in the w7 scripts; not observed in either client.",
    "reachability": "Local overlay hold, zone 288: !exec player:messageSpecial(N) on both clients and compare.",
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "confidence": "exists",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha chest zone messages 7620, 7621 and 7625 text (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "basis": "Only the Zi'Tah 7685 window is paired.",
+   "reachability": "Local overlay hold, zones 289 and 291: event 9708 on the Register of Deeds with staged rdP values.",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: answer No at Commence battle? (Proffer list reopens or the event ends) and the packet order of an accepted offer",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.18.2",
+   "residual_of": "content: Geas Fete: ??? refusal lines for not party leader and the other server refusals (7689-7696, 7718), colour and return to the menu",
+   "basis": "survey-b64a-w32 2026-12-27: a refusal reply 0xFFFFFFFF ends the event on both clients (docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json, E2-E10). The older row 'refusal reopens the list' (kuluu-next-yxn4.82) is not re-run, and the c2s and s2c order after Yes is not recorded.",
+   "reachability": "Local overlay server, zone 288 ??? 17957437: choose a row, answer No, compare the menu; then answer Yes with a packet tap on both."
   }
  ]
 }

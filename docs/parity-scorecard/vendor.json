@@ -799,6 +799,16 @@
    "bead": "kuluu-next-zqlo.31.163",
    "evidence": "artifacts/implement-084c-w749/npc-shop.png vs artifacts/implement-084c-w749/rshop_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Held mob target while an NPC shop window is open and after it closes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the target; Kuluu clears it at shop open",
+   "bead": "kuluu-next-p9lu",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/h2.jpg",
+   "identity": "november"
   }
  ]
 }

@@ -417,6 +417,20 @@
    "bead": "kuluu-next-zdd.6.2.4",
    "evidence": "docs/owed-checks-focustarget-bank2-seacom-delivery-paired-observations-implement-0e8f-w93-20261225.json; artifacts/implement-0e8f-w93",
    "identity": "0e8f-w89-2ddb5046f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send gil entry above 1,000,000 is accepted unclamped",
+   "status": "matched",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d2/",
+   "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery Box Send: a second gil slot stages and the gil field shows the total",
+   "status": "matched",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d2/",
+   "identity": "b64a-w30-176b6a6db"
   }
  ]
 }

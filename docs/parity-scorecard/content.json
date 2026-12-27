@@ -3597,6 +3597,79 @@
    "bead": "kuluu-next-f6s0.27.23.12",
    "evidence": "docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json; artifacts/implement-d433-w214/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies (Zi'Tah event 9708): monster, notorious, Azi Dahaka and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same header, rows, order, counts and cursor.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest zone messages 7620, 7621 and 7625 text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same text; 7620 and 7621 colour read in frames.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same nine lines and colour; the event ends on both.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Ru'Aun ??? Proffer list of 32 rows on two pages, Commence battle? default No and accept lines 7828, 7821, 7830 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, pages, default and lines.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Reisenjima ??? Proffer list of 28 rows on two pages, Commence battle? default No and accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, pages, default and lines.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same prices, lines, default row and colour.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, hidden rows, line and c2s 0x05B option words.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
   }
  ]
 }

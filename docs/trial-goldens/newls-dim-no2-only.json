@@ -1,0 +1,14 @@
+{
+ "name": "newls-dim-no2-only",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798373510,
+ "ref": {
+  "menu_stack.depth": 3
+ },
+ "ref_missing": []
+}

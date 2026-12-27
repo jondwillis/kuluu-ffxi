@@ -5203,7 +5203,6 @@
    "family": "npc",
    "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
    "status": "matched",
-   "reason_class": "undecided",
    "reason": "Paired at 20 FPS with keys timed from each side's first message: one-shot clip starts differ by 0.044 s median and 0.17 s at p95 (108 clips), against a 0.5 s limit.",
    "bead": "kuluu-next-f6s0.67.86.8",
    "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",

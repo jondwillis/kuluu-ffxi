@@ -262,6 +262,62 @@
     "combat",
     "effects"
    ]
+  },
+  "matched-menus": {
+   "title": "The same menu in both clients",
+   "what": "Still pairs of menus and windows whose rows, order and colours match: delivery, linkshell, Commands, search, quest and NPC lists. Cut fast, one after the other.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Any paired survey trial that has just matched the menu; both windows at full size; no GM line in the chat log",
+   "seconds": 6.0,
+   "bead": "kuluu-next-yo5ip",
+   "row": null,
+   "tags": [
+    "stills"
+   ]
+  },
+  "matched-world": {
+   "title": "The same moment in both clients",
+   "what": "Still pairs of world scenes at one position, heading and Vana hour: a camera pose, a mount, an effect at the same instant, an NPC scene.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Any paired survey trial that has just matched the scene; preflight --match-focal; both windows at full size; no GM line in the chat log",
+   "seconds": 8.0,
+   "bead": "kuluu-next-yo5ip",
+   "row": null,
+   "tags": [
+    "stills"
+   ]
+  },
+  "thunderstorm": {
+   "title": "A thunderstorm in Behemoth's Dominion",
+   "what": "Thunder weather with bolts near and far, side by side from one camera pose.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Local server --why weather, weather 14, the r30 pose of docs/runsheets/gap-effects-survey-b64a-w14-20261227.md section G",
+   "seconds": 12.0,
+   "bead": "kuluu-next-yo5ip",
+   "row": null,
+   "tags": []
+  },
+  "survival-guide-departure": {
+   "title": "Leaving by Survival Guide",
+   "what": "The character fades out in the departure effect, seen from the same camera in both clients.",
+   "sides": [
+    "kuluu",
+    "reference"
+   ],
+   "fixture": "Bastok Mines Survival Guide, runsheet section D of docs/runsheets/gap-effects-survey-b64a-w14-20261227.md",
+   "seconds": 10.0,
+   "bead": "kuluu-next-yo5ip",
+   "row": null,
+   "tags": []
   }
  }
 }

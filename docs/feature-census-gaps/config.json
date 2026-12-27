@@ -2570,7 +2570,7 @@
    "family": "config",
    "scenario": "Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25",
    "basis": "Paired e410e0d0 left it unresolved: Kuluu faint ellipse under Crowd038, none in the reference at that range.",
-   "reachability": "Synthetic crowd with limit 25; place a hidden body near the camera and capture both clients.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section D1.",
    "owner_bead": "kuluu-next-agai.1",
    "priority": 3,
    "confidence": "exists",

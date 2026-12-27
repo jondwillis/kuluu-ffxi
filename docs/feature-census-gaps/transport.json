@@ -827,7 +827,7 @@
    "family": "transport",
    "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
    "basis": "Unnamed case matched ('Debug menu for :'). Named case: reference not observed; operand roles unknown.",
-   "reachability": "A character with a named chocobo (chocobo raising or a staged fixture, source of the name not yet identified), then the Bastok Mines Chocobo NPC (index 47) in both clients; record the header line.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B3.",
    "owner_bead": "kuluu-next-f6s0.48",
    "priority": 3,
    "confidence": "exists",
