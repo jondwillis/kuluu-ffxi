@@ -1676,6 +1676,9 @@ fn return_trust(c: &SlashCtx) -> SlashOutcome {
         }
     };
     match args.first().map(String::as_str) {
+        // Engaged, the reference printed nothing for the bare command. Seen in
+        // a party of two without Trusts; solo is unobserved.
+        None if c.facts.attack_stance => SILENT,
         None => command_error(c),
         Some("all") => {
             let commands: Vec<_> = others()
@@ -10352,6 +10355,24 @@ pub(crate) mod tests {
             is_command_error(&with_argument, "/magic Zzzqq"),
             "{with_argument:?}"
         );
+    }
+
+    #[test]
+    fn bare_trust_dismissal_is_silent_while_engaged() {
+        let surface = test_surface();
+        let engaged = SlashFacts {
+            attack_stance: true,
+            ..Default::default()
+        };
+        for word in ["/returnfaith", "/returntrust"] {
+            let out = parse_info(word, &surface, engaged);
+            assert!(
+                matches!(out, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{word}: {out:?}"
+            );
+            let standing = parse_info(word, &surface, SlashFacts::default());
+            assert!(is_command_error(&standing, word), "{word}: {standing:?}");
+        }
     }
 
     #[test]
