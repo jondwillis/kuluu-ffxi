@@ -961,10 +961,9 @@ impl ChatChannel {
     }
 }
 
-/// Which retail colour a run of a chat line takes. Retail renders some
-/// substitutions apart from the text around them — the item name in
-/// "You find a [lizard tail] on the Rock Lizard." is green against the rest
-/// (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
+/// Which colour a run of a chat line takes. Some substitutions render apart from the text
+/// around them: the item name in "You find a [lizard tail] on the Rock Lizard." is green
+/// against the rest. Unverified: read the colours of a loot line in the reference.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatSpanKind {
@@ -3484,9 +3483,8 @@ pub struct AuctionUi {
     pub busy: Option<AuctionBusy>,
 }
 
-/// Which retail spinner the in-flight AH op renders ("Downloading data .." /
-/// "Placing bid ...", observation record
-/// .agents/skills/retail-observe/references/auction-house.md).
+/// Which spinner the in-flight AH op renders ("Downloading data .." / "Placing bid ...").
+/// Unverified: read both strings on the reference's auction screens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuctionBusy {

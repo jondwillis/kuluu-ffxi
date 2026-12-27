@@ -48,11 +48,10 @@ const STANCE_MASK: u8 = 3;
 /// The wire sub's spawn flag (bit 2), which LSB sets on a spawned mob with a non-zero sub.
 const SPAWN_FLAG: u8 = 4;
 
-/// Retail's sub->routine table ("Sub-to-routine dispatch" in
-/// .agents/skills/retail-observe/references/2026-09-08-worm-burrow-routines.md): the raw
-/// animationsub byte indexes [init, ini1, ini2, ini3] with a
-/// mod-4 wrap that absorbs LSB's spawn flag. The client plays the named routine from the model
-/// DAT through its generic named-play slots; a model that does not ship it simply gets nothing.
+/// The sub->routine table: the raw animationsub byte indexes [init, ini1, ini2, ini3] with a
+/// mod-4 wrap that absorbs LSB's spawn flag. Unverified: set each sub value on a burrowing mob
+/// in the reference and read the routine it runs. The client plays the named routine from the
+/// model DAT through its generic named-play slots; a model that does not ship it gets nothing.
 /// No interpretation of what any particular model does with a sub value lives in the engine:
 /// the DAT decides.
 pub const SPECIAL_ROUTINE_TABLE: [[u8; 4]; 8] = [
@@ -727,8 +726,7 @@ pub fn next_death_phase(
 
     match prev {
         // Already dead on first sighting (zone-in on a corpse, a KO'd player
-        // streaming into range). Inference rather than an observed capture, recorded
-        // as such in .agents/skills/retail-observe/references/death-ko-behavior.md:
+        // streaming into range). Inference rather than an observed capture:
         // replaying `ded?` would pop the corpse upright to fall over again.
         DeathPhase::Unobserved => DeathPhase::Corpse,
         DeathPhase::Alive => {
