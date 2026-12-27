@@ -1,0 +1,31 @@
+{
+ "beads": ["kuluu-next-f6s0.30.19"],
+ "actor": "implement-d433-w196",
+ "date": "2026-12-27",
+ "question": "Which surface pulls the reference eye to the player on the first frame after !pos 20 2 152 50 from a fresh login, and why does Kuluu miss it?",
+ "evidence": "Stored reference motion logs of implement-d433-w190 (artifacts/implement-d433-w190/motion-b1.log and motion-b2.log, two runs) and the camera triangles of zone 50 (ffxi-dat example collision-triangles --camera 50). No client was launched.",
+ "units": "Zone coordinates, y down. Reference pin 4cb22de1, game 30261102_0.",
+ "geometry": {
+  "berth_floor_y": 1.289,
+  "lower_surface_y": 3.363,
+  "sent_y": 2.0,
+  "note": "The sent point is 0.711 under the floor the body settles on."
+ },
+ "reference_frames": [
+  {"frame": 0, "player": [20, 3.3629, 152], "eye": [16.0, 0.0, 152], "look": [20, 1.5, 152]},
+  {"frame": 1, "player": [20, 1.2889, 152], "eye": [19.9053, 1.4645, 152], "look": [20, 1.5, 152]},
+  {"frame": 2, "player": [20, 1.2889, 152], "eye": [19.0761, 0.9637, 152], "look": [20, 0.1723, 152]},
+  {"frame": "rest", "player": [20, 1.2889, 152], "eye": [17.0004, 1.1189, 152], "look": [20, 0.1489, 152]}
+ ],
+ "rule": [
+  "The placement look point stands 0.5 over the sent point, here 0.211 under the floor. The eye stands 4.0 back and 1.5 over the look point, over the floor.",
+  "The first terrain test runs from the low look point. It meets the floor from below, 0.601 along the ray. The eye moves to the hit less the 0.5 standoff, 0.101 from the look point and under the floor. The computed eye (19.905, 1.4645) equals frame 1.",
+  "The look point then rises over the floor. The band pushes the eye out. The eye is lower than the look point, so no height hold lifts it. It rests 3.0 back, 0.17 (the eye clearance) over the floor."
+ ],
+ "why_kuluu_differed": "settle_placement moved the seat to the feet whenever the low look point was under the floor (commit 2e44a9faf, kuluu-next-u4uws). The first test was then clear, so the eye stayed 4.0 back and 2.5 over the player.",
+ "change": "The seat moves to the feet only when the whole placement pose, eye included, is under the floor.",
+ "limits": [
+  "The reference was not read for a seed with the whole pose under the floor (North Gustaberg !pos -212.9 11.5 459.4 106). Kuluu keeps its earlier behaviour there.",
+  "Seeds 0.5 to about 2 yalms under the floor now fold as at the berth. Only the berth was compared with the reference."
+ ]
+}
