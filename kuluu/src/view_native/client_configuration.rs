@@ -423,6 +423,42 @@ mod tests {
         defaults_from_every_domain(damaged, true);
     }
 
+    /// A read-only setting file still loads, and a save reports an error and
+    /// leaves its bytes.
+    #[test]
+    fn a_read_only_file_loads_and_is_not_overwritten() {
+        let lock = |path: &Path| {
+            let mut permissions = std::fs::metadata(path).unwrap().permissions();
+            permissions.set_readonly(true);
+            std::fs::set_permissions(path, permissions).unwrap();
+            std::fs::read(path).unwrap()
+        };
+        let path = tmp_path("readonly-graphics");
+        let store = GraphicsStore::new(&path);
+        store.save(&StoredSettings::default()).unwrap();
+        let bytes = lock(&path);
+        assert_eq!(
+            graphics(&path, &PlatformProfile::default(), false).settings,
+            GraphicsSettings::default()
+        );
+        assert!(store.save(&StoredSettings::default()).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        let _ = std::fs::remove_file(&path);
+
+        let path = tmp_path("readonly-audio");
+        let store = AudioStore::new(&path);
+        let saved = AudioMuteState {
+            master: 0.25,
+            ..default()
+        };
+        store.save(&saved).unwrap();
+        let bytes = lock(&path);
+        assert_eq!(crate::audio_store::load_or_default_from(&store), saved);
+        assert!(store.save(&AudioMuteState::default()).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        let _ = std::fs::remove_file(&path);
+    }
+
     #[test]
     fn a_handheld_fills_the_screen_only_until_settings_are_saved() {
         let deck = PlatformProfile {

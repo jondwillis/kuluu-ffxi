@@ -171,7 +171,14 @@ pub(super) fn publish_abilities(
     }
     memory.keep_ability_category_for(context.self_id);
     let snapshot = &scene.snapshot;
-    let monster = snapshot.is_monipulator();
+    let live = snapshot.is_monipulator();
+    let monster = mode.as_deref().map_or(live, |mode| {
+        let window = MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: MenuPageId::ROOT,
+        };
+        mode.window_monipulator(window, live)
+    });
     let categories = monster::categories(monster);
     let literals = categories
         .iter()

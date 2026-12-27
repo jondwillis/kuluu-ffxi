@@ -1364,12 +1364,12 @@
   {
    "family": "status",
    "scenario": "Status > Currencies 2: Left and Right page the list by 8 rows",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference moves 8 rows; Kuluu ignores Left and Right.",
+   "reason": "Kuluu ec633e95d: Left and Right page by the 8-row window and stop at each end as every recorded reference trace does.",
    "bead": "kuluu-next-zdd.9.8",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "status",

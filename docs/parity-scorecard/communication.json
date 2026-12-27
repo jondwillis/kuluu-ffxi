@@ -1869,22 +1869,22 @@
   {
    "family": "communication",
    "scenario": "Search > Name editor: a new edit starts empty and Escape during editing leaves it empty",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference clears the field on each edit; Kuluu keeps the stored text, also on Escape.",
+   "reason": "Kuluu ec633e95d: a new edit starts empty, and Escape leaves it empty when nothing was typed, as in the reference. Escape after typing keeps the typed text in both.",
    "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
    "scenario": "Search > Name editor: accepted characters are letters only",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference drops digits, space and punctuation; Kuluu also accepts digits and space.",
+   "reason": "Kuluu ec633e95d: digits, space and punctuation are dropped, letters are kept, as in the reference.",
    "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",

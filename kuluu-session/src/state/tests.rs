@@ -6646,6 +6646,25 @@ fn magic_receipt_state() -> SessionState {
 }
 
 #[test]
+fn the_next_zone_in_replaces_the_login_form_word() {
+    let mut state = magic_receipt_state();
+    let form = |form_word| AgentEvent::SelfLoginFormReceived {
+        char_id: 7,
+        form_word,
+    };
+    assert!(state.apply_event(&form(31)));
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 0,
+        char_id: 7,
+        character: "Self".into(),
+        zone_id: 101,
+    });
+    assert_eq!(state.received_self_login_form, None);
+    assert!(state.apply_event(&form(0)));
+    assert_eq!(state.received_self_login_form, Some(0));
+}
+
+#[test]
 fn magic_source_receipts_are_independent_qualified_and_zero_is_dirty_once() {
     for stage in [
         Stage::Idle,
