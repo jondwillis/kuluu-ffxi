@@ -84,14 +84,15 @@
    "owner_bead": "kuluu-next-dwfc.15",
    "priority": 4,
    "confidence": "exists",
-   "state": "closed 2026-12-27 (survey-b64a-w22): the player caster in dim ambient is paired; the monster under strong ambient is split to its own gap",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "GM action-packet injection"
    },
    "scorecard_rows": [
     "effects: Routine colour stage clor (RGB 3,2,7, mob skill 1456) on a player caster in dim cave ambient: no visible body tint during or after"
-   ]
+   ],
+   "reason": "The player caster in dim ambient is paired. The monster caster under strong ambient is its own open gap."
   },
   {
    "family": "effects",
@@ -130,7 +131,7 @@
    "owner_bead": "kuluu-next-oloio",
    "priority": 4,
    "confidence": "exists",
-   "state": "closed 2026-12-27 (survey-b64a-w22): player hit and miss are paired; a non-critical damaging hit is split to its own gap",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
@@ -139,7 +140,8 @@
    "scorecard_rows": [
     "combat: Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
     "combat: Server melee miss by a player on a mob runs misv (damv mis0, mis1)"
-   ]
+   ],
+   "reason": "A critical hit and a miss by a player are paired. A non-critical damaging hit is its own open gap."
   },
   {
    "family": "effects",

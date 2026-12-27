@@ -4755,12 +4755,12 @@
   {
    "family": "world-render",
    "scenario": "Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
-   "basis": "implement-6500-r6 2026-11-28: reference 4cb22de1 drew nothing for a GM-mounted rider; Kuluu draws it at once; a survey-8409-a reference frame shows the rider; /mount Raptor not issued",
-   "reachability": "Two characters in West Ronfaure with the mount key item; reference as observer; rider uses /mount Raptor, then !mount 2; log 0x00D mask, byte 0x1F and dword 0x44 on the observer",
-   "owner_bead": "kuluu-next-fk50.54",
+   "basis": "Two trials on 2026-12-27 disagree. survey-b64a-w20 saw the reference draw the rider after /mount Raptor and a later GM !mount 2; implement-084c-w795 saw nothing drawn after GM !mount 2. Likely cause: GM !mount sends 0x00D MountIndex 0 unless a client /mount set it earlier (LSB char_update.cpp:436). Not confirmed by a trial.",
+   "reachability": "Two characters in West Ronfaure, reference as observer, one fresh login: GM !mount 2; dismount, /mount Raptor; dismount, GM !mount 2. Read MountIndex from the 0x00D tap each time.",
+   "owner_bead": "kuluu-next-qefrj",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-27",
+   "state": "open",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
