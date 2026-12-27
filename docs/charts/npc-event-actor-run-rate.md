@@ -42,21 +42,23 @@ Run clip frames per yalm
 
 Ceizak event 36
 
-- The player's root task (zone player actor) sets `S = 4.0` and walks with `1F`.
-- With `B = 5.0` the value is 1.0, so the run clip plays at rate 1.0.
-- Actor 0x01105207 sets `S = 1.3` and walks with `1F`. It selects the walk clip when `B` is above 3.25.
+- Actor 0x01105202 runs in tag 23. It sets `S = 7.5` and walks one `1F` leg.
+- It then sets `B = 10.0` with `91` (operand 1) and walks the later legs. The value there is 0.9375.
+- Its first leg uses the server base speed. With `B = 5.0` the value there is 1.875.
+- The player's root task (zone player actor) sets `S = 4.0` and walks with `1F`. With `B = 5.0` the value is 1.0.
 
-Predictions (clip speed 0.5, `B = 5.0`, actor factor 1, steady move)
+Predictions for actor 0x01105202 after `91` (`B = 10.0`, actor factor 1, steady run)
 
 | Case | Frames per yalm |
 | --- | --- |
-| 60 FPS | 3.75 |
-| 30 FPS | 3.75 |
-| 60 FPS, one 0.2 s frame, no position easing | 3.75 |
-| 60 FPS, one 0.2 s frame, with position easing | 3.747 over a 16 yalm window |
+| 60 FPS | 3.75 * run clip speed |
+| 30 FPS | 3.75 * run clip speed |
+| 60 FPS, one 0.2 s frame, no position easing | 3.75 * run clip speed |
+| 60 FPS, one 0.2 s frame, with position easing | 0.1% lower over a 16 yalm window |
 
-- The last row is a model of the stated rules, not a measurement.
-- With easing, the value rises to about 1.04 after the stall and dips to about 0.98. Then it returns to 1.0.
+- The recorded 3.75 agrees with run clip speed 1.0. The clip speed of this model was not read.
+- The stall row is a model of the stated rules, not a measurement.
+- With easing, the value rises about 4% after the stall, then dips about 2% below steady.
 - A start from rest ramps the value from 0, so a window that holds the start reads lower.
 
 ### Inputs
@@ -71,12 +73,13 @@ Predictions (clip speed 0.5, `B = 5.0`, actor factor 1, steady move)
 - Opcodes: `0x100B5A10` (`32`), `0x100B6A60` (`59`), `0x100B9B70` (`91`), `0x100BB180` (`AC`), `0x100B2EA0` (`1F`), `0x100B31F0` (`5A`).
 - Frame delta: getter `0x10014CF0`, writer at the end of `0x10011A00` (cap 20 at `0x1032ACE0`).
 - Position easing: `0x100C63D0`. Clip advance: `0x1001A8E0`.
-- Event 36 blocks: player `0x7FFFFFF0` and `0x01105207`.
+- Event 36 blocks: player `0x7FFFFFF0` (root tag), and actor `0x01105202` (tag 23).
 
 ### Unknowns
 
-- The player's run clip speed and actor factor were not read. 0.5 is assumed from the 3.75 observation and the Orc example.
-- The player's server base speed was taken as 5.0. It was not read from a packet.
+- The run clip speed and actor factor of actor 0x01105202 were not read.
+- The server base speeds of the actor and the player were not read from a packet.
+- Which leg of tag 23 a recorded trace measured is not known.
 - Whether easing is skipped for an event actor (actor flags `+0x101` to `+0x104`, `+0x5E2`) was not traced.
 - Later tasks that the event 36 director requests were not decoded. One of them could change a speed or move another actor.
 - The scale of opcode `91` (operand times 10.0) was not explained.
