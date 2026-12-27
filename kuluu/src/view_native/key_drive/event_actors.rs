@@ -20,7 +20,7 @@ pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Valu
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|&actor| draws(actor))
+        .filter(|&actor| has_drawn_mesh(actor))
         .filter_map(|actor| actor["id"].as_u64())
         .collect();
     response(
@@ -34,7 +34,7 @@ pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Valu
 
 /// Whether a `model_draws` row has a drawn mesh. A withheld or departed actor keeps its meshes
 /// visible at the smallest positive composite gain.
-fn draws(actor: &serde_json::Value) -> bool {
+fn has_drawn_mesh(actor: &serde_json::Value) -> bool {
     let undrawn = actor["draw_alpha"]["composite_gain"][1]
         .as_f64()
         .is_some_and(|gain| gain > 0.0 && gain <= f64::from(f32::MIN_POSITIVE));
@@ -106,11 +106,11 @@ mod tests {
                 "draw_alpha": {"composite_gain": [gain, gain]},
             })
         };
-        assert!(draws(&row(3, 0.0)), "no fade runs");
-        assert!(draws(&row(3, 0.5)), "fading in");
-        assert!(!draws(&row(3, f32::MIN_POSITIVE)), "withheld");
-        assert!(!draws(&row(0, 0.0)));
-        assert!(draws(
+        assert!(has_drawn_mesh(&row(3, 0.0)), "no fade runs");
+        assert!(has_drawn_mesh(&row(3, 0.5)), "fading in");
+        assert!(!has_drawn_mesh(&row(3, f32::MIN_POSITIVE)), "withheld");
+        assert!(!has_drawn_mesh(&row(0, 0.0)));
+        assert!(has_drawn_mesh(
             &serde_json::json!({"inherited_meshes": 1, "draw_alpha": null})
         ));
     }
