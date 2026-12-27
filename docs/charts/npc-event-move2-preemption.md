@@ -102,6 +102,7 @@ Jugner Forest event 31, actor 17203882 (director 2147483632):
 - The ground pass was read up to its flag gate and floor casts, not to the height write. The floor range was not read here.
 - The height write and range are recorded in `docs/event-move2-reground-reference-observations-20261221.json`.
 - The delta units of opcode `1C`, and the length of the director's wait for `s074`, were not read.
+- What sets actor flag +0x128 0x4000, which also skips the ground pass, was not read.
 - A global (pointer at 0x1065dcbc, offset 0x1ac) equal to zero makes `5A 01` snap to the target. Its meaning was not identified.
 - The frame in which a new request first runs depends on the actor update order, which was not traced.
 - A MOVE2 step sets actor flag +0x124 0x20000, and the scheduler clears it each frame. The readers found use it for walk and turn animation.

@@ -1614,12 +1614,24 @@
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start; preemption not yet confirmed"
    },
-   "evidence": "docs/event-move2-preempt-candidates-survey-b64a-w13-20261227.json"
+   "evidence": "docs/event-move2-preempt-candidates-survey-b64a-w13-20261227.json",
+   "chart": "docs/charts/npc-event-move2-preemption.md#second-request-during-a-move2-leg",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial saw a preempted leg; Jugner Forest event 31 sends no later request for actor 17203882.",
+    "The ground pass was read to its flag gate and floor casts, not to the height write; the source of flag +0x128 0x4000 was not read.",
+    "How a leg ends whose target is more than one step off the floor.",
+    "The delta units of opcode 1C and the director wait for routine s074 in zone 23 event 20.",
+    "The global at 0x1065dcbc offset 0x1ac that makes 5A 01 snap.",
+    "The frame in which a new request first runs.",
+    "The walk animation during the pause and at the new speed."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",
