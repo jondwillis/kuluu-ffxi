@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w765",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": {
+  "build": "ec451ea9d (build/implement-084c-stage36b)",
+  "profile": "baseline, --timing"
+ },
+ "server": "one local lazy stack (slot 2, overlay ancestry-moogle-talk-479-480), Port Bastok; Shadecheck (reference), Shadenative (Kuluu)",
+ "bead": "kuluu-next-0v95g",
+ "scenario": "Current list, record 4 (Heal Without Using Magic, one-time): Yes to Receive rewards, and Yes to Remove objective",
+ "seconds": {
+  "note": "per run, in run order; yes_to_0x111 then 0x111_to_first_frame_without_row",
+  "reference_claim": {
+   "yes_to_0x111": [
+    0.98,
+    0.35,
+    0.28
+   ],
+   "0x111_to_gone": [
+    0.06,
+    0.05,
+    0.06
+   ]
+  },
+  "kuluu_claim": {
+   "yes_to_0x111": [
+    0.29,
+    0.59,
+    0.37,
+    0.17
+   ],
+   "0x111_to_gone": [
+    0.43,
+    0.51,
+    0.47,
+    0.46
+   ]
+  },
+  "reference_remove": {
+   "yes_to_0x111": [
+    0.15,
+    0.26,
+    0.3
+   ],
+   "0x111_to_gone": [
+    0.07,
+    0.05,
+    0.05
+   ]
+  },
+  "kuluu_remove": {
+   "yes_to_0x111": [
+    0.17,
+    0.04,
+    0.14,
+    0.12
+   ],
+   "0x111_to_gone": [
+    0.43,
+    0.46,
+    0.57,
+    0.54
+   ]
+  }
+ },
+ "reading": [
+  "The 3.9 s reference delay did not recur on a local server, so it was shared-server latency.",
+  "The reference redraws the row list within about 2 frames of 0x111. Kuluu shows the new list 0.43 to 0.57 s after it.",
+  "Kuluu replays the window open effect: the list vanishes and grows again after the detail closes, on each 0x111, and on one cursor Down.",
+  "Code: vanabout_list::update_surface despawns and respawns the window entity on each change, and window_effect treats a new entity as a newly opened window."
+ ],
+ "discarded": "Reference frames of one claim run and one remove run captured another worker's window; their packet times are kept out of the gone column.",
+ "artifacts": [
+  "artifacts/implement-084c-w765/packet-times.json",
+  "artifacts/implement-084c-w765/kuluu-map-packets-cut.log",
+  "artifacts/implement-084c-w765/claim-ref-r1.jpg",
+  "artifacts/implement-084c-w765/claim-k2.jpg",
+  "artifacts/implement-084c-w765/remove-ref-r2.jpg",
+  "artifacts/implement-084c-w765/remove-k2.jpg",
+  "artifacts/implement-084c-w765/cursor-down-replay-kuluu.jpg"
+ ]
+}
