@@ -139,11 +139,15 @@
    "owner_bead": "kuluu-next-56mk.17",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "auction-fixture",
     "provider": "xi-trial"
-   }
+   },
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json",
+   "scorecard_rows": [
+    "auction: Auction bid result lines for a paired item: no counter noun"
+   ]
   },
   {
    "family": "auction",
@@ -167,12 +171,17 @@
    "owner_bead": "kuluu-next-vl4f",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "auction-fixture",
     "provider": "lsb"
    },
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json"
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json",
+   "scorecard_rows": [
+    "auction: Auction Sort: By Level order on the Body list",
+    "auction: Auction Sort: By Level kept after Body re-entry",
+    "auction: Auction Sort: Job filter rows and reset after re-entry"
+   ]
   },
   {
    "family": "auction",
@@ -182,11 +191,15 @@
    "owner_bead": "kuluu-next-vl4f",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "auction-fixture",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json",
+   "scorecard_rows": [
+    "auction: Auction Sort: second sort order after a first in the same category"
+   ]
   },
   {
    "family": "auction",
@@ -196,11 +209,25 @@
    "owner_bead": "kuluu-next-vl4f",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "auction-fixture",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json",
+   "scorecard_rows": [
+    "auction: Auction Sort: third item menu row in a category without an equipment sort menu"
+   ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: two stacked sort keys after the category is left and entered again",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-vl4f",
+   "basis": "2026-12-27 docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json: By Defense then By Resistance was paired in the list; re-entry after two keys was not run.",
+   "reachability": "Bid > Armor > Body > Sort > By Defense, then By Resistance; Back; Body; compare the first two pages.",
+   "confidence": "exists"
   }
  ]
 }
