@@ -123,6 +123,28 @@
    "ref_routines": "artifacts/survey-b64a-w22/a3-ref-routines.txt",
    "verdict": "matched: no visible tint on the player caster under dim cave ambient, during or after",
    "unpaired": "a monster caster under strong scene ambient; a shaded-side measure (the clothing is near black)"
+  },
+  "A4_player_melee_damv": {
+   "bead": "kuluu-next-oloio",
+   "fixture": "same local server; Trialar (NIN99, hand weapon) attacks a held synthetic mob (model 388) set unkillable; server hits, both clients watch the same ones",
+   "reference": {
+    "critical_hit": "hit1 (g010-g013, g140-g144) and damv (dam0, dam1)",
+    "miss": "misv/damv (mis0, mis1)",
+    "live_in_one_30s_sample": {
+     "dam0": 3,
+     "dam1": 4,
+     "mis0": 4,
+     "mis1": 4
+    }
+   },
+   "kuluu": {
+    "critical_hit": "chit, ef h, hit1, se h; damg, sdam, vdam on the mob; no damv routine",
+    "miss": "sway, vswy; no misv routine",
+    "particle_census_dam0_dam1_mis0_mis1": "no generator in any sample of 30 s at 30 ms spacing"
+   },
+   "evidence": "artifacts/survey-b64a-w22/a4-*",
+   "verdict": "different, needs-fix",
+   "unpaired": "a non-critical landed hit with damage: the level-gap fixture gave criticals, 0-damage hits and misses; a weapon other than the hand weapon"
   }
  }
 }
