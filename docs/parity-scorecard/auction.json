@@ -553,6 +553,87 @@
    "bead": "kuluu-next-56mk.15",
    "evidence": "artifacts/implement-084c-w615/b4.png, d4.png against artifacts/implement-084c-w575/h11_ref.png",
    "identity": "084c-w615-fb1488e79"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Level order on the Body list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists level 99 first; Kuluu lists level 1 first.",
+   "bead": "kuluu-next-56mk.18",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-level",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Level kept after Body re-entry",
+   "status": "matched",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-level-reentry",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: Job filter rows and reset after re-entry",
+   "status": "matched",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-job",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: By Defense order on the Body list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ranks Arke Corazza rows in the top three; the reference does not show them there.",
+   "bead": "kuluu-next-56mk.21",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-defense",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: second sort order after a first in the same category",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps Defense primary after By Resistance; Kuluu replaces the key.",
+   "bead": "kuluu-next-56mk.19",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-second-key",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: third item menu row in a category without an equipment sort menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference toggles Sort and Reset List in place; Kuluu opens a two-row menu.",
+   "bead": "kuluu-next-56mk.20",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-nonequipment",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction category menu cursor row after the screen is closed and opened again",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the category row; Kuluu starts on Weapons.",
+   "bead": "kuluu-next-56mk.22",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case category-cursor-after-close",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: Up on the first row and page keys",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu wraps to the last item and centres the view; the reference does neither.",
+   "bead": "kuluu-next-56mk.23",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case list-up-from-top",
+   "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction bid result lines for a paired item: no counter noun",
+   "status": "matched",
+   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case bid-result-paired-item",
+   "identity": "b64a-w21-176b6a6db"
   }
  ]
 }
