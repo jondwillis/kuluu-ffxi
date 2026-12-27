@@ -283,7 +283,10 @@ pub struct ActorAnimInputs {
 
     pub owner_is_none: bool,
 
-    pub mount_pose_type: Option<u8>,
+    /// The pose number of the mount this rider sits on, from the mount DAT's `moun` chunk
+    /// (`ffxi_dat::cib::Moun`). It replaces the first character of the rider's chocobo clip
+    /// names ([`rider_clip`]). `None` for a chocobo rider and for every other actor.
+    pub rider_pose: Option<u8>,
 
     pub has_dft_idle: bool,
     pub rest: RestKind,
@@ -340,7 +343,7 @@ impl Default for ActorAnimInputs {
             engage_state: EngageAnimationState::NotEngaged,
             dead: false,
             owner_is_none: true,
-            mount_pose_type: None,
+            rider_pose: None,
             has_dft_idle: false,
             rest: RestKind::None,
             mount_or_chocobo: false,
@@ -411,13 +414,21 @@ pub fn animation_mode_variant(default_id: DatId, mode: u8, variant_template: &st
     vec![variant, default_id]
 }
 
+/// A rider's clip on a mount whose pose number is `pose`: the chocobo clip name with that number
+/// as its first character. `stem` is the rest of the name (`hi` of `chi?`, `un` of `run?`, `lk`
+/// of `wlk?`, `vb` of `mvb?`). The reference rewrites the picked name of a rider with the mount
+/// status (FFXiMain.dll 30261102_0, VA 0x100C840C..0x100C8447).
+fn rider_clip(pose: u8, stem: &str) -> DatId {
+    DatId::from_str(&format!("{pose}{stem}?"))
+}
+
 pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
-    if inputs.mount_or_chocobo {
-        return vec![DatId::from_str("chi?")];
+    if let Some(pose) = inputs.rider_pose {
+        return vec![rider_clip(pose, "hi")];
     }
 
-    if let Some(pose_type) = inputs.mount_pose_type {
-        return vec![DatId::from_str(&format!("{}un?", pose_type))];
+    if inputs.mount_or_chocobo {
+        return vec![DatId::from_str("chi?")];
     }
 
     if inputs.static_npc && inputs.has_dft_idle {
@@ -550,6 +561,17 @@ pub fn movement_direction_toward(
 /// from the classifier at RVA 0xA80D0, whose 2/3/4 exits test x87 C0 (`fnstsw` then
 /// `and eax, 0x100`), the less-than flag, so all four exits are live.
 pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<DatId> {
+    // A mounted rider has no side step of its own: it walks sideways (VA 0x100C8DC7..0x100C8DD8).
+    if let Some(pose) = inputs.rider_pose {
+        let stem = match travel {
+            Direction::Backward => "vb",
+            Direction::Left | Direction::Right => "lk",
+            Direction::None | Direction::Forward if inputs.walking => "lk",
+            Direction::None | Direction::Forward => "un",
+        };
+        return vec![rider_clip(pose, stem)];
+    }
+
     match travel {
         Direction::Backward => vec![DatId::from_str("mvb?")],
         _ if inputs.walking && inputs.variant_two => vec![DatId::from_str("ark?")],
@@ -809,19 +831,25 @@ mod tests {
     }
 
     #[test]
-    fn rider_uses_pose_type_un_branch() {
-        let i = ActorAnimInputs {
-            mount_pose_type: Some(3),
-            ..Default::default()
-        };
-        assert_eq!(idstr(idle_animation_id(&i)[0]), "3un?");
-
-        let i = ActorAnimInputs {
+    fn a_mount_pose_number_renames_the_rider_clips() {
+        let mut i = ActorAnimInputs {
             mount_or_chocobo: true,
-            mount_pose_type: Some(3),
+            rider_pose: Some(3),
             ..Default::default()
         };
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "3hi?");
+        let clip = |i: &ActorAnimInputs, travel| idstr(movement_animation(i, travel)[0]);
+        assert_eq!(clip(&i, Direction::Forward), "3un?");
+        assert_eq!(clip(&i, Direction::Backward), "3vb?");
+        assert_eq!(clip(&i, Direction::Left), "3lk?");
+        assert_eq!(clip(&i, Direction::Right), "3lk?");
+        i.walking = true;
+        assert_eq!(clip(&i, Direction::Forward), "3lk?");
+
+        i.rider_pose = None;
+        i.walking = false;
         assert_eq!(idstr(idle_animation_id(&i)[0]), "chi?");
+        assert_eq!(clip(&i, Direction::Forward), "run?");
     }
 
     #[test]
@@ -1332,9 +1360,9 @@ mod tests {
         assert!(!corpse_pose_selected(&i));
         i.mount_or_chocobo = false;
 
-        i.mount_pose_type = Some(2);
+        i.rider_pose = Some(2);
         assert!(!corpse_pose_selected(&i));
-        i.mount_pose_type = None;
+        i.rider_pose = None;
 
         i.static_npc = true;
         i.has_dft_idle = true;
