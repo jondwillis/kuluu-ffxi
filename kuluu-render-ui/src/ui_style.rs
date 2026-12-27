@@ -923,6 +923,9 @@ pub mod theme {
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);
+    /// The item usage line with no charge left:
+    /// docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json.
+    pub const TIMER_EMPTY: Color = Color::srgb_u8(255, 166, 143);
     /// The Wide Scan tracking arrow on the compass rim.
     pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
     /// The in-range sub-target arrow: the reference's blue-violet, hue about 247 degrees

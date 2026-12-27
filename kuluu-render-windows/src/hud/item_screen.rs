@@ -1442,6 +1442,7 @@ pub(crate) fn update_item_screen(
     let card_page = card.page(page, style::DETAIL_ROWS, second_page);
     let extra_rows = card_page.extra.clone();
     let charge_row = card_page.charge;
+    let charge_color = card_page.charge_color;
     let greyed_row = card_page.greyed;
     let mut summary_row = card_page.right_aligned;
     let mut detail_rows = card_page.rows;
@@ -1551,7 +1552,7 @@ pub(crate) fn update_item_screen(
         }
         let line_color = match tag.0 {
             ItemRole::DetailRow(i) if extra_rows.contains(&i) => AUGMENT_LINE,
-            ItemRole::DetailRow(i) if charge_row == Some(i) => theme::TIMER,
+            ItemRole::DetailRow(i) if charge_row == Some(i) => charge_color,
             ItemRole::DetailRow(i) if greyed_row == Some(i) => theme::MUTED,
             ItemRole::ListRowText(i) if amount_row == Some(start + i) => PICKED,
             _ => value.color,

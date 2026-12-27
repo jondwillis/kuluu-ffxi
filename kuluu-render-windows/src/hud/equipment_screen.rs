@@ -1108,8 +1108,8 @@ fn update_equipment_screen(
                 }
             }
         }
-        if let Some(color) = charge_color(tag.0, charge_row) {
-            want_color = color;
+        if is_charge_row(tag.0, charge_row) {
+            want_color = card_page.charge_color;
         }
         if tag.0 == EquipRole::StorageBadge {
             want = super::menu::EQUIPMENT_STORAGE_IDS
@@ -1194,10 +1194,8 @@ fn cell_look(focused: bool, art_ready: bool) -> (Color, Color) {
     (fill.0, edge.left)
 }
 
-/// The Items window's timer colour on the card's charge line
-/// (docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json).
-fn charge_color(role: EquipRole, charge_row: Option<usize>) -> Option<Color> {
-    matches!(role, EquipRole::DetailRow(row) if charge_row == Some(row)).then_some(theme::TIMER)
+fn is_charge_row(role: EquipRole, charge_row: Option<usize>) -> bool {
+    matches!(role, EquipRole::DetailRow(row) if charge_row == Some(row))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2103,14 +2101,11 @@ mod tests {
     }
 
     #[test]
-    fn only_the_charge_line_takes_the_timer_colour() {
-        assert_eq!(
-            charge_color(EquipRole::DetailRow(2), Some(2)),
-            Some(theme::TIMER)
-        );
-        assert_eq!(charge_color(EquipRole::DetailRow(1), Some(2)), None);
-        assert_eq!(charge_color(EquipRole::DetailRow(2), None), None);
-        assert_eq!(charge_color(EquipRole::DetailName, Some(2)), None);
+    fn only_the_charge_line_takes_the_charge_colour() {
+        assert!(is_charge_row(EquipRole::DetailRow(2), Some(2)));
+        assert!(!is_charge_row(EquipRole::DetailRow(1), Some(2)));
+        assert!(!is_charge_row(EquipRole::DetailRow(2), None));
+        assert!(!is_charge_row(EquipRole::DetailName, Some(2)));
     }
 
     #[test]

@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 use crate::hud::item_meta::{ItemDetail, ItemStatic};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::ui_style::theme;
 
 pub(crate) mod flag {
     pub use ffxi_dat::item_dat::{ITEM_FLAG_EX as EX, ITEM_FLAG_RARE as RARE};
@@ -21,12 +22,28 @@ fn format_charge_line(detail: &ItemDetail) -> Option<String> {
     let max = detail.static_.as_ref().and_then(|s| s.max_charges)?;
     let (remaining, reuse) = detail.recast?;
     let (equip_remaining, equip) = detail.equip_delay.unwrap_or((0, 0));
+    let remaining = if charges == 0 {
+        0
+    } else {
+        remaining.max(equip_remaining)
+    };
     Some(format!(
         "<{charges}/{max} {}/[{}, {}]>",
-        duration_text(remaining.max(equip_remaining)),
+        duration_text(remaining),
         duration_text(reuse),
         duration_text(equip)
     ))
+}
+
+/// The usage line's colour: one for a full item, one for an empty item, and the plain text colour
+/// between them. The time left has no effect (FFXiMain.dll 30261102_0 VA 0x1013CFF0).
+fn charge_color(detail: &ItemDetail) -> Color {
+    let max = detail.static_.as_ref().and_then(|s| s.max_charges);
+    match detail.charges_remaining {
+        Some(0) => theme::TIMER_EMPTY,
+        charges if charges == max => theme::TIMER,
+        _ => theme::TEXT,
+    }
 }
 
 /// The reference duration form: `H:MM:SS` at one hour and above, `M:SS`
@@ -100,9 +117,10 @@ pub(crate) struct DetailCard {
     /// The right-aligned last row: `<Item Level:N>` or the furnishing
     /// storage line.
     pub footer: Option<usize>,
-    /// The usage line `<cur/max remaining/[reuse, equip]>`, drawn
-    /// right-aligned in the timer colour.
+    /// The usage line `<cur/max remaining/[reuse, equip]>`, drawn right-aligned in
+    /// `charge_color`.
     pub charge: Option<usize>,
+    pub charge_color: Color,
     /// The footer draws in grey.
     pub footer_greyed: bool,
 }
@@ -113,9 +131,9 @@ pub(crate) struct CardPage {
     pub rows: Vec<String>,
     /// The footer row a window draws right-aligned.
     pub right_aligned: Option<usize>,
-    /// The usage line row on this page, drawn right-aligned in the timer
-    /// colour.
+    /// The usage line row on this page, drawn right-aligned in `charge_color`.
     pub charge: Option<usize>,
+    pub charge_color: Color,
     /// The instance lines (augments, escutcheon objectives) on this page.
     pub extra: std::ops::Range<usize>,
     /// The card has another page, so the window shows the page arrow.
@@ -178,6 +196,7 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         description,
         footer,
         charge,
+        charge_color: charge_color(detail),
         footer_greyed: detail.help_line.is_some() && detail.help_line_greyed,
     }
 }
@@ -261,6 +280,7 @@ impl DetailCard {
             rows,
             right_aligned,
             charge,
+            charge_color: self.charge_color,
             extra: extra_rows,
             continues,
             greyed: right_aligned.filter(|_| self.footer_greyed),
@@ -1315,6 +1335,23 @@ mod tests {
             format_charge_line(&charged_detail(Some(2), Some(3), Some((0, 1800)))),
             Some("<2/3 0:00/[30:00, 0:00]>".to_string())
         );
+    }
+
+    #[test]
+    fn charge_line_colour_follows_the_charge_count_only() {
+        for (charges, recast, color, line) in [
+            (3, 0, theme::TIMER, "<3/3 0:00/[15:00, 0:00]>"),
+            (3, 600, theme::TIMER, "<3/3 10:00/[15:00, 0:00]>"),
+            (2, 0, theme::TEXT, "<2/3 0:00/[15:00, 0:00]>"),
+            (2, 600, theme::TEXT, "<2/3 10:00/[15:00, 0:00]>"),
+            (0, 600, theme::TIMER_EMPTY, "<0/3 0:00/[15:00, 0:00]>"),
+        ] {
+            let detail = charged_detail(Some(charges), Some(3), Some((recast, 900)));
+            let card = detail_card(&detail);
+            assert_eq!(card.rows[card.charge.expect("charge row")], line);
+            let page = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
+            assert_eq!(page.charge_color, color, "{line}");
+        }
     }
 
     #[test]
