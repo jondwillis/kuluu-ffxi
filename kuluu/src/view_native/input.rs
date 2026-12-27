@@ -4088,30 +4088,32 @@ mod tests {
     fn a_warp_into_the_air_reports_the_floor_as_a_height_correction() {
         const SEED_Z: f32 = -2.0;
         const FLOOR_Z: f32 = 0.0;
+        const ZONE: u16 = 100;
         let (mut app, mut commands) = movement_app();
         let file_id = {
             let mut state = app.world_mut().resource_mut::<SceneState>();
-            state.snapshot.zone_id = Some(230);
+            state.snapshot.zone_id = Some(ZONE);
             kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
         };
         app.insert_resource(zone_slab_collision(-FLOOR_Z, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
         app.update();
         while commands.try_recv().is_ok() {}
         app.world_mut()
             .resource_mut::<LocalPlayerPrediction>()
             .server_reposition = Some((Vec3::new(0.0, 0.0, SEED_Z), 0));
         app.update();
-        let corrected =
-            std::iter::from_fn(|| commands.try_recv().ok()).find_map(|command| match command {
-                AgentCommand::GroundCorrection {
-                    zone_id: 230,
-                    self_id: 1,
-                    z,
-                    ..
-                } => Some(z),
-                _ => None,
-            });
-        assert!((corrected.expect("a height correction") - FLOOR_Z).abs() < 1e-3);
+        let sent: Vec<_> = std::iter::from_fn(|| commands.try_recv().ok()).collect();
+        assert!(
+            sent.iter().any(|command| matches!(
+                command,
+                AgentCommand::GroundCorrection { zone_id: ZONE, self_id: 1, z, .. }
+                    if (z - FLOOR_Z).abs() < 1e-3
+            )),
+            "no height correction in {sent:?}"
+        );
     }
 
     /// The login seats the near eye in a Mog House; a same-zone reposition there seats the
