@@ -23,6 +23,7 @@ What does the same code do on the keyboard, and where does the cursor stand afte
 - Magic List with rows and a box: code 8 moves the focus to the box.
 - In the box, code 8 and code 6 (Cancel) do the same thing. Both move the focus back to the list. Neither closes the window.
   From the Items box, the focus returns to the list window that entered it.
+- A direction in the box does not leave it: the box handlers ignore codes 1 to 4.
 - Entering sets no cursor row. The box cursor stands on its current row: the menu default after it opens, then the row it last had.
 - Leaving sets no cursor row. The list cursor stands on the row that it had when the focus moved.
 - While the Magic List is in its manual reorder mode, code 8 does not move the focus to the box.
@@ -52,6 +53,7 @@ What does the same code do on the keyboard, and where does the cursor stand afte
 
 ### Unknowns
 
+- Whether a keyboard-size setting rebinds action `0x11`. Compact layouts are recorded to use plain F.
 - The default row of each Options box menu definition; the DAT was not read.
 - Whether the focus callback of the Items box (`f_101f4ca0`) moves the cursor when its second row is disabled.
 - Which Items list has container type `0x11`, which opens no box (`f_101ddcd0`).
