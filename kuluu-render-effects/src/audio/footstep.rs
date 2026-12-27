@@ -8,6 +8,9 @@
 //! Selection is game data. The step's id is the zone DAT `fses` entry named by
 //! [`ffxi_dat::footstep::footstep_dat_id`] from the collision terrain under the player and
 //! the feet Info material and size bytes. Those three inputs reproduce every observed id.
+//! In rain, squall and thunderstorms the `fser` table stands in for `fses`, and a name the
+//! table lacks plays [`FALLBACK_FOOT_SOUND`] (static reading,
+//! docs/charts/audio-large-model-footsteps.md; no trial).
 //!
 //! Timing comes from the motion. The footstep routine of `FFXiMain.dll` (reference recomp
 //! `f_100d4bc0`) samples the foot standard joints each frame. A step lands when a foot's
@@ -30,8 +33,8 @@
 //! the `dead` routine's body fall). That step serves every actor and reads terrain
 //! [`BODY_FALL_TERRAIN`], not the surface under it.
 //!
-//! Not reproduced: the self step's reference volume (-557..-643 mB). Not reproduced and not
-//! observed in a trial: the wet `fser` table in rain, squall and thunder.
+//! Not reproduced: the self step's reference volume (-557..-643 mB), and the two earlier
+//! fallbacks for a missing name, to material 2 and to the model's own directory.
 
 use std::collections::HashMap;
 
@@ -49,6 +52,8 @@ use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_actors::look_resolver;
 use kuluu_render_core::components::LookComp;
+use kuluu_render_gfx::weather_fx::CurrentWeather;
+use kuluu_snapshot::Weather;
 
 /// Foot standard joints whose landing the routine tests. The first [`BIPED_FEET`] serve
 /// every actor; a Large model adds the other two.
@@ -76,6 +81,10 @@ const GROUND_HEIGHT: f32 = 0.0;
 /// The equipment-table slot of the feet. Its Info supplies the material and size bytes
 /// for a PC; an empty slot resolves to the race's bare-feet model, which has its own Info.
 const FEET_SLOT: u8 = 5;
+
+/// The sound of the resource `foot` (`ROM/0/0.DAT`, directory `syst/soun`), the last
+/// fallback for a step name.
+pub const FALLBACK_FOOT_SOUND: u32 = 12;
 
 /// Applies the landing test to one actor's feet across frames.
 #[derive(Debug, Default, Clone)]
@@ -111,12 +120,24 @@ pub struct FootInfo {
     pub size: u8,
 }
 
-/// The sound a step on `terrain` (the MZB terrain nibble) requests, or `None` when the
-/// zone authors no entry. Terrain 0, the generic object surface, and the feet Info
-/// sentinel compose no entry and stay silent.
-pub fn footstep_sound(tables: &FootstepTables, terrain: u8, foot: FootInfo) -> Option<u32> {
+/// Whether a step reads the wet table in this weather.
+fn wet_ground(weather: Option<Weather>) -> bool {
+    matches!(
+        weather,
+        Some(Weather::Rain | Weather::Squall | Weather::Thunderstorms)
+    )
+}
+
+/// The sound a step on `terrain` (the MZB terrain nibble) requests. Terrain 0, the generic
+/// object surface, and the feet Info sentinel compose no name and stay silent.
+pub fn footstep_sound(
+    tables: &FootstepTables,
+    terrain: u8,
+    foot: FootInfo,
+    wet: bool,
+) -> Option<u32> {
     let id = footstep_dat_id(terrain, foot.material, foot.size)?;
-    tables.sound_id(&id, false)
+    Some(tables.sound_id(&id, wet).unwrap_or(FALLBACK_FOOT_SOUND))
 }
 
 /// The current zone DAT's footstep tables. Empty while no zone is loaded or when the zone
@@ -181,12 +202,13 @@ pub(crate) fn actor_foot_info(
             .and_then(FfxiRenderActor::primary_footstep)
             .map(|(material, size)| FootInfo { material, size });
     };
-    let (dll, root) = (dll?, root?);
-    *equipped.0.entry((*race, *feet)).or_insert_with(|| {
-        let info = equipped_foot_info(dll, root, *race, *feet);
-        info!(target: "audio::footstep", race, feet, ?info, "equipped foot info");
-        info
-    })
+    if let Some(info) = equipped.0.get(&(*race, *feet)) {
+        return *info;
+    }
+    let info = equipped_foot_info(dll?, root?, *race, *feet);
+    info!(target: "audio::footstep", race, feet, ?info, "equipped foot info");
+    equipped.0.insert((*race, *feet), info);
+    info
 }
 
 /// The feet Info of an equipped look, from the model its feet slot resolves to.
@@ -214,6 +236,7 @@ pub fn emit_routine_footsteps(
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     q_actor: Query<(&Transform, Option<&LookComp>, Option<&Children>)>,
     q_render: Query<&FfxiRenderActor>,
+    weather: Option<Res<CurrentWeather>>,
     mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
 ) {
@@ -235,8 +258,10 @@ pub fn emit_routine_footsteps(
             dat_root.get().map(AsRef::as_ref),
             &mut equipped,
         );
-        if let Some(se_id) =
-            info.and_then(|info| footstep_sound(&tables.tables, BODY_FALL_TERRAIN, info))
+        let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
+        if let Some(se_id) = info
+            .filter(|_| tables.file_id.is_some())
+            .and_then(|info| footstep_sound(&tables.tables, BODY_FALL_TERRAIN, info, wet))
         {
             writer.write(SfxEvent::at(se_id, transform.translation));
         }
@@ -302,6 +327,7 @@ pub fn emit_motion_footsteps(
         Option<&InheritedVisibility>,
     )>,
     q_owner: Query<(&GlobalTransform, Option<&LookComp>)>,
+    weather: Option<Res<CurrentWeather>>,
     mut steps: ResMut<ActorFootsteps>,
     mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
@@ -364,7 +390,10 @@ pub fn emit_motion_footsteps(
             dat_root.get().map(AsRef::as_ref),
             &mut equipped,
         );
-        let Some(se_id) = info.and_then(|info| footstep_sound(&tables.tables, terrain as u8, info))
+        let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
+        let Some(se_id) = info
+            .filter(|_| tables.file_id.is_some())
+            .and_then(|info| footstep_sound(&tables.tables, terrain as u8, info, wet))
         else {
             continue;
         };
@@ -562,21 +591,155 @@ mod tests {
     #[test]
     fn the_terrain_and_feet_info_select_the_zone_entry() {
         let t = tables();
-        assert_eq!(footstep_sound(&t, 5, HUME_FEET), Some(101005));
-        assert_eq!(footstep_sound(&t, 2, HUME_FEET), Some(101006));
-        assert_eq!(footstep_sound(&t, 1, HUME_FEET), Some(101001));
+        assert_eq!(footstep_sound(&t, 5, HUME_FEET, false), Some(101005));
+        assert_eq!(footstep_sound(&t, 2, HUME_FEET, false), Some(101006));
+        assert_eq!(footstep_sound(&t, 1, HUME_FEET, false), Some(101001));
     }
 
     #[test]
-    fn unauthored_surfaces_and_feet_stay_silent() {
+    fn the_object_surface_and_feet_without_data_stay_silent() {
         let t = tables();
-        assert_eq!(footstep_sound(&t, 0, HUME_FEET), None, "object surface");
-        assert_eq!(footstep_sound(&t, 7, HUME_FEET), None, "no wood entry");
+        assert_eq!(
+            footstep_sound(&t, 0, HUME_FEET, false),
+            None,
+            "object surface"
+        );
         let no_data = FootInfo {
             material: ffxi_dat::footstep::FOOTSTEP_NONE,
             size: 1,
         };
-        assert_eq!(footstep_sound(&t, 5, no_data), None);
+        assert_eq!(footstep_sound(&t, 5, no_data, false), None);
+    }
+
+    fn footstep_stage() -> ffxi_dat::scheduler::TimedStage {
+        use ffxi_dat::scheduler::{SchedulerStage, TimedStage, FOOTSTEP_SOUND_OPCODE};
+        TimedStage {
+            frame: 0,
+            stage: SchedulerStage {
+                clock_window: None,
+                hand_off_to: None,
+                target_height: None,
+                routine_call: 0,
+                animation_mode: None,
+                hand: None,
+                stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
+                kind: StageKind::FootstepSound,
+                raw_type: FOOTSTEP_SOUND_OPCODE,
+                delay_frames: 0,
+                duration_frames: 0,
+                id: [0; 4],
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                afterimage: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                knockback: None,
+                defend_pose: None,
+                model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                overlay: None,
+                spell_effect: None,
+                light_multiplier: None,
+                sound_range: None,
+                control_flow: None,
+                motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+                random_gate_bit: None,
+            },
+        }
+    }
+
+    /// The routine step through its system: the wet table in the three wet weathers, the
+    /// dry one otherwise, and the `foot` sound for a name the table lacks.
+    #[test]
+    fn a_routine_step_follows_the_weather_and_falls_back_to_the_foot_sound() {
+        use crate::scheduler_runtime::SchedulerStageEvent;
+        const RACE: u8 = 1;
+        // `0a11`, the body-fall name for these feet.
+        const NAME: [u8; 4] = *b"0a11";
+        const FEET_INFO: FootInfo = FootInfo {
+            material: 1,
+            size: 0,
+        };
+        const DRY: u32 = 115_001;
+        const WET: u32 = 115_011;
+
+        #[derive(Resource, Default)]
+        struct Heard(Vec<u32>);
+        fn hear(mut sounds: MessageReader<SfxEvent>, mut heard: ResMut<Heard>) {
+            heard.0.extend(sounds.read().map(|s| s.se_id));
+        }
+
+        let mut tables = ZoneFootstepTables {
+            file_id: Some(1),
+            ..default()
+        };
+        tables.tables.dry.insert(NAME, DRY);
+        tables.tables.wet.insert(NAME, WET);
+        let mut equipped = EquippedFootInfo::default();
+        equipped.0.insert((RACE, 0), Some(FEET_INFO));
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<SfxEvent>()
+            .insert_resource(tables)
+            .insert_resource(equipped)
+            .init_resource::<kuluu_render_core::dat_root::SharedDatRoot>()
+            .init_resource::<CurrentWeather>()
+            .init_resource::<Heard>()
+            .add_systems(Update, (emit_routine_footsteps, hear).chain());
+        let actor = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                LookComp(kuluu_snapshot::EntityLook::Equipped {
+                    race: RACE,
+                    face: 0,
+                    head: 0,
+                    body: 0,
+                    hands: 0,
+                    legs: 0,
+                    feet: 0,
+                    main: 0,
+                    sub: 0,
+                    ranged: 0,
+                }),
+            ))
+            .id();
+        let step = || SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage: footstep_stage(),
+            scheduler: *b"dead",
+        };
+        let heard_in = |app: &mut App, weather: Weather| {
+            app.world_mut().resource_mut::<CurrentWeather>().0 = Some(weather);
+            app.world_mut().write_message(step());
+            app.update();
+            std::mem::take(&mut app.world_mut().resource_mut::<Heard>().0)
+        };
+
+        for weather in [Weather::Rain, Weather::Squall, Weather::Thunderstorms] {
+            assert_eq!(heard_in(&mut app, weather), [WET], "{weather:?}");
+        }
+        for weather in [Weather::Sunshine, Weather::Thunder, Weather::Snow] {
+            assert_eq!(heard_in(&mut app, weather), [DRY], "{weather:?}");
+        }
+        app.world_mut()
+            .resource_mut::<ZoneFootstepTables>()
+            .tables
+            .wet
+            .clear();
+        assert_eq!(heard_in(&mut app, Weather::Rain), [FALLBACK_FOOT_SOUND]);
     }
 
     // Retail-byte guard (skips without an install): the bare Hume feet Info carries the
