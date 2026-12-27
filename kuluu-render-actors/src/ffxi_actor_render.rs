@@ -3599,7 +3599,7 @@ impl FfxiRenderActor {
         }
     }
 
-    /// Plays the `jmp` clips once at their natural length, as s2c 0x11E starts them.
+    /// Plays the `jmp` clips once at their natural length.
     pub fn begin_jump(&mut self) {
         self.start_completion_motion(
             DatId::from_str("jmp?"),

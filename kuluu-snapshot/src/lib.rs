@@ -5481,7 +5481,7 @@ pub enum ViewerEvent {
         sender: String,
     },
 
-    /// s2c 0x11E: `actor_id` jumps once.
+    /// `actor_id` jumps once: its own `/jump`, or s2c 0x11E.
     EntityJumped {
         actor_id: u32,
     },
