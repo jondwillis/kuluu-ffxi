@@ -1,0 +1,481 @@
+{
+ "bead": "kuluu-next-zqlo.31",
+ "actor": "implement-084c-w749",
+ "date": "2026-12-26",
+ "previous": "docs/ui-style-audit-implement-084c-w86-20261224.json",
+ "method": "source reading of the builders, one Kuluu client at 1280x720 (commit bbd6f612c build), stored and new reference frames. No compile.",
+ "kuluu_commit": "bbd6f612c",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "components": {
+  "panel": "kuluu-render-windows hud/chrome.rs",
+  "title": "chrome::spawn_title_row",
+  "rows": "hud/menu_list.rs; item rows hud/list_view.rs",
+  "selection": "menu_list RowText/CursorRow; list_view row_bar",
+  "tokens": "kuluu-render-ui ui_style, ui_layout, ui_font"
+ },
+ "new_since_w86": "auction sort_memory, element_art, info_icon, widescan_dots, menu_help_bar pick_fade/remove_all/search_download/spend_question and party_frame pick_columns are helpers inside existing windows; lobby additions are launcher, exempt. The macro editor now uses menu_frame, spawn_title_row, menu_list and menu_field.",
+ "remaining_colour_chrome": "window_chrome_outside_shared: config_submenu/presenter 1, equipment_screen/wardrobe_badges 1, vanabout_detail 1, minimap 1; window_frame/framed_box outside chrome.rs only in the launcher",
+ "windows": [
+  {
+   "window": "main menu, Commands, Communication",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows, pointer",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/mainmenu.png",
+    "artifacts/implement-084c-w749/commands-p2.png",
+    "artifacts/implement-084c-w749/w-communication.png"
+   ]
+  },
+  {
+   "window": "Items and item actions",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "list_view; actions menu_list",
+   "selection": "menu_list pointer / list_view row bar",
+   "font": "menu face (italic)",
+   "reference": "icon rows",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/w-items.png",
+    "artifacts/implement-084c-w749/items-action.png"
+   ]
+  },
+  {
+   "window": "Equipment, equip edit, equip sets",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "own cells (menu_cell_art), list_view",
+   "selection": "cell cursor",
+   "font": "menu face (italic)",
+   "reference": "same order and cells",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/w-equipment.png",
+    "artifacts/implement-084c-w749/equip-edit.png",
+    "artifacts/implement-084c-w749/equipset.png"
+   ]
+  },
+  {
+   "window": "Magic, Abilities, Job Traits",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "menu_list pointer",
+   "font": "default fixed pitch lists",
+   "reference": "plain rows in a fixed-pitch face",
+   "verdict": "matches; fixed pitch is the reference face",
+   "frames": [
+    "artifacts/implement-084c-w749/w-magic.png",
+    "artifacts/implement-084c-w749/magic-white.png",
+    "artifacts/implement-084c-w749/w-abilities.png",
+    "artifacts/implement-084c-w749/ab-traits.png",
+    "artifacts/implement-084c-w749/rmagic_ref.png",
+    "artifacts/implement-084c-w749/rabil_ref.png"
+   ]
+  },
+  {
+   "window": "Status pages, Profile, Currencies, Play Time, Unity",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "own page content, menu_list",
+   "selection": "pointer",
+   "font": "mixed by role",
+   "reference": "same pages",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/status.png",
+    "artifacts/implement-084c-w749/st-jobs.png",
+    "artifacts/implement-084c-w749/st-combat.png",
+    "artifacts/implement-084c-w749/st-cur.png",
+    "artifacts/implement-084c-w749/st-profile.png",
+    "artifacts/implement-084c-w749/st-playtime.png",
+    "artifacts/implement-084c-w749/st-unity.png"
+   ]
+  },
+  {
+   "window": "Quests, Missions",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "menu_list pointer",
+   "font": "upright list face",
+   "reference": "plain upright rows",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/w-quests.png",
+    "artifacts/implement-084c-w749/w-missions.png",
+    "artifacts/implement-084c-w749/quests-cur.png",
+    "artifacts/implement-084c-w749/missions-nat.png"
+   ]
+  },
+  {
+   "window": "Key Items",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "pink text, no bar (fixed here, uncompiled)",
+   "font": "menu face (italic)",
+   "reference": "upright rows, pink text, no bar",
+   "verdict": "face differs",
+   "frames": [
+    "artifacts/implement-084c-w749/w-key-items.png",
+    "artifacts/implement-084c-w749/keyitem-cat.png",
+    "artifacts/implement-084c-w749/rkeycat_ref.png",
+    "artifacts/implement-084c-w749/rkeyitems_ref.png"
+   ]
+  },
+  {
+   "window": "Emote List",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "pink text, no bar (fixed here, uncompiled)",
+   "font": "menu face (italic)",
+   "reference": "upright rows, pink text, no bar",
+   "verdict": "face differs",
+   "frames": [
+    "artifacts/implement-084c-w749/emotelist.png",
+    "artifacts/implement-084c-w749/remote_ref.png"
+   ]
+  },
+  {
+   "window": "Help Desk",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic); answers default fixed pitch",
+   "reference": "fixed-pitch answer text",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/w-help-desk.png",
+    "artifacts/implement-084c-w749/helpdesk-qa.png",
+    "artifacts/implement-084c-w749/rhelp_ref.png"
+   ]
+  },
+  {
+   "window": "Friend List",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/friendlist.png",
+    "artifacts/implement-084c-w749/rfriend_ref.png"
+   ]
+  },
+  {
+   "window": "Blacklist",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "empty text",
+   "selection": "menu_list pointer",
+   "font": "default fixed pitch",
+   "reference": "no stored frame",
+   "verdict": "unverified",
+   "frames": [
+    "artifacts/implement-084c-w749/blacklist.png"
+   ]
+  },
+  {
+   "window": "Party, party search",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/w-party.png",
+    "artifacts/implement-084c-w749/party-find.png"
+   ]
+  },
+  {
+   "window": "Search area and name",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "menu_list cursor bar",
+   "font": "menu face (italic)",
+   "reference": "upright rows, dim red-brown band",
+   "verdict": "face and bar differ",
+   "frames": [
+    "artifacts/implement-084c-w749/w-search.png",
+    "artifacts/implement-084c-w749/search-area.png",
+    "artifacts/implement-084c-w749/search-name.png",
+    "artifacts/implement-084c-w749/rsearcharea_ref.png"
+   ]
+  },
+  {
+   "window": "Linkshell list and items",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "own rows",
+   "selection": "cursor bar",
+   "font": "menu face (italic); names default fixed pitch",
+   "reference": "row pitch 18, upright, dim band",
+   "verdict": "pitch, size, face, bar differ",
+   "frames": [
+    "artifacts/implement-084c-w749/w-linkshell.png",
+    "artifacts/implement-084c-w749/ls-item.png"
+   ]
+  },
+  {
+   "window": "Map, markers, Wide Scan, Region Info",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list plain",
+   "selection": "menu_list cursor bar",
+   "font": "menu face (italic)",
+   "reference": "italic Wide Scan rows, dim red-brown band",
+   "verdict": "bar differs",
+   "frames": [
+    "artifacts/implement-084c-w749/w-map.png",
+    "artifacts/implement-084c-w749/w-region-info.png",
+    "artifacts/implement-084c-w749/map-markers.png",
+    "artifacts/implement-084c-w749/region-conquest.png",
+    "artifacts/implement-084c-w749/rwidescan_ref.png"
+   ]
+  },
+  {
+   "window": "Macro book, set, line options, editor",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list, menu_field",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows",
+   "verdict": "matches",
+   "frames": [
+    "artifacts/implement-084c-w749/w-macros.png",
+    "artifacts/implement-084c-w749/macro-set.png",
+    "artifacts/implement-084c-w749/macro-editor.png",
+    "artifacts/implement-084c-w749/macro-line.png",
+    "artifacts/implement-084c-w749/macro-edit.png"
+   ]
+  },
+  {
+   "window": "Synthesis",
+   "panel": "chrome MENU",
+   "title": "chrome title row (submenu has none)",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "not compared",
+   "verdict": "submenu title unverified",
+   "frames": [
+    "artifacts/implement-084c-w749/w-synthesis.png"
+   ]
+  },
+  {
+   "window": "Config pages",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill, own sliders and ON/OFF badges",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "same pages",
+   "verdict": "consistent; badge art differs slightly",
+   "frames": [
+    "artifacts/implement-084c-w749/w-config.png",
+    "artifacts/implement-084c-w749/cfg-gameplay.png",
+    "artifacts/implement-084c-w749/cfg-chatfilters.png",
+    "artifacts/implement-084c-w749/cfg-fontcolors.png",
+    "artifacts/implement-084c-w749/cfg-windows.png",
+    "artifacts/implement-084c-w749/cfg-log.png",
+    "artifacts/implement-084c-w749/cfg-misc.png",
+    "artifacts/implement-084c-w749/cfg-effects.png",
+    "artifacts/implement-084c-w749/cfg-mouse.png",
+    "artifacts/implement-084c-w749/cfg-global.png"
+   ]
+  },
+  {
+   "window": "Shop buy, sell, count, Buy/Sell picker",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "list_view; picker pill (fixed here, uncompiled)",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill answers, buy row pitch equal",
+   "verdict": "matches after the fix is built",
+   "frames": [
+    "artifacts/implement-084c-w749/npc-shop.png",
+    "artifacts/implement-084c-w749/shop-buy.png",
+    "artifacts/implement-084c-w749/shop-count.png",
+    "artifacts/implement-084c-w749/shop-sell.png",
+    "artifacts/implement-084c-w749/rshop_ref.png",
+    "artifacts/implement-084c-w749/rshopbuy_ref.png"
+   ]
+  },
+  {
+   "window": "Auction House",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list; dock and confirm pill (fixed here, uncompiled); own detail card",
+   "selection": "menu_list pointer",
+   "font": "default fixed pitch in card and empty text",
+   "reference": "pill dock; shared-looking item card; row pitch 18",
+   "verdict": "card and list geometry differ",
+   "frames": [
+    "artifacts/implement-084c-w749/ah-root.png",
+    "artifacts/implement-084c-w749/ah-cat.png",
+    "artifacts/implement-084c-w749/ah-sub.png",
+    "artifacts/implement-084c-w749/ah-list.png",
+    "artifacts/implement-084c-w749/ah-item.png",
+    "artifacts/implement-084c-w749/ah-status.png",
+    "artifacts/implement-084c-w749/ah-sell.png"
+   ]
+  },
+  {
+   "window": "Own bazaar",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "side rows pill (fixed here, uncompiled)",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows",
+   "verdict": "matches after the fix is built",
+   "frames": [
+    "artifacts/implement-084c-w749/w-bazaar.png",
+    "artifacts/implement-084c-w749/rbazaar_ref.png"
+   ]
+  },
+  {
+   "window": "Dialog and choice window",
+   "panel": "chrome MENU",
+   "title": "question line",
+   "row": "dialog rows",
+   "selection": "menu_list pointer",
+   "font": "default fixed pitch",
+   "reference": "event lines in the chat log; choice panel frame not stored",
+   "verdict": "not compared",
+   "frames": [
+    "artifacts/implement-084c-w749/dialog.png",
+    "artifacts/implement-084c-w749/npc-attarena.png"
+   ]
+  },
+  {
+   "window": "Log out confirm",
+   "panel": "chrome MENU",
+   "title": "chrome title row",
+   "row": "menu_list pill",
+   "selection": "menu_list pointer",
+   "font": "menu face (italic)",
+   "reference": "pill rows",
+   "verdict": "consistent",
+   "frames": [
+    "artifacts/implement-084c-w749/logout-q.png"
+   ]
+  },
+  {
+   "window": "Full-screen log, chat log, target panel",
+   "panel": "chrome PLAIN / log panel",
+   "title": "none",
+   "row": "log lines",
+   "selection": "none",
+   "font": "default fixed pitch",
+   "reference": "full log less translucent",
+   "verdict": "opacity unverified",
+   "frames": [
+    "artifacts/implement-084c-w749/fulllog.png",
+    "artifacts/implement-084c-w749/target.png"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "A",
+   "state": "fixed, uncompiled",
+   "component": "menu_list pill",
+   "text": "Auction dock and confirm, shop Buy/Sell picker and answers, own bazaar side rows and answers drew plain rows; the reference draws pills."
+  },
+  {
+   "id": "B",
+   "state": "fixed, uncompiled",
+   "component": "menu_list CursorRow",
+   "text": "Key Items and Emote List cursor drew an orange bar; the reference draws pink text and no bar."
+  },
+  {
+   "id": "C",
+   "component": "shared item detail card",
+   "owner": "auction.rs spawn_detail_card",
+   "text": "Auction and sell detail card is its own layout in small fixed-pitch text.",
+   "numbers": "card height ref 87 px, Kuluu 122 px (1.40); detail line width 231 vs 195 px (0.84)",
+   "frames": [
+    "artifacts/implement-084c-w575/h13_ref.png",
+    "artifacts/implement-084c-w749/ah-item.png"
+   ]
+  },
+  {
+   "id": "D",
+   "component": "list_view geometry",
+   "owner": "auction.rs",
+   "text": "Auction item list geometry differs.",
+   "numbers": "row pitch 18 vs 20 px (1.11); panel x16..382 y48..236 (366x188) vs x17..356 y48..262 (339x214): width 0.93, height 1.14",
+   "frames": [
+    "artifacts/implement-084c-w749/ah-list.png"
+   ]
+  },
+  {
+   "id": "E",
+   "component": "menu_list RowText::List",
+   "text": "Key Items, Emote List, Linkshell and Search area draw the italic menu face; the reference draws these lists upright. Font choice belongs to the user.",
+   "frames": [
+    "artifacts/implement-084c-w749/w-key-items.png",
+    "artifacts/implement-084c-w749/rkeycat_ref.png",
+    "artifacts/implement-084c-w749/emotelist.png",
+    "artifacts/implement-084c-w749/remote_ref.png"
+   ]
+  },
+  {
+   "id": "F",
+   "component": "menu_list CursorRow::Bar",
+   "text": "Cursor bar is a saturated orange pill with orange label; the reference band is dim red-brown and translucent with pale text.",
+   "frames": [
+    "artifacts/implement-084c-w749/map-markers.png",
+    "artifacts/implement-084c-w749/rwidescan_ref.png",
+    "artifacts/implement-084c-w749/search-area.png",
+    "artifacts/implement-084c-w749/rsearcharea_ref.png",
+    "artifacts/implement-084c-w109/linkshell-ref-list.png"
+   ]
+  },
+  {
+   "id": "G",
+   "component": "menu_list rows",
+   "owner": "linkshell.rs",
+   "text": "Linkshell rows are smaller and tighter, name column is fixed pitch.",
+   "numbers": "row pitch ref 18 px, Kuluu 16 px (0.89)",
+   "frames": [
+    "artifacts/implement-084c-w749/w-linkshell.png",
+    "artifacts/implement-084c-w109/linkshell-ref-list.png"
+   ]
+  }
+ ],
+ "unverified": [
+  "full-screen log panel opacity and last-line highlight (needs a same-spot pair)",
+  "AH confirm Yes/No layout: reference side by side, Kuluu code stacks a column",
+  "long help-bar titles scroll",
+  "Synthesis submenu has no title and is wider",
+  "Blacklist empty text and Conquest map labels: no reference frame",
+  "choice window: no reference frame",
+  "not opened this session: Delivery Box, trade, treasure pool, lobby and launcher; full party panel (Solo only)"
+ ],
+ "acceptance": {
+  "1_audit": "met with this record and the w86 audit; windows listed as unverified have no reference style recorded",
+  "2_one_component_set": "met for panel, title and colour chrome. Not met for rows and cards: auction detail card, linkshell rows",
+  "3_within_tolerance": "not met: fixes A and B need a build and live check; C to G are open",
+  "4_macro_windows": "met: macro set grid, line editor and options pills match the stored frames",
+  "5_check": "met for panel and colour chrome (check-source-shape window_chrome_outside_shared, run by ci_gate and CI). Not met for row variants (plain or pill, per-window cards); the launcher is exempt"
+ },
+ "next_check": "python3 scripts/cargo.py test -p kuluu-render-windows --lib for auction, shop, own_bazaar, key_item_window, emote_list; then live frames of AH root and confirm, shop picker, bazaar side rows, Key Items, Emote List against the reference frames above"
+}
