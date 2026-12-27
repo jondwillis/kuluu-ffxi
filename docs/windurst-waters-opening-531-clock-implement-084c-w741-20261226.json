@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w741",
+ "bead": "kuluu-next-y3pry",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveythrr (char 13)",
+  "kuluu": "bbd6f612c (stage 35), run-client.py baseline --timing, Surveythrn (char 14)",
+  "server": "local lazy slot 1; both clients zoned at one instant"
+ },
+ "evidence": "artifacts/implement-084c-w741/e531/",
+ "result": "match: at Vana 02:30 both clients draw the first shot in the same night light, from a clean login.",
+ "reference_clock": [
+  {
+   "case": "clean login",
+   "sync_flag": 1,
+   "scene_clock_h": 2.5,
+   "until": "17.7 s, when the script holds the clock at 0.01 h"
+  },
+  {
+   "case": "!zone out of a running opening event",
+   "sync_flag": 0,
+   "scene_clock_h": 0.01,
+   "effect": "the held clock stays through the next zone-in"
+  }
+ ],
+ "earlier_difference": "implement-084c-w729 ran 531 at Vana 19:35 after it left event 305 with !zone. The reference daylight is explained by a clock that 305 still held (inferred; that run logged no clock).",
+ "staging_rule": "Before a light comparison, start each opening event from a login with no interrupted event.",
+ "also_seen": "Kuluu draws the own nameplate in the first shot of 305 and 531; the reference draws it only during the fade-in of 305."
+}

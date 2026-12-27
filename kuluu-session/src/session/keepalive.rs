@@ -1216,7 +1216,11 @@ impl<'a> Keepalive<'a> {
         // map/packets/c2s/0x01a_action.cpp std::clamp) — the 0x015 pos path
         // that spawns city NPCs early-returns when inMogHouse. Outside the
         // MH the same action pre-warms NPC/MOB/TRUST spawn lists.
-        if self.zone_transition_sent && self.ctx.self_pos_seeded && !self.resrdy_sent {
+        if self.zone_transition_sent
+            && self.ctx.self_pos_seeded
+            && !self.resrdy_sent
+            && !self.zone_in_event_held()
+        {
             if let Ok(action) = build_subpacket_action(
                 self.sub_seq,
                 self.self_char_id,
@@ -1233,10 +1237,22 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Whether the zone-in event has not begun its participant walk. The reference sends no
+    /// SendResRdy and no position until that walk, so no NPC spawns before it: at Port Windurst
+    /// event 305 its SendResRdy leaves with the first participant request, 11.1 s after the 0x00A
+    /// (docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json).
+    fn zone_in_event_held(&self) -> bool {
+        let zone_in_load = self
+            .event_actor_load
+            .as_ref()
+            .is_some_and(|load| load.zone_in.is_some());
+        self.zone_in_hold.withholds_spawn_requests(zone_in_load)
+    }
+
     /// Whether a participant load is in its request walk this tick. Its
     /// requests take the place of the periodic datagram.
     fn event_load_requesting(&self) -> bool {
-        if self.zone_in_hold.walk_held {
+        if self.zone_in_event_held() {
             return false;
         }
         self.event_actor_load.as_ref().is_some_and(|load| {
@@ -1507,6 +1523,7 @@ impl<'a> Keepalive<'a> {
             !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
         let include_pos = self.enterzone_seen
             && self.ctx.self_pos_seeded
+            && !self.zone_in_event_held()
             && (self.last_move_emission.is_none() || keepalive_due);
         if include_pos {
             if let Some(pos) = build_subpacket_pos(

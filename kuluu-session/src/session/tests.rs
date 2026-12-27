@@ -13636,6 +13636,19 @@ fn a_zone_in_event_waits_for_its_king_npcs_or_the_timeout() {
     assert!(!hold.awaits_king_npcs(1, 0), "the wait ran out");
 }
 
+#[test]
+fn a_held_zone_in_event_withholds_the_npc_spawn_requests() {
+    let mut hold = ZoneInHold::default();
+    assert!(!hold.withholds_spawn_requests(false), "an ordinary arrival");
+    assert!(!hold.withholds_spawn_requests(true), "the walk has begun");
+    hold.walk_held = true;
+    assert!(hold.withholds_spawn_requests(true));
+    assert!(
+        !hold.withholds_spawn_requests(false),
+        "the load was dropped"
+    );
+}
+
 /// The Manaclipper arrival: the placement release runs event 12, and the cutscene of event 10,
 /// which s2c 0x034 starts when 12 ends, still waits for the arrival report.
 #[test]

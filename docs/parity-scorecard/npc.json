@@ -5036,30 +5036,39 @@
    "scenario": "Opening event 367: far pier and trees at the right of the flat-fill shot",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws them for under 1 s, then drops them; the reference keeps them.",
+   "reason": "Kuluu drops them within 1 s; the reference keeps them. Fix 02c3e0c17 is uncompiled and not checked live.",
    "bead": "kuluu-next-y3pry",
-   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
-   "identity": "084c-w729-bc9a25b94"
+   "evidence": "docs/windurst-opening-367-visibility-list-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e367/",
+   "identity": "084c-w741-a32ee3516"
   },
   {
    "family": "npc",
    "scenario": "Opening event 305 first shot: NPC Tujaja",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws her from the first frame, the reference from about 18 s.",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu asks for NPC spawns about 10 s before the event starts; the reference asks at the start. The fix is uncompiled and not checked live.",
    "bead": "kuluu-next-y3pry",
-   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/e305/",
-   "identity": "084c-w729-bc9a25b94"
+   "evidence": "docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e305/",
+   "identity": "084c-w741-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Opening event 531 first shot: scene light",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu night-dark where the reference is in daylight. One run.",
+   "status": "matched",
+   "reason": "Both clients draw the same night light at Vana 02:30 from a clean login. The earlier daylight followed an interrupted event.",
    "bead": "kuluu-next-y3pry",
-   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/e531/",
-   "identity": "084c-w729-bc9a25b94"
+   "evidence": "docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
+   "identity": "084c-w741-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening events 305 and 531 first shot: own nameplate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the own nameplate through the shot; the reference draws none, except during the 305 fade-in.",
+   "bead": "kuluu-next-y3pry",
+   "evidence": "docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
+   "identity": "084c-w741-bbd6f612c"
   }
  ]
 }

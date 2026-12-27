@@ -2890,6 +2890,12 @@ impl ZoneInHold {
             < ZONE_IN_EVENT_HOLD_MAX
     }
 
+    /// Whether SendResRdy and the position wait. `zone_in_load` marks a queued load of the 0x00A
+    /// event; a dropped load leaves nothing to wait for.
+    fn withholds_spawn_requests(&self, zone_in_load: bool) -> bool {
+        zone_in_load && self.walk_held
+    }
+
     /// Whether the zone-in load still waits for King NPCs, once the viewer's arrival no longer
     /// holds it. LSB names one King NPC and marks none, so each of its zone-in events runs the
     /// whole wait.
