@@ -583,6 +583,23 @@ class ScriptTest(Base):
         self.assertEqual([o["do"] for o in out], ["key", "state", "sleep"])
         self.assertEqual(out[1]["state"], {"ref": ""})
 
+    def test_arrow_after_enter_warns_when_no_reference_menu_opens(self):
+        steps = ['{"do":"key","keys":["enter"]}', '{"do":"sleep","s":1}', '{"do":"key","keys":["up"]}']
+        code, out = self.run_lines(steps)
+        self.assertEqual(code, 0)
+        self.assertIn("no reference menu opened", out[2]["warning"])
+
+        self.ref.state["menu"] = "query"
+        self.assertNotIn("warning", self.run_lines(steps)[1][2])
+
+    def test_no_menu_arrow_after_enter_goes_out_without_a_wait(self):
+        _, out = self.run_lines(['{"do":"key","keys":["enter"]}', '{"do":"key","keys":["up"],"no_menu":true}'])
+        self.assertNotIn("warning", out[1])
+
+    def test_arrow_without_a_preceding_enter_does_not_wait(self):
+        _, out = self.run_lines(['{"do":"key","keys":["down"]}', '{"do":"key","keys":["down"]}'])
+        self.assertNotIn("warning", out[1])
+
     def test_failed_required_step_stops_with_its_code(self):
         code, out = self.run_lines(['{"do":"wait","expr":"menu==nope","timeout":1,"side":"ref"}', '{"do":"note"}'])
         self.assertEqual(code, pd.EXIT_TIMEOUT)
