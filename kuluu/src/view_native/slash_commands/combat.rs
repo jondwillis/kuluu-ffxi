@@ -1019,10 +1019,15 @@ pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
             .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
     // With a player targeted, the reference's `/check` of a name that matches
-    // nobody checked that player. Other targets and the other check words are
-    // unobserved.
+    // nobody checked that player. Its `/checkparam` of such a name printed the
+    // player's own parameters with no target
+    // (docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json).
+    // Other targets and `/checkname` are unobserved.
     let picked =
         resolve_action_target(arg, c.entities, c.self_pos, c.current_target).or_else(|| {
+            if c.cmd == "checkparam" && !arg.is_empty() {
+                return resolve_target_token("<me>", c).ok();
+            }
             let target = c.current_target?;
             let player = c
                 .entities
