@@ -11906,12 +11906,12 @@
    "needs": [
     "kuluu-next-f6s0.30.23"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference plays 2hi, 3hi or 5hi from the mount moun chunk; Kuluu plays chi.",
+   "reason": "Kuluu b9ace6dae plays the reference clips on 13 (5hi), 32 (3hi) and 37 (2hi, 2un, 2lk, 2vb); a Tarutaru female on 37 plays 3hi in both. The other ids take the same rule from their DAT (unit test over every race and mount).",
    "bead": "kuluu-next-f6s0.30.23",
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
-   "identity": "d433-w190-shared"
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json; artifacts/implement-d433-w202/",
+   "identity": "d433-w202-b9ace6dae"
   },
   {
    "family": "world-render",
@@ -11919,12 +11919,12 @@
    "needs": [
     "kuluu-next-f6s0.30.24"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws only the seated rider.",
+   "reason": "Kuluu b9ace6dae draws all three at the reference size with the rider on top.",
    "bead": "kuluu-next-f6s0.30.24",
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
-   "identity": "d433-w190-shared"
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json; artifacts/implement-d433-w202/",
+   "identity": "d433-w202-b9ace6dae"
   },
   {
    "family": "world-render",
@@ -11932,12 +11932,12 @@
    "needs": [
     "kuluu-next-f6s0.30.25"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference white and pink armoured chocobo; Kuluu yellow chocobo.",
+   "reason": "Kuluu b9ace6dae matches in the own and the other client's view; the rented chocobo (0) stays plain yellow.",
    "bead": "kuluu-next-f6s0.30.25",
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
-   "identity": "d433-w190-shared"
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json; artifacts/implement-d433-w202/",
+   "identity": "d433-w202-b9ace6dae"
   },
   {
    "family": "world-render",
