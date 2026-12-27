@@ -6,18 +6,20 @@
   "kuluu-next-zdd.143",
   "kuluu-next-zdd.145",
   "kuluu-next-zdd.144",
-  "kuluu-next-p9lu"
+  "kuluu-next-p9lu",
+  "kuluu-next-f6s0.24.47",
+  "kuluu-next-f6s0.24.48"
  ],
  "date": "2026-12-27",
  "actor": "survey-b64a-w36",
  "identity": {
   "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
-  "kuluu": "176b6a6db, --menu-profile baseline, --timing",
+  "kuluu": "176b6a6db for the first A3 and SCH passes; fec83f0f7 for every repeated or later case; --menu-profile baseline --timing",
   "server": "xi-trial shared",
   "host": "MacBook",
   "characters": "Shadecheck 7 (reference), Shadenative 8 (Kuluu)"
  },
- "fixture": "See restore field.",
+ "fixture": "Shadecheck 7 and Shadenative 8, logged out for each database edit: inventory size 30 to 40, two Lauan Shields (one signed), Mog safe Simple Bed, planted Brass Flowerpot and San d'Orian Flag, moghouse and position, job changes SCH/COR/BST. All rows restored by UPDATE/DELETE of the added rows and read back equal to the start dump (char_effects timestamps excepted).",
  "cases": [
   {
    "case": "Signed Lauan Shield card in Items",
@@ -148,8 +150,59 @@
     "n5.jpg",
     "n6.jpg"
    ]
+  },
+  {
+   "case": "Remove All, Yes at Dispose of what is currently growing?",
+   "result": "different",
+   "bead": "kuluu-next-f6s0.24.47",
+   "reference": "one c2s 0x0FB for the pot (fb04e004d9000201); pot removed and plant cleared; the bed stays placed; top-down centre view; one observation",
+   "kuluu": "removes bed and pot at Clear away Yes without the question",
+   "frames": [
+    "mh-plantq.jpg",
+    "mh-plant-yes.jpg",
+    "tap-plant-yes.json"
+   ]
+  },
+  {
+   "case": "Remove All with no planted pot",
+   "result": "matched",
+   "reference": "one question, c2s 0x0FB fb04dd0602000101 for the bed, top-down centre view",
+   "kuluu": "one question, bed removed, same view (c2s not tapped; server row unplaced)",
+   "frames": [
+    "mh-noplant-ref.jpg",
+    "mh-noplant-kuluu.jpg",
+    "k7.jpg",
+    "tap-noplant.json"
+   ]
+  },
+  {
+   "case": "Wall cursor: v, [ ] , . and Shift+arrows",
+   "result": "matched",
+   "reference": "v toggles top-down and side view; brackets, comma, period inert; Shift+arrows move the slot",
+   "kuluu": "same",
+   "frames": [
+    "wall-chords.jpg"
+   ]
+  },
+  {
+   "case": "Wall cursor: Ctrl+arrow and Alt+arrow",
+   "result": "different",
+   "bead": "kuluu-next-f6s0.24.48",
+   "reference": "slot unchanged",
+   "kuluu": "moves to the other wall",
+   "frames": [
+    "wall-chords3.jpg"
+   ]
   }
  ],
- "not_observed": [],
+ "not_observed": [
+  "fishing unknown bait: every fishing-skill item on the server is in fishing_rod or fishing_bait, so the refusal needs a private server with a removed fishing_bait row",
+  "Weapon Effect with a fishing rod",
+  "Mog House 2F event 3535 pompom",
+  "charge-time reductions",
+  "Ctrl and Alt with Up and Down in wall placement",
+  "a second observation of the plant-disposal Yes branch",
+  "Ability child-list order: fec83f0f7 logged in at SCH75 listed Rapture third, both clients after a SCH40 to SCH75 change listed it last; no fresh-login reference half"
+ ],
  "evidence": "artifacts/survey-b64a-w36/"
 }

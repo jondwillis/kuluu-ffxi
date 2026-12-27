@@ -1721,6 +1721,42 @@
    "bead": "kuluu-next-f6s0.24.17",
    "evidence": "artifacts/survey-b64a-w28/nm12.jpg",
    "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All: Yes at Dispose of what is currently growing? removes the pot and keeps the other furnishings",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu never asks and removes every furnishing",
+   "bead": "kuluu-next-f6s0.24.47",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/mh-plant-yes.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All with no planted pot: one question, furnishings removed, view from above the room centre",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/mh-noplant-kuluu.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout wall cursor: v view toggle, Shift+arrows, and inert bracket, comma and period keys",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/wall-chords.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout wall cursor: Ctrl+arrow and Alt+arrow leave the slot unchanged",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu moves the wall cursor on Ctrl and Alt arrows",
+   "bead": "kuluu-next-f6s0.24.48",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/wall-chords3.jpg",
+   "identity": "november"
   }
  ]
 }
