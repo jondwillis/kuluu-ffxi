@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w48",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "character": "Surveyref"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "menu_profile": "baseline",
+  "character": "Surveynat"
+ },
+ "server": "shared xi-trial",
+ "evidence": "artifacts/survey-b64a-w48/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.20.3",
+   "case": "runic-portal-refusals",
+   "setup": "Zone 50. Reference at (122.5, 62.5), Kuluu at (127.5, 62.5), height -4.213; Runic Portal actor 16982076 at (125, 64.4). No Runic Portal permit, no Assault orders, char_unlocks.runic_portal 0 on both.",
+   "inputs": "1) target the portal, Enter, then Enter twice to page. 2) !addkeyitem LEBROS_ASSAULT_ORDERS, target, Enter.",
+   "readings": {
+    "no_permit": "Both print 'You must use the runic portal at each staging point in order to open the route to the Chamber of Passage.' with a continue marker. One advance ends the event. Neither opens a menu. Both stay in zone 50.",
+    "wrong_orders": "Both print 'Confirming Lebros Assault orders...' and then 'You have not opened a path between the Chamber of Passage and the Halvung staging point (Lebros Caverns).' / 'Unable to use runic portal.', key item name in the same colour. No event, no menu."
+   },
+   "frames": [
+    "rp_nopermit_1_ref.png",
+    "rp_nopermit_1_kuluu.png",
+    "rp_nopermit_p1_ref.png",
+    "rp_nopermit_p1_kuluu.png",
+    "rp_nopermit_p2_ref.png",
+    "rp_nopermit_p2_kuluu.png",
+    "rp_orders_1_ref.png",
+    "rp_orders_1_kuluu.png"
+   ],
+   "result": "matched",
+   "golden": "docs/trial-goldens/runic-wrong-orders.json (matched; also covers the no-permit line)"
+  }
+ ]
+}
