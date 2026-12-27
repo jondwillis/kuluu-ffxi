@@ -363,9 +363,17 @@ mod tests {
                 update.revision += 1;
             }
             publish(&mut app, &entity, 2.0);
-            let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
-            assert_eq!(sample.npc_arrival_remaining_ticks(), None);
-            assert!(sample.rendered_pos.x > 0.0);
+            let drawn = |app: &App| {
+                let sample = &app.world().resource::<EntityPrediction>().by_id[&1];
+                assert_eq!(sample.npc_arrival_remaining_ticks(), None);
+                sample.rendered_pos.x
+            };
+            // A relayed player follows its report one reference frame late.
+            if kind == EntityKind::Pc {
+                assert_eq!(drawn(&app), 0.0);
+                publish(&mut app, &entity, 2.0);
+            }
+            assert!(drawn(&app) > 0.0);
         }
     }
 

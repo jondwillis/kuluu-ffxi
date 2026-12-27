@@ -1,0 +1,39 @@
+{
+ "schema": "event-opening-paired/1",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w150",
+ "beads": ["kuluu-next-f6s0.67.125", "kuluu-next-f6s0.67.126", "kuluu-next-f6s0.67.127"],
+ "identity": {
+  "kuluu": "implement-d433-w63 merged with implement-d433-w147 (event trace), dev build; run 2 added one temporary log line in camera.rs, not committed",
+  "reference": "run-reference.py baseline, game 30261102_0, --timing",
+  "server": "synthetic_provider.py local slot 0, --why overlay",
+  "characters": "Surveysixr (reference) and Surveysixn (Kuluu), race 1"
+ },
+ "inputs": "SQL char var HQuest[newCharacterCS]notSeen=1; '!exec xi.settings.main.NEW_CHARACTER_CUTSCENE = 1'; then '!zone 241' to both from zone 100. Times are seconds after the send.",
+ "script": {
+  "director": "block of actor 0x010F100B, event 367, entry 0xB67. First wait: WAIT 300 at 0xB87, then scheduler s001 and fade fdi2.",
+  "own_character": "EVENTHIDE 0 on 0x7FFFFFF0 at 0xDBC, then REQSET_PRIORITY tag 7 and REQSET tag 0x2A of the player block (position, speed 13 reference, MOVE).",
+  "other_participants": "Actors 0x0C-0x0F, 0xAB, 0xB2, 0xB7 have only END for event 367. 0x81-0x84 run EVENT_HIDE_SELF 1 and are shown again by EVENTHIDE 0."
+ },
+ "runs": {
+  "1": {"reference_task_start_s": 15.66, "reference_first_opcode_s": 19.24, "kuluu_first_opcode_s": 11.18, "first_wait_s": {"reference": 4.93, "kuluu": 5.14}, "first_message_wait_s": {"reference": 7.24, "kuluu": 7.17}},
+  "2": {"reference_task_start_s": 15.52, "reference_first_opcode_s": 19.09, "kuluu_first_opcode_s": 11.78, "reference_0x016_requests": {"count": 12, "first_s": 15.03, "last_s": 19.01, "spacing_s": 0.41}}
+ },
+ "observed": [
+  "The reference draws the zone and the own character from about 5.5 s to about 14.5 s, removes the own character when the event tasks appear, and keeps the first shot until about 19.5 s.",
+  "Kuluu shows the zone from about 9 s without the own character, and leaves the first shot at about 11.5 s.",
+  "The Nanaa Mihgo dialogue shot of the reference draws the own character (before1/later/p1_ref.png). In Kuluu, after the EVENTHIDE show cue for the own actor, the own model has visible_meshes 0.",
+  "The Kuluu own server hide flag is true from 3.2 s after the send and stays true.",
+  "The flat-fill shot of the reference has a small walking actor near the far shore on the left (before1/flat_ref.png). Its actor id was not read."
+ ],
+ "causes": {
+  "126": "Script waits agree. The difference is the event start: the reference sends its first participant request at 15.0 s; Kuluu has finished its requests by 11.8 s. Why the reference starts the walk about 10 s after the zone shows is not known.",
+  "125": "kuluu-render-actors/src/event_other_pcs.rs withholds the own character while in_event and the server hide flag are set. The flag is set from the zone-in, before the event runs, and the EVENTHIDE show cue does not lift it. The reference draws the own character in both cases.",
+  "127": "Not identified."
+ },
+ "limits": [
+  "The flat-fill and dialogue shots were not captured at matched times.",
+  "That the EVENTHIDE show cue lifts the reference's server hide flag is an inference from the order of the two observations."
+ ],
+ "evidence": ["artifacts/implement-d433-w150/before1/", "artifacts/implement-d433-w150/before2/"]
+}

@@ -3239,6 +3239,65 @@ fn a_named_talknumwork_line_waits_for_a_loaded_speaker() {
     ));
 }
 
+#[test]
+fn a_zone_line_held_at_zone_in_needs_its_speaker_when_it_arrives() {
+    use ffxi_proto::map::s2c;
+    const SPEAKER: u32 = 0x010F_8001;
+    const INDEX: u16 = 1;
+    let mut line = vec![0u8; decode::TalkNumWork::SIZE];
+    line[0..4].copy_from_slice(&SPEAKER.to_le_bytes());
+    line[20..22].copy_from_slice(&INDEX.to_le_bytes());
+
+    let (tx, _rx) = crate::event_bus::EventSender::channel(4);
+    let mut ctx = MapConnectionContext::for_test(tx, 0);
+    ctx.hold_zone_line(s2c::TALKNUMWORK, &line);
+    ctx.kind_cache.insert(
+        SPEAKER,
+        CachedEntityKind {
+            act_index: INDEX,
+            ..CachedEntityKind::from(EntityKind::Npc)
+        },
+    );
+    assert!(ctx.flood_zone_messages.is_empty());
+
+    ctx.hold_zone_line(s2c::TALKNUMWORK, &line);
+    assert_eq!(ctx.flood_zone_messages, [(s2c::TALKNUMWORK, line)]);
+}
+
+#[test]
+fn a_zone_line_ahead_of_its_speaker_in_one_datagram_is_dropped() {
+    use ffxi_proto::framing::SubPacket;
+    use ffxi_proto::map::s2c;
+    const SPEAKER: u32 = 0x010F_8001;
+    const INDEX: u16 = 1;
+    let mut line = vec![0u8; decode::TalkNumWork::SIZE];
+    line[0..4].copy_from_slice(&SPEAKER.to_le_bytes());
+    line[20..22].copy_from_slice(&INDEX.to_le_bytes());
+    let mut speaker = vec![0u8; 0x40];
+    speaker[0..4].copy_from_slice(&SPEAKER.to_le_bytes());
+    speaker[4..6].copy_from_slice(&INDEX.to_le_bytes());
+
+    let kept = |packets: [(u16, &[u8]); 2]| {
+        let mut subs = packets
+            .map(|(opcode, data)| SubPacket {
+                opcode,
+                sequence: 0,
+                data,
+            })
+            .to_vec();
+        drop_lines_before_their_speaker(&mut subs, &Default::default());
+        subs.iter().map(|sub| sub.opcode).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        kept([(s2c::TALKNUMWORK, &line), (s2c::CHAR_NPC, &speaker)]),
+        [s2c::CHAR_NPC]
+    );
+    assert_eq!(
+        kept([(s2c::CHAR_NPC, &speaker), (s2c::TALKNUMWORK, &line)]),
+        [s2c::CHAR_NPC, s2c::TALKNUMWORK]
+    );
+}
+
 /// The three newly-handled family members must each reach chat. Every LSB
 /// fishing line arrives on one of them
 /// (vendor/server/src/map/utils/fishingutils.cpp), so a silently-unhandled

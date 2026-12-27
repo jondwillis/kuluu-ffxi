@@ -118,6 +118,12 @@
   "equipment/detail-card-charge": [
    {"path": "artifacts/implement-084c-w641/equip-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Warp Ring card in Equipment with charge line"}
   ],
+  "equipment/detail-card-charge-empty": [
+   {"path": "artifacts/implement-d433-w159/eq-warp-empty_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Warp Ring 0/1 on the Equipment card"}
+  ],
+  "equipment/detail-card-charge-long-recast": [
+   {"path": "artifacts/implement-d433-w159/eq-echad-used_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Echad Ring recast over one hour"}
+  ],
   "equipment/set-list": [
    {"path": "artifacts/implement-084c-w443/t03-setlist-a.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Equipment set list, header Equipment, static"}
   ],
@@ -211,6 +217,12 @@
   ],
   "items/detail-card-charge": [
    {"path": "artifacts/implement-084c-w641/items-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Warp Ring card in Items with charge line"}
+  ],
+  "items/detail-card-charge-empty": [
+   {"path": "artifacts/implement-d433-w159/items-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Warp Ring 0/1 charge line, orange"}
+  ],
+  "items/detail-card-charge-partial": [
+   {"path": "artifacts/implement-d433-w159/items-cal_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Caliber Ring 2/3 recasting charge line, white"}
   ],
   "items/dim-row-icons": [
    {"path": "artifacts/implement-084c-w484/ref/items_dup_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Equipped and unequipped Pearlsack and Linkpearl: icons equal, names differ"}
@@ -351,6 +363,9 @@
   "macros/palette-alt": [
    {"path": "artifacts/implement-084c-w115/palette_alt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Alt macro palette"}
   ],
+  "macros/palette-countdown": [
+   {"path": "artifacts/implement-d433-w159/box-ctrl_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Ctrl palette beside the battlefield countdown box, Position Dynamic"}
+  ],
   "macros/palette-ctrl": [
    {"path": "artifacts/implement-084c-w115/palette_ctrl_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Ctrl macro palette"}
   ],
@@ -367,12 +382,22 @@
    {"path": "artifacts/implement-084c-w468/dig/c3b.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Conflict match: Dig row listed and selected, nothing sent"},
    {"path": "artifacts/implement-084c-w468/dig/r1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Refused ground: Chat and Dismount only"}
   ],
+  "mog-house/equip": [
+   {"path": "artifacts/implement-d433-w155/equip/view_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json", "note": "Hume mannequin Equip view"}
+  ],
   "mog-house/floor-change-black": [
    {"path": "artifacts/implement-d433-w62/a2/ref-floor1/f000187.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json", "note": "black screen with Downloading data during the 1F-2F change"}
   ],
   "mog-house/furnishing-card": [
    {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the light element icon (Vana'clock)"},
    {"path": "artifacts/implement-084c-w315/l-bed1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Furnishing card footer with the blue water drop (Simple Bed) and storage number"}
+  ],
+  "mog-house/gardening": [
+   {"path": "artifacts/implement-d433-w155/gard/g2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json", "note": "gardening view of the flowerpot with mannequins placed"}
+  ],
+  "mog-house/layout": [
+   {"path": "artifacts/implement-d433-w155/bed/carry2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json", "note": "bed carried two steps, grid and footprint"},
+   {"path": "artifacts/implement-d433-w155/safe/esc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json", "note": "selection after cancelling a stored table"}
   ],
   "mog-house/layout-chooser": [
    {"path": "artifacts/implement-084c-w412/02-mogsafe2-chooser.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout chooser row reads \"Mog Safe 2\""}

@@ -1,0 +1,160 @@
+{
+ "beads": [
+  "kuluu-next-llgea",
+  "kuluu-next-0cy.43",
+  "kuluu-next-c739.1",
+  "kuluu-next-c18e4"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-d433-w153",
+ "host": "Mac mini",
+ "llgea": {
+  "builds": {
+   "warm_up": "b345b960e",
+   "baseline": "4c239fdcf"
+  },
+  "method": "artifacts/implement-d433-w153/llgea/run.py, an.py, counts.txt: cold (MTL_SHADER_CACHE_SIZE=0), 20 s at the character list, two key-drive Enters (list, then confirm), Surveyfivn in zone 15. A slow frame is over 100 ms; sums end 25 s after LOGIN. Launcher frames are key-drive reply spacing: the launcher writes no perf frame lines.",
+  "runs": {
+   "c1": {
+    "slow_from_login_s": 1.57,
+    "slow_from_select_s": 2.7,
+    "reveal_after_login_s": 1.44,
+    "particle_skinned_before_select": 34,
+    "particle_skinned_after_select": 5,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      78,
+      43
+     ],
+     "fire_iv": [
+      43,
+      43
+     ]
+    }
+   },
+   "c2": {
+    "note": "Visitant grace ran out: zone change 10 s after LOGIN; not used for zone-in",
+    "slow_from_login_s": 3.07,
+    "launcher_longest_ms": 2001,
+    "launcher_over100_sum_s": 7.12,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      43,
+      43
+     ]
+    }
+   },
+   "c3": {
+    "slow_from_login_s": 1.74,
+    "slow_from_select_s": 2.9,
+    "reveal_after_login_s": 1.09,
+    "particle_skinned_before_select": 34,
+    "particle_skinned_after_select": 5,
+    "launcher_longest_ms": 2003,
+    "launcher_over100_sum_s": 6.74,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      43,
+      43
+     ],
+     "fire_iv": [
+      43,
+      43
+     ]
+    }
+   },
+   "b1": {
+    "slow_from_login_s": 2.94,
+    "slow_from_select_s": 4.28,
+    "reveal_after_login_s": 0.56,
+    "particle_skinned_before_select": 8,
+    "particle_skinned_after_select": 24,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      290,
+      43
+     ],
+     "fire_iv": [
+      43,
+      43
+     ]
+    }
+   },
+   "b2": {
+    "note": "logged in to zone 108 after the Abyssea eject; not used for zone-in",
+    "launcher_longest_ms": 2003,
+    "launcher_over100_sum_s": 5.75,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      290,
+      43
+     ]
+    }
+   },
+   "b3": {
+    "slow_from_login_s": 3.17,
+    "slow_from_select_s": 4.3,
+    "reveal_after_login_s": 0.68,
+    "particle_skinned_before_select": 7,
+    "particle_skinned_after_select": 24,
+    "launcher_longest_ms": 2003,
+    "launcher_over100_sum_s": 5.76,
+    "first_cast_longest_ms": {
+     "protect_v": [
+      292,
+      43
+     ],
+     "fire_iv": [
+      43,
+      43
+     ]
+    }
+   }
+  },
+  "result": "Pass under the recorded rule (slow-frame sum from LOGIN at most 0.5 s over the baseline): c1/c3 1.57/1.74 s against b1/b3 2.94/3.17 s. The baseline fails the first-cast rule (Protect V 290/290/292 ms, second cast 43 ms); the warm-up build passes (78/43/43 ms).",
+  "open": [
+   "The reveal comes about 0.6 s later (mean 1.27 against 0.62 s after LOGIN).",
+   "The longest launcher frame is equal (2.0 s), but frames over 100 ms in the 20 s add to 6.7 to 7.1 s against 5.8 s, so the launcher warm-up is not free of added frames over 100 ms."
+  ]
+ },
+ "0cy.43": {
+  "build": "22fb8b4d0",
+  "character": "Surveynat, shared server (Lobbykone was leased by another host)",
+  "method": "artifacts/implement-d433-w153/convex/run.py, drive.py, stall.py: plain case, FFXI_PERF_TRACE=1, --timing",
+  "runs": 10,
+  "load_1min": "1.9 to 3.8",
+  "cargo_or_time_machine": false,
+  "largest_walker_request_yalm": 0.1667,
+  "runs_with_step_over_0.2": 0,
+  "largest_frame_ms_0.7_to_1.7_s_after_post": "43.2 to 43.8",
+  "before": "0.46 to 0.90 yalm, 43 to 164 ms (implement-c399-w61)",
+  "result": "pass"
+ },
+ "c739.1": {
+  "build": "22fb8b4d0",
+  "method": "local server slot 0 (--why weather), !setweather 0 in zone 111, Vana about 22:50 to 23:05, camera distance 3.2, 36 s burst at 28.0 fps (max gap 54 ms), w171 meas.py against the stored w138 m_ref.json; wall-time series (ana_w.py), artifacts/implement-d433-w153/banner/ana/",
+  "ratios_kuluu_over_reference": {
+   "horizontal_sd": 0.99,
+   "horizontal_p2p": 0.97,
+   "vertical_sd": 0.88,
+   "vertical_p2p": 1.03,
+   "twist_sd": 1.72,
+   "twist_p2p": 1.94,
+   "decorrelation_lag_x_s": {
+    "kuluu": 0.5,
+    "reference": 0.5
+   }
+  },
+  "twist_by_mask_radius_px": {
+   "18": 0.9,
+   "20": 0.44,
+   "24": 0.87,
+   "30": 1.72
+  },
+  "notes": "The twist number is the w/h of thresholded dark pixels and changes with the mask radius: at 30 px it takes in crossbar and rock pixels in Kuluu (ov.png). Vertical SD is about 0.55 px on an integer pixel position. Emblem crops of both clients look alike.",
+  "result": "row stays different: vertical SD 0.88 and twist SD 1.72 by the recorded method are outside 0.9"
+ },
+ "c18e4": {
+  "result": "not run: context limit"
+ }
+}

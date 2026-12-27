@@ -3501,12 +3501,11 @@
   {
    "family": "npc",
    "scenario": "Reference sets +0x128 bits 0x20000000 and 0x80000000 on loaded actors a second after spawn",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.43",
-   "evidence": "docs/event-model-variant-and-end-walk-check-implement-d433-w121-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json; artifacts/implement-d433-w121/",
-   "identity": "november",
-   "reason": "Kuluu 1c04e2582: no cleared bits were sampled at either rebuild of zone 252 event 189 (reference holds them cleared about 0.5 s). After zone 143 event 132 ends, Kuluu reads 0x20001 on actor 453 where the reference reads 0xa0020011.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json; docs/actor-model-ready-marks-paired-implement-d433-w105-20261226.json; docs/event-model-variant-end-and-motion-paired-implement-d433-w111-20261226.json",
+   "identity": "d433-w152-53862cee0",
+   "reason": "Spawn, door and event 3036 marks match (w105); the 0x95 rebuild clears and sets them (w111); 2026-12-26 Kuluu reads 0xa0020011 on actor 17363397 during and after zone 143 event 132, as the reference."
   },
   {
    "family": "npc",
@@ -5031,6 +5030,64 @@
    "bead": "kuluu-next-f6s0.67.127",
    "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
    "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, own character before the event and in its shots",
+   "needs": [
+    "kuluu-next-f6s0.67.125"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
+   "bead": "kuluu-next-f6s0.67.125",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
+   "needs": [
+    "kuluu-next-f6s0.67.126"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
+   "bead": "kuluu-next-f6s0.67.126",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
+   "needs": [
+    "kuluu-next-f6s0.67.127"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.67.127",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Unit tests cover the choice of the first motion; no paired run yet.",
+   "bead": "kuluu-next-uwpkc",
+   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
+   "status": "matched",
+   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
+   "bead": "kuluu-next-c18e4",
+   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
+   "identity": "november"
   }
  ]
 }

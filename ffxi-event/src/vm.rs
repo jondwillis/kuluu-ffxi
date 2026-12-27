@@ -2855,8 +2855,8 @@ impl EventVm {
             || self.entity_in_pool(actor.0)
     }
 
-    /// Lets a 0x76 of this pass see the turn of `actor` before the host arms its hold from the
-    /// cue.
+    /// Lets a 0x70 or 0x76 of this pass see the turn of `actor` before the host arms its hold
+    /// from the cue.
     fn start_turn(&mut self, actor: ActorLookup) {
         let actor = self.resolve_hold_actor(actor);
         self.pending_action_starts.push((actor, TURN_HOLD_KEY));
@@ -3529,6 +3529,10 @@ impl EventVm {
                      on state this VM does not model"
                 );
                 return StepResult::Spun(op);
+            }
+            if crate::op_trace::active() {
+                let (actor, thread) = self.trace_task();
+                crate::op_trace::record(actor, thread, self.exec_pointer, op);
             }
             if let Some(cue) = self.talk_start_cue(op) {
                 self.cues.push(cue);
@@ -8546,6 +8550,26 @@ mod tests {
         e.release_action_hold(ActorLookup(ACTOR), TURN_HOLD_KEY);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer, LOADWAIT_SIZE);
+    }
+
+    #[test]
+    fn turnwait_holds_while_the_event_entity_turns() {
+        let mut e = vm(vec![OP_TURNWAIT, OP_END], vec![]);
+        e.hold_action_pending(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer, 0, "0x70 holds in place");
+        e.release_action_hold(ActorLookup::EVENT_ENTITY, TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer, 1);
+    }
+
+    #[test]
+    fn turnwait_ignores_the_turn_of_another_actor() {
+        const ACTOR: u32 = 0x010E_6102;
+        let mut e = vm(vec![OP_TURNWAIT, OP_END], vec![]);
+        e.set_actor_types(&std::collections::HashMap::from([(ACTOR, 0)]));
+        e.hold_action_pending(ActorLookup(ACTOR), TURN_HOLD_KEY);
+        assert_eq!(e.step(), StepResult::Done);
     }
 
     #[test]

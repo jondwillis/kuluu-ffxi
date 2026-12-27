@@ -220,48 +220,34 @@ pub fn spawn_prop_actors(
     }
 }
 
-/// The colour a prop actor draws in, set on the entity that owns it. The
-/// reference modulates the actor's colour by it over
-/// [`PropActorColour::NEUTRAL`] (`FFXiMain.dll` 30261102_0 VA 0x101CFED0).
+/// The colour a prop actor draws in, set on the entity that owns it. It is
+/// the reference's actor colour word, which its skeleton draw writes as the
+/// material ambient over [`PropActorColour::NEUTRAL`], so the diffuse light is
+/// left as it is (`FFXiMain.dll` 30261102_0 VA 0x101CFED0 calls actor vtable
+/// +0x30, 0x100A4830; docs/actor-colour-tint-reference-observations-20261221.md).
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PropActorColour(pub u8);
 
 impl PropActorColour {
     pub const NEUTRAL: Self = Self(0x80);
 
-    fn modulate(self, tint: Vec4) -> Vec4 {
-        let gain = f32::from(self.0) / f32::from(Self::NEUTRAL.0);
-        (tint.truncate() * gain).extend(tint.w)
+    fn ambient_multiplier(self) -> Vec3 {
+        Vec3::splat(f32::from(self.0) / f32::from(Self::NEUTRAL.0))
     }
 }
 
-/// A part's modulation before its owner's [`PropActorColour`].
-#[derive(Component, Debug, Clone, Copy)]
-pub struct PropPartTint(Vec4);
-
 /// Draws each prop actor's parts in its owner's colour.
 pub fn colour_prop_actors(
-    mut commands: Commands,
     owners: Query<(Entity, &PropActorColour)>,
     children: Query<&Children>,
-    parts: Query<(&FfxiInstanceSlot, Option<&PropPartTint>)>,
+    parts: Query<&FfxiInstanceSlot>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
     for (owner, &colour) in &owners {
         for child in children.iter_descendants(owner) {
-            let Ok((slot, base)) = parts.get(child) else {
-                continue;
-            };
-            let base = match base {
-                Some(base) => base.0,
-                None if colour == PropActorColour::NEUTRAL => continue,
-                None => {
-                    let base = registry.instance(slot.0).tint;
-                    commands.entity(child).insert(PropPartTint(base));
-                    base
-                }
-            };
-            registry.set_instance_tint(slot.0, colour.modulate(base));
+            if let Ok(slot) = parts.get(child) {
+                registry.set_instance_ambient_tint(slot.0, colour.ambient_multiplier());
+            }
         }
     }
 }
@@ -282,12 +268,15 @@ mod tests {
     const ELVAAN_MALE: u8 = 3;
 
     #[test]
-    fn a_colour_scales_the_part_tint_and_keeps_its_alpha() {
-        let base = Vec4::new(1.0, 0.5, 0.25, 0.75);
-        assert_eq!(PropActorColour::NEUTRAL.modulate(base), base);
+    fn a_colour_scales_the_ambient_term_over_the_neutral_byte() {
+        assert_eq!(PropActorColour::NEUTRAL.ambient_multiplier(), Vec3::ONE);
         assert_eq!(
-            PropActorColour(0x40).modulate(base),
-            Vec4::new(0.5, 0.25, 0.125, 0.75)
+            PropActorColour(0x20).ambient_multiplier(),
+            Vec3::splat(0.25)
+        );
+        assert_eq!(
+            PropActorColour(0xFF).ambient_multiplier(),
+            Vec3::splat(255.0 / 128.0)
         );
     }
 

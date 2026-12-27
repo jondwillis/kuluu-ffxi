@@ -3,9 +3,9 @@
 //!
 //! While the snapshot's frame is the Layout placement level, this module keeps
 //! the placement cursor and draws the blue cell grid on the floor's free
-//! cells. At the cursor it draws a bright, translucent copy of the
-//! furnishing's model and the footprint: red cells where Enter would place it,
-//! grey cell lines where it would not. The footprint draws over every model;
+//! cells. At the cursor it draws the furnishing itself, a placed one moved from
+//! its cell or a stored one built for the cursor, and the footprint: red cells
+//! where Enter would place it, grey cell lines where it would not. The footprint draws over every model;
 //! the floor grid does not. The cursor mark stands over the footprint. The
 //! module moves the Layout camera so the cursor stays at the frame centre. The
 //! dialog input owner steps the cursor and sends the placement; the session
@@ -27,15 +27,15 @@ use kuluu_render_actors::ffxi_actor_render::{PropActorColour, PropActorLoad};
 use kuluu_snapshot::{FurnishingPlacement, LayoutCell, LayoutEdit, SceneSnapshot};
 
 use crate::mog_house::{
-    placed_furnishing, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
-    PlacedFurniture, UnlitFurnitureModel,
+    placed_furnishing, plant_pose, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
+    PlacedFurniture, PlacedPlant,
 };
-use ffxi_dat::furnishing::CursorObject;
+use ffxi_dat::furnishing::{is_skeleton_prop, CursorObject};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
-use kuluu_render_gfx::ffxi_zone_material::FfxiZoneMaterial;
+use kuluu_render_ui::ui_style::theme;
 
 /// The cell the reference centres a new furnishing on when no floor
 /// furnishing is selected (`FFXiMain.dll` 30261102_0 VA 0x101CE980).
@@ -52,8 +52,12 @@ const CELL_INSET: f32 = 0.05;
 /// after the preview model.
 const ON_TOP_SORT_BIAS: f32 = 1000.0;
 
-const GRID_TINT: LinearRgba = LinearRgba::new(0.25, 0.3, 1.0, 0.85);
-const CELL_TINT: LinearRgba = LinearRgba::new(0.15, 0.15, 0.15, 0.8);
+/// The line colours, which the reference drew opaque, unlit and unfogged
+/// (`FFXiMain.dll` 30261102_0 VA 0x101D06E0, 0x101D0920, 0x101D0AA0, whose
+/// colour words are in ABGR order;
+/// docs/mog-house-layout-live-check-implement-d433-w148-20261226.json).
+const GRID_TINT: Color = theme::LAYOUT_GRID;
+const CELL_TINT: Color = theme::LAYOUT_CELL;
 /// The two outlines the reference drew on the wall round a wall furnishing's
 /// slot, as (width along the wall, height), and their centre height. Solved
 /// from a 1280x720 frame of the 1F east wall with a clock
@@ -71,14 +75,7 @@ const UPPER_WALL_FRAMES: [(f32, f32); 2] = [(1.0, 0.65), (0.85, 0.5)];
 const VIEW_LIMIT_X: f32 = 4.0;
 const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 
-const FREE_CELL_TINT: LinearRgba = LinearRgba::new(1.0, 0.5, 0.5, 0.9);
-/// The outlines of the slot under the cursor, redder than a free cell.
-const WALL_CURSOR_TINT: LinearRgba = LinearRgba::new(1.0, 0.25, 0.25, 0.9);
-
-/// The preview model's tint over its lit colour, and its opacity. The
-/// reference preview was much brighter than the placed model and showed the
-/// floor through it.
-const PREVIEW_TINT: Vec4 = Vec4::new(4.6, 4.2, 3.0, 0.9);
+const FREE_CELL_TINT: Color = theme::LAYOUT_FREE_CELL;
 
 /// A footprint on the floor grid: its south-west cell and its size in cells.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -179,6 +176,9 @@ pub struct MogLayoutCursor {
     /// The furnishing whose new cell Enter sent, until the next placement
     /// starts or the view closes.
     pub confirmed: Option<(u8, u8)>,
+    /// The object cursor's furnishing while a mannequin is being dressed,
+    /// which the Layout view takes again.
+    pub dressing: Option<(u8, u8)>,
 }
 
 /// The cursor over the floor's wall slots.
@@ -247,17 +247,6 @@ impl MogLayoutCursor {
         self.focus = view_point(objects[next].position);
     }
 
-    /// Whether Rearrange's footprint is over the furnishing's old cell.
-    pub fn over_old_cell(&self) -> bool {
-        let old = self.edit.and_then(|edit| edit.from);
-        if let Some(wall) = &self.wall {
-            return old.is_some_and(|cell| cell.column == wall.slot as i8);
-        }
-        old.zip(self.footprint).is_some_and(|(cell, footprint)| {
-            (cell.column, cell.row) == (footprint.column, footprint.row)
-        })
-    }
-
     /// The facing the placement keeps: Rearrange's stored rotation, else 0.
     pub fn rotation(&self) -> i8 {
         if let Some(wall) = &self.wall {
@@ -314,7 +303,7 @@ impl Plugin for MogLayoutPlugin {
         app.init_resource::<FurnishingTableSource>()
             .init_resource::<MogLayoutCursor>()
             .init_resource::<MogLayoutView>()
-            .init_resource::<CarriedMannequin>()
+            .init_resource::<CarriedFurnishing>()
             .add_plugins(MaterialPlugin::<OnTopMaterial>::default())
             .add_systems(
                 Update,
@@ -322,8 +311,7 @@ impl Plugin for MogLayoutPlugin {
                     sync_layout_cursor,
                     draw_layout_grid,
                     show_layout_preview,
-                    carry_placed_mannequin,
-                    tint_layout_preview,
+                    carry_placed_furnishing,
                     pulse_selected_mannequin,
                 )
                     .chain()
@@ -353,9 +341,14 @@ fn sync_layout_cursor(
         .is_some_and(|level| level.is_layout_view());
     let edit = dialog.and_then(|dialog| dialog.layout_edit());
     let Some(edit) = edit else {
+        let dressing = dialog
+            .and_then(|dialog| dialog.mog_house_menu_level())
+            .is_some_and(|level| level.is_mannequin_view());
+        let previous = cursor.object.or(cursor.dressing);
         let mut idle = MogLayoutCursor {
             floor: current_floor(snapshot),
             confirmed: cursor.confirmed.filter(|_| in_view),
+            dressing: previous.filter(|_| dressing),
             ..Default::default()
         };
         if in_view {
@@ -373,7 +366,7 @@ fn sync_layout_cursor(
             idle.object = object_under_cursor(
                 &idle.objects,
                 &cursor.objects,
-                [idle.confirmed, item, cursor.object],
+                [idle.confirmed, item, previous],
             );
             idle.focus = idle
                 .objects
@@ -737,10 +730,13 @@ fn wall_frame_pose(floor: u8, slot: u8, [x, y, z]: [f32; 3]) -> Transform {
     Transform::from_xyz(x, centre, -z).with_rotation(Quat::from_rotation_y(yaw))
 }
 
-fn overlay_material(tint: LinearRgba) -> StandardMaterial {
+/// A line material that shows `tint` as it is. It blends so that the
+/// always-on-top lines sort after the models.
+fn overlay_material(tint: Color) -> StandardMaterial {
     StandardMaterial {
-        base_color: Color::LinearRgba(tint),
+        base_color: tint,
         unlit: true,
+        fog_enabled: false,
         alpha_mode: AlphaMode::Blend,
         cull_mode: None,
         ..default()
@@ -751,7 +747,7 @@ fn overlay_material(tint: LinearRgba) -> StandardMaterial {
 /// meshes.
 type OnTopMaterial = ExtendedMaterial<StandardMaterial, DrawOnTop>;
 
-fn on_top_material(tint: LinearRgba) -> OnTopMaterial {
+fn on_top_material(tint: Color) -> OnTopMaterial {
     ExtendedMaterial {
         base: StandardMaterial {
             depth_bias: ON_TOP_SORT_BIAS,
@@ -830,7 +826,7 @@ fn draw_layout_grid(
     if wall.is_some() && !parts.iter().any(|(_, part, ..)| is_frame(part)) {
         let slots = 0..ffxi_dat::furnishing::wall_slot_count(cursor.floor);
         let others = slots.map(|slot| (LayoutPart::OtherWallFrame, slot, GRID_TINT));
-        for (part, slot, tint) in others.chain([(LayoutPart::WallFrame, 0, WALL_CURSOR_TINT)]) {
+        for (part, slot, tint) in others.chain([(LayoutPart::WallFrame, 0, FREE_CELL_TINT)]) {
             let current = part == LayoutPart::WallFrame;
             commands.spawn((
                 part,
@@ -968,15 +964,12 @@ fn spawn_parts(
     }
 }
 
-/// The root of the placement preview model. Its MMB meshes are its children.
+/// The root of the model of a stored furnishing at the cursor. Its MMB meshes
+/// or prop actor are its children.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 struct LayoutPreview {
     item: u16,
 }
-
-/// A preview mesh whose material is already the preview's copy.
-#[derive(Component)]
-struct PreviewTinted;
 
 /// The furnishing being placed as it would stand in the cursor's cell. A
 /// mannequin that is not placed wears nothing
@@ -1010,14 +1003,14 @@ fn cursor_placement(cursor: &MogLayoutCursor) -> Option<FurnishingPlacement> {
         })
 }
 
-/// Keeps one preview model of the furnishing at the cursor cell. A mannequin's
-/// is the drawn mannequin, not the item's model.
+/// Keeps one model of the stored furnishing at the cursor cell, drawn as a
+/// placed one is. A mannequin's is the drawn mannequin, not the item's model.
 fn show_layout_preview(
     mut commands: Commands,
     cursor: Res<MogLayoutCursor>,
     dat_root: Option<Res<kuluu_render_core::dat_root::SharedDatRoot>>,
     mut source: ResMut<FurnishingTableSource>,
-    mut previews: Query<(Entity, &LayoutPreview, &mut Transform, &mut Visibility)>,
+    mut previews: Query<(Entity, &LayoutPreview, &mut Transform)>,
     placed: Query<&PlacedFurniture>,
 ) {
     let placed_stands = |placement: &FurnishingPlacement| {
@@ -1025,11 +1018,10 @@ fn show_layout_preview(
             (furniture.0.container, furniture.0.slot) == (placement.container, placement.slot)
         })
     };
-    // A placed mannequin is moved itself (`carry_placed_mannequin`).
-    let placement = cursor_placement(&cursor)
-        .filter(|placement| placement.mannequin.is_none() || !placed_stands(placement));
+    // A placed furnishing is moved itself (`carry_placed_furnishing`).
+    let placement = cursor_placement(&cursor).filter(|placement| !placed_stands(placement));
     let mut shown = false;
-    for (entity, preview, _, _) in &previews {
+    for (entity, preview, _) in &previews {
         if placement.is_some_and(|placement| placement.item == preview.item) && !shown {
             shown = true;
         } else {
@@ -1046,22 +1038,10 @@ fn show_layout_preview(
     let Some((pose, file_id, _)) = placed_furnishing(&table, room_model, &placement) else {
         return;
     };
-    // Over its own old cell the placed model stands there already.
-    let want = if cursor.over_old_cell() {
-        Visibility::Hidden
-    } else {
-        Visibility::Inherited
-    };
     if shown {
-        for (_, preview, mut transform, mut visibility) in &mut previews {
-            if preview.item != placement.item {
-                continue;
-            }
-            if *transform != pose {
+        for (_, preview, mut transform) in &mut previews {
+            if preview.item == placement.item && *transform != pose {
                 *transform = pose;
-            }
-            if *visibility != want {
-                *visibility = want;
             }
         }
         return;
@@ -1075,20 +1055,20 @@ fn show_layout_preview(
         },
         kuluu_render_core::components::InGameEntity,
         pose,
-        want,
+        Visibility::default(),
     ));
     match placement.mannequin {
         Some(look) => preview.insert(PropActorLoad::mannequin(root, look)),
-        None => preview.insert((
-            LoadingFurnitureModel::start(root, file_id),
-            UnlitFurnitureModel,
-        )),
+        None if is_skeleton_prop(placement.item) => {
+            preview.insert(PropActorLoad::start(root, file_id))
+        }
+        None => preview.insert(LoadingFurnitureModel::start(root, file_id)),
     };
 }
 
-/// The placed mannequin that is off its cell, following the placement cursor.
+/// The placed furnishing that is off its cell, following the placement cursor.
 #[derive(Resource, Debug, Default)]
-struct CarriedMannequin(Option<Carried>);
+struct CarriedFurnishing(Option<Carried>);
 
 #[derive(Debug, Clone, Copy)]
 struct Carried {
@@ -1098,21 +1078,40 @@ struct Carried {
     home: Transform,
 }
 
-/// Rearrange moves a placed mannequin itself, as the reference did: the figure
-/// followed the footprint, drawn as at rest, and none stayed at the old cell
-/// (docs/mannequin-carry-and-shadow-frame-readings-implement-d433-w136-20261226.json).
+/// Puts the plant of the flowerpot at `placement`'s slot over `pot`.
+fn move_plant(
+    plants: &mut Query<(&PlacedPlant, &mut Transform), Without<PlacedFurniture>>,
+    placement: &FurnishingPlacement,
+    pot: Transform,
+) {
+    let pose = plant_pose(pot);
+    for (plant, mut transform) in plants {
+        if (plant.0.container, plant.0.slot) == (placement.container, placement.slot)
+            && *transform != pose
+        {
+            *transform = pose;
+        }
+    }
+}
+
+/// Rearrange moves a placed furnishing itself, as the reference did: a figure
+/// or a bed followed the footprint, drawn as at rest, and none stayed at the
+/// old cell
+/// (docs/mannequin-carry-and-shadow-frame-readings-implement-d433-w136-20261226.json,
+/// docs/mog-house-layout-live-check-implement-d433-w148-20261226.json).
 /// After Enter it holds the new cell until the server's placement replaces the
 /// old one.
-fn carry_placed_mannequin(
+fn carry_placed_furnishing(
     cursor: Res<MogLayoutCursor>,
     dat_root: Option<Res<kuluu_render_core::dat_root::SharedDatRoot>>,
     mut source: ResMut<FurnishingTableSource>,
-    mut carried: ResMut<CarriedMannequin>,
-    mut drawn: Query<(Entity, &PlacedFurniture, &mut Transform)>,
+    mut carried: ResMut<CarriedFurnishing>,
+    mut drawn: Query<(Entity, &PlacedFurniture, &mut Transform), Without<PlacedPlant>>,
+    mut plants: Query<(&PlacedPlant, &mut Transform), Without<PlacedFurniture>>,
 ) {
     let target = cursor
         .edit
-        .filter(|edit| edit.from.is_some() && edit.mannequin.is_some())
+        .filter(|edit| edit.from.is_some())
         .map(|edit| (edit.container, edit.slot))
         .or(cursor.confirmed);
     if let Some(old) = carried
@@ -1122,6 +1121,7 @@ fn carry_placed_mannequin(
         if let Ok((_, furniture, mut transform)) = drawn.get_mut(old.entity) {
             if furniture.0 == old.placement {
                 *transform = old.home;
+                move_plant(&mut plants, &old.placement, old.home);
             }
         }
         carried.0 = None;
@@ -1133,15 +1133,15 @@ fn carry_placed_mannequin(
     };
     let Some((entity, furniture, mut transform)) = drawn.iter_mut().find(|(_, furniture, _)| {
         (furniture.0.container, furniture.0.slot) == (placement.container, placement.slot)
-            && furniture.0.mannequin.is_some()
     }) else {
         return;
     };
     let Some(Some(table)) = source.poll(dat_root.as_deref().and_then(|root| root.get())) else {
         return;
     };
-    // The room model places wall furnishings only, and a mannequin is none.
-    let Some((pose, ..)) = placed_furnishing(&table, 0, &placement) else {
+    // The room model places wall furnishings only.
+    let room_model = cursor.wall.as_ref().map_or(0, |wall| wall.room_model);
+    let Some((pose, ..)) = placed_furnishing(&table, room_model, &placement) else {
         return;
     };
     carried.0.get_or_insert(Carried {
@@ -1152,6 +1152,7 @@ fn carry_placed_mannequin(
     if *transform != pose {
         *transform = pose;
     }
+    move_plant(&mut plants, &placement, pose);
 }
 
 /// The colour byte the selected actor starts its pulse at, its step per
@@ -1233,33 +1234,6 @@ fn pulse_selected_mannequin(
     // Only a mannequin's preview is an actor, and only an actor reads the colour.
     for (entity, held) in &previews {
         paint(entity, held, pulse);
-    }
-}
-
-/// Gives each new preview mesh a bright, translucent copy of its material.
-fn tint_layout_preview(
-    mut commands: Commands,
-    previews: Query<(), With<LayoutPreview>>,
-    meshes: Query<(Entity, &MeshMaterial3d<FfxiZoneMaterial>, &ChildOf), Without<PreviewTinted>>,
-    mut materials: ResMut<Assets<FfxiZoneMaterial>>,
-) {
-    for (entity, material, child_of) in &meshes {
-        if !previews.contains(child_of.parent()) {
-            continue;
-        }
-        let Some(source) = materials.get(&material.0) else {
-            continue;
-        };
-        let mut preview = source.duplicate();
-        preview.tint = PREVIEW_TINT;
-        preview.alpha_mode = AlphaMode::Blend;
-        preview.material_flags.flags.y = 1.0;
-        preview.render_key.depth_write = false;
-        // A preview sorts by its own depth, not with the blended tiles of the room.
-        preview.sort_depth_bias = 0.0;
-        commands
-            .entity(entity)
-            .insert((MeshMaterial3d(materials.add(preview)), PreviewTinted));
     }
 }
 
@@ -1662,12 +1636,12 @@ mod tests {
     #[test]
     fn rearrange_carries_the_drawn_mannequin_and_cancel_returns_it() {
         let mut app = App::new();
-        app.init_resource::<CarriedMannequin>()
+        app.init_resource::<CarriedFurnishing>()
             .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
                 mannequin_table(),
             ))))
             .insert_resource(rearranging(4))
-            .add_systems(Update, carry_placed_mannequin);
+            .add_systems(Update, carry_placed_furnishing);
         let home = mannequin_pose(4);
         let entity = app
             .world_mut()
@@ -1696,6 +1670,115 @@ mod tests {
         app.insert_resource(MogLayoutCursor::default());
         app.update();
         assert_eq!(at(&app), home, "the view closed with no answer");
+    }
+
+    /// A furnishing that is no mannequin moves itself too, with its plant.
+    #[test]
+    fn rearrange_carries_the_furnishing_and_its_plant_without_a_copy() {
+        let pot = FurnishingPlacement {
+            mannequin: None,
+            ..placed_mannequin()
+        };
+        let carrying = |column| {
+            let mut cursor = rearranging(column);
+            cursor.edit = cursor.edit.map(|edit| LayoutEdit {
+                mannequin: None,
+                ..edit
+            });
+            cursor
+        };
+        let mut app = App::new();
+        app.init_resource::<CarriedFurnishing>()
+            .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
+                mannequin_table(),
+            ))))
+            .insert_resource(carrying(9))
+            .add_systems(Update, (show_layout_preview, carry_placed_furnishing));
+        let home = mannequin_pose(4);
+        let entity = app.world_mut().spawn((PlacedFurniture(pot), home)).id();
+        let plant = app
+            .world_mut()
+            .spawn((PlacedPlant(pot), plant_pose(home)))
+            .id();
+        let at = |app: &App, entity| *app.world().get::<Transform>(entity).unwrap();
+        app.update();
+        assert_eq!(at(&app, entity), mannequin_pose(9));
+        assert_eq!(at(&app, plant), plant_pose(mannequin_pose(9)));
+        let copies = app
+            .world_mut()
+            .query::<&LayoutPreview>()
+            .iter(app.world())
+            .count();
+        assert_eq!(copies, 0);
+
+        app.insert_resource(MogLayoutCursor::default());
+        app.update();
+        assert_eq!(at(&app, entity), home);
+        assert_eq!(at(&app, plant), plant_pose(home));
+    }
+
+    #[test]
+    fn the_lines_show_the_references_colours_without_fog_or_blending_in() {
+        for (tint, bytes) in [
+            (GRID_TINT, [96, 96, 255, 255]),
+            (CELL_TINT, [96, 96, 96, 255]),
+            (FREE_CELL_TINT, [255, 128, 128, 255]),
+        ] {
+            let material = overlay_material(tint);
+            assert_eq!(material.base_color.to_srgba().to_u8_array(), bytes);
+            assert!(material.unlit && !material.fog_enabled);
+        }
+    }
+
+    #[test]
+    fn the_selection_survives_dressing_a_mannequin() {
+        use kuluu_snapshot::{DialogState, MogHouseMenuLevel, MyRoom, MOG_MENU_NPC_ID};
+        let frame = |level: MogHouseMenuLevel| SceneState {
+            snapshot: SceneSnapshot {
+                dialog: Some(DialogState {
+                    npc_id: MOG_MENU_NPC_ID,
+                    prompt: Some(level.prompt().to_string()),
+                    ..Default::default()
+                }),
+                furnishings: vec![
+                    FurnishingPlacement {
+                        slot: 2,
+                        column: 0,
+                        ..placed_mannequin()
+                    },
+                    placed_mannequin(),
+                ],
+                myroom: Some(MyRoom {
+                    model: 0x0101,
+                    sub_map: 0,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut app = App::new();
+        app.add_plugins(bevy::MinimalPlugins)
+            .init_resource::<MogLayoutCursor>()
+            .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
+                mannequin_table(),
+            ))))
+            .insert_resource(frame(MogHouseMenuLevel::LayoutPlace))
+            .add_systems(Update, sync_layout_cursor);
+        app.update();
+        app.world_mut().resource_mut::<MogLayoutCursor>().object = Some((1, 11));
+        for level in [
+            MogHouseMenuLevel::MannequinEquip,
+            MogHouseMenuLevel::MannequinPick,
+        ] {
+            app.insert_resource(frame(level));
+            app.update();
+            let cursor = app.world().resource::<MogLayoutCursor>();
+            assert_eq!(cursor.object, None, "no arrow over the close view");
+        }
+        app.insert_resource(frame(MogHouseMenuLevel::LayoutPlace));
+        app.update();
+        let cursor = app.world().resource::<MogLayoutCursor>();
+        assert_eq!(cursor.object, Some((1, 11)));
     }
 
     #[test]

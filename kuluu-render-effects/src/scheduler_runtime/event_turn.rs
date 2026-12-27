@@ -36,7 +36,7 @@ const STEPLESS_TURN: f32 = FRAC_PI_4;
 /// The remaining angle at which a turn is complete, far below a visible change.
 const SETTLED_ANGLE: f32 = 1e-4;
 
-/// The difference from the event heading at or below which 0x76 no longer waits: 16 of 4096.
+/// The difference from the event heading at or below which 0x70 and 0x76 no longer wait: 16 of 4096.
 const TURN_DONE_ANGLE: f32 = 16.0 * TAU / 4096.0;
 
 /// How long an actor has no model after an event asks for a rebuild: 15 updates at the 30 a second

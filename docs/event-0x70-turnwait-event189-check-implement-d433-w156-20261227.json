@@ -1,0 +1,24 @@
+{
+  "record": "event-0x70-turnwait-event189-check",
+  "date": "2026-12-27",
+  "actor": "implement-d433-w156",
+  "bead": "kuluu-next-c18e4",
+  "build": "kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 turn wait and zone-line hold",
+  "reference_pin": "4cb22de1",
+  "reference_trace": "artifacts/implement-d433-w152/e189_ref.json (recorded 2026-12-26)",
+  "scenario": "Zone 252, !cs 189, Enter every 8 s; Kuluu only, shared server, Surveynat, --timing (30 FPS); event actor 17809466",
+  "results": {
+    "pc3110_op0x70_s": {"kuluu": [0.271, 0.272], "reference": [0.310, 0.317], "before_change": 0.000, "required_band": [0.28, 0.35], "in_band": false},
+    "pc3109_op0x6F_s": {"kuluu": [0.306, 0.306], "reference": 0.269},
+    "span_pc3109_to_2401_s": {"kuluu": [0.577, 0.578], "reference": 0.579},
+    "reference_pcs_without_kuluu_partner": 0,
+    "event_end": "exit=ScriptEnded in both runs, no hang",
+    "yaw_rad_at_0x70_start": [-0.80, -1.55],
+    "yaw_rad_at_0x70_end": [-0.598, -0.600],
+    "yaw_rad_before_turn": -2.847,
+    "yaw_rad_turn_target_about": -0.573,
+    "yaw_note": "Yaw interpolated between the yaw_trace log lines at the trace time of each pc; run 2 log lines are sparser (about 0.1 s apart), so its start value is coarse."
+  },
+  "reading": "The wait now exists. 0x70 alone is 38 to 45 ms short of the reference and 8 ms below the band; 0x6F is 37 ms long, so the sum matches within 2 ms. The difference is where the boundary between the two falls.",
+  "evidence": ["artifacts/implement-d433-w156/e189_kuluu.json", "artifacts/implement-d433-w156/e189_kuluu_run2.json", "artifacts/implement-d433-w156/cmp189_run1.txt", "artifacts/implement-d433-w156/cmp189_run2.txt", "artifacts/implement-d433-w156/yaw_run1.log", "artifacts/implement-d433-w156/yaw_run2.log"]
+}
