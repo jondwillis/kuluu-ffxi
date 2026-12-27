@@ -1,0 +1,18 @@
+{
+ "name": "chocobet-cash-in-232",
+ "specs": [
+  {
+   "name": "line",
+   "path": "chat",
+   "contains": "Bettors may now cash in their chocobet tickets. Please come forward with your winning stubs."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798396273,
+ "ref": {
+  "line": true
+ },
+ "ref_missing": []
+}

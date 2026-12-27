@@ -1,0 +1,30 @@
+{
+ "name": "chocobet-explanation-9470-9478",
+ "specs": [
+  {
+   "name": "tickets",
+   "path": "chat",
+   "contains": "you will be asked to place a quinella bet"
+  },
+  {
+   "name": "quills",
+   "path": "chat",
+   "contains": "a single ticket can contain up to 999 quills"
+  },
+  {
+   "name": "week",
+   "path": "chat",
+   "contains": "only valid for one week following completion"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798397342,
+ "ref": {
+  "tickets": true,
+  "quills": true,
+  "week": true
+ },
+ "ref_missing": []
+}
