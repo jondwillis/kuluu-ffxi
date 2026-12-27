@@ -1,0 +1,43 @@
+{
+ "record": "Event 3002 and the near-camera actor fade at equal eye distance (kuluu-next-f6s0.27.101)",
+ "actor": "implement-d433-w225",
+ "date": "2026-12-27",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing 30 FPS",
+  "kuluu": "commit 136c7ef4d (kuluu-stage36, sha256 97b20c78c7d0), --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "host": "JonathaMini8044, one build running",
+  "characters": "Shadecheck charid 7 (reference), Shadenative charid 8 (Kuluu); positions restored by UPDATE"
+ },
+ "method": "Each observer talked to Phantom gems Box 17723820 and sent !cs 3002 7 3 (no synthetic overlay). Observer at !pos 28.3 -0.199 82.0 facing the box; eye 4.0 behind. The other character was placed beside the eye with player:setPos.",
+ "eye": {
+  "kuluu": "view_translation [28.299, 2.899, -78.0] both before and during the event; with pitch set by key-drive it is the same open and closed",
+  "reference": "no numeric eye read; framing is identical open and closed (r_open_h030_ref, r_closed_h030_ref)",
+  "own_body_distance": "about 4.0, so the event camera does not fade the observer's own body"
+ },
+ "fade": {
+  "kuluu_read": {
+   "h 0.35": 0.502,
+   "h 0.41": 0.696,
+   "h 0.30 open": 0.337,
+   "h 0.30 closed": 0.337
+  },
+  "reference": "same position h 0.30: the partner is translucent to the same degree, open and closed (frames)"
+ },
+ "result": "Kuluu runs the near-camera fade during an open event and matches the reference at equal distance. The survey difference is explained by unmatched eye distance (inferred; the survey frames are not on this host).",
+ "limits": [
+  "reference fade factor judged from frames, not read",
+  "reference pitch +0.041 and Kuluu chase pitch +0.041; Kuluu eye height 1.563",
+  "the two clients were observers one after the other, about one game hour apart, so sky light differs"
+ ],
+ "artifacts": [
+  "artifacts/implement-d433-w225/ev1_ref.png",
+  "artifacts/implement-d433-w225/ev1_kuluu.png",
+  "artifacts/implement-d433-w225/ev_before_kuluu.png",
+  "artifacts/implement-d433-w225/k_open_kuluu.png",
+  "artifacts/implement-d433-w225/r_open_h030_ref.png",
+  "artifacts/implement-d433-w225/r_closed_h030_ref.png",
+  "artifacts/implement-d433-w225/k_open_h030b_kuluu.png",
+  "artifacts/implement-d433-w225/k_closed_h030b_kuluu.png"
+ ]
+}
