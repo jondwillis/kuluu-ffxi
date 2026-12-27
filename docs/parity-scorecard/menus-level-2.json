@@ -571,11 +571,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
-   "status": "different",
-   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case out-of-range-mode",
-   "reason": "Same text and no menu, but the reference prints chat mode 121 (pale yellow) and Kuluu mode 123 (pink): door, town NPC and Ambuscade Tome.",
-   "identity": "d433-w229-aceff6ba2",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
+   "identity": "d433-w237-561262f8c",
    "bead": "kuluu-next-f6s0.120"
   },
   {

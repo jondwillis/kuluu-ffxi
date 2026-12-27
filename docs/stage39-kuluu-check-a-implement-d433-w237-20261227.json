@@ -1,0 +1,129 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w237",
+ "identity": {
+  "kuluu": "561262f8c (stage39 build, sha256 392d0636bb87), baseline menu profile, minimal-ui, 15 FPS, 1280x720",
+  "reference": "not run; stored observations of implement-d433-w229 (xi-on-anything 4cb22de1, game 30261102_0) and survey-b64a-w40 / w38",
+  "character": "Surveynat charid 10 (svnat1111); partner Surveyfivn charid 18 (sv5nat1114, headless)",
+  "server": "shared xi-trial",
+  "host_load": "load 16 to 22 on 8 CPUs; unit tests and another worker's clients ran"
+ },
+ "evidence": "artifacts/implement-d433-w237/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.120",
+   "result": "matched",
+   "kuluu": "door 17719444 (Count's Manor), Ullasa 17719517 (!pos -283 -6.2 100 230) and Ambuscade Tome 17797271 (!pos -25.91 -8.0 49.64 249): chat_log mode 121, pale yellow.",
+   "frames": "oor/"
+  },
+  {
+   "bead": "kuluu-next-zdd.7.19",
+   "result": "matched",
+   "kuluu": "/sea all: Surveynat (anonymous, MentorFlg, settings 0x02000004) shows E; Surveyfivn (anonymous, settings 0x04) shows none. Trialak and Trialar (not anonymous, no mentor) show none.",
+   "not_checked": "away and auto_party bits; Current Region",
+   "frames": "search/seaall.png"
+  },
+  {
+   "bead": "kuluu-next-g5xrn",
+   "result": "matched for tapped arrows",
+   "kuluu": "Change Map (7 rows): Up on row 0 and Down on the last row do nothing; cursor moves, submenu opens, Escape returns to the same row. Markers: Up on row 0 wraps to row 9 and Down returns; Right/Left change page; Enter opens Mark/Markers/Change Name; Escape returns.",
+   "not_checked": "held repeat (key-drive sends repeat=false)",
+   "fault": "At the last row the Change Map window shows 3 rows (4 on the row before); the reference keeps 5. Filed kuluu-next-rvly.48.",
+   "frames": "maplist/cm_sheet.png, cm_end_sheet.png, cm_use_sheet.png, mk_sheet.png"
+  },
+  {
+   "bead": "kuluu-next-zdd.148",
+   "result": "brightness matched; blue residual",
+   "sheet_ratio_kuluu_over_reference": {
+    "note": "aligned by (-5,+2) px; 12x12 samples of the w229 record",
+    "west_ronfaure": {
+     "(100,300)": [
+      0.998,
+      0.997,
+      0.965
+     ],
+     "(250,300)": [
+      0.994,
+      0.986,
+      0.916
+     ],
+     "(720,320)": [
+      0.991,
+      0.98,
+      0.908
+     ],
+     "(960,200)": [
+      0.991,
+      0.981,
+      0.913
+     ],
+     "(300,420)": [
+      0.963,
+      0.95,
+      0.861
+     ],
+     "(900,330)": [
+      0.981,
+      0.972,
+      0.888
+     ]
+    },
+    "mog_house": {
+     "(100,415)": [
+      0.992,
+      0.986,
+      0.96
+     ],
+     "(250,415)": [
+      0.983,
+      0.967,
+      0.898
+     ],
+     "(720,435)": [
+      0.983,
+      0.971,
+      0.905
+     ],
+     "(960,315)": [
+      0.991,
+      0.973,
+      0.882
+     ],
+     "(900,445)": [
+      0.983,
+      0.97,
+      0.898
+     ]
+    },
+    "mog_house_patches_luma": [
+     0.981,
+     0.986
+    ]
+   },
+   "frames": "rmap/out_kuluu.png, mh_kuluu.png"
+  },
+  {
+   "bead": "kuluu-next-zdd.149",
+   "result": "crest matched; uncontrolled marker different",
+   "kuluu": "Ronfaure beastmen crest: dark red ring and dot on grey-blue square. Valdeaunia, Norvallen, Fauregandi: near-white orb 9x9 px; reference orb 14x13 px at 720 lines, speckled grey (mean 166,159,145). San d'Oria and Jeuno crests unchanged. The plain zone dots are also about 9 px against 14 px.",
+   "fix": "NEUTRAL_ORB 9 pt is too small; about 14 px at 720 lines.",
+   "frames": "rmap/markers_sheet.png"
+  },
+  {
+   "bead": "kuluu-next-bls",
+   "result": "matched",
+   "trace": "KULUU_TRACE_OUT_IDS=0x04d, first send of each subpacket. Run 1 (bag 35/35): 0x0E 18:06:37.80; 0x01+0x05 one datagram 40.02 (+2.2 s, retransmits, loaded host); Recv slot0 41.52; Recv slot1 42.34 (+0.82); no 0x05. Full-bag take: 0x08 07:13.21, 0x0A 15.86 (+2.6 s after server reply under load), 0x01 16.64, no 0x05; 'Your inventory is full.'. Run 2: 0x0E 10:18.38; 0x01+0x05 18.78 (+0.40); Recv 19.18 (+0.40), 19.58 (+0.40). Takes: 0x08 to 0x0A 0.40 s twice, nothing after.",
+   "reference": "survey-b64a-w40: 0x0E; 0x01+0x05 +0.41; Recv +0.41; Recv +0.81; take 0.34 to 0.41 s; failed Get 0x0A then 0x01 only.",
+   "not_checked": "Receive/Send switch, close during receive, send box",
+   "frames": "delivery/"
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.11",
+   "result": "matched",
+   "kuluu": "Zone 100, !monstrosity, !hp 0: menu_stack DeathPrompt 'K.O.' (mp_dead), 'Retry in the same area?', 'Time Limit: 59:52', Retry lit over Cancel. Enter: 0x01A category 0x0B param 2, reload in monster form (mjob 23). Second death, Down+Enter: param 1, reload in job form (mjob 5/4). Job-form !hp 0: Back to Home Point window, Yes warped home.",
+   "not_checked": "help line with the cursor on Cancel in the reference (Kuluu keeps 'Retry in the same area?'), Cancel confirmation, Escape, wrap, Raise or Tractor over a monipulator K.O.",
+   "frames": "ko/"
+  }
+ ],
+ "restored": "Surveynat: zone 230 (-110,0,-55), moghouse 0, settings 0x02000004, job RDM/BLM, hp 1179, bag 35 with 35 items, char_monstrosity row identical to its backup, fixture parcels and two received crystals removed. Surveyfivn: settings 0, position unchanged. Trialadk settings returned to 0x02000004 (never logged in)."
+}

@@ -130,12 +130,11 @@
   {
    "family": "content",
    "scenario": "NPC talk refusal lines ('Target out of range.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.120",
-   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case out-of-range-mode",
-   "reason": "Same text and no menu, but the reference prints chat mode 121 (pale yellow) and Kuluu mode 123 (pink): door, town NPC and Ambuscade Tome.",
-   "identity": "d433-w229-aceff6ba2",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
@@ -3717,22 +3716,20 @@
   {
    "family": "content",
    "scenario": "Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the ordinary K.O. window.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: Cancel on the defeat prompt leaves monster form",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends 0x01A 0x0B param 1 and reloads the zone; Kuluu's Back to Home Point left the character K.O.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",

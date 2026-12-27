@@ -780,12 +780,11 @@
   {
    "family": "map",
    "scenario": "Map > Change Map list: arrows at the first and last row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference stops at both ends for held and tapped arrows; Kuluu wraps.",
+   "status": "matched",
+   "reason": "Tapped Up on the first row and Down on the last row do nothing, as the reference. Held repeat not tried (key-drive sends no repeat). The window shrink at the end is a separate row.",
    "bead": "kuluu-next-g5xrn",
-   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case map-list-arrows",
-   "identity": "d433-w229-aceff6ba2"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/maplist/cm_sheet.png, cm_end_sheet.png",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "map",
@@ -795,6 +794,16 @@
    "bead": "kuluu-next-g5xrn",
    "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case map-list-arrows",
    "identity": "d433-w229-aceff6ba2"
+  },
+  {
+   "family": "map",
+   "scenario": "Map > Change Map list: five rows stay visible at the end of the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Cursor on the last of seven rows: reference keeps five rows, Kuluu draws three (four on the row before).",
+   "bead": "kuluu-next-rvly.48",
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/maplist/cm_end_sheet.png; artifacts/implement-d433-w229/maplist/ml_m.png",
+   "identity": "d433-w237-561262f8c"
   }
  ]
 }
