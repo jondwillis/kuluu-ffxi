@@ -208,8 +208,8 @@
    },
    "evidence": "docs/blue-magic-set-spells-observations.md",
    "scorecard_rows": [
-    "Blue Magic Set Spells editor: choosing a spell already set in another slot",
-    "Blue Magic Set Spells editor: choosing a spell above the job level"
+    "jobs: Blue Magic Set Spells editor: choosing a spell already set in another slot",
+    "jobs: Blue Magic Set Spells editor: choosing a spell above the job level"
    ]
   },
   {
