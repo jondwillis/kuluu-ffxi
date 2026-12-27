@@ -32,12 +32,15 @@ Rule:
 
 - First person (flag `0x10489130`) does not change which button starts the camera drag.
 - The first-person look reads only the two camera axes, so a walk drag does not turn the view (`0x10020ba0`).
-- The camera axes go to the first-person look (`0x10021110`, `0x10020ba0`). It changes view pitch and yaw, and the yaw is applied to the character's heading.
-- The view turns at a rate set by the offset from the anchor. A pointer held still away from the anchor keeps turning.
+- The camera axes set a view offset from the character's heading. It does not change the heading (`0x10021110`, `0x10020ba0`).
+- The full-deflection offset is 1.8849 radians of yaw and 1.41367 radians of pitch. Each frame the view moves a quarter of the way to its target.
+- So a still pointer holds the view at a fixed angle. The view returns to the heading when the drag ends.
 - Config `0x8d` and `0x8e` invert the first-person horizontal and vertical directions.
-- With config `0x90` = 1, the anchor is the window centre. So a drag that starts off centre turns at once.
+- With config `0x90` = 1, the anchor is the window centre. So a drag that starts off centre gives an offset at once.
 
 Where read: `0x100a5e10`, `0x10020ba0`, `0x10124e00`, `0x10126600`, `0x10127620`.
+
+The recorded Type 1 pair (`docs/config-first-person-mouse-drag-paired-observations-survey-0a90-w39-20261205.json`) agrees: 120 pixels of 1280 gave about 50 degrees of yaw.
 
 ## Keyboard Size Compact 2 left drag
 
@@ -61,7 +64,7 @@ Rule for the game:
 - Focus loss does not clear the held buttons. `WM_ACTIVATE` changes only the keyboard and pad devices (`0x100087d0`).
 - The game takes no mouse capture: the image names no `SetCapture` import.
 - The drag ends only when the game receives the release of that button, or a later press and release of it.
-- Until then, a frame that runs keeps turning the camera at the offset of the last pointer position received.
+- Until then, each frame keeps the drag at the last pointer position received. Third person goes on turning; first person holds its offset.
 - The message loop (`0x10001520`) runs frames with no activation test of its own.
 - In full screen, a lost DirectInput mouse gives no events (`0x100089d0`, `0x10005a40`). No release is made up.
 
