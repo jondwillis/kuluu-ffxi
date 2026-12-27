@@ -1068,6 +1068,16 @@
    "bead": "kuluu-next-f6s0.38.4",
    "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/comet/",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item help for Tukuku whiteshell: authored line breaks in the trade window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu wraps one word onto an extra line.",
+   "bead": "kuluu-next-fkzw9",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
   }
  ]
 }

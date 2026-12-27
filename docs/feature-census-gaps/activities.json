@@ -1208,12 +1208,25 @@
    "owner_bead": "kuluu-next-f6s0.27.105",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w77 (46 and 48; rest split)",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "scorecard_rows": [
+    "npc: Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
+    "npc: Look update from an equipped NPC to a drawable standard model (2361) (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival costumed town NPC models 47, 49 and 50, targeting and Talk on the swapped actors, and the 17719306 wire look",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.105",
+   "basis": "survey-b64a-w77 2026-12-27 ran models 46 and 48 and a 2361 control only.",
+   "reachability": "docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2 and its open server question."
   }
  ]
 }
