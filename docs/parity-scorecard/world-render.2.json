@@ -4,18 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family mit (model 824) (group 245): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 20.6 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (20.6, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family mit (model 824) (group 245): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 824, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -12157,8 +12145,8 @@
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Stone structure appears from 1 yalm right: likely parallax; not confirmed against a reference frame.",
+   "reason_class": "needs-fix",
+   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
    "bead": "kuluu-next-fk50.224",
    "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
    "identity": "d433-w256-e5344e35b"
@@ -12181,6 +12169,26 @@
    "bead": "kuluu-next-fk50.225",
    "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
    "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.14",
+   "evidence": "docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json (survey-131d-w365 2026-12-08; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/debug/kuluu at 16efc9ecf plus later main, xi-trial; scripts/reference_model_draws.py, key-drive model_draws; scratch build/survey-131d-w365/)",
+   "reason_class": null,
+   "reason": "Reference NPCs with an actor reach 34.7 yalms and none from 35.4 out to 48.4 has one. Kuluu now submits no NPC beyond 35 yalms (idx 48, 62, 71, 125-127, 195 no longer submitted, 17-20, 50, 190 never); its actor list keeps them with 0 visible meshes. Remaining set differences (21, 22, 45, 47, 58) lie inside 35 yalms and belong to the view-call and Models budget rows.",
+   "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Far NPC bodies and the Starlight tree at about 46 yalms, Southern San d'Oria at night",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4cb22de1 keeps an actor for every NPC the server holds (50 yalms) while fewer than 50 actors exist, so it draws Authere, Blendare and the Starlight tree at 42 to 46 yalms. Kuluu fec83f0f7 gives an NPC no body past NPC_ACTOR_RADIUS 35 yalms and shows nameplates only.",
+   "bead": "kuluu-next-f6s0.128",
+   "evidence": "docs/far-bodies-delivery-moghouse-paired-observations-survey-b64a-w86-20261227.json",
+   "identity": "november"
   }
  ]
 }

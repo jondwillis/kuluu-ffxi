@@ -999,15 +999,27 @@
    "scenario": "Auto-Translate Items category after an auction category view, a treasure-pool drop, a received item token and a logout to relogin: listed names, order, duplicates and lifetime",
    "basis": "Reference observed 2026-12-02 (survey-e1c4-ym) for auction, received token and lifetime; loot drop not observed. Kuluu 2026-12-22 (implement-b978-w38) paired inventory items only.",
    "reachability": "Two characters on the local server, zone 230; open Items, view an auction category, take a drop into the pool, receive an item token in say, reopen after each; then /logout, relog in the same process and reopen; compare both clients.",
-   "owner_bead": "kuluu-next-0x8c.9",
+   "owner_bead": "kuluu-next-0x8c.9.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
    },
-   "evidence": "docs/auto-translate-items-research-20261202.md"
+   "evidence": "docs/auto-translate-items-research-20261202.md",
+   "chart": "docs/charts/chat-auto-translate-items.md#items-category-producers-order-and-lifetime",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which message the treasure drop line uses and whether it looks the item up",
+    "Whether an inventory change alone adds an item, and which login step looks up the bags",
+    "Whether a list draws exactly the visible page of rows",
+    "Whether the client code is unloaded on logout to the launcher",
+    "Which chat lines the log refuses",
+    "Whether typed-prefix completion searches the Items category",
+    "Category label text and the sort order for each language"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "chat",
@@ -1069,11 +1081,15 @@
    "owner_bead": "kuluu-next-nvjp6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78): reference draws ON/OFF state marks, Kuluu U+FFFD",
    "triage": {
     "fixture_group": "event-dialogue",
     "provider": "synthetic"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Zone 50 event list: symbol codes EF 29 and EF 2A draw the ON and OFF state marks after each preference item (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a"
   },
   {
    "family": "chat",
