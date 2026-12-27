@@ -367,6 +367,7 @@ launchctl print gui/$(id -u)/com.kuluu.storage-hygiene
 The job uses the existing Python interpreter and workspace script, without copying or renaming executable artifacts.
 It lowers CPU priority without applying macOS background I/O throttling.
 It runs hourly while the user session is available. It does not start a sweep during installation.
+Each background run first calls `claim_reap.py tidy`, which removes finished worktrees; see `build/flow/worktree-prune.log`.
 The job includes the artifact step. It needs `/opt/homebrew/bin` on its `PATH` for `zstd`, which the job sets.
 Standard streams go to `/dev/null`; the two structured reports provide bounded operational logs.
 Removing the job leaves configuration and reports available for inspection.

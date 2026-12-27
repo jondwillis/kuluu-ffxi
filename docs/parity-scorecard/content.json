@@ -3817,6 +3817,22 @@
    "bead": "kuluu-next-f6s0.27.23.13",
    "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
    "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator (event 2007) report state: greeting, Report row first and default, header count, type menu with None of the above, end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json section adoulin-task-delegator-report; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin exchange further pages: Forri-Porri second material page, equipment area list and Kamihr item pages; Ornery Dhole stone exchange information row and rates (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json sections adoulin-forri-pages, adoulin-dhole-augmentation; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
   }
  ]
 }

@@ -1,0 +1,32 @@
+{
+ "name": "runic-wrong-orders",
+ "specs": [
+  {
+   "name": "confirm",
+   "path": "chat",
+   "contains": "Confirming Lebros Assault orders..."
+  },
+  {
+   "name": "refusal",
+   "path": "chat",
+   "contains": "You have not opened a path between the Chamber of Passage and the Halvung staging point (Lebros Caverns)."
+  },
+  {
+   "name": "nopermit",
+   "path": "chat",
+   "contains": "You must use the runic portal at each staging point in order to open the route to the Chamber of Passage."
+  },
+  "zone.id=zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798389166,
+ "ref": {
+  "confirm": true,
+  "refusal": true,
+  "nopermit": true,
+  "zone.id": 50
+ },
+ "ref_missing": []
+}

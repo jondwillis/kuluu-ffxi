@@ -927,6 +927,33 @@
    "bead": "kuluu-next-f6s0.27.8.9",
    "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/R4",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove harvest: Prune and Multiple prunings awards and result event (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay, reference 4cb22de1, Kuluu fec83f0f7. Same lines, three rows with default Multiple prunings., Arrowwood log award, c2s update 0, end 0 and result event 1034. Depleted node model not compared.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden vein harvest: Mine it award, result event and Nothing exit (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay, reference 4cb22de1, Kuluu fec83f0f7. Same lines and rows, zinc ore award, c2s update 1, end 1, result event 1057; Nothing sends 0x40000000 with no award.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow harvest: confirm, award and end option without a result event (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay, reference 4cb22de1, Kuluu fec83f0f7. Same lines, rows and defaults, La Theine cabbage award, c2s update 18 and end 18. Baskets after the event differ; that row is under kuluu-next-f6s0.24.15.1.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
+   "identity": "november"
   }
  ]
 }

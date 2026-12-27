@@ -1,0 +1,109 @@
+{
+ "bead": "kuluu-next-1yjl.15",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w50",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS (no timing claim)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline",
+  "server": "shared xi-trial; link to the Mac mini degraded from about 09:00 PST"
+ },
+ "fixture": {
+  "reference": "Surveysixr (20)",
+  "kuluu": "Surveysixn (21)",
+  "zone": "West Ronfaure (100), Wild Rabbit 17186868 held and despawned after",
+  "party": "solo while resting; two-member party, reference leader, for engaged and argument cases"
+ },
+ "method": "One command per send on each client; only the chat lines after the send, status and menu read back. Reference lines carry adapter artifacts (leading y or {, trailing 1). Lines that arrived late under the degraded link were repeated with a 7 to 12 s wait.",
+ "resting": {
+  "commands": "rows /ver to /returntrust of docs/command-sweep-20261111.json",
+  "status": "33 before and after every command in both",
+  "same": "all but the nine refusals; /nominate, /vote and /random differ only in adapter artifacts and poll timing",
+  "different": {
+   "commands": [
+    "/item",
+    "/magic",
+    "/weaponskill",
+    "/monsterskill",
+    "/ninjutsu",
+    "/song",
+    "/jobability",
+    "/pet",
+    "/bstpet"
+   ],
+   "reference": "You cannot use that command while healing.",
+   "kuluu": ">> /cmd then ...A command error occurred. (/weaponskill: You can only use that command during battle.)",
+   "bead": "kuluu-next-1yjl.135"
+  }
+ },
+ "engaged": {
+  "same": "command lines and status for the other rows; /attack and /attackoff disengage in both; battle-log lines ignored",
+  "not_compared": "reference shows the battle Commands menu (playermo) throughout; target identity after the /target* commands was not read",
+  "different": {
+   "commands": [
+    "/returnfaith",
+    "/returntrust"
+   ],
+   "reference": "no line",
+   "kuluu": ">> /cmd then ...A command error occurred.",
+   "bead": "kuluu-next-1yjl.137"
+  }
+ },
+ "arguments": {
+  "same": [
+   "/target Surveysixn|Surveysixr|Nobody (lines only)",
+   "/assist Surveysixn|Nobody",
+   "/follow Nobody",
+   "/check <p1>",
+   "/random 5|abc",
+   "/clock abc",
+   "/ver abc",
+   "/chatmode party|abc|say",
+   "/itemsearch Potion|Zzzqx",
+   "/pcmd leader Nobody|kick Nobody|abc",
+   "/volunteer abc",
+   "/sit on|off",
+   "/heal abc (toggles rest in both)"
+  ],
+  "lines_only_windows_not_compared": [
+   "/map abc",
+   "/keyitem abc",
+   "/quest abc",
+   "/mission abc",
+   "/sea all|abc"
+  ],
+  "different": [
+   {
+    "command": "/playtime abc",
+    "reference": "total play time line",
+    "kuluu": "nothing",
+    "bead": "kuluu-next-1yjl.136"
+   },
+   {
+    "command": "/recast abc, /recast magic",
+    "reference": ">> /recast ... and command error",
+    "kuluu": "nothing",
+    "bead": "kuluu-next-1yjl.136"
+   },
+   {
+    "command": "/check Nobody with the partner targeted",
+    "reference": "checks the target",
+    "kuluu": "command error",
+    "bead": "kuluu-next-1yjl.136"
+   }
+  ]
+ },
+ "not_run": [
+  "Mog House Layout words (no Layout session this trial)",
+  "three-member party commands"
+ ],
+ "evidence": [
+  "artifacts/survey-b64a-w50/sweep-resting.jsonl",
+  "artifacts/survey-b64a-w50/sweep-engaged.jsonl",
+  "artifacts/survey-b64a-w50/sweep-args.jsonl",
+  "artifacts/survey-b64a-w50/sweep-rep2.jsonl",
+  "artifacts/survey-b64a-w50/sweep-rep3.jsonl",
+  "artifacts/survey-b64a-w50/resting-item-magic_ref.png",
+  "docs/trial-goldens/slash-refused-while-resting.json",
+  "docs/trial-goldens/slash-unknown-argument-recast.json"
+ ]
+}

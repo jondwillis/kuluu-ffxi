@@ -1,0 +1,21 @@
+{
+ "name": "ja-ma-self-target-f6s0-38-13",
+ "specs": [
+  "target.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu vocabulary: after a typed /ja or /ma <me> with no target the own character (Shadenative, id 8) is the target, as the reference holds it.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "target.id": 8
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}
