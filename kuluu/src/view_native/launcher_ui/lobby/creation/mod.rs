@@ -152,6 +152,8 @@ fn show_nation(
     }
 }
 
+/// Ends the creation on a screen outside it. Escape on the first stage ends the flow
+/// before this runs, so the backdrop and the movie reset for every arrival.
 fn abandon(
     mut commands: Commands,
     mut flow: ResMut<CreationFlow>,
@@ -159,10 +161,10 @@ fn abandon(
     mut movie: ResMut<CreationRace>,
     form: Option<ResMut<CharCreateForm>>,
 ) {
+    backdrop.set_if_neq(NationBackdrop(None));
+    movie.set_if_neq(CreationRace(None));
     if let Some(mut form) = form.filter(|_| flow.active) {
         flow.end(&mut form);
-        backdrop.set_if_neq(NationBackdrop(None));
-        movie.set_if_neq(CreationRace(None));
         commands.remove_resource::<NameChecked>();
     }
 }
@@ -344,6 +346,20 @@ mod tests {
         *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
         app.update();
         assert_eq!(playing(&app), None);
+    }
+
+    #[test]
+    fn escape_from_the_race_stage_ends_its_movie() {
+        let mut app = creation_app();
+        app.update();
+        assert!(app.world().resource::<CreationRace>().0.is_some());
+        press(&mut app, KeyCode::Escape);
+        app.update();
+        assert_eq!(
+            *app.world().resource::<State<LauncherState>>().get(),
+            LauncherState::TitleMenu
+        );
+        assert_eq!(app.world().resource::<CreationRace>().0, None);
     }
 
     #[test]
