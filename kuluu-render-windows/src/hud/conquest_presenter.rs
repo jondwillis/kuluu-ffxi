@@ -1798,10 +1798,11 @@ mod tests {
         };
         let mut app = App::new();
         let mut scene = SceneState::default();
-        scene.snapshot.zone_id = Some(232);
+        // A region marker: a city keeps its nation whatever the data says.
+        scene.snapshot.zone_id = Some(100);
         scene.snapshot.conquest_world = Some(world());
         scene.snapshot.conquest_points = Some(ConquestPoints {
-            value: 7,
+            value: 12345,
             receipt: world().receipt,
         });
         app.insert_resource(page(CONQUEST_PAGE))
@@ -1830,7 +1831,7 @@ mod tests {
                 .world_mut()
                 .query::<&Text>()
                 .iter(app.world())
-                .any(|text| text.0 == "7");
+                .any(|text| text.0 == "12345");
             (help, points)
         };
         assert_eq!(shows(&mut app), (true, true));
@@ -1843,7 +1844,10 @@ mod tests {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             let receipt = world().receipt + 1;
             scene.snapshot.conquest_world = Some(ConquestWorld { receipt, ..world() });
-            scene.snapshot.conquest_points = Some(ConquestPoints { value: 7, receipt });
+            scene.snapshot.conquest_points = Some(ConquestPoints {
+                value: 12345,
+                receipt,
+            });
         }
         app.update();
         assert_eq!(shows(&mut app), (true, true), "equal data repaints");
