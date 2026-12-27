@@ -1214,9 +1214,9 @@
    "scenario": "Whitegate Silver Sea boarding area: player standing height after !pos 20 2 152 50",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference stands at height 1.289, Kuluu at 3.363 (down-positive), 2.07 yalms apart; Kuluu stands at the sea surface height.",
+   "reason": "Paired 2026-12-26 (implement-d433-w172): the reference takes the static floor at 1.289 (no visible surface) and Kuluu the floor at 3.363. The reference takes an upper floor that lies up to 0.79-0.81 above the server height; Kuluu only up to 0.51 (GROUND_SEED_START_OFFSET).",
    "bead": "kuluu-next-ze5qx",
-   "evidence": "docs/silver-sea-docked-ship-paired-implement-d433-w169-20261226.json",
+   "evidence": "docs/silver-sea-floor-choice-paired-implement-d433-w172-20261226.json",
    "identity": "november"
   }
  ]
