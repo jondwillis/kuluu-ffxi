@@ -499,7 +499,7 @@
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 71,
     "kuluu-render-world": 13,
-    "kuluu-session": 77,
+    "kuluu-session": 76,
     "kuluu-snapshot": 4
    },
    "files": {
@@ -632,7 +632,7 @@
     "kuluu-session/src/event_dialog.rs": 7,
     "kuluu-session/src/lobby_wire.rs": 2,
     "kuluu-session/src/reactor/tests.rs": 1,
-    "kuluu-session/src/session/battle_log_mode.rs": 13,
+    "kuluu-session/src/session/battle_log_mode.rs": 12,
     "kuluu-session/src/session/codec.rs": 10,
     "kuluu-session/src/session/inbound_services.rs": 1,
     "kuluu-session/src/session/keepalive.rs": 1,

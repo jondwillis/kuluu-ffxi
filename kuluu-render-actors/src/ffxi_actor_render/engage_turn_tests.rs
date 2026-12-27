@@ -203,6 +203,19 @@ fn a_mob_holds_its_drawn_yaw_while_it_draws() {
     }
 }
 
+/// The record's reference yaw in each frame before the hold: 0.235 of the gap from the first
+/// frame on.
+#[test]
+fn every_frame_of_the_leading_turn_eases_at_the_reference_rate() {
+    let mut scene = Scene::new(EntityKind::Mob);
+    scene.receive(Vec3::ZERO, 64, true);
+    for (frame, reference) in [21.1, 37.2, 49.6].into_iter().enumerate() {
+        scene.run(1);
+        let turned = scene.turned();
+        assert!((turned - reference).abs() < 0.5, "frame {frame}: {turned}");
+    }
+}
+
 #[test]
 fn a_mob_that_faces_its_target_draws_at_once() {
     let mut scene = Scene::new(EntityKind::Mob);

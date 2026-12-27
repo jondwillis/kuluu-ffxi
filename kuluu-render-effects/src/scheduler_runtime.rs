@@ -12875,6 +12875,7 @@ mod tests {
             },
         );
         assert!(actor.holds_unlimited_motion());
+        actor.keep_event_motion_ends();
         let child = app.world_mut().spawn((actor, ChildOf(parent))).id();
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::EventLog>()
@@ -12892,6 +12893,15 @@ mod tests {
             .holds_unlimited_motion()
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    fn keeps_motion_ends(app: &App, child: Entity) -> bool {
+        app.world()
+            .entity(child)
+            .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>()
+            .unwrap()
+            .keeps_event_motion_ends()
+    }
+
     /// The routine that started the hold was pruned long before the event end, so the end
     /// releases the hold itself.
     #[test]
@@ -12899,6 +12909,7 @@ mod tests {
     fn the_event_end_releases_a_hold_whose_routine_is_gone() {
         let (app, child) = event_hold_app(None);
         assert!(!holds_unlimited(&app, child));
+        assert!(!keeps_motion_ends(&app, child));
     }
 
     /// A running event routine owns the pose it has played, so the hold stays.
@@ -12918,6 +12929,7 @@ mod tests {
         });
         let (app, child) = event_hold_app(Some(routine));
         assert!(holds_unlimited(&app, child));
+        assert!(!keeps_motion_ends(&app, child));
     }
 
     #[test]

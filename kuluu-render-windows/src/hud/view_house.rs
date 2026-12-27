@@ -234,6 +234,7 @@ impl Plugin for ViewHousePresentationPlugin {
             app.add_plugins(CatalogueLayoutPlugin);
         }
         add_tinted_text(app);
+        crate::hud::item_screen::add_detail_icon_plates(app);
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()

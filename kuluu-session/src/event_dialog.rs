@@ -401,9 +401,7 @@ pub struct DialogSession {
     motion_loader: crate::event_motion_loader::EventMotionLoader,
     /// Emote cues that wait for their motion file, in the order the VM emitted them.
     deferred_emotes: Vec<DeferredEmote>,
-    /// First emote file id of each look race, read once from the install's
-    /// FFXiMain.dll. `None` before the first emote needs it.
-    emote_file_bases: Option<std::collections::HashMap<u8, u16>>,
+    emote_files: EmoteFiles,
     /// Event actor models that load, for the 0x80 waits. Cleared with the event.
     model_loader: crate::event_model_loader::EventModelLoader,
     /// The 0xB4 case 5 auto-confirm flag. While set, each update confirms the
@@ -500,7 +498,7 @@ impl DialogSession {
             delivery: DeliveryFeed::default(),
             motion_loader: Default::default(),
             deferred_emotes: Vec::new(),
-            emote_file_bases: None,
+            emote_files: EmoteFiles::default(),
             model_loader: Default::default(),
             auto_confirm: false,
             walk_pacer: Default::default(),
@@ -1121,10 +1119,7 @@ impl DialogSession {
         }
         let race = self.player.race?;
         let (offset, _) = ffxi_vocab::emote_anim::emote_routine(emote_id, param)?;
-        if self.emote_file_bases.is_none() {
-            self.emote_file_bases = Some(emote_file_bases(self.dat_root.as_deref()?));
-        }
-        let base = *self.emote_file_bases.as_ref()?.get(&race)?;
+        let base = *self.emote_files.0.get(&race)?;
         Some(ffxi_event::ExtSchedulerMotion::Event(
             u32::from(base) + offset,
         ))
@@ -1798,6 +1793,10 @@ impl DialogSession {
     /// Run every later event in `work`, which a zone change keeps.
     pub fn set_event_work(&mut self, work: ffxi_event::EventWork) {
         self.event_work = work;
+    }
+
+    pub(crate) fn set_emote_files(&mut self, files: EmoteFiles) {
+        self.emote_files = files;
     }
 
     /// Install the host's Casting Time readout for every later event VM.
@@ -2615,14 +2614,22 @@ struct DeferredEmote {
 }
 
 /// The first emote file id of each player race; empty when the install's
-/// FFXiMain.dll does not read.
-fn emote_file_bases(root: &DatRoot) -> std::collections::HashMap<u8, u16> {
-    let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
-        return Default::default();
-    };
-    PLAYER_LOOK_RACES
-        .filter_map(|race| Some((race, dll.base_emote_index(race)?)))
-        .collect()
+/// FFXiMain.dll does not read. Each zone's session shares one table.
+#[derive(Debug, Default, Clone)]
+pub(crate) struct EmoteFiles(Arc<std::collections::HashMap<u8, u16>>);
+
+impl EmoteFiles {
+    /// Reads the whole FFXiMain.dll, so an async task must not call it directly.
+    pub(crate) fn open(root: &DatRoot) -> Self {
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return Self::default();
+        };
+        Self(Arc::new(
+            PLAYER_LOOK_RACES
+                .filter_map(|race| Some((race, dll.base_emote_index(race)?)))
+                .collect(),
+        ))
+    }
 }
 
 /// The look race bytes of player characters.
@@ -8620,7 +8627,7 @@ pub(crate) mod tests {
         session.strings = Some(StringDat::parse(&synth_dat(&[b"test"])).unwrap());
         session.set_player_race(EMOTE_TEST_RACE);
         // No install is opened: the base names files that do not exist.
-        session.emote_file_bases = Some([(EMOTE_TEST_RACE, 60_000)].into());
+        session.set_emote_files(EmoteFiles(Arc::new([(EMOTE_TEST_RACE, 60_000)].into())));
         session
     }
 
@@ -8723,7 +8730,7 @@ pub(crate) mod tests {
     #[test]
     fn an_emote_with_no_known_file_is_sent_at_once() {
         let mut session = session_with_emotes(&[NOD]);
-        session.emote_file_bases = Some(Default::default());
+        session.set_emote_files(EmoteFiles::default());
         begin_emote_event(&mut session);
         assert_eq!(updates_until_sent(&mut session, NOD), 0);
     }
