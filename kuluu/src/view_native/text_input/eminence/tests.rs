@@ -499,13 +499,11 @@ fn remove_opens_on_no_and_no_sends_nothing_and_keeps_the_selection() {
     assert_eq!(top(&app).0, prompt_kind(), "Enter reopens the prompt");
     select(&mut app, DETAIL_PAGE, YES);
     assert_eq!(requests(&mut app), [EminenceRequest::Remove(FIRST_STEP)]);
+    app.update();
+    assert_eq!(overlay_question(&app), None, "Yes closes the detail");
+    assert_eq!(top(&app).2, 3);
     set_log(&mut app, &[]);
     app.update();
-    assert_eq!(
-        overlay_question(&app),
-        None,
-        "a removed objective closes its detail"
-    );
     let current = app
         .world()
         .resource::<QuestsListPages>()
@@ -517,23 +515,19 @@ fn remove_opens_on_no_and_no_sends_nothing_and_keeps_the_selection() {
 }
 
 #[test]
-fn a_completable_objective_opens_its_detail_then_asks_to_claim() {
+fn a_completable_objective_asks_to_claim_and_yes_closes_the_detail() {
     let mut app = base_app(true);
     set_log(&mut app, &[(0, FIRST_STEP, 1)]);
     open(&mut app, &[CURRENT_PAGE]);
-    select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
-    assert_eq!(top(&app).2, 3, "the first Enter opens no prompt");
-    app.update();
-    assert_eq!(
-        overlay_question(&app).map(|(prompt, _)| prompt),
-        Some(false)
-    );
     select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
     assert_eq!((top(&app).0, top(&app).1), (prompt_kind(), YES_CURSOR));
     app.update();
     assert_eq!(overlay_question(&app), Some((true, DetailQuestion::Claim)));
     select(&mut app, DETAIL_PAGE, YES);
     assert_eq!(requests(&mut app), [EminenceRequest::Claim(FIRST_STEP)]);
+    app.update();
+    assert_eq!(overlay_question(&app), None, "Yes closes the detail");
+    assert_eq!(top(&app).2, 3);
 }
 
 #[test]
