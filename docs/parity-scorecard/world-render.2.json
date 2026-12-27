@@ -10379,12 +10379,10 @@
   {
    "family": "world-render",
    "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-c739.1",
-   "evidence": "docs/banner-near-camera-paired-implement-d433-w163-20261226.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-26 (w163) near camera, three paired 62 s windows: vertical flag motion 0.81 of the reference (0.78 to 0.84; reference SD 1.2 px, stable), horizontal 1.05. Twist amount and period are unstable on the reference and do not decide."
+   "evidence": "docs/banner-cloth-spawn-folds-implement-d433-w177-20261226.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
