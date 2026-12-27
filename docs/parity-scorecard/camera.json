@@ -348,6 +348,15 @@
    "bead": "kuluu-next-fk50.205",
    "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json fk50_205_mounted_pivot",
    "identity": "084c-w674-01b8d8a1f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Lift ride: eye and look point heights over the rider, up and down",
+   "status": "matched",
+   "reason": "Metalworks west lift, same pose: eye over feet -0.448 to -3.519 up and back down in both (both stop at height 6.464 and -2.41); look point over feet up 1.073 against 1.076, down 1.206 against 1.213. Before the fix Kuluu's look point trailed 0.21 yalm against 0.064.",
+   "bead": "kuluu-next-wws.23",
+   "evidence": "docs/lift-free-eye-carry-paired-implement-d433-w188-20261226.json",
+   "identity": "november"
   }
  ]
 }

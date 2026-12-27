@@ -289,6 +289,18 @@ fn follow_focus(lead: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
     (lead, focus)
 }
 
+/// The lead stage before this frame's follow. On a lift ride its height is the anchor's, so only the
+/// focus stage trails the deck; the lead keeps its ground position. The reference's look point
+/// trails a ride by one stage's distance
+/// (docs/lift-free-eye-carry-paired-implement-d433-w188-20261226.json).
+fn lead_on_ride(lead: Vec3, anchor: Vec3, riding: bool) -> Vec3 {
+    if riding {
+        lead.with_y(anchor.y)
+    } else {
+        lead
+    }
+}
+
 /// Holds the Chase Cam swing off after a camera turn or tilt until the player leaves the spot. The
 /// default is open, as after a placement.
 #[derive(Clone, Copy, Default)]
@@ -1254,6 +1266,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             let held = leash_state.seat_hold.min(ticks);
             seat_hold = leash_state.seat_hold - held;
             let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+            let lead = lead_on_ride(lead, follow_goal + seat, ride.is_some());
             let (lead, focus) = follow_focus(lead, focus, follow_goal + seat, held * tick);
             follow_focus(lead, focus, follow_goal, (ticks - held) * tick)
         }
