@@ -1208,6 +1208,24 @@
    "bead": "kuluu-next-wws.34",
    "evidence": "artifacts/implement-d433-w149/runs.json; docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json; Kuluu build 232c006cc",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own character clip sequence through run, stop, turn, engage, auto attacks, job ability, Cure, disengage, sit and stand",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
+   "identity": "084c-w746-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Standing relayed player whose position report changes only height plays no walk clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays wlk0 for 0.1 to 0.27 s; the reference shows no clip change. Fix is uncompiled.",
+   "bead": "kuluu-next-f6s0.67.86.6",
+   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
+   "identity": "084c-w746-bbd6f612c"
   }
  ]
 }
