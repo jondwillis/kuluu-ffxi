@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-zy7y",
+ "beads": [
+  "kuluu-next-zy7y"
+ ],
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w36",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "176b6a6db, --menu-profile baseline, --timing",
+  "server": "xi-trial shared",
+  "host": "MacBook",
+  "characters": "Shadecheck 7 (reference), Shadenative 8 (Kuluu)"
+ },
+ "fixture": "See restore field.",
+ "cases": [
+  {
+   "case": "Signed Lauan Shield card in Items",
+   "result": "different",
+   "bead": "kuluu-next-zy7y",
+   "setup": "char_inventory.signature='Shadecrafter' on one Lauan Shield (12289, Inscribable), unsigned copy beside it, set while logged out",
+   "reference": "right-aligned '[Shadecrafter]' on its own line below the job list; the card is one line taller",
+   "kuluu": "no signature line",
+   "frames": [
+    "a5.jpg"
+   ]
+  },
+  {
+   "case": "Signed Lauan Shield card in Equipment sub-slot list",
+   "result": "different",
+   "bead": "kuluu-next-zy7y",
+   "reference": "same '[Shadecrafter]' line",
+   "kuluu": "no signature line",
+   "frames": [
+    "a8.jpg",
+    "a9.jpg"
+   ]
+  },
+  {
+   "case": "Unsigned Lauan Shield card",
+   "result": "matched rows",
+   "reference": "name, All Races, DEF:1, level and jobs; job list wraps before SAM",
+   "kuluu": "same fields; job list on one line in a wider card",
+   "frames": [
+    "a4.jpg",
+    "a8.jpg"
+   ]
+  }
+ ],
+ "not_observed": [],
+ "evidence": "artifacts/survey-b64a-w36/"
+}
