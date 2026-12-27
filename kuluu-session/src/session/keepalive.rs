@@ -1585,11 +1585,14 @@ impl<'a> Keepalive<'a> {
 
     /// A periodic datagram with nothing new, or whose new packets did not
     /// leave, still carries every unacknowledged one, under a number of its
-    /// own.
+    /// own. While a held zone-in event withholds the position, the datagram
+    /// leaves even with nothing to repeat: the server answers only a datagram,
+    /// and marks a player that sends none for 5 s as link-dead
+    /// (vendor/server/src/map/map_session_container.cpp cleanupSessions).
     async fn repeat_retained_packets(&mut self) {
         if self.event_load_requesting()
             || !self.send_cadence.due(std::time::Instant::now())
-            || self.map.retained_packets() == 0
+            || (self.map.retained_packets() == 0 && !self.zone_in_event_held())
         {
             return;
         }

@@ -13,7 +13,7 @@ use crate::hud::icon_cell::{
     add_icon_cells, fit_icon_cells, sync_line_runs, LineRun, RunChild, RunStyle,
 };
 use crate::hud::style::theme;
-use kuluu_render_ui::ui_font::{tint_runs, TextRun};
+use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
 /// The game text of one text entity, as decoded or as
 /// [`kuluu_render_ui::ui_font::drawable_text`] returns it. It derefs to the string, so
@@ -64,14 +64,19 @@ pub fn add_tinted_text(app: &mut App) {
 }
 
 /// Writes `want` into the entity's [`TintedText`] when it has one, else into
-/// its `Text`. It writes only on a change. Use it where one loop fills many
-/// roles and only some of them carry element icons.
+/// its `Text`. It writes only on a change, so a plain `Text` takes the form that
+/// [`kuluu_render_ui::ui_font::GameTextFoldPlugin`] leaves there. Use it where
+/// one loop fills many roles and only some of them carry element icons.
 pub fn write_game_text(text: &mut Mut<Text>, tinted: Option<&mut Mut<TintedText>>, want: String) {
     match tinted {
         Some(tinted) if tinted.0 != want => tinted.0 = want,
         Some(_) => {}
-        None if text.0 != want => text.0 = want,
-        None => {}
+        None => {
+            let want = drawable_text(&want);
+            if text.0 != *want {
+                text.0 = want.into_owned();
+            }
+        }
     }
 }
 
@@ -231,6 +236,33 @@ mod tests {
             .unwrap()
             .0
             .starts_with("Ice "));
+    }
+
+    /// A text that needs folding settles after one write, so an open window does not lay it out
+    /// on every frame.
+    #[test]
+    fn write_game_text_leaves_a_folded_plain_text_alone() {
+        #[derive(Resource, Default)]
+        struct Writes(usize);
+        fn fill(mut texts: Query<&mut Text>) {
+            let ice = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + 1).unwrap();
+            for mut text in &mut texts {
+                write_game_text(&mut text, None, format!("Ice {ice}3"));
+            }
+        }
+        fn count(mut writes: ResMut<Writes>, changed: Query<(), Changed<Text>>) {
+            writes.0 += changed.iter().count();
+        }
+        let mut app = App::new();
+        app.add_plugins(kuluu_render_ui::ui_font::GameTextFoldPlugin)
+            .init_resource::<Writes>()
+            .add_systems(Update, fill)
+            .add_systems(Last, count);
+        app.world_mut().spawn(Text::new(""));
+        app.update();
+        app.update();
+        app.update();
+        assert_eq!(app.world().resource::<Writes>().0, 1);
     }
 
     /// Layout reads letter spacing from each span, so a split line keeps the
