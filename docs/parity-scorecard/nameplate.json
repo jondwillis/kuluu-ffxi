@@ -560,6 +560,16 @@
    "bead": "kuluu-next-q1fov",
    "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Chair sitter: nameplate height above the standing anchor, scaled by the rider's size",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu already raised the name by 0.5 for the chair statuses; the rise now scales by the rider's model scale as the static read gives. No live height comparison of a scaled rider.",
+   "bead": "kuluu-next-f6s0.116",
+   "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
+   "identity": "november"
   }
  ]
 }
