@@ -609,12 +609,16 @@
    "owner_bead": "kuluu-next-f6s0.35.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "reachable"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "scorecard_rows": [
+    "status: Miliart Allied Sigil bonus: prompt rows, cancel without debit, and Regen accept with the 50 Allied Notes debit and icon",
+    "status: Miliart while Allied Sigil is active: Duration row in the first menu and a free repeat grant"
+   ]
   },
   {
    "family": "status",
@@ -642,11 +646,15 @@
    "owner_bead": "kuluu-next-f6s0.49",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "reachable"
-   }
+   },
+   "scorecard_rows": [
+    "status: Status icon label change instants: 2m to 1m and minutes to seconds at 60 s"
+   ],
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json"
   },
   {
    "family": "status",
@@ -690,6 +698,17 @@
    "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
    "basis": "inside paired 2026-12-26; outside not run",
    "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
+  },
+  {
+   "family": "status",
+   "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.35.11",
+   "residual_of": "status: Signet: guard NPC grants the effect and icon",
+   "confidence": "exists",
+   "basis": "survey-b64a 2026-12-27: the Sanction and Sigil guards are paired; no LSB script runs the ordinary Ionis guard event",
+   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server"
   }
  ]
 }

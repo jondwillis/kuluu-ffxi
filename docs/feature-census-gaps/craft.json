@@ -1114,12 +1114,18 @@
    "owner_bead": "kuluu-next-f6s0.29.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "reachable"
    },
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json"
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "scorecard_rows": [
+    "craft: Guild recipe advice at Recruit (Woodworking 12): rank rows, recipe list and the ash staff requirement lines",
+    "craft: Advanced synthesis image support at Recruit: 60 gil quote, accept, gil debit and support icon",
+    "npc: Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
+    "npc: Guild NPC Ramua plays her hammering animation with the hammer prop"
+   ]
   },
   {
    "family": "craft",

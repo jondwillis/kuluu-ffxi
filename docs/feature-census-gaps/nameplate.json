@@ -352,11 +352,15 @@
    "owner_bead": "kuluu-next-fk50.87",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "synthetic"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: A nearer player's name over a farther NPC's name draws on top"
+   ],
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   },
   {
    "family": "nameplate",
@@ -381,12 +385,16 @@
    "owner_bead": "kuluu-next-r023",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/nameplate-size-observations.json"
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
+   "scorecard_rows": [
+    "nameplate: Another player's name cap height at 3 and 10 yalms, untargeted and targeted",
+    "nameplate: Another player's name width and letter spacing at 3 and 10 yalms"
+   ]
   },
   {
    "family": "nameplate",
@@ -429,6 +437,18 @@
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name during the target pulse, and lettering past 10 yalms",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-r023",
+   "confidence": "exists",
+   "residual_of": "nameplate: Name lettering for another player, with the enhanced HP bar off, during the target pulse and along the depth ramp",
+   "basis": "survey-b64a-w20 2026-12-27: Kuluu pulses; the reference pulse was not sampled; 25 and 40 yalm views were occluded",
+   "reachability": "Two characters on an unobstructed flat 40 yalm line; burst both targeted names",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   }
  ]
 }

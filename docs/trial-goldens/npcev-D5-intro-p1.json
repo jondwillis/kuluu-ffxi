@@ -1,0 +1,16 @@
+{
+ "name": "npcev-D5-intro-p1",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367151,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Abyssea Campaign : The Abyssea and Atma Axtravaganza is in full swing! Just open this chest to claim your prize."
+ },
+ "ref_missing": []
+}

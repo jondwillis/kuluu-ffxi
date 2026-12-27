@@ -851,6 +851,25 @@
    "evidence": "artifacts/implement-084c-w578/equipset_ref_tap.json; artifacts/implement-084c-w578/equipset_kuluu_c2s.txt",
    "identity": "084c-w578-77c2d1965",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands > Magic category submenu on a Blue Mage with Trust learned: seven rows from White Magic to Geomancy",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: both list White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy; Trust stays in the parent menu.",
+   "bead": "kuluu-next-zdd.32.44",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands > Magic category submenu rows: capsule row background",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: reference draws blue/orange capsules on submenu rows; Kuluu 176b6a6db draws plain text.",
+   "bead": "kuluu-next-wt9zl",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }
