@@ -31,11 +31,18 @@ This record covers `kuluu-next-7m8.27.19`. It is a source reading. No client ran
 - Kuluu writes a changed choice at once, not at the close.
 - Before this change Kuluu kept one Defense or Resistance choice for all armor categories and dropped the others on entry. It is now per category, for every order.
 
-Two differences remain. They belong to `kuluu-next-vl4f`:
+### The search server orders the list
 
-- The reference adds a second order after the first, so the first stays the main order. In Kuluu a new order replaces the old one.
-  How the reference orders a received list by Defense or Resistance after another key was not read.
-- For categories without an equipment sort menu, the reference's third row is one switch: it adds key 9, or clears it. Its label changes. Kuluu opens a two-row menu.
+Added 2026-12-27 by `kuluu-next-56mk.18` to `.21`. A source reading; no client ran.
+
+| Rule | Certainty | Reference address |
+| --- | --- | --- |
+| The reference does not reorder the received list. It sends each key to the search server, the earliest first. | read | `0x101dc1a0`, `0x101d8d50`, `0x101042c0` |
+| Level, Damage, Defense and Resistance carry the descending bit (bit 1 of the word after the key). Delay and the name order do not. | read | `0x101dc1a0`, `0x101dbff0`, `0x101d8d50` |
+| The third item menu row of a category without equipment clears the category when it holds a key, else adds key 9. | read | `0x101da900` |
+| LSB orders Defense by `item_mods` mod 1, not by the description text. An item with no such row sorts last. Ties go by item id. | read | `src/search/data_loader.cpp` `GetAHItemsToCategory` |
+
+Kuluu now sends the same keys and direction bits and keeps the server's order.
 
 ## acq.dat: the names last sent a Tell
 
