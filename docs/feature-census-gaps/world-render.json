@@ -4923,7 +4923,7 @@
    "family": "world-render",
    "scenario": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
    "basis": "Paired special-move rows exist for about twenty families (skeleton, yagudo, antica, bat, worm and others). The remaining-groups sweep scored model, idle, melee and death; its earlier legs record signature actions as not run.",
-   "reachability": "Take families with a reachable fixture from the inventory and the monster-family docs; spawn each on a local or trial server, force its mob skill with the existing GM staging, and capture both clients at matched camera.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3 (52-family queue)",
    "owner_bead": "kuluu-next-w7r7",
    "priority": 1,
    "confidence": "exists",
