@@ -941,21 +941,27 @@ pub(super) fn classify(
     }
 }
 
-/// Modes whose two rows the reference stores as one entry: outsiders, monsters,
-/// party members and lines on them.
-const JOINED_MODES: [u8; 17] = [
+/// Modes whose two rows the reference stores as one entry, whoever acts: a cast or a skill with
+/// its damage, its effect or the resist (docs/party-battle-modes-implement-1462-w22-20261222.json
+/// `entries`, docs/font-colors-reference-mode-table-implement-1462-w12-20261222.json `cases`).
+const JOINED_MODES: [u8; 22] = [
     24,
     25,
     28,
     32,
     35,
     THIRD_PARTY_HIT_MODE,
+    56,
+    57,
+    59,
     60,
     61,
     63,
     64,
     65,
+    67,
     68,
+    OTHER_RESIST_MODE,
     STATUS_ON_SELF_MODE,
     106,
     107,
@@ -967,11 +973,10 @@ const JOINED_MODES: [u8; 17] = [
 /// damage into one log entry, rows split by a line break. The reference
 /// stores "casts <spell>." or "uses <skill>." and the damage line under it as
 /// one mode-20 entry. A spell that recovers HP joins the same way in mode 31
-/// (self), 43 (another player) or 23 (the player's cure of another). Another
-/// actor's rows that all take one of [`JOINED_MODES`] join the same way: the
-/// reference holds "scores a critical hit!" with its damage row, and
-/// "uses <skill>." with its damage or effect row, as one entry
-/// (kuluu-next-1yjl.90, docs/party-battle-modes-implement-1462-w22-20261222.json).
+/// (self), 43 (another player) or 23 (the player's cure of another). Rows that
+/// all take one of [`JOINED_MODES`] join the same way: the reference holds
+/// another actor's "scores a critical hit!" with its damage row, and
+/// "casts <spell>." or "uses <skill>." with its damage or effect row, as one entry.
 /// Other two-row messages keep one line per row.
 pub(super) fn join_own_damage_entry(lines: &mut Vec<ChatLine>, message_num: u16) {
     let own_hit = ChatChannel::GameMessage {
@@ -1811,6 +1816,43 @@ mod tests {
             ChatChannel::GameMessage { log_mode: Some(65) }
         );
         assert_eq!(lines[0].relation, None);
+    }
+
+    #[test]
+    fn a_cast_and_its_effect_or_resist_are_one_entry_in_every_relation() {
+        const STRANGER: u32 = 30;
+        const OTHER: u32 = 31;
+        let mut party = PartyRoster::default();
+        party.replace([(ME, 0), (FRIEND, 0)], ME);
+        let row = |text: &str| ChatLine {
+            channel: ChatChannel::Battle,
+            text: text.into(),
+            ..Default::default()
+        };
+        let sides = kinds(EntityKind::Pc, EntityKind::Pc);
+        let [gains, afflicts] = [MSG_CAST_GAINS[0], MSG_CAST_AFFLICTS[0]];
+        for (message, caster, target, mode) in [
+            (gains, FRIEND, ME, 56),
+            (gains, ME, ME, 56),
+            (afflicts, FRIEND, ME, 57),
+            (MSG_RESIST, FRIEND, ME, 59),
+            (MSG_NO_EFFECT, FRIEND, ME, 59),
+            (MSG_RESIST, ME, FRIEND, 67),
+            (MSG_RESIST, STRANGER, OTHER, OTHER_RESIST_MODE),
+        ] {
+            let mut lines = vec![row("A casts X."), row("B is changed.")];
+            classify(&mut lines, message, caster, target, ME, &party, sides);
+            join_own_damage_entry(&mut lines, message);
+            let case = format!("message {message} from {caster} on {target}");
+            assert_eq!(lines.len(), 1, "{case}");
+            assert_eq!(lines[0].text, "A casts X.\nB is changed.", "{case}");
+            let log_mode = Some(mode);
+            assert_eq!(
+                lines[0].channel,
+                ChatChannel::GameMessage { log_mode },
+                "{case}"
+            );
+        }
     }
 
     #[test]

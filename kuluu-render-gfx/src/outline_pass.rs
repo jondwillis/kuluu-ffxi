@@ -70,9 +70,6 @@ const REDUCED_FORMAT: TextureFormat = TextureFormat::Rgba8Unorm;
 const REDUCED_TEXELS: u32 = 256;
 /// Entry radii are in sixteenths of a pixel.
 const RADIUS_UNITS_PER_PIXEL: f32 = 16.0;
-/// Height of the reference view in which one entry pixel was measured. A taller view scales
-/// the ring with it.
-const REFERENCE_VIEW_HEIGHT: f32 = 720.0;
 /// The reference adds one degree for each 1/60 s.
 const TURN_DEGREES_PER_SECOND: f32 = 60.0;
 /// The reference reduces the body image with one bilinear sample, which spans two pixels.
@@ -93,7 +90,8 @@ pub fn outline_tag(index: usize) -> f32 {
 /// One tinted copy of the body image.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RingCopy {
-    /// Shift in pixels of a view that is 720 pixels high, with y down.
+    /// Shift in pixels of the main pass, with y down. The reference applies no factor for
+    /// resolution or distance.
     pub shift: Vec2,
     /// Tint and opacity as `byte / 255`.
     pub colour: Vec4,
@@ -146,18 +144,17 @@ impl OutlineUniform {
     /// `region` is the main pass rectangle in the scene texture: corner in xy, size in zw.
     fn new(region: Vec4, index: usize, outline: &ActorOutline) -> Self {
         let copies = &outline.copies;
-        let scale = region.w / REFERENCE_VIEW_HEIGHT;
         let mut uniform = Self {
             region,
             tag: outline_tag(index),
             copies: copies.len().min(MAX_COPIES) as u32,
-            filter_width: REFERENCE_FILTER_PIXELS * scale,
+            filter_width: REFERENCE_FILTER_PIXELS,
             body_alpha: outline.body_alpha,
             shift: [Vec4::ZERO; MAX_COPIES],
             colour: [Vec4::ZERO; MAX_COPIES],
         };
         for (i, copy) in copies.iter().take(MAX_COPIES).enumerate() {
-            uniform.shift[i] = (copy.shift * scale).extend(0.0).extend(0.0);
+            uniform.shift[i] = copy.shift.extend(0.0).extend(0.0);
             uniform.colour[i] = copy.colour;
         }
         uniform
@@ -477,18 +474,19 @@ mod tests {
     }
 
     #[test]
-    fn a_taller_view_scales_the_shift_and_each_actor_has_its_own_tag() {
+    fn the_shift_keeps_its_pixels_at_every_view_height_and_each_actor_has_its_own_tag() {
         let outline = ActorOutline {
             copies: ring_copies(&atomos(), 0.0),
             body_alpha: 0.5,
         };
-        let region = main_pass_region(None, UVec2::new(2560, 1440));
-        let uniform = OutlineUniform::new(region, 2, &outline);
-        assert_eq!(uniform.copies, 7);
-        assert!((uniform.shift[0].y - 12.25).abs() < 1e-3);
-        assert_eq!(uniform.filter_width, 4.0);
-        assert_eq!(uniform.body_alpha, 0.5);
-        assert_eq!(uniform.tag, outline_tag(2));
+        for size in [UVec2::new(1280, 720), UVec2::new(2560, 1440)] {
+            let uniform = OutlineUniform::new(main_pass_region(None, size), 2, &outline);
+            assert_eq!(uniform.copies, 7);
+            assert!((uniform.shift[0].y - 6.125).abs() < 1e-3, "{size}");
+            assert_eq!(uniform.filter_width, REFERENCE_FILTER_PIXELS);
+            assert_eq!(uniform.body_alpha, 0.5);
+            assert_eq!(uniform.tag, outline_tag(2));
+        }
         assert_ne!(outline_tag(1), outline_tag(2));
     }
 

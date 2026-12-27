@@ -288,11 +288,11 @@
   {
    "family": "targeting",
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "artifacts/implement-846d-w28/text-token-paired-observations-20261220.json",
+   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; reference <lastst> docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst",
    "identity": "november",
-   "reason": "Commit 513148e00 landed <bt> and <lastst>; <lastst> in /check was fixed in 9c3072b8e (kuluu-next-1yjl.88, closed). Live check on xi-trial: Kuluu unengaged /echo PRE <bt> zz prints literal 'PRE <bt> zz' and reference Trialaar prints the same; engaged on a Wild Rabbit Kuluu /echo ENG <bt> zz prints 'ENG Wild Rabbit zz', matching the recorded reference form 'Pugil zz' while engaged; after /attack off both print 'OFF <bt> zz'. Reference Trialaar could not engage live (its /targetnpc chose a far mob), so the engaged reference form is the recorded w113 observation."
+   "reason": "Paired and the same in both clients (2026-12-24): <bt> prints the mob's name while engaged and stays literal otherwise, and <lastst> stays literal before any sub-target pick. After a pick, the reference prints the name in /echo and /check <lastst> examines it. Kuluu has had no paired trial of <lastst> after a pick since its fix (513148e00, 9c3072b8e)."
   },
   {
    "family": "targeting",

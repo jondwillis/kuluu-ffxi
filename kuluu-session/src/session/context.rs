@@ -118,6 +118,7 @@ pub(super) struct MapConnectionContext {
     pub(super) job_mastery: crate::job_mastery_record::JobMasteryRecord,
     /// The work store the character's events share across zone changes.
     pub(super) event_work: ffxi_event::EventWork,
+    pub(super) emote_files: crate::event_dialog::EmoteFiles,
     /// The host's chocobo race data, which s2c 0x069 fills. `None` in a host
     /// without a provider.
     pub(super) chocobo_race: ChocoboRaceScope,
@@ -198,6 +199,7 @@ impl MapConnectionContext {
             style_lock: Default::default(),
             job_mastery: Default::default(),
             event_work: Default::default(),
+            emote_files: Default::default(),
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
             party_names: Default::default(),

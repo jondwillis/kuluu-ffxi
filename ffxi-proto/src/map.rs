@@ -856,70 +856,51 @@ pub mod emote {
     /// The note a bare `/bell` rings: C4, Param 6 in the note table.
     pub const BELL_DEFAULT_NOTE: u16 = 6;
 
-    /// `/bell` note spellings and their wire Params, from the identified
-    /// binary FFXiMain.dll build 30261102_0 (sha256 d809ebe3...): 51
-    /// `{char*, u32}` entries at file offset 0x3e18, VA 0x1032da18.
-    /// Spellings match case-insensitively; the binary has no `#` or `b`
-    /// accidental and no raw note number outside 1..=8.
-    pub const BELL_NOTES: &[(&str, u16)] = &[
-        ("c4", 6),
-        ("b3+", 6),
-        ("d4", 7),
-        ("e4", 8),
-        ("f4-", 8),
-        ("f4", 9),
-        ("e4+", 9),
-        ("g4", 10),
-        ("a4", 11),
-        ("b4", 12),
-        ("c5-", 12),
-        ("c5", 13),
-        ("b4+", 13),
-        ("c4+", 14),
-        ("d4-", 14),
-        ("d4+", 15),
-        ("e4-", 15),
-        ("f4+", 16),
-        ("g4-", 16),
-        ("g4+", 17),
-        ("a4-", 17),
-        ("a4+", 18),
-        ("b4-", 18),
-        ("c3", 19),
-        ("d3", 20),
-        ("e3", 21),
-        ("f3-", 21),
-        ("f3", 22),
-        ("e3+", 22),
-        ("g3", 23),
-        ("a3", 24),
-        ("b3", 25),
-        ("c4-", 25),
-        ("c3+", 26),
-        ("d3-", 26),
-        ("d3+", 27),
-        ("e3-", 27),
-        ("f3+", 28),
-        ("g3-", 28),
-        ("g3+", 29),
-        ("a3-", 29),
-        ("a3+", 30),
-        ("b3-", 30),
-        ("1", 6),
-        ("2", 7),
-        ("3", 8),
-        ("4", 9),
-        ("5", 10),
-        ("6", 11),
-        ("7", 12),
-        ("8", 13),
-    ];
+    /// Semitones of C, D, E, F, G, A and B above the C that starts their octave.
+    const WHITE_KEYS: [u16; 7] = [0, 2, 4, 5, 7, 9, 11];
+    /// Semitones of the keys between them.
+    const BLACK_KEYS: [u16; 5] = [1, 3, 6, 8, 10];
+    const OCTAVE: u16 = 12;
+    /// C5, the highest bell note, in semitones above C3, the lowest.
+    const BELL_TOP: u16 = 2 * OCTAVE;
+    // The request Param numbers the keys in four groups: the white keys C4 to C5, the black keys
+    // between them, the white keys C3 to B3, then the black keys between those.
+    const BELL_UPPER_BLACK: u16 = BELL_NOTE_MIN + WHITE_KEYS.len() as u16 + 1;
+    const BELL_LOWER_WHITE: u16 = BELL_UPPER_BLACK + BLACK_KEYS.len() as u16;
+    const BELL_LOWER_BLACK: u16 = BELL_LOWER_WHITE + WHITE_KEYS.len() as u16;
 
-    /// Resolve a `/bell` note spelling to its wire Param, ignoring ASCII case.
+    /// The wire Param of a bell note, given in semitones above C3.
+    fn bell_param(semitone: u16) -> Option<u16> {
+        let (octave, key) = (semitone / OCTAVE, semitone % OCTAVE);
+        let place = |keys: &[u16]| keys.iter().position(|k| *k == key).map(|at| at as u16);
+        let (white, black) = match octave {
+            _ if semitone == BELL_TOP => return Some(BELL_UPPER_BLACK - 1),
+            0 => (BELL_LOWER_WHITE, BELL_LOWER_BLACK),
+            1 => (BELL_NOTE_MIN, BELL_UPPER_BLACK),
+            _ => return None,
+        };
+        place(&WHITE_KEYS)
+            .map(|at| white + at)
+            .or_else(|| place(&BLACK_KEYS).map(|at| black + at))
+    }
+
+    /// Resolve a `/bell` word to its wire Param, ignoring ASCII case. A word is a letter, an
+    /// octave digit and an optional `+` (sharp) or `-` (flat), for a pitch from C3 to C5, or a
+    /// digit from 1 to 8 for a white key from C4 up.
     pub fn bell_note_param(arg: &str) -> Option<u16> {
-        BELL_NOTES
+        let (letter, octave, shift) = match *arg.as_bytes() {
+            [digit @ b'1'..=b'8'] => return Some(BELL_NOTE_MIN + u16::from(digit - b'1')),
+            [letter, octave] => (letter, octave, 0),
+            [letter, octave, b'+'] => (letter, octave, 1),
+            [letter, octave, b'-'] => (letter, octave, -1),
+            _ => return None,
+        };
+        let degree = b"CDEFGAB"
             .iter()
-            .find_map(|&(name, param)| arg.eq_ignore_ascii_case(name).then_some(param))
+            .position(|l| *l == letter.to_ascii_uppercase())?;
+        let octave = u16::from(octave.checked_sub(b'3')?);
+        let natural = octave.checked_mul(OCTAVE)? + WHITE_KEYS[degree];
+        bell_param(natural.checked_add_signed(shift)?)
     }
 
     /// /jobemote Param = job id + 0x1E, so WAR(1) → 0x1F
@@ -1371,83 +1352,48 @@ mod tests {
     }
 
     #[test]
-    fn bell_note_table_matches_reference_spellings() {
-        use super::emote;
-        let expected: &[(&str, u16)] = &[
-            ("c4", 6),
-            ("b3+", 6),
-            ("d4", 7),
-            ("e4", 8),
-            ("f4-", 8),
-            ("f4", 9),
-            ("e4+", 9),
-            ("g4", 10),
-            ("a4", 11),
-            ("b4", 12),
-            ("c5-", 12),
+    fn bell_words_name_the_observed_params() {
+        use super::emote::{bell_note_param, BELL_DEFAULT_NOTE, BELL_NOTE_MAX, BELL_NOTE_MIN};
+        // Params of the paired Dream Bell trials.
+        for (word, param) in [
+            ("c4", BELL_DEFAULT_NOTE),
             ("c5", 13),
-            ("b4+", 13),
-            ("c4+", 14),
-            ("d4-", 14),
-            ("d4+", 15),
-            ("e4-", 15),
-            ("f4+", 16),
-            ("g4-", 16),
-            ("g4+", 17),
-            ("a4-", 17),
             ("a4+", 18),
-            ("b4-", 18),
             ("c3", 19),
-            ("d3", 20),
-            ("e3", 21),
-            ("f3-", 21),
-            ("f3", 22),
-            ("e3+", 22),
-            ("g3", 23),
-            ("a3", 24),
-            ("b3", 25),
-            ("c4-", 25),
-            ("c3+", 26),
-            ("d3-", 26),
-            ("d3+", 27),
-            ("e3-", 27),
-            ("f3+", 28),
-            ("g3-", 28),
-            ("g3+", 29),
-            ("a3-", 29),
-            ("a3+", 30),
-            ("b3-", 30),
+            ("a3+", BELL_NOTE_MAX),
             ("1", 6),
-            ("2", 7),
-            ("3", 8),
-            ("4", 9),
-            ("5", 10),
-            ("6", 11),
-            ("7", 12),
             ("8", 13),
-        ];
-        assert_eq!(emote::BELL_NOTES.len(), 51);
-        assert_eq!(emote::BELL_NOTES, expected);
-        for &(name, param) in expected {
-            assert_eq!(emote::bell_note_param(name), Some(param), "{name}");
-            let upper = name.to_ascii_uppercase();
-            assert_eq!(emote::bell_note_param(&upper), Some(param), "{upper}");
-            let mixed: String = name
-                .chars()
-                .enumerate()
-                .map(|(i, c)| {
-                    if i % 2 == 0 {
-                        c.to_ascii_uppercase()
-                    } else {
-                        c
-                    }
-                })
-                .collect();
-            assert_eq!(emote::bell_note_param(&mixed), Some(param), "{mixed}");
+        ] {
+            assert_eq!(bell_note_param(word), Some(param), "{word}");
+            let upper = word.to_ascii_uppercase();
+            assert_eq!(bell_note_param(&upper), Some(param), "{upper}");
         }
-        for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4", ""] {
-            assert_eq!(emote::bell_note_param(bad), None, "{bad}");
+        for (sharp, flat) in [("c4+", "d4-"), ("e4+", "f4"), ("b3+", "c4"), ("b4", "c5-")] {
+            assert_eq!(
+                bell_note_param(sharp),
+                bell_note_param(flat),
+                "{sharp} {flat}"
+            );
         }
+        for bad in [
+            "c6", "c5+", "d5", "c3-", "b2+", "c#4", "db4", "0", "9", "31", "30", "18", "h4", "",
+        ] {
+            assert_eq!(bell_note_param(bad), None, "{bad}");
+        }
+        // The reference takes 51 words, and they name every Param of the range.
+        let mut params = Vec::new();
+        for letter in 'a'..='z' {
+            for octave in '0'..='9' {
+                for accidental in ["", "+", "-"] {
+                    params.extend(bell_note_param(&format!("{letter}{octave}{accidental}")));
+                }
+            }
+        }
+        params.extend(('0'..='9').filter_map(|digit| bell_note_param(&digit.to_string())));
+        assert_eq!(params.len(), 51);
+        params.sort_unstable();
+        params.dedup();
+        assert_eq!(params, Vec::from_iter(BELL_NOTE_MIN..=BELL_NOTE_MAX));
     }
 
     /// vendor/server/src/map/packets/s2c/0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES —

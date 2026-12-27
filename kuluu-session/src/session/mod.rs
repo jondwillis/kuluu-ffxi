@@ -10,7 +10,7 @@ use ffxi_proto::{decode, framing};
 use tokio::sync::mpsc;
 
 use crate::auth_client::AuthClient;
-use crate::event_dialog::EventTrigger;
+use crate::event_dialog::{EmoteFiles, EventTrigger};
 use crate::lobby_client::LobbyClient;
 use crate::map_client::{self, BootstrapArgs, MapClient};
 use crate::state::{
@@ -637,17 +637,22 @@ pub async fn run(
     let mut current_seed = handoff.session_key_seed;
     let mut iteration: u32 = 0;
 
-    // The spell DAT (ROM/118/114.DAT) is zone-invariant: load it once off the
-    // runtime instead of re-reading it on every zone change inside the loop.
-    let (spell_table, spell_metadata) = match cfg.dat_root.clone() {
+    // The spell DAT (ROM/118/114.DAT) and FFXiMain.dll are zone-invariant: load
+    // them once off the runtime instead of re-reading them on every zone change
+    // inside the loop, where a read holds up the keepalives.
+    let (spell_table, spell_metadata, emote_files) = match cfg.dat_root.clone() {
         Some(root) => tokio::task::spawn_blocking(move || {
             let legacy =
                 std::sync::Arc::new(ffxi_dat::spell_info::SpellTable::open_from_root(&root));
-            (Some(legacy), SpellMetadata::open(&root))
+            (
+                Some(legacy),
+                SpellMetadata::open(&root),
+                EmoteFiles::open(&root),
+            )
         })
         .await
-        .unwrap_or((None, SpellMetadata::Missing)),
-        None => (None, SpellMetadata::Missing),
+        .unwrap_or((None, SpellMetadata::Missing, EmoteFiles::default())),
+        None => (None, SpellMetadata::Missing, EmoteFiles::default()),
     };
 
     let mut pending_key_items_seen = key_items::PendingKeyItemsSeen::new(resolved_char_id);
@@ -672,6 +677,7 @@ pub async fn run(
                 spell_table: spell_table.clone(),
                 spell_metadata: spell_metadata.clone(),
                 event_work: event_work.clone(),
+                emote_files: emote_files.clone(),
             },
             &mut map,
             &mut cmd_rx,
@@ -747,6 +753,7 @@ struct MapSessionArgs<'a> {
     spell_metadata: SpellMetadata,
     /// What the character's events leave for later ones, across zone changes.
     event_work: ffxi_event::EventWork,
+    emote_files: EmoteFiles,
 }
 
 async fn run_map_session(
@@ -768,6 +775,7 @@ async fn run_map_session(
         spell_table,
         spell_metadata,
         event_work,
+        emote_files,
     } = args;
     // The resend task owns every later copy of the login, as in the reference.
     map.send_bootstrap(bootstrap).await?;
@@ -896,6 +904,7 @@ async fn run_map_session(
         style_lock: cfg.style_lock.clone(),
         job_mastery: cfg.job_mastery.clone(),
         event_work,
+        emote_files,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
         party_names: Default::default(),

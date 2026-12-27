@@ -46,9 +46,9 @@ pub(crate) struct LobbyNotice {
     pub help: Option<String>,
 }
 
-/// The nation stage's help, which the reference keeps under the registration
-/// notice.
-const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
+/// The nation stage's help: its lobby text entry and fallback. The reference keeps it under the
+/// registration notice.
+pub(super) const NATION_HELP: (usize, &str) = (114, "Select a country to start in.");
 
 /// The reference draws box text on a 16 point pitch.
 const PROMPT_PITCH: f32 = 16.0;
@@ -534,7 +534,7 @@ mod tests {
             Some(&BorderColor::all(theme::FRAME_EDGE))
         );
         let node = world.get::<Node>(frame).unwrap();
-        assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
+        assert_eq!(node.min_width, space::MARGIN.times(32.0).val());
         assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
         assert!(world
             .get::<bevy::input_focus::tab_navigation::TabGroup>(frame)
@@ -567,7 +567,7 @@ mod tests {
         // and No (docs/lobby-pill-title-measurements-implement-084c-w401-20261225.json).
         assert_eq!(
             world.get::<Node>(ok).unwrap().min_width,
-            space::PANEL_WIDTH.times(4.5).times(88.0 / 512.0).val()
+            question_box::OK_WIDTH.val()
         );
         let answers = world.get::<ChildOf>(ok).unwrap().parent();
         let frame = world.get::<ChildOf>(answers).unwrap().parent();

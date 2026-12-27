@@ -443,9 +443,15 @@ const PLAY_SOLO_LABEL: &str = "Play Solo";
 const SYNC_OFF_LABEL: &str = "Lvl. Sync Off";
 pub const SYNC_OFF_HELP: &str = "Remove your level synchronization.";
 
-/// The Level Sync designee of the party table.
+/// The Level Sync designee of the own party. The table also lists the other
+/// alliance parties, whose syncs the own party cannot remove.
 pub fn level_sync_designee(snap: &SceneSnapshot) -> Option<&kuluu_snapshot::PartyMember> {
-    snap.party.iter().find(|member| member.is_level_sync)
+    let own = snap
+        .self_char_id
+        .and_then(|id| snap.party.iter().find(|member| member.id == id))?;
+    snap.party
+        .iter()
+        .find(|member| member.is_level_sync && member.party_no == own.party_no)
 }
 
 const SOLO_ROWS: &[PartyRow] = &[
@@ -702,6 +708,20 @@ mod tests {
             party,
             ..Default::default()
         })
+    }
+
+    #[test]
+    fn the_level_sync_designee_is_of_the_own_party() {
+        let mut snap = SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![member(3, true), member(1, true), member(2, false)],
+            ..Default::default()
+        };
+        snap.party[0].party_no = 1;
+        snap.party[0].is_level_sync = true;
+        assert!(level_sync_designee(&snap).is_none(), "another party's sync");
+        snap.party[2].is_level_sync = true;
+        assert_eq!(level_sync_designee(&snap).map(|m| m.id), Some(2));
     }
 
     #[test]

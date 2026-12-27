@@ -8,8 +8,8 @@
 use bevy::prelude::*;
 use kuluu_render::hud::style::{self, space, Length};
 
-/// The least width. A longer prompt widens the box.
-const WIDTH: Length = space::PANEL_WIDTH.times(4.5);
+/// The least width: the reference box is 512 wide at 1280x720. A longer prompt widens the box.
+const WIDTH: Length = space::MARGIN.times(32.0);
 /// The least width of an answer: the reference's Yes and No take about 118 of
 /// its 512-wide box.
 pub(crate) const ANSWER_WIDTH: Length = WIDTH.times(118.0 / 512.0);
@@ -123,8 +123,5 @@ pub(crate) fn notice_sizes(world: &mut World) -> Vec<(Val, Val)> {
 /// The reference's notice box, 512x208 at 1280x720.
 #[cfg(test)]
 pub(crate) fn reference_notice_size() -> (Val, Val) {
-    (
-        space::PANEL_WIDTH.times(4.5).val(),
-        space::MARGIN.times(13.0).val(),
-    )
+    (Length::points(512.0).val(), Length::points(208.0).val())
 }

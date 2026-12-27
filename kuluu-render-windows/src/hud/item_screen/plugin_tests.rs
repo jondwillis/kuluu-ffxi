@@ -231,3 +231,34 @@ fn the_detail_card_icon_stands_on_a_plate_under_a_white_name() {
         .map(|(_, color)| color.0);
     assert_eq!(name, Some(theme::TEXT));
 }
+
+/// A card with no item focused shows no plate, whether its window hides the
+/// icon or clears its art.
+#[test]
+fn an_icon_with_no_art_hides_its_card_plate() {
+    let mut app = App::new();
+    add_detail_icon_plates(&mut app);
+    add_detail_icon_plates(&mut app);
+    let world = app.world_mut();
+    world
+        .commands()
+        .spawn(Node::default())
+        .with_children(|card| spawn_detail_icon(card, ImageNode::default()));
+    world.flush();
+    let icon = world
+        .query_filtered::<Entity, With<ImageNode>>()
+        .single(world)
+        .unwrap();
+    for (display, alpha, plate) in [
+        (Display::Flex, 1.0, Display::Flex),
+        (Display::None, 1.0, Display::None),
+        (Display::Flex, 0.0, Display::None),
+        (Display::Flex, 1.0, Display::Flex),
+    ] {
+        let mut icon = app.world_mut().entity_mut(icon);
+        icon.get_mut::<Node>().unwrap().display = display;
+        icon.get_mut::<ImageNode>().unwrap().color.set_alpha(alpha);
+        app.update();
+        assert_eq!(displays::<DetailIconPlate>(&mut app), [plate]);
+    }
+}

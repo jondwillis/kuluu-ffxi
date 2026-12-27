@@ -189,6 +189,7 @@ impl EquipmentUiPlugin {
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        super::item_screen::add_detail_icon_plates(app);
         memory::install(app);
         pointer::install(app);
         ordering::install(app);
