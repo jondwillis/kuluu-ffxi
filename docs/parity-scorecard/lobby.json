@@ -375,10 +375,10 @@
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.9",
-   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/humem/ against artifacts/implement-084c-w221/ref/race-03.png",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-race-stage-humem.jpg 14-race03-closeup.jpg against artifacts/implement-084c-w221/ref/race-03.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu fec83f0f7: actor colours at race-03 are within 8 levels and the race songs start and stop at the nation stage, but Escape to the title menu keeps the movie and song (kuluu-next-tjnb8). Environment and highlight passes are not drawn; only Hume M colours compared.",
-   "identity": "084c-w742-bbd6f612c"
+   "reason": "Kuluu 30935b64b: Hume M race-stage colours are within 8 levels of race-03 and Escape to the title menu stops the movie. Environment and highlight passes are not drawn; only Hume M colours are compared.",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "lobby",
@@ -1274,22 +1274,30 @@
   {
    "family": "lobby",
    "scenario": "Sign-in progress box: 'Setting up connection.' 14/21, 'Acquiring player data.' 16/21, server data 18/21, on the lobby replies",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu fec83f0f7: the first two lines and fills match in proportion; 'Acquiring FINAL FANTASY XI server data.' 18/21 never shows because the char list and chr_info2 both answer the one 0xA1, so the step lasts under 1 ms; the reference held that line for one 4 s reply.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b with 4 s replies on a local server: all three lines, fills 170.5, 195 and 219.5 of 256 px. A separate intermittent 0x1F refusal (FFXI-3332) was seen on the shared server; see the record.",
    "bead": "kuluu-next-7m8.27.29",
-   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/signin-sheet.jpg and signin/ against docs/lobby-progress-bar-fill-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/line1-setting-up.jpg line2-player-data.jpg line3-server-data.jpg against docs/lobby-progress-bar-fill-20261226.json",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "lobby",
    "scenario": "Create Character: Escape from the race stage to the title menu stops the race movie and its song",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b: Escape draws the title backdrop and the log moves from bgm 133 to the title schedule's song; the reference leaves the race menu for the title menu (census frame 33-back-out).",
+   "bead": "kuluu-next-tjnb8",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-exit-a.jpg 14-exit-b.jpg 14-bgm-log.txt",
+   "identity": "084c-w822-30935b64b"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: the nation scene stays behind the 'Player data registered.' notice",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu fec83f0f7 keeps the creation movie camera and bgm 133 behind the title menu.",
-   "bead": "kuluu-next-tjnb8",
-   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/exit-a.jpg, exit-b.jpg, audio-lines.txt",
-   "identity": "november"
+   "reason": "Kuluu draws a title beach scene behind the notice; the reference keeps the chosen nation's city and crest.",
+   "bead": "kuluu-next-q1jfv",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-registered-notice.jpg against artifacts/implement-084c-w336/registered_ref.png",
+   "identity": "084c-w822-30935b64b"
   }
  ]
 }
