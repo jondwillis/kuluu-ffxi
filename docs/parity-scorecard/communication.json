@@ -1833,10 +1833,10 @@
    "family": "communication",
    "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu shows 'Add condition to search.' over the empty panel before the rows; the reference is not observed for a reply inside the transition.",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps Downloading data until the frame with title and rows; Kuluu changes earlier. Fixed on the branch, not compiled.",
    "bead": "kuluu-next-zdd.7.15",
-   "evidence": "docs/search-results-open-verify-implement-084c-w716-20261226.json",
+   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json",
    "identity": "084c-w716-f901c428c"
   }
  ]

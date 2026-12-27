@@ -85,6 +85,15 @@ struct Tracked {
     opening: Option<Entity>,
 }
 
+/// Marks a window that the open transition still holds back, so none of its content shows. It goes
+/// in the update that shows the content.
+#[derive(Component)]
+pub struct WindowHeldBack;
+
+/// The systems that own [`WindowHeldBack`], in `PostUpdate` before the UI layout.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct WindowEffectSet;
+
 #[derive(Resource, Default)]
 struct Transitions {
     windows: HashMap<Entity, Tracked>,
@@ -100,6 +109,7 @@ impl Plugin for WindowEffectPlugin {
                 PostUpdate,
                 (track_windows, advance_ghosts)
                     .chain()
+                    .in_set(WindowEffectSet)
                     .before(bevy::ui::UiSystems::Layout),
             );
     }
@@ -256,6 +266,7 @@ fn track_windows(
             }
             let opening = pattern.effect.then(|| {
                 transform.scale = Vec2::splat(HIDDEN_SCALE);
+                commands.entity(entity).try_insert(WindowHeldBack);
                 spawn_ghost(&mut commands, &pattern, plain, rect, Some(entity))
             });
             transitions.windows.insert(
@@ -268,6 +279,7 @@ fn track_windows(
             );
         } else if let Some(tracked) = transitions.windows.remove(&entity) {
             transform.scale = Vec2::ONE;
+            commands.entity(entity).try_remove::<WindowHeldBack>();
             start_close(&mut commands, &pattern, tracked);
         }
     }
@@ -344,6 +356,7 @@ fn advance_ghosts(
                     if let Ok(mut window) = owners.get_mut(owner) {
                         window.scale = Vec2::ONE;
                     }
+                    commands.entity(owner).try_remove::<WindowHeldBack>();
                     continue;
                 }
             } else {
@@ -480,13 +493,26 @@ mod tests {
         for frame in 0..EFFECT_FRAMES {
             tick(&mut app);
             assert!(scale(&app, window) < 0.01, "content shown at frame {frame}");
+            assert!(app.world().get::<WindowHeldBack>(window).is_some());
             let open = ghosts(&mut app);
             assert_eq!(open.len(), 1, "frame {frame}");
             assert_eq!(open[0].1, panel_scale(frame), "frame {frame}");
         }
         tick(&mut app);
         assert_eq!(scale(&app, window), 1.0);
+        assert!(app.world().get::<WindowHeldBack>(window).is_none());
         assert!(ghosts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_window_closed_during_its_open_is_no_longer_held_back() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        tick(&mut app);
+        assert!(app.world().get::<WindowHeldBack>(window).is_some());
+        set_display(&mut app, window, Display::None);
+        tick(&mut app);
+        assert!(app.world().get::<WindowHeldBack>(window).is_none());
     }
 
     #[test]
