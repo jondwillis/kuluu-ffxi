@@ -2936,12 +2936,11 @@
   {
    "family": "slash-commands",
    "scenario": "/playtime line with less than one day played",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints \"0 days,\"; the reference omits it.",
+   "status": "matched",
+   "reason": "No days part.",
    "bead": "kuluu-next-1yjl.140",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "slash-commands",
@@ -2955,12 +2954,11 @@
   {
    "family": "slash-commands",
    "scenario": "/checkparam with an unmatched argument: own parameter lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the parameter lines; Kuluu prints a command error.",
+   "status": "matched",
+   "reason": "Own-parameter lines.",
    "bead": "kuluu-next-1yjl.138",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
+   "identity": "d433-w260-88ad545a1"
   }
  ]
 }

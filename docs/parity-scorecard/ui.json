@@ -1037,42 +1037,38 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: compass and clock during a freeze-flag, charm or old-fishing-status lock",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides compass and clock while the lock holds; Kuluu keeps both (freeze flag, charm, GM statuses 6, 38, 50).",
+   "status": "matched",
+   "reason": "Hidden during all three locks and drawn again after.",
    "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_locked_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "ui",
    "scenario": "Interaction pair: charm starts with the main menu open (menu closure)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference closes the menu when the charm flag arrives; Kuluu keeps the Commands menu open.",
+   "status": "matched",
+   "reason": "The menu closes and the menu key opens nothing.",
    "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/charm_locked_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "ui",
    "scenario": "Interaction pair: GM old fishing status 6 starts with the main menu open (menu closure)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference closes the menu; Kuluu keeps it open and the menu key still pages it. Statuses 38 and 50 close it in both. GM-only on LSB.",
+   "status": "matched",
+   "reason": "The menu closes and the menu key opens nothing.",
    "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_anim6_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "ui",
    "scenario": "Interaction pair: main menu cursor after a lock closed an open submenu",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference reopens on the submenu's parent row (Party); Kuluu reopens on the row of the last normal close. A root menu without submenu reopens alike.",
+   "status": "matched",
+   "reason": "Golden passes: reopen on Party.",
    "bead": "kuluu-next-f6s0.127",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "ui",

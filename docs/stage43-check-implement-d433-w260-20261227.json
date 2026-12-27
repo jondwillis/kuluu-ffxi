@@ -1,0 +1,144 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w260",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720; stored halves only, not launched"
+ },
+ "kuluu": {
+  "commit": "88ad545a1",
+  "sha256_prefix": "fc909374e931",
+  "profile": "run-client.py baseline; --timing, and --fps-cap 60 --sound --master-volume 0.001 for the repeat and cue rows"
+ },
+ "server": "local lazy stack, slot 1",
+ "evidence_root": "artifacts/implement-d433-w260/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.37.16",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "c3, c4 (walk pose), c6 (about 60 s), c9 (0.3 s step, then camera turn): Fulchia (B), as the reference. c7: Rumoie (A). c9 without the camera turn leaves B behind the camera and opens Commands.",
+   "evidence": [
+    "artifacts/implement-d433-w260/c3_kuluu.png",
+    "artifacts/implement-d433-w260/c9b_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.37.17",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "c10 with and without a talk: no target, Commands opens.",
+   "evidence": [
+    "artifacts/implement-d433-w260/c10_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.126",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Freeze flag, mob charm and !animation 6, 38, 50 with the main menu open: menu closes, compass and clock hidden, menu key opens nothing; all return after release. Golden lock-freeze-closes-menus passes. Note, reference unobserved: Enter during the freeze lock still selects the nearest actor (Rumoie); walking was refused.",
+   "evidence": [
+    "artifacts/implement-d433-w260/f126_before_kuluu.png",
+    "artifacts/implement-d433-w260/f126_locked_kuluu.png",
+    "artifacts/implement-d433-w260/f126_released_kuluu.png",
+    "artifacts/implement-d433-w260/f126_anim6_kuluu.png",
+    "artifacts/implement-d433-w260/f126_anim38_kuluu.png",
+    "artifacts/implement-d433-w260/charm_locked_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.127",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Golden lock-submenu-parent-row-f6s0-72-34 passes: reopen on Party.",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-kva4.21",
+   "result": "matches the chart (static reference rule, no reference trial)",
+   "ready_to_close": "yes",
+   "reading": "3.0 s hold at 28.5-29 fps: arrow 40 rows, 14.2 rows/s; pad 40 rows, 14.2-14.5 rows/s; first repeat after about 0.32 s. --fps-cap 60, measured 35-37 fps: arrow 49 rows, 17.0 rows/s; pad 48 rows, 17.4 rows/s. No move after release; one tap moves one row for both. A 60 fps run was not reached on this host (cap 60, real 35-40).",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-1yjl.138",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "/checkparam abc prints the own-parameter lines, the same as /checkparam <me>; bare /checkparam stays the command error.",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-1yjl.140",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "chars.playtime 3000 plus the session: 'Total time played is: 1 hour, 2 minutes and 5 seconds.' No days part.",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-77fb8",
+   "result": "matched; grip drag not checked",
+   "ready_to_close": "yes",
+   "reading": "Bid > Armor > Body draws a scrollbar with a marker at the right edge (x 376-381; reference 371-380). Sell list draws none (10 rows). Drag not run: no pyobjc on this host.",
+   "evidence": [
+    "artifacts/implement-d433-w260/ah_c4left_kuluu.png",
+    "artifacts/implement-d433-w260/ah_sell_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-mwmc.11",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Job field '[WAR99/WHM49]Hum' x 37-143, about 106 px against 108 px (read from the frame); not clipped; cursor bar x 16-374, as artifacts/implement-d433-w250/ls3_r.png. Item page draws normally.",
+   "evidence": [
+    "artifacts/implement-d433-w260/ls_list_kuluu.png",
+    "artifacts/implement-d433-w260/ls_item_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.83",
+   "result": "same-season date correct",
+   "ready_to_close": "yes",
+   "reading": "messagetime 1794555988 prints 'Survey message (2026, Nov. 12 23:46:28)' on a PST host. The daylight-time case is covered by the unit test only.",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-f6s0.21.8",
+   "result": "No plays system sound 2 on both prompts; full hold and mouse hold are stage 44",
+   "ready_to_close": "no",
+   "reading": "Vana'Bout with injected roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62. No on 'Remove objective?' and No on the hold prompt each request se_id=2 once. Full hold, tap and mouse hold not checked: stage 43 cancels a hold in an unfocused window (stage 44).",
+   "evidence": [
+    "artifacts/implement-d433-w260/vb_hold_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fozq",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Carbuncle renamed Carbu_ncle (LSB renameEntity): pet gauge, nameplate and target box draw the underscore, no smear.",
+   "evidence": [
+    "artifacts/implement-d433-w260/pet2_kuluu.png",
+    "artifacts/implement-d433-w260/pet3_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.50",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 230 /map: three yellow-green leaves whose offsets agree with the table positions, at 4 px per world unit in the 1280x720 frame. The record gives 2 px per unit for the composite reference sheet, which is not on this host.",
+   "evidence": [
+    "artifacts/implement-d433-w260/map2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "result": "Remove All colour matched",
+   "ready_to_close": "no",
+   "reading": "(Remove All) is (255,255,177), the reference value. Walking motion of another monipulator stays unverified.",
+   "evidence": [
+    "artifacts/implement-d433-w260/mon3_kuluu.png"
+   ]
+  }
+ ]
+}
