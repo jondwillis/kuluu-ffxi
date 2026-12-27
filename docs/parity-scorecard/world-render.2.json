@@ -11948,6 +11948,16 @@
    "bead": "kuluu-next-fk50.206",
    "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
    "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a mottled cloud sea; Kuluu draws a flat light colour.",
+   "bead": "kuluu-next-sj1qx",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   }
  ]
 }
