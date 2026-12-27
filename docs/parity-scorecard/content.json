@@ -3495,6 +3495,33 @@
    "bead": "kuluu-next-f6s0.27.61.5",
    "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: battle submenus for combat signals and weapon skills (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "F1-F6: query titles, rows, default rows, lines, c2s 0x05B options and the return to the top menu agree.",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: quests line, one 'Let's chat.' topic and the lost item row (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "rpScen 1: same lines, options 6 and 4, item row hidden afterwards; one chat topic drawn.",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri exchange with Pioneer's Badge: top menu, equipment and area lists, empty item page at zero event parameters (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Titles, rows and default rows agree; header shows 'Corpuscles: 0' on both.",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
+   "identity": "november"
   }
  ]
 }

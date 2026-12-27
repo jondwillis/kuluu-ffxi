@@ -2481,12 +2481,15 @@
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/adventuring-fellow-research-20261202.md",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: battle submenus for combat signals and weapon skills (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2496,12 +2499,15 @@
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json; rpQuest, rpEmpty and other chat topics split to a residual gap",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/adventuring-fellow-research-20261202.md",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: quests line, one 'Let's chat.' topic and the lost item row (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2741,7 +2747,7 @@
    "family": "content",
    "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
    "basis": "2026-12: only greetings and the unregistered refusal were paired (w53); menu untrialled.",
-   "reachability": "Lock server overlay coalition-task-delegator-2007 with registered params; Western Adoulin (-86.6, 3.324, 18.0), Talk to Task Delegator in both clients.",
+   "reachability": "Overlay coalition-task-delegator-2007 with registered event parameters, which are not known. 2026-12-27: Pioneer's Badge alone does not change the unregistered refusal. Western Adoulin (-86.6, 3.324, 18.0).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
@@ -2760,12 +2766,15 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): Forri-Porri menu tree paired with Pioneer's Badge; item rows, balance and Ornery Dhole split to a residual gap. docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adoulin-assignments-research-20261202.md"
+   "evidence": "docs/adoulin-assignments-research-20261202.md",
+   "scorecard_rows": [
+    "content: Adoulin Forri-Porri exchange with Pioneer's Badge: top menu, equipment and area lists, empty item page at zero event parameters (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2867,6 +2876,24 @@
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "basis": "2026-12-27 paired the Arbiter registration prompt and list only; section G not run.",
    "reachability": "npc-event-overlays runsheet F4, F5 and section G with their scripts."
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Rendezvous Point quest lines with rpQuest 1, 2, 5 and 14, the rpEmpty entry lines and the other chat topics",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "basis": "The 2026-12-27 pair covered the quests line at rpScen 1 and one chat topic only.",
+   "reachability": "Fixture rendezvous-point-talk-779-781; runsheet gap-local-server section 1a steps Q2, Q3 and C1. Set the variables before each Talk."
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added; Ornery Dhole not run.",
+   "reachability": "!addkeyitem PIONEERS_BADGE, overlays delve-forri-porri-7600 (alternates 7600 and 7548 per Talk) and skirmish-ornery-dhole-7599; find the event parameters that fill the item rows."
   }
  ]
 }
