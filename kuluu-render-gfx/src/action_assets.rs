@@ -141,6 +141,10 @@ pub struct ActionAssets {
     pub particle_def_dirs: HashMap<[u8; 4], [u8; 4]>,
     pub weighted_meshes:
         HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::weighted_mesh::WeightedMesh>>,
+    /// The same meshes by name alone, for a generator whose own directory holds none. The last
+    /// copy wins, as in the flat texture links.
+    pub weighted_meshes_by_name:
+        HashMap<[u8; 4], std::sync::Arc<ffxi_dat::weighted_mesh::WeightedMesh>>,
     pub point_lists: HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::vehicle::Spline>>,
     /// The raw points of each point list, which sec2 0x4E / 0x4F index by number. A list of
     /// one point makes no spline, so `point_lists` does not hold it.
@@ -237,6 +241,7 @@ impl ActionAssets {
         merge_map!(particle_defs_by_dir);
         merge_map!(particle_def_dirs);
         merge_map!(weighted_meshes);
+        merge_map!(weighted_meshes_by_name);
         merge_map!(point_lists);
         merge_map!(point_sets);
         merge_map!(point_sets_by_name);
@@ -342,6 +347,21 @@ impl ActionAssets {
         self.sprite_sheets_by_dir
             .get(&(local_dir, *id))
             .or_else(|| self.sprite_sheets.get(id))
+    }
+
+    /// The weighted mesh a generator authored in `local_dir` links as `id`: the one in its own
+    /// directory, else the one with that name anywhere in the DAT. In game 30261102_0 every
+    /// generator that needs the second step finds one mesh, which is also the nearest one
+    /// (docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json).
+    pub fn weighted_mesh(
+        &self,
+        local_dir: [u8; 4],
+        id: &[u8; 4],
+    ) -> Option<&ffxi_dat::weighted_mesh::WeightedMesh> {
+        self.weighted_meshes
+            .get(&(local_dir, *id))
+            .or_else(|| self.weighted_meshes_by_name.get(id))
+            .map(Arc::as_ref)
     }
 }
 
@@ -693,10 +713,9 @@ pub fn parse_action_tree_reporting(
             }
             ChunkKind::WeightedMesh => {
                 if let Some(mesh) = ffxi_dat::weighted_mesh::WeightedMesh::parse(c.data) {
-                    assets
-                        .weighted_meshes
-                        .entry((dir, c.name))
-                        .or_insert_with(|| mesh.into());
+                    let mesh = Arc::new(mesh);
+                    assets.weighted_meshes_by_name.insert(c.name, mesh.clone());
+                    assets.weighted_meshes.entry((dir, c.name)).or_insert(mesh);
                 }
             }
             ChunkKind::PointList => {

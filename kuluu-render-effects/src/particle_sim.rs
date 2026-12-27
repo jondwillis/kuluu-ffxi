@@ -7687,8 +7687,7 @@ fn resolve_mesh(
     let tiers = [Some(assets), global];
     if def.mesh_kind == ParticleMeshKind::WeightedMesh {
         if let Some((owner, mesh)) = tiers.into_iter().flatten().find_map(|a| {
-            a.weighted_meshes
-                .get(&(local_dir, def.mesh_id))
+            a.weighted_mesh(local_dir, &def.mesh_id)
                 .map(|mesh| (a, mesh))
         }) {
             let frames = weighted::templates(mesh);
@@ -7872,6 +7871,8 @@ mod tests {
     mod voyage_frame;
     mod wall_wash_capture;
     mod weighted_colour;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod weighted_mesh_scope;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
     #[test]

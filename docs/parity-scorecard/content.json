@@ -3426,11 +3426,10 @@
    "needs": [
     "kuluu-next-f6s0.27.15.5"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference lowers the event camera after Yes; Kuluu keeps the camera of before the event.",
+   "status": "matched",
+   "reason": "Pairs A3, I7 and I1 of the survey (Kuluu 176b6a6db): wall base row 342 against 340 and fellow name rows 192-204 on both after Yes; the view returns after the event (I1). The lowered frames A1 and I6 were already low before Yes, because the driver sent Up with no menu open.",
    "bead": "kuluu-next-f6s0.27.15.5",
-   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
    "identity": "november"
   },
   {
@@ -3441,6 +3440,16 @@
    "reason": "Reference draws the gem name in the key item colour, Kuluu 176b6a6db in the body colour. Title colour runs written, not compiled; needs a paired re-check.",
    "bead": "kuluu-next-f6s0.27.100",
    "evidence": "artifacts/survey-b64a-w15/E1-confirm_ref.png vs E1-confirm_kuluu.png; reference pin 4cb22de1 baseline; synthetic provider, not LSB-produced behaviour",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779 with Talk parameter 0 = zone id: camera route per fellow race after Yes (synthetic provider)",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The script starts a route of DAT 30739 only when parameter 0 is a zone id; every paired run sent 0.",
+   "bead": "kuluu-next-f6s0.27.15.5",
+   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
    "identity": "november"
   }
  ]

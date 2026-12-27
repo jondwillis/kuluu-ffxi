@@ -12099,6 +12099,26 @@
    "bead": "kuluu-next-f6s0.30.26",
    "evidence": "docs/personal-chocobo-fixture-note-implement-084c-w802-20261227.md (static read, no paired trial)",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "By DAT and code reading Kuluu drew nothing for 86 of 103 such routine generators and a wrong same-named D3m for 17, in 16 zones. Fixed uncompiled; no live pair yet.",
+   "bead": "kuluu-next-fk50.215",
+   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Opcode 0x2D starts the routine from the whole zone DAT; Kuluu found no weighted mesh for the 12 generators. Fixed uncompiled; no live pair yet.",
+   "bead": "kuluu-next-fk50.215",
+   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
+   "identity": "november"
   }
  ]
 }
