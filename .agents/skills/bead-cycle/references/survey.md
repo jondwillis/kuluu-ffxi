@@ -117,7 +117,8 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
 
 ### Charting worker brief
 
-A coordinator gives a charting worker only its actor, Bead, gap text, question, chart file and leads. The rest is here and applies to each charting worker:
+A coordinator gives a charting worker only its actor, Bead, gap text, question, chart file and leads.
+Put "Do not run `bd show` before the chart commit" in the prompt itself. Workers run their usual start check before they read this file. The rest is here and applies to each charting worker:
 
 - Start no client and no server, build nothing, and edit no `.rs` file. Prefix each `bd` command with `BEADS_ACTOR=<actor>`.
 - Make the worktree with `worker_worktree.py --actor <actor> --base <coordinator branch>` and commit there. The coordinator claimed the Bead, merges and pushes.
