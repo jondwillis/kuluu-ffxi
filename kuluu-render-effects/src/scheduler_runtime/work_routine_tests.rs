@@ -7,6 +7,8 @@ use kuluu_render_core::snapshot::SceneState;
 const MODEL_FILE_BASE: u32 = 1300;
 /// The model of Ramua, the hammering guild worker.
 const RAMUA_MODEL: u32 = 204;
+/// The model of Amarefice, the sawing guild worker.
+const AMAREFICE_MODEL: u32 = 201;
 
 struct Scene {
     app: App,
@@ -166,4 +168,34 @@ fn model_204_strokes_one_after_another_and_then_pauses() {
         counts.insert(strokes.len());
     }
     assert!(counts.len() > 1, "each start picks its stroke count again");
+}
+
+/// Amarefice's stroke starts `noko` without blocking, and `noko` runs past the end of the work
+/// routine. The next round starts at once all the same.
+#[test]
+fn model_201_works_again_while_its_last_stroke_still_runs_a_child() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let loc = root
+        .resolve(MODEL_FILE_BASE + AMAREFICE_MODEL)
+        .expect("model 201 resolves");
+    let bytes = std::fs::read(loc.path_under(&root)).expect("file reads");
+    let schedulers = ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut work = ActiveScheduler::model_task_graph(&lookup, &WORK_ROUTINE).expect("routine");
+    let mut tick = 0;
+    while !work.root_ended() {
+        work.tick_tasks(1.0 / ROUTINE_FPS);
+        tick += 1;
+        assert!(tick < 3000, "the routine ends");
+    }
+    assert!(!work.finished(), "`noko` still runs");
+
+    let mut scene = Scene::new(3);
+    let mut scheds = ActiveSchedulers::default();
+    scheds.push(work);
+    scene.app.world_mut().entity_mut(scene.npc).insert(scheds);
+    scene.update(|_| {});
+    assert_eq!(scene.works(), 2, "the next round runs beside `noko`");
 }
