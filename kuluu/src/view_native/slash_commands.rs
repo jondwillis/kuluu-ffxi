@@ -204,6 +204,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// No Gardening plugin is composed, so `/garden` does nothing.
+    pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
     pub mog_house_layout: bool,
     /// An event frame is up.
@@ -1285,6 +1287,9 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
     if !c.rest.is_empty() {
         unsupported(c)
     } else if c.facts.own_mog_house {
+        if row == MogMenuRow::Gardening && c.facts.gardening_omitted {
+            return SILENT;
+        }
         SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
     } else {
         command_error(c)
@@ -7069,6 +7074,20 @@ pub(crate) mod tests {
             let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
             assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
+    }
+
+    #[test]
+    fn garden_does_nothing_without_the_gardening_plugin() {
+        let facts = SlashFacts {
+            own_mog_house: true,
+            gardening_omitted: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/garden", &empty_entities(), facts);
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
     }
 
     #[test]

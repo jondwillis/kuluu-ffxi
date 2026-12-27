@@ -762,6 +762,33 @@ mod plugin_tests {
         }
     }
 
+    /// Enter on the Mog Menu's Gardening row answers the menu only where the
+    /// Gardening plugin is composed.
+    #[test]
+    fn the_mog_menu_gardening_row_does_nothing_without_its_plugin() {
+        use kuluu_render::mog_house::GardeningPlugin;
+        for composed in [false, true] {
+            let (mut app, mut commands) = app(true);
+            if composed {
+                app.add_plugins(GardeningPlugin);
+            }
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+                prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
+                choices: vec![kuluu_session::local_menu::GARDENING_ROW.into()],
+                ..Default::default()
+            });
+            app.update();
+            sent(&mut commands);
+            press(&mut app, Key::Enter);
+            let answered = sent(&mut commands)
+                .iter()
+                .any(|c| matches!(c, AgentCommand::EndEventChoice { .. }));
+            assert_eq!(answered, composed);
+            assert!(matches!(mode(&app), InputMode::Dialog(_)));
+        }
+    }
+
     fn open_frame(app: &mut App) {
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
             npc_id: 17,

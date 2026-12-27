@@ -1621,6 +1621,7 @@ fn self_state_facts<'a>(
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
+        gardening_omitted: !scene_state.gardening_menu,
         mog_house_layout: snapshot
             .dialog
             .as_ref()
@@ -2975,6 +2976,9 @@ fn confirm_dialog_choice(
 ) -> bool {
     let mut open_storage = false;
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
+        if !scene_state.gardening_menu && mog_menu_gardening_row(d, choice) {
+            return false;
+        }
         // The player answered the frame manually: the auto-enter clock holds
         // its fire while this timestamp is inside its guard window, so the
         // session's round-trip can't double-advance (auto_enter.rs).
@@ -2990,6 +2994,12 @@ fn confirm_dialog_choice(
         });
     }
     open_storage
+}
+
+fn mog_menu_gardening_row(d: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::GARDENING_ROW;
+    d.is_mog_house_root_menu()
+        && d.choices.get(choice as usize).map(String::as_str) == Some(GARDENING_ROW)
 }
 
 fn mog_menu_storage_row(d: &kuluu_snapshot::DialogState, choice: u32) -> bool {

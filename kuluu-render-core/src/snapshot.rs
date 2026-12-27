@@ -192,6 +192,10 @@ pub struct SceneState {
     /// `/attack` and `/lockon` refuse while it is set.
     pub sub_target_open: bool,
 
+    /// Set by the Gardening plugin. Without it the Mog Menu's Gardening row and
+    /// `/garden` do nothing.
+    pub gardening_menu: bool,
+
     /// Set by the client option commands; every cursor selection reads it.
     pub cursor_ignores: crate::target_state::CursorIgnores,
 
