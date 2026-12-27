@@ -443,6 +443,12 @@ impl OptionConsumers<'_> {
                     .cursor_ignores
                     .other_alter_egos
             }),
+            Switch::HideAlterEgos => self.scene.as_mut().map(|scene| {
+                &mut scene
+                    .bypass_change_detection()
+                    .cursor_ignores
+                    .hidden_alter_egos
+            }),
             Switch::BlockHelp => self
                 .call_for_help
                 .as_mut()
@@ -498,7 +504,7 @@ impl OptionConsumers<'_> {
                     music.set_changed();
                 }
             }
-            Switch::IgnorePets | Switch::IgnoreAlterEgos => {
+            Switch::IgnorePets | Switch::IgnoreAlterEgos | Switch::HideAlterEgos => {
                 if let Some(scene) = self.scene.as_mut() {
                     scene.set_changed();
                 }
@@ -1535,6 +1541,23 @@ mod tests {
                 .resource::<SceneState>()
                 .cursor_ignores
                 .other_alter_egos
+        );
+    }
+
+    #[test]
+    fn hidetrust_writes_the_hidden_alter_egos() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::HideAlterEgos),
+            "/hidetrust on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .hidden_alter_egos
         );
     }
 

@@ -709,6 +709,16 @@ pub fn ingest_system<
     let admitted_from = events.pushed_total;
     events.admit_source_updates(source.drain_event_updates());
     place_committed_actors(&events, admitted_from, &mut state, &mut table);
+    withhold_hidden_actors(&mut state, &mut table);
+}
+
+/// Applies `/hidetrust`. It runs every frame because the option changes with no snapshot.
+fn withhold_hidden_actors(state: &mut ResMut<SceneState>, table: &mut ResMut<EntityTable>) {
+    let hidden = state.cursor_ignores.hidden_ids(&state.snapshot).collect();
+    if table.bypass_change_detection().set_withheld(&hidden) {
+        table.set_changed();
+        state.dirty = true;
+    }
 }
 
 /// Applies each pose an ended event committed, so the event-end release does not restore

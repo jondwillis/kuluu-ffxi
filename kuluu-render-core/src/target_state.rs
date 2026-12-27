@@ -15,6 +15,9 @@ pub struct CursorIgnores {
     pub other_pets: bool,
     /// `/ignoretrust`: alter egos that are in no party or alliance list of the player.
     pub other_alter_egos: bool,
+    /// `/hidetrust`: those same alter egos are not drawn ([`CursorIgnores::hidden_ids`]),
+    /// so the cursor takes none of them either.
+    pub hidden_alter_egos: bool,
 }
 
 impl CursorIgnores {
@@ -22,9 +25,18 @@ impl CursorIgnores {
         let other_pet = matches!(entity.kind, EntityKind::Pet)
             && !entity.char_flags.trust
             && snapshot.self_pet_targid != Some(entity.act_index);
-        let other_alter_ego =
-            entity.char_flags.trust && !snapshot.party.iter().any(|m| m.id == entity.id);
-        self.other_pets && other_pet || self.other_alter_egos && other_alter_ego
+        self.other_pets && other_pet
+            || (self.other_alter_egos || self.hidden_alter_egos)
+                && other_alter_ego(entity, snapshot)
+    }
+
+    /// The actors `/hidetrust` keeps from being drawn.
+    pub fn hidden_ids(self, snapshot: &SceneSnapshot) -> impl Iterator<Item = u32> + '_ {
+        snapshot
+            .entities
+            .iter()
+            .filter(move |e| self.hidden_alter_egos && other_alter_ego(e, snapshot))
+            .map(|e| e.id)
     }
 
     /// The snapshot's actors without the ones the cursor passes over.
@@ -41,6 +53,11 @@ impl CursorIgnores {
                 .collect(),
         )
     }
+}
+
+/// An alter ego in no party or alliance list of the player.
+fn other_alter_ego(entity: &SceneEntity, snapshot: &SceneSnapshot) -> bool {
+    entity.char_flags.trust && !snapshot.party.iter().any(|m| m.id == entity.id)
 }
 
 #[derive(Resource, Default)]
@@ -174,5 +191,13 @@ mod tests {
         };
         let kept: Vec<u32> = on.filter(&snapshot).iter().map(|e| e.id).collect();
         assert_eq!(kept, [7, 9]);
+        assert_eq!(on.hidden_ids(&snapshot).count(), 0);
+
+        let hide = CursorIgnores {
+            hidden_alter_egos: true,
+            ..Default::default()
+        };
+        assert_eq!(hide.hidden_ids(&snapshot).collect::<Vec<_>>(), [8]);
+        assert_eq!(hide.filter(&snapshot).len(), 2);
     }
 }

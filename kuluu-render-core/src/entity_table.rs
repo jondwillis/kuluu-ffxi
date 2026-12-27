@@ -29,6 +29,8 @@ pub struct EntityRecord {
     event_scene: bool,
     /// Set at an event end; see [`EntityRecord::actor_released`].
     released: bool,
+    /// An option keeps this actor from being drawn; see [`EntityTable::set_withheld`].
+    withheld: bool,
 }
 
 impl EntityRecord {
@@ -40,6 +42,7 @@ impl EntityRecord {
             cutscene_shown: None,
             event_scene: false,
             released: false,
+            withheld: false,
         }
     }
 
@@ -58,7 +61,7 @@ impl EntityRecord {
     /// to `CUTSCENE_ONLY` leaves it drawn until it despawns. A running event's
     /// show or hide cue replaces that rule; see [`EntityTable::set_cutscene_shown`].
     pub fn is_invisible(&self) -> bool {
-        self.entity.is_invisible() || !self.is_revealed()
+        self.withheld || self.entity.is_invisible() || !self.is_revealed()
     }
 
     /// `Flags1.InvisFlag` (bit 29), PCs only — see [`Entity::invis_flag`] on the
@@ -230,6 +233,21 @@ impl EntityTable {
                 record.dirty = true;
             }
         }
+    }
+
+    /// Keeps exactly the actors in `ids` from being drawn for a player option. Returns
+    /// whether any record changed.
+    pub fn set_withheld(&mut self, ids: &HashSet<u32>) -> bool {
+        let mut changed = false;
+        for (id, record) in &mut self.records {
+            let withheld = ids.contains(id);
+            if record.withheld != withheld {
+                record.withheld = withheld;
+                record.dirty = true;
+                changed = true;
+            }
+        }
+        changed
     }
 
     /// Records whether a running event draws its own scene map (opcode 0x34).
@@ -808,5 +826,16 @@ mod tests {
         t.set_event_scene(false);
         assert!(!t.get(2).unwrap().is_invisible());
         assert!(!t.get(3).unwrap().is_invisible());
+    }
+
+    #[test]
+    fn a_withheld_actor_is_not_drawn_until_it_is_released() {
+        let mut t = EntityTable::default();
+        t.upsert(&ent(1, 0.0));
+        assert!(t.set_withheld(&HashSet::from([1])));
+        assert!(t.get(1).unwrap().is_invisible());
+        assert!(!t.set_withheld(&HashSet::from([1])));
+        assert!(t.set_withheld(&HashSet::new()));
+        assert!(!t.get(1).unwrap().is_invisible());
     }
 }
