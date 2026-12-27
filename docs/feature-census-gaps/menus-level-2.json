@@ -192,11 +192,15 @@
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): reference offers Manual only; persistence of a saved order not observed",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "menus-level-2: Job ability group child list: the sort key opens Manual Sort"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   },
   {
    "family": "menus-level-2",

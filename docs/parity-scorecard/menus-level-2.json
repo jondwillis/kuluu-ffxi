@@ -906,6 +906,16 @@
    "bead": "kuluu-next-zdd.142",
    "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
    "identity": "d433-w199-ec633e95d"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Job ability group child list: the sort key opens Manual Sort",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ignores the sort key in the child list",
+   "bead": "kuluu-next-zdd.144",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/so1.jpg",
+   "identity": "november"
   }
  ]
 }
