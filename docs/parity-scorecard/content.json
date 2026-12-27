@@ -3756,10 +3756,10 @@
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the body fixed-pitch at cap 9 px against 11 px, with other line breaks.",
+   "reason": "Kuluu 1507a25b5: face and size match, but the reopened card is about 2 px narrower than the item card, so line 1 ends 'within' instead of 'within this'.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1",
-   "identity": "november"
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-1507a25b5"
   },
   {
    "family": "content",
@@ -3773,12 +3773,11 @@
   {
    "family": "content",
    "scenario": "Battlefield: entry event completes without a cutscene error",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Cutscene error: event 32000 in zone 146 stalled ... animation never finished'; the reference prints no error.",
+   "status": "matched",
+   "reason": "Charming Trio on 561262f8c: three plain entries and one with a 9 s busy wait in the server reply print no cutscene error and enter, as the reference does. e8acf8492 printed the error 2 of 2 with that wait.",
    "bead": "kuluu-next-yxn4.145",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
-   "identity": "b64a-w44-fec83f0f7"
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-561262f8c"
   },
   {
    "family": "content",
@@ -3817,6 +3816,22 @@
    "bead": "kuluu-next-f6s0.27.23.13",
    "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
    "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator (event 2007) report state: greeting, Report row first and default, header count, type menu with None of the above, end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json section adoulin-task-delegator-report; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin exchange further pages: Forri-Porri second material page, equipment area list and Kamihr item pages; Ornery Dhole stone exchange information row and rates (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json sections adoulin-forri-pages, adoulin-dhole-augmentation; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
   }
  ]
 }

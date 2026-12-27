@@ -12058,6 +12058,54 @@
    "bead": "kuluu-next-fk50.214",
    "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a5/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Closed Bastokan Consulate door leaf in Northern San d'Oria (231): drawn",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the closed wooden double door; Kuluu draws an empty doorway.",
+   "bead": "kuluu-next-fk50.216",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case consulate-door; artifacts/survey-b64a-w48/sa_back21b_*.png, sa_door_*.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior after walking out of the Bastokan Consulate (231): position of the swap back to the shell",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu restores the shell about 17 yalms from the door; the reference keeps the interior beyond 30 yalms.",
+   "bead": "kuluu-next-fk50.217",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case subarea-walk-out; artifacts/survey-b64a-w48/sa_open21_*.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Undeclared placeholder shell link (Port Bastok 236, link 315): drawn geometry and walk-through contact",
+   "status": "matched",
+   "reason": "Neither client draws the placeholder shell and both walk through it on the same line at the same floor height.",
+   "bead": "kuluu-next-7r2t",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case undeclared-shell-236; artifacts/survey-b64a-w48/ph_*.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own GM-hidden character: translucent colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both translucent; Kuluu draws the legs light olive where the reference keeps them dark.",
+   "bead": "kuluu-next-fk50.218",
+   "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
+   "status": "matched",
+   "reason": "2026-12-27 paired, --timing: tiger, morbol and fenrir idle loops play on own and remote mounts in both; periods within 7% (2.02/2.02, 1.95/2.08, 1.50/1.56 s).",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/mount/",
+   "identity": "november"
   }
  ]
 }
