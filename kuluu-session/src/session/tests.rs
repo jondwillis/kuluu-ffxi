@@ -5077,6 +5077,87 @@ fn battle2_single_result_body() -> Vec<u8> {
     w.into_bytes()
 }
 
+/// Three targets: a hit with two results, a resist with an add-effect block, and one without a
+/// result.
+#[test]
+fn battle2_targets_carry_the_first_result_of_each() {
+    const ACTOR: u32 = 0xCAFE;
+    fn write_result(w: &mut BattleBitWriter, resolution: u64, value: u64, added_effect: bool) {
+        let (kind, animation, info, hit_distortion, knockback) = (0, 987, 4, 2, 1);
+        for (field, bits) in [
+            (resolution, 3),
+            (kind, 2),
+            (animation, 12),
+            (info, 5),
+            (hit_distortion, 2),
+            (knockback, 3),
+            (value, 17),
+            (0, 10),
+            (0, 31),
+        ] {
+            w.write(field, bits);
+        }
+        w.write(u64::from(added_effect), 1);
+        if added_effect {
+            for bits in [6, 4, 17, 10] {
+                w.write(1, bits);
+            }
+        }
+        w.write(0, 1);
+    }
+    let body = |targets: &[(u32, &[(u64, u64, bool)])]| {
+        let mut w = BattleBitWriter::new(8);
+        w.write(u64::from(ACTOR), 32);
+        w.write(targets.len() as u64, 6);
+        for bits in [4, 4, 32, 32] {
+            w.write(0, bits);
+        }
+        for (target, results) in targets {
+            w.write(u64::from(*target), 32);
+            w.write(results.len() as u64, 4);
+            for (resolution, value, added_effect) in *results {
+                write_result(&mut w, *resolution, *value, *added_effect);
+            }
+        }
+        w.into_bytes()
+    };
+    let hit: (u32, &[_]) = (1, &[(0, 100, false), (1, 7, false)]);
+    let first_of = |target_id, resolution, value| kuluu_snapshot::ActionTargetResult {
+        target_id,
+        resolution,
+        info: 4,
+        hit_distortion: 2,
+        value,
+    };
+    let (actor_id, targets) =
+        decode_battle2_targets(&body(&[hit, (2, &[(1, 50, true)]), (3, &[])])).unwrap();
+    assert_eq!(actor_id, ACTOR);
+    assert_eq!(
+        targets,
+        [
+            first_of(1, 0, 100),
+            first_of(2, 1, 50),
+            kuluu_snapshot::ActionTargetResult {
+                target_id: 3,
+                ..Default::default()
+            },
+        ]
+    );
+    let sent = crate::wire_translate::event_to_viewer_event(AgentEvent::ActionTargets {
+        actor_id,
+        targets: targets.clone(),
+    });
+    assert!(matches!(
+        sent,
+        Some(kuluu_snapshot::ViewerEvent::ActionTargets { actor_id: ACTOR, targets: sent })
+            if sent == targets
+    ));
+    assert_eq!(decode_battle2_targets(&body(&[hit])), None);
+    let ids: Vec<u32> = (1..=18).collect();
+    let (_, all) = decode_battle2_targets(&battle2_body(ACTOR, &ids)).unwrap();
+    assert!(all.iter().map(|t| t.target_id).eq(ids), "18 targets");
+}
+
 #[test]
 fn battle2_basic_attack_reports_resolution_and_swing_animation() {
     let h = decode_battle2_header(&battle2_single_result_body()).unwrap();

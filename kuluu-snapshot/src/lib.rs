@@ -5119,6 +5119,18 @@ pub struct ResultReaction {
     pub spikes_kind: u8,
 }
 
+/// One target of an area action's 0x028 with its first result. A target without a result reads 0
+/// in every field.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActionTargetResult {
+    pub target_id: u32,
+    /// The bits that `ActionStarted.first_resolution` holds for the first target.
+    pub resolution: u8,
+    pub info: u8,
+    pub hit_distortion: u8,
+    pub value: u32,
+}
+
 /// The wire content of an s2c 0x017 kind 0x0C prompt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GmTellPrompt {
@@ -5522,6 +5534,13 @@ pub enum ViewerEvent {
         id: u32,
         pos: Vec3,
         heading: u8,
+    },
+
+    /// Every target of one 0x028 in packet order, the first included, sent only for an action
+    /// with more than one. It precedes the `ActionStarted` of the same 0x028.
+    ActionTargets {
+        actor_id: u32,
+        targets: Vec<ActionTargetResult>,
     },
 }
 
@@ -7792,6 +7811,34 @@ pub struct Voyage {
 #[cfg(test)]
 mod preparation_receipt_tests {
     use super::*;
+
+    #[test]
+    fn an_area_actions_targets_roundtrip_after_every_older_event() {
+        let result = ActionTargetResult {
+            target_id: 0x0100_4001,
+            resolution: 1,
+            info: 4,
+            hit_distortion: 2,
+            value: 131_071,
+        };
+        let event = ViewerEvent::ActionTargets {
+            actor_id: 3,
+            targets: vec![ActionTargetResult::default(), result],
+        };
+        let encoded = postcard::to_allocvec(&event).unwrap();
+        let decoded: ViewerEvent = postcard::from_bytes(&encoded).unwrap();
+        assert!(matches!(
+            decoded,
+            ViewerEvent::ActionTargets { actor_id: 3, targets } if targets[1] == result
+        ));
+        let placed = postcard::to_allocvec(&ViewerEvent::EventActorPlaced {
+            id: 1,
+            pos: Vec3::default(),
+            heading: 0,
+        })
+        .unwrap();
+        assert_eq!(encoded[0], placed[0] + 1);
+    }
 
     #[test]
     fn complete_action_values_roundtrip_in_the_current_binary_wire_format() {

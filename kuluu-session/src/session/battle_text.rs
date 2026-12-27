@@ -304,6 +304,7 @@ pub(super) fn decode_battle_message_lines(
     }]
 }
 
+#[derive(Clone)]
 pub(super) struct BattleBitReader<'a> {
     data: &'a [u8],
     pub(super) pos: usize,
@@ -476,6 +477,44 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
         animation: first.map(|(_, animation, _)| animation),
         first_outcome: first.map(|(_, _, outcome)| outcome),
     })
+}
+
+/// Every target of an s2c 0x028 with its first result, in packet order, or `None` for an action
+/// on one target. The packet's 6-bit target count is the only cap. A target whose results are cut
+/// off is left out with the ones after it.
+pub(super) fn decode_battle2_targets(
+    data: &[u8],
+) -> Option<(u32, Vec<kuluu_snapshot::ActionTargetResult>)> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let target_count = br.read(6)?;
+    let _res_sum = br.read(4)?;
+    let _cmd_no = br.read(4)?;
+    let _cmd_arg = br.read(32)?;
+    let _info = br.read(32)?;
+    let mut target = || {
+        let mut target = kuluu_snapshot::ActionTargetResult {
+            target_id: br.read(32)? as u32,
+            ..Default::default()
+        };
+        let results = br.read(4)?;
+        if results > 0 {
+            let mut first = br.clone();
+            target.resolution = first.read(3)? as u8;
+            let _kind = first.read(2)?;
+            let _animation = first.read(12)?;
+            target.info = first.read(5)? as u8;
+            target.hit_distortion = first.read(2)? as u8;
+            let _knockback = first.read(3)?;
+            target.value = first.read(17)? as u32;
+        }
+        for _ in 0..results {
+            skip_battle2_result(&mut br)?;
+        }
+        Some(target)
+    };
+    let targets: Vec<_> = (0..target_count).map_while(|_| target()).collect();
+    (targets.len() > 1).then_some((actor_id, targets))
 }
 
 /// Targets and results per target that the 0x028 walks read, at most.

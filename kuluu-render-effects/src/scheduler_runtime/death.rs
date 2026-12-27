@@ -315,6 +315,7 @@ mod tests {
                         target_id: None,
                         executor,
                         action_result: ActionResultFields::default(),
+                        area: super::super::AreaRequest::default(),
                         blocks_swings: false,
                     },
                 ));
@@ -337,6 +338,7 @@ mod tests {
                     target_id: None,
                     executor: CompletionExecutor::ItemTasks,
                     action_result: ActionResultFields::default(),
+                    area: super::super::AreaRequest::default(),
                     blocks_swings: false,
                 },
             ));

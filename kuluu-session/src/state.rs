@@ -3031,6 +3031,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ActionTargets { .. }
             | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(..)
             | AgentEvent::CombatPopups { .. }
@@ -4313,6 +4314,12 @@ pub enum AgentEvent {
         actor_id: u32,
         target_id: u32,
         swings: Vec<kuluu_snapshot::FollowUpSwing>,
+    },
+
+    /// Every target of one s2c 0x028 with its first result, for an action with more than one.
+    ActionTargets {
+        actor_id: u32,
+        targets: Vec<kuluu_snapshot::ActionTargetResult>,
     },
 
     /// The add-effect and spikes kinds of every result on the primary target of one

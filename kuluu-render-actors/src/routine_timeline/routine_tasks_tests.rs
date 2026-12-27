@@ -81,8 +81,11 @@ fn graph(routines: &[([u8; 4], Vec<TimedStage>)]) -> RoutineTasks {
     RoutineTasks::from_main(&RoutineLookup::new().with_dat(&schedulers)).expect("graph")
 }
 
-fn ids(stages: Vec<TimedStage>) -> Vec<[u8; 4]> {
-    stages.into_iter().map(|stage| stage.stage.id).collect()
+fn ids(stages: Vec<(TimedStage, u8)>) -> Vec<[u8; 4]> {
+    stages
+        .into_iter()
+        .map(|(stage, _)| stage.stage.id)
+        .collect()
 }
 
 fn holds(tasks: &RoutineTasks, name: &[u8; 4]) -> usize {

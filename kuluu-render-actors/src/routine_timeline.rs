@@ -11,6 +11,7 @@ use kuluu_render_core::lcg::lcg_next;
 use kuluu_render_core::vana_time::VanaClock;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
+mod action_targets;
 pub mod census;
 mod clock_gate;
 #[cfg(test)]
@@ -22,7 +23,9 @@ mod paced_clock;
 mod proxy_scope;
 pub mod routine_tasks;
 
-use clock_gate::{clock_ticks, HeldPass, RoutineBody};
+use action_targets::TargetCursor;
+pub use action_targets::{ActionTargetEntry, ActionTargets};
+use clock_gate::{clock_ticks, CompiledStage, HeldPass, RoutineBody};
 use control_flow::{Branches, Guard};
 pub use paced_clock::{
     advance_routine_clock, routine_delta_secs, BaselineRoutineClockPlugin, PacedRoutineClock,
@@ -471,6 +474,9 @@ pub struct ActiveScheduler {
     /// (see [`ActionResultFields`]). Empty for every other routine.
     action_result: ActionResultFields,
 
+    /// The targets of an area action. Empty for a routine with one target.
+    targets: ActionTargets,
+
     /// True when the routine was compiled with [`MotionStages::Suppress`]: the pose selector owns
     /// the actor's motion while it runs, so a routine it names plays its effects only.
     motion_suppressed: bool,
@@ -557,6 +563,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             no_action_request: false,
             action_result: ActionResultFields::default(),
+            targets: ActionTargets::default(),
             motion_suppressed: false,
             event_motions_superseded: false,
             assets: None,
@@ -587,7 +594,25 @@ impl ActiveScheduler {
         name: &[u8; 4],
         action_result: ActionResultFields,
     ) -> Option<Self> {
-        Self::compile(lookup, name, MotionStages::Play, None, false, action_result)
+        Self::from_area_action_routine(lookup, name, action_result, ActionTargets::default())
+    }
+
+    /// [`Self::from_action_routine`] for an action on `targets`.
+    pub fn from_area_action_routine(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        action_result: ActionResultFields,
+        targets: ActionTargets,
+    ) -> Option<Self> {
+        Self::compile(
+            lookup,
+            name,
+            MotionStages::Play,
+            None,
+            false,
+            action_result,
+            targets,
+        )
     }
 
     /// [`Self::from_routine`] for a routine that runs with no action request, as s2c 0x038
@@ -601,6 +626,7 @@ impl ActiveScheduler {
             None,
             true,
             ActionResultFields::default(),
+            ActionTargets::default(),
         )?;
         active.no_action_request = true;
         Some(active)
@@ -651,6 +677,7 @@ impl ActiveScheduler {
             branches,
             calls,
             gates,
+            ..
         } = body.with_stages(compiled);
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
@@ -672,6 +699,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             no_action_request: false,
             action_result: ActionResultFields::default(),
+            targets: ActionTargets::default(),
             motion_suppressed: true,
             event_motions_superseded: false,
             assets: None,
@@ -696,6 +724,7 @@ impl ActiveScheduler {
             caster,
             false,
             ActionResultFields::default(),
+            ActionTargets::default(),
         )
     }
 
@@ -706,6 +735,7 @@ impl ActiveScheduler {
         caster: Option<&RoutineLookup>,
         inline_switches: bool,
         action_result: ActionResultFields,
+        mut targets: ActionTargets,
     ) -> Option<Self> {
         lookup.get(name)?;
         let mut body = RoutineBody::default();
@@ -721,6 +751,9 @@ impl ActiveScheduler {
             },
             path: Vec::new(),
             scope: ProxyScope::default(),
+            cursor: targets.cursor(),
+            steps: &mut targets.steps,
+            target: 0,
             branches: &mut body.branches,
             out: &mut compiled,
             calls: &mut body.calls,
@@ -729,10 +762,12 @@ impl ActiveScheduler {
         .inline(name, 0, 0, &[]);
         let RoutineBody {
             stages,
+            stage_targets,
             branches,
             calls,
             gates,
         } = body.with_stages(compiled);
+        targets.of_stage = stage_targets;
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -753,6 +788,7 @@ impl ActiveScheduler {
             flinch_suppressed: false,
             no_action_request: false,
             action_result,
+            targets,
             motion_suppressed: motion == MotionStages::Suppress,
             event_motions_superseded: false,
             assets: None,
@@ -767,7 +803,12 @@ impl ActiveScheduler {
     /// An item completion `main` run by [`Self::task_graph`]. Its Motion stages play on their
     /// authored clock (docs/item-use-blocking-observations.json `item_motion_contract`).
     pub fn item_completion(lookup: &RoutineLookup) -> Option<Self> {
-        let mut active = Self::task_graph(lookup)?;
+        Self::area_item_completion(lookup, ActionTargets::default())
+    }
+
+    /// [`Self::item_completion`] for an item used on `targets`.
+    pub fn area_item_completion(lookup: &RoutineLookup, targets: ActionTargets) -> Option<Self> {
+        let mut active = Self::area_task_graph(lookup, targets)?;
         active.item_motion = active.tasks.is_some();
         Some(active)
     }
@@ -776,14 +817,25 @@ impl ActiveScheduler {
     /// callers (see [`routine_tasks`]). Falls back to the flatten when the graph needs a feature
     /// the task executor does not model.
     pub fn task_graph(lookup: &RoutineLookup) -> Option<Self> {
+        Self::area_task_graph(lookup, ActionTargets::default())
+    }
+
+    /// [`Self::task_graph`] for an action on `targets`.
+    pub fn area_task_graph(lookup: &RoutineLookup, targets: ActionTargets) -> Option<Self> {
         let Some(tasks) = routine_tasks::RoutineTasks::from_main(lookup) else {
-            return Self::from_routine(lookup, b"main");
+            return Self::from_area_action_routine(
+                lookup,
+                b"main",
+                ActionResultFields::default(),
+                targets,
+            );
         };
         let mut active = Self::from_scheduler(&Scheduler {
             name: *b"main",
             stages: Vec::new(),
         });
-        active.tasks = Some(tasks);
+        active.tasks = Some(tasks.on_targets(targets.cursor()));
+        active.targets = targets;
         Some(active)
     }
 
@@ -809,9 +861,12 @@ impl ActiveScheduler {
         let frame = self.current_frame();
         dispatched
             .into_iter()
-            .map(|mut stage| {
+            .map(|(mut stage, target)| {
                 stage.frame = frame;
                 self.stages.push(stage);
+                if !self.targets.is_empty() {
+                    self.targets.of_stage.push(target);
+                }
                 self.cursor = self.stages.len();
                 (self.stages.len() - 1, stage)
             })
@@ -941,7 +996,7 @@ impl ActiveScheduler {
     pub fn condition_reader(&self) -> ConditionReader {
         ConditionReader {
             no_action_request: self.no_action_request,
-            action_result: self.action_result,
+            action_result: self.current_result(),
         }
     }
 
@@ -1463,7 +1518,11 @@ impl ActiveSchedulers {
     pub fn routine_flinch_suppressed(&self, instance: u64) -> bool {
         self.routines
             .iter()
-            .any(|r| r.instance == instance && r.flinch_suppressed)
+            .filter(|r| r.instance == instance)
+            .any(|r| {
+                r.flinch_suppressed
+                    || !r.targets.is_empty() && r.current_result().hit_distortion == Some(0)
+            })
     }
 
     pub fn runs_instance(&self, instance: u64) -> bool {
@@ -1731,8 +1790,8 @@ pub fn tick_active_schedulers(
                         stage_slot,
                     },
                     actor: entity,
-                    target: sched.target,
-                    stage,
+                    target: sched.stage_target(stage_slot),
+                    stage: sched.sent_stage(stage),
                     scheduler: scheduler_name,
                 });
             }
@@ -1800,8 +1859,8 @@ fn dispatch_due_stages(
                 stage_slot: sched.cursor,
             },
             actor: entity,
-            target: sched.target,
-            stage: next,
+            target: sched.stage_target(sched.cursor),
+            stage: sched.sent_stage(next),
             scheduler: sched.name,
         });
         sched.cursor += 1;
@@ -1983,7 +2042,7 @@ fn compile_root(
     name: &[u8; 4],
     motion: MotionStages,
     body: &mut RoutineBody,
-    out: &mut Vec<(TimedStage, Vec<Guard>)>,
+    out: &mut Vec<CompiledStage>,
 ) {
     let scope = ProxyScope::of_call(body.calls.len() as u32);
     RoutineCompiler {
@@ -1994,6 +2053,9 @@ fn compile_root(
         fields: DecidableFields::MODEL,
         path: Vec::new(),
         scope,
+        cursor: TargetCursor::default(),
+        steps: &mut Vec::new(),
+        target: 0,
         branches: &mut body.branches,
         out,
         calls: &mut body.calls,
@@ -2042,8 +2104,13 @@ struct RoutineCompiler<'a, 'd> {
     path: Vec<[u8; 4]>,
     /// The scope of the routine that is being inlined.
     scope: ProxyScope,
+    /// The action's target cursor, and the frames at which it stepped.
+    cursor: TargetCursor,
+    steps: &'a mut Vec<(u32, usize)>,
+    /// The target index of the routine that is being inlined.
+    target: u8,
     branches: &'a mut Branches,
-    out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
+    out: &'a mut Vec<CompiledStage>,
     calls: &'a mut Vec<RoutineCall>,
     gates: &'a mut Vec<HeldPass>,
 }
@@ -2062,6 +2129,9 @@ impl RoutineCompiler<'_, '_> {
             fields: self.fields,
             path: self.path.clone(),
             scope: self.scope,
+            cursor: self.cursor.clone(),
+            steps: &mut Vec::new(),
+            target: self.target,
             branches: &mut body.branches,
             out: &mut compiled,
             calls: &mut body.calls,
@@ -2077,6 +2147,49 @@ impl RoutineCompiler<'_, '_> {
         let call = (self.calls.len() + self.path.len()) as u32;
         let child = self.scope.of_child(link, call);
         std::mem::replace(&mut self.scope, child)
+    }
+
+    /// The stages of a routine in dispatch order, each with its target. The stages of a target
+    /// block repeat for each target, one block length apart. The whole block runs here, before
+    /// any routine it starts: the shipped blocks step to their last target before such a
+    /// routine reaches a block of its own. A block without a label starts at the first stage.
+    fn run_target_block(
+        &mut self,
+        stages: impl Iterator<Item = TimedStage>,
+    ) -> Vec<(TimedStage, u8)> {
+        let mut out: Vec<(TimedStage, u8)> = Vec::new();
+        let mut label = None;
+        let mut target = self.target;
+        let mut shift = 0;
+        for mut timed in stages {
+            timed.frame += shift;
+            match timed.stage.kind {
+                StageKind::TargetLoopLabel => label = Some(out.len()),
+                StageKind::TargetLoopNext => {
+                    let first = label.map_or(0, |label| label + 1);
+                    let block: Vec<_> = out[first..].iter().map(|(t, _)| *t).collect();
+                    let start = label.map_or(0, |label: usize| out[label].0.frame);
+                    let length = timed.frame - start;
+                    let mut passed = 0;
+                    loop {
+                        let next = self.cursor.advance();
+                        self.steps.push((timed.frame, self.cursor.at()));
+                        let Some(next) = next else { break };
+                        target = next;
+                        passed += length;
+                        out.extend(block.iter().map(|t| {
+                            let frame = t.frame + passed;
+                            (TimedStage { frame, ..*t }, target)
+                        }));
+                        timed.frame += length;
+                        shift += length;
+                    }
+                }
+                _ => {}
+            }
+            out.push((timed, target));
+        }
+        out
     }
 
     // Inlines `name` at `base_frame` into one timeline. Every stage carries the guards of the
@@ -2120,18 +2233,34 @@ impl RoutineCompiler<'_, '_> {
         self.path.push(*name);
         let mut end_frame = base_frame;
         let mut waits_end_frame = base_frame;
-        let stages = selected_stages(routine).map(|t| TimedStage {
+        let caller_target = self.target;
+        let place = |t: TimedStage| TimedStage {
             frame: base_frame + t.frame.saturating_sub(birth_ticks),
             stage: t.stage,
-        });
-        let items = if routine.has_control_flow() {
-            self.branches.parse_within(stages, outer)
+        };
+        // No shipped routine has both control flow and a target block.
+        let items: Vec<CompiledStage> = if routine.has_control_flow() {
+            let stages = selected_stages(routine).copied().map(place);
+            self.branches
+                .parse_within(stages, outer)
+                .into_iter()
+                .map(|(t, guards)| (t, guards, caller_target))
+                .collect()
         } else {
-            stages.map(|t| (t, outer.to_vec())).collect()
+            let first_step = self.steps.len();
+            let stages = self.run_target_block(selected_stages(routine).copied());
+            for (frame, _) in &mut self.steps[first_step..] {
+                *frame = base_frame + frame.saturating_sub(birth_ticks);
+            }
+            stages
+                .into_iter()
+                .map(|(t, target)| (place(t), outer.to_vec(), target))
+                .collect()
         };
         // Frames a 0x3C link holds this routine. Every later record waits for it.
         let mut hold = 0;
-        for (mut timed, guards) in items {
+        for (mut timed, guards, target) in items {
+            self.target = target;
             timed.frame += hold;
             self.scope.stamp(&mut timed.stage);
             end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
@@ -2170,10 +2299,10 @@ impl RoutineCompiler<'_, '_> {
                                 && timed.stage.raw_type != START_SUBROUTINE_OPCODE
                                 && !self.fields.decides(child) =>
                         {
-                            self.out.push((timed, guards))
+                            self.out.push((timed, guards, target))
                         }
                         None if timed.stage.id == DADA_IMPACT_MARKER => {
-                            self.out.push((timed, guards))
+                            self.out.push((timed, guards, target))
                         }
                         _ => {
                             let birth = if timed.stage.kind == StageKind::SubRoutine
@@ -2190,7 +2319,7 @@ impl RoutineCompiler<'_, '_> {
                     }
                 }
                 StageKind::Motion if self.motion == MotionStages::Suppress => {}
-                _ => self.out.push((timed, guards)),
+                _ => self.out.push((timed, guards, target)),
             }
         }
         self.calls.push(RoutineCall {
@@ -2201,6 +2330,7 @@ impl RoutineCompiler<'_, '_> {
             waits_end_frame,
             guards: outer.to_vec(),
         });
+        self.target = caller_target;
         self.path.pop();
     }
 }

@@ -1418,8 +1418,8 @@ pub enum StageKind {
     /// [`StageKind::TargetLoopLabel`] before it, rewinding the routine clock by the skipped
     /// delays. When every target is done, the routine continues past the stage. With one
     /// target the block runs once, so the stage changes nothing. Effect DAT 3431 `main`
-    /// wraps its `tgt0` call this way. Kuluu's action dispatch carries one target, so it
-    /// plays the block once; replaying it per target of an area action is not modelled.
+    /// wraps its `tgt0` call this way.
+    /// Evidence: docs/action-target-loop-implement-d433-w204-20261227.json.
     TargetLoopNext,
 
     /// 0x5F - StopRoutine: stop the running routine named by `id` (research/xim

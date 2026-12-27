@@ -2,12 +2,17 @@ use super::*;
 use crate::particle_sim::position_proxy::{
     dispatch_position_proxy_stages, release_position_proxies, PositionProxies,
 };
-use crate::scheduler_runtime::{ActionTarget, RoutineStageIdentity};
+use crate::scheduler_runtime::{
+    ActionTarget, ActionTargetEntry, ActionTargets, ActiveScheduler, ActiveSchedulers,
+    RoutineLookup, RoutineStageIdentity,
+};
 use bevy::ecs::system::RunSystemOnce;
 use ffxi_dat::particle_gen::{attach_mode, AssociationFollow, AttachType};
+use ffxi_dat::scheduler::Scheduler;
 
 const ON_CASTER: [u8; 4] = *b"gcas";
 const ON_TARGET: [u8; 4] = *b"gtar";
+const ROUTINE: u64 = 7;
 const PROXIED_CALL: u32 = 1;
 const SIBLING_CALL: u32 = 2;
 const CASTER_START: Vec3 = Vec3::new(4.0, 1.0, -2.0);
@@ -83,7 +88,7 @@ impl Scene {
         stage.stage.routine_call = call;
         self.app.world_mut().write_message(SchedulerStageEvent {
             identity: RoutineStageIdentity {
-                routine_instance: 7,
+                routine_instance: ROUTINE,
                 stage_slot: 0,
             },
             actor: self.caster,
@@ -304,6 +309,55 @@ fn a_target_proxy_of_a_self_cast_stays_apart_from_the_caster() {
         live_anchors(ON_CASTER)[1],
         "the caster",
     );
+}
+
+/// Two targets of one area action: each routine call has a proxy and a generator of its own.
+#[test]
+fn each_target_of_an_area_action_has_its_own_proxy() {
+    let mut scene = Scene::new();
+    let first = scene.target;
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let apart = TARGET_START + Vec3::new(0.0, 0.0, 20.0);
+    let second = spawn_turned_actor(&mut scene.app, &skeleton, &pose, apart, Quat::IDENTITY);
+    let entry = |entity| ActionTargetEntry {
+        entity: Some(entity),
+        ..Default::default()
+    };
+    let mut routine = ActiveScheduler::from_area_action_routine(
+        &RoutineLookup::new().with_dat(&[Scheduler {
+            name: *b"main",
+            stages: Vec::new(),
+        }]),
+        b"main",
+        Default::default(),
+        ActionTargets::new(vec![entry(first), entry(second)]),
+    )
+    .unwrap();
+    routine.instance = ROUTINE;
+    let mut running = ActiveSchedulers::one(ActiveScheduler::from_scheduler(&Scheduler {
+        name: *b"main",
+        stages: Vec::new(),
+    }));
+    running.routines = vec![routine];
+    let caster = scene.caster;
+    scene.app.world_mut().entity_mut(caster).insert(running);
+    for (target, call) in [(first, PROXIED_CALL), (second, SIBLING_CALL)] {
+        scene.target = target;
+        let frozen = StageKind::PositionProxy {
+            side: ProxySide::Target,
+            follows_position: FROZEN,
+        };
+        scene.fire(frozen, NO_LOCAL_DIR, call);
+        scene.fire(StageKind::Particle, ON_TARGET, call);
+    }
+    scene.app.update();
+    let start = [PROXIED_CALL, SIBLING_CALL].map(|call| scene.anchor(ON_TARGET, call));
+    assert!((start[1].0 - start[0].0).distance(apart - TARGET_START) < TOLERANCE);
+    assert_eq!(scene.proxies(), 2);
+    scene.move_and_turn();
+    let after = [PROXIED_CALL, SIBLING_CALL].map(|call| scene.anchor(ON_TARGET, call));
+    assert_eq!(after, start, "both proxies stand still");
 }
 
 /// Curaga: `sub0` opens with a 0x16 and starts seven generators, `tgt0` starts seven on the real
