@@ -279,6 +279,8 @@ def compare(kuluu, reference, actor=None):
         lines.append("    pc   op  reference_s  kuluu_s  kuluu-reference")
         lines.extend(f"{r['pc']:6} 0x{r['op']:02X} {r['reference_s']:11.3f} {r['kuluu_s']:8.3f} {r['diff_s']:+8.3f}"
                      for r in rows)
+        lines.append("a reference row starts at the end of the frame that reached the pc, a Kuluu row when the opcode ran:")
+        lines.append("after a yield the reference row is one frame long and the Kuluu row is 0; sum such rows before you compare")
         lines.append("per opcode: rows, summed kuluu-reference")
         lines.extend(f"  0x{op:02X} {count:4} {diff:+8.3f}" for op, (count, diff) in by_opcode(rows).items())
     if not lines:
