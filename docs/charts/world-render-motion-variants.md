@@ -95,7 +95,8 @@ Name selection has no model check. Any actor with variant 2 gets the same names 
 | walk | `ark` |
 | run | `shr` |
 
-These replace the normal, battle and chocobo names while the variant is 2.
+While the variant is 2 these replace whatever names the same routine would pick, the chocobo idle `chi` included.
+An engaged pose chosen outside this routine is not covered here.
 On model load the client copies idle, walk and run to the actor (0x1008A2F0).
 The actor starts with `idl`, `wlk`, `run` and `tbl` (0x100C5D60).
 The idle then alternates (0x1008DA00): every 600 to 1199 ticks a coin flip picks `dft` or `df1`.
