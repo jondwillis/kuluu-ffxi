@@ -2650,7 +2650,10 @@
       "kind": "event-overlay",
       "census_gaps": [
         "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
-        "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
+        "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+        "Adventuring Fellow: battle submenus for combat signals and weapon skills (rows, defaults, update options and return to the top menu)",
+        "Adventuring Fellow: quests submenu, chat topics and the lost key item row at the Rendezvous Point",
+        "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options"
       ],
       "owner_bead": "kuluu-next-f6s0.27.15",
       "zone": {
@@ -2670,7 +2673,7 @@
       "events": {
         "trigger": "Without a preset: 779, 780, 781 on successive Talks by the same player with all-zero parameters. With synS set: the preset event.",
         "params": "p7 bits 0..3 name index, bits 4..6 race, bits 10..13 personality; p0 compared with zone ids; p1 and p2 hide masks (undecoded). Presets in presets.",
-        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1). With rpScen 1..8 the reply is keyed on option & 0xFF instead: 7 with a nonzero high word (0x01000007, 0x05000007) gives p6 = level word; 10 gives p2 0x38 (styles); 11 gives p2 0xFC00 (headwear); 8, 12, 2, 3 and 13 get no reply unless rpEcho is 1. Every reply repeats the Talk p1, p4 and p7."
+        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1). With rpScen 1..8 the reply is keyed on option & 0xFF instead: 7 with a nonzero high word (0x01000007, 0x05000007) gives p6 = level word; 10 gives p2 0x38 (styles); 11 gives p2 0xFC00 (headwear); 6 gets a reply only with rpQuest 1..14 (p2 = quest topic) or rpEmpty 1 (p3 = 1, Emptiness entry lines); 8, 12, 2, 3 and 13 get no reply unless rpEcho is 1. Combat signals (9, then row<<8|1) and weapon skills (0x10, 0x110) read no reply parameter. With rpZone 1 the Talk p0 is the zone id. Every reply repeats the Talk p1, p4 and p7."
       },
       "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them. Extended 2026-12-01 (survey-485f-h3) with parameter presets and an event-update reply. Text ROM/25/40.DAT SHA256 dda11dcc09f75c4ec9b5ed6f8a5db53a3324796bcad1873d11e9c57780ad9820. Reference 779 shows the Call for <name> prompt and Kuluu 779 is silent at zero parameters (kuluu-next-f6s0.27.15, survey-c8a2-ww); the presets set race, name and personality bits.",
       "staging": {
@@ -2955,6 +2958,7 @@
           }
         ]
       },
+      "menu_notes": "Static walk of event 779 with the pinned widths (kuluu-next-f6s0.27.15.3, survey-b64a-w19); unobserved. Let's chat prints nothing when p0 is 0 and the client's random draw is 0, else needs no update; p0 = zone id (50, 231, 236, 238, 243) gives all four topics. The quests row sends 6 and prints one line; no event of zone 231 block 225 references query 13949. The item row reads p4 bit 0 (set: already-given line, no update) else sends 4 and hides the row when the reply p2 is 0.",
       "probe_variant": "Hide masks p1 and p2 and the p0 zone-id comparison are undecoded; the preset p7 words follow the survey bit layout (name 0..3, race 4..6, personality 10..13) and are unverified. Whether the combat-style row also needs an update reply is unknown (synUA 1 answers every update).",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-779-781",
@@ -2962,6 +2966,7 @@
         "!exec player:setLocalVar('synU',1)  (default; the overlay answers update menu 7 with level 30, style 2: expect 13671..13682 wording; synU 2 and 3 vary)",
         "Choose Combat styles (query 13645) and Appearances (13951, 13965); if the client stalls after a pick, set !exec player:setLocalVar('synUA',1)",
         "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply",
+        "Chat and quests: !exec player:setLocalVar('rpScen',1) and ('rpZone',1) before Talk. Quests: ('rpQuest',1) to 14 picks a topic; ('rpEmpty',1) gives the Emptiness entry lines and c2s 15. Set the unused one to 0.",
         "Scenario mode (one hold stages every branch): !exec player:setLocalVar('rpScen',1) then Talk; rpScen 2..8 are presets 2..8 of presets.scenario. rpScen 0 restores the single-reply behaviour.",
         "Hold steps: Talk, Yes; Battle -> level and style (twice, c2s 0x01000007 then 0x05000007); Appearances -> Combat styles (c2s 10, hides 3 styles), pick one (c2s 514); Headwear (c2s 11), change (4099 for none) and keep; Fashion (c2s 12) Body (269), None (1293), 'not sure'. Capture c2s 0x05B options for the order.",
         "If the client stalls after a pick or a submenu opens with no rows: !exec player:setLocalVar('rpEcho',1) answers every other option with the Talk parameters. synU0..synU7 (nonzero) override the reply parameters; synU2 overrides the style and headwear masks."
@@ -32056,6 +32061,100 @@
       "trial_commands": [
         "!exec player:setLocalVar('synBrenner', 1)",
         "!exec player:setLocalVar('synBrenner', 0)"
+      ]
+    },
+    {
+      "id": "promyvion-fellow-talk-53-58",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.15.3",
+      "zone": {
+        "id": 18,
+        "name": "Promyvion-Dem"
+      },
+      "actors": [
+        {
+          "id": 16851305,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16851311,
+          "name": "(blank)",
+          "script": "blank"
+        },
+        {
+          "id": 16843081,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16843087,
+          "name": "(blank)",
+          "script": "blank"
+        },
+        {
+          "id": 16859510,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16859516,
+          "name": "(blank)",
+          "script": "blank"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Dem/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Dem/npcs/blank.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Holla/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Holla/npcs/blank.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Mea/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Mea/npcs/blank.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Rendezvous Point: event 53 of its own block (a bare END). With rpReveal 1 it also shows the zone's unnamed actor; Talk to that actor starts event rpProm (53..58, default 54).",
+        "params": "p7 = rpWord (default 3089): race, name and personality word. Events 54..58 print two fellow lines, ask query 7324 (Head back?), then query 7361 (Return to the entrance?). End options: 0 on 'Not just yet.', 1 and 2 after 'Yes, we're done.'.",
+        "update": "Event 53 of the unnamed actor sends 0x0A000000; event 54 sends 0 after 'Yes, we're done.'. No reply parameter is read."
+      },
+      "layout_source": "Block 8 (Rendezvous Point, event 53) and block 14 (unnamed actor, events 53..58) of the pinned event files, game 30261102_0: zone 16 ROM3/0/82.DAT SHA256 7d48757dc9127f358e5c65a9ffabfd79992877873ba2fb342ddf282965185888, zone 18 ROM3/0/84.DAT SHA256 7b21d99bd3205c67e783319548efde95b6ffd79bed112f3b46e36057aa687bf8, zone 20 ROM3/0/86.DAT SHA256 473d1379deefa0fe3413d8f4ce1503d02203296ab61d10b9ab42cd05d992621c. Walked statically (survey-b64a-w19); the queries and end options were walked in zone 18 only. Actor ids and positions: vendor/server 73e0151926 data/zones/promyvion_*/npcs.yaml.",
+      "staging": {
+        "zone": 18,
+        "pos": [
+          167.428,
+          0.0,
+          -59.931,
+          190
+        ],
+        "note": "2 yalms from the Dem Rendezvous Point. Holla: !pos 84.995 0.039 96.853 16. Mea: !pos -99.496 0.0 186.042 20."
+      },
+      "limits": "No quest or fellow state. Which actor and event the retail server starts is unknown (inferred: the unnamed actor owns the only Promyvion fellow lines). Whether the moved unnamed actor is drawn or can be targeted is unchecked. The Emptiness entry lines are in the city event 779 (rendezvous-point-talk-779-781, rpEmpty).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trial_commands": [
+        "!pos 167.428 0 -59.931 18, then Talk on the Rendezvous Point: a bare END is expected (no line)",
+        "!exec player:setLocalVar('rpReveal',1), Talk on the Rendezvous Point again, then target index 367 (scripts/reference_target.py --index 367; Holla 335, Mea 380) and Talk",
+        "!exec player:setLocalVar('rpProm',53) for the arrival line; 54..58 for the two menus; ('rpWord',12305) for personality 12"
       ]
     }
   ],

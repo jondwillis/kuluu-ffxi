@@ -14,6 +14,10 @@
 -- headwear and fashion branches. Only the replies the traced script needs are sent. rpEcho 1 also
 -- answers every other option with the Talk parameters. synU0..synU7, when not 0, replace the
 -- reply parameters of the scenario.
+-- Chat and quests (kuluu-next-f6s0.27.15.3), used only with rpScen set: rpZone 1 sends the actor's
+-- zone id as Talk p0, which the Let's chat branch needs. rpQuest 1..14 answers the quests row
+-- (option 6) with p2 = rpQuest, a quest topic. rpEmpty 1 answers it with p3 = 1, the Emptiness
+-- entry lines. The battle submenus read no reply parameter, so they need no selector.
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -55,6 +59,7 @@ local scen = {
 }
 
 -- Event update option & 0xFF values traced in the fellow menu script.
+local OPT_QUESTS = 6 -- quests row; the reply picks the line that follows
 local OPT_BATTLE = 7 -- Battle menu; 0x01000007 and 0x05000007 are the level report
 local OPT_APPEAR = 8 -- Appearances menu
 local OPT_STYLES = 10 -- combat style list, hide mask 0x38 in p2
@@ -96,7 +101,9 @@ entity.onTrigger = function(player, npc)
         local ev = 779
         if special[npc:getID()] then ev = special[npc:getID()] end
         local p = scen[r].p
-        player:startEvent(ev, p[1], p[2], p[3], p[4], p[5], p[6], 0, p[8])
+        local zone = p[1]
+        if player:getLocalVar('rpZone') == 1 then zone = npc:getZoneID() end
+        player:startEvent(ev, zone, p[2], p[3], p[4], p[5], p[6], 0, p[8])
         return
     end
     if player:getLocalVar('synS') == 0 and player:getLocalVar('synE') == 0 then
@@ -119,7 +126,13 @@ local function scenarioReply(player, r, option)
     local level = p[7]
     p[7] = 0
     local send = false
-    if key == OPT_BATTLE then
+    local quest = player:getLocalVar('rpQuest')
+    local emptiness = player:getLocalVar('rpEmpty') == 1
+    if key == OPT_QUESTS then
+        if quest ~= 0 then p[3] = quest end
+        if emptiness then p[4] = 1 end
+        send = echo or quest ~= 0 or emptiness
+    elseif key == OPT_BATTLE then
         -- Plain 7 opens the Battle menu. A nonzero high word is the level report.
         if sub ~= 0 or echo then
             p[7] = level

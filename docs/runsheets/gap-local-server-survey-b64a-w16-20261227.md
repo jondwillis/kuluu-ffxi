@@ -25,14 +25,47 @@ Server data: `vendor/server` HEAD `73e01519`. Every "Expect" line is a predictio
 Acquire once with `--settings harvest-festival-2005-settings`. Event overlays mount from the registry fixtures (unchecked: how many mount together).
 
 ### 1a. Adventuring Fellow, three gaps (`kuluu-next-f6s0.27.15.3`)
-- Fixture `rendezvous-point-talk-779-781`: actor 17723650 in Northern San d'Oria (231).
-  Promyvion talk: actors Dem 16851305 (zone 18, event 53), Holla 16843081 (zone 16), Mea 16859510 (zone 20); research doc ids.
-  Unchecked: no registry overlay exists for those three actors. `!cs 53` in zone 18 with the actor targeted is the first try.
-- Inputs: Talk; page; open the battle menu, then combat signals and weapon skills; open quests and "Let's chat".
-  The fixture has no update reply for the submenus. Extend the fixture first (file edit under its `overlay.file`), as the gap's reachability says.
-  For the lost key item row, set the preset event with the key item bit (`synS` local var).
+
+Updated by survey-b64a-w19 from a static walk of the pinned event DATs. Unvalidated in a client.
+Dialog ids are zone 231 ids for personality 3 (`p7` 3089). `!exec` lines are `!exec player:setLocalVar('<name>', <n>)` from both characters.
+
+Fixture `rendezvous-point-talk-779-781`, actor 17723650, `!pos 108.392 -0.199 -11.292 231`.
+Set `rpScen` 1 and `rpZone` 1 first. Every Talk is: Talk, "Yes.", page two lines, top query 13948.
+The base menu run is proven (`docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json`).
+
+| Step | Inputs from the top menu | Expect | c2s `0x05B` options |
+| --- | --- | --- | --- |
+| F1 | row 3 battle, row 2 "Combat signals." | query 13643, 4 rows, default 0 | 7, 9 |
+| F2 | row 0 (low health), then row 0 "Yes" | 13685, query 13644, 13734 | 7, 9, 257 |
+| F3 | repeat with rows 1 and 2; answer row 1 "Not really." | 13697, 13709 | 1025 (row 1 No), 1281 and 1537 (row 2) |
+| F4 | signals row 3 "Other combat concerns." | 13721, query 13731, 13734 | 1793 (Yes), 2049 (No) |
+| F5 | battle row 4 "Weapons skills." | 14234, query 14244, 2 rows, default 0, 13734 | 7, 16 (No), 272 (Sure) |
+| F6 | row 0 of the battle menu "I've changed my mind." | top query returns | 7 |
+| Q1 | row 2 quests, nothing set | 13649, top menu; no quests submenu | 6 |
+| Q2 | `rpQuest` 1, row 2; repeat with 2, 5, 14 | 14065; 14077 and 14089 (item names); 14125; 14222 | 6 |
+| Q3 | `rpQuest` 0, `rpEmpty` 1, row 2 | 14004 and 14016, top menu | 6, 15 |
+| C1 | `rpEmpty` 0, row 1 "Let's chat.", 6 times | one topic of 13842 (231 only), 13878+13890, 13902+13914, 13926+13938 | none |
+| K1 | row 5 "I need {item}." | 13806 "You lost it?", top menu without row 5 (hide 0x20) | 4 |
+
+- F steps need no selector: the script reads no reply parameter there. Each submenu returns to the top query after its last option.
+- Do not set `synU2` for these steps; it hides battle rows (w5 observation).
+- C1: the topic is the client's random draw, so compare the set of lines, not one run. With `rpZone` 0, one draw of four prints nothing.
+- K1: the already-given line 13818 needs Talk `p4` bit 0, which is scenario `rpScen` 7. Expect no option there.
+- Correction to the research doc: no zone 231 fellow event references query 13949. The quests row has no submenu.
+
+Fixture `promyvion-fellow-talk-53-58`, local server only.
+
+| Step | Inputs | Expect |
+| --- | --- | --- |
+| P1 | `!pos 167.428 0 -59.931 18`; Talk on the Rendezvous Point | event 53 is a bare END: no line, no menu |
+| P2 | `rpReveal` 1; Talk again; target index 367 (`reference_target.py --index 367`); `rpProm` 53; Talk | unchecked: the actor draws and targets. 7255 arrival line; c2s 167772160 |
+| P3 | `rpProm` 54; Talk; query 7324 row 1 "Not just yet." | 7278, 7314, then END option 0 |
+| P4 | Talk; row 0, then query 7361 row 0, then row 1 on a second run | 7327, 7351, 7364; END options 1 and 2; c2s 0 after 7324 |
+| P5 | `rpProm` 55 to 58, and `rpWord` 12305, one Talk each | same structure; other wording |
+
+- Holla: `!pos 84.995 0.039 96.853 16`, index 335. Mea: `!pos -99.496 0 186.042 20`, index 380.
+- Which actor and event the retail server starts is inferred. If the unnamed actor cannot be targeted, record that and stop at P1.
 - Compare: `menu`, `cursor.row`, rows, default row, `chat`, c2s `0x05B`. Golden `fellow-battle-submenu`, `fellow-quests`, `fellow-promyvion`.
-- Expect (`docs/adventuring-fellow-research-20261202.md`): text ids 13683 to 13743 (battle), 13949 quests menu.
 
 ### 1b. Adoulin, two gaps (`kuluu-next-f6s0.27.59.2`), zone 256
 - `coalition-task-delegator-2007`: Task Delegator 17825848 at (-86.6, 3.324, 18.0). Params are all zero; set registered params in the overlay.
