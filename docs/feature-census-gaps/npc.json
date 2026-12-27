@@ -1611,7 +1611,8 @@
     "fixture_group": "world-zones",
     "provider": "GM event start; preemption not yet confirmed"
    },
-   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json"
+   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
+   "needs": "kuluu-next-f6s0.18.11.8.8.1"
   },
   {
    "family": "npc",

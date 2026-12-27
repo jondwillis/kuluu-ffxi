@@ -347,7 +347,7 @@
    "family": "instances",
    "scenario": "Brenner island Pursuivant return (event 3): menu, choice and arrival back in Upper Jeuno",
    "basis": "artifacts/conflict-census-568a 2026-11: no Pursuivant was published at the return point in either client.",
-   "reachability": "Zone 44 after Afdeen travel; publish the Pursuivant actor or start event 3 by GM in both clients.",
+   "reachability": "Zone 44 !pos -403.762 -3.037 -412.8; Pursuivant 16957467 is a spawn point in npcs.yaml (the earlier trial looked at the script comment position).",
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
@@ -369,7 +369,8 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.12.2"
   }
  ]
 }

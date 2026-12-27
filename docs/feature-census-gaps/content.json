@@ -2639,7 +2639,8 @@
     "fixture_group": "solo-field",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-research-20261202.md"
+   "evidence": "docs/monstrosity-research-20261202.md",
+   "needs": "kuluu-next-f6s0.27.23.21"
   },
   {
    "family": "content",
