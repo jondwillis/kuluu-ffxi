@@ -1118,7 +1118,7 @@ fn other_gait_family(id: DatId) -> Option<DatId> {
 fn is_gait_clip(id: DatId) -> bool {
     let name = id.as_str();
     name.get(1..3)
-        .is_some_and(|stem| matches!(stem, "lk" | "un"))
+        .is_some_and(|stem| matches!(stem, "lk" | "un" | "vb"))
         || name.starts_with("mv")
         || matches!(name.get(..3), Some("ark" | "shr"))
 }

@@ -1,0 +1,36 @@
+{
+ "title": "Mount models, rider clips, noble chocobo and held position-proxy effects, paired",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w202",
+ "beads": ["kuluu-next-dwfc.5.11", "kuluu-next-f6s0.30.23", "kuluu-next-f6s0.30.24", "kuluu-next-f6s0.30.25"],
+ "identities": {
+  "server": "shared xi-trial",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --timing",
+  "kuluu": "kuluu-stage33 sha256 598f69810213, code b9ace6dae, run-client.py baseline minimal-ui --timing",
+  "characters": "Shadecheck (reference, caster), Shadenative (Kuluu). Set to Hume male face 0 with no gear look; Tarutaru female for the race check. Rows restored after the run (rows-before.txt, rows-after.txt)."
+ },
+ "fps_note": "Unit tests ran on the host. Kuluu key-drive census samples came at about 6 per second, so effect start times are not judged. Positions and stills only.",
+ "mounts": {
+  "spot": "West Ronfaure (-440,-50.06,405), heading 0, !deleffect 252 then !mount N",
+  "models_12_24_36": "Both clients draw the moogle, levitus platform and phuabo at the same size with the rider on top (side/m12, m24, m36 and m36b frames).",
+  "rider_clips_hume_male": {"13": "5hi both", "32": "3hi both", "37": "2hi idle, 2un forward both; 2lk left and right, 2vb back with a lock, both"},
+  "rider_clips_taru_female": {"37": "3hi both, extent 29"},
+  "unchanged_controls": "Mounts 1 and 26 and the rented chocobo (mount 0) look the same in both; mount 0 is plain yellow.",
+  "noble_34": "Own view and the other client's view after its zone-in match (side/p34, r34k, r34r).",
+  "side_step_setup": "Each character targets the other. The reference locks with numpad *, Kuluu with H."
+ },
+ "held_positions": {
+  "method": "Per-element particle census of both clients on one cast. Reference drawn_world (x, -height, y) against Kuluu world (x, height, -y).",
+  "curaga_run": "Frozen generators une1 une2 juj2 juj3 po01 po02 jus1 jus2 stay at one point on the running member in both; une0 juj0 juj1 po00 wa00 jus0 jus4 follow in both. The point differs by the client's own view of the runner (reference -436.0 lagged remote, Kuluu -431.1 own).",
+  "viruna_turn": "0x23 generators (un00 un01 sh00 sh01 sid0 sid1 tm00 pps0) follow the member's position in both. After a 180 degree turn the offset stays (0.05, -0.07), the facing of the stage frame, in both.",
+  "fira_hand_joint": "Fira (file 3691, cas0, 0x15) by GEO99 on a Forest Hare: gl06 gl05 gl04 rg02 rg04 ht03 ht04 hold one point for their whole life; reference (-475.90, -52.24, 408.02), Kuluu (-475.90, -52.20, 408.02).",
+  "cure_run": "All care generators that live past the start of the run follow the runner in both. Nothing stays behind that the reference moves.",
+  "not_done": "No weapon skill. Protectra's frozen target proxy on another member cannot be compared because Kuluu draws only the primary target."
+ },
+ "new_differences": {
+  "kuluu-next-un5mp": "Curaga and Protectra: the reference has one effect instance per target; Kuluu draws only the primary target.",
+  "kuluu-next-tjklq": "Numpad * locks a targeted party member on the reference (mounted); Kuluu Standard does not lock."
+ },
+ "evidence": "artifacts/implement-d433-w202"
+}

@@ -418,17 +418,20 @@
   {
    "family": "movement",
    "scenario": "Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)",
-   "basis": "Kuluu collapses to about 0.15 (implement-8d80-w16/w25 2026-12-23); reference not observed for this case. Static placement at a closed door box already matches on the Cargo Ship.",
+   "basis": "Differs, needs-fix. Reference eye stays 4.0 behind (w196 2026-12-27); Kuluu collapses to about 0.15 (w16/w25). Cause: RID field +0x30 bit 0x0100 hides the _04s box from the camera segment test only; the cargo ship box _1b0 has the bit clear and still collides.",
    "reachability": "Both clients, Bibiki Bay pier (489.76,-3.00,708.85), stand idle across the 17:30 Vana door close; read camera-to-player distance before and after.",
    "owner_bead": "kuluu-next-f6s0.30.20",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
    },
-   "evidence": "docs/camera-door-box-collision-reference-research-20261205.json"
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json",
+   "scorecard_rows": [
+    "movement: Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)"
+   ]
   },
   {
    "family": "movement",
@@ -533,16 +536,19 @@
   {
    "family": "movement",
    "scenario": "Camera settle when the lock moves from one locked mob to a second, from matched start poses",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-wws.1",
    "confidence": "exists",
-   "basis": "2026-12-27: not run; the 2026-12-26 runs had unmatched start poses (yaw within 1.0 deg, eye 0.12 to 0.16 yalm).",
+   "basis": "2026-12-27: four paired runs from matched start poses on 30935b64b, matched (docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).",
    "reachability": "West Ronfaure, two held mobs that stay targetable; engage one, Switch Target to the second, sample both cameras.",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "camera: Target switch from one locked mob to a second: settled camera and settle time"
+   ]
   }
  ]
 }

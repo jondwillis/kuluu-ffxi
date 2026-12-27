@@ -222,12 +222,15 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: two stacked sort keys after the category is left and entered again",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w30)",
    "priority": 3,
    "owner_bead": "kuluu-next-vl4f",
    "basis": "2026-12-27 docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json: By Defense then By Resistance was paired in the list; re-entry after two keys was not run.",
    "reachability": "Bid > Armor > Body > Sort > By Defense, then By Resistance; Back; Body; compare the first two pages.",
-   "confidence": "exists"
+   "confidence": "exists",
+   "scorecard_rows": [
+    "auction: Auction Sort: two stacked sort keys kept after category re-entry"
+   ]
   }
  ]
 }

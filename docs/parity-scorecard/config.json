@@ -3645,6 +3645,34 @@
    "bead": "kuluu-next-3fzl",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config field values survive page reopen, logout and client restart for the same character (Sound Effects Volume, gamma, window type, chat filter, font colour, damage display, clipping plane, weapon effect, macro palette size, camera view)",
+   "status": "matched",
+   "reason": "All ten sampled values read back the same on both clients after reopen, /logout and login, and a restart on the same settings folder.",
+   "bead": "kuluu-next-7m8.16",
+   "evidence": "artifacts/implement-d433-w211 (cfg-*.json, Bgp_*.png), docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; reference pin 4cb22de1, Kuluu bbbea5c5b",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config field values are per character: a second character of the account shows defaults (gamma, window type, chat filter, font colour, damage display, clipping plane, weapon effect, macro palette size, camera view)",
+   "status": "matched",
+   "reason": "The second character showed the default for all nine on both clients, and the first kept its values on return.",
+   "bead": "kuluu-next-7m8.16",
+   "evidence": "artifacts/implement-d433-w211 (cfg-*.json, Bgp_*.png), docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; reference pin 4cb22de1, Kuluu bbbea5c5b",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Sound Effects Volume is per character",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The second character shows 100 in the reference and 92 in Kuluu, which keeps the volume in the client-wide audio.json.",
+   "bead": "kuluu-next-x74nm",
+   "evidence": "artifacts/implement-d433-w211 (cfg-*.json, Bgp_*.png), docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; reference pin 4cb22de1, Kuluu bbbea5c5b",
+   "identity": "november"
   }
  ]
 }

@@ -1257,6 +1257,26 @@ mod tests {
     }
 
     #[test]
+    fn name_field_takes_letters_only() {
+        let mut nav = SearchCriteriaNav::name(String::new(), NameFocus::Field);
+        nav.apply_key(CriteriaKey::Confirm);
+        for typed in "a1 B-_.!z123xy 45".chars() {
+            nav.apply_key(CriteriaKey::Text(typed));
+        }
+        assert_eq!(nav.name_text, "aBzxy");
+    }
+
+    #[test]
+    fn name_field_edit_starts_empty_and_escape_keeps_the_window() {
+        let mut nav = SearchCriteriaNav::name("hello".into(), NameFocus::Field);
+        nav.apply_key(CriteriaKey::Confirm);
+        assert_eq!(nav.name_text, "");
+        assert_eq!(nav.apply_key(CriteriaKey::Cancel), CriteriaOutcome::None);
+        assert!(!nav.name_editing);
+        assert_eq!(nav.name_text, "");
+    }
+
+    #[test]
     fn level_form_couples_minimum_up_and_maximum_down_and_clamps() {
         let mut nav = SearchCriteriaNav::range(CriteriaKind::Level, 1, 1, RangeField::Min);
         assert_eq!(nav.apply_key(CriteriaKey::Confirm), CriteriaOutcome::None);

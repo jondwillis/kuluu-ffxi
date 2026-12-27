@@ -1561,12 +1561,11 @@
   {
    "family": "combat",
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-t50db",
-   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w201/st_enter_beetle_kuluu.png",
-   "identity": "d433-w201-3bbed8891",
-   "reason": "Reference keeps the command menu; Kuluu 3bbed8891 closes it after Enter.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
+   "identity": "november",
+   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence."
   },
   {
    "family": "combat",
@@ -2734,12 +2733,11 @@
   {
    "family": "combat",
    "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends one; Kuluu sends a second one after the server retarget.",
+   "status": "matched",
+   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence.",
    "bead": "kuluu-next-j5ca5",
-   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w201/c2s_01a.log",
-   "identity": "d433-w201-3bbed8891"
+   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
+   "identity": "november"
   },
   {
    "family": "combat",

@@ -201,12 +201,16 @@
    "owner_bead": "kuluu-next-xfr0.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/blue-magic-set-spells-observations.md"
+   "evidence": "docs/blue-magic-set-spells-observations.md",
+   "scorecard_rows": [
+    "jobs: Blue Magic Set Spells editor: choosing a spell already set in another slot",
+    "jobs: Blue Magic Set Spells editor: choosing a spell above the job level"
+   ]
   },
   {
    "family": "jobs",
@@ -235,6 +239,21 @@
     "fixture_group": "job-combat-gm",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: choosing a spell that would pass the points limit",
+   "state": "open",
+   "priority": 3,
+   "basis": "Reference not observed. Already-set and above-level branches were paired 2026-12-27 (survey-b64a-w27).",
+   "reachability": "BLU8: set Queasyshroom, Wild Oats, Sandspin, Foot Kick (9 of 10 points), then Enter on Sprout Smack in slot 5; compare list, points and c2s 0x102.",
+   "owner_bead": "kuluu-next-xfr0.9",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   },
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json"
   }
  ]
 }

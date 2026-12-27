@@ -314,11 +314,12 @@
   {
    "family": "camera",
    "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
-   "status": "matched",
-   "reason": "Kuluu 91c4d761c, 2026-12-25: from zone 118, chase pitch 0.3588, character and waterfall in view, as the stored reference frame.",
-   "bead": "kuluu-next-u4uws",
-   "evidence": "artifacts/implement-084c-w590/u4uws/y115_kuluu.png; artifacts/implement-084c-w555/sheet-takm.jpg",
-   "identity": "november"
+   "status": "different",
+   "reason": "Reference rests 3.0 back, 0.17 up. Kuluu bbbea5c5b at y 11.5 does in 3 of 5 runs, else 4.0 back, 2.64 up; at y 9 it rests 3.0 in front (4 of 4).",
+   "bead": "kuluu-next-zsg4c",
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/ng_camera_repeats.json",
+   "identity": "d433-w208-bbbea5c5b",
+   "reason_class": "needs-fix"
   },
   {
    "family": "camera",
@@ -386,22 +387,20 @@
   {
    "family": "camera",
    "scenario": "Switch Target sub-target cursor off the locked mob: camera releases",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference looks back at the player (yaw 131.35 to 114.74); Kuluu keeps the lock view.",
+   "status": "matched",
+   "reason": "Same release on 30935b64b; released eye and yaw agree within 0.004 yalm and 0.01 deg.",
    "bead": "kuluu-next-wws.35",
-   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
-   "identity": "d433-w181-5c889a81d"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
+   "identity": "survey-b64a-w35-30935b64b"
   },
   {
    "family": "camera",
    "scenario": "Target switch from one locked mob to a second: settled camera and settle time",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Two runs: settled yaw within 1.0 deg, eye 0.12 to 0.16 yalm apart; the start poses were not matched.",
+   "status": "matched",
+   "reason": "Four matched-start runs: pre-confirm and settled eye and yaw agree within 0.004 yalm and 0.1 deg; settle 0.18 to 0.35 s, within 0.1 s per run.",
    "bead": "kuluu-next-wws.1",
-   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
-   "identity": "d433-w181-5c889a81d"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
+   "identity": "survey-b64a-w35-30935b64b"
   },
   {
    "family": "camera",
@@ -424,11 +423,11 @@
   {
    "family": "camera",
    "scenario": "Sub-target cursor moved off the locked target: the camera looks back at the player until the cursor closes",
-   "status": "unverified",
-   "reason": "Release, sticky release, cancel and confirm follow the reference. Released yaw is 1.6 degrees off at 7 FPS on a loaded host; repeat at 30 FPS.",
+   "status": "matched",
+   "reason": "Released eye and yaw agree within 0.004 yalm and 0.01 deg at about 25 FPS on both; the lock view returns on confirm.",
    "bead": "kuluu-next-wws.35",
-   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
-   "identity": "d433-w193-67d49150a"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
+   "identity": "survey-b64a-w35-30935b64b"
   },
   {
    "family": "camera",
@@ -487,12 +486,11 @@
   {
    "family": "camera",
    "scenario": "First-person eye position while running",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference eye trails the player by 1.8 yalm, Kuluu by 0.9 to 1.0; height and pitch agree.",
+   "status": "matched",
+   "reason": "Run 1.62 vs 1.52 mean, walk 1.06 vs 1.01, mounted 2.29 vs 2.17, standing and release equal.",
    "bead": "kuluu-next-wws.36",
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
-   "identity": "survey-b64a-w18-176b6a6db"
+   "evidence": "docs/first-person-eye-trail-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
   }
  ]
 }

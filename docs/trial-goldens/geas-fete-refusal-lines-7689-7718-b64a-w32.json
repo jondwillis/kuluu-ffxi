@@ -1,0 +1,66 @@
+{
+ "name": "geas-fete-refusal-lines-7689-7718-b64a-w32",
+ "specs": [
+  {
+   "name": "l0",
+   "path": "chat",
+   "contains": "You are not the party leader."
+  },
+  {
+   "name": "l1",
+   "path": "chat",
+   "contains": "One or more members of your party are not in the appropriate staging zone."
+  },
+  {
+   "name": "l2",
+   "path": "chat",
+   "contains": "Your party does not meet the minimum member requirement of 0."
+  },
+  {
+   "name": "l3",
+   "path": "chat",
+   "contains": "Unable to commence battle."
+  },
+  {
+   "name": "l4",
+   "path": "chat",
+   "contains": "One or more of your party members currently has an active fellow."
+  },
+  {
+   "name": "l5",
+   "path": "chat",
+   "contains": "One or more of your party members currently has an active alter ego."
+  },
+  {
+   "name": "l6",
+   "path": "chat",
+   "contains": "One or more members of your party is currently participating in other content."
+  },
+  {
+   "name": "l7",
+   "path": "chat",
+   "contains": "One or more of your party members is currently viewing a cutscene."
+  },
+  {
+   "name": "l8",
+   "path": "chat",
+   "contains": "One or more party members do not possess a Wepwawet's tooth."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "refusal lines 7689-7696 and 7718, zone 288 (synthetic provider, not LSB-produced behaviour)",
+ "recorded_at": 1798377982,
+ "ref": {
+  "l0": true,
+  "l1": true,
+  "l2": true,
+  "l3": true,
+  "l4": true,
+  "l5": true,
+  "l6": true,
+  "l7": true,
+  "l8": true
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,363 @@
+{
+ "survey": "compass and clock cover by window",
+ "actor": "survey-b64a-w39",
+ "bead": "kuluu-next-f6s0.118",
+ "date": "2026-12-27",
+ "host": "MacBook",
+ "method": "Desk comparison of stored reference and Kuluu frames. Lower left corner judged from the image. No client launched. Kuluu source checked at ed339de61 for the CoversCompassClock mark.",
+ "identity": "reference 4cb22de1, game 30261102_0, baseline profile, for the stored reference frames; Kuluu commit per entry, from the records that cite each frame directory",
+ "differ": [
+  {
+   "row": "Blacklist window open: compass and clock hidden",
+   "window": "Blacklist (list and options)",
+   "family": "communication",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/blacklist_ref.png",
+    "artifacts/implement-084c-w95/01-blist-initial.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w154/blist_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d",
+   "kuluu_roots": "blacklist.rs BlacklistPanel"
+  },
+  {
+   "row": "Friend List To List or Messages open: compass and clock hidden",
+   "window": "Friend List > To List and Messages",
+   "family": "communication",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_list_ref.png",
+    "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_messages_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w154/friendlist_kuluu.png",
+    "artifacts/implement-084c-w228/flist_msg_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d (To List), ff6675e15 (Messages)",
+   "kuluu_roots": "friend_list.rs FriendPanel only; not FriendChooser",
+   "note": "Both clients keep them on the Friend List root rows and the Online Stat. chooser."
+  },
+  {
+   "row": "Key Items window open: compass and clock hidden",
+   "window": "Key Items (category list and key item list)",
+   "family": "items",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w749/rkeycat_ref.png",
+    "artifacts/implement-084c-w749/rkeyitems_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w749/w-key-items.png",
+    "artifacts/implement-084c-w749/keyitem-cat.png"
+   ],
+   "kuluu_commit": "bbd6f612c",
+   "kuluu_roots": "key_item_window.rs KeyItemWindow"
+  },
+  {
+   "row": "Status menu and status pages open: compass and clock hidden",
+   "window": "Status menu, Profile, Job Levels",
+   "family": "status",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w113/status-list_ref.png",
+    "artifacts/implement-084c-w113/profile_ref.png",
+    "artifacts/implement-084c-w113/job-levels_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w153/status_kuluu.png",
+    "artifacts/implement-084c-w153/profile_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d",
+   "kuluu_roots": "status_sidebar.rs (Status stats box) and status_panel.rs StatusPagePanel",
+   "note": "Skill and Play Time pages share StatusPagePanel; no frame of each was judged."
+  },
+  {
+   "row": "Currencies window open: compass and clock hidden",
+   "window": "Currencies",
+   "family": "status",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/currencies_ref.png",
+    "artifacts/implement-084c-w113/currencies-scrolled_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w179/currencies_kuluu.png"
+   ],
+   "kuluu_commit": "ba30d773e",
+   "kuluu_roots": "currencies.rs CurrencyPanel"
+  },
+  {
+   "row": "Blue Magic set editor open: compass and clock hidden",
+   "window": "Blue Magic set editor",
+   "family": "jobs",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w393/blue_set_kuluu720.png",
+    "artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_kuluu.png"
+   ],
+   "kuluu_commit": "e00492145, 03dba39fb",
+   "kuluu_roots": "blue_spell_editor.rs EditorRoot"
+  },
+  {
+   "row": "Automaton attachment editor open: compass and clock hidden",
+   "window": "Automaton attachment editor",
+   "family": "jobs",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/cf72-w28/ref/w1.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w130/automaton_kuluu.png"
+   ],
+   "kuluu_commit": "6cb48d56d",
+   "kuluu_roots": "automaton_equipment.rs AutomatonRoot",
+   "note": "Both keep them on the Equipment > Master/Automaton chooser (cf72-w28/ref/s1.png)."
+  },
+  {
+   "row": "Monstrosity species and instinct window open: compass and clock hidden",
+   "window": "Monstrosity customization (species list, instinct grid)",
+   "family": "content",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w119/r04-species_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w119/06-species_kuluu.png",
+    "artifacts/implement-084c-w270/species_kuluu.png"
+   ],
+   "kuluu_commit": "6d2484df8",
+   "kuluu_roots": "monster_list.rs and monster_grid.rs roots"
+  },
+  {
+   "row": "Check window open: compass and clock hidden",
+   "window": "Check window (/check)",
+   "family": "check",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w109/check-self-ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w154/check_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d",
+   "kuluu_roots": "check_view.rs root",
+   "note": "The reference frame is a self check."
+  },
+  {
+   "row": "Edit Equip. Set editor open: compass and clock hidden",
+   "window": "Equipment set editor (grid and piece list)",
+   "family": "menus-level-2",
+   "reference": "hides",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w115/equipset_edit_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w186/equipset_edit_kuluu.png"
+   ],
+   "kuluu_commit": "ba30d773e",
+   "kuluu_roots": "equip_set/view.rs GridWindow, PieceWindow, StorageWindow; not OptionsWindow",
+   "note": "Both keep them on the set list and its Options box (w115/equipset_ref.png, equipset_options_ref.png)."
+  }
+ ],
+ "agree": [
+  {
+   "window": "Treasure Pool window and Cast Lot / Pass popup",
+   "family": "items",
+   "reference": "hides",
+   "kuluu": "hides",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/treasure_popup_castlot_ref.png",
+    "artifacts/implement-c399-w58/22-pool.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w153/treasure_castlot_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d",
+   "note": "Kuluu hides them through the item detail card."
+  },
+  {
+   "window": "Friend List root rows and Online Stat. chooser",
+   "family": "communication",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_online_stat_ref.png",
+    "artifacts/communications-568a/friend-list.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w154/friendstat_kuluu.png",
+    "artifacts/implement-084c-w228/flist_root_kuluu.png"
+   ],
+   "kuluu_commit": "68e021d6d, ff6675e15"
+  },
+  {
+   "window": "Search results and refine lists",
+   "family": "communication",
+   "reference": "hides",
+   "kuluu": "hides",
+   "reference_frames": [
+    "artifacts/implement-084c-w484/ref/b_level_done_ref.png",
+    "artifacts/implement-084c-w484/ref/b_rank_sub_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w484/kuluu/s_refine_kuluu.png",
+    "artifacts/implement-084c-w484/kuluu/s_results_kuluu.png"
+   ],
+   "kuluu_commit": "e9d545869"
+  },
+  {
+   "window": "Search and Comment choice lists with no results window",
+   "family": "communication",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/communications-568a/search-comment-genre.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w320/search/comment_list_kuluu.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Equip. Set list and Options",
+   "family": "menus-level-2",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w115/equipset_ref.png",
+    "artifacts/implement-084c-w115/equipset_options_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w186/equipset_kuluu.png",
+    "artifacts/implement-084c-w186/equipset_options_kuluu.png"
+   ],
+   "kuluu_commit": "ba30d773e"
+  },
+  {
+   "window": "Macro book list, macro palette grid and macro line editor",
+   "family": "macros",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-084c-w117/macros3_ref.png",
+    "artifacts/implement-084c-w117/macros4_ref.png",
+    "artifacts/implement-084c-w117/macros5_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w117/macros3_kuluu.png",
+    "artifacts/implement-084c-w117/macros4_kuluu.png",
+    "artifacts/implement-084c-w117/macros5_kuluu.png"
+   ],
+   "kuluu_commit": "6d2484df8"
+  },
+  {
+   "window": "Maze Mongers voucher and rune pickers",
+   "family": "content",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/implement-b978-w39/maze/open_ref.png",
+    "artifacts/implement-b978-w39/maze/ref2/r6.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-b978-w39/maze/kuluu/k3.png",
+    "artifacts/implement-b978-w39/maze/kuluu/k13.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Return to Home Point? question",
+   "family": "hud",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/build-implement-084c-w5/w73/implement-1462-w73/ref_raise_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w448/hp_question_kuluu720.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Event query box (event HUD rule)",
+   "family": "npc",
+   "reference": "hides",
+   "kuluu": "hides",
+   "reference_frames": [
+    "artifacts/survey-b64a-w15/D5-query_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/survey-b64a-w15/D5-query_kuluu.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Linkshell concierge list (event HUD rule)",
+   "family": "communication",
+   "reference": "hides",
+   "kuluu": "hides",
+   "reference_frames": [
+    "artifacts/implement-084c-w261/concierge/k5r_ref.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w261/concierge/q1_kuluu.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Region Info menu",
+   "family": "map",
+   "reference": "keeps",
+   "kuluu": "keeps",
+   "reference_frames": [
+    "artifacts/survey-u86/ref/select-region.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/survey-u86/kuluu/select-region.png"
+   ],
+   "kuluu_commit": "not recorded"
+  },
+  {
+   "window": "Region Info conquest map",
+   "family": "map",
+   "reference": "hides",
+   "kuluu": "hides",
+   "reference_frames": [
+    "artifacts/survey-u86/ref/conquest.png"
+   ],
+   "kuluu_frames": [
+    "artifacts/implement-084c-w590/zdd2324/conquest_kuluu.png"
+   ],
+   "kuluu_commit": "not recorded"
+  }
+ ],
+ "no_usable_reference": [
+  "Party Member List (Commands > Party > Member List)",
+  "GM tell window (kind-12 tell prompt)",
+  "Fishing ranking board (ranking NPC or moghouse board)",
+  "Search area list with the chat log shown (Commands > Search > Area)"
+ ],
+ "not_listed": [
+  "Windows opened in the full-screen log (Link menu): the full log hides both readouts by its own rule.",
+  "Link List: kuluu-next-mwmc.3.10. Another player's bazaar: existing bazaar row under kuluu-next-f6s0.118."
+ ],
+ "limits": [
+  "Fishing ranking, GM tell and Party Member List reference frames are cited on the Kuluu tier volume, which was not mounted.",
+  "In the Search area list frames the log is hidden and the list covers the compass position in both clients."
+ ]
+}

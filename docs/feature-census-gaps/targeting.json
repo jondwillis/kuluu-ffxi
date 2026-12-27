@@ -444,7 +444,7 @@
    "family": "targeting",
    "scenario": "Party and alliance sub-target cursors <stpt> and <stal> from a macro line: candidate set, Tab order, help text and confirm",
    "basis": "No paired row or open gap for these two cursors; Kuluu implements both filters in slash_commands.rs.",
-   "reachability": "Alliance or two-party staging: macro lines /ma \"Cure\" <stpt> and <stal> with a party member, an alliance member of another party and a non-member nearby; sample cursor, Tab order, help line and cast target.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section E1.",
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 2,
    "confidence": "exists",

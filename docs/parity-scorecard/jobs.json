@@ -633,6 +633,54 @@
    "bead": "kuluu-next-xfr0.1",
    "evidence": "artifacts/implement-084c-w669/blu/n7.png",
    "identity": "w669-1aa804447"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: choosing a spell already set in another slot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends c2s 0x102 for the new slot and returns to the slot column; Kuluu 176b6a6db stays in the spell list. The server set list is unchanged on both.",
+   "bead": "kuluu-next-xfr0.12",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/f3_pair.png, artifacts/survey-b64a-w27/tap-already.json",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: choosing a spell above the job level",
+   "status": "matched",
+   "reason": "BLU8, Bad Breath (Lv.61): Enter leaves the list open with the same detail pane and points on both; the reference sends no 0x102 and the server set list is unchanged.",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/f7_pair.png",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Options: title box with Set Spells focused",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference title box reads Blue Magic; Kuluu reads Set Spells. Help text matches.",
+   "bead": "kuluu-next-xfr0.13",
+   "evidence": "artifacts/survey-b64a-w27/f8_pair.png",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic set editor open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: blue_spell_editor.rs EditorRoot. Stored frames, Kuluu e00492145, 03dba39fb.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_ref.png (reference); artifacts/implement-084c-w393/blue_set_kuluu720.png; artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Automaton attachment editor open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: automaton_equipment.rs AutomatonRoot. Stored frames, Kuluu 6cb48d56d. Both keep them on the Equipment > Master/Automaton chooser (cf72-w28/ref/s1.png).",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/cf72-w28/ref/w1.png (reference); artifacts/implement-084c-w130/automaton_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
   }
  ]
 }

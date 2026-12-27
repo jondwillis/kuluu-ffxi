@@ -522,6 +522,8 @@ pub struct LoadedActor {
     /// CLIP_WARN line's `model=` field.
     model_dat: String,
 
+    /// The rider fields of a mount DAT; `None` for every other model.
+
     /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
     chocobo_race: Option<u8>,
 
@@ -1714,7 +1716,6 @@ pub fn load_pc_with_sub_model(
     }
     let skel_file_id = skeleton_file_id_for_race(dll.as_deref(), race)
         .ok_or_else(|| format!("unsupported race {race}"))?;
-
     let skel_bytes =
         read_dat(root, skel_file_id).ok_or_else(|| format!("read skel dat {skel_file_id}"))?;
     let skeleton = first_skeleton(&skel_bytes)
@@ -16512,6 +16513,7 @@ mod pose_resolution_tests {
                             clock_window: None,
                             hand_off_to: None,
                             target_height: None,
+                            routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -16596,6 +16598,7 @@ mod pose_resolution_tests {
                             clock_window: None,
                             hand_off_to: None,
                             target_height: None,
+                            routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -17734,6 +17737,7 @@ mod pose_resolution_tests {
                     clock_window: None,
                     hand_off_to: None,
                     target_height: None,
+                    routine_call: 0,
                     id: *b"mi1?",
                     ..stage.stage
                 },

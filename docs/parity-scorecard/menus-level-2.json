@@ -906,6 +906,42 @@
    "bead": "kuluu-next-wt9zl",
    "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
    "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: White Magic rows that RDM99/BLM37 cannot cast (Cure V, VI, Curaga line) draw dimmed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims Cure V, Cure VI and Curaga to V; Kuluu 176b6a6db draws them bright.",
+   "bead": "kuluu-next-zdd.29.79",
+   "evidence": "artifacts/survey-b64a-w27/w2z.png, artifacts/survey-b64a-w27/w2_pair.png",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Auto-sort: White Magic order from Aquaveil and Phalanx through the Bar and En spells, and focus on the first row after Yes",
+   "status": "matched",
+   "reason": "Eleven pages after Auto > Yes read in the same order on both; confirmation defaults to No; focus stays on the first row. The rank-0 rows Kuluu lists first are kuluu-next-zdd.29.72.",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/magic-autosort-pages.png",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Edit Equip. Set editor open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: equip_set/view.rs GridWindow, PieceWindow, StorageWindow; not OptionsWindow. Stored frames, Kuluu ba30d773e. Both keep them on the set list and its Options box (w115/equipset_ref.png, equipset_options_ref.png).",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w115/equipset_edit_ref.png (reference); artifacts/implement-084c-w186/equipset_edit_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Conquest map: context panel stays top right with the cursor in the right half",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.142",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

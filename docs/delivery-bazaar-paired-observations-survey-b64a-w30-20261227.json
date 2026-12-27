@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w30",
+  "runsheet": "docs/runsheets/gap-two-client-survey-b64a-w14-20261227.md",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "profile": "baseline, --timing",
+    "character": "Trialadr"
+  },
+  "kuluu": {
+    "commit": "176b6a6db",
+    "profile": "baseline, --timing",
+    "character": "Trialadk"
+  },
+  "server": "shared xi-trial, Southern San d'Oria (230)",
+  "host": "laptop, load 20 to 35 on 10 cores",
+  "evidence": "artifacts/survey-b64a-w30/",
+  "fixture": "Fresh pair tp30ref1227/tp30nat1227 (charids 102, 103). char_profile.unity_leader 0 -> 1 before first login. !delitem freed slots; !additem 1488 and 16385; !setgil 100000.",
+  "cases": [
+    {
+      "id": "unity-colour-fresh",
+      "inputs": "Both in Unity 1, Unity chat filter at the fresh-account default (OFF). /unity from Kuluu, then from the reference. One-line log bar.",
+      "reference": "Both lines pale yellow; bright-pixel medians (255,255,182) received and (255,255,195) own.",
+      "kuluu": "Both lines pale yellow; (255,255,191) received and (255,255,186) own.",
+      "result": "matched",
+      "frames": "artifacts/survey-b64a-w30/f6/",
+      "note": "The near-white line of 2026-12-02 (case B of kuluu-next-1yjl.73) did not repeat on a fresh account."
+    },
+    {
+      "id": "bazaar-set-prices-card",
+      "inputs": "Commands > Bazaar > Set Prices; focus A Egg (item flag 0x0010), then Cesti.",
+      "reference": "A Egg card: Alt badge at the top right, also on the Sell/Cancel card. Cesti card: type, DMG and level lines, no badge.",
+      "kuluu": "A Egg card: no badge. Cesti card: type, DMG and level lines, no badge.",
+      "result": "different (badge)"
+    },
+    {
+      "id": "bazaar-browse-card",
+      "inputs": "Each side targets the other, Check, View Wares; focus A Egg, then Down to Cesti. Both priced at 3 gil.",
+      "reference": "Rows A Egg, Cesti. A Egg card: Alt badge. Cesti card: '(Hand-to-Hand)All Races', DMG line, 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/RNG/DNC'.",
+      "kuluu": "Same rows. A Egg card: no badge. Cesti card: name and DMG line only.",
+      "result": "different",
+      "frames": "artifacts/survey-b64a-w30/d3/"
+    },
+    {
+      "id": "bazaar-set-prices-paging",
+      "inputs": "Set Prices list of 35 rows: Right, Right, then Down nine times.",
+      "reference": "Moved two pages; the cursor ended on row 30.",
+      "kuluu": "Right did nothing; the cursor ended on row 10.",
+      "result": "different"
+    },
+    {
+      "id": "bazaar-set-prices-order",
+      "inputs": "!delitem two low slots, !additem 1488 and 16385 (they took slots 30 and 31), open Set Prices.",
+      "reference": "... Wolf Hide, Willow Fish. Rod, Little Worm, Rabbit Hide, A Egg, Cesti (new items last).",
+      "kuluu": "... Bronze Bullet, A Egg, Cesti, Wolf Hide, Willow Fish. Rod, Little Worm (slot order).",
+      "result": "different"
+    },
+    {
+      "id": "auction-two-keys-reentry",
+      "inputs": "Auction Counter 17719413 > Bid > Armor > Body > Sort > By Defense, then Sort > By Resistance; Escape to the slot list; Body again. Reference control: Reset List, then By Defense only; pages of 10 rows with Right.",
+      "reference": "Both keys kept after re-entry. Top rows follow Defense; tie order differs from the Defense-only list (page 3 'Pak Corselet +1, Mekira Toshugai +1' against 'Mekira Toshugai +1, Pak Corselet +1'; page 5 last row 'Heavy Cuirass' against 'Black Cloak').",
+      "kuluu": "Resistance stays the only key after re-entry: Jurfu Cloak, Scp. Harness +1, Mavros Haubert first.",
+      "result": "different",
+      "frames": "artifacts/survey-b64a-w30/ah/"
+    },
+    {
+      "id": "delivery-gil-entry",
+      "inputs": "Mog House > Delivery Box > Send, recipient the partner; wallet 2,000,000. Gil field, enter 1,000,001, confirm; next slot, gil field, enter 1, confirm; then OK (sent, not cancelled).",
+      "reference": "Price Set bound 2,000,000; 1,000,001 staged; second slot staged; gil field 1,000,002; wallet 999,998; both sent.",
+      "kuluu": "The same values and states; server rows 1,000,001 and 1 for each sender.",
+      "result": "matched",
+      "frames": "artifacts/survey-b64a-w30/d2/"
+    },
+    {
+      "id": "delivery-receive-order",
+      "result": "not run",
+      "note": "The reservation ended. Fixture left in place: charids 102 and 103 each have two gil parcels waiting (delivery_box box 1, slots 8 and 9). Kuluu's out-packet trace needs RUST_LOG=map_packet=trace as well as KULUU_TRACE_OUT_IDS=0x04d."
+    }
+  ],
+  "build_note": "All 'different' results were seen on Kuluu 176b6a6db only. fec83f0f7 (on main) was not tried; it has f787cc2d7 and 80711a80b, which change the Auction window, list boxes and item card."
+}

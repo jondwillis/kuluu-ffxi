@@ -412,6 +412,14 @@ pub fn animation_mode_variant(default_id: DatId, mode: u8, variant_template: &st
     vec![variant, default_id]
 }
 
+/// A rider's clip on a mount whose pose number is `pose`: the chocobo clip name with that number
+/// as its first character. `stem` is the rest of the name (`hi` of `chi?`, `un` of `run?`, `lk`
+/// of `wlk?`, `vb` of `mvb?`). The reference rewrites the picked name of a rider with the mount
+/// status (FFXiMain.dll 30261102_0, VA 0x100C840C..0x100C8447).
+fn rider_clip(pose: u8, stem: &str) -> DatId {
+    DatId::from_str(&format!("{pose}{stem}?"))
+}
+
 pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
     if inputs.mount_or_chocobo {
         return animation_mode_variant(DatId::from_str("chi?"), inputs.mount_pose, "hi");
@@ -548,15 +556,22 @@ pub fn movement_direction_toward(
 /// from the classifier at RVA 0xA80D0, whose 2/3/4 exits test x87 C0 (`fnstsw` then
 /// `and eax, 0x100`), the less-than flag, so all four exits are live.
 pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<DatId> {
-    let mode = |own: u8| match inputs.mount_pose {
-        0 => own,
-        pose => pose,
-    };
+    // A mounted rider has no side step of its own: it walks sideways (VA 0x100C8DC7..0x100C8DD8).
+    if inputs.mount_pose != 0 {
+        let stem = match travel {
+            Direction::Backward => "vb",
+            Direction::Left | Direction::Right => "lk",
+            Direction::None | Direction::Forward if inputs.walking => "lk",
+            Direction::None | Direction::Forward => "un",
+        };
+        return vec![rider_clip(inputs.mount_pose, stem)];
+    }
+
     match travel {
         Direction::Backward => vec![DatId::from_str("mvb?")],
         _ if inputs.walking && inputs.variant_two => vec![DatId::from_str("ark?")],
         _ if inputs.walking => {
-            animation_mode_variant(DatId::from_str("wlk?"), mode(inputs.walking_mode), "lk")
+            animation_mode_variant(DatId::from_str("wlk?"), inputs.walking_mode, "lk")
         }
         Direction::Left => vec![DatId::from_str("mvl?")],
         Direction::Right => vec![DatId::from_str("mvr?")],
@@ -564,7 +579,7 @@ pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<Da
             vec![DatId::from_str("shr?")]
         }
         Direction::None | Direction::Forward => {
-            animation_mode_variant(DatId::from_str("run?"), mode(inputs.running_mode), "un")
+            animation_mode_variant(DatId::from_str("run?"), inputs.running_mode, "un")
         }
     }
 }
@@ -824,6 +839,28 @@ mod tests {
             assert_eq!(idstr(idle_animation_id(&i)[0]), idle);
             assert_eq!(idstr(movement_animation(&i, Direction::Forward)[0]), run);
         }
+    }
+
+    #[test]
+    fn a_mount_pose_number_renames_the_rider_clips() {
+        let mut i = ActorAnimInputs {
+            mount_or_chocobo: true,
+            mount_pose: 3,
+            ..Default::default()
+        };
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "3hi?");
+        let clip = |i: &ActorAnimInputs, travel| idstr(movement_animation(i, travel)[0]);
+        assert_eq!(clip(&i, Direction::Forward), "3un?");
+        assert_eq!(clip(&i, Direction::Backward), "3vb?");
+        assert_eq!(clip(&i, Direction::Left), "3lk?");
+        assert_eq!(clip(&i, Direction::Right), "3lk?");
+        i.walking = true;
+        assert_eq!(clip(&i, Direction::Forward), "3lk?");
+
+        i.mount_pose = 0;
+        i.walking = false;
+        assert_eq!(idstr(idle_animation_id(&i)[0]), "chi?");
+        assert_eq!(clip(&i, Direction::Forward), "run?");
     }
 
     #[test]

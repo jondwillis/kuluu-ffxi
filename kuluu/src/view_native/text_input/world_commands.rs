@@ -524,6 +524,7 @@ fn session(
     dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
     options: Option<Res<ClientOptions>>,
     conflict: Option<Res<conflict_rows::ConflictSelfRows>>,
+    switch: Option<Res<crate::view_native::input::SubmittedSwitch>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -607,6 +608,8 @@ fn session(
     // A target pick moves the target on purpose; the list it returns to keeps
     // the one it opened on.
     let picking = matches!(*mode, InputMode::SubTarget(_));
+    // The engaged list's owner moves it to the enemy of a confirmed switch.
+    let switched = target.id.is_some() && switch.is_some_and(|switch| switch.target() == target.id);
     let fighting = scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
         || matches!(
             scene.snapshot.current_goal,
@@ -615,7 +618,9 @@ fn session(
     let keep = stack.commands.filter(|context| {
         valid(context.entry)
             && ready
-            && (picking || target.id == context.target)
+            && (picking
+                || target.id == context.target
+                || (switched && context.engaged_menu.is_some()))
             && context
                 .target
                 .is_none_or(|id| scene.snapshot.entities.iter().any(|e| e.id == id))
@@ -1173,6 +1178,7 @@ pub(super) mod fixture {
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<crate::view_native::AppPhase>()
             .init_resource::<Assets<Image>>()
+            .init_resource::<crate::view_native::input::SubmittedSwitch>()
             .add_plugins((
                 kuluu_render::hud::menu_navigation::MenuNavigationPlugin,
                 super::super::provider_menu::NativeProviderMenuInputPlugin,

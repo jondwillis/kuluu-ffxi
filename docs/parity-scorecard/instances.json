@@ -455,6 +455,14 @@
    "bead": "kuluu-next-f6s0.27.2.40",
    "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case B; artifacts/survey-b64a-w8/B/; Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner instruction: Afdeen event 178 intro, main menu, 'What is Brenner?' lines, subject menu rows and Basic rules last line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.12.2",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section E; artifacts/survey-b64a-w25/E1, E2, E4b, E5",
+   "identity": "november"
   }
  ]
 }

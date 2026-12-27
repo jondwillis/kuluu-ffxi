@@ -2822,6 +2822,24 @@
    "bead": "kuluu-next-iyf3",
    "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Layout view typed commands: words the reference answers with the here or usage lines Kuluu also prints (/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints You cannot use that command at this time for each; the reference runs them, prints the layout, here or command-error line, or stays silent.",
+   "bead": "kuluu-next-1yjl.133",
+   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "identity": "survey-b64a-w28-176b6a6db"
   }
  ]
 }

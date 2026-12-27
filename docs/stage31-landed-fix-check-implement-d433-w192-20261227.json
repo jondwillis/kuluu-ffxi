@@ -1,0 +1,23 @@
+{
+ "id": "stage31-landed-fix-check-implement-d433-w192-20261227",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w192",
+ "beads": ["kuluu-next-cvscq", "kuluu-next-fk50.15.3", "kuluu-next-uwpkc", "kuluu-next-u1u8e", "kuluu-next-lgacm", "kuluu-next-fk50.195"],
+ "identity": {
+  "kuluu": "kuluu-stage31 (sha256 c100dcb4974c, code 67d49150a), --timing, baseline",
+  "reference": "no reference launch; stored records of pin 4cb22de1, game 30261102_0",
+  "server": "local slot 0, --why time --from trial (not shared-server behaviour)",
+  "character": "Surveyfivn",
+  "host": "Mac mini"
+ },
+ "water": {
+  "valkurm": "Pose of the w186 record, weather 1, Vana about 11.5, 12 frames over 54 s. Caustic net visible. Box means over stored reference h01/h04/h08: shallow 1.001/1.004/1.018, sea 0.988/0.978/1.006. Over the w186 Kuluu frames: shallow 0.989/1.002/1.004, sea 0.900/1.000/0.985. Pass.",
+  "yahse": "Zone 260 pose of the w735 record (Kuluu chase pitch -0.238 puts the horizon at row 520), weather 0, Vana 13.2 to 13.9, 18 samples with 1enq shown and hidden. At the crest rows 513 to 520, columns 710 and 830 (samples 11 and 15): canopy hidden, 1enq darkens green by 25 to 39; canopy drawn, 0 to 1 (at most 4). Pass.",
+  "reisenjima": "Pose of the w179 record, Vana 10.05 to 11.5, 26 frames. Box means over the w179 16-pair Kuluu means: waterL 0.981, waterR 1.031, front 1.016, farR 1.023, bank 1.005. Pass within about 0.03. Over the w179 reference means: 0.997, 1.050, 1.000, 1.074, 1.010."
+ },
+ "seated_npcs": "Zone 230 to !pos 14 0 -15 231, two zone-ins, motion_trace ids 17723644 and 17723657. First layers sf10+sf11 and sh10+sh11 on slots 0 and 1, no idl clip, no slot 2 for about 30 s. Both bodies draw. Matches the recorded reference. Pass.",
+ "mannequin_camera": "Galka mannequin Equip view, Leather Vest put on and taken off twice, one change per 3 s. The mannequin box drops to empty-room level and fades back at each of four changes. World-camera eye constant on 392 polls; a room-corner box is identical on all 479 burst frames. Pass.",
+ "layout_preview": "Rearrange on the placed mannequin: the carried figure stays opaque and pulses; no fade-in. Pass.",
+ "mog_house_entry": "Login into the Mog House, camera yaw 4.71, burst with uneven load-time frames. Mannequin and own character: opacity 0.06, 0.5, 1.0 at 1.92, 2.26, 2.53 s of the capture clock (about 0.5 to 0.6 s). Moogle: 0.04, 0.37, 0.67, 0.81 at 2.68, 3.07, 3.24, 3.42 s (about 0.5 to 0.75 s), starting about 0.75 s after the mannequin. Recorded for a later reference comparison; not scored.",
+ "evidence": "artifacts/implement-d433-w192/"
+}

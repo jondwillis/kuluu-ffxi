@@ -1017,11 +1017,14 @@
    "owner_bead": "kuluu-next-1yjl.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w30)",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Unity line colour in the log bar on a freshly created character, received and own lines"
+   ]
   },
   {
    "family": "chat",
@@ -1062,7 +1065,7 @@
    "family": "chat",
    "scenario": "Inline symbol codes EF 29 and EF 2A in zone 50 dialog entry 6210: glyph shape, colour and width",
    "basis": "Static read 2026-12-23: Kuluu does not map EF 29 or EF 2A and prints U+FFFD; reference not observed",
-   "reachability": "Find the zone 50 event that prints entry 6210 (or inject that message id) and frame the line on both clients",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B5.",
    "owner_bead": "kuluu-next-nvjp6",
    "priority": 4,
    "confidence": "exists",
@@ -1089,7 +1092,7 @@
    "confidence": "exists",
    "residual_of": "chat: Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
    "basis": "survey-b64a-w20 2026-12-27: SDL text and key-drive text routes send 0x3f for kana in both",
-   "reachability": "A host with a Japanese IME; both clients",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section X1.",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   },
   {

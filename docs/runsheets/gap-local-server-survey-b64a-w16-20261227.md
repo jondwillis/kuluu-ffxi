@@ -75,15 +75,69 @@ Live notes, survey-b64a-w24, 2026-12-27:
 - Paired: F1-F6, Q1, K1, one C1 topic. Not run: Q2, Q3, P1-P5.
 
 ### 1b. Adoulin, two gaps (`kuluu-next-f6s0.27.59.2`), zone 256
-- `coalition-task-delegator-2007`: Task Delegator 17825848 at (-86.6, 3.324, 18.0). Params are all zero; set registered params in the overlay.
-- `delve-forri-porri-7600` at (59.3, -0.75, -68.5) and `skirmish-ornery-dhole-7599` at (72.5, -0.75, -82.5); same change for eligible params.
-- Inputs: talk; take the explanation; open the main menu and the assignment-type menu; Escape. Forri-Porri and Ornery Dhole: Proceed, read the header and every row.
-- Compare: `menu`, `cursor.row`, header balance, rows. `!addcurrency mweya_plasm 4567`, `obsidian_fragment 3456`, `imprimaturs 7` first.
-- Golden `adoulin-task-delegator`, `adoulin-forri`, `adoulin-dhole`.
-- Expect: the reference header shows the balance. Unchecked: whether the balance arrives by event param or by `0x113`.
 
-Live notes, survey-b64a-w24: `!addkeyitem PIONEERS_BADGE` opens the Forri-Porri exchange; the overlay alternates 7600 and 7548 per Talk.
-Item rows stay empty with zero parameters. The badge alone does not register the player at the Task Delegator.
+Updated by survey-b64a-w26 from a static walk of the pinned events, checked with a small script interpreter. No client has run these parameters.
+Every "Expect" cell is a prediction. `!exec` lines are `!exec player:setLocalVar('<name>', <n>)` from both characters. Zoning clears them.
+Actors: Task Delegator 17825848 at (-86.6, 3.324, 18.0); Forri-Porri 17826147 at (59.3, -0.75, -68.5); Ornery Dhole 17826146 at (72.5, -0.75, -82.5).
+Compare: `menu`, `cursor.row`, header number, rows, default row, `chat`, c2s `0x05B`. Golden `adoulin-task-delegator`, `adoulin-forri`, `adoulin-dhole`.
+
+#### Task Delegator, event 2007
+
+The event reads registration from start parameter p0 only. The `PIONEERS_BADGE` key item does not change it.
+`synTdP0` 121 is: registered, seen before, 7 imprimaturs, coalition rank 0. 3705 is the same with rank 7.
+
+| Step | Stage | Inputs | Expect | c2s `0x05B` |
+| --- | --- | --- | --- | --- |
+| T1 | all 0 | Talk | 7323, 7331 refusal, 7333, 7362 | 0x40000000 |
+| T2 | `synTdP0` 121 | Talk | 7323, 7324, menu 7354 "(7 imprimaturs)": Undertake, Check distribution time, Explanation, End (Report and Cancel hidden) | none yet |
+| T3 | same event | row Undertake | 7378: Procure materials., Clear the way., None of the above. No star on either row | none yet |
+| T4 | same event | Procure | 7363, list 7379: Procure: Ceizak Battlegrounds., Cancel. | none yet |
+| T5 | same event | Cancel; None of the above; End | 7378, then menu 7354, then 7362 | 0x40000000 |
+| T6 | `synTdP0` 3705 | Talk; Undertake; Procure; then repeat with Clear | rows Ceizak, Hennetiel, Morimar, Yorcia, Marjami, Kamihr, Cirdas Caverns, Outer Ra'Kaznar, Cancel | none yet |
+| T7 | same event | Ceizak; One; "Of course!" | 7381, 7383, 7365, query 7366 "(Total: 7)": One, Two, Three, Hang on; 7367 default "No way."; 7368 (used 1, 6 left), 7369 | 595968 (0x91400) |
+| T8 | `synTdP0` 121, `synTdP1` 1 | Talk; row Cancel an in-progress assignment | menu now has Cancel; 7356; type menu shows Procure materials. and None of the above. only | Escape: 0x40000000 |
+| T9 | `synTdP0` 121, `synTdP1` 0, `synTdTime` 3600 | Talk; Check distribution time | update option 3; 7360 "3600 seconds"; menu again | 3 (update) |
+| T10 | `synTdP0` 113 (not seen) | Talk; End | 7334-7352, 7353 "a total of 3 imprimaturs", then the menu with 7 | 0x40000000 |
+
+- The event sets the star parameters to 0 before 7378 and 7379, so no start value draws a star on these rows.
+- T9 with `synTdTime` 0 gets no reply and the event waits. Release with `!release`.
+
+#### Exchanges, events 7548 (Forri-Porri) and 7547 (Ornery Dhole)
+
+Events 7600 and 7599 are the no-key-item refusal (12365, 12366). The exchanges are 7548 and 7547.
+The header number is start parameter p3. No packet and no `!addcurrency` value fills it.
+The header name is a constant of the event: Corpuscles for Forri-Porri, Obs. Frag. for Ornery Dhole.
+Neither event sends an update. The purchase is the end option; the server must debit and give the item.
+
+Forri-Porri: `synForriEvent` 7548, `synForriP3` 4567, `synForriP2` 4.
+
+| Step | Stage | Inputs | Expect | c2s `0x05B` |
+| --- | --- | --- | --- | --- |
+| X1 | - | Talk | 12090, menu 12043 "(Corpuscles: 4567)": Nothing, Proceed with the exchange, Ask about mweya plasm | none yet |
+| X2 | same event | Ask about mweya plasm; Nothing | 12091, 12092, menu again, end | 0x40000000 |
+| X3 | - | Talk; Proceed; Materials | 12266, then page 12035: None, three materials (items 3974, 3975, 3976; prices 500, 2500, 100000), Next page | none yet |
+| X4 | same event | first item; "1."; Yes | 12269 rows 1 to 12, 12041, 12042 default No | 16777226 (0x100000A) |
+| X5 | `synForriP3` 100 | as X4, then Escape | 12106 "You do not have enough mweya plasm corpuscles!", item page again | 0x40000000 |
+| X6 | `synForriP3` 4567, `synForriP2` 0 | Talk; Proceed; Materials; Escape | prices 1500, 7500, 300000 | 0x40000000 |
+| X7 | `synForriP1` 134217472, `synForriP2` 4, `synForriP3` 45670 | Talk; Proceed; Equipment; first area; first item; Yes | area list 12264 (six areas), 16 items and Next page, first item 27776 at 17500, then 12265 (arcane glyptic) | 16777227 (0x100000B) |
+| X8 | `synForriP1` 0 | Talk; Proceed; Equipment; first area | None and Next page only (the w24 empty page) | - |
+
+Ornery Dhole: `synDholeEvent` 7547, `synDholeP3` 3456, `synDholeP2` 255.
+
+| Step | Stage | Inputs | Expect | c2s `0x05B` |
+| --- | --- | --- | --- | --- |
+| D1 | - | Talk | 12072, menu 12043 "(Obs. Frag.: 3456)": Nothing, Proceed with the exchange, Ask about obsidian fragments | none yet |
+| D2 | same event | Ask about; Nothing | 12073, 12074, menu again, end | 0x40000000 |
+| D3 | - | Talk; Proceed | page 12035, no category menu: None, three stones (3954, 3955, 3956; prices 50, 100, 500), no Next page | none yet |
+| D4 | same event | first stone; No; None; Nothing | 12041, 12042, item page, menu, end | 0x40000000 |
+| D5 | - | Talk; Proceed; second stone; Yes | 12041, 12042 | 261 (0x105) |
+| D6 | `synDholeP2` 65280 | Talk; Proceed; Escape | prices 150, 300, 1500 | 0x40000000 |
+| D7 | `synDholeP2` 255, `synDholeP3` 10 | Talk; Proceed; first stone; Yes | no short-balance line: the event does not compare the balance | 5 |
+
+- `synDholeP2` 0 shows only None.
+- `synDholeP4` 1 starts the menu with augmentation rows (12277). It was not walked.
+
+Live note, survey-b64a-w24: `!addkeyitem PIONEERS_BADGE` came before the Forri-Porri exchange. The overlay alternated events per Talk.
 
 ### 1c. Einherjar, two gaps
 - Chamber list (`kuluu-next-f6s0.27.69.2`): run the commands of `einherjar-runtime-enable` (zone 78, gate 17097343 at (486, -227.6, -20)),

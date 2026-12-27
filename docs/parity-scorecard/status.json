@@ -1436,6 +1436,34 @@
    "bead": "kuluu-next-f6s0.35.11",
    "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
    "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "status",
+   "scenario": "Status menu and status pages open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: status_sidebar.rs (Status stats box) and status_panel.rs StatusPagePanel. Stored frames, Kuluu 68e021d6d. Skill and Play Time pages share StatusPagePanel; no frame of each was judged.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w113/status-list_ref.png; artifacts/implement-084c-w113/profile_ref.png; artifacts/implement-084c-w113/job-levels_ref.png (reference); artifacts/implement-084c-w153/status_kuluu.png; artifacts/implement-084c-w153/profile_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Currencies window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: currencies.rs CurrencyPanel. Stored frames, Kuluu ba30d773e.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/currencies_ref.png; artifacts/implement-084c-w113/currencies-scrolled_ref.png (reference); artifacts/implement-084c-w179/currencies_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

@@ -64,6 +64,9 @@ struct Task {
     holds: HashSet<TaskId>,
     ancestry: Vec<[u8; 4]>,
     lifecycle: Lifecycle,
+    scope: ProxyScope,
+    /// The index of the action target this task acts on.
+    target: u8,
 }
 
 /// The running task graph of one completion routine instance.
@@ -74,6 +77,8 @@ pub struct RoutineTasks {
     tasks: Vec<Task>,
     next_id: u64,
     failed: bool,
+    /// The action's target cursor, which every task of the graph shares.
+    cursor: TargetCursor,
 }
 
 impl RoutineTasks {
@@ -120,10 +125,23 @@ impl RoutineTasks {
                 holds: HashSet::new(),
                 ancestry: Vec::new(),
                 lifecycle: Lifecycle::Running,
+                scope: ProxyScope::default(),
+                target: 0,
             }],
             next_id: 1,
             failed: false,
+            cursor: TargetCursor::default(),
         }
+    }
+
+    /// Runs the graph for an action on the targets of `cursor`.
+    pub(super) fn on_targets(mut self, cursor: TargetCursor) -> Self {
+        self.cursor = cursor;
+        self
+    }
+
+    pub(super) fn target_cursor(&self) -> usize {
+        self.cursor.at()
     }
 
     /// True once every task in the graph has been destroyed.
@@ -132,9 +150,9 @@ impl RoutineTasks {
     }
 
     /// Runs one pass over the graph with `frames` effect-clock units and returns the stages
-    /// dispatched, in dispatch order. Links and END records are consumed here, not returned.
+    /// dispatched, in dispatch order, each with the index of the action target it acts on. Links and END records are consumed here, not returned.
     /// A graph that exceeds its cycle or work bound retires every task.
-    pub fn tick(&mut self, frames: f32) -> Vec<TimedStage> {
+    pub fn tick(&mut self, frames: f32) -> Vec<(TimedStage, u8)> {
         let pass: Vec<_> = self.tasks.iter().map(|task| task.id).collect();
         let mut out = Vec::new();
         let mut budget = STEP_BUDGET;
@@ -188,7 +206,7 @@ impl RoutineTasks {
 
     /// Creates a child of `caller`, or `None` when the routine does not resolve. An unresolved
     /// link takes the no-child path and holds nothing. Recursion and size bounds fail the graph.
-    fn spawn(&mut self, caller: TaskId, name: [u8; 4]) -> Option<TaskId> {
+    fn spawn(&mut self, caller: TaskId, name: [u8; 4], link: u8) -> Option<TaskId> {
         if !self.program.routines.contains_key(&name) {
             return None;
         }
@@ -204,6 +222,8 @@ impl RoutineTasks {
         }
         let mut ancestry = parent.ancestry.clone();
         ancestry.push(parent.name);
+        let scope = parent.scope.of_child(link, self.next_id as u32);
+        let target = parent.target;
         let id = TaskId(self.next_id);
         self.next_id += 1;
         self.tasks.insert(
@@ -217,12 +237,44 @@ impl RoutineTasks {
                 holds: HashSet::new(),
                 ancestry,
                 lifecycle: Lifecycle::Running,
+                scope,
+                target,
             },
         );
         Some(id)
     }
 
-    fn update(&mut self, id: TaskId, frames: f32, budget: &mut usize, out: &mut Vec<TimedStage>) {
+    /// Moves a task whose cursor is past a [`StageKind::TargetLoopNext`] back to the start of its
+    /// target block for the next target. Returns false when the task leaves the block.
+    fn repeat_target_block(&mut self, id: TaskId) -> bool {
+        let program = Arc::clone(&self.program);
+        let Some(index) = self.tasks.iter().position(|task| task.id == id) else {
+            return false;
+        };
+        let task = &mut self.tasks[index];
+        let next = task.cursor - 1;
+        let stages = &program.routines[&task.name];
+        let label = stages[..next]
+            .iter()
+            .rposition(|t| t.stage.kind == StageKind::TargetLoopLabel);
+        let Some(target) = self.cursor.advance() else {
+            return false;
+        };
+        task.target = target;
+        task.cursor = label.map_or(0, |label| label + 1);
+        // The step back returns the delay of the block's end and charges the label's again.
+        let label_delay = label.map_or(0, |label| stages[label].stage.delay_frames);
+        task.countdown += f32::from(label_delay) - f32::from(stages[next].stage.delay_frames);
+        true
+    }
+
+    fn update(
+        &mut self,
+        id: TaskId,
+        frames: f32,
+        budget: &mut usize,
+        out: &mut Vec<(TimedStage, u8)>,
+    ) {
         let Some(task) = self.task_mut(id) else {
             return;
         };
@@ -254,7 +306,7 @@ impl RoutineTasks {
             let Some(task) = self.task_mut(id) else {
                 return;
             };
-            let Some(record) = program
+            let Some(mut record) = program
                 .routines
                 .get(&task.name)
                 .and_then(|stages| stages.get(task.cursor))
@@ -265,14 +317,16 @@ impl RoutineTasks {
                 return;
             };
             task.cursor += 1;
+            task.scope.stamp(&mut record.stage);
             task.countdown += f32::from(record.stage.delay_frames);
+            let target = task.target;
             if is_end_record(&record) {
                 task.lifecycle = Lifecycle::EndConsumed;
                 return;
             }
             match record.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                    if let Some(child) = self.spawn(id, record.stage.id) {
+                    if let Some(child) = self.spawn(id, record.stage.id, record.stage.raw_type) {
                         self.update(child, frames, budget, out);
                         if record.stage.kind == StageKind::BlockingSubRoutine
                             && self.alive(child)
@@ -290,9 +344,10 @@ impl RoutineTasks {
                 }
                 StageKind::StopRoutine | StageKind::StopLinkedRoutine => {
                     self.stop_named(&record.stage.id);
-                    out.push(record);
+                    out.push((record, target));
                 }
-                _ => out.push(record),
+                StageKind::TargetLoopNext if self.repeat_target_block(id) => {}
+                _ => out.push((record, target)),
             }
             if self.failed {
                 return;

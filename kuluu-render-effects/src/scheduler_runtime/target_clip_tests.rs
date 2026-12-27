@@ -272,6 +272,8 @@ fn a_finish_flinches_at_the_level_of_its_hit_distortion() {
                 hit_distortion,
                 ..Default::default()
             },
+            ActionTargets::default(),
+            false,
             false,
             &mut world.commands(),
         );

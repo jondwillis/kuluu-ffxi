@@ -1613,6 +1613,16 @@
    "bead": "kuluu-next-yxn4.11.9",
    "evidence": "docs/silver-sea-docked-ship-paired-implement-d433-w169-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Survival Guide departure: from the zone-change packet to the loading text",
+   "status": "different",
+   "reason": "Reference keeps the event black and the chat log 0.44-0.71 s after 0x00B, until its next datagram has left, then clears; the text follows about 0.4 s later. Kuluu holds 0.5 s since 028cd773e (not yet paired on an event) and shows the text with the black.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.20.36",
+   "evidence": "docs/survival-guide-departure-vm-wait-20261214.json; docs/event-zone-out-hold-reference-research-implement-d433-w212-20261227.json",
+   "identity": "november"
   }
  ]
 }

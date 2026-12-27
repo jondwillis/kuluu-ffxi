@@ -1885,6 +1885,82 @@
    "bead": "kuluu-next-zdd.7.16",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "New Linkshell row with only No.2 occupied, or a Pearlsack or Linkpearl in No.1",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: No.2 only opens Name Link/Drop; Pearlsack or Linkpearl in No.1 dims the row and refuses Enter, in both clients.",
+   "bead": "kuluu-next-qml0",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b1",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list viewed by the shell holder: dim To Sack and Kick rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows Tell, dim To Sack, dim Kick (Enter sends nothing). Kuluu lists only Tell.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List To Sack on a No.1 list for a member whose pearl is in No.2",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws To Sack dim and Kick enabled. Kuluu draws both enabled.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list: pearl holder viewing the owner, and self rows",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: Tell only in both clients.",
+   "bead": "kuluu-next-mwmc.3.8",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the compass and clock while the Link List is open, also under the member menu; Kuluu draws both.",
+   "bead": "kuluu-next-mwmc.3.10",
+   "evidence": "artifacts/survey-b64a-w29/b2/k-no1-list_ref.png, k-no1-list_kuluu.png, k-no2-member-no2_ref.png, k-no2-member-no2_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Blacklist window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: blacklist.rs BlacklistPanel. Stored frames, Kuluu 68e021d6d.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/blacklist_ref.png; artifacts/implement-084c-w95/01-blist-initial.png (reference); artifacts/implement-084c-w154/blist_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List To List or Messages open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: friend_list.rs FriendPanel only; not FriendChooser. Stored frames, Kuluu 68e021d6d (To List), ff6675e15 (Messages). Both clients keep them on the Friend List root rows and the Online Stat. chooser.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_list_ref.png; artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_messages_ref.png (reference); artifacts/implement-084c-w154/friendlist_kuluu.png; artifacts/implement-084c-w228/flist_msg_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

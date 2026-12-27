@@ -839,12 +839,17 @@
    "owner_bead": "kuluu-next-mwmc.3.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w29)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/linkshell-observations.md"
+   "evidence": "docs/linkshell-observations.md",
+   "scorecard_rows": [
+    "communication: Link List member menu on a No.2 list viewed by the shell holder: dim To Sack and Kick rows",
+    "communication: Link List member menu on a No.2 list: pearl holder viewing the owner, and self rows",
+    "communication: Link List To Sack on a No.1 list for a member whose pearl is in No.2"
+   ]
   },
   {
    "family": "communication",
@@ -854,11 +859,14 @@
    "owner_bead": "kuluu-next-qml0",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w29)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "communication: New Linkshell row with only No.2 occupied, or a Pearlsack or Linkpearl in No.1"
+   ]
   },
   {
    "family": "communication",
@@ -934,6 +942,24 @@
    "scorecard_rows": [
     "slash-commands: typed /invite on, /invite off and bare /invite switch the seek-party flag"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell No.2 Link List rows for a Pearlsack holder (To Pearl, Kick) and seen by a Pearlsack holder",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-mwmc.3.8",
+   "basis": "survey-b64a-w29 2026-12-27 observed a Linkpearl member and owner only",
+   "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List row of a member with no support job: job, level and race text",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-mwmc.3.8",
+   "basis": "2026-12-27 (survey-b64a-w29 frames k-no2-member-no2b and member-views-owner): the same member Lobbykone reads [WAR99/ ] with no race in the reference and [RNG3/1]Hum in Kuluu. The member belonged to another session, and its job on the server at that time is not recorded.",
+   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none."
   }
  ]
 }

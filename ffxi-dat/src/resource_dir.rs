@@ -175,9 +175,7 @@ pub struct RejectedRoutine {
 pub fn merged_cib(tree: &ChunkNode<'_>) -> Option<Cib> {
     let mut infos = Vec::new();
     collect(tree, ChunkKind::Cib as u8, &mut |node| {
-        if node.chunk.name != crate::cib::MOUNT_SEATS_NAME {
-            infos.push((node.chunk.name, node.chunk.data));
-        }
+        infos.push((node.chunk.name, node.chunk.data));
     });
     Cib::merged(infos)
 }
@@ -410,10 +408,11 @@ mod tests {
     }
 
     // Retail-byte guard (skips without an install) over game 30261102_0, the baseline that
-    // `scripts/cargo.py` selects: 261 of its 2733 NPC models with an Info chunk set a scale
-    // byte in a later chunk. A model with one chunk reads exactly that chunk.
+    // `scripts/cargo.py` selects: 264 of its 2733 NPC models with an Info chunk take a scale
+    // byte from a later chunk. Three of them are mounts 12, 24 and 36, whose first chunk is
+    // `moun`, which the merge skips. A model with one chunk reads exactly that chunk.
     #[test]
-    fn real_dat_261_npc_models_set_their_scale_in_a_later_info_chunk() {
+    fn real_dat_264_npc_models_set_their_scale_in_a_later_info_chunk() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };

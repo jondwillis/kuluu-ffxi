@@ -1,0 +1,136 @@
+{
+ "id": "first-person-eye-trail-rule-implement-d433-w206-20261227",
+ "bead": "kuluu-next-wws.36",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w206",
+ "evidence_class": "static reading of the pinned binary plus an offline model on stored reference samples. No client was launched and no Kuluu code was built.",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "binary": "generated/images/2026-11-02/FFXiMain.unpacked.dll"
+ },
+ "inputs": {
+  "used": [
+   "STAIR_FEET_REFERENCE, STAIR_EYE_REFERENCE, CURB_EYE_REFERENCE in kuluu-render-world/src/camera.rs (reference, 30 FPS)",
+   "docs/first-person-standing-eye-paired-implement-d433-w116-20261226.json"
+  ],
+  "missing": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json and artifacts/survey-b64a-w18/camB_run2.json are not on this host, in the store index, or on the hub. The survey numbers come from the Bead text. The frame rates, start and settle samples of that trace were not read."
+ },
+ "rule": [
+  "Stage 1, the drawn body. Each frame the drawn position moves toward the actor's logical position by 0.125 of the gap per 60 Hz tick (two ticks at 30 FPS). Both positions are 3D.",
+  "Stage 1 is skipped, so the drawn position equals the logical position, while any of the actor flags +0x101 to +0x104 is set or the virtual predicate at slot 0x19c is true (the ride flag that also carries the free eye on a lift).",
+  "Eye target. 0.5 yalm behind the drawn position along the body facing, at 0.91 of the locator 12 rise above it.",
+  "Look target. 5 yalms ahead of the eye target at the body heading plus the held glance offset. The glance closes 0.25 of its gap per camera call.",
+  "Stage 2, the camera. If the eye is more than 0.01 yalm from its target at the start of the frame, it closes 0.125 of the gap on each tick. The look point does the same on its own. There is no clamp on the lag, no distance snap and no speed term.",
+  "The entry from third person is this same stage 2. It never ends; there is no separate settled state."
+ ],
+ "static_locators": {
+  "0x100C63D0": "player frame update",
+  "0x100C64D4": "calls the logical move (0x100A4ED0) first",
+  "0x100C64F2..0x100C665C": "stage 1, constant 0.125 at 0x1032B3BC, from +0x5C4 (logical) to +0x5FC (drawn)",
+  "0x100A4740": "position accessor (slot 0x1bc) returns +0x5FC, the drawn position",
+  "0x100C81F0 -> 0x100A5E10 -> 0x10021110": "camera update at the end of the same player frame",
+  "0x10020BA0": "eye and look targets; offset -0.5 at 0x1035223C, 0.91 at 0x1032B400, look 5 at 0x10352254, 0.25 at 0x1032ACE4",
+  "0x10021174..0x100211CD": "look ease: threshold 0.01, share 0.125 per tick",
+  "0x100211F6..0x1002124F": "eye ease: threshold 0.01, share 0.125 per tick",
+  "0x100A715E": "second call site, taken only when the global byte at +8 is 0; the end-of-frame call needs it nonzero, so one update runs per frame"
+ },
+ "steady_lag": {
+  "formula": "0.5 + 2 * v * dt * k / (1 - k), k = 0.875 ^ ticks per frame. Add v * dt when the recorded player position is one frame ahead.",
+  "yalms": {
+   "5 yalm/s, 30 FPS": [
+    1.589,
+    1.756
+   ],
+   "5 yalm/s, 60 FPS": [
+    1.667,
+    1.833
+   ],
+   "2.5 yalm/s, 30 FPS": [
+    1.044,
+    1.128
+   ],
+   "2.5 yalm/s, 60 FPS": [
+    1.083,
+    1.167
+   ]
+  },
+  "columns": "[no recorder lead, player position one 30 FPS frame ahead]",
+  "observed": "1.8 at 5 yalm/s (Bead text)"
+ },
+ "curve_5yalm_30fps_one_frame_lead": {
+  "start_s": [
+   0.1,
+   0.2,
+   0.3,
+   0.5,
+   1.0
+  ],
+  "start_offset": [
+   0.968,
+   1.301,
+   1.506,
+   1.687,
+   1.753
+  ],
+  "release_s": [
+   0.1,
+   0.2,
+   0.3,
+   0.5,
+   0.8,
+   1.2
+  ],
+  "release_offset": [
+   1.288,
+   0.954,
+   0.749,
+   0.568,
+   0.511,
+   0.509
+  ]
+ },
+ "checks": {
+  "stair_flight": "136 stored reference eye heights replayed with no fitted constant: max error 0.0099 with a one-frame lead of the recorded feet, 0.090 with none, 0.110 with two.",
+  "curb": "21 samples: max error 0.0051 with the one-frame lead.",
+  "standing": "The 0.01 threshold leaves the eye up to 0.01 short. That explains the measured standing offset 0.5075 to 0.5093 against the nominal 0.5, and the rise 1.6493 against 1.6471.",
+  "replaces": "The fitted two-stage keep of 0.79 per frame in Kuluu. The binary has 0.765625 (0.875 squared) per 30 FPS frame plus the one-frame lead."
+ },
+ "frame_rate_answer": "Frame rate alone does not explain 1.8 against 1.0. The share is per 60 Hz tick, so 30 against 60 FPS moves the predicted trail by only 0.08 yalm.",
+ "kuluu": {
+  "source": "b9ace6dae, read only",
+  "departure": [
+   "kuluu-render-world/src/camera.rs firstperson_camera_system: `body.translation.y = eye_follow.advance(...)` eases height only; X and Z come from the raw self Transform.",
+   "Same function: the FirstPersonEntry::Done branch writes pose.translation at once. The horizontal ease exists only while FirstPersonEntry::Easing lasts, and that is one stage."
+  ],
+  "not_explained": "The rigid Kuluu eye should read 0.5 plus at most one 30 Hz frame of interpolation (0.17). The survey read 0.9 to 1.0. Two candidates: (a) first person was entered during the run, so Easing never got within 0.01 and one stage trailed (predicts 1.04 at 30 FPS, 1.08 at 60); (b) the player position in the readback leads the Transform. The trace decides: at key release, (a) decays by 0.766 per 30 FPS frame, (b) drops within about two frames."
+ },
+ "consequences": {
+  "turn_on_spot": "The eye target swings on a 0.5 yalm circle and the eye and look point ease to it along chords. Lag under 0.02 after about 0.5 s for a half turn. Static only.",
+  "strafe": "Eye and look point trail by the same vector, so the view direction does not change at steady speed. Kuluu eases the look point but measures direction from an un-eased eye in first_person_aim.rs, so a sidestep at 5 yalm/s gives about 6 degrees of yaw error now.",
+  "slopes_and_stairs": "The same 3D rule. The stored stair flight and curb confirm it.",
+  "mounted": "The same stage 2. The eye height branch is different (locators 5 and 1, 1.6 times the mount scale, limit 2 yalms). Rider stage 1 was not traced.",
+  "lift_or_ship": "Stage 1 is off while the ride predicate is true, so only stage 2 trails the deck: v * 0.109 at 30 FPS plus any recorder lead.",
+  "zone_in_or_teleport": "The first-person update has no distance snap. The event-move paths at 0x100A9FC0 and 0x100AA1F0 write the logical and drawn positions together at the end of a move; the camera would then glide. A teleport in first person was not observed. Keep Kuluu's snap_to_anchor and 4 yalm reset until it is."
+ },
+ "confidence": {
+  "stage 1 and stage 2 constants, threshold, order": "high (binary and 157 stored samples)",
+  "one-frame lead belongs to the recorder": "medium; the fit is exact, its cause was not traced",
+  "steady 1.76 explains the observed 1.8": "high",
+  "Kuluu 0.9 to 1.0": "low, trace not on this host",
+  "mount, ride flags, teleport": "medium to low, static only"
+ },
+ "implemented": {
+  "by": "implement-d433-w207, 2026-12-27",
+  "owner": "FirstPersonEyeFollow in kuluu-render-world/src/camera.rs; unit tests only, no paired run",
+  "assumptions": [
+   "Ride flag: stage 1 is off while the player is in a lift shaft (ZoneElevators::in_shaft). Ships and other ride states are not covered.",
+   "Mounted riders use the same two stages. Not observed.",
+   "A frame longer than 1.1 reference frames is split into reference-frame steps with the player position interpolated, so 15 FPS follows the 30 FPS path. The reference at 15 FPS was not observed.",
+   "Stage 1 runs in third person too, so an entry on the run starts from a trailing body. Kuluu still draws the third-person body at the player position.",
+   "snap_to_anchor lands the view once, on its rise: first person does not clear the flag."
+  ]
+ },
+ "reason_class": "needs-fix",
+ "script": "docs/first-person-eye-trail-rule-implement-d433-w206-20261227.py"
+}

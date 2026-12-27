@@ -1103,6 +1103,7 @@ pin_s2c_offset!(
 #[cfg(test)]
 mod despawn_tests {
     use super::*;
+
     use crate::map::s2c;
 
     fn body_with_updatemask(mask: u8) -> Vec<u8> {
@@ -1224,17 +1225,24 @@ pub struct ChocoboParts {
 impl ChocoboWords {
     /// The parts of a personal chocobo, or `None` for one that keeps its default look. The rule
     /// is a static reading of FFXiMain.dll 30261102_0, VA 0x1009AAF0 to 0x1009ABEE: index 2, 3
-    /// or 4 with bit 0 of the second word clear. That bit marks the Noble Chocobo, whose parts
-    /// are not decoded here. The server packs the first word as `ChocoboCustomProperties`
+    /// or 4 reads the words. Bit 0 of the second word marks the Noble Chocobo, a yellow one with
+    /// its own fixed parts. The server packs the first word as `ChocoboCustomProperties`
     /// (vendor/server/src/map/utils/mountutils.h): beak, talons, tail and colour.
     pub fn personal_parts(self) -> Option<ChocoboParts> {
         const PERSONAL_INDICES: std::ops::RangeInclusive<u8> = 2..=4;
         const NOBLE_BIT: u32 = 1;
         const YELLOW_RACE: u8 = 32;
         const PERSONAL_BODY: u16 = 7;
+        const NOBLE_MODELS: [u16; 5] = [3, 3, 3, 1, 3];
         let [looks, marks] = self.properties;
-        if !PERSONAL_INDICES.contains(&self.index) || marks & NOBLE_BIT != 0 {
+        if !PERSONAL_INDICES.contains(&self.index) {
             return None;
+        }
+        if marks & NOBLE_BIT != 0 {
+            return Some(ChocoboParts {
+                race: YELLOW_RACE,
+                models: NOBLE_MODELS,
+            });
         }
         let field = |shift: u32| ((looks >> shift) & 0x7) as u16;
         Some(ChocoboParts {
@@ -2496,13 +2504,22 @@ mod char_sync_tests {
                 models: [1, 7, 1, 0, 1]
             })
         );
-        // A rented chocobo (index 1) and the Noble Chocobo's bit keep their own look.
+        // A rented chocobo (index 1) keeps its default look, also with the Noble Chocobo's bit.
         assert_eq!(ChocoboWords { index: 1, ..words }.personal_parts(), None);
         let noble = ChocoboWords {
             index: 4,
             properties: [0, 1],
         };
-        assert_eq!(noble.personal_parts(), None);
+        assert_eq!(ChocoboWords { index: 1, ..noble }.personal_parts(), None);
+        for index in 2..=4 {
+            assert_eq!(
+                ChocoboWords { index, ..noble }.personal_parts(),
+                Some(ChocoboParts {
+                    race: 32,
+                    models: [3, 3, 3, 1, 3],
+                })
+            );
+        }
         assert_eq!(PosHead::pc_chocobo_words(&body[..0x37]), None);
     }
 

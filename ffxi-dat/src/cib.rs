@@ -207,10 +207,11 @@ impl Cib {
     /// takes the value of the first chunk that sets it
     /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
     /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
-    /// is skipped. `None` without any Info chunk.
+    /// is skipped, and so is a [`MOUNT_SEATS_NAME`] chunk. `None` without any Info chunk.
     pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
         let mut chunks = chunks
             .into_iter()
+            .filter(|&(name, _)| name != MOUNT_SEATS_NAME)
             .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
         let (name, first) = chunks.next()?;
         let mut merged = *first;
@@ -286,7 +287,9 @@ impl Cib {
     }
 }
 
-/// The name of a mount model's seat Info chunk.
+/// The name of a mount model's seat chunk. It is not an Info: the reference copies it to the
+/// mount's rider fields and never merges it into the Info fields
+/// (FFXiMain.dll 30261102_0, VA 0x100CF311).
 pub const MOUNT_SEATS_NAME: [u8; 4] = *b"moun";
 
 const MOUNT_SEATS_LEN: usize = 16;
@@ -335,6 +338,88 @@ impl MountSeats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Mounts 12, 24 and 36 keep `moun` before `info`. Read as an Info, its bytes give the
+    /// model a scale of 2 to 5 percent, and the mount cannot be seen.
+    #[test]
+    fn shipped_mount_dats_read_their_info_past_the_seat_chunk() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        const FIRST_MOUNT_DAT: u32 = 0x1_9131;
+        let dir = |mount_id: u32| {
+            let loc = root.resolve(FIRST_MOUNT_DAT + mount_id - 1).unwrap();
+            crate::resource_dir::ResourceDir::from_bytes(
+                std::fs::read(loc.path_under(&root)).unwrap(),
+            )
+        };
+        // (mount, scale percent, Hume male pose, Tarutaru female pose)
+        for (mount_id, percent, hume, taru) in [
+            (12, 100, 3, 3),
+            (13, 50, 5, 5),
+            (24, 115, 5, 5),
+            (32, 85, 3, 3),
+            (36, 65, 2, 3),
+            (37, 85, 2, 3),
+        ] {
+            let dir = dir(mount_id);
+            let cib = dir.merged_cib().unwrap();
+            assert_eq!(
+                cib.scale_factor(0),
+                percent as f32 / 100.0,
+                "mount {mount_id}"
+            );
+            let seats = dir.mount_seats().unwrap();
+            assert_eq!(seats.pose(1), hume, "mount {mount_id}");
+            assert_eq!(seats.pose(6), taru, "mount {mount_id}");
+            assert_eq!(seats.pose(9), 0);
+        }
+    }
+
+    /// Every race ships the four rider clips of every pose number that a mount DAT names, so no
+    /// mount and race pair needs a fallback.
+    #[test]
+    fn every_shipped_rider_pose_has_its_clips_for_every_race() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let dll = crate::main_dll::MainDll::load(root.root()).unwrap();
+        let read = |file_id: u32| {
+            let loc = root.resolve(file_id).ok()?;
+            std::fs::read(loc.path_under(&root)).ok()
+        };
+        for race in 1u8..=8 {
+            let base = dll.base_action_animation_index(race).unwrap();
+            let bytes = read(u32::from(base + crate::main_dll::ACTION_ANIM_MOUNT_OFFSET)).unwrap();
+            let clips: Vec<String> = crate::resource_dir::ResourceDir::from_bytes(bytes)
+                .collect_animations()
+                .iter()
+                .map(|a| a.id.as_str().to_string())
+                .collect();
+            let mut mounts = 0;
+            for mount_id in 1u32..=39 {
+                let Some(bytes) = read(0x1_9131 + mount_id - 1) else {
+                    continue;
+                };
+                let Some(pose) = crate::resource_dir::ResourceDir::from_bytes(bytes)
+                    .mount_seats()
+                    .map(|seats| seats.pose(race))
+                    .filter(|&pose| pose != 0)
+                else {
+                    continue;
+                };
+                mounts += 1;
+                for stem in ["hi", "un", "lk", "vb"] {
+                    let name = format!("{pose}{stem}");
+                    assert!(
+                        clips.iter().any(|c| c.starts_with(&name)),
+                        "race {race} mount {mount_id}: no {name}"
+                    );
+                }
+            }
+            assert!(mounts > 30, "race {race}: {mounts} mounts");
+        }
+    }
 
     #[test]
     fn parses_all_fields() {

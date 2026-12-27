@@ -1067,6 +1067,39 @@ fn currency_lists_wrap_and_escape_returns_to_status() {
     assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
 }
 
+/// Left and Right move the Currencies cursor by one window of rows.
+#[test]
+fn currency_lists_page_by_the_window() {
+    let mut harness = Harness::new();
+    let mut world = marker_world();
+    for (page, rows) in [(1, 99), (2, 97)] {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.push(MenuKind::Currencies { page });
+        let mut press = |stack: &mut MenuStack, key: Key, code: KeyCode| {
+            harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
+            stack.current().unwrap().cursor
+        };
+        for step in 1..=6 {
+            let row = press(&mut stack, Key::ArrowRight, KeyCode::ArrowRight);
+            assert_eq!(row, step * 8);
+        }
+        for _ in 0..4 {
+            press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        }
+        let row = press(&mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
+        assert_eq!(row, 44);
+        for _ in 0..20 {
+            press(&mut stack, Key::ArrowRight, KeyCode::ArrowRight);
+        }
+        assert_eq!(stack.current().unwrap().cursor, rows - 1);
+        for _ in 0..20 {
+            press(&mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
+        }
+        assert_eq!(stack.current().unwrap().cursor, 0);
+    }
+}
+
 /// kuluu-next-rmo.1: root Config opens the observed category list, which
 /// wraps; original categories stay inert, Advanced opens the native
 /// settings page, and Escape walks back to root on Config.

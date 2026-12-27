@@ -254,13 +254,17 @@
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w28): about 90 words paired; the untyped words are split",
    "triage": {
     "fixture_group": "mog-house-own",
     "provider": "xi-trial"
    },
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
-   "residual_of": "slash-commands: Typed commands while Mog House Layout mode is open: refusal lines and whether the command runs"
+   "evidence": "docs/mog-house-joblist-paired-observations-survey-b64a-w28-20261227.json",
+   "residual_of": "slash-commands: Typed commands while Mog House Layout mode is open: refusal lines and whether the command runs",
+   "scorecard_rows": [
+    "slash-commands: Layout view typed commands: words the reference answers with the here or usage lines Kuluu also prints (/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map)",
+    "slash-commands: Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them"
+   ]
   },
   {
    "family": "slash-commands",
@@ -287,6 +291,16 @@
    "scorecard_rows": [
     "slash-commands: /autogroup with no argument, outdoors"
    ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed commands in Layout view: the emote and config-toggle sweep words not typed by 1yjl.127 or survey-b64a-w28",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-1yjl.15",
+   "basis": "Words after /kneel and /dance in docs/command-sweep-20261111.json and toggles such as /mutebgm and /autotarget were not typed in Layout.",
+   "reachability": "Own Mog House Layout view; type each word with the chat route (pair_drive slash closes menus first and leaves Layout).",
+   "residual_of": "slash-commands: Typed commands while Mog House Layout mode is open, words outside the paired set (/heal, /party, /checkname and the other sweep words): refusal lines and whether the command runs"
   }
  ]
 }

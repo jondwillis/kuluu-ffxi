@@ -1,0 +1,46 @@
+{
+ "beads": [
+  "kuluu-next-zdd.9.8",
+  "kuluu-next-zdd.7.16",
+  "kuluu-next-zdd.142"
+ ],
+ "date": "2026-12-27",
+ "identity": {
+  "reference": "xi-on-anything baseline profile, pin 4cb22de1, game 30261102_0",
+  "server": "shared xi-trial, Shadecheck in Ru'Lude Gardens, 1280x720, 15 FPS"
+ },
+ "readback": "pair_drive state menu_stack.top.row (window handler evitem), one press at a time, with frames for the window top.",
+ "currencies_paging": {
+  "lists": "Currencies has 99 rows, Currencies 2 has 97; the window draws 8. Rows and window tops count from 0.",
+  "rule": "Right moves the cursor by 8, stopping at the last row, and the window top by 8, stopping at the last window. Left moves the window top up by 8, stopping at 0, and the cursor keeps its row on the window; when the top is already 0, the cursor goes to row 0. Up on row 0 wraps to the last row.",
+  "traces_currencies_2": [
+   "from (row 0, top 0): Right six times gives 8, 16, 24, 32, 40, 48 with top equal to the row; Down four times gives 52; Left gives 44 on top 40",
+   "Right from 44: 52, 60, 68, 76, 84, 92, 96, 96",
+   "Right from (88, top 88) gives 96 on top 89",
+   "Right from (84, top 84) gives 92 on top 89",
+   "Left from 96: 88, 80, 72, 64, 56, 48, 40, 32, 24, 16, 8, 7, 0, 0",
+   "Left from (5, top 3) gives 2, then 0"
+  ],
+  "traces_currencies": [
+   "Right from (84, top 84): 92 on top 91, then 98, 98; Left gives 90 on top 83",
+   "Left from (5, top 3) gives 2, then 0"
+  ],
+  "note": "The Items window keeps the cursor row going forward too (docs/items-cursor-row-rule-implement-084c-w78-20261224.json); the Currencies lists do not."
+ },
+ "search_name": {
+  "inputs": "Commands > Search > Name; Enter; type 'hello'; Enter; Enter; type 'abc'; Escape",
+  "output": "The second edit holds only 'abc'. Escape leaves edit mode, keeps 'abc' in the field and keeps the window open."
+ },
+ "evidence": "artifacts/implement-d433-w199/ (ref-c2-*.png, ref-c1-*.png, ref-name-typed_ref.png, ref-name-escape_ref.png)",
+ "not_available": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json, which the Beads cite, is not on this host or on the hub.",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0"
+ },
+ "kuluu_check": {
+  "setup": "Branch implement-d433-w199, Shadenative, baseline profile, 1280x720, 15 FPS, key-drive.",
+  "currencies": "Every trace in currencies_paging gave the same rows on Kuluu; window tops match in kuluu-c2-after-left_kuluu.png and kuluu-c1-d1_kuluu.png.",
+  "search_name": "'a1 B-_.!z' then '123xy 45' gives aBz then aBzxy; a second edit opens empty; Escape keeps an empty or typed field and the window open (kuluu-name-*.png).",
+  "conquest": "At Bastok Mines with no region selected, numpad 6 held: Balance of Power stays top right with the cursor at its right limit (kuluu-conq-mid_kuluu.png, kuluu-conq-right_kuluu.png)."
+ }
+}

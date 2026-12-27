@@ -98,6 +98,10 @@ pub use zone_ambient::ZoneAmbientRoutineHost;
 pub use zone_ambient::ZoneAmbientRoutinePlugin;
 
 #[cfg(not(target_arch = "wasm32"))]
+use crate::particle_sim::position_proxy::{PositionProxies, RoutineScope};
+#[cfg(not(target_arch = "wasm32"))]
+use ffxi_dat::scheduler::ProxySide;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::cutscene_actor_state::release_cutscene_actors;
 pub use kuluu_render_actors::cutscene_actor_state::CutsceneActorState;
 pub use kuluu_render_actors::defeat_latch::{settle_dead_from_action, DeadFromAction};
@@ -118,10 +122,11 @@ use kuluu_render_actors::routine_timeline::routine_tasks;
 pub use kuluu_render_actors::routine_timeline::{
     advance_routine_clock, dispatch_routine_control_stages, flush_active_scheduler_inserts,
     queue_active_scheduler, routine_delta_secs, stage_dat_assets, tick_active_schedulers,
-    ActionResultFields, ActionTarget, ActiveScheduler, ActiveSchedulers,
-    BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement, MotionStages,
-    PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource, RoutineStageIdentity,
-    SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER, DEFAULT_FLINCH_LEVEL,
+    ActionResultFields, ActionTarget, ActionTargetEntry, ActionTargets, ActiveScheduler,
+    ActiveSchedulers, BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement,
+    MotionStages, PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource,
+    RoutineStageIdentity, SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
+    DEFAULT_FLINCH_LEVEL,
 };
 use kuluu_render_actors::routine_timeline::{next_random_pick, sync_expansion_entitlement};
 #[cfg(test)]
@@ -412,6 +417,7 @@ enum PendingActionDispatch {
         executor: CompletionExecutor,
         /// The action's result fields for its primary target, read by condition switches.
         action_result: ActionResultFields,
+        area: AreaRequest,
         blocks_swings: bool,
     },
     /// A named routine out of a file, on an actor, with a partner. Emotes and cutscene
@@ -884,6 +890,8 @@ fn apply_action_dispatch(
     target_entity: Option<Entity>,
     executor: CompletionExecutor,
     action_result: ActionResultFields,
+    targets: ActionTargets,
+    shortens_time: bool,
     blocks_swings: bool,
     commands: &mut Commands,
 ) {
@@ -896,18 +904,19 @@ fn apply_action_dispatch(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
+    let is_area = !targets.is_empty();
     // No Motion stage will replace the start pose: an unreadable DAT parses empty.
     if !lookup.plays_motion(*b"main") {
         commands.queue(release_start_pose(actor_entity, executor));
     }
     let active = match executor {
-        CompletionExecutor::ItemTasks => ActiveScheduler::item_completion(&lookup),
-        CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
+        CompletionExecutor::ItemTasks => ActiveScheduler::area_item_completion(&lookup, targets),
+        CompletionExecutor::Tasks => ActiveScheduler::area_task_graph(&lookup, targets),
         CompletionExecutor::Flatten => {
-            ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+            ActiveScheduler::from_area_action_routine(&lookup, b"main", action_result, targets)
         }
         CompletionExecutor::FittedFlatten => {
-            ActiveScheduler::from_action_routine(&lookup, b"main", action_result)
+            ActiveScheduler::from_area_action_routine(&lookup, b"main", action_result, targets)
                 .map(ActiveScheduler::fitting_motion_loops)
         }
     };
@@ -920,7 +929,12 @@ fn apply_action_dispatch(
     let Some(mut active) = active else { return };
     // The hit distortion is the reaction level
     // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
-    if let Some(level) = action_result.hit_distortion {
+    if is_area {
+        // Each target's own result decides its flinch.
+        if shortens_time {
+            active = active.at_area_speed();
+        }
+    } else if let Some(level) = action_result.hit_distortion {
         active = active.with_flinch_level(level);
     }
     let active = active
@@ -937,6 +951,45 @@ fn apply_action_dispatch(
         .entity(actor_entity)
         .try_insert_if_new((*parsed.assets).clone())
         .try_insert_if_new(ActionTarget(target_entity));
+}
+
+/// The further targets of a 0x028. Empty for an action on one target.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, Default)]
+struct AreaRequest {
+    /// Every target of the packet, the first included.
+    targets: Vec<kuluu_snapshot::ActionTargetResult>,
+    /// Whether the routine runs at the area action clock.
+    shortens_time: bool,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl AreaRequest {
+    /// The pinned reference keeps the authored clock for a dance or rune finish
+    /// (FFXiMain.dll 30261102_0 VA 0x10056CA0).
+    fn new(action_kind: u8, targets: Vec<kuluu_snapshot::ActionTargetResult>) -> Self {
+        use ffxi_proto::melee::{CATEGORY_DANCE_FINISH, CATEGORY_RUN_FINISH};
+        Self {
+            targets,
+            shortens_time: !matches!(action_kind, CATEGORY_DANCE_FINISH | CATEGORY_RUN_FINISH),
+        }
+    }
+
+    fn scene_targets(
+        &self,
+        tracked: &kuluu_render_actors::scene::TrackedEntities,
+    ) -> ActionTargets {
+        let entries = self.targets.iter().map(|target| ActionTargetEntry {
+            entity: tracked.by_id.get(&target.target_id).copied(),
+            result: ActionResultFields {
+                info: Some(u32::from(target.info)),
+                param: Some(target.value),
+                resolution: Some(u32::from(target.resolution)),
+                hit_distortion: Some(target.hit_distortion),
+            },
+        });
+        ActionTargets::new(entries.collect())
+    }
 }
 
 /// Queues an emote routine out of a cached emote file. Each Motion stage fits one loop of its
@@ -1510,12 +1563,13 @@ pub(crate) fn self_attach_transform(
 
 /// A deferred completion action waiting for its DAT to load.
 #[cfg(not(target_arch = "wasm32"))]
-struct DeferredAction {
+struct DeferredAction<'a> {
     actor_id: u32,
     actor_entity: Entity,
     target_id: Option<u32>,
     executor: CompletionExecutor,
     action_result: ActionResultFields,
+    area: &'a AreaRequest,
     blocks_swings: bool,
 }
 
@@ -1528,7 +1582,7 @@ fn dispatch_deferred_action(
     q_children: &Query<&Children>,
     q_actors: &Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<&GlobalEffectDir>,
-    action: DeferredAction,
+    action: DeferredAction<'_>,
     commands: &mut Commands,
 ) -> bool {
     let Some(&current_actor) = tracked.by_id.get(&action.actor_id) else {
@@ -1550,6 +1604,8 @@ fn dispatch_deferred_action(
         target_entity,
         action.executor,
         action.action_result,
+        action.area.scene_targets(tracked),
+        action.area.shortens_time,
         action.blocks_swings,
         commands,
     );
@@ -1625,6 +1681,7 @@ pub fn poll_action_dat_tasks(
                 target_id,
                 executor,
                 action_result,
+                area,
                 blocks_swings,
             } => {
                 if !dispatch_deferred_action(
@@ -1639,6 +1696,7 @@ pub fn poll_action_dat_tasks(
                         target_id,
                         executor,
                         action_result,
+                        area: &area,
                         blocks_swings,
                     },
                     &mut commands,
@@ -1656,15 +1714,13 @@ pub fn poll_action_dat_tasks(
                 motion_key,
                 no_action_request,
             } => {
+                let key = motion_key.unwrap_or(routine);
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
                     // releases on this message (kuluu-session/src/state.rs
                     // AgentCommand::CutsceneMotionDone); a miss would wait out the deadline.
                     if let Some(actor) = cutscene_actor {
-                        motion_done.write(CutsceneMotionDone {
-                            actor,
-                            key: motion_key.unwrap_or(routine),
-                        });
+                        motion_done.write(CutsceneMotionDone { actor, key });
                     } else if tracing {
                         info!(
                             "animationtest trace: file {} `{}` unresolved — actor 0x{actor_id:08X} not tracked",
@@ -1687,10 +1743,7 @@ pub fn poll_action_dat_tasks(
                     // session's hold releases (kuluu-session/src/state.rs
                     // AgentCommand::CutsceneMotionDone), instead of playing a local clip.
                     if let Some(actor) = cutscene_actor {
-                        motion_done.write(CutsceneMotionDone {
-                            actor,
-                            key: motion_key.unwrap_or(routine),
-                        });
+                        motion_done.write(CutsceneMotionDone { actor, key });
                     } else {
                         play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
                     }
@@ -1913,6 +1966,7 @@ pub fn dispatch_sound_stages(
     q_transform: Query<&Transform>,
     global: Option<Res<GlobalEffectDir>>,
     bell_sounds: Option<Res<BellSounds>>,
+    proxies: Option<Res<PositionProxies>>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
 ) {
     for ev in events.read() {
@@ -1981,15 +2035,20 @@ pub fn dispatch_sound_stages(
         } else {
             crate::audio::UNATTACHED_VERTICAL_WEIGHT
         };
-        sfx_writer.write(match q_transform.get(origin) {
-            Ok(xf) => crate::audio::SfxEvent::at_ranged(
-                res.se_id,
-                xf.translation,
-                res.near,
-                res.far,
-                weight,
-            ),
-            Err(_) => crate::audio::SfxEvent::new(res.se_id),
+        let side = if res.on_caster {
+            ProxySide::Caster
+        } else {
+            ProxySide::Target
+        };
+        let position = proxies
+            .as_ref()
+            .and_then(|proxies| proxies.world(RoutineScope::of(ev), side, &q_transform))
+            .or_else(|| Some(q_transform.get(origin).ok()?.translation));
+        sfx_writer.write(match position {
+            Some(position) => {
+                crate::audio::SfxEvent::at_ranged(res.se_id, position, res.near, res.far, weight)
+            }
+            None => crate::audio::SfxEvent::new(res.se_id),
         });
     }
 }
@@ -2198,10 +2257,10 @@ pub fn dispatch_flinch_stages(
         let stage = &ev.stage.stage;
         let host = match stage.kind {
             StageKind::FlinchOnCaster => Some(ev.actor),
-            StageKind::FlinchOnTarget => q_target.get(ev.actor).ok().and_then(|t| t.0),
+            StageKind::FlinchOnTarget => stage_action_target(ev, &q_scheds, &q_target),
             StageKind::DefendPoseOnCaster if stage.defend_pose.is_some() => Some(ev.actor),
             StageKind::DefendPoseOnTarget if stage.defend_pose.is_some() => {
-                q_target.get(ev.actor).ok().and_then(|t| t.0)
+                stage_action_target(ev, &q_scheds, &q_target)
             }
             _ => continue,
         };
@@ -2344,6 +2403,34 @@ pub struct PendingKnockbacks {
     by_actor: HashMap<u32, (Vec<(u32, u8)>, f32)>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+impl PendingKnockbacks {
+    /// Takes the hits of one target of an area action, whose routine reaches its knockback stage
+    /// once per target.
+    fn take_hit(&mut self, actor_id: u32, target_id: u32) -> Option<Vec<(u32, u8)>> {
+        let (hits, _) = self.by_actor.get_mut(&actor_id)?;
+        let taken: Vec<_> = hits.extract_if(.., |(id, _)| *id == target_id).collect();
+        if hits.is_empty() {
+            self.by_actor.remove(&actor_id);
+        }
+        (!taken.is_empty()).then_some(taken)
+    }
+}
+
+/// The actor that a target stage of `ev`'s routine acts on: the target of the stage's pass for an
+/// area action, else the caster's [`ActionTarget`].
+#[cfg(not(target_arch = "wasm32"))]
+fn stage_action_target(
+    ev: &SchedulerStageEvent,
+    q_scheds: &Query<&ActiveSchedulers>,
+    q_target: &Query<&ActionTarget>,
+) -> Option<Entity> {
+    match q_scheds.get(ev.actor) {
+        Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
+        _ => q_target.get(ev.actor).ok()?.0,
+    }
+}
+
 /// Parks each `ViewerEvent::Knockbacks` on its attacker until the routine
 /// stage consumes it, and drops the ones no stage ever claimed.
 #[cfg(not(target_arch = "wasm32"))]
@@ -2441,8 +2528,17 @@ pub fn dispatch_knockback_stages(
         let Ok(caster) = q_kind.get(ev.actor) else {
             continue;
         };
-        let hits = match pending.by_actor.remove(&caster.id) {
-            Some((hits, _)) => hits,
+        let area = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance));
+        let hits = if area {
+            let target = ev.target.and_then(|target| q_kind.get(target).ok());
+            target.and_then(|target| pending.take_hit(caster.id, target.id))
+        } else {
+            pending.by_actor.remove(&caster.id).map(|(hits, _)| hits)
+        };
+        let hits = match hits {
+            Some(hits) => hits,
             None => {
                 let target = q_scheds
                     .get(ev.actor)
@@ -3163,6 +3259,7 @@ pub fn dispatch_action_started(
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    mut area_targets: Local<HashMap<u32, Vec<kuluu_snapshot::ActionTargetResult>>>,
     item_use: Option<Res<kuluu_render_actors::item_use_presentation::ItemUsePresentation>>,
 ) {
     let new_count =
@@ -3184,10 +3281,15 @@ pub fn dispatch_action_started(
                         }
                     )
                 });
+                area_targets.clear();
                 continue;
             }
             kuluu_snapshot::ViewerEvent::EntityRemoved { id } => {
                 cache.cancel_pending_item_actor(*id);
+                continue;
+            }
+            kuluu_snapshot::ViewerEvent::ActionTargets { actor_id, targets } => {
+                area_targets.insert(*actor_id, targets.clone());
                 continue;
             }
             _ => {}
@@ -3206,6 +3308,10 @@ pub fn dispatch_action_started(
         else {
             continue;
         };
+        let area = AreaRequest::new(
+            action_kind,
+            area_targets.remove(&actor_id).unwrap_or_default(),
+        );
         if !kuluu_render_actors::item_use_presentation::ItemUsePresentation::admits(
             item_use.as_deref(),
             action_kind,
@@ -3255,6 +3361,8 @@ pub fn dispatch_action_started(
                     target_entity,
                     executor,
                     action_result,
+                    area.scene_targets(&tracked),
+                    area.shortens_time,
                     finish_blocks_swings(action_kind),
                     &mut commands,
                 );
@@ -3267,6 +3375,7 @@ pub fn dispatch_action_started(
                     target_id,
                     executor,
                     action_result,
+                    area,
                     blocks_swings: finish_blocks_swings(action_kind),
                 },
             ),
@@ -5278,8 +5387,11 @@ pub fn dispatch_target_routine_stages(
         if ev.stage.stage.kind != StageKind::SubRoutineOnTarget {
             continue;
         }
-        let (host, flipped_target) =
-            target_link_context(ev.actor, q_target.get(ev.actor).ok().and_then(|t| t.0));
+        let linked = match q_active.get(ev.actor) {
+            Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
+            _ => q_target.get(ev.actor).ok().and_then(|t| t.0),
+        };
+        let (host, flipped_target) = target_link_context(ev.actor, linked);
         match run_routine_on(
             host,
             &ev.stage.stage.id,
@@ -5800,7 +5912,7 @@ impl Plugin for SchedulerRuntimePlugin {
 
         #[cfg(not(target_arch = "wasm32"))]
         {
-            app.init_resource::<crate::particle_sim::ParticleSimulator>();
+            app.add_plugins(crate::particle_sim::position_proxy::PositionProxyPlugin);
             // spawn_particle_generators and tick_particle_simulator hold this as `ResMut`, so every
             // app that schedules them owns it: a haze field is armed while the generator runs, not by
             // a lazy command. The render world gets its own copy from DistortionPassPlugin.
@@ -6091,6 +6203,10 @@ fn trace_actor_yaw(
         tracing::info!(target: "yaw_trace", id, yaw, x = t.translation.x, z = t.translation.z, "actor yaw");
     }
 }
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "scheduler_runtime/area_action_tests.rs"]
+mod area_action_tests;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[path = "scheduler_runtime/target_clip_tests.rs"]
@@ -6810,6 +6926,7 @@ mod tests {
                     target_id: None,
                     executor,
                     action_result: ActionResultFields::default(),
+                    area: AreaRequest::default(),
                     blocks_swings: false,
                 },
             ));
@@ -6874,6 +6991,7 @@ mod tests {
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
                 action_result: ActionResultFields::default(),
+                area: AreaRequest::default(),
                 blocks_swings: false,
             },
         ));
@@ -6885,6 +7003,7 @@ mod tests {
                 target_id: None,
                 executor: CompletionExecutor::ItemTasks,
                 action_result: ActionResultFields::default(),
+                area: AreaRequest::default(),
                 blocks_swings: false,
             },
         ));
@@ -7424,6 +7543,67 @@ mod tests {
         }
     }
 
+    /// A frozen target proxy (0x16) keeps later target sounds of its own routine call where the
+    /// target stood; another call sounds at the target.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_target_sound_after_a_frozen_proxy_mixes_from_the_proxy() {
+        const STAGE_ID: [u8; 4] = *b"se01";
+        const PROXIED_CALL: u32 = 1;
+        const SIBLING_CALL: u32 = 2;
+        let stood = Vec3::new(-25.0, 6.0, 120.0);
+        let ran_to = Vec3::new(-5.0, 6.0, 100.0);
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<crate::audio::SfxEvent>()
+            .init_resource::<CapturedSfx>()
+            .init_resource::<PositionProxies>()
+            .add_systems(
+                Update,
+                (
+                    crate::particle_sim::position_proxy::dispatch_position_proxy_stages,
+                    dispatch_sound_stages,
+                    capture_sfx,
+                )
+                    .chain(),
+            );
+        let target = app
+            .world_mut()
+            .spawn(Transform::from_translation(stood))
+            .id();
+        let actor = app
+            .world_mut()
+            .spawn((sep_assets(STAGE_ID, 4242), Transform::default()))
+            .id();
+        let event = |raw_type: u8, call: u32| {
+            let mut stage = stage(0, StageKind::from_stage(raw_type, 8), raw_type, STAGE_ID);
+            stage.stage.routine_call = call;
+            SchedulerStageEvent {
+                identity: Default::default(),
+                actor,
+                target: Some(target),
+                stage,
+                scheduler: *b"test",
+            }
+        };
+        app.world_mut().write_message(event(0x16, PROXIED_CALL));
+        app.update();
+        app.world_mut()
+            .entity_mut(target)
+            .insert(Transform::from_translation(ran_to));
+        app.world_mut().write_message(event(0x0B, PROXIED_CALL));
+        app.world_mut().write_message(event(0x0B, SIBLING_CALL));
+        app.update();
+        let heard: Vec<_> = app
+            .world()
+            .resource::<CapturedSfx>()
+            .0
+            .iter()
+            .map(|sound| sound.emitter)
+            .collect();
+        assert_eq!(heard, [Some(stood), Some(ran_to)]);
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn dispatch_sound_stages_falls_back_to_the_caster_and_then_to_a_dry_cue() {
@@ -7465,6 +7645,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,

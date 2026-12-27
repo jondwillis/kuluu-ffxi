@@ -768,6 +768,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             target_id,
             swings,
         }),
+        AgentEvent::ActionTargets { actor_id, targets } => {
+            Some(wire::ViewerEvent::ActionTargets { actor_id, targets })
+        }
         AgentEvent::ResultReactions { actor_id, swings } => {
             Some(wire::ViewerEvent::ResultReactions { actor_id, swings })
         }
