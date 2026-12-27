@@ -24,7 +24,11 @@ import build_storage
 
 # A function that the host can replace or patch keeps its original code in `f_ADDRESS_body`.
 FUNCTION = re.compile(r'^void (f_[0-9a-f]{8})(?:_body)?\(Guest\* g\)\n\{.*?^\}', re.M | re.S)
+CONSTANT = re.compile(r'(?:\b0x|\bf_)0*([0-9a-f]+)')
 LINE = re.compile(r'^ +/\* ([0-9a-f]{8}: .*?) \*/|^(L_[0-9a-f]+)', re.M)
+
+
+MOST_STRINGS = 40
 
 
 def baseline_tree(root):
@@ -118,8 +122,8 @@ def strings(image, text):
     return found
 
 
-def function_index(tree, store):
-    """Return {name: [[file, offset, length], ...]}, kept in `store` until the translation changes."""
+def kept(tree, store, build):
+    """Return build(files), kept in `store` until the translation changes."""
     files = sorted((tree / 'all').glob('funcs_*.c'))
     stamp = [[path.name, path.stat().st_size, path.stat().st_mtime_ns] for path in files]
     try:
@@ -128,16 +132,42 @@ def function_index(tree, store):
             return saved['index']
     except (OSError, ValueError, KeyError):
         pass
-    index = {}
-    for path in files:
-        data = path.read_bytes().decode('latin-1')
-        for match in FUNCTION.finditer(data):
-            index.setdefault(match[1], []).append([path.name, match.start(), match.end() - match.start()])
+    index = build(files)
     store.parent.mkdir(parents=True, exist_ok=True)
     part = store.with_suffix(f'.{os.getpid()}')
     part.write_text(json.dumps({'tree': str(tree), 'stamp': stamp, 'index': index}))
     part.replace(store)
     return index
+
+
+def function_index(tree, store):
+    """Return {name: [[file, offset, length], ...]}."""
+    def build(files):
+        index = {}
+        for path in files:
+            data = path.read_bytes().decode('latin-1')
+            for match in FUNCTION.finditer(data):
+                index.setdefault(match[1], []).append([path.name, match.start(), match.end() - match.start()])
+        return index
+    return kept(tree, store, build)
+
+
+def constant_index(tree, store):
+    """Return {hex value: [function name, ...]} for each constant and function that a body names."""
+    def build(_files):
+        index = {}
+        for name, body in functions(tree):
+            for value in set(CONSTANT.findall(body)):
+                index.setdefault(value, []).append(name)
+        return index
+    return kept(tree, store, build)
+
+
+def users(tree, index, constants, value):
+    """Yield (name, body) for each function that names the value, without a scan of the tree."""
+    for name in dict.fromkeys(constants.get(f'{value:x}', [])):
+        for body in bodies(tree, index[name]):
+            yield name, body
 
 
 def bodies(tree, places):
@@ -170,17 +200,21 @@ def main(argv=None):
             print(f'== {address}' + ('' if lines else ': no data stored in the image'))
             print('\n'.join(lines))
         return 0 if all(rows.values()) else 1
+    index = function_index(tree, root / 'build/reference-function-index.json')
+    if args.string or args.refs or args.callers:
+        constants = constant_index(tree, root / 'build/reference-constant-index.json')
     if args.string:
         image, missing = image_path.read_bytes(), False
         found = {text: strings(image, text) for text in args.address}
-        uses = {address: table_entries(image, address) for hits in found.values() for address, _ in hits}
-        code = {address: [] for address in uses}
-        for name, body in functions(tree):
-            for address in code:
-                if references(body, address):
-                    code[address].append(name)
+        shown = {address for hits in found.values() for address, _ in hits[:MOST_STRINGS]}
+        uses = {address: table_entries(image, address) for address in shown}
+        code = {address: [name for name, body in users(tree, index, constants, address) if references(body, address)]
+                for address in shown}
         for text, hits in found.items():
             print(f'== {text!r}' + ('' if hits else ': not found'))
+            if len(hits) > MOST_STRINGS:
+                print(f'{len(hits)} strings hold it; these are the first {MOST_STRINGS}. Give a longer text.')
+                hits = hits[:MOST_STRINGS]
             missing = missing or not hits
             for address, whole in hits:
                 named = code[address] + [f'data {place:08x}' for place in uses[address]]
@@ -189,8 +223,8 @@ def main(argv=None):
     names = ['f_' + re.sub(r'^(f_|0x)', '', a.lower()).zfill(8) for a in args.address]
     if args.refs or args.callers:
         uses = {name: [] for name in names}
-        for name, body in functions(tree):
-            for wanted in uses:
+        for wanted in uses:
+            for name, body in users(tree, index, constants, int(wanted[2:], 16)):
                 if args.refs:
                     uses[wanted].extend(f'{name}  {line}' for line in references(body, int(wanted[2:], 16), args.context))
                 elif name != wanted and wanted[2:] in body and name not in uses[wanted]:
@@ -203,7 +237,6 @@ def main(argv=None):
             print(f'== {title}' + ('' if lines else ': not found'))
             print('\n'.join(lines))
         return 0 if all(uses.values()) else 1
-    index = function_index(tree, root / 'build/reference-function-index.json')
     starts, missing = sorted(index), False
     for wanted in names:
         name, inside = wanted, ''
