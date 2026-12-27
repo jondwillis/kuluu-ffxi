@@ -364,7 +364,6 @@ mod dome_colour_tests {
     const SELBINA: u16 = 248;
     const NOON_MINUTES: u32 = 12 * 60;
 
-    // Selbina's fine-weather noon record as shipped: the horizon ring's stored bytes.
     #[test]
     fn the_dome_is_hidden_only_for_a_record_that_draws_no_sky() {
         let mut rec = ffxi_dat::weather::WeatherRecord::default();
@@ -374,6 +373,7 @@ mod dome_colour_tests {
         assert_eq!(dome_visibility(None), Visibility::Inherited);
     }
 
+    // Selbina's fine-weather noon record as shipped: the horizon ring's stored bytes.
     #[test]
     fn selbina_noon_horizon_ring_uploads_the_stored_record_colour() {
         let Ok(root) = ffxi_dat::DatRoot::from_env_or_default() else {

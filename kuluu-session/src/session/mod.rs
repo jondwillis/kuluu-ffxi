@@ -1239,15 +1239,7 @@ async fn drain_zone_flood(
                 for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
                     ctx.total_subs += 1;
                     if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
-                        if ctx.flood_zone_messages.len() < FLOOD_ZONE_MESSAGE_MAX {
-                            ctx.flood_zone_messages
-                                .push((sub.opcode, sub.data.to_vec()));
-                        } else {
-                            tracing::warn!(
-                                opcode = format!("{:#05X}", sub.opcode),
-                                "zone-message flood buffer full; dropping zone message"
-                            );
-                        }
+                        ctx.hold_zone_line(sub.opcode, sub.data);
                         continue;
                     }
                     if sub.opcode == ffxi_proto::map::s2c::LOGIN {
@@ -2253,6 +2245,30 @@ fn zone_line_speaker_absent(
         && !kind_cache
             .get(&t.unique_no)
             .is_some_and(|cached| cached.act_index == t.act_index)
+}
+
+/// Drops the zone lines of one datagram that came before their speaker's own packet. The reference
+/// handles sub-packets in arrival order, so such a speaker is not loaded yet. It runs before
+/// [`battle_log_mode::log_order`], which puts the lines behind the entity packets.
+fn drop_lines_before_their_speaker(
+    subs: &mut Vec<framing::SubPacket<'_>>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) {
+    use ffxi_proto::map::s2c;
+    let mut arrived = Vec::new();
+    subs.retain(|sub| {
+        if matches!(sub.opcode, s2c::CHAR_PC | s2c::CHAR_NPC) {
+            arrived.extend(decode::PosHead::decode(sub.data));
+            return true;
+        }
+        !zone_line_speaker_absent(sub.opcode, sub.data, kind_cache)
+            || decode::TalkNumWork::decode(sub.data).is_ok_and(|line| {
+                arrived.iter().any(|head| {
+                    head.act_index == line.act_index
+                        && (line.unique_no == 0 || head.unique_no == line.unique_no)
+                })
+            })
+    });
 }
 
 /// Decode one TALKNUM-family body and emit its chat line. Shared by the

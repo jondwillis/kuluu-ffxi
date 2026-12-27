@@ -127,6 +127,25 @@ pub(super) struct MapConnectionContext {
     pub(super) party_names: super::party_names::PartyNames,
 }
 
+impl MapConnectionContext {
+    /// Holds a zone line of the zone-in drain until the keepalive loop can print it. A line whose
+    /// speaker is not loaded now is dropped, even when the speaker loads later in the drain:
+    /// docs/event-window-zone-line-gates-static-implement-d433-w154-20261226.json.
+    pub(super) fn hold_zone_line(&mut self, opcode: u16, body: &[u8]) {
+        if zone_line_speaker_absent(opcode, body, &self.kind_cache) {
+            return;
+        }
+        if self.flood_zone_messages.len() >= FLOOD_ZONE_MESSAGE_MAX {
+            tracing::warn!(
+                opcode = format!("{opcode:#05X}"),
+                "zone-message flood buffer full; dropping zone message"
+            );
+            return;
+        }
+        self.flood_zone_messages.push((opcode, body.to_vec()));
+    }
+}
+
 #[cfg(test)]
 impl MapConnectionContext {
     /// A context for a handler test: empty caches and no pending state.

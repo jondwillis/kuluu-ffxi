@@ -1,0 +1,34 @@
+{
+  "id": "mog-house-moogle-ground-shadow-draw-implement-d433-w160-20261226",
+  "beads": ["kuluu-next-6dcx6"],
+  "pin": "reference 4cb22de1, game 30261102_0, baseline, --timing; draw-log host /Volumes/Kuluu/src/xi-ref-fog at 7dc1469",
+  "server": "local slot 0, --why db (the shared sv5 accounts were leased by another session). w148 stage.sql rows for charid 17 only; the database was discarded at release. Shared xi-trial not touched.",
+  "method": "FFXI_DRAWLOG one-frame captures in Layout and in the chase view at several camera pitches, each with a screen frame. No guest memory was written.",
+  "draw": {
+    "call_chain_return_addresses": ["0x1000CDE2", "0x10186509", "0x10033DEB", "0x1002C216", "0x10027C5C", "0x100CCDC6"],
+    "functions": "actor draw 0x100CBDE0 > 0x10027C20 > model render 0x1002B6E0 > 0x10033DA0 > 0x10186260 > 0x1000CD00",
+    "geometry": "one quad, x and z -1..1, y 0, world matrix = uniform x/z scale at the actor's position",
+    "texture": "256x256 DXT3, guest object 0x00818868; DAT resource not resolved",
+    "state": "blend ZERO/INVSRCCOLOR, alpha test on (func 8, ref 96), z test LESSEQUAL, z write off, unlit, unfogged, TEXTUREFACTOR 0x80808080, colour op 5 (MODULATE2X) texture x current",
+    "instances": [
+      {"actor": "Moogle", "world": [0.0, 0.0, 1.5], "half_side": 0.459},
+      {"actor": "mannequin (race 1 or 263 row; lower screen)", "world": [-3.3, 0.0, -6.6], "half_side": 0.25},
+      {"actor": "mannequin (the other; right screen)", "world": [3.6, 0.0, -4.2], "half_side": 0.345}
+    ],
+    "not_drawn_for": "bed, armor box and flowerpot positions; the player, who has a projected shadow in the chase view"
+  },
+  "visibility": {
+    "note": "The same draw with the same state is issued in every view. Nothing turns it on in Layout. The floor at the Moogle is a rug: an opaque layer with top y 0.00 that writes depth, and a blended layer at y -0.01.",
+    "frames": [
+      {"view": "Layout", "pitch_down_deg": 90, "depth": 7.37, "centre_rgb": [29, 18, 12], "beside_rgb": [103, 65, 40], "visible": true},
+      {"view": "chase", "pitch_down_deg": 48.9, "depth": 6.09, "centre_rgb": [28, 18, 12], "beside_rgb": [104, 67, 40], "visible": true},
+      {"view": "chase", "pitch_down_deg": 33.0, "depth": 5.04, "centre_rgb": [28, 18, 11], "beside_rgb": [94, 59, 36], "visible": true},
+      {"view": "chase, default pitch", "pitch_down_deg": 20.5, "depth": 5.61, "centre_rgb": [105, 66, 42], "beside_rgb": [107, 67, 40], "visible": false},
+      {"view": "chase", "pitch_down_deg": 8.7, "depth": 4.2, "centre_rgb": [105, 67, 43], "beside_rgb": [104, 66, 40], "visible": false}
+    ],
+    "inference": "The hiding at low pitch is the depth test between the y 0 quad and the rug. The exact rug height is below the log's 0.01 precision."
+  },
+  "kuluu_rule": "Keep one flat blob per model actor with a place code (Moogle and mannequins), at floor height, side 2 x half_side. It darkens the floor to about 0.28 at the centre, with a soft edge. Over the Mog House rug it shows when the camera looks down steeply (33 deg or more, all Layout views) and does not show at 20 deg or less.",
+  "not_checked": "Bare floor beside the rug. The angle between 20.5 and 33 deg. Mannequin blobs on screen (the figure covers them; the draws are in the log). Original hardware depth precision. No Kuluu frame in this run.",
+  "evidence": "artifacts/implement-d433-w160/ (lay, chase, top, s1, s2 _draws.txt and _ref.png; draws.py, png.py, an.py)"
+}
