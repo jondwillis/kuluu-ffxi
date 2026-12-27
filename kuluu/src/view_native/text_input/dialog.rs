@@ -362,6 +362,7 @@ pub(crate) fn dialog_input_system(
             let view = layout_view.as_deref().copied().unwrap_or_default();
             if layout_placing_key(
                 &ev.logical_key,
+                ctrl_or_alt_held(events.held.as_deref()),
                 &bindings,
                 &scene_state,
                 layout,
@@ -440,9 +441,13 @@ fn ranking_window_key(
 /// it unless the cell is blocked, and then does nothing. In the view with no
 /// menu an arrow moves the object cursor the way it points on the screen in
 /// `view`, and Enter opens that furnishing's menu. Other keys, Escape among
-/// them, go to the dialog handler. Returns whether the key was taken here.
+/// them, go to the dialog handler. An arrow with Ctrl or Alt held moves nothing
+/// while placing
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json).
+/// Returns whether the key was taken here.
 fn layout_placing_key(
     key: &Key,
+    ctrl_or_alt: bool,
     bindings: &Bindings,
     scene_state: &SceneState,
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
@@ -471,7 +476,7 @@ fn layout_placing_key(
         if selecting {
             let (east, north) = view.mode.screen_arrow(columns, rows);
             layout.step_object(east, north);
-        } else {
+        } else if !ctrl_or_alt {
             let (east, north) = view.placement_arrow(columns, rows);
             layout.step(east, north);
         }
@@ -523,14 +528,19 @@ fn is_event_cancel_key(
     let Some(held) = held else {
         return ev.key_code == KeyCode::Escape;
     };
-    let ctrl_or_alt = held.any_pressed([
-        KeyCode::ControlLeft,
-        KeyCode::ControlRight,
-        KeyCode::AltLeft,
-        KeyCode::AltRight,
-    ]);
-    (ev.key_code == KeyCode::Escape && !ctrl_or_alt)
+    (ev.key_code == KeyCode::Escape && !ctrl_or_alt_held(Some(held)))
         || bindings.logical_chord_action(ev.key_code, held) == Some(Action::NavCancel)
+}
+
+fn ctrl_or_alt_held(held: Option<&ButtonInput<KeyCode>>) -> bool {
+    held.is_some_and(|held| {
+        held.any_pressed([
+            KeyCode::ControlLeft,
+            KeyCode::ControlRight,
+            KeyCode::AltLeft,
+            KeyCode::AltRight,
+        ])
+    })
 }
 
 /// The sound and door outputs of the choice list's inputs. Both are absent
@@ -1552,5 +1562,46 @@ mod plugin_tests {
         entry.text_entry = true;
         assert!(choice_list(Some(&entry)).is_none());
         assert!(choice_list(None).is_none());
+    }
+
+    #[test]
+    fn a_wall_placement_arrow_with_ctrl_or_alt_moves_nothing() {
+        use kuluu_snapshot::{MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let mut scene = SceneState::default();
+        scene.snapshot.dialog = Some(kuluu_snapshot::DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(MogHouseMenuLevel::LayoutPlacing.prompt().into()),
+            ..Default::default()
+        });
+        let bindings = kuluu_render::keybinds::Preset::Standard.bindings();
+        let (cmd_tx, _commands) = tokio::sync::mpsc::channel(1);
+        let start = kuluu_render::mog_layout::WallCursor::default();
+        let mut layout = kuluu_render::mog_layout::MogLayoutCursor {
+            wall: Some(start.clone()),
+            ..Default::default()
+        };
+        let arrows = [
+            Key::ArrowUp,
+            Key::ArrowDown,
+            Key::ArrowLeft,
+            Key::ArrowRight,
+        ];
+        let mut press = |key: &Key, ctrl_or_alt| {
+            layout.wall = Some(start.clone());
+            let view = Default::default();
+            let taken = layout_placing_key(
+                key,
+                ctrl_or_alt,
+                &bindings,
+                &scene,
+                &mut layout,
+                view,
+                &cmd_tx,
+            );
+            assert!(taken);
+            layout.wall != Some(start.clone())
+        };
+        assert!(arrows.iter().any(|key| press(key, false)));
+        assert!(!arrows.iter().any(|key| press(key, true)));
     }
 }
