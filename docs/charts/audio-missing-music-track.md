@@ -21,7 +21,8 @@ A new selection of the absent song (zone-in slot, s2c 0x05F, or battle and mount
 - The result is **silence**. The previous track does not come back, and there is no substitute track.
 - The open failure path writes no message and no log line, and reports no error to its caller.
 - The slot keeps the absent song id. The client records that song as selected and as current.
-- There is no retry. Another selection of the same id, including a new s2c 0x05F, changes nothing.
+- There is no timed retry. Only event opcode 0x5C sub 0xB1 opens the current song again, and it fails again. Another selection of the same id,
+  including a new s2c 0x05F, changes nothing.
   A later selection of a different song plays normally.
 
 Folder search, first successful open wins:
