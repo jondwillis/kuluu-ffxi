@@ -11818,6 +11818,16 @@
    "bead": "kuluu-next-sj1qx",
    "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
    "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the haze from about 9.6 s after !cs 15, before the first page. The reference starts it 5.6 s after the Enter on page 5; Kuluu matches that second start but also has the early span.",
+   "bead": "kuluu-next-f6s0.18.117",
+   "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
+   "identity": "november"
   }
  ]
 }
