@@ -26,6 +26,20 @@
    "observed": "Both clients draw the ground beyond the stone edge as one flat colour with the same straight edge, at both heights, after a fresh login and after a zone change. The colour is the same in both clients and follows the Vana'diel hour (olive grey at 4:30, pale khaki at 5:24). The earlier report that Kuluu draws textured stone was from another camera position. Not a reference load failure and not a Kuluu difference.",
    "not_established": "Why the ground geometry is absent in this game data.",
    "frames": "artifacts/survey-b64a-w11/plaza/{login,h0,rezone}_{ref,kuluu}.png"
+  },
+  "magic_submenu": {
+   "bead": "kuluu-next-zdd.32.44",
+   "inputs": [
+    "!changejob BLU 75 (BLM37 sub), spell 896 learned",
+    "F1, Enter (Commands), Down, Enter (Magic List), Escape, Right (category submenu)"
+   ],
+   "observed": {
+    "both": "Right on Magic lists 7 rows in this order: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy; help 'View list of white magic.' under title Magic List. Trust is a row of the parent Commands menu, not of this submenu. Enter on Magic opens the Magic List with the same visible rows Fire through Aeroga.",
+    "difference": "Reference draws each submenu row as a capsule; Kuluu draws plain text rows (parent rows have capsules in both).",
+    "not_scored": "MP Cost read 0 on the reference and 7 on Kuluu for Fire; the two characters carried different effects, so it is not compared."
+   },
+   "bug": "kuluu-next-wt9zl",
+   "frames": "artifacts/survey-b64a-w11/magic/{quick,sub,submenu}_{ref,kuluu}.png, submenu-crops.png"
   }
  }
 }
