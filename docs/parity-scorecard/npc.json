@@ -5277,10 +5277,10 @@
    "scenario": "Talk event: height of the local player when the server height is above the floor",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the floor height; Kuluu draws the server height until the event ends.",
+   "reason": "After an in-zone warp the grounded height does not persist; Kuluu draws the server height.",
    "bead": "kuluu-next-f6s0.124",
-   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
-   "identity": "d433-w246-1507a25b5"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "npc",
