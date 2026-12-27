@@ -475,6 +475,25 @@
    "bead": "kuluu-next-fozq",
    "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/hare_ref.png, hare_kuluu.png (Kuluu bbd6f612c)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Chocobo rider nameplate height, remote and own, at a matched camera",
+   "status": "matched",
+   "reason": "Name pixel rows are identical in both clients.",
+   "bead": "kuluu-next-dwfc.7.3",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The rider head is 6-8 px lower in Kuluu at 5 yalms and 16 px on the own rider.",
+   "bead": "kuluu-next-mthoy",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
   }
  ]
 }

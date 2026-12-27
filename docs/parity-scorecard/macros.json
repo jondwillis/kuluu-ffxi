@@ -322,6 +322,102 @@
    "bead": "kuluu-next-zdd.20.5",
    "evidence": "docs/ui-check-batch15d-implement-084c-w273-20261225.json; artifacts/implement-084c-w273/macro-books_kuluu.png (Kuluu 5f5598ffb); artifacts/implement-084c-w260/33_books.png",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Held macro palette: Enter runs the button under the cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs it and keeps the palette; Kuluu does nothing. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case held-palette-enter; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Held macro palette: the Ctrl and Alt rows each keep their cursor across holds",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the cursor per row; Kuluu restarts on button 1. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case held-palette-cursor-memory; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros window: Enter on Prev and Next steps to the neighbouring button and stops at Ctrl1 and Alt0",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does nothing on Enter. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-prev-next; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros window: reopens with the cursor on its last field",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens on Next; Kuluu on Prev. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-and-options-reopen; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros grid: the Options box of a reopened editor starts on Copy",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the last row, Paste. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-and-options-reopen; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro copy and paste: a six-line button keeps its name and every line after a reopen",
+   "status": "matched",
+   "reason": "Both show the same name and six lines.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case six-line-copy-and-clipboard; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro copy memory: survives editor close, zone change and an in-client logout",
+   "status": "matched",
+   "reason": "Both paste the copied button after each.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case six-line-copy-and-clipboard; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro running when an event dialogue opens: its later lines still run at their waits",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps running; Kuluu holds the lines until the event ends. Fix written uncompiled; needs a re-trial.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case macro-before-event-dialogue; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro started as a cutscene begins: lines due during the opening camera run",
+   "status": "matched",
+   "reason": "Both print all three lines before the first speaker line.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case macro-before-cutscene; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro keys pressed during an event do nothing and show no palette",
+   "status": "matched",
+   "reason": "Neither client shows the palette or runs the macro.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case macro-keys-inside-event; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
+   "identity": "november"
   }
  ]
 }
