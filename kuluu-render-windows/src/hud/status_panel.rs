@@ -356,14 +356,15 @@ pub struct StatusPageCell {
     pub slot: usize,
 }
 
-/// Draws the Status pages beside the Status list from [`StatusPageOpen`] and
-/// the snapshot. The HUD keeps the page selection, so omitting this plugin
-/// leaves the Status menu navigable without the side panel.
-pub struct StatusPresentationPlugin {
+/// Owns the Status pages beside the Status list: the [`StatusPageOpen`]
+/// selection, the cleanup that clears it outside that list, and the panel
+/// drawn from it and the snapshot. Omitting this plugin leaves the Status
+/// menu navigable, with no page opening.
+pub struct StatusUiPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 }
 
-impl StatusPresentationPlugin {
+impl StatusUiPlugin {
     /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
     pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
         Self {
@@ -372,12 +373,16 @@ impl StatusPresentationPlugin {
     }
 }
 
-impl Plugin for StatusPresentationPlugin {
+impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_status_page_panel)
+        app.init_resource::<StatusPageOpen>()
+            .add_systems(self.spawn_schedule, spawn_status_page_panel)
             .add_systems(
                 Update,
-                update_status_page_panel.after(close_status_page_outside_status),
+                (
+                    close_status_page_outside_status,
+                    update_status_page_panel.after(close_status_page_outside_status),
+                ),
             );
     }
 }

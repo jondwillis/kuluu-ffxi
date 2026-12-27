@@ -9,16 +9,16 @@ use kuluu_render::hud::status_panel::{
 
 /// Owns confirm on the Status list and the Currencies lists, by key and by
 /// row click, and the Escape that closes an open Status page first. The
-/// shared menu keeps cursor movement and the Escape that pops a level. The
-/// HUD keeps [`StatusPageOpen`]; `StatusPresentationPlugin` draws it.
-/// Without this plugin the Status rows confirm nothing.
+/// shared menu keeps cursor movement and the Escape that pops a level.
+/// `StatusUiPlugin` owns [`StatusPageOpen`]; without it the page rows open
+/// nothing and the other rows still work. Without this plugin the Status
+/// rows confirm nothing.
 pub struct StatusMenuPlugin;
 
 impl Plugin for StatusMenuPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MenuConfirmOwners>()
-            .init_resource::<StatusPageOpen>()
             .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
             .add_systems(
                 Update,
@@ -52,7 +52,7 @@ fn status_menu_input_system(
     mut clicks: MessageReader<kuluu_render::hud::menu::MenuRowActivated>,
     bindings: Res<Bindings>,
     mut mode: ResMut<InputMode>,
-    mut page: ResMut<StatusPageOpen>,
+    mut page: Option<ResMut<StatusPageOpen>>,
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
     providers: Option<Res<MenuProviders>>,
@@ -92,7 +92,9 @@ fn status_menu_input_system(
         return;
     };
     for key in keys {
-        if status_menu_key(&key, &bindings, stack, &mut page, &mut scene_state, owners) {
+        let mut unowned = StatusPageOpen::None;
+        let page = page.as_deref_mut().unwrap_or(&mut unowned);
+        if status_menu_key(&key, &bindings, stack, page, &mut scene_state, owners) {
             claims.claim(&key);
         }
     }
@@ -101,7 +103,9 @@ fn status_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_status_row(stack, &mut page, &mut scene_state, owners);
+        let mut unowned = StatusPageOpen::None;
+        let page = page.as_deref_mut().unwrap_or(&mut unowned);
+        confirm_status_row(stack, page, &mut scene_state, owners);
     }
 }
 
@@ -402,6 +406,14 @@ mod progression_tests {
             owners,
         );
         (stack, scene)
+    }
+
+    /// The page selection belongs to the Status page owner, not the input.
+    #[test]
+    fn the_status_input_registers_no_page_selection() {
+        let mut app = App::new();
+        app.add_plugins(StatusMenuPlugin);
+        assert!(!app.world().contains_resource::<StatusPageOpen>());
     }
 
     #[test]
