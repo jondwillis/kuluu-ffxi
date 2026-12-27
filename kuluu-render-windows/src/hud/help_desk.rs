@@ -1,5 +1,6 @@
 //! The observed Help Desk entry surface shares provider navigation, skin, and cursor assets.
 
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use std::sync::Arc;
 
@@ -447,11 +448,13 @@ fn pointer_intents(
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     rows: Query<&Row>,
-    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    mut pointing: ListHover,
+    hovered: Query<(Entity, &Row, &Hovered)>,
     parents: Query<&ChildOf>,
     mut hover: MessageWriter<MenuProviderHovered>,
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
+    let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
     let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
     let active = mode.as_deref().is_some_and(|mode| {
         let InputMode::Menu(stack) = mode else {
@@ -469,11 +472,9 @@ fn pointer_intents(
     if !active {
         return;
     }
-    for (row, state) in &hovered {
-        if state.0 {
-            if let Some(selection) = row.selection {
-                hover.write(MenuProviderHovered(selection));
-            }
+    if let Some((_, row, _)) = pointed.and_then(|row| hovered.get(row).ok()) {
+        if let Some(selection) = row.selection {
+            hover.write(MenuProviderHovered(selection));
         }
     }
     for row in pressed {

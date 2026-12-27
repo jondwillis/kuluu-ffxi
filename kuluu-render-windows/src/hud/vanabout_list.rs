@@ -30,6 +30,7 @@
 //!
 //! An open objective detail takes the list's place, so no row shows under it.
 
+use crate::hud::list_hover::ListHover;
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -769,19 +770,19 @@ fn pointer_intents(
     dynamic: Option<Res<DynamicMenu>>,
     pages: Option<Res<QuestsListPages>>,
     rows: Query<&Row>,
-    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    mut pointing: ListHover,
+    hovered: Query<(Entity, &Row, &Hovered)>,
     parents: Query<&ChildOf>,
     mut hover: MessageWriter<MenuProviderHovered>,
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
+    let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
     let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
     if open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref()).is_none() {
         return;
     }
-    for (row, state) in &hovered {
-        if state.0 {
-            hover.write(MenuProviderHovered(row.selection));
-        }
+    if let Some((_, row, _)) = pointed.and_then(|row| hovered.get(row).ok()) {
+        hover.write(MenuProviderHovered(row.selection));
     }
     for row in pressed {
         activate.write(MenuRowActivated {

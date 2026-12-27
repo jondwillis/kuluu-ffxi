@@ -2,6 +2,7 @@
 //! the submenu drawn without focus (`menu::generic_menu_suppressed`), and this
 //! panel stands below it in the same column.
 
+use crate::hud::list_hover::ListHover;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -81,18 +82,21 @@ fn update_item_drop_confirm(
 
 fn hover_item_drop_confirm(
     mut mode: ResMut<InputMode>,
-    rows: Query<(&Hovered, &ItemDropConfirmRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &ItemDropConfirmRow)>,
 ) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let Some((_, cursor)) = confirm_level(&mode) else {
         return;
     };
-    for (hovered, row) in &rows {
-        if !hovered.0 || row.0 == cursor {
-            continue;
-        }
-        if let InputMode::Menu(stack) = &mut *mode {
-            set_cursor(stack, row.0);
-        }
+    let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
+        return;
+    };
+    if row.0 == cursor {
+        return;
+    }
+    if let InputMode::Menu(stack) = &mut *mode {
+        set_cursor(stack, row.0);
     }
 }
 
