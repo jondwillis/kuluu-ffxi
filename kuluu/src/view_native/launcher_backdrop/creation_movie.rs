@@ -7,8 +7,10 @@ use super::{BackdropCamera, BackdropFadeMaterial, LauncherBackdropZone, FADE_COL
 use crate::view_native::collision_bvh::ZoneCollisionBvh;
 use crate::view_native::DatRootRes;
 use bevy::prelude::*;
+use ffxi_dat::creation_cues::CreationCues;
 use ffxi_dat::creation_movie::{CreationMovie, CreationShot};
 use ffxi_dat::zone_dat::{ROSTER_MAP, ROSTER_MAP_FILE};
+use kuluu_render::audio::SfxEvent;
 
 /// How far above and below the hips the ground is searched for.
 const GROUND_SEARCH_ABOVE: f32 = 0.5;
@@ -47,6 +49,7 @@ pub(crate) struct CreationShotView {
 pub(crate) struct MovieFlight {
     race: Option<u8>,
     movie: Option<CreationMovie>,
+    cues: CreationCues,
     seconds: f32,
 }
 
@@ -78,6 +81,7 @@ pub(super) fn drive(
     mut camera: Query<(&mut Transform, &mut Projection), With<BackdropCamera>>,
     overlay: Option<Res<BackdropFadeMaterial>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut sounds: Option<ResMut<Messages<SfxEvent>>>,
 ) {
     let Some(race) = race.0 else {
         if flight.race.is_some() {
@@ -96,9 +100,13 @@ pub(super) fn drive(
         let movie = CreationMovie::load(install, race)
             .inspect_err(|error| warn!("Cannot load the creation movie: {error}"))
             .ok();
+        let cues = CreationCues::load(install, race)
+            .inspect_err(|error| warn!("Cannot load the creation sound cues: {error}"))
+            .unwrap_or_default();
         *flight = MovieFlight {
             race: Some(race),
             movie,
+            cues,
             seconds: 0.0,
         };
     }
@@ -135,7 +143,13 @@ pub(super) fn drive(
     }
     view.set_if_neq(CreationView::Playing(shown));
     let next = flight.seconds + time.delta_secs();
-    flight.seconds = next.rem_euclid(movie.duration().max(f32::EPSILON));
+    let duration = movie.duration().max(f32::EPSILON);
+    if let Some(sounds) = sounds.as_mut() {
+        for se_id in flight.cues.due(flight.seconds, next, duration) {
+            sounds.write(SfxEvent::new(se_id));
+        }
+    }
+    flight.seconds = next.rem_euclid(duration);
 }
 
 /// Places the player model for one moment of the movie. `ground` gives the
