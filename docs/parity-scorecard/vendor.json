@@ -808,6 +808,38 @@
    "bead": "kuluu-next-p9lu",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle purchase: Yes deducts the balance and stars the row; second pick and 4 pt refusals (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E1; artifacts/survey-b64a-w57/erudite-b3-after-yes_ref.jpg; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle Rod event 3637 lines, registration-desk graduate-moogle lines and no-rod Participate refusal (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E2; artifacts/survey-b64a-w57/synlines-1.json; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle trade window: required and unrelated item both open event 1061 and leave the bag unchanged (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case C1; artifacts/survey-b64a-w57/curator-1449-list_ref.jpg; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami crest retrieval edges: Escape and zero cancel lines, obtain line with balance, full-bag refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.20",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case S1; artifacts/survey-b64a-w57/shami-h10-obtain_ref.jpg; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
   }
  ]
 }
