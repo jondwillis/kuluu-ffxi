@@ -1,5 +1,6 @@
-//! The picture at a menu row's left end: the face before an emote and the bead or orb before a key
-//! item. The art is owned vector shapes: gradients on rounded UI nodes and spans on a point grid.
+//! The picture at a row's left end: the face before an emote, the bead before a list name and the
+//! orb before a new key item. The art is owned vector shapes: gradients on rounded UI nodes and
+//! spans on a point grid.
 
 use bevy::prelude::*;
 
@@ -16,12 +17,14 @@ pub(in crate::hud) enum LeadingArt {
     Face,
     /// The bead of a key item category and of an examined key item.
     Bead,
+    /// [`Self::Bead`] in a list whose names stand closer to the pointer, as Currencies does.
+    CloseBead,
     /// The yellow orb of a key item not yet examined.
     NewOrb,
 }
 
 const FACE_SIZE: Length = Length::points(15.0);
-const BEAD_SIZE: Length = Length::points(8.0);
+pub(in crate::hud) const BEAD_SIZE: Length = Length::points(8.0);
 const BEAD_RIM_WIDTH: Length = Length::points(1.0);
 
 /// The face's eyes and mouth, on a [`FACE_SIZE`] grid.
@@ -41,7 +44,7 @@ impl LeadingArt {
     const fn size(self) -> Length {
         match self {
             Self::Face => FACE_SIZE,
-            Self::Bead | Self::NewOrb => BEAD_SIZE,
+            Self::Bead | Self::CloseBead | Self::NewOrb => BEAD_SIZE,
         }
     }
 
@@ -50,6 +53,7 @@ impl LeadingArt {
         match self {
             Self::Face => Length::points(11.0),
             Self::Bead | Self::NewOrb => Length::points(16.0),
+            Self::CloseBead => Length::points(2.0),
         }
     }
 
@@ -58,6 +62,7 @@ impl LeadingArt {
         match self {
             Self::Face => Length::points(30.0),
             Self::Bead | Self::NewOrb => Length::points(31.0),
+            Self::CloseBead => Length::points(16.0),
         }
     }
 
@@ -69,7 +74,7 @@ impl LeadingArt {
     fn fill(self) -> BackgroundGradient {
         match self {
             Self::Face => face_fill(),
-            Self::Bead => bead_fill(),
+            Self::Bead | Self::CloseBead => bead_fill(),
             Self::NewOrb => BackgroundGradient::from(LinearGradient::to_bottom(vec![
                 ColorStop::percent(NEW_ORB_FILL, 0.0),
                 ColorStop::percent(NEW_ORB_FILL, 100.0),
@@ -79,10 +84,28 @@ impl LeadingArt {
 
     fn rim(self) -> (Val, Color) {
         match self {
-            Self::Bead => (BEAD_RIM_WIDTH.val(), BEAD_RIM),
+            Self::Bead | Self::CloseBead => (BEAD_RIM_WIDTH.val(), BEAD_RIM),
             Self::Face | Self::NewOrb => (Val::ZERO, Color::NONE),
         }
     }
+}
+
+/// The bead as a node of its own, placed by `margin`, for a window that lays out its own rows.
+pub(in crate::hud) fn bead(margin: UiRect) -> impl Bundle {
+    let (rim_width, rim_color) = LeadingArt::Bead.rim();
+    (
+        Node {
+            margin,
+            width: BEAD_SIZE.val(),
+            height: BEAD_SIZE.val(),
+            border: UiRect::all(rim_width),
+            flex_shrink: 0.0,
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        LeadingArt::Bead.fill(),
+        BorderColor::all(rim_color),
+    )
 }
 
 /// A white face lit from above, shading to a pale green rim.
@@ -209,7 +232,12 @@ mod tests {
 
     #[test]
     fn every_picture_ends_before_its_label_and_the_face_ink_stays_on_the_face() {
-        for art in [LeadingArt::Face, LeadingArt::Bead, LeadingArt::NewOrb] {
+        for art in [
+            LeadingArt::Face,
+            LeadingArt::Bead,
+            LeadingArt::CloseBead,
+            LeadingArt::NewOrb,
+        ] {
             assert!(
                 art.left().pt() + art.size().pt() < art.label_inset().pt(),
                 "{art:?}"

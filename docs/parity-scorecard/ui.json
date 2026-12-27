@@ -1080,6 +1080,36 @@
    "bead": "kuluu-next-zqlo.31.177",
    "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w575/h13_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Currencies list: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew a flat coloured dot where the reference draws the olive bead at the row start. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w113/currencies_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Help Desk menu: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew its own dot where the reference draws the olive bead at x28..35 with the label at 45. The shared bead replaces it at that position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w749/rhelp_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Records of Eminence Objective List: bead mark on category rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the olive bead on category rows; Kuluu draws a flat pale yellow dot (vanabout_list.rs). The scroll track spans the whole window in both and is not part of this difference.",
+   "bead": "kuluu-next-zqlo.31.178",
+   "evidence": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
+   "identity": "november"
   }
  ]
 }
