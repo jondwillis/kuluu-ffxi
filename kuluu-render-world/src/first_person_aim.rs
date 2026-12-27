@@ -1,16 +1,16 @@
 use bevy::prelude::*;
 
 use crate::camera::{
-    first_person_default_pitch, first_person_eye, CameraMode, CameraStepSmoothing,
-    CameraTransition, ChaseCamera, OperatorCamera,
+    first_person_default_pitch, CameraMode, CameraTransition, FirstPersonEyeFollow,
+    FirstPersonLookGoal, OperatorCamera,
 };
-use kuluu_render_actors::scene::StandingCameraLocator;
 use kuluu_render_core::components::IsSelf;
 
-const STEP: f32 = 1.0 / 30.0;
+const GLANCE_FRAMES_PER_SEC: f32 = 30.0;
 const GLANCE_LIMIT: Vec2 = Vec2::new(1.8849, 1.413675);
-const LOOK_RETAIN: f32 = 0.765625;
-const LOOK_STOP_DISTANCE: f32 = 0.01;
+/// The share of the gap to the held glance that stays per reference frame.
+const GLANCE_RETAIN: f32 = 0.75;
+const MAX_FRAME: f32 = 0.25;
 
 /// Normalized glance inputs. Positive X looks left; positive Y looks up.
 /// Each producer replaces its channel, including zero when its gesture ends.
@@ -31,8 +31,8 @@ pub struct FirstPersonAimTarget(pub Option<Vec3>);
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FirstPersonAimSet;
 
-/// Owns first-person viewing angles while the settled player camera is active.
-/// Camera placement and mode transitions retain their existing transform owners.
+/// Owns the first-person glance and gives [`FirstPersonEyeFollow`] the goal of its look point.
+/// Camera placement, the look point's ease and mode transitions retain their existing owners.
 pub struct FirstPersonAimPlugin;
 
 impl Plugin for FirstPersonAimPlugin {
@@ -40,6 +40,7 @@ impl Plugin for FirstPersonAimPlugin {
         app.init_resource::<FirstPersonAimInput>()
             .init_resource::<FirstPersonAimTarget>()
             .init_resource::<FirstPersonAimState>()
+            .init_resource::<FirstPersonEyeFollow>()
             .add_systems(
                 Update,
                 update_aim
@@ -56,32 +57,31 @@ impl Plugin for FirstPersonAimPlugin {
 struct FirstPersonAimState {
     owner: Option<(Entity, Option<u16>, u64)>,
     model: AimModel,
-    pending: f32,
 }
 
 #[derive(Default)]
 struct AimModel {
     glance: Vec2,
-    point: Option<Vec3>,
 }
 
 impl AimModel {
-    fn step(&mut self, eye: Vec3, forward: Vec3, axes: Vec2, target: Option<Vec3>) -> Vec3 {
-        let desired = if let Some(target) = target {
-            target
-        } else {
-            self.glance +=
-                (axes.clamp(Vec2::NEG_ONE, Vec2::ONE) * GLANCE_LIMIT - self.glance) * 0.25;
-            let heading = Quat::from_rotation_y(self.glance.x) * forward;
-            let pitch = first_person_default_pitch() + self.glance.y;
-            let direction = heading * pitch.cos() + Vec3::Y * pitch.sin();
-            eye + direction * 5.0_f32.hypot(0.25)
-        };
-        let point = self.point.get_or_insert(desired);
-        if point.distance(desired) > LOOK_STOP_DISTANCE {
-            *point = desired + (*point - desired) * LOOK_RETAIN;
+    /// The look point's goal after `dt` seconds of the held glance on `axes`.
+    fn goal(
+        &mut self,
+        forward: Vec3,
+        axes: Vec2,
+        target: Option<Vec3>,
+        dt: f32,
+    ) -> FirstPersonLookGoal {
+        if let Some(target) = target {
+            return FirstPersonLookGoal::At(target);
         }
-        (*point - eye).normalize_or_zero()
+        let held = axes.clamp(Vec2::NEG_ONE, Vec2::ONE) * GLANCE_LIMIT;
+        self.glance = held + (self.glance - held) * GLANCE_RETAIN.powf(dt * GLANCE_FRAMES_PER_SEC);
+        let heading = Quat::from_rotation_y(self.glance.x) * forward;
+        let pitch = first_person_default_pitch() + self.glance.y;
+        let direction = heading * pitch.cos() + Vec3::Y * pitch.sin();
+        FirstPersonLookGoal::Toward(direction * 5.0_f32.hypot(0.25))
     }
 }
 
@@ -92,15 +92,11 @@ fn update_aim(
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
     transition: Option<Res<CameraTransition>>,
-    step: Res<CameraStepSmoothing>,
     mut input: ResMut<FirstPersonAimInput>,
     target: Res<FirstPersonAimTarget>,
     mut state: ResMut<FirstPersonAimState>,
-    mut chase: ResMut<ChaseCamera>,
-    actors: Query<
-        (Entity, &Transform, Option<&StandingCameraLocator>),
-        (With<IsSelf>, Without<OperatorCamera>),
-    >,
+    mut follow: ResMut<FirstPersonEyeFollow>,
+    actors: Query<(Entity, &Transform), (With<IsSelf>, Without<OperatorCamera>)>,
     cameras: Query<(), With<OperatorCamera>>,
 ) {
     let actor = actors.single().ok();
@@ -112,10 +108,10 @@ fn update_aim(
     {
         *state = FirstPersonAimState::default();
         *input = FirstPersonAimInput::default();
+        follow.aim = None;
         return;
     }
-    let (entity, body, locator) = actor.unwrap();
-    let eye = first_person_eye(body, locator, step.offset);
+    let (entity, body) = actor.unwrap();
     let forward = (body.rotation * Vec3::X).with_y(0.0).normalize_or_zero();
     let owner = (
         entity,
@@ -129,48 +125,52 @@ fn update_aim(
             owner: Some(owner),
             ..default()
         };
-        let current = Vec3::new(
-            -chase.yaw.sin() * chase.pitch.cos(),
-            chase.pitch.sin(),
-            -chase.yaw.cos() * chase.pitch.cos(),
-        );
-        state.model.point = Some(eye + current * 5.0_f32.hypot(0.25));
     }
-    state.pending += time.delta_secs().min(0.25);
-    while state.pending + f32::EPSILON >= STEP {
-        state.pending -= STEP;
-        let direction = if input.edge.x != 0.0 {
-            // Edge panning turns continuously at the chase orbit rate, and the
-            // aim point follows so the view does not snap back while held.
-            let turn = Quat::from_rotation_y(
-                input.edge.x * crate::mouse::CAMERA_ORBIT_RATE_RAD_PER_SEC * STEP,
-            );
-            let current = state.model.point.unwrap_or_else(|| {
-                let look = Vec3::new(
-                    -chase.yaw.sin() * chase.pitch.cos(),
-                    chase.pitch.sin(),
-                    -chase.yaw.cos() * chase.pitch.cos(),
-                );
-                eye + look * 5.0_f32.hypot(0.25)
-            });
-            let next = eye + turn * (current - eye);
-            state.model.point = Some(next);
-            (next - eye).normalize_or_zero()
-        } else {
-            state
-                .model
-                .step(eye, forward, input.keyboard_pad + input.pointer, target.0)
-        };
-        if direction != Vec3::ZERO {
-            chase.yaw = (-direction.x).atan2(-direction.z);
-            chase.pitch = direction.y.clamp(-1.0, 1.0).asin();
-        }
-    }
+    let dt = time.delta_secs().min(MAX_FRAME);
+    follow.aim = Some(if input.edge.x != 0.0 {
+        // Edge panning turns continuously at the chase orbit rate, and the
+        // aim point follows so the view does not snap back while held.
+        FirstPersonLookGoal::Turn(Quat::from_rotation_y(
+            input.edge.x * crate::mouse::CAMERA_ORBIT_RATE_RAD_PER_SEC * dt,
+        ))
+    } else {
+        state
+            .model
+            .goal(forward, input.keyboard_pad + input.pointer, target.0, dt)
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::camera::{
+        ease_first_person_point, firstperson_camera_system, CameraStepSmoothing, ChaseCamera,
+        FirstPersonEntry,
+    };
+
+    const STEP: f32 = 1.0 / 30.0;
+    /// The follow's keep over one reference frame.
+    const LOOK_RETAIN: f32 = 0.765625;
+
+    /// The view from a still eye: the model's goal eased as the camera eases it.
+    #[derive(Default)]
+    struct StillView {
+        model: AimModel,
+        point: Option<Vec3>,
+    }
+
+    impl StillView {
+        fn step(&mut self, eye: Vec3, forward: Vec3, axes: Vec2, target: Option<Vec3>) -> Vec3 {
+            let desired = match self.model.goal(forward, axes, target, STEP) {
+                FirstPersonLookGoal::Toward(offset) => eye + offset,
+                FirstPersonLookGoal::At(point) => point,
+                FirstPersonLookGoal::Turn(_) => unreachable!("the model never pans"),
+            };
+            let point = self.point.get_or_insert(desired);
+            *point = ease_first_person_point(*point, desired, LOOK_RETAIN);
+            (*point - eye).normalize_or_zero()
+        }
+    }
 
     #[test]
     fn manual_aim_matches_recorded_axis_trajectories() {
@@ -192,7 +192,7 @@ mod tests {
                 case["axis"][1].as_f64().unwrap() as f32,
             );
             let samples = case["samples"].as_array().unwrap();
-            let mut model = AimModel {
+            let mut model = StillView {
                 point: Some(eye + vector(&samples[0]["forward"]) * 5.0_f32.hypot(0.25)),
                 ..default()
             };
@@ -224,7 +224,7 @@ mod tests {
     fn unlocking_relaxes_and_relocking_redirects_without_a_snap() {
         let eye = Vec3::ZERO;
         let target = Vec3::new(4.0, 1.0, 2.0);
-        let mut model = AimModel {
+        let mut model = StillView {
             point: Some(target),
             ..default()
         };
@@ -254,7 +254,7 @@ mod tests {
     fn held_keys_hold_the_glance_limit_and_release_recentres() {
         let (eye, forward) = (Vec3::ZERO, Vec3::X);
         for axes in [Vec2::X, Vec2::NEG_X, Vec2::Y, Vec2::NEG_Y] {
-            let mut model = AimModel::default();
+            let mut model = StillView::default();
             model.step(eye, forward, Vec2::ZERO, None);
             let mut direction = Vec3::ZERO;
             for _ in 0..90 {
@@ -284,19 +284,22 @@ mod tests {
 
     #[test]
     fn glance_target_eases_a_quarter_of_the_remainder_per_reference_frame() {
-        let mut model = AimModel::default();
+        let mut model = StillView::default();
         for frame in 1..=40 {
             model.step(Vec3::ZERO, Vec3::X, Vec2::X, None);
             let elapsed = frame as f32 * STEP;
             let expected = GLANCE_LIMIT.x * (1.0 - 0.75_f32.powf(elapsed * 30.0));
-            assert!((model.glance.x - expected).abs() < 1e-4, "frame {frame}");
+            assert!(
+                (model.model.glance.x - expected).abs() < 1e-4,
+                "frame {frame}"
+            );
         }
         for frame in 1..=40 {
             model.step(Vec3::ZERO, Vec3::X, Vec2::ZERO, None);
             let start = GLANCE_LIMIT.x * (1.0 - 0.75_f32.powi(40));
             let expected = start * 0.75_f32.powi(frame);
             assert!(
-                (model.glance.x - expected).abs() < 1e-4,
+                (model.model.glance.x - expected).abs() < 1e-4,
                 "release frame {frame}"
             );
         }
@@ -304,12 +307,12 @@ mod tests {
 
     #[test]
     fn partial_stick_deflection_scales_the_glance_target() {
-        let mut model = AimModel::default();
+        let mut model = StillView::default();
         for _ in 0..90 {
             model.step(Vec3::ZERO, Vec3::X, Vec2::new(0.5, -0.25), None);
         }
         let expected = Vec2::new(0.5, -0.25) * GLANCE_LIMIT;
-        assert!((model.glance - expected).abs().max_element() < 1e-4);
+        assert!((model.model.glance - expected).abs().max_element() < 1e-4);
     }
 
     fn test_app() -> App {
@@ -319,10 +322,13 @@ mod tests {
             .init_resource::<crate::cutscene::CutsceneMode>()
             .init_resource::<CameraStepSmoothing>()
             .init_resource::<ChaseCamera>()
+            .insert_resource(FirstPersonEntry::Done)
             .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .add_systems(Update, firstperson_camera_system)
             .add_plugins(FirstPersonAimPlugin);
         app.world_mut().spawn((IsSelf, Transform::IDENTITY));
-        app.world_mut().spawn(OperatorCamera);
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
         app
     }
 
@@ -449,6 +455,28 @@ mod tests {
     }
 
     #[test]
+    fn a_sidestep_keeps_the_view_yaw() {
+        let mut app = test_app();
+        tick(&mut app);
+        let facing = app.world().resource::<ChaseCamera>().yaw;
+        let body = app
+            .world_mut()
+            .query_filtered::<Entity, With<IsSelf>>()
+            .single(app.world())
+            .unwrap();
+        for _ in 0..60 {
+            app.world_mut()
+                .get_mut::<Transform>(body)
+                .unwrap()
+                .translation
+                .z += 5.0 * STEP;
+            tick(&mut app);
+            let yaw = app.world().resource::<ChaseCamera>().yaw;
+            assert!((yaw - facing).abs() < 0.005, "{yaw} against {facing}");
+        }
+    }
+
+    #[test]
     fn third_person_ignores_glance_input() {
         let mut app = test_app();
         *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
@@ -519,11 +547,10 @@ mod tests {
                 .0,
             replacement
         );
-        let point = app
+        let (_, point) = app
             .world()
-            .resource::<FirstPersonAimState>()
-            .model
-            .point
+            .resource::<FirstPersonEyeFollow>()
+            .view()
             .unwrap();
         assert!(point.distance(Vec3::new(100.0, 0.0, 100.0)) < 10.0);
     }
