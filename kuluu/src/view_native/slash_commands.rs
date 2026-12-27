@@ -2707,12 +2707,34 @@ fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
     ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
 
+/// Commands the reference refuses with the healing line when typed bare while
+/// resting. It reads the player's status before the arguments. Forms with
+/// arguments are unobserved, so they keep their own answers.
+const REFUSED_BARE_WHILE_HEALING: &[&str] = &[
+    "item",
+    "magic",
+    "weaponskill",
+    "monsterskill",
+    "ninjutsu",
+    "song",
+    "jobability",
+    "pet",
+    "bstpet",
+];
+
+fn refused_bare_while_healing(word: &str, ctx: &SlashCtx) -> bool {
+    ctx.facts.healing && ctx.rest.trim().is_empty() && REFUSED_BARE_WHILE_HEALING.contains(&word)
+}
+
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
     if let Some(command) =
         commands(ctx.registry).find(|c| c.set.is_retail() && c.names.contains(&word))
     {
         if refused_during_event(word, ctx) {
             return not_at_this_time();
+        }
+        if refused_bare_while_healing(word, ctx) {
+            return status_menus::while_healing();
         }
         return (command.handler)(ctx);
     }
@@ -10287,6 +10309,46 @@ pub(crate) mod tests {
         ));
         let bare = parse_info("/recast", &surface, facts);
         assert!(is_command_error(&bare, "/recast"), "{bare:?}");
+    }
+
+    #[test]
+    fn bare_action_commands_are_refused_while_resting() {
+        let surface = test_surface();
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        for word in [
+            "/item",
+            "/magic",
+            "/ma",
+            "/weaponskill",
+            "/ws",
+            "/monsterskill",
+            "/ninjutsu",
+            "/song",
+            "/jobability",
+            "/ja",
+            "/pet",
+            "/bstpet",
+        ] {
+            let out = parse_info(word, &surface, resting);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        index: error_message::WHILE_HEALING,
+                        ..
+                    })
+                ),
+                "{word}: {out:?}"
+            );
+        }
+        let with_argument = parse_info("/magic Zzzqq", &surface, resting);
+        assert!(
+            is_command_error(&with_argument, "/magic Zzzqq"),
+            "{with_argument:?}"
+        );
     }
 
     /// Aliases come from the install's table, so a command answers to every
