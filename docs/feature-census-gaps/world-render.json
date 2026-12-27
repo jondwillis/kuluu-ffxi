@@ -5096,7 +5096,7 @@
    "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-7r2t",
+   "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
    "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
   }
