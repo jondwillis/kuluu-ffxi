@@ -596,6 +596,73 @@ pub(super) fn ability_sort_pages_map_to_the_job_list_and_leave_other_lists_alone
     }
     assert!(!sort_available(MenuRoute::Abilities, MenuPageId::ROOT));
 }
+#[test]
+pub(super) fn a_group_list_has_sort_pages_of_its_own_and_no_option_box_means_no_key() {
+    let group = group_page(223);
+    for kind in ABILITY_SORT_KINDS {
+        let page = sort_page_of(group, kind);
+        assert_eq!(ability_sort(page), Some((group, kind)));
+        assert_eq!(group_of_page(page), None);
+    }
+    assert_eq!(ability_sort_page(group), None);
+    assert_eq!(
+        ability_focus_page(sort_page_of(group, MagicSortPage::Destination)),
+        Some(group)
+    );
+    assert!(sort_available(MenuRoute::Abilities, group));
+    let providers = MenuProviders::default();
+    assert!(!group_sort_published(
+        Some(&providers),
+        MenuRoute::Abilities,
+        group
+    ));
+    assert!(group_sort_published(
+        Some(&providers),
+        MenuRoute::Abilities,
+        AbilityCategory::Job.page()
+    ));
+}
+#[test]
+#[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+pub(super) fn canonical_a_group_list_takes_the_sort_key_and_a_manual_move_reorders_its_members() {
+    let (mut app, mut rx) = sort_dispatch_app();
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .job_abilities_known = vec![223, 215, 216];
+    app.update();
+    root(&mut app, "Abilities");
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    let group = group_page(223);
+    let at = |page| {
+        Some(MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page,
+        })
+    };
+    assert_eq!(kind(&app), at(group));
+    sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+    assert_eq!(kind(&app), at(sort_page_of(group, MagicSortPage::Options)));
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    assert_eq!(kind(&app), at(sort_page_of(group, MagicSortPage::Source)));
+    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+    sort_key(&mut app, Key::Enter, KeyCode::Enter);
+    let job = AbilityCategory::Job.page();
+    assert_eq!(
+        app.world().resource::<AbilityState>().order[&job],
+        [216, 215, 223]
+    );
+    sort_key(&mut app, Key::Escape, KeyCode::Escape);
+    sort_key(&mut app, Key::Escape, KeyCode::Escape);
+    assert_eq!(kind(&app), at(group));
+    assert!(rx.try_recv().is_err());
+}
 /// A command-data update (the server resends it after an equipment change)
 /// rebuilds the Weapon Skl. page without a relog.
 #[test]
