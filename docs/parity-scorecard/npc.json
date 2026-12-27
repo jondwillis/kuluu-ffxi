@@ -5281,6 +5281,15 @@
    "bead": "kuluu-next-yxn4.146",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned",
+   "status": "matched",
+   "reason": "Paired at guild value 2: same rows, order, counts, lines, default and return path; the Kuluu item card wraps one line more.",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
   }
  ]
 }

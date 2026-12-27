@@ -315,14 +315,34 @@
   {
    "family": "slash-commands",
    "scenario": "Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w61): emote, window, action and target forms; party and battle forms split",
    "priority": 2,
    "owner_bead": "kuluu-next-1yjl.15",
    "basis": "survey-b64a-w50 paired about 30 forms by chat line in a two-member party; windows and selected target were not compared.",
    "reachability": "Shared server with a party of two or three; type each remaining word with a valid and an invalid argument and compare lines, windows and target.",
    "residual_of": "slash-commands: Commands with a valid and an invalid argument, including party commands with two and three members: chat lines and effect per command",
    "confidence": "exists",
-   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json"
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "scorecard_rows": [
+    "slash-commands: Emote, window, action and target commands with an unmatched or extra argument (bow, cheer, clap, joy, map, keyitem, quest, mission, inventory, equip, magic, jobability, ja, ma, item, pet, nin, range, ws, target, targetnpc): lines, window and selection",
+    "slash-commands: /checkparam with an unmatched argument: own parameter lines"
+   ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Command arguments with a three-member party, and valid action commands in battle",
+   "basis": "Not run by survey-b64a-w50 or w61.",
+   "reachability": "Shared server: party of three, type the party commands with each member name; engage a held mob and type /ws, /range and /shoot with a valid argument.",
+   "owner_bead": "kuluu-next-1yjl.139",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "slash-commands: Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
+   "triage": {
+    "fixture_group": "command-sweep-args",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
   }
  ]
 }
