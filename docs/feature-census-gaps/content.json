@@ -3129,7 +3129,7 @@
    "state": "open",
    "priority": 4,
    "confidence": "exists",
-   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "owner_bead": "kuluu-next-f6s0.27.15.9",
    "residual_of": "content: Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
    "basis": "The 2026-12-27 pair covered Dem events 53 and 54. The reference drew one first line five times; Kuluu drew three.",
    "reachability": "Fixture promyvion-fellow-talk-53-58; runsheet step P5. Kuluu talks to the unnamed actor with the agent action talk (Tab does not select it)."
