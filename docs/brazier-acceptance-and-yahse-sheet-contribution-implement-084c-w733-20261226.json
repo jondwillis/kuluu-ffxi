@@ -1,0 +1,38 @@
+{
+  "schema": "observation",
+  "date": "2026-12-26",
+  "observer": "implement-084c-w733",
+  "beads": ["kuluu-next-fk50.155", "kuluu-next-fk50.195"],
+  "identities": {
+    "kuluu": "build/implement-084c-stage34/bin/kuluu-bc9a25b94, baseline profile, --timing",
+    "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, draw-log clone build/implement-084c-w532/xi-ref-drawlog (binary sha256 5547113e...)"
+  },
+  "server": "local synthetic provider slot 1 (--why time); not LSB-produced behaviour",
+  "evidence": "artifacts/implement-084c-w733/",
+  "brazier_fk50_155": {
+    "pose": "!pos 315.98 -30.49 -115.97 81, look-rot 128, pitch 0.119, standoff 3, focal 350, clipping 25, weather 1, Vana 0.15-0.52, both zoned in together",
+    "sample": "120 frames per client, ABBA blocks of 10; box (1130,50)-(1279,230) at 1280x720, Kuluu shifted by the registered (0,-1) px",
+    "p95_luma": {"kuluu": 104.42, "reference": 107.33, "ratio": 0.973, "se": 0.017, "first_8_pairs": 0.952},
+    "area_above_100": {"kuluu": 0.0535, "reference": 0.0556, "ratio": 0.963, "se": 0.027, "first_8_pairs": 0.949},
+    "mean_luma_ratio": 0.994,
+    "groups_of_8_ratio_range": {"p95": [0.919, 1.079], "area": [0.867, 1.157]},
+    "left_grate_post": {
+      "finding": "Both clients light the post with the halo. No separate fault.",
+      "final_frame_rgb_post_upper": {"reference": [43.4, 33.2, 39.2], "kuluu": [42.1, 32.5, 39.2]},
+      "kuluu_sheets": "Only ah03 adds light over the post; ah01 and ah02 add none. ah03 adds luma 10.3 on the post and 10.7 on the wall beside it.",
+      "reference_draws": "Draw-log target before and after the six 814de8 (32x32, -1..0.9375) draws of both nearby torches: added RGB (19.9,8.5,1.4) on the post, (19.3,8.0,2.0) on the wall beside it.",
+      "earlier_black_post": "The w728 comparison used w5 target dumps from another session. Inference, not measured: w36 showed that quad tilt grows with time since zone-in, which can move the halo quad behind the post."
+    }
+  },
+  "yahse_fk50_195": {
+    "pose": "setPos(361,4,-211,0,260), eye (358.00,3.83,-211.00) in both, pitch 0.313, focal 350, weather 0, Vana about 12-15",
+    "method": "35 samples. Reference: frame, frame with the 81ba28 sheet draws skipped, frame. Kuluu: all, skip 1enq, all, skip 2enq+3enq, all. Contribution is the mean of the two outer frames minus the skipped frame, green channel, open sea columns 150-540 and 780-950.",
+    "rows_564_572_mean_green": {"reference_all_three": [-1.67, 0.29], "kuluu_1enq": [-7.38, 0.80], "kuluu_2enq_3enq": [-0.20, 0.75]},
+    "rows_564_572_fraction_darkened_4_or_more": {"reference_all_three": 0.216, "kuluu_1enq": 0.545, "kuluu_2enq_3enq": 0.261},
+    "rows_556_573_mean_green": {"reference_all_three": [-1.08, 0.23], "kuluu_1enq": [-4.44, 0.53], "kuluu_2enq_3enq": [0.00, 0.44]},
+    "pair_format": "[mean, standard error]",
+    "finding": "1enq carries the difference: it darkens the crest rows about 5.7 green levels more than all three reference sheets do.",
+    "other_observation": "A tall pale wave layer that rises over the cliffs appears in both clients at some phases and is not one of the enq sheets.",
+    "verdict": "different, needs-fix"
+  }
+}
