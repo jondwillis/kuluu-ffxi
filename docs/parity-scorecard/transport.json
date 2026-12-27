@@ -1631,6 +1631,15 @@
    "bead": "kuluu-next-f6s0.20.35",
    "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
    "identity": "d433-w219-61316ac48"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal: refusal with no permit or open route, and with Assault orders for a closed route",
+   "status": "matched",
+   "reason": "Both print the same staging-point line with no menu, and with Lebros orders the Confirming line then the closed-route refusal.",
+   "bead": "kuluu-next-f6s0.20.3",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case runic-portal-refusals; artifacts/survey-b64a-w48/rp_*.png",
+   "identity": "november"
   }
  ]
 }
