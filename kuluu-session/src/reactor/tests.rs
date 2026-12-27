@@ -1887,6 +1887,42 @@ fn forced_move_suppresses_explicit_move_command() {
     assert!(routing.derived_events.is_empty());
 }
 
+/// A warp into the air: the viewer finds the floor while the reposition still runs.
+#[test]
+fn a_height_correction_lands_during_a_forced_move() {
+    const SEED_Z: f32 = -1.5;
+    const FLOOR_Z: f32 = 0.5;
+    let mut r = Reactor::new(step_test_cfg());
+    r.observe_event(&connected(1));
+    let placed = Position {
+        pos: Vec3 {
+            x: -12.0,
+            y: 0.9,
+            z: SEED_Z,
+        },
+        ..Position::default()
+    };
+    r.observe_event(&AgentEvent::PositionChanged { pos: placed });
+    r.observe_event(&AgentEvent::ForcedMove {
+        mode: 0x00,
+        target: placed,
+        duration_ms: 5_000,
+    });
+    let routing = r.handle_command(AgentCommand::GroundCorrection {
+        zone_id: 0,
+        self_id: 1,
+        x: placed.pos.x,
+        y: placed.pos.y,
+        z: FLOOR_Z,
+        heading: 0,
+    });
+    assert!(routing.forward.is_some());
+    match r.tick().commands.as_slice() {
+        [AgentCommand::Move { z, .. }] => assert_eq!(*z, FLOOR_Z),
+        other => panic!("expected one Move, got {other:?}"),
+    }
+}
+
 #[test]
 fn forced_move_expires_and_resumes_normal_flow() {
     let mut r = Reactor::new(step_test_cfg());
