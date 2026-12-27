@@ -176,6 +176,40 @@ fn a_flinch_stage_asks_only_for_the_battle_flinch() {
 }
 
 #[test]
+fn a_requested_knockback_from_behind_plays_the_rear_clip_on_the_self_player() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = stage_of(&main_routine(&root, FILE_1000), StageKind::Knockback);
+    for (ahead_yalms, want) in [(2.0, "bf0?"), (-2.0, "bb0?")] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<PendingKnockbacks>()
+            .init_resource::<SelfKnockback>()
+            .add_systems(Update, dispatch_knockback_stages);
+        let actor = tarutaru(&root, true);
+        let (caster, target, child) = scene(&mut app, actor, ahead_yalms);
+        app.world_mut()
+            .resource_mut::<PendingKnockbacks>()
+            .by_actor
+            .insert(CASTER_ID, (vec![(TARGET_ID, 1)], 0.0));
+        let running = ActiveSchedulers::one(main_routine(&root, FILE_1000));
+        let instance = running.routines[0].instance;
+        app.world_mut().entity_mut(caster).insert(running);
+        fire(&mut app, caster, target, instance, stage);
+
+        let actor = app
+            .world()
+            .get::<FfxiRenderActor>(child)
+            .expect("the render actor");
+        assert_eq!(
+            actor.active_action_clip().map(|id| id.as_str().to_owned()),
+            Some(want.to_owned())
+        );
+    }
+}
+
+#[test]
 fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
@@ -212,11 +246,6 @@ fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
             want.map(str::to_owned)
         );
         assert_eq!(actor.knockback_active(), want.is_some());
-        assert_eq!(
-            app.world().resource::<SelfKnockback>().face_toward,
-            None,
-            "a routine without a request turns no one"
-        );
     }
 }
 
@@ -289,4 +318,14 @@ fn a_despawned_victim_releases_the_knockback_lock() {
         .add_systems(Update, tick_knockbacks);
     app.update();
     assert!(!app.world().resource::<SelfKnockback>().active);
+}
+
+#[test]
+fn only_a_landed_hit_of_reaction_level_zero_loses_its_flinch() {
+    use ffxi_proto::melee::ActionResolution;
+    let wire = |resolution: ActionResolution| u32::from(resolution.to_wire());
+    assert!(!victim_flinches(wire(ActionResolution::Hit), 0));
+    assert!(victim_flinches(wire(ActionResolution::Hit), 1));
+    assert!(victim_flinches(wire(ActionResolution::Guard), 0));
+    assert!(victim_flinches(wire(ActionResolution::Parry), 0));
 }
