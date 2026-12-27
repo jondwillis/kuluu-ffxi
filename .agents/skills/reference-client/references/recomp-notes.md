@@ -41,6 +41,7 @@ Pass the root with `--reference-root`. Build with `build/venv/bin/python`, becau
     Wait for `[run-reference] verified silent audio sink startup`.
   - Log format: `[sound] t=<epoch ms> open <file> handle=`, plus play and stop with an FNV hash, and volume.
     Music streams reopen `music###.bgw` about every 280 ms. SE buffers are 196608-byte rings, so hashes do not identify sounds. Use file opens.
+  - Sound call chain (game 30261102_0): a positional effect starts in `0x10036FA0` or the emitter `0x10037020`, and `0x10036C70` computes its volume. The footstep handler is `0x100D4BC0`. Scheduler command `0x78` is a sound stage of KO routines, not the walking step.
   - Collapse the log with `artifacts/survey-c8a2/wn/drv/snd.py LOG [SINCE_MS]`.
   - Kuluu silent pairing: use a private `HOME` with `Library/Application Support/kuluu/audio.json` `{master:0.0}` and `graphics.json`.
     Run `run-client.py --sound --graphics-profile saved` with `RUST_LOG=info,audio=info`. `sfx requested` still logs (`volume=0.0`).

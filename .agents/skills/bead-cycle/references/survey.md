@@ -102,7 +102,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    When the reference prevents the scenario, the rule says what stops it. That is an answer, and the gap is charted.
    The input is the action that the scenario names. How the player reaches that screen is an unknown, unless the scenario asks it.
 3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
-   Search `docs/*observations*` for the opcode, packet or function names too. `--callers` misses virtual calls, and a recorded trial can expose one.
+   Search `docs/*observations*` for the opcode, packet or function names too. A recorded trial can expose a call that you missed.
    Set `differs` when any stated point differs, and list each point on the Bead. Say that the difference was read from code, not run.
    Judge the code on `main`. When an unmerged branch holds a fix, name the branch and commit on the Bead.
    `same` covers the stated rule only. You may add an unknown here. Change a rule only for new reference evidence.
