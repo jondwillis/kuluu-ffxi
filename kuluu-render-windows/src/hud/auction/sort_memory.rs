@@ -75,6 +75,8 @@ pub struct AuctionSortMemory {
     pub stale: bool,
     /// The store must write the owner's file.
     pub dirty: bool,
+    /// The last write failed. The store tries again at the next open.
+    pub unsaved: bool,
     keys: BTreeMap<u8, Vec<SortKey>>,
 }
 
@@ -84,6 +86,7 @@ impl Default for AuctionSortMemory {
             owner: None,
             stale: true,
             dirty: false,
+            unsaved: false,
             keys: BTreeMap::new(),
         }
     }
@@ -96,6 +99,7 @@ impl AuctionSortMemory {
             owner: Some(char_id),
             stale: false,
             dirty: false,
+            unsaved: false,
             keys,
         }
     }

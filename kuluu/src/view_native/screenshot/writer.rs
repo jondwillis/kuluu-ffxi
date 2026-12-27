@@ -11,6 +11,7 @@
 //!
 //! `capture_burst` frames have their own writers in [`super::capture_burst`].
 
+use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, SendError, SyncSender, TrySendError};
@@ -40,7 +41,10 @@ impl Default for ScreenshotWriter {
             .spawn(move || {
                 classify_current_thread(ThreadClass::AsyncCompute);
                 for job in jobs {
-                    job();
+                    // One image that cannot be encoded must not drop the frames behind it.
+                    if std::panic::catch_unwind(AssertUnwindSafe(job)).is_err() {
+                        tracing::error!("a screenshot was lost: its encoder panicked");
+                    }
                 }
             });
         match spawned {
@@ -151,7 +155,7 @@ fn flush_on_exit(mut exits: MessageReader<AppExit>, mut writer: ResMut<Screensho
 
 pub(super) fn configure(app: &mut App) {
     app.init_resource::<ScreenshotWriter>()
-        .add_systems(Last, flush_on_exit);
+        .add_systems(Last, flush_on_exit.in_set(bevy::app::OnAppExitSystems));
 }
 
 #[cfg(test)]
@@ -282,6 +286,20 @@ mod tests {
         assert!(!missing.exists());
         assert_eq!(pixel(&next), [4, 5, 6]);
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn a_panic_in_one_job_keeps_the_jobs_behind_it() {
+        let mut app = writer_app();
+        let release = hold(&app);
+        let done = Arc::new(Mutex::new(0));
+        let writer = app.world().resource::<ScreenshotWriter>();
+        writer.submit(|| panic!("test: an encoder fault"));
+        let counted = done.clone();
+        writer.submit(move || *counted.lock().unwrap() += 1);
+        release.send(()).unwrap();
+        app.world_mut().resource_mut::<ScreenshotWriter>().flush();
+        assert_eq!(*done.lock().unwrap(), 1);
     }
 
     #[test]

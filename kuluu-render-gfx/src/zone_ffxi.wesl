@@ -9,7 +9,7 @@ import kuluu_render_gfx::point_shadow::point_shadow_factor;
 import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add, sky_layer_blend, sky_layer_subtract};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render_gfx::stored_fog::{fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render_gfx::stored_fog::{fog_view_depth, fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
 
 // FFXI faithful zone/scenery shader — an UNSKINNED port of the character
 // shader (skinned_ffxi.wesl), reproducing FFXI's zone-mesh texture-stage chain.
@@ -211,7 +211,7 @@ fn scene_irradiance(n: vec3<f32>, shadow_scale: vec2<f32>) -> vec3<f32> {
     return rgb;
 }
 
-// Fade a lit fragment toward the fog colour by view distance. Scattering is
+// Fade a lit fragment toward the fog colour by view depth. Scattering is
 // left at zero (the weather DAT drives a flat horizon colour, not sun-inscatter
 // fog), so this is the plain distance blend Bevy's `apply_fog` does, run on stored
 // bytes as the reference's table fog is (stored_fog.wesl). No-op when the view has
@@ -221,8 +221,12 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     let fog_params = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
-    @if(DISTANCE_FOG)
-    let dist = length(world_pos - view_bindings::view.world_position);
+    @if(DISTANCE_FOG && !FFXI_SKY_CANOPY_CHAIN)
+    let dist = fog_view_depth(view_bindings::view.view_from_world, world_pos);
+    // A sky sheet is pushed out to the dome about the camera; `uv_offset.w` gives its authored
+    // depth back, which is the depth the reference fogs it at.
+    @if(DISTANCE_FOG && FFXI_SKY_CANOPY_CHAIN)
+    let dist = fog_view_depth(view_bindings::view.view_from_world, world_pos) * uv_offset.w;
     @if(DISTANCE_FOG)
     let scattering = vec3<f32>(0.0);
     @if(DISTANCE_FOG)

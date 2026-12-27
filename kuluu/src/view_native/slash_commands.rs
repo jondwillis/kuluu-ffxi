@@ -393,8 +393,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["autogroup", "ag"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "auto-group command (no-argument form only)",
+        usage: "[on|off]",
+        summary: "accept or refuse automatic party formation",
         handler: parse_autogroup_command,
     },
     Command {
@@ -442,41 +442,63 @@ fn bare_party_word(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
-/// Whether the current target is a monster.
-fn mob_targeted(c: &SlashCtx) -> bool {
-    c.current_target
-        .and_then(|id| c.entities.iter().find(|e| e.id == id))
-        .is_some_and(|e| e.kind == kuluu_snapshot::EntityKind::Mob)
+/// The reference runs `/invite` and `/autogroup` only for a character in no
+/// party. In a party every form prints the command error, and in a party that
+/// holds only alter egos it prints the authorization refusal; neither sends
+/// anything. The target and engagement change none of this
+/// (docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json).
+fn party_flag_refusal(c: &SlashCtx) -> Option<SlashOutcome> {
+    let own = |m: &kuluu_snapshot::PartyMember| Some(m.id) == c.self_char_id;
+    if c.party.iter().any(|m| is_trust_id(m.id))
+        && c.party.iter().all(|m| own(m) || is_trust_id(m.id))
+    {
+        return Some(SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::NOT_AUTHORIZED,
+        )));
+    }
+    let role = kuluu_render::menu_nav::PartyRole::from_table(c.self_char_id, c.party);
+    (role != kuluu_render::menu_nav::PartyRole::Solo).then(|| command_error(c))
 }
 
-/// Bare `/autogroup` is silent with no target. With a monster targeted the
-/// reference prints the command error
-/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+/// Solo, bare `/autogroup` toggles the automatic party flag, `on` and `off`
+/// raise and lower it, and no line prints. Any other argument is unobserved.
 fn parse_autogroup_command(c: &SlashCtx) -> SlashOutcome {
-    if c.rest.trim().is_empty() && mob_targeted(c) {
-        command_error(c)
-    } else {
-        bare_party_word(c)
+    party_flag_refusal(c)
+        .or_else(|| party_flag_switch(c, ConfigFlag::AutoParty))
+        .unwrap_or_else(|| unsupported(c))
+}
+
+/// The bare, `on` and `off` forms that `/invite` and `/autogroup` share. `None` for
+/// any other argument.
+fn party_flag_switch(c: &SlashCtx, flag: ConfigFlag) -> Option<SlashOutcome> {
+    match c.rest.trim() {
+        "" | "on" | "off" => Some(config_flag_switch(
+            c,
+            flag,
+            FlagChange::Raise,
+            FlagChange::Lower,
+        )),
+        _ => None,
     }
 }
 
-/// `on` and `off` raise and lower the seek-party flag of the solo Seek Party row,
-/// and the bare form toggles it, as the client's help for `/invite` states. The
-/// reference answered `/invite <name>` with the command error and sent nothing
+/// Solo, `on` and `off` raise and lower the seek-party flag of the solo Seek
+/// Party row, and the bare form toggles it, as the client's help for `/invite`
+/// states. A targeted player is not invited. The reference answered
+/// `/invite <name>` with the command error and sent nothing
 /// (docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json).
-/// More than one word is unobserved. Bare with a monster targeted it prints the
-/// command error too
-/// (docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json).
+/// More than one word is unobserved.
 fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
-    let mut words = c.rest.split_whitespace();
-    match (words.next(), words.next()) {
-        (None, _) if mob_targeted(c) => command_error(c),
-        (None | Some("on" | "off"), None) => {
-            config_flag_switch(c, ConfigFlag::Seek, FlagChange::Raise, FlagChange::Lower)
-        }
-        (Some(_), None) => command_error(c),
-        _ => unsupported(c),
-    }
+    party_flag_refusal(c)
+        .or_else(|| party_flag_switch(c, ConfigFlag::Seek))
+        .unwrap_or_else(|| {
+            if c.rest.split_whitespace().count() == 1 {
+                command_error(c)
+            } else {
+                unsupported(c)
+            }
+        })
 }
 
 /// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
@@ -5502,13 +5524,13 @@ pub(crate) mod tests {
 
     #[test]
     fn bare_party_words_and_aliases_are_silent() {
-        for word in ["alliancecmd", "autogroup", "recruit", "partyrequestcmd"] {
+        for word in ["alliancecmd", "recruit", "partyrequestcmd"] {
             assert!(matches!(
                 parse_slash_t(&format!("/{word}"), &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             ));
         }
-        for alias in ["acmd", "ag", "rec", "prcmd"] {
+        for alias in ["acmd", "rec", "prcmd"] {
             assert!(matches!(
                 parse_slash_t(&format!("/{alias}"), &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Silent)
@@ -5517,21 +5539,25 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn invite_switches_the_seek_party_flag() {
-        for (line, change) in [
-            ("/invite", FlagChange::Toggle),
-            ("/inv", FlagChange::Toggle),
-            ("/invite on", FlagChange::Raise),
-            ("/inv off", FlagChange::Lower),
+    fn invite_and_autogroup_switch_their_party_flags() {
+        for (line, flag, change) in [
+            ("/invite", ConfigFlag::Seek, FlagChange::Toggle),
+            ("/inv", ConfigFlag::Seek, FlagChange::Toggle),
+            ("/invite on", ConfigFlag::Seek, FlagChange::Raise),
+            ("/inv off", ConfigFlag::Seek, FlagChange::Lower),
+            ("/autogroup", ConfigFlag::AutoParty, FlagChange::Toggle),
+            ("/ag", ConfigFlag::AutoParty, FlagChange::Toggle),
+            ("/ag on", ConfigFlag::AutoParty, FlagChange::Raise),
+            ("/autogroup off", ConfigFlag::AutoParty, FlagChange::Lower),
         ] {
             let got = parse_slash_t(line, &[], origin(), None, None);
             assert!(
                 matches!(
                     got,
                     SlashOutcome::Command(AgentCommand::SetConfigFlag {
-                        flag: ConfigFlag::Seek,
+                        flag: sent_flag,
                         change: sent,
-                    }) if sent == change
+                    }) if sent_flag == flag && sent == change
                 ),
                 "{line}: {got:?}"
             );
@@ -6840,20 +6866,117 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn bare_shoot_invite_and_autogroup_on_a_monster_are_command_errors() {
-        for line in ["/shoot", "/invite", "/inv", "/autogroup", "/ag"] {
-            for facts in [SlashFacts::default(), engaged()] {
-                let got = parse_at_target(line, Some(2), facts);
-                assert!(is_command_error(&got, line), "{line}: {got:?}");
+    fn bare_shoot_on_a_monster_is_a_command_error() {
+        for facts in [SlashFacts::default(), engaged()] {
+            let got = parse_at_target("/shoot", Some(2), facts);
+            assert!(is_command_error(&got, "/shoot"), "{got:?}");
+        }
+    }
+
+    const PARTY_FLAG_LINES: [&str; 6] = [
+        "/invite",
+        "/inv on",
+        "/invite off",
+        "/autogroup",
+        "/ag on",
+        "/autogroup off",
+    ];
+
+    /// Parses `line` as character 4 with `party`, with the entity `target`
+    /// selected: 1 is another player and 2 a monster.
+    fn parse_in_party(
+        line: &str,
+        party: &[kuluu_snapshot::PartyMember],
+        target: Option<u32>,
+        facts: SlashFacts<'static>,
+    ) -> SlashOutcome {
+        let entities = [
+            ent(1, "Friend", EntityKind::Pc, 0.0, 0.0),
+            ent(2, "Rabbit", EntityKind::Mob, 0.0, 0.0),
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            target,
+            None,
+            Some(4),
+            party,
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            facts,
+        )
+    }
+
+    fn for_each_party_flag_case(
+        party: &[kuluu_snapshot::PartyMember],
+        check: impl Fn(&str, SlashOutcome),
+    ) {
+        for line in PARTY_FLAG_LINES {
+            for target in [None, Some(1), Some(2)] {
+                for facts in [SlashFacts::default(), engaged()] {
+                    check(line, parse_in_party(line, party, target, facts));
+                }
             }
         }
-        for target in [None, Some(1)] {
-            let got = parse_at_target("/autogroup", target, SlashFacts::default());
-            assert!(
-                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
-                "{target:?}: {got:?}"
-            );
+    }
+
+    fn switches_a_flag(line: &str, got: SlashOutcome) {
+        assert!(
+            matches!(
+                got,
+                SlashOutcome::Command(AgentCommand::SetConfigFlag { .. })
+            ),
+            "{line}: {got:?}"
+        );
+    }
+
+    fn command_error_for(line: &str, got: SlashOutcome) {
+        assert!(is_command_error(&got, line), "{line}: {got:?}");
+    }
+
+    fn leading(id: u32) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            is_party_leader: true,
+            ..party_member(id, 40, 0)
         }
+    }
+
+    #[test]
+    fn solo_invite_and_autogroup_switch_for_any_target_engaged_or_not() {
+        for_each_party_flag_case(&[], switches_a_flag);
+        for_each_party_flag_case(&[party_member(4, 40, 0)], switches_a_flag);
+    }
+
+    #[test]
+    fn a_party_leader_gets_the_command_error() {
+        for_each_party_flag_case(&[leading(4), party_member(5, 50, 0)], command_error_for);
+        for_each_party_flag_case(&[leading(4)], command_error_for);
+    }
+
+    #[test]
+    fn a_party_member_gets_the_command_error() {
+        for_each_party_flag_case(&[party_member(4, 40, 0), leading(5)], command_error_for);
+    }
+
+    #[test]
+    fn a_party_of_alter_egos_gets_the_authorization_refusal() {
+        let party = [leading(4), party_member(0x0106_4007, 7, 0)];
+        for_each_party_flag_case(&party, |line, got| {
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        index: error_message::NOT_AUTHORIZED,
+                        ..
+                    })
+                ),
+                "{line}: {got:?}"
+            );
+        });
     }
 
     /// The reference refuses a bare `/shoot` with an NPC or another player
@@ -6880,7 +7003,10 @@ pub(crate) mod tests {
             );
             let got = parse("/autogroup");
             assert!(
-                matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::SetConfigFlag { .. })
+                ),
                 "{target}: {got:?}"
             );
         }

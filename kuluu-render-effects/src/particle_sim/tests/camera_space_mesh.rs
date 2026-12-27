@@ -157,3 +157,27 @@ fn a_view_space_mesh_rides_the_current_camera_transform() {
         Some(&Transform::IDENTITY)
     );
 }
+
+/// The Chocobo Circuit banners (`no10`, `str0`, `ttl0`) are camera-space quads whose texture top
+/// is at DAT -y, and their base position is at or above the centre in DAT -y.
+#[test]
+fn a_camera_space_quad_draws_dat_minus_y_above() {
+    let mut d = def(600.0, 1.0, 1);
+    d.element_projection = true;
+    d.camera_billboard = false;
+    d.billboard = ParticleBillboard::None;
+    d.base_position = [0.0, -0.01, 0.125];
+    let mut g = live(d, 0.0);
+    g.setup_position = Vec3::from_array(d.base_position);
+    g.template.positions = vec![Vec3::NEG_Y, Vec3::Y, Vec3::X];
+    haze::place_in_camera_space(&mut g);
+    advance_generator(&mut g, 1.0);
+
+    let drawn = positions(&build(&g, 1.0));
+    let (top, bottom) = (drawn[0], drawn[1]);
+    assert!(top.y > bottom.y, "texture top below: {top:?} {bottom:?}");
+    assert!(
+        top.y + bottom.y > 0.0,
+        "base below centre: {top:?} {bottom:?}"
+    );
+}

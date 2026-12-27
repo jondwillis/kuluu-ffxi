@@ -31,6 +31,8 @@ pub enum MenuVerticalPolicy {
     /// Rows laid out this many wide. Left and Right wrap inside a line, Up and
     /// Down inside a column. The rows fill every line.
     Grid(u8),
+    /// Up and Down move to the next enabled row and wrap.
+    WrapEnabled,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

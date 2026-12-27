@@ -2462,10 +2462,10 @@
   {
    "family": "combat",
    "scenario": "Target body overlay: Break on a monster",
-   "status": "unverified",
-   "reason": "A side view shows the body between the slabs and both brighten it, but the rise over rest is 0.70-0.82 with 1-2 Kuluu samples and slab haze, so the overlay is not decided.",
+   "status": "matched",
+   "reason": "Three paired casts from a side view: the body between the slabs brightens to a pale tone in both, window colour Kuluu/reference 0.89-1.08 per channel. The quarter-strength stone overlay is not separated from the stone particle light.",
    "bead": "kuluu-next-dwfc.4.45",
-   "evidence": "docs/blizzard4-break-body-overlay-paired-implement-084c-w523-20261225.json; artifacts/implement-084c-w523/break/; ref 4cb22de1; Kuluu 461346ed7; 2026-12-25",
+   "evidence": "docs/break-body-overlay-paired-implement-084c-w747-20261226.json; artifacts/implement-084c-w747/break/; ref 4cb22de1; Kuluu bbd6f612c; 2026-12-26",
    "identity": "november"
   },
   {
@@ -2560,12 +2560,22 @@
   {
    "family": "combat",
    "scenario": "Monster engage while turning when the outgoing idle clip has ended: slot 1 is emptied and btl0 starts in phase",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference had no ink1 on slot 1 in 2 of 6 turning engages; btl0 started on key 1.98 and idl0 left after 7 frames. Kuluu starts on key 0.35 with a 14 frame hand-over 6 of 6. Decided 2026-12-26 survey-97b8: needs-fix, because the hand-over time differs by half and the Bead holds a design; the fix first traces the condition that empties the slot.",
-   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json",
+   "reason": "Kuluu d6955c7a0 trace against the stored reference rule: emptied run btl0 key 1.95 and 7 frames; kept runs key 0.35 and 14 frames.",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/mob2",
    "identity": "november",
    "bead": "kuluu-next-w7r7.166"
+  },
+  {
+   "family": "combat",
+   "scenario": "Delay from a command to the own character's engage and cast clip",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu draws 0.0 to 0.05 s after input; the reference 0.73 to 1.03 s. Send timing not measured from packets.",
+   "bead": "kuluu-next-f6s0.67.86.7",
+   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
+   "identity": "084c-w746-bbd6f612c"
   }
  ]
 }

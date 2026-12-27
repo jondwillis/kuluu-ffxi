@@ -4077,12 +4077,13 @@
   },
   {
    "family": "npc",
-   "identity": "november",
+   "identity": "084c-w729-bc9a25b94",
    "scenario": "Zone 31 !cs 15 scene 134 (Bahamut's hall): haze brightness and door tracery glow",
    "status": "matched",
    "bead": "kuluu-next-f6s0.18.89",
-   "evidence": "docs/monarch-linn-cs15-scene-134-lighting-20261216.json; docs/monarch-linn-cs15-scene-134-load-origin-20261216.json; Kuluu build/implement-ad37-w20/cap p09-p11 vs artifacts/zone31-cs15-scene-w16/cap p07-p09_ref (Kuluu-only check, implement-ad37 2026-12-16); docs/weather-record-ambient-drawlog-observations-20261216.json | Kuluu 622c26381 (5052d0703) implement-3471-w82 run3/run4: hall median luma at 'We are alive!' +12..+20 s 130/144/150/149/157 vs reference 114-160 (w78 draw-log runs build/implement-3471-w78/run1..5; w71 frames); door tracery white in both",
-   "notes": "Reference brightness and tracery glow come from the gef2 g101 camera-space additive wash (w78); Kuluu draws it since 5052d0703."
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/cs15/",
+   "notes": "Reference brightness and tracery glow come from the gef2 g101 camera-space additive wash (w78); Kuluu draws it since 5052d0703.",
+   "reason": "Re-scored after the haze mirror fix: hall median luma 119-159 against 114-160, tracery white."
   },
   {
    "family": "npc",
@@ -4911,83 +4912,6 @@
   },
   {
    "family": "npc",
-   "scenario": "Windurst opening event 367, own character before the event and in its shots",
-   "needs": [
-    "kuluu-next-f6s0.67.125"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
-   "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
-  },
-  {
-   "family": "npc",
-   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
-   "needs": [
-    "kuluu-next-f6s0.67.126"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
-   "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
-  },
-  {
-   "family": "npc",
-   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
-   "needs": [
-    "kuluu-next-f6s0.67.127"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
-   "bead": "kuluu-next-f6s0.67.127",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
-  },
-  {
-   "family": "npc",
-   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Unit tests cover the choice of the first motion; no paired run yet.",
-   "bead": "kuluu-next-uwpkc",
-   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
-   "status": "matched",
-   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
-   "bead": "kuluu-next-c18e4",
-   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event request for the same walk while it runs: no restart, one task record, walk runs on (Jugner 31 actor 682, 0x1F)",
-   "status": "matched",
-   "reason": "One record in slot 15 and a monotonic walk to (-157.378, 0.823, 467.049) in both; 2.00-2.01 s Kuluu, 2.12-2.18 s reference. Kuluu traced the second request 1.3 s into the walk; the reference's refusal is inferred from its record list.",
-   "bead": "kuluu-next-f6s0.18.11.8.8",
-   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
-   "identity": "d433-w164-d32e25ebe"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event MOVE2 (0x5A) walk whose goal is above ground: time from start to arrival (Jugner 31 actor 682)",
-   "status": "matched",
-   "reason_class": "n/a",
-   "reason": "Drawn walk ends at the goal after 5.36-5.40 s in the reference and 5.37 s in Kuluu; the next motion starts at 5.80 s and 5.79 s. The reference keeps the walk task for 137-142 more frames with the figure idle, not walking; nothing drawn waits on it.",
-   "bead": "kuluu-next-f6s0.18.11.8.13",
-   "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
-   "identity": "d433-w165-bf99124562e9"
-  },
-  {
-   "family": "npc",
    "scenario": "Venture Roll: own die animation on the primary roll, double up and bust",
    "status": "matched",
    "reason": "Both play cm00/cm01 then cm10/cm11 on the player at the same message steps. Kuluu lacks motion layer 2 for this actor in idle and in the roll.",
@@ -5073,40 +4997,177 @@
    "family": "npc",
    "scenario": "Windurst opening event 367, shots from 12 s to 16 s",
    "status": "matched",
-   "reason": "Both clients draw the same flat fill (51,51,163) over the lower screen in this shot; same outline.",
+   "reason": "Same flat fill (51,51,163) and outline. With the event start gate the shot now starts 21 to 23 s after the zone line, as the reference.",
    "bead": "kuluu-next-f6s0.67.124",
-   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
-   "identity": "084c-w708-3e710153b"
+   "evidence": "docs/windurst-opening-367-check-implement-084c-w724-20261226.json; docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
+   "identity": "084c-w724-d6955c7a0"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: own character drawn",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the own character in the first ground shot and a dialogue shot; Kuluu in neither.",
+   "status": "matched",
+   "reason": "Drawn in the first ground shot until the participant walk, gone after the first 0x016, drawn again in the Nanaa Mihgo shot, as the reference.",
    "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
-   "identity": "084c-w708-3e710153b"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: duration of the first ground shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 4.5 to 18.1 s after the zone line, Kuluu 7.5 to 10.5 s. One run.",
+   "status": "matched",
+   "reason": "Kuluu holds the first ground shot 14.7 s; the reference 13.6 to 15 s.",
    "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
-   "identity": "084c-w708-3e710153b"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: walking actor in the flat-fill shot",
+   "status": "matched",
+   "reason": "Jack of Spades drawn at (291,158), reference (290,156).",
+   "bead": "kuluu-next-f6s0.67.127",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/e367/",
+   "identity": "084c-w729-bc9a25b94"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: far pier and trees at the right of the flat-fill shot",
+   "status": "matched",
+   "reason": "Pier and trees stay for the whole flat-fill shot, as in the reference frames of implement-084c-w741.",
+   "bead": "kuluu-next-y3pry",
+   "evidence": "artifacts/implement-084c-w758/flat.png, artifacts/implement-084c-w741/e367/r367.png",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 305 first shot: NPC Tujaja",
+   "status": "matched",
+   "reason": "Tujaja is absent from the first shot and drawn after the first 0x016, which follows SendResRdy 13.6 s after the 0x00A.",
+   "bead": "kuluu-next-y3pry",
+   "evidence": "artifacts/implement-084c-w758/e305-a.jpg, docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 531 first shot: scene light",
+   "status": "matched",
+   "reason": "Both clients draw the same night light at Vana 02:30 from a clean login. The earlier daylight followed an interrupted event.",
+   "bead": "kuluu-next-y3pry",
+   "evidence": "docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
+   "identity": "084c-w741-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, own character before the event and in its shots",
+   "needs": [
+    "kuluu-next-f6s0.67.125"
+   ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a small actor with a staff; Kuluu draws none.",
+   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
+   "bead": "kuluu-next-f6s0.67.125",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
+   "needs": [
+    "kuluu-next-f6s0.67.126"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
+   "bead": "kuluu-next-f6s0.67.126",
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
+   "needs": [
+    "kuluu-next-f6s0.67.127"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
    "bead": "kuluu-next-f6s0.67.127",
-   "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
-   "identity": "084c-w708-3e710153b"
+   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "d433-w150-48e6a3237"
+  },
+  {
+   "family": "npc",
+   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Unit tests cover the choice of the first motion; no paired run yet.",
+   "bead": "kuluu-next-uwpkc",
+   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
+   "status": "matched",
+   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
+   "bead": "kuluu-next-c18e4",
+   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening events 305 and 531 first shot: own nameplate",
+   "status": "matched",
+   "reason": "No own name in either first shot; it shows where the script shows the player and after the event.",
+   "bead": "kuluu-next-f6s0.67.128",
+   "evidence": "artifacts/implement-084c-w758/e305-a.jpg, artifacts/implement-084c-w758/e531-narration.jpg, docs/own-name-server-hide-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: own name label in the first ground shot",
+   "status": "matched",
+   "reason": "No own name in the first ground shot; it shows in the Nanaa Mihgo shot and after the event.",
+   "bead": "kuluu-next-f6s0.67.129",
+   "evidence": "artifacts/implement-084c-w758/e367.jpg, artifacts/implement-084c-w758/e367d.jpg, docs/own-name-server-hide-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event message timed segment (7F 36 NN): the chat log prompt marker shows while the line waits",
+   "status": "matched",
+   "reason": "Zone 234 !cs 6013: marker on the timed line, then only on the added line.",
+   "bead": "kuluu-next-zdd.34",
+   "evidence": "artifacts/implement-084c-w758/marker-6013.png, artifacts/implement-084c-w758/marker-6013-b.png, docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menu with more rows than the window: scrollbar presence, extents, thumb movement and end caps",
+   "status": "matched",
+   "reason": "Same presence, extents, colours, thumb size and movement on the four-row Home Point menu. Kuluu ends the bar flat where the reference has small round caps, inside the tolerance.",
+   "bead": "kuluu-next-zdd.34",
+   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/hp/s.jpg",
+   "identity": "084c-w750-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event request for the same walk while it runs: no restart, one task record, walk runs on (Jugner 31 actor 682, 0x1F)",
+   "status": "matched",
+   "reason": "One record in slot 15 and a monotonic walk to (-157.378, 0.823, 467.049) in both; 2.00-2.01 s Kuluu, 2.12-2.18 s reference. Kuluu traced the second request 1.3 s into the walk; the reference's refusal is inferred from its record list.",
+   "bead": "kuluu-next-f6s0.18.11.8.8",
+   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
+   "identity": "d433-w164-d32e25ebe"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event MOVE2 (0x5A) walk whose goal is above ground: time from start to arrival (Jugner 31 actor 682)",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Drawn walk ends at the goal after 5.36-5.40 s in the reference and 5.37 s in Kuluu; the next motion starts at 5.80 s and 5.79 s. The reference keeps the walk task for 137-142 more frames with the figure idle, not walking; nothing drawn waits on it.",
+   "bead": "kuluu-next-f6s0.18.11.8.13",
+   "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
+   "identity": "d433-w165-bf99124562e9"
   }
  ]
 }

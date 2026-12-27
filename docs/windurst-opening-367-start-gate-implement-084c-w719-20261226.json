@@ -1,0 +1,35 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w719",
+  "beads": ["kuluu-next-f6s0.67.126", "kuluu-next-f6s0.67.125", "kuluu-next-f6s0.67.127"],
+  "identities": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyref (charid 9)",
+    "kuluu": "f901c428c, baseline, --timing, Surveynat (charid 10)",
+    "server": "local slot 2, lazy; char var HQuest[newCharacterCS]notSeen=1 and !exec NEW_CHARACTER_CUTSCENE=1; '!zone 241' to both at one instant"
+  },
+  "evidence": "artifacts/implement-084c-w719/e367/ (run2: probe.json, ref-trace.json, ref-trace-run1.json, k.json, r.json, sheet-r.png, sheet-k.png, late.png, fig.png, kuluu-run2-excerpt.log)",
+  "script": "Aligned by event offset from 0xb67 of actor 17764363, both clients run event 367 with the same spacing: every offset to 0xc3b agrees within 0.4 s. No opcode parts them.",
+  "seconds_after_zone_line": {
+    "columns": ["0x00A", "first 0x016", "last participant", "script 0xb67"],
+    "reference_run2": [4.53, 15.63, 19.63, 19.7],
+    "kuluu_run2": [2.78, 3.39, 11.31, 11.48]
+  },
+  "static_rule": {
+    "source": "xi-on-anything generated C for FFXiMain at 30261102_0 (evidence only, not copied).",
+    "gate": "The zone-in completion function (0x10096640) starts no 0x00A event until the King NPC count reaches the 0x00A SendCount (packet offset 0xAC), or a 600-tick timer ends. The timer starts at 600 at zone init and counts down once the zone has loaded.",
+    "count": "The s2c 0x00E handler counts an entity once, when byte 0x1A bit 0 (flags0 KingFlag) is set.",
+    "server": "LSB sends SendCount 1 for every zone-in cutscene with a nonzero event id and never sets KingFlag, so the reference always runs the whole timer. Bastok Markets event 0 sends SendCount 0."
+  },
+  "own_character": {
+    "reference": "Drawn in the first ground shot until the participant walk begins, hidden after it, and drawn again after the script's 0x4E 00 on the player (offset 0xdbc), in the Nanaa Mihgo shot. LSB holds the 0x037 own hide flag through the whole event.",
+    "kuluu_before": "Hidden from 7.5 s after the zone line (own admission under the load screen) and still hidden in the Nanaa Mihgo shot.",
+    "inference": "That 0x4E 00 ends the server hide is read from the two observations. The reference's write order for 0x037 after 0x4E was not read."
+  },
+  "walking_actor": {
+    "reference": "A small figure with a staff stands on the flat fill at the same screen place from 21 s to 24 s of run2.",
+    "kuluu": "No actor is drawn in that shot: key-drive event_actors reports none drawn at 12 s.",
+    "open": "Actor index not read."
+  },
+  "other_openings": "The gate is in the zone-in path, not in one event. Port San d'Oria 500, Southern San d'Oria 503, Northern San d'Oria 535, Bastok Mines 1, Port Bastok 1, Windurst Waters 531 and Port Windurst 305 take the same LSB SendCount 1. Bastok Markets event 0 does not."
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "kuluu.static-observation.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w731",
+  "beads": ["kuluu-next-f6s0.67.125"],
+  "question": "What hides the own character at a zone-in event, from when, and what keeps the screen black in some of these arrivals and not in others?",
+  "method": "Static reading of the reference's generated code at game 30261102_0 (evidence only, not copied), compared with stored observations. No client or server ran. Nothing was compiled. Guest addresses locate evidence only.",
+  "own_character": {
+    "wait": "read: while the King NPC count or its 600-tick timer holds a loaded zone, the world update (0x10096640) returns before the actor update loop. The per-actor draw decision (0x1008e4d0) does not run, so neither the server hide flag nor the mode word acts. The own character draws as its arrival left it.",
+    "before_admission": "read: once the wait ends, 0x1008e4d0 hides a loaded actor on the server hide bits of the actor flag word, or a player character on mode bit 0x02. The participant walk starts in the same update.",
+    "admission": "read: the admission (0x100bd1a0) copies the server hide bits into the script's own hide bit.",
+    "after_start": "read: for a participant of a started event, 0x1008e4d0 tests only the script's hide bit. Opcode 0x4E (dispatch table 0x100bc960, handler 0x100b3580) writes that same bit from its operand for a named actor, so a show ends the copied server hide.",
+    "event_end": "read: the event end (0x100ae3f0) clears the event state, so the server bits decide again until the server clears them. observed: the ferry fade-in is about one second after the end.",
+    "rule": "One rule covers every case: the server hide flag acts from the end of the King NPC wait, is copied at admission, and is then changed only by the script."
+  },
+  "black_screen": {
+    "no_fade_in": "read: the arrival fade-in is requested only when the 0x00A carries no event (0x10093db0).",
+    "latch": "The screen colour stays at the last fade's target (docs/event-opening-fade-research-implement-9e1d-r16-20261215.json). read: the zone-in setup (0x10093720, 0x10094190) does not write it. read: the leave path starts its own fade-out only under some zone request flags (0x100daf30). inferred: these are the client's own zone requests, not a server move.",
+    "rule": "inferred: a zone-in event keeps the black that the last zone ended on, until its script fades in. An arrival that left on a clear screen shows the world through the wait.",
+    "opening_mode": "read: EventMode bit 0x80 opens the narration windows and hides the HUD. No write of the screen colour was found under it."
+  },
+  "cases": {
+    "windurst_367": "observed (artifacts/implement-084c-w719/e367/sheet-r.png): '!zone' leaves on a clear screen. World and own name at 6.0 s, own model fading in, solid at 7.5 s, last drawn at 15.0 s, gone at 16.5 s; first 0x016 at 15.63 s. The own name shows only in the 6.0 s frame.",
+    "selbina_ferry_248_202": "observed: black under the streaming bar for about 10 s, as long as the King NPC wait, then the shots; own model translucent 1.0 s after the end. The server sends SendCount 1 and the hide flag. inferred: the ship's event left the black, and the admission hides the character.",
+    "mog_house_230_3535": "The server sends no SendCount in a Mog House, so there is no wait. Hidden at admission by the server flag, then shown by the script.",
+    "manaclipper_departure_4_14": "observed (docs/event-own-character-hide-reference-implement-084c-w384-20261225.json): hidden from the first frame with the hide flag. With mode bit 0x02 alone it is hidden for a moment and returns, which fits the test before admission.",
+    "later_event_in_streaming": "Only the server flag, mode bit 0x02 before admission, or the script can hide a drawn character. The arrival itself hides nothing."
+  },
+  "limits": [
+    "The black rule was not observed as one paired case: no stored run has a server move into a zone-in event from a black screen beside one from a clear screen.",
+    "A server that sends no hide flag with a zone-in event would leave the own character drawn. No such case was observed.",
+    "Whether the zone request flags of 0x100daf30 separate a walked zone line from a server move was not traced to their writers."
+  ]
+}

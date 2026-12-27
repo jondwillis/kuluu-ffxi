@@ -77,9 +77,11 @@ impl ShaftDir {
     /// routine's stage: the pinned reference moves the deck for the server's time, and
     /// Fort Ghelsba states 7 s for a 6.67 s stage
     /// (docs/lift-deck-owner-and-camera-carry-implement-084c-w675-20261226.json).
-    /// The stage stands in only when the server states no time.
+    /// The stage stands in when the server states no time, or 0, which would move the
+    /// deck and its riders in one frame.
     pub fn leg_secs(&self, routine: &[u8; 4], server_secs: Option<u8>) -> Option<f32> {
         server_secs
+            .filter(|&secs| secs > 0)
             .map(f32::from)
             .or_else(|| self.travel_secs(routine))
     }

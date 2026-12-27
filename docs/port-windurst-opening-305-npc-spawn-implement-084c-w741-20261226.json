@@ -1,0 +1,36 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w741",
+ "bead": "kuluu-next-y3pry",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveythrr (char 13)",
+  "kuluu": "bbd6f612c (stage 35), run-client.py baseline --timing, Surveythrn (char 14)",
+  "server": "local lazy slot 1; both clients zoned at one instant"
+ },
+ "evidence": "artifacts/implement-084c-w741/e305/",
+ "seconds_after_zone_line": {
+  "reference_run1": {
+   "0x00A": 4.5,
+   "first 0x016": 15.6,
+   "first 0x00E for index 126": 15.63
+  },
+  "reference_run2": {
+   "0x00A": 4.29,
+   "0x011": 4.33,
+   "0x016 and 0x01A SendResRdy together": 15.41,
+   "first 0x00E": 15.44,
+   "0x015 between 0x00A and 15.41": "none"
+  }
+ },
+ "kuluu_utc": {
+  "0x00A": "01:41:22.59",
+  "SendResRdy": "about 0.6 s after 0x00A",
+  "Tujaja 17760382 built": "01:41:26.46",
+  "first 0x016": "01:41:36.46"
+ },
+ "server": "LSB spawns NPCs for a client from c2s 0x015 and 0x01A SendResRdy. Event 305 does not set NO_NPCS, so nothing else withholds them.",
+ "cause": "Kuluu sends SendResRdy and the position at once after zone-in. The reference sends neither until the participant walk begins, so the server spawns no NPC before that.",
+ "fix": "Hold both while the zone-in event is held.",
+ "limits": "The first position after the walk begins was not timed in the reference. Mog House zone-in events were not observed."
+}

@@ -1,0 +1,84 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w739",
+ "beads": [
+  "kuluu-next-f6s0.67.125",
+  "kuluu-next-f6s0.67.126"
+ ],
+ "identities": {
+  "kuluu": "bbd6f612c (stage 35), baseline, --timing, Shadenative; black-time comparison against bc9a25b94 (stage 34)",
+  "reference": "stored halves only, none launched: artifacts/implement-084c-w719/e367/ (event 367), artifacts/implement-084c-w83/e-*_ref.png (3535), docs/event-own-character-hide-reference-implement-084c-w384-20261225.json, yxn4.11.1 (ferry fade-in)",
+  "server": "local slot 0, --why transport (full), natural ferry clock"
+ },
+ "evidence": "artifacts/implement-084c-w739/",
+ "results": [
+  {
+   "check": "1 event 367",
+   "result": "pass",
+   "observed": "Seconds after '!zone 241': 00A 5.5, arrival ready 9.9, first ground shot 10.9 to 25.6 (14.7 s; reference 13.6 to 15), first 0x016 19.95, own model last drawn 20.1 and gone at 20.6 (reference 15.0 and 15.63). Drawn with name in the Nanaa Mihgo shot. Differs: own name label shows through the first ground shot; the reference hides it from 7.5 s.",
+   "frames": [
+    "c1-12s.jpg",
+    "c1-start.jpg",
+    "c1-model-gone.jpg",
+    "c1-mihgo.jpg",
+    "c1-first-shot.jpg"
+   ]
+  },
+  {
+   "check": "2 Selbina ferry arrival, event 202",
+   "result": "pass",
+   "observed": "2700 frames from before event 255 to past the end. Upper frame stays black from the ship fade-out (11.0 s) to the first docking shot (41.95 s), which fades in over about 0.3 s. No live zone and no own character before it. After the end the own model fades in, translucent about 1.4 s after the cut and solid by 2 s. The burst reached 12 fps on average (writer backpressure, largest gap 1.1 s), so a flash shorter than a gap could be missed. The 30 s black limit was not reached: arrival ready to script about 10.6 s.",
+   "frames": [
+    "c2-ferry-all.jpg",
+    "c2-zone-change.jpg",
+    "c2-first-shot-every-frame.jpg",
+    "c2-end.jpg",
+    "c2-black-span.txt",
+    "c2-luminance.txt",
+    "c2-timestamps.json"
+   ]
+  },
+  {
+   "check": "3 Mog House 3535",
+   "result": "pass",
+   "observed": "Black, then a fade to the first Moogle shot as the reference frames. The script shows the own character in the later shots; the event ends through black and a fade-in with the own model drawn and control returned. The stored reference frames cover the first shot only.",
+   "frames": [
+    "c3-mh3535.jpg",
+    "c3-mh3535-fade.jpg",
+    "c3-mh3535-own.jpg",
+    "c3-mh3535-end.jpg"
+   ]
+  },
+  {
+   "check": "4 Manaclipper departure fixture (w384)",
+   "result": "pass",
+   "observed": "!pos 489 -3 700 4, startEvent(14,{isHidden=true,flags=0x10B}): own character hidden from about 2 s after the line through 24 s.",
+   "frames": [
+    "c4-manaclipper.jpg"
+   ]
+  },
+  {
+   "check": "5 !cs 50, Qulun Dome",
+   "result": "pass",
+   "observed": "!pos 60 21.8 -5.5 148, !cs 50, Up, Enter: menu, walk through the door with the own character drawn, event ends, input back to world. Without the !pos no walk plays.",
+   "frames": [
+    "c5-qulun.jpg",
+    "c5-cs50-menu.jpg"
+   ]
+  },
+  {
+   "check": "6 no stuck black, no extra black",
+   "result": "pass",
+   "observed": "Zone-in event from a clear screen (check 1): the world shows 1 s after arrival ready. Black span in seconds, stage 35 fresh login against stage 34: MH exit 2.8 and 2.4, ordinary zone change 2.2 and 7.0 (stage 34 waited 6.2 s for the server's 0x00A), MH entry 2.2 and 2.2. One run each; 00B to 00A decides the length. In one long stage 35 session the server answered the MH exit and entry requests 10 to 18 s late, before any black; the fresh stage 35 login answered in under 1 s. Cause not read.",
+   "frames": [
+    "c6-stage35-fresh-exit.jpg",
+    "c6-stage35-fresh-zone.jpg",
+    "c6-stage35-fresh-enter.jpg",
+    "c6-stage34-exit.jpg",
+    "c6-stage34-zone.jpg",
+    "c6-stage34-enter.jpg"
+   ]
+  }
+ ]
+}

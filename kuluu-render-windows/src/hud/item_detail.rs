@@ -316,6 +316,8 @@ impl DetailCard {
         capacity: usize,
         instance: InstanceDetail,
     ) -> CardPage {
+        // The summary field needs a line of its own inside the card.
+        let capacity = capacity.saturating_sub(usize::from(instance.summary.is_some()));
         let index = turn.resolve(focus, self.has_second_page(capacity, &instance.page));
         let mut page = self.page(index, capacity, instance.page);
         if let Some(summary) = instance.summary.filter(|_| index == 0) {
@@ -1725,6 +1727,31 @@ mod tests {
         assert_eq!(
             first.rows_with_arrow()[10],
             format!("<Item Level:119> {}", crate::hud::chat_panel::PROMPT_MARKER)
+        );
+    }
+
+    #[test]
+    fn the_summary_of_a_full_card_stays_inside_it() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(long_weapon()),
+            ..Default::default()
+        });
+        let instance = InstanceDetail {
+            summary: Some("Rank:1".to_string()),
+            ..Default::default()
+        };
+        let mut turn = ItemDetailPage::default();
+        let focus = Some((0, 1, 12448));
+        let first = card.instance_page(&mut turn, focus, 11, instance.clone());
+        assert_eq!(first.rows.len(), 11);
+        assert_eq!(first.summary, Some(10));
+        assert_eq!(first.rows[6], "line 6");
+        assert!(first.rows_with_arrow()[10].ends_with(crate::hud::chat_panel::PROMPT_MARKER));
+        turn.request_turn();
+        let second = card.instance_page(&mut turn, focus, 11, instance);
+        assert_eq!(
+            second.rows[1], "line 7",
+            "no line is lost between the pages"
         );
     }
 

@@ -935,6 +935,7 @@ pub fn advance_cutscene_camera_task(
     events: Res<EventLog>,
     mut tasks: ResMut<CutsceneCameraTasks>,
     mut free_seed: Option<ResMut<CutsceneCameraOverride>>,
+    mut scene_eye: Option<ResMut<kuluu_render_core::view_camera::SceneLoadEye>>,
     mut cursor: Local<u64>,
     mut logged_start: Local<bool>,
     mut q_cam: Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
@@ -961,6 +962,11 @@ pub fn advance_cutscene_camera_task(
         free.0 = None;
     }
     let mut seed = free_seed.as_deref_mut().filter(|_| free_camera);
+    let mut set_scene_eye = |eye: Option<Vec3>| {
+        if let Some(scene_eye) = scene_eye.as_deref_mut() {
+            scene_eye.0 = eye;
+        }
+    };
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
@@ -976,6 +982,7 @@ pub fn advance_cutscene_camera_task(
                 cue: kuluu_snapshot::CutsceneCue::CameraLock { lock: false },
             } => {
                 tasks.clear();
+                set_scene_eye(None);
                 if let Some(seed) = seed.as_deref_mut() {
                     seed.0 = None;
                 }
@@ -983,8 +990,12 @@ pub fn advance_cutscene_camera_task(
                 restore_projection(&settings, &mut q_cam);
             }
             kuluu_snapshot::ViewerEvent::Cutscene {
+                cue: kuluu_snapshot::CutsceneCue::SceneMapRestore,
+            } => set_scene_eye(None),
+            kuluu_snapshot::ViewerEvent::Cutscene {
                 cue: kuluu_snapshot::CutsceneCue::SceneMapLoad { .. },
             } => {
+                set_scene_eye(Some(MAPLOAD_SEAT_EYE));
                 if let Some(seed) = seed.as_deref_mut() {
                     let focal_length = q_cam
                         .iter()
@@ -1007,6 +1018,7 @@ pub fn advance_cutscene_camera_task(
     *cursor = total;
     if !mode.camera_locked {
         tasks.release_hold();
+        set_scene_eye(None);
     }
 
     // A route drives the camera without a DEFCAMERA lock too: Monarch Linn event 15 runs its
@@ -1061,6 +1073,7 @@ pub fn advance_cutscene_camera_task(
         }
         return;
     };
+    set_scene_eye(None);
     tasks.look_at = Some(frame.target);
     tasks.set_route_focal(frame.focal_length);
     if !*logged_start {
@@ -1159,6 +1172,7 @@ fn restore_projection(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render_core::view_camera::SceneLoadEye;
 
     fn point(position: [f32; 3], focal: f32, target: [f32; 3], roll: f32) -> CameraControlPoint {
         CameraControlPoint {
@@ -2083,6 +2097,41 @@ mod tests {
         assert_eq!(seed.target, MAPLOAD_SEAT_TARGET);
         hold_step(&mut app, 1);
         assert!(app.world().resource::<CutsceneCameraOverride>().0.is_none());
+    }
+
+    #[test]
+    fn a_locked_map_load_holds_the_scene_eye_until_a_route_draws() {
+        let mut app = hold_app();
+        app.init_resource::<SceneLoadEye>();
+        let cue = |app: &mut App, cue| {
+            app.world_mut()
+                .resource_mut::<EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
+        };
+        let load = kuluu_snapshot::CutsceneCue::SceneMapLoad { map: 239 };
+        let eye = |app: &App| app.world().resource::<SceneLoadEye>().0;
+        hold_step(&mut app, 1);
+        let (view, _) = hold_cam(&mut app);
+        cue(&mut app, load);
+        hold_step(&mut app, 60);
+        assert_eq!(eye(&app), Some(MAPLOAD_SEAT_EYE));
+        assert_eq!(hold_cam(&mut app).0, view, "the load moved the drawn view");
+
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(two_point_route());
+        hold_step(&mut app, 1);
+        assert_eq!(eye(&app), None);
+
+        cue(&mut app, load);
+        cue(&mut app, kuluu_snapshot::CutsceneCue::SceneMapRestore);
+        hold_step(&mut app, 90);
+        assert_eq!(eye(&app), None);
+
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        cue(&mut app, load);
+        hold_step(&mut app, 1);
+        assert_eq!(eye(&app), None, "an unlocked load moves the view itself");
     }
 
     /// A lock with no route yet (event 503's first MESWAIT at +03846 precedes its camera

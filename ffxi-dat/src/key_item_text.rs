@@ -111,9 +111,7 @@ fn read_field(entry: &[u8], index: usize) -> Option<Field> {
         FIELD_TYPE_STRING => {
             let text = entry.get(offset + STRING_PREFIX_LEN..)?;
             let end = text.iter().position(|&b| b == 0).unwrap_or(text.len());
-            Some(Field::Text(
-                text[..end].iter().map(|&b| b as char).collect(),
-            ))
+            Some(Field::Text(ffxi_proto::text::decode(&text[..end])))
         }
         _ => None,
     }
@@ -391,6 +389,16 @@ mod tests {
             row.description,
             ["Strike a pose befitting a mighty", "warrior."]
         );
+    }
+
+    #[test]
+    fn a_name_that_opens_with_the_music_note_decodes_as_shift_jis() {
+        let mut bytes = synth_table(false, &[(3072, 2, "??Chocobo companion", "")]);
+        while let Some(at) = bytes.windows(2).position(|w| w == b"??") {
+            bytes[at..at + 2].copy_from_slice(&[0x81, 0xF4]);
+        }
+        let table = parse_key_item_text(&bytes).unwrap();
+        assert_eq!(table.get(3072).unwrap().name, "\u{266A}Chocobo companion");
     }
 
     #[test]

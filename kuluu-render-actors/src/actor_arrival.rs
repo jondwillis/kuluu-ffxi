@@ -76,8 +76,9 @@ const COMPOSITE_FRAMES: u32 = 15;
 const COMPOSITE_ALPHA_STEP: u32 = 8;
 /// Absorbs float error in accumulated frame deltas at exact frame boundaries.
 const FRAME_EPSILON: f32 = 1e-3;
-/// Sort distance that places an actor's depth draws before its colour draws.
-const DEPTH_FIRST_BIAS: f32 = -1e-3;
+/// Sort distance that places an actor's depth draws before its colour draws. It stays above
+/// the f32 resolution at `ACTOR_COMPOSITE_SORT_BIAS` (about 1e-3).
+const DEPTH_FIRST_BIAS: f32 = -1e-2;
 
 /// Registers both arrival owners. Omit a member to remove that owner.
 pub struct ActorArrivalPlugins;
@@ -381,7 +382,9 @@ fn start_whole_actor_fade(
 /// Withholds the own character whose draw did not start withheld. A look published before the
 /// wire entity was tagged as self starts an ordinary arrival, and a model kept across the zone
 /// change has no fade. Both would show in the first world frames. During Loading a kept model
-/// stays until Streaming, so it does not vanish while the overlay is still fading out.
+/// stays until Streaming, so it does not vanish while the overlay is still fading out. A model
+/// that finished its arrival before the zone-in event hid it is withheld too, so that it fades
+/// in again after the event.
 fn withhold_arriving_self(
     mut commands: Commands,
     owners: Option<Res<EnhancedGraphicsOwners>>,
@@ -400,7 +403,7 @@ fn withhold_arriving_self(
     for (wire, root, fade) in &selves {
         let replace = match fade.map(|fade| fade.kind) {
             Some(WholeActorFadeKind::Arrival | WholeActorFadeKind::Routine) => true,
-            None => arrival.is_streaming(),
+            None => arrival.is_streaming() || arrival.event_withholds_self(),
             Some(
                 WholeActorFadeKind::Withheld
                 | WholeActorFadeKind::Departure
@@ -1607,6 +1610,44 @@ mod tests {
             assert_eq!(fade_kind(&app, wire), None);
             assert_opaque(&mut app, &parts);
         }
+    }
+
+    /// Windurst event 367 and the ferry arrival: the own model finished its arrival while the
+    /// zone-in event waited. The event hides it in a Ready zone, and it fades in after the end.
+    #[test]
+    fn a_settled_self_that_the_zone_in_event_hides_fades_in_after_it() {
+        use kuluu_render_core::zone_arrival::{
+            ZoneArrivalPhase, ZoneArrivalState, SELF_ARRIVAL_DELAY,
+        };
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        app.init_resource::<ZoneArrivalState>();
+        let (root, _) = spawn_actor(&mut app);
+        let wire = app.world_mut().spawn((IsSelf, FfxiRenderRoot(root))).id();
+        let arrival = |app: &mut App, change: fn(&mut ZoneArrivalState)| {
+            change(&mut app.world_mut().resource_mut::<ZoneArrivalState>());
+            next_frame(app);
+            fade_kind(app, wire)
+        };
+        arrival(&mut app, |state| {
+            state.publish(ZoneArrivalPhase::Loading);
+            state.note_running_event();
+            state.publish(ZoneArrivalPhase::Ready);
+        });
+        assert_eq!(fade_kind(&app, wire), None, "the event still waits");
+        assert_eq!(
+            arrival(&mut app, ZoneArrivalState::hold_self_for_event),
+            Some(WholeActorFadeKind::Withheld)
+        );
+        assert_eq!(
+            arrival(&mut app, ZoneArrivalState::release_self_event),
+            Some(WholeActorFadeKind::Withheld)
+        );
+        assert_eq!(
+            arrival(&mut app, |state| {
+                state.advance_event_release(SELF_ARRIVAL_DELAY);
+            }),
+            Some(WholeActorFadeKind::Arrival)
+        );
     }
 
     #[test]

@@ -36,7 +36,7 @@ pub fn key_item_examine_prompt(id: u16, texts: Option<&KeyItemDescriptions>) -> 
 }
 
 /// Frame 42: the capitalised name behind a bullet, one blank line, then the
-/// description lines as stored. A leading empty description line (older story
+/// description lines. A leading empty description line (older story
 /// items) is kept. An id without a description yields only the name line.
 pub fn key_item_detail_lines(id: u16, texts: Option<&KeyItemDescriptions>) -> Vec<String> {
     let name = key_item_display_name(id, texts);

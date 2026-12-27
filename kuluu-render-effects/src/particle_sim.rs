@@ -73,6 +73,8 @@ pub struct ParticleSimulator {
     camera_rot: Option<Quat>,
     // The zone's voyage matrix in Bevy axes (`VoyageState::frame`), for attach mode 20.
     voyage_frame: Mat4,
+    // The start stages (`LiveGenerator::start_stage`) that event routines wrote in this zone.
+    event_stages: std::collections::HashSet<usize>,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -427,8 +429,27 @@ impl ParticleSimulator {
     /// child generators those elements hold. Nothing of an entity that the server ended is left
     /// to draw.
     pub fn clear_owner_routines(&mut self, owner: Entity) {
+        self.clear_where(|g| g.stage_origin().is_some_and(|o| o.owner == owner));
+    }
+
+    /// Clears the routine effects of the zone that is left, with their live elements. The local
+    /// player's entity and model stay for the next zone, so `player` keeps the generators of its
+    /// own routines and loses only those an event started.
+    fn clear_zone_routines(&mut self, player: Option<Entity>) {
+        let event_stages = std::mem::take(&mut self.event_stages);
+        self.clear_where(|g| {
+            g.stage_origin().is_some_and(|o| {
+                Some(o.owner) != player
+                    || g.start_stage
+                        .is_some_and(|stage| event_stages.contains(&stage))
+            })
+        });
+    }
+
+    /// Stops every generator `pred` selects and clears its live elements and their children.
+    fn clear_where(&mut self, pred: impl Fn(&LiveGenerator) -> bool) {
         for g in &mut self.generators {
-            if g.stage_origin().is_some_and(|o| o.owner == owner) {
+            if pred(g) {
                 g.stopped = true;
                 let children = g
                     .particles
@@ -2496,6 +2517,12 @@ pub fn spawn_particle_generators(
         if !exempt && attach.gate.removes(ev.actor, ev.target, ev.scheduler) {
             continue;
         }
+        if q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
+        {
+            sim.event_stages.insert(message.id);
+        }
         let target = AttachTarget {
             entity: q_action_target.get(ev.actor).ok().and_then(|t| t.0),
             height: ev.stage.stage.target_height,
@@ -3712,7 +3739,12 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
 
 // The element's angles in the order its billboard word selects.
 fn element_euler(def: &ParticleGeneratorDef, x: f32, y: f32, z: f32) -> Quat {
-    if def.euler_zyx {
+    euler_in_order(def.euler_zyx, x, y, z)
+}
+
+/// Element angles as a rotation: X first with `zyx` set, Z first without it.
+pub(crate) fn euler_in_order(zyx: bool, x: f32, y: f32, z: f32) -> Quat {
+    if zyx {
         Quat::from_euler(EulerRot::ZYX, z, y, x)
     } else {
         Quat::from_euler(EulerRot::XYZ, x, y, z)
@@ -3827,6 +3859,57 @@ pub fn release_effects_of_popped_actors(
             .entity(owner)
             .try_remove::<kuluu_render_actors::ffxi_actor_render::PopTeardown>();
     }
+}
+
+/// Ends the routines and routine effects of an actor whose model an event end released
+/// ([`kuluu_render_actors::cutscene_actor_state::EventActorReleased`]). In the reference the
+/// generator and all its elements are gone with the actor, within 0.5 s of the release
+/// (docs/event-generator-release-paired-implement-084c-w736-20261226.json). An actor that stays
+/// after the event keeps its event routines and their effects.
+pub fn release_effects_of_released_event_actors(
+    q_released: Query<Entity, With<kuluu_render_actors::cutscene_actor_state::EventActorReleased>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+) {
+    for owner in &q_released {
+        sim.clear_owner_routines(owner);
+        commands.entity(owner).try_remove::<(
+            kuluu_render_actors::cutscene_actor_state::EventActorReleased,
+            kuluu_render_actors::routine_timeline::ActiveSchedulers,
+            kuluu_render_gfx::action_assets::ActionAssets,
+            kuluu_render_actors::routine_timeline::ActionTarget,
+        )>();
+    }
+}
+
+/// Clears the routine effects of the old zone at a zone change and at a disconnect
+/// ([`ParticleSimulator::clear_zone_routines`]).
+pub fn clear_routine_effects_on_zone_change(
+    events: Res<kuluu_render_core::snapshot::EventLog>,
+    mut cursor: Local<u64>,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    q_world: Query<(Entity, &kuluu_render_core::components::WorldEntity)>,
+    mut sim: ResMut<ParticleSimulator>,
+) {
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    let left_zone = ((*cursor).max(first)..total).any(|g| {
+        matches!(
+            events.recent[(g - first) as usize],
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+                | kuluu_snapshot::ViewerEvent::Disconnected { .. }
+        )
+    });
+    *cursor = total;
+    if !left_zone {
+        return;
+    }
+    let self_id = table.and_then(|table| table.self_id());
+    let player = q_world
+        .iter()
+        .find(|(_, world)| Some(world.id) == self_id)
+        .map(|(entity, _)| entity);
+    sim.clear_zone_routines(player);
 }
 
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
@@ -8092,6 +8175,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            event_stages: Default::default(),
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -19400,6 +19484,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            event_stages: Default::default(),
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -19440,6 +19525,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            event_stages: Default::default(),
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();

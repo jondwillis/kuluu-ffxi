@@ -89,6 +89,7 @@ pub(super) fn handle(
                 mog.mh_2f_unlocked = None;
                 mog.mh_guest = None;
                 mog.zone_in_event = login.zone_in_event;
+                mog.zone_in_king_npcs.clear();
                 mog.zone_in_triggers.clear();
                 if let Some(m) = login.myroom {
                     match m.login_state {

@@ -404,10 +404,13 @@
   {
    "family": "nameplate",
    "scenario": "linkshell pearl icon on the observer's own plate",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-h2jju",
-   "basis": "reference draws the pearl on its own plate after equipping; Kuluu 5434f66d7 drew none. Cause read in code: the 0x037 linkshell flag and colour were not decoded"
+   "basis": "reference draws the pearl on its own plate after equipping; Kuluu 5434f66d7 drew none. Cause read in code: the 0x037 linkshell flag and colour were not decoded",
+   "scorecard_rows": [
+    "nameplate: Linkshell pearl icon on the observer's own plate"
+   ]
   }
  ]
 }

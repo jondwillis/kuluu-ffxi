@@ -13,6 +13,9 @@ pub(super) struct MotionSelection {
     pub(super) tier: PoseTier,
     /// Whether the battle clip set joins the lookup.
     pub(super) use_battle: bool,
+    /// Whether the actor stands on its battle set: engaged, drawing or sheathing. An action alone
+    /// opens the battle set to the lookup and leaves this off.
+    pub(super) in_battle: bool,
     /// The frame an action's clip loses the pose; its slots hand over to idle at once.
     pub(super) action_just_ended: bool,
     /// Travel as the side-step flip latch shows it this frame.
@@ -27,6 +30,8 @@ pub(super) struct MotionSelection {
     /// Whether the window of a one-pass clip ran out this frame: a draw or sheathe, a stand-up, or
     /// an action. The window counts apart from the queue, so its clip can have a step left to play.
     pub(super) one_pass_ended: bool,
+    /// Whether that window was a draw's that a turn had taken slot 0 from, so it ends on slot 1 only.
+    pub(super) shared_draw_ended: bool,
     pub(super) fishing: Option<actor_state::FishingClip>,
     /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
     /// stays at the last value it played with, because no new pick updates it.
@@ -367,6 +372,7 @@ struct SteppedSelection {
     action_id: Option<DatId>,
     action_just_ended: bool,
     one_pass_ended: bool,
+    shared_draw_ended: bool,
     engage_overlay: Vec<StageMotion>,
     fishing: Option<actor_state::FishingClip>,
     special_clip_id: Option<DatId>,
@@ -549,7 +555,10 @@ fn step_selection_state(
         animations,
         (actor.world_id, name, model_dat),
     );
-    one_pass_ended |= engage_overlay_progress.ran_out(*engage) && !inputs.dead;
+    let overlay_ended = engage_overlay_progress.ran_out(*engage) && !inputs.dead;
+    let shared_draw_ended =
+        overlay_ended && !one_pass_ended && engage_overlay_progress.shared_with_turn();
+    one_pass_ended |= overlay_ended;
     let engage_overlay = engage_overlay_progress.remaining(*engage, started_motions);
 
     // research/xim Actor.kt (updateFishingState) — the fishing macro-pose overrides
@@ -646,6 +655,7 @@ fn step_selection_state(
         action_id,
         action_just_ended,
         one_pass_ended,
+        shared_draw_ended,
         engage_overlay,
         fishing,
         special_clip_id,
@@ -762,6 +772,7 @@ pub(super) fn select_motion(
         mut action_id,
         mut action_just_ended,
         mut one_pass_ended,
+        shared_draw_ended,
         engage_overlay,
         fishing,
         special_clip_id,
@@ -1037,6 +1048,7 @@ pub(super) fn select_motion(
         is_idle,
         tier,
         use_battle,
+        in_battle,
         action_just_ended,
         travel,
         special_clip_id,
@@ -1044,6 +1056,7 @@ pub(super) fn select_motion(
         stage,
         one_shot_rest,
         one_pass_ended,
+        shared_draw_ended,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
         turn_over_draw,

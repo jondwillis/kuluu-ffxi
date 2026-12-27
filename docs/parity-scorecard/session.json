@@ -168,12 +168,11 @@
   {
    "family": "session",
    "scenario": "Logout to the character list reuses the first sign-in",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps its session hash and data connection for the run. Kuluu signs in again after each logout, and so meets the server's 1 in 256 refusal each time.",
+   "status": "matched",
+   "reason": "Both keep one sign-in across /logout. Kuluu 3 world entries on one sign-in, roster 0.2 s after session end; after a connect-server restart it signs in once more. HorizonXI roster 1.2 s.",
    "bead": "kuluu-next-7m8.27.28",
-   "evidence": "docs/logout-session-hash-paired-implement-084c-w708-20261226.json",
-   "identity": "084c-w708-3e710153b"
+   "evidence": "artifacts/implement-084c-w724/logout/, artifacts/implement-084c-w724/hxi/client-excerpt.log",
+   "identity": "084c-w724-d6955c7a0"
   }
  ]
 }

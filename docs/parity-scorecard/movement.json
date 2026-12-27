@@ -1192,6 +1192,16 @@
   },
   {
    "family": "movement",
+   "scenario": "Door reach: distance at which Enter on a door stops working",
+   "status": "matched",
+   "reason": "Guild door 17723540: Enter opens at 5.80 yalms, refuses at 6.20, and refuses at 5.00 while off screen, as the reference does.",
+   "bead": "kuluu-next-f6s0.31.14",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/door.log",
+   "identity": "084c-w755-2f425ea6d",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "movement",
    "scenario": "Remote running player on foot and mounted: drawn trail behind the newest relayed report (paired per-frame trace)",
    "status": "matched",
    "reason": "Paired 2026-12-26: trail median reference 0.657/1.057 y, Kuluu 0.609/0.975 y (foot/mounted), ratio 0.93 and 0.92.",
@@ -1208,6 +1218,24 @@
    "bead": "kuluu-next-wws.34",
    "evidence": "artifacts/implement-d433-w149/runs.json; docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json; Kuluu build 232c006cc",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own character clip sequence through run, stop, turn, engage, auto attacks, job ability, Cure, disengage, sit and stand",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
+   "identity": "084c-w746-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Standing relayed player whose position report changes only height plays no walk clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 0e76686ff still plays wlk0 at 8 of 8 height changes; the presentation speed filter read 3D travel. Fix 8fdc5b3f0 is uncompiled.",
+   "bead": "kuluu-next-f6s0.67.86.6",
+   "evidence": "artifacts/implement-084c-w758/h.json",
+   "identity": "084c-w746-bbd6f612c"
   },
   {
    "family": "movement",

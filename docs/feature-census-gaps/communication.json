@@ -922,10 +922,13 @@
   {
    "family": "communication",
    "scenario": "typed /invite on (seek party) command",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-cysvf",
-   "basis": "Kuluu 5434f66d7 prints 'A command error occurred'; the reference accepted it and the seek icon appeared on that character"
+   "basis": "Kuluu 5434f66d7 prints 'A command error occurred'; the reference accepted it and the seek icon appeared on that character",
+   "scorecard_rows": [
+    "slash-commands: typed /invite on, /invite off and bare /invite switch the seek-party flag"
+   ]
   }
  ]
 }

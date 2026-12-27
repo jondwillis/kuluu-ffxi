@@ -1,0 +1,27 @@
+{
+ "actor": "implement-084c-w712",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-f6s0.27.5.6"],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, --timing, 1280x720",
+  "game": "30261102_0",
+  "kuluu": "f901c428c (stage 31), run-client.py baseline, --timing",
+  "scenario": "zone 70, Cadwyn event 210 overlay with the six cr069 packets, local server slot 5"
+ },
+ "dat": {
+  "generators": "directory cho_: no30, no20, no10, str0, str1, str2 (ROM/183/59.DAT); ttl0, ttl1, ttl2, emb0, emb1, ita0, lin0 (ROM/181/54.DAT carries these ids)",
+  "setup": "sec2 0x01 billboard word 0x020D (str*, no*, ttl0, emb*, ita0) or 0x000D (ttl1, ttl2, lin0): bits 0x1, 0x4, 0x8, none of 0x1C0, the camera-space element projection. 0x09 rotation is zero.",
+  "base_position": {"no*": [0.0, 0.0, 0.16], "str0": [0.0, 0.0, 0.16], "str1/str2": [0.0, -0.02, 0.16], "ttl*": [0.0, -0.01, 0.125], "emb*": [0.0, -0.01, 0.125]},
+  "mesh": "D3M quads '1', '2', '3', 'strt', 'emb0': vertex y -1 carries texture v 0.016 (the glyph top), y +1 carries v 0.984"
+ },
+ "observations": {
+  "reference_frames": "Both banners read upright in every captured frame from first to last draw. An element with DAT y below 0 draws above the screen centre: no20 at y -0.039 (age 10) draws near 0.28 of the frame height, str0 at y -0.0315 (age 8) near 0.3, and 'Chocobo Races' (y -0.01) near 0.44.",
+  "reference_draw_matrix": "Taken back to the census view basis, the mesh-local +y axis of ttl0, emb0, emb1, no10, no20, no30 and str0 elements points to view -y where the axis is finite (emb0: [0.0, -0.04, 0.0]; str0: [0.0, -0.0329, 0.0]).",
+  "kuluu_before": "The census view_axes put mesh-local +y at view +y; the glyphs draw upside down and each element with DAT y below 0 draws below the centre. A 3 is nearly symmetric top to bottom, so it looks upright.",
+  "older_builds": "implement-b978-w41/kuluu-mesh1 (2026-12-23), implement-3417/kuluu-main64, stage 24 and stage 25 all draw START flipped."
+ },
+ "not_measured": [
+  "The camera-space haze path (0x22, gds0) was not measured here. It was measured later the same day and is mirrored too (docs/camera-space-haze-basis-observations-implement-084c-w712-20261226.json). The 454..590 figures of the 2026-12-20 record are copy heights, not screen positions."
+ ],
+ "evidence": "artifacts/implement-084c-w712/ (untracked frames: reference_banner_sheet.png, kuluu banner sheets, census summaries)"
+}

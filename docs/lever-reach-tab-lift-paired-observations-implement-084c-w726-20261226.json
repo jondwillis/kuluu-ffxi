@@ -1,0 +1,100 @@
+{
+ "schema": "kuluu.lever-reach-tab-lift-paired/1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w726",
+ "beads": [
+  "kuluu-next-f6s0.31.14",
+  "kuluu-next-f6s0.31.16"
+ ],
+ "identity": "reference pin 4cb22de, game 30261102_0, baseline, build/reference-november; Kuluu a32ee3516 (build/implement-084c-stage32/bin/kuluu-a32ee3516), minimal-ui --timing; private local stack slot 4; Shadecheck (reference), Shadenative (Kuluu)",
+ "evidence_root": "artifacts/implement-084c-w726",
+ "positions_note": "x, y horizontal; z height, negative up. d3 is feet to entity position. 'off' is the angle between the reference heading and the lever.",
+ "upper_lever_17355000": {
+  "entity_pos": [
+   8.112,
+   96.084,
+   -52.665
+  ],
+  "spot": {
+   "pos": [
+    4.5,
+    98.5,
+    -52.186
+   ],
+   "d3": 4.37,
+   "reference": "Enter with the lever targeted sends c2s 0x01A talk (target 17355000 index 248) and the lift rides down",
+   "kuluu": "Tab selects the lever; Enter prints 'Target out of range.', sends no 0x01A, no ride"
+  },
+  "reference_reach_off_34deg": {
+   "accept_d3": [
+    4.029,
+    5.8,
+    5.87
+   ],
+   "refuse_d3": [
+    6.02,
+    6.22,
+    6.43
+   ]
+  }
+ },
+ "lower_lever_17354999": {
+  "entity_pos": [
+   -0.652,
+   100.445,
+   -28.996
+  ],
+  "reference_off_0deg": {
+   "accept_d3": [
+    4.9,
+    5.88
+   ],
+   "refuse_d3": [
+    6.08,
+    6.48
+   ]
+  },
+  "reference_off_139deg": {
+   "accept_d3": [
+    3.0,
+    4.51
+   ],
+   "refuse_d3": [
+    4.705,
+    4.9,
+    5.1
+   ]
+  },
+  "reference_off_180deg": {
+   "accept_d3": [
+    4.32,
+    5.1
+   ],
+   "refuse_d3": [
+    4.51
+   ]
+  },
+  "note": "Behind the player the results do not order by distance (accept 5.10, refuse 4.51), so the rule for a target that is not ahead is not established."
+ },
+ "kuluu_gate": "kuluu-render-ui/src/commands_context.rs DOOR_INTERACT_YALMS = 4.0, feet to entity, no heading term",
+ "tab_other_player_24_above_or_below": {
+  "reference": "other player on the upper floor, observer on the lower deck: four Tabs select nothing",
+  "kuluu": "other player on the upper floor, observer on the lower deck: four Tabs select nothing",
+  "verdict": "match"
+ },
+ "door_cutoff": "not measured on a door; only the levers (Door look, same Kuluu gate) were bracketed",
+ "metalworks_west_x_-56.630": {
+  "facing": "-x, camera 3.0 behind at +x in both",
+  "reference": {
+   "eye_above_feet_top_stop": 1.82,
+   "eye_above_feet_bottom_stop": 1.82,
+   "eye_height_top_stop": 11.8
+  },
+  "kuluu": {
+   "eye_above_feet_top_stop": 2.199,
+   "eye_above_feet_bottom_stop": 2.199,
+   "eye_height_top_stop": 12.18
+  },
+  "note": "Neither camera drops at the top stop. The 0.38 yalm offset is the same at both stops; camera pitch was not matched, so it is not scored."
+ }
+}

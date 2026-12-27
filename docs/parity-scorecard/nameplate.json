@@ -453,6 +453,15 @@
   },
   {
    "family": "nameplate",
+   "scenario": "Linkshell pearl icon on the observer's own plate",
+   "status": "matched",
+   "reason": "Pearl on the own plate after equipping as No.1 and after a zone change, gone after unequip, in both clients.",
+   "bead": "kuluu-next-h2jju",
+   "evidence": "docs/own-linkshell-pearl-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/h2jju/l3-equip_kuluu.png, l5-zoned_kuluu.png, l6-unequip_kuluu.png and the matching _ref frames",
+   "identity": "084c-w710-d601a0203"
+  },
+  {
+   "family": "nameplate",
    "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
    "status": "matched",
    "bead": "kuluu-next-s03a",

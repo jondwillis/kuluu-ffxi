@@ -1,6 +1,7 @@
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
+use kuluu_render::event_other_pcs::EventOtherPcHide;
 use kuluu_render::hud_hide::{HudHidden, HudHideStash};
 
 use kuluu_render::dat_mzb::{
@@ -105,13 +106,48 @@ enum ZoneOverlayFade {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct EventArrival {
     /// A cutscene is running or waiting to start, or one that ran under the black may still be
-    /// followed, the own position is placed, and the event started while the own character was
-    /// still withheld. An event that starts after the character is drawn keeps the world on
-    /// screen.
+    /// followed, the own position is placed, and the arrival opened in the event. An event that
+    /// starts after the character is drawn keeps the world on screen.
     holds: bool,
-    /// The arrival's Streaming phase has ended.
+    /// The arrival's Streaming phase has ended, and [`LeftBlack`] waits for no script.
     stream_done: bool,
 }
+
+/// Whether the last zone was left with its screen colour black: by a fade of a departure event,
+/// or by the fade of a walked zone line or a Mog House door. The reference keeps that colour
+/// across the zone change and runs no fade-in of its own when a zone-in event waits, so the
+/// screen stays black until the script starts. A server move with no fade leaves the screen
+/// clear, and the world shows through the wait
+/// (docs/windurst-opening-367-own-hide-rule-implement-084c-w731-20261226.json).
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct LeftBlack {
+    black: bool,
+    /// How long the loaded world has waited behind the black for the script.
+    waited_secs: f32,
+}
+
+impl LeftBlack {
+    fn on_departure(recent: &RecentScreenDark) -> Self {
+        Self {
+            black: recent.opacity >= LEFT_BLACK_OPACITY,
+            waited_secs: 0.0,
+        }
+    }
+
+    /// Whether the overlay may lift for an event whose script has or has not started.
+    fn lets_reveal(self, script_started: bool) -> bool {
+        !self.black || script_started || self.waited_secs >= LEFT_BLACK_MAX_SECS
+    }
+}
+
+/// The darkness that counts as black when the zone is left. A departure fade can lack its last
+/// frames there, while a light tint must not hold the screen.
+const LEFT_BLACK_OPACITY: f32 = 0.9;
+
+/// The longest a loaded world stays behind the black. A script waits without a limit for a
+/// participant that the server never sends, and the reference stays black there. Kuluu shows
+/// the world instead. The King NPC wait and the participant requests fit in this time.
+const LEFT_BLACK_MAX_SECS: f32 = 30.0;
 
 impl ZoneOverlayFade {
     fn alpha(&self, fade_in_secs: f32) -> f32 {
@@ -449,15 +485,16 @@ fn publish_zone_arrival(
     }
 }
 
-/// Keeps the own character undrawn while a zone-in event is queued or running. A session that
-/// opens while the character is still withheld marks the event; its end releases the character,
-/// which then fades in as an ordinary arrival. The own model reappears after the ferry arrival
-/// cutscene that way, as the reference draws it. An event that shows the player by name ends the
-/// hold at that cue instead. Only that cue does: the ferry script also runs on the player's own
-/// block.
+/// Carries the zone-in event's hide of the own character past the event end. [`EventOtherPcHide`]
+/// decides when the event hides the character; a waiting event does not. Once hidden, the
+/// character stays undrawn to the event end and then fades in as an ordinary arrival. The own
+/// model reappears after the ferry arrival cutscene that way, as the reference draws it. An event
+/// that shows the player by name ends the hold at that cue instead. Only that cue does: the ferry
+/// script also runs on the player's own block.
 fn hold_self_for_zone_in_event(
     time: Res<Time>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
+    event_hide: Option<Res<EventOtherPcHide>>,
     events: Res<kuluu_render::EventLog>,
     scene: Res<SceneState>,
     mut arrival: ResMut<ZoneArrivalState>,
@@ -482,7 +519,10 @@ fn hold_self_for_zone_in_event(
     }
     *cursor = events.pushed_total;
     if cutscene.active {
-        arrival.hold_self_for_event();
+        arrival.note_running_event();
+        if event_hide.is_some_and(|hide| hide.withholds_own()) {
+            arrival.hold_self_for_event();
+        }
     } else {
         arrival.release_self_event();
     }
@@ -582,10 +622,21 @@ fn drive_zone_overlay_fade(
     mut fade_in: ResMut<ArrivalFadeIn>,
     door_exit: Option<Res<kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
     mmb_queue: Option<Res<kuluu_render::dat_mmb::MmbLoadQueue>>,
-    (screen_fade, zone_dats, mut recent_dark, mut follow_on, mut hud_hidden, hud_hide_stash): (
+    (
+        screen_fade,
+        zone_dats,
+        event_hide,
+        mut recent_dark,
+        mut left_black,
+        mut follow_on,
+        mut hud_hidden,
+        hud_hide_stash,
+    ): (
         Option<Res<kuluu_render::cutscene::ScreenFade>>,
         Option<Res<kuluu_render::zone_dat::ZoneDats>>,
+        Option<Res<EventOtherPcHide>>,
         Local<RecentScreenDark>,
+        Local<LeftBlack>,
         Local<FollowOnGrace>,
         ResMut<HudHidden>,
         Option<Res<HudHideStash>>,
@@ -609,6 +660,7 @@ fn drive_zone_overlay_fade(
                 | ZoneOverlayFade::StreamHold { .. }
         )
     {
+        *left_black = LeftBlack::on_departure(&recent_dark);
         // A ramp over an emptied scene shows the clear color through the overlay.
         *fade = if zone_emptied {
             ZoneOverlayFade::Holding { elapsed: 0.0 }
@@ -677,11 +729,21 @@ fn drive_zone_overlay_fade(
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;
+    if arrival.phase == ZoneArrivalPhase::Ready {
+        left_black.waited_secs += dt;
+    }
     let event = EventArrival {
         holds: event_holds && pos_real && arrival.event_keeps_black(),
-        stream_done: arrival.phase == ZoneArrivalPhase::Ready,
+        stream_done: arrival.phase == ZoneArrivalPhase::Ready
+            && left_black.lets_reveal(event_hide.is_none_or(|hide| hide.script_started())),
     };
     *fade = step(*fade, dt, ready, event, fade_in.0);
+    if matches!(prev, ZoneOverlayFade::StreamHold { .. })
+        && matches!(*fade, ZoneOverlayFade::FadingIn { .. })
+    {
+        // The reveal used up the black of the last zone. A follow-on event keeps the world.
+        *left_black = LeftBlack::default();
+    }
     if std::mem::discriminant(&prev) != std::mem::discriminant(&*fade) {
         tracing::debug!(
             fade = ?*fade,
@@ -1261,16 +1323,40 @@ mod tests {
         let mut arrival = ZoneArrivalState::default();
         arrival.publish(ZoneArrivalPhase::Loading);
         arrival.publish(ZoneArrivalPhase::Streaming);
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(SELF_ID);
+        scene.snapshot.self_hide_flag = true;
         app.init_resource::<Time>()
             .init_resource::<kuluu_render::cutscene::CutsceneMode>()
             .init_resource::<kuluu_render::EventLog>()
-            .init_resource::<SceneState>()
+            .init_resource::<kuluu_render::EntityTable>()
+            .insert_resource(scene)
             .insert_resource(arrival)
-            .add_systems(Update, hold_self_for_zone_in_event);
+            .add_plugins(kuluu_render::event_other_pcs::EventOtherPcPlugin)
+            .add_systems(
+                Update,
+                hold_self_for_zone_in_event
+                    .after(kuluu_render::cutscene::CutsceneSet::Presentation),
+            );
+        app.world_mut()
+            .resource_mut::<kuluu_render::EntityTable>()
+            .set_self_id(Some(SELF_ID));
         app.world_mut()
             .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
             .active = true;
         app
+    }
+
+    const SELF_ID: u32 = 7;
+
+    fn participant(server_id: u32) -> ViewerEvent {
+        ViewerEvent::Cutscene {
+            cue: CutsceneCue::EventParticipant { server_id },
+        }
+    }
+
+    fn arrival_mut(app: &mut App) -> Mut<'_, ZoneArrivalState> {
+        app.world_mut().resource_mut::<ZoneArrivalState>()
     }
 
     fn frame_with(app: &mut App, event: ViewerEvent) -> bool {
@@ -1297,13 +1383,14 @@ mod tests {
             &mut app,
             ViewerEvent::CutsceneStarted { event_id: 3535 }
         ));
+        assert!(frame_with(&mut app, participant(SELF_ID)));
         assert!(!frame_with(&mut app, show(CutsceneActor::LocalPlayer)));
         app.update();
         assert!(!app.world().resource::<ZoneArrivalState>().withholds_self());
     }
 
     /// The ferry arrival (zone 248 event 202) shows no actor, and another actor's show does not
-    /// release the player.
+    /// release the player. The player fades in after the event.
     #[test]
     fn a_zone_in_event_without_a_player_show_keeps_the_hold() {
         let mut app = zone_in_app();
@@ -1311,10 +1398,54 @@ mod tests {
             &mut app,
             ViewerEvent::CutsceneStarted { event_id: 202 }
         ));
+        assert!(frame_with(&mut app, participant(SELF_ID)));
         assert!(frame_with(
             &mut app,
             show(CutsceneActor::Entity { server_id: 8 })
         ));
+        arrival_mut(&mut app).publish(ZoneArrivalPhase::Ready);
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        assert!(frame_with(&mut app, ViewerEvent::CutsceneEnded));
+        arrival_mut(&mut app).advance_event_release(SELF_ARRIVAL_DELAY);
+        assert!(!app.world().resource::<ZoneArrivalState>().withholds_self());
+    }
+
+    /// Windurst event 367: the player draws after the ordinary delay, while the event waits for
+    /// its King NPCs, and goes when it joins the event.
+    #[test]
+    fn a_waiting_zone_in_event_hides_the_player_only_from_its_admission() {
+        let mut app = zone_in_app();
+        assert!(frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 367 }
+        ));
+        arrival_mut(&mut app).advance_streaming(SELF_ARRIVAL_DELAY);
+        arrival_mut(&mut app).publish(ZoneArrivalPhase::Ready);
+        app.update();
+        let arrival = *app.world().resource::<ZoneArrivalState>();
+        assert!(!arrival.withholds_self(), "the server flag waits too");
+        assert!(arrival.event_keeps_black());
+        assert!(frame_with(&mut app, participant(SELF_ID)));
+        assert!(!frame_with(&mut app, show(CutsceneActor::LocalPlayer)));
+    }
+
+    /// An event that starts after the player is drawn hides it through the event hide alone.
+    #[test]
+    fn a_later_event_leaves_the_arrival_alone() {
+        let mut app = zone_in_app();
+        arrival_mut(&mut app).advance_streaming(SELF_ARRIVAL_DELAY);
+        assert!(!frame_with(
+            &mut app,
+            ViewerEvent::CutsceneStarted { event_id: 14 }
+        ));
+        assert!(!frame_with(&mut app, participant(SELF_ID)));
+        assert!(app.world().resource::<EventOtherPcHide>().withholds_own());
+        assert!(!app
+            .world()
+            .resource::<ZoneArrivalState>()
+            .event_keeps_black());
     }
 
     /// The session reports the new zone generation before the Zoning stage. The HUD must not
@@ -1499,6 +1630,67 @@ mod tests {
         run_secs(&mut app, 1.0 + 1.0 + EVENT_REVEAL_SECS + FADE_IN_SECS);
         assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
         assert!(!app.world().resource::<PositionTimeoutFired>().0);
+    }
+
+    /// Runs a zone change into an event that waits to start, with the last zone's screen colour
+    /// at the grey `tint`. Returns whether the world shows while the event waits, and after its
+    /// script starts.
+    fn reveals_around_the_script_start(tint: f32) -> (bool, bool) {
+        let mut app = arrival_that_waits_for_its_script(tint);
+        let waiting = overlay(&app) == ZoneOverlayFade::Idle;
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(participant(8));
+        run_secs(&mut app, EVENT_REVEAL_SECS + FADE_IN_SECS + 0.5);
+        (waiting, overlay(&app) == ZoneOverlayFade::Idle)
+    }
+
+    /// The part of [`reveals_around_the_script_start`] before the script starts.
+    fn arrival_that_waits_for_its_script(tint: f32) -> App {
+        use kuluu_render::cutscene::{FadeProgram, FadeStep, ScreenFade};
+        let (mut app, _rx) = origin_arrival_app(Some(MOG_HOUSE), true);
+        let mut fade = ScreenFade::default();
+        fade.start(&FadeProgram {
+            steps: vec![FadeStep {
+                start_secs: 0.0,
+                duration_secs: 0.0,
+                dest: [tint, tint, tint, 1.0],
+            }],
+        });
+        fade.tick(1.0);
+        app.insert_resource(fade)
+            .init_resource::<kuluu_render::EntityTable>()
+            .insert_resource(ZoneOverlayFade::Idle)
+            .add_plugins(kuluu_render::event_other_pcs::EventOtherPcPlugin);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Zoning;
+        app.update();
+        app.insert_resource(ScreenFade::default());
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(ViewerEvent::CutsceneStarted { event_id: 202 });
+        run_secs(&mut app, STREAMING_MAX_SECS + 5.0);
+        app
+    }
+
+    /// A participant the server never sends must not leave the player on a black screen.
+    #[test]
+    fn the_black_ends_when_the_script_never_starts() {
+        let mut app = arrival_that_waits_for_its_script(0.0);
+        assert_ne!(overlay(&app), ZoneOverlayFade::Idle);
+        run_secs(
+            &mut app,
+            LEFT_BLACK_MAX_SECS + EVENT_REVEAL_SECS + FADE_IN_SECS,
+        );
+        assert_eq!(overlay(&app), ZoneOverlayFade::Idle);
+    }
+
+    /// The ferry arrival leaves the ship on a black screen and stays black through the King NPC
+    /// wait. A `!zone` into the Windurst opening leaves on a clear one, and the world shows.
+    #[test]
+    fn a_zone_left_on_black_stays_black_until_the_script_starts() {
+        assert_eq!(reveals_around_the_script_start(0.0), (false, true));
+        assert_eq!(reveals_around_the_script_start(1.0), (true, true));
     }
 
     /// A zone whose collision is in but whose near models are not stays black, and a model

@@ -31,6 +31,7 @@ pub struct TextField {
 pub struct TextEntryActive;
 
 #[derive(Component, Debug, Clone, Copy)]
+#[require(kuluu_render::ui_font::TypedText)]
 pub struct TextFieldDisplay {
     pub owner: Entity,
 }
@@ -392,9 +393,9 @@ fn sync_display(
             s.push_str(&raw[..byte_pos]);
             s.push('|');
             s.push_str(&raw[byte_pos..]);
-            text.0 = s;
+            text.set_if_neq(Text(s));
         } else {
-            text.0 = raw;
+            text.set_if_neq(Text(raw));
         }
     }
 }
@@ -460,6 +461,36 @@ mod tests {
 #[cfg(test)]
 mod input_tests {
     use super::*;
+
+    #[test]
+    fn an_unchanged_field_is_not_written_again() {
+        #[derive(Resource, Default)]
+        struct Writes(usize);
+        fn count(mut writes: ResMut<Writes>, changed: Query<(), Changed<Text>>) {
+            writes.0 += changed.iter().count();
+        }
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<Writes>()
+            .add_systems(Update, sync_display)
+            .add_systems(Last, count);
+        let owner = app
+            .world_mut()
+            .spawn(TextField {
+                value: "Shade".into(),
+                ..default()
+            })
+            .id();
+        app.world_mut().spawn((
+            TextFieldDisplay { owner },
+            Text::new(""),
+            TextColor::default(),
+        ));
+        app.update();
+        app.update();
+        app.update();
+        assert_eq!(app.world().resource::<Writes>().0, 1);
+    }
 
     #[test]
     fn unicode_caret_uses_byte_offsets_and_mask_uses_scalar_count() {

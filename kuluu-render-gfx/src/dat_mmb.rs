@@ -240,6 +240,7 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::zone_lod_readout::ZoneLodReadout>()
             .init_resource::<kuluu_render_core::dat_root::ActorDatRoot>()
             .init_resource::<kuluu_render_core::view_camera::SelfBodyFade>()
+            .init_resource::<kuluu_render_core::view_camera::SceneLoadEye>()
             .configure_sets(Update, zone_load_sets())
             .add_systems(
                 Update,

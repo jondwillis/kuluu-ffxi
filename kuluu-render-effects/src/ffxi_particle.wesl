@@ -5,7 +5,7 @@ import bevy_pbr::render::mesh_view_types;
 import kuluu_render_gfx::sky_backdrop::{SkyBackdrop, sky_layer_add};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render_gfx::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render_gfx::stored_fog::{fog_view_depth, linear_rgba, stored_fog_params, stored_rgba};
 
 // Particle element shader — reproduces retail's fixed-function texture-stage tables exactly,
 // per stage, with D3D8 saturation after every op. The vertex colour attribute carries the
@@ -232,7 +232,7 @@ fn apply_element_fog(color: vec4<f32>, world_pos: vec3<f32>, selector: f32) -> v
         fog_params.base_color = vec4<f32>(0.0, 0.0, 0.0, fog_params.base_color.a);
     }
     @if(DISTANCE_FOG)
-    let dist = length(world_pos - view_bindings::view.world_position);
+    let dist = fog_view_depth(view_bindings::view.view_from_world, world_pos);
     @if(DISTANCE_FOG)
     let scattering = vec3<f32>(0.0);
     @if(DISTANCE_FOG)

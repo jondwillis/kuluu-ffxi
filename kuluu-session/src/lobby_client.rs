@@ -12,6 +12,10 @@ use ffxi_proto::login::{
 use crate::auth_client::{AuthSession, LOBBY_AUTH_CODE_LEN};
 use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
+mod kept_login;
+
+use kept_login::KeptSlot;
+
 const DATA_CHARLIST_SIZE: usize = 0x148;
 
 const IXFF_HEADER_SIZE: usize = 28;
@@ -22,6 +26,11 @@ const DATA_CMD_HANDOFF: u8 = 0xA2;
 // vendor/server/src/login/view_session.cpp view_session::read_func, the
 // VIEW_CMD_SELECT branch's ack on the data socket.
 const DATA_RESP_SELECT_ACK: u8 = 0x02;
+// vendor/server/src/login/view_session.cpp view_session::read_func, the 0x1F
+// branch: it asks on the data socket for the 0xA1.
+const DATA_REQ_CHAR_LIST: u8 = 0x01;
+/// The size of each of those data-socket messages from the server.
+const DATA_SERVER_MESSAGE_SIZE: usize = 5;
 // vendor/server/src/login/data_session.cpp data_session::read_func uList[0]
 const DATA_RESP_CHAR_LIST: u8 = 0x03;
 
@@ -70,6 +79,9 @@ const VIEW_CMD_NAME_CHECK: u32 = 0x22;
 
 const VIEW_CMD_RENAME: u32 = 0x28;
 
+// docs/lobby-login-bytes.md: 0x1F and 0x24 carry the passwd at 0x1C.
+const VIEW_CMD_PLAYER_DATA: u32 = 0x1F;
+
 // docs/lobby-provider.md: the world list request and its reply.
 const VIEW_CMD_WORLD_LIST: u32 = 0x24;
 const VIEW_RESP_WORLD_LIST: u32 = 0x23;
@@ -85,6 +97,11 @@ const VIEW_RESP_NEXT_LOGIN: u32 = 0x0B;
 const NEXT_LOGIN_PACKET_SIZE: u32 = 0x48;
 
 const LOBBY_IO_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
+
+/// How long a kept data connection may take to answer the 0x1F. A connection that died
+/// without a close (sleep, another network) never answers, and the player waits for the
+/// sign-in that follows.
+const KEPT_REPLY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 
 async fn lobby_io<T>(
     step: &'static str,
@@ -114,6 +131,13 @@ async fn lobby_io<T>(
 pub struct LobbyTimedOut {
     pub step: &'static str,
     pub secs: u64,
+}
+
+/// Whether the data connection already served a map handoff.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DataConnection {
+    New,
+    Kept,
 }
 
 #[derive(Debug, Clone)]
@@ -192,6 +216,7 @@ pub struct LobbyClient {
     /// FFXiMain.dll checksum the 0x07 select reports; `None` reads the
     /// resolved install at open time through [`client_file_sum`].
     pub file_sum: Option<u32>,
+    kept: KeptSlot,
 }
 
 /// S2C 0x05: the lobby admitted the client version; the bitmasks say which
@@ -350,6 +375,10 @@ pub struct LobbyHandle {
     wire: LobbyWire,
     server_caps: u32,
     login: LoginMasks,
+    auth: AuthSession,
+    kept: KeptSlot,
+    /// The account whose sign-in a successful select keeps.
+    keep_for: Option<String>,
 }
 
 /// A world the 0x23 list offers for a new character.
@@ -441,7 +470,7 @@ impl LobbyHandle {
 
     /// The worlds a new character can be created on.
     pub async fn world_list(&mut self) -> Result<Vec<LobbyWorld>> {
-        let request = build_view_world_list(&mut self.wire);
+        let request = build_view_passwd_request(VIEW_CMD_WORLD_LIST, &mut self.wire);
         self.view.write_all(&request).await?;
         self.view.flush().await?;
         tracing::debug!("lobby handle: 0x24 world list request sent");
@@ -670,39 +699,8 @@ impl LobbyHandle {
         self.view.flush().await?;
         tracing::info!(char_id, "lobby: 0x07 select sent");
 
-        let mut ack = [0u8; 5];
-        let mut view_prefix: Option<([u8; 4], usize)> = None;
-        lobby_io("0x02 ack (data)", async {
-            let data_read = self.data.read_exact(&mut ack);
-            tokio::pin!(data_read);
-            loop {
-                tokio::select! {
-                    read = &mut data_read => {
-                        read.context("reading 0x07 ack on data port")?;
-                        return Ok(());
-                    }
-                    ready = self.view.readable() => {
-                        ready?;
-                        // Readiness can be stale; only bytes count as a reply.
-                        let mut probe = [0u8; 4];
-                        match self.view.try_read(&mut probe) {
-                            Ok(n) => {
-                                view_prefix = Some((probe, n));
-                                return Ok(());
-                            }
-                            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
-                            Err(err) => return Err(err.into()),
-                        }
-                    }
-                }
-            }
-        })
-        .await?;
-        if let Some((prefix, n)) = view_prefix {
-            // A refusal arrives on the view socket and the data port never
-            // acknowledges, so waiting for the ack would only time out.
-            return Err(read_view_refusal(&mut self.view, prefix, n, "select").await);
-        }
+        let ack =
+            read_data_message(&mut self.data, &mut self.view, "0x02 ack (data)", "select").await?;
         if ack[0] != DATA_RESP_SELECT_ACK {
             bail!("expected 0x02 ack after view select, got {ack:?}");
         }
@@ -729,6 +727,9 @@ impl LobbyHandle {
             server_port = handoff.server_port,
             "lobby: lpkt_next_login received"
         );
+        if let Some(account) = self.keep_for.take() {
+            self.kept.put(account, self.auth, self.data);
+        }
         Ok(handoff)
     }
 }
@@ -765,6 +766,7 @@ impl LobbyClient {
             version_code: None,
             excode_client: None,
             file_sum: None,
+            kept: KeptSlot::default(),
         }
     }
 
@@ -784,11 +786,20 @@ impl LobbyClient {
     }
 
     pub async fn open(&self, auth: &AuthSession) -> Result<LobbyHandle> {
-        let mut view = self.connect(self.view_port).await?;
+        let view = self.connect(self.view_port).await?;
         tracing::info!("lobby: view socket connected");
-        let mut data = self.connect(self.data_port).await?;
+        let data = self.connect(self.data_port).await?;
         tracing::info!("lobby: data socket connected");
+        self.log_in(auth, view, data, DataConnection::New).await
+    }
 
+    async fn log_in(
+        &self,
+        auth: &AuthSession,
+        mut view: TcpStream,
+        mut data: TcpStream,
+        connection: DataConnection,
+    ) -> Result<LobbyHandle> {
         let version_code = self
             .version_code
             .clone()
@@ -814,6 +825,24 @@ impl LobbyClient {
             features = ?key.feature_names(),
             "lobby: 0x05 key received"
         );
+
+        // The server stops reading a data connection after the 0xA2 handoff
+        // until it writes to it again, so a kept one must be asked through the
+        // view connection before the 0xA1
+        // (vendor/server/src/login/data_session.cpp data_session::read_func).
+        if connection == DataConnection::Kept {
+            let request = build_view_passwd_request(VIEW_CMD_PLAYER_DATA, &mut wire);
+            view.write_all(&request).await?;
+            view.flush().await?;
+            tracing::info!("lobby: 0x1F player data request sent");
+            let reply = read_data_message(&mut data, &mut view, "0x01 request (data)", "0x1F");
+            let message = tokio::time::timeout(KEPT_REPLY_TIMEOUT, reply)
+                .await
+                .context("the kept data connection did not answer the 0x1F")??;
+            if message[0] != DATA_REQ_CHAR_LIST {
+                bail!("expected 0x01 after 0x1F, got {message:?}");
+            }
+        }
 
         let req_a1 = build_data_a1(auth.account_id, 0, &wire.data_identifier());
         data.write_all(&req_a1).await?;
@@ -851,6 +880,9 @@ impl LobbyClient {
                 server: key,
                 installed: u32::from(excode_client),
             },
+            auth: auth.clone(),
+            kept: self.kept.clone(),
+            keep_for: None,
         })
     }
 
@@ -1185,11 +1217,12 @@ fn build_view_name_check(content_id: u32, spec: &CharCreateSpec, wire: &mut Lobb
     buf
 }
 
-fn build_view_world_list(wire: &mut LobbyWire) -> Vec<u8> {
+/// A request that carries only the passwd: 0x1F and 0x24.
+fn build_view_passwd_request(command: u32, wire: &mut LobbyWire) -> Vec<u8> {
     let mut buf = vec![0u8; WORLD_LIST_REQUEST_SIZE as usize];
     buf[0..4].copy_from_slice(&WORLD_LIST_REQUEST_SIZE.to_le_bytes());
     buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
-    buf[8..12].copy_from_slice(&VIEW_CMD_WORLD_LIST.to_le_bytes());
+    buf[8..12].copy_from_slice(&command.to_le_bytes());
     buf[WORLD_LIST_PASSWD_OFFSET..WORLD_LIST_PASSWD_OFFSET + PASSWD_LEN]
         .copy_from_slice(&wire.next_passwd());
     wire.seal(&mut buf);
@@ -1351,6 +1384,48 @@ impl LobbyRefusal {
     pub fn is_already_logged_in(self) -> bool {
         self.code == lobby_error::CHARACTER_ALREADY_LOGGED_IN
     }
+}
+
+/// Reads the data-port message that answers a view request. A refusal arrives
+/// on the view socket and the data port then says nothing, so both are watched.
+async fn read_data_message(
+    data: &mut TcpStream,
+    view: &mut TcpStream,
+    step: &'static str,
+    stage: &str,
+) -> Result<[u8; DATA_SERVER_MESSAGE_SIZE]> {
+    let mut message = [0u8; DATA_SERVER_MESSAGE_SIZE];
+    let mut view_prefix: Option<([u8; 4], usize)> = None;
+    lobby_io(step, async {
+        let data_read = data.read_exact(&mut message);
+        tokio::pin!(data_read);
+        loop {
+            tokio::select! {
+                read = &mut data_read => {
+                    read.with_context(|| format!("reading {step} on data port"))?;
+                    return Ok(());
+                }
+                ready = view.readable() => {
+                    ready?;
+                    // Readiness can be stale; only bytes count as a reply.
+                    let mut probe = [0u8; 4];
+                    match view.try_read(&mut probe) {
+                        Ok(n) => {
+                            view_prefix = Some((probe, n));
+                            return Ok(());
+                        }
+                        Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {}
+                        Err(err) => return Err(err.into()),
+                    }
+                }
+            }
+        }
+    })
+    .await?;
+    if let Some((prefix, n)) = view_prefix {
+        return Err(read_view_refusal(view, prefix, n, stage).await);
+    }
+    Ok(message)
 }
 
 /// The error a view reply that arrived instead of the data-port ack becomes:
@@ -1808,23 +1883,23 @@ mod tests {
         ffxi_proto::md5::md5(&nulled)
     }
 
-    const ROSTER_CHAR_ID: u32 = 0x0100_1234;
+    pub(super) const ROSTER_CHAR_ID: u32 = 0x0100_1234;
     const CHAR_ID_FLIP: u32 = 0xFF;
     const UNOWNED_CHAR_ID: u32 = ROSTER_CHAR_ID ^ CHAR_ID_FLIP;
-    const ROSTER_CHAR_NAME: &str = "Bravo";
-    const SESSION_HASH: [u8; 16] = [0x5A; 16];
-    const KEY3: [u8; 20] = [0x11; 20];
-    const EXPECTED_MAP_SEED: [u8; 20] = [
+    pub(super) const ROSTER_CHAR_NAME: &str = "Bravo";
+    pub(super) const SESSION_HASH: [u8; 16] = [0x5A; 16];
+    pub(super) const KEY3: [u8; 20] = [0x11; 20];
+    pub(super) const EXPECTED_MAP_SEED: [u8; 20] = [
         0xda, 0x3e, 0x47, 0xef, 0xef, 0x64, 0x09, 0x70, 0x73, 0x0e, 0x56, 0xd1, 0xaa, 0x4a, 0xa9,
         0xc1, 0x55, 0xe0, 0x5d, 0xad,
     ];
     const HANDOFF_SERVER_IP: u32 = 0x0100_007F;
     const HANDOFF_SERVER_PORT: u16 = ffxi_proto::map::MAP_PORT;
-    const DATA_ACK_SELECT: [u8; 5] = [DATA_RESP_SELECT_ACK, 0, 0, 0, 0];
+    pub(super) const DATA_ACK_SELECT: [u8; 5] = [DATA_RESP_SELECT_ACK, 0, 0, 0, 0];
 
     const ROSTER_WORLD: &str = "Testworld";
 
-    fn slot(char_id: u32, name: &str) -> CharSlot {
+    pub(super) fn slot(char_id: u32, name: &str) -> CharSlot {
         CharSlot {
             roster_index: 0,
             char_id,
@@ -1868,7 +1943,7 @@ mod tests {
         )
     }
 
-    fn chr_info2_packet(slots: &[CharSlot]) -> Vec<u8> {
+    pub(super) fn chr_info2_packet(slots: &[CharSlot]) -> Vec<u8> {
         let body_len = CHR_INFO2_SLOTS_OFFSET + slots.len() * CHR_INFO2_SLOT_SIZE;
         let mut buf = vec![0u8; 4 + body_len];
         let size = buf.len() as u32;
@@ -2019,7 +2094,7 @@ mod tests {
         server.await.unwrap();
     }
 
-    fn charlist_packet(count: u8) -> Vec<u8> {
+    pub(super) fn charlist_packet(count: u8) -> Vec<u8> {
         let mut buf = vec![0u8; DATA_CHARLIST_SIZE];
         buf[0] = 0x03;
         buf[1] = count;
@@ -2050,11 +2125,11 @@ mod tests {
         assert_eq!(parse_server_caps(&buf), 0);
     }
 
-    const FAKE_EXCODE_SERVER: u32 = (expansion_display::RISE_OF_ZILART
+    pub(super) const FAKE_EXCODE_SERVER: u32 = (expansion_display::RISE_OF_ZILART
         | expansion_display::CHAINS_OF_PROMATHIA
         | expansion_display::BASE_GAME) as u32;
 
-    fn key_packet(excode_server: u32) -> Vec<u8> {
+    pub(super) fn key_packet(excode_server: u32) -> Vec<u8> {
         let mut buf = vec![0u8; KEY_PACKET_SIZE];
         buf[0..4].copy_from_slice(&(KEY_PACKET_SIZE as u32).to_le_bytes());
         buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
@@ -2578,7 +2653,7 @@ mod tests {
         server.await.unwrap();
     }
 
-    fn view_error_packet(code: u16) -> Vec<u8> {
+    pub(super) fn view_error_packet(code: u16) -> Vec<u8> {
         let mut err = vec![0u8; VIEW_REPLY_ERROR_SIZE];
         err[0] = VIEW_REPLY_ERROR_SIZE as u8;
         err[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
@@ -2662,7 +2737,7 @@ mod tests {
     fn the_world_list_request_carries_only_the_passwd() {
         let mut wire = lsb_wire(SESSION_HASH);
         let passwd = wire.clone().next_passwd();
-        let packet = build_view_world_list(&mut wire);
+        let packet = build_view_passwd_request(VIEW_CMD_WORLD_LIST, &mut wire);
         assert_eq!(packet.len(), WORLD_LIST_REQUEST_SIZE as usize);
         assert_eq!(&packet[8..12], &VIEW_CMD_WORLD_LIST.to_le_bytes());
         assert_eq!(&packet[12..28], &SESSION_HASH);
@@ -2715,7 +2790,7 @@ mod tests {
         assert_eq!(lobby_transport_code(&anyhow::anyhow!("other")), None);
     }
 
-    fn next_login_packet(char_id: u32, name: &str) -> Vec<u8> {
+    pub(super) fn next_login_packet(char_id: u32, name: &str) -> Vec<u8> {
         let mut buf = vec![0u8; NEXT_LOGIN_PACKET_SIZE as usize];
         buf[0..4].copy_from_slice(&NEXT_LOGIN_PACKET_SIZE.to_le_bytes());
         buf[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());

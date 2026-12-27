@@ -1,0 +1,23 @@
+{
+ "schema": "kuluu.reference-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w750",
+ "beads": ["kuluu-next-f6s0.67.128", "kuluu-next-f6s0.67.129"],
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyfivr",
+  "server": "local lazy slot 3; HQuest[newCharacterCS]notSeen=1, NEW_CHARACTER_CUTSCENE=1, then !zone 240 (event 305), 241 (367), 238 (531)"
+ },
+ "rule": "The own name is not drawn while the own character's hide state is set, even while the model is still drawn. At a zone-in event the server sets it about 0.5 s after the character appears and before the script starts. The script's 0x4E show of the player lifts it (observed late in 367: the name is drawn in the Nanaa Mihgo shot).",
+ "observed": {
+  "word": "The own entity record word +0x120 gains bit 0x4000 between 5.4 and 6.5 s after !zone in all three events. No other sampled gate word changes when the name goes (actor +0x8ac, +0xa4, +0x88, +0x8c, +0xb2 flips only for the fade-in; entity +0x128, +0x78).",
+  "drop": "241 and 238: the name is drawn over the fading-in model while the bit is clear (6.10 s and 5.48 s) and gone once it is set (6.51 s and 5.97 s). 240: the bit was set before the model appeared, so no name showed.",
+  "causal": "During the wait, clearing the bit drew the name again with the model unchanged, and setting it removed the name, in all three zones. The server resends it, so it returns by itself.",
+  "plain_zone": "Setting the bit in an ordinary zone removes the model and the name; clearing it fades both back in."
+ },
+ "evidence": "artifacts/implement-084c-w750/{e240,c240,c241,c238,poke}/ with gate.py and causal.py; artifacts/implement-084c-w719/e367/late.png",
+ "limits": [
+  "Which function in the name pass reads the bit was not traced; the rule rests on the live writes.",
+  "After admission the script's writes to the same state were not read word by word; the show case rests on the stored Nanaa Mihgo frame."
+ ],
+ "supersedes": "docs/own-nameplate-gate-static-implement-084c-w750-20261226.json (undecided)"
+}

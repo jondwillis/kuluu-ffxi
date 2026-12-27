@@ -213,6 +213,9 @@ pub struct ZoneInEvent {
     pub event_para: u16,
     /// `EventMode`: `currentEvent->eventFlags` low half.
     pub event_mode: u16,
+    /// `SendCount`: the King NPC count the reference waits for before it
+    /// starts the event (vendor/server/src/map/packets/s2c/0x00a_login.h).
+    pub send_count: u16,
 }
 
 impl ZoneInEvent {
@@ -309,6 +312,8 @@ impl ServerLogin {
     pub(crate) const EVENT_NUM_OFFSET: usize = 0x5E;
     pub(crate) const EVENT_PARA_OFFSET: usize = 0x60;
     pub(crate) const EVENT_MODE_OFFSET: usize = 0x62;
+    // vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN SendCount
+    pub(crate) const SEND_COUNT_OFFSET: usize = 0xA8;
     // vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN WeatherNumber
     pub const WEATHER_NUMBER_OFFSET: usize = 0x64;
     pub const WEATHER_NUMBER2_OFFSET: usize = 0x66;
@@ -422,6 +427,9 @@ impl ServerLogin {
                         .try_into()
                         .unwrap(),
                 ),
+                send_count: body
+                    .get(Self::SEND_COUNT_OFFSET..Self::SEND_COUNT_OFFSET + 2)
+                    .map_or(0, |bytes| u16::from_le_bytes([bytes[0], bytes[1]])),
             })
             .filter(|event| event.event_num != 0);
         let dead_counter = (body.len() >= Self::DEAD_COUNTER_OFFSET + 4).then(|| {
@@ -693,8 +701,13 @@ mod server_login_tests {
                 event_no: TABLE,
                 event_para: 0,
                 event_mode: 32,
+                send_count: 0,
             })
         );
+
+        buf[ServerLogin::SEND_COUNT_OFFSET] = 1;
+        let counted = ServerLogin::decode(&buf).unwrap().zone_in_event;
+        assert_eq!(counted.map(|event| event.send_count), Some(1));
     }
 
     /// A living character carries the very same counter (PosHead.HpMax is

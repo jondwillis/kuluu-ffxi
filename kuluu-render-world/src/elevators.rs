@@ -333,6 +333,7 @@ mod tests {
             "the server's seconds win over the DAT's 480 frames"
         );
         assert_eq!(dir.leg_secs(&ROUTINE_UP, None), Some(8.0));
+        assert_eq!(dir.leg_secs(&ROUTINE_UP, Some(0)), Some(8.0));
 
         // Riding: a wire position inside the shaft box within reach of the platform
         // is carried; the landing above an empty shaft is not.

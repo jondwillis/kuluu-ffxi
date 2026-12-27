@@ -1,6 +1,7 @@
 use std::sync::OnceLock;
 
 use ab_glyph::{Font as _, FontArc, PxScale};
+use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource, TextFont};
 
@@ -366,11 +367,13 @@ fn push_folded(out: &mut String, ch: char) {
     } else if ch == KATAKANA_MIDDLE_DOT {
         out.push(MIDDLE_DOT);
     } else if ch == OPEN_LENTICULAR {
-        out.push(' ');
+        if !out.ends_with(NO_BREAK_SPACE) {
+            out.push(NO_BREAK_SPACE);
+        }
         out.push(ch);
     } else if ch == CLOSE_LENTICULAR {
         out.push(ch);
-        out.push(' ');
+        out.push(NO_BREAK_SPACE);
     } else if let Some(fallback) = punctuation_fallback(ch) {
         out.push_str(fallback);
     } else if FULL_WIDTH_FORMS.contains(&ch) {
@@ -397,7 +400,7 @@ fn push_folded(out: &mut String, ch: char) {
 /// ASCII form becomes its ASCII character at single width, and a katakana
 /// middle dot becomes a Latin middle dot. Other Japanese punctuation takes its
 /// [`PUNCTUATION_FALLBACKS`] stand-in; the lenticular brackets are drawn from the
-/// bundled faces.
+/// bundled faces, each with a no-break space outside it.
 ///
 /// A full-width bracket keeps the blank half of its cell as a space: the
 /// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
@@ -405,7 +408,13 @@ fn push_folded(out: &mut String, ch: char) {
 pub fn drawable_runs(text: &str) -> Vec<TextRun> {
     let mut runs = Vec::new();
     let mut current = String::with_capacity(text.len());
+    let mut after_lenticular = false;
     for ch in text.chars() {
+        // Folded text already carries the pad that this bracket adds again.
+        if std::mem::replace(&mut after_lenticular, ch == CLOSE_LENTICULAR) && ch == NO_BREAK_SPACE
+        {
+            continue;
+        }
         if let Some(icon) = ElementIcon::from_char(ch) {
             if !current.is_empty() {
                 runs.push(TextRun::Text(std::mem::take(&mut current)));
@@ -436,6 +445,117 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     }
     let drawn: String = drawable_runs(text).iter().map(TextRun::drawn).collect();
     ffxi_proto::autotranslate::readable(&drawn).into()
+}
+
+/// Text that the player types. [`fold_game_text`] leaves it and its spans as
+/// typed.
+#[derive(Component, Default, Clone, Copy, Debug)]
+pub struct TypedText;
+
+/// Folds every drawn [`Text`] and [`TextSpan`] through [`drawable_text`], so no
+/// window draws game table text that the bundled faces cannot.
+///
+/// An owner compares its source string with the folded [`Text`], so it writes
+/// the source again on every run. A write of the same source that was folded
+/// last time is not reported as a change after this system, so layout does not
+/// run again for it. An owner needs no fold of its own.
+pub struct GameTextFoldPlugin;
+
+impl Plugin for GameTextFoldPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            fold_game_text.before(bevy::ui::UiSystems::Content),
+        );
+    }
+}
+
+/// The source that [`fold_game_text`] rewrote on this entity. It is empty while
+/// the entity holds text that needs no fold.
+#[derive(Component)]
+struct FoldSource(String);
+
+/// The folded form of `text`, when it differs.
+fn folded(text: &str) -> Option<String> {
+    match drawable_text(text) {
+        std::borrow::Cow::Owned(drawn) if drawn != text => Some(drawn),
+        _ => None,
+    }
+}
+
+fn fold_one<T>(
+    commands: &mut Commands,
+    entity: Entity,
+    mut text: Mut<T>,
+    source: Option<Mut<FoldSource>>,
+) where
+    T: Component<Mutability = Mutable> + std::ops::DerefMut<Target = String>,
+{
+    let Some(drawn) = folded(&text) else {
+        if let Some(mut source) = source {
+            source.0.clear();
+        }
+        return;
+    };
+    let repeated = match source {
+        Some(mut source) => {
+            let repeated = !text.is_added() && source.0 == **text;
+            if !repeated {
+                source.0.clone_from(&**text);
+            }
+            repeated
+        }
+        None => {
+            commands
+                .entity(entity)
+                .try_insert(FoldSource(text.to_string()));
+            false
+        }
+    };
+    **text = drawn;
+    if repeated {
+        // Layout ran after this system's last run, so that tick reads as
+        // unchanged to it.
+        let seen = text.last_run();
+        text.set_last_changed(seen);
+    }
+}
+
+type FoldedTexts<'w, 's> = Query<
+    'w,
+    's,
+    (Entity, &'static mut Text, Option<&'static mut FoldSource>),
+    (Changed<Text>, Without<TypedText>),
+>;
+
+type FoldedSpans<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static mut TextSpan,
+        Option<&'static mut FoldSource>,
+        Option<&'static ChildOf>,
+    ),
+    // `Without<Text>` keeps this query's `FoldSource` access apart from [`FoldedTexts`].
+    (Changed<TextSpan>, Without<Text>, Without<TypedText>),
+>;
+
+fn fold_game_text(
+    mut commands: Commands,
+    mut texts: FoldedTexts,
+    mut spans: FoldedSpans,
+    typed: Query<(), With<TypedText>>,
+) {
+    for (entity, text, source) in &mut texts {
+        fold_one(&mut commands, entity, text, source);
+    }
+    for (entity, span, source, parent) in &mut spans {
+        if parent.is_some_and(|parent| typed.contains(parent.parent())) {
+            continue;
+        }
+        fold_one(&mut commands, entity, span, source);
+    }
 }
 
 /// `text` split at its element icons, whether it still carries the decoded
@@ -736,6 +856,42 @@ mod tests {
         );
     }
 
+    /// The punctuation and symbols outside ASCII that the English key item,
+    /// item, menu, system and event tables hold. Accented letters, kana, kanji
+    /// and the element icons are not in the list.
+    const GAME_TEXT_SYMBOLS: &str = "\u{A9}\u{D7}\u{F7}\u{153}\u{3A9}\u{3B1}\u{3B2}\u{3B3}\u{3B4}\u{3B5}\u{434}\u{2014}\u{2019}\
+        \u{201C}\u{201D}\u{201E}\u{2020}\u{2026}\u{203B}\u{2190}\u{2191}\u{2192}\u{2193}\u{21D2}\
+        \u{21D4}\u{221E}\u{222E}\u{226A}\u{226B}\u{2460}\u{25A0}\u{25A1}\u{25B2}\u{25B3}\u{25BC}\
+        \u{25BD}\u{25C6}\u{25C7}\u{25CB}\u{25CE}\u{25CF}\u{2605}\u{2606}\u{2640}\u{2642}\u{266A}\
+        \u{3000}\u{3001}\u{3002}\u{3005}\u{3007}\u{300C}\u{300D}\u{300E}\u{300F}\u{3010}\u{3011}\
+        \u{3014}\u{3015}\u{FF01}\u{FF03}\u{FF05}\u{FF06}\u{FF08}\u{FF09}\u{FF0B}\u{FF0D}\u{FF0F}\
+        \u{FF1A}\u{FF1B}\u{FF1C}\u{FF1D}\u{FF1E}\u{FF1F}\u{FF20}\u{FF25}\u{FF3B}\u{FF3D}\u{FF3F}\
+        \u{FF40}\u{FF53}\u{FF5E}";
+
+    fn symbols_without_a_glyph(face: &'static [u8]) -> String {
+        let font = FontArc::try_from_slice(face).expect("valid ttf");
+        GAME_TEXT_SYMBOLS
+            .chars()
+            .filter(|ch| {
+                drawable_text(&ch.to_string())
+                    .chars()
+                    .any(|drawn| font.glyph_id(drawn).0 == 0)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn game_text_symbols_without_a_glyph_are_listed_per_face() {
+        // Chat, list and help lines draw with these two.
+        assert_eq!(symbols_without_a_glyph(LIST_FONT), "");
+        assert_eq!(symbols_without_a_glyph(MENU_FONT), "");
+        assert_eq!(
+            symbols_without_a_glyph(DEJAVU_SANS_MONO),
+            "\u{222E}\u{2460}"
+        );
+        assert_eq!(symbols_without_a_glyph(BOLD_FONT), "\u{222E}\u{2460}");
+    }
+
     #[test]
     fn every_row_one_punctuation_character_draws_in_every_face() {
         // The oblique face draws no game text and lacks the stars.
@@ -757,8 +913,108 @@ mod tests {
         }
         assert_eq!(
             drawable_text("a. \u{3010}\u{2605}\u{3011}"),
-            "a.  \u{3010}\u{2605}\u{3011}"
+            "a. \u{00A0}\u{3010}\u{2605}\u{3011}"
         );
+    }
+
+    #[test]
+    fn a_second_fold_changes_nothing() {
+        let icon = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        for raw in [
+            "a. \u{3010}\u{2605}\u{3011} b".to_string(),
+            "\u{3010}a\u{3011}\u{3010}b\u{3011}".to_string(),
+            format!("{icon}\u{3010}x\u{3011}{icon}"),
+            "\u{3000}Kupo\u{FF5E}\u{FF08}\u{FF11}\u{FF09}".to_string(),
+            GAME_TEXT_SYMBOLS.to_string(),
+        ] {
+            let once = drawable_text(&raw).into_owned();
+            assert_eq!(drawable_text(&once), once.as_str(), "{raw:?}");
+        }
+    }
+
+    /// Every window's text passes this system, so a window that skips the fold
+    /// still draws table text with glyphs.
+    #[test]
+    fn drawn_text_and_spans_are_folded_and_typed_text_is_not() {
+        const RAW: &str = "ve\u{FF5E}ry\u{3000}\u{30FB}";
+        const DRAWN: &str = "ve~ry  \u{00B7}";
+        let mut app = App::new();
+        app.add_plugins(GameTextFoldPlugin);
+        let world = app.world_mut();
+        let shown = world.spawn(Text::new(RAW)).id();
+        let span = world.spawn((TextSpan::new(RAW), ChildOf(shown))).id();
+        let typed = world.spawn((Text::new(RAW), TypedText)).id();
+        let typed_span = world.spawn((TextSpan::new(RAW), ChildOf(typed))).id();
+        app.update();
+        let world = app.world();
+        assert_eq!(world.get::<Text>(shown).unwrap().0, DRAWN);
+        assert_eq!(world.get::<TextSpan>(span).unwrap().0, DRAWN);
+        assert_eq!(world.get::<Text>(typed).unwrap().0, RAW);
+        assert_eq!(world.get::<TextSpan>(typed_span).unwrap().0, RAW);
+
+        app.world_mut().get_mut::<Text>(shown).unwrap().0 = RAW.into();
+        app.update();
+        assert_eq!(app.world().get::<Text>(shown).unwrap().0, DRAWN);
+    }
+
+    /// An owner that compares its source with the folded text writes the source
+    /// again on every run. Layout must see one change for each new source.
+    #[test]
+    fn a_repeated_source_is_not_a_change_after_the_fold() {
+        #[derive(Resource)]
+        struct Source(&'static str);
+        #[derive(Resource, Default)]
+        struct Seen {
+            texts: usize,
+            spans: usize,
+        }
+        fn write(
+            source: Res<Source>,
+            mut texts: Query<&mut Text>,
+            mut spans: Query<&mut TextSpan>,
+        ) {
+            for mut text in &mut texts {
+                text.0 = source.0.into();
+            }
+            for mut span in &mut spans {
+                if span.0 != source.0 {
+                    span.0 = source.0.into();
+                }
+            }
+        }
+        fn count(
+            mut seen: ResMut<Seen>,
+            texts: Query<(), Changed<Text>>,
+            spans: Query<(), Changed<TextSpan>>,
+        ) {
+            seen.texts += texts.iter().count();
+            seen.spans += spans.iter().count();
+        }
+        let mut app = App::new();
+        app.add_plugins(GameTextFoldPlugin)
+            .insert_resource(Source("a\u{3000}b"))
+            .init_resource::<Seen>()
+            .add_systems(Update, write)
+            .add_systems(Last, count);
+        let root = app.world_mut().spawn(Text::new("")).id();
+        app.world_mut().spawn((TextSpan::new(""), ChildOf(root)));
+        let mut changes_after = |source: &'static str| {
+            app.world_mut().resource_mut::<Source>().0 = source;
+            *app.world_mut().resource_mut::<Seen>() = Seen::default();
+            for _ in 0..3 {
+                app.update();
+            }
+            let seen = app.world().resource::<Seen>();
+            (seen.texts, seen.spans)
+        };
+        assert_eq!(changes_after("a\u{3000}b"), (1, 1));
+        assert_eq!(changes_after("a\u{3000}b"), (0, 0));
+        assert_eq!(changes_after("c\u{3000}d"), (1, 1));
+        // A plain source between two equal folded ones is drawn, so the second
+        // folded one is a change again. The plain text itself is not folded, so
+        // each of its unconditional writes stays a change.
+        assert_eq!(changes_after("plain"), (3, 1));
+        assert_eq!(changes_after("c\u{3000}d"), (1, 1));
     }
 
     #[test]

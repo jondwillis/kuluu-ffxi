@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-fk50.207",
+ "date": "2026-12-26",
+ "reference": "xi-on-anything 4cb22de1, baseline, 1280x720, 15 FPS, game 30261102_0",
+ "kuluu": "d601a0203 (build/implement-084c-stage30/bin/kuluu-d601a0203), run-client.py baseline, Standard keys",
+ "server": "local synthetic provider slot 0 (--why inject), from baseline",
+ "characters": "reference Shadecheck (7), Kuluu Shadenative (8), both GM 5",
+ "evidence_dir": "artifacts/implement-084c-w710/fk207",
+ "setup": "zone 70, !pos 144 40 5 70, !setweather 6, camera on the sky, focal 350; Config > Misc. Weather Effects ON, OFF, ON in one launch",
+ "box_1280x720": [
+  400,
+  50,
+  1140,
+  200
+ ],
+ "sky_mean_sd": {
+  "columns": "reference mean, sd; Kuluu mean, sd",
+  "on_first": [
+   126.86,
+   8.94,
+   125.83,
+   9.54
+  ],
+  "off": [
+   124.97,
+   1.51,
+   124.95,
+   1.55
+  ],
+  "on_again": [
+   117.43,
+   8.06,
+   117.35,
+   8.39
+  ]
+ },
+ "reading": "OFF draws a flat gradient with no cloud sheet and no rain in both; ON brings the sheets back in both. Equal brightness at Vana 12:00 to 15:00.",
+ "not_observed": [
+  "frame count from toggle to removal (one capture after the toggle)"
+ ],
+ "verdict": "matched"
+}

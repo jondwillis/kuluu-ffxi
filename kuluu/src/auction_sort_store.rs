@@ -100,22 +100,26 @@ fn load(dir: &Path, char_id: u32) -> AuctionSortMemory {
 
 /// Writes a changed choice for the character who made it, then reads the
 /// current character's file if the window opened since the last read. Without
-/// an install (`dir_of` gives `None`) the choices last for the process.
+/// an install (`dir_of` gives `None`) the choices last for the process. A choice that
+/// could not be written stays, and the next open writes it again before it reads.
 fn refresh(
     memory: &mut AuctionSortMemory,
     open: bool,
     char_id: Option<u32>,
     dir_of: impl Fn(u32) -> Option<PathBuf>,
 ) {
-    if std::mem::take(&mut memory.dirty) {
+    let opening = open && memory.stale;
+    if std::mem::take(&mut memory.dirty) || (opening && memory.unsaved) {
+        memory.unsaved = false;
         if let Some(dir) = memory.owner.and_then(&dir_of) {
             let path = dir.join(FILE_NAME);
             if let Err(e) = crate::atomic_file::write_atomically(&path, &encode(memory)) {
                 tracing::warn!(path = %path.display(), error = %e, "auction sort: save failed");
+                memory.unsaved = true;
             }
         }
     }
-    if !(open && memory.stale) {
+    if !opening {
         return;
     }
     let Some(id) = char_id else {
@@ -123,6 +127,7 @@ fn refresh(
         return;
     };
     match dir_of(id) {
+        Some(_) if memory.unsaved && memory.owner == Some(id) => memory.stale = false,
         Some(dir) => *memory = load(&dir, id),
         None if memory.owner == Some(id) => memory.stale = false,
         None => *memory = AuctionSortMemory::loaded(id, BTreeMap::new()),
@@ -237,6 +242,24 @@ mod tests {
 
         opened(root.path(), &mut memory, 26);
         assert_eq!(memory.request(DAGGER).0.len(), 1);
+    }
+
+    #[test]
+    fn a_choice_that_could_not_be_written_is_kept_and_written_at_the_next_open() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = crate::macro_store::user_dir(root.path(), 26);
+        let mut memory = AuctionSortMemory::default();
+        opened(root.path(), &mut memory, 26);
+        // A folder at the file's path fails the write.
+        std::fs::create_dir_all(dir.join(FILE_NAME)).unwrap();
+        memory.choose(DAGGER, SortKey::Delay);
+        settle(root.path(), &mut memory, 26);
+        opened(root.path(), &mut memory, 26);
+        assert_eq!(memory.request(DAGGER).0.len(), 1);
+
+        std::fs::remove_dir(dir.join(FILE_NAME)).unwrap();
+        opened(root.path(), &mut memory, 26);
+        assert_eq!(load(&dir, 26).request(DAGGER).0.len(), 1);
     }
 
     #[test]

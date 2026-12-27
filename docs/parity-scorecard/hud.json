@@ -609,24 +609,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
-   "status": "matched",
-   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
-   "bead": "kuluu-next-ucg3.4.1",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
-   "identity": "d433-w159-021ad327d"
-  },
-  {
-   "family": "hud",
-   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
-   "status": "matched",
-   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
-   "bead": "kuluu-next-cv60c",
-   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
-   "identity": "d433-w174-shared"
-  },
-  {
-   "family": "hud",
    "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
    "status": "matched",
    "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
@@ -643,6 +625,24 @@
    "bead": "kuluu-next-zdd.139",
    "evidence": "docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "status": "matched",
+   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
+   "bead": "kuluu-next-ucg3.4.1",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "hud",
+   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
+   "status": "matched",
+   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
+   "bead": "kuluu-next-cv60c",
+   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-shared"
   }
  ]
 }

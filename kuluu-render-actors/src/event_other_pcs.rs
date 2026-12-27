@@ -21,6 +21,12 @@
 //!
 //! The own character is withheld by the server's own hide flag, not by bit 0x02
 //! (docs/event-own-character-hide-reference-implement-084c-w384-20261225.json).
+//! The flag counts once the own character joins the event: the reference updates
+//! no actor while a zone-in event waits for its King NPCs. A script that shows
+//! the own character (opcode 0x4E) ends it
+//! (docs/windurst-opening-367-own-hide-rule-implement-084c-w731-20261226.json).
+//! This module alone decides that hide. The zone arrival reads it for the
+//! fade-in that follows the event.
 //! That record also shows the reference removing it for a moment on bit 0x02, and
 //! leaving it out of the first camera shot with neither input set. Kuluu does
 //! neither.
@@ -37,7 +43,7 @@
 use std::collections::BTreeSet;
 
 use bevy::prelude::*;
-use kuluu_snapshot::{CutsceneCue, EntityKind, ViewerEvent};
+use kuluu_snapshot::{CutsceneActor, CutsceneCue, EntityKind, ViewerEvent};
 
 use kuluu_render_core::components::{DistanceCullExempt, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
@@ -66,6 +72,11 @@ pub struct EventOtherPcHide {
     server_mode: u16,
     /// Whether the server's hide flag is on the own character during the event.
     own_hidden: bool,
+    /// Whether the running event's script has shown the own character.
+    own_shown: bool,
+    /// Whether the running event has named all its participants, which it does as its script
+    /// starts.
+    script_started: bool,
     /// Server ids of the actors that take part in the running event.
     participants: BTreeSet<u32>,
 }
@@ -112,6 +123,17 @@ impl EventOtherPcHide {
             && table
                 .self_id()
                 .is_some_and(|id| self.participants.contains(&id))
+    }
+
+    /// Whether the running event withholds the own character.
+    pub fn withholds_own(&self) -> bool {
+        self.own_hidden
+    }
+
+    /// Whether the running event's script has started. An event that still waits for the
+    /// arrival, its King NPCs or its participants has not.
+    pub fn script_started(&self) -> bool {
+        self.script_started
     }
 
     /// Ends the hide. Event end, zone change, disconnect and the session
@@ -176,10 +198,19 @@ impl Plugin for EventOtherPcPlugin {
     }
 }
 
+/// Whether a cue's actor is the local player.
+fn is_own(actor: CutsceneActor, table: &EntityTable) -> bool {
+    match actor {
+        CutsceneActor::LocalPlayer => true,
+        CutsceneActor::Entity { server_id } => table.self_id() == Some(server_id),
+    }
+}
+
 /// Reads the event stream in order. A mode cue counts only inside an event
 /// span, and each span starts from a zero word.
 fn track_event_other_pcs(
     events: Res<EventLog>,
+    table: Res<EntityTable>,
     scene: Option<Res<SceneState>>,
     mut cursor: Local<u64>,
     mut hide: ResMut<EventOtherPcHide>,
@@ -205,8 +236,19 @@ fn track_event_other_pcs(
             ViewerEvent::Cutscene {
                 cue: CutsceneCue::EventParticipant { server_id },
             } if next.in_event => {
-                next.participants.insert(*server_id);
+                // The own admission comes alone, before the participant walk. The start then
+                // names every participant, the own character again for a zone-in event.
+                let newly_named = next.participants.insert(*server_id);
+                let own_admission = newly_named && table.self_id() == Some(*server_id);
+                next.script_started |= !own_admission;
             }
+            ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::ActorHide {
+                        target,
+                        hide: false,
+                    },
+            } if next.in_event && is_own(*target, &table) => next.own_shown = true,
             ViewerEvent::CutsceneEnded
             | ViewerEvent::ZoneChanged { .. }
             | ViewerEvent::Disconnected { .. } => next.clear(),
@@ -214,7 +256,9 @@ fn track_event_other_pcs(
         }
     }
     *cursor = total;
-    next.own_hidden = next.in_event && scene.is_some_and(|scene| scene.snapshot.self_hide_flag);
+    next.own_hidden = !next.own_shown
+        && next.self_participates(&table)
+        && scene.is_some_and(|scene| scene.snapshot.self_hide_flag);
     if *hide != next {
         // The distance cull reads actor ids, so each mount has its own entry.
         exempt.0 = next
@@ -338,6 +382,33 @@ mod tests {
         );
         app.update();
         assert!(!part(&app), "zone change");
+    }
+
+    #[test]
+    fn the_script_starts_with_the_participants_and_not_with_the_own_admission() {
+        let mut app = app();
+        let started = |app: &App| app.world().resource::<EventOtherPcHide>().script_started();
+        let name = |app: &mut App, server_id: u32| {
+            push(
+                app,
+                ViewerEvent::Cutscene {
+                    cue: CutsceneCue::EventParticipant { server_id },
+                },
+            );
+            app.update();
+        };
+        for named_at_start in [SELF_ID, PARTICIPANT_ID] {
+            push(&mut app, ViewerEvent::CutsceneStarted { event_id: 367 });
+            app.update();
+            assert!(!started(&app), "queued");
+            name(&mut app, SELF_ID);
+            assert!(!started(&app), "own admission");
+            name(&mut app, named_at_start);
+            assert!(started(&app), "{named_at_start:#x}");
+        }
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(!started(&app), "event end");
     }
 
     #[test]
@@ -544,13 +615,7 @@ mod tests {
         set_hide_flag(&mut app, true);
         assert!(!hides(&app, SELF_ID, EntityKind::Pc), "no event");
         server_mode(&mut app, 0x0109);
-        assert!(hides(&app, SELF_ID, EntityKind::Pc));
-        assert!(hides(
-            &app,
-            crate::scene::mount_actor_id(SELF_ID),
-            EntityKind::Pc
-        ));
-        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "bit 0x02 clear");
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "not admitted");
         push(
             &mut app,
             ViewerEvent::Cutscene {
@@ -559,9 +624,26 @@ mod tests {
         );
         app.update();
         assert!(hides(&app, SELF_ID, EntityKind::Pc), "admitted");
+        assert!(hides(
+            &app,
+            crate::scene::mount_actor_id(SELF_ID),
+            EntityKind::Pc
+        ));
+        assert!(!hides(&app, OTHER_ID, EntityKind::Pc), "bit 0x02 clear");
         set_hide_flag(&mut app, false);
         assert!(!hides(&app, SELF_ID, EntityKind::Pc), "flag cleared");
         set_hide_flag(&mut app, true);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorHide {
+                    target: CutsceneActor::LocalPlayer,
+                    hide: false,
+                },
+            },
+        );
+        app.update();
+        assert!(!hides(&app, SELF_ID, EntityKind::Pc), "the script shows it");
         push(&mut app, ViewerEvent::CutsceneEnded);
         app.update();
         assert!(!hides(&app, SELF_ID, EntityKind::Pc), "event end");

@@ -1,0 +1,40 @@
+{
+"schema": "render-regression-walk",
+"beads": ["kuluu-next-hzulm", "kuluu-next-fk50.195", "kuluu-next-sj1qx", "kuluu-next-fk50.15.3", "kuluu-next-fk50.168", "kuluu-next-fk50.198"],
+"actor": "implement-084c-w735",
+"date": "2026-12-26",
+"identity": {
+"kuluu": "0e76686ff (stage 37), baseline, 15 FPS cap; 2f425ea6d (stage 36) where named",
+"reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+"server": "local slot 0, --why weather; not LSB-produced behaviour"
+},
+"log": "53 pipelines added; no shader, naga, validation or panic message.",
+"poses": {
+"1 La Theine fog (102, weather 3, Vana 14.23)": {"result": "pass", "view_depth_weight": {"reference": "0.99 se 0.02", "kuluu": "1.04 se 0.01", "kuluu_before": "-0.04 se 0.05"}, "edge_fog_fraction_at_view_depth_94": {"reference": 0.609, "kuluu": 0.672, "kuluu_before": 0.814}, "centre_fog_fraction_at_view_depth_95": {"reference": 0.624, "kuluu": 0.675}},
+"2 La Theine weather 2 (Vana 11.5)": {"result": "pass", "sky_median_luma": {"reference": 159, "kuluu": 166.7}},
+"3 Yahse 1enq (Vana 13.4 to 13.6)": {"result": "no regression seen; not scored", "green_change_rows_507_518": [-1.5, -3.2, -3.0, -3.8], "reference": -1.7, "kuluu_before": -7.4, "limit": "Clouds moved between the filter toggles (the sky above the band changed by up to 5 levels), and the wave age was not matched."},
+"4 Valkurm (103, weather 1)": {"result": "fail in stage 37 and in stage 36", "evening_mid_water_green_minus_red_median": {"reference_1853": 32.2, "stage37_1853": 19.1, "reference_2008": 29.6, "stage36_2008": 18.0}, "evening_mid_water_level_swing": {"reference_1853": 9.5, "stage37_1853": 26.6, "reference_2008": 14.2, "stage36_2008": 27.5}, "night_2330_to_2348_luma_ratio": {"far": 0.897, "horizon_water": 1.0, "sky": 1.033, "mid_water": 1.338, "near_water": 1.152, "sand": 0.999, "cliff": 1.039}, "night_same_boxes_kuluu_9b08a54a8": {"far": 1.02, "mid_water": 1.071, "near_water": 1.012}, "form": "In Kuluu the teal shallows turn grey once in each 31 s wave. In the reference they stay teal over the full cycle; grey covers the beach strip only."},
+"5 Selbina 60 (Vana 16.2)": {"result": "pass", "water_ratio": "0.945 to 0.975 in three boxes"},
+"6 Selbina 46 (Vana 15.8)": {"result": "pass", "water_ratio": "1.047 to 1.073", "shadow_over_lit": {"kuluu": "0.50 to 0.53", "reference_recorded": 0.5}},
+"7 Selbina pier": {"result": "pass", "strip_0357": {"reference": [78.5, 76.4, 68.1], "kuluu": [83.1, 81.7, 74.4]}, "strip_1157": {"reference": [130.8, 157.5, 184.6], "kuluu": [145.4, 173.7, 201.7]}, "note": "The Kuluu horizon was 4 rows lower. At noon the strip moved by 4 rows has mean level 159; the reference has 158."},
+"8 Al'Taieu (Vana 21.9)": {"result": "pass", "largest_ratio": 1.16, "note": "The haze band is up to 0.88 of the reference (row 98); stage 36 had 0.96."},
+"9 Ru'Aun cloud sea (Vana 18.45 to 18.55)": {"result": "pass for structure; colour at the limit", "mean_ratio_rgb_over_three_boxes_and_three_samples": [0.97, 0.90, 1.03], "sample_range": "0.83 to 1.13", "stddev_box1": {"reference": [6.2, 4.5, 3.8], "kuluu": [9.6, 6.9, 5.8]}, "limit": "The reference weather of the stored frame is not recorded."},
+"10 Riverne sky (Vana 1.55 to 2.4)": {"result": "pass", "stars_in_two_clear_boxes": {"reference_median": [5, 3], "reference_max_of_the_first_samples": [8, 5], "kuluu_median": [8, 4]}, "note": "Counts are small. Cloud banks and vortex by eye."}
+},
+"added_checks": {
+"a_frame_time_ms_median_at_120_cap": {"la_theine_fog": {"stage37": [23.7, 26.5], "stage36": [21.5]}, "selbina_pier": {"stage37": [25.4, 24.1], "stage36": [24.6]}, "host_load": "23 to 29", "reading": "The ranges overlap. A cost below about 5 ms cannot be excluded in fog."},
+"b_dungeon": "Zeruhn Mines (172, -88.42 6.95 -347.63): same picture as the stored pair by eye.",
+"b_indoor": "Chateau d'Oraguille (233): same picture as the stored pair by eye, one hour later on the clock.",
+"c_effect": "Protect and Cure on a partner at Valkurm, Vana 23.0, both clients live: every part draws in front of sea and sky."
+},
+"re_measures": {
+"reisenjima_river (291, -577.31 -40.2 -99.55, weather 1, Vana 14.95 to 15.1, four live pairs)": {"ratio_rgb": {"water_left": [0.962, 0.966, 0.971], "water_right": [0.973, 0.982, 0.979], "water_front": [0.961, 0.97, 0.967], "dry_bank": [0.964, 0.968, 0.963], "water_far_right": [1.146, 1.135, 1.107]}, "note": "The far right box and the boulder waterline differ by camera parallax."},
+"reisenjima_sun (291, -250 -85 430, weather 0, Vana 16.95)": {"median_kuluu_minus_reference": {"rows_0_100": [0, 0, 0], "rows_60_230": [0, 0, 0], "rows_300_450": [1, 1, 1], "rows_450_620": [-19, -18, -36]}, "box_200_420_x_200_270": {"reference": [255, 250.7, 236.2], "kuluu": [255, 255, 251.7]}, "note": "The same lower-band gap is in the stored frames of cd9a54d45 (-33, -31, -45 at the left)."}
+},
+"valkurm_cause": {
+"measured": "Filter sweep, stage 37, Vana 21.3 to 22.5: umk2 takes up to 17, 25 and 34 levels from the mid water; the permanent uma1 changes it by about -12, 0, -10. Other sheets change it by less than 10 in most samples.",
+"inferred": "The fault entered between 9b08a54a8 and bbd6f612c, not in stage 37. Suspects by content: 11a89421f (relight each update after op 0x91) and 2bfb4062a (blend words). Neither was tested alone.",
+"question": "At one wave phase, which draws change the mid water in the reference, with their TEXTUREFACTOR, blend state and order against umk2?"
+},
+"other_finding": "At the Selbina pier the character shadow has two tones with a straight seam, in stage 36 and stage 37."
+}

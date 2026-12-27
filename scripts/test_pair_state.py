@@ -123,11 +123,12 @@ class EntityTest(unittest.TestCase):
 
 class EffectDrawsTest(unittest.TestCase):
     def test_kuluu_reader_sorts_elements_and_reports_seq(self):
-        reply = {"status": "ok", "screen_copy_draw_seq": 4, "elements": [
+        reply = {"status": "ok", "screen_copy_draw_seq": 4, "screen_copy_view_seq": 7, "view_seq": 9, "elements": [
             {"class": "screen-copy", "effect_id": "slow", "age_secs": 1.0},
             {"class": "particle", "effect_id": "wata", "age_frames": 3}]}
         out = ps.kuluu_effect_draws(lambda name: reply)
         self.assertEqual(out["screen_copy_draw_seq"], 4)
+        self.assertEqual((out["screen_copy_view_seq"], out["view_seq"]), (7, 9))
         self.assertEqual([e["class"] for e in out["elements"]], ["particle", "screen-copy"])
 
     def test_unavailable_resources_raise(self):
