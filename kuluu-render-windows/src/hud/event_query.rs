@@ -33,6 +33,7 @@ use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme, Length};
+use crate::hud::typography::list_row_face;
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHidden;
@@ -389,10 +390,13 @@ fn title_node() -> Node {
     }
 }
 
+/// A title or row line, in the proportional list face of the reference's query
+/// window. Its spans carry the same face and tracking.
 fn line_text(text_px: f32) -> impl Bundle {
     (
         Text::new(String::new()),
         style::text_font(text_px),
+        list_row_face(),
         LineHeight::Px(LINE_PX),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
@@ -430,6 +434,7 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                             EventQueryTitleSpan(segment),
                             TextSpan::default(),
                             style::text_font(TEXT_PX),
+                            list_row_face(),
                             TextColor(theme::TEXT),
                         ));
                     }
@@ -457,12 +462,14 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
                                     EventQueryRowSpan::ItemName(slot),
                                     TextSpan::default(),
                                     style::text_font(TEXT_PX),
+                                    list_row_face(),
                                     TextColor(crate::hud::event_item_help::item_name_color()),
                                 ));
                                 label.spawn((
                                     EventQueryRowSpan::Rest(slot),
                                     TextSpan::default(),
                                     style::text_font(TEXT_PX),
+                                    list_row_face(),
                                     TextColor(theme::TEXT),
                                 ));
                             });
@@ -929,7 +936,9 @@ mod tests {
     use super::*;
     use crate::hud::chat_panel::{self, ChatRowSpan, PROMPT_MARKER};
     use crate::hud::dialog::{self, DialogPanel};
+    use crate::hud::typography::ProportionalFace;
     use bevy::ecs::system::RunSystemOnce;
+    use bevy::text::LetterSpacing;
     use kuluu_render_ui::input_mode::DialogCursor;
     use kuluu_snapshot::{ChatChannel, ChatLine, DialogGrid};
 
@@ -1979,6 +1988,45 @@ mod tests {
         *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
         app.update();
         assert_eq!(children(&app), 1);
+    }
+
+    #[test]
+    fn every_query_line_and_run_takes_the_tracked_list_face() {
+        let mut app = app(true);
+        let world = app.world_mut();
+        let faces: Vec<(bool, LetterSpacing)> = world
+            .query_filtered::<(Has<ProportionalFace>, &LetterSpacing), Or<(
+                With<EventQueryTitle>,
+                With<EventQueryTitleSpan>,
+                With<EventQueryRowText>,
+                With<EventQueryRowSpan>,
+            )>>()
+            .iter(world)
+            .map(|(proportional, spacing)| (proportional, *spacing))
+            .collect();
+        assert_eq!(faces.len(), TITLE_SEGMENTS + QUERY_SLOTS * 3);
+        let tracking = LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX);
+        assert!(faces.iter().all(|face| *face == (true, tracking)));
+    }
+
+    /// Ink widths of the reference's Elite Adventurer prize list at 1280x720.
+    /// The longest row also ends inside the row column, clear of the
+    /// scrollbar.
+    #[test]
+    fn prize_rows_predict_the_reference_widths_and_stay_inside_the_frame() {
+        for (line, reference) in [
+            ("Purchase which? (100 pt.)", 202.0),
+            ("Pinch of pungent powder III x 12: 10 pt.", 316.0),
+            ("Copper A.M.A.N. voucher: 30 pt.", 247.0),
+        ] {
+            let width = kuluu_render_ui::ui_font::list_text_width_px(line, TEXT_PX)
+                + style::text_size::LIST_ROW_TRACKING_PX * line.chars().count() as f32;
+            assert!(
+                (width / reference - 1.0).abs() <= 0.05,
+                "{line}: {width} against {reference}"
+            );
+            assert!(width <= ROW_WIDTH_PX, "{line}: {width}");
+        }
     }
 
     #[test]
