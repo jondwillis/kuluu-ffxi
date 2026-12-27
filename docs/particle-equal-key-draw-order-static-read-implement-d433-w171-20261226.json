@@ -1,0 +1,102 @@
+{
+ "id": "particle-equal-key-draw-order-static-read-implement-d433-w171-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-fk50.15.3",
+ "actor": "implement-d433-w171",
+ "kind": "Static reading of the pinned image, DAT content and stored draw logs. No client was launched and nothing was compiled.",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0",
+  "image": "FFXiMain.unpacked.dll sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "zone_291_dat": "ROM/342/73.DAT sha256 fc2cb8060273b7fcacf17b6f44f90180f0785fe63c011a38bee1768f628771f3"
+ },
+ "question": "When several pinned elements have the same clamped sort key, what sets their draw order?",
+ "answer": "The age of each element, newest first, across all generators and directories. Elements born in the same update draw in the reverse of the order in which their generators emit. For zone and weather generators that is reverse DAT chunk order. No second key, zone table or directory rule was found.",
+ "rule": [
+  "Buckets draw from the largest key to the smallest.",
+  "Inside a bucket, equal keys draw in the order in which the elements were inserted this frame.",
+  "The elements insert themselves when the task list is walked, and the walk starts at the newest element.",
+  "An element keeps its place for its whole life. A replacement element is a new task and goes to the front.",
+  "A relife (section 4 op 0x05) resets the remaining life of the same element, so the place does not change.",
+  "Two elements of one generator follow the same rule: the newer one draws first, the older one draws over it. Elements of other generators can draw between them."
+ ],
+ "read": [
+  {"what": "Table insert. Clamps the key, finds the bucket and appends after every node whose raw key is not below the clamped key.", "va": "0x100553c0"},
+  {"what": "Table draw. Starts at the highest bucket and follows each chain from its head.", "va": "0x10055520"},
+  {"what": "Table setup: 512 steps, 0.0 to 512.0.", "va": "0x100555d0"},
+  {"what": "Element draw request: hands the element's key to the table.", "va": "0x100458f0, through 0x100555b0"},
+  {"what": "Element update, slot 0x20 of the element class table. It ends in the draw request.", "va": "0x10045a40 (class table 0x1032c018)"},
+  {"what": "The walk. One global task list, from its head along the next link. Each task's update runs once per frame.", "va": "0x10074c30, update thunk 0x10075000"},
+  {"what": "The list holds 16 fixed marker tasks, one per priority 0 to 15, in that order.", "va": "0x10074ba0"},
+  {"what": "A task with a priority is put directly after the marker of that priority, so before every older task of the same priority.", "va": "0x100749b0, 0x10074f80"},
+  {"what": "The element factory makes one new task for each element and gives it the default element priority.", "va": "0x1004e8d0 (calls at 0x100511a4 to 0x100511b5)"},
+  {"what": "The default element priority is 11. Its setter 0x10054400 has no direct caller and no stored pointer in the image.", "va": "0x10054410, data 0x10354710"},
+  {"what": "Each running generator has its own emitter task. Its update creates the elements.", "va": "0x100531d0, emitter update 0x10054220, emission 0x100496f0"},
+  {"what": "Emitters with attach type 0, 14, 15 or 20 are put before the priority 9 marker, so they run in start order. Other attach types go directly after that marker, so the last started runs first.", "va": "0x10053311 to 0x10053348, 0x10074a00, 0x10075120"},
+  {"what": "Zone generators with the auto-run flag start when their chunk is read, so their start order is chunk order.", "va": "0x10047ce0"},
+  {"what": "The expiry handler case 5 copies the total life to the remaining life of the same element.", "va": "0x1004e720, case at 0x1004e799"},
+  {"what": "The generator itself is not a node of the walked element order. A node is an element task."}
+ ],
+ "inferred": [
+  "Chunks are read in file order. The reading function was not traced to its caller. The witnesses agree with it.",
+  "Same-update births from attached generators (attach types 1 to 13 and 16 to 19) draw in start order, not in reverse. No stored log shows this case.",
+  "The rule also holds for a pinned offset of 0 and for equal depth keys, because the same table and walk serve them. No stored log was checked for this.",
+  "A raw key below 0 clamps to 0 but compares by its raw value, so a later equal-clamped element goes in front of it. That reverses the order for negative keys only. No case was looked for."
+ ],
+ "decisive_evidence": {
+  "source": "artifacts/implement-d433-w169/river/ref_draws.txt (frame 17940) and ref_draws2.txt (frame 23310)",
+  "method": "The V offset in the stage 0 texture matrix grows at a fixed authored rate from 0 at birth. Offset divided by rate gives the age in frames.",
+  "generators": [
+   {"name": "tam0 wa00 and wa01", "dat_offset": [10112592, 10116496], "sort_offset": 5100, "period": 70, "life": 180, "v_rate": 0.0024},
+   {"name": "rist sb02", "dat_offset": 10349808, "sort_offset": 1000, "period": 500, "life": 1000, "v_rate": 0.0005},
+   {"name": "ridw rdb1", "dat_offset": 10378000, "sort_offset": 1000, "period": 500, "life": 1000, "v_rate": 0.0005}
+  ],
+  "frame_17940": {"draws": "396-405", "order": ["wa", "wa", "wa", "wa", "rdb1", "sb02", "wa", "wa", "rdb1", "sb02"], "age_frames": [36, 36, 106, 106, 116, 116, 176, 176, 616, 616]},
+  "frame_23310": {"draws": "396-405", "order": ["rdb1", "sb02", "wa", "wa", "wa", "wa", "wa", "wa", "rdb1", "sb02"], "age_frames": [10, 10, 10, 10, 80, 80, 150, 150, 510, 510]},
+  "then": "Both frames then draw the elements that never expire, in reverse chunk order: two weather sheets and one untextured weather draw (406-408), ridw rd21 (409), ridw rd01 (410), rist rs02 (411), tam0 sheets of type tm00 and tm01 (412-414).",
+  "why_it_decides": "The order changes between the two frames, and the two elements of rdb1 have elements of other generators between them. No rule on generator place, chunk order or authored offset gives that. In frame 23310 the four elements of age 10 draw in reverse chunk order: rdb1, sb02, then the two wa.",
+  "limits": "wa00 and wa01 were not told apart. Sheets 406-408 and 412-414 were named by factor, scroll and flags, not by mesh."
+ },
+ "witnesses": [
+  {"zone": 291, "dat_order": "rs02 life 0, rdb1 life 1000 period 500, r031 life 0, rd01 life 0, rd21 life 0, rp01 life 0", "observed": "rdb1, rdb1, rd21, rd01, rs02", "rule_gives": "the same", "explained": true},
+  {"zone": 248, "dat_order": "sea1, sea2, scol; all auto-run, life 0", "observed": "scol, sea2, sea1", "rule_gives": "the same", "explained": true},
+  {"zone": 248, "dat_order": "fine: sun1, cld1, cld2, star, sta1, moon; all auto-run, life 0", "observed": "moon, sta1, star, cld2, cld1, sun1", "rule_gives": "the same", "explained": true},
+  {"zone": 100, "dat_order": "fine: cld2, cld1, sun1, star, sta1, moon; all auto-run, life 0", "observed": "moon, sta1, star, sun1, cld1, cld2", "rule_gives": "the same", "explained": true},
+  {"zone": 246, "dat_order": "suny: sun0, cld2, cld1, kasa, moon, star, sta1; all auto-run, life 0", "observed": "sta1, star, moon, kasa, two cloud sheets, sun0", "rule_gives": "the same; the two cloud sheets were not told apart in the log", "explained": true},
+  {"zone": 103, "dat_order": "umi3: ums3 400, ums2 300, umk3 3000, umk2 4000, uma3 7000 (life 1800, started by a routine), umc1 6000 (life 800, op 0x05), uma2 8000 (life 1800, routine), uma1 9000, umf1 9900, umf2 9900 (life 0), umc2 5000 (life 300, op 0x05), ukro 10000 (life 0)", "observed": "Only that ums2 stays visible over the sheets", "rule_gives": "Keys of 512 first, then ums3 (400), then ums2 (300). Among the clamped sheets the routine-started ones (umk2, umk3, uma2, uma3) come first and the auto-run ones after them.", "explained": true, "limit": "The stored evidence has no order among the clamped sheets. The draw log of docs/valkurm-umk2-sheet-readings-implement-084c-w12-20261223.json is not on this host."}
+ ],
+ "witness_strength": "The zone 248, 100 and 246 witnesses have only life 0 elements. They cannot tell generator place from element age. Zone 291 can.",
+ "unexplained": [],
+ "not_checked": [
+  "Port Jeuno draws 308 and 309 (offset 1), whose names are uncertain in the earlier record.",
+  "Weather change: the new weather's elements are newer than the water sheets, so the rule puts them first. No log was taken across a change."
+ ],
+ "corrects": "docs/selbina-water-draw-order-implement-c399-w47-20261224.json inferred that the generator list is walked newest first. The element tasks are walked newest first. The result is the same only while no element is replaced.",
+ "kuluu_now": {
+  "rank": "kuluu-render-effects/src/ffxi_particle_material.rs extract_constant_sort_keys ranks the distinct dat_offset values of the live constant-key materials and passes the rank to constant_key_distance. This is the chunk_rank argument.",
+  "not_the_same": "ParticleGeneratorDef::chunk_rank (ffxi-dat, set in kuluu-render-gfx/src/action_assets.rs) is another field, used for zone-projected elements.",
+  "entity": "A zone generator has one draw entity and one material. All its live elements share one mesh, so one draw. New elements are pushed at the end of the particle list.",
+  "no_dat_order": "Effect generators outside the zone path pass NO_DAT_ORDER (0), so all of them tie."
+ },
+ "proposed_kuluu_rule": {
+  "status": "proposal, not built or tested",
+  "smallest": [
+   "Give the particle simulator one birth counter. Each new element takes the next value. A relife keeps the value.",
+   "Emit in generator start order, which is chunk order for zone generators, so births in one tick are numbered in chunk order.",
+   "Rank the live constant-key draws by birth number in place of dat_offset. The higher number draws first. constant_key_distance does not change.",
+   "While a generator has one draw entity, its number is that of its newest live element.",
+   "Inside a pinned generator's mesh, write the newest element first."
+  ],
+  "gives": "Every order in the witnesses table, and rdb1 before rd21 and rd01.",
+  "does_not_give": "The interleaving in decisive_evidence, for example rdb1 (616) after wa (176). That needs one draw per element for pinned generators with more than one live element. All draws concerned are blends over the same water, so the size of the error is not known.",
+  "check_before_use": [
+   "Key resolution: CONSTANT_KEY_ORDER_STEP is 1e-4, so rank the live draws. Do not use the raw counter.",
+   "Several draw entities may be parts of one element (MMB parts). Keep their part order inside the element.",
+   "A generator that Kuluu restarts or recreates when the reference does not would move to the front."
+  ],
+  "tests": [
+   "sea1, sea2, scol born in one tick: scol, sea2, sea1.",
+   "rs02, rdb1, rd01, rd21 born in one tick, then rdb1 replaced: rdb1, rd21, rd01, rs02.",
+   "Two elements of one generator: newer, then older."
+  ]
+ }
+}

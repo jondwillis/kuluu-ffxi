@@ -1,0 +1,24 @@
+{
+ "title": "<lastst> in /check and /echo after a sub-target pick and after a cancelled pick",
+ "bead": "kuluu-next-1yjl.50",
+ "identity": {
+  "kuluu": "kuluu-stage28 (sha256 eae364b97879, code 70a5f969c), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveysixr (20, reference), Surveysixn (21, Kuluu)",
+  "host": "Mac mini",
+  "actor": "implement-d433-w172",
+  "date": "2026-12-26"
+ },
+ "cases": [
+  {"case": "before any pick", "inputs": "/echo PRE <lastst> zz", "reference": "206 'PRE <lastst> zz'", "kuluu": "206 'PRE <lastst> zz'"},
+  {"case": "NPC pick (North San d'Oria, Rodaillece)", "inputs": "/check <stnpc>, Enter, /echo POST <lastst> zz, /check <lastst>", "reference": "206 'POST Rodaillece zz'; /check <lastst> prints no line", "kuluu": "206 'POST Rodaillece zz'; /check <lastst> prints no line"},
+  {"case": "zone change to West Ronfaure", "inputs": "/echo ZONE <lastst> zz", "reference": "206 'ZONE <lastst> zz'", "kuluu": "206 'ZONE <lastst> zz'"},
+  {"case": "unset <lastst> as a command target", "inputs": "/check <lastst>", "reference": "157 '>> /check <lastst>', '...A command error occurred.'", "kuluu": "157 '>> /check <lastst>', '...A command error occurred.'"},
+  {"case": "mob pick (Forest Hare)", "inputs": "/check <stnpc>, Enter, /echo POST <lastst> zz, /check <lastst>", "reference": "206 'POST Forest Hare zz'; 191 'The Forest Hare seems like easy prey.\\nIt seems to have low evasion and defense.'", "kuluu": "206 'POST Forest Hare zz'; 191 'The Forest Hare seems like easy prey.' and 191 'It seems to have low evasion and defense.'"},
+  {"case": "cancel with the cursor on the player", "inputs": "/check <stpc> (candidate is self on both), Escape, /echo ESC2 <lastst> zz, /check <lastst>", "reference": "206 'ESC2 Forest Hare zz'; 191 check lines for the Forest Hare", "kuluu": "206 'ESC2 Forest Hare zz'; 191 check lines for the Forest Hare"}
+ ],
+ "result": "Matched. A cancelled pick does not change <lastst> in either client.",
+ "not_scored": "Kuluu logs the two check sentences as two mode 191 entries, the reference as one entry with a newline; the drawn lines read the same. With two Orcs at equal distance the first <stnpc> candidate differed (reference Orcish Grappler, Kuluu Orcish Fodder); each client's <lastst> followed its own pick.",
+ "evidence": "artifacts/implement-d433-w172/ (l1-*, l2-*, l3-*)"
+}

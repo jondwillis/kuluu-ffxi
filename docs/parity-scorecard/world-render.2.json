@@ -11847,6 +11847,34 @@
    "bead": "kuluu-next-f6s0.18.117",
    "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, zone 243 !cs 10188 actor index 9 (model 62): both clients play dft0 (15 frames), then sit0, mou4, tlk0, tl10; ordinary NPCs keep idl0. Walk (ark), run (shr) and second idle (df1) have no paired observation: no variant-2 actor moves in this event. Those rest on the static record and unit tests.",
+   "bead": "kuluu-next-wxysh",
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/wxysh/; Kuluu eef1af17b",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone-projected effect footprint lies on sloped and stepped ground (Raise 12: West Ronfaure slope, Northern San d'Oria 0.5 yalm step)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 with equal camera and effect age: disc outline follows the slope and both step levels in both clients, edges within 3 px of 640. Lit area 3222 reference against 3017 Kuluu on the slope. The 10 yalm cut was not exercised. Vertical faces are a separate row.",
+   "bead": "kuluu-next-dwfc.21",
+   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/; Kuluu eef1af17b",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone-projected effect footprint on vertical faces (step riser and wall beside the actor)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 Raise 12: the reference smears the footprint down vertical collision faces (step riser 1.7 percent of the view, gate door column 5.2 percent); Kuluu leaves them dark.",
+   "bead": "kuluu-next-xoyp0",
+   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/step3 and flat; Kuluu eef1af17b",
+   "identity": "november"
   }
  ]
 }

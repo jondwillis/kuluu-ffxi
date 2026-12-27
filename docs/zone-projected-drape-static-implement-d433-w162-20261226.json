@@ -1,0 +1,14 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.21",
+ "recorded": "2026-12-26",
+ "method": "static reading of the recompiled C of game 30261102_0; no live run",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "call": "0x10040E70 renders the element off screen, then 0x10054F80 calls 0x10183CD0 on the zone object 0x106330DC with the element position, the target texture and size 10.0.",
+ "triangles": "0x10183CD0 walks the zone collision grid: the 3 by 3 cells around floor((grid origin + element x or z) * 0.25). Each cell entry is an instance and a collision mesh. It skips a mesh whose word at +0x0E is not 0, and an instance whose +0xBC equals zone +0x17C. It keeps a triangle whose world normal y is at most 0 (y down: up-facing or vertical). It draws the collision triangles themselves, at most 1500.",
+ "cut": "Texture coordinates are (vertex x - element x) / 10 + 0.5 and the same for z, with CLAMP addressing on stage 0. The off-screen target is empty at its edge, so nothing past the 10 by 10 yalm square takes light.",
+ "height_limit": "None. No instruction compares a triangle's height with the element's; only the cell walk and the depth test bound it.",
+ "kuluu": "Each flat element triangle is clipped to the ground square and to each up-facing collision triangle with a clear mesh word, then takes that triangle's height.",
+ "differences": "Vertical faces are not drawn: the reference smears the texture column down them. Kuluu clips to the square, not to the 3 by 3 cell walk. The instance skip and the 1500 triangle cap are not implemented.",
+ "not_established": "What zone +0x17C selects. Which live floors under the element the depth test leaves visible."
+}

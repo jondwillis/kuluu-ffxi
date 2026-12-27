@@ -89,6 +89,8 @@ const BLOB_DARKENING_GAIN: f32 = 2.0;
 /// Other actors take the flat quad once the farthest corner of their box is this deep in the
 /// view (`ShadowRenderer::Render` mode 0).
 const FLAT_QUAD_DEPTH: f32 = 20.0;
+/// The flat quad's height over the feet.
+const FLAT_QUAD_LIFT: f32 = 0.001;
 /// No shadow for an actor this far above the camera eye (`SkeletalMeshActor` mode 3).
 const ABOVE_EYE_CUTOFF: f32 = 2.0;
 
@@ -165,7 +167,6 @@ impl Plugin for CharacterShadowPlugin {
 }
 
 #[derive(Asset, AsBindGroup, Clone, Debug, TypePath)]
-#[bind_group_data(CharacterShadowKey)]
 pub struct CharacterShadowMaterial {
     #[texture(0)]
     #[sampler(1)]
@@ -176,32 +177,6 @@ pub struct CharacterShadowMaterial {
     /// w = 1 to take no coverage outside the texture, 0 to carry its edge texels on.
     #[uniform(2)]
     pub params: Vec4,
-    /// Drawn on the ground's own triangles, not as a quad that the ground can cover.
-    pub coplanar: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct CharacterShadowKey {
-    coplanar: bool,
-}
-
-impl From<&CharacterShadowMaterial> for CharacterShadowKey {
-    fn from(material: &CharacterShadowMaterial) -> Self {
-        Self {
-            coplanar: material.coplanar,
-        }
-    }
-}
-
-/// The slope term pulls a surface toward the camera by a whole pixel of its depth slope. The
-/// coplanar ground triangles need it. At a far quad's shallow angle it is worth half a yalm,
-/// which would show the part that rising ground covers.
-fn depth_bias(coplanar: bool) -> DepthBiasState {
-    DepthBiasState {
-        constant: 1,
-        slope_scale: if coplanar { 1.0 } else { 0.0 },
-        clamp: 0.0,
-    }
 }
 
 impl Material for CharacterShadowMaterial {
@@ -225,14 +200,14 @@ impl Material for CharacterShadowMaterial {
         _pipeline: &MaterialPipeline,
         descriptor: &mut RenderPipelineDescriptor,
         _layout: &MeshVertexBufferLayoutRef,
-        key: MaterialPipelineKey<Self>,
+        _key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         // The collision triangles keep their own winding; retail flips the cull mode per
         // object, which the shader cannot see, so draw both faces.
         descriptor.primitive.cull_mode = None;
         // MaterialPlugin pipelines carry no depth state, which wgpu reads as no depth test.
-        // Test like the 3D pass (reversed-Z), never write, and bias toward the camera as
-        // retail's ShadowZBias does for the coplanar collision surface.
+        // Test like the 3D pass (reversed-Z) and never write. The vertex shader brings the
+        // shadow in front of the ground it lies on.
         descriptor.depth_stencil = Some(DepthStencilState {
             format: TextureFormat::Depth32Float,
             depth_compare: Some(CompareFunction::GreaterEqual),
@@ -243,7 +218,7 @@ impl Material for CharacterShadowMaterial {
                 read_mask: 0,
                 write_mask: 0,
             },
-            bias: depth_bias(key.bind_group_data.coplanar),
+            bias: DepthBiasState::default(),
         });
         Ok(())
     }
@@ -472,9 +447,8 @@ fn push_ground_triangles(
 
 /// `DrawSystemShadow`: the blob as one quad at the feet, `±span` wide, gray 0x60.
 fn push_flat_quad(feet: Vec3, span: f32, out: &mut ShadowMeshData) {
-    const LIFT: f32 = 0.001;
     let gray = GRAY_AT_FEET / 255.0;
-    let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, LIFT, sz * span);
+    let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, FLAT_QUAD_LIFT, sz * span);
     let quad = [
         (corner(-1.0, 1.0), Vec2::new(0.0, 0.0)),
         (corner(1.0, 1.0), Vec2::new(1.0, 0.0)),
@@ -574,16 +548,15 @@ fn load_shadow_assets(
     };
     let kage = images.add(kage);
 
-    let mut spawn_blob = |coplanar: bool| {
+    let mut spawn_blob = || {
         let material = materials.add(CharacterShadowMaterial {
             texture: kage.clone(),
             params: Vec4::new(0.0, BLOB_DARKENING_GAIN, 0.0, 0.0),
-            coplanar,
         });
         spawn_ground_mesh(&mut commands, &mut meshes, material)
     };
-    let (blob_mesh, blob) = spawn_blob(true);
-    let (quad_mesh, quad) = spawn_blob(false);
+    let (blob_mesh, blob) = spawn_blob();
+    let (quad_mesh, quad) = spawn_blob();
 
     state.ready = Some(ShadowEntities {
         blob_mesh,
@@ -2449,20 +2422,29 @@ mod tests {
 
     #[test]
     fn every_shadow_sorts_in_the_ground_shadow_band() {
-        for coplanar in [true, false] {
-            let material = CharacterShadowMaterial {
-                texture: Handle::default(),
-                params: Vec4::ZERO,
-                coplanar,
-            };
-            assert_eq!(Material::depth_bias(&material), GROUND_SHADOW_SORT_BIAS);
-        }
+        let material = CharacterShadowMaterial {
+            texture: Handle::default(),
+            params: Vec4::ZERO,
+        };
+        assert_eq!(Material::depth_bias(&material), GROUND_SHADOW_SORT_BIAS);
     }
 
+    /// The Mog House rug lies 1 cm over the floor that carries the Moogle's shadow. The reference
+    /// shows the shadow from the two higher eyes and hides it from the lower one
+    /// (docs/mog-house-moogle-ground-shadow-draw-implement-d433-w160-20261226.json).
     #[test]
-    fn only_ground_triangles_take_the_slope_bias() {
-        assert_eq!(depth_bias(false).slope_scale, 0.0);
-        assert_eq!(depth_bias(true).slope_scale, 1.0);
+    fn a_flat_quad_shows_through_a_rug_from_a_high_eye_only() {
+        const RUG: f32 = 0.01;
+        let (_, rest) = include_str!("character_shadow.wesl")
+            .split_once("const NEAR_PLANE_GAIN: f32 = ")
+            .unwrap();
+        let gain: f32 = rest.split_once(';').unwrap().0.parse().unwrap();
+        // Along one line of sight, depth is in proportion to the drop from the eye.
+        let shows = |eye: f32| gain / (eye - FLAT_QUAD_LIFT) >= 1.0 / (eye - RUG);
+        assert!(shows(7.3));
+        assert!(shows(3.09));
+        assert!(!shows(2.639));
+        assert!(!shows(1.6));
     }
 
     #[test]

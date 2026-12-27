@@ -1,0 +1,263 @@
+{
+ "title": "Whitegate Silver Sea boarding area: which floor each client takes after !pos",
+ "bead": "kuluu-next-ze5qx",
+ "identity": {
+  "kuluu": "kuluu-stage28 (sha256 eae364b97879, code 70a5f969c), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing",
+  "server": "shared xi-trial",
+  "characters": "Surveysixr (reference), Surveysixn (Kuluu)",
+  "host": "Mac mini",
+  "actor": "implement-d433-w172",
+  "date": "2026-12-26"
+ },
+ "method": "Both clients stand at x+8, height -10 (they settle first), then !pos x y z 50. Height is each client's own player height, FFXI down-positive, read every 0.5 s.",
+ "static_floors": {
+  "source": "coll50.txt (implement-d433-w63 build folder)",
+  "at_20_152_and_the_four_points": [
+   -3.188,
+   1.289,
+   3.363
+  ],
+  "visible_at_20_152": [
+   3.363
+  ],
+  "at_22_-106": [
+   2.0,
+   3.363
+  ]
+ },
+ "settle": {
+  "sent": [
+   20,
+   2,
+   152
+  ],
+  "reference": "1.289 on all 21 samples over 10.1 s",
+  "kuluu": "2.0 (the sent height) for under 1 s, then 3.363 on all later samples to 14 s",
+  "after_one_step_forward_and_back": {
+   "reference": 1.289,
+   "kuluu": 3.363
+  }
+ },
+ "points_y2": [
+  {
+   "sent": [
+    18,
+    2,
+    150
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    18,
+    2,
+    154
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    2,
+    150
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    2,
+    154
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  }
+ ],
+ "offsets_at_20_152": [
+  {
+   "sent": [
+    20,
+    1.5,
+    152
+   ],
+   "reference": 1.289,
+   "kuluu": 1.289
+  },
+  {
+   "sent": [
+    20,
+    1.78,
+    152
+   ],
+   "reference": 1.289,
+   "kuluu": 1.289
+  },
+  {
+   "sent": [
+    20,
+    1.82,
+    152
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.0,
+    152
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.075,
+    152
+   ],
+   "reference": 1.289,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.1,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.12,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.15,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.3,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    2.6,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    3.0,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    20,
+    3.3,
+    152
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  }
+ ],
+ "offsets_at_22_-106": [
+  {
+   "sent": [
+    22,
+    1.5,
+    -106
+   ],
+   "reference": 2,
+   "kuluu": 2.0
+  },
+  {
+   "sent": [
+    22,
+    2.2,
+    -106
+   ],
+   "reference": 2,
+   "kuluu": 2.0
+  },
+  {
+   "sent": [
+    22,
+    2.7,
+    -106
+   ],
+   "reference": 2,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    2.77,
+    -106
+   ],
+   "reference": 2,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    2.88,
+    -106
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    3.0,
+    -106
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  },
+  {
+   "sent": [
+    22,
+    3.3,
+    -106
+   ],
+   "reference": 3.363,
+   "kuluu": 3.363
+  }
+ ],
+ "read": {
+  "reference": "takes the upper floor when sent minus floor is 0.786 or less, the lower floor when it is 0.811 or more (20,152); at (22,-106) the upper at 0.77 and the lower at 0.88. It is not the nearest floor: that rule would switch at 1.037 (sent 2.326), and it is not always the upper floor.",
+  "kuluu": "takes the upper floor when sent minus floor is 0.491 or less (1.78), the lower at 0.531 or more (1.82)."
+ },
+ "kuluu_function": "MzbCollisionGeometry::ground_seed_resolution (contact_seed_resolution) in kuluu-render-gfx/src/dat_mzb.rs; GROUND_SEED_START_OFFSET = 0.51",
+ "cause": "Read: the static floor at 1.289 exists with no visible surface, and Kuluu starts its downward placement cast 0.51 above the sent height, so it passes under that floor at sent 2.0. Inferred: the reference starts its cast about 0.8 (between 0.786 and 0.811) above the sent height.",
+ "not_tested": "A docked ship was not needed, because 1.289 is a static triangle. A warp without a zone argument, and floors over 2.1 apart, were not tried.",
+ "evidence": "artifacts/implement-d433-w172/ (a1.json, pts.json, ys.json, z2.json)"
+}

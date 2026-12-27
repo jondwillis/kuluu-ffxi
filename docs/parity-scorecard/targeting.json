@@ -288,11 +288,11 @@
   {
    "family": "targeting",
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json; reference <lastst> docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst",
+   "evidence": "docs/lastst-subtarget-paired-implement-d433-w172-20261226.json; <bt> docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json",
    "identity": "november",
-   "reason": "Paired and the same in both clients (2026-12-24): <bt> prints the mob's name while engaged and stays literal otherwise, and <lastst> stays literal before any sub-target pick. After a pick, the reference prints the name in /echo and /check <lastst> examines it. Kuluu has had no paired trial of <lastst> after a pick since its fix (513148e00, 9c3072b8e)."
+   "reason": "Paired 2026-12-26 (implement-d433-w172): <lastst> after an NPC or mob sub-target pick prints the name in /echo and /check <lastst> examines the pick in both clients; it stays literal or errors when unset, clears on zone change, and a cancelled pick does not change it. <bt> agreed in the 2026-12-24 trial."
   },
   {
    "family": "targeting",

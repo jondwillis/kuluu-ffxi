@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wxysh",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w170",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_commit": "eef1af17b", "kuluu_sha256_prefix": "0e6cf400d599"},
+ "conditions": "Shared server xi-trial, baseline profiles, both --timing, Mac mini with a second pair and builds running. Zone 243, !cs 10188 on each character; motion_trace.py on actor indices 3, 9, 48, 182 and 292.",
+ "witness_actor_index_9": {
+  "who": "Kam'lanaut (model 62); Kuluu event_actors reports model_variant 2, event_model_variant 2",
+  "clip_sequence_both_clients": ["dft0", "sit0", "mou4 (slot 4)", "tlk0", "tl10"],
+  "idle_clip": {"reference": "dft0", "kuluu": "dft0", "idl0_seen": false},
+  "dft0_extent_frames": {"reference": 15, "kuluu": 15},
+  "dft0_loop_seconds": {"reference": [2.54, 2.54], "kuluu": [2.65, 2.86]},
+  "dft0_start_after_send_seconds": {"reference": 1.30, "kuluu": 1.14},
+  "sit0_start_after_send_seconds": {"reference": 5.08, "kuluu": 5.36},
+  "pacing": "Loop times differ by the same ratio as the idle clips of the ordinary NPCs in the same read (Kuluu 2 to 12 percent slower by host load), so the difference is frame pacing, not the clip.",
+  "frames": "During dft0 the event camera does not show this actor (player shot, then a fade to black) in either client. adv11 and adv12 show the actor on the throne in both clients, same framing and pose class (sit0 with talk overlay)."
+ },
+ "ordinary_npcs": {"indices": [3, 48, 182, 292], "clips_both_clients": "idl0 (idl1, idl2 where present), unchanged"},
+ "not_observed": "No variant-2 actor walks or runs in event 10188, and the static record names no other event, so ark, shr and df1 have no paired observation. A model without the renamed clip was not tried.",
+ "other_difference_seen": "At the Kam'lanaut prompts the reference player character kneels and the Kuluu player character stands (adv11, adv12, 10 s apart).",
+ "evidence": "artifacts/implement-d433-w170/wxysh/ (r_d.json and k_d.json: dft0 window; r_e.json and k_e.json: whole event; seq*.png, adv*.png)",
+ "decision": "matched for the witness idle clip"
+}

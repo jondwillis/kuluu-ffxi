@@ -20,6 +20,11 @@ struct ShadowParams {
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var shadow_samp: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var<uniform> shadow: ShadowParams;
 
+// The reference draws ground shadows with its near plane at 0.1003 and everything else at 0.1.
+// That brings a shadow 0.3% of its view depth closer, so a thin rug over the floor covers it
+// only when the eye is low.
+const NEAR_PLANE_GAIN: f32 = 1.003;
+
 const SCALE_POWER: f32 = 2.1;
 const LIFT: f32 = 0.0115;
 
@@ -44,6 +49,7 @@ fn vertex(v: Vertex) -> VertexOutput {
         vec4<f32>(v.position, 1.0),
     );
     out.clip_position = position_world_to_clip(world.xyz);
+    out.clip_position.z *= NEAR_PLANE_GAIN;
     out.uv = v.uv;
     out.gray = v.color.r;
     return out;

@@ -547,7 +547,9 @@ fn step_actor_cloth(
                 continue;
             };
             mesh3d.0 = own;
-            cloth.state = Some(ClothState::at_bind(&template, joints));
+            let start = ClothState::at_bind(&template, joints);
+            dump_step(&start, global, Vec3::ZERO, 0.0);
+            cloth.state = Some(start);
         }
         let Some(state) = cloth.state.as_mut() else {
             continue;
@@ -567,8 +569,9 @@ fn step_actor_cloth(
 }
 
 /// With `KULUU_CLOTH_DUMP=<path>`, appends one line per step: wall time, gust strength, the
-/// model-frame wind, then each particle's FFXI world position and normal. For comparing a
-/// cloth against a live reference readback.
+/// model-frame wind, then each particle's FFXI world position and normal. A line with no wind and
+/// zero normals gives the start pose of a new cloth. For comparing a cloth against a live
+/// reference readback.
 fn dump_step(state: &ClothState, global: &GlobalTransform, wind: Vec3, strength: f32) {
     use std::io::Write;
     static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> =

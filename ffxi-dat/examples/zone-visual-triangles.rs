@@ -4,7 +4,8 @@
 //! block the view but not the player are included. Blended (translucent) models
 //! are left out. Read-only; game data stays in the install.
 //!
-//! Usage: `zone-visual-triangles ZONE_ID [INSTALL_ROOT] [X Z RADIUS]`.
+//! Usage: `zone-visual-triangles ZONE_ID|file:FILE_ID [INSTALL_ROOT] [X Z RADIUS]`. A Mog House
+//! interior has a model file and no zone id, so name it by its file (`file:389`).
 //!
 //! Each placement uses its high LOD mesh. The world matrix is scale, then
 //! rotate X, Y, Z, then translate (the order `placement_bevy_transform` in
@@ -39,10 +40,16 @@ fn place(scale: [f32; 3], rot: [f32; 3], trans: [f32; 3], v: [f32; 3]) -> [f32; 
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let zone: u16 = args
+    let model = args
         .first()
-        .and_then(|a| a.parse().ok())
-        .expect("usage: zone-visual-triangles ZONE_ID [INSTALL_ROOT] [X Z RADIUS]");
+        .expect("usage: zone-visual-triangles ZONE_ID|file:FILE_ID [INSTALL_ROOT] [X Z RADIUS]");
+    let file_id: u32 = match model.strip_prefix("file:") {
+        Some(id) => id.parse().expect("FILE_ID is a number"),
+        None => {
+            ffxi_dat::zone_dat::zone_id_to_mzb_file_id(model.parse().expect("ZONE_ID is a number"))
+                .expect("unknown zone")
+        }
+    };
     let root_path = match args.get(1) {
         Some(p) => p.into(),
         None => ffxi_dat::install::resolve().expect("no FFXI install").path,
@@ -52,7 +59,6 @@ fn main() {
         [f(2), f(3), f(4)]
     });
     let root = DatRoot::open(&root_path).expect("open install");
-    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("unknown zone");
     let loc = root.resolve(file_id).expect("zone DAT not in install");
     let bytes = std::fs::read(loc.path_under(&root)).expect("read zone DAT");
     let mut mmbs = Vec::new();
@@ -91,7 +97,7 @@ fn main() {
                 }
                 for &i in t {
                     let w = place(p.scale, p.rot, p.trans, m.vertices[i as usize].pos);
-                    out.push_str(&format!("{:.3} {:.3} {:.3} ", w[0], w[1], w[2]));
+                    out.push_str(&format!("{:.4} {:.4} {:.4} ", w[0], w[1], w[2]));
                 }
                 out.pop();
                 out.push('\n');
