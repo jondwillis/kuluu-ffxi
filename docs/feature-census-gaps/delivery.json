@@ -291,11 +291,12 @@
    "owner_bead": "kuluu-next-bls",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w40)",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "xi-trial"
-   }
+   },
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
   },
   {
    "family": "delivery",
