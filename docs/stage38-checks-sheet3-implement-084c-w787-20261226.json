@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w787",
+ "beads": ["kuluu-next-zdd.20", "kuluu-next-f6s0.67.86.9", "kuluu-next-w97nj"],
+ "identity": {
+  "reference": "4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "fec83f0f7 (build/implement-084c-stage38), baseline, --timing",
+  "server": "shared xi-trial (sheet 3 and the 0xB6 reading), Trialak (Kuluu) and Trialar (reference); heavily loaded host, frame timing not scored"
+ },
+ "evidence_root": "artifacts/implement-084c-w787/",
+ "macros": {
+  "3a_lines_in_dialogue": {"result": "fail", "reading": "Ctrl+2 then !cs 862: A1 and A2 print, A3 never does (two runs, 31 s polled). The same macro with /echo QQ in place of !cs prints A1, A2, A3.", "cause": "Code reading: a chat submit while the dialogue is open leaves InputMode::Dialog. macro_run_system keeps a mode only for World or a gear window, and clears the run for any mode but Menu, so the first line run inside the dialogue drops the rest. The dialogue cursor is also reset.", "fix_route": "In macro_run_system restore the previous mode when it was Dialog and the submit returned Dialog."},
+  "3a_opening_camera": {"result": "pass", "reading": "La Theine, !cs 205: A1, A2, A3 print at their waits before the first dialogue line."},
+  "3b_key_repeat": {"result": "void", "reading": "Ctrl+Right held 2 s moved the Kuluu cursor one cell, so the injected hold did not repeat. Ctrl+3 held 2 s printed one Q1."},
+  "3b_window_line": {"result": "pass", "reading": "/echo a, /wait 4, /map, /echo b: the map opens and b prints."},
+  "3c_held_palette": {"result": "pass", "reading": "Enter on Ctrl3 prints Q1 and the palette stays; Enter on an empty button prints nothing. Ctrl reopens on 9, Alt on 3."},
+  "3d_edit_window": {"result": "pass", "reading": "Next walks to Alt0 and stops with the cursor on Next; Prev stops at Ctrl1; a typed name is kept; the window reopens on its last field; the Options box of a reopened grid starts on Copy."},
+  "3d_grid_cursor": {"result": "fail", "reading": "Reference: Ctrl1, Next twice, Escape leaves the grid cursor on Ctrl3. Kuluu leaves it on Ctrl1.", "bead": "kuluu-next-zdd.20.7"},
+  "3e_set_view": {"result": "pass at Full", "reading": "Grid pitch 86 px at 1280x720 in both clients and SixLine is whole. Compact was not set in this run."},
+  "st_line": {"result": "partial fail", "reading": "/echo s1, /target <st>, /echo s2. Both clients: s2 does not print while the cursor is open, and not after Escape. Reference: s2 prints after Enter. Kuluu: s2 never prints.", "bead": "kuluu-next-zdd.20.6"}
+ },
+ "event36_actor_17846783": {
+  "result": "pass",
+  "method": "replay-keys event-36-ceizak-keys.json, --anchor mark, both clients; motion_trace of 17846783 (ev36-ref.json, ev36-kuluu.json).",
+  "reading": "In the 100 s before the walk at the end of the span, slot 0 holds dft0 only in both clients (ref 50 s of trace, Kuluu 100 s). Kuluu starts no wlk0 turn step and no idl0 there. Yaw is not in the trace, so eased against snapped turn was not measured."
+ },
+ "w97nj_b_ordinary_event": {
+  "result": "no such ordinary event exists",
+  "static": "Walk of every event entry of zones 0 to 299 (scripts/event_dat_flag_scan.py walker, widths from build/implement-084c-w570/widths.json): 0xB6 case 0x16 (player look) is reached by four events only, Ancestry Moogle 232:832, 236:479, 239:579 and zone 210 (GM Home) event 210. Cases 0x0B and 0x0D set the event actor and no player-actor block reaches them. end_event_actor_overrides holds a look only when the event gave the own character one, so other events hold nothing.",
+  "live": "!zone 210 then !cs 210 in both clients: the event stalls with no menu, waiting on a server update that !cs has no handler for. The own model is unchanged in both, so no hold was exercised."
+ },
+ "other_observations": [
+  "Kuluu sent no typed GM line while stalled in the zone 210 event (three !zone tries from the agent socket); the reference sent its !zone. Client restarted. Not qualified as a parity row.",
+  "/ma \"Cure\" <st> and <me> answered 'A command error occurred.' on Trialak; not compared with the reference."
+ ]
+}
