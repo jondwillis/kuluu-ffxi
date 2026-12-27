@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, PrimaryWindow};
 use kuluu_render::dat_mmb::LoadMmbRequest;
 use kuluu_render::dat_mzb::LoadMzbRequest;
+use kuluu_render::drawn_view::DrawnView;
 use kuluu_render::hud::chat_panel::{ActiveChatTab, ChatScroll};
 use kuluu_render::{
     Action, Bindings, ChatBuffer, ChatHistory, DialogCursor, InputMode, MenuKind, MenuStack,
@@ -358,9 +359,25 @@ pub struct SlashWriters<'w, 's> {
     pub focus_target: Option<ResMut<'w, crate::view_native::focus_target::FocusTarget>>,
     /// The `<pos>` grid source. Absent until the `minimap::retail` backend runs.
     pub map_cell: Option<Res<'w, kuluu_render::minimap::retail::CurrentMapCell>>,
-    /// The view `/targetnpc` tests actors against, as F8 does.
-    pub operator_camera:
-        Query<'w, 's, (&'static Camera, &'static Transform), With<kuluu_render::OperatorCamera>>,
+    /// The view `/targetnpc` tests actors against, as F8 does. Its global
+    /// transform still holds the last drawn frame, which Enter on a door reads.
+    pub operator_camera: Query<
+        'w,
+        's,
+        (
+            &'static Camera,
+            &'static Transform,
+            &'static GlobalTransform,
+        ),
+        With<kuluu_render::OperatorCamera>,
+    >,
+}
+
+impl SlashWriters<'_, '_> {
+    fn drawn_view(&self) -> Option<DrawnView> {
+        let (camera, _, eye) = self.operator_camera.single().ok()?;
+        DrawnView::of_camera(camera, eye)
+    }
 }
 
 /// Real keyboard events plus the pad-synthesized ones
@@ -604,6 +621,7 @@ pub(crate) fn text_input_system(
                     target_changed,
                     engaged,
                     can_fish,
+                    slash_writers.drawn_view().as_ref(),
                     &cmd_tx.0,
                     &scene_state,
                     &mut effects,
@@ -1132,7 +1150,7 @@ fn nearest_of(
     scene_state: &SceneState,
     slash_writers: &SlashWriters,
 ) -> Option<u32> {
-    let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
+    let (camera, camera_transform, _) = slash_writers.operator_camera.single().ok()?;
     let no_order = Default::default();
     crate::view_native::target_selection::nearest::nearest_in_view(
         &scene_state.snapshot,
