@@ -600,24 +600,32 @@ struct SpriteTemplate {
 // The factor attribute carries the particle's TEXTUREFACTOR.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum D3mDrawPath {
-    // CMoD3m.cpp NonZeroTwoTSS / NonZeroOneTSS (the ignore flag picks between them).
+    // CMoD3m.cpp NonZeroTwoTSS / NonZeroOneTSS (the ignore flag picks between them). A texture
+    // that did not resolve stays on this table and reads as white.
     D3m,
     // ZoneRenderer.cpp DoD3mDraw textured tables.
     Mmb,
     // The untextured pair shares one stage table, MODULATE2X/MODULATE4X against TFACTOR:
-    // CMoD3m.cpp ZeroOneTSS for a textureless D3m submesh, DoD3mDraw's one-stage table for an
+    // CMoD3m.cpp ZeroOneTSS for a D3m that lists no material, DoD3mDraw's one-stage table for an
     // MMB without its texture. They stay apart because only CMoD3m::Draw promotes TFACTOR alpha.
     D3mUntextured,
     MmbUntextured,
 }
 
-fn d3m_draw_path(tex: &Option<Handle<Image>>) -> D3mDrawPath {
-    if tex.is_some() {
-        D3mDrawPath::D3m
-    } else {
+/// The stage table of a D3m: the untextured one only when the mesh lists no material. A listed
+/// texture that did not resolve keeps the textured table. The Leviathan arrival bands `hyun`
+/// name `lev_pop nami    `, which no Img holds; the untextured table left them a faint haze
+/// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
+fn d3m_draw_path(d3m: &ffxi_dat::d3m::D3m) -> D3mDrawPath {
+    if d3m.material_count == 0 {
         D3mDrawPath::D3mUntextured
+    } else {
+        D3mDrawPath::D3m
     }
 }
+
+/// The stage table of a sprite sheet and of a weighted mesh. Neither class has an untextured one.
+const SHEET_DRAW_PATH: D3mDrawPath = D3mDrawPath::D3m;
 
 // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
 // whatever the render-state bit says.
@@ -4892,7 +4900,7 @@ fn resolve_child_bindings(
             });
             continue;
         }
-        let Some((template, sprite_frames, tex)) =
+        let Some((template, sprite_frames, tex, draw_path)) =
             resolve_mesh(tier, global, child_dir, child_def, images, false)
         else {
             error!(
@@ -4903,7 +4911,6 @@ fn resolve_child_bindings(
             );
             continue;
         };
-        let draw_path = d3m_draw_path(&tex);
         let specular = specular_layer(child_def, draw_path, tier, global, images);
         let mat = mats.add(
             FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
@@ -7450,13 +7457,8 @@ fn resolve_zone_mesh(
     // flat tier. Zone and weather generators reach it only for the link kinds that
     // `kuluu_render_gfx::mesh_link` does not cover; celestial generators always use it.
     // The caller retries against the global tier itself.
-    if let Some((template, frames, tex)) =
-        resolve_mesh(assets, None, directory, def, images, undither)
-    {
-        // A textureless D3m submesh (the Bastok tunnel `ligh` lamp fixtures) takes the
-        // ZeroOneTSS one-stage table; on the textured chain it would sample a null texture.
-        let path = d3m_draw_path(&tex);
-        return Some((template, frames, tex, path));
+    if let Some(mesh) = resolve_mesh(assets, None, directory, def, images, undither) {
+        return Some(mesh);
     }
     let (template, tex, path) = mmb_mesh(assets, def, images, undither)?;
     Some((template, Vec::new(), tex, path))
@@ -7523,11 +7525,8 @@ fn resolve_routine_mesh(
     Option<Handle<Image>>,
     D3mDrawPath,
 )> {
-    if let Some((template, frames, tex)) =
-        resolve_mesh(assets, global, local_dir, def, images, false)
-    {
-        let path = d3m_draw_path(&tex);
-        return Some((template, frames, tex, path));
+    if let Some(mesh) = resolve_mesh(assets, global, local_dir, def, images, false) {
+        return Some(mesh);
     }
     if def.mesh_kind != ParticleMeshKind::StaticMesh {
         return None;
@@ -7595,7 +7594,8 @@ fn linked_zone_mesh(
     let path = match (&link.mesh, tex.is_some()) {
         (LinkedMesh::Mmb(_), true) => D3mDrawPath::Mmb,
         (LinkedMesh::Mmb(_), false) => D3mDrawPath::MmbUntextured,
-        _ => d3m_draw_path(&tex),
+        (LinkedMesh::D3m(d3m), _) => d3m_draw_path(d3m),
+        (LinkedMesh::SpriteSheet(_) | LinkedMesh::WeightedMesh(_), _) => SHEET_DRAW_PATH,
     };
     Some((template, frames, tex, path))
 }
@@ -7679,7 +7679,7 @@ fn resolve_mesh(
     def: &ParticleGeneratorDef,
     images: &mut Assets<Image>,
     undither: bool,
-) -> Option<(SpriteTemplate, Vec<SpriteTemplate>, Option<Handle<Image>>)> {
+) -> Option<RoutineMesh> {
     // research/xim ParticleLinkedDataProviders.kt resolveStaticMeshLink — the effect directory
     // first, wider scopes after. Retail's tree is one merged virtual filesystem, so a mesh or
     // texture absent from this tier resolves against the global effect dir: i900 in 120.DAT
@@ -7698,6 +7698,7 @@ fn resolve_mesh(
                 frames.first()?.clone(),
                 frames,
                 texture.map(|tex| images.add(to_image(tex, undither))),
+                SHEET_DRAW_PATH,
             ));
         }
     }
@@ -7708,6 +7709,7 @@ fn resolve_mesh(
             ring::ring_template(def.ring.as_ref().expect("guarded above")),
             Vec::new(),
             None,
+            D3mDrawPath::D3mUntextured,
         )),
         // A ring without a setup and a null element draw no mesh. They start, emit on their own
         // clock and expire like any generator, so they carry an empty template.
@@ -7722,6 +7724,7 @@ fn resolve_mesh(
             },
             Vec::new(),
             None,
+            D3mDrawPath::D3mUntextured,
         )),
         ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh => {
             let (owner, d3m) = tiers
@@ -7734,7 +7737,7 @@ fn resolve_mesh(
             let tex = owner
                 .mesh_texture(global, ChunkKind::D3m, local_dir, def.mesh_id)
                 .map(|t| images.add(to_image(t, undither)));
-            Some((template, Vec::new(), tex))
+            Some((template, Vec::new(), tex, d3m_draw_path(d3m)))
         }
         ParticleMeshKind::SpriteSheet => {
             let (owner, ss) = tiers
@@ -7746,7 +7749,7 @@ fn resolve_mesh(
             let tex = owner
                 .mesh_texture(global, ChunkKind::SpriteSheet, local_dir, def.mesh_id)
                 .map(|t| images.add(to_image(t, undither)));
-            Some((first, frames, tex))
+            Some((first, frames, tex, SHEET_DRAW_PATH))
         }
     }
 }
@@ -9907,6 +9910,19 @@ mod tests {
             assert!((out[0] - (STAGE_MODULATE_2X * stored * factor).min(1.0)).abs() < 1e-6);
             assert_eq!(out[0], 1.0, "byte-128 vertex under byte-128 factor is full");
             assert!((out[3] - (STAGE_MODULATE_4X * stored * factor).min(1.0)).abs() < 1e-6);
+        }
+
+        // The Leviathan arrival band draw: raw byte 0x80 vertices, TFACTOR 6086848e and a texture
+        // that did not resolve. The textured table saturates; the untextured one is a faint veil.
+        #[test]
+        fn an_unresolved_texture_reads_as_white_through_the_textured_table() {
+            let d = Vec4::splat(128.0 / 255.0);
+            let f = Vec4::new(134.0, 132.0, 142.0, 96.0) / 255.0;
+            let band = retail_stages(D3mDrawPath::D3m, false, d, Vec4::ONE, f);
+            assert_eq!(band, [1.0; 4]);
+            let veil = retail_untextured_alpha_2x(d, f);
+            assert!(veil[..3].iter().all(|c| *c < 0.57), "{veil:?}");
+            assert!(veil[3] < 0.38, "{veil:?}");
         }
 
         // At blend byte 0x44 a textureless D3m drops stage 0 alpha to MODULATE2X: alpha is
@@ -13086,6 +13102,7 @@ mod tests {
         ffxi_dat::d3m::D3m {
             name: *b"ele_",
             num_triangles: 1,
+            material_count: 1,
             texture_name: *b"ele_ice nami    ",
             vertices: normals
                 .iter()
@@ -15232,6 +15249,22 @@ mod tests {
             assert!(resolved_texture(&sheet_assets(false, false, false)).is_none());
         }
 
+        // The sheet class has no untextured stage table.
+        #[test]
+        fn a_sprite_sheet_without_its_texture_keeps_the_textured_table() {
+            let mut images = Assets::<Image>::default();
+            let assets = sheet_assets(false, false, false);
+            let mesh = resolve_mesh(
+                &assets,
+                None,
+                NO_LOCAL_DIR,
+                &sheet_def(),
+                &mut images,
+                false,
+            );
+            assert_eq!(mesh.expect("sheet mesh resolves").3, D3mDrawPath::D3m);
+        }
+
         // ROM/0/28.DAT (file 100) carries 25 Imgs and every one of them is type byte 0x81; its
         // `smok` 0x21 sheet names `effect  smoke01 `, which only that 0x81 Img (offset 3389984)
         // supplies. The 0x81 header is the compressed-format flag extract_texture_tokens reads
@@ -15415,6 +15448,7 @@ mod tests {
                 ffxi_dat::d3m::D3m {
                     name: MESH_ID,
                     num_triangles: 1,
+                    material_count: 1,
                     texture_name,
                     vertices: vec![
                         ffxi_dat::d3m::D3mVertex {
@@ -15471,7 +15505,7 @@ mod tests {
             assets.texture_links.zone_load = true;
             let effect_only = mesh_assets(false, false, true);
             let mut images = Assets::<Image>::default();
-            let (_, _, tex) = resolve_mesh(
+            let (_, _, tex, _) = resolve_mesh(
                 &assets,
                 Some(&effect_only),
                 NO_LOCAL_DIR,
@@ -15501,6 +15535,43 @@ mod tests {
             assert!(resolved_texture(&mesh_assets(false, false, false)).is_none());
         }
 
+        // The material count picks the table, whether or not the listed texture resolves.
+        #[test]
+        fn a_static_mesh_leaves_the_textured_table_only_when_it_lists_no_material() {
+            let path = |assets: &ActionAssets| {
+                let mut images = Assets::<Image>::default();
+                resolve_mesh(assets, None, NO_LOCAL_DIR, &mesh_def(), &mut images, false)
+                    .expect("static mesh resolves")
+                    .3
+            };
+            let mut assets = mesh_assets(false, false, false);
+            assert_eq!(path(&assets), D3mDrawPath::D3m);
+            assert_eq!(
+                path(&mesh_assets(true, false, false)),
+                D3mDrawPath::D3m,
+                "a resolved texture"
+            );
+            assets.d3ms.get_mut(&MESH_ID).unwrap().material_count = 0;
+            assert_eq!(path(&assets), D3mDrawPath::D3mUntextured);
+        }
+
+        // The Leviathan arrival bands list a texture that no Img holds.
+        #[test]
+        fn real_dat_leviathan_bands_keep_the_textured_table() {
+            const LEVIATHAN_ARRIVAL_FILE_ID: u32 = 3404;
+            let Some(assets) = retail_assets(LEVIATHAN_ARRIVAL_FILE_ID) else {
+                return;
+            };
+            for generator in [b"ras1", b"sil2", b"nam1"] {
+                let (dir, def) = assets
+                    .particle_def_scoped(NO_LOCAL_DIR, generator)
+                    .expect("the arrival file ships the band generators");
+                let (path, textured, _) =
+                    routine_mesh_summary(&assets, dir, def).expect("the band mesh resolves");
+                assert_eq!((path, textured), (D3mDrawPath::D3m, false), "{generator:?}");
+            }
+        }
+
         // i900 (120.DAT fefr/fefs) binds asi1, which exists only under syst/effe of 0.DAT — a
         // mesh absent from this tier must resolve through the global effect dir.
         #[test]
@@ -15509,7 +15580,7 @@ mod tests {
             assert!(empty.d3m(NO_LOCAL_DIR, &MESH_ID).is_none());
             let global = mesh_assets(true, false, false);
             let mut images = Assets::<Image>::default();
-            let Some((template, _, tex)) = resolve_mesh(
+            let Some((template, _, tex, _)) = resolve_mesh(
                 &empty,
                 Some(&global),
                 NO_LOCAL_DIR,
@@ -16542,6 +16613,7 @@ mod tests {
             ffxi_dat::d3m::D3m {
                 name: def.mesh_id,
                 num_triangles: 1,
+                material_count: 0,
                 texture_name: [0; 16],
                 vertices: [Vec3::NEG_X, Vec3::X, Vec3::Y]
                     .into_iter()

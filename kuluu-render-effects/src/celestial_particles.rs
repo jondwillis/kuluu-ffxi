@@ -879,6 +879,7 @@ mod tests {
             D3m {
                 name: MESH_ID,
                 num_triangles: 1,
+                material_count: 1,
                 texture_name: *TEXTURE_NAME,
                 vertices: vec![
                     D3mVertex {

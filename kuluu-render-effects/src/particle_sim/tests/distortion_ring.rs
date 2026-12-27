@@ -337,12 +337,12 @@ fn a_plain_ring_element_resolves_to_ring_geometry() {
     let mut images = Assets::<Image>::default();
     let assets = ActionAssets::default();
     d.ring = Some(GE34);
-    let (template, _, tex) =
+    let (template, _, tex, _) =
         resolve_mesh(&assets, None, [0; 4], &d, &mut images, false).expect("ring resolves");
     assert!(tex.is_none());
     assert_eq!(template.indices.len(), 2 * 12 * 6);
     d.ring = None;
-    let (template, _, _) =
+    let (template, _, _, _) =
         resolve_mesh(&assets, None, [0; 4], &d, &mut images, false).expect("ring resolves");
     assert!(template.indices.is_empty());
 }
